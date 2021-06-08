@@ -16,8 +16,8 @@ import net.minecraft.world.level.storage.PlayerDataStorage;
 public class IntegratedPlayerList extends PlayerList {
     private CompoundTag playerData;
 
-    public IntegratedPlayerList(IntegratedServer server, RegistryAccess.RegistryHolder registryHolder, PlayerDataStorage playerIo) {
-        super(server, registryHolder, playerIo, 8);
+    public IntegratedPlayerList(IntegratedServer integratedServer, RegistryAccess.RegistryHolder registryHolder, PlayerDataStorage playerDataStorage) {
+        super(integratedServer, registryHolder, playerDataStorage, 8);
         this.setViewDistance(10);
     }
 
@@ -34,10 +34,10 @@ public class IntegratedPlayerList extends PlayerList {
     }
 
     @Override
-    public Component canPlayerLogin(SocketAddress address, GameProfile profile) {
-        return profile.getName().equalsIgnoreCase(this.getServer().getSingleplayerName()) && this.getPlayerByName(profile.getName()) != null
+    public Component canPlayerLogin(SocketAddress socketAddress, GameProfile gameProfile) {
+        return gameProfile.getName().equalsIgnoreCase(this.getServer().getSingleplayerName()) && this.getPlayerByName(gameProfile.getName()) != null
             ? new TranslatableComponent("multiplayer.disconnect.name_taken")
-            : super.canPlayerLogin(address, profile);
+            : super.canPlayerLogin(socketAddress, gameProfile);
     }
 
     public IntegratedServer getServer() {

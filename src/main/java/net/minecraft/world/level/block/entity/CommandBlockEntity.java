@@ -1,8 +1,6 @@
 package net.minecraft.world.level.block.entity;
 
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -42,7 +40,6 @@ public class CommandBlockEntity extends BlockEntity {
             this.getLevel().sendBlockUpdated(CommandBlockEntity.this.worldPosition, blockState, blockState, 3);
         }
 
-        @Environment(EnvType.CLIENT)
         @Override
         public Vec3 getPosition() {
             return Vec3.atCenterOf(CommandBlockEntity.this.worldPosition);
@@ -64,8 +61,8 @@ public class CommandBlockEntity extends BlockEntity {
         }
     };
 
-    public CommandBlockEntity() {
-        super(BlockEntityType.COMMAND_BLOCK);
+    public CommandBlockEntity(BlockPos blockPos, BlockState blockState) {
+        super(BlockEntityType.COMMAND_BLOCK, blockPos, blockState);
     }
 
     @Override
@@ -79,8 +76,8 @@ public class CommandBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void load(BlockState blockState, CompoundTag compoundTag) {
-        super.load(blockState, compoundTag);
+    public void load(CompoundTag compoundTag) {
+        super.load(compoundTag);
         this.commandBlock.load(compoundTag);
         this.powered = compoundTag.getBoolean("powered");
         this.conditionMet = compoundTag.getBoolean("conditionMet");
@@ -172,8 +169,8 @@ public class CommandBlockEntity extends BlockEntity {
         return this.sendToClient;
     }
 
-    public void setSendToClient(boolean sendToClient) {
-        this.sendToClient = sendToClient;
+    public void setSendToClient(boolean bl) {
+        this.sendToClient = bl;
     }
 
     public CommandBlockEntity.Mode getMode() {
@@ -190,15 +187,6 @@ public class CommandBlockEntity extends BlockEntity {
     public boolean isConditional() {
         BlockState blockState = this.level.getBlockState(this.getBlockPos());
         return blockState.getBlock() instanceof CommandBlock ? blockState.getValue(CommandBlock.CONDITIONAL) : false;
-    }
-
-    /**
-     * Marks this {@code BlockEntity} as valid again (no longer removed from the level).
-     */
-    @Override
-    public void clearRemoved() {
-        this.clearCache();
-        super.clearRemoved();
     }
 
     public enum Mode {

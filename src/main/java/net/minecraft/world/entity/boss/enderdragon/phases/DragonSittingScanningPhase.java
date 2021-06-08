@@ -7,13 +7,17 @@ import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.phys.Vec3;
 
 public class DragonSittingScanningPhase extends AbstractDragonSittingPhase {
-    private static final TargetingConditions CHARGE_TARGETING = new TargetingConditions().range(150.0);
+    private static final int SITTING_SCANNING_IDLE_TICKS = 100;
+    private static final int SITTING_ATTACK_Y_VIEW_RANGE = 10;
+    private static final int SITTING_ATTACK_VIEW_RANGE = 20;
+    private static final int SITTING_CHARGE_VIEW_RANGE = 150;
+    private static final TargetingConditions CHARGE_TARGETING = TargetingConditions.forCombat().range(150.0);
     private final TargetingConditions scanTargeting;
     private int scanningTime;
 
     public DragonSittingScanningPhase(EnderDragon enderDragon) {
         super(enderDragon);
-        this.scanTargeting = new TargetingConditions().range(20.0).selector(entity -> Math.abs(entity.getY() - enderDragon.getY()) <= 10.0);
+        this.scanTargeting = TargetingConditions.forCombat().range(20.0).selector(livingEntity -> Math.abs(livingEntity.getY() - enderDragon.getY()) <= 10.0);
     }
 
     /**
@@ -31,23 +35,25 @@ public class DragonSittingScanningPhase extends AbstractDragonSittingPhase {
                 this.dragon.getPhaseManager().setPhase(EnderDragonPhase.SITTING_ATTACKING);
             } else {
                 Vec3 vec3 = new Vec3(livingEntity.getX() - this.dragon.getX(), 0.0, livingEntity.getZ() - this.dragon.getZ()).normalize();
-                Vec3 vec32 = new Vec3(Mth.sin(this.dragon.yRot * (float) (Math.PI / 180.0)), 0.0, -Mth.cos(this.dragon.yRot * (float) (Math.PI / 180.0)))
+                Vec3 vec32 = new Vec3(
+                        Mth.sin(this.dragon.getYRot() * (float) (Math.PI / 180.0)), 0.0, -Mth.cos(this.dragon.getYRot() * (float) (Math.PI / 180.0))
+                    )
                     .normalize();
                 float f = (float)vec32.dot(vec3);
                 float g = (float)(Math.acos(f) * 180.0F / (float)Math.PI) + 0.5F;
                 if (g < 0.0F || g > 10.0F) {
                     double d = livingEntity.getX() - this.dragon.head.getX();
                     double e = livingEntity.getZ() - this.dragon.head.getZ();
-                    double h = Mth.clamp(Mth.wrapDegrees(180.0 - Mth.atan2(d, e) * 180.0F / (float)Math.PI - this.dragon.yRot), -100.0, 100.0);
+                    double h = Mth.clamp(Mth.wrapDegrees(180.0 - Mth.atan2(d, e) * 180.0F / (float)Math.PI - this.dragon.getYRot()), -100.0, 100.0);
                     this.dragon.yRotA *= 0.8F;
-                    float i = Mth.sqrt(d * d + e * e) + 1.0F;
+                    float i = (float)Math.sqrt(d * d + e * e) + 1.0F;
                     float j = i;
                     if (i > 40.0F) {
                         i = 40.0F;
                     }
 
                     this.dragon.yRotA = (float)(this.dragon.yRotA + h * (0.7F / i / j));
-                    this.dragon.yRot = this.dragon.yRot + this.dragon.yRotA;
+                    this.dragon.setYRot(this.dragon.getYRot() + this.dragon.yRotA);
                 }
             }
         } else if (this.scanningTime >= 100) {

@@ -7,31 +7,32 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 public class HopperMenu extends AbstractContainerMenu {
+    public static final int CONTAINER_SIZE = 5;
     private final Container hopper;
 
-    public HopperMenu(int containerId, Inventory playerInventory) {
-        this(containerId, playerInventory, new SimpleContainer(5));
+    public HopperMenu(int i, Inventory inventory) {
+        this(i, inventory, new SimpleContainer(5));
     }
 
-    public HopperMenu(int containerId, Inventory playerInventory, Container container) {
-        super(MenuType.HOPPER, containerId);
+    public HopperMenu(int i, Inventory inventory, Container container) {
+        super(MenuType.HOPPER, i);
         this.hopper = container;
         checkContainerSize(container, 5);
-        container.startOpen(playerInventory.player);
-        int i = 51;
+        container.startOpen(inventory.player);
+        int j = 51;
 
-        for (int j = 0; j < 5; j++) {
-            this.addSlot(new Slot(container, j, 44 + j * 18, 20));
+        for (int k = 0; k < 5; k++) {
+            this.addSlot(new Slot(container, k, 44 + k * 18, 20));
         }
 
-        for (int k = 0; k < 3; k++) {
-            for (int l = 0; l < 9; l++) {
-                this.addSlot(new Slot(playerInventory, l + k * 9 + 9, 8 + l * 18, k * 18 + 51));
+        for (int l = 0; l < 3; l++) {
+            for (int m = 0; m < 9; m++) {
+                this.addSlot(new Slot(inventory, m + l * 9 + 9, 8 + m * 18, l * 18 + 51));
             }
         }
 
-        for (int m = 0; m < 9; m++) {
-            this.addSlot(new Slot(playerInventory, m, 8 + m * 18, 109));
+        for (int n = 0; n < 9; n++) {
+            this.addSlot(new Slot(inventory, n, 8 + n * 18, 109));
         }
     }
 

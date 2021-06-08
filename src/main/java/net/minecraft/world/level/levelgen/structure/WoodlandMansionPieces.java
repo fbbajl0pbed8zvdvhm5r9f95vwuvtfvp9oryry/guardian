@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
@@ -35,10 +36,16 @@ public class WoodlandMansionPieces {
         mansionPiecePlacer.createMansion(pos, rotation, pieces, mansionGrid);
     }
 
-    static class FirstFloorRoomCollection extends WoodlandMansionPieces.FloorRoomCollection {
-        private FirstFloorRoomCollection() {
-        }
+    public static void main(String[] strings) {
+        Random random = new Random();
+        long l = random.nextLong();
+        System.out.println("Seed: " + l);
+        random.setSeed(l);
+        WoodlandMansionPieces.MansionGrid mansionGrid = new WoodlandMansionPieces.MansionGrid(random);
+        mansionGrid.print();
+    }
 
+    static class FirstFloorRoomCollection extends WoodlandMansionPieces.FloorRoomCollection {
         @Override
         public String get1x1(Random random) {
             return "1x1_a" + (random.nextInt(5) + 1);
@@ -76,9 +83,6 @@ public class WoodlandMansionPieces {
     }
 
     abstract static class FloorRoomCollection {
-        private FloorRoomCollection() {
-        }
-
         public abstract String get1x1(Random random);
 
         public abstract String get1x1Secret(Random random);
@@ -95,12 +99,28 @@ public class WoodlandMansionPieces {
     }
 
     static class MansionGrid {
+        private static final int DEFAULT_SIZE = 11;
+        private static final int CLEAR = 0;
+        private static final int CORRIDOR = 1;
+        private static final int ROOM = 2;
+        private static final int START_ROOM = 3;
+        private static final int TEST_ROOM = 4;
+        private static final int BLOCKED = 5;
+        private static final int ROOM_1x1 = 65536;
+        private static final int ROOM_1x2 = 131072;
+        private static final int ROOM_2x2 = 262144;
+        private static final int ROOM_ORIGIN_FLAG = 1048576;
+        private static final int ROOM_DOOR_FLAG = 2097152;
+        private static final int ROOM_STAIRS_FLAG = 4194304;
+        private static final int ROOM_CORRIDOR_FLAG = 8388608;
+        private static final int ROOM_TYPE_MASK = 983040;
+        private static final int ROOM_ID_MASK = 65535;
         private final Random random;
-        private final WoodlandMansionPieces.SimpleGrid baseGrid;
-        private final WoodlandMansionPieces.SimpleGrid thirdFloorGrid;
-        private final WoodlandMansionPieces.SimpleGrid[] floorRooms;
-        private final int entranceX;
-        private final int entranceY;
+        final WoodlandMansionPieces.SimpleGrid baseGrid;
+        final WoodlandMansionPieces.SimpleGrid thirdFloorGrid;
+        final WoodlandMansionPieces.SimpleGrid[] floorRooms;
+        final int entranceX;
+        final int entranceY;
 
         public MansionGrid(Random random) {
             this.random = random;
@@ -380,6 +400,35 @@ public class WoodlandMansionPieces {
 
                     k++;
                 }
+            }
+        }
+
+        public void print() {
+            for (int i = 0; i < 2; i++) {
+                WoodlandMansionPieces.SimpleGrid simpleGrid = i == 0 ? this.baseGrid : this.thirdFloorGrid;
+
+                for (int j = 0; j < simpleGrid.height; j++) {
+                    for (int k = 0; k < simpleGrid.width; k++) {
+                        int l = simpleGrid.get(k, j);
+                        if (l == 1) {
+                            System.out.print("+");
+                        } else if (l == 4) {
+                            System.out.print("x");
+                        } else if (l == 2) {
+                            System.out.print("X");
+                        } else if (l == 3) {
+                            System.out.print("O");
+                        } else if (l == 5) {
+                            System.out.print("#");
+                        } else {
+                            System.out.print(" ");
+                        }
+                    }
+
+                    System.out.println("");
+                }
+
+                System.out.println("");
             }
         }
     }
@@ -1092,15 +1141,9 @@ public class WoodlandMansionPieces {
         public Rotation rotation;
         public BlockPos position;
         public String wallType;
-
-        private PlacementData() {
-        }
     }
 
     static class SecondFloorRoomCollection extends WoodlandMansionPieces.FloorRoomCollection {
-        private SecondFloorRoomCollection() {
-        }
-
         @Override
         public String get1x1(Random random) {
             return "1x1_b" + (random.nextInt(4) + 1);
@@ -1139,8 +1182,8 @@ public class WoodlandMansionPieces {
 
     static class SimpleGrid {
         private final int[][] grid;
-        private final int width;
-        private final int height;
+        final int width;
+        final int height;
         private final int valueIfOutside;
 
         public SimpleGrid(int width, int height, int valueIfOutside) {
@@ -1180,52 +1223,48 @@ public class WoodlandMansionPieces {
     }
 
     static class ThirdFloorRoomCollection extends WoodlandMansionPieces.SecondFloorRoomCollection {
-        private ThirdFloorRoomCollection() {
-        }
     }
 
     public static class WoodlandMansionPiece extends TemplateStructurePiece {
-        private final String templateName;
-        private final Rotation rotation;
-        private final Mirror mirror;
-
         public WoodlandMansionPiece(StructureManager structureManager, String name, BlockPos pos, Rotation rotation) {
             this(structureManager, name, pos, rotation, Mirror.NONE);
         }
 
         public WoodlandMansionPiece(StructureManager structureManager, String name, BlockPos pos, Rotation rotation, Mirror mirror) {
-            super(StructurePieceType.WOODLAND_MANSION_PIECE, 0);
-            this.templateName = name;
-            this.templatePosition = pos;
-            this.rotation = rotation;
-            this.mirror = mirror;
-            this.loadTemplate(structureManager);
+            super(StructurePieceType.WOODLAND_MANSION_PIECE, 0, structureManager, makeLocation(name), name, makeSettings(mirror, rotation), pos);
         }
 
-        public WoodlandMansionPiece(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.WOODLAND_MANSION_PIECE, compoundTag);
-            this.templateName = compoundTag.getString("Template");
-            this.rotation = Rotation.valueOf(compoundTag.getString("Rot"));
-            this.mirror = Mirror.valueOf(compoundTag.getString("Mi"));
-            this.loadTemplate(structureManager);
-        }
-
-        private void loadTemplate(StructureManager structureManager) {
-            StructureTemplate structureTemplate = structureManager.getOrCreate(new ResourceLocation("woodland_mansion/" + this.templateName));
-            StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings()
-                .setIgnoreEntities(true)
-                .setRotation(this.rotation)
-                .setMirror(this.mirror)
-                .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
-            this.setup(structureTemplate, this.templatePosition, structurePlaceSettings);
+        public WoodlandMansionPiece(ServerLevel level, CompoundTag tag) {
+            super(
+                StructurePieceType.WOODLAND_MANSION_PIECE,
+                tag,
+                level,
+                resourceLocation -> makeSettings(Mirror.valueOf(tag.getString("Mi")), Rotation.valueOf(tag.getString("Rot")))
+            );
         }
 
         @Override
-        protected void addAdditionalSaveData(CompoundTag compoundTag) {
-            super.addAdditionalSaveData(compoundTag);
-            compoundTag.putString("Template", this.templateName);
-            compoundTag.putString("Rot", this.placeSettings.getRotation().name());
-            compoundTag.putString("Mi", this.placeSettings.getMirror().name());
+        protected ResourceLocation makeTemplateLocation() {
+            return makeLocation(this.templateName);
+        }
+
+        private static ResourceLocation makeLocation(String name) {
+            return new ResourceLocation("woodland_mansion/" + name);
+        }
+
+        private static StructurePlaceSettings makeSettings(Mirror mirror, Rotation rotation) {
+            return new StructurePlaceSettings()
+                .setIgnoreEntities(true)
+                .setRotation(rotation)
+                .setMirror(mirror)
+                .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
+        }
+
+        @Override
+        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
+            super.addAdditionalSaveData(level, tag);
+            tag.putString("Rot", this.placeSettings.getRotation().name());
+            tag.putString("Mi", this.placeSettings.getMirror().name());
         }
 
         @Override

@@ -1,17 +1,20 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
-import java.util.Random;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.LevelWriter;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockPileConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.ColumnFeatureConfiguration;
@@ -19,9 +22,14 @@ import net.minecraft.world.level.levelgen.feature.configurations.CountConfigurat
 import net.minecraft.world.level.levelgen.feature.configurations.DecoratedFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.DeltaFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.DiskConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.DripstoneClusterConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.EndGatewayConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.GeodeConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.GlowLichenConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.GrowingPlantConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.HugeMushroomFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.LargeDripstoneConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.LayerConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
@@ -31,11 +39,15 @@ import net.minecraft.world.level.levelgen.feature.configurations.RandomFeatureCo
 import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.ReplaceBlockConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.ReplaceSphereConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.RootSystemConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SimpleRandomFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.SmallDripstoneConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SpikeConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SpringConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.UnderwaterMagmaConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.VegetationPatchConfiguration;
 
 public abstract class Feature<FC extends FeatureConfiguration> {
     public static final Feature<NoneFeatureConfiguration> NO_OP = register("no_op", new NoOpFeature(NoneFeatureConfiguration.CODEC));
@@ -48,12 +60,14 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     public static final Feature<BlockPileConfiguration> BLOCK_PILE = register("block_pile", new BlockPileFeature(BlockPileConfiguration.CODEC));
     public static final Feature<SpringConfiguration> SPRING = register("spring_feature", new SpringFeature(SpringConfiguration.CODEC));
     public static final Feature<NoneFeatureConfiguration> CHORUS_PLANT = register("chorus_plant", new ChorusPlantFeature(NoneFeatureConfiguration.CODEC));
-    public static final Feature<ReplaceBlockConfiguration> EMERALD_ORE = register("emerald_ore", new ReplaceBlockFeature(ReplaceBlockConfiguration.CODEC));
+    public static final Feature<ReplaceBlockConfiguration> REPLACE_SINGLE_BLOCK = register(
+        "replace_single_block", new ReplaceBlockFeature(ReplaceBlockConfiguration.CODEC)
+    );
     public static final Feature<NoneFeatureConfiguration> VOID_START_PLATFORM = register(
         "void_start_platform", new VoidStartPlatformFeature(NoneFeatureConfiguration.CODEC)
     );
     public static final Feature<NoneFeatureConfiguration> DESERT_WELL = register("desert_well", new DesertWellFeature(NoneFeatureConfiguration.CODEC));
-    public static final Feature<NoneFeatureConfiguration> FOSSIL = register("fossil", new FossilFeature(NoneFeatureConfiguration.CODEC));
+    public static final Feature<FossilFeatureConfiguration> FOSSIL = register("fossil", new FossilFeature(FossilFeatureConfiguration.CODEC));
     public static final Feature<HugeMushroomFeatureConfiguration> HUGE_RED_MUSHROOM = register(
         "huge_red_mushroom", new HugeRedMushroomFeature(HugeMushroomFeatureConfiguration.CODEC)
     );
@@ -66,6 +80,18 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         "freeze_top_layer", new SnowAndFreezeFeature(NoneFeatureConfiguration.CODEC)
     );
     public static final Feature<NoneFeatureConfiguration> VINES = register("vines", new VinesFeature(NoneFeatureConfiguration.CODEC));
+    public static final Feature<GrowingPlantConfiguration> GROWING_PLANT = register("growing_plant", new GrowingPlantFeature(GrowingPlantConfiguration.CODEC));
+    public static final Feature<VegetationPatchConfiguration> VEGETATION_PATCH = register(
+        "vegetation_patch", new VegetationPatchFeature(VegetationPatchConfiguration.CODEC)
+    );
+    public static final Feature<VegetationPatchConfiguration> WATERLOGGED_VEGETATION_PATCH = register(
+        "waterlogged_vegetation_patch", new WaterloggedVegetationPatchFeature(VegetationPatchConfiguration.CODEC)
+    );
+    public static final Feature<RootSystemConfiguration> ROOT_SYSTEM = register("root_system", new RootSystemFeature(RootSystemConfiguration.CODEC));
+    public static final Feature<GlowLichenConfiguration> GLOW_LICHEN = register("glow_lichen", new GlowLichenFeature(GlowLichenConfiguration.CODEC));
+    public static final Feature<UnderwaterMagmaConfiguration> UNDERWATER_MAGMA = register(
+        "underwater_magma", new UnderwaterMagmaFeature(UnderwaterMagmaConfiguration.CODEC)
+    );
     public static final Feature<NoneFeatureConfiguration> MONSTER_ROOM = register("monster_room", new MonsterRoomFeature(NoneFeatureConfiguration.CODEC));
     public static final Feature<NoneFeatureConfiguration> BLUE_ICE = register("blue_ice", new BlueIceFeature(NoneFeatureConfiguration.CODEC));
     public static final Feature<BlockStateConfiguration> ICEBERG = register("iceberg", new IcebergFeature(BlockStateConfiguration.CODEC));
@@ -101,7 +127,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     public static final Feature<LayerConfiguration> FILL_LAYER = register("fill_layer", new FillLayerFeature(LayerConfiguration.CODEC));
     public static final BonusChestFeature BONUS_CHEST = register("bonus_chest", new BonusChestFeature(NoneFeatureConfiguration.CODEC));
     public static final Feature<NoneFeatureConfiguration> BASALT_PILLAR = register("basalt_pillar", new BasaltPillarFeature(NoneFeatureConfiguration.CODEC));
-    public static final Feature<OreConfiguration> NO_SURFACE_ORE = register("no_surface_ore", new NoSurfaceOreFeature(OreConfiguration.CODEC));
+    public static final Feature<OreConfiguration> SCATTERED_ORE = register("scattered_ore", new ScatteredOreFeature(OreConfiguration.CODEC));
     public static final Feature<RandomFeatureConfiguration> RANDOM_SELECTOR = register(
         "random_selector", new RandomSelectorFeature(RandomFeatureConfiguration.CODEC)
     );
@@ -112,6 +138,16 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         "random_boolean_selector", new RandomBooleanSelectorFeature(RandomBooleanFeatureConfiguration.CODEC)
     );
     public static final Feature<DecoratedFeatureConfiguration> DECORATED = register("decorated", new DecoratedFeature(DecoratedFeatureConfiguration.CODEC));
+    public static final Feature<GeodeConfiguration> GEODE = register("geode", new GeodeFeature(GeodeConfiguration.CODEC));
+    public static final Feature<DripstoneClusterConfiguration> DRIPSTONE_CLUSTER = register(
+        "dripstone_cluster", new DripstoneClusterFeature(DripstoneClusterConfiguration.CODEC)
+    );
+    public static final Feature<LargeDripstoneConfiguration> LARGE_DRIPSTONE = register(
+        "large_dripstone", new LargeDripstoneFeature(LargeDripstoneConfiguration.CODEC)
+    );
+    public static final Feature<SmallDripstoneConfiguration> SMALL_DRIPSTONE = register(
+        "small_dripstone", new SmallDripstoneFeature(SmallDripstoneConfiguration.CODEC)
+    );
     private final Codec<ConfiguredFeature<FC, Feature<FC>>> configuredCodec;
 
     private static <C extends FeatureConfiguration, F extends Feature<C>> F register(String key, F value) {
@@ -120,7 +156,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
 
     public Feature(Codec<FC> codec) {
         this.configuredCodec = codec.fieldOf("config")
-            .xmap(config -> new ConfiguredFeature<>(this, (FC)config), configuredFeature -> configuredFeature.config)
+            .xmap(featureConfiguration -> new ConfiguredFeature<>(this, (FC)featureConfiguration), configuredFeature -> configuredFeature.config)
             .codec();
     }
 
@@ -136,22 +172,63 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         level.setBlock(pos, state, 3);
     }
 
-    public abstract boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, FC featureConfiguration);
-
-    protected static boolean isStone(Block block) {
-        return block == Blocks.STONE || block == Blocks.GRANITE || block == Blocks.DIORITE || block == Blocks.ANDESITE;
+    public static Predicate<BlockState> isReplaceable(ResourceLocation blockTag) {
+        Tag<Block> tag = BlockTags.getAllTags().getTag(blockTag);
+        return tag == null ? blockState -> true : blockState -> !blockState.is(tag);
     }
 
-    public static boolean isDirt(Block block) {
-        return block == Blocks.DIRT || block == Blocks.GRASS_BLOCK || block == Blocks.PODZOL || block == Blocks.COARSE_DIRT || block == Blocks.MYCELIUM;
+    protected void safeSetBlock(WorldGenLevel level, BlockPos pos, BlockState state, Predicate<BlockState> oldState) {
+        if (oldState.test(level.getBlockState(pos))) {
+            level.setBlock(pos, state, 2);
+        }
+    }
+
+    public abstract boolean place(FeaturePlaceContext<FC> featurePlaceContext);
+
+    protected static boolean isStone(BlockState state) {
+        return state.is(BlockTags.BASE_STONE_OVERWORLD);
+    }
+
+    public static boolean isDirt(BlockState state) {
+        return state.is(BlockTags.DIRT);
     }
 
     public static boolean isGrassOrDirt(LevelSimulatedReader level, BlockPos pos) {
-        return level.isStateAtPosition(pos, blockState -> isDirt(blockState.getBlock()));
+        return level.isStateAtPosition(pos, Feature::isDirt);
     }
 
     public static boolean isAir(LevelSimulatedReader level, BlockPos pos) {
         return level.isStateAtPosition(pos, BlockBehaviour.BlockStateBase::isAir);
+    }
+
+    public static boolean checkNeighbors(Function<BlockPos, BlockState> function, BlockPos pos, Predicate<BlockState> filter) {
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+
+        for (Direction direction : Direction.values()) {
+            mutableBlockPos.setWithOffset(pos, direction);
+            if (filter.test(function.apply(mutableBlockPos))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static boolean isAdjacentToAir(Function<BlockPos, BlockState> function, BlockPos pos) {
+        return checkNeighbors(function, pos, BlockBehaviour.BlockStateBase::isAir);
+    }
+
+    protected void markAboveForPostProcessing(WorldGenLevel level, BlockPos basePos) {
+        BlockPos.MutableBlockPos mutableBlockPos = basePos.mutable();
+
+        for (int i = 0; i < 2; i++) {
+            mutableBlockPos.move(Direction.UP);
+            if (level.getBlockState(mutableBlockPos).isAir()) {
+                return;
+            }
+
+            level.getChunk(mutableBlockPos).markPosForPostprocessing(mutableBlockPos);
+        }
     }
 }
 

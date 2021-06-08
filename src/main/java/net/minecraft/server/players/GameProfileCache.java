@@ -30,16 +30,22 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.world.entity.player.Player;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class GameProfileCache {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int GAMEPROFILES_MRU_LIMIT = 1000;
+    private static final int GAMEPROFILES_EXPIRATION_MONTHS = 1;
     private static boolean usesAuthentication;
     /**
      * A map between player usernames and
@@ -49,10 +55,13 @@ public class GameProfileCache {
      * A map between and
      */
     private final Map<UUID, GameProfileCache.GameProfileInfo> profilesByUUID = Maps.newConcurrentMap();
+    private final Map<String, CompletableFuture<GameProfile>> requests = Maps.newConcurrentMap();
     private final GameProfileRepository profileRepository;
     private final Gson gson = new GsonBuilder().create();
     private final File file;
     private final AtomicLong operationCount = new AtomicLong();
+    @Nullable
+    private Executor executor;
 
     public GameProfileCache(GameProfileRepository gameProfileRepository, File file) {
         this.profileRepository = gameProfileRepository;
@@ -157,6 +166,25 @@ public class GameProfileCache {
         return gameProfile;
     }
 
+    public void getAsync(String string, Consumer<GameProfile> consumer) {
+        if (this.executor == null) {
+            throw new IllegalStateException("No executor");
+        }
+
+        CompletableFuture<GameProfile> completableFuture = this.requests.get(string);
+        if (completableFuture != null) {
+            this.requests.put(string, completableFuture.whenCompleteAsync((gameProfile, throwable) -> consumer.accept(gameProfile), this.executor));
+        } else {
+            this.requests
+                .put(
+                    string,
+                    CompletableFuture.<GameProfile>supplyAsync(() -> this.get(string), Util.backgroundExecutor())
+                        .whenCompleteAsync((gameProfile, throwable) -> this.requests.remove(string), this.executor)
+                        .whenCompleteAsync((gameProfile, throwable) -> consumer.accept(gameProfile), this.executor)
+                );
+        }
+    }
+
     /**
      * Get a player's {@link GameProfile} given their UUID
      */
@@ -169,6 +197,10 @@ public class GameProfileCache {
 
         gameProfileInfo.setLastAccess(this.getNextOperation());
         return gameProfileInfo.getProfile();
+    }
+
+    public void setExecutor(Executor executor) {
+        this.executor = executor;
     }
 
     private static DateFormat createDateFormat() {
@@ -191,7 +223,7 @@ public class GameProfileCache {
                     list.add(gameProfileInfo);
                 }
             });
-        } catch (FileNotFoundException var19) {
+        } catch (FileNotFoundException var7) {
         } catch (IOException | JsonParseException exception) {
             LOGGER.warn("Failed to load profile cache {}", this.file, exception);
         }
@@ -210,7 +242,7 @@ public class GameProfileCache {
 
         try (Writer writer = Files.newWriter(this.file, StandardCharsets.UTF_8)) {
             writer.write(string);
-        } catch (IOException var17) {
+        } catch (IOException var9) {
         }
     }
 
@@ -276,10 +308,10 @@ public class GameProfileCache {
         /**
          * The date that this entry will expire
          */
-        private final Date expirationDate;
+        final Date expirationDate;
         private volatile long lastAccess;
 
-        private GameProfileInfo(GameProfile gameProfile, Date date) {
+        GameProfileInfo(GameProfile gameProfile, Date date) {
             this.profile = gameProfile;
             this.expirationDate = date;
         }

@@ -1,8 +1,6 @@
 package net.minecraft.world.level.block.piston;
 
 import java.util.Arrays;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
@@ -31,12 +29,16 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class PistonHeadBlock extends DirectionalBlock {
     public static final EnumProperty<PistonType> TYPE = BlockStateProperties.PISTON_TYPE;
     public static final BooleanProperty SHORT = BlockStateProperties.SHORT;
+    public static final float PLATFORM = 4.0F;
     protected static final VoxelShape EAST_AABB = Block.box(12.0, 0.0, 0.0, 16.0, 16.0, 16.0);
     protected static final VoxelShape WEST_AABB = Block.box(0.0, 0.0, 0.0, 4.0, 16.0, 16.0);
     protected static final VoxelShape SOUTH_AABB = Block.box(0.0, 0.0, 12.0, 16.0, 16.0, 16.0);
     protected static final VoxelShape NORTH_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 4.0);
     protected static final VoxelShape UP_AABB = Block.box(0.0, 12.0, 0.0, 16.0, 16.0, 16.0);
     protected static final VoxelShape DOWN_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 4.0, 16.0);
+    protected static final float AABB_OFFSET = 2.0F;
+    protected static final float EDGE_MIN = 6.0F;
+    protected static final float EDGE_MAX = 10.0F;
     protected static final VoxelShape UP_ARM_AABB = Block.box(6.0, -4.0, 6.0, 10.0, 12.0, 10.0);
     protected static final VoxelShape DOWN_ARM_AABB = Block.box(6.0, 4.0, 6.0, 10.0, 20.0, 10.0);
     protected static final VoxelShape SOUTH_ARM_AABB = Block.box(6.0, 6.0, -4.0, 10.0, 10.0, 12.0);
@@ -99,7 +101,7 @@ public class PistonHeadBlock extends DirectionalBlock {
      */
     @Override
     public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (!level.isClientSide && player.abilities.instabuild) {
+        if (!level.isClientSide && player.getAbilities().instabuild) {
             BlockPos blockPos = pos.relative(state.getValue(FACING).getOpposite());
             if (this.isFittingBase(state, level.getBlockState(blockPos))) {
                 level.destroyBlock(blockPos, false);
@@ -146,7 +148,6 @@ public class PistonHeadBlock extends DirectionalBlock {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
         return new ItemStack(state.getValue(TYPE) == PistonType.STICKY ? Blocks.STICKY_PISTON : Blocks.PISTON);

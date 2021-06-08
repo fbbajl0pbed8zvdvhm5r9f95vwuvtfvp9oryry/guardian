@@ -19,11 +19,11 @@ public abstract class GrowingPlantBlock extends Block {
     protected final boolean scheduleFluidTicks;
     protected final VoxelShape shape;
 
-    protected GrowingPlantBlock(BlockBehaviour.Properties properties, Direction growthDirection, VoxelShape shape, boolean scheduleFluidTicks) {
+    protected GrowingPlantBlock(BlockBehaviour.Properties properties, Direction direction, VoxelShape voxelShape, boolean bl) {
         super(properties);
-        this.growthDirection = growthDirection;
-        this.shape = shape;
-        this.scheduleFluidTicks = scheduleFluidTicks;
+        this.growthDirection = direction;
+        this.shape = voxelShape;
+        this.scheduleFluidTicks = bl;
     }
 
     @Nullable
@@ -43,10 +43,9 @@ public abstract class GrowingPlantBlock extends Block {
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos blockPos = pos.relative(this.growthDirection.getOpposite());
         BlockState blockState = level.getBlockState(blockPos);
-        Block block = blockState.getBlock();
-        return !this.canAttachToBlock(block)
+        return !this.canAttachTo(blockState)
             ? false
-            : block == this.getHeadBlock() || block == this.getBodyBlock() || blockState.isFaceSturdy(level, blockPos, this.growthDirection);
+            : blockState.is(this.getHeadBlock()) || blockState.is(this.getBodyBlock()) || blockState.isFaceSturdy(level, blockPos, this.growthDirection);
     }
 
     @Override
@@ -56,7 +55,7 @@ public abstract class GrowingPlantBlock extends Block {
         }
     }
 
-    protected boolean canAttachToBlock(Block block) {
+    protected boolean canAttachTo(BlockState blockState) {
         return true;
     }
 

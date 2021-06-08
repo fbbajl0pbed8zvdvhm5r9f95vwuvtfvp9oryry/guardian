@@ -1,11 +1,11 @@
 package net.minecraft.world.level.levelgen.structure;
 
-import java.util.List;
 import java.util.Random;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.StructureFeatureManager;
@@ -17,7 +17,6 @@ import net.minecraft.world.level.levelgen.feature.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 public class NetherFossilPieces {
     private static final ResourceLocation[] FOSSILS = new ResourceLocation[]{
@@ -37,44 +36,28 @@ public class NetherFossilPieces {
         new ResourceLocation("nether_fossils/fossil_14")
     };
 
-    public static void addPieces(StructureManager structureManager, List<StructurePiece> list, Random random, BlockPos blockPos) {
+    public static void addPieces(StructureManager structureManager, StructurePieceAccessor pieces, Random random, BlockPos pos) {
         Rotation rotation = Rotation.getRandom(random);
-        list.add(new NetherFossilPieces.NetherFossilPiece(structureManager, Util.getRandom(FOSSILS, random), blockPos, rotation));
+        pieces.addPiece(new NetherFossilPieces.NetherFossilPiece(structureManager, Util.getRandom(FOSSILS, random), pos, rotation));
     }
 
     public static class NetherFossilPiece extends TemplateStructurePiece {
-        private final ResourceLocation templateLocation;
-        private final Rotation rotation;
-
         public NetherFossilPiece(StructureManager structureManager, ResourceLocation location, BlockPos pos, Rotation rotation) {
-            super(StructurePieceType.NETHER_FOSSIL, 0);
-            this.templateLocation = location;
-            this.templatePosition = pos;
-            this.rotation = rotation;
-            this.loadTemplate(structureManager);
+            super(StructurePieceType.NETHER_FOSSIL, 0, structureManager, location, location.toString(), makeSettings(rotation), pos);
         }
 
-        public NetherFossilPiece(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FOSSIL, compoundTag);
-            this.templateLocation = new ResourceLocation(compoundTag.getString("Template"));
-            this.rotation = Rotation.valueOf(compoundTag.getString("Rot"));
-            this.loadTemplate(structureManager);
+        public NetherFossilPiece(ServerLevel level, CompoundTag tag) {
+            super(StructurePieceType.NETHER_FOSSIL, tag, level, resourceLocation -> makeSettings(Rotation.valueOf(tag.getString("Rot"))));
         }
 
-        private void loadTemplate(StructureManager structureManager) {
-            StructureTemplate structureTemplate = structureManager.getOrCreate(this.templateLocation);
-            StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings()
-                .setRotation(this.rotation)
-                .setMirror(Mirror.NONE)
-                .addProcessor(BlockIgnoreProcessor.STRUCTURE_AND_AIR);
-            this.setup(structureTemplate, this.templatePosition, structurePlaceSettings);
+        private static StructurePlaceSettings makeSettings(Rotation rotation) {
+            return new StructurePlaceSettings().setRotation(rotation).setMirror(Mirror.NONE).addProcessor(BlockIgnoreProcessor.STRUCTURE_AND_AIR);
         }
 
         @Override
-        protected void addAdditionalSaveData(CompoundTag compoundTag) {
-            super.addAdditionalSaveData(compoundTag);
-            compoundTag.putString("Template", this.templateLocation.toString());
-            compoundTag.putString("Rot", this.rotation.name());
+        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
+            super.addAdditionalSaveData(level, tag);
+            tag.putString("Rot", this.placeSettings.getRotation().name());
         }
 
         @Override
@@ -91,7 +74,7 @@ public class NetherFossilPieces {
             ChunkPos chunkPos,
             BlockPos pos
         ) {
-            box.expand(this.template.getBoundingBox(this.placeSettings, this.templatePosition));
+            box.encapsulate(this.template.getBoundingBox(this.placeSettings, this.templatePosition));
             return super.postProcess(level, structureManager, chunkGenerator, random, box, chunkPos, pos);
         }
     }

@@ -19,12 +19,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.realms.NarrationHelper;
-import net.minecraft.realms.RealmsLabel;
 import net.minecraft.realms.RealmsObjectSelectionList;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
@@ -33,29 +30,30 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsBackupScreen extends RealmsScreen {
-    private static final Logger LOGGER = LogManager.getLogger();
-    private static final ResourceLocation PLUS_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/plus_icon.png");
-    private static final ResourceLocation RESTORE_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/restore_icon.png");
-    private static final Component RESTORE_TOOLTIP = new TranslatableComponent("mco.backup.button.restore");
-    private static final Component HAS_CHANGES_TOOLTIP = new TranslatableComponent("mco.backup.changes.tooltip");
+    static final Logger LOGGER = LogManager.getLogger();
+    static final ResourceLocation PLUS_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/plus_icon.png");
+    static final ResourceLocation RESTORE_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/restore_icon.png");
+    static final Component RESTORE_TOOLTIP = new TranslatableComponent("mco.backup.button.restore");
+    static final Component HAS_CHANGES_TOOLTIP = new TranslatableComponent("mco.backup.changes.tooltip");
     private static final Component TITLE = new TranslatableComponent("mco.configure.world.backup");
     private static final Component NO_BACKUPS_LABEL = new TranslatableComponent("mco.backup.nobackups");
-    private static int lastScrollPosition = -1;
+    static int lastScrollPosition = -1;
     private final RealmsConfigureWorldScreen lastScreen;
-    private List<Backup> backups = Collections.emptyList();
+    List<Backup> backups = Collections.emptyList();
     @Nullable
-    private Component toolTip;
-    private RealmsBackupScreen.BackupObjectSelectionList backupObjectSelectionList;
-    private int selectedBackup = -1;
+    Component toolTip;
+    RealmsBackupScreen.BackupObjectSelectionList backupObjectSelectionList;
+    int selectedBackup = -1;
     private final int slotId;
     private Button downloadButton;
     private Button restoreButton;
     private Button changesButton;
-    private Boolean noBackups = false;
-    private final RealmsServer serverData;
-    private RealmsLabel titleLabel;
+    Boolean noBackups = false;
+    final RealmsServer serverData;
+    private static final String UPLOADED_KEY = "Uploaded";
 
     public RealmsBackupScreen(RealmsConfigureWorldScreen realmsConfigureWorldScreen, RealmsServer realmsServer, int i) {
+        super(new TranslatableComponent("mco.configure.world.backup"));
         this.lastScreen = realmsConfigureWorldScreen;
         this.serverData = realmsServer;
         this.slotId = i;
@@ -92,27 +90,29 @@ public class RealmsBackupScreen extends RealmsScreen {
                 }
             }
         }).start();
-        this.downloadButton = this.addButton(
+        this.downloadButton = this.addRenderableWidget(
             new Button(this.width - 135, row(1), 120, 20, new TranslatableComponent("mco.backup.button.download"), button -> this.downloadClicked())
         );
-        this.restoreButton = this.addButton(
+        this.restoreButton = this.addRenderableWidget(
             new Button(
                 this.width - 135, row(3), 120, 20, new TranslatableComponent("mco.backup.button.restore"), button -> this.restoreClicked(this.selectedBackup)
             )
         );
-        this.changesButton = this.addButton(new Button(this.width - 135, row(5), 120, 20, new TranslatableComponent("mco.backup.changes.tooltip"), button -> {
-            this.minecraft.setScreen(new RealmsBackupInfoScreen(this, this.backups.get(this.selectedBackup)));
-            this.selectedBackup = -1;
-        }));
-        this.addButton(new Button(this.width - 100, this.height - 35, 85, 20, CommonComponents.GUI_BACK, button -> this.minecraft.setScreen(this.lastScreen)));
+        this.changesButton = this.addRenderableWidget(
+            new Button(this.width - 135, row(5), 120, 20, new TranslatableComponent("mco.backup.changes.tooltip"), button -> {
+                this.minecraft.setScreen(new RealmsBackupInfoScreen(this, this.backups.get(this.selectedBackup)));
+                this.selectedBackup = -1;
+            })
+        );
+        this.addRenderableWidget(
+            new Button(this.width - 100, this.height - 35, 85, 20, CommonComponents.GUI_BACK, button -> this.minecraft.setScreen(this.lastScreen))
+        );
         this.addWidget(this.backupObjectSelectionList);
-        this.titleLabel = this.addWidget(new RealmsLabel(new TranslatableComponent("mco.configure.world.backup"), this.width / 2, 12, 16777215));
         this.magicalSpecialHackyFocus(this.backupObjectSelectionList);
         this.updateButtonStates();
-        this.narrateLabels();
     }
 
-    private void generateChangeList() {
+    void generateChangeList() {
         if (this.backups.size() > 1) {
             for (int i = 0; i < this.backups.size() - 1; i++) {
                 Backup backup = this.backups.get(i);
@@ -142,7 +142,7 @@ public class RealmsBackupScreen extends RealmsScreen {
         }
     }
 
-    private void updateButtonStates() {
+    void updateButtonStates() {
         this.restoreButton.visible = this.shouldRestoreButtonBeVisible();
         this.changesButton.visible = this.shouldChangesButtonBeVisible();
     }
@@ -165,7 +165,7 @@ public class RealmsBackupScreen extends RealmsScreen {
         }
     }
 
-    private void restoreClicked(int i) {
+    void restoreClicked(int i) {
         if (i >= 0 && i < this.backups.size() && !this.serverData.expired) {
             this.selectedBackup = i;
             Date date = this.backups.get(i).lastModifiedDate;
@@ -223,7 +223,7 @@ public class RealmsBackupScreen extends RealmsScreen {
         this.toolTip = null;
         this.renderBackground(matrixStack);
         this.backupObjectSelectionList.render(matrixStack, mouseX, mouseY, partialTicks);
-        this.titleLabel.render(this, matrixStack);
+        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 12, 16777215);
         this.font.draw(matrixStack, TITLE, (this.width - 150) / 2 - 90, 20.0F, 10526880);
         if (this.noBackups) {
             this.font.draw(matrixStack, NO_BACKUPS_LABEL, 20.0F, this.height / 2 - 10, 16777215);
@@ -323,11 +323,7 @@ public class RealmsBackupScreen extends RealmsScreen {
 
         @Override
         public void selectItem(int index) {
-            this.setSelectedItem(index);
-            if (index != -1) {
-                NarrationHelper.now(I18n.get("narrator.select", RealmsBackupScreen.this.backups.get(index).lastModifiedDate.toString()));
-            }
-
+            super.selectItem(index);
             this.selectInviteListItem(index);
         }
 
@@ -382,13 +378,13 @@ public class RealmsBackupScreen extends RealmsScreen {
 
         private void drawRestore(PoseStack poseStack, int i, int j, int k, int l) {
             boolean bl = k >= i && k <= i + 12 && l >= j && l <= j + 14 && l < RealmsBackupScreen.this.height - 15 && l > 32;
-            RealmsBackupScreen.this.minecraft.getTextureManager().bind(RealmsBackupScreen.RESTORE_ICON_LOCATION);
-            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.pushMatrix();
-            RenderSystem.scalef(0.5F, 0.5F, 0.5F);
+            RenderSystem.setShaderTexture(0, RealmsBackupScreen.RESTORE_ICON_LOCATION);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            poseStack.pushPose();
+            poseStack.scale(0.5F, 0.5F, 0.5F);
             float f = bl ? 28.0F : 0.0F;
             GuiComponent.blit(poseStack, i * 2, j * 2, 0.0F, f, 23, 28, 23, 56);
-            RenderSystem.popMatrix();
+            poseStack.popPose();
             if (bl) {
                 RealmsBackupScreen.this.toolTip = RealmsBackupScreen.RESTORE_TOOLTIP;
             }
@@ -396,16 +392,21 @@ public class RealmsBackupScreen extends RealmsScreen {
 
         private void drawInfo(PoseStack poseStack, int i, int j, int k, int l) {
             boolean bl = k >= i && k <= i + 8 && l >= j && l <= j + 8 && l < RealmsBackupScreen.this.height - 15 && l > 32;
-            RealmsBackupScreen.this.minecraft.getTextureManager().bind(RealmsBackupScreen.PLUS_ICON_LOCATION);
-            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.pushMatrix();
-            RenderSystem.scalef(0.5F, 0.5F, 0.5F);
+            RenderSystem.setShaderTexture(0, RealmsBackupScreen.PLUS_ICON_LOCATION);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            poseStack.pushPose();
+            poseStack.scale(0.5F, 0.5F, 0.5F);
             float f = bl ? 15.0F : 0.0F;
             GuiComponent.blit(poseStack, i * 2, j * 2, 0.0F, f, 15, 15, 15, 30);
-            RenderSystem.popMatrix();
+            poseStack.popPose();
             if (bl) {
                 RealmsBackupScreen.this.toolTip = RealmsBackupScreen.HAS_CHANGES_TOOLTIP;
             }
+        }
+
+        @Override
+        public Component getNarration() {
+            return new TranslatableComponent("narrator.select", this.backup.lastModifiedDate.toString());
         }
     }
 }

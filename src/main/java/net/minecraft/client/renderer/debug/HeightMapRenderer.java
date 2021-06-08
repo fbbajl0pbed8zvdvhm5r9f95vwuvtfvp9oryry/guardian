@@ -5,14 +5,17 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Vector3f;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -21,6 +24,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 @Environment(EnvType.CLIENT)
 public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
     private final Minecraft minecraft;
+    private static final int CHUNK_DIST = 2;
+    private static final float BOX_HEIGHT = 0.09375F;
 
     public HeightMapRenderer(Minecraft minecraft) {
         this.minecraft = minecraft;
@@ -29,18 +34,18 @@ public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
     @Override
     public void render(PoseStack matrixStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
         LevelAccessor levelAccessor = this.minecraft.level;
-        RenderSystem.pushMatrix();
         RenderSystem.disableBlend();
         RenderSystem.disableTexture();
         RenderSystem.enableDepthTest();
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
         BlockPos blockPos = new BlockPos(camX, 0.0, camZ);
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
-        bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
+        bufferBuilder.begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
 
-        for (int i = -32; i <= 32; i += 16) {
-            for (int j = -32; j <= 32; j += 16) {
-                ChunkAccess chunkAccess = levelAccessor.getChunk(blockPos.offset(i, 0, j));
+        for (int i = -2; i <= 2; i++) {
+            for (int j = -2; j <= 2; j++) {
+                ChunkAccess chunkAccess = levelAccessor.getChunk(blockPos.offset(i * 16, 0, j * 16));
 
                 for (Entry<Heightmap.Types, Heightmap> entry : chunkAccess.getHeightmaps()) {
                     Heightmap.Types types = entry.getKey();
@@ -49,8 +54,8 @@ public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
 
                     for (int k = 0; k < 16; k++) {
                         for (int l = 0; l < 16; l++) {
-                            int m = chunkPos.x * 16 + k;
-                            int n = chunkPos.z * 16 + l;
+                            int m = SectionPos.sectionToBlockCoord(chunkPos.x, k);
+                            int n = SectionPos.sectionToBlockCoord(chunkPos.z, l);
                             float f = (float)(levelAccessor.getHeight(types, m, n) + types.ordinal() * 0.09375F - camY);
                             LevelRenderer.addChainedFilledBoxVertices(
                                 bufferBuilder,
@@ -73,7 +78,6 @@ public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
 
         tesselator.end();
         RenderSystem.enableTexture();
-        RenderSystem.popMatrix();
     }
 
     private Vector3f getColor(Heightmap.Types types) {

@@ -13,8 +13,6 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
@@ -27,7 +25,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class HoverEvent {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private final HoverEvent.Action<?> action;
     private final Object value;
 
@@ -62,7 +60,7 @@ public class HoverEvent {
 
     @Override
     public String toString() {
-        return "HoverEvent{action=" + this.action + ", value='" + this.value + '\'' + '}';
+        return "HoverEvent{action=" + this.action + ", value='" + this.value + "'}";
     }
 
     @Override
@@ -104,17 +102,13 @@ public class HoverEvent {
             "show_text", true, Component.Serializer::fromJson, Component.Serializer::toJsonTree, Function.identity()
         );
         public static final HoverEvent.Action<HoverEvent.ItemStackInfo> SHOW_ITEM = new HoverEvent.Action<>(
-            "show_item",
-            true,
-            jsonElement -> HoverEvent.ItemStackInfo.create(jsonElement),
-            object -> object.serialize(),
-            component -> HoverEvent.ItemStackInfo.create(component)
+            "show_item", true, HoverEvent.ItemStackInfo::create, HoverEvent.ItemStackInfo::serialize, HoverEvent.ItemStackInfo::create
         );
         public static final HoverEvent.Action<HoverEvent.EntityTooltipInfo> SHOW_ENTITY = new HoverEvent.Action<>(
             "show_entity", true, HoverEvent.EntityTooltipInfo::create, HoverEvent.EntityTooltipInfo::serialize, HoverEvent.EntityTooltipInfo::create
         );
-        private static final Map<String, HoverEvent.Action> LOOKUP = Stream.of(SHOW_TEXT, SHOW_ITEM, SHOW_ENTITY)
-            .collect(ImmutableMap.toImmutableMap(HoverEvent.Action::getName, action -> (HoverEvent.Action)action));
+        private static final Map<String, HoverEvent.Action<?>> LOOKUP = Stream.of(SHOW_TEXT, SHOW_ITEM, SHOW_ENTITY)
+            .collect(ImmutableMap.toImmutableMap(HoverEvent.Action::getName, action -> (HoverEvent.Action<?>)action));
         private final String name;
         private final boolean allowFromServer;
         private final Function<JsonElement, T> argDeserializer;
@@ -147,11 +141,11 @@ public class HoverEvent {
          * Gets a value by its canonical name.
          */
         @Nullable
-        public static HoverEvent.Action getByName(String canonicalName) {
+        public static HoverEvent.Action<?> getByName(String canonicalName) {
             return LOOKUP.get(canonicalName);
         }
 
-        private T cast(Object parameter) {
+        T cast(Object parameter) {
             return (T)parameter;
         }
 
@@ -183,7 +177,6 @@ public class HoverEvent {
         @Nullable
         public final Component name;
         @Nullable
-        @Environment(EnvType.CLIENT)
         private List<Component> linesCache;
 
         public EntityTooltipInfo(EntityType<?> type, UUID id, @Nullable Component name) {
@@ -229,7 +222,6 @@ public class HoverEvent {
             return jsonObject;
         }
 
-        @Environment(EnvType.CLIENT)
         public List<Component> getTooltipLines() {
             if (this.linesCache == null) {
                 this.linesCache = Lists.newArrayList();
@@ -270,7 +262,6 @@ public class HoverEvent {
         @Nullable
         private final CompoundTag tag;
         @Nullable
-        @Environment(EnvType.CLIENT)
         private ItemStack itemStack;
 
         ItemStackInfo(Item item, int count, @Nullable CompoundTag tag) {
@@ -302,7 +293,6 @@ public class HoverEvent {
             return 31 * i + (this.tag != null ? this.tag.hashCode() : 0);
         }
 
-        @Environment(EnvType.CLIENT)
         public ItemStack getItemStack() {
             if (this.itemStack == null) {
                 this.itemStack = new ItemStack(this.item, this.count);

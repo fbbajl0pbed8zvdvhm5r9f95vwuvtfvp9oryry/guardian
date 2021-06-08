@@ -1,8 +1,6 @@
 package net.minecraft.world.entity.projectile;
 
 import java.util.List;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.damagesource.DamageSource;
@@ -17,17 +15,14 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 
 public class DragonFireball extends AbstractHurtingProjectile {
+    public static final float SPLASH_RANGE = 4.0F;
+
     public DragonFireball(EntityType<? extends DragonFireball> entityType, Level level) {
         super(entityType, level);
     }
 
-    @Environment(EnvType.CLIENT)
-    public DragonFireball(Level level, double x, double y, double z, double offsetX, double offsetY, double offsetZ) {
-        super(EntityType.DRAGON_FIREBALL, x, y, z, offsetX, offsetY, offsetZ, level);
-    }
-
-    public DragonFireball(Level level, LivingEntity shooter, double offsetX, double offsetY, double offsetZ) {
-        super(EntityType.DRAGON_FIREBALL, shooter, offsetX, offsetY, offsetZ, level);
+    public DragonFireball(Level level, LivingEntity livingEntity, double d, double e, double f) {
+        super(EntityType.DRAGON_FIREBALL, livingEntity, d, e, f, level);
     }
 
     /**
@@ -36,11 +31,11 @@ public class DragonFireball extends AbstractHurtingProjectile {
     @Override
     protected void onHit(HitResult result) {
         super.onHit(result);
-        Entity entity = this.getOwner();
-        if (result.getType() != HitResult.Type.ENTITY || !((EntityHitResult)result).getEntity().is(entity)) {
+        if (result.getType() != HitResult.Type.ENTITY || !this.ownedBy(((EntityHitResult)result).getEntity())) {
             if (!this.level.isClientSide) {
                 List<LivingEntity> list = this.level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0, 2.0, 4.0));
                 AreaEffectCloud areaEffectCloud = new AreaEffectCloud(this.level, this.getX(), this.getY(), this.getZ());
+                Entity entity = this.getOwner();
                 if (entity instanceof LivingEntity) {
                     areaEffectCloud.setOwner((LivingEntity)entity);
                 }
@@ -62,7 +57,7 @@ public class DragonFireball extends AbstractHurtingProjectile {
 
                 this.level.levelEvent(2006, this.blockPosition(), this.isSilent() ? -1 : 1);
                 this.level.addFreshEntity(areaEffectCloud);
-                this.remove();
+                this.discard();
             }
         }
     }

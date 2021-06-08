@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screens;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -9,6 +10,7 @@ import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Matrix4f;
 import java.io.File;
 import java.net.URI;
@@ -17,7 +19,10 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -27,38 +32,58 @@ import net.minecraft.ReportedException;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.TickableWidget;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.Widget;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.narration.ScreenNarrationCollector;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public abstract class Screen extends AbstractContainerEventHandler implements TickableWidget, Widget {
+public abstract class Screen extends AbstractContainerEventHandler implements Widget {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Set<String> ALLOWED_PROTOCOLS = Sets.newHashSet("http", "https");
+    private static final int EXTRA_SPACE_AFTER_FIRST_TOOLTIP_LINE = 2;
+    private static final Component USAGE_NARRATION = new TranslatableComponent("narrator.screen.usage");
     protected final Component title;
-    protected final List<GuiEventListener> children = Lists.newArrayList();
+    private final List<GuiEventListener> children = Lists.newArrayList();
+    private final List<NarratableEntry> narratables = Lists.newArrayList();
     @Nullable
     protected Minecraft minecraft;
     protected ItemRenderer itemRenderer;
     public int width;
     public int height;
-    protected final List<AbstractWidget> buttons = Lists.newArrayList();
+    private final List<Widget> renderables = Lists.newArrayList();
     public boolean passEvents;
     protected Font font;
     private URI clickedLink;
+    private static final long NARRATE_SUPPRESS_AFTER_INIT_TIME = TimeUnit.SECONDS.toMillis(2L);
+    private static final long NARRATE_DELAY_NARRATOR_ENABLED = NARRATE_SUPPRESS_AFTER_INIT_TIME;
+    private static final long NARRATE_DELAY_MOUSE_MOVE = 750L;
+    private static final long NARRATE_DELAY_MOUSE_ACTION = 200L;
+    private static final long NARRATE_DELAY_KEYBOARD_ACTION = 200L;
+    private final ScreenNarrationCollector narrationState = new ScreenNarrationCollector();
+    private long narrationSuppressTime = Long.MIN_VALUE;
+    private long nextNarrationTime = Long.MAX_VALUE;
+    @Nullable
+    private NarratableEntry lastNarratable;
 
     protected Screen(Component title) {
         this.title = title;
@@ -68,14 +93,14 @@ public abstract class Screen extends AbstractContainerEventHandler implements Ti
         return this.title;
     }
 
-    public String getNarrationMessage() {
-        return this.getTitle().getString();
+    public Component getNarrationMessage() {
+        return this.getTitle();
     }
 
     @Override
     public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        for (int i = 0; i < this.buttons.size(); i++) {
-            this.buttons.get(i).render(matrixStack, mouseX, mouseY, partialTicks);
+        for (Widget widget : this.renderables) {
+            widget.render(matrixStack, mouseX, mouseY, partialTicks);
         }
     }
 
@@ -106,18 +131,51 @@ public abstract class Screen extends AbstractContainerEventHandler implements Ti
         this.minecraft.setScreen(null);
     }
 
-    protected <T extends AbstractWidget> T addButton(T button) {
-        this.buttons.add(button);
-        return this.addWidget(button);
+    protected <T extends GuiEventListener & Widget & NarratableEntry> T addRenderableWidget(T widget) {
+        this.renderables.add(widget);
+        return this.addWidget(widget);
     }
 
-    protected <T extends GuiEventListener> T addWidget(T listener) {
+    protected <T extends Widget> T addRenderableOnly(T widget) {
+        this.renderables.add(widget);
+        return widget;
+    }
+
+    protected <T extends GuiEventListener & NarratableEntry> T addWidget(T listener) {
         this.children.add(listener);
+        this.narratables.add(listener);
         return listener;
     }
 
+    protected void removeWidget(GuiEventListener guiEventListener) {
+        if (guiEventListener instanceof Widget) {
+            this.renderables.remove((Widget)guiEventListener);
+        }
+
+        if (guiEventListener instanceof NarratableEntry) {
+            this.narratables.remove((NarratableEntry)guiEventListener);
+        }
+
+        this.children.remove(guiEventListener);
+    }
+
+    protected void clearWidgets() {
+        this.renderables.clear();
+        this.children.clear();
+        this.narratables.clear();
+    }
+
     protected void renderTooltip(PoseStack poseStack, ItemStack itemStack, int mouseX, int mouseY) {
-        this.renderComponentTooltip(poseStack, this.getTooltipFromItem(itemStack), mouseX, mouseY);
+        this.renderTooltip(poseStack, this.getTooltipFromItem(itemStack), itemStack.getTooltipImage(), mouseX, mouseY);
+    }
+
+    public void renderTooltip(PoseStack poseStack, List<Component> tooltips, Optional<TooltipComponent> visualTooltipComponent, int mouseX, int mouseY) {
+        List<ClientTooltipComponent> list = tooltips.stream()
+            .map(Component::getVisualOrderText)
+            .map(ClientTooltipComponent::create)
+            .collect(Collectors.toList());
+        visualTooltipComponent.ifPresent(tooltipComponent -> list.add(1, ClientTooltipComponent.create(tooltipComponent)));
+        this.renderTooltipInternal(poseStack, list, mouseX, mouseY);
     }
 
     public List<Component> getTooltipFromItem(ItemStack itemStack) {
@@ -135,78 +193,85 @@ public abstract class Screen extends AbstractContainerEventHandler implements Ti
     }
 
     public void renderTooltip(PoseStack matrixStack, List<? extends FormattedCharSequence> tooltips, int mouseX, int mouseY) {
-        if (!tooltips.isEmpty()) {
+        this.renderTooltipInternal(matrixStack, tooltips.stream().map(ClientTooltipComponent::create).collect(Collectors.toList()), mouseX, mouseY);
+    }
+
+    private void renderTooltipInternal(PoseStack poseStack, List<ClientTooltipComponent> clientTooltipComponents, int mouseX, int mouseY) {
+        if (!clientTooltipComponents.isEmpty()) {
             int i = 0;
+            int j = clientTooltipComponents.size() == 1 ? -2 : 0;
 
-            for (FormattedCharSequence formattedCharSequence : tooltips) {
-                int j = this.font.width(formattedCharSequence);
-                if (j > i) {
-                    i = j;
+            for (ClientTooltipComponent clientTooltipComponent : clientTooltipComponents) {
+                int k = clientTooltipComponent.getWidth(this.font);
+                if (k > i) {
+                    i = k;
                 }
+
+                j += clientTooltipComponent.getHeight();
             }
 
-            int k = mouseX + 12;
-            int l = mouseY - 12;
-            int m = i;
-            int n = 8;
-            if (tooltips.size() > 1) {
-                n += 2 + (tooltips.size() - 1) * 10;
+            int l = mouseX + 12;
+            int m = mouseY - 12;
+            int n = i;
+            int o = j;
+            if (l + i > this.width) {
+                l -= 28 + i;
             }
 
-            if (k + i > this.width) {
-                k -= 28 + i;
+            if (m + o + 6 > this.height) {
+                m = this.height - o - 6;
             }
 
-            if (l + n + 6 > this.height) {
-                l = this.height - n - 6;
-            }
-
-            matrixStack.pushPose();
-            int o = -267386864;
-            int p = 1347420415;
-            int q = 1344798847;
-            int r = 400;
+            poseStack.pushPose();
+            int p = -267386864;
+            int q = 1347420415;
+            int r = 1344798847;
+            int s = 400;
+            float f = this.itemRenderer.blitOffset;
+            this.itemRenderer.blitOffset = 400.0F;
             Tesselator tesselator = Tesselator.getInstance();
             BufferBuilder bufferBuilder = tesselator.getBuilder();
-            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
-            Matrix4f matrix4f = matrixStack.last().pose();
-            fillGradient(matrix4f, bufferBuilder, k - 3, l - 4, k + m + 3, l - 3, 400, -267386864, -267386864);
-            fillGradient(matrix4f, bufferBuilder, k - 3, l + n + 3, k + m + 3, l + n + 4, 400, -267386864, -267386864);
-            fillGradient(matrix4f, bufferBuilder, k - 3, l - 3, k + m + 3, l + n + 3, 400, -267386864, -267386864);
-            fillGradient(matrix4f, bufferBuilder, k - 4, l - 3, k - 3, l + n + 3, 400, -267386864, -267386864);
-            fillGradient(matrix4f, bufferBuilder, k + m + 3, l - 3, k + m + 4, l + n + 3, 400, -267386864, -267386864);
-            fillGradient(matrix4f, bufferBuilder, k - 3, l - 3 + 1, k - 3 + 1, l + n + 3 - 1, 400, 1347420415, 1344798847);
-            fillGradient(matrix4f, bufferBuilder, k + m + 2, l - 3 + 1, k + m + 3, l + n + 3 - 1, 400, 1347420415, 1344798847);
-            fillGradient(matrix4f, bufferBuilder, k - 3, l - 3, k + m + 3, l - 3 + 1, 400, 1347420415, 1347420415);
-            fillGradient(matrix4f, bufferBuilder, k - 3, l + n + 2, k + m + 3, l + n + 3, 400, 1344798847, 1344798847);
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
+            bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+            Matrix4f matrix4f = poseStack.last().pose();
+            fillGradient(matrix4f, bufferBuilder, l - 3, m - 4, l + n + 3, m - 3, 400, -267386864, -267386864);
+            fillGradient(matrix4f, bufferBuilder, l - 3, m + o + 3, l + n + 3, m + o + 4, 400, -267386864, -267386864);
+            fillGradient(matrix4f, bufferBuilder, l - 3, m - 3, l + n + 3, m + o + 3, 400, -267386864, -267386864);
+            fillGradient(matrix4f, bufferBuilder, l - 4, m - 3, l - 3, m + o + 3, 400, -267386864, -267386864);
+            fillGradient(matrix4f, bufferBuilder, l + n + 3, m - 3, l + n + 4, m + o + 3, 400, -267386864, -267386864);
+            fillGradient(matrix4f, bufferBuilder, l - 3, m - 3 + 1, l - 3 + 1, m + o + 3 - 1, 400, 1347420415, 1344798847);
+            fillGradient(matrix4f, bufferBuilder, l + n + 2, m - 3 + 1, l + n + 3, m + o + 3 - 1, 400, 1347420415, 1344798847);
+            fillGradient(matrix4f, bufferBuilder, l - 3, m - 3, l + n + 3, m - 3 + 1, 400, 1347420415, 1347420415);
+            fillGradient(matrix4f, bufferBuilder, l - 3, m + o + 2, l + n + 3, m + o + 3, 400, 1344798847, 1344798847);
             RenderSystem.enableDepthTest();
             RenderSystem.disableTexture();
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
-            RenderSystem.shadeModel(7425);
             bufferBuilder.end();
             BufferUploader.end(bufferBuilder);
-            RenderSystem.shadeModel(7424);
             RenderSystem.disableBlend();
             RenderSystem.enableTexture();
             MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
-            matrixStack.translate(0.0, 0.0, 400.0);
+            poseStack.translate(0.0, 0.0, 400.0);
+            int t = m;
 
-            for (int s = 0; s < tooltips.size(); s++) {
-                FormattedCharSequence formattedCharSequence2 = tooltips.get(s);
-                if (formattedCharSequence2 != null) {
-                    this.font.drawInBatch(formattedCharSequence2, k, l, -1, true, matrix4f, bufferSource, false, 0, 15728880);
-                }
-
-                if (s == 0) {
-                    l += 2;
-                }
-
-                l += 10;
+            for (int u = 0; u < clientTooltipComponents.size(); u++) {
+                ClientTooltipComponent clientTooltipComponent2 = clientTooltipComponents.get(u);
+                clientTooltipComponent2.renderText(this.font, l, t, matrix4f, bufferSource);
+                t += clientTooltipComponent2.getHeight() + (u == 0 ? 2 : 0);
             }
 
             bufferSource.endBatch();
-            matrixStack.popPose();
+            poseStack.popPose();
+            t = m;
+
+            for (int v = 0; v < clientTooltipComponents.size(); v++) {
+                ClientTooltipComponent clientTooltipComponent3 = clientTooltipComponents.get(v);
+                clientTooltipComponent3.renderImage(this.font, l, t, poseStack, this.itemRenderer, 400, this.minecraft.getTextureManager());
+                t += clientTooltipComponent3.getHeight() + (v == 0 ? 2 : 0);
+            }
+
+            this.itemRenderer.blitOffset = f;
         }
     }
 
@@ -302,16 +367,17 @@ public abstract class Screen extends AbstractContainerEventHandler implements Ti
         this.minecraft.player.chat(text);
     }
 
-    public void init(Minecraft minecraft, int width, int height) {
+    public final void init(Minecraft minecraft, int width, int height) {
         this.minecraft = minecraft;
         this.itemRenderer = minecraft.getItemRenderer();
         this.font = minecraft.font;
         this.width = width;
         this.height = height;
-        this.buttons.clear();
-        this.children.clear();
+        this.clearWidgets();
         this.setFocused(null);
         this.init();
+        this.triggerImmediateNarration(false);
+        this.suppressNarration(NARRATE_SUPPRESS_AFTER_INIT_TIME);
     }
 
     @Override
@@ -322,7 +388,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Ti
     protected void init() {
     }
 
-    @Override
     public void tick() {
     }
 
@@ -344,10 +409,11 @@ public abstract class Screen extends AbstractContainerEventHandler implements Ti
     public void renderDirtBackground(int vOffset) {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
-        this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        RenderSystem.setShaderTexture(0, BACKGROUND_LOCATION);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         float f = 32.0F;
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         bufferBuilder.vertex(0.0, this.height, 0.0).uv(0.0F, this.height / 32.0F + vOffset).color(64, 64, 64, 255).endVertex();
         bufferBuilder.vertex(this.width, this.height, 0.0).uv(this.width / 32.0F, this.height / 32.0F + vOffset).color(64, 64, 64, 255).endVertex();
         bufferBuilder.vertex(this.width, 0.0, 0.0).uv(this.width / 32.0F, vOffset).color(64, 64, 64, 255).endVertex();
@@ -439,6 +505,125 @@ public abstract class Screen extends AbstractContainerEventHandler implements Ti
     }
 
     public void onFilesDrop(List<Path> packs) {
+    }
+
+    private void scheduleNarration(long l, boolean bl) {
+        this.nextNarrationTime = Util.getMillis() + l;
+        if (bl) {
+            this.narrationSuppressTime = Long.MIN_VALUE;
+        }
+    }
+
+    private void suppressNarration(long l) {
+        this.narrationSuppressTime = Util.getMillis() + l;
+    }
+
+    public void afterMouseMove() {
+        this.scheduleNarration(750L, false);
+    }
+
+    public void afterMouseAction() {
+        this.scheduleNarration(200L, true);
+    }
+
+    public void afterKeyboardAction() {
+        this.scheduleNarration(200L, true);
+    }
+
+    private boolean shouldRunNarration() {
+        return NarratorChatListener.INSTANCE.isActive();
+    }
+
+    public void handleDelayedNarration() {
+        if (this.shouldRunNarration()) {
+            long l = Util.getMillis();
+            if (l > this.nextNarrationTime && l > this.narrationSuppressTime) {
+                this.runNarration(true);
+                this.nextNarrationTime = Long.MAX_VALUE;
+            }
+        }
+    }
+
+    protected void triggerImmediateNarration(boolean bl) {
+        if (this.shouldRunNarration()) {
+            this.runNarration(bl);
+        }
+    }
+
+    private void runNarration(boolean bl) {
+        this.narrationState.update(this::updateNarrationState);
+        String string = this.narrationState.collectNarrationText(!bl);
+        if (!string.isEmpty()) {
+            NarratorChatListener.INSTANCE.sayNow(string);
+        }
+    }
+
+    protected void updateNarrationState(NarrationElementOutput narrationElementOutput) {
+        narrationElementOutput.add(NarratedElementType.TITLE, this.getNarrationMessage());
+        narrationElementOutput.add(NarratedElementType.USAGE, USAGE_NARRATION);
+        this.updateNarratedWidget(narrationElementOutput);
+    }
+
+    protected void updateNarratedWidget(NarrationElementOutput narrationElementOutput) {
+        ImmutableList<NarratableEntry> immutableList = this.narratables.stream().filter(NarratableEntry::isActive).collect(ImmutableList.toImmutableList());
+        Screen.NarratableSearchResult narratableSearchResult = findNarratableWidget(immutableList, this.lastNarratable);
+        if (narratableSearchResult != null) {
+            if (narratableSearchResult.priority.isTerminal()) {
+                this.lastNarratable = narratableSearchResult.entry;
+            }
+
+            if (immutableList.size() > 1) {
+                narrationElementOutput.add(
+                    NarratedElementType.POSITION, new TranslatableComponent("narrator.position.screen", narratableSearchResult.index + 1, immutableList.size())
+                );
+                if (narratableSearchResult.priority == NarratableEntry.NarrationPriority.FOCUSED) {
+                    narrationElementOutput.add(NarratedElementType.USAGE, new TranslatableComponent("narration.component_list.usage"));
+                }
+            }
+
+            narratableSearchResult.entry.updateNarration(narrationElementOutput.nest());
+        }
+    }
+
+    @Nullable
+    public static Screen.NarratableSearchResult findNarratableWidget(List<? extends NarratableEntry> list, @Nullable NarratableEntry narratableEntry) {
+        Screen.NarratableSearchResult narratableSearchResult = null;
+        Screen.NarratableSearchResult narratableSearchResult2 = null;
+        int i = 0;
+
+        for (int j = list.size(); i < j; i++) {
+            NarratableEntry narratableEntry2 = list.get(i);
+            NarratableEntry.NarrationPriority narrationPriority = narratableEntry2.narrationPriority();
+            if (narrationPriority.isTerminal()) {
+                if (narratableEntry2 != narratableEntry) {
+                    return new Screen.NarratableSearchResult(narratableEntry2, i, narrationPriority);
+                }
+
+                narratableSearchResult2 = new Screen.NarratableSearchResult(narratableEntry2, i, narrationPriority);
+            } else if (narrationPriority.compareTo(narratableSearchResult != null ? narratableSearchResult.priority : NarratableEntry.NarrationPriority.NONE)
+                > 0) {
+                narratableSearchResult = new Screen.NarratableSearchResult(narratableEntry2, i, narrationPriority);
+            }
+        }
+
+        return narratableSearchResult != null ? narratableSearchResult : narratableSearchResult2;
+    }
+
+    public void narrationEnabled() {
+        this.scheduleNarration(NARRATE_DELAY_NARRATOR_ENABLED, false);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class NarratableSearchResult {
+        public final NarratableEntry entry;
+        public final int index;
+        public final NarratableEntry.NarrationPriority priority;
+
+        public NarratableSearchResult(NarratableEntry narratableEntry, int i, NarratableEntry.NarrationPriority narrationPriority) {
+            this.entry = narratableEntry;
+            this.index = i;
+            this.priority = narrationPriority;
+        }
     }
 }
 

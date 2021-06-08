@@ -4,18 +4,19 @@ import com.google.common.collect.Iterables;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.properties.Property;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.players.GameProfileCache;
 import net.minecraft.util.StringUtil;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class SkullBlockEntity extends BlockEntity implements TickableBlockEntity {
+public class SkullBlockEntity extends BlockEntity {
+    public static final String TAG_SKULL_OWNER = "SkullOwner";
     @Nullable
     private static GameProfileCache profileCache;
     @Nullable
@@ -25,8 +26,8 @@ public class SkullBlockEntity extends BlockEntity implements TickableBlockEntity
     private int mouthTickCount;
     private boolean isMovingMouth;
 
-    public SkullBlockEntity() {
-        super(BlockEntityType.SKULL);
+    public SkullBlockEntity(BlockPos blockPos, BlockState blockState) {
+        super(BlockEntityType.SKULL, blockPos, blockState);
     }
 
     public static void setProfileCache(GameProfileCache profileCache) {
@@ -50,8 +51,8 @@ public class SkullBlockEntity extends BlockEntity implements TickableBlockEntity
     }
 
     @Override
-    public void load(BlockState blockState, CompoundTag compoundTag) {
-        super.load(blockState, compoundTag);
+    public void load(CompoundTag compoundTag) {
+        super.load(compoundTag);
         if (compoundTag.contains("SkullOwner", 10)) {
             this.setOwner(NbtUtils.readGameProfile(compoundTag.getCompound("SkullOwner")));
         } else if (compoundTag.contains("ExtraType", 8)) {
@@ -62,26 +63,20 @@ public class SkullBlockEntity extends BlockEntity implements TickableBlockEntity
         }
     }
 
-    @Override
-    public void tick() {
-        BlockState blockState = this.getBlockState();
-        if (blockState.is(Blocks.DRAGON_HEAD) || blockState.is(Blocks.DRAGON_WALL_HEAD)) {
-            if (this.level.hasNeighborSignal(this.worldPosition)) {
-                this.isMovingMouth = true;
-                this.mouthTickCount++;
-            } else {
-                this.isMovingMouth = false;
-            }
+    public static void dragonHeadAnimation(Level level, BlockPos blockPos, BlockState blockState, SkullBlockEntity skullBlockEntity) {
+        if (level.hasNeighborSignal(blockPos)) {
+            skullBlockEntity.isMovingMouth = true;
+            skullBlockEntity.mouthTickCount++;
+        } else {
+            skullBlockEntity.isMovingMouth = false;
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getMouthAnimation(float partialTicks) {
-        return this.isMovingMouth ? this.mouthTickCount + partialTicks : this.mouthTickCount;
+    public float getMouthAnimation(float f) {
+        return this.isMovingMouth ? this.mouthTickCount + f : this.mouthTickCount;
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public GameProfile getOwnerProfile() {
         return this.owner;
     }
@@ -103,40 +98,38 @@ public class SkullBlockEntity extends BlockEntity implements TickableBlockEntity
         return this.save(new CompoundTag());
     }
 
-    public void setOwner(@Nullable GameProfile owner) {
-        this.owner = owner;
+    public void setOwner(@Nullable GameProfile playerProfile) {
+        synchronized (this) {
+            this.owner = playerProfile;
+        }
+
         this.updateOwnerProfile();
     }
 
     private void updateOwnerProfile() {
-        this.owner = updateGameprofile(this.owner);
-        this.setChanged();
+        updateGameprofile(this.owner, gameProfile -> {
+            this.owner = gameProfile;
+            this.setChanged();
+        });
     }
 
-    @Nullable
-    public static GameProfile updateGameprofile(@Nullable GameProfile gameProfile) {
-        if (gameProfile != null && !StringUtil.isNullOrEmpty(gameProfile.getName())) {
-            if (gameProfile.isComplete() && gameProfile.getProperties().containsKey("textures")) {
-                return gameProfile;
-            }
-
-            if (profileCache != null && sessionService != null) {
-                GameProfile gameProfile2 = profileCache.get(gameProfile.getName());
-                if (gameProfile2 == null) {
-                    return gameProfile;
-                }
-
-                Property property = Iterables.getFirst(gameProfile2.getProperties().get("textures"), null);
+    public static void updateGameprofile(@Nullable GameProfile gameProfile, Consumer<GameProfile> consumer) {
+        if (gameProfile != null
+            && !StringUtil.isNullOrEmpty(gameProfile.getName())
+            && (!gameProfile.isComplete() || !gameProfile.getProperties().containsKey("textures"))
+            && profileCache != null
+            && sessionService != null) {
+            profileCache.getAsync(gameProfile.getName(), gameProfilex -> {
+                Property property = Iterables.getFirst(gameProfilex.getProperties().get("textures"), null);
                 if (property == null) {
-                    gameProfile2 = sessionService.fillProfileProperties(gameProfile2, true);
+                    gameProfilex = sessionService.fillProfileProperties(gameProfilex, true);
                 }
 
-                return gameProfile2;
-            } else {
-                return gameProfile;
-            }
+                profileCache.add(gameProfilex);
+                consumer.accept(gameProfilex);
+            });
         } else {
-            return gameProfile;
+            consumer.accept(gameProfile);
         }
     }
 }

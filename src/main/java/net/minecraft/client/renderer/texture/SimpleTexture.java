@@ -17,11 +17,11 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class SimpleTexture extends AbstractTexture {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     protected final ResourceLocation location;
 
-    public SimpleTexture(ResourceLocation location) {
-        this.location = location;
+    public SimpleTexture(ResourceLocation resourceLocation) {
+        this.location = resourceLocation;
     }
 
     @Override
@@ -57,7 +57,7 @@ public class SimpleTexture extends AbstractTexture {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class TextureImage implements Closeable {
+    protected static class TextureImage implements Closeable {
         @Nullable
         private final TextureMetadataSection metadata;
         @Nullable
@@ -65,16 +65,16 @@ public class SimpleTexture extends AbstractTexture {
         @Nullable
         private final IOException exception;
 
-        public TextureImage(IOException exception) {
-            this.exception = exception;
+        public TextureImage(IOException iOException) {
+            this.exception = iOException;
             this.metadata = null;
             this.image = null;
         }
 
-        public TextureImage(@Nullable TextureMetadataSection metadata, NativeImage image) {
+        public TextureImage(@Nullable TextureMetadataSection textureMetadataSection, NativeImage nativeImage) {
             this.exception = null;
-            this.metadata = metadata;
-            this.image = image;
+            this.metadata = textureMetadataSection;
+            this.image = nativeImage;
         }
 
         public static SimpleTexture.TextureImage load(ResourceManager resourceManager, ResourceLocation location) {

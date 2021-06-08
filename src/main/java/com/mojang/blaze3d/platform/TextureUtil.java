@@ -1,16 +1,18 @@
 package com.mojang.blaze3d.platform;
 
+import com.mojang.blaze3d.DontObfuscate;
 import com.mojang.blaze3d.systems.RenderSystem;
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.nio.channels.Channels;
 import java.nio.channels.FileChannel;
 import java.nio.channels.ReadableByteChannel;
 import java.util.concurrent.ThreadLocalRandom;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -20,8 +22,11 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
+@DontObfuscate
 public class TextureUtil {
     private static final Logger LOGGER = LogManager.getLogger();
+    public static final int MIN_MIPMAP_LEVEL = 0;
+    private static final int DEFAULT_IMAGE_BUFFER_SIZE = 8192;
 
     public static int generateTextureId() {
         RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
@@ -75,8 +80,7 @@ public class TextureUtil {
 
     public static ByteBuffer readResource(InputStream inputStream) throws IOException {
         ByteBuffer byteBuffer;
-        if (inputStream instanceof FileInputStream) {
-            FileInputStream fileInputStream = (FileInputStream)inputStream;
+        if (inputStream instanceof FileInputStream fileInputStream) {
             FileChannel fileChannel = fileInputStream.getChannel();
             byteBuffer = MemoryUtil.memAlloc((int)fileChannel.size() + 1);
 
@@ -96,6 +100,7 @@ public class TextureUtil {
         return byteBuffer;
     }
 
+    @Nullable
     public static String readResourceAsString(InputStream inputStream) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThread);
         ByteBuffer byteBuffer = null;
@@ -103,7 +108,7 @@ public class TextureUtil {
         try {
             byteBuffer = readResource(inputStream);
             int i = byteBuffer.position();
-            ((Buffer)byteBuffer).rewind();
+            byteBuffer.rewind();
             return MemoryUtil.memASCII(byteBuffer, i);
         } catch (IOException var7) {
         } finally {
@@ -115,6 +120,25 @@ public class TextureUtil {
         return null;
     }
 
+    public static void writeAsPNG(String textureName, int textureId, int i, int j, int k) {
+        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        bind(textureId);
+
+        for (int l = 0; l <= i; l++) {
+            String string = textureName + "_" + l + ".png";
+            int m = j >> l;
+            int n = k >> l;
+
+            try (NativeImage nativeImage = new NativeImage(m, n, false)) {
+                nativeImage.downloadTexture(l, false);
+                nativeImage.writeToFile(string);
+                LOGGER.debug("Exported png to: {}", new File(string).getAbsolutePath());
+            } catch (IOException iOException) {
+                LOGGER.debug("Unable to write: ", iOException);
+            }
+        }
+    }
+
     public static void initTexture(IntBuffer buffer, int width, int height) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThread);
         GL11.glPixelStorei(3312, 0);
@@ -124,8 +148,6 @@ public class TextureUtil {
         GL11.glPixelStorei(3316, 0);
         GL11.glPixelStorei(3317, 4);
         GL11.glTexImage2D(3553, 0, 6408, width, height, 0, 32993, 33639, buffer);
-        GL11.glTexParameteri(3553, 10242, 10497);
-        GL11.glTexParameteri(3553, 10243, 10497);
         GL11.glTexParameteri(3553, 10240, 9728);
         GL11.glTexParameteri(3553, 10241, 9729);
     }

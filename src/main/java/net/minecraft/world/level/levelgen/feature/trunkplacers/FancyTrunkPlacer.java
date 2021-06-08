@@ -6,19 +6,23 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Objects;
 import java.util.Random;
-import java.util.Set;
+import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.LevelSimulatedRW;
+import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.TreeFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class FancyTrunkPlacer extends TrunkPlacer {
     public static final Codec<FancyTrunkPlacer> CODEC = RecordCodecBuilder.create(instance -> trunkPlacerParts(instance).apply(instance, FancyTrunkPlacer::new));
+    private static final double TRUNK_HEIGHT_SCALE = 0.618;
+    private static final double CLUSTER_DENSITY_MAGIC = 1.382;
+    private static final double BRANCH_SLOPE = 0.381;
+    private static final double BRANCH_LENGTH_MAGIC = 0.328;
 
     public FancyTrunkPlacer(int i, int j, int k) {
         super(i, j, k);
@@ -31,59 +35,50 @@ public class FancyTrunkPlacer extends TrunkPlacer {
 
     @Override
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        LevelSimulatedRW levelSimulatedRW,
-        Random random,
-        int i,
-        BlockPos blockPos,
-        Set<BlockPos> set,
-        BoundingBox boundingBox,
-        TreeConfiguration treeConfiguration
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, Random random, int freeTreeHeight, BlockPos pos, TreeConfiguration config
     ) {
-        int j = 5;
-        int k = i + 2;
-        int l = Mth.floor(k * 0.618);
-        if (!treeConfiguration.fromSapling) {
-            setDirtAt(levelSimulatedRW, blockPos.below());
-        }
-
+        int i = 5;
+        int j = freeTreeHeight + 2;
+        int k = Mth.floor(j * 0.618);
+        setDirtAt(level, biConsumer, random, pos.below(), config);
         double d = 1.0;
-        int m = Math.min(1, Mth.floor(1.382 + Math.pow(1.0 * k / 13.0, 2.0)));
-        int n = blockPos.getY() + l;
-        int o = k - 5;
+        int l = Math.min(1, Mth.floor(1.382 + Math.pow(1.0 * j / 13.0, 2.0)));
+        int m = pos.getY() + k;
+        int n = j - 5;
         List<FancyTrunkPlacer.FoliageCoords> list = Lists.newArrayList();
-        list.add(new FancyTrunkPlacer.FoliageCoords(blockPos.above(o), n));
+        list.add(new FancyTrunkPlacer.FoliageCoords(pos.above(n), m));
 
-        for (; o >= 0; o--) {
-            float f = this.treeShape(k, o);
+        for (; n >= 0; n--) {
+            float f = treeShape(j, n);
             if (!(f < 0.0F)) {
-                for (int p = 0; p < m; p++) {
+                for (int o = 0; o < l; o++) {
                     double e = 1.0;
                     double g = 1.0 * f * (random.nextFloat() + 0.328);
                     double h = random.nextFloat() * 2.0F * Math.PI;
-                    double q = g * Math.sin(h) + 0.5;
-                    double r = g * Math.cos(h) + 0.5;
-                    BlockPos blockPos2 = blockPos.offset(q, o - 1, r);
-                    BlockPos blockPos3 = blockPos2.above(5);
-                    if (this.makeLimb(levelSimulatedRW, random, blockPos2, blockPos3, false, set, boundingBox, treeConfiguration)) {
-                        int s = blockPos.getX() - blockPos2.getX();
-                        int t = blockPos.getZ() - blockPos2.getZ();
-                        double u = blockPos2.getY() - Math.sqrt(s * s + t * t) * 0.381;
-                        int v = u > n ? n : (int)u;
-                        BlockPos blockPos4 = new BlockPos(blockPos.getX(), v, blockPos.getZ());
-                        if (this.makeLimb(levelSimulatedRW, random, blockPos4, blockPos2, false, set, boundingBox, treeConfiguration)) {
-                            list.add(new FancyTrunkPlacer.FoliageCoords(blockPos2, blockPos4.getY()));
+                    double p = g * Math.sin(h) + 0.5;
+                    double q = g * Math.cos(h) + 0.5;
+                    BlockPos blockPos = pos.offset(p, n - 1, q);
+                    BlockPos blockPos2 = blockPos.above(5);
+                    if (this.makeLimb(level, biConsumer, random, blockPos, blockPos2, false, config)) {
+                        int r = pos.getX() - blockPos.getX();
+                        int s = pos.getZ() - blockPos.getZ();
+                        double t = blockPos.getY() - Math.sqrt(r * r + s * s) * 0.381;
+                        int u = t > m ? m : (int)t;
+                        BlockPos blockPos3 = new BlockPos(pos.getX(), u, pos.getZ());
+                        if (this.makeLimb(level, biConsumer, random, blockPos3, blockPos, false, config)) {
+                            list.add(new FancyTrunkPlacer.FoliageCoords(blockPos, blockPos3.getY()));
                         }
                     }
                 }
             }
         }
 
-        this.makeLimb(levelSimulatedRW, random, blockPos, blockPos.above(l), true, set, boundingBox, treeConfiguration);
-        this.makeBranches(levelSimulatedRW, random, k, blockPos, list, set, boundingBox, treeConfiguration);
+        this.makeLimb(level, biConsumer, random, pos, pos.above(k), true, config);
+        this.makeBranches(level, biConsumer, random, j, pos, list, config);
         List<FoliagePlacer.FoliageAttachment> list2 = Lists.newArrayList();
 
         for (FancyTrunkPlacer.FoliageCoords foliageCoords : list) {
-            if (this.trimBranches(k, foliageCoords.getBranchBase() - blockPos.getY())) {
+            if (this.trimBranches(j, foliageCoords.getBranchBase() - pos.getY())) {
                 list2.add(foliageCoords.attachment);
             }
         }
@@ -92,36 +87,36 @@ public class FancyTrunkPlacer extends TrunkPlacer {
     }
 
     private boolean makeLimb(
-        LevelSimulatedRW levelSimulatedRW,
+        LevelSimulatedReader level,
+        BiConsumer<BlockPos, BlockState> biConsumer,
         Random random,
-        BlockPos blockPos,
-        BlockPos blockPos2,
+        BlockPos basePos,
+        BlockPos offsetPos,
         boolean bl,
-        Set<BlockPos> set,
-        BoundingBox boundingBox,
-        TreeConfiguration treeConfiguration
+        TreeConfiguration config
     ) {
-        if (!bl && Objects.equals(blockPos, blockPos2)) {
+        if (!bl && Objects.equals(basePos, offsetPos)) {
             return true;
         }
 
-        BlockPos blockPos3 = blockPos2.offset(-blockPos.getX(), -blockPos.getY(), -blockPos.getZ());
-        int i = this.getSteps(blockPos3);
-        float f = (float)blockPos3.getX() / i;
-        float g = (float)blockPos3.getY() / i;
-        float h = (float)blockPos3.getZ() / i;
+        BlockPos blockPos = offsetPos.offset(-basePos.getX(), -basePos.getY(), -basePos.getZ());
+        int i = this.getSteps(blockPos);
+        float f = (float)blockPos.getX() / i;
+        float g = (float)blockPos.getY() / i;
+        float h = (float)blockPos.getZ() / i;
 
         for (int j = 0; j <= i; j++) {
-            BlockPos blockPos4 = blockPos.offset(0.5F + j * f, 0.5F + j * g, 0.5F + j * h);
+            BlockPos blockPos2 = basePos.offset(0.5F + j * f, 0.5F + j * g, 0.5F + j * h);
             if (bl) {
-                setBlock(
-                    levelSimulatedRW,
-                    blockPos4,
-                    treeConfiguration.trunkProvider.getState(random, blockPos4).setValue(RotatedPillarBlock.AXIS, this.getLogAxis(blockPos, blockPos4)),
-                    boundingBox
+                TrunkPlacer.placeLog(
+                    level,
+                    biConsumer,
+                    random,
+                    blockPos2,
+                    config,
+                    blockState -> blockState.setValue(RotatedPillarBlock.AXIS, this.getLogAxis(basePos, blockPos2))
                 );
-                set.add(blockPos4.immutable());
-            } else if (!TreeFeature.isFree(levelSimulatedRW, blockPos4)) {
+            } else if (!TreeFeature.isFree(level, blockPos2)) {
                 return false;
             }
         }
@@ -157,25 +152,24 @@ public class FancyTrunkPlacer extends TrunkPlacer {
     }
 
     private void makeBranches(
-        LevelSimulatedRW levelSimulatedRW,
+        LevelSimulatedReader level,
+        BiConsumer<BlockPos, BlockState> biConsumer,
         Random random,
         int i,
-        BlockPos blockPos,
-        List<FancyTrunkPlacer.FoliageCoords> list,
-        Set<BlockPos> set,
-        BoundingBox boundingBox,
-        TreeConfiguration treeConfiguration
+        BlockPos pos,
+        List<FancyTrunkPlacer.FoliageCoords> foliageCoords,
+        TreeConfiguration config
     ) {
-        for (FancyTrunkPlacer.FoliageCoords foliageCoords : list) {
-            int j = foliageCoords.getBranchBase();
-            BlockPos blockPos2 = new BlockPos(blockPos.getX(), j, blockPos.getZ());
-            if (!blockPos2.equals(foliageCoords.attachment.foliagePos()) && this.trimBranches(i, j - blockPos.getY())) {
-                this.makeLimb(levelSimulatedRW, random, blockPos2, foliageCoords.attachment.foliagePos(), true, set, boundingBox, treeConfiguration);
+        for (FancyTrunkPlacer.FoliageCoords foliageCoords2 : foliageCoords) {
+            int j = foliageCoords2.getBranchBase();
+            BlockPos blockPos = new BlockPos(pos.getX(), j, pos.getZ());
+            if (!blockPos.equals(foliageCoords2.attachment.pos()) && this.trimBranches(i, j - pos.getY())) {
+                this.makeLimb(level, biConsumer, random, blockPos, foliageCoords2.attachment.pos(), true, config);
             }
         }
     }
 
-    private float treeShape(int i, int j) {
+    private static float treeShape(int i, int j) {
         if (j < i * 0.3F) {
             return -1.0F;
         }
@@ -193,7 +187,7 @@ public class FancyTrunkPlacer extends TrunkPlacer {
     }
 
     static class FoliageCoords {
-        private final FoliagePlacer.FoliageAttachment attachment;
+        final FoliagePlacer.FoliageAttachment attachment;
         private final int branchBase;
 
         public FoliageCoords(BlockPos pos, int branchBase) {

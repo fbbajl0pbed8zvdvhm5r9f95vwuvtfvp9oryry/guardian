@@ -20,6 +20,10 @@ public interface Condition extends Supplier<JsonElement> {
         return new Condition.TerminalCondition();
     }
 
+    static Condition and(Condition... conditions) {
+        return new Condition.CompositeCondition(Condition.Operation.AND, Arrays.asList(conditions));
+    }
+
     static Condition or(Condition... conditions) {
         return new Condition.CompositeCondition(Condition.Operation.OR, Arrays.asList(conditions));
     }
@@ -28,7 +32,7 @@ public interface Condition extends Supplier<JsonElement> {
         private final Condition.Operation operation;
         private final List<Condition> subconditions;
 
-        private CompositeCondition(Condition.Operation operation, List<Condition> subconditions) {
+        CompositeCondition(Condition.Operation operation, List<Condition> subconditions) {
             this.operation = operation;
             this.subconditions = subconditions;
         }
@@ -51,7 +55,7 @@ public interface Condition extends Supplier<JsonElement> {
         AND("AND"),
         OR("OR");
 
-        private final String id;
+        final String id;
 
         Operation(String id) {
             this.id = id;
@@ -84,6 +88,17 @@ public interface Condition extends Supplier<JsonElement> {
         @SafeVarargs
         public final <T extends Comparable<T>> Condition.TerminalCondition term(Property<T> property, T firstValue, T... additionalValues) {
             this.putValue(property, getTerm(property, firstValue, additionalValues));
+            return this;
+        }
+
+        public final <T extends Comparable<T>> Condition.TerminalCondition negatedTerm(Property<T> property, T value) {
+            this.putValue(property, "!" + property.getName(value));
+            return this;
+        }
+
+        @SafeVarargs
+        public final <T extends Comparable<T>> Condition.TerminalCondition negatedTerm(Property<T> property, T firstValue, T... additionalValues) {
+            this.putValue(property, "!" + getTerm(property, firstValue, additionalValues));
             return this;
         }
 

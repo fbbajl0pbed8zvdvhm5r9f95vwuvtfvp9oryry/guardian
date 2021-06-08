@@ -14,9 +14,11 @@ import net.minecraft.server.packs.resources.ResourceManager;
 
 @Environment(EnvType.CLIENT)
 public class FontTexture extends AbstractTexture {
+    private static final int SIZE = 256;
     private final ResourceLocation name;
     private final RenderType normalType;
     private final RenderType seeThroughType;
+    private final RenderType polygonOffsetType;
     private final boolean colored;
     private final FontTexture.Node root;
 
@@ -24,9 +26,10 @@ public class FontTexture extends AbstractTexture {
         this.name = resourceLocation;
         this.colored = bl;
         this.root = new FontTexture.Node(0, 0, 256, 256);
-        TextureUtil.prepareImage(bl ? NativeImage.InternalGlFormat.RGBA : NativeImage.InternalGlFormat.INTENSITY, this.getId(), 256, 256);
-        this.normalType = RenderType.text(resourceLocation);
-        this.seeThroughType = RenderType.textSeeThrough(resourceLocation);
+        TextureUtil.prepareImage(bl ? NativeImage.InternalGlFormat.RGBA : NativeImage.InternalGlFormat.RED, this.getId(), 256, 256);
+        this.normalType = bl ? RenderType.text(resourceLocation) : RenderType.textIntensity(resourceLocation);
+        this.seeThroughType = bl ? RenderType.textSeeThrough(resourceLocation) : RenderType.textIntensitySeeThrough(resourceLocation);
+        this.polygonOffsetType = bl ? RenderType.textPolygonOffset(resourceLocation) : RenderType.textIntensityPolygonOffset(resourceLocation);
     }
 
     @Override
@@ -53,6 +56,7 @@ public class FontTexture extends AbstractTexture {
                 return new BakedGlyph(
                     this.normalType,
                     this.seeThroughType,
+                    this.polygonOffsetType,
                     (node.x + 0.01F) / 256.0F,
                     (node.x - 0.01F + glyphInfo.getPixelWidth()) / 256.0F,
                     (node.y + 0.01F) / 256.0F,
@@ -74,15 +78,15 @@ public class FontTexture extends AbstractTexture {
 
     @Environment(EnvType.CLIENT)
     static class Node {
-        private final int x;
-        private final int y;
+        final int x;
+        final int y;
         private final int width;
         private final int height;
         private FontTexture.Node left;
         private FontTexture.Node right;
         private boolean occupied;
 
-        private Node(int i, int j, int k, int l) {
+        Node(int i, int j, int k, int l) {
             this.x = i;
             this.y = j;
             this.width = k;

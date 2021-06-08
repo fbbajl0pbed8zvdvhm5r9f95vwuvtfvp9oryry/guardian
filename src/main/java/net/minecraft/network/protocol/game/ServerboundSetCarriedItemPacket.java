@@ -1,32 +1,24 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
 public class ServerboundSetCarriedItemPacket implements Packet<ServerGamePacketListener> {
-    private int slot;
+    private final int slot;
 
-    public ServerboundSetCarriedItemPacket() {
-    }
-
-    @Environment(EnvType.CLIENT)
     public ServerboundSetCarriedItemPacket(int slot) {
         this.slot = slot;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.slot = friendlyByteBuf.readShort();
+    public ServerboundSetCarriedItemPacket(FriendlyByteBuf buffer) {
+        this.slot = buffer.readShort();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeShort(this.slot);
     }
 

@@ -12,6 +12,7 @@ import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -23,9 +24,9 @@ import net.minecraft.util.FormattedCharSequence;
 
 @Environment(EnvType.CLIENT)
 public class TransferableSelectionList extends ObjectSelectionList<TransferableSelectionList.PackEntry> {
-    private static final ResourceLocation ICON_OVERLAY_LOCATION = new ResourceLocation("textures/gui/resource_packs.png");
-    private static final Component INCOMPATIBLE_TITLE = new TranslatableComponent("pack.incompatible");
-    private static final Component INCOMPATIBLE_CONFIRM_TITLE = new TranslatableComponent("pack.incompatible.confirm.title");
+    static final ResourceLocation ICON_OVERLAY_LOCATION = new ResourceLocation("textures/gui/resource_packs.png");
+    static final Component INCOMPATIBLE_TITLE = new TranslatableComponent("pack.incompatible");
+    static final Component INCOMPATIBLE_CONFIRM_TITLE = new TranslatableComponent("pack.incompatible.confirm.title");
     private final Component title;
 
     public TransferableSelectionList(Minecraft minecraft, int i, int j, Component component) {
@@ -53,7 +54,16 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
 
     @Environment(EnvType.CLIENT)
     public static class PackEntry extends ObjectSelectionList.Entry<TransferableSelectionList.PackEntry> {
-        private TransferableSelectionList parent;
+        private static final int ICON_OVERLAY_X_MOVE_RIGHT = 0;
+        private static final int ICON_OVERLAY_X_MOVE_LEFT = 32;
+        private static final int ICON_OVERLAY_X_MOVE_DOWN = 64;
+        private static final int ICON_OVERLAY_X_MOVE_UP = 96;
+        private static final int ICON_OVERLAY_Y_UNSELECTED = 0;
+        private static final int ICON_OVERLAY_Y_SELECTED = 32;
+        private static final int MAX_DESCRIPTION_WIDTH_PIXELS = 157;
+        private static final int MAX_NAME_WIDTH_PIXELS = 157;
+        private static final String TOO_LONG_NAME_SUFFIX = "...";
+        private final TransferableSelectionList parent;
         protected final Minecraft minecraft;
         protected final Screen screen;
         private final PackSelectionModel.Entry pack;
@@ -90,24 +100,31 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
         }
 
         @Override
+        public Component getNarration() {
+            return new TranslatableComponent("narrator.select", this.pack.getTitle());
+        }
+
+        @Override
         public void render(
             PoseStack matrixStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTicks
         ) {
             PackCompatibility packCompatibility = this.pack.getCompatibility();
             if (!packCompatibility.isCompatible()) {
-                RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 GuiComponent.fill(matrixStack, left - 1, top - 1, left + width - 9, top + height + 1, -8978432);
             }
 
-            this.minecraft.getTextureManager().bind(this.pack.getIconTexture());
-            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShader(GameRenderer::getPositionTexShader);
+            RenderSystem.setShaderTexture(0, this.pack.getIconTexture());
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             GuiComponent.blit(matrixStack, left, top, 0.0F, 0.0F, 32, 32, 32, 32);
             FormattedCharSequence formattedCharSequence = this.nameDisplayCache;
             MultiLineLabel multiLineLabel = this.descriptionDisplayCache;
             if (this.showHoverOverlay() && (this.minecraft.options.touchscreen || isMouseOver)) {
-                this.minecraft.getTextureManager().bind(TransferableSelectionList.ICON_OVERLAY_LOCATION);
+                RenderSystem.setShaderTexture(0, TransferableSelectionList.ICON_OVERLAY_LOCATION);
                 GuiComponent.fill(matrixStack, left, top, left + 32, top + 32, -1601138544);
-                RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+                RenderSystem.setShader(GameRenderer::getPositionTexShader);
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 int i = mouseX - left;
                 int j = mouseY - top;
                 if (!this.pack.getCompatibility().isCompatible()) {

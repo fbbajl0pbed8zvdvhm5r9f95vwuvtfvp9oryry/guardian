@@ -14,9 +14,8 @@ import com.mojang.realmsclient.util.TextRenderingUtils;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -30,7 +29,6 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.realms.NarrationHelper;
 import net.minecraft.realms.RealmsObjectSelectionList;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
@@ -39,40 +37,43 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
-    private static final Logger LOGGER = LogManager.getLogger();
-    private static final ResourceLocation LINK_ICON = new ResourceLocation("realms", "textures/gui/realms/link_icons.png");
-    private static final ResourceLocation TRAILER_ICON = new ResourceLocation("realms", "textures/gui/realms/trailer_icons.png");
-    private static final ResourceLocation SLOT_FRAME_LOCATION = new ResourceLocation("realms", "textures/gui/realms/slot_frame.png");
-    private static final Component PUBLISHER_LINK_TOOLTIP = new TranslatableComponent("mco.template.info.tooltip");
-    private static final Component TRAILER_LINK_TOOLTIP = new TranslatableComponent("mco.template.trailer.tooltip");
-    private final RealmsScreenWithCallback lastScreen;
-    private RealmsSelectWorldTemplateScreen.WorldTemplateObjectSelectionList worldTemplateObjectSelectionList;
-    private int selectedTemplate = -1;
-    private Component title;
+    static final Logger LOGGER = LogManager.getLogger();
+    static final ResourceLocation LINK_ICON = new ResourceLocation("realms", "textures/gui/realms/link_icons.png");
+    static final ResourceLocation TRAILER_ICON = new ResourceLocation("realms", "textures/gui/realms/trailer_icons.png");
+    static final ResourceLocation SLOT_FRAME_LOCATION = new ResourceLocation("realms", "textures/gui/realms/slot_frame.png");
+    static final Component PUBLISHER_LINK_TOOLTIP = new TranslatableComponent("mco.template.info.tooltip");
+    static final Component TRAILER_LINK_TOOLTIP = new TranslatableComponent("mco.template.trailer.tooltip");
+    private final Consumer<WorldTemplate> callback;
+    RealmsSelectWorldTemplateScreen.WorldTemplateObjectSelectionList worldTemplateObjectSelectionList;
+    int selectedTemplate = -1;
     private Button selectButton;
     private Button trailerButton;
     private Button publisherButton;
     @Nullable
-    private Component toolTip;
-    private String currentLink;
+    Component toolTip;
+    String currentLink;
     private final RealmsServer.WorldType worldType;
-    private int clicks;
+    int clicks;
     @Nullable
     private Component[] warning;
     private String warningURL;
-    private boolean displayWarning;
+    boolean displayWarning;
     private boolean hoverWarning;
     @Nullable
-    private List<TextRenderingUtils.Line> noTemplatesMessage;
+    List<TextRenderingUtils.Line> noTemplatesMessage;
 
-    public RealmsSelectWorldTemplateScreen(RealmsScreenWithCallback realmsScreenWithCallback, RealmsServer.WorldType worldType) {
-        this(realmsScreenWithCallback, worldType, null);
+    public RealmsSelectWorldTemplateScreen(Component component, Consumer<WorldTemplate> consumer, RealmsServer.WorldType worldType) {
+        this(component, consumer, worldType, null);
     }
 
     public RealmsSelectWorldTemplateScreen(
-        RealmsScreenWithCallback realmsScreenWithCallback, RealmsServer.WorldType worldType, @Nullable WorldTemplatePaginatedList worldTemplatePaginatedList
+        Component component,
+        Consumer<WorldTemplate> consumer,
+        RealmsServer.WorldType worldType,
+        @Nullable WorldTemplatePaginatedList worldTemplatePaginatedList
     ) {
-        this.lastScreen = realmsScreenWithCallback;
+        super(component);
+        this.callback = consumer;
         this.worldType = worldType;
         if (worldTemplatePaginatedList == null) {
             this.worldTemplateObjectSelectionList = new RealmsSelectWorldTemplateScreen.WorldTemplateObjectSelectionList();
@@ -83,12 +84,6 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             );
             this.fetchTemplatesAsync(worldTemplatePaginatedList);
         }
-
-        this.title = new TranslatableComponent("mco.template.title");
-    }
-
-    public void setTitle(Component component) {
-        this.title = component;
     }
 
     public void setWarning(Component... components) {
@@ -112,18 +107,18 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         this.worldTemplateObjectSelectionList = new RealmsSelectWorldTemplateScreen.WorldTemplateObjectSelectionList(
             this.worldTemplateObjectSelectionList.getTemplates()
         );
-        this.trailerButton = this.addButton(
+        this.trailerButton = this.addRenderableWidget(
             new Button(this.width / 2 - 206, this.height - 32, 100, 20, new TranslatableComponent("mco.template.button.trailer"), buttonx -> this.onTrailer())
         );
-        this.selectButton = this.addButton(
+        this.selectButton = this.addRenderableWidget(
             new Button(
                 this.width / 2 - 100, this.height - 32, 100, 20, new TranslatableComponent("mco.template.button.select"), buttonx -> this.selectTemplate()
             )
         );
         Component component = this.worldType == RealmsServer.WorldType.MINIGAME ? CommonComponents.GUI_CANCEL : CommonComponents.GUI_BACK;
-        Button button = new Button(this.width / 2 + 6, this.height - 32, 100, 20, component, buttonx -> this.backButtonClicked());
-        this.addButton(button);
-        this.publisherButton = this.addButton(
+        Button button = new Button(this.width / 2 + 6, this.height - 32, 100, 20, component, buttonx -> this.onClose());
+        this.addRenderableWidget(button);
+        this.publisherButton = this.addRenderableWidget(
             new Button(this.width / 2 + 112, this.height - 32, 100, 20, new TranslatableComponent("mco.template.button.publisher"), buttonx -> this.onPublish())
         );
         this.selectButton.active = false;
@@ -131,15 +126,23 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         this.publisherButton.visible = false;
         this.addWidget(this.worldTemplateObjectSelectionList);
         this.magicalSpecialHackyFocus(this.worldTemplateObjectSelectionList);
-        Stream<Component> stream = Stream.of(this.title);
-        if (this.warning != null) {
-            stream = Stream.concat(Stream.of(this.warning), stream);
-        }
-
-        NarrationHelper.now(stream.filter(Objects::nonNull).map(Component::getString).collect(Collectors.toList()));
     }
 
-    private void updateButtonStates() {
+    @Override
+    public Component getNarrationMessage() {
+        List<Component> list = Lists.newArrayListWithCapacity(2);
+        if (this.title != null) {
+            list.add(this.title);
+        }
+
+        if (this.warning != null) {
+            list.addAll(Arrays.asList(this.warning));
+        }
+
+        return CommonComponents.joinLines(list);
+    }
+
+    void updateButtonStates() {
         this.publisherButton.visible = this.shouldPublisherBeVisible();
         this.trailerButton.visible = this.shouldTrailerBeVisible();
         this.selectButton.active = this.shouldSelectButtonBeActive();
@@ -171,23 +174,13 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 256) {
-            this.backButtonClicked();
-            return true;
-        } else {
-            return super.keyPressed(keyCode, scanCode, modifiers);
-        }
+    public void onClose() {
+        this.callback.accept(null);
     }
 
-    private void backButtonClicked() {
-        this.lastScreen.callback(null);
-        this.minecraft.setScreen(this.lastScreen);
-    }
-
-    private void selectTemplate() {
+    void selectTemplate() {
         if (this.hasValidTemplate()) {
-            this.lastScreen.callback(this.getSelectedTemplate());
+            this.callback.accept(this.getSelectedTemplate());
         }
     }
 
@@ -266,7 +259,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             .start();
     }
 
-    private Either<WorldTemplatePaginatedList, String> fetchTemplates(WorldTemplatePaginatedList worldTemplatePaginatedList, RealmsClient realmsClient) {
+    Either<WorldTemplatePaginatedList, String> fetchTemplates(WorldTemplatePaginatedList worldTemplatePaginatedList, RealmsClient realmsClient) {
         try {
             return Either.left(realmsClient.fetchWorldTemplates(worldTemplatePaginatedList.page + 1, worldTemplatePaginatedList.size, this.worldType));
         } catch (RealmsServiceException realmsServiceException) {
@@ -350,7 +343,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
 
     @Environment(EnvType.CLIENT)
     class Entry extends ObjectSelectionList.Entry<RealmsSelectWorldTemplateScreen.Entry> {
-        private final WorldTemplate template;
+        final WorldTemplate template;
 
         public Entry(WorldTemplate worldTemplate) {
             this.template = worldTemplate;
@@ -378,10 +371,10 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
 
         private void drawImage(PoseStack poseStack, int i, int j, int k, int l, WorldTemplate worldTemplate) {
             RealmsTextureManager.bindWorldTemplate(worldTemplate.id, worldTemplate.image);
-            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             GuiComponent.blit(poseStack, i + 1, j + 1, 0.0F, 0.0F, 38, 38, 38, 38);
-            RealmsSelectWorldTemplateScreen.this.minecraft.getTextureManager().bind(RealmsSelectWorldTemplateScreen.SLOT_FRAME_LOCATION);
-            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShaderTexture(0, RealmsSelectWorldTemplateScreen.SLOT_FRAME_LOCATION);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             GuiComponent.blit(poseStack, i, j, 0.0F, 0.0F, 40, 40, 40, 40);
         }
 
@@ -407,24 +400,18 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             }
 
             if (!bl3) {
-                RealmsSelectWorldTemplateScreen.this.minecraft.getTextureManager().bind(RealmsSelectWorldTemplateScreen.LINK_ICON);
-                RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-                RenderSystem.pushMatrix();
-                RenderSystem.scalef(1.0F, 1.0F, 1.0F);
+                RenderSystem.setShaderTexture(0, RealmsSelectWorldTemplateScreen.LINK_ICON);
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 float f = bl ? 15.0F : 0.0F;
                 GuiComponent.blit(poseStack, i + m, j, f, 0.0F, 15, 15, 30, 15);
-                RenderSystem.popMatrix();
             }
 
             if (!"".equals(string2)) {
-                RealmsSelectWorldTemplateScreen.this.minecraft.getTextureManager().bind(RealmsSelectWorldTemplateScreen.TRAILER_ICON);
-                RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-                RenderSystem.pushMatrix();
-                RenderSystem.scalef(1.0F, 1.0F, 1.0F);
+                RenderSystem.setShaderTexture(0, RealmsSelectWorldTemplateScreen.TRAILER_ICON);
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 int n = i + m + (bl3 ? 0 : 17);
                 float g = bl2 ? 15.0F : 0.0F;
                 GuiComponent.blit(poseStack, n, j, g, 0.0F, 15, 15, 30, 15);
-                RenderSystem.popMatrix();
             }
 
             if (bl) {
@@ -434,6 +421,17 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
                 RealmsSelectWorldTemplateScreen.this.toolTip = RealmsSelectWorldTemplateScreen.TRAILER_LINK_TOOLTIP;
                 RealmsSelectWorldTemplateScreen.this.currentLink = string2;
             }
+        }
+
+        @Override
+        public Component getNarration() {
+            Component component = CommonComponents.joinLines(
+                new TextComponent(this.template.name),
+                new TranslatableComponent("mco.template.select.narrate.authors", this.template.author),
+                new TextComponent(this.template.recommendedPlayers),
+                new TranslatableComponent("mco.template.select.narrate.version", this.template.version)
+            );
+            return new TranslatableComponent("narrator.select", component);
         }
     }
 
@@ -475,7 +473,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
                         return super.mouseClicked(mouseX, mouseY, button);
                     }
 
-                    RealmsSelectWorldTemplateScreen.this.clicks = RealmsSelectWorldTemplateScreen.this.clicks + 7;
+                    RealmsSelectWorldTemplateScreen.this.clicks += 7;
                     if (RealmsSelectWorldTemplateScreen.this.clicks >= 10) {
                         RealmsSelectWorldTemplateScreen.this.selectTemplate();
                     }
@@ -485,21 +483,6 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             }
 
             return super.mouseClicked(mouseX, mouseY, button);
-        }
-
-        @Override
-        public void selectItem(int index) {
-            this.setSelectedItem(index);
-            if (index != -1) {
-                WorldTemplate worldTemplate = RealmsSelectWorldTemplateScreen.this.worldTemplateObjectSelectionList.get(index);
-                String string = I18n.get(
-                    "narrator.select.list.position", index + 1, RealmsSelectWorldTemplateScreen.this.worldTemplateObjectSelectionList.getItemCount()
-                );
-                String string2 = I18n.get("mco.template.select.narrate.version", worldTemplate.version);
-                String string3 = I18n.get("mco.template.select.narrate.authors", worldTemplate.author);
-                String string4 = NarrationHelper.join(Arrays.asList(worldTemplate.name, string3, worldTemplate.recommendedPlayers, string2, string));
-                NarrationHelper.now(I18n.get("narrator.select", string4));
-            }
         }
 
         public void setSelected(@Nullable RealmsSelectWorldTemplateScreen.Entry entry) {

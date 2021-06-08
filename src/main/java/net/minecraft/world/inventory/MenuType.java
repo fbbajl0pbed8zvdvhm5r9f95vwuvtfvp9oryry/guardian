@@ -1,7 +1,5 @@
 package net.minecraft.world.inventory;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.Registry;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -22,7 +20,7 @@ public class MenuType<T extends AbstractContainerMenu> {
     public static final MenuType<FurnaceMenu> FURNACE = register("furnace", FurnaceMenu::new);
     public static final MenuType<GrindstoneMenu> GRINDSTONE = register("grindstone", GrindstoneMenu::new);
     public static final MenuType<HopperMenu> HOPPER = register("hopper", HopperMenu::new);
-    public static final MenuType<LecternMenu> LECTERN = register("lectern", (containerId, playerInventory) -> new LecternMenu(containerId));
+    public static final MenuType<LecternMenu> LECTERN = register("lectern", (i, inventory) -> new LecternMenu(i));
     public static final MenuType<LoomMenu> LOOM = register("loom", LoomMenu::new);
     public static final MenuType<MerchantMenu> MERCHANT = register("merchant", MerchantMenu::new);
     public static final MenuType<ShulkerBoxMenu> SHULKER_BOX = register("shulker_box", ShulkerBoxMenu::new);
@@ -36,18 +34,16 @@ public class MenuType<T extends AbstractContainerMenu> {
         return Registry.register(Registry.MENU, key, new MenuType<>(factory));
     }
 
-    private MenuType(MenuType.MenuSupplier<T> constructor) {
-        this.constructor = constructor;
+    private MenuType(MenuType.MenuSupplier<T> menuSupplier) {
+        this.constructor = menuSupplier;
     }
 
-    @Environment(EnvType.CLIENT)
     public T create(int windowId, Inventory player) {
         return this.constructor.create(windowId, player);
     }
 
     interface MenuSupplier<T extends AbstractContainerMenu> {
-        @Environment(EnvType.CLIENT)
-        T create(int containerId, Inventory playerInventory);
+        T create(int i, Inventory inventory);
     }
 }
 

@@ -9,6 +9,6 @@ public interface ArgumentSerializer<T extends ArgumentType<?>> {
 
     T deserializeFromNetwork(FriendlyByteBuf buffer);
 
-    void serializeToJson(T argument, JsonObject json);
+    void serializeToJson(T argumentType, JsonObject jsonObject);
 }
 

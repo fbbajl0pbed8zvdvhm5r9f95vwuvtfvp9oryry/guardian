@@ -4,6 +4,6 @@ public interface ContainerListener {
     /**
      * Called by InventoryBasic.onInventoryChanged() on a array that is never filled.
      */
-    void containerChanged(Container container);
+    void containerChanged(Container invBasic);
 }
 

@@ -1,40 +1,42 @@
 package com.mojang.blaze3d.pipeline;
 
-import com.mojang.blaze3d.platform.GlConst;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.math.Matrix4f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ShaderInstance;
 
 @Environment(EnvType.CLIENT)
-public class RenderTarget {
+public abstract class RenderTarget {
+    private static final int RED_CHANNEL = 0;
+    private static final int GREEN_CHANNEL = 1;
+    private static final int BLUE_CHANNEL = 2;
+    private static final int ALPHA_CHANNEL = 3;
     public int width;
     public int height;
     public int viewWidth;
     public int viewHeight;
     public final boolean useDepth;
     public int frameBufferId;
-    private int colorTextureId;
-    private int depthBufferId;
-    public final float[] clearChannels;
+    protected int colorTextureId;
+    protected int depthBufferId;
+    private final float[] clearChannels = Util.make(() -> new float[]{1.0F, 1.0F, 1.0F, 0.0F});
     public int filterMode;
 
-    public RenderTarget(int i, int j, boolean bl, boolean bl2) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
-        this.useDepth = bl;
+    public RenderTarget(boolean useDepth) {
+        this.useDepth = useDepth;
         this.frameBufferId = -1;
         this.colorTextureId = -1;
         this.depthBufferId = -1;
-        this.clearChannels = new float[4];
-        this.clearChannels[0] = 1.0F;
-        this.clearChannels[1] = 1.0F;
-        this.clearChannels[2] = 1.0F;
-        this.clearChannels[3] = 0.0F;
-        this.resize(i, j, bl2);
     }
 
     public void resize(int width, int height, boolean clearError) {
@@ -53,7 +55,7 @@ public class RenderTarget {
         }
 
         this.createBuffers(width, height, clearError);
-        GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, 0);
+        GlStateManager._glBindFramebuffer(36160, 0);
     }
 
     public void destroyBuffers() {
@@ -71,7 +73,7 @@ public class RenderTarget {
         }
 
         if (this.frameBufferId > -1) {
-            GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, 0);
+            GlStateManager._glBindFramebuffer(36160, 0);
             GlStateManager._glDeleteFramebuffers(this.frameBufferId);
             this.frameBufferId = -1;
         }
@@ -79,56 +81,50 @@ public class RenderTarget {
 
     public void copyDepthFrom(RenderTarget otherTarget) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
-        if (GlStateManager.supportsFramebufferBlit()) {
-            GlStateManager._glBindFramebuffer(36008, otherTarget.frameBufferId);
-            GlStateManager._glBindFramebuffer(36009, this.frameBufferId);
-            GlStateManager._glBlitFrameBuffer(0, 0, otherTarget.width, otherTarget.height, 0, 0, this.width, this.height, 256, 9728);
-        } else {
-            GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, this.frameBufferId);
-            int i = GlStateManager.getFramebufferDepthTexture();
-            if (i != 0) {
-                int j = GlStateManager.getActiveTextureName();
-                GlStateManager._bindTexture(i);
-                GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, otherTarget.frameBufferId);
-                GlStateManager._glCopyTexSubImage2D(3553, 0, 0, 0, 0, 0, Math.min(this.width, otherTarget.width), Math.min(this.height, otherTarget.height));
-                GlStateManager._bindTexture(j);
-            }
-        }
-
-        GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, 0);
+        GlStateManager._glBindFramebuffer(36008, otherTarget.frameBufferId);
+        GlStateManager._glBindFramebuffer(36009, this.frameBufferId);
+        GlStateManager._glBlitFrameBuffer(0, 0, otherTarget.width, otherTarget.height, 0, 0, this.width, this.height, 256, 9728);
+        GlStateManager._glBindFramebuffer(36160, 0);
     }
 
     public void createBuffers(int width, int height, boolean clearError) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
-        this.viewWidth = width;
-        this.viewHeight = height;
-        this.width = width;
-        this.height = height;
-        this.frameBufferId = GlStateManager.glGenFramebuffers();
-        this.colorTextureId = TextureUtil.generateTextureId();
-        if (this.useDepth) {
-            this.depthBufferId = TextureUtil.generateTextureId();
-            GlStateManager._bindTexture(this.depthBufferId);
-            GlStateManager._texParameter(3553, 10241, 9728);
-            GlStateManager._texParameter(3553, 10240, 9728);
-            GlStateManager._texParameter(3553, 10242, 10496);
-            GlStateManager._texParameter(3553, 10243, 10496);
-            GlStateManager._texParameter(3553, 34892, 0);
-            GlStateManager._texImage2D(3553, 0, 6402, this.width, this.height, 0, 6402, 5126, null);
-        }
+        int i = RenderSystem.maxSupportedTextureSize();
+        if (width > 0 && width <= i && height > 0 && height <= i) {
+            this.viewWidth = width;
+            this.viewHeight = height;
+            this.width = width;
+            this.height = height;
+            this.frameBufferId = GlStateManager.glGenFramebuffers();
+            this.colorTextureId = TextureUtil.generateTextureId();
+            if (this.useDepth) {
+                this.depthBufferId = TextureUtil.generateTextureId();
+                GlStateManager._bindTexture(this.depthBufferId);
+                GlStateManager._texParameter(3553, 10241, 9728);
+                GlStateManager._texParameter(3553, 10240, 9728);
+                GlStateManager._texParameter(3553, 34892, 0);
+                GlStateManager._texParameter(3553, 10242, 33071);
+                GlStateManager._texParameter(3553, 10243, 33071);
+                GlStateManager._texImage2D(3553, 0, 6402, this.width, this.height, 0, 6402, 5126, null);
+            }
 
-        this.setFilterMode(9728);
-        GlStateManager._bindTexture(this.colorTextureId);
-        GlStateManager._texImage2D(3553, 0, 32856, this.width, this.height, 0, 6408, 5121, null);
-        GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, this.frameBufferId);
-        GlStateManager._glFramebufferTexture2D(GlConst.GL_FRAMEBUFFER, GlConst.GL_COLOR_ATTACHMENT0, 3553, this.colorTextureId, 0);
-        if (this.useDepth) {
-            GlStateManager._glFramebufferTexture2D(GlConst.GL_FRAMEBUFFER, GlConst.GL_DEPTH_ATTACHMENT, 3553, this.depthBufferId, 0);
-        }
+            this.setFilterMode(9728);
+            GlStateManager._bindTexture(this.colorTextureId);
+            GlStateManager._texParameter(3553, 10242, 33071);
+            GlStateManager._texParameter(3553, 10243, 33071);
+            GlStateManager._texImage2D(3553, 0, 32856, this.width, this.height, 0, 6408, 5121, null);
+            GlStateManager._glBindFramebuffer(36160, this.frameBufferId);
+            GlStateManager._glFramebufferTexture2D(36160, 36064, 3553, this.colorTextureId, 0);
+            if (this.useDepth) {
+                GlStateManager._glFramebufferTexture2D(36160, 36096, 3553, this.depthBufferId, 0);
+            }
 
-        this.checkStatus();
-        this.clear(clearError);
-        this.unbindRead();
+            this.checkStatus();
+            this.clear(clearError);
+            this.unbindRead();
+        } else {
+            throw new IllegalArgumentException("Window " + width + "x" + height + " size out of bounds (max. size: " + i + ")");
+        }
     }
 
     public void setFilterMode(int filterMode) {
@@ -137,23 +133,25 @@ public class RenderTarget {
         GlStateManager._bindTexture(this.colorTextureId);
         GlStateManager._texParameter(3553, 10241, filterMode);
         GlStateManager._texParameter(3553, 10240, filterMode);
-        GlStateManager._texParameter(3553, 10242, 10496);
-        GlStateManager._texParameter(3553, 10243, 10496);
         GlStateManager._bindTexture(0);
     }
 
     public void checkStatus() {
         RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
-        int i = GlStateManager.glCheckFramebufferStatus(GlConst.GL_FRAMEBUFFER);
-        if (i != GlConst.GL_FRAMEBUFFER_COMPLETE) {
-            if (i == GlConst.GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT) {
+        int i = GlStateManager.glCheckFramebufferStatus(36160);
+        if (i != 36053) {
+            if (i == 36054) {
                 throw new RuntimeException("GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT");
-            } else if (i == GlConst.GL_FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT) {
+            } else if (i == 36055) {
                 throw new RuntimeException("GL_FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT");
-            } else if (i == GlConst.GL_FRAMEBUFFER_INCOMPLETE_DRAW_BUFFER) {
+            } else if (i == 36059) {
                 throw new RuntimeException("GL_FRAMEBUFFER_INCOMPLETE_DRAW_BUFFER");
-            } else if (i == GlConst.GL_FRAMEBUFFER_INCOMPLETE_READ_BUFFER) {
+            } else if (i == 36060) {
                 throw new RuntimeException("GL_FRAMEBUFFER_INCOMPLETE_READ_BUFFER");
+            } else if (i == 36061) {
+                throw new RuntimeException("GL_FRAMEBUFFER_UNSUPPORTED");
+            } else if (i == 1285) {
+                throw new RuntimeException("GL_OUT_OF_MEMORY");
             } else {
                 throw new RuntimeException("glCheckFramebufferStatus returned unknown status:" + i);
             }
@@ -180,7 +178,7 @@ public class RenderTarget {
 
     private void _bindWrite(boolean setViewport) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
-        GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, this.frameBufferId);
+        GlStateManager._glBindFramebuffer(36160, this.frameBufferId);
         if (setViewport) {
             GlStateManager._viewport(0, 0, this.viewWidth, this.viewHeight);
         }
@@ -188,9 +186,9 @@ public class RenderTarget {
 
     public void unbindWrite() {
         if (!RenderSystem.isOnRenderThread()) {
-            RenderSystem.recordRenderCall(() -> GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, 0));
+            RenderSystem.recordRenderCall(() -> GlStateManager._glBindFramebuffer(36160, 0));
         } else {
-            GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, 0);
+            GlStateManager._glBindFramebuffer(36160, 0);
         }
     }
 
@@ -219,36 +217,39 @@ public class RenderTarget {
         GlStateManager._colorMask(true, true, true, false);
         GlStateManager._disableDepthTest();
         GlStateManager._depthMask(false);
-        GlStateManager._matrixMode(5889);
-        GlStateManager._loadIdentity();
-        GlStateManager._ortho(0.0, width, height, 0.0, 1000.0, 3000.0);
-        GlStateManager._matrixMode(5888);
-        GlStateManager._loadIdentity();
-        GlStateManager._translatef(0.0F, 0.0F, -2000.0F);
         GlStateManager._viewport(0, 0, width, height);
-        GlStateManager._enableTexture();
-        GlStateManager._disableLighting();
-        GlStateManager._disableAlphaTest();
         if (disableBlend) {
             GlStateManager._disableBlend();
-            GlStateManager._enableColorMaterial();
         }
 
-        GlStateManager._color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.bindRead();
+        Minecraft minecraft = Minecraft.getInstance();
+        ShaderInstance shaderInstance = minecraft.gameRenderer.blitShader;
+        shaderInstance.setSampler("DiffuseSampler", this.colorTextureId);
+        Matrix4f matrix4f = Matrix4f.orthographic(width, -height, 1000.0F, 3000.0F);
+        RenderSystem.setProjectionMatrix(matrix4f);
+        if (shaderInstance.MODEL_VIEW_MATRIX != null) {
+            shaderInstance.MODEL_VIEW_MATRIX.set(Matrix4f.createTranslateMatrix(0.0F, 0.0F, -2000.0F));
+        }
+
+        if (shaderInstance.PROJECTION_MATRIX != null) {
+            shaderInstance.PROJECTION_MATRIX.set(matrix4f);
+        }
+
+        shaderInstance.apply();
         float f = width;
         float g = height;
         float h = (float)this.viewWidth / this.width;
         float i = (float)this.viewHeight / this.height;
         Tesselator tesselator = RenderSystem.renderThreadTesselator();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         bufferBuilder.vertex(0.0, g, 0.0).uv(0.0F, 0.0F).color(255, 255, 255, 255).endVertex();
         bufferBuilder.vertex(f, g, 0.0).uv(h, 0.0F).color(255, 255, 255, 255).endVertex();
         bufferBuilder.vertex(f, 0.0, 0.0).uv(h, i).color(255, 255, 255, 255).endVertex();
         bufferBuilder.vertex(0.0, 0.0, 0.0).uv(0.0F, i).color(255, 255, 255, 255).endVertex();
-        tesselator.end();
-        this.unbindRead();
+        bufferBuilder.end();
+        BufferUploader._endInternal(bufferBuilder);
+        shaderInstance.clear();
         GlStateManager._depthMask(true);
         GlStateManager._colorMask(true, true, true, true);
     }

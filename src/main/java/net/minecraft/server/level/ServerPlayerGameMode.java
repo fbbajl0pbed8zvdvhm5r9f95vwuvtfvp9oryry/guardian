@@ -1,6 +1,7 @@
 package net.minecraft.server.level;
 
 import java.util.Objects;
+import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,9 +17,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.CommandBlock;
-import net.minecraft.world.level.block.JigsawBlock;
-import net.minecraft.world.level.block.StructureBlock;
+import net.minecraft.world.level.block.GameMasterBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -27,10 +26,11 @@ import org.apache.logging.log4j.Logger;
 
 public class ServerPlayerGameMode {
     private static final Logger LOGGER = LogManager.getLogger();
-    public ServerLevel level;
-    public ServerPlayer player;
-    private GameType gameModeForPlayer = GameType.NOT_SET;
-    private GameType previousGameModeForPlayer = GameType.NOT_SET;
+    protected ServerLevel level;
+    protected final ServerPlayer player;
+    private GameType gameModeForPlayer = GameType.DEFAULT_MODE;
+    @Nullable
+    private GameType previousGameModeForPlayer;
     private boolean isDestroyingBlock;
     private int destroyProgressStart;
     private BlockPos destroyPos = BlockPos.ZERO;
@@ -40,18 +40,24 @@ public class ServerPlayerGameMode {
     private int delayedTickStart;
     private int lastSentState = -1;
 
-    public ServerPlayerGameMode(ServerLevel serverLevel) {
-        this.level = serverLevel;
+    public ServerPlayerGameMode(ServerPlayer serverPlayer) {
+        this.player = serverPlayer;
+        this.level = serverPlayer.getLevel();
     }
 
-    public void setGameModeForPlayer(GameType gameType) {
-        this.setGameModeForPlayer(gameType, gameType != this.gameModeForPlayer ? this.gameModeForPlayer : this.previousGameModeForPlayer);
+    public boolean changeGameModeForPlayer(GameType gameType) {
+        if (gameType == this.gameModeForPlayer) {
+            return false;
+        }
+
+        this.setGameModeForPlayer(gameType, this.gameModeForPlayer);
+        return true;
     }
 
-    public void setGameModeForPlayer(GameType gameType, GameType gameType2) {
+    protected void setGameModeForPlayer(GameType gameType, @Nullable GameType gameType2) {
         this.previousGameModeForPlayer = gameType2;
         this.gameModeForPlayer = gameType;
-        gameType.updatePlayerAbilities(this.player.abilities);
+        gameType.updatePlayerAbilities(this.player.getAbilities());
         this.player.onUpdateAbilities();
         this.player.server.getPlayerList().broadcastAll(new ClientboundPlayerInfoPacket(ClientboundPlayerInfoPacket.Action.UPDATE_GAME_MODE, this.player));
         this.level.updateSleepingPlayerList();
@@ -61,6 +67,7 @@ public class ServerPlayerGameMode {
         return this.gameModeForPlayer;
     }
 
+    @Nullable
     public GameType getPreviousGameModeForPlayer() {
         return this.previousGameModeForPlayer;
     }
@@ -74,14 +81,6 @@ public class ServerPlayerGameMode {
      */
     public boolean isCreative() {
         return this.gameModeForPlayer.isCreative();
-    }
-
-    public void updateGameMode(GameType gameType) {
-        if (this.gameModeForPlayer == GameType.NOT_SET) {
-            this.gameModeForPlayer = gameType;
-        }
-
-        this.setGameModeForPlayer(this.gameModeForPlayer);
     }
 
     public void tick() {
@@ -213,7 +212,7 @@ public class ServerPlayerGameMode {
             } else if (action == ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK) {
                 this.isDestroyingBlock = false;
                 if (!Objects.equals(this.destroyPos, blockPos)) {
-                    LOGGER.warn("Mismatch in destroy block pos: " + this.destroyPos + " " + blockPos);
+                    LOGGER.warn("Mismatch in destroy block pos: {} {}", this.destroyPos, blockPos);
                     this.level.destroyBlockProgress(this.player.getId(), this.destroyPos, -1);
                     this.player
                         .connection
@@ -251,7 +250,7 @@ public class ServerPlayerGameMode {
 
         BlockEntity blockEntity = this.level.getBlockEntity(pos);
         Block block = blockState.getBlock();
-        if ((block instanceof CommandBlock || block instanceof StructureBlock || block instanceof JigsawBlock) && !this.player.canUseGameMasterBlocks()) {
+        if (block instanceof GameMasterBlock && !this.player.canUseGameMasterBlocks()) {
             this.level.sendBlockUpdated(pos, blockState, blockState, 3);
             return false;
         }
@@ -315,7 +314,7 @@ public class ServerPlayerGameMode {
         }
 
         if (!player.isUsingItem()) {
-            player.refreshContainer(player.inventoryMenu);
+            player.inventoryMenu.sendAllDataToRemote();
         }
 
         return interactionResultHolder.getResult();

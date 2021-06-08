@@ -7,7 +7,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -85,7 +84,7 @@ public class Blaze extends Monster {
     }
 
     /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -140,7 +139,7 @@ public class Blaze extends Monster {
     }
 
     @Override
-    public boolean causeFallDamage(float fallDistance, float damageMultiplier) {
+    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
         return false;
     }
 
@@ -156,9 +155,9 @@ public class Blaze extends Monster {
         return (this.entityData.get(DATA_FLAGS_ID) & 1) != 0;
     }
 
-    private void setCharged(boolean charged) {
+    void setCharged(boolean onFire) {
         byte b = this.entityData.get(DATA_FLAGS_ID);
-        if (charged) {
+        if (onFire) {
             b = (byte)(b | 1);
         } else {
             b = (byte)(b & -2);
@@ -212,7 +211,7 @@ public class Blaze extends Monster {
             this.attackTime--;
             LivingEntity livingEntity = this.blaze.getTarget();
             if (livingEntity != null) {
-                boolean bl = this.blaze.getSensing().canSee(livingEntity);
+                boolean bl = this.blaze.getSensing().hasLineOfSight(livingEntity);
                 if (bl) {
                     this.lastSeen = 0;
                 } else {
@@ -249,7 +248,7 @@ public class Blaze extends Monster {
                         }
 
                         if (this.attackStep > 1) {
-                            float h = Mth.sqrt(Mth.sqrt(d)) * 0.5F;
+                            double h = Math.sqrt(Math.sqrt(d)) * 0.5;
                             if (!this.blaze.isSilent()) {
                                 this.blaze.level.levelEvent(null, 1018, this.blaze.blockPosition(), 0);
                             }

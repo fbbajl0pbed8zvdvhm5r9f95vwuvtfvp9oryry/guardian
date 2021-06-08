@@ -1,0 +1,116 @@
+package net.minecraft.world.level.block;
+
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+public class AmethystClusterBlock extends AmethystBlock implements SimpleWaterloggedBlock {
+    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+    public static final DirectionProperty FACING = BlockStateProperties.FACING;
+    protected final VoxelShape northAabb;
+    protected final VoxelShape southAabb;
+    protected final VoxelShape eastAabb;
+    protected final VoxelShape westAabb;
+    protected final VoxelShape upAabb;
+    protected final VoxelShape downAabb;
+
+    public AmethystClusterBlock(int i, int j, BlockBehaviour.Properties properties) {
+        super(properties);
+        this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, false).setValue(FACING, Direction.UP));
+        this.upAabb = Block.box(j, 0.0, j, 16 - j, i, 16 - j);
+        this.downAabb = Block.box(j, 16 - i, j, 16 - j, 16.0, 16 - j);
+        this.northAabb = Block.box(j, j, 16 - i, 16 - j, 16 - j, 16.0);
+        this.southAabb = Block.box(j, j, 0.0, 16 - j, 16 - j, i);
+        this.eastAabb = Block.box(0.0, j, j, i, 16 - j, 16 - j);
+        this.westAabb = Block.box(16 - i, j, j, 16.0, 16 - j, 16 - j);
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        Direction direction = state.getValue(FACING);
+        switch (direction) {
+            case NORTH:
+                return this.northAabb;
+            case SOUTH:
+                return this.southAabb;
+            case EAST:
+                return this.eastAabb;
+            case WEST:
+                return this.westAabb;
+            case DOWN:
+                return this.downAabb;
+            case UP:
+            default:
+                return this.upAabb;
+        }
+    }
+
+    @Override
+    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        Direction direction = state.getValue(FACING);
+        BlockPos blockPos = pos.relative(direction.getOpposite());
+        return level.getBlockState(blockPos).isFaceSturdy(level, blockPos, direction);
+    }
+
+    @Override
+    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+        if (state.getValue(WATERLOGGED)) {
+            level.getLiquidTicks().scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        }
+
+        return facing == state.getValue(FACING).getOpposite() && !state.canSurvive(level, currentPos)
+            ? Blocks.AIR.defaultBlockState()
+            : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+    }
+
+    @Nullable
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        LevelAccessor levelAccessor = context.getLevel();
+        BlockPos blockPos = context.getClickedPos();
+        return this.defaultBlockState()
+            .setValue(WATERLOGGED, levelAccessor.getFluidState(blockPos).getType() == Fluids.WATER)
+            .setValue(FACING, context.getClickedFace());
+    }
+
+    @Override
+    public BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState state, Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+    }
+
+    @Override
+    public FluidState getFluidState(BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(WATERLOGGED, FACING);
+    }
+
+    @Override
+    public PushReaction getPistonPushReaction(BlockState state) {
+        return PushReaction.DESTROY;
+    }
+}
+

@@ -1,7 +1,6 @@
 package net.minecraft.world.level.storage.loot.functions;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
@@ -13,35 +12,30 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.function.Supplier;
-import net.minecraft.advancements.critereon.NbtPredicate;
 import net.minecraft.commands.arguments.NbtPathArgument;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.util.GsonHelper;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.minecraft.world.level.storage.loot.providers.nbt.ContextNbtProvider;
+import net.minecraft.world.level.storage.loot.providers.nbt.NbtProvider;
 
 /**
  * LootItemFunction that takes the NBT from  an {@link NbtProvider} and applies a set of copy operations that copy from that source NBT into the stack's NBT.
  */
 public class CopyNbtFunction extends LootItemConditionalFunction {
-    private final CopyNbtFunction.DataSource source;
-    private final List<CopyNbtFunction.CopyOperation> operations;
-    private static final Function<Entity, Tag> ENTITY_GETTER = NbtPredicate::getEntityTagToCompare;
-    private static final Function<BlockEntity, Tag> BLOCK_ENTITY_GETTER = blockEntity -> blockEntity.save(new CompoundTag());
+    final NbtProvider source;
+    final List<CopyNbtFunction.CopyOperation> operations;
 
-    private CopyNbtFunction(LootItemCondition[] lootItemConditions, CopyNbtFunction.DataSource dataSource, List<CopyNbtFunction.CopyOperation> list) {
-        super(lootItemConditions);
-        this.source = dataSource;
-        this.operations = ImmutableList.copyOf(list);
+    CopyNbtFunction(LootItemCondition[] conditions, NbtProvider nbtSource, List<CopyNbtFunction.CopyOperation> nbtOperations) {
+        super(conditions);
+        this.source = nbtSource;
+        this.operations = ImmutableList.copyOf(nbtOperations);
     }
 
     @Override
@@ -49,7 +43,7 @@ public class CopyNbtFunction extends LootItemConditionalFunction {
         return LootItemFunctions.COPY_NBT;
     }
 
-    private static NbtPathArgument.NbtPath compileNbtPath(String nbtPath) {
+    static NbtPathArgument.NbtPath compileNbtPath(String nbtPath) {
         try {
             return new NbtPathArgument().parse(new StringReader(nbtPath));
         } catch (CommandSyntaxException commandSyntaxException) {
@@ -57,20 +51,14 @@ public class CopyNbtFunction extends LootItemConditionalFunction {
         }
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
-        return ImmutableSet.of(this.source.param);
+        return this.source.getReferencedContextParams();
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
-        Tag tag = this.source.getter.apply(context);
+        Tag tag = this.source.get(context);
         if (tag != null) {
             this.operations.forEach(copyOperation -> copyOperation.apply(stack::getOrCreateTag, tag));
         }
@@ -78,16 +66,26 @@ public class CopyNbtFunction extends LootItemConditionalFunction {
         return stack;
     }
 
-    public static CopyNbtFunction.Builder copyData(CopyNbtFunction.DataSource dataSource) {
-        return new CopyNbtFunction.Builder(dataSource);
+    /**
+     * Create a builder that copies data from the given NbtProvider.
+     */
+    public static CopyNbtFunction.Builder copyData(NbtProvider nbtSource) {
+        return new CopyNbtFunction.Builder(nbtSource);
+    }
+
+    /**
+     * Create a builder that copies the NBT data of the given EntityTarget.
+     */
+    public static CopyNbtFunction.Builder copyData(LootContext.EntityTarget entitySource) {
+        return new CopyNbtFunction.Builder(ContextNbtProvider.forContextEntity(entitySource));
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<CopyNbtFunction.Builder> {
-        private final CopyNbtFunction.DataSource source;
+        private final NbtProvider source;
         private final List<CopyNbtFunction.CopyOperation> ops = Lists.newArrayList();
 
-        private Builder(CopyNbtFunction.DataSource dataSource) {
-            this.source = dataSource;
+        Builder(NbtProvider nbtSource) {
+            this.source = nbtSource;
         }
 
         public CopyNbtFunction.Builder copy(String sourcePath, String targetPath, CopyNbtFunction.MergeStrategy copyAction) {
@@ -116,7 +114,7 @@ public class CopyNbtFunction extends LootItemConditionalFunction {
         private final NbtPathArgument.NbtPath targetPath;
         private final CopyNbtFunction.MergeStrategy op;
 
-        private CopyOperation(String sourcePathText, String targetPathText, CopyNbtFunction.MergeStrategy mergeStrategy) {
+        CopyOperation(String sourcePathText, String targetPathText, CopyNbtFunction.MergeStrategy mergeStrategy) {
             this.sourcePathText = sourcePathText;
             this.sourcePath = CopyNbtFunction.compileNbtPath(sourcePathText);
             this.targetPathText = targetPathText;
@@ -147,36 +145,6 @@ public class CopyNbtFunction extends LootItemConditionalFunction {
             String string2 = GsonHelper.getAsString(json, "target");
             CopyNbtFunction.MergeStrategy mergeStrategy = CopyNbtFunction.MergeStrategy.getByName(GsonHelper.getAsString(json, "op"));
             return new CopyNbtFunction.CopyOperation(string, string2, mergeStrategy);
-        }
-    }
-
-    public enum DataSource {
-        THIS("this", LootContextParams.THIS_ENTITY, CopyNbtFunction.ENTITY_GETTER),
-        KILLER("killer", LootContextParams.KILLER_ENTITY, CopyNbtFunction.ENTITY_GETTER),
-        KILLER_PLAYER("killer_player", LootContextParams.LAST_DAMAGE_PLAYER, CopyNbtFunction.ENTITY_GETTER),
-        BLOCK_ENTITY("block_entity", LootContextParams.BLOCK_ENTITY, CopyNbtFunction.BLOCK_ENTITY_GETTER);
-
-        public final String name;
-        public final LootContextParam<?> param;
-        public final Function<LootContext, Tag> getter;
-
-        <T> DataSource(String string, LootContextParam<T> lootContextParam, Function<? super T, Tag> function) {
-            this.name = string;
-            this.param = lootContextParam;
-            this.getter = lootContext -> {
-                T object = lootContext.getParamOrNull(lootContextParam);
-                return object != null ? function.apply(object) : null;
-            };
-        }
-
-        public static CopyNbtFunction.DataSource getByName(String string) {
-            for (CopyNbtFunction.DataSource dataSource : values()) {
-                if (dataSource.name.equals(string)) {
-                    return dataSource;
-                }
-            }
-
-            throw new IllegalArgumentException("Invalid tag source " + string);
         }
     }
 
@@ -214,7 +182,7 @@ public class CopyNbtFunction extends LootItemConditionalFunction {
             }
         };
 
-        private final String name;
+        final String name;
 
         public abstract void merge(Tag targetNbt, NbtPathArgument.NbtPath nbtPath, List<Tag> sourceNbt) throws CommandSyntaxException;
 
@@ -234,19 +202,16 @@ public class CopyNbtFunction extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<CopyNbtFunction> {
-        /**
-         * Serialize the value by putting its data into the JsonObject.
-         */
-        public void serialize(JsonObject json, CopyNbtFunction value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            json.addProperty("source", value.source.name);
+        public void serialize(JsonObject jsonObject, CopyNbtFunction copyNbtFunction, JsonSerializationContext jsonSerializationContext) {
+            super.serialize(jsonObject, copyNbtFunction, jsonSerializationContext);
+            jsonObject.add("source", jsonSerializationContext.serialize(copyNbtFunction.source));
             JsonArray jsonArray = new JsonArray();
-            value.operations.stream().map(CopyNbtFunction.CopyOperation::toJson).forEach(jsonArray::add);
-            json.add("ops", jsonArray);
+            copyNbtFunction.operations.stream().map(CopyNbtFunction.CopyOperation::toJson).forEach(jsonArray::add);
+            jsonObject.add("ops", jsonArray);
         }
 
         public CopyNbtFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {
-            CopyNbtFunction.DataSource dataSource = CopyNbtFunction.DataSource.getByName(GsonHelper.getAsString(object, "source"));
+            NbtProvider nbtProvider = GsonHelper.getAsObject(object, "source", deserializationContext, NbtProvider.class);
             List<CopyNbtFunction.CopyOperation> list = Lists.newArrayList();
 
             for (JsonElement jsonElement : GsonHelper.getAsJsonArray(object, "ops")) {
@@ -254,7 +219,7 @@ public class CopyNbtFunction extends LootItemConditionalFunction {
                 list.add(CopyNbtFunction.CopyOperation.fromJson(jsonObject));
             }
 
-            return new CopyNbtFunction(conditions, dataSource, list);
+            return new CopyNbtFunction(conditions, nbtProvider, list);
         }
     }
 }

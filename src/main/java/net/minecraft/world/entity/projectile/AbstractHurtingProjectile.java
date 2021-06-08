@@ -1,14 +1,11 @@
 package net.minecraft.world.entity.projectile;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -27,25 +24,25 @@ public abstract class AbstractHurtingProjectile extends Projectile {
     }
 
     public AbstractHurtingProjectile(
-        EntityType<? extends AbstractHurtingProjectile> entityType, double x, double y, double z, double offsetX, double offsetY, double offsetZ, Level level
+        EntityType<? extends AbstractHurtingProjectile> entityType, double d, double e, double f, double g, double h, double i, Level level
     ) {
         this(entityType, level);
-        this.moveTo(x, y, z, this.yRot, this.xRot);
+        this.moveTo(d, e, f, this.getYRot(), this.getXRot());
         this.reapplyPosition();
-        double d = Mth.sqrt(offsetX * offsetX + offsetY * offsetY + offsetZ * offsetZ);
-        if (d != 0.0) {
-            this.xPower = offsetX / d * 0.1;
-            this.yPower = offsetY / d * 0.1;
-            this.zPower = offsetZ / d * 0.1;
+        double j = Math.sqrt(g * g + h * h + i * i);
+        if (j != 0.0) {
+            this.xPower = g / j * 0.1;
+            this.yPower = h / j * 0.1;
+            this.zPower = i / j * 0.1;
         }
     }
 
     public AbstractHurtingProjectile(
-        EntityType<? extends AbstractHurtingProjectile> entityType, LivingEntity shooter, double offsetX, double offsetY, double offsetZ, Level level
+        EntityType<? extends AbstractHurtingProjectile> entityType, LivingEntity livingEntity, double d, double e, double f, Level level
     ) {
-        this(entityType, shooter.getX(), shooter.getY(), shooter.getZ(), offsetX, offsetY, offsetZ, level);
-        this.setOwner(shooter);
-        this.setRot(shooter.yRot, shooter.xRot);
+        this(entityType, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), d, e, f, level);
+        this.setOwner(livingEntity);
+        this.setRot(livingEntity.getYRot(), livingEntity.getXRot());
     }
 
     @Override
@@ -55,7 +52,6 @@ public abstract class AbstractHurtingProjectile extends Projectile {
     /**
      * Checks if the entity is in range to render.
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
         double d = this.getBoundingBox().getSize() * 4.0;
@@ -73,7 +69,7 @@ public abstract class AbstractHurtingProjectile extends Projectile {
     @Override
     public void tick() {
         Entity entity = this.getOwner();
-        if (this.level.isClientSide || (entity == null || !entity.removed) && this.level.hasChunkAt(this.blockPosition())) {
+        if (this.level.isClientSide || (entity == null || !entity.isRemoved()) && this.level.hasChunkAt(this.blockPosition())) {
             super.tick();
             if (this.shouldBurn()) {
                 this.setSecondsOnFire(1);
@@ -104,13 +100,13 @@ public abstract class AbstractHurtingProjectile extends Projectile {
             this.level.addParticle(this.getTrailParticle(), d, e + 0.5, f, 0.0, 0.0, 0.0);
             this.setPos(d, e, f);
         } else {
-            this.remove();
+            this.discard();
         }
     }
 
     @Override
-    protected boolean canHitEntity(Entity target) {
-        return super.canHitEntity(target) && !target.noPhysics;
+    protected boolean canHitEntity(Entity entity) {
+        return super.canHitEntity(entity) && !entity.noPhysics;
     }
 
     protected boolean shouldBurn() {
@@ -205,12 +201,26 @@ public abstract class AbstractHurtingProjectile extends Projectile {
             this.getX(),
             this.getY(),
             this.getZ(),
-            this.xRot,
-            this.yRot,
+            this.getXRot(),
+            this.getYRot(),
             this.getType(),
             i,
             new Vec3(this.xPower, this.yPower, this.zPower)
         );
+    }
+
+    @Override
+    public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
+        super.recreateFromPacket(clientboundAddEntityPacket);
+        double d = clientboundAddEntityPacket.getXa();
+        double e = clientboundAddEntityPacket.getYa();
+        double f = clientboundAddEntityPacket.getZa();
+        double g = Math.sqrt(d * d + e * e + f * f);
+        if (g != 0.0) {
+            this.xPower = d / g * 0.1;
+            this.yPower = e / g * 0.1;
+            this.zPower = f / g * 0.1;
+        }
     }
 }
 

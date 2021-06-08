@@ -10,6 +10,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 public class MilkBucketItem extends Item {
+    private static final int DRINK_DURATION = 32;
+
     public MilkBucketItem(Item.Properties properties) {
         super(properties);
     }
@@ -19,13 +21,12 @@ public class MilkBucketItem extends Item {
      */
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entityLiving) {
-        if (entityLiving instanceof ServerPlayer) {
-            ServerPlayer serverPlayer = (ServerPlayer)entityLiving;
+        if (entityLiving instanceof ServerPlayer serverPlayer) {
             CriteriaTriggers.CONSUME_ITEM.trigger(serverPlayer, stack);
             serverPlayer.awardStat(Stats.ITEM_USED.get(this));
         }
 
-        if (entityLiving instanceof Player && !((Player)entityLiving).abilities.instabuild) {
+        if (entityLiving instanceof Player && !((Player)entityLiving).getAbilities().instabuild) {
             stack.shrink(1);
         }
 
@@ -57,7 +58,7 @@ public class MilkBucketItem extends Item {
      */
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        return ItemUtils.useDrink(level, player, hand);
+        return ItemUtils.startUsingInstantly(level, player, hand);
     }
 }
 

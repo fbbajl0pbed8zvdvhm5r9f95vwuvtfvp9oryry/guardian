@@ -140,12 +140,12 @@ public class GpuWarnlistManager extends SimplePreparableReloadListener<GpuWarnli
     }
 
     @Environment(EnvType.CLIENT)
-    public static final class Preparations {
+    protected static final class Preparations {
         private final List<Pattern> rendererPatterns;
         private final List<Pattern> versionPatterns;
         private final List<Pattern> vendorPatterns;
 
-        private Preparations(List<Pattern> list, List<Pattern> list2, List<Pattern> list3) {
+        Preparations(List<Pattern> list, List<Pattern> list2, List<Pattern> list3) {
             this.rendererPatterns = list;
             this.versionPatterns = list2;
             this.vendorPatterns = list3;
@@ -165,7 +165,7 @@ public class GpuWarnlistManager extends SimplePreparableReloadListener<GpuWarnli
             return String.join(", ", list2);
         }
 
-        private ImmutableMap<String, String> apply() {
+        ImmutableMap<String, String> apply() {
             Builder<String, String> builder = new Builder<>();
             String string = matchAny(this.rendererPatterns, GlUtil.getRenderer());
             if (!string.isEmpty()) {

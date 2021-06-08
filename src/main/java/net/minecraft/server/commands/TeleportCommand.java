@@ -7,6 +7,7 @@ import com.mojang.brigadier.tree.LiteralCommandNode;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.Locale;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
@@ -41,6 +42,29 @@ public class TeleportCommand {
         LiteralCommandNode<CommandSourceStack> literalCommandNode = dispatcher.register(
             Commands.literal("teleport")
                 .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .then(
+                    Commands.argument("location", Vec3Argument.vec3())
+                        .executes(
+                            commandContext -> teleportToPos(
+                                commandContext.getSource(),
+                                Collections.singleton(commandContext.getSource().getEntityOrException()),
+                                commandContext.getSource().getLevel(),
+                                Vec3Argument.getCoordinates(commandContext, "location"),
+                                WorldCoordinates.current(),
+                                null
+                            )
+                        )
+                )
+                .then(
+                    Commands.argument("destination", EntityArgument.entity())
+                        .executes(
+                            commandContext -> teleportToEntity(
+                                commandContext.getSource(),
+                                Collections.singleton(commandContext.getSource().getEntityOrException()),
+                                EntityArgument.getEntity(commandContext, "destination")
+                            )
+                        )
+                )
                 .then(
                     Commands.argument("targets", EntityArgument.entities())
                         .then(
@@ -130,29 +154,6 @@ public class TeleportCommand {
                                 )
                         )
                 )
-                .then(
-                    Commands.argument("location", Vec3Argument.vec3())
-                        .executes(
-                            commandContext -> teleportToPos(
-                                commandContext.getSource(),
-                                Collections.singleton(commandContext.getSource().getEntityOrException()),
-                                commandContext.getSource().getLevel(),
-                                Vec3Argument.getCoordinates(commandContext, "location"),
-                                WorldCoordinates.current(),
-                                null
-                            )
-                        )
-                )
-                .then(
-                    Commands.argument("destination", EntityArgument.entity())
-                        .executes(
-                            commandContext -> teleportToEntity(
-                                commandContext.getSource(),
-                                Collections.singleton(commandContext.getSource().getEntityOrException()),
-                                EntityArgument.getEntity(commandContext, "destination")
-                            )
-                        )
-                )
         );
         dispatcher.register(Commands.literal("tp").requires(commandSourceStack -> commandSourceStack.hasPermission(2)).redirect(literalCommandNode));
     }
@@ -167,8 +168,8 @@ public class TeleportCommand {
                 destination.getY(),
                 destination.getZ(),
                 EnumSet.noneOf(ClientboundPlayerPositionPacket.RelativeArgument.class),
-                destination.yRot,
-                destination.xRot,
+                destination.getYRot(),
+                destination.getXRot(),
                 null
             );
         }
@@ -223,7 +224,7 @@ public class TeleportCommand {
 
         for (Entity entity : targets) {
             if (rotation == null) {
-                performTeleport(source, entity, level, vec3.x, vec3.y, vec3.z, set, entity.yRot, entity.xRot, facing);
+                performTeleport(source, entity, level, vec3.x, vec3.y, vec3.z, set, entity.getYRot(), entity.getXRot(), facing);
             } else {
                 performTeleport(source, entity, level, vec3.x, vec3.y, vec3.z, set, vec2.y, vec2.x, facing);
             }
@@ -231,14 +232,29 @@ public class TeleportCommand {
 
         if (targets.size() == 1) {
             source.sendSuccess(
-                new TranslatableComponent("commands.teleport.success.location.single", targets.iterator().next().getDisplayName(), vec3.x, vec3.y, vec3.z),
+                new TranslatableComponent(
+                    "commands.teleport.success.location.single",
+                    targets.iterator().next().getDisplayName(),
+                    formatDouble(vec3.x),
+                    formatDouble(vec3.y),
+                    formatDouble(vec3.z)
+                ),
                 true
             );
         } else {
-            source.sendSuccess(new TranslatableComponent("commands.teleport.success.location.multiple", targets.size(), vec3.x, vec3.y, vec3.z), true);
+            source.sendSuccess(
+                new TranslatableComponent(
+                    "commands.teleport.success.location.multiple", targets.size(), formatDouble(vec3.x), formatDouble(vec3.y), formatDouble(vec3.z)
+                ),
+                true
+            );
         }
 
         return targets.size();
+    }
+
+    private static String formatDouble(double d) {
+        return String.format(Locale.ROOT, "%f", d);
     }
 
     private static void performTeleport(
@@ -258,6 +274,8 @@ public class TeleportCommand {
             throw INVALID_POSITION.create();
         }
 
+        float f = Mth.wrapDegrees(yaw);
+        float g = Mth.wrapDegrees(pitch);
         if (entity instanceof ServerPlayer) {
             ChunkPos chunkPos = new ChunkPos(new BlockPos(x, y, z));
             level.getChunkSource().addRegionTicket(TicketType.POST_TELEPORT, chunkPos, 1, entity.getId());
@@ -267,18 +285,16 @@ public class TeleportCommand {
             }
 
             if (level == entity.level) {
-                ((ServerPlayer)entity).connection.teleport(x, y, z, yaw, pitch, relativeList);
+                ((ServerPlayer)entity).connection.teleport(x, y, z, f, g, relativeList);
             } else {
-                ((ServerPlayer)entity).teleportTo(level, x, y, z, yaw, pitch);
+                ((ServerPlayer)entity).teleportTo(level, x, y, z, f, g);
             }
 
-            entity.setYHeadRot(yaw);
+            entity.setYHeadRot(f);
         } else {
-            float f = Mth.wrapDegrees(yaw);
-            float g = Mth.wrapDegrees(pitch);
-            g = Mth.clamp(g, -90.0F, 90.0F);
+            float h = Mth.clamp(g, -90.0F, 90.0F);
             if (level == entity.level) {
-                entity.moveTo(x, y, z, f, g);
+                entity.moveTo(x, y, z, f, h);
                 entity.setYHeadRot(f);
             } else {
                 entity.unRide();
@@ -289,10 +305,10 @@ public class TeleportCommand {
                 }
 
                 entity.restoreFrom(entity2);
-                entity.moveTo(x, y, z, f, g);
+                entity.moveTo(x, y, z, f, h);
                 entity.setYHeadRot(f);
-                level.addFromAnotherDimension(entity);
-                entity2.removed = true;
+                entity2.setRemoved(Entity.RemovalReason.CHANGED_DIMENSION);
+                level.addDuringTeleport(entity);
             }
         }
 

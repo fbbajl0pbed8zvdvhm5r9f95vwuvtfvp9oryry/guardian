@@ -16,23 +16,26 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class ItemPickupParticle extends Particle {
+    private static final int LIFE_TIME = 3;
     private final RenderBuffers renderBuffers;
     private final Entity itemEntity;
     private final Entity target;
     private int life;
     private final EntityRenderDispatcher entityRenderDispatcher;
 
-    public ItemPickupParticle(EntityRenderDispatcher entityRenderDispatcher, RenderBuffers buffers, ClientLevel level, Entity itemEntity, Entity target) {
-        this(entityRenderDispatcher, buffers, level, itemEntity, target, itemEntity.getDeltaMovement());
+    public ItemPickupParticle(
+        EntityRenderDispatcher entityRenderDispatcher, RenderBuffers renderBuffers, ClientLevel clientLevel, Entity entity, Entity entity2
+    ) {
+        this(entityRenderDispatcher, renderBuffers, clientLevel, entity, entity2, entity.getDeltaMovement());
     }
 
     private ItemPickupParticle(
-        EntityRenderDispatcher entityRenderDispatcher, RenderBuffers buffers, ClientLevel level, Entity itemEntity, Entity target, Vec3 speedVector
+        EntityRenderDispatcher entityRenderDispatcher, RenderBuffers renderBuffers, ClientLevel clientLevel, Entity entity, Entity entity2, Vec3 vec3
     ) {
-        super(level, itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), speedVector.x, speedVector.y, speedVector.z);
-        this.renderBuffers = buffers;
-        this.itemEntity = this.getSafeCopy(itemEntity);
-        this.target = target;
+        super(clientLevel, entity.getX(), entity.getY(), entity.getZ(), vec3.x, vec3.y, vec3.z);
+        this.renderBuffers = renderBuffers;
+        this.itemEntity = this.getSafeCopy(entity);
+        this.target = entity2;
         this.entityRenderDispatcher = entityRenderDispatcher;
     }
 
@@ -63,7 +66,7 @@ public class ItemPickupParticle extends Particle {
                 h - vec3.x(),
                 i - vec3.y(),
                 j - vec3.z(),
-                this.itemEntity.yRot,
+                this.itemEntity.getYRot(),
                 partialTicks,
                 new PoseStack(),
                 bufferSource,

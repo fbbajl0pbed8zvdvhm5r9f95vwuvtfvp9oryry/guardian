@@ -17,8 +17,6 @@ import java.util.ListIterator;
 import java.util.concurrent.ThreadFactory;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
@@ -214,7 +212,7 @@ public class WorldUpgrader {
                             }
                         }
                     }
-                } catch (Throwable var28) {
+                } catch (Throwable var19) {
                 }
             }
         }
@@ -226,17 +224,14 @@ public class WorldUpgrader {
         return this.finished;
     }
 
-    @Environment(EnvType.CLIENT)
     public ImmutableSet<ResourceKey<Level>> levels() {
         return this.levels;
     }
 
-    @Environment(EnvType.CLIENT)
     public float dimensionProgress(ResourceKey<Level> resourceKey) {
         return this.progressMap.getFloat(resourceKey);
     }
 
-    @Environment(EnvType.CLIENT)
     public float getProgress() {
         return this.progress;
     }

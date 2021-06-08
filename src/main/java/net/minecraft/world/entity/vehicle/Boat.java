@@ -1,9 +1,8 @@
 package net.minecraft.world.entity.vehicle;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.BlockUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -33,6 +32,7 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
@@ -40,6 +40,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WaterlilyBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -55,6 +56,12 @@ public class Boat extends Entity {
     private static final EntityDataAccessor<Boolean> DATA_ID_PADDLE_LEFT = SynchedEntityData.defineId(Boat.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_ID_PADDLE_RIGHT = SynchedEntityData.defineId(Boat.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_ID_BUBBLE_TIME = SynchedEntityData.defineId(Boat.class, EntityDataSerializers.INT);
+    public static final int PADDLE_LEFT = 0;
+    public static final int PADDLE_RIGHT = 1;
+    private static final int TIME_TO_EJECT = 60;
+    private static final double PADDLE_SPEED = (float) (Math.PI / 8);
+    public static final double PADDLE_SOUND_TIME = (float) (Math.PI / 4);
+    public static final int BUBBLE_TIME = 60;
     private final float[] paddlePositions = new float[2];
     private float invFriction;
     private float outOfControlTicks;
@@ -85,13 +92,12 @@ public class Boat extends Entity {
         this.blocksBuilding = true;
     }
 
-    public Boat(Level level, double x, double y, double z) {
+    public Boat(Level level, double d, double e, double f) {
         this(EntityType.BOAT, level);
-        this.setPos(x, y, z);
-        this.setDeltaMovement(Vec3.ZERO);
-        this.xo = x;
-        this.yo = y;
-        this.zo = z;
+        this.setPos(d, e, f);
+        this.xo = d;
+        this.yo = e;
+        this.zo = f;
     }
 
     @Override
@@ -100,8 +106,8 @@ public class Boat extends Entity {
     }
 
     @Override
-    protected boolean isMovementNoisy() {
-        return false;
+    protected Entity.MovementEmission getMovementEmission() {
+        return Entity.MovementEmission.NONE;
     }
 
     @Override
@@ -120,8 +126,8 @@ public class Boat extends Entity {
         return canVehicleCollide(this, entity);
     }
 
-    public static boolean canVehicleCollide(Entity vehicle, Entity entity) {
-        return (entity.canBeCollidedWith() || entity.isPushable()) && !vehicle.isPassengerOfSameVehicle(entity);
+    public static boolean canVehicleCollide(Entity entity, Entity entity2) {
+        return (entity2.canBeCollidedWith() || entity2.isPushable()) && !entity.isPassengerOfSameVehicle(entity2);
     }
 
     @Override
@@ -138,8 +144,8 @@ public class Boat extends Entity {
     }
 
     @Override
-    protected Vec3 getRelativePortalPosition(Direction.Axis axis, BlockUtil.FoundRectangle portal) {
-        return LivingEntity.resetForwardDirectionOfRelativePortalPosition(super.getRelativePortalPosition(axis, portal));
+    protected Vec3 getRelativePortalPosition(Direction.Axis axis, BlockUtil.FoundRectangle foundRectangle) {
+        return LivingEntity.resetForwardDirectionOfRelativePortalPosition(super.getRelativePortalPosition(axis, foundRectangle));
     }
 
     /**
@@ -159,18 +165,19 @@ public class Boat extends Entity {
             return false;
         }
 
-        if (!this.level.isClientSide && !this.removed) {
+        if (!this.level.isClientSide && !this.isRemoved()) {
             this.setHurtDir(-this.getHurtDir());
             this.setHurtTime(10);
             this.setDamage(this.getDamage() + amount * 10.0F);
             this.markHurt();
-            boolean bl = source.getEntity() instanceof Player && ((Player)source.getEntity()).abilities.instabuild;
+            this.gameEvent(GameEvent.ENTITY_DAMAGED, source.getEntity());
+            boolean bl = source.getEntity() instanceof Player && ((Player)source.getEntity()).getAbilities().instabuild;
             if (bl || this.getDamage() > 40.0F) {
                 if (!bl && this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
                     this.spawnAtLocation(this.getDropItem());
                 }
 
-                this.remove();
+                this.discard();
             }
 
             return true;
@@ -197,6 +204,8 @@ public class Boat extends Entity {
                     this.getX(), this.getY(), this.getZ(), this.getSwimSplashSound(), this.getSoundSource(), 1.0F, 0.8F + 0.4F * this.random.nextFloat(), false
                 );
         }
+
+        this.gameEvent(GameEvent.SPLASH, this.getControllingPassenger());
     }
 
     /**
@@ -234,7 +243,6 @@ public class Boat extends Entity {
     /**
      * Setups the entity to do the hurt animation. Only used by packets in multiplayer.
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void animateHurt() {
         this.setHurtDir(-this.getHurtDir());
@@ -247,21 +255,12 @@ public class Boat extends Entity {
      */
     @Override
     public boolean isPickable() {
-        return !this.removed;
-    }
-
-    /**
-     * Gets the horizontal facing direction of this Entity, adjusted to take specially-treated entity types into account.
-     */
-    @Override
-    public Direction getMotionDirection() {
-        return this.getDirection().getClockWise();
+        return !this.isRemoved();
     }
 
     /**
      * Sets a target for the client to interpolate towards over the next few ticks
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void lerpTo(double x, double y, double z, float yaw, float pitch, int posRotationIncrements, boolean teleport) {
         this.lerpX = x;
@@ -270,6 +269,14 @@ public class Boat extends Entity {
         this.lerpYRot = yaw;
         this.lerpXRot = pitch;
         this.lerpSteps = 10;
+    }
+
+    /**
+     * Gets the horizontal facing direction of this Entity, adjusted to take specially-treated entity types into account.
+     */
+    @Override
+    public Direction getMotionDirection() {
+        return this.getDirection().getClockWise();
     }
 
     /**
@@ -300,7 +307,7 @@ public class Boat extends Entity {
         super.tick();
         this.tickLerp();
         if (this.isControlledByLocalInstance()) {
-            if (this.getPassengers().isEmpty() || !(this.getPassengers().get(0) instanceof Player)) {
+            if (!(this.getFirstPassenger() instanceof Player)) {
                 this.setPaddleState(false, false);
             }
 
@@ -338,6 +345,7 @@ public class Boat extends Entity {
                                 1.0F,
                                 0.8F + 0.4F * this.random.nextFloat()
                             );
+                        this.level.gameEvent(this.getControllingPassenger(), GameEvent.SPLASH, new BlockPos(this.getX() + d, this.getY(), this.getZ() + e));
                     }
                 }
 
@@ -399,7 +407,7 @@ public class Boat extends Entity {
                         this.setDeltaMovement(vec3.add(0.0, -0.7, 0.0));
                         this.ejectPassengers();
                     } else {
-                        this.setDeltaMovement(vec3.x, this.hasPassenger(Player.class) ? 2.7 : 0.6, vec3.z);
+                        this.setDeltaMovement(vec3.x, this.hasPassenger(entity -> entity instanceof Player) ? 2.7 : 0.6, vec3.z);
                     }
                 }
 
@@ -433,18 +441,24 @@ public class Boat extends Entity {
             double d = this.getX() + (this.lerpX - this.getX()) / this.lerpSteps;
             double e = this.getY() + (this.lerpY - this.getY()) / this.lerpSteps;
             double f = this.getZ() + (this.lerpZ - this.getZ()) / this.lerpSteps;
-            double g = Mth.wrapDegrees(this.lerpYRot - this.yRot);
-            this.yRot = (float)(this.yRot + g / this.lerpSteps);
-            this.xRot = (float)(this.xRot + (this.lerpXRot - this.xRot) / this.lerpSteps);
+            double g = Mth.wrapDegrees(this.lerpYRot - this.getYRot());
+            this.setYRot(this.getYRot() + (float)g / this.lerpSteps);
+            this.setXRot(this.getXRot() + (float)(this.lerpXRot - this.getXRot()) / this.lerpSteps);
             this.lerpSteps--;
             this.setPos(d, e, f);
-            this.setRot(this.yRot, this.xRot);
+            this.setRot(this.getYRot(), this.getXRot());
         }
     }
 
     public void setPaddleState(boolean left, boolean right) {
         this.entityData.set(DATA_ID_PADDLE_LEFT, left);
         this.entityData.set(DATA_ID_PADDLE_RIGHT, right);
+    }
+
+    public float getRowingTime(int side, float limbSwing) {
+        return this.getPaddleState(side)
+            ? (float)Mth.clampedLerp(this.paddlePositions[side] - (float) (Math.PI / 8), this.paddlePositions[side], limbSwing)
+            : 0.0F;
     }
 
     /**
@@ -466,13 +480,6 @@ public class Boat extends Entity {
                 return Boat.Status.IN_AIR;
             }
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float getRowingTime(int side, float limbSwing) {
-        return this.getPaddleState(side)
-            ? (float)Mth.clampedLerp(this.paddlePositions[side] - (float) (Math.PI / 8), this.paddlePositions[side], limbSwing)
-            : 0.0F;
     }
 
     public float getWaterLevelAbove() {
@@ -559,7 +566,7 @@ public class Boat extends Entity {
         int m = Mth.floor(aABB.minZ);
         int n = Mth.ceil(aABB.maxZ);
         boolean bl = false;
-        this.waterLevel = Double.MIN_VALUE;
+        this.waterLevel = -Double.MAX_VALUE;
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for (int o = i; o < j; o++) {
@@ -672,7 +679,7 @@ public class Boat extends Entity {
                 f += 0.005F;
             }
 
-            this.yRot = this.yRot + this.deltaRotation;
+            this.setYRot(this.getYRot() + this.deltaRotation);
             if (this.inputUp) {
                 f += 0.04F;
             }
@@ -682,7 +689,8 @@ public class Boat extends Entity {
             }
 
             this.setDeltaMovement(
-                this.getDeltaMovement().add(Mth.sin(-this.yRot * (float) (Math.PI / 180.0)) * f, 0.0, Mth.cos(this.yRot * (float) (Math.PI / 180.0)) * f)
+                this.getDeltaMovement()
+                    .add(Mth.sin(-this.getYRot() * (float) (Math.PI / 180.0)) * f, 0.0, Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)) * f)
             );
             this.setPaddleState(this.inputRight && !this.inputLeft || this.inputUp, this.inputLeft && !this.inputRight || this.inputUp);
         }
@@ -692,7 +700,7 @@ public class Boat extends Entity {
     public void positionRider(Entity passenger) {
         if (this.hasPassenger(passenger)) {
             float f = 0.0F;
-            float g = (float)((this.removed ? 0.01F : this.getPassengersRidingOffset()) + passenger.getMyRidingOffset());
+            float g = (float)((this.isRemoved() ? 0.01F : this.getPassengersRidingOffset()) + passenger.getMyRidingOffset());
             if (this.getPassengers().size() > 1) {
                 int i = this.getPassengers().indexOf(passenger);
                 if (i == 0) {
@@ -706,9 +714,9 @@ public class Boat extends Entity {
                 }
             }
 
-            Vec3 vec3 = new Vec3(f, 0.0, 0.0).yRot(-this.yRot * (float) (Math.PI / 180.0) - (float) (Math.PI / 2));
+            Vec3 vec3 = new Vec3(f, 0.0, 0.0).yRot(-this.getYRot() * (float) (Math.PI / 180.0) - (float) (Math.PI / 2));
             passenger.setPos(this.getX() + vec3.x, this.getY() + g, this.getZ() + vec3.z);
-            passenger.yRot = passenger.yRot + this.deltaRotation;
+            passenger.setYRot(passenger.getYRot() + this.deltaRotation);
             passenger.setYHeadRot(passenger.getYHeadRot() + this.deltaRotation);
             this.clampRotation(passenger);
             if (passenger instanceof Animal && this.getPassengers().size() > 1) {
@@ -721,26 +729,29 @@ public class Boat extends Entity {
 
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity livingEntity) {
-        Vec3 vec3 = getCollisionHorizontalEscapeVector(this.getBbWidth() * Mth.SQRT_OF_TWO, livingEntity.getBbWidth(), this.yRot);
+        Vec3 vec3 = getCollisionHorizontalEscapeVector(this.getBbWidth() * Mth.SQRT_OF_TWO, livingEntity.getBbWidth(), livingEntity.getYRot());
         double d = this.getX() + vec3.x;
         double e = this.getZ() + vec3.z;
         BlockPos blockPos = new BlockPos(d, this.getBoundingBox().maxY, e);
         BlockPos blockPos2 = blockPos.below();
         if (!this.level.isWaterAt(blockPos2)) {
-            double f = blockPos.getY() + this.level.getBlockFloorHeight(blockPos);
-            double g = blockPos.getY() + this.level.getBlockFloorHeight(blockPos2);
+            List<Vec3> list = Lists.newArrayList();
+            double f = this.level.getBlockFloorHeight(blockPos);
+            if (DismountHelper.isBlockFloorValid(f)) {
+                list.add(new Vec3(d, blockPos.getY() + f, e));
+            }
+
+            double g = this.level.getBlockFloorHeight(blockPos2);
+            if (DismountHelper.isBlockFloorValid(g)) {
+                list.add(new Vec3(d, blockPos2.getY() + g, e));
+            }
 
             for (Pose pose : livingEntity.getDismountPoses()) {
-                Vec3 vec32 = DismountHelper.findDismountLocation(this.level, d, f, e, livingEntity, pose);
-                if (vec32 != null) {
-                    livingEntity.setPose(pose);
-                    return vec32;
-                }
-
-                Vec3 vec33 = DismountHelper.findDismountLocation(this.level, d, g, e, livingEntity, pose);
-                if (vec33 != null) {
-                    livingEntity.setPose(pose);
-                    return vec33;
+                for (Vec3 vec32 : list) {
+                    if (DismountHelper.canDismountTo(this.level, vec32, livingEntity, pose)) {
+                        livingEntity.setPose(pose);
+                        return vec32;
+                    }
                 }
             }
         }
@@ -752,26 +763,25 @@ public class Boat extends Entity {
      * Applies this boat's yaw to the given entity. Used to update the orientation of its passenger.
      */
     protected void clampRotation(Entity entityToUpdate) {
-        entityToUpdate.setYBodyRot(this.yRot);
-        float f = Mth.wrapDegrees(entityToUpdate.yRot - this.yRot);
+        entityToUpdate.setYBodyRot(this.getYRot());
+        float f = Mth.wrapDegrees(entityToUpdate.getYRot() - this.getYRot());
         float g = Mth.clamp(f, -105.0F, 105.0F);
         entityToUpdate.yRotO += g - f;
-        entityToUpdate.yRot += g - f;
-        entityToUpdate.setYHeadRot(entityToUpdate.yRot);
-    }
-
-    @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
-        compound.putString("Type", this.getBoatType().getName());
+        entityToUpdate.setYRot(entityToUpdate.getYRot() + g - f);
+        entityToUpdate.setYHeadRot(entityToUpdate.getYRot());
     }
 
     /**
      * Applies this entity's orientation (pitch/yaw) to another entity. Used to update passenger orientation.
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void onPassengerTurned(Entity entityToUpdate) {
         this.clampRotation(entityToUpdate);
+    }
+
+    @Override
+    protected void addAdditionalSaveData(CompoundTag compound) {
+        compound.putString("Type", this.getBoatType().getName());
     }
 
     /**
@@ -812,9 +822,9 @@ public class Boat extends Entity {
                         return;
                     }
 
-                    this.causeFallDamage(this.fallDistance, 1.0F);
-                    if (!this.level.isClientSide && !this.removed) {
-                        this.remove();
+                    this.causeFallDamage(this.fallDistance, 1.0F, DamageSource.FALL);
+                    if (!this.level.isClientSide && !this.isRemoved()) {
+                        this.kill();
                         if (this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
                             for (int i = 0; i < 3; i++) {
                                 this.spawnAtLocation(this.getBoatType().getPlanks());
@@ -855,8 +865,8 @@ public class Boat extends Entity {
     /**
      * Sets the time to count down from since the last time entity was hit.
      */
-    public void setHurtTime(int hurtTime) {
-        this.entityData.set(DATA_ID_HURT, hurtTime);
+    public void setHurtTime(int timeSinceHit) {
+        this.entityData.set(DATA_ID_HURT, timeSinceHit);
     }
 
     /**
@@ -866,15 +876,14 @@ public class Boat extends Entity {
         return this.entityData.get(DATA_ID_HURT);
     }
 
-    private void setBubbleTime(int bubbleTime) {
-        this.entityData.set(DATA_ID_BUBBLE_TIME, bubbleTime);
+    private void setBubbleTime(int ticks) {
+        this.entityData.set(DATA_ID_BUBBLE_TIME, ticks);
     }
 
     private int getBubbleTime() {
         return this.entityData.get(DATA_ID_BUBBLE_TIME);
     }
 
-    @Environment(EnvType.CLIENT)
     public float getBubbleAngle(float partialTicks) {
         return Mth.lerp(partialTicks, this.bubbleAngleO, this.bubbleAngle);
     }
@@ -882,8 +891,8 @@ public class Boat extends Entity {
     /**
      * Sets the forward direction of the entity.
      */
-    public void setHurtDir(int hurtDirection) {
-        this.entityData.set(DATA_ID_HURTDIR, hurtDirection);
+    public void setHurtDir(int forwardDirection) {
+        this.entityData.set(DATA_ID_HURTDIR, forwardDirection);
     }
 
     /**
@@ -912,16 +921,14 @@ public class Boat extends Entity {
     @Nullable
     @Override
     public Entity getControllingPassenger() {
-        List<Entity> list = this.getPassengers();
-        return list.isEmpty() ? null : list.get(0);
+        return this.getFirstPassenger();
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setInput(boolean inputLeft, boolean inputRight, boolean inputUp, boolean inputDown) {
-        this.inputLeft = inputLeft;
-        this.inputRight = inputRight;
-        this.inputUp = inputUp;
-        this.inputDown = inputDown;
+    public void setInput(boolean leftInputDown, boolean rightInputDown, boolean forwardInputDown, boolean backInputDown) {
+        this.inputLeft = leftInputDown;
+        this.inputRight = rightInputDown;
+        this.inputUp = forwardInputDown;
+        this.inputDown = backInputDown;
     }
 
     @Override
@@ -932,6 +939,11 @@ public class Boat extends Entity {
     @Override
     public boolean isUnderWater() {
         return this.status == Boat.Status.UNDER_WATER || this.status == Boat.Status.UNDER_FLOWING_WATER;
+    }
+
+    @Override
+    public ItemStack getPickResult() {
+        return new ItemStack(this.getDropItem());
     }
 
     public enum Status {
@@ -953,9 +965,9 @@ public class Boat extends Entity {
         private final String name;
         private final Block planks;
 
-        Type(Block name, String planks) {
-            this.name = planks;
-            this.planks = name;
+        Type(Block block, String string) {
+            this.name = string;
+            this.planks = block;
         }
 
         public String getName() {

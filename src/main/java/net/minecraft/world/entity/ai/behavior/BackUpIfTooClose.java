@@ -21,7 +21,7 @@ public class BackUpIfTooClose<E extends Mob> extends Behavior<E> {
                 MemoryStatus.REGISTERED,
                 MemoryModuleType.ATTACK_TARGET,
                 MemoryStatus.VALUE_PRESENT,
-                MemoryModuleType.VISIBLE_LIVING_ENTITIES,
+                MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
                 MemoryStatus.VALUE_PRESENT
             )
         );
@@ -36,11 +36,11 @@ public class BackUpIfTooClose<E extends Mob> extends Behavior<E> {
     protected void start(ServerLevel level, E entity, long gameTime) {
         entity.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(this.getTarget(entity), true));
         entity.getMoveControl().strafe(-this.strafeSpeed, 0.0F);
-        entity.yRot = Mth.rotateIfNecessary(entity.yRot, entity.yHeadRot, 0.0F);
+        entity.setYRot(Mth.rotateIfNecessary(entity.getYRot(), entity.yHeadRot, 0.0F));
     }
 
     private boolean isTargetVisible(E mob) {
-        return mob.getBrain().getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES).get().contains(this.getTarget(mob));
+        return mob.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).get().contains(this.getTarget(mob));
     }
 
     private boolean isTargetTooClose(E mob) {

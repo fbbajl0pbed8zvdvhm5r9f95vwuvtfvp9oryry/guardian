@@ -5,13 +5,13 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Random;
-import java.util.Set;
+import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.LevelSimulatedRW;
+import net.minecraft.world.level.LevelSimulatedReader;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class MegaJungleTrunkPlacer extends GiantTrunkPlacer {
     public static final Codec<MegaJungleTrunkPlacer> CODEC = RecordCodecBuilder.create(
@@ -29,30 +29,24 @@ public class MegaJungleTrunkPlacer extends GiantTrunkPlacer {
 
     @Override
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        LevelSimulatedRW levelSimulatedRW,
-        Random random,
-        int i,
-        BlockPos blockPos,
-        Set<BlockPos> set,
-        BoundingBox boundingBox,
-        TreeConfiguration treeConfiguration
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, Random random, int freeTreeHeight, BlockPos pos, TreeConfiguration config
     ) {
         List<FoliagePlacer.FoliageAttachment> list = Lists.newArrayList();
-        list.addAll(super.placeTrunk(levelSimulatedRW, random, i, blockPos, set, boundingBox, treeConfiguration));
+        list.addAll(super.placeTrunk(level, biConsumer, random, freeTreeHeight, pos, config));
 
-        for (int j = i - 2 - random.nextInt(4); j > i / 2; j -= 2 + random.nextInt(4)) {
+        for (int i = freeTreeHeight - 2 - random.nextInt(4); i > freeTreeHeight / 2; i -= 2 + random.nextInt(4)) {
             float f = random.nextFloat() * (float) (Math.PI * 2);
+            int j = 0;
             int k = 0;
-            int l = 0;
 
-            for (int m = 0; m < 5; m++) {
-                k = (int)(1.5F + Mth.cos(f) * m);
-                l = (int)(1.5F + Mth.sin(f) * m);
-                BlockPos blockPos2 = blockPos.offset(k, j - 3 + m / 2, l);
-                placeLog(levelSimulatedRW, random, blockPos2, set, boundingBox, treeConfiguration);
+            for (int l = 0; l < 5; l++) {
+                j = (int)(1.5F + Mth.cos(f) * l);
+                k = (int)(1.5F + Mth.sin(f) * l);
+                BlockPos blockPos = pos.offset(j, i - 3 + l / 2, k);
+                placeLog(level, biConsumer, random, blockPos, config);
             }
 
-            list.add(new FoliagePlacer.FoliageAttachment(blockPos.offset(k, j, l), -2, false));
+            list.add(new FoliagePlacer.FoliageAttachment(pos.offset(j, i, k), -2, false));
         }
 
         return list;

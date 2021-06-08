@@ -26,13 +26,13 @@ public class LongArgumentSerializer implements ArgumentSerializer<LongArgumentTy
         return LongArgumentType.longArg(l, m);
     }
 
-    public void serializeToJson(LongArgumentType argument, JsonObject json) {
-        if (argument.getMinimum() != Long.MIN_VALUE) {
-            json.addProperty("min", argument.getMinimum());
+    public void serializeToJson(LongArgumentType longArgumentType, JsonObject jsonObject) {
+        if (longArgumentType.getMinimum() != Long.MIN_VALUE) {
+            jsonObject.addProperty("min", longArgumentType.getMinimum());
         }
 
-        if (argument.getMaximum() != Long.MAX_VALUE) {
-            json.addProperty("max", argument.getMaximum());
+        if (longArgumentType.getMaximum() != Long.MAX_VALUE) {
+            jsonObject.addProperty("max", longArgumentType.getMaximum());
         }
     }
 }

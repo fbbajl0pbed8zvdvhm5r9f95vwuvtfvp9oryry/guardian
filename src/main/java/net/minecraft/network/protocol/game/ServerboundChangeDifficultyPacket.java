@@ -1,15 +1,11 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.Difficulty;
 
 public class ServerboundChangeDifficultyPacket implements Packet<ServerGamePacketListener> {
-    private Difficulty difficulty;
-
-    public ServerboundChangeDifficultyPacket() {
-    }
+    private final Difficulty difficulty;
 
     public ServerboundChangeDifficultyPacket(Difficulty difficulty) {
         this.difficulty = difficulty;
@@ -22,16 +18,15 @@ public class ServerboundChangeDifficultyPacket implements Packet<ServerGamePacke
         handler.handleChangeDifficulty(this);
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.difficulty = Difficulty.byId(friendlyByteBuf.readUnsignedByte());
+    public ServerboundChangeDifficultyPacket(FriendlyByteBuf buffer) {
+        this.difficulty = Difficulty.byId(buffer.readUnsignedByte());
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeByte(this.difficulty.getId());
     }
 

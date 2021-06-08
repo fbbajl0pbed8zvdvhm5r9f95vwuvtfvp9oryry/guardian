@@ -21,6 +21,9 @@ import org.apache.logging.log4j.Logger;
 
 public class CompassItem extends Item implements Vanishable {
     private static final Logger LOGGER = LogManager.getLogger();
+    public static final String TAG_LODESTONE_POS = "LodestonePos";
+    public static final String TAG_LODESTONE_DIMENSION = "LodestoneDimension";
+    public static final String TAG_LODESTONE_TRACKED = "LodestoneTracked";
 
     public CompassItem(Item.Properties properties) {
         super(properties);
@@ -41,8 +44,8 @@ public class CompassItem extends Item implements Vanishable {
         return isLodestoneCompass(stack) || super.isFoil(stack);
     }
 
-    public static Optional<ResourceKey<Level>> getLodestoneDimension(CompoundTag compoundTag) {
-        return Level.RESOURCE_KEY_CODEC.parse(NbtOps.INSTANCE, compoundTag.get("LodestoneDimension")).result();
+    public static Optional<ResourceKey<Level>> getLodestoneDimension(CompoundTag nbt) {
+        return Level.RESOURCE_KEY_CODEC.parse(NbtOps.INSTANCE, nbt.get("LodestoneDimension")).result();
     }
 
     /**
@@ -58,13 +61,11 @@ public class CompassItem extends Item implements Vanishable {
                 }
 
                 Optional<ResourceKey<Level>> optional = getLodestoneDimension(compoundTag);
-                if (optional.isPresent()
-                    && optional.get() == level.dimension()
-                    && compoundTag.contains("LodestonePos")
-                    && !((ServerLevel)level)
-                        .getPoiManager()
-                        .existsAtPosition(PoiType.LODESTONE, NbtUtils.readBlockPos(compoundTag.getCompound("LodestonePos")))) {
-                    compoundTag.remove("LodestonePos");
+                if (optional.isPresent() && optional.get() == level.dimension() && compoundTag.contains("LodestonePos")) {
+                    BlockPos blockPos = NbtUtils.readBlockPos(compoundTag.getCompound("LodestonePos"));
+                    if (!level.isInWorldBounds(blockPos) || !((ServerLevel)level).getPoiManager().existsAtPosition(PoiType.LODESTONE, blockPos)) {
+                        compoundTag.remove("LodestonePos");
+                    }
                 }
             }
         }
@@ -84,19 +85,19 @@ public class CompassItem extends Item implements Vanishable {
         level.playSound(null, blockPos, SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.PLAYERS, 1.0F, 1.0F);
         Player player = context.getPlayer();
         ItemStack itemStack = context.getItemInHand();
-        boolean bl = !player.abilities.instabuild && itemStack.getCount() == 1;
+        boolean bl = !player.getAbilities().instabuild && itemStack.getCount() == 1;
         if (bl) {
             this.addLodestoneTags(level.dimension(), blockPos, itemStack.getOrCreateTag());
         } else {
             ItemStack itemStack2 = new ItemStack(Items.COMPASS, 1);
             CompoundTag compoundTag = itemStack.hasTag() ? itemStack.getTag().copy() : new CompoundTag();
             itemStack2.setTag(compoundTag);
-            if (!player.abilities.instabuild) {
+            if (!player.getAbilities().instabuild) {
                 itemStack.shrink(1);
             }
 
             this.addLodestoneTags(level.dimension(), blockPos, compoundTag);
-            if (!player.inventory.add(itemStack2)) {
+            if (!player.getInventory().add(itemStack2)) {
                 player.drop(itemStack2, false);
             }
         }
@@ -104,13 +105,13 @@ public class CompassItem extends Item implements Vanishable {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    private void addLodestoneTags(ResourceKey<Level> lodestoneDimension, BlockPos lodestonePos, CompoundTag compoundTag) {
-        compoundTag.put("LodestonePos", NbtUtils.writeBlockPos(lodestonePos));
+    private void addLodestoneTags(ResourceKey<Level> lodestoneDimension, BlockPos lodestonePos, CompoundTag nbt) {
+        nbt.put("LodestonePos", NbtUtils.writeBlockPos(lodestonePos));
         Level.RESOURCE_KEY_CODEC
             .encodeStart(NbtOps.INSTANCE, lodestoneDimension)
             .resultOrPartial(LOGGER::error)
-            .ifPresent(tag -> compoundTag.put("LodestoneDimension", tag));
-        compoundTag.putBoolean("LodestoneTracked", true);
+            .ifPresent(tag -> nbt.put("LodestoneDimension", tag));
+        nbt.putBoolean("LodestoneTracked", true);
     }
 
     /**

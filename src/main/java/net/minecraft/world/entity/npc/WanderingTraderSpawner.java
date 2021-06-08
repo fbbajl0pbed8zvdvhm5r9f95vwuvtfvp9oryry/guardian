@@ -23,6 +23,13 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.ServerLevelData;
 
 public class WanderingTraderSpawner implements CustomSpawner {
+    private static final int DEFAULT_TICK_DELAY = 1200;
+    public static final int DEFAULT_SPAWN_DELAY = 24000;
+    private static final int MIN_SPAWN_CHANCE = 25;
+    private static final int MAX_SPAWN_CHANCE = 75;
+    private static final int SPAWN_CHANCE_INCREASE = 25;
+    private static final int SPAWN_ONE_IN_X_CHANCE = 10;
+    private static final int NUMBER_OF_SPAWN_ATTEMPTS = 10;
     private final Random random = new Random();
     private final ServerLevelData serverLevelData;
     private int tickDelay;
@@ -88,7 +95,7 @@ public class WanderingTraderSpawner implements CustomSpawner {
         BlockPos blockPos = player.blockPosition();
         int i = 48;
         PoiManager poiManager = serverLevel.getPoiManager();
-        Optional<BlockPos> optional = poiManager.find(PoiType.MEETING.getPredicate(), pos -> true, blockPos, 48, PoiManager.Occupancy.ANY);
+        Optional<BlockPos> optional = poiManager.find(PoiType.MEETING.getPredicate(), blockPosx -> true, blockPos, 48, PoiManager.Occupancy.ANY);
         BlockPos blockPos2 = optional.orElse(blockPos);
         BlockPos blockPos3 = this.findSpawnPositionNear(serverLevel, blockPos2, 48);
         if (blockPos3 != null && this.hasEnoughSpace(serverLevel, blockPos3)) {
@@ -113,37 +120,37 @@ public class WanderingTraderSpawner implements CustomSpawner {
         return false;
     }
 
-    private void tryToSpawnLlamaFor(ServerLevel serverLevel, WanderingTrader trader, int maxDistance) {
-        BlockPos blockPos = this.findSpawnPositionNear(serverLevel, trader.blockPosition(), maxDistance);
+    private void tryToSpawnLlamaFor(ServerLevel serverLevel, WanderingTrader wanderingTrader, int i) {
+        BlockPos blockPos = this.findSpawnPositionNear(serverLevel, wanderingTrader.blockPosition(), i);
         if (blockPos != null) {
             TraderLlama traderLlama = EntityType.TRADER_LLAMA.spawn(serverLevel, null, null, null, blockPos, MobSpawnType.EVENT, false, false);
             if (traderLlama != null) {
-                traderLlama.setLeashedTo(trader, true);
+                traderLlama.setLeashedTo(wanderingTrader, true);
             }
         }
     }
 
     @Nullable
-    private BlockPos findSpawnPositionNear(LevelReader level, BlockPos pos, int maxDistance) {
-        BlockPos blockPos = null;
+    private BlockPos findSpawnPositionNear(LevelReader levelReader, BlockPos blockPos, int i) {
+        BlockPos blockPos2 = null;
 
-        for (int i = 0; i < 10; i++) {
-            int j = pos.getX() + this.random.nextInt(maxDistance * 2) - maxDistance;
-            int k = pos.getZ() + this.random.nextInt(maxDistance * 2) - maxDistance;
-            int l = level.getHeight(Heightmap.Types.WORLD_SURFACE, j, k);
-            BlockPos blockPos2 = new BlockPos(j, l, k);
-            if (NaturalSpawner.isSpawnPositionOk(SpawnPlacements.Type.ON_GROUND, level, blockPos2, EntityType.WANDERING_TRADER)) {
-                blockPos = blockPos2;
+        for (int j = 0; j < 10; j++) {
+            int k = blockPos.getX() + this.random.nextInt(i * 2) - i;
+            int l = blockPos.getZ() + this.random.nextInt(i * 2) - i;
+            int m = levelReader.getHeight(Heightmap.Types.WORLD_SURFACE, k, l);
+            BlockPos blockPos3 = new BlockPos(k, m, l);
+            if (NaturalSpawner.isSpawnPositionOk(SpawnPlacements.Type.ON_GROUND, levelReader, blockPos3, EntityType.WANDERING_TRADER)) {
+                blockPos2 = blockPos3;
                 break;
             }
         }
 
-        return blockPos;
+        return blockPos2;
     }
 
-    private boolean hasEnoughSpace(BlockGetter level, BlockPos pos) {
-        for (BlockPos blockPos : BlockPos.betweenClosed(pos, pos.offset(1, 2, 1))) {
-            if (!level.getBlockState(blockPos).getCollisionShape(level, blockPos).isEmpty()) {
+    private boolean hasEnoughSpace(BlockGetter blockGetter, BlockPos blockPos) {
+        for (BlockPos blockPos2 : BlockPos.betweenClosed(blockPos, blockPos.offset(1, 2, 1))) {
+            if (!blockGetter.getBlockState(blockPos2).getCollisionShape(blockGetter, blockPos2).isEmpty()) {
                 return false;
             }
         }

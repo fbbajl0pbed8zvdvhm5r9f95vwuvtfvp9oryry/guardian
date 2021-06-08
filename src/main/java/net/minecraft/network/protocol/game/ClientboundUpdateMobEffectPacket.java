@@ -1,22 +1,19 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 
 public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacketListener> {
-    private int entityId;
-    private byte effectId;
-    private byte effectAmplifier;
-    private int effectDurationTicks;
-    private byte flags;
-
-    public ClientboundUpdateMobEffectPacket() {
-    }
+    private static final int FLAG_AMBIENT = 1;
+    private static final int FLAG_VISIBLE = 2;
+    private static final int FLAG_SHOW_ICON = 4;
+    private final int entityId;
+    private final byte effectId;
+    private final byte effectAmplifier;
+    private final int effectDurationTicks;
+    private final byte flags;
 
     public ClientboundUpdateMobEffectPacket(int entityId, MobEffectInstance effectInstance) {
         this.entityId = entityId;
@@ -28,34 +25,35 @@ public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacket
             this.effectDurationTicks = effectInstance.getDuration();
         }
 
-        this.flags = 0;
+        byte b = 0;
         if (effectInstance.isAmbient()) {
-            this.flags = (byte)(this.flags | 1);
+            b = (byte)(b | 1);
         }
 
         if (effectInstance.isVisible()) {
-            this.flags = (byte)(this.flags | 2);
+            b = (byte)(b | 2);
         }
 
         if (effectInstance.showIcon()) {
-            this.flags = (byte)(this.flags | 4);
+            b = (byte)(b | 4);
         }
+
+        this.flags = b;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.entityId = friendlyByteBuf.readVarInt();
-        this.effectId = friendlyByteBuf.readByte();
-        this.effectAmplifier = friendlyByteBuf.readByte();
-        this.effectDurationTicks = friendlyByteBuf.readVarInt();
-        this.flags = friendlyByteBuf.readByte();
+    public ClientboundUpdateMobEffectPacket(FriendlyByteBuf buffer) {
+        this.entityId = buffer.readVarInt();
+        this.effectId = buffer.readByte();
+        this.effectAmplifier = buffer.readByte();
+        this.effectDurationTicks = buffer.readVarInt();
+        this.flags = buffer.readByte();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.entityId);
         buffer.writeByte(this.effectId);
         buffer.writeByte(this.effectAmplifier);
@@ -63,7 +61,6 @@ public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacket
         buffer.writeByte(this.flags);
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isSuperLongDuration() {
         return this.effectDurationTicks == 32767;
     }
@@ -75,37 +72,30 @@ public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacket
         handler.handleUpdateMobEffect(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public int getEntityId() {
         return this.entityId;
     }
 
-    @Environment(EnvType.CLIENT)
     public byte getEffectId() {
         return this.effectId;
     }
 
-    @Environment(EnvType.CLIENT)
     public byte getEffectAmplifier() {
         return this.effectAmplifier;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getEffectDurationTicks() {
         return this.effectDurationTicks;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isEffectVisible() {
         return (this.flags & 2) == 2;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isEffectAmbient() {
         return (this.flags & 1) == 1;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean effectShowsIcon() {
         return (this.flags & 4) == 4;
     }

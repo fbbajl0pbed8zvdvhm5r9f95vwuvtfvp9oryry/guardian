@@ -5,11 +5,10 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Multimap;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
+import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
@@ -19,7 +18,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -28,10 +26,15 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.ItemLike;
@@ -40,12 +43,17 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class Item implements ItemLike {
+    private static final Logger LOGGER = LogManager.getLogger();
     public static final Map<Block, Item> BY_BLOCK = Maps.newHashMap();
     protected static final UUID BASE_ATTACK_DAMAGE_UUID = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
     protected static final UUID BASE_ATTACK_SPEED_UUID = UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
-    protected static final Random random = new Random();
+    public static final int MAX_STACK_SIZE = 64;
+    public static final int EAT_DURATION = 32;
+    public static final int MAX_BAR_WIDTH = 13;
     protected final CreativeModeTab category;
     private final Rarity rarity;
     private final int maxStackSize;
@@ -78,16 +86,24 @@ public class Item implements ItemLike {
         this.maxStackSize = properties.maxStackSize;
         this.foodProperties = properties.foodProperties;
         this.isFireResistant = properties.isFireResistant;
+        if (SharedConstants.IS_RUNNING_IN_IDE) {
+            String string = this.getClass().getSimpleName();
+            if (!string.endsWith("Item")) {
+                LOGGER.error("Item classes should end with Item and {} doesn't.", string);
+            }
+        }
     }
 
     /**
      * Called as the item is being used by an entity.
      */
-    public void onUseTick(Level level, LivingEntity livingEntity, ItemStack stack, int remainingUseDuration) {
+    public void onUseTick(Level level, LivingEntity livingEntity, ItemStack stack, int count) {
     }
 
-    public boolean verifyTagAfterLoad(CompoundTag compoundTag) {
-        return false;
+    public void onDestroyed(ItemEntity itemEntity) {
+    }
+
+    public void verifyTagAfterLoad(CompoundTag compoundTag) {
     }
 
     public boolean canAttackBlock(BlockState state, Level level, BlockPos pos, Player player) {
@@ -111,27 +127,27 @@ public class Item implements ItemLike {
     }
 
     /**
-     * Called to trigger the item's "innate" right click behavior. To handle when this item is used on a Block, see {@link net.minecraft.world.item.Item#useOn}.
+     * Called to trigger the item's "innate" right click behavior. To handle when this item is used on a Block, see {@link #onItemUse}.
      */
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         if (this.isEdible()) {
-            ItemStack itemStack = player.getItemInHand(usedHand);
+            ItemStack itemStack = player.getItemInHand(hand);
             if (player.canEat(this.getFoodProperties().canAlwaysEat())) {
-                player.startUsingItem(usedHand);
+                player.startUsingItem(hand);
                 return InteractionResultHolder.consume(itemStack);
             } else {
                 return InteractionResultHolder.fail(itemStack);
             }
         } else {
-            return InteractionResultHolder.pass(player.getItemInHand(usedHand));
+            return InteractionResultHolder.pass(player.getItemInHand(hand));
         }
     }
 
     /**
      * Called when the player finishes using this Item (E.g. finishes eating.). Not called when the player stops using the Item before the action is complete.
      */
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity livingEntity) {
-        return this.isEdible() ? livingEntity.eat(level, stack) : stack;
+    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entityLiving) {
+        return this.isEdible() ? entityLiving.eat(level, stack) : stack;
     }
 
     /**
@@ -152,6 +168,27 @@ public class Item implements ItemLike {
         return this.maxDamage > 0;
     }
 
+    public boolean isBarVisible(ItemStack itemStack) {
+        return itemStack.isDamaged();
+    }
+
+    public int getBarWidth(ItemStack itemStack) {
+        return Math.round(13.0F - itemStack.getDamageValue() * 13.0F / this.maxDamage);
+    }
+
+    public int getBarColor(ItemStack itemStack) {
+        float f = Math.max(0.0F, ((float)this.maxDamage - itemStack.getDamageValue()) / this.maxDamage);
+        return Mth.hsvToRgb(f / 3.0F, 1.0F, 1.0F);
+    }
+
+    public boolean overrideStackedOnOther(ItemStack itemStack, Slot slot, ClickAction clickAction, Player player) {
+        return false;
+    }
+
+    public boolean overrideOtherStackedOnMe(ItemStack itemStack, ItemStack itemStack2, Slot slot, ClickAction clickAction, Player player, SlotAccess slotAccess) {
+        return false;
+    }
+
     /**
      * Current implementations of this method in child classes do not use the entry argument beside ev. They just raise the damage on the stack.
      */
@@ -162,7 +199,7 @@ public class Item implements ItemLike {
     /**
      * Called when a Block is destroyed using this Item. Return true to trigger the "Use Item" statistic.
      */
-    public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity miningEntity) {
+    public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entityLiving) {
         return false;
     }
 
@@ -176,11 +213,10 @@ public class Item implements ItemLike {
     /**
      * Returns true if the item can be used on the given entity, e.g. shears on sheep.
      */
-    public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity interactionTarget, InteractionHand usedHand) {
+    public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
         return InteractionResult.PASS;
     }
 
-    @Environment(EnvType.CLIENT)
     public Component getDescription() {
         return new TranslatableComponent(this.getDescriptionId());
     }
@@ -234,7 +270,7 @@ public class Item implements ItemLike {
     /**
      * Called each tick as long the item is on a player inventory. Uses by maps to check if is on a player hand and update it's contents.
      */
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int itemSlot, boolean isSelected) {
     }
 
     /**
@@ -271,18 +307,21 @@ public class Item implements ItemLike {
     /**
      * Called when the player stops using an Item (stops holding the right mouse button).
      */
-    public void releaseUsing(ItemStack stack, Level level, LivingEntity livingEntity, int timeCharged) {
-    }
-
-    public Component getName(ItemStack stack) {
-        return new TranslatableComponent(this.getDescriptionId(stack));
+    public void releaseUsing(ItemStack stack, Level level, LivingEntity entityLiving, int timeLeft) {
     }
 
     /**
      * allows items to add custom lines of information to the mouseover description
      */
-    @Environment(EnvType.CLIENT)
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltipComponents, TooltipFlag isAdvanced) {
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+    }
+
+    public Optional<TooltipComponent> getTooltipImage(ItemStack itemStack) {
+        return Optional.empty();
+    }
+
+    public Component getName(ItemStack stack) {
+        return new TranslatableComponent(this.getDescriptionId(stack));
     }
 
     /**
@@ -322,9 +361,9 @@ public class Item implements ItemLike {
     }
 
     protected static BlockHitResult getPlayerPOVHitResult(Level level, Player player, ClipContext.Fluid fluidMode) {
-        float f = player.xRot;
-        float g = player.yRot;
-        Vec3 vec3 = player.getEyePosition(1.0F);
+        float f = player.getXRot();
+        float g = player.getYRot();
+        Vec3 vec3 = player.getEyePosition();
         float h = Mth.cos(-g * (float) (Math.PI / 180.0) - (float) Math.PI);
         float i = Mth.sin(-g * (float) (Math.PI / 180.0) - (float) Math.PI);
         float j = -Mth.cos(-f * (float) (Math.PI / 180.0));
@@ -347,15 +386,15 @@ public class Item implements ItemLike {
     /**
      * returns a list of items with the same ID, but different meta (eg: dye returns 16 items)
      */
-    public void fillItemCategory(CreativeModeTab category, NonNullList<ItemStack> items) {
-        if (this.allowdedIn(category)) {
+    public void fillItemCategory(CreativeModeTab group, NonNullList<ItemStack> items) {
+        if (this.allowdedIn(group)) {
             items.add(new ItemStack(this));
         }
     }
 
-    protected boolean allowdedIn(CreativeModeTab category) {
+    protected boolean allowdedIn(CreativeModeTab group) {
         CreativeModeTab creativeModeTab = this.getItemCategory();
-        return creativeModeTab != null && (category == CreativeModeTab.TAB_SEARCH || category == creativeModeTab);
+        return creativeModeTab != null && (group == CreativeModeTab.TAB_SEARCH || group == creativeModeTab);
     }
 
     /**
@@ -369,14 +408,14 @@ public class Item implements ItemLike {
     /**
      * Return whether this item is repairable in an anvil.
      */
-    public boolean isValidRepairItem(ItemStack stack, ItemStack repairCandidate) {
+    public boolean isValidRepairItem(ItemStack toRepair, ItemStack repair) {
         return false;
     }
 
     /**
      * Gets a map of item attribute modifiers, used by ItemSword to increase hit damage.
      */
-    public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
+    public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot equipmentSlot) {
         return ImmutableMultimap.of();
     }
 
@@ -384,15 +423,11 @@ public class Item implements ItemLike {
      * If this itemstack's item is a crossbow
      */
     public boolean useOnRelease(ItemStack stack) {
-        return stack.getItem() == Items.CROSSBOW;
+        return false;
     }
 
     public ItemStack getDefaultInstance() {
         return new ItemStack(this);
-    }
-
-    public boolean is(Tag<Item> tag) {
-        return tag.contains(this);
     }
 
     public boolean isEdible() {
@@ -420,17 +455,26 @@ public class Item implements ItemLike {
         return !this.isFireResistant || !damageSource.isFire();
     }
 
+    @Nullable
+    public SoundEvent getEquipSound() {
+        return null;
+    }
+
+    public boolean canFitInsideContainerItems() {
+        return true;
+    }
+
     public static class Properties {
-        private int maxStackSize = 64;
-        private int maxDamage;
-        private Item craftingRemainingItem;
-        private CreativeModeTab category;
-        private Rarity rarity = Rarity.COMMON;
+        int maxStackSize = 64;
+        int maxDamage;
+        Item craftingRemainingItem;
+        CreativeModeTab category;
+        Rarity rarity = Rarity.COMMON;
         /**
          * Sets food information to this item
          */
-        private FoodProperties foodProperties;
-        private boolean isFireResistant;
+        FoodProperties foodProperties;
+        boolean isFireResistant;
 
         public Item.Properties food(FoodProperties food) {
             this.foodProperties = food;
@@ -456,13 +500,13 @@ public class Item implements ItemLike {
             return this;
         }
 
-        public Item.Properties craftRemainder(Item craftingRemainingItem) {
-            this.craftingRemainingItem = craftingRemainingItem;
+        public Item.Properties craftRemainder(Item containerItem) {
+            this.craftingRemainingItem = containerItem;
             return this;
         }
 
-        public Item.Properties tab(CreativeModeTab category) {
-            this.category = category;
+        public Item.Properties tab(CreativeModeTab group) {
+            this.category = group;
             return this;
         }
 

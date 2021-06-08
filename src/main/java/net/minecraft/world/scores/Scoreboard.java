@@ -8,8 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -19,6 +17,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 
 public class Scoreboard {
+    public static final int DISPLAY_SLOT_LIST = 0;
+    public static final int DISPLAY_SLOT_SIDEBAR = 1;
+    public static final int DISPLAY_SLOT_BELOW_NAME = 2;
+    public static final int DISPLAY_SLOT_TEAMS_SIDEBAR_START = 3;
+    public static final int DISPLAY_SLOT_TEAMS_SIDEBAR_END = 18;
+    public static final int DISPLAY_SLOTS = 19;
+    public static final int MAX_NAME_LENGTH = 40;
     private final Map<String, Objective> objectivesByName = Maps.newHashMap();
     private final Map<ObjectiveCriteria, List<Objective>> objectivesByCriteria = Maps.newHashMap();
     private final Map<String, Map<Objective, Score>> playerScores = Maps.newHashMap();
@@ -27,13 +32,12 @@ public class Scoreboard {
     private final Map<String, PlayerTeam> teamsByPlayer = Maps.newHashMap();
     private static String[] displaySlotNames;
 
-    @Environment(EnvType.CLIENT)
-    public boolean hasObjective(String objective) {
-        return this.objectivesByName.containsKey(objective);
+    public boolean hasObjective(String string) {
+        return this.objectivesByName.containsKey(string);
     }
 
-    public Objective getOrCreateObjective(String objective) {
-        return this.objectivesByName.get(objective);
+    public Objective getOrCreateObjective(String string) {
+        return this.objectivesByName.get(string);
     }
 
     /**
@@ -44,26 +48,26 @@ public class Scoreboard {
         return this.objectivesByName.get(name);
     }
 
-    public Objective addObjective(String name, ObjectiveCriteria criteria, Component displayName, ObjectiveCriteria.RenderType renderType) {
-        if (name.length() > 16) {
-            throw new IllegalArgumentException("The objective name '" + name + "' is too long!");
+    public Objective addObjective(String string, ObjectiveCriteria objectiveCriteria, Component component, ObjectiveCriteria.RenderType renderType) {
+        if (string.length() > 16) {
+            throw new IllegalArgumentException("The objective name '" + string + "' is too long!");
         }
 
-        if (this.objectivesByName.containsKey(name)) {
-            throw new IllegalArgumentException("An objective with the name '" + name + "' already exists!");
+        if (this.objectivesByName.containsKey(string)) {
+            throw new IllegalArgumentException("An objective with the name '" + string + "' already exists!");
         }
 
-        Objective objective = new Objective(this, name, criteria, displayName, renderType);
-        this.objectivesByCriteria.computeIfAbsent(criteria, objectiveCriteria -> Lists.newArrayList()).add(objective);
-        this.objectivesByName.put(name, objective);
+        Objective objective = new Objective(this, string, objectiveCriteria, component, renderType);
+        this.objectivesByCriteria.computeIfAbsent(objectiveCriteria, objectiveCriteriax -> Lists.newArrayList()).add(objective);
+        this.objectivesByName.put(string, objective);
         this.onObjectiveAdded(objective);
         return objective;
     }
 
-    public final void forAllObjectives(ObjectiveCriteria criteria, String scoreboardName, Consumer<Score> points) {
+    public final void forAllObjectives(ObjectiveCriteria objectiveCriteria, String string, Consumer<Score> consumer) {
         this.objectivesByCriteria
-            .getOrDefault(criteria, Collections.emptyList())
-            .forEach(objective -> points.accept(this.getOrCreatePlayerScore(scoreboardName, objective)));
+            .getOrDefault(objectiveCriteria, Collections.emptyList())
+            .forEach(objective -> consumer.accept(this.getOrCreatePlayerScore(string, objective)));
     }
 
     /**
@@ -233,17 +237,17 @@ public class Scoreboard {
         this.onTeamRemoved(playerTeam);
     }
 
-    public boolean addPlayerToTeam(String playerName, PlayerTeam team) {
-        if (playerName.length() > 40) {
-            throw new IllegalArgumentException("The player name '" + playerName + "' is too long!");
+    public boolean addPlayerToTeam(String string, PlayerTeam playerTeam) {
+        if (string.length() > 40) {
+            throw new IllegalArgumentException("The player name '" + string + "' is too long!");
         }
 
-        if (this.getPlayersTeam(playerName) != null) {
-            this.removePlayerFromTeam(playerName);
+        if (this.getPlayersTeam(string) != null) {
+            this.removePlayerFromTeam(string);
         }
 
-        this.teamsByPlayer.put(playerName, team);
-        return team.getPlayers().add(playerName);
+        this.teamsByPlayer.put(string, playerTeam);
+        return playerTeam.getPlayers().add(string);
     }
 
     public boolean removePlayerFromTeam(String playerName) {
@@ -393,20 +397,20 @@ public class Scoreboard {
             .values()
             .stream()
             .map(Map::values)
-            .forEach(collection -> collection.stream().filter(score -> score.getObjective() != null).forEach(player -> {
+            .forEach(collection -> collection.stream().filter(score -> score.getObjective() != null).forEach(score -> {
                 CompoundTag compoundTag = new CompoundTag();
-                compoundTag.putString("Name", player.getOwner());
-                compoundTag.putString("Objective", player.getObjective().getName());
-                compoundTag.putInt("Score", player.getScore());
-                compoundTag.putBoolean("Locked", player.isLocked());
+                compoundTag.putString("Name", score.getOwner());
+                compoundTag.putString("Objective", score.getObjective().getName());
+                compoundTag.putInt("Score", score.getScore());
+                compoundTag.putBoolean("Locked", score.isLocked());
                 listTag.add(compoundTag);
             }));
         return listTag;
     }
 
-    protected void loadPlayerScores(ListTag tag) {
-        for (int i = 0; i < tag.size(); i++) {
-            CompoundTag compoundTag = tag.getCompound(i);
+    protected void loadPlayerScores(ListTag listTag) {
+        for (int i = 0; i < listTag.size(); i++) {
+            CompoundTag compoundTag = listTag.getCompound(i);
             Objective objective = this.getOrCreateObjective(compoundTag.getString("Objective"));
             String string = compoundTag.getString("Name");
             if (string.length() > 40) {

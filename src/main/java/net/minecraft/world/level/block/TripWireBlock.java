@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -32,9 +33,10 @@ public class TripWireBlock extends Block {
     private static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION = CrossCollisionBlock.PROPERTY_BY_DIRECTION;
     protected static final VoxelShape AABB = Block.box(0.0, 1.0, 0.0, 16.0, 2.5, 16.0);
     protected static final VoxelShape NOT_ATTACHED_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 8.0, 16.0);
+    private static final int RECHECK_PERIOD = 10;
     private final TripWireHookBlock hook;
 
-    public TripWireBlock(TripWireHookBlock hook, BlockBehaviour.Properties properties) {
+    public TripWireBlock(TripWireHookBlock tripWireHookBlock, BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(
             this.stateDefinition
@@ -47,7 +49,7 @@ public class TripWireBlock extends Block {
                 .setValue(SOUTH, false)
                 .setValue(WEST, false)
         );
-        this.hook = hook;
+        this.hook = tripWireHookBlock;
     }
 
     @Override
@@ -97,8 +99,9 @@ public class TripWireBlock extends Block {
      */
     @Override
     public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (!level.isClientSide && !player.getMainHandItem().isEmpty() && player.getMainHandItem().getItem() == Items.SHEARS) {
+        if (!level.isClientSide && !player.getMainHandItem().isEmpty() && player.getMainHandItem().is(Items.SHEARS)) {
             level.setBlock(pos, state.setValue(DISARMED, true), 4);
+            level.gameEvent(player, GameEvent.SHEAR, pos);
         }
 
         super.playerWillDestroy(level, pos, state, player);
@@ -165,8 +168,7 @@ public class TripWireBlock extends Block {
     }
 
     public boolean shouldConnectTo(BlockState state, Direction direction) {
-        Block block = state.getBlock();
-        return block == this.hook ? state.getValue(TripWireHookBlock.FACING) == direction.getOpposite() : block == this;
+        return state.is(this.hook) ? state.getValue(TripWireHookBlock.FACING) == direction.getOpposite() : state.is(this);
     }
 
     /**

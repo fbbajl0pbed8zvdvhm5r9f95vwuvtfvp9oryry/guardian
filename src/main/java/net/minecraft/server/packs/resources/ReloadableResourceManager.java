@@ -10,10 +10,10 @@ public interface ReloadableResourceManager extends ResourceManager, AutoCloseabl
     default CompletableFuture<Unit> reload(
         Executor backgroundExecutor, Executor gameExecutor, List<PackResources> resourcePacks, CompletableFuture<Unit> waitingFor
     ) {
-        return this.createFullReload(backgroundExecutor, gameExecutor, waitingFor, resourcePacks).done();
+        return this.createReload(backgroundExecutor, gameExecutor, waitingFor, resourcePacks).done();
     }
 
-    ReloadInstance createFullReload(Executor executor, Executor executor2, CompletableFuture<Unit> completableFuture, List<PackResources> list);
+    ReloadInstance createReload(Executor executor, Executor executor2, CompletableFuture<Unit> completableFuture, List<PackResources> list);
 
     void registerReloadListener(PreparableReloadListener listener);
 

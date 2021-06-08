@@ -104,8 +104,8 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
         return this.configuredCodec;
     }
 
-    public ConfiguredSurfaceBuilder<C> configured(C config) {
-        return new ConfiguredSurfaceBuilder<>(this, config);
+    public ConfiguredSurfaceBuilder<C> configured(C surfaceBuilderConfiguration) {
+        return new ConfiguredSurfaceBuilder<>(this, surfaceBuilderConfiguration);
     }
 
     public abstract void apply(
@@ -119,14 +119,11 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
         BlockState blockState,
         BlockState blockState2,
         int l,
-        long m,
+        int m,
+        long n,
         C surfaceBuilderConfiguration
     );
 
-    /**
-     * Initialize this surface builder with the current world seed.
-     * This is called prior to {@link #apply}. In general, most subclasses cache the world seed and only re-initialize if the cached seed is different from the provided seed, for performance.
-     */
     public void initNoise(long seed) {
     }
 }

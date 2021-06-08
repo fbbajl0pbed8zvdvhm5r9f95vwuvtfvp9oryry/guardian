@@ -9,6 +9,7 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public class VillagerMetaDataSection {
     public static final VillagerMetadataSectionSerializer SERIALIZER = new VillagerMetadataSectionSerializer();
+    public static final String SECTION_NAME = "villager";
     private final VillagerMetaDataSection.Hat hat;
 
     public VillagerMetaDataSection(VillagerMetaDataSection.Hat hat) {
@@ -29,16 +30,16 @@ public class VillagerMetaDataSection {
             .collect(Collectors.toMap(VillagerMetaDataSection.Hat::getName, hat -> (VillagerMetaDataSection.Hat)hat));
         private final String name;
 
-        Hat(String name) {
-            this.name = name;
+        Hat(String string) {
+            this.name = string;
         }
 
         public String getName() {
             return this.name;
         }
 
-        public static VillagerMetaDataSection.Hat getByName(String name) {
-            return BY_NAME.getOrDefault(name, NONE);
+        public static VillagerMetaDataSection.Hat getByName(String string) {
+            return BY_NAME.getOrDefault(string, NONE);
         }
     }
 }

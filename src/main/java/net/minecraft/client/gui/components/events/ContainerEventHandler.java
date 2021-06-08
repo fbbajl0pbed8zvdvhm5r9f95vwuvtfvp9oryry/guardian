@@ -55,7 +55,7 @@ public interface ContainerEventHandler extends GuiEventListener {
 
     boolean isDragging();
 
-    void setDragging(boolean isDragging);
+    void setDragging(boolean dragging);
 
     @Override
     default boolean mouseScrolled(double mouseX, double mouseY, double delta) {

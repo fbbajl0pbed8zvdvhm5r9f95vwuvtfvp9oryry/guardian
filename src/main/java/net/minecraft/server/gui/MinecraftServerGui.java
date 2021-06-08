@@ -33,10 +33,12 @@ import org.apache.logging.log4j.Logger;
 public class MinecraftServerGui extends JComponent {
     private static final Font MONOSPACED = new Font("Monospaced", 0, 12);
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final String TITLE = "Minecraft server";
+    private static final String SHUTDOWN_TITLE = "Minecraft server - shutting down!";
     private final DedicatedServer server;
     private Thread logAppenderThread;
     private final Collection<Runnable> finalizers = Lists.newArrayList();
-    private final AtomicBoolean isClosing = new AtomicBoolean();
+    final AtomicBoolean isClosing = new AtomicBoolean();
 
     public static MinecraftServerGui showFrameFor(final DedicatedServer dedicatedServer) {
         try {
@@ -150,7 +152,7 @@ public class MinecraftServerGui extends JComponent {
         }
     }
 
-    private void runFinalizers() {
+    void runFinalizers() {
         this.finalizers.forEach(Runnable::run);
     }
 

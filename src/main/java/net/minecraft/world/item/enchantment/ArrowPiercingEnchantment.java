@@ -3,8 +3,8 @@ package net.minecraft.world.item.enchantment;
 import net.minecraft.world.entity.EquipmentSlot;
 
 public class ArrowPiercingEnchantment extends Enchantment {
-    public ArrowPiercingEnchantment(Enchantment.Rarity rarity, EquipmentSlot... applicableSlots) {
-        super(rarity, EnchantmentCategory.CROSSBOW, applicableSlots);
+    public ArrowPiercingEnchantment(Enchantment.Rarity rarity, EquipmentSlot... slots) {
+        super(rarity, EnchantmentCategory.CROSSBOW, slots);
     }
 
     /**
@@ -30,8 +30,6 @@ public class ArrowPiercingEnchantment extends Enchantment {
 
     /**
      * Determines if the enchantment passed can be applyied together with this enchantment.
-     * 
-     * @param ench The other enchantment to test compatibility with.
      */
     @Override
     public boolean checkCompatibility(Enchantment ench) {

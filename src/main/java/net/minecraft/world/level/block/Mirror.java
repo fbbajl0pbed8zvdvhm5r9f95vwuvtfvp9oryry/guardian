@@ -2,20 +2,24 @@ package net.minecraft.world.level.block;
 
 import com.mojang.math.OctahedralGroup;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TranslatableComponent;
 
 public enum Mirror {
-    NONE(OctahedralGroup.IDENTITY),
-    LEFT_RIGHT(OctahedralGroup.INVERT_Z),
-    FRONT_BACK(OctahedralGroup.INVERT_X);
+    NONE(new TranslatableComponent("mirror.none"), OctahedralGroup.IDENTITY),
+    LEFT_RIGHT(new TranslatableComponent("mirror.left_right"), OctahedralGroup.INVERT_Z),
+    FRONT_BACK(new TranslatableComponent("mirror.front_back"), OctahedralGroup.INVERT_X);
 
+    private final Component symbol;
     private final OctahedralGroup rotation;
 
-    Mirror(OctahedralGroup octahedralGroup) {
+    Mirror(Component component, OctahedralGroup octahedralGroup) {
+        this.symbol = component;
         this.rotation = octahedralGroup;
     }
 
     /**
-     * Mirrors the given rotation like specified by this mirror. Rotations start at 0 and go up to rotationCount-1. 0 is front, rotationCount/2 is back.
+     * Mirrors the given rotation like specified by this mirror. rotations start at 0 and go up to rotationCount-1. 0 is front, rotationCount/2 is back.
      */
     public int mirror(int rotation, int rotationCount) {
         int i = rotationCount / 2;
@@ -51,6 +55,10 @@ public enum Mirror {
 
     public OctahedralGroup rotation() {
         return this.rotation;
+    }
+
+    public Component symbol() {
+        return this.symbol;
     }
 }
 

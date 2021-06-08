@@ -11,6 +11,10 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class TutorialToast implements Toast {
+    public static final int PROGRESS_BAR_WIDTH = 154;
+    public static final int PROGRESS_BAR_HEIGHT = 1;
+    public static final int PROGRESS_BAR_X = 3;
+    public static final int PROGRESS_BAR_Y = 28;
     private final TutorialToast.Icons icon;
     private final Component title;
     private final Component message;
@@ -20,17 +24,17 @@ public class TutorialToast implements Toast {
     private float progress;
     private final boolean progressable;
 
-    public TutorialToast(TutorialToast.Icons icon, Component title, @Nullable Component message, boolean progressable) {
-        this.icon = icon;
-        this.title = title;
-        this.message = message;
-        this.progressable = progressable;
+    public TutorialToast(TutorialToast.Icons icons, Component component, @Nullable Component component2, boolean bl) {
+        this.icon = icons;
+        this.title = component;
+        this.message = component2;
+        this.progressable = bl;
     }
 
     @Override
     public Toast.Visibility render(PoseStack poseStack, ToastComponent toastComponent, long l) {
-        toastComponent.getMinecraft().getTextureManager().bind(TEXTURE);
-        RenderSystem.color3f(1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, TEXTURE);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         toastComponent.blit(poseStack, 0, 0, 0, 96, this.width(), this.height());
         this.icon.render(poseStack, toastComponent, 6, 6);
         if (this.message == null) {
@@ -42,7 +46,7 @@ public class TutorialToast implements Toast {
 
         if (this.progressable) {
             GuiComponent.fill(poseStack, 3, 28, 157, 29, -1);
-            float f = (float)Mth.clampedLerp(this.lastProgress, this.progress, (float)(l - this.lastProgressTime) / 100.0F);
+            float f = Mth.clampedLerp(this.lastProgress, this.progress, (float)(l - this.lastProgressTime) / 100.0F);
             int i;
             if (this.progress >= this.lastProgress) {
                 i = -16755456;
@@ -73,19 +77,20 @@ public class TutorialToast implements Toast {
         TREE(2, 0),
         RECIPE_BOOK(0, 1),
         WOODEN_PLANKS(1, 1),
-        SOCIAL_INTERACTIONS(2, 1);
+        SOCIAL_INTERACTIONS(2, 1),
+        RIGHT_CLICK(3, 1);
 
         private final int x;
         private final int y;
 
-        Icons(int x, int y) {
-            this.x = x;
-            this.y = y;
+        Icons(int i, int j) {
+            this.x = i;
+            this.y = j;
         }
 
-        public void render(PoseStack poseStack, GuiComponent guiComponent, int x, int y) {
+        public void render(PoseStack poseStack, GuiComponent guiComponent, int i, int j) {
             RenderSystem.enableBlend();
-            guiComponent.blit(poseStack, x, y, 176 + this.x * 20, this.y * 20, 20, 20);
+            guiComponent.blit(poseStack, i, j, 176 + this.x * 20, this.y * 20, 20, 20);
             RenderSystem.enableBlend();
         }
     }

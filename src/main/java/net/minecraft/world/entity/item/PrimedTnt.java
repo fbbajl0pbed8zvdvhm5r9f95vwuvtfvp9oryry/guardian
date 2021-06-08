@@ -19,25 +19,25 @@ import net.minecraft.world.level.Level;
 
 public class PrimedTnt extends Entity {
     private static final EntityDataAccessor<Integer> DATA_FUSE_ID = SynchedEntityData.defineId(PrimedTnt.class, EntityDataSerializers.INT);
+    private static final int DEFAULT_FUSE_TIME = 80;
     @Nullable
     private LivingEntity owner;
-    private int life = 80;
 
     public PrimedTnt(EntityType<? extends PrimedTnt> entityType, Level level) {
         super(entityType, level);
         this.blocksBuilding = true;
     }
 
-    public PrimedTnt(Level level, double x, double y, double z, @Nullable LivingEntity owner) {
+    public PrimedTnt(Level level, double d, double e, double f, @Nullable LivingEntity livingEntity) {
         this(EntityType.TNT, level);
-        this.setPos(x, y, z);
-        double d = level.random.nextDouble() * (float) (Math.PI * 2);
-        this.setDeltaMovement(-Math.sin(d) * 0.02, 0.2F, -Math.cos(d) * 0.02);
+        this.setPos(d, e, f);
+        double g = level.random.nextDouble() * (float) (Math.PI * 2);
+        this.setDeltaMovement(-Math.sin(g) * 0.02, 0.2F, -Math.cos(g) * 0.02);
         this.setFuse(80);
-        this.xo = x;
-        this.yo = y;
-        this.zo = z;
-        this.owner = owner;
+        this.xo = d;
+        this.yo = e;
+        this.zo = f;
+        this.owner = livingEntity;
     }
 
     @Override
@@ -46,8 +46,8 @@ public class PrimedTnt extends Entity {
     }
 
     @Override
-    protected boolean isMovementNoisy() {
-        return false;
+    protected Entity.MovementEmission getMovementEmission() {
+        return Entity.MovementEmission.NONE;
     }
 
     /**
@@ -55,7 +55,7 @@ public class PrimedTnt extends Entity {
      */
     @Override
     public boolean isPickable() {
-        return !this.removed;
+        return !this.isRemoved();
     }
 
     /**
@@ -73,9 +73,10 @@ public class PrimedTnt extends Entity {
             this.setDeltaMovement(this.getDeltaMovement().multiply(0.7, -0.5, 0.7));
         }
 
-        this.life--;
-        if (this.life <= 0) {
-            this.remove();
+        int i = this.getFuse() - 1;
+        this.setFuse(i);
+        if (i <= 0) {
+            this.discard();
             if (!this.level.isClientSide) {
                 this.explode();
             }
@@ -94,7 +95,7 @@ public class PrimedTnt extends Entity {
 
     @Override
     protected void addAdditionalSaveData(CompoundTag compound) {
-        compound.putShort("Fuse", (short)this.getLife());
+        compound.putShort("Fuse", (short)this.getFuse());
     }
 
     /**
@@ -118,16 +119,8 @@ public class PrimedTnt extends Entity {
         return 0.15F;
     }
 
-    public void setFuse(int life) {
-        this.entityData.set(DATA_FUSE_ID, life);
-        this.life = life;
-    }
-
-    @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
-        if (DATA_FUSE_ID.equals(key)) {
-            this.life = this.getFuse();
-        }
+    public void setFuse(int fuse) {
+        this.entityData.set(DATA_FUSE_ID, fuse);
     }
 
     /**
@@ -135,10 +128,6 @@ public class PrimedTnt extends Entity {
      */
     public int getFuse() {
         return this.entityData.get(DATA_FUSE_ID);
-    }
-
-    public int getLife() {
-        return this.life;
     }
 
     @Override

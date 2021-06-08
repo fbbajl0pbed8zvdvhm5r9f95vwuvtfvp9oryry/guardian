@@ -12,7 +12,7 @@ public class LightPredicate {
     public static final LightPredicate ANY = new LightPredicate(MinMaxBounds.Ints.ANY);
     private final MinMaxBounds.Ints composite;
 
-    private LightPredicate(MinMaxBounds.Ints ints) {
+    LightPredicate(MinMaxBounds.Ints ints) {
         this.composite = ints;
     }
 
@@ -41,6 +41,23 @@ public class LightPredicate {
             return new LightPredicate(ints);
         } else {
             return ANY;
+        }
+    }
+
+    public static class Builder {
+        private MinMaxBounds.Ints composite = MinMaxBounds.Ints.ANY;
+
+        public static LightPredicate.Builder light() {
+            return new LightPredicate.Builder();
+        }
+
+        public LightPredicate.Builder setComposite(MinMaxBounds.Ints ints) {
+            this.composite = ints;
+            return this;
+        }
+
+        public LightPredicate build() {
+            return new LightPredicate(this.composite);
         }
     }
 }

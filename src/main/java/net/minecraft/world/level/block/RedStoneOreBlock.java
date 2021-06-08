@@ -1,8 +1,6 @@
 package net.minecraft.world.level.block;
 
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -38,9 +36,9 @@ public class RedStoneOreBlock extends Block {
     }
 
     @Override
-    public void stepOn(Level level, BlockPos blockPos, Entity entity) {
-        interact(level.getBlockState(blockPos), level, blockPos);
-        super.stepOn(level, blockPos, entity);
+    public void stepOn(Level level, BlockPos blockPos, BlockState blockState, Entity entity) {
+        interact(blockState, level, blockPos);
+        super.stepOn(level, blockPos, blockState, entity);
     }
 
     @Override
@@ -97,7 +95,6 @@ public class RedStoneOreBlock extends Block {
     /**
      * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
         if (state.getValue(LIT)) {
@@ -105,18 +102,20 @@ public class RedStoneOreBlock extends Block {
         }
     }
 
-    private static void spawnParticles(Level level, BlockPos pos) {
+    private static void spawnParticles(Level level, BlockPos levelConflicting) {
         double d = 0.5625;
         Random random = level.random;
 
         for (Direction direction : Direction.values()) {
-            BlockPos blockPos = pos.relative(direction);
+            BlockPos blockPos = levelConflicting.relative(direction);
             if (!level.getBlockState(blockPos).isSolidRender(level, blockPos)) {
                 Direction.Axis axis = direction.getAxis();
                 double e = axis == Direction.Axis.X ? 0.5 + 0.5625 * direction.getStepX() : random.nextFloat();
                 double f = axis == Direction.Axis.Y ? 0.5 + 0.5625 * direction.getStepY() : random.nextFloat();
                 double g = axis == Direction.Axis.Z ? 0.5 + 0.5625 * direction.getStepZ() : random.nextFloat();
-                level.addParticle(DustParticleOptions.REDSTONE, pos.getX() + e, pos.getY() + f, pos.getZ() + g, 0.0, 0.0, 0.0);
+                level.addParticle(
+                    DustParticleOptions.REDSTONE, levelConflicting.getX() + e, levelConflicting.getY() + f, levelConflicting.getZ() + g, 0.0, 0.0, 0.0
+                );
             }
         }
     }

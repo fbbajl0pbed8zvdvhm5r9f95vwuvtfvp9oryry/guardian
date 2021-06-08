@@ -1,24 +1,31 @@
 package net.minecraft.world.level.levelgen.synth;
 
+import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
 import it.unimi.dsi.fastutil.doubles.DoubleListIterator;
-import net.minecraft.world.level.levelgen.WorldgenRandom;
+import net.minecraft.world.level.levelgen.RandomSource;
 
 public class NormalNoise {
+    private static final double INPUT_FACTOR = 1.0181268882175227;
+    private static final double TARGET_DEVIATION = 0.3333333333333333;
     private final double valueFactor;
     private final PerlinNoise first;
     private final PerlinNoise second;
 
-    public static NormalNoise create(WorldgenRandom worldgenRandom, int i, DoubleList doubleList) {
-        return new NormalNoise(worldgenRandom, i, doubleList);
+    public static NormalNoise create(RandomSource randomSource, int i, double... amplitudes) {
+        return new NormalNoise(randomSource, i, new DoubleArrayList(amplitudes));
     }
 
-    private NormalNoise(WorldgenRandom worldgenRandom, int i, DoubleList doubleList) {
-        this.first = PerlinNoise.create(worldgenRandom, i, doubleList);
-        this.second = PerlinNoise.create(worldgenRandom, i, doubleList);
+    public static NormalNoise create(RandomSource randomSource, int i, DoubleList amplitudes) {
+        return new NormalNoise(randomSource, i, amplitudes);
+    }
+
+    private NormalNoise(RandomSource randomSource, int i, DoubleList amplitudes) {
+        this.first = PerlinNoise.create(randomSource, i, amplitudes);
+        this.second = PerlinNoise.create(randomSource, i, amplitudes);
         int j = Integer.MAX_VALUE;
         int k = Integer.MIN_VALUE;
-        DoubleListIterator doubleListIterator = doubleList.iterator();
+        DoubleListIterator doubleListIterator = amplitudes.iterator();
 
         while (doubleListIterator.hasNext()) {
             int l = doubleListIterator.nextIndex();

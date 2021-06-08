@@ -8,7 +8,6 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockPileConfiguration;
 
 public class BlockPileFeature extends Feature<BlockPileConfiguration> {
@@ -16,10 +15,13 @@ public class BlockPileFeature extends Feature<BlockPileConfiguration> {
         super(codec);
     }
 
-    public boolean place(
-        WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, BlockPileConfiguration blockPileConfiguration
-    ) {
-        if (blockPos.getY() < 5) {
+    @Override
+    public boolean place(FeaturePlaceContext<BlockPileConfiguration> featurePlaceContext) {
+        BlockPos blockPos = featurePlaceContext.origin();
+        WorldGenLevel worldGenLevel = featurePlaceContext.level();
+        Random random = featurePlaceContext.random();
+        BlockPileConfiguration blockPileConfiguration = featurePlaceContext.config();
+        if (blockPos.getY() < worldGenLevel.getMinBuildHeight() + 5) {
             return false;
         }
 
@@ -42,7 +44,7 @@ public class BlockPileFeature extends Feature<BlockPileConfiguration> {
     private boolean mayPlaceOn(LevelAccessor level, BlockPos pos, Random random) {
         BlockPos blockPos = pos.below();
         BlockState blockState = level.getBlockState(blockPos);
-        return blockState.is(Blocks.GRASS_PATH) ? random.nextBoolean() : blockState.isFaceSturdy(level, blockPos, Direction.UP);
+        return blockState.is(Blocks.DIRT_PATH) ? random.nextBoolean() : blockState.isFaceSturdy(level, blockPos, Direction.UP);
     }
 
     private void tryPlaceBlock(LevelAccessor level, BlockPos pos, Random random, BlockPileConfiguration config) {

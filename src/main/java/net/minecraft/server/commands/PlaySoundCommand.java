@@ -18,7 +18,6 @@ import net.minecraft.network.protocol.game.ClientboundCustomSoundPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 public class PlaySoundCommand {
@@ -139,7 +138,7 @@ public class PlaySoundCommand {
                     continue;
                 }
 
-                double k = Mth.sqrt(h);
+                double k = Math.sqrt(h);
                 vec3 = new Vec3(serverPlayer.getX() + e / k * 2.0, serverPlayer.getY() + f / k * 2.0, serverPlayer.getZ() + g / k * 2.0);
                 j = minVolume;
             }

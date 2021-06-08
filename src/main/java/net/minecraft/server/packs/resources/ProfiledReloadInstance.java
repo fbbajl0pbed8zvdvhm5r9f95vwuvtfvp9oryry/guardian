@@ -57,7 +57,7 @@ public class ProfiledReloadInstance extends SimpleReloadInstance<ProfiledReloadI
     private void finish(List<ProfiledReloadInstance.State> datapoints) {
         this.total.stop();
         int i = 0;
-        LOGGER.info("Resource reload finished after " + this.total.elapsed(TimeUnit.MILLISECONDS) + " ms");
+        LOGGER.info("Resource reload finished after {} ms", this.total.elapsed(TimeUnit.MILLISECONDS));
 
         for (ProfiledReloadInstance.State state : datapoints) {
             ProfileResults profileResults = state.preparationResult;
@@ -66,21 +66,21 @@ public class ProfiledReloadInstance extends SimpleReloadInstance<ProfiledReloadI
             int k = (int)(state.reloadNanos.get() / 1000000.0);
             int l = j + k;
             String string = state.name;
-            LOGGER.info(string + " took approximately " + l + " ms (" + j + " ms preparing, " + k + " ms applying)");
+            LOGGER.info("{} took approximately {} ms ({} ms preparing, {} ms applying)", string, l, j, k);
             i += k;
         }
 
-        LOGGER.info("Total blocking time: " + i + " ms");
+        LOGGER.info("Total blocking time: {} ms", i);
     }
 
     public static class State {
-        private final String name;
-        private final ProfileResults preparationResult;
-        private final ProfileResults reloadResult;
-        private final AtomicLong preparationNanos;
-        private final AtomicLong reloadNanos;
+        final String name;
+        final ProfileResults preparationResult;
+        final ProfileResults reloadResult;
+        final AtomicLong preparationNanos;
+        final AtomicLong reloadNanos;
 
-        private State(String string, ProfileResults profileResults, ProfileResults profileResults2, AtomicLong atomicLong, AtomicLong atomicLong2) {
+        State(String string, ProfileResults profileResults, ProfileResults profileResults2, AtomicLong atomicLong, AtomicLong atomicLong2) {
             this.name = string;
             this.preparationResult = profileResults;
             this.reloadResult = profileResults2;

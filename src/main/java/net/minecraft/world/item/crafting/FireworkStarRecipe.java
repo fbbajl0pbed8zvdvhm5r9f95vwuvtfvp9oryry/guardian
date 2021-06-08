@@ -4,8 +4,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -31,16 +29,16 @@ public class FireworkStarRecipe extends CustomRecipe {
     );
     private static final Ingredient TRAIL_INGREDIENT = Ingredient.of(Items.DIAMOND);
     private static final Ingredient FLICKER_INGREDIENT = Ingredient.of(Items.GLOWSTONE_DUST);
-    private static final Map<Item, FireworkRocketItem.Shape> SHAPE_BY_ITEM = Util.make(Maps.newHashMap(), shapeMap -> {
-        shapeMap.put(Items.FIRE_CHARGE, FireworkRocketItem.Shape.LARGE_BALL);
-        shapeMap.put(Items.FEATHER, FireworkRocketItem.Shape.BURST);
-        shapeMap.put(Items.GOLD_NUGGET, FireworkRocketItem.Shape.STAR);
-        shapeMap.put(Items.SKELETON_SKULL, FireworkRocketItem.Shape.CREEPER);
-        shapeMap.put(Items.WITHER_SKELETON_SKULL, FireworkRocketItem.Shape.CREEPER);
-        shapeMap.put(Items.CREEPER_HEAD, FireworkRocketItem.Shape.CREEPER);
-        shapeMap.put(Items.PLAYER_HEAD, FireworkRocketItem.Shape.CREEPER);
-        shapeMap.put(Items.DRAGON_HEAD, FireworkRocketItem.Shape.CREEPER);
-        shapeMap.put(Items.ZOMBIE_HEAD, FireworkRocketItem.Shape.CREEPER);
+    private static final Map<Item, FireworkRocketItem.Shape> SHAPE_BY_ITEM = Util.make(Maps.newHashMap(), hashMap -> {
+        hashMap.put(Items.FIRE_CHARGE, FireworkRocketItem.Shape.LARGE_BALL);
+        hashMap.put(Items.FEATHER, FireworkRocketItem.Shape.BURST);
+        hashMap.put(Items.GOLD_NUGGET, FireworkRocketItem.Shape.STAR);
+        hashMap.put(Items.SKELETON_SKULL, FireworkRocketItem.Shape.CREEPER);
+        hashMap.put(Items.WITHER_SKELETON_SKULL, FireworkRocketItem.Shape.CREEPER);
+        hashMap.put(Items.CREEPER_HEAD, FireworkRocketItem.Shape.CREEPER);
+        hashMap.put(Items.PLAYER_HEAD, FireworkRocketItem.Shape.CREEPER);
+        hashMap.put(Items.DRAGON_HEAD, FireworkRocketItem.Shape.CREEPER);
+        hashMap.put(Items.ZOMBIE_HEAD, FireworkRocketItem.Shape.CREEPER);
     });
     private static final Ingredient GUNPOWDER_INGREDIENT = Ingredient.of(Items.GUNPOWDER);
 
@@ -130,7 +128,6 @@ public class FireworkStarRecipe extends CustomRecipe {
     /**
      * Used to determine if this recipe can fit in a grid of the given width/height
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean canCraftInDimensions(int width, int height) {
         return width * height >= 2;

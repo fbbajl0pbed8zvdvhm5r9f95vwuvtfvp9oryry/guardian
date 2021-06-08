@@ -34,7 +34,7 @@ public interface SharedSuggestionProvider {
 
     Stream<ResourceLocation> getRecipeNames();
 
-    CompletableFuture<Suggestions> customSuggestion(CommandContext<SharedSuggestionProvider> context, SuggestionsBuilder builder);
+    CompletableFuture<Suggestions> customSuggestion(CommandContext<SharedSuggestionProvider> context, SuggestionsBuilder suggestionsBuilder);
 
     default Collection<SharedSuggestionProvider.TextCoordinates> getRelevantCoordinates() {
         return Collections.singleton(SharedSuggestionProvider.TextCoordinates.DEFAULT_GLOBAL);
@@ -48,138 +48,136 @@ public interface SharedSuggestionProvider {
 
     RegistryAccess registryAccess();
 
-    boolean hasPermission(int permissionLevel);
+    boolean hasPermission(int level);
 
-    static <T> void filterResources(Iterable<T> resources, String input, Function<T, ResourceLocation> locationFunction, Consumer<T> resourceConsumer) {
-        boolean bl = input.indexOf(58) > -1;
+    static <T> void filterResources(Iterable<T> iterable, String string, Function<T, ResourceLocation> function, Consumer<T> consumer) {
+        boolean bl = string.indexOf(58) > -1;
 
-        for (T object : resources) {
-            ResourceLocation resourceLocation = locationFunction.apply(object);
+        for (T object : iterable) {
+            ResourceLocation resourceLocation = function.apply(object);
             if (bl) {
-                String string = resourceLocation.toString();
-                if (matchesSubStr(input, string)) {
-                    resourceConsumer.accept(object);
+                String string2 = resourceLocation.toString();
+                if (matchesSubStr(string, string2)) {
+                    consumer.accept(object);
                 }
-            } else if (matchesSubStr(input, resourceLocation.getNamespace())
-                || resourceLocation.getNamespace().equals("minecraft") && matchesSubStr(input, resourceLocation.getPath())) {
-                resourceConsumer.accept(object);
+            } else if (matchesSubStr(string, resourceLocation.getNamespace())
+                || resourceLocation.getNamespace().equals("minecraft") && matchesSubStr(string, resourceLocation.getPath())) {
+                consumer.accept(object);
             }
         }
     }
 
-    static <T> void filterResources(
-        Iterable<T> resources, String remaining, String prefix, Function<T, ResourceLocation> locationFunction, Consumer<T> resourceConsumer
-    ) {
-        if (remaining.isEmpty()) {
-            resources.forEach(resourceConsumer);
+    static <T> void filterResources(Iterable<T> iterable, String string, String string2, Function<T, ResourceLocation> function, Consumer<T> consumer) {
+        if (string.isEmpty()) {
+            iterable.forEach(consumer);
         } else {
-            String string = Strings.commonPrefix(remaining, prefix);
-            if (!string.isEmpty()) {
-                String string2 = remaining.substring(string.length());
-                filterResources(resources, string2, locationFunction, resourceConsumer);
+            String string3 = Strings.commonPrefix(string, string2);
+            if (!string3.isEmpty()) {
+                String string4 = string.substring(string3.length());
+                filterResources(iterable, string4, function, consumer);
             }
         }
     }
 
-    static CompletableFuture<Suggestions> suggestResource(Iterable<ResourceLocation> resources, SuggestionsBuilder builder, String prefix) {
-        String string = builder.getRemaining().toLowerCase(Locale.ROOT);
-        filterResources(resources, string, prefix, resourceLocation -> resourceLocation, resourceLocation -> builder.suggest(prefix + resourceLocation));
-        return builder.buildFuture();
-    }
-
-    static CompletableFuture<Suggestions> suggestResource(Iterable<ResourceLocation> resources, SuggestionsBuilder builder) {
-        String string = builder.getRemaining().toLowerCase(Locale.ROOT);
-        filterResources(resources, string, resourceLocation -> resourceLocation, resourceLocation -> builder.suggest(resourceLocation.toString()));
-        return builder.buildFuture();
-    }
-
-    static <T> CompletableFuture<Suggestions> suggestResource(
-        Iterable<T> resources, SuggestionsBuilder builder, Function<T, ResourceLocation> locationFunction, Function<T, Message> suggestionFunction
-    ) {
-        String string = builder.getRemaining().toLowerCase(Locale.ROOT);
+    static CompletableFuture<Suggestions> suggestResource(Iterable<ResourceLocation> iterable, SuggestionsBuilder suggestionsBuilder, String prefix) {
+        String string = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
         filterResources(
-            resources, string, locationFunction, resource -> builder.suggest(locationFunction.apply(resource).toString(), suggestionFunction.apply(resource))
+            iterable, string, prefix, resourceLocation -> resourceLocation, resourceLocation -> suggestionsBuilder.suggest(prefix + resourceLocation)
         );
+        return suggestionsBuilder.buildFuture();
+    }
+
+    static CompletableFuture<Suggestions> suggestResource(Iterable<ResourceLocation> iterable, SuggestionsBuilder builder) {
+        String string = builder.getRemaining().toLowerCase(Locale.ROOT);
+        filterResources(iterable, string, resourceLocation -> resourceLocation, resourceLocation -> builder.suggest(resourceLocation.toString()));
         return builder.buildFuture();
     }
 
-    static CompletableFuture<Suggestions> suggestResource(Stream<ResourceLocation> resourceLocations, SuggestionsBuilder builder) {
-        return suggestResource(resourceLocations::iterator, builder);
+    static <T> CompletableFuture<Suggestions> suggestResource(
+        Iterable<T> iterable, SuggestionsBuilder suggestionsBuilder, Function<T, ResourceLocation> function, Function<T, Message> function2
+    ) {
+        String string = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
+        filterResources(iterable, string, function, object -> suggestionsBuilder.suggest(function.apply(object).toString(), function2.apply(object)));
+        return suggestionsBuilder.buildFuture();
+    }
+
+    static CompletableFuture<Suggestions> suggestResource(Stream<ResourceLocation> stream, SuggestionsBuilder suggestionsBuilder) {
+        return suggestResource(stream::iterator, suggestionsBuilder);
     }
 
     static <T> CompletableFuture<Suggestions> suggestResource(
-        Stream<T> resources, SuggestionsBuilder builder, Function<T, ResourceLocation> locationFunction, Function<T, Message> suggestionFunction
+        Stream<T> stream, SuggestionsBuilder suggestionsBuilder, Function<T, ResourceLocation> function, Function<T, Message> function2
     ) {
-        return suggestResource(resources::iterator, builder, locationFunction, suggestionFunction);
+        return suggestResource(stream::iterator, suggestionsBuilder, function, function2);
     }
 
     static CompletableFuture<Suggestions> suggestCoordinates(
-        String remaining, Collection<SharedSuggestionProvider.TextCoordinates> coordinates, SuggestionsBuilder builder, Predicate<String> vaidator
+        String string, Collection<SharedSuggestionProvider.TextCoordinates> collection, SuggestionsBuilder suggestionsBuilder, Predicate<String> predicate
     ) {
         List<String> list = Lists.newArrayList();
-        if (Strings.isNullOrEmpty(remaining)) {
-            for (SharedSuggestionProvider.TextCoordinates textCoordinates : coordinates) {
-                String string = textCoordinates.x + " " + textCoordinates.y + " " + textCoordinates.z;
-                if (vaidator.test(string)) {
+        if (Strings.isNullOrEmpty(string)) {
+            for (SharedSuggestionProvider.TextCoordinates textCoordinates : collection) {
+                String string2 = textCoordinates.x + " " + textCoordinates.y + " " + textCoordinates.z;
+                if (predicate.test(string2)) {
                     list.add(textCoordinates.x);
                     list.add(textCoordinates.x + " " + textCoordinates.y);
-                    list.add(string);
+                    list.add(string2);
                 }
             }
         } else {
-            String[] strings = remaining.split(" ");
+            String[] strings = string.split(" ");
             if (strings.length == 1) {
-                for (SharedSuggestionProvider.TextCoordinates textCoordinates2 : coordinates) {
-                    String string2 = strings[0] + " " + textCoordinates2.y + " " + textCoordinates2.z;
-                    if (vaidator.test(string2)) {
+                for (SharedSuggestionProvider.TextCoordinates textCoordinates2 : collection) {
+                    String string3 = strings[0] + " " + textCoordinates2.y + " " + textCoordinates2.z;
+                    if (predicate.test(string3)) {
                         list.add(strings[0] + " " + textCoordinates2.y);
-                        list.add(string2);
+                        list.add(string3);
                     }
                 }
             } else if (strings.length == 2) {
-                for (SharedSuggestionProvider.TextCoordinates textCoordinates3 : coordinates) {
-                    String string3 = strings[0] + " " + strings[1] + " " + textCoordinates3.z;
-                    if (vaidator.test(string3)) {
+                for (SharedSuggestionProvider.TextCoordinates textCoordinates3 : collection) {
+                    String string4 = strings[0] + " " + strings[1] + " " + textCoordinates3.z;
+                    if (predicate.test(string4)) {
+                        list.add(string4);
+                    }
+                }
+            }
+        }
+
+        return suggest(list, suggestionsBuilder);
+    }
+
+    static CompletableFuture<Suggestions> suggest2DCoordinates(
+        String string, Collection<SharedSuggestionProvider.TextCoordinates> collection, SuggestionsBuilder suggestionsBuilder, Predicate<String> predicate
+    ) {
+        List<String> list = Lists.newArrayList();
+        if (Strings.isNullOrEmpty(string)) {
+            for (SharedSuggestionProvider.TextCoordinates textCoordinates : collection) {
+                String string2 = textCoordinates.x + " " + textCoordinates.z;
+                if (predicate.test(string2)) {
+                    list.add(textCoordinates.x);
+                    list.add(string2);
+                }
+            }
+        } else {
+            String[] strings = string.split(" ");
+            if (strings.length == 1) {
+                for (SharedSuggestionProvider.TextCoordinates textCoordinates2 : collection) {
+                    String string3 = strings[0] + " " + textCoordinates2.z;
+                    if (predicate.test(string3)) {
                         list.add(string3);
                     }
                 }
             }
         }
 
-        return suggest(list, builder);
+        return suggest(list, suggestionsBuilder);
     }
 
-    static CompletableFuture<Suggestions> suggest2DCoordinates(
-        String remaining, Collection<SharedSuggestionProvider.TextCoordinates> coordinates, SuggestionsBuilder builder, Predicate<String> validator
-    ) {
-        List<String> list = Lists.newArrayList();
-        if (Strings.isNullOrEmpty(remaining)) {
-            for (SharedSuggestionProvider.TextCoordinates textCoordinates : coordinates) {
-                String string = textCoordinates.x + " " + textCoordinates.z;
-                if (validator.test(string)) {
-                    list.add(textCoordinates.x);
-                    list.add(string);
-                }
-            }
-        } else {
-            String[] strings = remaining.split(" ");
-            if (strings.length == 1) {
-                for (SharedSuggestionProvider.TextCoordinates textCoordinates2 : coordinates) {
-                    String string2 = strings[0] + " " + textCoordinates2.z;
-                    if (validator.test(string2)) {
-                        list.add(string2);
-                    }
-                }
-            }
-        }
-
-        return suggest(list, builder);
-    }
-
-    static CompletableFuture<Suggestions> suggest(Iterable<String> strings, SuggestionsBuilder builder) {
+    static CompletableFuture<Suggestions> suggest(Iterable<String> iterable, SuggestionsBuilder builder) {
         String string = builder.getRemaining().toLowerCase(Locale.ROOT);
 
-        for (String string2 : strings) {
+        for (String string2 : iterable) {
             if (matchesSubStr(string, string2.toLowerCase(Locale.ROOT))) {
                 builder.suggest(string2);
             }
@@ -188,9 +186,9 @@ public interface SharedSuggestionProvider {
         return builder.buildFuture();
     }
 
-    static CompletableFuture<Suggestions> suggest(Stream<String> strings, SuggestionsBuilder builder) {
+    static CompletableFuture<Suggestions> suggest(Stream<String> stream, SuggestionsBuilder builder) {
         String string = builder.getRemaining().toLowerCase(Locale.ROOT);
-        strings.filter(stringx -> matchesSubStr(string, stringx.toLowerCase(Locale.ROOT))).forEach(builder::suggest);
+        stream.filter(string2 -> matchesSubStr(string, string2.toLowerCase(Locale.ROOT))).forEach(builder::suggest);
         return builder.buildFuture();
     }
 
@@ -206,9 +204,24 @@ public interface SharedSuggestionProvider {
         return builder.buildFuture();
     }
 
-    static boolean matchesSubStr(String input, String substring) {
-        for (int i = 0; !substring.startsWith(input, i); i++) {
-            i = substring.indexOf(95, i);
+    static <T> CompletableFuture<Suggestions> suggest(
+        Iterable<T> iterable, SuggestionsBuilder suggestionsBuilder, Function<T, String> function, Function<T, Message> function2
+    ) {
+        String string = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
+
+        for (T object : iterable) {
+            String string2 = function.apply(object);
+            if (matchesSubStr(string, string2.toLowerCase(Locale.ROOT))) {
+                suggestionsBuilder.suggest(string2, function2.apply(object));
+            }
+        }
+
+        return suggestionsBuilder.buildFuture();
+    }
+
+    static boolean matchesSubStr(String string, String string2) {
+        for (int i = 0; !string2.startsWith(string, i); i++) {
+            i = string2.indexOf(95, i);
             if (i < 0) {
                 return false;
             }
@@ -224,10 +237,10 @@ public interface SharedSuggestionProvider {
         public final String y;
         public final String z;
 
-        public TextCoordinates(String x, String y, String z) {
-            this.x = x;
-            this.y = y;
-            this.z = z;
+        public TextCoordinates(String string, String string2, String string3) {
+            this.x = string;
+            this.y = string2;
+            this.z = string3;
         }
     }
 }

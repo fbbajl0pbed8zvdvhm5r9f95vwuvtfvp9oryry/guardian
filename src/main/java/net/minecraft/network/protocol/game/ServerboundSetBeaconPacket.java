@@ -1,35 +1,27 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
 public class ServerboundSetBeaconPacket implements Packet<ServerGamePacketListener> {
-    private int primary;
-    private int secondary;
+    private final int primary;
+    private final int secondary;
 
-    public ServerboundSetBeaconPacket() {
-    }
-
-    @Environment(EnvType.CLIENT)
     public ServerboundSetBeaconPacket(int primary, int secondary) {
         this.primary = primary;
         this.secondary = secondary;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.primary = friendlyByteBuf.readVarInt();
-        this.secondary = friendlyByteBuf.readVarInt();
+    public ServerboundSetBeaconPacket(FriendlyByteBuf buffer) {
+        this.primary = buffer.readVarInt();
+        this.secondary = buffer.readVarInt();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.primary);
         buffer.writeVarInt(this.secondary);
     }

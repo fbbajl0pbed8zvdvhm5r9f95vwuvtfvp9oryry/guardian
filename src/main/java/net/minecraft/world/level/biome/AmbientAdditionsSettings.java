@@ -2,8 +2,6 @@ package net.minecraft.world.level.biome;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.sounds.SoundEvent;
 
 public class AmbientAdditionsSettings {
@@ -14,20 +12,18 @@ public class AmbientAdditionsSettings {
             )
             .apply(instance, AmbientAdditionsSettings::new)
     );
-    private SoundEvent soundEvent;
-    private double tickChance;
+    private final SoundEvent soundEvent;
+    private final double tickChance;
 
     public AmbientAdditionsSettings(SoundEvent soundEvent, double tickChance) {
         this.soundEvent = soundEvent;
         this.tickChance = tickChance;
     }
 
-    @Environment(EnvType.CLIENT)
     public SoundEvent getSoundEvent() {
         return this.soundEvent;
     }
 
-    @Environment(EnvType.CLIENT)
     public double getTickChance() {
         return this.tickChance;
     }

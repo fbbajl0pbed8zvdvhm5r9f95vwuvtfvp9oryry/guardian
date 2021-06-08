@@ -1,21 +1,15 @@
 package net.minecraft.nbt;
 
-import com.google.common.base.Strings;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
-import it.unimi.dsi.fastutil.bytes.ByteOpenHashSet;
-import it.unimi.dsi.fastutil.bytes.ByteSet;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.TextComponent;
 
 public class ListTag extends CollectionTag<Tag> {
+    private static final int SELF_SIZE_IN_BITS = 296;
     public static final TagType<ListTag> TYPE = new TagType<ListTag>() {
         public ListTag load(DataInput input, int depth, NbtAccounter accounter) throws IOException {
             accounter.accountBits(296L);
@@ -50,11 +44,10 @@ public class ListTag extends CollectionTag<Tag> {
             return "TAG_List";
         }
     };
-    private static final ByteSet INLINE_ELEMENT_TYPES = new ByteOpenHashSet(Arrays.asList((byte)1, (byte)2, (byte)3, (byte)4, (byte)5, (byte)6));
     private final List<Tag> list;
     private byte type;
 
-    private ListTag(List<Tag> list, byte type) {
+    ListTag(List<Tag> list, byte type) {
         this.list = list;
         this.type = type;
     }
@@ -63,9 +56,6 @@ public class ListTag extends CollectionTag<Tag> {
         this(Lists.newArrayList(), (byte)0);
     }
 
-    /**
-     * Write the actual data contents of the tag, implemented in NBT extension classes
-     */
     @Override
     public void write(DataOutput output) throws IOException {
         if (this.list.isEmpty()) {
@@ -82,9 +72,6 @@ public class ListTag extends CollectionTag<Tag> {
         }
     }
 
-    /**
-     * Gets the type byte for the tag.
-     */
     @Override
     public byte getId() {
         return 9;
@@ -97,17 +84,7 @@ public class ListTag extends CollectionTag<Tag> {
 
     @Override
     public String toString() {
-        StringBuilder stringBuilder = new StringBuilder("[");
-
-        for (int i = 0; i < this.list.size(); i++) {
-            if (i != 0) {
-                stringBuilder.append(',');
-            }
-
-            stringBuilder.append(this.list.get(i));
-        }
-
-        return stringBuilder.append(']').toString();
+        return this.getAsString();
     }
 
     private void updateTypeAfterRemove() {
@@ -128,9 +105,6 @@ public class ListTag extends CollectionTag<Tag> {
         return this.list.isEmpty();
     }
 
-    /**
-     * Retrieves the NBTTagCompound at the specified index in the list
-     */
     public CompoundTag getCompound(int index) {
         if (index >= 0 && index < this.list.size()) {
             Tag tag = this.list.get(index);
@@ -186,6 +160,17 @@ public class ListTag extends CollectionTag<Tag> {
         return new int[0];
     }
 
+    public long[] getLongArray(int index) {
+        if (index >= 0 && index < this.list.size()) {
+            Tag tag = this.list.get(index);
+            if (tag.getId() == 11) {
+                return ((LongArrayTag)tag).getAsLongArray();
+            }
+        }
+
+        return new long[0];
+    }
+
     public double getDouble(int index) {
         if (index >= 0 && index < this.list.size()) {
             Tag tag = this.list.get(index);
@@ -208,9 +193,6 @@ public class ListTag extends CollectionTag<Tag> {
         return 0.0F;
     }
 
-    /**
-     * Retrieves the tag String value at the specified index in the list
-     */
     public String getString(int index) {
         if (index >= 0 && index < this.list.size()) {
             Tag tag = this.list.get(index);
@@ -277,9 +259,6 @@ public class ListTag extends CollectionTag<Tag> {
         }
     }
 
-    /**
-     * Creates a clone of the tag.
-     */
     public ListTag copy() {
         Iterable<Tag> iterable = TagTypes.getType(this.type).isValue() ? this.list : Iterables.transform(this.list, Tag::copy);
         List<Tag> list = Lists.newArrayList(iterable);
@@ -297,50 +276,8 @@ public class ListTag extends CollectionTag<Tag> {
     }
 
     @Override
-    public Component getPrettyDisplay(String string, int i) {
-        if (this.isEmpty()) {
-            return new TextComponent("[]");
-        }
-
-        if (INLINE_ELEMENT_TYPES.contains(this.type) && this.size() <= 8) {
-            String string2 = ", ";
-            MutableComponent mutableComponent = new TextComponent("[");
-
-            for (int j = 0; j < this.list.size(); j++) {
-                if (j != 0) {
-                    mutableComponent.append(", ");
-                }
-
-                mutableComponent.append(this.list.get(j).getPrettyDisplay());
-            }
-
-            mutableComponent.append("]");
-            return mutableComponent;
-        } else {
-            MutableComponent mutableComponent2 = new TextComponent("[");
-            if (!string.isEmpty()) {
-                mutableComponent2.append("\n");
-            }
-
-            String string3 = String.valueOf(',');
-
-            for (int k = 0; k < this.list.size(); k++) {
-                MutableComponent mutableComponent3 = new TextComponent(Strings.repeat(string, i + 1));
-                mutableComponent3.append(this.list.get(k).getPrettyDisplay(string, i + 1));
-                if (k != this.list.size() - 1) {
-                    mutableComponent3.append(string3).append(string.isEmpty() ? " " : "\n");
-                }
-
-                mutableComponent2.append(mutableComponent3);
-            }
-
-            if (!string.isEmpty()) {
-                mutableComponent2.append("\n").append(Strings.repeat(string, i));
-            }
-
-            mutableComponent2.append("]");
-            return mutableComponent2;
-        }
+    public void accept(TagVisitor visitor) {
+        visitor.visitList(this);
     }
 
     @Override

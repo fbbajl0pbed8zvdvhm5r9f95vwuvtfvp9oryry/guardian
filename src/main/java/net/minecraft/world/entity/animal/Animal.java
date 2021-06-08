@@ -3,8 +3,6 @@ package net.minecraft.world.entity.animal;
 import java.util.Random;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -15,7 +13,7 @@ import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.MobSpawnType;
@@ -27,9 +25,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 
-public abstract class Animal extends AgableMob {
+public abstract class Animal extends AgeableMob {
+    static final int PARENT_AGE_AFTER_BREEDING = 6000;
     private int inLove;
     private UUID loveCause;
 
@@ -49,7 +49,7 @@ public abstract class Animal extends AgableMob {
     }
 
     /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -119,7 +119,7 @@ public abstract class Animal extends AgableMob {
      * 
      * @param animal The animal entity to be spawned
      */
-    public static boolean checkAnimalSpawnRules(EntityType<? extends Animal> animal, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+    public static boolean checkAnimalSpawnRules(EntityType<? extends Animal> animal, LevelAccessor level, MobSpawnType reason, BlockPos pos, Random random) {
         return level.getBlockState(pos.below()).is(Blocks.GRASS_BLOCK) && level.getRawBrightness(pos, 0) > 8;
     }
 
@@ -148,7 +148,7 @@ public abstract class Animal extends AgableMob {
      * Checks if the parameter is an item which this animal can be fed to breed it (wheat, carrots or seeds depending on the animal type)
      */
     public boolean isFood(ItemStack stack) {
-        return stack.getItem() == Items.WHEAT;
+        return stack.is(Items.WHEAT);
     }
 
     @Override
@@ -157,14 +157,16 @@ public abstract class Animal extends AgableMob {
         if (this.isFood(itemStack)) {
             int i = this.getAge();
             if (!this.level.isClientSide && i == 0 && this.canFallInLove()) {
-                this.usePlayerItem(player, itemStack);
+                this.usePlayerItem(player, hand, itemStack);
                 this.setInLove(player);
+                this.gameEvent(GameEvent.MOB_INTERACT, this.eyeBlockPosition());
                 return InteractionResult.SUCCESS;
             }
 
             if (this.isBaby()) {
-                this.usePlayerItem(player, itemStack);
+                this.usePlayerItem(player, hand, itemStack);
                 this.ageUp((int)(-i / 20 * 0.1F), true);
+                this.gameEvent(GameEvent.MOB_INTERACT, this.eyeBlockPosition());
                 return InteractionResult.sidedSuccess(this.level.isClientSide);
             }
 
@@ -176,9 +178,9 @@ public abstract class Animal extends AgableMob {
         return super.mobInteract(player, hand);
     }
 
-    protected void usePlayerItem(Player player, ItemStack stack) {
-        if (!player.abilities.instabuild) {
-            stack.shrink(1);
+    protected void usePlayerItem(Player player, InteractionHand interactionHand, ItemStack itemStack) {
+        if (!player.getAbilities().instabuild) {
+            itemStack.shrink(1);
         }
     }
 
@@ -195,8 +197,8 @@ public abstract class Animal extends AgableMob {
         this.level.broadcastEntityEvent(this, (byte)18);
     }
 
-    public void setInLoveTime(int inLove) {
-        this.inLove = inLove;
+    public void setInLoveTime(int ticks) {
+        this.inLove = ticks;
     }
 
     public int getInLoveTime() {
@@ -235,26 +237,26 @@ public abstract class Animal extends AgableMob {
         }
     }
 
-    public void spawnChildFromBreeding(ServerLevel level, Animal mate) {
-        AgableMob agableMob = this.getBreedOffspring(level, mate);
-        if (agableMob != null) {
+    public void spawnChildFromBreeding(ServerLevel level, Animal animal) {
+        AgeableMob ageableMob = this.getBreedOffspring(level, animal);
+        if (ageableMob != null) {
             ServerPlayer serverPlayer = this.getLoveCause();
-            if (serverPlayer == null && mate.getLoveCause() != null) {
-                serverPlayer = mate.getLoveCause();
+            if (serverPlayer == null && animal.getLoveCause() != null) {
+                serverPlayer = animal.getLoveCause();
             }
 
             if (serverPlayer != null) {
                 serverPlayer.awardStat(Stats.ANIMALS_BRED);
-                CriteriaTriggers.BRED_ANIMALS.trigger(serverPlayer, this, mate, agableMob);
+                CriteriaTriggers.BRED_ANIMALS.trigger(serverPlayer, this, animal, ageableMob);
             }
 
             this.setAge(6000);
-            mate.setAge(6000);
+            animal.setAge(6000);
             this.resetLove();
-            mate.resetLove();
-            agableMob.setBaby(true);
-            agableMob.moveTo(this.getX(), this.getY(), this.getZ(), 0.0F, 0.0F);
-            level.addFreshEntityWithPassengers(agableMob);
+            animal.resetLove();
+            ageableMob.setBaby(true);
+            ageableMob.moveTo(this.getX(), this.getY(), this.getZ(), 0.0F, 0.0F);
+            level.addFreshEntityWithPassengers(ageableMob);
             level.broadcastEntityEvent(this, (byte)18);
             if (level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
                 level.addFreshEntity(new ExperienceOrb(level, this.getX(), this.getY(), this.getZ(), this.getRandom().nextInt(7) + 1));
@@ -263,9 +265,8 @@ public abstract class Animal extends AgableMob {
     }
 
     /**
-     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
+     * Handler for {@link World#setEntityState}
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 18) {

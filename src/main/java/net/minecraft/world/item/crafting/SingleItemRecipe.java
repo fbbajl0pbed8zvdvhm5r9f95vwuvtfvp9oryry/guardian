@@ -1,8 +1,6 @@
 package net.minecraft.world.item.crafting;
 
 import com.google.gson.JsonObject;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
@@ -19,13 +17,20 @@ public abstract class SingleItemRecipe implements Recipe<Container> {
     protected final ResourceLocation id;
     protected final String group;
 
-    public SingleItemRecipe(RecipeType<?> type, RecipeSerializer<?> serializer, ResourceLocation id, String group, Ingredient ingredient, ItemStack result) {
-        this.type = type;
-        this.serializer = serializer;
-        this.id = id;
-        this.group = group;
+    public SingleItemRecipe(
+        RecipeType<?> recipeType,
+        RecipeSerializer<?> recipeSerializer,
+        ResourceLocation resourceLocation,
+        String string,
+        Ingredient ingredient,
+        ItemStack itemStack
+    ) {
+        this.type = recipeType;
+        this.serializer = recipeSerializer;
+        this.id = resourceLocation;
+        this.group = string;
         this.ingredient = ingredient;
-        this.result = result;
+        this.result = itemStack;
     }
 
     @Override
@@ -46,7 +51,6 @@ public abstract class SingleItemRecipe implements Recipe<Container> {
     /**
      * Recipes with equal group are combined into one button in the recipe book
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public String getGroup() {
         return this.group;
@@ -70,7 +74,6 @@ public abstract class SingleItemRecipe implements Recipe<Container> {
     /**
      * Used to determine if this recipe can fit in a grid of the given width/height
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean canCraftInDimensions(int width, int height) {
         return true;
@@ -87,8 +90,8 @@ public abstract class SingleItemRecipe implements Recipe<Container> {
     public static class Serializer<T extends SingleItemRecipe> implements RecipeSerializer<T> {
         final SingleItemRecipe.Serializer.SingleItemMaker<T> factory;
 
-        protected Serializer(SingleItemRecipe.Serializer.SingleItemMaker<T> factory) {
-            this.factory = factory;
+        protected Serializer(SingleItemRecipe.Serializer.SingleItemMaker<T> singleItemMaker) {
+            this.factory = singleItemMaker;
         }
 
         public T fromJson(ResourceLocation recipeId, JsonObject json) {
@@ -107,7 +110,7 @@ public abstract class SingleItemRecipe implements Recipe<Container> {
         }
 
         public T fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
-            String string = buffer.readUtf(32767);
+            String string = buffer.readUtf();
             Ingredient ingredient = Ingredient.fromNetwork(buffer);
             ItemStack itemStack = buffer.readItem();
             return this.factory.create(recipeId, string, ingredient, itemStack);
@@ -120,7 +123,7 @@ public abstract class SingleItemRecipe implements Recipe<Container> {
         }
 
         interface SingleItemMaker<T extends SingleItemRecipe> {
-            T create(ResourceLocation id, String group, Ingredient ingredient, ItemStack result);
+            T create(ResourceLocation resourceLocation, String string, Ingredient ingredient, ItemStack itemStack);
         }
     }
 }

@@ -1,22 +1,20 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 
 public class ClientboundSetObjectivePacket implements Packet<ClientGamePacketListener> {
-    private String objectiveName;
-    private Component displayName;
-    private ObjectiveCriteria.RenderType renderType;
-    private int method;
-
-    public ClientboundSetObjectivePacket() {
-    }
+    public static final int METHOD_ADD = 0;
+    public static final int METHOD_REMOVE = 1;
+    public static final int METHOD_CHANGE = 2;
+    private final String objectiveName;
+    private final Component displayName;
+    private final ObjectiveCriteria.RenderType renderType;
+    private final int method;
 
     public ClientboundSetObjectivePacket(Objective objective, int method) {
         this.objectiveName = objective.getName();
@@ -25,13 +23,15 @@ public class ClientboundSetObjectivePacket implements Packet<ClientGamePacketLis
         this.method = method;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.objectiveName = friendlyByteBuf.readUtf(16);
-        this.method = friendlyByteBuf.readByte();
-        if (this.method == 0 || this.method == 2) {
-            this.displayName = friendlyByteBuf.readComponent();
-            this.renderType = friendlyByteBuf.readEnum(ObjectiveCriteria.RenderType.class);
+    public ClientboundSetObjectivePacket(FriendlyByteBuf buffer) {
+        this.objectiveName = buffer.readUtf(16);
+        this.method = buffer.readByte();
+        if (this.method != 0 && this.method != 2) {
+            this.displayName = TextComponent.EMPTY;
+            this.renderType = ObjectiveCriteria.RenderType.INTEGER;
+        } else {
+            this.displayName = buffer.readComponent();
+            this.renderType = buffer.readEnum(ObjectiveCriteria.RenderType.class);
         }
     }
 
@@ -39,7 +39,7 @@ public class ClientboundSetObjectivePacket implements Packet<ClientGamePacketLis
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeUtf(this.objectiveName);
         buffer.writeByte(this.method);
         if (this.method == 0 || this.method == 2) {
@@ -55,22 +55,18 @@ public class ClientboundSetObjectivePacket implements Packet<ClientGamePacketLis
         handler.handleAddObjective(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public String getObjectiveName() {
         return this.objectiveName;
     }
 
-    @Environment(EnvType.CLIENT)
     public Component getDisplayName() {
         return this.displayName;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getMethod() {
         return this.method;
     }
 
-    @Environment(EnvType.CLIENT)
     public ObjectiveCriteria.RenderType getRenderType() {
         return this.renderType;
     }

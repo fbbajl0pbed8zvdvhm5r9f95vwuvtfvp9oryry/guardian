@@ -12,6 +12,7 @@ import java.util.function.BiFunction;
 import java.util.function.UnaryOperator;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
+import net.minecraft.util.datafix.fixes.AbstractArrowPickupFix;
 import net.minecraft.util.datafix.fixes.AddNewChoices;
 import net.minecraft.util.datafix.fixes.AdvancementsFix;
 import net.minecraft.util.datafix.fixes.AdvancementsRenameFix;
@@ -32,8 +33,10 @@ import net.minecraft.util.datafix.fixes.BlockEntitySignTextStrictJsonFix;
 import net.minecraft.util.datafix.fixes.BlockEntityUUIDFix;
 import net.minecraft.util.datafix.fixes.BlockNameFlatteningFix;
 import net.minecraft.util.datafix.fixes.BlockRenameFix;
+import net.minecraft.util.datafix.fixes.BlockRenameFixWithJigsaw;
 import net.minecraft.util.datafix.fixes.BlockStateStructureTemplateFix;
 import net.minecraft.util.datafix.fixes.CatTypeFix;
+import net.minecraft.util.datafix.fixes.CauldronRenameFix;
 import net.minecraft.util.datafix.fixes.ChunkBiomeFix;
 import net.minecraft.util.datafix.fixes.ChunkLightRemoveFix;
 import net.minecraft.util.datafix.fixes.ChunkPalettedStorageFix;
@@ -127,12 +130,13 @@ import net.minecraft.util.datafix.fixes.RenameBiomesFix;
 import net.minecraft.util.datafix.fixes.RenamedCoralFansFix;
 import net.minecraft.util.datafix.fixes.RenamedCoralFix;
 import net.minecraft.util.datafix.fixes.ReorganizePoi;
+import net.minecraft.util.datafix.fixes.SavedDataFeaturePoolElementFix;
 import net.minecraft.util.datafix.fixes.SavedDataUUIDFix;
 import net.minecraft.util.datafix.fixes.SavedDataVillageCropFix;
 import net.minecraft.util.datafix.fixes.StatsCounterFix;
+import net.minecraft.util.datafix.fixes.StatsRenameFix;
 import net.minecraft.util.datafix.fixes.StriderGravityFix;
 import net.minecraft.util.datafix.fixes.StructureReferenceCountFix;
-import net.minecraft.util.datafix.fixes.SwimStatsRenameFix;
 import net.minecraft.util.datafix.fixes.TeamDisplayNameFix;
 import net.minecraft.util.datafix.fixes.TrappedChestBlockEntityFix;
 import net.minecraft.util.datafix.fixes.VillagerDataFix;
@@ -185,6 +189,12 @@ import net.minecraft.util.datafix.schemas.V2519;
 import net.minecraft.util.datafix.schemas.V2522;
 import net.minecraft.util.datafix.schemas.V2551;
 import net.minecraft.util.datafix.schemas.V2568;
+import net.minecraft.util.datafix.schemas.V2571;
+import net.minecraft.util.datafix.schemas.V2684;
+import net.minecraft.util.datafix.schemas.V2686;
+import net.minecraft.util.datafix.schemas.V2688;
+import net.minecraft.util.datafix.schemas.V2704;
+import net.minecraft.util.datafix.schemas.V2707;
 import net.minecraft.util.datafix.schemas.V501;
 import net.minecraft.util.datafix.schemas.V700;
 import net.minecraft.util.datafix.schemas.V701;
@@ -314,6 +324,7 @@ public class DataFixers {
         builder.addFixer(new LevelFlatGeneratorInfoFix(schema43, false));
         Schema schema44 = builder.addSchema(1451, 6, V1451_6::new);
         builder.addFixer(new StatsCounterFix(schema44, true));
+        builder.addFixer(new WriteAndReadFix(schema44, "Rewrite objectives", References.OBJECTIVE));
         builder.addFixer(new BlockEntityJukeboxFix(schema44, false));
         Schema schema45 = builder.addSchema(1451, 7, V1451_7::new);
         builder.addFixer(new SavedDataVillageCropFix(schema45, true));
@@ -472,7 +483,13 @@ public class DataFixers {
         builder.addFixer(ItemRenameFix.create(schema69, "Item renamening fix", createRenamer(EntityTheRenameningFix.RENAMED_ITEMS)));
         builder.addFixer(new RecipesRenameningFix(schema69, false));
         builder.addFixer(new EntityTheRenameningFix(schema69, true));
-        builder.addFixer(new SwimStatsRenameFix(schema69, false));
+        builder.addFixer(
+            new StatsRenameFix(
+                schema69,
+                "SwimStatsRenameFix",
+                ImmutableMap.of("minecraft:swim_one_cm", "minecraft:walk_on_water_one_cm", "minecraft:dive_one_cm", "minecraft:walk_under_water_one_cm")
+            )
+        );
         Schema schema70 = builder.addSchema(1514, SAME_NAMESPACED);
         builder.addFixer(new ObjectiveDisplayNameFix(schema70, false));
         builder.addFixer(new TeamDisplayNameFix(schema70, false));
@@ -677,6 +694,113 @@ public class DataFixers {
         builder.addFixer(new OptionsRenameFieldFix(schema124, false, "Rename swapHands setting", "key_key.swapHands", "key_key.swapOffhand"));
         Schema schema125 = builder.addSchema(2568, V2568::new);
         builder.addFixer(new AddNewChoices(schema125, "Added Piglin Brute", References.ENTITY));
+        Schema schema126 = builder.addSchema(2571, V2571::new);
+        builder.addFixer(new AddNewChoices(schema126, "Added Goat", References.ENTITY));
+        Schema schema127 = builder.addSchema(2679, SAME_NAMESPACED);
+        builder.addFixer(new CauldronRenameFix(schema127, false));
+        Schema schema128 = builder.addSchema(2680, SAME_NAMESPACED);
+        builder.addFixer(ItemRenameFix.create(schema128, "Renamed grass path item to dirt path", createRenamer("minecraft:grass_path", "minecraft:dirt_path")));
+        builder.addFixer(
+            BlockRenameFixWithJigsaw.create(schema128, "Renamed grass path block to dirt path", createRenamer("minecraft:grass_path", "minecraft:dirt_path"))
+        );
+        Schema schema129 = builder.addSchema(2684, V2684::new);
+        builder.addFixer(new AddNewChoices(schema129, "Added Sculk Sensor", References.BLOCK_ENTITY));
+        Schema schema130 = builder.addSchema(2686, V2686::new);
+        builder.addFixer(new AddNewChoices(schema130, "Added Axolotl", References.ENTITY));
+        Schema schema131 = builder.addSchema(2688, V2688::new);
+        builder.addFixer(new AddNewChoices(schema131, "Added Glow Squid", References.ENTITY));
+        builder.addFixer(new AddNewChoices(schema131, "Added Glow Item Frame", References.ENTITY));
+        Schema schema132 = builder.addSchema(2690, SAME_NAMESPACED);
+        ImmutableMap<String, String> immutableMap = ImmutableMap.<String, String>builder()
+            .put("minecraft:weathered_copper_block", "minecraft:oxidized_copper_block")
+            .put("minecraft:semi_weathered_copper_block", "minecraft:weathered_copper_block")
+            .put("minecraft:lightly_weathered_copper_block", "minecraft:exposed_copper_block")
+            .put("minecraft:weathered_cut_copper", "minecraft:oxidized_cut_copper")
+            .put("minecraft:semi_weathered_cut_copper", "minecraft:weathered_cut_copper")
+            .put("minecraft:lightly_weathered_cut_copper", "minecraft:exposed_cut_copper")
+            .put("minecraft:weathered_cut_copper_stairs", "minecraft:oxidized_cut_copper_stairs")
+            .put("minecraft:semi_weathered_cut_copper_stairs", "minecraft:weathered_cut_copper_stairs")
+            .put("minecraft:lightly_weathered_cut_copper_stairs", "minecraft:exposed_cut_copper_stairs")
+            .put("minecraft:weathered_cut_copper_slab", "minecraft:oxidized_cut_copper_slab")
+            .put("minecraft:semi_weathered_cut_copper_slab", "minecraft:weathered_cut_copper_slab")
+            .put("minecraft:lightly_weathered_cut_copper_slab", "minecraft:exposed_cut_copper_slab")
+            .put("minecraft:waxed_semi_weathered_copper", "minecraft:waxed_weathered_copper")
+            .put("minecraft:waxed_lightly_weathered_copper", "minecraft:waxed_exposed_copper")
+            .put("minecraft:waxed_semi_weathered_cut_copper", "minecraft:waxed_weathered_cut_copper")
+            .put("minecraft:waxed_lightly_weathered_cut_copper", "minecraft:waxed_exposed_cut_copper")
+            .put("minecraft:waxed_semi_weathered_cut_copper_stairs", "minecraft:waxed_weathered_cut_copper_stairs")
+            .put("minecraft:waxed_lightly_weathered_cut_copper_stairs", "minecraft:waxed_exposed_cut_copper_stairs")
+            .put("minecraft:waxed_semi_weathered_cut_copper_slab", "minecraft:waxed_weathered_cut_copper_slab")
+            .put("minecraft:waxed_lightly_weathered_cut_copper_slab", "minecraft:waxed_exposed_cut_copper_slab")
+            .build();
+        builder.addFixer(ItemRenameFix.create(schema132, "Renamed copper block items to new oxidized terms", createRenamer(immutableMap)));
+        builder.addFixer(BlockRenameFixWithJigsaw.create(schema132, "Renamed copper blocks to new oxidized terms", createRenamer(immutableMap)));
+        Schema schema133 = builder.addSchema(2691, SAME_NAMESPACED);
+        ImmutableMap<String, String> immutableMap2 = ImmutableMap.<String, String>builder()
+            .put("minecraft:waxed_copper", "minecraft:waxed_copper_block")
+            .put("minecraft:oxidized_copper_block", "minecraft:oxidized_copper")
+            .put("minecraft:weathered_copper_block", "minecraft:weathered_copper")
+            .put("minecraft:exposed_copper_block", "minecraft:exposed_copper")
+            .build();
+        builder.addFixer(ItemRenameFix.create(schema133, "Rename copper item suffixes", createRenamer(immutableMap2)));
+        builder.addFixer(BlockRenameFixWithJigsaw.create(schema133, "Rename copper blocks suffixes", createRenamer(immutableMap2)));
+        Schema schema134 = builder.addSchema(2696, SAME_NAMESPACED);
+        ImmutableMap<String, String> immutableMap3 = ImmutableMap.<String, String>builder()
+            .put("minecraft:grimstone", "minecraft:deepslate")
+            .put("minecraft:grimstone_slab", "minecraft:cobbled_deepslate_slab")
+            .put("minecraft:grimstone_stairs", "minecraft:cobbled_deepslate_stairs")
+            .put("minecraft:grimstone_wall", "minecraft:cobbled_deepslate_wall")
+            .put("minecraft:polished_grimstone", "minecraft:polished_deepslate")
+            .put("minecraft:polished_grimstone_slab", "minecraft:polished_deepslate_slab")
+            .put("minecraft:polished_grimstone_stairs", "minecraft:polished_deepslate_stairs")
+            .put("minecraft:polished_grimstone_wall", "minecraft:polished_deepslate_wall")
+            .put("minecraft:grimstone_tiles", "minecraft:deepslate_tiles")
+            .put("minecraft:grimstone_tile_slab", "minecraft:deepslate_tile_slab")
+            .put("minecraft:grimstone_tile_stairs", "minecraft:deepslate_tile_stairs")
+            .put("minecraft:grimstone_tile_wall", "minecraft:deepslate_tile_wall")
+            .put("minecraft:grimstone_bricks", "minecraft:deepslate_bricks")
+            .put("minecraft:grimstone_brick_slab", "minecraft:deepslate_brick_slab")
+            .put("minecraft:grimstone_brick_stairs", "minecraft:deepslate_brick_stairs")
+            .put("minecraft:grimstone_brick_wall", "minecraft:deepslate_brick_wall")
+            .put("minecraft:chiseled_grimstone", "minecraft:chiseled_deepslate")
+            .build();
+        builder.addFixer(ItemRenameFix.create(schema134, "Renamed grimstone block items to deepslate", createRenamer(immutableMap3)));
+        builder.addFixer(BlockRenameFixWithJigsaw.create(schema134, "Renamed grimstone blocks to deepslate", createRenamer(immutableMap3)));
+        Schema schema135 = builder.addSchema(2700, SAME_NAMESPACED);
+        builder.addFixer(
+            BlockRenameFixWithJigsaw.create(
+                schema135,
+                "Renamed cave vines blocks",
+                createRenamer(ImmutableMap.of("minecraft:cave_vines_head", "minecraft:cave_vines", "minecraft:cave_vines_body", "minecraft:cave_vines_plant"))
+            )
+        );
+        Schema schema136 = builder.addSchema(2701, SAME_NAMESPACED);
+        builder.addFixer(new SavedDataFeaturePoolElementFix(schema136));
+        Schema schema137 = builder.addSchema(2702, SAME_NAMESPACED);
+        builder.addFixer(new AbstractArrowPickupFix(schema137));
+        Schema schema138 = builder.addSchema(2704, V2704::new);
+        builder.addFixer(new AddNewChoices(schema138, "Added Goat", References.ENTITY));
+        Schema schema139 = builder.addSchema(2707, V2707::new);
+        builder.addFixer(new AddNewChoices(schema139, "Added Marker", References.ENTITY));
+        Schema schema140 = builder.addSchema(2710, SAME_NAMESPACED);
+        builder.addFixer(
+            new StatsRenameFix(schema140, "Renamed play_one_minute stat to play_time", ImmutableMap.of("minecraft:play_one_minute", "minecraft:play_time"))
+        );
+        Schema schema141 = builder.addSchema(2717, SAME_NAMESPACED);
+        builder.addFixer(
+            ItemRenameFix.create(
+                schema141,
+                "Rename azalea_leaves_flowers",
+                createRenamer(ImmutableMap.of("minecraft:azalea_leaves_flowers", "minecraft:flowering_azalea_leaves"))
+            )
+        );
+        builder.addFixer(
+            BlockRenameFix.create(
+                schema141,
+                "Rename azalea_leaves_flowers items",
+                createRenamer(ImmutableMap.of("minecraft:azalea_leaves_flowers", "minecraft:flowering_azalea_leaves"))
+            )
+        );
     }
 
     private static UnaryOperator<String> createRenamer(Map<String, String> renameMap) {

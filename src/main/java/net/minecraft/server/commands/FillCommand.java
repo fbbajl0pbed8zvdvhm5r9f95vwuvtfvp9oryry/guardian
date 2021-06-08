@@ -26,10 +26,11 @@ import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class FillCommand {
+    private static final int MAX_FILL_AREA = 32768;
     private static final Dynamic2CommandExceptionType ERROR_AREA_TOO_LARGE = new Dynamic2CommandExceptionType(
         (object, object2) -> new TranslatableComponent("commands.fill.toobig", object, object2)
     );
-    private static final BlockInput HOLLOW_CORE = new BlockInput(Blocks.AIR.defaultBlockState(), Collections.emptySet(), null);
+    static final BlockInput HOLLOW_CORE = new BlockInput(Blocks.AIR.defaultBlockState(), Collections.emptySet(), null);
     private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(new TranslatableComponent("commands.fill.failed"));
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -45,7 +46,7 @@ public class FillCommand {
                                         .executes(
                                             commandContext -> fillBlocks(
                                                 commandContext.getSource(),
-                                                new BoundingBox(
+                                                BoundingBox.fromCorners(
                                                     BlockPosArgument.getLoadedBlockPos(commandContext, "from"),
                                                     BlockPosArgument.getLoadedBlockPos(commandContext, "to")
                                                 ),
@@ -59,7 +60,7 @@ public class FillCommand {
                                                 .executes(
                                                     commandContext -> fillBlocks(
                                                         commandContext.getSource(),
-                                                        new BoundingBox(
+                                                        BoundingBox.fromCorners(
                                                             BlockPosArgument.getLoadedBlockPos(commandContext, "from"),
                                                             BlockPosArgument.getLoadedBlockPos(commandContext, "to")
                                                         ),
@@ -73,7 +74,7 @@ public class FillCommand {
                                                         .executes(
                                                             commandContext -> fillBlocks(
                                                                 commandContext.getSource(),
-                                                                new BoundingBox(
+                                                                BoundingBox.fromCorners(
                                                                     BlockPosArgument.getLoadedBlockPos(commandContext, "from"),
                                                                     BlockPosArgument.getLoadedBlockPos(commandContext, "to")
                                                                 ),
@@ -89,7 +90,7 @@ public class FillCommand {
                                                 .executes(
                                                     commandContext -> fillBlocks(
                                                         commandContext.getSource(),
-                                                        new BoundingBox(
+                                                        BoundingBox.fromCorners(
                                                             BlockPosArgument.getLoadedBlockPos(commandContext, "from"),
                                                             BlockPosArgument.getLoadedBlockPos(commandContext, "to")
                                                         ),
@@ -104,7 +105,7 @@ public class FillCommand {
                                                 .executes(
                                                     commandContext -> fillBlocks(
                                                         commandContext.getSource(),
-                                                        new BoundingBox(
+                                                        BoundingBox.fromCorners(
                                                             BlockPosArgument.getLoadedBlockPos(commandContext, "from"),
                                                             BlockPosArgument.getLoadedBlockPos(commandContext, "to")
                                                         ),
@@ -119,7 +120,7 @@ public class FillCommand {
                                                 .executes(
                                                     commandContext -> fillBlocks(
                                                         commandContext.getSource(),
-                                                        new BoundingBox(
+                                                        BoundingBox.fromCorners(
                                                             BlockPosArgument.getLoadedBlockPos(commandContext, "from"),
                                                             BlockPosArgument.getLoadedBlockPos(commandContext, "to")
                                                         ),
@@ -134,7 +135,7 @@ public class FillCommand {
                                                 .executes(
                                                     commandContext -> fillBlocks(
                                                         commandContext.getSource(),
-                                                        new BoundingBox(
+                                                        BoundingBox.fromCorners(
                                                             BlockPosArgument.getLoadedBlockPos(commandContext, "from"),
                                                             BlockPosArgument.getLoadedBlockPos(commandContext, "to")
                                                         ),
@@ -162,7 +163,7 @@ public class FillCommand {
         ServerLevel serverLevel = source.getLevel();
         int j = 0;
 
-        for (BlockPos blockPos : BlockPos.betweenClosed(area.x0, area.y0, area.z0, area.x1, area.y1, area.z1)) {
+        for (BlockPos blockPos : BlockPos.betweenClosed(area.minX(), area.minY(), area.minZ(), area.maxX(), area.maxY(), area.maxZ())) {
             if (replacingPredicate == null || replacingPredicate.test(new BlockInWorld(serverLevel, blockPos, true))) {
                 BlockInput blockInput = mode.filter.filter(area, blockPos, newBlock, serverLevel);
                 if (blockInput != null) {
@@ -192,22 +193,22 @@ public class FillCommand {
     enum Mode {
         REPLACE((boundingBox, blockPos, blockInput, serverLevel) -> blockInput),
         OUTLINE(
-            (boundingBox, blockPos, blockInput, serverLevel) -> blockPos.getX() != boundingBox.x0
-                    && blockPos.getX() != boundingBox.x1
-                    && blockPos.getY() != boundingBox.y0
-                    && blockPos.getY() != boundingBox.y1
-                    && blockPos.getZ() != boundingBox.z0
-                    && blockPos.getZ() != boundingBox.z1
+            (boundingBox, blockPos, blockInput, serverLevel) -> blockPos.getX() != boundingBox.minX()
+                    && blockPos.getX() != boundingBox.maxX()
+                    && blockPos.getY() != boundingBox.minY()
+                    && blockPos.getY() != boundingBox.maxY()
+                    && blockPos.getZ() != boundingBox.minZ()
+                    && blockPos.getZ() != boundingBox.maxZ()
                 ? null
                 : blockInput
         ),
         HOLLOW(
-            (boundingBox, blockPos, blockInput, serverLevel) -> blockPos.getX() != boundingBox.x0
-                    && blockPos.getX() != boundingBox.x1
-                    && blockPos.getY() != boundingBox.y0
-                    && blockPos.getY() != boundingBox.y1
-                    && blockPos.getZ() != boundingBox.z0
-                    && blockPos.getZ() != boundingBox.z1
+            (boundingBox, blockPos, blockInput, serverLevel) -> blockPos.getX() != boundingBox.minX()
+                    && blockPos.getX() != boundingBox.maxX()
+                    && blockPos.getY() != boundingBox.minY()
+                    && blockPos.getY() != boundingBox.maxY()
+                    && blockPos.getZ() != boundingBox.minZ()
+                    && blockPos.getZ() != boundingBox.maxZ()
                 ? FillCommand.HOLLOW_CORE
                 : blockInput
         ),

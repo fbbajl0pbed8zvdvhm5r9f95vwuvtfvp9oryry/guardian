@@ -1,13 +1,11 @@
 package net.minecraft.world.entity.animal;
 
 import java.util.Random;
-import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
@@ -31,14 +29,13 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-public abstract class AbstractFish extends WaterAnimal {
+public abstract class AbstractFish extends WaterAnimal implements Bucketable {
     private static final EntityDataAccessor<Boolean> FROM_BUCKET = SynchedEntityData.defineId(AbstractFish.class, EntityDataSerializers.BOOLEAN);
 
     public AbstractFish(EntityType<? extends AbstractFish> entityType, Level level) {
@@ -60,8 +57,10 @@ public abstract class AbstractFish extends WaterAnimal {
         return super.requiresCustomPersistence() || this.fromBucket();
     }
 
-    public static boolean checkFishSpawnRules(EntityType<? extends AbstractFish> fish, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
-        return level.getBlockState(pos).is(Blocks.WATER) && level.getBlockState(pos.above()).is(Blocks.WATER);
+    public static boolean checkFishSpawnRules(
+        EntityType<? extends AbstractFish> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
+    ) {
+        return levelAccessor.getBlockState(blockPos).is(Blocks.WATER) && levelAccessor.getBlockState(blockPos.above()).is(Blocks.WATER);
     }
 
     @Override
@@ -83,12 +82,14 @@ public abstract class AbstractFish extends WaterAnimal {
         this.entityData.define(FROM_BUCKET, false);
     }
 
-    private boolean fromBucket() {
+    @Override
+    public boolean fromBucket() {
         return this.entityData.get(FROM_BUCKET);
     }
 
-    public void setFromBucket(boolean fromBucket) {
-        this.entityData.set(FROM_BUCKET, fromBucket);
+    @Override
+    public void setFromBucket(boolean bl) {
+        this.entityData.set(FROM_BUCKET, bl);
     }
 
     @Override
@@ -137,7 +138,7 @@ public abstract class AbstractFish extends WaterAnimal {
     }
 
     /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -155,36 +156,23 @@ public abstract class AbstractFish extends WaterAnimal {
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        ItemStack itemStack = player.getItemInHand(hand);
-        if (itemStack.getItem() == Items.WATER_BUCKET && this.isAlive()) {
-            this.playSound(SoundEvents.BUCKET_FILL_FISH, 1.0F, 1.0F);
-            itemStack.shrink(1);
-            ItemStack itemStack2 = this.getBucketItemStack();
-            this.saveToBucketTag(itemStack2);
-            if (!this.level.isClientSide) {
-                CriteriaTriggers.FILLED_BUCKET.trigger((ServerPlayer)player, itemStack2);
-            }
-
-            if (itemStack.isEmpty()) {
-                player.setItemInHand(hand, itemStack2);
-            } else if (!player.inventory.add(itemStack2)) {
-                player.drop(itemStack2, false);
-            }
-
-            this.remove();
-            return InteractionResult.sidedSuccess(this.level.isClientSide);
-        } else {
-            return super.mobInteract(player, hand);
-        }
+        return Bucketable.bucketMobPickup(player, hand, this).orElse(super.mobInteract(player, hand));
     }
 
-    protected void saveToBucketTag(ItemStack bucketStack) {
-        if (this.hasCustomName()) {
-            bucketStack.setHoverName(this.getCustomName());
-        }
+    @Override
+    public void saveToBucketTag(ItemStack itemStack) {
+        Bucketable.saveDefaultDataToBucketTag(this, itemStack);
     }
 
-    protected abstract ItemStack getBucketItemStack();
+    @Override
+    public void loadFromBucketTag(CompoundTag compoundTag) {
+        Bucketable.loadDefaultDataFromBucketTag(this, compoundTag);
+    }
+
+    @Override
+    public SoundEvent getPickupSound() {
+        return SoundEvents.BUCKET_FILL_FISH;
+    }
 
     protected boolean canRandomSwim() {
         return true;
@@ -204,9 +192,9 @@ public abstract class AbstractFish extends WaterAnimal {
     static class FishMoveControl extends MoveControl {
         private final AbstractFish fish;
 
-        FishMoveControl(AbstractFish fish) {
-            super(fish);
-            this.fish = fish;
+        FishMoveControl(AbstractFish abstractFish) {
+            super(abstractFish);
+            this.fish = abstractFish;
         }
 
         @Override
@@ -222,14 +210,14 @@ public abstract class AbstractFish extends WaterAnimal {
                 double e = this.wantedY - this.fish.getY();
                 double g = this.wantedZ - this.fish.getZ();
                 if (e != 0.0) {
-                    double h = Mth.sqrt(d * d + e * e + g * g);
+                    double h = Math.sqrt(d * d + e * e + g * g);
                     this.fish.setDeltaMovement(this.fish.getDeltaMovement().add(0.0, this.fish.getSpeed() * (e / h) * 0.1, 0.0));
                 }
 
                 if (d != 0.0 || g != 0.0) {
                     float i = (float)(Mth.atan2(g, d) * 180.0F / (float)Math.PI) - 90.0F;
-                    this.fish.yRot = this.rotlerp(this.fish.yRot, i, 90.0F);
-                    this.fish.yBodyRot = this.fish.yRot;
+                    this.fish.setYRot(this.rotlerp(this.fish.getYRot(), i, 90.0F));
+                    this.fish.yBodyRot = this.fish.getYRot();
                 }
             } else {
                 this.fish.setSpeed(0.0F);
@@ -240,9 +228,9 @@ public abstract class AbstractFish extends WaterAnimal {
     static class FishSwimGoal extends RandomSwimmingGoal {
         private final AbstractFish fish;
 
-        public FishSwimGoal(AbstractFish fish) {
-            super(fish, 1.0, 40);
-            this.fish = fish;
+        public FishSwimGoal(AbstractFish abstractFish) {
+            super(abstractFish, 1.0, 40);
+            this.fish = abstractFish;
         }
 
         /**

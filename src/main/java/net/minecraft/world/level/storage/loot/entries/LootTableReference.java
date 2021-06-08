@@ -17,9 +17,9 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * A loot pool entry container that generates loot by referencing another loot table.
  */
 public class LootTableReference extends LootPoolSingletonContainer {
-    private final ResourceLocation name;
+    final ResourceLocation name;
 
-    private LootTableReference(ResourceLocation lootTableId, int weight, int quality, LootItemCondition[] conditions, LootItemFunction[] functions) {
+    LootTableReference(ResourceLocation lootTableId, int weight, int quality, LootItemCondition[] conditions, LootItemFunction[] functions) {
         super(weight, quality, conditions, functions);
         this.name = lootTableId;
     }
@@ -29,10 +29,6 @@ public class LootTableReference extends LootPoolSingletonContainer {
         return LootPoolEntries.REFERENCE;
     }
 
-    /**
-     * Generate the loot stacks of this entry.
-     * Contrary to the method name this method does not always generate one stack, it can also generate zero or multiple stacks.
-     */
     @Override
     public void createItemStack(Consumer<ItemStack> stackConsumer, LootContext lootContext) {
         LootTable lootTable = lootContext.getLootTable(this.name);

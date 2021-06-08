@@ -1,8 +1,6 @@
 package net.minecraft.world.level.block;
 
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -22,8 +20,10 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class LeavesBlock extends Block {
+    public static final int DECAY_DISTANCE = 7;
     public static final IntegerProperty DISTANCE = BlockStateProperties.DISTANCE;
     public static final BooleanProperty PERSISTENT = BlockStateProperties.PERSISTENT;
+    private static final int TICK_DELAY = 1;
 
     public LeavesBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -95,7 +95,7 @@ public class LeavesBlock extends Block {
     }
 
     private static int getDistanceAt(BlockState neighbor) {
-        if (BlockTags.LOGS.contains(neighbor.getBlock())) {
+        if (neighbor.is(BlockTags.LOGS)) {
             return 0;
         } else {
             return neighbor.getBlock() instanceof LeavesBlock ? neighbor.getValue(DISTANCE) : 7;
@@ -105,7 +105,6 @@ public class LeavesBlock extends Block {
     /**
      * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, Random random) {
         if (level.isRainingAt(pos.above())) {

@@ -3,8 +3,6 @@ package net.minecraft.world.entity.npc;
 import com.google.common.collect.Sets;
 import java.util.Set;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
@@ -19,12 +17,13 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -36,8 +35,10 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.Vec3;
 
-public abstract class AbstractVillager extends AgableMob implements Npc, Merchant {
+public abstract class AbstractVillager extends AgeableMob implements InventoryCarrier, Npc, Merchant {
     private static final EntityDataAccessor<Integer> DATA_UNHAPPY_COUNTER = SynchedEntityData.defineId(AbstractVillager.class, EntityDataSerializers.INT);
+    public static final int VILLAGER_SLOT_OFFSET = 300;
+    private static final int VILLAGER_INVENTORY_SIZE = 8;
     @Nullable
     private Player tradingPlayer;
     @Nullable
@@ -55,7 +56,7 @@ public abstract class AbstractVillager extends AgableMob implements Npc, Merchan
         ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
     ) {
         if (spawnData == null) {
-            spawnData = new AgableMob.AgableMobGroupData(false);
+            spawnData = new AgeableMob.AgeableMobGroupData(false);
         }
 
         return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
@@ -65,8 +66,8 @@ public abstract class AbstractVillager extends AgableMob implements Npc, Merchan
         return this.entityData.get(DATA_UNHAPPY_COUNTER);
     }
 
-    public void setUnhappyCounter(int unhappyCounter) {
-        this.entityData.set(DATA_UNHAPPY_COUNTER, unhappyCounter);
+    public void setUnhappyCounter(int ticks) {
+        this.entityData.set(DATA_UNHAPPY_COUNTER, ticks);
     }
 
     @Override
@@ -110,7 +111,6 @@ public abstract class AbstractVillager extends AgableMob implements Npc, Merchan
         return this.offers;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void overrideOffers(@Nullable MerchantOffers offers) {
     }
@@ -152,8 +152,8 @@ public abstract class AbstractVillager extends AgableMob implements Npc, Merchan
         return SoundEvents.VILLAGER_YES;
     }
 
-    protected SoundEvent getTradeUpdatedSound(boolean isYesSound) {
-        return isYesSound ? SoundEvents.VILLAGER_YES : SoundEvents.VILLAGER_NO;
+    protected SoundEvent getTradeUpdatedSound(boolean getYesSound) {
+        return getYesSound ? SoundEvents.VILLAGER_YES : SoundEvents.VILLAGER_NO;
     }
 
     public void playCelebrateSound() {
@@ -204,19 +204,18 @@ public abstract class AbstractVillager extends AgableMob implements Npc, Merchan
         this.stopTrading();
     }
 
-    @Override
-    public boolean canBeLeashed(Player player) {
-        return false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    protected void addParticlesAroundSelf(ParticleOptions particleOption) {
+    protected void addParticlesAroundSelf(ParticleOptions particleData) {
         for (int i = 0; i < 5; i++) {
             double d = this.random.nextGaussian() * 0.02;
             double e = this.random.nextGaussian() * 0.02;
             double f = this.random.nextGaussian() * 0.02;
-            this.level.addParticle(particleOption, this.getRandomX(1.0), this.getRandomY() + 1.0, this.getRandomZ(1.0), d, e, f);
+            this.level.addParticle(particleData, this.getRandomX(1.0), this.getRandomY() + 1.0, this.getRandomZ(1.0), d, e, f);
         }
+    }
+
+    @Override
+    public boolean canBeLeashed(Player player) {
+        return false;
     }
 
     public SimpleContainer getInventory() {
@@ -224,18 +223,9 @@ public abstract class AbstractVillager extends AgableMob implements Npc, Merchan
     }
 
     @Override
-    public boolean setSlot(int slotIndex, ItemStack stack) {
-        if (super.setSlot(slotIndex, stack)) {
-            return true;
-        } else {
-            int i = slotIndex - 300;
-            if (i >= 0 && i < this.inventory.getContainerSize()) {
-                this.inventory.setItem(i, stack);
-                return true;
-            } else {
-                return false;
-            }
-        }
+    public SlotAccess getSlot(int i) {
+        int j = i - 300;
+        return j >= 0 && j < this.inventory.getContainerSize() ? SlotAccess.forContainer(this.inventory, j) : super.getSlot(i);
     }
 
     @Override
@@ -269,7 +259,6 @@ public abstract class AbstractVillager extends AgableMob implements Npc, Merchan
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public Vec3 getRopeHoldPosition(float partialTicks) {
         float f = Mth.lerp(partialTicks, this.yBodyRotO, this.yBodyRot) * (float) (Math.PI / 180.0);

@@ -2,18 +2,17 @@ package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
-import java.net.IDN;
-import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.util.StringUtil;
 
 @Environment(EnvType.CLIENT)
 public class EditServerScreen extends Screen {
@@ -24,25 +23,7 @@ public class EditServerScreen extends Screen {
     private final ServerData serverData;
     private EditBox ipEdit;
     private EditBox nameEdit;
-    private Button serverPackButton;
     private final Screen lastScreen;
-    private final Predicate<String> addressFilter = string -> {
-        if (StringUtil.isNullOrEmpty(string)) {
-            return true;
-        }
-
-        String[] strings = string.split(":");
-        if (strings.length == 0) {
-            return true;
-        }
-
-        try {
-            String string2 = IDN.toASCII(strings[0]);
-            return true;
-        } catch (IllegalArgumentException illegalArgumentException) {
-            return false;
-        }
-    };
 
     public EditServerScreen(Screen screen, BooleanConsumer booleanConsumer, ServerData serverData) {
         super(new TranslatableComponent("addServer.title"));
@@ -63,42 +44,33 @@ public class EditServerScreen extends Screen {
         this.nameEdit = new EditBox(this.font, this.width / 2 - 100, 66, 200, 20, new TranslatableComponent("addServer.enterName"));
         this.nameEdit.setFocus(true);
         this.nameEdit.setValue(this.serverData.name);
-        this.nameEdit.setResponder(this::onEdited);
-        this.children.add(this.nameEdit);
+        this.nameEdit.setResponder(string -> this.updateAddButtonStatus());
+        this.addWidget(this.nameEdit);
         this.ipEdit = new EditBox(this.font, this.width / 2 - 100, 106, 200, 20, new TranslatableComponent("addServer.enterIp"));
         this.ipEdit.setMaxLength(128);
         this.ipEdit.setValue(this.serverData.ip);
-        this.ipEdit.setFilter(this.addressFilter);
-        this.ipEdit.setResponder(this::onEdited);
-        this.children.add(this.ipEdit);
-        this.serverPackButton = this.addButton(
-            new Button(
-                this.width / 2 - 100,
-                this.height / 4 + 72,
-                200,
-                20,
-                createServerButtonText(this.serverData.getResourcePackStatus()),
-                button -> {
-                    this.serverData
-                        .setResourcePackStatus(
-                            ServerData.ServerPackStatus.values()[(this.serverData.getResourcePackStatus().ordinal() + 1)
-                                % ServerData.ServerPackStatus.values().length]
-                        );
-                    this.serverPackButton.setMessage(createServerButtonText(this.serverData.getResourcePackStatus()));
-                }
-            )
+        this.ipEdit.setResponder(string -> this.updateAddButtonStatus());
+        this.addWidget(this.ipEdit);
+        this.addRenderableWidget(
+            CycleButton.builder(ServerData.ServerPackStatus::getName)
+                .withValues(ServerData.ServerPackStatus.values())
+                .withInitialValue(this.serverData.getResourcePackStatus())
+                .create(
+                    this.width / 2 - 100,
+                    this.height / 4 + 72,
+                    200,
+                    20,
+                    new TranslatableComponent("addServer.resourcePack"),
+                    (cycleButton, serverPackStatus) -> this.serverData.setResourcePackStatus(serverPackStatus)
+                )
         );
-        this.addButton = this.addButton(
+        this.addButton = this.addRenderableWidget(
             new Button(this.width / 2 - 100, this.height / 4 + 96 + 18, 200, 20, new TranslatableComponent("addServer.add"), button -> this.onAdd())
         );
-        this.addButton(
+        this.addRenderableWidget(
             new Button(this.width / 2 - 100, this.height / 4 + 120 + 18, 200, 20, CommonComponents.GUI_CANCEL, button -> this.callback.accept(false))
         );
-        this.cleanUp();
-    }
-
-    private static Component createServerButtonText(ServerData.ServerPackStatus serverPackStatus) {
-        return new TranslatableComponent("addServer.resourcePack").append(": ").append(serverPackStatus.getName());
+        this.updateAddButtonStatus();
     }
 
     @Override
@@ -108,10 +80,6 @@ public class EditServerScreen extends Screen {
         this.init(minecraft, width, height);
         this.ipEdit.setValue(string);
         this.nameEdit.setValue(string2);
-    }
-
-    private void onEdited(String string) {
-        this.cleanUp();
     }
 
     @Override
@@ -127,14 +95,11 @@ public class EditServerScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.cleanUp();
         this.minecraft.setScreen(this.lastScreen);
     }
 
-    private void cleanUp() {
-        String string = this.ipEdit.getValue();
-        boolean bl = !string.isEmpty() && string.split(":").length > 0 && string.indexOf(32) == -1;
-        this.addButton.active = bl && !this.nameEdit.getValue().isEmpty();
+    private void updateAddButtonStatus() {
+        this.addButton.active = ServerAddress.isValidAddress(this.ipEdit.getValue()) && !this.nameEdit.getValue().isEmpty();
     }
 
     @Override

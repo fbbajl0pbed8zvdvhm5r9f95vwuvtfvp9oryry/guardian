@@ -57,6 +57,14 @@ import org.apache.logging.log4j.Logger;
 
 public class EndDragonFight {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int MAX_TICKS_BEFORE_DRAGON_RESPAWN = 1200;
+    private static final int TIME_BETWEEN_CRYSTAL_SCANS = 100;
+    private static final int TIME_BETWEEN_PLAYER_SCANS = 20;
+    private static final int ARENA_SIZE_CHUNKS = 8;
+    public static final int ARENA_TICKET_LEVEL = 9;
+    private static final int GATEWAY_COUNT = 20;
+    private static final int GATEWAY_DISTANCE = 96;
+    public static final int DRAGON_SPAWN_Y = 128;
     private static final Predicate<Entity> VALID_PLAYER = EntitySelector.ENTITY_STILL_ALIVE.and(EntitySelector.withinDistance(0.0, 128.0, 0.0, 192.0));
     private final ServerBossEvent dragonEvent = (ServerBossEvent)new ServerBossEvent(
             new TranslatableComponent("entity.minecraft.ender_dragon"), BossEvent.BossBarColor.PINK, BossEvent.BossBarOverlay.PROGRESS
@@ -81,6 +89,10 @@ public class EndDragonFight {
 
     public EndDragonFight(ServerLevel level, long seed, CompoundTag tag) {
         this.level = level;
+        if (tag.contains("NeedsStateScanning")) {
+            this.needsStateScanning = tag.getBoolean("NeedsStateScanning");
+        }
+
         if (tag.contains("DragonKilled", 99)) {
             if (tag.hasUUID("Dragon")) {
                 this.dragonUUID = tag.getUUID("Dragon");
@@ -123,6 +135,7 @@ public class EndDragonFight {
 
     public CompoundTag saveData() {
         CompoundTag compoundTag = new CompoundTag();
+        compoundTag.putBoolean("NeedsStateScanning", this.needsStateScanning);
         if (this.dragonUUID != null) {
             compoundTag.putUUID("Dragon", this.dragonUUID);
         }
@@ -197,7 +210,7 @@ public class EndDragonFight {
             }
         }
 
-        List<EnderDragon> list = this.level.getDragons();
+        List<? extends EnderDragon> list = this.level.getDragons();
         if (list.isEmpty()) {
             this.dragonKilled = true;
         } else {
@@ -207,7 +220,7 @@ public class EndDragonFight {
             this.dragonKilled = false;
             if (!bl) {
                 LOGGER.info("But we didn't have a portal, let's remove it.");
-                enderDragon.remove();
+                enderDragon.discard();
                 this.dragonUUID = null;
             }
         }
@@ -218,7 +231,7 @@ public class EndDragonFight {
     }
 
     private void findOrCreateDragon() {
-        List<EnderDragon> list = this.level.getDragons();
+        List<? extends EnderDragon> list = this.level.getDragons();
         if (list.isEmpty()) {
             LOGGER.debug("Haven't seen the dragon, respawning it");
             this.createNewDragon();
@@ -274,7 +287,7 @@ public class EndDragonFight {
                         BlockPattern.BlockPatternMatch blockPatternMatch = this.exitPortalPattern.find(this.level, blockEntity.getBlockPos());
                         if (blockPatternMatch != null) {
                             BlockPos blockPos = blockPatternMatch.getBlock(3, 3, 3).getPos();
-                            if (this.portalLocation == null && blockPos.getX() == 0 && blockPos.getZ() == 0) {
+                            if (this.portalLocation == null) {
                                 this.portalLocation = blockPos;
                             }
 
@@ -287,7 +300,7 @@ public class EndDragonFight {
 
         int k = this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, EndPodiumFeature.END_PODIUM_LOCATION).getY();
 
-        for (int l = k; l >= 0; l--) {
+        for (int l = k; l >= this.level.getMinBuildHeight(); l--) {
             BlockPattern.BlockPatternMatch blockPatternMatch2 = this.exitPortalPattern
                 .find(this.level, new BlockPos(EndPodiumFeature.END_PODIUM_LOCATION.getX(), l, EndPodiumFeature.END_PODIUM_LOCATION.getZ()));
             if (blockPatternMatch2 != null) {
@@ -349,7 +362,7 @@ public class EndDragonFight {
 
     public void setDragonKilled(EnderDragon dragon) {
         if (dragon.getUUID().equals(this.dragonUUID)) {
-            this.dragonEvent.setPercent(0.0F);
+            this.dragonEvent.setProgress(0.0F);
             this.dragonEvent.setVisible(false);
             this.spawnExitPortal(true);
             this.spawnNewGateway();
@@ -405,7 +418,7 @@ public class EndDragonFight {
 
     public void updateDragon(EnderDragon dragon) {
         if (dragon.getUUID().equals(this.dragonUUID)) {
-            this.dragonEvent.setPercent(dragon.getHealth() / dragon.getMaxHealth());
+            this.dragonEvent.setProgress(dragon.getHealth() / dragon.getMaxHealth());
             this.ticksSinceDragonSeen = 0;
             if (dragon.hasCustomName()) {
                 this.dragonEvent.setName(dragon.getDisplayName());
@@ -447,7 +460,7 @@ public class EndDragonFight {
                     LOGGER.debug("Couldn't find a portal, so we made one.");
                     this.spawnExitPortal(true);
                 } else {
-                    LOGGER.debug("Found the exit portal & temporarily using it.");
+                    LOGGER.debug("Found the exit portal & saved its location for next time.");
                 }
 
                 blockPos = this.portalLocation;

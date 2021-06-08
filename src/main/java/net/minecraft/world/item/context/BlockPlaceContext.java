@@ -14,12 +14,12 @@ public class BlockPlaceContext extends UseOnContext {
     private final BlockPos relativePos;
     protected boolean replaceClicked = true;
 
-    public BlockPlaceContext(Player player, InteractionHand hand, ItemStack itemStack, BlockHitResult hitResult) {
-        this(player.level, player, hand, itemStack, hitResult);
+    public BlockPlaceContext(Player player, InteractionHand interactionHand, ItemStack itemStack, BlockHitResult blockHitResult) {
+        this(player.level, player, interactionHand, itemStack, blockHitResult);
     }
 
-    public BlockPlaceContext(UseOnContext context) {
-        this(context.getLevel(), context.getPlayer(), context.getHand(), context.getItemInHand(), context.getHitResult());
+    public BlockPlaceContext(UseOnContext useOnContext) {
+        this(useOnContext.getLevel(), useOnContext.getPlayer(), useOnContext.getHand(), useOnContext.getItemInHand(), useOnContext.getHitResult());
     }
 
     protected BlockPlaceContext(Level level, @Nullable Player player, InteractionHand interactionHand, ItemStack itemStack, BlockHitResult blockHitResult) {
@@ -28,18 +28,20 @@ public class BlockPlaceContext extends UseOnContext {
         this.replaceClicked = level.getBlockState(blockHitResult.getBlockPos()).canBeReplaced(this);
     }
 
-    public static BlockPlaceContext at(BlockPlaceContext context, BlockPos pos, Direction direction) {
+    public static BlockPlaceContext at(BlockPlaceContext blockPlaceContext, BlockPos blockPos, Direction direction) {
         return new BlockPlaceContext(
-            context.getLevel(),
-            context.getPlayer(),
-            context.getHand(),
-            context.getItemInHand(),
+            blockPlaceContext.getLevel(),
+            blockPlaceContext.getPlayer(),
+            blockPlaceContext.getHand(),
+            blockPlaceContext.getItemInHand(),
             new BlockHitResult(
                 new Vec3(
-                    pos.getX() + 0.5 + direction.getStepX() * 0.5, pos.getY() + 0.5 + direction.getStepY() * 0.5, pos.getZ() + 0.5 + direction.getStepZ() * 0.5
+                    blockPos.getX() + 0.5 + direction.getStepX() * 0.5,
+                    blockPos.getY() + 0.5 + direction.getStepY() * 0.5,
+                    blockPos.getZ() + 0.5 + direction.getStepZ() * 0.5
                 ),
                 direction,
-                pos,
+                blockPos,
                 false
             )
         );
@@ -60,6 +62,10 @@ public class BlockPlaceContext extends UseOnContext {
 
     public Direction getNearestLookingDirection() {
         return Direction.orderedByNearest(this.getPlayer())[0];
+    }
+
+    public Direction getNearestLookingVerticalDirection() {
+        return Direction.getFacingAxis(this.getPlayer(), Direction.Axis.Y);
     }
 
     public Direction[] getNearestLookingDirections() {

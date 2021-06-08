@@ -9,28 +9,38 @@ import net.minecraft.util.Mth;
 
 public class DistancePredicate {
     public static final DistancePredicate ANY = new DistancePredicate(
-        MinMaxBounds.Floats.ANY, MinMaxBounds.Floats.ANY, MinMaxBounds.Floats.ANY, MinMaxBounds.Floats.ANY, MinMaxBounds.Floats.ANY
+        MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY
     );
-    private final MinMaxBounds.Floats x;
-    private final MinMaxBounds.Floats y;
-    private final MinMaxBounds.Floats z;
-    private final MinMaxBounds.Floats horizontal;
-    private final MinMaxBounds.Floats absolute;
+    private final MinMaxBounds.Doubles x;
+    private final MinMaxBounds.Doubles y;
+    private final MinMaxBounds.Doubles z;
+    private final MinMaxBounds.Doubles horizontal;
+    private final MinMaxBounds.Doubles absolute;
 
-    public DistancePredicate(MinMaxBounds.Floats x, MinMaxBounds.Floats y, MinMaxBounds.Floats z, MinMaxBounds.Floats horizontal, MinMaxBounds.Floats absolute) {
-        this.x = x;
-        this.y = y;
-        this.z = z;
-        this.horizontal = horizontal;
-        this.absolute = absolute;
+    public DistancePredicate(
+        MinMaxBounds.Doubles doubles,
+        MinMaxBounds.Doubles doubles2,
+        MinMaxBounds.Doubles doubles3,
+        MinMaxBounds.Doubles doubles4,
+        MinMaxBounds.Doubles doubles5
+    ) {
+        this.x = doubles;
+        this.y = doubles2;
+        this.z = doubles3;
+        this.horizontal = doubles4;
+        this.absolute = doubles5;
     }
 
-    public static DistancePredicate horizontal(MinMaxBounds.Floats horizontal) {
-        return new DistancePredicate(MinMaxBounds.Floats.ANY, MinMaxBounds.Floats.ANY, MinMaxBounds.Floats.ANY, horizontal, MinMaxBounds.Floats.ANY);
+    public static DistancePredicate horizontal(MinMaxBounds.Doubles doubles) {
+        return new DistancePredicate(MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, doubles, MinMaxBounds.Doubles.ANY);
     }
 
-    public static DistancePredicate vertical(MinMaxBounds.Floats vertical) {
-        return new DistancePredicate(MinMaxBounds.Floats.ANY, vertical, MinMaxBounds.Floats.ANY, MinMaxBounds.Floats.ANY, MinMaxBounds.Floats.ANY);
+    public static DistancePredicate vertical(MinMaxBounds.Doubles doubles) {
+        return new DistancePredicate(MinMaxBounds.Doubles.ANY, doubles, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY);
+    }
+
+    public static DistancePredicate absolute(MinMaxBounds.Doubles doubles) {
+        return new DistancePredicate(MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, doubles);
     }
 
     public boolean matches(double x1, double y1, double z1, double x2, double y2, double z2) {
@@ -47,12 +57,12 @@ public class DistancePredicate {
     public static DistancePredicate fromJson(@Nullable JsonElement element) {
         if (element != null && !element.isJsonNull()) {
             JsonObject jsonObject = GsonHelper.convertToJsonObject(element, "distance");
-            MinMaxBounds.Floats floats = MinMaxBounds.Floats.fromJson(jsonObject.get("x"));
-            MinMaxBounds.Floats floats2 = MinMaxBounds.Floats.fromJson(jsonObject.get("y"));
-            MinMaxBounds.Floats floats3 = MinMaxBounds.Floats.fromJson(jsonObject.get("z"));
-            MinMaxBounds.Floats floats4 = MinMaxBounds.Floats.fromJson(jsonObject.get("horizontal"));
-            MinMaxBounds.Floats floats5 = MinMaxBounds.Floats.fromJson(jsonObject.get("absolute"));
-            return new DistancePredicate(floats, floats2, floats3, floats4, floats5);
+            MinMaxBounds.Doubles doubles = MinMaxBounds.Doubles.fromJson(jsonObject.get("x"));
+            MinMaxBounds.Doubles doubles2 = MinMaxBounds.Doubles.fromJson(jsonObject.get("y"));
+            MinMaxBounds.Doubles doubles3 = MinMaxBounds.Doubles.fromJson(jsonObject.get("z"));
+            MinMaxBounds.Doubles doubles4 = MinMaxBounds.Doubles.fromJson(jsonObject.get("horizontal"));
+            MinMaxBounds.Doubles doubles5 = MinMaxBounds.Doubles.fromJson(jsonObject.get("absolute"));
+            return new DistancePredicate(doubles, doubles2, doubles3, doubles4, doubles5);
         } else {
             return ANY;
         }

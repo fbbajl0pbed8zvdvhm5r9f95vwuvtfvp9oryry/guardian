@@ -12,13 +12,17 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.util.profiling.metrics.MetricCategory;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.PathNavigationRegion;
 
 public class PathFinder {
+    private static final float FUDGING = 1.5F;
     private final Node[] neighbors = new Node[32];
     private final int maxVisitedNodes;
     private final NodeEvaluator nodeEvaluator;
+    private static final boolean DEBUG = false;
     private final BinaryHeap openSet = new BinaryHeap();
 
     public PathFinder(NodeEvaluator nodeEvaluator, int i) {
@@ -36,13 +40,15 @@ public class PathFinder {
         Node node = this.nodeEvaluator.getStart();
         Map<Target, BlockPos> map = targetPositions.stream()
             .collect(Collectors.toMap(blockPos -> this.nodeEvaluator.getGoal(blockPos.getX(), blockPos.getY(), blockPos.getZ()), Function.identity()));
-        Path path = this.findPath(node, map, maxRange, accuracy, searchDepthMultiplier);
+        Path path = this.findPath(region.getProfiler(), node, map, maxRange, accuracy, searchDepthMultiplier);
         this.nodeEvaluator.done();
         return path;
     }
 
     @Nullable
-    private Path findPath(Node node, Map<Target, BlockPos> map, float f, int i, float g) {
+    private Path findPath(ProfilerFiller profilerFiller, Node node, Map<Target, BlockPos> map, float f, int i, float g) {
+        profilerFiller.push("find_path");
+        profilerFiller.markForCharting(MetricCategory.PATH_FINDING);
         Set<Target> set = map.keySet();
         node.g = 0.0F;
         node.h = this.getBestH(node, set);
@@ -97,6 +103,7 @@ public class PathFinder {
             : set.stream()
                 .map(target -> this.reconstructPath(target.getBestNode(), map.get(target), false))
                 .min(Comparator.comparingDouble(Path::getDistToTarget).thenComparingInt(Path::getNodeCount));
+        profilerFiller.pop();
         return !optional.isPresent() ? null : optional.get();
     }
 

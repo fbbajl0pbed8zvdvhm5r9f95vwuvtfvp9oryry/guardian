@@ -6,8 +6,6 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
@@ -31,23 +29,23 @@ public class DisplayInfo {
     private float y;
 
     public DisplayInfo(
-        ItemStack icon,
-        Component title,
-        Component description,
-        @Nullable ResourceLocation background,
-        FrameType frame,
-        boolean showToast,
-        boolean announceChat,
-        boolean hidden
+        ItemStack itemStack,
+        Component component,
+        Component component2,
+        @Nullable ResourceLocation resourceLocation,
+        FrameType frameType,
+        boolean bl,
+        boolean bl2,
+        boolean bl3
     ) {
-        this.title = title;
-        this.description = description;
-        this.icon = icon;
-        this.background = background;
-        this.frame = frame;
-        this.showToast = showToast;
-        this.announceChat = announceChat;
-        this.hidden = hidden;
+        this.title = component;
+        this.description = component2;
+        this.icon = itemStack;
+        this.background = resourceLocation;
+        this.frame = frameType;
+        this.showToast = bl;
+        this.announceChat = bl2;
+        this.hidden = bl3;
     }
 
     public void setLocation(float x, float y) {
@@ -63,13 +61,11 @@ public class DisplayInfo {
         return this.description;
     }
 
-    @Environment(EnvType.CLIENT)
     public ItemStack getIcon() {
         return this.icon;
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public ResourceLocation getBackground() {
         return this.background;
     }
@@ -78,23 +74,20 @@ public class DisplayInfo {
         return this.frame;
     }
 
-    public boolean shouldAnnounceChat() {
-        return this.announceChat;
-    }
-
-    @Environment(EnvType.CLIENT)
     public float getX() {
         return this.x;
     }
 
-    @Environment(EnvType.CLIENT)
     public float getY() {
         return this.y;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean shouldShowToast() {
         return this.showToast;
+    }
+
+    public boolean shouldAnnounceChat() {
+        return this.announceChat;
     }
 
     public boolean isHidden() {
@@ -102,16 +95,16 @@ public class DisplayInfo {
     }
 
     public static DisplayInfo fromJson(JsonObject object) {
-        Component component = Component.Serializer.fromJson(object.get("title"));
-        Component component2 = Component.Serializer.fromJson(object.get("description"));
-        if (component != null && component2 != null) {
+        Component context = Component.Serializer.fromJson(object.get("title"));
+        Component component = Component.Serializer.fromJson(object.get("description"));
+        if (context != null && component != null) {
             ItemStack itemStack = getIcon(GsonHelper.getAsJsonObject(object, "icon"));
             ResourceLocation resourceLocation = object.has("background") ? new ResourceLocation(GsonHelper.getAsString(object, "background")) : null;
             FrameType frameType = object.has("frame") ? FrameType.byName(GsonHelper.getAsString(object, "frame")) : FrameType.TASK;
             boolean bl = GsonHelper.getAsBoolean(object, "show_toast", true);
             boolean bl2 = GsonHelper.getAsBoolean(object, "announce_to_chat", true);
             boolean bl3 = GsonHelper.getAsBoolean(object, "hidden", false);
-            return new DisplayInfo(itemStack, component, component2, resourceLocation, frameType, bl, bl2, bl3);
+            return new DisplayInfo(itemStack, context, component, resourceLocation, frameType, bl, bl2, bl3);
         } else {
             throw new JsonSyntaxException("Both title and description must be set");
         }

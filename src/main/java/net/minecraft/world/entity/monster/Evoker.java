@@ -130,12 +130,12 @@ public class Evoker extends SpellcasterIllager {
         return SoundEvents.EVOKER_HURT;
     }
 
-    private void setWololoTarget(@Nullable Sheep wololoTarget) {
+    void setWololoTarget(@Nullable Sheep wololoTarget) {
         this.wololoTarget = wololoTarget;
     }
 
     @Nullable
-    private Sheep getWololoTarget() {
+    Sheep getWololoTarget() {
         return this.wololoTarget;
     }
 
@@ -145,13 +145,10 @@ public class Evoker extends SpellcasterIllager {
     }
 
     @Override
-    public void applyRaidBuffs(int wave, boolean unusedFalse) {
+    public void applyRaidBuffs(int wave, boolean bl) {
     }
 
     class EvokerAttackSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
-        private EvokerAttackSpellGoal() {
-        }
-
         @Override
         protected int getCastingTime() {
             return 40;
@@ -187,10 +184,10 @@ public class Evoker extends SpellcasterIllager {
             }
         }
 
-        private void createSpellEntity(double x, double z, double minY, double maxY, float yRot, int warmupDelay) {
-            BlockPos blockPos = new BlockPos(x, maxY, z);
+        private void createSpellEntity(double d, double e, double f, double g, float h, int i) {
+            BlockPos blockPos = new BlockPos(d, g, e);
             boolean bl = false;
-            double d = 0.0;
+            double j = 0.0;
 
             do {
                 BlockPos blockPos2 = blockPos.below();
@@ -200,7 +197,7 @@ public class Evoker extends SpellcasterIllager {
                         BlockState blockState2 = Evoker.this.level.getBlockState(blockPos);
                         VoxelShape voxelShape = blockState2.getCollisionShape(Evoker.this.level, blockPos);
                         if (!voxelShape.isEmpty()) {
-                            d = voxelShape.max(Direction.Axis.Y);
+                            j = voxelShape.max(Direction.Axis.Y);
                         }
                     }
 
@@ -209,10 +206,10 @@ public class Evoker extends SpellcasterIllager {
                 }
 
                 blockPos = blockPos.below();
-            } while (blockPos.getY() >= Mth.floor(minY) - 1);
+            } while (blockPos.getY() >= Mth.floor(f) - 1);
 
             if (bl) {
-                Evoker.this.level.addFreshEntity(new EvokerFangs(Evoker.this.level, x, blockPos.getY() + d, z, yRot, warmupDelay, Evoker.this));
+                Evoker.this.level.addFreshEntity(new EvokerFangs(Evoker.this.level, d, blockPos.getY() + j, e, h, i, Evoker.this));
             }
         }
 
@@ -228,9 +225,6 @@ public class Evoker extends SpellcasterIllager {
     }
 
     class EvokerCastingSpellGoal extends SpellcasterIllager.SpellcasterCastingSpellGoal {
-        private EvokerCastingSpellGoal() {
-        }
-
         /**
          * Keep ticking a continuous task that has already been started
          */
@@ -245,15 +239,7 @@ public class Evoker extends SpellcasterIllager {
     }
 
     class EvokerSummonSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
-        private final TargetingConditions vexCountTargeting = new TargetingConditions()
-            .range(16.0)
-            .allowUnseeable()
-            .ignoreInvisibilityTesting()
-            .allowInvulnerable()
-            .allowSameTeam();
-
-        private EvokerSummonSpellGoal() {
-        }
+        private final TargetingConditions vexCountTargeting = TargetingConditions.forNonCombat().range(16.0).ignoreLineOfSight().ignoreInvisibilityTesting();
 
         /**
          * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.
@@ -306,10 +292,9 @@ public class Evoker extends SpellcasterIllager {
     }
 
     public class EvokerWololoSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
-        private final TargetingConditions wololoTargeting = new TargetingConditions()
+        private final TargetingConditions wololoTargeting = TargetingConditions.forNonCombat()
             .range(16.0)
-            .allowInvulnerable()
-            .selector(entity -> ((Sheep)entity).getColor() == DyeColor.BLUE);
+            .selector(livingEntity -> ((Sheep)livingEntity).getColor() == DyeColor.BLUE);
 
         /**
          * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.

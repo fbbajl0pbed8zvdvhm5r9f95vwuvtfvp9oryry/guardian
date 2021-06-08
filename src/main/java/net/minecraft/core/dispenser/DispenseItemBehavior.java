@@ -1,6 +1,7 @@
 package net.minecraft.core.dispenser;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -34,8 +35,9 @@ import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BoneMealItem;
-import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.DispensibleContainerItem;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.HoneycombItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -50,6 +52,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.CandleBlock;
+import net.minecraft.world.level.block.CandleCakeBlock;
 import net.minecraft.world.level.block.CarvedPumpkinBlock;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.RespawnAnchorBlock;
@@ -63,11 +67,13 @@ import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.material.FlowingFluid;
-import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public interface DispenseItemBehavior {
+    Logger LOGGER = LogManager.getLogger();
     DispenseItemBehavior NOOP = (blockSource, itemStack) -> itemStack;
 
     ItemStack dispense(BlockSource source, ItemStack stack);
@@ -200,8 +206,18 @@ public interface DispenseItemBehavior {
             public ItemStack execute(BlockSource source, ItemStack stack) {
                 Direction direction = source.getBlockState().getValue(DispenserBlock.FACING);
                 EntityType<?> entityType = ((SpawnEggItem)stack.getItem()).getType(stack.getTag());
-                entityType.spawn(source.getLevel(), stack, null, source.getPos().relative(direction), MobSpawnType.DISPENSER, direction != Direction.UP, false);
+
+                try {
+                    entityType.spawn(
+                        source.getLevel(), stack, null, source.getPos().relative(direction), MobSpawnType.DISPENSER, direction != Direction.UP, false
+                    );
+                } catch (Exception exception) {
+                    LOGGER.error("Error while dispensing spawn egg from dispenser at {}", source.getPos(), exception);
+                    return ItemStack.EMPTY;
+                }
+
                 stack.shrink(1);
+                source.getLevel().gameEvent(GameEvent.ENTITY_PLACE, source.getPos());
                 return stack;
             }
         };
@@ -221,37 +237,38 @@ public interface DispenseItemBehavior {
                 Level level = source.getLevel();
                 ArmorStand armorStand = new ArmorStand(level, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5);
                 EntityType.updateCustomEntityTag(level, null, armorStand, stack.getTag());
-                armorStand.yRot = direction.toYRot();
+                armorStand.setYRot(direction.toYRot());
                 level.addFreshEntity(armorStand);
                 stack.shrink(1);
                 return stack;
             }
         });
-        DispenserBlock.registerBehavior(Items.SADDLE, new OptionalDispenseItemBehavior() {
-            /**
-             * Dispense the specified stack, play the dispense sound and spawn particles.
-             */
-            @Override
-            public ItemStack execute(BlockSource source, ItemStack stack) {
-                BlockPos blockPos = source.getPos().relative(source.getBlockState().getValue(DispenserBlock.FACING));
-                List<LivingEntity> list = source.getLevel().getEntitiesOfClass(LivingEntity.class, new AABB(blockPos), livingEntity -> {
-                    if (!(livingEntity instanceof Saddleable)) {
-                        return false;
+        DispenserBlock.registerBehavior(
+            Items.SADDLE,
+            new OptionalDispenseItemBehavior() {
+                /**
+                 * Dispense the specified stack, play the dispense sound and spawn particles.
+                 */
+                @Override
+                public ItemStack execute(BlockSource source, ItemStack stack) {
+                    BlockPos blockPos = source.getPos().relative(source.getBlockState().getValue(DispenserBlock.FACING));
+                    List<LivingEntity> list = source.getLevel()
+                        .getEntitiesOfClass(
+                            LivingEntity.class,
+                            new AABB(blockPos),
+                            livingEntity -> !(livingEntity instanceof Saddleable saddleable) ? false : !saddleable.isSaddled() && saddleable.isSaddleable()
+                        );
+                    if (!list.isEmpty()) {
+                        ((Saddleable)list.get(0)).equipSaddle(SoundSource.BLOCKS);
+                        stack.shrink(1);
+                        this.setSuccess(true);
+                        return stack;
+                    } else {
+                        return super.execute(source, stack);
                     }
-
-                    Saddleable saddleable = (Saddleable)livingEntity;
-                    return !saddleable.isSaddled() && saddleable.isSaddleable();
-                });
-                if (!list.isEmpty()) {
-                    ((Saddleable)list.get(0)).equipSaddle(SoundSource.BLOCKS);
-                    stack.shrink(1);
-                    this.setSuccess(true);
-                    return stack;
-                } else {
-                    return super.execute(source, stack);
                 }
             }
-        });
+        );
         DefaultDispenseItemBehavior defaultDispenseItemBehavior2 = new OptionalDispenseItemBehavior() {
             /**
              * Dispense the specified stack, play the dispense sound and spawn particles.
@@ -263,7 +280,7 @@ public interface DispenseItemBehavior {
                 for (AbstractHorse abstractHorse : source.getLevel()
                     .getEntitiesOfClass(AbstractHorse.class, new AABB(blockPos), abstractHorsex -> abstractHorsex.isAlive() && abstractHorsex.canWearArmor())) {
                     if (abstractHorse.isArmor(stack) && !abstractHorse.isWearingArmor() && abstractHorse.isTamed()) {
-                        abstractHorse.setSlot(401, stack.split(1));
+                        abstractHorse.getSlot(401).set(stack.split(1));
                         this.setSuccess(true);
                         return stack;
                     }
@@ -308,7 +325,7 @@ public interface DispenseItemBehavior {
                             new AABB(blockPos),
                             abstractChestedHorsex -> abstractChestedHorsex.isAlive() && !abstractChestedHorsex.hasChest()
                         )) {
-                        if (abstractChestedHorse.isTamed() && abstractChestedHorse.setSlot(499, stack)) {
+                        if (abstractChestedHorse.isTamed() && abstractChestedHorse.getSlot(499).set(stack)) {
                             stack.shrink(1);
                             this.setSuccess(true);
                             return stack;
@@ -358,7 +375,8 @@ public interface DispenseItemBehavior {
                 double g = random.nextGaussian() * 0.05 + direction.getStepX();
                 double h = random.nextGaussian() * 0.05 + direction.getStepY();
                 double i = random.nextGaussian() * 0.05 + direction.getStepZ();
-                level.addFreshEntity(Util.make(new SmallFireball(level, d, e, f, g, h, i), smallFireball -> smallFireball.setItem(stack)));
+                SmallFireball smallFireball = new SmallFireball(level, d, e, f, g, h, i);
+                level.addFreshEntity(Util.make(smallFireball, smallFireballx -> smallFireballx.setItem(stack)));
                 stack.shrink(1);
                 return stack;
             }
@@ -385,11 +403,11 @@ public interface DispenseItemBehavior {
              */
             @Override
             public ItemStack execute(BlockSource source, ItemStack stack) {
-                BucketItem bucketItem = (BucketItem)stack.getItem();
+                DispensibleContainerItem dispensibleContainerItem = (DispensibleContainerItem)stack.getItem();
                 BlockPos blockPos = source.getPos().relative(source.getBlockState().getValue(DispenserBlock.FACING));
                 Level level = source.getLevel();
-                if (bucketItem.emptyBucket(null, level, blockPos, null)) {
-                    bucketItem.checkExtraContent(level, stack, blockPos);
+                if (dispensibleContainerItem.emptyContents(null, level, blockPos, null)) {
+                    dispensibleContainerItem.checkExtraContent(null, level, stack, blockPos);
                     return new ItemStack(Items.BUCKET);
                 } else {
                     return this.defaultDispenseItemBehavior.dispense(source, stack);
@@ -398,10 +416,12 @@ public interface DispenseItemBehavior {
         };
         DispenserBlock.registerBehavior(Items.LAVA_BUCKET, dispenseItemBehavior);
         DispenserBlock.registerBehavior(Items.WATER_BUCKET, dispenseItemBehavior);
+        DispenserBlock.registerBehavior(Items.POWDER_SNOW_BUCKET, dispenseItemBehavior);
         DispenserBlock.registerBehavior(Items.SALMON_BUCKET, dispenseItemBehavior);
         DispenserBlock.registerBehavior(Items.COD_BUCKET, dispenseItemBehavior);
         DispenserBlock.registerBehavior(Items.PUFFERFISH_BUCKET, dispenseItemBehavior);
         DispenserBlock.registerBehavior(Items.TROPICAL_FISH_BUCKET, dispenseItemBehavior);
+        DispenserBlock.registerBehavior(Items.AXOLOTL_BUCKET, dispenseItemBehavior);
         DispenserBlock.registerBehavior(Items.BUCKET, new DefaultDispenseItemBehavior() {
             private final DefaultDispenseItemBehavior defaultDispenseItemBehavior = new DefaultDispenseItemBehavior();
 
@@ -415,12 +435,13 @@ public interface DispenseItemBehavior {
                 BlockState blockState = levelAccessor.getBlockState(blockPos);
                 Block block = blockState.getBlock();
                 if (block instanceof BucketPickup) {
-                    Fluid fluid = ((BucketPickup)block).takeLiquid(levelAccessor, blockPos, blockState);
-                    if (!(fluid instanceof FlowingFluid)) {
+                    ItemStack itemStack = ((BucketPickup)block).pickupBlock(levelAccessor, blockPos, blockState);
+                    if (itemStack.isEmpty()) {
                         return super.execute(source, stack);
                     }
 
-                    Item item = fluid.getBucket();
+                    levelAccessor.gameEvent(null, GameEvent.FLUID_PICKUP, blockPos);
+                    Item item = itemStack.getItem();
                     stack.shrink(1);
                     if (stack.isEmpty()) {
                         return new ItemStack(item);
@@ -449,8 +470,10 @@ public interface DispenseItemBehavior {
                 BlockState blockState = level.getBlockState(blockPos);
                 if (BaseFireBlock.canBePlacedAt(level, blockPos, direction)) {
                     level.setBlockAndUpdate(blockPos, BaseFireBlock.getState(level, blockPos));
-                } else if (CampfireBlock.canLight(blockState)) {
+                    level.gameEvent(null, GameEvent.BLOCK_PLACE, blockPos);
+                } else if (CampfireBlock.canLight(blockState) || CandleBlock.canLight(blockState) || CandleCakeBlock.canLight(blockState)) {
                     level.setBlockAndUpdate(blockPos, blockState.setValue(BlockStateProperties.LIT, true));
+                    level.gameEvent(null, GameEvent.BLOCK_CHANGE, blockPos);
                 } else if (blockState.getBlock() instanceof TntBlock) {
                     TntBlock.explode(level, blockPos);
                     level.removeBlock(blockPos, false);
@@ -477,7 +500,7 @@ public interface DispenseItemBehavior {
                 if (!BoneMealItem.growCrop(stack, level, blockPos) && !BoneMealItem.growWaterPlant(stack, level, blockPos, null)) {
                     this.setSuccess(false);
                 } else if (!level.isClientSide) {
-                    level.levelEvent(2005, blockPos, 0);
+                    level.levelEvent(1505, blockPos, 0);
                 }
 
                 return stack;
@@ -494,6 +517,7 @@ public interface DispenseItemBehavior {
                 PrimedTnt primedTnt = new PrimedTnt(level, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, null);
                 level.addFreshEntity(primedTnt);
                 level.playSound(null, primedTnt.getX(), primedTnt.getY(), primedTnt.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.gameEvent(null, GameEvent.ENTITY_PLACE, blockPos);
                 stack.shrink(1);
                 return stack;
             }
@@ -532,6 +556,7 @@ public interface DispenseItemBehavior {
                                 .setValue(SkullBlock.ROTATION, direction.getAxis() == Direction.Axis.Y ? 0 : direction.getOpposite().get2DDataValue() * 4),
                             3
                         );
+                        level.gameEvent(null, GameEvent.BLOCK_PLACE, blockPos);
                         BlockEntity blockEntity = level.getBlockEntity(blockPos);
                         if (blockEntity instanceof SkullBlockEntity) {
                             WitherSkullBlock.checkSpawn(level, blockPos, (SkullBlockEntity)blockEntity);
@@ -559,6 +584,7 @@ public interface DispenseItemBehavior {
                 if (level.isEmptyBlock(blockPos) && carvedPumpkinBlock.canSpawnGolem(level, blockPos)) {
                     if (!level.isClientSide) {
                         level.setBlock(blockPos, carvedPumpkinBlock.defaultBlockState(), 3);
+                        level.gameEvent(null, GameEvent.BLOCK_PLACE, blockPos);
                     }
 
                     stack.shrink(1);
@@ -584,6 +610,7 @@ public interface DispenseItemBehavior {
                 private ItemStack takeLiquid(BlockSource source, ItemStack empty, ItemStack filled) {
                     empty.shrink(1);
                     if (empty.isEmpty()) {
+                        source.getLevel().gameEvent(null, GameEvent.FLUID_PICKUP, source.getPos());
                         return filled.copy();
                     }
 
@@ -644,6 +671,24 @@ public interface DispenseItemBehavior {
             }
         });
         DispenserBlock.registerBehavior(Items.SHEARS.asItem(), new ShearsDispenseItemBehavior());
+        DispenserBlock.registerBehavior(Items.HONEYCOMB, new OptionalDispenseItemBehavior() {
+            @Override
+            public ItemStack execute(BlockSource source, ItemStack stack) {
+                BlockPos blockPos = source.getPos().relative(source.getBlockState().getValue(DispenserBlock.FACING));
+                Level level = source.getLevel();
+                BlockState blockState = level.getBlockState(blockPos);
+                Optional<BlockState> optional = HoneycombItem.getWaxed(blockState);
+                if (optional.isPresent()) {
+                    level.setBlockAndUpdate(blockPos, optional.get());
+                    level.levelEvent(3003, blockPos, 0);
+                    stack.shrink(1);
+                    this.setSuccess(true);
+                    return stack;
+                } else {
+                    return super.execute(source, stack);
+                }
+            }
+        });
     }
 
     static void setEntityPokingOutOfBlock(BlockSource source, Entity entity, Direction direction) {

@@ -3,8 +3,6 @@ package net.minecraft.stats;
 import com.google.common.collect.Sets;
 import java.util.Set;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.inventory.RecipeBookType;
@@ -41,7 +39,6 @@ public class RecipeBook {
         return this.known.contains(id);
     }
 
-    @Environment(EnvType.CLIENT)
     public void remove(Recipe<?> recipe) {
         this.remove(recipe.getId());
     }
@@ -51,13 +48,12 @@ public class RecipeBook {
         this.highlight.remove(resourceLocation);
     }
 
-    public void removeHighlight(Recipe<?> recipe) {
-        this.highlight.remove(recipe.getId());
-    }
-
-    @Environment(EnvType.CLIENT)
     public boolean willHighlight(Recipe<?> recipe) {
         return this.highlight.contains(recipe.getId());
+    }
+
+    public void removeHighlight(Recipe<?> recipe) {
+        this.highlight.remove(recipe.getId());
     }
 
     public void addHighlight(Recipe<?> recipe) {
@@ -68,42 +64,37 @@ public class RecipeBook {
         this.highlight.add(resourceLocation);
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isOpen(RecipeBookType type) {
-        return this.bookSettings.isOpen(type);
+    public boolean isOpen(RecipeBookType recipeBookType) {
+        return this.bookSettings.isOpen(recipeBookType);
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setOpen(RecipeBookType type, boolean isVisible) {
-        this.bookSettings.setOpen(type, isVisible);
+    public void setOpen(RecipeBookType recipeBookType, boolean bl) {
+        this.bookSettings.setOpen(recipeBookType, bl);
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isFiltering(RecipeBookMenu<?> menu) {
-        return this.isFiltering(menu.getRecipeBookType());
+    public boolean isFiltering(RecipeBookMenu<?> recipeBookMenu) {
+        return this.isFiltering(recipeBookMenu.getRecipeBookType());
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isFiltering(RecipeBookType type) {
-        return this.bookSettings.isFiltering(type);
+    public boolean isFiltering(RecipeBookType recipeBookType) {
+        return this.bookSettings.isFiltering(recipeBookType);
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setFiltering(RecipeBookType type, boolean shouldFilterCraftable) {
-        this.bookSettings.setFiltering(type, shouldFilterCraftable);
+    public void setFiltering(RecipeBookType recipeBookType, boolean bl) {
+        this.bookSettings.setFiltering(recipeBookType, bl);
     }
 
-    public void setBookSettings(RecipeBookSettings bookSettings) {
-        this.bookSettings.replaceFrom(bookSettings);
+    public void setBookSettings(RecipeBookSettings recipeBookSettings) {
+        this.bookSettings.replaceFrom(recipeBookSettings);
     }
 
     public RecipeBookSettings getBookSettings() {
         return this.bookSettings.copy();
     }
 
-    public void setBookSetting(RecipeBookType type, boolean isVisible, boolean shouldFilterCraftable) {
-        this.bookSettings.setOpen(type, isVisible);
-        this.bookSettings.setFiltering(type, shouldFilterCraftable);
+    public void setBookSetting(RecipeBookType recipeBookType, boolean bl, boolean bl2) {
+        this.bookSettings.setOpen(recipeBookType, bl);
+        this.bookSettings.setFiltering(recipeBookType, bl2);
     }
 }
 

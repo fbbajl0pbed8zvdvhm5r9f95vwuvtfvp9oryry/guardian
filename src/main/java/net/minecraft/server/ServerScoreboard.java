@@ -2,10 +2,10 @@ package net.minecraft.server;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundSetDisplayObjectivePacket;
 import net.minecraft.network.protocol.game.ClientboundSetObjectivePacket;
@@ -16,11 +16,12 @@ import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Score;
 import net.minecraft.world.scores.Scoreboard;
+import net.minecraft.world.scores.ScoreboardSaveData;
 
 public class ServerScoreboard extends Scoreboard {
     private final MinecraftServer server;
     private final Set<Objective> trackedObjectives = Sets.newHashSet();
-    private Runnable[] dirtyListeners = new Runnable[0];
+    private final List<Runnable> dirtyListeners = Lists.newArrayList();
 
     public ServerScoreboard(MinecraftServer minecraftServer) {
         this.server = minecraftServer;
@@ -82,9 +83,11 @@ public class ServerScoreboard extends Scoreboard {
     }
 
     @Override
-    public boolean addPlayerToTeam(String playerName, PlayerTeam team) {
-        if (super.addPlayerToTeam(playerName, team)) {
-            this.server.getPlayerList().broadcastAll(new ClientboundSetPlayerTeamPacket(team, Arrays.asList(playerName), 3));
+    public boolean addPlayerToTeam(String string, PlayerTeam playerTeam) {
+        if (super.addPlayerToTeam(string, playerTeam)) {
+            this.server
+                .getPlayerList()
+                .broadcastAll(ClientboundSetPlayerTeamPacket.createPlayerPacket(playerTeam, string, ClientboundSetPlayerTeamPacket.Action.ADD));
             this.setDirty();
             return true;
         } else {
@@ -98,7 +101,9 @@ public class ServerScoreboard extends Scoreboard {
     @Override
     public void removePlayerFromTeam(String username, PlayerTeam playerTeam) {
         super.removePlayerFromTeam(username, playerTeam);
-        this.server.getPlayerList().broadcastAll(new ClientboundSetPlayerTeamPacket(playerTeam, Arrays.asList(username), 4));
+        this.server
+            .getPlayerList()
+            .broadcastAll(ClientboundSetPlayerTeamPacket.createPlayerPacket(playerTeam, username, ClientboundSetPlayerTeamPacket.Action.REMOVE));
         this.setDirty();
     }
 
@@ -131,27 +136,26 @@ public class ServerScoreboard extends Scoreboard {
     @Override
     public void onTeamAdded(PlayerTeam playerTeam) {
         super.onTeamAdded(playerTeam);
-        this.server.getPlayerList().broadcastAll(new ClientboundSetPlayerTeamPacket(playerTeam, 0));
+        this.server.getPlayerList().broadcastAll(ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(playerTeam, true));
         this.setDirty();
     }
 
     @Override
     public void onTeamChanged(PlayerTeam playerTeam) {
         super.onTeamChanged(playerTeam);
-        this.server.getPlayerList().broadcastAll(new ClientboundSetPlayerTeamPacket(playerTeam, 2));
+        this.server.getPlayerList().broadcastAll(ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(playerTeam, false));
         this.setDirty();
     }
 
     @Override
     public void onTeamRemoved(PlayerTeam playerTeam) {
         super.onTeamRemoved(playerTeam);
-        this.server.getPlayerList().broadcastAll(new ClientboundSetPlayerTeamPacket(playerTeam, 1));
+        this.server.getPlayerList().broadcastAll(ClientboundSetPlayerTeamPacket.createRemovePacket(playerTeam));
         this.setDirty();
     }
 
     public void addDirtyListener(Runnable runnable) {
-        this.dirtyListeners = Arrays.copyOf(this.dirtyListeners, this.dirtyListeners.length + 1);
-        this.dirtyListeners[this.dirtyListeners.length - 1] = runnable;
+        this.dirtyListeners.add(runnable);
     }
 
     protected void setDirty() {
@@ -224,6 +228,16 @@ public class ServerScoreboard extends Scoreboard {
         }
 
         return i;
+    }
+
+    public ScoreboardSaveData createData() {
+        ScoreboardSaveData scoreboardSaveData = new ScoreboardSaveData(this);
+        this.addDirtyListener(scoreboardSaveData::setDirty);
+        return scoreboardSaveData;
+    }
+
+    public ScoreboardSaveData createData(CompoundTag compoundTag) {
+        return this.createData().load(compoundTag);
     }
 
     public enum Method {

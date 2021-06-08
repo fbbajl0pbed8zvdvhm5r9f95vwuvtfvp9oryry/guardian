@@ -1,7 +1,5 @@
 package net.minecraft.world.level.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 
@@ -35,6 +33,15 @@ public class SoundType {
     );
     public static final SoundType SNOW = new SoundType(
         1.0F, 1.0F, SoundEvents.SNOW_BREAK, SoundEvents.SNOW_STEP, SoundEvents.SNOW_PLACE, SoundEvents.SNOW_HIT, SoundEvents.SNOW_FALL
+    );
+    public static final SoundType POWDER_SNOW = new SoundType(
+        1.0F,
+        1.0F,
+        SoundEvents.POWDER_SNOW_BREAK,
+        SoundEvents.POWDER_SNOW_STEP,
+        SoundEvents.POWDER_SNOW_PLACE,
+        SoundEvents.POWDER_SNOW_HIT,
+        SoundEvents.POWDER_SNOW_FALL
     );
     public static final SoundType LADDER = new SoundType(
         1.0F, 1.0F, SoundEvents.LADDER_BREAK, SoundEvents.LADDER_STEP, SoundEvents.LADDER_PLACE, SoundEvents.LADDER_HIT, SoundEvents.LADDER_FALL
@@ -109,7 +116,7 @@ public class SoundType {
         1.0F, 1.0F, SoundEvents.WOOD_BREAK, SoundEvents.WOOD_STEP, SoundEvents.CROP_PLANTED, SoundEvents.WOOD_HIT, SoundEvents.WOOD_FALL
     );
     public static final SoundType VINE = new SoundType(
-        1.0F, 1.0F, SoundEvents.GRASS_BREAK, SoundEvents.VINE_STEP, SoundEvents.GRASS_PLACE, SoundEvents.GRASS_HIT, SoundEvents.GRASS_FALL
+        1.0F, 1.0F, SoundEvents.VINE_BREAK, SoundEvents.VINE_STEP, SoundEvents.VINE_PLACE, SoundEvents.VINE_HIT, SoundEvents.VINE_FALL
     );
     public static final SoundType NETHER_WART = new SoundType(
         1.0F, 1.0F, SoundEvents.NETHER_WART_BREAK, SoundEvents.STONE_STEP, SoundEvents.NETHER_WART_PLANTED, SoundEvents.STONE_HIT, SoundEvents.STONE_FALL
@@ -261,6 +268,210 @@ public class SoundType {
         SoundEvents.GILDED_BLACKSTONE_HIT,
         SoundEvents.GILDED_BLACKSTONE_FALL
     );
+    public static final SoundType CANDLE = new SoundType(
+        1.0F, 1.0F, SoundEvents.CANDLE_BREAK, SoundEvents.CANDLE_STEP, SoundEvents.CANDLE_PLACE, SoundEvents.CANDLE_HIT, SoundEvents.CANDLE_FALL
+    );
+    public static final SoundType AMETHYST = new SoundType(
+        1.0F,
+        1.0F,
+        SoundEvents.AMETHYST_BLOCK_BREAK,
+        SoundEvents.AMETHYST_BLOCK_STEP,
+        SoundEvents.AMETHYST_BLOCK_PLACE,
+        SoundEvents.AMETHYST_BLOCK_HIT,
+        SoundEvents.AMETHYST_BLOCK_FALL
+    );
+    public static final SoundType AMETHYST_CLUSTER = new SoundType(
+        1.0F,
+        1.0F,
+        SoundEvents.AMETHYST_CLUSTER_BREAK,
+        SoundEvents.AMETHYST_CLUSTER_STEP,
+        SoundEvents.AMETHYST_CLUSTER_PLACE,
+        SoundEvents.AMETHYST_CLUSTER_HIT,
+        SoundEvents.AMETHYST_CLUSTER_FALL
+    );
+    public static final SoundType SMALL_AMETHYST_BUD = new SoundType(
+        1.0F,
+        1.0F,
+        SoundEvents.SMALL_AMETHYST_BUD_BREAK,
+        SoundEvents.AMETHYST_CLUSTER_STEP,
+        SoundEvents.SMALL_AMETHYST_BUD_PLACE,
+        SoundEvents.AMETHYST_CLUSTER_HIT,
+        SoundEvents.AMETHYST_CLUSTER_FALL
+    );
+    public static final SoundType MEDIUM_AMETHYST_BUD = new SoundType(
+        1.0F,
+        1.0F,
+        SoundEvents.MEDIUM_AMETHYST_BUD_BREAK,
+        SoundEvents.AMETHYST_CLUSTER_STEP,
+        SoundEvents.MEDIUM_AMETHYST_BUD_PLACE,
+        SoundEvents.AMETHYST_CLUSTER_HIT,
+        SoundEvents.AMETHYST_CLUSTER_FALL
+    );
+    public static final SoundType LARGE_AMETHYST_BUD = new SoundType(
+        1.0F,
+        1.0F,
+        SoundEvents.LARGE_AMETHYST_BUD_BREAK,
+        SoundEvents.AMETHYST_CLUSTER_STEP,
+        SoundEvents.LARGE_AMETHYST_BUD_PLACE,
+        SoundEvents.AMETHYST_CLUSTER_HIT,
+        SoundEvents.AMETHYST_CLUSTER_FALL
+    );
+    public static final SoundType TUFF = new SoundType(
+        1.0F, 1.0F, SoundEvents.TUFF_BREAK, SoundEvents.TUFF_STEP, SoundEvents.TUFF_PLACE, SoundEvents.TUFF_HIT, SoundEvents.TUFF_FALL
+    );
+    public static final SoundType CALCITE = new SoundType(
+        1.0F, 1.0F, SoundEvents.CALCITE_BREAK, SoundEvents.CALCITE_STEP, SoundEvents.CALCITE_PLACE, SoundEvents.CALCITE_HIT, SoundEvents.CALCITE_FALL
+    );
+    public static final SoundType DRIPSTONE_BLOCK = new SoundType(
+        1.0F,
+        1.0F,
+        SoundEvents.DRIPSTONE_BLOCK_BREAK,
+        SoundEvents.DRIPSTONE_BLOCK_STEP,
+        SoundEvents.DRIPSTONE_BLOCK_PLACE,
+        SoundEvents.DRIPSTONE_BLOCK_HIT,
+        SoundEvents.DRIPSTONE_BLOCK_FALL
+    );
+    public static final SoundType POINTED_DRIPSTONE = new SoundType(
+        1.0F,
+        1.0F,
+        SoundEvents.POINTED_DRIPSTONE_BREAK,
+        SoundEvents.POINTED_DRIPSTONE_STEP,
+        SoundEvents.POINTED_DRIPSTONE_PLACE,
+        SoundEvents.POINTED_DRIPSTONE_HIT,
+        SoundEvents.POINTED_DRIPSTONE_FALL
+    );
+    public static final SoundType COPPER = new SoundType(
+        1.0F, 1.0F, SoundEvents.COPPER_BREAK, SoundEvents.COPPER_STEP, SoundEvents.COPPER_PLACE, SoundEvents.COPPER_HIT, SoundEvents.COPPER_FALL
+    );
+    public static final SoundType CAVE_VINES = new SoundType(
+        1.0F,
+        1.0F,
+        SoundEvents.CAVE_VINES_BREAK,
+        SoundEvents.CAVE_VINES_STEP,
+        SoundEvents.CAVE_VINES_PLACE,
+        SoundEvents.CAVE_VINES_HIT,
+        SoundEvents.CAVE_VINES_FALL
+    );
+    public static final SoundType SPORE_BLOSSOM = new SoundType(
+        1.0F,
+        1.0F,
+        SoundEvents.SPORE_BLOSSOM_BREAK,
+        SoundEvents.SPORE_BLOSSOM_STEP,
+        SoundEvents.SPORE_BLOSSOM_PLACE,
+        SoundEvents.SPORE_BLOSSOM_HIT,
+        SoundEvents.SPORE_BLOSSOM_FALL
+    );
+    public static final SoundType AZALEA = new SoundType(
+        1.0F, 1.0F, SoundEvents.AZALEA_BREAK, SoundEvents.AZALEA_STEP, SoundEvents.AZALEA_PLACE, SoundEvents.AZALEA_HIT, SoundEvents.AZALEA_FALL
+    );
+    public static final SoundType FLOWERING_AZALEA = new SoundType(
+        1.0F,
+        1.0F,
+        SoundEvents.FLOWERING_AZALEA_BREAK,
+        SoundEvents.FLOWERING_AZALEA_STEP,
+        SoundEvents.FLOWERING_AZALEA_PLACE,
+        SoundEvents.FLOWERING_AZALEA_HIT,
+        SoundEvents.FLOWERING_AZALEA_FALL
+    );
+    public static final SoundType MOSS_CARPET = new SoundType(
+        1.0F,
+        1.0F,
+        SoundEvents.MOSS_CARPET_BREAK,
+        SoundEvents.MOSS_CARPET_STEP,
+        SoundEvents.MOSS_CARPET_PLACE,
+        SoundEvents.MOSS_CARPET_HIT,
+        SoundEvents.MOSS_CARPET_FALL
+    );
+    public static final SoundType MOSS = new SoundType(
+        1.0F, 1.0F, SoundEvents.MOSS_BREAK, SoundEvents.MOSS_STEP, SoundEvents.MOSS_PLACE, SoundEvents.MOSS_HIT, SoundEvents.MOSS_FALL
+    );
+    public static final SoundType BIG_DRIPLEAF = new SoundType(
+        1.0F,
+        1.0F,
+        SoundEvents.BIG_DRIPLEAF_BREAK,
+        SoundEvents.BIG_DRIPLEAF_STEP,
+        SoundEvents.BIG_DRIPLEAF_PLACE,
+        SoundEvents.BIG_DRIPLEAF_HIT,
+        SoundEvents.BIG_DRIPLEAF_FALL
+    );
+    public static final SoundType SMALL_DRIPLEAF = new SoundType(
+        1.0F,
+        1.0F,
+        SoundEvents.SMALL_DRIPLEAF_BREAK,
+        SoundEvents.SMALL_DRIPLEAF_STEP,
+        SoundEvents.SMALL_DRIPLEAF_PLACE,
+        SoundEvents.SMALL_DRIPLEAF_HIT,
+        SoundEvents.SMALL_DRIPLEAF_FALL
+    );
+    public static final SoundType ROOTED_DIRT = new SoundType(
+        1.0F,
+        1.0F,
+        SoundEvents.ROOTED_DIRT_BREAK,
+        SoundEvents.ROOTED_DIRT_STEP,
+        SoundEvents.ROOTED_DIRT_PLACE,
+        SoundEvents.ROOTED_DIRT_HIT,
+        SoundEvents.ROOTED_DIRT_FALL
+    );
+    public static final SoundType HANGING_ROOTS = new SoundType(
+        1.0F,
+        1.0F,
+        SoundEvents.HANGING_ROOTS_BREAK,
+        SoundEvents.HANGING_ROOTS_STEP,
+        SoundEvents.HANGING_ROOTS_PLACE,
+        SoundEvents.HANGING_ROOTS_HIT,
+        SoundEvents.HANGING_ROOTS_FALL
+    );
+    public static final SoundType AZALEA_LEAVES = new SoundType(
+        1.0F,
+        1.0F,
+        SoundEvents.AZALEA_LEAVES_BREAK,
+        SoundEvents.AZALEA_LEAVES_STEP,
+        SoundEvents.AZALEA_LEAVES_PLACE,
+        SoundEvents.AZALEA_LEAVES_HIT,
+        SoundEvents.AZALEA_LEAVES_FALL
+    );
+    public static final SoundType SCULK_SENSOR = new SoundType(
+        1.0F,
+        1.0F,
+        SoundEvents.SCULK_SENSOR_BREAK,
+        SoundEvents.SCULK_SENSOR_STEP,
+        SoundEvents.SCULK_SENSOR_PLACE,
+        SoundEvents.SCULK_SENSOR_HIT,
+        SoundEvents.SCULK_SENSOR_FALL
+    );
+    public static final SoundType GLOW_LICHEN = new SoundType(
+        1.0F, 1.0F, SoundEvents.GRASS_BREAK, SoundEvents.VINE_STEP, SoundEvents.GRASS_PLACE, SoundEvents.GRASS_HIT, SoundEvents.GRASS_FALL
+    );
+    public static final SoundType DEEPSLATE = new SoundType(
+        1.0F, 1.0F, SoundEvents.DEEPSLATE_BREAK, SoundEvents.DEEPSLATE_STEP, SoundEvents.DEEPSLATE_PLACE, SoundEvents.DEEPSLATE_HIT, SoundEvents.DEEPSLATE_FALL
+    );
+    public static final SoundType DEEPSLATE_BRICKS = new SoundType(
+        1.0F,
+        1.0F,
+        SoundEvents.DEEPSLATE_BRICKS_BREAK,
+        SoundEvents.DEEPSLATE_BRICKS_STEP,
+        SoundEvents.DEEPSLATE_BRICKS_PLACE,
+        SoundEvents.DEEPSLATE_BRICKS_HIT,
+        SoundEvents.DEEPSLATE_BRICKS_FALL
+    );
+    public static final SoundType DEEPSLATE_TILES = new SoundType(
+        1.0F,
+        1.0F,
+        SoundEvents.DEEPSLATE_TILES_BREAK,
+        SoundEvents.DEEPSLATE_TILES_STEP,
+        SoundEvents.DEEPSLATE_TILES_PLACE,
+        SoundEvents.DEEPSLATE_TILES_HIT,
+        SoundEvents.DEEPSLATE_TILES_FALL
+    );
+    public static final SoundType POLISHED_DEEPSLATE = new SoundType(
+        1.0F,
+        1.0F,
+        SoundEvents.POLISHED_DEEPSLATE_BREAK,
+        SoundEvents.POLISHED_DEEPSLATE_STEP,
+        SoundEvents.POLISHED_DEEPSLATE_PLACE,
+        SoundEvents.POLISHED_DEEPSLATE_HIT,
+        SoundEvents.POLISHED_DEEPSLATE_FALL
+    );
     public final float volume;
     public final float pitch;
     private final SoundEvent breakSound;
@@ -269,14 +480,14 @@ public class SoundType {
     private final SoundEvent hitSound;
     private final SoundEvent fallSound;
 
-    public SoundType(float volume, float pitch, SoundEvent breakSound, SoundEvent stepSound, SoundEvent placeSound, SoundEvent hitSound, SoundEvent fallSound) {
-        this.volume = volume;
-        this.pitch = pitch;
-        this.breakSound = breakSound;
-        this.stepSound = stepSound;
-        this.placeSound = placeSound;
-        this.hitSound = hitSound;
-        this.fallSound = fallSound;
+    public SoundType(float f, float g, SoundEvent soundEvent, SoundEvent soundEvent2, SoundEvent soundEvent3, SoundEvent soundEvent4, SoundEvent soundEvent5) {
+        this.volume = f;
+        this.pitch = g;
+        this.breakSound = soundEvent;
+        this.stepSound = soundEvent2;
+        this.placeSound = soundEvent3;
+        this.hitSound = soundEvent4;
+        this.fallSound = soundEvent5;
     }
 
     public float getVolume() {
@@ -287,7 +498,6 @@ public class SoundType {
         return this.pitch;
     }
 
-    @Environment(EnvType.CLIENT)
     public SoundEvent getBreakSound() {
         return this.breakSound;
     }
@@ -300,7 +510,6 @@ public class SoundType {
         return this.placeSound;
     }
 
-    @Environment(EnvType.CLIENT)
     public SoundEvent getHitSound() {
         return this.hitSound;
     }

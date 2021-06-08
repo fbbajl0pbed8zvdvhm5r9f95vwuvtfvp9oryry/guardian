@@ -2,7 +2,7 @@ package net.minecraft.world.level.levelgen;
 
 import java.util.Random;
 
-public class WorldgenRandom extends Random {
+public class WorldgenRandom extends Random implements RandomSource {
     private int count;
 
     public WorldgenRandom() {
@@ -12,14 +12,12 @@ public class WorldgenRandom extends Random {
         super(seed);
     }
 
-    public void consumeCount(int i) {
-        for (int j = 0; j < i; j++) {
-            this.next(1);
-        }
+    public int getCount() {
+        return this.count;
     }
 
     @Override
-    protected int next(int i) {
+    public int next(int i) {
         this.count++;
         return super.next(i);
     }
@@ -52,6 +50,16 @@ public class WorldgenRandom extends Random {
         long n = x * l ^ z * m ^ seed;
         this.setSeed(n);
         return n;
+    }
+
+    public long setBaseStoneSeed(long seed, int x, int y, int z) {
+        this.setSeed(seed);
+        long l = this.nextLong();
+        long m = this.nextLong();
+        long n = this.nextLong();
+        long o = x * l ^ y * m ^ z * n ^ seed;
+        this.setSeed(o);
+        return o;
     }
 
     public long setLargeFeatureWithSalt(long baseSeed, int x, int z, int modifier) {

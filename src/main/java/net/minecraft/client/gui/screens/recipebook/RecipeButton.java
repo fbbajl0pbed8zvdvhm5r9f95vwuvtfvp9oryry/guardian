@@ -8,7 +8,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -22,6 +25,9 @@ import net.minecraft.world.item.crafting.Recipe;
 @Environment(EnvType.CLIENT)
 public class RecipeButton extends AbstractWidget {
     private static final ResourceLocation RECIPE_BOOK_LOCATION = new ResourceLocation("textures/gui/recipe_book.png");
+    private static final float ANIMATION_TIME = 15.0F;
+    private static final int BACKGROUND_SIZE = 25;
+    public static final int TICKS_TO_SWAP = 30;
     private static final Component MORE_RECIPES_TOOLTIP = new TranslatableComponent("gui.recipebook.moreRecipes");
     private RecipeBookMenu<?> menu;
     private RecipeBook book;
@@ -65,7 +71,8 @@ public class RecipeButton extends AbstractWidget {
         }
 
         Minecraft minecraft = Minecraft.getInstance();
-        minecraft.getTextureManager().bind(RECIPE_BOOK_LOCATION);
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderTexture(0, RECIPE_BOOK_LOCATION);
         int i = 29;
         if (!this.collection.hasCraftable()) {
             i += 25;
@@ -77,12 +84,14 @@ public class RecipeButton extends AbstractWidget {
         }
 
         boolean bl = this.animationTime > 0.0F;
+        PoseStack poseStack = RenderSystem.getModelViewStack();
         if (bl) {
             float f = 1.0F + 0.1F * (float)Math.sin(this.animationTime / 15.0F * (float) Math.PI);
-            RenderSystem.pushMatrix();
-            RenderSystem.translatef(this.x + 8, this.y + 12, 0.0F);
-            RenderSystem.scalef(f, f, 1.0F);
-            RenderSystem.translatef(-(this.x + 8), -(this.y + 12), 0.0F);
+            poseStack.pushPose();
+            poseStack.translate(this.x + 8, this.y + 12, 0.0);
+            poseStack.scale(f, f, 1.0F);
+            poseStack.translate(-(this.x + 8), -(this.y + 12), 0.0);
+            RenderSystem.applyModelViewMatrix();
             this.animationTime -= partialTicks;
         }
 
@@ -92,13 +101,14 @@ public class RecipeButton extends AbstractWidget {
         ItemStack itemStack = list.get(this.currentIndex).getResultItem();
         int k = 4;
         if (this.collection.hasSingleResultItem() && this.getOrderedRecipes().size() > 1) {
-            minecraft.getItemRenderer().renderAndDecorateItem(itemStack, this.x + k + 1, this.y + k + 1);
+            minecraft.getItemRenderer().renderAndDecorateItem(itemStack, this.x + k + 1, this.y + k + 1, 0, 10);
             k--;
         }
 
         minecraft.getItemRenderer().renderAndDecorateFakeItem(itemStack, this.x + k, this.y + k);
         if (bl) {
-            RenderSystem.popMatrix();
+            poseStack.popPose();
+            RenderSystem.applyModelViewMatrix();
         }
     }
 
@@ -128,6 +138,21 @@ public class RecipeButton extends AbstractWidget {
         }
 
         return list;
+    }
+
+    @Override
+    public void updateNarration(NarrationElementOutput narrationElementOutput) {
+        ItemStack itemStack = this.getOrderedRecipes().get(this.currentIndex).getResultItem();
+        narrationElementOutput.add(NarratedElementType.TITLE, new TranslatableComponent("narration.recipe", itemStack.getHoverName()));
+        if (this.collection.getRecipes(this.book.isFiltering(this.menu)).size() > 1) {
+            narrationElementOutput.add(
+                NarratedElementType.USAGE,
+                new TranslatableComponent("narration.button.usage.hovered"),
+                new TranslatableComponent("narration.recipe.usage.more")
+            );
+        } else {
+            narrationElementOutput.add(NarratedElementType.USAGE, new TranslatableComponent("narration.button.usage.hovered"));
+        }
     }
 
     @Override

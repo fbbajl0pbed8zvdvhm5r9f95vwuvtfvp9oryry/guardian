@@ -6,24 +6,24 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.saveddata.SavedData;
 
 public class StructureFeatureIndexSavedData extends SavedData {
-    private LongSet all = new LongOpenHashSet();
-    private LongSet remaining = new LongOpenHashSet();
+    private static final String TAG_REMAINING_INDEXES = "Remaining";
+    private static final String TAG_All_INDEXES = "All";
+    private final LongSet all;
+    private final LongSet remaining;
 
-    public StructureFeatureIndexSavedData(String string) {
-        super(string);
+    private StructureFeatureIndexSavedData(LongSet all, LongSet remaining) {
+        this.all = all;
+        this.remaining = remaining;
     }
 
-    @Override
-    public void load(CompoundTag compoundTag) {
-        this.all = new LongOpenHashSet(compoundTag.getLongArray("All"));
-        this.remaining = new LongOpenHashSet(compoundTag.getLongArray("Remaining"));
+    public StructureFeatureIndexSavedData() {
+        this(new LongOpenHashSet(), new LongOpenHashSet());
     }
 
-    /**
-     * Used to save the {@code SavedData} to a {@code CompoundTag}
-     * 
-     * @param compound the {@code CompoundTag} to save the {@code SavedData} to
-     */
+    public static StructureFeatureIndexSavedData load(CompoundTag tag) {
+        return new StructureFeatureIndexSavedData(new LongOpenHashSet(tag.getLongArray("All")), new LongOpenHashSet(tag.getLongArray("Remaining")));
+    }
+
     @Override
     public CompoundTag save(CompoundTag compound) {
         compound.putLongArray("All", this.all.toLongArray());

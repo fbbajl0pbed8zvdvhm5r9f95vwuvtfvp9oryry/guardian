@@ -20,25 +20,25 @@ import net.minecraft.world.effect.MobEffect;
 public class MobEffectArgument implements ArgumentType<MobEffect> {
     private static final Collection<String> EXAMPLES = Arrays.asList("spooky", "effect");
     public static final DynamicCommandExceptionType ERROR_UNKNOWN_EFFECT = new DynamicCommandExceptionType(
-        effect -> new TranslatableComponent("effect.effectNotFound", effect)
+        object -> new TranslatableComponent("effect.effectNotFound", object)
     );
 
     public static MobEffectArgument effect() {
         return new MobEffectArgument();
     }
 
-    public static MobEffect getEffect(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
+    public static MobEffect getEffect(CommandContext<CommandSourceStack> context, String name) {
         return context.getArgument(name, MobEffect.class);
     }
 
-    public MobEffect parse(StringReader reader) throws CommandSyntaxException {
-        ResourceLocation resourceLocation = ResourceLocation.read(reader);
+    public MobEffect parse(StringReader stringReader) throws CommandSyntaxException {
+        ResourceLocation resourceLocation = ResourceLocation.read(stringReader);
         return Registry.MOB_EFFECT.getOptional(resourceLocation).orElseThrow(() -> ERROR_UNKNOWN_EFFECT.create(resourceLocation));
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggestResource(Registry.MOB_EFFECT.keySet(), builder);
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
+        return SharedSuggestionProvider.suggestResource(Registry.MOB_EFFECT.keySet(), suggestionsBuilder);
     }
 
     @Override

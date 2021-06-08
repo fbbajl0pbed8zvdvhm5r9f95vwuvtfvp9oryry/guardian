@@ -1,8 +1,6 @@
 package net.minecraft.world.entity.animal;
 
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -17,7 +15,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -65,7 +63,7 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
         this.goalSelector.addGoal(1, new PanicGoal(this, 1.25));
         this.goalSelector.addGoal(3, new BreedGoal(this, 1.0));
         this.goalSelector.addGoal(4, new TemptGoal(this, 1.2, Ingredient.of(Items.CARROT_ON_A_STICK), false));
-        this.goalSelector.addGoal(4, new TemptGoal(this, 1.2, false, FOOD_ITEMS));
+        this.goalSelector.addGoal(4, new TemptGoal(this, 1.2, FOOD_ITEMS, false));
         this.goalSelector.addGoal(5, new FollowParentGoal(this, 1.1));
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 6.0F));
@@ -82,7 +80,7 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
     @Nullable
     @Override
     public Entity getControllingPassenger() {
-        return this.getPassengers().isEmpty() ? null : this.getPassengers().get(0);
+        return this.getFirstPassenger();
     }
 
     /**
@@ -90,13 +88,9 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
      */
     @Override
     public boolean canBeControlledByRider() {
-        Entity entity = this.getControllingPassenger();
-        if (!(entity instanceof Player)) {
-            return false;
-        }
-
-        Player player = (Player)entity;
-        return player.getMainHandItem().getItem() == Items.CARROT_ON_A_STICK || player.getOffhandItem().getItem() == Items.CARROT_ON_A_STICK;
+        return !(this.getControllingPassenger() instanceof Player player)
+            ? false
+            : player.getMainHandItem().is(Items.CARROT_ON_A_STICK) || player.getOffhandItem().is(Items.CARROT_ON_A_STICK);
     }
 
     @Override
@@ -163,7 +157,7 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
             InteractionResult interactionResult = super.mobInteract(player, hand);
             if (!interactionResult.consumesAction()) {
                 ItemStack itemStack = player.getItemInHand(hand);
-                return itemStack.getItem() == Items.SADDLE ? itemStack.interactLivingEntity(player, this, hand) : InteractionResult.PASS;
+                return itemStack.is(Items.SADDLE) ? itemStack.interactLivingEntity(player, this, hand) : InteractionResult.PASS;
             } else {
                 return interactionResult;
             }
@@ -189,10 +183,10 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
     }
 
     @Override
-    public void equipSaddle(@Nullable SoundSource source) {
+    public void equipSaddle(@Nullable SoundSource soundSource) {
         this.steering.setSaddle(true);
-        if (source != null) {
-            this.level.playSound(null, this, SoundEvents.PIG_SADDLE, source, 0.5F, 1.0F);
+        if (soundSource != null) {
+            this.level.playSound(null, this, SoundEvents.PIG_SADDLE, soundSource, 0.5F, 1.0F);
         }
     }
 
@@ -231,7 +225,7 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
         if (level.getDifficulty() != Difficulty.PEACEFUL) {
             ZombifiedPiglin zombifiedPiglin = EntityType.ZOMBIFIED_PIGLIN.create(level);
             zombifiedPiglin.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_SWORD));
-            zombifiedPiglin.moveTo(this.getX(), this.getY(), this.getZ(), this.yRot, this.xRot);
+            zombifiedPiglin.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
             zombifiedPiglin.setNoAi(this.isNoAi());
             zombifiedPiglin.setBaby(this.isBaby());
             if (this.hasCustomName()) {
@@ -241,7 +235,7 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
 
             zombifiedPiglin.setPersistenceRequired();
             level.addFreshEntity(zombifiedPiglin);
-            this.remove();
+            this.discard();
         } else {
             super.thunderHit(level, lightning);
         }
@@ -267,7 +261,7 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
         return this.steering.boost(this.getRandom());
     }
 
-    public Pig getBreedOffspring(ServerLevel serverLevel, AgableMob mate) {
+    public Pig getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         return EntityType.PIG.create(serverLevel);
     }
 
@@ -279,7 +273,6 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
         return FOOD_ITEMS.test(stack);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public Vec3 getLeashOffset() {
         return new Vec3(0.0, 0.6F * this.getEyeHeight(), this.getBbWidth() * 0.4F);

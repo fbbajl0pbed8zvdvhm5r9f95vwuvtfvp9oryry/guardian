@@ -10,8 +10,8 @@ public enum BellAttachType implements StringRepresentable {
 
     private final String name;
 
-    BellAttachType(String name) {
-        this.name = name;
+    BellAttachType(String string) {
+        this.name = string;
     }
 
     @Override

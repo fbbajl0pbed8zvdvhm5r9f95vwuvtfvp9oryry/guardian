@@ -1,24 +1,18 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import java.util.UUID;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.entity.player.Player;
 
 public class ClientboundAddPlayerPacket implements Packet<ClientGamePacketListener> {
-    private int entityId;
-    private UUID playerId;
-    private double x;
-    private double y;
-    private double z;
-    private byte yRot;
-    private byte xRot;
-
-    public ClientboundAddPlayerPacket() {
-    }
+    private final int entityId;
+    private final UUID playerId;
+    private final double x;
+    private final double y;
+    private final double z;
+    private final byte yRot;
+    private final byte xRot;
 
     public ClientboundAddPlayerPacket(Player player) {
         this.entityId = player.getId();
@@ -26,26 +20,25 @@ public class ClientboundAddPlayerPacket implements Packet<ClientGamePacketListen
         this.x = player.getX();
         this.y = player.getY();
         this.z = player.getZ();
-        this.yRot = (byte)(player.yRot * 256.0F / 360.0F);
-        this.xRot = (byte)(player.xRot * 256.0F / 360.0F);
+        this.yRot = (byte)(player.getYRot() * 256.0F / 360.0F);
+        this.xRot = (byte)(player.getXRot() * 256.0F / 360.0F);
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.entityId = friendlyByteBuf.readVarInt();
-        this.playerId = friendlyByteBuf.readUUID();
-        this.x = friendlyByteBuf.readDouble();
-        this.y = friendlyByteBuf.readDouble();
-        this.z = friendlyByteBuf.readDouble();
-        this.yRot = friendlyByteBuf.readByte();
-        this.xRot = friendlyByteBuf.readByte();
+    public ClientboundAddPlayerPacket(FriendlyByteBuf buffer) {
+        this.entityId = buffer.readVarInt();
+        this.playerId = buffer.readUUID();
+        this.x = buffer.readDouble();
+        this.y = buffer.readDouble();
+        this.z = buffer.readDouble();
+        this.yRot = buffer.readByte();
+        this.xRot = buffer.readByte();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.entityId);
         buffer.writeUUID(this.playerId);
         buffer.writeDouble(this.x);
@@ -62,37 +55,30 @@ public class ClientboundAddPlayerPacket implements Packet<ClientGamePacketListen
         handler.handleAddPlayer(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public int getEntityId() {
         return this.entityId;
     }
 
-    @Environment(EnvType.CLIENT)
     public UUID getPlayerId() {
         return this.playerId;
     }
 
-    @Environment(EnvType.CLIENT)
     public double getX() {
         return this.x;
     }
 
-    @Environment(EnvType.CLIENT)
     public double getY() {
         return this.y;
     }
 
-    @Environment(EnvType.CLIENT)
     public double getZ() {
         return this.z;
     }
 
-    @Environment(EnvType.CLIENT)
     public byte getyRot() {
         return this.yRot;
     }
 
-    @Environment(EnvType.CLIENT)
     public byte getxRot() {
         return this.xRot;
     }

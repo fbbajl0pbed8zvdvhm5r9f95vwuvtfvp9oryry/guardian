@@ -39,8 +39,11 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
 
 public class Vex extends Monster {
+    public static final float FLAP_DEGREES_PER_TICK = 45.836624F;
+    public static final int TICKS_PER_FLAP = Mth.ceil((float) (Math.PI * 5.0 / 4.0));
     protected static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(Vex.class, EntityDataSerializers.BYTE);
-    private Mob owner;
+    private static final int FLAG_IS_CHARGING = 1;
+    Mob owner;
     @Nullable
     private BlockPos boundOrigin;
     private boolean hasLimitedLife;
@@ -50,6 +53,11 @@ public class Vex extends Monster {
         super(entityType, level);
         this.moveControl = new Vex.VexMoveControl(this);
         this.xpReward = 3;
+    }
+
+    @Override
+    public boolean isFlapping() {
+        return this.tickCount % TICKS_PER_FLAP == 0;
     }
 
     @Override
@@ -242,7 +250,7 @@ public class Vex extends Monster {
         @Override
         public void start() {
             LivingEntity livingEntity = Vex.this.getTarget();
-            Vec3 vec3 = livingEntity.getEyePosition(1.0F);
+            Vec3 vec3 = livingEntity.getEyePosition();
             Vex.this.moveControl.setWantedPosition(vec3.x, vec3.y, vec3.z, 1.0);
             Vex.this.setIsCharging(true);
             Vex.this.playSound(SoundEvents.VEX_CHARGE, 1.0F, 1.0F);
@@ -268,7 +276,7 @@ public class Vex extends Monster {
             } else {
                 double d = Vex.this.distanceToSqr(livingEntity);
                 if (d < 9.0) {
-                    Vec3 vec3 = livingEntity.getEyePosition(1.0F);
+                    Vec3 vec3 = livingEntity.getEyePosition();
                     Vex.this.moveControl.setWantedPosition(vec3.x, vec3.y, vec3.z, 1.0);
                 }
             }
@@ -276,10 +284,10 @@ public class Vex extends Monster {
     }
 
     class VexCopyOwnerTargetGoal extends TargetGoal {
-        private final TargetingConditions copyOwnerTargeting = new TargetingConditions().allowUnseeable().ignoreInvisibilityTesting();
+        private final TargetingConditions copyOwnerTargeting = TargetingConditions.forNonCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
 
-        public VexCopyOwnerTargetGoal(PathfinderMob mob) {
-            super(mob, false);
+        public VexCopyOwnerTargetGoal(PathfinderMob pathfinderMob) {
+            super(pathfinderMob, false);
         }
 
         /**
@@ -317,13 +325,13 @@ public class Vex extends Monster {
                     Vex.this.setDeltaMovement(Vex.this.getDeltaMovement().add(vec3.scale(this.speedModifier * 0.05 / d)));
                     if (Vex.this.getTarget() == null) {
                         Vec3 vec32 = Vex.this.getDeltaMovement();
-                        Vex.this.yRot = -((float)Mth.atan2(vec32.x, vec32.z)) * (180.0F / (float)Math.PI);
-                        Vex.this.yBodyRot = Vex.this.yRot;
+                        Vex.this.setYRot(-((float)Mth.atan2(vec32.x, vec32.z)) * (180.0F / (float)Math.PI));
+                        Vex.this.yBodyRot = Vex.this.getYRot();
                     } else {
                         double e = Vex.this.getTarget().getX() - Vex.this.getX();
                         double f = Vex.this.getTarget().getZ() - Vex.this.getZ();
-                        Vex.this.yRot = -((float)Mth.atan2(e, f)) * (180.0F / (float)Math.PI);
-                        Vex.this.yBodyRot = Vex.this.yRot;
+                        Vex.this.setYRot(-((float)Mth.atan2(e, f)) * (180.0F / (float)Math.PI));
+                        Vex.this.yBodyRot = Vex.this.getYRot();
                     }
                 }
             }

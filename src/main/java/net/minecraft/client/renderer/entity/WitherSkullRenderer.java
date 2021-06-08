@@ -5,6 +5,12 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.SkullModel;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
@@ -16,10 +22,18 @@ import net.minecraft.world.entity.projectile.WitherSkull;
 public class WitherSkullRenderer extends EntityRenderer<WitherSkull> {
     private static final ResourceLocation WITHER_INVULNERABLE_LOCATION = new ResourceLocation("textures/entity/wither/wither_invulnerable.png");
     private static final ResourceLocation WITHER_LOCATION = new ResourceLocation("textures/entity/wither/wither.png");
-    private final SkullModel model = new SkullModel();
+    private final SkullModel model;
 
-    public WitherSkullRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher);
+    public WitherSkullRenderer(EntityRendererProvider.Context context) {
+        super(context);
+        this.model = new SkullModel(context.bakeLayer(ModelLayers.WITHER_SKULL));
+    }
+
+    public static LayerDefinition createSkullLayer() {
+        MeshDefinition meshDefinition = new MeshDefinition();
+        PartDefinition partDefinition = meshDefinition.getRoot();
+        partDefinition.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 35).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F), PartPose.ZERO);
+        return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
     protected int getBlockLightLevel(WitherSkull entity, BlockPos pos) {
@@ -29,8 +43,8 @@ public class WitherSkullRenderer extends EntityRenderer<WitherSkull> {
     public void render(WitherSkull entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
         matrixStack.pushPose();
         matrixStack.scale(-1.0F, -1.0F, 1.0F);
-        float f = Mth.rotlerp(entity.yRotO, entity.yRot, partialTicks);
-        float g = Mth.lerp(partialTicks, entity.xRotO, entity.xRot);
+        float f = Mth.rotlerp(entity.yRotO, entity.getYRot(), partialTicks);
+        float g = Mth.lerp(partialTicks, entity.xRotO, entity.getXRot());
         VertexConsumer vertexConsumer = buffer.getBuffer(this.model.renderType(this.getTextureLocation(entity)));
         this.model.setupAnim(0.0F, f, g);
         this.model.renderToBuffer(matrixStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);

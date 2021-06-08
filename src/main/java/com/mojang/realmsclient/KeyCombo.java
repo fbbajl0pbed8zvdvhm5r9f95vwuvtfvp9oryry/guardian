@@ -19,6 +19,10 @@ public class KeyCombo {
         this.chars = cs;
     }
 
+    public KeyCombo(char[] cs) {
+        this(cs, () -> {});
+    }
+
     public boolean keyPressed(char c) {
         if (c == this.chars[this.matchIndex++]) {
             if (this.matchIndex == this.chars.length) {
@@ -39,7 +43,7 @@ public class KeyCombo {
 
     @Override
     public String toString() {
-        return "KeyCombo{chars=" + Arrays.toString(this.chars) + ", matchIndex=" + this.matchIndex + '}';
+        return "KeyCombo{chars=" + Arrays.toString(this.chars) + ", matchIndex=" + this.matchIndex + "}";
     }
 }
 

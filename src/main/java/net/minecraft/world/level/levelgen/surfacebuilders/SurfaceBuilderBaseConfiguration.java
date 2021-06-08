@@ -19,28 +19,23 @@ public class SurfaceBuilderBaseConfiguration implements SurfaceBuilderConfigurat
     private final BlockState underMaterial;
     private final BlockState underwaterMaterial;
 
-    public SurfaceBuilderBaseConfiguration(BlockState topMaterial, BlockState underMaterial, BlockState underwaterMaterial) {
-        this.topMaterial = topMaterial;
-        this.underMaterial = underMaterial;
-        this.underwaterMaterial = underwaterMaterial;
+    public SurfaceBuilderBaseConfiguration(BlockState blockState, BlockState blockState2, BlockState blockState3) {
+        this.topMaterial = blockState;
+        this.underMaterial = blockState2;
+        this.underwaterMaterial = blockState3;
     }
 
-    /**
-     * The state to be placed as the top level of surface, above water. Typically grass or sand.
-     */
     @Override
     public BlockState getTopMaterial() {
         return this.topMaterial;
     }
 
-    /**
-     * The state to be placed underneath the surface, above water. Typically dirt under grass, or more sand under sand.
-     */
     @Override
     public BlockState getUnderMaterial() {
         return this.underMaterial;
     }
 
+    @Override
     public BlockState getUnderwaterMaterial() {
         return this.underwaterMaterial;
     }

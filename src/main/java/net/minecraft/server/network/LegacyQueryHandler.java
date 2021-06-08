@@ -13,6 +13,7 @@ import org.apache.logging.log4j.Logger;
 
 public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
     private static final Logger LOGGER = LogManager.getLogger();
+    public static final int FAKE_PROTOCOL_VERSION = 127;
     private final ServerConnectionListener serverConnectionListener;
 
     public LegacyQueryHandler(ServerConnectionListener serverConnectionListener) {
@@ -20,7 +21,7 @@ public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
     }
 
     @Override
-    public void channelRead(ChannelHandlerContext channelHandlerContext, Object object) throws Exception {
+    public void channelRead(ChannelHandlerContext channelHandlerContext, Object object) {
         ByteBuf byteBuf = (ByteBuf)object;
         byteBuf.markReaderIndex();
         boolean bl = true;

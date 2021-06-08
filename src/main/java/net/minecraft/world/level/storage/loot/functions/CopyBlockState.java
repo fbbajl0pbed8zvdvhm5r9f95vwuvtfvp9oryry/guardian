@@ -26,10 +26,10 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * This tag is checked when the block is placed.
  */
 public class CopyBlockState extends LootItemConditionalFunction {
-    private final Block block;
-    private final Set<Property<?>> properties;
+    final Block block;
+    final Set<Property<?>> properties;
 
-    private CopyBlockState(LootItemCondition[] conditions, Block block, Set<Property<?>> properties) {
+    CopyBlockState(LootItemCondition[] conditions, Block block, Set<Property<?>> properties) {
         super(conditions);
         this.block = block;
         this.properties = properties;
@@ -40,17 +40,11 @@ public class CopyBlockState extends LootItemConditionalFunction {
         return LootItemFunctions.COPY_STATE;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return ImmutableSet.of(LootContextParams.BLOCK_STATE);
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     protected ItemStack run(ItemStack stack, LootContext context) {
         BlockState blockState = context.getParamOrNull(LootContextParams.BLOCK_STATE);
@@ -86,7 +80,7 @@ public class CopyBlockState extends LootItemConditionalFunction {
         private final Block block;
         private final Set<Property<?>> properties = Sets.newHashSet();
 
-        private Builder(Block block) {
+        Builder(Block block) {
             this.block = block;
         }
 
@@ -110,15 +104,12 @@ public class CopyBlockState extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<CopyBlockState> {
-        /**
-         * Serialize the value by putting its data into the JsonObject.
-         */
-        public void serialize(JsonObject json, CopyBlockState value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            json.addProperty("block", Registry.BLOCK.getKey(value.block).toString());
+        public void serialize(JsonObject jsonObject, CopyBlockState copyBlockState, JsonSerializationContext jsonSerializationContext) {
+            super.serialize(jsonObject, copyBlockState, jsonSerializationContext);
+            jsonObject.addProperty("block", Registry.BLOCK.getKey(copyBlockState.block).toString());
             JsonArray jsonArray = new JsonArray();
-            value.properties.forEach(property -> jsonArray.add(property.getName()));
-            json.add("properties", jsonArray);
+            copyBlockState.properties.forEach(property -> jsonArray.add(property.getName()));
+            jsonObject.add("properties", jsonArray);
         }
 
         public CopyBlockState deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {

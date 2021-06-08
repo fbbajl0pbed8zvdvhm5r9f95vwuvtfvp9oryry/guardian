@@ -1,7 +1,5 @@
 package net.minecraft.world.item.crafting;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
@@ -82,7 +80,6 @@ public class FireworkRocketRecipe extends CustomRecipe {
     /**
      * Used to determine if this recipe can fit in a grid of the given width/height
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean canCraftInDimensions(int width, int height) {
         return width * height >= 2;

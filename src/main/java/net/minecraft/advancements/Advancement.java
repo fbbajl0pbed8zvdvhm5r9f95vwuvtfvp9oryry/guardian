@@ -13,8 +13,6 @@ import java.util.Map.Entry;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.critereon.DeserializationContext;
 import net.minecraft.network.FriendlyByteBuf;
@@ -40,31 +38,31 @@ public class Advancement {
     private final Component chatComponent;
 
     public Advancement(
-        ResourceLocation id,
-        @Nullable Advancement parent,
-        @Nullable DisplayInfo display,
-        AdvancementRewards rewards,
-        Map<String, Criterion> criteria,
-        String[][] requirements
+        ResourceLocation resourceLocation,
+        @Nullable Advancement advancement,
+        @Nullable DisplayInfo displayInfo,
+        AdvancementRewards advancementRewards,
+        Map<String, Criterion> map,
+        String[][] strings
     ) {
-        this.id = id;
-        this.display = display;
-        this.criteria = ImmutableMap.copyOf(criteria);
-        this.parent = parent;
-        this.rewards = rewards;
-        this.requirements = requirements;
-        if (parent != null) {
-            parent.addChild(this);
+        this.id = resourceLocation;
+        this.display = displayInfo;
+        this.criteria = ImmutableMap.copyOf(map);
+        this.parent = advancement;
+        this.rewards = advancementRewards;
+        this.requirements = strings;
+        if (advancement != null) {
+            advancement.addChild(this);
         }
 
-        if (display == null) {
-            this.chatComponent = new TextComponent(id.toString());
+        if (displayInfo == null) {
+            this.chatComponent = new TextComponent(resourceLocation.toString());
         } else {
-            Component component = display.getTitle();
-            ChatFormatting chatFormatting = display.getFrame().getChatColor();
+            Component component = displayInfo.getTitle();
+            ChatFormatting chatFormatting = displayInfo.getFrame().getChatColor();
             Component component2 = ComponentUtils.mergeStyles(component.copy(), Style.EMPTY.withColor(chatFormatting))
                 .append("\n")
-                .append(display.getDescription());
+                .append(displayInfo.getDescription());
             Component component3 = component.copy().withStyle(style -> style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, component2)));
             this.chatComponent = ComponentUtils.wrapInSquareBrackets(component3).withStyle(chatFormatting);
         }
@@ -115,7 +113,7 @@ public class Advancement {
             + this.criteria
             + ", requirements="
             + Arrays.deepToString(this.requirements)
-            + '}';
+            + "}";
     }
 
     /**
@@ -144,7 +142,6 @@ public class Advancement {
      * @return {@code this.getRequirements().length}
      * @see #getRequirements()
      */
-    @Environment(EnvType.CLIENT)
     public int getMaxCriteraRequired() {
         return this.requirements.length;
     }
@@ -168,17 +165,12 @@ public class Advancement {
     }
 
     @Override
-    public boolean equals(Object other) {
-        if (this == other) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
+        } else {
+            return !(object instanceof Advancement advancement) ? false : this.id.equals(advancement.id);
         }
-
-        if (!(other instanceof Advancement)) {
-            return false;
-        }
-
-        Advancement advancement = (Advancement)other;
-        return this.id.equals(advancement.id);
     }
 
     @Override
@@ -208,18 +200,18 @@ public class Advancement {
         private String[][] requirements;
         private RequirementsStrategy requirementsStrategy = RequirementsStrategy.AND;
 
-        private Builder(
-            @Nullable ResourceLocation parentId,
-            @Nullable DisplayInfo display,
-            AdvancementRewards rewards,
-            Map<String, Criterion> criteria,
-            String[][] requirements
+        Builder(
+            @Nullable ResourceLocation resourceLocation,
+            @Nullable DisplayInfo displayInfo,
+            AdvancementRewards advancementRewards,
+            Map<String, Criterion> map,
+            String[][] strings
         ) {
-            this.parentId = parentId;
-            this.display = display;
-            this.rewards = rewards;
-            this.criteria = criteria;
-            this.requirements = requirements;
+            this.parentId = resourceLocation;
+            this.display = displayInfo;
+            this.rewards = advancementRewards;
+            this.criteria = map;
+            this.requirements = strings;
         }
 
         private Builder() {
@@ -300,6 +292,11 @@ public class Advancement {
 
         public Advancement.Builder requirements(RequirementsStrategy strategy) {
             this.requirementsStrategy = strategy;
+            return this;
+        }
+
+        public Advancement.Builder requirements(String[][] strings) {
+            this.requirements = strings;
             return this;
         }
 
@@ -415,7 +412,7 @@ public class Advancement {
                 + this.criteria
                 + ", requirements="
                 + Arrays.deepToString(this.requirements)
-                + '}';
+                + "}";
         }
 
         public static Advancement.Builder fromJson(JsonObject json, DeserializationContext conditionParser) {
@@ -492,7 +489,7 @@ public class Advancement {
                 strings[i] = new String[buf.readVarInt()];
 
                 for (int j = 0; j < strings[i].length; j++) {
-                    strings[i][j] = buf.readUtf(32767);
+                    strings[i][j] = buf.readUtf();
                 }
             }
 

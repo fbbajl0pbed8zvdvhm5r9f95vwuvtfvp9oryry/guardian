@@ -24,17 +24,21 @@ public class DamageSource {
     public static final DamageSource DROWN = new DamageSource("drown").bypassArmor();
     public static final DamageSource STARVE = new DamageSource("starve").bypassArmor().bypassMagic();
     public static final DamageSource CACTUS = new DamageSource("cactus");
-    public static final DamageSource FALL = new DamageSource("fall").bypassArmor();
+    public static final DamageSource FALL = new DamageSource("fall").bypassArmor().setIsFall();
     public static final DamageSource FLY_INTO_WALL = new DamageSource("flyIntoWall").bypassArmor();
     public static final DamageSource OUT_OF_WORLD = new DamageSource("outOfWorld").bypassArmor().bypassInvul();
     public static final DamageSource GENERIC = new DamageSource("generic").bypassArmor();
     public static final DamageSource MAGIC = new DamageSource("magic").bypassArmor().setMagic();
     public static final DamageSource WITHER = new DamageSource("wither").bypassArmor();
-    public static final DamageSource ANVIL = new DamageSource("anvil");
-    public static final DamageSource FALLING_BLOCK = new DamageSource("fallingBlock");
+    public static final DamageSource ANVIL = new DamageSource("anvil").damageHelmet();
+    public static final DamageSource FALLING_BLOCK = new DamageSource("fallingBlock").damageHelmet();
     public static final DamageSource DRAGON_BREATH = new DamageSource("dragonBreath").bypassArmor();
     public static final DamageSource DRY_OUT = new DamageSource("dryout");
     public static final DamageSource SWEET_BERRY_BUSH = new DamageSource("sweetBerryBush");
+    public static final DamageSource FREEZE = new DamageSource("freeze").bypassArmor();
+    public static final DamageSource FALLING_STALACTITE = new DamageSource("fallingStalactite").damageHelmet();
+    public static final DamageSource STALAGMITE = new DamageSource("stalagmite").bypassArmor().setIsFall();
+    private boolean damageHelmet;
     private boolean bypassArmor;
     private boolean bypassInvul;
     /**
@@ -47,6 +51,8 @@ public class DamageSource {
     private boolean scalesWithDifficulty;
     private boolean isMagic;
     private boolean isExplosion;
+    private boolean isFall;
+    private boolean noAggro;
     public final String msgId;
 
     public static DamageSource sting(LivingEntity bee) {
@@ -57,7 +63,7 @@ public class DamageSource {
         return new EntityDamageSource("mob", mob);
     }
 
-    public static DamageSource indirectMobAttack(Entity source, LivingEntity indirectEntity) {
+    public static DamageSource indirectMobAttack(Entity source, @Nullable LivingEntity indirectEntity) {
         return new IndirectEntityDamageSource("mob", source, indirectEntity);
     }
 
@@ -155,6 +161,10 @@ public class DamageSource {
         return this.bypassArmor;
     }
 
+    public boolean isDamageHelmet() {
+        return this.damageHelmet;
+    }
+
     /**
      * How much satiate(food) is consumed by this DamageSource
      */
@@ -173,8 +183,8 @@ public class DamageSource {
         return this.bypassMagic;
     }
 
-    protected DamageSource(String messageId) {
-        this.msgId = messageId;
+    protected DamageSource(String string) {
+        this.msgId = string;
     }
 
     /**
@@ -196,6 +206,11 @@ public class DamageSource {
     protected DamageSource bypassArmor() {
         this.bypassArmor = true;
         this.exhaustion = 0.0F;
+        return this;
+    }
+
+    protected DamageSource damageHelmet() {
+        this.damageHelmet = true;
         return this;
     }
 
@@ -221,6 +236,11 @@ public class DamageSource {
         return this;
     }
 
+    public DamageSource setNoAggro() {
+        this.noAggro = true;
+        return this;
+    }
+
     /**
      * Gets the death message that is displayed when the player dies
      */
@@ -238,6 +258,10 @@ public class DamageSource {
      */
     public boolean isFire() {
         return this.isFireSource;
+    }
+
+    public boolean isNoAggro() {
+        return this.noAggro;
     }
 
     /**
@@ -277,9 +301,18 @@ public class DamageSource {
         return this;
     }
 
+    public boolean isFall() {
+        return this.isFall;
+    }
+
+    public DamageSource setIsFall() {
+        this.isFall = true;
+        return this;
+    }
+
     public boolean isCreativePlayer() {
         Entity entity = this.getEntity();
-        return entity instanceof Player && ((Player)entity).abilities.instabuild;
+        return entity instanceof Player && ((Player)entity).getAbilities().instabuild;
     }
 
     /**

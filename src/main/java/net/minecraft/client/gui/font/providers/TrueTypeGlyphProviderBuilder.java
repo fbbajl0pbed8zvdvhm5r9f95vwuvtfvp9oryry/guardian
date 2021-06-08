@@ -8,7 +8,6 @@ import com.mojang.blaze3d.font.GlyphProvider;
 import com.mojang.blaze3d.font.TrueTypeGlyphProvider;
 import com.mojang.blaze3d.platform.TextureUtil;
 import java.io.IOException;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -89,7 +88,7 @@ public class TrueTypeGlyphProviderBuilder implements GlyphProviderBuilder {
             LOGGER.debug("Loading font {}", this.location);
             sTBTTFontinfo = STBTTFontinfo.malloc();
             byteBuffer = TextureUtil.readResource(resource.getInputStream());
-            ((Buffer)byteBuffer).flip();
+            byteBuffer.flip();
             LOGGER.debug("Reading font {}", this.location);
             if (!STBTruetype.stbtt_InitFont(sTBTTFontinfo, byteBuffer)) {
                 throw new IOException("Invalid ttf");

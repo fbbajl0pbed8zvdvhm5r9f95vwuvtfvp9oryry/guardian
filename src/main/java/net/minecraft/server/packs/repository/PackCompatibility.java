@@ -1,11 +1,11 @@
 package net.minecraft.server.packs.repository;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 
 public enum PackCompatibility {
     TOO_OLD("old"),
@@ -15,29 +15,32 @@ public enum PackCompatibility {
     private final Component description;
     private final Component confirmation;
 
-    PackCompatibility(String type) {
-        this.description = new TranslatableComponent("pack.incompatible." + type).withStyle(ChatFormatting.GRAY);
-        this.confirmation = new TranslatableComponent("pack.incompatible.confirm." + type);
+    PackCompatibility(String string) {
+        this.description = new TranslatableComponent("pack.incompatible." + string).withStyle(ChatFormatting.GRAY);
+        this.confirmation = new TranslatableComponent("pack.incompatible.confirm." + string);
     }
 
     public boolean isCompatible() {
         return this == COMPATIBLE;
     }
 
-    public static PackCompatibility forFormat(int i) {
-        if (i < SharedConstants.getCurrentVersion().getPackVersion()) {
+    public static PackCompatibility forFormat(int i, PackType packType) {
+        int j = packType.getVersion(SharedConstants.getCurrentVersion());
+        if (i < j) {
             return TOO_OLD;
         } else {
-            return i > SharedConstants.getCurrentVersion().getPackVersion() ? TOO_NEW : COMPATIBLE;
+            return i > j ? TOO_NEW : COMPATIBLE;
         }
     }
 
-    @Environment(EnvType.CLIENT)
+    public static PackCompatibility forMetadata(PackMetadataSection packMetadataSection, PackType packType) {
+        return forFormat(packMetadataSection.getPackFormat(), packType);
+    }
+
     public Component getDescription() {
         return this.description;
     }
 
-    @Environment(EnvType.CLIENT)
     public Component getConfirmation() {
         return this.confirmation;
     }

@@ -15,9 +15,7 @@ public class DefaultGameModeCommands {
             .requires(commandSourceStack -> commandSourceStack.hasPermission(2));
 
         for (GameType gameType : GameType.values()) {
-            if (gameType != GameType.NOT_SET) {
-                literalArgumentBuilder.then(Commands.literal(gameType.getName()).executes(commandContext -> setMode(commandContext.getSource(), gameType)));
-            }
+            literalArgumentBuilder.then(Commands.literal(gameType.getName()).executes(commandContext -> setMode(commandContext.getSource(), gameType)));
         }
 
         dispatcher.register(literalArgumentBuilder);
@@ -30,16 +28,16 @@ public class DefaultGameModeCommands {
         int i = 0;
         MinecraftServer minecraftServer = commandSource.getServer();
         minecraftServer.setDefaultGameType(gamemode);
-        if (minecraftServer.getForceGameType()) {
+        GameType gameType = minecraftServer.getForcedGameType();
+        if (gameType != null) {
             for (ServerPlayer serverPlayer : minecraftServer.getPlayerList().getPlayers()) {
-                if (serverPlayer.gameMode.getGameModeForPlayer() != gamemode) {
-                    serverPlayer.setGameMode(gamemode);
+                if (serverPlayer.setGameMode(gameType)) {
                     i++;
                 }
             }
         }
 
-        commandSource.sendSuccess(new TranslatableComponent("commands.defaultgamemode.success", gamemode.getDisplayName()), true);
+        commandSource.sendSuccess(new TranslatableComponent("commands.defaultgamemode.success", gamemode.getLongDisplayName()), true);
         return i;
     }
 }

@@ -3,28 +3,35 @@ package net.minecraft.world.level.storage.loot.predicates;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.world.level.storage.loot.IntRange;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.RandomValueBounds;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 
 /**
  * A LootItemCondition that checks the {@linkplain ServerLevel#getDayTime day time} against an {@link IntRange} after applying an optional modulo division.
  */
 public class TimeCheck implements LootItemCondition {
     @Nullable
-    private final Long period;
-    private final RandomValueBounds value;
+    final Long period;
+    final IntRange value;
 
-    private TimeCheck(@Nullable Long long_, RandomValueBounds randomValueBounds) {
-        this.period = long_;
-        this.value = randomValueBounds;
+    TimeCheck(@Nullable Long period, IntRange range) {
+        this.period = period;
+        this.value = range;
     }
 
     @Override
     public LootItemConditionType getType() {
         return LootItemConditions.TIME_CHECK;
+    }
+
+    @Override
+    public Set<LootContextParam<?>> getReferencedContextParams() {
+        return this.value.getReferencedContextParams();
     }
 
     public boolean test(LootContext lootContext) {
@@ -34,7 +41,30 @@ public class TimeCheck implements LootItemCondition {
             l %= this.period;
         }
 
-        return this.value.matchesValue((int)l);
+        return this.value.test(lootContext, (int)l);
+    }
+
+    public static TimeCheck.Builder time(IntRange timeRange) {
+        return new TimeCheck.Builder(timeRange);
+    }
+
+    public static class Builder implements LootItemCondition.Builder {
+        @Nullable
+        private Long period;
+        private final IntRange value;
+
+        public Builder(IntRange timeRange) {
+            this.value = timeRange;
+        }
+
+        public TimeCheck.Builder setPeriod(long period) {
+            this.period = period;
+            return this;
+        }
+
+        public TimeCheck build() {
+            return new TimeCheck(this.period, this.value);
+        }
     }
 
     public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<TimeCheck> {
@@ -45,8 +75,8 @@ public class TimeCheck implements LootItemCondition {
 
         public TimeCheck deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
             Long long_ = jsonObject.has("period") ? GsonHelper.getAsLong(jsonObject, "period") : null;
-            RandomValueBounds randomValueBounds = GsonHelper.getAsObject(jsonObject, "value", jsonDeserializationContext, RandomValueBounds.class);
-            return new TimeCheck(long_, randomValueBounds);
+            IntRange intRange = GsonHelper.getAsObject(jsonObject, "value", jsonDeserializationContext, IntRange.class);
+            return new TimeCheck(long_, intRange);
         }
     }
 }

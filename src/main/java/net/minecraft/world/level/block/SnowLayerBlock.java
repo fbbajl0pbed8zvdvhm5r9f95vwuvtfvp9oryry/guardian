@@ -21,6 +21,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class SnowLayerBlock extends Block {
+    public static final int MAX_HEIGHT = 8;
     public static final IntegerProperty LAYERS = BlockStateProperties.LAYERS;
     protected static final VoxelShape[] SHAPE_BY_LAYER = new VoxelShape[]{
         Shapes.empty(),
@@ -33,6 +34,7 @@ public class SnowLayerBlock extends Block {
         Block.box(0.0, 0.0, 0.0, 16.0, 14.0, 16.0),
         Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 16.0)
     };
+    public static final int HEIGHT_IMPASSABLE = 5;
 
     protected SnowLayerBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -85,8 +87,7 @@ public class SnowLayerBlock extends Block {
             return false;
         } else {
             return !blockState.is(Blocks.HONEY_BLOCK) && !blockState.is(Blocks.SOUL_SAND)
-                ? Block.isFaceFull(blockState.getCollisionShape(level, pos.below()), Direction.UP)
-                    || blockState.getBlock() == this && blockState.getValue(LAYERS) == 8
+                ? Block.isFaceFull(blockState.getCollisionShape(level, pos.below()), Direction.UP) || blockState.is(this) && blockState.getValue(LAYERS) == 8
                 : true;
         }
     }
@@ -117,7 +118,7 @@ public class SnowLayerBlock extends Block {
     @Override
     public boolean canBeReplaced(BlockState state, BlockPlaceContext useContext) {
         int i = state.getValue(LAYERS);
-        if (useContext.getItemInHand().getItem() != this.asItem() || i >= 8) {
+        if (!useContext.getItemInHand().is(this.asItem()) || i >= 8) {
             return i == 1;
         } else {
             return useContext.replacingClickedOnBlock() ? useContext.getClickedFace() == Direction.UP : true;

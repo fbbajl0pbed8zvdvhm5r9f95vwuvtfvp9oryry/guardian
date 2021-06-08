@@ -6,8 +6,8 @@ import net.minecraft.server.level.ServerPlayer;
 public class ServerItemCooldowns extends ItemCooldowns {
     private final ServerPlayer player;
 
-    public ServerItemCooldowns(ServerPlayer player) {
-        this.player = player;
+    public ServerItemCooldowns(ServerPlayer serverPlayer) {
+        this.player = serverPlayer;
     }
 
     @Override

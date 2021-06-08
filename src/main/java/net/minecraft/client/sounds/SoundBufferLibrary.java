@@ -55,7 +55,7 @@ public class SoundBufferLibrary {
     }
 
     public void clear() {
-        this.cache.values().forEach(buffer -> buffer.thenAccept(SoundBuffer::discardAlBuffer));
+        this.cache.values().forEach(completableFuture -> completableFuture.thenAccept(SoundBuffer::discardAlBuffer));
         this.cache.clear();
     }
 

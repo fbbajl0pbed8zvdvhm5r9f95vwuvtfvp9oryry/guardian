@@ -4,62 +4,75 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.RangeDecoratorConfiguration;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 
-public class NetherFossilFeature extends StructureFeature<NoneFeatureConfiguration> {
-    public NetherFossilFeature(Codec<NoneFeatureConfiguration> codec) {
+public class NetherFossilFeature extends StructureFeature<RangeDecoratorConfiguration> {
+    public NetherFossilFeature(Codec<RangeDecoratorConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public StructureFeature.StructureStartFactory<NoneFeatureConfiguration> getStartFactory() {
+    public StructureFeature.StructureStartFactory<RangeDecoratorConfiguration> getStartFactory() {
         return NetherFossilFeature.FeatureStart::new;
     }
 
-    public static class FeatureStart extends BeardedStructureStart<NoneFeatureConfiguration> {
-        public FeatureStart(StructureFeature<NoneFeatureConfiguration> structureFeature, int i, int j, BoundingBox boundingBox, int k, long l) {
-            super(structureFeature, i, j, boundingBox, k, l);
+    public static class FeatureStart extends NoiseAffectingStructureStart<RangeDecoratorConfiguration> {
+        public FeatureStart(StructureFeature<RangeDecoratorConfiguration> structureFeature, ChunkPos chunkPos, int i, long l) {
+            super(structureFeature, chunkPos, i, l);
         }
 
         public void generatePieces(
             RegistryAccess registryAccess,
-            ChunkGenerator chunkGenerator,
+            final ChunkGenerator chunkGenerator,
             StructureManager structureManager,
-            int i,
-            int j,
+            ChunkPos chunkPos,
             Biome biome,
-            NoneFeatureConfiguration noneFeatureConfiguration
+            RangeDecoratorConfiguration rangeDecoratorConfiguration,
+            LevelHeightAccessor levelHeightAccessor
         ) {
-            ChunkPos chunkPos = new ChunkPos(i, j);
-            int k = chunkPos.getMinBlockX() + this.random.nextInt(16);
-            int l = chunkPos.getMinBlockZ() + this.random.nextInt(16);
-            int m = chunkGenerator.getSeaLevel();
-            int n = m + this.random.nextInt(chunkGenerator.getGenDepth() - 2 - m);
-            BlockGetter blockGetter = chunkGenerator.getBaseColumn(k, l);
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(k, n, l);
+            int i = chunkPos.getMinBlockX() + this.random.nextInt(16);
+            int j = chunkPos.getMinBlockZ() + this.random.nextInt(16);
+            int k = chunkGenerator.getSeaLevel();
+            WorldGenerationContext worldGenerationContext = new WorldGenerationContext() {
+                @Override
+                public int getMinGenY() {
+                    return chunkGenerator.getMinY();
+                }
 
-            while (n > m) {
-                BlockState blockState = blockGetter.getBlockState(mutableBlockPos);
+                @Override
+                public int getGenDepth() {
+                    return chunkGenerator.getGenDepth();
+                }
+            };
+            int l = rangeDecoratorConfiguration.height.sample(this.random, worldGenerationContext);
+            NoiseColumn noiseColumn = chunkGenerator.getBaseColumn(i, j, levelHeightAccessor);
+            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(i, l, j);
+
+            while (l > k) {
+                BlockState blockState = noiseColumn.getBlockState(mutableBlockPos);
                 mutableBlockPos.move(Direction.DOWN);
-                BlockState blockState2 = blockGetter.getBlockState(mutableBlockPos);
-                if (blockState.isAir() && (blockState2.is(Blocks.SOUL_SAND) || blockState2.isFaceSturdy(blockGetter, mutableBlockPos, Direction.UP))) {
+                BlockState blockState2 = noiseColumn.getBlockState(mutableBlockPos);
+                if (blockState.isAir()
+                    && (blockState2.is(Blocks.SOUL_SAND) || blockState2.isFaceSturdy(EmptyBlockGetter.INSTANCE, mutableBlockPos, Direction.UP))) {
                     break;
                 }
 
-                n--;
+                l--;
             }
 
-            if (n > m) {
-                NetherFossilPieces.addPieces(structureManager, this.pieces, this.random, new BlockPos(k, n, l));
-                this.calculateBoundingBox();
+            if (l > k) {
+                NetherFossilPieces.addPieces(structureManager, this, this.random, new BlockPos(i, l, j));
             }
         }
     }

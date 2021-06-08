@@ -1,8 +1,6 @@
 package net.minecraft.world.level.block;
 
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -12,6 +10,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AnvilMenu;
@@ -41,6 +40,8 @@ public class AnvilBlock extends FallingBlock {
     private static final VoxelShape X_AXIS_AABB = Shapes.or(BASE, X_LEG1, X_LEG2, X_TOP);
     private static final VoxelShape Z_AXIS_AABB = Shapes.or(BASE, Z_LEG1, Z_LEG2, Z_TOP);
     private static final Component CONTAINER_TITLE = new TranslatableComponent("container.repair");
+    private static final float FALL_DAMAGE_PER_DISTANCE = 2.0F;
+    private static final int FALL_DAMAGE_MAX = 40;
 
     public AnvilBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -77,7 +78,7 @@ public class AnvilBlock extends FallingBlock {
 
     @Override
     protected void falling(FallingBlockEntity fallingEntity) {
-        fallingEntity.setHurtsEntities(true);
+        fallingEntity.setHurtsEntities(2.0F, 40);
     }
 
     @Override
@@ -88,10 +89,15 @@ public class AnvilBlock extends FallingBlock {
     }
 
     @Override
-    public void onBroken(Level level, BlockPos blockPos, FallingBlockEntity fallingBlockEntity) {
+    public void onBrokenAfterFall(Level level, BlockPos blockPos, FallingBlockEntity fallingBlockEntity) {
         if (!fallingBlockEntity.isSilent()) {
             level.levelEvent(1029, blockPos, 0);
         }
+    }
+
+    @Override
+    public DamageSource getFallDamageSource() {
+        return DamageSource.ANVIL;
     }
 
     @Nullable
@@ -122,7 +128,6 @@ public class AnvilBlock extends FallingBlock {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getDustColor(BlockState state, BlockGetter reader, BlockPos pos) {
         return state.getMapColor(reader, pos).col;

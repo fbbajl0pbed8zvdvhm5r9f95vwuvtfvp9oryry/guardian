@@ -1,13 +1,12 @@
 package net.minecraft.world.level.levelgen;
 
 import com.mojang.serialization.Codec;
-import java.util.Arrays;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.WorldGenRegion;
-import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.biome.FixedBiomeSource;
@@ -34,7 +33,6 @@ public class FlatLevelSource extends ChunkGenerator {
         return CODEC;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public ChunkGenerator withSeed(long seed) {
         return this;
@@ -52,58 +50,57 @@ public class FlatLevelSource extends ChunkGenerator {
     }
 
     @Override
-    public int getSpawnHeight() {
-        BlockState[] blockStates = this.settings.getLayers();
-
-        for (int i = 0; i < blockStates.length; i++) {
-            BlockState blockState = blockStates[i] == null ? Blocks.AIR.defaultBlockState() : blockStates[i];
-            if (!Heightmap.Types.MOTION_BLOCKING.isOpaque().test(blockState)) {
-                return i - 1;
-            }
-        }
-
-        return blockStates.length;
+    public int getSpawnHeight(LevelHeightAccessor level) {
+        return level.getMinBuildHeight() + Math.min(level.getHeight(), this.settings.getLayers().size());
     }
 
     @Override
-    public void fillFromNoise(LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, ChunkAccess chunkAccess) {
-        BlockState[] blockStates = this.settings.getLayers();
+    public CompletableFuture<ChunkAccess> fillFromNoise(Executor executor, StructureFeatureManager structureManager, ChunkAccess chunk) {
+        List<BlockState> list = this.settings.getLayers();
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        Heightmap heightmap = chunkAccess.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
-        Heightmap heightmap2 = chunkAccess.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
+        Heightmap heightmap = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
+        Heightmap heightmap2 = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
 
-        for (int i = 0; i < blockStates.length; i++) {
-            BlockState blockState = blockStates[i];
+        for (int i = 0; i < Math.min(chunk.getHeight(), list.size()); i++) {
+            BlockState blockState = list.get(i);
             if (blockState != null) {
-                for (int j = 0; j < 16; j++) {
-                    for (int k = 0; k < 16; k++) {
-                        chunkAccess.setBlockState(mutableBlockPos.set(j, i, k), blockState, false);
-                        heightmap.update(j, i, k, blockState);
-                        heightmap2.update(j, i, k, blockState);
+                int j = chunk.getMinBuildHeight() + i;
+
+                for (int k = 0; k < 16; k++) {
+                    for (int l = 0; l < 16; l++) {
+                        chunk.setBlockState(mutableBlockPos.set(k, j, l), blockState, false);
+                        heightmap.update(k, j, l, blockState);
+                        heightmap2.update(k, j, l, blockState);
                     }
                 }
             }
         }
+
+        return CompletableFuture.completedFuture(chunk);
     }
 
     @Override
-    public int getBaseHeight(int i, int j, Heightmap.Types types) {
-        BlockState[] blockStates = this.settings.getLayers();
+    public int getBaseHeight(int x, int z, Heightmap.Types heightmap, LevelHeightAccessor level) {
+        List<BlockState> list = this.settings.getLayers();
 
-        for (int k = blockStates.length - 1; k >= 0; k--) {
-            BlockState blockState = blockStates[k];
-            if (blockState != null && types.isOpaque().test(blockState)) {
-                return k + 1;
+        for (int i = Math.min(list.size(), level.getMaxBuildHeight()) - 1; i >= 0; i--) {
+            BlockState blockState = list.get(i);
+            if (blockState != null && heightmap.isOpaque().test(blockState)) {
+                return level.getMinBuildHeight() + i + 1;
             }
         }
 
-        return 0;
+        return level.getMinBuildHeight();
     }
 
     @Override
-    public BlockGetter getBaseColumn(int i, int j) {
+    public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor level) {
         return new NoiseColumn(
-            Arrays.stream(this.settings.getLayers())
+            level.getMinBuildHeight(),
+            this.settings
+                .getLayers()
+                .stream()
+                .limit(level.getHeight())
                 .map(blockState -> blockState == null ? Blocks.AIR.defaultBlockState() : blockState)
                 .toArray(BlockState[]::new)
         );

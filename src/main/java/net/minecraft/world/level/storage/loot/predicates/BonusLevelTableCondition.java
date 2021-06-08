@@ -22,10 +22,10 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
  * {@code [0.2, 0.3, 0.6]} would provide a 20% chance for not enchanted, 30% chance for enchanted at level 1 and 60% chance for enchanted at level 2 or above.
  */
 public class BonusLevelTableCondition implements LootItemCondition {
-    private final Enchantment enchantment;
-    private final float[] values;
+    final Enchantment enchantment;
+    final float[] values;
 
-    private BonusLevelTableCondition(Enchantment enchantment, float[] chances) {
+    BonusLevelTableCondition(Enchantment enchantment, float[] chances) {
         this.enchantment = enchantment;
         this.values = chances;
     }
@@ -35,9 +35,6 @@ public class BonusLevelTableCondition implements LootItemCondition {
         return LootItemConditions.TABLE_BONUS;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return ImmutableSet.of(LootContextParams.TOOL);

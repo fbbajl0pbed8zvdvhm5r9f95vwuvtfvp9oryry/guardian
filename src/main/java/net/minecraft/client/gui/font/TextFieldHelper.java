@@ -152,9 +152,17 @@ public class TextFieldHelper {
         }
     }
 
+    public void moveByChars(int i) {
+        this.moveByChars(i, false);
+    }
+
     public void moveByChars(int direction, boolean keepSelection) {
         this.cursorPos = Util.offsetByCodepoints(this.getMessageFn.get(), this.cursorPos, direction);
         this.resetSelectionIfNeeded(keepSelection);
+    }
+
+    public void moveByWords(int i) {
+        this.moveByWords(i, false);
     }
 
     public void moveByWords(int direction, boolean keepSelection) {
@@ -220,6 +228,10 @@ public class TextFieldHelper {
         return string;
     }
 
+    public void setCursorToStart() {
+        this.setCursorToStart(false);
+    }
+
     private void setCursorToStart(boolean keepSelection) {
         this.cursorPos = 0;
         this.resetSelectionIfNeeded(keepSelection);
@@ -238,6 +250,10 @@ public class TextFieldHelper {
         return this.cursorPos;
     }
 
+    public void setCursorPos(int i) {
+        this.setCursorPos(i, true);
+    }
+
     public void setCursorPos(int textIndex, boolean keepSelection) {
         this.cursorPos = this.clampToMsgLength(textIndex);
         this.resetSelectionIfNeeded(keepSelection);
@@ -245,6 +261,10 @@ public class TextFieldHelper {
 
     public int getSelectionPos() {
         return this.selectionPos;
+    }
+
+    public void setSelectionPos(int i) {
+        this.selectionPos = this.clampToMsgLength(i);
     }
 
     public void setSelectionRange(int selectionStart, int selectionEnd) {

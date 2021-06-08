@@ -1,8 +1,5 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
@@ -16,13 +13,10 @@ import net.minecraft.world.level.block.Block;
  * @see Level#blockEvent
  */
 public class ClientboundBlockEventPacket implements Packet<ClientGamePacketListener> {
-    private BlockPos pos;
-    private int b0;
-    private int b1;
-    private Block block;
-
-    public ClientboundBlockEventPacket() {
-    }
+    private final BlockPos pos;
+    private final int b0;
+    private final int b1;
+    private final Block block;
 
     /**
      * @param b0 first parameter of the block event. The meaning of this value depends on the block.
@@ -35,19 +29,18 @@ public class ClientboundBlockEventPacket implements Packet<ClientGamePacketListe
         this.b1 = b1;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.pos = friendlyByteBuf.readBlockPos();
-        this.b0 = friendlyByteBuf.readUnsignedByte();
-        this.b1 = friendlyByteBuf.readUnsignedByte();
-        this.block = Registry.BLOCK.byId(friendlyByteBuf.readVarInt());
+    public ClientboundBlockEventPacket(FriendlyByteBuf buffer) {
+        this.pos = buffer.readBlockPos();
+        this.b0 = buffer.readUnsignedByte();
+        this.b1 = buffer.readUnsignedByte();
+        this.block = Registry.BLOCK.byId(buffer.readVarInt());
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeBlockPos(this.pos);
         buffer.writeByte(this.b0);
         buffer.writeByte(this.b1);
@@ -61,7 +54,6 @@ public class ClientboundBlockEventPacket implements Packet<ClientGamePacketListe
         handler.handleBlockEvent(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public BlockPos getPos() {
         return this.pos;
     }
@@ -69,7 +61,6 @@ public class ClientboundBlockEventPacket implements Packet<ClientGamePacketListe
     /**
      * First parameter of the block event. The meaning of this value depends on the block.
      */
-    @Environment(EnvType.CLIENT)
     public int getB0() {
         return this.b0;
     }
@@ -77,12 +68,10 @@ public class ClientboundBlockEventPacket implements Packet<ClientGamePacketListe
     /**
      * Second parameter of the block event. The meaning of this value depends on the block.
      */
-    @Environment(EnvType.CLIENT)
     public int getB1() {
         return this.b1;
     }
 
-    @Environment(EnvType.CLIENT)
     public Block getBlock() {
         return this.block;
     }

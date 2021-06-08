@@ -53,7 +53,7 @@ public abstract class SimpleCriterionTrigger<T extends AbstractCriterionTriggerI
 
             for (CriterionTrigger.Listener<T> listener : set) {
                 T abstractCriterionTriggerInstance = listener.getTriggerInstance();
-                if (abstractCriterionTriggerInstance.getPlayerPredicate().matches(lootContext) && testTrigger.test(abstractCriterionTriggerInstance)) {
+                if (testTrigger.test(abstractCriterionTriggerInstance) && abstractCriterionTriggerInstance.getPlayerPredicate().matches(lootContext)) {
                     if (list == null) {
                         list = Lists.newArrayList();
                     }

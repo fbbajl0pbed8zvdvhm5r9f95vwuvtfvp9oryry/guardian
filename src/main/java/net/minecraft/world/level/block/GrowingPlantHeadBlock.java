@@ -17,13 +17,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements BonemealableBlock {
     public static final IntegerProperty AGE = BlockStateProperties.AGE_25;
+    public static final int MAX_AGE = 25;
     private final double growPerTickProbability;
 
-    protected GrowingPlantHeadBlock(
-        BlockBehaviour.Properties properties, Direction growthDirection, VoxelShape shape, boolean scheduleFluidTicks, double growPerTickProbability
-    ) {
-        super(properties, growthDirection, shape, scheduleFluidTicks);
-        this.growPerTickProbability = growPerTickProbability;
+    protected GrowingPlantHeadBlock(BlockBehaviour.Properties properties, Direction direction, VoxelShape voxelShape, boolean bl, double d) {
+        super(properties, direction, voxelShape, bl);
+        this.growPerTickProbability = d;
         this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0));
     }
 
@@ -48,9 +47,17 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
         if (state.getValue(AGE) < 25 && random.nextDouble() < this.growPerTickProbability) {
             BlockPos blockPos = pos.relative(this.growthDirection);
             if (this.canGrowInto(level.getBlockState(blockPos))) {
-                level.setBlockAndUpdate(blockPos, state.cycle(AGE));
+                level.setBlockAndUpdate(blockPos, this.getGrowIntoState(state, level.random));
             }
         }
+    }
+
+    protected BlockState getGrowIntoState(BlockState blockState, Random random) {
+        return blockState.cycle(AGE);
+    }
+
+    protected BlockState updateBodyAfterConvertedFromHead(BlockState blockState, BlockState blockState2) {
+        return blockState2;
     }
 
     /**
@@ -71,7 +78,7 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
 
             return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
         } else {
-            return this.getBodyBlock().defaultBlockState();
+            return this.updateBodyAfterConvertedFromHead(state, this.getBodyBlock().defaultBlockState());
         }
     }
 
@@ -107,9 +114,9 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
     }
 
     /**
-     * Used to determine how much to grow the plant when using bonemeal.
+     * Used to determine how much to grow the plant when using bonemeal. Kelp always returns 1, where as the nether vines return a random value at least 1.
      */
-    protected abstract int getBlocksToGrowWhenBonemealed(Random random);
+    protected abstract int getBlocksToGrowWhenBonemealed(Random rand);
 
     protected abstract boolean canGrowInto(BlockState state);
 

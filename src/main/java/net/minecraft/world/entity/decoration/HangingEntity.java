@@ -37,9 +37,9 @@ public abstract class HangingEntity extends Entity {
         super(entityType, level);
     }
 
-    protected HangingEntity(EntityType<? extends HangingEntity> entityType, Level level, BlockPos pos) {
+    protected HangingEntity(EntityType<? extends HangingEntity> entityType, Level level, BlockPos blockPos) {
         this(entityType, level);
-        this.pos = pos;
+        this.pos = blockPos;
     }
 
     @Override
@@ -53,8 +53,8 @@ public abstract class HangingEntity extends Entity {
         Validate.notNull(facingDirection);
         Validate.isTrue(facingDirection.getAxis().isHorizontal());
         this.direction = facingDirection;
-        this.yRot = this.direction.get2DDataValue() * 90;
-        this.yRotO = this.yRot;
+        this.setYRot(this.direction.get2DDataValue() * 90);
+        this.yRotO = this.getYRot();
         this.recalculateBoundingBox();
     }
 
@@ -92,8 +92,8 @@ public abstract class HangingEntity extends Entity {
         }
     }
 
-    private double offs(int offset) {
-        return offset % 32 == 0 ? 0.5 : 0.0;
+    private double offs(int i) {
+        return i % 32 == 0 ? 0.5 : 0.0;
     }
 
     /**
@@ -102,14 +102,11 @@ public abstract class HangingEntity extends Entity {
     @Override
     public void tick() {
         if (!this.level.isClientSide) {
-            if (this.getY() < -64.0) {
-                this.outOfWorld();
-            }
-
+            this.checkOutOfWorld();
             if (this.checkInterval++ == 100) {
                 this.checkInterval = 0;
-                if (!this.removed && !this.survives()) {
-                    this.remove();
+                if (!this.isRemoved() && !this.survives()) {
+                    this.discard();
                     this.dropItem(null);
                 }
             }
@@ -158,8 +155,7 @@ public abstract class HangingEntity extends Entity {
      */
     @Override
     public boolean skipAttackInteraction(Entity entity) {
-        if (entity instanceof Player) {
-            Player player = (Player)entity;
+        if (entity instanceof Player player) {
             return !this.level.mayInteract(player, this.pos) ? true : this.hurt(DamageSource.playerAttack(player), 0.0F);
         } else {
             return false;
@@ -183,8 +179,8 @@ public abstract class HangingEntity extends Entity {
             return false;
         }
 
-        if (!this.removed && !this.level.isClientSide) {
-            this.remove();
+        if (!this.isRemoved() && !this.level.isClientSide) {
+            this.kill();
             this.markHurt();
             this.dropItem(source.getEntity());
         }
@@ -194,8 +190,8 @@ public abstract class HangingEntity extends Entity {
 
     @Override
     public void move(MoverType type, Vec3 pos) {
-        if (!this.level.isClientSide && !this.removed && pos.lengthSqr() > 0.0) {
-            this.remove();
+        if (!this.level.isClientSide && !this.isRemoved() && pos.lengthSqr() > 0.0) {
+            this.kill();
             this.dropItem(null);
         }
     }
@@ -205,8 +201,8 @@ public abstract class HangingEntity extends Entity {
      */
     @Override
     public void push(double x, double y, double z) {
-        if (!this.level.isClientSide && !this.removed && x * x + y * y + z * z > 0.0) {
-            this.remove();
+        if (!this.level.isClientSide && !this.isRemoved() && x * x + y * y + z * z > 0.0) {
+            this.kill();
             this.dropItem(null);
         }
     }
@@ -288,7 +284,7 @@ public abstract class HangingEntity extends Entity {
             }
         }
 
-        float f = Mth.wrapDegrees(this.yRot);
+        float f = Mth.wrapDegrees(this.getYRot());
         switch (transformRotation) {
             case CLOCKWISE_180:
                 return f + 180.0F;

@@ -18,22 +18,22 @@ public class TreeNodePosition {
     private float change;
     private float shift;
 
-    public TreeNodePosition(Advancement advancement, @Nullable TreeNodePosition parent, @Nullable TreeNodePosition previousSibling, int childIndex, int x) {
+    public TreeNodePosition(Advancement advancement, @Nullable TreeNodePosition treeNodePosition, @Nullable TreeNodePosition treeNodePosition2, int i, int j) {
         if (advancement.getDisplay() == null) {
             throw new IllegalArgumentException("Can't position an invisible advancement!");
         }
 
         this.advancement = advancement;
-        this.parent = parent;
-        this.previousSibling = previousSibling;
-        this.childIndex = childIndex;
+        this.parent = treeNodePosition;
+        this.previousSibling = treeNodePosition2;
+        this.childIndex = i;
         this.ancestor = this;
-        this.x = x;
+        this.x = j;
         this.y = -1.0F;
-        TreeNodePosition treeNodePosition = null;
+        TreeNodePosition treeNodePosition3 = null;
 
         for (Advancement advancement2 : advancement.getChildren()) {
-            treeNodePosition = this.addChild(advancement2, treeNodePosition);
+            treeNodePosition3 = this.addChild(advancement2, treeNodePosition3);
         }
     }
 

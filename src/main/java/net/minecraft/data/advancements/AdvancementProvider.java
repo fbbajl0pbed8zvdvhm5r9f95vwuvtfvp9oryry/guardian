@@ -33,7 +33,7 @@ public class AdvancementProvider implements DataProvider {
      * Performs this provider's action.
      */
     @Override
-    public void run(HashCache cache) throws IOException {
+    public void run(HashCache cache) {
         Path path = this.generator.getOutputFolder();
         Set<ResourceLocation> set = Sets.newHashSet();
         Consumer<Advancement> consumer = advancement -> {

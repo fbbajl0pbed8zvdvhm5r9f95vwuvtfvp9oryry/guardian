@@ -3,6 +3,7 @@ package net.minecraft.world.entity.ai.goal.target;
 import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.List;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -14,7 +15,8 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.phys.AABB;
 
 public class HurtByTargetGoal extends TargetGoal {
-    private static final TargetingConditions HURT_BY_TARGETING = new TargetingConditions().allowUnseeable().ignoreInvisibilityTesting();
+    private static final TargetingConditions HURT_BY_TARGETING = TargetingConditions.forCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
+    private static final int ALERT_RANGE_Y = 10;
     private boolean alertSameType;
     /**
      * Store the previous revengeTimer value
@@ -78,7 +80,7 @@ public class HurtByTargetGoal extends TargetGoal {
     protected void alertOthers() {
         double d = this.getFollowDistance();
         AABB aABB = AABB.unitCubeFromLowerCorner(this.mob.position()).inflate(d, 10.0, d);
-        List<Mob> list = this.mob.level.getLoadedEntitiesOfClass((Class<? extends Mob>)this.mob.getClass(), aABB);
+        List<? extends Mob> list = this.mob.level.getEntitiesOfClass((Class<? extends Mob>)this.mob.getClass(), aABB, EntitySelector.NO_SPECTATORS);
         Iterator var5 = list.iterator();
 
         while (true) {

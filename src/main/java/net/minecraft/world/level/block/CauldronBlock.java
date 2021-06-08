@@ -1,235 +1,58 @@
 package net.minecraft.world.level.block;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.stats.Stats;
-import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BannerItem;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.DyeableLeatherItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionUtils;
-import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.level.BlockGetter;
+import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BannerBlockEntity;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.level.pathfinder.PathComputationType;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.shapes.BooleanOp;
-import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 
-public class CauldronBlock extends Block {
-    public static final IntegerProperty LEVEL = BlockStateProperties.LEVEL_CAULDRON;
-    private static final VoxelShape INSIDE = box(2.0, 4.0, 2.0, 14.0, 16.0, 14.0);
-    protected static final VoxelShape SHAPE = Shapes.join(
-        Shapes.block(),
-        Shapes.or(box(0.0, 0.0, 4.0, 16.0, 3.0, 12.0), box(4.0, 0.0, 0.0, 12.0, 3.0, 16.0), box(2.0, 0.0, 2.0, 14.0, 3.0, 14.0), INSIDE),
-        BooleanOp.ONLY_FIRST
-    );
-
+public class CauldronBlock extends AbstractCauldronBlock {
     public CauldronBlock(BlockBehaviour.Properties properties) {
-        super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(LEVEL, 0));
+        super(properties, CauldronInteraction.EMPTY);
     }
 
     @Override
-    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+    public boolean isFull(BlockState blockState) {
+        return false;
+    }
+
+    protected static boolean shouldHandlePrecipitation(Level level) {
+        return level.random.nextInt(20) == 1;
     }
 
     @Override
-    public VoxelShape getInteractionShape(BlockState state, BlockGetter level, BlockPos pos) {
-        return INSIDE;
-    }
-
-    @Override
-    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        int i = state.getValue(LEVEL);
-        float f = pos.getY() + (6.0F + 3 * i) / 16.0F;
-        if (!level.isClientSide && entity.isOnFire() && i > 0 && entity.getY() <= f) {
-            entity.clearFire();
-            this.setWaterLevel(level, pos, state, i - 1);
-        }
-    }
-
-    @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        ItemStack itemStack = player.getItemInHand(hand);
-        if (itemStack.isEmpty()) {
-            return InteractionResult.PASS;
-        }
-
-        int i = state.getValue(LEVEL);
-        Item item = itemStack.getItem();
-        if (item == Items.WATER_BUCKET) {
-            if (i < 3 && !level.isClientSide) {
-                if (!player.abilities.instabuild) {
-                    player.setItemInHand(hand, new ItemStack(Items.BUCKET));
-                }
-
-                player.awardStat(Stats.FILL_CAULDRON);
-                this.setWaterLevel(level, pos, state, 3);
-                level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-            }
-
-            return InteractionResult.sidedSuccess(level.isClientSide);
-        } else if (item == Items.BUCKET) {
-            if (i == 3 && !level.isClientSide) {
-                if (!player.abilities.instabuild) {
-                    itemStack.shrink(1);
-                    if (itemStack.isEmpty()) {
-                        player.setItemInHand(hand, new ItemStack(Items.WATER_BUCKET));
-                    } else if (!player.inventory.add(new ItemStack(Items.WATER_BUCKET))) {
-                        player.drop(new ItemStack(Items.WATER_BUCKET), false);
-                    }
-                }
-
-                player.awardStat(Stats.USE_CAULDRON);
-                this.setWaterLevel(level, pos, state, 0);
-                level.playSound(null, pos, SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-            }
-
-            return InteractionResult.sidedSuccess(level.isClientSide);
-        } else if (item == Items.GLASS_BOTTLE) {
-            if (i > 0 && !level.isClientSide) {
-                if (!player.abilities.instabuild) {
-                    ItemStack itemStack2 = PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER);
-                    player.awardStat(Stats.USE_CAULDRON);
-                    itemStack.shrink(1);
-                    if (itemStack.isEmpty()) {
-                        player.setItemInHand(hand, itemStack2);
-                    } else if (!player.inventory.add(itemStack2)) {
-                        player.drop(itemStack2, false);
-                    } else if (player instanceof ServerPlayer) {
-                        ((ServerPlayer)player).refreshContainer(player.inventoryMenu);
-                    }
-                }
-
-                level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                this.setWaterLevel(level, pos, state, i - 1);
-            }
-
-            return InteractionResult.sidedSuccess(level.isClientSide);
-        } else if (item == Items.POTION && PotionUtils.getPotion(itemStack) == Potions.WATER) {
-            if (i < 3 && !level.isClientSide) {
-                if (!player.abilities.instabuild) {
-                    ItemStack itemStack3 = new ItemStack(Items.GLASS_BOTTLE);
-                    player.awardStat(Stats.USE_CAULDRON);
-                    player.setItemInHand(hand, itemStack3);
-                    if (player instanceof ServerPlayer) {
-                        ((ServerPlayer)player).refreshContainer(player.inventoryMenu);
-                    }
-                }
-
-                level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                this.setWaterLevel(level, pos, state, i + 1);
-            }
-
-            return InteractionResult.sidedSuccess(level.isClientSide);
-        } else {
-            if (i > 0 && item instanceof DyeableLeatherItem) {
-                DyeableLeatherItem dyeableLeatherItem = (DyeableLeatherItem)item;
-                if (dyeableLeatherItem.hasCustomColor(itemStack) && !level.isClientSide) {
-                    dyeableLeatherItem.clearColor(itemStack);
-                    this.setWaterLevel(level, pos, state, i - 1);
-                    player.awardStat(Stats.CLEAN_ARMOR);
-                    return InteractionResult.SUCCESS;
-                }
-            }
-
-            if (i > 0 && item instanceof BannerItem) {
-                if (BannerBlockEntity.getPatternCount(itemStack) > 0 && !level.isClientSide) {
-                    ItemStack itemStack4 = itemStack.copy();
-                    itemStack4.setCount(1);
-                    BannerBlockEntity.removeLastPattern(itemStack4);
-                    player.awardStat(Stats.CLEAN_BANNER);
-                    if (!player.abilities.instabuild) {
-                        itemStack.shrink(1);
-                        this.setWaterLevel(level, pos, state, i - 1);
-                    }
-
-                    if (itemStack.isEmpty()) {
-                        player.setItemInHand(hand, itemStack4);
-                    } else if (!player.inventory.add(itemStack4)) {
-                        player.drop(itemStack4, false);
-                    } else if (player instanceof ServerPlayer) {
-                        ((ServerPlayer)player).refreshContainer(player.inventoryMenu);
-                    }
-                }
-
-                return InteractionResult.sidedSuccess(level.isClientSide);
-            } else if (i > 0 && item instanceof BlockItem) {
-                Block block = ((BlockItem)item).getBlock();
-                if (block instanceof ShulkerBoxBlock && !level.isClientSide()) {
-                    ItemStack itemStack5 = new ItemStack(Blocks.SHULKER_BOX, 1);
-                    if (itemStack.hasTag()) {
-                        itemStack5.setTag(itemStack.getTag().copy());
-                    }
-
-                    player.setItemInHand(hand, itemStack5);
-                    this.setWaterLevel(level, pos, state, i - 1);
-                    player.awardStat(Stats.CLEAN_SHULKER_BOX);
-                    return InteractionResult.SUCCESS;
-                } else {
-                    return InteractionResult.CONSUME;
-                }
-            } else {
-                return InteractionResult.PASS;
-            }
-        }
-    }
-
-    public void setWaterLevel(Level level, BlockPos blockPos, BlockState blockState, int i) {
-        level.setBlock(blockPos, blockState.setValue(LEVEL, Mth.clamp(i, 0, 3)), 2);
-        level.updateNeighbourForOutputSignal(blockPos, this);
-    }
-
-    @Override
-    public void handleRain(Level level, BlockPos blockPos) {
-        if (level.random.nextInt(20) == 1) {
-            float f = level.getBiome(blockPos).getTemperature(blockPos);
-            if (!(f < 0.15F)) {
-                BlockState blockState = level.getBlockState(blockPos);
-                if (blockState.getValue(LEVEL) < 3) {
-                    level.setBlock(blockPos, blockState.cycle(LEVEL), 2);
-                }
+    public void handlePrecipitation(BlockState blockState, Level level, BlockPos blockPos, Biome.Precipitation precipitation) {
+        if (shouldHandlePrecipitation(level)) {
+            if (precipitation == Biome.Precipitation.RAIN) {
+                level.setBlockAndUpdate(blockPos, Blocks.WATER_CAULDRON.defaultBlockState());
+                level.gameEvent(null, GameEvent.FLUID_PLACE, blockPos);
+            } else if (precipitation == Biome.Precipitation.SNOW) {
+                level.setBlockAndUpdate(blockPos, Blocks.POWDER_SNOW_CAULDRON.defaultBlockState());
+                level.gameEvent(null, GameEvent.FLUID_PLACE, blockPos);
             }
         }
     }
 
     @Override
-    public boolean hasAnalogOutputSignal(BlockState state) {
+    protected boolean canReceiveStalactiteDrip(Fluid fluid) {
         return true;
     }
 
     @Override
-    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
-        return state.getValue(LEVEL);
-    }
-
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(LEVEL);
-    }
-
-    @Override
-    public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
-        return false;
+    protected void receiveStalactiteDrip(BlockState blockState, Level level, BlockPos blockPos, Fluid fluid) {
+        if (fluid == Fluids.WATER) {
+            level.setBlockAndUpdate(blockPos, Blocks.WATER_CAULDRON.defaultBlockState());
+            level.levelEvent(1047, blockPos, 0);
+            level.gameEvent(null, GameEvent.FLUID_PLACE, blockPos);
+        } else if (fluid == Fluids.LAVA) {
+            level.setBlockAndUpdate(blockPos, Blocks.LAVA_CAULDRON.defaultBlockState());
+            level.levelEvent(1046, blockPos, 0);
+            level.gameEvent(null, GameEvent.FLUID_PLACE, blockPos);
+        }
     }
 }
 

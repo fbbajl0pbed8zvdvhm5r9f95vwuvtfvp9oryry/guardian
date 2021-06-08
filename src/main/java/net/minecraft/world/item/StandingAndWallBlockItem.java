@@ -13,9 +13,9 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 public class StandingAndWallBlockItem extends BlockItem {
     protected final Block wallBlock;
 
-    public StandingAndWallBlockItem(Block standingBlock, Block wallBlock, Item.Properties properties) {
-        super(standingBlock, properties);
-        this.wallBlock = wallBlock;
+    public StandingAndWallBlockItem(Block block, Block block2, Item.Properties properties) {
+        super(block, properties);
+        this.wallBlock = block2;
     }
 
     @Nullable

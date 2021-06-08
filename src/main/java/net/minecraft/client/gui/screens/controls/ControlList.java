@@ -13,6 +13,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextComponent;
@@ -21,8 +24,8 @@ import org.apache.commons.lang3.ArrayUtils;
 
 @Environment(EnvType.CLIENT)
 public class ControlList extends ContainerObjectSelectionList<ControlList.Entry> {
-    private final ControlsScreen controlsScreen;
-    private int maxNameWidth;
+    final ControlsScreen controlsScreen;
+    int maxNameWidth;
 
     public ControlList(ControlsScreen controlsScreen, Minecraft minecraft) {
         super(minecraft, controlsScreen.width + 45, controlsScreen.height, 43, controlsScreen.height - 32, 20);
@@ -60,7 +63,7 @@ public class ControlList extends ContainerObjectSelectionList<ControlList.Entry>
 
     @Environment(EnvType.CLIENT)
     public class CategoryEntry extends ControlList.Entry {
-        private final Component name;
+        final Component name;
         private final int width;
 
         public CategoryEntry(Component component) {
@@ -86,6 +89,21 @@ public class ControlList extends ContainerObjectSelectionList<ControlList.Entry>
         public List<? extends GuiEventListener> children() {
             return Collections.emptyList();
         }
+
+        @Override
+        public List<? extends NarratableEntry> narratables() {
+            return ImmutableList.of(new NarratableEntry() {
+                @Override
+                public NarratableEntry.NarrationPriority narrationPriority() {
+                    return NarratableEntry.NarrationPriority.HOVERED;
+                }
+
+                @Override
+                public void updateNarration(NarrationElementOutput narrationElementOutput) {
+                    narrationElementOutput.add(NarratedElementType.TITLE, CategoryEntry.this.name);
+                }
+            });
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -105,7 +123,7 @@ public class ControlList extends ContainerObjectSelectionList<ControlList.Entry>
         private final Button changeButton;
         private final Button resetButton;
 
-        private KeyEntry(final KeyMapping keyMapping, final Component component) {
+        KeyEntry(final KeyMapping keyMapping, final Component component) {
             this.key = keyMapping;
             this.name = component;
             this.changeButton = new Button(0, 0, 75, 20, component, button -> ControlList.this.controlsScreen.selectedKey = keyMapping) {
@@ -132,7 +150,8 @@ public class ControlList extends ContainerObjectSelectionList<ControlList.Entry>
             PoseStack matrixStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTicks
         ) {
             boolean bl = ControlList.this.controlsScreen.selectedKey == this.key;
-            ControlList.this.minecraft.font.draw(matrixStack, this.name, left + 90 - ControlList.this.maxNameWidth, top + height / 2 - 9 / 2, 16777215);
+            float var10003 = left + 90 - ControlList.this.maxNameWidth;
+            ControlList.this.minecraft.font.draw(matrixStack, this.name, var10003, top + height / 2 - 9 / 2, 16777215);
             this.resetButton.x = left + 190;
             this.resetButton.y = top;
             this.resetButton.active = !this.key.isDefault();
@@ -167,6 +186,11 @@ public class ControlList extends ContainerObjectSelectionList<ControlList.Entry>
 
         @Override
         public List<? extends GuiEventListener> children() {
+            return ImmutableList.of(this.changeButton, this.resetButton);
+        }
+
+        @Override
+        public List<? extends NarratableEntry> narratables() {
             return ImmutableList.of(this.changeButton, this.resetButton);
         }
 

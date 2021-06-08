@@ -61,13 +61,9 @@ public class WitherSkeleton extends AbstractSkeleton {
     @Override
     protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
         super.dropCustomDeathLoot(source, looting, recentlyHit);
-        Entity entity = source.getEntity();
-        if (entity instanceof Creeper) {
-            Creeper creeper = (Creeper)entity;
-            if (creeper.canDropMobsSkull()) {
-                creeper.increaseDroppedSkulls();
-                this.spawnAtLocation(Items.WITHER_SKELETON_SKULL);
-            }
+        if (source.getEntity() instanceof Creeper creeper && creeper.canDropMobsSkull()) {
+            creeper.increaseDroppedSkulls();
+            this.spawnAtLocation(Items.WITHER_SKELETON_SKULL);
         }
     }
 
@@ -109,7 +105,7 @@ public class WitherSkeleton extends AbstractSkeleton {
         }
 
         if (entity instanceof LivingEntity) {
-            ((LivingEntity)entity).addEffect(new MobEffectInstance(MobEffects.WITHER, 200));
+            ((LivingEntity)entity).addEffect(new MobEffectInstance(MobEffects.WITHER, 200), this);
         }
 
         return true;

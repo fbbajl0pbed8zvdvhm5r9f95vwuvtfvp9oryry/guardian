@@ -2,38 +2,32 @@ package net.minecraft.network.protocol.game;
 
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Pair;
-import java.io.IOException;
 import java.util.List;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 public class ClientboundSetEquipmentPacket implements Packet<ClientGamePacketListener> {
-    private int entity;
+    private static final byte CONTINUE_MASK = -128;
+    private final int entity;
     private final List<Pair<EquipmentSlot, ItemStack>> slots;
-
-    public ClientboundSetEquipmentPacket() {
-        this.slots = Lists.newArrayList();
-    }
 
     public ClientboundSetEquipmentPacket(int entity, List<Pair<EquipmentSlot, ItemStack>> slots) {
         this.entity = entity;
         this.slots = slots;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.entity = friendlyByteBuf.readVarInt();
+    public ClientboundSetEquipmentPacket(FriendlyByteBuf buffer) {
+        this.entity = buffer.readVarInt();
         EquipmentSlot[] equipmentSlots = EquipmentSlot.values();
+        this.slots = Lists.newArrayList();
 
         int i;
         do {
-            i = friendlyByteBuf.readByte();
+            i = buffer.readByte();
             EquipmentSlot equipmentSlot = equipmentSlots[i & 127];
-            ItemStack itemStack = friendlyByteBuf.readItem();
+            ItemStack itemStack = buffer.readItem();
             this.slots.add(Pair.of(equipmentSlot, itemStack));
         } while ((i & -128) != 0);
     }
@@ -42,7 +36,7 @@ public class ClientboundSetEquipmentPacket implements Packet<ClientGamePacketLis
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.entity);
         int i = this.slots.size();
 
@@ -63,12 +57,10 @@ public class ClientboundSetEquipmentPacket implements Packet<ClientGamePacketLis
         handler.handleSetEquipment(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public int getEntity() {
         return this.entity;
     }
 
-    @Environment(EnvType.CLIENT)
     public List<Pair<EquipmentSlot, ItemStack>> getSlots() {
         return this.slots;
     }

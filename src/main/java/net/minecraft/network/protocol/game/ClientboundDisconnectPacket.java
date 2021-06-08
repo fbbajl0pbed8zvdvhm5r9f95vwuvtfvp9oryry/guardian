@@ -1,32 +1,25 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 
 public class ClientboundDisconnectPacket implements Packet<ClientGamePacketListener> {
-    private Component reason;
-
-    public ClientboundDisconnectPacket() {
-    }
+    private final Component reason;
 
     public ClientboundDisconnectPacket(Component reason) {
         this.reason = reason;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.reason = friendlyByteBuf.readComponent();
+    public ClientboundDisconnectPacket(FriendlyByteBuf buffer) {
+        this.reason = buffer.readComponent();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeComponent(this.reason);
     }
 
@@ -37,7 +30,6 @@ public class ClientboundDisconnectPacket implements Packet<ClientGamePacketListe
         handler.handleDisconnect(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public Component getReason() {
         return this.reason;
     }

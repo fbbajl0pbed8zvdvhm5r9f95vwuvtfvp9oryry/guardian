@@ -16,6 +16,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -32,15 +33,15 @@ import net.minecraft.world.level.block.state.properties.Property;
 public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgument.Result> {
     private static final Collection<String> EXAMPLES = Arrays.asList("stone", "minecraft:stone", "stone[foo=bar]", "#stone", "#stone[foo=bar]{baz=nbt}");
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_TAG = new DynamicCommandExceptionType(
-        tag -> new TranslatableComponent("arguments.block.tag.unknown", tag)
+        object -> new TranslatableComponent("arguments.block.tag.unknown", object)
     );
 
     public static BlockPredicateArgument blockPredicate() {
         return new BlockPredicateArgument();
     }
 
-    public BlockPredicateArgument.Result parse(StringReader reader) throws CommandSyntaxException {
-        BlockStateParser blockStateParser = new BlockStateParser(reader, true).parse(true);
+    public BlockPredicateArgument.Result parse(StringReader stringReader) throws CommandSyntaxException {
+        BlockStateParser blockStateParser = new BlockStateParser(stringReader, true).parse(true);
         if (blockStateParser.getState() != null) {
             BlockPredicateArgument.BlockPredicate blockPredicate = new BlockPredicateArgument.BlockPredicate(
                 blockStateParser.getState(), blockStateParser.getProperties().keySet(), blockStateParser.getNbt()
@@ -49,12 +50,10 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
         } else {
             ResourceLocation resourceLocation = blockStateParser.getTag();
             return tagContainer -> {
-                Tag<Block> tag = tagContainer.getBlocks().getTag(resourceLocation);
-                if (tag == null) {
-                    throw ERROR_UNKNOWN_TAG.create(resourceLocation.toString());
-                } else {
-                    return new BlockPredicateArgument.TagPredicate(tag, blockStateParser.getVagueProperties(), blockStateParser.getNbt());
-                }
+                Tag<Block> tag = tagContainer.getTagOrThrow(
+                    Registry.BLOCK_REGISTRY, resourceLocation, resourceLocationxx -> ERROR_UNKNOWN_TAG.create(resourceLocationxx.toString())
+                );
+                return new BlockPredicateArgument.TagPredicate(tag, blockStateParser.getVagueProperties(), blockStateParser.getNbt());
             };
         }
     }
@@ -64,9 +63,9 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        StringReader stringReader = new StringReader(builder.getInput());
-        stringReader.setCursor(builder.getStart());
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
+        StringReader stringReader = new StringReader(suggestionsBuilder.getInput());
+        stringReader.setCursor(suggestionsBuilder.getStart());
         BlockStateParser blockStateParser = new BlockStateParser(stringReader, true);
 
         try {
@@ -74,7 +73,7 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
         } catch (CommandSyntaxException var6) {
         }
 
-        return blockStateParser.fillSuggestions(builder, BlockTags.getAllTags());
+        return blockStateParser.fillSuggestions(suggestionsBuilder, BlockTags.getAllTags());
     }
 
     @Override
@@ -88,14 +87,14 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
         @Nullable
         private final CompoundTag nbt;
 
-        public BlockPredicate(BlockState state, Set<Property<?>> properties, @Nullable CompoundTag nbt) {
-            this.state = state;
-            this.properties = properties;
-            this.nbt = nbt;
+        public BlockPredicate(BlockState blockState, Set<Property<?>> set, @Nullable CompoundTag compoundTag) {
+            this.state = blockState;
+            this.properties = set;
+            this.nbt = compoundTag;
         }
 
-        public boolean test(BlockInWorld block) {
-            BlockState blockState = block.getState();
+        public boolean test(BlockInWorld blockInWorld) {
+            BlockState blockState = blockInWorld.getState();
             if (!blockState.is(this.state.getBlock())) {
                 return false;
             }
@@ -110,7 +109,7 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
                 return true;
             }
 
-            BlockEntity blockEntity = block.getEntity();
+            BlockEntity blockEntity = blockInWorld.getEntity();
             return blockEntity != null && NbtUtils.compareNbt(this.nbt, blockEntity.save(new CompoundTag()), true);
         }
     }
@@ -125,14 +124,14 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
         private final CompoundTag nbt;
         private final Map<String, String> vagueProperties;
 
-        private TagPredicate(Tag<Block> tag, Map<String, String> vagueProperties, @Nullable CompoundTag nbt) {
+        TagPredicate(Tag<Block> tag, Map<String, String> map, @Nullable CompoundTag compoundTag) {
             this.tag = tag;
-            this.vagueProperties = vagueProperties;
-            this.nbt = nbt;
+            this.vagueProperties = map;
+            this.nbt = compoundTag;
         }
 
-        public boolean test(BlockInWorld block) {
-            BlockState blockState = block.getState();
+        public boolean test(BlockInWorld blockInWorld) {
+            BlockState blockState = blockInWorld.getState();
             if (!blockState.is(this.tag)) {
                 return false;
             }
@@ -157,7 +156,7 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
                 return true;
             }
 
-            BlockEntity blockEntity = block.getEntity();
+            BlockEntity blockEntity = blockInWorld.getEntity();
             return blockEntity != null && NbtUtils.compareNbt(this.nbt, blockEntity.save(new CompoundTag()), true);
         }
     }

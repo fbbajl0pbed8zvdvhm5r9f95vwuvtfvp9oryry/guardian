@@ -2,17 +2,21 @@ package net.minecraft.client;
 
 import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
+import java.util.Arrays;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -30,16 +34,15 @@ public class Camera {
     private float yRot;
     private final Quaternion rotation = new Quaternion(0.0F, 0.0F, 0.0F, 1.0F);
     private boolean detached;
-    private boolean mirror;
     private float eyeHeight;
     private float eyeHeightOld;
+    public static final float FOG_DISTANCE_SCALE = 0.083333336F;
 
     public void setup(BlockGetter level, Entity renderViewEntity, boolean thirdPerson, boolean thirdPersonReverse, float partialTicks) {
         this.initialized = true;
         this.level = level;
         this.entity = renderViewEntity;
         this.detached = thirdPerson;
-        this.mirror = thirdPersonReverse;
         this.setRotation(renderViewEntity.getViewYRot(partialTicks), renderViewEntity.getViewXRot(partialTicks));
         this.setPosition(
             Mth.lerp(partialTicks, renderViewEntity.xo, renderViewEntity.getX()),
@@ -163,15 +166,48 @@ public class Camera {
         return this.detached;
     }
 
-    public FluidState getFluidInCamera() {
+    public Camera.NearPlane getNearPlane() {
+        Minecraft minecraft = Minecraft.getInstance();
+        double d = (double)minecraft.getWindow().getWidth() / minecraft.getWindow().getHeight();
+        double e = Math.tan(minecraft.options.fov * (float) (Math.PI / 180.0) / 2.0) * 0.05F;
+        double f = e * d;
+        Vec3 vec3 = new Vec3(this.forwards).scale(0.05F);
+        Vec3 vec32 = new Vec3(this.left).scale(f);
+        Vec3 vec33 = new Vec3(this.up).scale(e);
+        return new Camera.NearPlane(vec3, vec32, vec33);
+    }
+
+    public FogType getFluidInCamera() {
         if (!this.initialized) {
-            return Fluids.EMPTY.defaultFluidState();
+            return FogType.NONE;
         }
 
         FluidState fluidState = this.level.getFluidState(this.blockPosition);
-        return !fluidState.isEmpty() && this.position.y >= this.blockPosition.getY() + fluidState.getHeight(this.level, this.blockPosition)
-            ? Fluids.EMPTY.defaultFluidState()
-            : fluidState;
+        if (fluidState.is(FluidTags.WATER) && this.position.y < this.blockPosition.getY() + fluidState.getHeight(this.level, this.blockPosition)) {
+            return FogType.WATER;
+        }
+
+        Camera.NearPlane nearPlane = this.getNearPlane();
+
+        for (Vec3 vec3 : Arrays.asList(
+            nearPlane.forward, nearPlane.getTopLeft(), nearPlane.getTopRight(), nearPlane.getBottomLeft(), nearPlane.getBottomRight()
+        )) {
+            Vec3 vec32 = this.position.add(vec3);
+            BlockPos blockPos = new BlockPos(vec32);
+            FluidState fluidState2 = this.level.getFluidState(blockPos);
+            if (fluidState2.is(FluidTags.LAVA)) {
+                if (vec32.y <= fluidState2.getHeight(this.level, blockPos) + blockPos.getY()) {
+                    return FogType.LAVA;
+                }
+            } else {
+                BlockState blockState = this.level.getBlockState(blockPos);
+                if (blockState.is(Blocks.POWDER_SNOW)) {
+                    return FogType.POWDER_SNOW;
+                }
+            }
+        }
+
+        return FogType.NONE;
     }
 
     public final Vector3f getLookVector() {
@@ -182,10 +218,47 @@ public class Camera {
         return this.up;
     }
 
+    public final Vector3f getLeftVector() {
+        return this.left;
+    }
+
     public void reset() {
         this.level = null;
         this.entity = null;
         this.initialized = false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class NearPlane {
+        final Vec3 forward;
+        private final Vec3 left;
+        private final Vec3 up;
+
+        NearPlane(Vec3 forward, Vec3 left, Vec3 up) {
+            this.forward = forward;
+            this.left = left;
+            this.up = up;
+        }
+
+        public Vec3 getTopLeft() {
+            return this.forward.add(this.up).add(this.left);
+        }
+
+        public Vec3 getTopRight() {
+            return this.forward.add(this.up).subtract(this.left);
+        }
+
+        public Vec3 getBottomLeft() {
+            return this.forward.subtract(this.up).add(this.left);
+        }
+
+        public Vec3 getBottomRight() {
+            return this.forward.subtract(this.up).subtract(this.left);
+        }
+
+        public Vec3 getPointOnPlane(float f, float g) {
+            return this.forward.add(this.up.scale(g)).subtract(this.left.scale(f));
+        }
     }
 }
 

@@ -1,11 +1,7 @@
 package net.minecraft.world.entity.projectile;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -22,20 +18,19 @@ public abstract class ThrowableProjectile extends Projectile {
         super(entityType, level);
     }
 
-    protected ThrowableProjectile(EntityType<? extends ThrowableProjectile> entityType, double x, double y, double z, Level level) {
+    protected ThrowableProjectile(EntityType<? extends ThrowableProjectile> entityType, double d, double e, double f, Level level) {
         this(entityType, level);
-        this.setPos(x, y, z);
+        this.setPos(d, e, f);
     }
 
-    protected ThrowableProjectile(EntityType<? extends ThrowableProjectile> entityType, LivingEntity shooter, Level level) {
-        this(entityType, shooter.getX(), shooter.getEyeY() - 0.1F, shooter.getZ(), level);
-        this.setOwner(shooter);
+    protected ThrowableProjectile(EntityType<? extends ThrowableProjectile> entityType, LivingEntity livingEntity, Level level) {
+        this(entityType, livingEntity.getX(), livingEntity.getEyeY() - 0.1F, livingEntity.getZ(), level);
+        this.setOwner(livingEntity);
     }
 
     /**
      * Checks if the entity is in range to render.
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
         double d = this.getBoundingBox().getSize() * 4.0;
@@ -64,7 +59,7 @@ public abstract class ThrowableProjectile extends Projectile {
             } else if (blockState.is(Blocks.END_GATEWAY)) {
                 BlockEntity blockEntity = this.level.getBlockEntity(blockPos);
                 if (blockEntity instanceof TheEndGatewayBlockEntity && TheEndGatewayBlockEntity.canEntityTeleport(this)) {
-                    ((TheEndGatewayBlockEntity)blockEntity).teleportEntity(this);
+                    TheEndGatewayBlockEntity.teleportEntity(this.level, blockPos, blockState, this, (TheEndGatewayBlockEntity)blockEntity);
                 }
 
                 bl = true;
@@ -107,11 +102,6 @@ public abstract class ThrowableProjectile extends Projectile {
      */
     protected float getGravity() {
         return 0.03F;
-    }
-
-    @Override
-    public Packet<?> getAddEntityPacket() {
-        return new ClientboundAddEntityPacket(this);
     }
 }
 

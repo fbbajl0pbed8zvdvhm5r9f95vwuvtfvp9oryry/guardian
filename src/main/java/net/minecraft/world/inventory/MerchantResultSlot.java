@@ -12,11 +12,11 @@ public class MerchantResultSlot extends Slot {
     private int removeCount;
     private final Merchant merchant;
 
-    public MerchantResultSlot(Player player, Merchant merchant, MerchantContainer slots, int slot, int xPosition, int yPosition) {
-        super(slots, slot, xPosition, yPosition);
+    public MerchantResultSlot(Player player, Merchant merchant, MerchantContainer merchantContainer, int i, int j, int k) {
+        super(merchantContainer, i, j, k);
         this.player = player;
         this.merchant = merchant;
-        this.slots = slots;
+        this.slots = merchantContainer;
     }
 
     /**
@@ -58,7 +58,7 @@ public class MerchantResultSlot extends Slot {
     }
 
     @Override
-    public ItemStack onTake(Player player, ItemStack stack) {
+    public void onTake(Player player, ItemStack stack) {
         this.checkTakeAchievements(stack);
         MerchantOffer merchantOffer = this.slots.getActiveOffer();
         if (merchantOffer != null) {
@@ -73,8 +73,6 @@ public class MerchantResultSlot extends Slot {
 
             this.merchant.overrideXp(this.merchant.getVillagerXp() + merchantOffer.getXp());
         }
-
-        return stack;
     }
 }
 

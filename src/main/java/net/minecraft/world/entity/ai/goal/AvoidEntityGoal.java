@@ -7,7 +7,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
-import net.minecraft.world.entity.ai.util.RandomPos;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
@@ -43,7 +43,7 @@ public class AvoidEntityGoal<T extends LivingEntity> extends Goal {
         this.predicateOnAvoidEntity = predicate2;
         this.pathNav = pathfinderMob.getNavigation();
         this.setFlags(EnumSet.of(Goal.Flag.MOVE));
-        this.avoidEntityTargeting = new TargetingConditions().range(f).selector(predicate2.and(predicate));
+        this.avoidEntityTargeting = TargetingConditions.forCombat().range(f).selector(predicate2.and(predicate));
     }
 
     public AvoidEntityGoal(PathfinderMob pathfinderMob, Class<T> class_, float f, double d, double e, Predicate<LivingEntity> predicate) {
@@ -57,20 +57,19 @@ public class AvoidEntityGoal<T extends LivingEntity> extends Goal {
     public boolean canUse() {
         this.toAvoid = this.mob
             .level
-            .getNearestLoadedEntity(
-                this.avoidClass,
+            .getNearestEntity(
+                this.mob.level.getEntitiesOfClass(this.avoidClass, this.mob.getBoundingBox().inflate(this.maxDist, 3.0, this.maxDist), livingEntity -> true),
                 this.avoidEntityTargeting,
                 this.mob,
                 this.mob.getX(),
                 this.mob.getY(),
-                this.mob.getZ(),
-                this.mob.getBoundingBox().inflate(this.maxDist, 3.0, this.maxDist)
+                this.mob.getZ()
             );
         if (this.toAvoid == null) {
             return false;
         }
 
-        Vec3 vec3 = RandomPos.getPosAvoid(this.mob, 16, 7, this.toAvoid.position());
+        Vec3 vec3 = DefaultRandomPos.getPosAway(this.mob, 16, 7, this.toAvoid.position());
         if (vec3 == null) {
             return false;
         }

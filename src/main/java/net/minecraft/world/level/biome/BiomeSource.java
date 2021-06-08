@@ -13,9 +13,8 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
@@ -36,7 +35,6 @@ public abstract class BiomeSource implements BiomeManager.NoiseBiomeSource {
 
     protected abstract Codec<? extends BiomeSource> codec();
 
-    @Environment(EnvType.CLIENT)
     public abstract BiomeSource withSeed(long seed);
 
     public List<Biome> possibleBiomes() {
@@ -47,12 +45,12 @@ public abstract class BiomeSource implements BiomeManager.NoiseBiomeSource {
      * Returns the set of biomes contained in cube of side length 2 * radius + 1 centered at (xIn, yIn, zIn)
      */
     public Set<Biome> getBiomesWithin(int x, int y, int z, int radius) {
-        int i = x - radius >> 2;
-        int j = y - radius >> 2;
-        int k = z - radius >> 2;
-        int l = x + radius >> 2;
-        int m = y + radius >> 2;
-        int n = z + radius >> 2;
+        int i = QuartPos.fromBlock(x - radius);
+        int j = QuartPos.fromBlock(y - radius);
+        int k = QuartPos.fromBlock(z - radius);
+        int l = QuartPos.fromBlock(x + radius);
+        int m = QuartPos.fromBlock(y + radius);
+        int n = QuartPos.fromBlock(z + radius);
         int o = l - i + 1;
         int p = m - j + 1;
         int q = n - k + 1;
@@ -79,10 +77,10 @@ public abstract class BiomeSource implements BiomeManager.NoiseBiomeSource {
 
     @Nullable
     public BlockPos findBiomeHorizontal(int x, int y, int z, int radius, int increment, Predicate<Biome> biomes, Random random, boolean findClosest) {
-        int i = x >> 2;
-        int j = z >> 2;
-        int k = radius >> 2;
-        int l = y >> 2;
+        int i = QuartPos.fromBlock(x);
+        int j = QuartPos.fromBlock(z);
+        int k = QuartPos.fromBlock(radius);
+        int l = QuartPos.fromBlock(y);
         BlockPos blockPos = null;
         int m = 0;
         int n = findClosest ? 0 : k;
@@ -104,7 +102,7 @@ public abstract class BiomeSource implements BiomeManager.NoiseBiomeSource {
                     int s = j + p;
                     if (biomes.test(this.getNoiseBiome(r, l, s))) {
                         if (blockPos == null || random.nextInt(m + 1) == 0) {
-                            blockPos = new BlockPos(r << 2, y, s << 2);
+                            blockPos = new BlockPos(QuartPos.toBlock(r), y, QuartPos.toBlock(s));
                             if (findClosest) {
                                 return blockPos;
                             }

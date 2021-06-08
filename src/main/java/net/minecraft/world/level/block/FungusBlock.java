@@ -16,6 +16,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class FungusBlock extends BushBlock implements BonemealableBlock {
     protected static final VoxelShape SHAPE = Block.box(4.0, 0.0, 4.0, 12.0, 9.0, 12.0);
+    private static final double BONEMEAL_SUCCESS_PROBABILITY = 0.4;
     private final Supplier<ConfiguredFeature<HugeFungusConfiguration, ?>> feature;
 
     protected FungusBlock(BlockBehaviour.Properties properties, Supplier<ConfiguredFeature<HugeFungusConfiguration, ?>> supplier) {
@@ -39,8 +40,8 @@ public class FungusBlock extends BushBlock implements BonemealableBlock {
     @Override
     public boolean isValidBonemealTarget(BlockGetter level, BlockPos pos, BlockState state, boolean isClient) {
         Block block = ((HugeFungusConfiguration)this.feature.get().config).validBaseState.getBlock();
-        Block block2 = level.getBlockState(pos.below()).getBlock();
-        return block2 == block;
+        BlockState blockState = level.getBlockState(pos.below());
+        return blockState.is(block);
     }
 
     @Override

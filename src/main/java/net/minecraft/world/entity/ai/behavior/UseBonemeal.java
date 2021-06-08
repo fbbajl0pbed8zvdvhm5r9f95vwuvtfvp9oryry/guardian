@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class UseBonemeal extends Behavior<Villager> {
+    private static final int BONEMEALING_DURATION = 80;
     private long nextWorkCycleTime;
     private long lastBonemealingSession;
     private int timeWorkedSoFar;
@@ -98,14 +99,14 @@ public class UseBonemeal extends Behavior<Villager> {
 
             for (int j = 0; j < i; j++) {
                 ItemStack itemStack2 = simpleContainer.getItem(j);
-                if (itemStack2.getItem() == Items.BONE_MEAL) {
+                if (itemStack2.is(Items.BONE_MEAL)) {
                     itemStack = itemStack2;
                     break;
                 }
             }
 
             if (!itemStack.isEmpty() && BoneMealItem.growCrop(itemStack, level, blockPos)) {
-                level.levelEvent(2005, blockPos, 0);
+                level.levelEvent(1505, blockPos, 0);
                 this.cropPos = this.pickNextTarget(level, owner);
                 this.setCurrentCropAsTarget(owner);
                 this.nextWorkCycleTime = gameTime + 40L;

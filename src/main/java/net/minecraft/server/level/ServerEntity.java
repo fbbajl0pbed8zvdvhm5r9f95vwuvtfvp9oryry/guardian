@@ -10,6 +10,7 @@ import java.util.function.Consumer;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundAddMobPacket;
 import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
+import net.minecraft.network.protocol.game.ClientboundRemoveEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundRotateHeadPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityLinkPacket;
@@ -38,6 +39,7 @@ import org.apache.logging.log4j.Logger;
 
 public class ServerEntity {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int TOLERANCE_LEVEL_ROTATION = 1;
     private final ServerLevel level;
     private final Entity entity;
     private final int updateInterval;
@@ -63,8 +65,8 @@ public class ServerEntity {
         this.updateInterval = i;
         this.trackDelta = bl;
         this.updateSentPos();
-        this.yRotp = Mth.floor(entity.yRot * 256.0F / 360.0F);
-        this.xRotp = Mth.floor(entity.xRot * 256.0F / 360.0F);
+        this.yRotp = Mth.floor(entity.getYRot() * 256.0F / 360.0F);
+        this.xRotp = Mth.floor(entity.getXRot() * 256.0F / 360.0F);
         this.yHeadRotp = Mth.floor(entity.getYHeadRot() * 256.0F / 360.0F);
         this.wasOnGround = entity.isOnGround();
     }
@@ -80,13 +82,15 @@ public class ServerEntity {
             ItemFrame itemFrame = (ItemFrame)this.entity;
             ItemStack itemStack = itemFrame.getItem();
             if (itemStack.getItem() instanceof MapItem) {
-                MapItemSavedData mapItemSavedData = MapItem.getOrCreateSavedData(itemStack, this.level);
-
-                for (ServerPlayer serverPlayer : this.level.players()) {
-                    mapItemSavedData.tickCarriedBy(serverPlayer, itemStack);
-                    Packet<?> packet = ((MapItem)itemStack.getItem()).getUpdatePacket(itemStack, this.level, serverPlayer);
-                    if (packet != null) {
-                        serverPlayer.connection.send(packet);
+                Integer integer = MapItem.getMapId(itemStack);
+                MapItemSavedData mapItemSavedData = MapItem.getSavedData(integer, this.level);
+                if (mapItemSavedData != null) {
+                    for (ServerPlayer serverPlayer : this.level.players()) {
+                        mapItemSavedData.tickCarriedBy(serverPlayer, itemStack);
+                        Packet<?> packet = mapItemSavedData.getUpdatePacket(integer, serverPlayer);
+                        if (packet != null) {
+                            serverPlayer.connection.send(packet);
+                        }
                     }
                 }
             }
@@ -96,8 +100,8 @@ public class ServerEntity {
 
         if (this.tickCount % this.updateInterval == 0 || this.entity.hasImpulse || this.entity.getEntityData().isDirty()) {
             if (this.entity.isPassenger()) {
-                int i = Mth.floor(this.entity.yRot * 256.0F / 360.0F);
-                int j = Mth.floor(this.entity.xRot * 256.0F / 360.0F);
+                int i = Mth.floor(this.entity.getYRot() * 256.0F / 360.0F);
+                int j = Mth.floor(this.entity.getXRot() * 256.0F / 360.0F);
                 boolean bl = Math.abs(i - this.yRotp) >= 1 || Math.abs(j - this.xRotp) >= 1;
                 if (bl) {
                     this.broadcast.accept(new ClientboundMoveEntityPacket.Rot(this.entity.getId(), (byte)i, (byte)j, this.entity.isOnGround()));
@@ -110,8 +114,8 @@ public class ServerEntity {
                 this.wasRiding = true;
             } else {
                 this.teleportDelay++;
-                int k = Mth.floor(this.entity.yRot * 256.0F / 360.0F);
-                int l = Mth.floor(this.entity.xRot * 256.0F / 360.0F);
+                int k = Mth.floor(this.entity.getYRot() * 256.0F / 360.0F);
+                int l = Mth.floor(this.entity.getXRot() * 256.0F / 360.0F);
                 Vec3 vec3 = this.entity.position().subtract(ClientboundMoveEntityPacket.packetToEntity(this.xp, this.yp, this.zp));
                 boolean bl2 = vec3.lengthSqr() >= 7.6293945E-6F;
                 Packet<?> packet2 = null;
@@ -184,18 +188,17 @@ public class ServerEntity {
 
     public void removePairing(ServerPlayer player) {
         this.entity.stopSeenByPlayer(player);
-        player.sendRemoveEntity(this.entity);
+        player.connection.send(new ClientboundRemoveEntityPacket(this.entity.getId()));
     }
 
     public void addPairing(ServerPlayer player) {
         this.sendPairingData(player.connection::send);
         this.entity.startSeenByPlayer(player);
-        player.cancelRemoveEntity(this.entity);
     }
 
     public void sendPairingData(Consumer<Packet<?>> packetConsumer) {
-        if (this.entity.removed) {
-            LOGGER.warn("Fetching packet for removed entity " + this.entity);
+        if (this.entity.isRemoved()) {
+            LOGGER.warn("Fetching packet for removed entity {}", this.entity);
         }
 
         Packet<?> packet = this.entity.getAddEntityPacket();
@@ -237,9 +240,7 @@ public class ServerEntity {
             }
         }
 
-        if (this.entity instanceof LivingEntity) {
-            LivingEntity livingEntity = (LivingEntity)this.entity;
-
+        if (this.entity instanceof LivingEntity livingEntity) {
             for (MobEffectInstance mobEffectInstance : livingEntity.getActiveEffects()) {
                 packetConsumer.accept(new ClientboundUpdateMobEffectPacket(this.entity.getId(), mobEffectInstance));
             }
@@ -253,11 +254,8 @@ public class ServerEntity {
             packetConsumer.accept(new ClientboundSetPassengersPacket(this.entity.getVehicle()));
         }
 
-        if (this.entity instanceof Mob) {
-            Mob mob = (Mob)this.entity;
-            if (mob.isLeashed()) {
-                packetConsumer.accept(new ClientboundSetEntityLinkPacket(mob, mob.getLeashHolder()));
-            }
+        if (this.entity instanceof Mob mob && mob.isLeashed()) {
+            packetConsumer.accept(new ClientboundSetEntityLinkPacket(mob, mob.getLeashHolder()));
         }
     }
 

@@ -5,10 +5,8 @@ import java.time.Duration;
 import java.util.concurrent.atomic.AtomicReference;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.gui.chat.NarratorChatListener;
-import net.minecraft.network.chat.ChatType;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
 public class RepeatedNarrator {
@@ -19,25 +17,25 @@ public class RepeatedNarrator {
         this.permitsPerSecond = 1000.0F / (float)duration.toMillis();
     }
 
-    public void narrate(String string) {
+    public void narrate(Component narration) {
         RepeatedNarrator.Params params = this.params
             .updateAndGet(
-                paramsx -> paramsx != null && string.equals(paramsx.narration)
+                paramsx -> paramsx != null && narration.equals(paramsx.narration)
                     ? paramsx
-                    : new RepeatedNarrator.Params(string, RateLimiter.create(this.permitsPerSecond))
+                    : new RepeatedNarrator.Params(narration, RateLimiter.create(this.permitsPerSecond))
             );
         if (params.rateLimiter.tryAcquire(1)) {
-            NarratorChatListener.INSTANCE.handle(ChatType.SYSTEM, new TextComponent(string), Util.NIL_UUID);
+            NarratorChatListener.INSTANCE.sayNow(narration);
         }
     }
 
     @Environment(EnvType.CLIENT)
     static class Params {
-        private final String narration;
-        private final RateLimiter rateLimiter;
+        final Component narration;
+        final RateLimiter rateLimiter;
 
-        Params(String string, RateLimiter rateLimiter) {
-            this.narration = string;
+        Params(Component narration, RateLimiter rateLimiter) {
+            this.narration = narration;
             this.rateLimiter = rateLimiter;
         }
     }

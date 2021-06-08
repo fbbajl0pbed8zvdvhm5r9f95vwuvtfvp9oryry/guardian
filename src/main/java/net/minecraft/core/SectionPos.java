@@ -7,9 +7,28 @@ import java.util.stream.StreamSupport;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.ChunkAccess;
 
 public class SectionPos extends Vec3i {
-    private SectionPos(int i, int j, int k) {
+    public static final int SECTION_BITS = 4;
+    public static final int SECTION_SIZE = 16;
+    private static final int SECTION_MASK = 15;
+    public static final int SECTION_HALF_SIZE = 8;
+    public static final int SECTION_MAX_INDEX = 15;
+    private static final int PACKED_X_LENGTH = 22;
+    private static final int PACKED_Y_LENGTH = 20;
+    private static final int PACKED_Z_LENGTH = 22;
+    private static final long PACKED_X_MASK = 4194303L;
+    private static final long PACKED_Y_MASK = 1048575L;
+    private static final long PACKED_Z_MASK = 4194303L;
+    private static final int Y_OFFSET = 0;
+    private static final int Z_OFFSET = 20;
+    private static final int X_OFFSET = 42;
+    private static final int RELATIVE_X_SHIFT = 8;
+    private static final int RELATIVE_Y_SHIFT = 0;
+    private static final int RELATIVE_Z_SHIFT = 4;
+
+    SectionPos(int i, int j, int k) {
         super(i, j, k);
     }
 
@@ -26,13 +45,15 @@ public class SectionPos extends Vec3i {
     }
 
     public static SectionPos of(Entity entity) {
-        return new SectionPos(
-            blockToSectionCoord(Mth.floor(entity.getX())), blockToSectionCoord(Mth.floor(entity.getY())), blockToSectionCoord(Mth.floor(entity.getZ()))
-        );
+        return new SectionPos(blockToSectionCoord(entity.getBlockX()), blockToSectionCoord(entity.getBlockY()), blockToSectionCoord(entity.getBlockZ()));
     }
 
     public static SectionPos of(long l) {
         return new SectionPos(x(l), y(l), z(l));
+    }
+
+    public static SectionPos bottomOf(ChunkAccess chunkAccess) {
+        return of(chunkAccess.getPos(), chunkAccess.getMinSection());
     }
 
     public static long offset(long l, Direction direction) {
@@ -41,6 +62,10 @@ public class SectionPos extends Vec3i {
 
     public static long offset(long l, int dx, int dy, int dz) {
         return asLong(x(l) + dx, y(l) + dy, z(l) + dz);
+    }
+
+    public static int posToSectionCoord(double d) {
+        return blockToSectionCoord(Mth.floor(d));
     }
 
     public static int blockToSectionCoord(int blockCoord) {
@@ -90,6 +115,10 @@ public class SectionPos extends Vec3i {
         return sectionCoord << 4;
     }
 
+    public static int sectionToBlockCoord(int i, int j) {
+        return sectionToBlockCoord(i) + j;
+    }
+
     public static int x(long packed) {
         return (int)(packed << 0 >> 42);
     }
@@ -115,36 +144,33 @@ public class SectionPos extends Vec3i {
     }
 
     public int minBlockX() {
-        return this.x() << 4;
+        return sectionToBlockCoord(this.x());
     }
 
     public int minBlockY() {
-        return this.y() << 4;
+        return sectionToBlockCoord(this.y());
     }
 
     public int minBlockZ() {
-        return this.z() << 4;
+        return sectionToBlockCoord(this.z());
     }
 
     public int maxBlockX() {
-        return (this.x() << 4) + 15;
+        return sectionToBlockCoord(this.x(), 15);
     }
 
     public int maxBlockY() {
-        return (this.y() << 4) + 15;
+        return sectionToBlockCoord(this.y(), 15);
     }
 
     public int maxBlockZ() {
-        return (this.z() << 4) + 15;
+        return sectionToBlockCoord(this.z(), 15);
     }
 
     public static long blockToSection(long levelPos) {
         return asLong(blockToSectionCoord(BlockPos.getX(levelPos)), blockToSectionCoord(BlockPos.getY(levelPos)), blockToSectionCoord(BlockPos.getZ(levelPos)));
     }
 
-    /**
-     * Returns the given section position with Y position set to 0.
-     */
     public static long getZeroNode(long l) {
         return l & -1048576L;
     }
@@ -162,6 +188,10 @@ public class SectionPos extends Vec3i {
         return new ChunkPos(this.x(), this.z());
     }
 
+    public static long asLong(BlockPos blockPos) {
+        return asLong(blockToSectionCoord(blockPos.getX()), blockToSectionCoord(blockPos.getY()), blockToSectionCoord(blockPos.getZ()));
+    }
+
     public static long asLong(int i, int j, int k) {
         long l = 0L;
         l |= (i & 4194303L) << 42;
@@ -171,6 +201,10 @@ public class SectionPos extends Vec3i {
 
     public long asLong() {
         return asLong(this.x(), this.y(), this.z());
+    }
+
+    public SectionPos offset(int i, int j, int k) {
+        return i == 0 && j == 0 && k == 0 ? this : new SectionPos(this.x() + i, this.y() + j, this.z() + k);
     }
 
     public Stream<BlockPos> blocksInside() {
@@ -184,10 +218,10 @@ public class SectionPos extends Vec3i {
         return betweenClosedStream(i - radius, j - radius, k - radius, i + radius, j + radius, k + radius);
     }
 
-    public static Stream<SectionPos> aroundChunk(ChunkPos chunkPos, int i) {
-        int j = chunkPos.x;
-        int k = chunkPos.z;
-        return betweenClosedStream(j - i, 0, k - i, j + i, 15, k + i);
+    public static Stream<SectionPos> aroundChunk(ChunkPos chunkPos, int i, int j, int k) {
+        int l = chunkPos.x;
+        int m = chunkPos.z;
+        return betweenClosedStream(l - i, j, m - i, l + i, k - 1, m + i);
     }
 
     public static Stream<SectionPos> betweenClosedStream(final int i, final int j, final int k, final int l, final int m, final int n) {

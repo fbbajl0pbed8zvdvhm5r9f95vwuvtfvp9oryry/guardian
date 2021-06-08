@@ -78,7 +78,7 @@ public abstract class DiodeBlock extends HorizontalDirectionalBlock {
         if (state.canSurvive(level, pos)) {
             this.checkTickOnNeighbor(level, pos, state);
         } else {
-            BlockEntity blockEntity = this.isEntityBlock() ? level.getBlockEntity(pos) : null;
+            BlockEntity blockEntity = state.hasBlockEntity() ? level.getBlockEntity(pos) : null;
             dropResources(state, level, pos, blockEntity);
             level.removeBlock(pos, false);
 

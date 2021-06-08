@@ -1,118 +1,93 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import java.util.UUID;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import java.util.function.Function;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.BossEvent;
 
 public class ClientboundBossEventPacket implements Packet<ClientGamePacketListener> {
-    private UUID id;
-    private ClientboundBossEventPacket.Operation operation;
-    private Component name;
-    private float pct;
-    private BossEvent.BossBarColor color;
-    private BossEvent.BossBarOverlay overlay;
-    private boolean darkenScreen;
-    private boolean playMusic;
-    private boolean createWorldFog;
-
-    public ClientboundBossEventPacket() {
-    }
-
-    public ClientboundBossEventPacket(ClientboundBossEventPacket.Operation operation, BossEvent bossEvent) {
-        this.operation = operation;
-        this.id = bossEvent.getId();
-        this.name = bossEvent.getName();
-        this.pct = bossEvent.getPercent();
-        this.color = bossEvent.getColor();
-        this.overlay = bossEvent.getOverlay();
-        this.darkenScreen = bossEvent.shouldDarkenScreen();
-        this.playMusic = bossEvent.shouldPlayBossMusic();
-        this.createWorldFog = bossEvent.shouldCreateWorldFog();
-    }
-
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.id = friendlyByteBuf.readUUID();
-        this.operation = friendlyByteBuf.readEnum(ClientboundBossEventPacket.Operation.class);
-        switch (this.operation) {
-            case ADD:
-                this.name = friendlyByteBuf.readComponent();
-                this.pct = friendlyByteBuf.readFloat();
-                this.color = friendlyByteBuf.readEnum(BossEvent.BossBarColor.class);
-                this.overlay = friendlyByteBuf.readEnum(BossEvent.BossBarOverlay.class);
-                this.decodeProperties(friendlyByteBuf.readUnsignedByte());
-            case REMOVE:
-            default:
-                break;
-            case UPDATE_PCT:
-                this.pct = friendlyByteBuf.readFloat();
-                break;
-            case UPDATE_NAME:
-                this.name = friendlyByteBuf.readComponent();
-                break;
-            case UPDATE_STYLE:
-                this.color = friendlyByteBuf.readEnum(BossEvent.BossBarColor.class);
-                this.overlay = friendlyByteBuf.readEnum(BossEvent.BossBarOverlay.class);
-                break;
-            case UPDATE_PROPERTIES:
-                this.decodeProperties(friendlyByteBuf.readUnsignedByte());
+    private static final int FLAG_DARKEN = 1;
+    private static final int FLAG_MUSIC = 2;
+    private static final int FLAG_FOG = 4;
+    private final UUID id;
+    private final ClientboundBossEventPacket.Operation operation;
+    static final ClientboundBossEventPacket.Operation REMOVE_OPERATION = new ClientboundBossEventPacket.Operation() {
+        @Override
+        public ClientboundBossEventPacket.OperationType getType() {
+            return ClientboundBossEventPacket.OperationType.REMOVE;
         }
+
+        @Override
+        public void dispatch(UUID id, ClientboundBossEventPacket.Handler handler) {
+            handler.remove(id);
+        }
+
+        @Override
+        public void write(FriendlyByteBuf buffer) {
+        }
+    };
+
+    private ClientboundBossEventPacket(UUID id, ClientboundBossEventPacket.Operation operation) {
+        this.id = id;
+        this.operation = operation;
     }
 
-    private void decodeProperties(int i) {
-        this.darkenScreen = (i & 1) > 0;
-        this.playMusic = (i & 2) > 0;
-        this.createWorldFog = (i & 4) > 0;
+    public ClientboundBossEventPacket(FriendlyByteBuf buffer) {
+        this.id = buffer.readUUID();
+        ClientboundBossEventPacket.OperationType operationType = buffer.readEnum(ClientboundBossEventPacket.OperationType.class);
+        this.operation = operationType.reader.apply(buffer);
+    }
+
+    public static ClientboundBossEventPacket createAddPacket(BossEvent event) {
+        return new ClientboundBossEventPacket(event.getId(), new ClientboundBossEventPacket.AddOperation(event));
+    }
+
+    public static ClientboundBossEventPacket createRemovePacket(UUID id) {
+        return new ClientboundBossEventPacket(id, REMOVE_OPERATION);
+    }
+
+    public static ClientboundBossEventPacket createUpdateProgressPacket(BossEvent event) {
+        return new ClientboundBossEventPacket(event.getId(), new ClientboundBossEventPacket.UpdateProgressOperation(event.getProgress()));
+    }
+
+    public static ClientboundBossEventPacket createUpdateNamePacket(BossEvent event) {
+        return new ClientboundBossEventPacket(event.getId(), new ClientboundBossEventPacket.UpdateNameOperation(event.getName()));
+    }
+
+    public static ClientboundBossEventPacket createUpdateStylePacket(BossEvent event) {
+        return new ClientboundBossEventPacket(event.getId(), new ClientboundBossEventPacket.UpdateStyleOperation(event.getColor(), event.getOverlay()));
+    }
+
+    public static ClientboundBossEventPacket createUpdatePropertiesPacket(BossEvent event) {
+        return new ClientboundBossEventPacket(
+            event.getId(),
+            new ClientboundBossEventPacket.UpdatePropertiesOperation(event.shouldDarkenScreen(), event.shouldPlayBossMusic(), event.shouldCreateWorldFog())
+        );
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeUUID(this.id);
-        buffer.writeEnum(this.operation);
-        switch (this.operation) {
-            case ADD:
-                buffer.writeComponent(this.name);
-                buffer.writeFloat(this.pct);
-                buffer.writeEnum(this.color);
-                buffer.writeEnum(this.overlay);
-                buffer.writeByte(this.encodeProperties());
-            case REMOVE:
-            default:
-                break;
-            case UPDATE_PCT:
-                buffer.writeFloat(this.pct);
-                break;
-            case UPDATE_NAME:
-                buffer.writeComponent(this.name);
-                break;
-            case UPDATE_STYLE:
-                buffer.writeEnum(this.color);
-                buffer.writeEnum(this.overlay);
-                break;
-            case UPDATE_PROPERTIES:
-                buffer.writeByte(this.encodeProperties());
-        }
+        buffer.writeEnum(this.operation.getType());
+        this.operation.write(buffer);
     }
 
-    private int encodeProperties() {
+    static int encodeProperties(boolean darkenScreen, boolean playMusic, boolean createWorldFog) {
         int i = 0;
-        if (this.darkenScreen) {
+        if (darkenScreen) {
             i |= 1;
         }
 
-        if (this.playMusic) {
+        if (playMusic) {
             i |= 2;
         }
 
-        if (this.createWorldFog) {
+        if (createWorldFog) {
             i |= 4;
         }
 
@@ -126,58 +101,229 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
         handler.handleBossUpdate(this);
     }
 
-    @Environment(EnvType.CLIENT)
-    public UUID getId() {
-        return this.id;
+    public void dispatch(ClientboundBossEventPacket.Handler handler) {
+        this.operation.dispatch(this.id, handler);
     }
 
-    @Environment(EnvType.CLIENT)
-    public ClientboundBossEventPacket.Operation getOperation() {
-        return this.operation;
+    static class AddOperation implements ClientboundBossEventPacket.Operation {
+        private final Component name;
+        private final float progress;
+        private final BossEvent.BossBarColor color;
+        private final BossEvent.BossBarOverlay overlay;
+        private final boolean darkenScreen;
+        private final boolean playMusic;
+        private final boolean createWorldFog;
+
+        AddOperation(BossEvent event) {
+            this.name = event.getName();
+            this.progress = event.getProgress();
+            this.color = event.getColor();
+            this.overlay = event.getOverlay();
+            this.darkenScreen = event.shouldDarkenScreen();
+            this.playMusic = event.shouldPlayBossMusic();
+            this.createWorldFog = event.shouldCreateWorldFog();
+        }
+
+        private AddOperation(FriendlyByteBuf buffer) {
+            this.name = buffer.readComponent();
+            this.progress = buffer.readFloat();
+            this.color = buffer.readEnum(BossEvent.BossBarColor.class);
+            this.overlay = buffer.readEnum(BossEvent.BossBarOverlay.class);
+            int i = buffer.readUnsignedByte();
+            this.darkenScreen = (i & 1) > 0;
+            this.playMusic = (i & 2) > 0;
+            this.createWorldFog = (i & 4) > 0;
+        }
+
+        @Override
+        public ClientboundBossEventPacket.OperationType getType() {
+            return ClientboundBossEventPacket.OperationType.ADD;
+        }
+
+        @Override
+        public void dispatch(UUID id, ClientboundBossEventPacket.Handler handler) {
+            handler.add(id, this.name, this.progress, this.color, this.overlay, this.darkenScreen, this.playMusic, this.createWorldFog);
+        }
+
+        @Override
+        public void write(FriendlyByteBuf buffer) {
+            buffer.writeComponent(this.name);
+            buffer.writeFloat(this.progress);
+            buffer.writeEnum(this.color);
+            buffer.writeEnum(this.overlay);
+            buffer.writeByte(ClientboundBossEventPacket.encodeProperties(this.darkenScreen, this.playMusic, this.createWorldFog));
+        }
     }
 
-    @Environment(EnvType.CLIENT)
-    public Component getName() {
-        return this.name;
+    public interface Handler {
+        default void add(
+            UUID id,
+            Component name,
+            float progress,
+            BossEvent.BossBarColor color,
+            BossEvent.BossBarOverlay overlay,
+            boolean darkenScreen,
+            boolean playMusic,
+            boolean createWorldFog
+        ) {
+        }
+
+        default void remove(UUID id) {
+        }
+
+        default void updateProgress(UUID id, float progress) {
+        }
+
+        default void updateName(UUID id, Component name) {
+        }
+
+        default void updateStyle(UUID id, BossEvent.BossBarColor color, BossEvent.BossBarOverlay overlay) {
+        }
+
+        default void updateProperties(UUID id, boolean darkenScreen, boolean playMusic, boolean createWorldFog) {
+        }
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getPercent() {
-        return this.pct;
+    interface Operation {
+        ClientboundBossEventPacket.OperationType getType();
+
+        void dispatch(UUID id, ClientboundBossEventPacket.Handler handler);
+
+        void write(FriendlyByteBuf buffer);
     }
 
-    @Environment(EnvType.CLIENT)
-    public BossEvent.BossBarColor getColor() {
-        return this.color;
+    enum OperationType {
+        ADD(ClientboundBossEventPacket.AddOperation::new),
+        REMOVE(friendlyByteBuf -> ClientboundBossEventPacket.REMOVE_OPERATION),
+        UPDATE_PROGRESS(ClientboundBossEventPacket.UpdateProgressOperation::new),
+        UPDATE_NAME(ClientboundBossEventPacket.UpdateNameOperation::new),
+        UPDATE_STYLE(ClientboundBossEventPacket.UpdateStyleOperation::new),
+        UPDATE_PROPERTIES(ClientboundBossEventPacket.UpdatePropertiesOperation::new);
+
+        final Function<FriendlyByteBuf, ClientboundBossEventPacket.Operation> reader;
+
+        OperationType(Function<FriendlyByteBuf, ClientboundBossEventPacket.Operation> function) {
+            this.reader = function;
+        }
     }
 
-    @Environment(EnvType.CLIENT)
-    public BossEvent.BossBarOverlay getOverlay() {
-        return this.overlay;
+    static class UpdateNameOperation implements ClientboundBossEventPacket.Operation {
+        private final Component name;
+
+        UpdateNameOperation(Component name) {
+            this.name = name;
+        }
+
+        private UpdateNameOperation(FriendlyByteBuf buffer) {
+            this.name = buffer.readComponent();
+        }
+
+        @Override
+        public ClientboundBossEventPacket.OperationType getType() {
+            return ClientboundBossEventPacket.OperationType.UPDATE_NAME;
+        }
+
+        @Override
+        public void dispatch(UUID id, ClientboundBossEventPacket.Handler handler) {
+            handler.updateName(id, this.name);
+        }
+
+        @Override
+        public void write(FriendlyByteBuf buffer) {
+            buffer.writeComponent(this.name);
+        }
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean shouldDarkenScreen() {
-        return this.darkenScreen;
+    static class UpdateProgressOperation implements ClientboundBossEventPacket.Operation {
+        private final float progress;
+
+        UpdateProgressOperation(float progress) {
+            this.progress = progress;
+        }
+
+        private UpdateProgressOperation(FriendlyByteBuf buffer) {
+            this.progress = buffer.readFloat();
+        }
+
+        @Override
+        public ClientboundBossEventPacket.OperationType getType() {
+            return ClientboundBossEventPacket.OperationType.UPDATE_PROGRESS;
+        }
+
+        @Override
+        public void dispatch(UUID id, ClientboundBossEventPacket.Handler handler) {
+            handler.updateProgress(id, this.progress);
+        }
+
+        @Override
+        public void write(FriendlyByteBuf buffer) {
+            buffer.writeFloat(this.progress);
+        }
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean shouldPlayMusic() {
-        return this.playMusic;
+    static class UpdatePropertiesOperation implements ClientboundBossEventPacket.Operation {
+        private final boolean darkenScreen;
+        private final boolean playMusic;
+        private final boolean createWorldFog;
+
+        UpdatePropertiesOperation(boolean darkenScreen, boolean playMusic, boolean createWorldFog) {
+            this.darkenScreen = darkenScreen;
+            this.playMusic = playMusic;
+            this.createWorldFog = createWorldFog;
+        }
+
+        private UpdatePropertiesOperation(FriendlyByteBuf buffer) {
+            int i = buffer.readUnsignedByte();
+            this.darkenScreen = (i & 1) > 0;
+            this.playMusic = (i & 2) > 0;
+            this.createWorldFog = (i & 4) > 0;
+        }
+
+        @Override
+        public ClientboundBossEventPacket.OperationType getType() {
+            return ClientboundBossEventPacket.OperationType.UPDATE_PROPERTIES;
+        }
+
+        @Override
+        public void dispatch(UUID id, ClientboundBossEventPacket.Handler handler) {
+            handler.updateProperties(id, this.darkenScreen, this.playMusic, this.createWorldFog);
+        }
+
+        @Override
+        public void write(FriendlyByteBuf buffer) {
+            buffer.writeByte(ClientboundBossEventPacket.encodeProperties(this.darkenScreen, this.playMusic, this.createWorldFog));
+        }
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean shouldCreateWorldFog() {
-        return this.createWorldFog;
-    }
+    static class UpdateStyleOperation implements ClientboundBossEventPacket.Operation {
+        private final BossEvent.BossBarColor color;
+        private final BossEvent.BossBarOverlay overlay;
 
-    public enum Operation {
-        ADD,
-        REMOVE,
-        UPDATE_PCT,
-        UPDATE_NAME,
-        UPDATE_STYLE,
-        UPDATE_PROPERTIES;
+        UpdateStyleOperation(BossEvent.BossBarColor color, BossEvent.BossBarOverlay overlay) {
+            this.color = color;
+            this.overlay = overlay;
+        }
+
+        private UpdateStyleOperation(FriendlyByteBuf buffer) {
+            this.color = buffer.readEnum(BossEvent.BossBarColor.class);
+            this.overlay = buffer.readEnum(BossEvent.BossBarOverlay.class);
+        }
+
+        @Override
+        public ClientboundBossEventPacket.OperationType getType() {
+            return ClientboundBossEventPacket.OperationType.UPDATE_STYLE;
+        }
+
+        @Override
+        public void dispatch(UUID id, ClientboundBossEventPacket.Handler handler) {
+            handler.updateStyle(id, this.color, this.overlay);
+        }
+
+        @Override
+        public void write(FriendlyByteBuf buffer) {
+            buffer.writeEnum(this.color);
+            buffer.writeEnum(this.overlay);
+        }
     }
 }
 

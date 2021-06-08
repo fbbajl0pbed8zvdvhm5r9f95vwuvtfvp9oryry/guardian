@@ -1,7 +1,5 @@
 package net.minecraft.world.scores;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
@@ -9,6 +7,7 @@ import net.minecraft.network.chat.TextComponent;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 
 public class Objective {
+    public static final int MAX_NAME_LENGTH = 16;
     private final Scoreboard scoreboard;
     private final String name;
     private final ObjectiveCriteria criteria;
@@ -16,16 +15,15 @@ public class Objective {
     private Component formattedDisplayName;
     private ObjectiveCriteria.RenderType renderType;
 
-    public Objective(Scoreboard scoreboard, String name, ObjectiveCriteria criteria, Component displayName, ObjectiveCriteria.RenderType renderType) {
+    public Objective(Scoreboard scoreboard, String string, ObjectiveCriteria objectiveCriteria, Component component, ObjectiveCriteria.RenderType renderType) {
         this.scoreboard = scoreboard;
-        this.name = name;
-        this.criteria = criteria;
-        this.displayName = displayName;
+        this.name = string;
+        this.criteria = objectiveCriteria;
+        this.displayName = component;
         this.formattedDisplayName = this.createFormattedDisplayName();
         this.renderType = renderType;
     }
 
-    @Environment(EnvType.CLIENT)
     public Scoreboard getScoreboard() {
         return this.scoreboard;
     }
@@ -52,8 +50,8 @@ public class Objective {
         return this.formattedDisplayName;
     }
 
-    public void setDisplayName(Component displayName) {
-        this.displayName = displayName;
+    public void setDisplayName(Component component) {
+        this.displayName = component;
         this.formattedDisplayName = this.createFormattedDisplayName();
         this.scoreboard.onObjectiveChanged(this);
     }

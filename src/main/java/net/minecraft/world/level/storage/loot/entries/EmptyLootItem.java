@@ -12,7 +12,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * A loot pool entry that does not generate any items.
  */
 public class EmptyLootItem extends LootPoolSingletonContainer {
-    private EmptyLootItem(int i, int j, LootItemCondition[] lootItemConditions, LootItemFunction[] lootItemFunctions) {
+    EmptyLootItem(int i, int j, LootItemCondition[] lootItemConditions, LootItemFunction[] lootItemFunctions) {
         super(i, j, lootItemConditions, lootItemFunctions);
     }
 
@@ -21,10 +21,6 @@ public class EmptyLootItem extends LootPoolSingletonContainer {
         return LootPoolEntries.EMPTY;
     }
 
-    /**
-     * Generate the loot stacks of this entry.
-     * Contrary to the method name this method does not always generate one stack, it can also generate zero or multiple stacks.
-     */
     @Override
     public void createItemStack(Consumer<ItemStack> stackConsumer, LootContext lootContext) {
     }

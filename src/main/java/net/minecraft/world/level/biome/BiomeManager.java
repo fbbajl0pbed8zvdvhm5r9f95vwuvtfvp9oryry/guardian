@@ -1,12 +1,13 @@
 package net.minecraft.world.level.biome;
 
 import com.google.common.hash.Hashing;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.QuartPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.ChunkPos;
 
 public class BiomeManager {
+    static final int CHUNK_CENTER_QUART = QuartPos.fromBlock(8);
     private final BiomeManager.NoiseBiomeSource noiseBiomeSource;
     private final long biomeZoomSeed;
     private final BiomeZoomer zoomer;
@@ -29,29 +30,36 @@ public class BiomeManager {
         return this.zoomer.getBiome(this.biomeZoomSeed, pos.getX(), pos.getY(), pos.getZ(), this.noiseBiomeSource);
     }
 
-    @Environment(EnvType.CLIENT)
     public Biome getNoiseBiomeAtPosition(double x, double y, double z) {
-        int i = Mth.floor(x) >> 2;
-        int j = Mth.floor(y) >> 2;
-        int k = Mth.floor(z) >> 2;
+        int i = QuartPos.fromBlock(Mth.floor(x));
+        int j = QuartPos.fromBlock(Mth.floor(y));
+        int k = QuartPos.fromBlock(Mth.floor(z));
         return this.getNoiseBiomeAtQuart(i, j, k);
     }
 
-    @Environment(EnvType.CLIENT)
     public Biome getNoiseBiomeAtPosition(BlockPos pos) {
-        int i = pos.getX() >> 2;
-        int j = pos.getY() >> 2;
-        int k = pos.getZ() >> 2;
+        int i = QuartPos.fromBlock(pos.getX());
+        int j = QuartPos.fromBlock(pos.getY());
+        int k = QuartPos.fromBlock(pos.getZ());
         return this.getNoiseBiomeAtQuart(i, j, k);
     }
 
-    @Environment(EnvType.CLIENT)
     public Biome getNoiseBiomeAtQuart(int x, int y, int z) {
         return this.noiseBiomeSource.getNoiseBiome(x, y, z);
     }
 
+    public Biome getPrimaryBiomeAtChunk(ChunkPos pos) {
+        return this.noiseBiomeSource.getPrimaryBiome(pos);
+    }
+
     public interface NoiseBiomeSource {
         Biome getNoiseBiome(int x, int y, int z);
+
+        default Biome getPrimaryBiome(ChunkPos pos) {
+            return this.getNoiseBiome(
+                QuartPos.fromSection(pos.x) + BiomeManager.CHUNK_CENTER_QUART, 0, QuartPos.fromSection(pos.z) + BiomeManager.CHUNK_CENTER_QUART
+            );
+        }
     }
 }
 

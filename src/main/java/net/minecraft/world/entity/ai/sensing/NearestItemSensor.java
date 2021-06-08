@@ -12,6 +12,10 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.item.ItemEntity;
 
 public class NearestItemSensor extends Sensor<Mob> {
+    private static final long XZ_RANGE = 8L;
+    private static final long Y_RANGE = 4L;
+    public static final int MAX_DISTANCE_TO_WANTED_ITEM = 9;
+
     @Override
     public Set<MemoryModuleType<?>> requires() {
         return ImmutableSet.of(MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM);
@@ -24,7 +28,7 @@ public class NearestItemSensor extends Sensor<Mob> {
         Optional<ItemEntity> optional = list.stream()
             .filter(itemEntity -> entity.wantsToPickUp(itemEntity.getItem()))
             .filter(itemEntity -> itemEntity.closerThan(entity, 9.0))
-            .filter(entity::canSee)
+            .filter(entity::hasLineOfSight)
             .findFirst();
         brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM, optional);
     }

@@ -14,7 +14,6 @@ import net.minecraft.commands.arguments.MessageArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
 
 public class MsgCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -40,10 +39,8 @@ public class MsgCommand {
 
     private static int sendMessage(CommandSourceStack source, Collection<ServerPlayer> recipients, Component message) {
         UUID uUID = source.getEntity() == null ? Util.NIL_UUID : source.getEntity().getUUID();
-        Entity entity = source.getEntity();
         Consumer<Component> consumer;
-        if (entity instanceof ServerPlayer) {
-            ServerPlayer serverPlayer = (ServerPlayer)entity;
+        if (source.getEntity() instanceof ServerPlayer serverPlayer) {
             consumer = component2 -> serverPlayer.sendMessage(
                 new TranslatableComponent("commands.message.display.outgoing", component2, message).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC),
                 serverPlayer.getUUID()

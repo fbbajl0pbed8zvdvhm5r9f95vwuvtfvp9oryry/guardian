@@ -3,8 +3,6 @@ package net.minecraft.network.chat;
 import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.Optional;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.Unit;
 
 public interface FormattedText {
@@ -15,7 +13,6 @@ public interface FormattedText {
             return Optional.empty();
         }
 
-        @Environment(EnvType.CLIENT)
         @Override
         public <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> acceptor, Style style) {
             return Optional.empty();
@@ -24,7 +21,6 @@ public interface FormattedText {
 
     <T> Optional<T> visit(FormattedText.ContentConsumer<T> acceptor);
 
-    @Environment(EnvType.CLIENT)
     <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> acceptor, Style style);
 
     static FormattedText of(final String string) {
@@ -34,7 +30,6 @@ public interface FormattedText {
                 return acceptor.accept(string);
             }
 
-            @Environment(EnvType.CLIENT)
             @Override
             public <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> acceptor, Style style) {
                 return acceptor.accept(style, string);
@@ -42,40 +37,25 @@ public interface FormattedText {
         };
     }
 
-    /**
-     * Get the plain text of this FormattedText, without any styling or formatting codes.
-     */
-    default String getString() {
-        StringBuilder stringBuilder = new StringBuilder();
-        this.visit(string -> {
-            stringBuilder.append(string);
-            return Optional.empty();
-        });
-        return stringBuilder.toString();
-    }
-
-    @Environment(EnvType.CLIENT)
-    static FormattedText of(final String string, final Style style) {
+    static FormattedText of(final String text, final Style style) {
         return new FormattedText() {
             @Override
             public <T> Optional<T> visit(FormattedText.ContentConsumer<T> acceptor) {
-                return acceptor.accept(string);
+                return acceptor.accept(text);
             }
 
             @Override
             public <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> acceptor, Style stylex) {
-                return acceptor.accept(style.applyTo(style), string);
+                return acceptor.accept(style.applyTo(style), text);
             }
         };
     }
 
-    @Environment(EnvType.CLIENT)
     static FormattedText composite(FormattedText... elements) {
         return composite(ImmutableList.copyOf(elements));
     }
 
-    @Environment(EnvType.CLIENT)
-    static FormattedText composite(final List<FormattedText> elements) {
+    static FormattedText composite(final List<? extends FormattedText> elements) {
         return new FormattedText() {
             @Override
             public <T> Optional<T> visit(FormattedText.ContentConsumer<T> acceptor) {
@@ -103,11 +83,22 @@ public interface FormattedText {
         };
     }
 
+    /**
+     * Get the plain text of this FormattedText, without any styling or formatting codes.
+     */
+    default String getString() {
+        StringBuilder stringBuilder = new StringBuilder();
+        this.visit(string -> {
+            stringBuilder.append(string);
+            return Optional.empty();
+        });
+        return stringBuilder.toString();
+    }
+
     interface ContentConsumer<T> {
         Optional<T> accept(String content);
     }
 
-    @Environment(EnvType.CLIENT)
     interface StyledContentConsumer<T> {
         Optional<T> accept(Style style, String content);
     }

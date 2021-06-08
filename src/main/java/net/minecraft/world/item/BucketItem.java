@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.LiquidBlockContainer;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
@@ -28,12 +29,12 @@ import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
-public class BucketItem extends Item {
+public class BucketItem extends Item implements DispensibleContainerItem {
     private final Fluid content;
 
-    public BucketItem(Fluid content, Item.Properties properties) {
+    public BucketItem(Fluid fluid, Item.Properties properties) {
         super(properties);
-        this.content = content;
+        this.content = fluid;
     }
 
     /**
@@ -42,16 +43,17 @@ public class BucketItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
-        HitResult hitResult = getPlayerPOVHitResult(level, player, this.content == Fluids.EMPTY ? ClipContext.Fluid.SOURCE_ONLY : ClipContext.Fluid.NONE);
-        if (hitResult.getType() == HitResult.Type.MISS) {
+        BlockHitResult blockHitResult = getPlayerPOVHitResult(
+            level, player, this.content == Fluids.EMPTY ? ClipContext.Fluid.SOURCE_ONLY : ClipContext.Fluid.NONE
+        );
+        if (blockHitResult.getType() == HitResult.Type.MISS) {
             return InteractionResultHolder.pass(itemStack);
         }
 
-        if (hitResult.getType() != HitResult.Type.BLOCK) {
+        if (blockHitResult.getType() != HitResult.Type.BLOCK) {
             return InteractionResultHolder.pass(itemStack);
         }
 
-        BlockHitResult blockHitResult = (BlockHitResult)hitResult;
         BlockPos blockPos = blockHitResult.getBlockPos();
         Direction direction = blockHitResult.getDirection();
         BlockPos blockPos2 = blockPos.relative(direction);
@@ -62,16 +64,18 @@ public class BucketItem extends Item {
         if (this.content == Fluids.EMPTY) {
             BlockState blockState = level.getBlockState(blockPos);
             if (blockState.getBlock() instanceof BucketPickup) {
-                Fluid fluid = ((BucketPickup)blockState.getBlock()).takeLiquid(level, blockPos, blockState);
-                if (fluid != Fluids.EMPTY) {
+                BucketPickup bucketPickup = (BucketPickup)blockState.getBlock();
+                ItemStack itemStack2 = bucketPickup.pickupBlock(level, blockPos, blockState);
+                if (!itemStack2.isEmpty()) {
                     player.awardStat(Stats.ITEM_USED.get(this));
-                    player.playSound(fluid.is(FluidTags.LAVA) ? SoundEvents.BUCKET_FILL_LAVA : SoundEvents.BUCKET_FILL, 1.0F, 1.0F);
-                    ItemStack itemStack2 = ItemUtils.createFilledResult(itemStack, player, new ItemStack(fluid.getBucket()));
+                    bucketPickup.getPickupSound().ifPresent(soundEvent -> player.playSound(soundEvent, 1.0F, 1.0F));
+                    level.gameEvent(player, GameEvent.FLUID_PICKUP, blockPos);
+                    ItemStack itemStack3 = ItemUtils.createFilledResult(itemStack, player, itemStack2);
                     if (!level.isClientSide) {
-                        CriteriaTriggers.FILLED_BUCKET.trigger((ServerPlayer)player, new ItemStack(fluid.getBucket()));
+                        CriteriaTriggers.FILLED_BUCKET.trigger((ServerPlayer)player, itemStack2);
                     }
 
-                    return InteractionResultHolder.sidedSuccess(itemStack2, level.isClientSide());
+                    return InteractionResultHolder.sidedSuccess(itemStack3, level.isClientSide());
                 }
             }
 
@@ -79,28 +83,30 @@ public class BucketItem extends Item {
         } else {
             BlockState blockState2 = level.getBlockState(blockPos);
             BlockPos blockPos3 = blockState2.getBlock() instanceof LiquidBlockContainer && this.content == Fluids.WATER ? blockPos : blockPos2;
-            if (this.emptyBucket(player, level, blockPos3, blockHitResult)) {
-                this.checkExtraContent(level, itemStack, blockPos3);
+            if (this.emptyContents(player, level, blockPos3, blockHitResult)) {
+                this.checkExtraContent(player, level, itemStack, blockPos3);
                 if (player instanceof ServerPlayer) {
                     CriteriaTriggers.PLACED_BLOCK.trigger((ServerPlayer)player, blockPos3, itemStack);
                 }
 
                 player.awardStat(Stats.ITEM_USED.get(this));
-                return InteractionResultHolder.sidedSuccess(this.getEmptySuccessItem(itemStack, player), level.isClientSide());
+                return InteractionResultHolder.sidedSuccess(getEmptySuccessItem(itemStack, player), level.isClientSide());
             } else {
                 return InteractionResultHolder.fail(itemStack);
             }
         }
     }
 
-    protected ItemStack getEmptySuccessItem(ItemStack stack, Player player) {
-        return !player.abilities.instabuild ? new ItemStack(Items.BUCKET) : stack;
+    public static ItemStack getEmptySuccessItem(ItemStack itemStack, Player stack) {
+        return !stack.getAbilities().instabuild ? new ItemStack(Items.BUCKET) : itemStack;
     }
 
-    public void checkExtraContent(Level level, ItemStack itemStack, BlockPos blockPos) {
+    @Override
+    public void checkExtraContent(@Nullable Player player, Level level, ItemStack itemStack, BlockPos blockPos) {
     }
 
-    public boolean emptyBucket(@Nullable Player player, Level level, BlockPos blockPos, @Nullable BlockHitResult blockHitResult) {
+    @Override
+    public boolean emptyContents(@Nullable Player player, Level level, BlockPos blockPos, @Nullable BlockHitResult blockHitResult) {
         if (!(this.content instanceof FlowingFluid)) {
             return false;
         }
@@ -113,7 +119,7 @@ public class BucketItem extends Item {
             || bl
             || block instanceof LiquidBlockContainer && ((LiquidBlockContainer)block).canPlaceLiquid(level, blockPos, blockState, this.content);
         if (!bl2) {
-            return blockHitResult != null && this.emptyBucket(player, level, blockHitResult.getBlockPos().relative(blockHitResult.getDirection()), null);
+            return blockHitResult != null && this.emptyContents(player, level, blockHitResult.getBlockPos().relative(blockHitResult.getDirection()), null);
         }
 
         if (level.dimensionType().ultraWarm() && this.content.is(FluidTags.WATER)) {
@@ -152,6 +158,7 @@ public class BucketItem extends Item {
     protected void playEmptySound(@Nullable Player player, LevelAccessor level, BlockPos pos) {
         SoundEvent soundEvent = this.content.is(FluidTags.LAVA) ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.BUCKET_EMPTY;
         level.playSound(player, pos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.gameEvent(player, GameEvent.FLUID_PLACE, pos);
     }
 }
 

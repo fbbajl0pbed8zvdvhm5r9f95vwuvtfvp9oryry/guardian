@@ -3,10 +3,9 @@ package net.minecraft.nbt;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
 
 public class ByteTag extends NumericTag {
+    private static final int SELF_SIZE_IN_BITS = 72;
     public static final TagType<ByteTag> TYPE = new TagType<ByteTag>() {
         public ByteTag load(DataInput input, int depth, NbtAccounter accounter) throws IOException {
             accounter.accountBits(72L);
@@ -32,7 +31,7 @@ public class ByteTag extends NumericTag {
     public static final ByteTag ONE = valueOf((byte)1);
     private final byte data;
 
-    private ByteTag(byte data) {
+    ByteTag(byte data) {
         this.data = data;
     }
 
@@ -44,17 +43,11 @@ public class ByteTag extends NumericTag {
         return data ? ONE : ZERO;
     }
 
-    /**
-     * Write the actual data contents of the tag, implemented in NBT extension classes
-     */
     @Override
     public void write(DataOutput output) throws IOException {
         output.writeByte(this.data);
     }
 
-    /**
-     * Gets the type byte for the tag.
-     */
     @Override
     public byte getId() {
         return 1;
@@ -65,14 +58,6 @@ public class ByteTag extends NumericTag {
         return TYPE;
     }
 
-    @Override
-    public String toString() {
-        return this.data + "b";
-    }
-
-    /**
-     * Creates a clone of the tag.
-     */
     public ByteTag copy() {
         return this;
     }
@@ -88,9 +73,8 @@ public class ByteTag extends NumericTag {
     }
 
     @Override
-    public Component getPrettyDisplay(String string, int i) {
-        Component component = new TextComponent("b").withStyle(SYNTAX_HIGHLIGHTING_NUMBER_TYPE);
-        return new TextComponent(String.valueOf(this.data)).append(component).withStyle(SYNTAX_HIGHLIGHTING_NUMBER);
+    public void accept(TagVisitor visitor) {
+        visitor.visitByte(this);
     }
 
     @Override
@@ -129,7 +113,10 @@ public class ByteTag extends NumericTag {
     }
 
     static class Cache {
-        private static final ByteTag[] cache = new ByteTag[256];
+        static final ByteTag[] cache = new ByteTag[256];
+
+        private Cache() {
+        }
 
         static {
             for (int i = 0; i < cache.length; i++) {

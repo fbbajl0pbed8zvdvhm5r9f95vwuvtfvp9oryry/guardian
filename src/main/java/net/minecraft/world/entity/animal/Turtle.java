@@ -1,9 +1,6 @@
 package net.minecraft.world.entity.animal;
 
-import com.google.common.collect.Sets;
-import java.util.EnumSet;
 import java.util.Random;
-import java.util.Set;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -22,7 +19,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LightningBolt;
@@ -41,14 +38,14 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MoveToBlockGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
-import net.minecraft.world.entity.ai.targeting.TargetingConditions;
-import net.minecraft.world.entity.ai.util.RandomPos;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -58,9 +55,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.TurtleEggBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.AmphibiousNodeEvaluator;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.PathFinder;
-import net.minecraft.world.level.pathfinder.TurtleNodeEvaluator;
 import net.minecraft.world.phys.Vec3;
 
 public class Turtle extends Animal {
@@ -70,29 +67,33 @@ public class Turtle extends Animal {
     private static final EntityDataAccessor<BlockPos> TRAVEL_POS = SynchedEntityData.defineId(Turtle.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Boolean> GOING_HOME = SynchedEntityData.defineId(Turtle.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> TRAVELLING = SynchedEntityData.defineId(Turtle.class, EntityDataSerializers.BOOLEAN);
-    private int layEggCounter;
-    public static final Predicate<LivingEntity> BABY_ON_LAND_SELECTOR = entity -> entity.isBaby() && !entity.isInWater();
+    public static final Ingredient FOOD_ITEMS = Ingredient.of(Blocks.SEAGRASS.asItem());
+    int layEggCounter;
+    public static final Predicate<LivingEntity> BABY_ON_LAND_SELECTOR = livingEntity -> livingEntity.isBaby() && !livingEntity.isInWater();
 
     public Turtle(EntityType<? extends Turtle> entityType, Level level) {
         super(entityType, level);
         this.setPathfindingMalus(BlockPathTypes.WATER, 0.0F);
+        this.setPathfindingMalus(BlockPathTypes.DOOR_IRON_CLOSED, -1.0F);
+        this.setPathfindingMalus(BlockPathTypes.DOOR_WOOD_CLOSED, -1.0F);
+        this.setPathfindingMalus(BlockPathTypes.DOOR_OPEN, -1.0F);
         this.moveControl = new Turtle.TurtleMoveControl(this);
         this.maxUpStep = 1.0F;
     }
 
-    public void setHomePos(BlockPos homePos) {
-        this.entityData.set(HOME_POS, homePos);
+    public void setHomePos(BlockPos position) {
+        this.entityData.set(HOME_POS, position);
     }
 
-    private BlockPos getHomePos() {
+    BlockPos getHomePos() {
         return this.entityData.get(HOME_POS);
     }
 
-    private void setTravelPos(BlockPos travelPos) {
-        this.entityData.set(TRAVEL_POS, travelPos);
+    void setTravelPos(BlockPos position) {
+        this.entityData.set(TRAVEL_POS, position);
     }
 
-    private BlockPos getTravelPos() {
+    BlockPos getTravelPos() {
         return this.entityData.get(TRAVEL_POS);
     }
 
@@ -100,7 +101,7 @@ public class Turtle extends Animal {
         return this.entityData.get(HAS_EGG);
     }
 
-    private void setHasEgg(boolean hasEgg) {
+    void setHasEgg(boolean hasEgg) {
         this.entityData.set(HAS_EGG, hasEgg);
     }
 
@@ -108,24 +109,24 @@ public class Turtle extends Animal {
         return this.entityData.get(LAYING_EGG);
     }
 
-    private void setLayingEgg(boolean isLayingEgg) {
-        this.layEggCounter = isLayingEgg ? 1 : 0;
-        this.entityData.set(LAYING_EGG, isLayingEgg);
+    void setLayingEgg(boolean isDigging) {
+        this.layEggCounter = isDigging ? 1 : 0;
+        this.entityData.set(LAYING_EGG, isDigging);
     }
 
-    private boolean isGoingHome() {
+    boolean isGoingHome() {
         return this.entityData.get(GOING_HOME);
     }
 
-    private void setGoingHome(boolean isGoingHome) {
+    void setGoingHome(boolean isGoingHome) {
         this.entityData.set(GOING_HOME, isGoingHome);
     }
 
-    private boolean isTravelling() {
+    boolean isTravelling() {
         return this.entityData.get(TRAVELLING);
     }
 
-    private void setTravelling(boolean isTravelling) {
+    void setTravelling(boolean isTravelling) {
         this.entityData.set(TRAVELLING, isTravelling);
     }
 
@@ -179,8 +180,12 @@ public class Turtle extends Animal {
         return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
     }
 
-    public static boolean checkTurtleSpawnRules(EntityType<Turtle> turtle, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
-        return pos.getY() < level.getSeaLevel() + 4 && TurtleEggBlock.onSand(level, pos) && level.getRawBrightness(pos, 0) > 8;
+    public static boolean checkTurtleSpawnRules(
+        EntityType<Turtle> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
+    ) {
+        return blockPos.getY() < levelAccessor.getSeaLevel() + 4
+            && TurtleEggBlock.onSand(levelAccessor, blockPos)
+            && levelAccessor.getRawBrightness(blockPos, 0) > 8;
     }
 
     @Override
@@ -188,7 +193,7 @@ public class Turtle extends Animal {
         this.goalSelector.addGoal(0, new Turtle.TurtlePanicGoal(this, 1.2));
         this.goalSelector.addGoal(1, new Turtle.TurtleBreedGoal(this, 1.0));
         this.goalSelector.addGoal(1, new Turtle.TurtleLayEggGoal(this, 1.0));
-        this.goalSelector.addGoal(2, new Turtle.TurtleTemptGoal(this, 1.1, Blocks.SEAGRASS.asItem()));
+        this.goalSelector.addGoal(2, new TemptGoal(this, 1.1, FOOD_ITEMS, false));
         this.goalSelector.addGoal(3, new Turtle.TurtleGoToWaterGoal(this, 1.0));
         this.goalSelector.addGoal(4, new Turtle.TurtleGoHomeGoal(this, 1.0));
         this.goalSelector.addGoal(7, new Turtle.TurtleTravelGoal(this, 1.0));
@@ -282,7 +287,7 @@ public class Turtle extends Animal {
 
     @Nullable
     @Override
-    public AgableMob getBreedOffspring(ServerLevel serverLevel, AgableMob mate) {
+    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         return EntityType.TURTLE.create(serverLevel);
     }
 
@@ -291,7 +296,7 @@ public class Turtle extends Animal {
      */
     @Override
     public boolean isFood(ItemStack stack) {
-        return stack.getItem() == Blocks.SEAGRASS.asItem();
+        return stack.is(Blocks.SEAGRASS.asItem());
     }
 
     @Override
@@ -304,7 +309,7 @@ public class Turtle extends Animal {
     }
 
     /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -312,7 +317,7 @@ public class Turtle extends Animal {
         if (this.isAlive() && this.isLayingEgg() && this.layEggCounter >= 1 && this.layEggCounter % 5 == 0) {
             BlockPos blockPos = this.blockPosition();
             if (TurtleEggBlock.onSand(this.level, blockPos)) {
-                this.level.levelEvent(2001, blockPos, Block.getId(Blocks.SAND.defaultBlockState()));
+                this.level.levelEvent(2001, blockPos, Block.getId(this.level.getBlockState(blockPos.below())));
             }
         }
     }
@@ -352,8 +357,8 @@ public class Turtle extends Animal {
     static class TurtleBreedGoal extends BreedGoal {
         private final Turtle turtle;
 
-        TurtleBreedGoal(Turtle turtle, double speedModifier) {
-            super(turtle, speedModifier);
+        TurtleBreedGoal(Turtle turtle, double d) {
+            super(turtle, d);
             this.turtle = turtle;
         }
 
@@ -395,10 +400,11 @@ public class Turtle extends Animal {
         private final double speedModifier;
         private boolean stuck;
         private int closeToHomeTryTicks;
+        private static final int GIVE_UP_TICKS = 600;
 
-        TurtleGoHomeGoal(Turtle turtle, double speedModifier) {
+        TurtleGoHomeGoal(Turtle turtle, double d) {
             this.turtle = turtle;
-            this.speedModifier = speedModifier;
+            this.speedModifier = d;
         }
 
         /**
@@ -454,13 +460,13 @@ public class Turtle extends Animal {
 
             if (this.turtle.getNavigation().isDone()) {
                 Vec3 vec3 = Vec3.atBottomCenterOf(blockPos);
-                Vec3 vec32 = RandomPos.getPosTowards(this.turtle, 16, 3, vec3, (float) (Math.PI / 10));
+                Vec3 vec32 = DefaultRandomPos.getPosTowards(this.turtle, 16, 3, vec3, (float) (Math.PI / 10));
                 if (vec32 == null) {
-                    vec32 = RandomPos.getPosTowards(this.turtle, 8, 7, vec3);
+                    vec32 = DefaultRandomPos.getPosTowards(this.turtle, 8, 7, vec3, (float) (Math.PI / 2));
                 }
 
                 if (vec32 != null && !bl && !this.turtle.level.getBlockState(new BlockPos(vec32)).is(Blocks.WATER)) {
-                    vec32 = RandomPos.getPosTowards(this.turtle, 16, 5, vec3);
+                    vec32 = DefaultRandomPos.getPosTowards(this.turtle, 16, 5, vec3, (float) (Math.PI / 2));
                 }
 
                 if (vec32 == null) {
@@ -474,10 +480,11 @@ public class Turtle extends Animal {
     }
 
     static class TurtleGoToWaterGoal extends MoveToBlockGoal {
+        private static final int GIVE_UP_TICKS = 1200;
         private final Turtle turtle;
 
-        private TurtleGoToWaterGoal(Turtle turtle, double speedModifier) {
-            super(turtle, turtle.isBaby() ? 2.0 : speedModifier, 24);
+        TurtleGoToWaterGoal(Turtle turtle, double d) {
+            super(turtle, turtle.isBaby() ? 2.0 : d, 24);
             this.turtle = turtle;
             this.verticalSearchStart = -1;
         }
@@ -519,8 +526,8 @@ public class Turtle extends Animal {
     static class TurtleLayEggGoal extends MoveToBlockGoal {
         private final Turtle turtle;
 
-        TurtleLayEggGoal(Turtle turtle, double speedModifier) {
-            super(turtle, speedModifier, 16);
+        TurtleLayEggGoal(Turtle turtle, double d) {
+            super(turtle, d, 16);
             this.turtle = turtle;
         }
 
@@ -606,11 +613,11 @@ public class Turtle extends Animal {
                 double d = this.wantedX - this.turtle.getX();
                 double e = this.wantedY - this.turtle.getY();
                 double f = this.wantedZ - this.turtle.getZ();
-                double g = Mth.sqrt(d * d + e * e + f * f);
+                double g = Math.sqrt(d * d + e * e + f * f);
                 e /= g;
                 float h = (float)(Mth.atan2(f, d) * 180.0F / (float)Math.PI) - 90.0F;
-                this.turtle.yRot = this.rotlerp(this.turtle.yRot, h, 90.0F);
-                this.turtle.yBodyRot = this.turtle.yRot;
+                this.turtle.setYRot(this.rotlerp(this.turtle.getYRot(), h, 90.0F));
+                this.turtle.yBodyRot = this.turtle.getYRot();
                 float i = (float)(this.speedModifier * this.turtle.getAttributeValue(Attributes.MOVEMENT_SPEED));
                 this.turtle.setSpeed(Mth.lerp(0.125F, this.turtle.getSpeed(), i));
                 this.turtle.setDeltaMovement(this.turtle.getDeltaMovement().add(0.0, this.turtle.getSpeed() * e * 0.1, 0.0));
@@ -621,8 +628,8 @@ public class Turtle extends Animal {
     }
 
     static class TurtlePanicGoal extends PanicGoal {
-        TurtlePanicGoal(Turtle turtle, double speedModifier) {
-            super(turtle, speedModifier);
+        TurtlePanicGoal(Turtle turtle, double d) {
+            super(turtle, d);
         }
 
         /**
@@ -660,29 +667,26 @@ public class Turtle extends Animal {
         }
 
         @Override
-        protected PathFinder createPathFinder(int maxVisitedNodes) {
-            this.nodeEvaluator = new TurtleNodeEvaluator();
-            return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
+        protected PathFinder createPathFinder(int i) {
+            this.nodeEvaluator = new AmphibiousNodeEvaluator(true);
+            this.nodeEvaluator.setCanOpenDoors(false);
+            this.nodeEvaluator.setCanPassDoors(false);
+            return new PathFinder(this.nodeEvaluator, i);
         }
 
         @Override
         public boolean isStableDestination(BlockPos pos) {
-            if (this.mob instanceof Turtle) {
-                Turtle turtle = (Turtle)this.mob;
-                if (turtle.isTravelling()) {
-                    return this.level.getBlockState(pos).is(Blocks.WATER);
-                }
-            }
-
-            return !this.level.getBlockState(pos.below()).isAir();
+            return this.mob instanceof Turtle turtle && turtle.isTravelling()
+                ? this.level.getBlockState(pos).is(Blocks.WATER)
+                : !this.level.getBlockState(pos.below()).isAir();
         }
     }
 
     static class TurtleRandomStrollGoal extends RandomStrollGoal {
         private final Turtle turtle;
 
-        private TurtleRandomStrollGoal(Turtle turtle, double speedModifier, int interval) {
-            super(turtle, speedModifier, interval);
+        TurtleRandomStrollGoal(Turtle turtle, double d, int i) {
+            super(turtle, d, i);
             this.turtle = turtle;
         }
 
@@ -695,81 +699,14 @@ public class Turtle extends Animal {
         }
     }
 
-    static class TurtleTemptGoal extends Goal {
-        private static final TargetingConditions TEMPT_TARGETING = new TargetingConditions().range(10.0).allowSameTeam().allowInvulnerable();
-        private final Turtle turtle;
-        private final double speedModifier;
-        private Player player;
-        private int calmDown;
-        private final Set<Item> items;
-
-        TurtleTemptGoal(Turtle turtle, double speedModifier, Item items) {
-            this.turtle = turtle;
-            this.speedModifier = speedModifier;
-            this.items = Sets.newHashSet(items);
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
-        }
-
-        /**
-         * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.
-         */
-        @Override
-        public boolean canUse() {
-            if (this.calmDown > 0) {
-                this.calmDown--;
-                return false;
-            } else {
-                this.player = this.turtle.level.getNearestPlayer(TEMPT_TARGETING, this.turtle);
-                return this.player == null
-                    ? false
-                    : this.shouldFollowItem(this.player.getMainHandItem()) || this.shouldFollowItem(this.player.getOffhandItem());
-            }
-        }
-
-        private boolean shouldFollowItem(ItemStack stack) {
-            return this.items.contains(stack.getItem());
-        }
-
-        /**
-         * Returns whether an in-progress EntityAIBase should continue executing
-         */
-        @Override
-        public boolean canContinueToUse() {
-            return this.canUse();
-        }
-
-        /**
-         * Reset the task's internal state. Called when this task is interrupted by another one
-         */
-        @Override
-        public void stop() {
-            this.player = null;
-            this.turtle.getNavigation().stop();
-            this.calmDown = 100;
-        }
-
-        /**
-         * Keep ticking a continuous task that has already been started
-         */
-        @Override
-        public void tick() {
-            this.turtle.getLookControl().setLookAt(this.player, this.turtle.getMaxHeadYRot() + 20, this.turtle.getMaxHeadXRot());
-            if (this.turtle.distanceToSqr(this.player) < 6.25) {
-                this.turtle.getNavigation().stop();
-            } else {
-                this.turtle.getNavigation().moveTo(this.player, this.speedModifier);
-            }
-        }
-    }
-
     static class TurtleTravelGoal extends Goal {
         private final Turtle turtle;
         private final double speedModifier;
         private boolean stuck;
 
-        TurtleTravelGoal(Turtle turtle, double speedModifier) {
+        TurtleTravelGoal(Turtle turtle, double d) {
             this.turtle = turtle;
-            this.speedModifier = speedModifier;
+            this.speedModifier = d;
         }
 
         /**
@@ -808,16 +745,16 @@ public class Turtle extends Animal {
         public void tick() {
             if (this.turtle.getNavigation().isDone()) {
                 Vec3 vec3 = Vec3.atBottomCenterOf(this.turtle.getTravelPos());
-                Vec3 vec32 = RandomPos.getPosTowards(this.turtle, 16, 3, vec3, (float) (Math.PI / 10));
+                Vec3 vec32 = DefaultRandomPos.getPosTowards(this.turtle, 16, 3, vec3, (float) (Math.PI / 10));
                 if (vec32 == null) {
-                    vec32 = RandomPos.getPosTowards(this.turtle, 8, 7, vec3);
+                    vec32 = DefaultRandomPos.getPosTowards(this.turtle, 8, 7, vec3, (float) (Math.PI / 2));
                 }
 
                 if (vec32 != null) {
                     int i = Mth.floor(vec32.x);
                     int j = Mth.floor(vec32.z);
                     int k = 34;
-                    if (!this.turtle.level.hasChunksAt(i - 34, 0, j - 34, i + 34, 0, j + 34)) {
+                    if (!this.turtle.level.hasChunksAt(i - 34, j - 34, i + 34, j + 34)) {
                         vec32 = null;
                     }
                 }

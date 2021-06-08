@@ -1,55 +1,60 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.ChatVisiblity;
 
 public class ServerboundClientInformationPacket implements Packet<ServerGamePacketListener> {
-    private String language;
-    private int viewDistance;
-    private ChatVisiblity chatVisibility;
-    private boolean chatColors;
-    private int modelCustomisation;
-    private HumanoidArm mainHand;
+    public static final int MAX_LANGUAGE_LENGTH = 16;
+    private final String language;
+    private final int viewDistance;
+    private final ChatVisiblity chatVisibility;
+    private final boolean chatColors;
+    private final int modelCustomisation;
+    private final HumanoidArm mainHand;
+    private final boolean textFilteringEnabled;
 
-    public ServerboundClientInformationPacket() {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public ServerboundClientInformationPacket(String string, int i, ChatVisiblity chatVisiblity, boolean bl, int j, HumanoidArm humanoidArm) {
-        this.language = string;
-        this.viewDistance = i;
+    public ServerboundClientInformationPacket(
+        String language,
+        int viewDistance,
+        ChatVisiblity chatVisiblity,
+        boolean chatColors,
+        int modelCustomisation,
+        HumanoidArm mainHand,
+        boolean textFilteringEnabled
+    ) {
+        this.language = language;
+        this.viewDistance = viewDistance;
         this.chatVisibility = chatVisiblity;
-        this.chatColors = bl;
-        this.modelCustomisation = j;
-        this.mainHand = humanoidArm;
+        this.chatColors = chatColors;
+        this.modelCustomisation = modelCustomisation;
+        this.mainHand = mainHand;
+        this.textFilteringEnabled = textFilteringEnabled;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.language = friendlyByteBuf.readUtf(16);
-        this.viewDistance = friendlyByteBuf.readByte();
-        this.chatVisibility = friendlyByteBuf.readEnum(ChatVisiblity.class);
-        this.chatColors = friendlyByteBuf.readBoolean();
-        this.modelCustomisation = friendlyByteBuf.readUnsignedByte();
-        this.mainHand = friendlyByteBuf.readEnum(HumanoidArm.class);
+    public ServerboundClientInformationPacket(FriendlyByteBuf buffer) {
+        this.language = buffer.readUtf(16);
+        this.viewDistance = buffer.readByte();
+        this.chatVisibility = buffer.readEnum(ChatVisiblity.class);
+        this.chatColors = buffer.readBoolean();
+        this.modelCustomisation = buffer.readUnsignedByte();
+        this.mainHand = buffer.readEnum(HumanoidArm.class);
+        this.textFilteringEnabled = buffer.readBoolean();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeUtf(this.language);
         buffer.writeByte(this.viewDistance);
         buffer.writeEnum(this.chatVisibility);
         buffer.writeBoolean(this.chatColors);
         buffer.writeByte(this.modelCustomisation);
         buffer.writeEnum(this.mainHand);
+        buffer.writeBoolean(this.textFilteringEnabled);
     }
 
     /**
@@ -57,6 +62,14 @@ public class ServerboundClientInformationPacket implements Packet<ServerGamePack
      */
     public void handle(ServerGamePacketListener handler) {
         handler.handleClientInformation(this);
+    }
+
+    public String getLanguage() {
+        return this.language;
+    }
+
+    public int getViewDistance() {
+        return this.viewDistance;
     }
 
     public ChatVisiblity getChatVisibility() {
@@ -73,6 +86,10 @@ public class ServerboundClientInformationPacket implements Packet<ServerGamePack
 
     public HumanoidArm getMainHand() {
         return this.mainHand;
+    }
+
+    public boolean isTextFilteringEnabled() {
+        return this.textFilteringEnabled;
     }
 }
 

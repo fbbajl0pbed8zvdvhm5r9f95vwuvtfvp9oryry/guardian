@@ -3,7 +3,6 @@ package net.minecraft.world.level;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import java.io.IOException;
-import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
@@ -11,14 +10,13 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -34,7 +32,8 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.boss.EnderDragonPart;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -44,15 +43,16 @@ import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.entity.TickableBlockEntity;
+import net.minecraft.world.level.block.entity.TickingBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.ChunkSource;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.world.level.entity.LevelEntityGetter;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
@@ -72,11 +72,17 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public static final ResourceKey<Level> OVERWORLD = ResourceKey.create(Registry.DIMENSION_REGISTRY, new ResourceLocation("overworld"));
     public static final ResourceKey<Level> NETHER = ResourceKey.create(Registry.DIMENSION_REGISTRY, new ResourceLocation("the_nether"));
     public static final ResourceKey<Level> END = ResourceKey.create(Registry.DIMENSION_REGISTRY, new ResourceLocation("the_end"));
+    public static final int MAX_LEVEL_SIZE = 30000000;
+    public static final int LONG_PARTICLE_CLIP_RANGE = 512;
+    public static final int SHORT_PARTICLE_CLIP_RANGE = 32;
     private static final Direction[] DIRECTIONS = Direction.values();
-    public final List<BlockEntity> blockEntityList = Lists.newArrayList();
-    public final List<BlockEntity> tickableBlockEntities = Lists.newArrayList();
-    protected final List<BlockEntity> pendingBlockEntities = Lists.newArrayList();
-    protected final List<BlockEntity> blockEntitiesToUnload = Lists.newArrayList();
+    public static final int MAX_BRIGHTNESS = 15;
+    public static final int TICKS_PER_DAY = 24000;
+    public static final int MAX_ENTITY_SPAWN_Y = 20000000;
+    public static final int MIN_ENTITY_SPAWN_Y = -20000000;
+    protected final List<TickingBlockEntity> blockEntityTickers = Lists.newArrayList();
+    private final List<TickingBlockEntity> pendingBlockEntityTickers = Lists.newArrayList();
+    private boolean tickingBlockEntities;
     private final Thread thread;
     private final boolean isDebug;
     private int skyDarken;
@@ -94,7 +100,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     protected final WritableLevelData levelData;
     private final Supplier<ProfilerFiller> profiler;
     public final boolean isClientSide;
-    protected boolean updatingBlockEntities;
     private final WorldBorder worldBorder;
     private final BiomeManager biomeManager;
     private final ResourceKey<Level> dimension;
@@ -140,6 +145,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     @Nullable
+    @Override
     public MinecraftServer getServer() {
         return null;
     }
@@ -147,8 +153,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     /**
      * Check if the given BlockPos has valid coordinates
      */
-    public static boolean isInWorldBounds(BlockPos pos) {
-        return !isOutsideBuildHeight(pos) && isInWorldBoundsHorizontal(pos);
+    public boolean isInWorldBounds(BlockPos blockPos) {
+        return !this.isOutsideBuildHeight(blockPos) && isInWorldBoundsHorizontal(blockPos);
     }
 
     public static boolean isInSpawnableBounds(BlockPos pos) {
@@ -163,22 +169,15 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return y < -20000000 || y >= 20000000;
     }
 
-    public static boolean isOutsideBuildHeight(BlockPos blockPos) {
-        return isOutsideBuildHeight(blockPos.getY());
-    }
-
-    public static boolean isOutsideBuildHeight(int i) {
-        return i < 0 || i >= 256;
-    }
-
     public LevelChunk getChunkAt(BlockPos pos) {
-        return this.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
+        return this.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
     }
 
     public LevelChunk getChunk(int chunkX, int chunkZ) {
         return (LevelChunk)this.getChunk(chunkX, chunkZ, ChunkStatus.FULL);
     }
 
+    @Nullable
     @Override
     public ChunkAccess getChunk(int x, int z, ChunkStatus requiredStatus, boolean nonnull) {
         ChunkAccess chunkAccess = this.getChunkSource().getChunk(x, z, requiredStatus, nonnull);
@@ -207,7 +206,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     @Override
     public boolean setBlock(BlockPos pos, BlockState state, int flags, int recursionLeft) {
-        if (isOutsideBuildHeight(pos)) {
+        if (this.isOutsideBuildHeight(pos)) {
             return false;
         }
 
@@ -289,11 +288,19 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         }
 
         if (dropBlock) {
-            BlockEntity blockEntity = blockState.getBlock().isEntityBlock() ? this.getBlockEntity(pos) : null;
+            BlockEntity blockEntity = blockState.hasBlockEntity() ? this.getBlockEntity(pos) : null;
             Block.dropResources(blockState, this, pos, blockEntity, entity, ItemStack.EMPTY);
         }
 
-        return this.setBlock(pos, fluidState.createLegacyBlock(), 3, recursionLeft);
+        boolean bl = this.setBlock(pos, fluidState.createLegacyBlock(), 3, recursionLeft);
+        if (bl) {
+            this.gameEvent(entity, GameEvent.BLOCK_DESTROY, pos);
+        }
+
+        return bl;
+    }
+
+    public void addDestroyBlockEffect(BlockPos pos, BlockState state) {
     }
 
     /**
@@ -362,7 +369,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
                         return "ID #" + Registry.BLOCK.getKey(block);
                     }
                 });
-                CrashReportCategory.populateBlockDetails(crashReportCategory, pos, blockState);
+                CrashReportCategory.populateBlockDetails(crashReportCategory, this, pos, blockState);
                 throw new ReportedException(crashReport);
             }
         }
@@ -372,10 +379,10 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public int getHeight(Heightmap.Types heightmapType, int x, int z) {
         int j;
         if (x >= -30000000 && z >= -30000000 && x < 30000000 && z < 30000000) {
-            if (this.hasChunk(x >> 4, z >> 4)) {
-                j = this.getChunk(x >> 4, z >> 4).getHeight(heightmapType, x & 15, z & 15) + 1;
+            if (this.hasChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z))) {
+                j = this.getChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z)).getHeight(heightmapType, x & 15, z & 15) + 1;
             } else {
-                j = 0;
+                j = this.getMinBuildHeight();
             }
         } else {
             j = this.getSeaLevel() + 1;
@@ -391,17 +398,17 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     @Override
     public BlockState getBlockState(BlockPos pos) {
-        if (isOutsideBuildHeight(pos)) {
+        if (this.isOutsideBuildHeight(pos)) {
             return Blocks.VOID_AIR.defaultBlockState();
         }
 
-        LevelChunk levelChunk = this.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
+        LevelChunk levelChunk = this.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
         return levelChunk.getBlockState(pos);
     }
 
     @Override
     public FluidState getFluidState(BlockPos pos) {
-        if (isOutsideBuildHeight(pos)) {
+        if (this.isOutsideBuildHeight(pos)) {
             return Fluids.EMPTY.defaultFluidState();
         }
 
@@ -439,7 +446,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public void addParticle(ParticleOptions particleData, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
     }
 
-    @Environment(EnvType.CLIENT)
     public void addParticle(ParticleOptions particleData, boolean forceAlwaysRender, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
     }
 
@@ -459,105 +465,35 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return f * (float) (Math.PI * 2);
     }
 
-    public boolean addBlockEntity(BlockEntity blockEntity) {
-        if (this.updatingBlockEntities) {
-            LOGGER.error("Adding block entity while ticking: {} @ {}", () -> Registry.BLOCK_ENTITY_TYPE.getKey(blockEntity.getType()), blockEntity::getBlockPos);
-        }
-
-        boolean bl = this.blockEntityList.add(blockEntity);
-        if (bl && blockEntity instanceof TickableBlockEntity) {
-            this.tickableBlockEntities.add(blockEntity);
-        }
-
-        if (this.isClientSide) {
-            BlockPos blockPos = blockEntity.getBlockPos();
-            BlockState blockState = this.getBlockState(blockPos);
-            this.sendBlockUpdated(blockPos, blockState, blockState, 2);
-        }
-
-        return bl;
+    public void addBlockEntityTicker(TickingBlockEntity ticker) {
+        (this.tickingBlockEntities ? this.pendingBlockEntityTickers : this.blockEntityTickers).add(ticker);
     }
 
-    public void addAllPendingBlockEntities(Collection<BlockEntity> collection) {
-        if (this.updatingBlockEntities) {
-            this.pendingBlockEntities.addAll(collection);
-        } else {
-            for (BlockEntity blockEntity : collection) {
-                this.addBlockEntity(blockEntity);
-            }
-        }
-    }
-
-    public void tickBlockEntities() {
+    protected void tickBlockEntities() {
         ProfilerFiller profilerFiller = this.getProfiler();
         profilerFiller.push("blockEntities");
-        if (!this.blockEntitiesToUnload.isEmpty()) {
-            this.tickableBlockEntities.removeAll(this.blockEntitiesToUnload);
-            this.blockEntityList.removeAll(this.blockEntitiesToUnload);
-            this.blockEntitiesToUnload.clear();
+        this.tickingBlockEntities = true;
+        if (!this.pendingBlockEntityTickers.isEmpty()) {
+            this.blockEntityTickers.addAll(this.pendingBlockEntityTickers);
+            this.pendingBlockEntityTickers.clear();
         }
 
-        this.updatingBlockEntities = true;
-        Iterator<BlockEntity> iterator = this.tickableBlockEntities.iterator();
+        Iterator<TickingBlockEntity> iterator = this.blockEntityTickers.iterator();
 
         while (iterator.hasNext()) {
-            BlockEntity blockEntity = iterator.next();
-            if (!blockEntity.isRemoved() && blockEntity.hasLevel()) {
-                BlockPos blockPos = blockEntity.getBlockPos();
-                if (this.getChunkSource().isTickingChunk(blockPos) && this.getWorldBorder().isWithinBounds(blockPos)) {
-                    try {
-                        profilerFiller.push(() -> String.valueOf(BlockEntityType.getKey(blockEntity.getType())));
-                        if (blockEntity.getType().isValid(this.getBlockState(blockPos).getBlock())) {
-                            ((TickableBlockEntity)blockEntity).tick();
-                        } else {
-                            blockEntity.logInvalidState();
-                        }
-
-                        profilerFiller.pop();
-                    } catch (Throwable throwable) {
-                        CrashReport crashReport = CrashReport.forThrowable(throwable, "Ticking block entity");
-                        CrashReportCategory crashReportCategory = crashReport.addCategory("Block entity being ticked");
-                        blockEntity.fillCrashReportCategory(crashReportCategory);
-                        throw new ReportedException(crashReport);
-                    }
-                }
-            }
-
-            if (blockEntity.isRemoved()) {
+            TickingBlockEntity tickingBlockEntity = iterator.next();
+            if (tickingBlockEntity.isRemoved()) {
                 iterator.remove();
-                this.blockEntityList.remove(blockEntity);
-                if (this.hasChunkAt(blockEntity.getBlockPos())) {
-                    this.getChunkAt(blockEntity.getBlockPos()).removeBlockEntity(blockEntity.getBlockPos());
-                }
+            } else {
+                tickingBlockEntity.tick();
             }
         }
 
-        this.updatingBlockEntities = false;
-        profilerFiller.popPush("pendingBlockEntities");
-        if (!this.pendingBlockEntities.isEmpty()) {
-            for (int i = 0; i < this.pendingBlockEntities.size(); i++) {
-                BlockEntity blockEntity2 = this.pendingBlockEntities.get(i);
-                if (!blockEntity2.isRemoved()) {
-                    if (!this.blockEntityList.contains(blockEntity2)) {
-                        this.addBlockEntity(blockEntity2);
-                    }
-
-                    if (this.hasChunkAt(blockEntity2.getBlockPos())) {
-                        LevelChunk levelChunk = this.getChunkAt(blockEntity2.getBlockPos());
-                        BlockState blockState = levelChunk.getBlockState(blockEntity2.getBlockPos());
-                        levelChunk.setBlockEntity(blockEntity2.getBlockPos(), blockEntity2);
-                        this.sendBlockUpdated(blockEntity2.getBlockPos(), blockState, blockState, 3);
-                    }
-                }
-            }
-
-            this.pendingBlockEntities.clear();
-        }
-
+        this.tickingBlockEntities = false;
         profilerFiller.pop();
     }
 
-    public void guardEntityTick(Consumer<Entity> consumerEntity, Entity entity) {
+    public <T extends Entity> void guardEntityTick(Consumer<T> consumerEntity, T entity) {
         try {
             consumerEntity.accept(entity);
         } catch (Throwable throwable) {
@@ -596,99 +532,45 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     /**
      * Returns the name of the current chunk provider, by calling chunkprovider.makeString()
      */
-    public String gatherChunkSourceStats() {
-        return this.getChunkSource().gatherStats();
-    }
+    public abstract String gatherChunkSourceStats();
 
     @Nullable
     @Override
     public BlockEntity getBlockEntity(BlockPos pos) {
-        if (isOutsideBuildHeight(pos)) {
+        if (this.isOutsideBuildHeight(pos)) {
             return null;
+        } else {
+            return !this.isClientSide && Thread.currentThread() != this.thread
+                ? null
+                : this.getChunkAt(pos).getBlockEntity(pos, LevelChunk.EntityCreationType.IMMEDIATE);
         }
-
-        if (!this.isClientSide && Thread.currentThread() != this.thread) {
-            return null;
-        }
-
-        BlockEntity blockEntity = null;
-        if (this.updatingBlockEntities) {
-            blockEntity = this.getPendingBlockEntityAt(pos);
-        }
-
-        if (blockEntity == null) {
-            blockEntity = this.getChunkAt(pos).getBlockEntity(pos, LevelChunk.EntityCreationType.IMMEDIATE);
-        }
-
-        if (blockEntity == null) {
-            blockEntity = this.getPendingBlockEntityAt(pos);
-        }
-
-        return blockEntity;
     }
 
-    @Nullable
-    private BlockEntity getPendingBlockEntityAt(BlockPos blockPos) {
-        for (int i = 0; i < this.pendingBlockEntities.size(); i++) {
-            BlockEntity blockEntity = this.pendingBlockEntities.get(i);
-            if (!blockEntity.isRemoved() && blockEntity.getBlockPos().equals(blockPos)) {
-                return blockEntity;
-            }
-        }
-
-        return null;
-    }
-
-    public void setBlockEntity(BlockPos blockPos, @Nullable BlockEntity blockEntity) {
-        if (!isOutsideBuildHeight(blockPos)) {
-            if (blockEntity != null && !blockEntity.isRemoved()) {
-                if (this.updatingBlockEntities) {
-                    blockEntity.setLevelAndPosition(this, blockPos);
-                    Iterator<BlockEntity> iterator = this.pendingBlockEntities.iterator();
-
-                    while (iterator.hasNext()) {
-                        BlockEntity blockEntity2 = iterator.next();
-                        if (blockEntity2.getBlockPos().equals(blockPos)) {
-                            blockEntity2.setRemoved();
-                            iterator.remove();
-                        }
-                    }
-
-                    this.pendingBlockEntities.add(blockEntity);
-                } else {
-                    this.getChunkAt(blockPos).setBlockEntity(blockPos, blockEntity);
-                    this.addBlockEntity(blockEntity);
-                }
-            }
+    public void setBlockEntity(BlockEntity blockEntity) {
+        BlockPos blockPos = blockEntity.getBlockPos();
+        if (!this.isOutsideBuildHeight(blockPos)) {
+            this.getChunkAt(blockPos).addAndRegisterBlockEntity(blockEntity);
         }
     }
 
     public void removeBlockEntity(BlockPos pos) {
-        BlockEntity blockEntity = this.getBlockEntity(pos);
-        if (blockEntity != null && this.updatingBlockEntities) {
-            blockEntity.setRemoved();
-            this.pendingBlockEntities.remove(blockEntity);
-        } else {
-            if (blockEntity != null) {
-                this.pendingBlockEntities.remove(blockEntity);
-                this.blockEntityList.remove(blockEntity);
-                this.tickableBlockEntities.remove(blockEntity);
-            }
-
+        if (!this.isOutsideBuildHeight(pos)) {
             this.getChunkAt(pos).removeBlockEntity(pos);
         }
     }
 
     public boolean isLoaded(BlockPos pos) {
-        return isOutsideBuildHeight(pos) ? false : this.getChunkSource().hasChunk(pos.getX() >> 4, pos.getZ() >> 4);
+        return this.isOutsideBuildHeight(pos)
+            ? false
+            : this.getChunkSource().hasChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
     }
 
     public boolean loadedAndEntityCanStandOnFace(BlockPos pos, Entity entity, Direction direction) {
-        if (isOutsideBuildHeight(pos)) {
+        if (this.isOutsideBuildHeight(pos)) {
             return false;
         }
 
-        ChunkAccess chunkAccess = this.getChunk(pos.getX() >> 4, pos.getZ() >> 4, ChunkStatus.FULL, false);
+        ChunkAccess chunkAccess = this.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()), ChunkStatus.FULL, false);
         return chunkAccess == null ? false : chunkAccess.getBlockState(pos).entityCanStandOnFace(this, pos, entity, direction);
     }
 
@@ -740,88 +622,43 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
      * Gets all entities within the specified AABB excluding the one passed into it.
      */
     @Override
-    public List<Entity> getEntities(@Nullable Entity entity, AABB boundingBox, @Nullable Predicate<? super Entity> predicate) {
+    public List<Entity> getEntities(@Nullable Entity entity, AABB boundingBox, Predicate<? super Entity> predicate) {
         this.getProfiler().incrementCounter("getEntities");
         List<Entity> list = Lists.newArrayList();
-        int i = Mth.floor((boundingBox.minX - 2.0) / 16.0);
-        int j = Mth.floor((boundingBox.maxX + 2.0) / 16.0);
-        int k = Mth.floor((boundingBox.minZ - 2.0) / 16.0);
-        int l = Mth.floor((boundingBox.maxZ + 2.0) / 16.0);
-        ChunkSource chunkSource = this.getChunkSource();
+        this.getEntities().get(boundingBox, entity2 -> {
+            if (entity2 != entity && predicate.test(entity2)) {
+                list.add(entity2);
+            }
 
-        for (int m = i; m <= j; m++) {
-            for (int n = k; n <= l; n++) {
-                LevelChunk levelChunk = chunkSource.getChunk(m, n, false);
-                if (levelChunk != null) {
-                    levelChunk.getEntities(entity, boundingBox, list, predicate);
+            if (entity2 instanceof EnderDragon) {
+                for (EnderDragonPart enderDragonPart : ((EnderDragon)entity2).getSubEntities()) {
+                    if (entity2 != entity && predicate.test(enderDragonPart)) {
+                        list.add(enderDragonPart);
+                    }
                 }
             }
-        }
-
-        return list;
-    }
-
-    public <T extends Entity> List<T> getEntities(@Nullable EntityType<T> entityType, AABB aABB, Predicate<? super T> predicate) {
-        this.getProfiler().incrementCounter("getEntities");
-        int i = Mth.floor((aABB.minX - 2.0) / 16.0);
-        int j = Mth.ceil((aABB.maxX + 2.0) / 16.0);
-        int k = Mth.floor((aABB.minZ - 2.0) / 16.0);
-        int l = Mth.ceil((aABB.maxZ + 2.0) / 16.0);
-        List<T> list = Lists.newArrayList();
-
-        for (int m = i; m < j; m++) {
-            for (int n = k; n < l; n++) {
-                LevelChunk levelChunk = this.getChunkSource().getChunk(m, n, false);
-                if (levelChunk != null) {
-                    levelChunk.getEntities(entityType, aABB, list, predicate);
-                }
-            }
-        }
-
+        });
         return list;
     }
 
     @Override
-    public <T extends Entity> List<T> getEntitiesOfClass(Class<? extends T> clazz, AABB area, @Nullable Predicate<? super T> filter) {
+    public <T extends Entity> List<T> getEntities(EntityTypeTest<Entity, T> entityTypeTest, AABB area, Predicate<? super T> predicate) {
         this.getProfiler().incrementCounter("getEntities");
-        int i = Mth.floor((area.minX - 2.0) / 16.0);
-        int j = Mth.ceil((area.maxX + 2.0) / 16.0);
-        int k = Mth.floor((area.minZ - 2.0) / 16.0);
-        int l = Mth.ceil((area.maxZ + 2.0) / 16.0);
         List<T> list = Lists.newArrayList();
-        ChunkSource chunkSource = this.getChunkSource();
+        this.getEntities().get(entityTypeTest, area, entity -> {
+            if (predicate.test(entity)) {
+                list.add(entity);
+            }
 
-        for (int m = i; m < j; m++) {
-            for (int n = k; n < l; n++) {
-                LevelChunk levelChunk = chunkSource.getChunk(m, n, false);
-                if (levelChunk != null) {
-                    levelChunk.getEntitiesOfClass(clazz, area, list, filter);
+            if (entity instanceof EnderDragon) {
+                for (EnderDragonPart enderDragonPart : ((EnderDragon)entity).getSubEntities()) {
+                    T entity2 = entityTypeTest.tryCast(enderDragonPart);
+                    if (entity2 != null && predicate.test(entity2)) {
+                        list.add(entity2);
+                    }
                 }
             }
-        }
-
-        return list;
-    }
-
-    @Override
-    public <T extends Entity> List<T> getLoadedEntitiesOfClass(Class<? extends T> class_, AABB aABB, @Nullable Predicate<? super T> predicate) {
-        this.getProfiler().incrementCounter("getLoadedEntities");
-        int i = Mth.floor((aABB.minX - 2.0) / 16.0);
-        int j = Mth.ceil((aABB.maxX + 2.0) / 16.0);
-        int k = Mth.floor((aABB.minZ - 2.0) / 16.0);
-        int l = Mth.ceil((aABB.maxZ + 2.0) / 16.0);
-        List<T> list = Lists.newArrayList();
-        ChunkSource chunkSource = this.getChunkSource();
-
-        for (int m = i; m < j; m++) {
-            for (int n = k; n < l; n++) {
-                LevelChunk levelChunk = chunkSource.getChunkNow(m, n);
-                if (levelChunk != null) {
-                    levelChunk.getEntitiesOfClass(class_, aABB, list, predicate);
-                }
-            }
-        }
-
+        });
         return list;
     }
 
@@ -831,9 +668,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     @Nullable
     public abstract Entity getEntity(int id);
 
-    public void blockEntityChanged(BlockPos blockPos, BlockEntity blockEntity) {
-        if (this.hasChunkAt(blockPos)) {
-            this.getChunkAt(blockPos).markUnsaved();
+    public void blockEntityChanged(BlockPos pos) {
+        if (this.hasChunkAt(pos)) {
+            this.getChunkAt(pos).markUnsaved();
         }
     }
 
@@ -920,15 +757,14 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return i;
     }
 
-    public long getGameTime() {
-        return this.levelData.getGameTime();
-    }
-
     /**
      * If on MP, sends a quitting packet.
      */
-    @Environment(EnvType.CLIENT)
     public void disconnect() {
+    }
+
+    public long getGameTime() {
+        return this.levelData.getGameTime();
     }
 
     public long getDayTime() {
@@ -969,6 +805,15 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     /**
+     * Sets the strength of the thunder.
+     */
+    public void setThunderLevel(float strength) {
+        float f = Mth.clamp(strength, 0.0F, 1.0F);
+        this.oThunderLevel = f;
+        this.thunderLevel = f;
+    }
+
+    /**
      * Returns rain strength.
      */
     public float getRainLevel(float delta) {
@@ -976,21 +821,12 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     /**
-     * Sets the strength of the thunder.
-     */
-    @Environment(EnvType.CLIENT)
-    public void setThunderLevel(float strength) {
-        this.oThunderLevel = strength;
-        this.thunderLevel = strength;
-    }
-
-    /**
      * Sets the strength of the rain.
      */
-    @Environment(EnvType.CLIENT)
     public void setRainLevel(float strength) {
-        this.oRainLevel = strength;
-        this.rainLevel = strength;
+        float f = Mth.clamp(strength, 0.0F, 1.0F);
+        this.oRainLevel = f;
+        this.rainLevel = f;
     }
 
     /**
@@ -1035,7 +871,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     @Nullable
     public abstract MapItemSavedData getMapData(String mapName);
 
-    public abstract void setMapData(MapItemSavedData mapItemSavedData);
+    public abstract void setMapData(String mapId, MapItemSavedData data);
 
     public abstract int getFreeMapId();
 
@@ -1052,7 +888,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         crashReportCategory.setDetail("Level dimension", () -> this.dimension().location().toString());
 
         try {
-            this.levelData.fillCrashReportCategory(crashReportCategory);
+            this.levelData.fillCrashReportCategory(crashReportCategory, this);
         } catch (Throwable throwable) {
             crashReportCategory.setDetailError("Level Data Unobtainable", throwable);
         }
@@ -1062,7 +898,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     public abstract void destroyBlockProgress(int breakerId, BlockPos pos, int progress);
 
-    @Environment(EnvType.CLIENT)
     public void createFireworks(double x, double y, double z, double motionX, double motionY, double motionZ, @Nullable CompoundTag compound) {
     }
 
@@ -1134,6 +969,11 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return state.test(this.getBlockState(pos));
     }
 
+    @Override
+    public boolean isFluidAtPosition(BlockPos pos, Predicate<FluidState> predicate) {
+        return predicate.test(this.getFluidState(pos));
+    }
+
     public abstract RecipeManager getRecipeManager();
 
     public abstract TagContainer getTagManager();
@@ -1163,6 +1003,28 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     public final boolean isDebug() {
         return this.isDebug;
+    }
+
+    protected abstract LevelEntityGetter<Entity> getEntities();
+
+    protected void postGameEventInRadius(@Nullable Entity entity, GameEvent gameEvent, BlockPos pos, int notificationRadius) {
+        int i = SectionPos.blockToSectionCoord(pos.getX() - notificationRadius);
+        int j = SectionPos.blockToSectionCoord(pos.getZ() - notificationRadius);
+        int k = SectionPos.blockToSectionCoord(pos.getX() + notificationRadius);
+        int l = SectionPos.blockToSectionCoord(pos.getZ() + notificationRadius);
+        int m = SectionPos.blockToSectionCoord(pos.getY() - notificationRadius);
+        int n = SectionPos.blockToSectionCoord(pos.getY() + notificationRadius);
+
+        for (int o = i; o <= k; o++) {
+            for (int p = j; p <= l; p++) {
+                ChunkAccess chunkAccess = this.getChunkSource().getChunkNow(o, p);
+                if (chunkAccess != null) {
+                    for (int q = m; q <= n; q++) {
+                        chunkAccess.getEventDispatcher(q).post(gameEvent, entity, pos);
+                    }
+                }
+            }
+        }
     }
 }
 

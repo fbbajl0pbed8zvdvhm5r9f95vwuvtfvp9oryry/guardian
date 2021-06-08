@@ -6,11 +6,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Bee;
 
 @Environment(EnvType.CLIENT)
 public abstract class BeeSoundInstance extends AbstractTickableSoundInstance {
+    private static final float VOLUME_MIN = 0.0F;
+    private static final float VOLUME_MAX = 1.2F;
+    private static final float PITCH_MIN = 0.0F;
     protected final Bee bee;
     private boolean hasSwitched;
 
@@ -33,12 +35,12 @@ public abstract class BeeSoundInstance extends AbstractTickableSoundInstance {
             this.hasSwitched = true;
         }
 
-        if (!this.bee.removed && !this.hasSwitched) {
+        if (!this.bee.isRemoved() && !this.hasSwitched) {
             this.x = (float)this.bee.getX();
             this.y = (float)this.bee.getY();
             this.z = (float)this.bee.getZ();
-            float f = Mth.sqrt(Entity.getHorizontalDistanceSqr(this.bee.getDeltaMovement()));
-            if (f >= 0.01) {
+            float f = (float)this.bee.getDeltaMovement().horizontalDistance();
+            if (f >= 0.01F) {
                 this.pitch = Mth.lerp(Mth.clamp(f, this.getMinPitch(), this.getMaxPitch()), this.getMinPitch(), this.getMaxPitch());
                 this.volume = Mth.lerp(Mth.clamp(f, 0.0F, 0.5F), 0.0F, 1.2F);
             } else {

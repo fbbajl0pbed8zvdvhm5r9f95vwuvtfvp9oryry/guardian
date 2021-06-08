@@ -8,13 +8,12 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -26,9 +25,16 @@ import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 
 @Environment(EnvType.CLIENT)
 public class CreateFlatWorldScreen extends Screen {
+    private static final int SLOT_TEX_SIZE = 128;
+    private static final int SLOT_BG_SIZE = 18;
+    private static final int SLOT_STAT_HEIGHT = 20;
+    private static final int SLOT_BG_X = 1;
+    private static final int SLOT_BG_Y = 1;
+    private static final int SLOT_FG_X = 2;
+    private static final int SLOT_FG_Y = 2;
     protected final CreateWorldScreen parent;
     private final Consumer<FlatLevelGeneratorSettings> applySettings;
-    private FlatLevelGeneratorSettings generator;
+    FlatLevelGeneratorSettings generator;
     /**
      * The text used to identify the material for a layer
      */
@@ -65,8 +71,8 @@ public class CreateFlatWorldScreen extends Screen {
         this.columnType = new TranslatableComponent("createWorld.customize.flat.tile");
         this.columnHeight = new TranslatableComponent("createWorld.customize.flat.height");
         this.list = new CreateFlatWorldScreen.DetailsList();
-        this.children.add(this.list);
-        this.deleteLayerButton = this.addButton(
+        this.addWidget(this.list);
+        this.deleteLayerButton = this.addRenderableWidget(
             new Button(this.width / 2 - 155, this.height - 52, 150, 20, new TranslatableComponent("createWorld.customize.flat.removeLayer"), button -> {
                 if (this.hasValidSelection()) {
                     List<FlatLayerInfo> list = this.generator.getLayersInfo();
@@ -80,17 +86,19 @@ public class CreateFlatWorldScreen extends Screen {
                 }
             })
         );
-        this.addButton(new Button(this.width / 2 + 5, this.height - 52, 150, 20, new TranslatableComponent("createWorld.customize.presets"), button -> {
-            this.minecraft.setScreen(new PresetFlatWorldScreen(this));
-            this.generator.updateLayers();
-            this.updateButtonValidity();
-        }));
-        this.addButton(new Button(this.width / 2 - 155, this.height - 28, 150, 20, CommonComponents.GUI_DONE, button -> {
+        this.addRenderableWidget(
+            new Button(this.width / 2 + 5, this.height - 52, 150, 20, new TranslatableComponent("createWorld.customize.presets"), button -> {
+                this.minecraft.setScreen(new PresetFlatWorldScreen(this));
+                this.generator.updateLayers();
+                this.updateButtonValidity();
+            })
+        );
+        this.addRenderableWidget(new Button(this.width / 2 - 155, this.height - 28, 150, 20, CommonComponents.GUI_DONE, button -> {
             this.applySettings.accept(this.generator);
             this.minecraft.setScreen(this.parent);
             this.generator.updateLayers();
         }));
-        this.addButton(new Button(this.width / 2 + 5, this.height - 28, 150, 20, CommonComponents.GUI_CANCEL, button -> {
+        this.addRenderableWidget(new Button(this.width / 2 + 5, this.height - 28, 150, 20, CommonComponents.GUI_CANCEL, button -> {
             this.minecraft.setScreen(this.parent);
             this.generator.updateLayers();
         }));
@@ -101,7 +109,7 @@ public class CreateFlatWorldScreen extends Screen {
     /**
      * Would update whether or not the edit and remove buttons are enabled, but is currently disabled and always disables the buttons (which are invisible anyways)
      */
-    private void updateButtonValidity() {
+    void updateButtonValidity() {
         this.deleteLayerButton.active = this.hasValidSelection();
     }
 
@@ -147,16 +155,6 @@ public class CreateFlatWorldScreen extends Screen {
 
         public void setSelected(@Nullable CreateFlatWorldScreen.DetailsList.Entry entry) {
             super.setSelected(entry);
-            if (entry != null) {
-                FlatLayerInfo flatLayerInfo = CreateFlatWorldScreen.this.generator
-                    .getLayersInfo()
-                    .get(CreateFlatWorldScreen.this.generator.getLayersInfo().size() - this.children().indexOf(entry) - 1);
-                Item item = flatLayerInfo.getBlockState().getBlock().asItem();
-                if (item != Items.AIR) {
-                    NarratorChatListener.INSTANCE.sayNow(new TranslatableComponent("narrator.select", item.getName(new ItemStack(item))).getString());
-                }
-            }
-
             CreateFlatWorldScreen.this.updateButtonValidity();
         }
 
@@ -186,9 +184,6 @@ public class CreateFlatWorldScreen extends Screen {
 
         @Environment(EnvType.CLIENT)
         class Entry extends ObjectSelectionList.Entry<CreateFlatWorldScreen.DetailsList.Entry> {
-            private Entry() {
-            }
-
             @Override
             public void render(
                 PoseStack matrixStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTicks
@@ -197,6 +192,23 @@ public class CreateFlatWorldScreen extends Screen {
                     .getLayersInfo()
                     .get(CreateFlatWorldScreen.this.generator.getLayersInfo().size() - index - 1);
                 BlockState blockState = flatLayerInfo.getBlockState();
+                ItemStack itemStack = this.getDisplayItem(blockState);
+                this.blitSlot(matrixStack, left, top, itemStack);
+                CreateFlatWorldScreen.this.font.draw(matrixStack, itemStack.getHoverName(), left + 18 + 5, top + 3, 16777215);
+                Component component;
+                if (index == 0) {
+                    component = new TranslatableComponent("createWorld.customize.flat.layer.top", flatLayerInfo.getHeight());
+                } else if (index == CreateFlatWorldScreen.this.generator.getLayersInfo().size() - 1) {
+                    component = new TranslatableComponent("createWorld.customize.flat.layer.bottom", flatLayerInfo.getHeight());
+                } else {
+                    component = new TranslatableComponent("createWorld.customize.flat.layer", flatLayerInfo.getHeight());
+                }
+
+                CreateFlatWorldScreen.this.font
+                    .draw(matrixStack, component, left + 2 + 213 - CreateFlatWorldScreen.this.font.width(component), top + 3, 16777215);
+            }
+
+            private ItemStack getDisplayItem(BlockState blockState) {
                 Item item = blockState.getBlock().asItem();
                 if (item == Items.AIR) {
                     if (blockState.is(Blocks.WATER)) {
@@ -206,19 +218,16 @@ public class CreateFlatWorldScreen extends Screen {
                     }
                 }
 
-                ItemStack itemStack = new ItemStack(item);
-                this.blitSlot(matrixStack, left, top, itemStack);
-                CreateFlatWorldScreen.this.font.draw(matrixStack, item.getName(itemStack), left + 18 + 5, top + 3, 16777215);
-                String string;
-                if (index == 0) {
-                    string = I18n.get("createWorld.customize.flat.layer.top", flatLayerInfo.getHeight());
-                } else if (index == CreateFlatWorldScreen.this.generator.getLayersInfo().size() - 1) {
-                    string = I18n.get("createWorld.customize.flat.layer.bottom", flatLayerInfo.getHeight());
-                } else {
-                    string = I18n.get("createWorld.customize.flat.layer", flatLayerInfo.getHeight());
-                }
+                return new ItemStack(item);
+            }
 
-                CreateFlatWorldScreen.this.font.draw(matrixStack, string, left + 2 + 213 - CreateFlatWorldScreen.this.font.width(string), top + 3, 16777215);
+            @Override
+            public Component getNarration() {
+                FlatLayerInfo flatLayerInfo = CreateFlatWorldScreen.this.generator
+                    .getLayersInfo()
+                    .get(CreateFlatWorldScreen.this.generator.getLayersInfo().size() - DetailsList.this.children().indexOf(this) - 1);
+                ItemStack itemStack = this.getDisplayItem(flatLayerInfo.getBlockState());
+                return !itemStack.isEmpty() ? new TranslatableComponent("narrator.select", itemStack.getHoverName()) : TextComponent.EMPTY;
             }
 
             @Override
@@ -233,17 +242,14 @@ public class CreateFlatWorldScreen extends Screen {
 
             private void blitSlot(PoseStack poseStack, int i, int j, ItemStack itemStack) {
                 this.blitSlotBg(poseStack, i + 1, j + 1);
-                RenderSystem.enableRescaleNormal();
                 if (!itemStack.isEmpty()) {
                     CreateFlatWorldScreen.this.itemRenderer.renderGuiItem(itemStack, i + 2, j + 2);
                 }
-
-                RenderSystem.disableRescaleNormal();
             }
 
             private void blitSlotBg(PoseStack poseStack, int i, int j) {
-                RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-                DetailsList.this.minecraft.getTextureManager().bind(GuiComponent.STATS_ICON_LOCATION);
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+                RenderSystem.setShaderTexture(0, GuiComponent.STATS_ICON_LOCATION);
                 GuiComponent.blit(poseStack, i, j, CreateFlatWorldScreen.this.getBlitOffset(), 0.0F, 0.0F, 18, 18, 128, 128);
             }
         }

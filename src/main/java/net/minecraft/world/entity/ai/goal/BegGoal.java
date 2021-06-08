@@ -21,7 +21,7 @@ public class BegGoal extends Goal {
         this.wolf = wolf;
         this.level = wolf.level;
         this.lookDistance = f;
-        this.begTargeting = new TargetingConditions().range(f).allowInvulnerable().allowSameTeam().allowNonAttackable();
+        this.begTargeting = TargetingConditions.forNonCombat().range(f);
         this.setFlags(EnumSet.of(Goal.Flag.LOOK));
     }
 
@@ -81,7 +81,7 @@ public class BegGoal extends Goal {
     private boolean playerHoldingInteresting(Player player) {
         for (InteractionHand interactionHand : InteractionHand.values()) {
             ItemStack itemStack = player.getItemInHand(interactionHand);
-            if (this.wolf.isTame() && itemStack.getItem() == Items.BONE) {
+            if (this.wolf.isTame() && itemStack.is(Items.BONE)) {
                 return true;
             }
 

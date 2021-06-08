@@ -3,21 +3,23 @@ package net.minecraft.world.level.storage.loot.functions;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
+import java.util.Set;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.storage.loot.IntLimiter;
+import net.minecraft.world.level.storage.loot.IntRange;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 /**
  * A LootItemFunction that limits the stack's count to fall within a given {@link IntRange}.
  */
 public class LimitCount extends LootItemConditionalFunction {
-    private final IntLimiter limiter;
+    final IntRange limiter;
 
-    private LimitCount(LootItemCondition[] lootItemConditions, IntLimiter intLimiter) {
-        super(lootItemConditions);
-        this.limiter = intLimiter;
+    LimitCount(LootItemCondition[] conditions, IntRange countLimit) {
+        super(conditions);
+        this.limiter = countLimit;
     }
 
     @Override
@@ -25,32 +27,31 @@ public class LimitCount extends LootItemConditionalFunction {
         return LootItemFunctions.LIMIT_COUNT;
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
+    @Override
+    public Set<LootContextParam<?>> getReferencedContextParams() {
+        return this.limiter.getReferencedContextParams();
+    }
+
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
-        int i = this.limiter.applyAsInt(stack.getCount());
+        int i = this.limiter.clamp(context, stack.getCount());
         stack.setCount(i);
         return stack;
     }
 
-    public static LootItemConditionalFunction.Builder<?> limitCount(IntLimiter intLimiter) {
-        return simpleBuilder(lootItemConditions -> new LimitCount(lootItemConditions, intLimiter));
+    public static LootItemConditionalFunction.Builder<?> limitCount(IntRange countLimit) {
+        return simpleBuilder(lootItemConditions -> new LimitCount(lootItemConditions, countLimit));
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<LimitCount> {
-        /**
-         * Serialize the value by putting its data into the JsonObject.
-         */
-        public void serialize(JsonObject json, LimitCount value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            json.add("limit", serializationContext.serialize(value.limiter));
+        public void serialize(JsonObject jsonObject, LimitCount limitCount, JsonSerializationContext jsonSerializationContext) {
+            super.serialize(jsonObject, limitCount, jsonSerializationContext);
+            jsonObject.add("limit", jsonSerializationContext.serialize(limitCount.limiter));
         }
 
         public LimitCount deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {
-            IntLimiter intLimiter = GsonHelper.getAsObject(object, "limit", deserializationContext, IntLimiter.class);
-            return new LimitCount(conditions, intLimiter);
+            IntRange intRange = GsonHelper.getAsObject(object, "limit", deserializationContext, IntRange.class);
+            return new LimitCount(conditions, intRange);
         }
     }
 }

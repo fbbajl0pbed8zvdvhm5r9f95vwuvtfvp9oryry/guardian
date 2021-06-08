@@ -15,14 +15,14 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 
 @Environment(EnvType.CLIENT)
 public abstract class ArrowRenderer<T extends AbstractArrow> extends EntityRenderer<T> {
-    public ArrowRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher);
+    public ArrowRenderer(EntityRendererProvider.Context context) {
+        super(context);
     }
 
     public void render(T entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
         matrixStack.pushPose();
-        matrixStack.mulPose(Vector3f.YP.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.yRot) - 90.0F));
-        matrixStack.mulPose(Vector3f.ZP.rotationDegrees(Mth.lerp(partialTicks, entity.xRotO, entity.xRot)));
+        matrixStack.mulPose(Vector3f.YP.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) - 90.0F));
+        matrixStack.mulPose(Vector3f.ZP.rotationDegrees(Mth.lerp(partialTicks, entity.xRotO, entity.getXRot())));
         int i = 0;
         float f = 0.0F;
         float g = 0.5F;

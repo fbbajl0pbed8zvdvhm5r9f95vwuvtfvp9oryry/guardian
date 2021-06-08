@@ -19,6 +19,7 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class SubtitleOverlay extends GuiComponent implements SoundEventListener {
+    private static final long DISPLAY_TIME = 3000L;
     private final Minecraft minecraft;
     private final List<SubtitleOverlay.Subtitle> subtitles = Lists.newArrayList();
     private boolean isListening;
@@ -37,16 +38,15 @@ public class SubtitleOverlay extends GuiComponent implements SoundEventListener 
         }
 
         if (this.isListening && !this.subtitles.isEmpty()) {
-            RenderSystem.pushMatrix();
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             Vec3 vec3 = new Vec3(this.minecraft.player.getX(), this.minecraft.player.getEyeY(), this.minecraft.player.getZ());
             Vec3 vec32 = new Vec3(0.0, 0.0, -1.0)
-                .xRot(-this.minecraft.player.xRot * (float) (Math.PI / 180.0))
-                .yRot(-this.minecraft.player.yRot * (float) (Math.PI / 180.0));
+                .xRot(-this.minecraft.player.getXRot() * (float) (Math.PI / 180.0))
+                .yRot(-this.minecraft.player.getYRot() * (float) (Math.PI / 180.0));
             Vec3 vec33 = new Vec3(0.0, 1.0, 0.0)
-                .xRot(-this.minecraft.player.xRot * (float) (Math.PI / 180.0))
-                .yRot(-this.minecraft.player.yRot * (float) (Math.PI / 180.0));
+                .xRot(-this.minecraft.player.getXRot() * (float) (Math.PI / 180.0))
+                .yRot(-this.minecraft.player.getYRot() * (float) (Math.PI / 180.0));
             Vec3 vec34 = vec32.cross(vec33);
             int i = 0;
             int j = 0;
@@ -75,15 +75,15 @@ public class SubtitleOverlay extends GuiComponent implements SoundEventListener 
                 int n = m / 2;
                 float f = 1.0F;
                 int o = this.minecraft.font.width(component);
-                int p = Mth.floor(Mth.clampedLerp(255.0, 75.0, (float)(Util.getMillis() - subtitle2.getTime()) / 3000.0F));
+                int p = Mth.floor(Mth.clampedLerp(255.0F, 75.0F, (float)(Util.getMillis() - subtitle2.getTime()) / 3000.0F));
                 int q = p << 16 | p << 8 | p;
-                RenderSystem.pushMatrix();
-                RenderSystem.translatef(
+                poseStack.pushPose();
+                poseStack.translate(
                     this.minecraft.getWindow().getGuiScaledWidth() - l * 1.0F - 2.0F,
                     this.minecraft.getWindow().getGuiScaledHeight() - 30 - i * (m + 1) * 1.0F,
-                    0.0F
+                    0.0
                 );
-                RenderSystem.scalef(1.0F, 1.0F, 1.0F);
+                poseStack.scale(1.0F, 1.0F, 1.0F);
                 fill(poseStack, -l - 1, -n - 1, l + 1, n + 1, this.minecraft.options.getBackgroundColor(0.8F));
                 RenderSystem.enableBlend();
                 if (!bl) {
@@ -95,12 +95,11 @@ public class SubtitleOverlay extends GuiComponent implements SoundEventListener 
                 }
 
                 this.minecraft.font.draw(poseStack, component, -o / 2, -n, q + -16777216);
-                RenderSystem.popMatrix();
+                poseStack.popPose();
                 i++;
             }
 
             RenderSystem.disableBlend();
-            RenderSystem.popMatrix();
         }
     }
 
@@ -122,7 +121,7 @@ public class SubtitleOverlay extends GuiComponent implements SoundEventListener 
     }
 
     @Environment(EnvType.CLIENT)
-    public class Subtitle {
+    public static class Subtitle {
         private final Component text;
         private long time;
         private Vec3 location;

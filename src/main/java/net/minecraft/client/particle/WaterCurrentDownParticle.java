@@ -12,7 +12,7 @@ import net.minecraft.util.Mth;
 public class WaterCurrentDownParticle extends TextureSheetParticle {
     private float angle;
 
-    private WaterCurrentDownParticle(ClientLevel clientLevel, double d, double e, double f) {
+    WaterCurrentDownParticle(ClientLevel clientLevel, double d, double e, double f) {
         super(clientLevel, d, e, f);
         this.lifetime = (int)(Math.random() * 60.0) + 30;
         this.hasPhysics = false;
@@ -55,8 +55,8 @@ public class WaterCurrentDownParticle extends TextureSheetParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public Provider(SpriteSet sprites) {
-            this.sprite = sprites;
+        public Provider(SpriteSet spriteSet) {
+            this.sprite = spriteSet;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {

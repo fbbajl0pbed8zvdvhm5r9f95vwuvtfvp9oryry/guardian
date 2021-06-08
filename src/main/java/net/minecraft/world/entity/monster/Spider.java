@@ -44,6 +44,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class Spider extends Monster {
     private static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(Spider.class, EntityDataSerializers.BYTE);
+    private static final float SPIDER_SPECIAL_EFFECT_CHANCE = 0.1F;
 
     public Spider(EntityType<? extends Spider> entityType, Level level) {
         super(entityType, level);
@@ -173,7 +174,7 @@ public class Spider extends Monster {
         spawnData = super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
         if (level.getRandom().nextInt(100) == 0) {
             Skeleton skeleton = EntityType.SKELETON.create(this.level);
-            skeleton.moveTo(this.getX(), this.getY(), this.getZ(), this.yRot, 0.0F);
+            skeleton.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
             skeleton.finalizeSpawn(level, difficulty, reason, null, null);
             skeleton.startRiding(this);
         }
@@ -251,8 +252,8 @@ public class Spider extends Monster {
     }
 
     static class SpiderTargetGoal<T extends LivingEntity> extends NearestAttackableTargetGoal<T> {
-        public SpiderTargetGoal(Spider spider, Class<T> entityTypeToTarget) {
-            super(spider, entityTypeToTarget, true);
+        public SpiderTargetGoal(Spider spider, Class<T> class_) {
+            super(spider, class_, true);
         }
 
         /**

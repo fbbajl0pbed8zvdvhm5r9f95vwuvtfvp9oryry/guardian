@@ -34,22 +34,18 @@ public class ClientRecipeBook extends RecipeBook {
         Map<RecipeBookCategories, List<RecipeCollection>> map2 = Maps.newHashMap();
         Builder<RecipeCollection> builder = ImmutableList.builder();
         map.forEach(
-            (recipeBookCategories, list) -> {
-                List var10000 = map2.put(
-                    recipeBookCategories, list.stream().map(RecipeCollection::new).peek(builder::add).collect(ImmutableList.toImmutableList())
-                );
-            }
+            (recipeBookCategories, list) -> map2.put(
+                recipeBookCategories, list.stream().map(RecipeCollection::new).peek(builder::add).collect(ImmutableList.toImmutableList())
+            )
         );
         RecipeBookCategories.AGGREGATE_CATEGORIES
             .forEach(
-                (recipeBookCategories, list) -> {
-                    List var10000 = map2.put(
-                        recipeBookCategories,
-                        list.stream()
-                            .flatMap(recipeBookCategoriesx -> map2.getOrDefault(recipeBookCategoriesx, ImmutableList.of()).stream())
-                            .collect(ImmutableList.toImmutableList())
-                    );
-                }
+                (recipeBookCategories, list) -> map2.put(
+                    recipeBookCategories,
+                    list.stream()
+                        .flatMap(recipeBookCategoriesx -> map2.getOrDefault(recipeBookCategoriesx, ImmutableList.of()).stream())
+                        .collect(ImmutableList.toImmutableList())
+                )
             );
         this.collectionsByTab = ImmutableMap.copyOf(map2);
         this.allCollections = builder.build();
@@ -60,7 +56,7 @@ public class ClientRecipeBook extends RecipeBook {
         Table<RecipeBookCategories, String, List<Recipe<?>>> table = HashBasedTable.create();
 
         for (Recipe<?> recipe : iterable) {
-            if (!recipe.isSpecial()) {
+            if (!recipe.isSpecial() && !recipe.isIncomplete()) {
                 RecipeBookCategories recipeBookCategories = getCategory(recipe);
                 String string = recipe.getGroup();
                 if (string.isEmpty()) {

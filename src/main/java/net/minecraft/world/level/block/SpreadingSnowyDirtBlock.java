@@ -30,9 +30,9 @@ public abstract class SpreadingSnowyDirtBlock extends SnowyDirtBlock {
         return i < levelReader.getMaxLightLevel();
     }
 
-    private static boolean canPropagate(BlockState state, LevelReader level, BlockPos pos) {
+    private static boolean canPropagate(BlockState state, LevelReader levelReader, BlockPos pos) {
         BlockPos blockPos = pos.above();
-        return canBeGrass(state, level, pos) && !level.getFluidState(blockPos).is(FluidTags.WATER);
+        return canBeGrass(state, levelReader, pos) && !levelReader.getFluidState(blockPos).is(FluidTags.WATER);
     }
 
     /**

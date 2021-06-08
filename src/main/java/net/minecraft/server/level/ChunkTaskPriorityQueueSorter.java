@@ -23,7 +23,7 @@ import net.minecraft.world.level.ChunkPos;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class ChunkTaskPriorityQueueSorter implements AutoCloseable, ChunkHolder.LevelChangeListener {
+public class ChunkTaskPriorityQueueSorter implements ChunkHolder.LevelChangeListener, AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Map<ProcessorHandle<?>, ChunkTaskPriorityQueue<? extends Function<ProcessorHandle<Unit>, ?>>> queues;
     private final Set<ProcessorHandle<?>> sleeping;
@@ -36,6 +36,10 @@ public class ChunkTaskPriorityQueueSorter implements AutoCloseable, ChunkHolder.
         this.mailbox = new ProcessorMailbox<>(new StrictQueue.FixedPriorityQueue(4), executor, "sorter");
     }
 
+    public static <T> ChunkTaskPriorityQueueSorter.Message<T> message(Function<ProcessorHandle<Unit>, T> function, long l, IntSupplier intSupplier) {
+        return new ChunkTaskPriorityQueueSorter.Message<>(function, l, intSupplier);
+    }
+
     public static ChunkTaskPriorityQueueSorter.Message<Runnable> message(Runnable runnable, long l, IntSupplier intSupplier) {
         return new ChunkTaskPriorityQueueSorter.Message<>(processorHandle -> () -> {
             runnable.run();
@@ -45,6 +49,10 @@ public class ChunkTaskPriorityQueueSorter implements AutoCloseable, ChunkHolder.
 
     public static ChunkTaskPriorityQueueSorter.Message<Runnable> message(ChunkHolder chunkHolder, Runnable runnable) {
         return message(runnable, chunkHolder.getPos().toLong(), chunkHolder::getQueueLevel);
+    }
+
+    public static <T> ChunkTaskPriorityQueueSorter.Message<T> message(ChunkHolder chunkHolder, Function<ProcessorHandle<Unit>, T> function) {
+        return message(function, chunkHolder.getPos().toLong(), chunkHolder::getQueueLevel);
     }
 
     public static ChunkTaskPriorityQueueSorter.Release release(Runnable runnable, long l, boolean bl) {
@@ -167,11 +175,11 @@ public class ChunkTaskPriorityQueueSorter implements AutoCloseable, ChunkHolder.
     }
 
     public static final class Message<T> {
-        private final Function<ProcessorHandle<Unit>, T> task;
-        private final long pos;
-        private final IntSupplier level;
+        final Function<ProcessorHandle<Unit>, T> task;
+        final long pos;
+        final IntSupplier level;
 
-        private Message(Function<ProcessorHandle<Unit>, T> function, long l, IntSupplier intSupplier) {
+        Message(Function<ProcessorHandle<Unit>, T> function, long l, IntSupplier intSupplier) {
             this.task = function;
             this.pos = l;
             this.level = intSupplier;
@@ -179,11 +187,11 @@ public class ChunkTaskPriorityQueueSorter implements AutoCloseable, ChunkHolder.
     }
 
     public static final class Release {
-        private final Runnable task;
-        private final long pos;
-        private final boolean clearQueue;
+        final Runnable task;
+        final long pos;
+        final boolean clearQueue;
 
-        private Release(Runnable runnable, long l, boolean bl) {
+        Release(Runnable runnable, long l, boolean bl) {
             this.task = runnable;
             this.pos = l;
             this.clearQueue = bl;

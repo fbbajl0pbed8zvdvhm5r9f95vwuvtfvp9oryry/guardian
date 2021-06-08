@@ -1,34 +1,27 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
 public class ClientboundForgetLevelChunkPacket implements Packet<ClientGamePacketListener> {
-    private int x;
-    private int z;
-
-    public ClientboundForgetLevelChunkPacket() {
-    }
+    private final int x;
+    private final int z;
 
     public ClientboundForgetLevelChunkPacket(int x, int z) {
         this.x = x;
         this.z = z;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.x = friendlyByteBuf.readInt();
-        this.z = friendlyByteBuf.readInt();
+    public ClientboundForgetLevelChunkPacket(FriendlyByteBuf buffer) {
+        this.x = buffer.readInt();
+        this.z = buffer.readInt();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeInt(this.x);
         buffer.writeInt(this.z);
     }
@@ -40,12 +33,10 @@ public class ClientboundForgetLevelChunkPacket implements Packet<ClientGamePacke
         handler.handleForgetLevelChunk(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public int getX() {
         return this.x;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getZ() {
         return this.z;
     }

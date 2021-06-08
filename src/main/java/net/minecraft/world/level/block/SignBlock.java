@@ -1,14 +1,19 @@
 package net.minecraft.world.level.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -27,12 +32,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+    protected static final float AABB_OFFSET = 4.0F;
     protected static final VoxelShape SHAPE = Block.box(4.0, 0.0, 4.0, 12.0, 16.0, 12.0);
     private final WoodType type;
 
-    protected SignBlock(BlockBehaviour.Properties properties, WoodType type) {
+    protected SignBlock(BlockBehaviour.Properties properties, WoodType woodType) {
         super(properties);
-        this.type = type;
+        this.type = woodType;
     }
 
     /**
@@ -63,31 +69,54 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockGetter blockGetter) {
-        return new SignBlockEntity();
+    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
+        return new SignBlockEntity(blockPos, blockState);
     }
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         ItemStack itemStack = player.getItemInHand(hand);
-        boolean bl = itemStack.getItem() instanceof DyeItem && player.abilities.mayBuild;
+        Item item = itemStack.getItem();
+        boolean bl = item instanceof DyeItem;
+        boolean bl2 = itemStack.is(Items.GLOW_INK_SAC);
+        boolean bl3 = itemStack.is(Items.INK_SAC);
+        boolean bl4 = (bl2 || bl || bl3) && player.getAbilities().mayBuild;
         if (level.isClientSide) {
-            return bl ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
-        }
-
-        BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity instanceof SignBlockEntity) {
-            SignBlockEntity signBlockEntity = (SignBlockEntity)blockEntity;
-            if (bl) {
-                boolean bl2 = signBlockEntity.setColor(((DyeItem)itemStack.getItem()).getDyeColor());
-                if (bl2 && !player.isCreative()) {
-                    itemStack.shrink(1);
-                }
-            }
-
-            return signBlockEntity.executeClickCommands(player) ? InteractionResult.SUCCESS : InteractionResult.PASS;
-        } else {
+            return bl4 ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
+        } else if (!(level.getBlockEntity(pos) instanceof SignBlockEntity signBlockEntity)) {
             return InteractionResult.PASS;
+        } else {
+            boolean bl5 = signBlockEntity.hasGlowingText();
+            if ((!bl2 || !bl5) && (!bl3 || bl5)) {
+                if (bl4) {
+                    boolean bl6;
+                    if (bl2) {
+                        level.playSound(null, pos, SoundEvents.GLOW_INK_SAC_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                        bl6 = signBlockEntity.setHasGlowingText(true);
+                        if (player instanceof ServerPlayer) {
+                            CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer)player, pos, itemStack);
+                        }
+                    } else if (bl3) {
+                        level.playSound(null, pos, SoundEvents.INK_SAC_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                        bl6 = signBlockEntity.setHasGlowingText(false);
+                    } else {
+                        level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                        bl6 = signBlockEntity.setColor(((DyeItem)item).getDyeColor());
+                    }
+
+                    if (bl6) {
+                        if (!player.isCreative()) {
+                            itemStack.shrink(1);
+                        }
+
+                        player.awardStat(Stats.ITEM_USED.get(item));
+                    }
+                }
+
+                return signBlockEntity.executeClickCommands((ServerPlayer)player) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+            } else {
+                return InteractionResult.PASS;
+            }
         }
     }
 
@@ -96,7 +125,6 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
         return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
-    @Environment(EnvType.CLIENT)
     public WoodType type() {
         return this.type;
     }

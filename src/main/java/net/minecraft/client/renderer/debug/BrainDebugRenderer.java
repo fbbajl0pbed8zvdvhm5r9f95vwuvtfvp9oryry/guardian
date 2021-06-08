@@ -30,6 +30,38 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final boolean SHOW_NAME_FOR_ALL = true;
+    private static final boolean SHOW_PROFESSION_FOR_ALL = false;
+    private static final boolean SHOW_BEHAVIORS_FOR_ALL = false;
+    private static final boolean SHOW_ACTIVITIES_FOR_ALL = false;
+    private static final boolean SHOW_INVENTORY_FOR_ALL = false;
+    private static final boolean SHOW_GOSSIPS_FOR_ALL = false;
+    private static final boolean SHOW_PATH_FOR_ALL = false;
+    private static final boolean SHOW_HEALTH_FOR_ALL = false;
+    private static final boolean SHOW_WANTS_GOLEM_FOR_ALL = true;
+    private static final boolean SHOW_NAME_FOR_SELECTED = true;
+    private static final boolean SHOW_PROFESSION_FOR_SELECTED = true;
+    private static final boolean SHOW_BEHAVIORS_FOR_SELECTED = true;
+    private static final boolean SHOW_ACTIVITIES_FOR_SELECTED = true;
+    private static final boolean SHOW_MEMORIES_FOR_SELECTED = true;
+    private static final boolean SHOW_INVENTORY_FOR_SELECTED = true;
+    private static final boolean SHOW_GOSSIPS_FOR_SELECTED = true;
+    private static final boolean SHOW_PATH_FOR_SELECTED = true;
+    private static final boolean SHOW_HEALTH_FOR_SELECTED = true;
+    private static final boolean SHOW_WANTS_GOLEM_FOR_SELECTED = true;
+    private static final boolean SHOW_POI_INFO = true;
+    private static final int MAX_RENDER_DIST_FOR_BRAIN_INFO = 30;
+    private static final int MAX_RENDER_DIST_FOR_POI_INFO = 30;
+    private static final int MAX_TARGETING_DIST = 8;
+    private static final float TEXT_SCALE = 0.02F;
+    private static final int WHITE = -1;
+    private static final int YELLOW = -256;
+    private static final int CYAN = -16711681;
+    private static final int GREEN = -16711936;
+    private static final int GRAY = -3355444;
+    private static final int PINK = -98404;
+    private static final int RED = -65536;
+    private static final int ORANGE = -23296;
     private final Minecraft minecraft;
     private final Map<BlockPos, BrainDebugRenderer.PoiInfo> pois = Maps.newHashMap();
     private final Map<UUID, BrainDebugRenderer.BrainDump> brainDumpsPerEntity = Maps.newHashMap();
@@ -58,7 +90,7 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     public void setFreeTicketCount(BlockPos blockPos, int i) {
         BrainDebugRenderer.PoiInfo poiInfo = this.pois.get(blockPos);
         if (poiInfo == null) {
-            LOGGER.warn("Strange, setFreeTicketCount was called for an unknown POI: " + blockPos);
+            LOGGER.warn("Strange, setFreeTicketCount was called for an unknown POI: {}", blockPos);
         } else {
             poiInfo.freeTicketCount = i;
         }
@@ -68,9 +100,12 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.brainDumpsPerEntity.put(brainDump.uuid, brainDump);
     }
 
+    public void removeBrainDump(int i) {
+        this.brainDumpsPerEntity.values().removeIf(brainDump -> brainDump.id == i);
+    }
+
     @Override
     public void render(PoseStack matrixStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
-        RenderSystem.pushMatrix();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableTexture();
@@ -78,7 +113,6 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.doRender(camX, camY, camZ);
         RenderSystem.enableTexture();
         RenderSystem.disableBlend();
-        RenderSystem.popMatrix();
         if (!this.minecraft.player.isSpectator()) {
             this.updateLastLookedAtUuid();
         }
@@ -87,7 +121,7 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private void clearRemovedEntities() {
         this.brainDumpsPerEntity.entrySet().removeIf(entry -> {
             Entity entity = this.minecraft.level.getEntity(entry.getValue().id);
-            return entity == null || entity.removed;
+            return entity == null || entity.isRemoved();
         });
     }
 
@@ -129,7 +163,7 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         DebugRenderer.renderFilledBox(blockPos, 0.05F, 0.2F, 0.2F, 1.0F, 0.3F);
-        renderTextOverPos("" + list, blockPos, 0, -256);
+        renderTextOverPos(list + "", blockPos, 0, -256);
         renderTextOverPos("Ghost POI", blockPos, 1, -65536);
     }
 
@@ -139,7 +173,7 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         if (set.size() < 4) {
             renderTextOverPoi("Owners: " + set, poiInfo, i, -256);
         } else {
-            renderTextOverPoi("" + set.size() + " ticket holders", poiInfo, i, -256);
+            renderTextOverPoi(set.size() + " ticket holders", poiInfo, i, -256);
         }
 
         i++;
@@ -147,7 +181,7 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         if (set2.size() < 4) {
             renderTextOverPoi("Candidates: " + set2, poiInfo, i, -23296);
         } else {
-            renderTextOverPoi("" + set2.size() + " potential owners", poiInfo, i, -23296);
+            renderTextOverPoi(set2.size() + " potential owners", poiInfo, i, -23296);
         }
 
         renderTextOverPoi("Free tickets: " + poiInfo.freeTicketCount, poiInfo, ++i, -256);
@@ -342,11 +376,11 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             this.wantsGolem = bl;
         }
 
-        private boolean hasPoi(BlockPos blockPos) {
+        boolean hasPoi(BlockPos blockPos) {
             return this.pois.stream().anyMatch(blockPos::equals);
         }
 
-        private boolean hasPotentialPoi(BlockPos blockPos) {
+        boolean hasPotentialPoi(BlockPos blockPos) {
             return this.potentialPois.contains(blockPos);
         }
 

@@ -8,6 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.saveddata.SavedData;
 
 public class CommandStorage {
+    private static final String ID_PREFIX = "command_storage_";
     private final Map<String, CommandStorage.Container> namespaces = Maps.newHashMap();
     private final DimensionDataStorage storage;
 
@@ -15,23 +16,23 @@ public class CommandStorage {
         this.storage = dimensionDataStorage;
     }
 
-    private CommandStorage.Container newStorage(String string, String string2) {
-        CommandStorage.Container container = new CommandStorage.Container(string2);
+    private CommandStorage.Container newStorage(String string) {
+        CommandStorage.Container container = new CommandStorage.Container();
         this.namespaces.put(string, container);
         return container;
     }
 
     public CompoundTag get(ResourceLocation id) {
         String string = id.getNamespace();
-        String string2 = createId(string);
-        CommandStorage.Container container = this.storage.get(() -> this.newStorage(string, string2), string2);
+        CommandStorage.Container container = this.storage.get(compoundTag -> this.newStorage(string).load(compoundTag), createId(string));
         return container != null ? container.get(id.getPath()) : new CompoundTag();
     }
 
     public void set(ResourceLocation id, CompoundTag nbt) {
         String string = id.getNamespace();
-        String string2 = createId(string);
-        this.storage.computeIfAbsent(() -> this.newStorage(string, string2), string2).put(id.getPath(), nbt);
+        this.storage
+            .computeIfAbsent(compoundTag -> this.newStorage(string).load(compoundTag), () -> this.newStorage(string), createId(string))
+            .put(id.getPath(), nbt);
     }
 
     public Stream<ResourceLocation> keys() {
@@ -43,26 +44,19 @@ public class CommandStorage {
     }
 
     static class Container extends SavedData {
+        private static final String TAG_CONTENTS = "contents";
         private final Map<String, CompoundTag> storage = Maps.newHashMap();
 
-        public Container(String string) {
-            super(string);
-        }
-
-        @Override
-        public void load(CompoundTag compoundTag) {
+        CommandStorage.Container load(CompoundTag compoundTag) {
             CompoundTag compoundTag2 = compoundTag.getCompound("contents");
 
             for (String string : compoundTag2.getAllKeys()) {
                 this.storage.put(string, compoundTag2.getCompound(string));
             }
+
+            return this;
         }
 
-        /**
-         * Used to save the {@code SavedData} to a {@code CompoundTag}
-         * 
-         * @param compound the {@code CompoundTag} to save the {@code SavedData} to
-         */
         @Override
         public CompoundTag save(CompoundTag compound) {
             CompoundTag compoundTag = new CompoundTag();

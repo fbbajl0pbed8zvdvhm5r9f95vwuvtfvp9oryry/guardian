@@ -46,9 +46,17 @@ public class ComparatorBlock extends DiodeBlock implements EntityBlock {
     }
 
     private int calculateOutputSignal(Level level, BlockPos pos, BlockState state) {
-        return state.getValue(MODE) == ComparatorMode.SUBTRACT
-            ? Math.max(this.getInputSignal(level, pos, state) - this.getAlternateSignal(level, pos, state), 0)
-            : this.getInputSignal(level, pos, state);
+        int i = this.getInputSignal(level, pos, state);
+        if (i == 0) {
+            return 0;
+        } else {
+            int j = this.getAlternateSignal(level, pos, state);
+            if (j > i) {
+                return 0;
+            } else {
+                return state.getValue(MODE) == ComparatorMode.SUBTRACT ? i - j : i;
+            }
+        }
     }
 
     @Override
@@ -98,7 +106,7 @@ public class ComparatorBlock extends DiodeBlock implements EntityBlock {
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!player.abilities.mayBuild) {
+        if (!player.getAbilities().mayBuild) {
             return InteractionResult.PASS;
         }
 
@@ -127,8 +135,7 @@ public class ComparatorBlock extends DiodeBlock implements EntityBlock {
         int i = this.calculateOutputSignal(level, pos, state);
         BlockEntity blockEntity = level.getBlockEntity(pos);
         int j = 0;
-        if (blockEntity instanceof ComparatorBlockEntity) {
-            ComparatorBlockEntity comparatorBlockEntity = (ComparatorBlockEntity)blockEntity;
+        if (blockEntity instanceof ComparatorBlockEntity comparatorBlockEntity) {
             j = comparatorBlockEntity.getOutputSignal();
             comparatorBlockEntity.setOutputSignal(i);
         }
@@ -163,8 +170,8 @@ public class ComparatorBlock extends DiodeBlock implements EntityBlock {
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockGetter blockGetter) {
-        return new ComparatorBlockEntity();
+    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
+        return new ComparatorBlockEntity(blockPos, blockState);
     }
 
     @Override

@@ -7,7 +7,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
 public class UsedTotemTrigger extends SimpleCriterionTrigger<UsedTotemTrigger.TriggerInstance> {
-    private static final ResourceLocation ID = new ResourceLocation("used_totem");
+    static final ResourceLocation ID = new ResourceLocation("used_totem");
 
     @Override
     public ResourceLocation getId() {
@@ -29,6 +29,10 @@ public class UsedTotemTrigger extends SimpleCriterionTrigger<UsedTotemTrigger.Tr
         public TriggerInstance(EntityPredicate.Composite composite, ItemPredicate itemPredicate) {
             super(UsedTotemTrigger.ID, composite);
             this.item = itemPredicate;
+        }
+
+        public static UsedTotemTrigger.TriggerInstance usedTotem(ItemPredicate itemPredicate) {
+            return new UsedTotemTrigger.TriggerInstance(EntityPredicate.Composite.ANY, itemPredicate);
         }
 
         public static UsedTotemTrigger.TriggerInstance usedTotem(ItemLike item) {

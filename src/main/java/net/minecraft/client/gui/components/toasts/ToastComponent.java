@@ -15,7 +15,8 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class ToastComponent extends GuiComponent {
-    private final Minecraft minecraft;
+    private static final int VISIBLE_TOASTS = 5;
+    final Minecraft minecraft;
     private final ToastComponent.ToastInstance<?>[] visible = new ToastComponent.ToastInstance[5];
     private final Deque<Toast> queued = Queues.newArrayDeque();
 
@@ -32,7 +33,7 @@ public class ToastComponent extends GuiComponent {
                 }
 
                 if (this.visible[i] == null && !this.queued.isEmpty()) {
-                    this.visible[i] = new ToastComponent.ToastInstance(this.queued.removeFirst());
+                    this.visible[i] = new ToastComponent.ToastInstance<>(this.queued.removeFirst());
                 }
             }
         }
@@ -70,12 +71,13 @@ public class ToastComponent extends GuiComponent {
 
     @Environment(EnvType.CLIENT)
     class ToastInstance<T extends Toast> {
+        private static final long ANIMATION_TIME = 600L;
         private final T toast;
         private long animationTime = -1L;
         private long visibleTime = -1L;
         private Toast.Visibility visibility = Toast.Visibility.SHOW;
 
-        private ToastInstance(T toast) {
+        ToastInstance(T toast) {
             this.toast = toast;
         }
 
@@ -100,10 +102,13 @@ public class ToastComponent extends GuiComponent {
                 this.visibleTime = l;
             }
 
-            RenderSystem.pushMatrix();
-            RenderSystem.translatef(i - this.toast.width() * this.getVisibility(l), j * this.toast.height(), 800 + j);
+            PoseStack poseStack2 = RenderSystem.getModelViewStack();
+            poseStack2.pushPose();
+            poseStack2.translate(i - this.toast.width() * this.getVisibility(l), j * this.toast.height(), 800 + j);
+            RenderSystem.applyModelViewMatrix();
             Toast.Visibility visibility = this.toast.render(poseStack, ToastComponent.this, l - this.visibleTime);
-            RenderSystem.popMatrix();
+            poseStack2.popPose();
+            RenderSystem.applyModelViewMatrix();
             if (visibility != this.visibility) {
                 this.animationTime = l - (int)((1.0F - this.getVisibility(l)) * 600.0F);
                 this.visibility = visibility;

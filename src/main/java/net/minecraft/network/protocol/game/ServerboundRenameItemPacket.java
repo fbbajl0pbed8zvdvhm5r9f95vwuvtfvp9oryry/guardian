@@ -1,29 +1,24 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
 public class ServerboundRenameItemPacket implements Packet<ServerGamePacketListener> {
-    private String name;
-
-    public ServerboundRenameItemPacket() {
-    }
+    private final String name;
 
     public ServerboundRenameItemPacket(String name) {
         this.name = name;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.name = friendlyByteBuf.readUtf(32767);
+    public ServerboundRenameItemPacket(FriendlyByteBuf buffer) {
+        this.name = buffer.readUtf();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeUtf(this.name);
     }
 

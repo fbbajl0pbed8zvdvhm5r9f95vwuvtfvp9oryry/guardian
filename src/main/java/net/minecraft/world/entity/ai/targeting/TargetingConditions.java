@@ -2,41 +2,47 @@ package net.minecraft.world.entity.ai.targeting;
 
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 
 public class TargetingConditions {
-    public static final TargetingConditions DEFAULT = new TargetingConditions();
+    public static final TargetingConditions DEFAULT = forCombat();
+    private static final double MIN_VISIBILITY_DISTANCE_FOR_INVISIBLE_TARGET = 2.0;
+    private final boolean isCombat;
     private double range = -1.0;
-    private boolean allowInvulnerable;
-    private boolean allowSameTeam;
-    private boolean allowUnseeable;
-    private boolean allowNonAttackable;
+    private boolean checkLineOfSight = true;
     private boolean testInvisible = true;
     private Predicate<LivingEntity> selector;
+
+    private TargetingConditions(boolean bl) {
+        this.isCombat = bl;
+    }
+
+    public static TargetingConditions forCombat() {
+        return new TargetingConditions(true);
+    }
+
+    public static TargetingConditions forNonCombat() {
+        return new TargetingConditions(false);
+    }
+
+    public TargetingConditions copy() {
+        TargetingConditions targetingConditions = this.isCombat ? forCombat() : forNonCombat();
+        targetingConditions.range = this.range;
+        targetingConditions.checkLineOfSight = this.checkLineOfSight;
+        targetingConditions.testInvisible = this.testInvisible;
+        targetingConditions.selector = this.selector;
+        return targetingConditions;
+    }
 
     public TargetingConditions range(double distance) {
         this.range = distance;
         return this;
     }
 
-    public TargetingConditions allowInvulnerable() {
-        this.allowInvulnerable = true;
-        return this;
-    }
-
-    public TargetingConditions allowSameTeam() {
-        this.allowSameTeam = true;
-        return this;
-    }
-
-    public TargetingConditions allowUnseeable() {
-        this.allowUnseeable = true;
-        return this;
-    }
-
-    public TargetingConditions allowNonAttackable() {
-        this.allowNonAttackable = true;
+    public TargetingConditions ignoreLineOfSight() {
+        this.checkLineOfSight = false;
         return this;
     }
 
@@ -55,15 +61,7 @@ public class TargetingConditions {
             return false;
         }
 
-        if (target.isSpectator()) {
-            return false;
-        }
-
-        if (!target.isAlive()) {
-            return false;
-        }
-
-        if (!this.allowInvulnerable && target.isInvulnerable()) {
+        if (!target.canBeSeenByAnyone()) {
             return false;
         }
 
@@ -71,18 +69,12 @@ public class TargetingConditions {
             return false;
         }
 
-        if (attacker != null) {
-            if (!this.allowNonAttackable) {
-                if (!attacker.canAttack(target)) {
-                    return false;
-                }
-
-                if (!attacker.canAttackType(target.getType())) {
-                    return false;
-                }
+        if (attacker == null) {
+            if (this.isCombat && (!target.canBeSeenAsEnemy() || target.level.getDifficulty() == Difficulty.PEACEFUL)) {
+                return false;
             }
-
-            if (!this.allowSameTeam && attacker.isAlliedTo(target)) {
+        } else {
+            if (this.isCombat && (!attacker.canAttack(target) || !attacker.canAttackType(target.getType()) || attacker.isAlliedTo(target))) {
                 return false;
             }
 
@@ -95,7 +87,7 @@ public class TargetingConditions {
                 }
             }
 
-            if (!this.allowUnseeable && attacker instanceof Mob && !((Mob)attacker).getSensing().canSee(target)) {
+            if (this.checkLineOfSight && attacker instanceof Mob && !((Mob)attacker).getSensing().hasLineOfSight(target)) {
                 return false;
             }
         }

@@ -2,11 +2,11 @@ package net.minecraft.client.gui.spectator;
 
 import com.google.common.base.MoreObjects;
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.spectator.SpectatorGui;
 import net.minecraft.client.gui.spectator.categories.SpectatorPage;
@@ -20,9 +20,10 @@ public class SpectatorMenu {
     private static final SpectatorMenuItem SCROLL_LEFT = new SpectatorMenu.ScrollMenuItem(-1, true);
     private static final SpectatorMenuItem SCROLL_RIGHT_ENABLED = new SpectatorMenu.ScrollMenuItem(1, true);
     private static final SpectatorMenuItem SCROLL_RIGHT_DISABLED = new SpectatorMenu.ScrollMenuItem(1, false);
-    private static final Component CLOSE_MENU_TEXT = new TranslatableComponent("spectatorMenu.close");
-    private static final Component PREVIOUS_PAGE_TEXT = new TranslatableComponent("spectatorMenu.previous_page");
-    private static final Component NEXT_PAGE_TEXT = new TranslatableComponent("spectatorMenu.next_page");
+    private static final int MAX_PER_PAGE = 8;
+    static final Component CLOSE_MENU_TEXT = new TranslatableComponent("spectatorMenu.close");
+    static final Component PREVIOUS_PAGE_TEXT = new TranslatableComponent("spectatorMenu.previous_page");
+    static final Component NEXT_PAGE_TEXT = new TranslatableComponent("spectatorMenu.next_page");
     public static final SpectatorMenuItem EMPTY_SLOT = new SpectatorMenuItem() {
         @Override
         public void selectItem(SpectatorMenu menu) {
@@ -45,7 +46,7 @@ public class SpectatorMenu {
     private final SpectatorMenuListener listener;
     private SpectatorMenuCategory category;
     private int selectedSlot = -1;
-    private int page;
+    int page;
 
     public SpectatorMenu(SpectatorMenuListener spectatorMenuListener) {
         this.category = new RootSpectatorMenuCategory();
@@ -109,14 +110,11 @@ public class SpectatorMenu {
     }
 
     public SpectatorPage getCurrentPage() {
-        return new SpectatorPage(this.category, this.getItems(), this.selectedSlot);
+        return new SpectatorPage(this.getItems(), this.selectedSlot);
     }
 
     @Environment(EnvType.CLIENT)
     static class CloseSpectatorItem implements SpectatorMenuItem {
-        private CloseSpectatorItem() {
-        }
-
         @Override
         public void selectItem(SpectatorMenu menu) {
             menu.exit();
@@ -129,7 +127,7 @@ public class SpectatorMenu {
 
         @Override
         public void renderIcon(PoseStack poseStack, float f, int i) {
-            Minecraft.getInstance().getTextureManager().bind(SpectatorGui.SPECTATOR_LOCATION);
+            RenderSystem.setShaderTexture(0, SpectatorGui.SPECTATOR_LOCATION);
             GuiComponent.blit(poseStack, 0, 0, 128.0F, 0.0F, 16, 16, 256, 256);
         }
 
@@ -161,7 +159,7 @@ public class SpectatorMenu {
 
         @Override
         public void renderIcon(PoseStack poseStack, float f, int i) {
-            Minecraft.getInstance().getTextureManager().bind(SpectatorGui.SPECTATOR_LOCATION);
+            RenderSystem.setShaderTexture(0, SpectatorGui.SPECTATOR_LOCATION);
             if (this.direction < 0) {
                 GuiComponent.blit(poseStack, 0, 0, 144.0F, 0.0F, 16, 16, 256, 256);
             } else {

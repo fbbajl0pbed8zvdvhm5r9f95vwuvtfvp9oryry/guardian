@@ -1,7 +1,5 @@
 package net.minecraft.advancements;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -16,18 +14,17 @@ public enum FrameType {
     private final ChatFormatting chatColor;
     private final Component displayName;
 
-    FrameType(String name, int texture, ChatFormatting chatColor) {
-        this.name = name;
-        this.texture = texture;
-        this.chatColor = chatColor;
-        this.displayName = new TranslatableComponent("advancements.toast." + name);
+    FrameType(String string, int i, ChatFormatting chatFormatting) {
+        this.name = string;
+        this.texture = i;
+        this.chatColor = chatFormatting;
+        this.displayName = new TranslatableComponent("advancements.toast." + string);
     }
 
     public String getName() {
         return this.name;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getTexture() {
         return this.texture;
     }
@@ -46,7 +43,6 @@ public enum FrameType {
         return this.chatColor;
     }
 
-    @Environment(EnvType.CLIENT)
     public Component getDisplayName() {
         return this.displayName;
     }

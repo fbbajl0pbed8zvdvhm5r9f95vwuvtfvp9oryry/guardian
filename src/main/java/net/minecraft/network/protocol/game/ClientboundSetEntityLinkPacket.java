@@ -1,22 +1,16 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.entity.Entity;
 
 public class ClientboundSetEntityLinkPacket implements Packet<ClientGamePacketListener> {
-    private int sourceId;
+    private final int sourceId;
     /**
      * The entity that is holding the leash, or -1 to clear the holder.
      */
-    private int destId;
-
-    public ClientboundSetEntityLinkPacket() {
-    }
+    private final int destId;
 
     /**
      * @param destination The entity to link to or {@code null} to break any existing link.
@@ -26,17 +20,16 @@ public class ClientboundSetEntityLinkPacket implements Packet<ClientGamePacketLi
         this.destId = destination != null ? destination.getId() : 0;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.sourceId = friendlyByteBuf.readInt();
-        this.destId = friendlyByteBuf.readInt();
+    public ClientboundSetEntityLinkPacket(FriendlyByteBuf buffer) {
+        this.sourceId = buffer.readInt();
+        this.destId = buffer.readInt();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeInt(this.sourceId);
         buffer.writeInt(this.destId);
     }
@@ -48,12 +41,10 @@ public class ClientboundSetEntityLinkPacket implements Packet<ClientGamePacketLi
         handler.handleEntityLinkPacket(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public int getSourceId() {
         return this.sourceId;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getDestId() {
         return this.destId;
     }

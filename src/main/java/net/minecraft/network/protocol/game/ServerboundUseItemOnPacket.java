@@ -1,37 +1,29 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
 
 public class ServerboundUseItemOnPacket implements Packet<ServerGamePacketListener> {
-    private BlockHitResult blockHit;
-    private InteractionHand hand;
+    private final BlockHitResult blockHit;
+    private final InteractionHand hand;
 
-    public ServerboundUseItemOnPacket() {
-    }
-
-    @Environment(EnvType.CLIENT)
     public ServerboundUseItemOnPacket(InteractionHand hand, BlockHitResult blockHit) {
         this.hand = hand;
         this.blockHit = blockHit;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.hand = friendlyByteBuf.readEnum(InteractionHand.class);
-        this.blockHit = friendlyByteBuf.readBlockHitResult();
+    public ServerboundUseItemOnPacket(FriendlyByteBuf buffer) {
+        this.hand = buffer.readEnum(InteractionHand.class);
+        this.blockHit = buffer.readBlockHitResult();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeEnum(this.hand);
         buffer.writeBlockHitResult(this.blockHit);
     }

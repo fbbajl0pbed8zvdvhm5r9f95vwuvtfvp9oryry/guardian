@@ -22,6 +22,8 @@ import org.apache.commons.lang3.ArrayUtils;
  * A LootPoolEntryContainer that expands into a single LootPoolEntry.
  */
 public abstract class LootPoolSingletonContainer extends LootPoolEntryContainer {
+    public static final int DEFAULT_WEIGHT = 1;
+    public static final int DEFAULT_QUALITY = 0;
     /**
      * The weight of the entry.
      */
@@ -34,7 +36,7 @@ public abstract class LootPoolSingletonContainer extends LootPoolEntryContainer 
      * Functions that are ran on the entry.
      */
     protected final LootItemFunction[] functions;
-    private final BiFunction<ItemStack, LootContext, ItemStack> compositeFunction;
+    final BiFunction<ItemStack, LootContext, ItemStack> compositeFunction;
     private final LootPoolEntry entry = new LootPoolSingletonContainer.EntryBase() {
         @Override
         public void createItemStack(Consumer<ItemStack> stackConsumer, LootContext lootContext) {
@@ -67,11 +69,6 @@ public abstract class LootPoolSingletonContainer extends LootPoolEntryContainer 
      */
     protected abstract void createItemStack(Consumer<ItemStack> stackConsumer, LootContext lootContext);
 
-    /**
-     * Expand this loot pool entry container by calling {@code entryConsumer} with any applicable entries
-     * 
-     * @return whether this loot pool entry container successfully expanded or not
-     */
     @Override
     public boolean expand(LootContext lootContext, Consumer<LootPoolEntry> entryConsumer) {
         if (this.canRun(lootContext)) {
@@ -133,10 +130,7 @@ public abstract class LootPoolSingletonContainer extends LootPoolEntryContainer 
         }
     }
 
-    public abstract class EntryBase implements LootPoolEntry {
-        protected EntryBase() {
-        }
-
+    protected abstract class EntryBase implements LootPoolEntry {
         /**
          * Gets the effective weight based on the loot entry's weight and quality multiplied by looter's luck.
          */
@@ -147,7 +141,7 @@ public abstract class LootPoolSingletonContainer extends LootPoolEntryContainer 
     }
 
     @FunctionalInterface
-    public interface EntryConstructor {
+    protected interface EntryConstructor {
         LootPoolSingletonContainer build(int i, int j, LootItemCondition[] lootItemConditions, LootItemFunction[] lootItemFunctions);
     }
 

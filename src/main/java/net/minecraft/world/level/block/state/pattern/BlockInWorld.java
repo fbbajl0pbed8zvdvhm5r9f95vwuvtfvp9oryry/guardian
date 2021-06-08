@@ -15,15 +15,15 @@ public class BlockInWorld {
     private BlockEntity entity;
     private boolean cachedEntity;
 
-    public BlockInWorld(LevelReader level, BlockPos pos, boolean loadChunks) {
-        this.level = level;
-        this.pos = pos.immutable();
-        this.loadChunks = loadChunks;
+    public BlockInWorld(LevelReader levelReader, BlockPos blockPos, boolean bl) {
+        this.level = levelReader;
+        this.pos = blockPos.immutable();
+        this.loadChunks = bl;
     }
 
     /**
-     * Gets the block state as currently held, or (if it has not gotten it from the level) loads it from the level.
-     * This will only look up the state from the world if {@link #loadChunks} is true or the block position is loaded.
+     * Gets the block state as currently held, or (if it has not gotten it from the world) loads it from the world.
+     * This will only look up the state from the world if {@link #forceLoad} is true or the block position is loaded.
      */
     public BlockState getState() {
         if (this.state == null && (this.loadChunks || this.level.hasChunkAt(this.pos))) {
@@ -34,7 +34,7 @@ public class BlockInWorld {
     }
 
     /**
-     * Gets the BlockEntity as currently held, or (if it has not gotten it from the level) loads it from the level.
+     * Gets the tile entity as currently held, or (if it has not gotten it from the world) loads it from the world.
      */
     @Nullable
     public BlockEntity getEntity() {

@@ -33,20 +33,20 @@ public class ChorusPlantBlock extends PipeBlock {
         return this.getStateForPlacement(context.getLevel(), context.getClickedPos());
     }
 
-    public BlockState getStateForPlacement(BlockGetter level, BlockPos pos) {
-        Block block = level.getBlockState(pos.below()).getBlock();
-        Block block2 = level.getBlockState(pos.above()).getBlock();
-        Block block3 = level.getBlockState(pos.north()).getBlock();
-        Block block4 = level.getBlockState(pos.east()).getBlock();
-        Block block5 = level.getBlockState(pos.south()).getBlock();
-        Block block6 = level.getBlockState(pos.west()).getBlock();
+    public BlockState getStateForPlacement(BlockGetter blockReader, BlockPos pos) {
+        BlockState blockState = blockReader.getBlockState(pos.below());
+        BlockState blockState2 = blockReader.getBlockState(pos.above());
+        BlockState blockState3 = blockReader.getBlockState(pos.north());
+        BlockState blockState4 = blockReader.getBlockState(pos.east());
+        BlockState blockState5 = blockReader.getBlockState(pos.south());
+        BlockState blockState6 = blockReader.getBlockState(pos.west());
         return this.defaultBlockState()
-            .setValue(DOWN, block == this || block == Blocks.CHORUS_FLOWER || block == Blocks.END_STONE)
-            .setValue(UP, block2 == this || block2 == Blocks.CHORUS_FLOWER)
-            .setValue(NORTH, block3 == this || block3 == Blocks.CHORUS_FLOWER)
-            .setValue(EAST, block4 == this || block4 == Blocks.CHORUS_FLOWER)
-            .setValue(SOUTH, block5 == this || block5 == Blocks.CHORUS_FLOWER)
-            .setValue(WEST, block6 == this || block6 == Blocks.CHORUS_FLOWER);
+            .setValue(DOWN, blockState.is(this) || blockState.is(Blocks.CHORUS_FLOWER) || blockState.is(Blocks.END_STONE))
+            .setValue(UP, blockState2.is(this) || blockState2.is(Blocks.CHORUS_FLOWER))
+            .setValue(NORTH, blockState3.is(this) || blockState3.is(Blocks.CHORUS_FLOWER))
+            .setValue(EAST, blockState4.is(this) || blockState4.is(Blocks.CHORUS_FLOWER))
+            .setValue(SOUTH, blockState5.is(this) || blockState5.is(Blocks.CHORUS_FLOWER))
+            .setValue(WEST, blockState6.is(this) || blockState6.is(Blocks.CHORUS_FLOWER));
     }
 
     /**
@@ -60,7 +60,7 @@ public class ChorusPlantBlock extends PipeBlock {
             level.getBlockTicks().scheduleTick(currentPos, this, 1);
             return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
         } else {
-            boolean bl = facingState.getBlock() == this || facingState.is(Blocks.CHORUS_FLOWER) || facing == Direction.DOWN && facingState.is(Blocks.END_STONE);
+            boolean bl = facingState.is(this) || facingState.is(Blocks.CHORUS_FLOWER) || facing == Direction.DOWN && facingState.is(Blocks.END_STONE);
             return state.setValue(PROPERTY_BY_DIRECTION.get(facing), bl);
         }
     }
@@ -79,21 +79,20 @@ public class ChorusPlantBlock extends PipeBlock {
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BlockPos blockPos = pos.relative(direction);
-            Block block = level.getBlockState(blockPos).getBlock();
-            if (block == this) {
+            BlockState blockState2 = level.getBlockState(blockPos);
+            if (blockState2.is(this)) {
                 if (bl) {
                     return false;
                 }
 
-                Block block2 = level.getBlockState(blockPos.below()).getBlock();
-                if (block2 == this || block2 == Blocks.END_STONE) {
+                BlockState blockState3 = level.getBlockState(blockPos.below());
+                if (blockState3.is(this) || blockState3.is(Blocks.END_STONE)) {
                     return true;
                 }
             }
         }
 
-        Block block3 = blockState.getBlock();
-        return block3 == this || block3 == Blocks.END_STONE;
+        return blockState.is(this) || blockState.is(Blocks.END_STONE);
     }
 
     @Override

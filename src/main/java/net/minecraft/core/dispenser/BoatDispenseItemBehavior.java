@@ -41,7 +41,7 @@ public class BoatDispenseItemBehavior extends DefaultDispenseItemBehavior {
 
         Boat boat = new Boat(level, d, e + g, f);
         boat.setType(this.type);
-        boat.yRot = direction.toYRot();
+        boat.setYRot(direction.toYRot());
         level.addFreshEntity(boat);
         stack.shrink(1);
         return stack;

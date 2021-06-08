@@ -15,6 +15,7 @@ import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Options;
 import net.minecraft.client.resources.language.I18n;
@@ -39,7 +40,8 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class SoundManager extends SimplePreparableReloadListener<SoundManager.Preparations> {
     public static final Sound EMPTY_SOUND = new Sound("meta:missing_sound", 1.0F, 1.0F, 1, Sound.Type.FILE, false, false, 16);
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
+    private static final String SOUNDS_PATH = "sounds.json";
     private static final Gson GSON = new GsonBuilder()
         .registerTypeHierarchyAdapter(Component.class, new Component.Serializer())
         .registerTypeAdapter(SoundEventRegistration.class, new SoundEventRegistrationSerializer())
@@ -80,12 +82,12 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
 
                         profiler.pop();
                     } catch (RuntimeException runtimeException) {
-                        LOGGER.warn("Invalid sounds.json in resourcepack: '{}'", resource.getSourceName(), runtimeException);
+                        LOGGER.warn("Invalid {} in resourcepack: '{}'", "sounds.json", resource.getSourceName(), runtimeException);
                     }
 
                     profiler.pop();
                 }
-            } catch (IOException var46) {
+            } catch (IOException var19) {
             }
 
             profiler.pop();
@@ -97,13 +99,14 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
 
     protected void apply(SoundManager.Preparations object, ResourceManager resourceManager, ProfilerFiller profiler) {
         object.apply(this.registry, this.soundEngine);
-
-        for (ResourceLocation resourceLocation : this.registry.keySet()) {
-            WeighedSoundEvents weighedSoundEvents = this.registry.get(resourceLocation);
-            if (weighedSoundEvents.getSubtitle() instanceof TranslatableComponent) {
-                String string = ((TranslatableComponent)weighedSoundEvents.getSubtitle()).getKey();
-                if (!I18n.exists(string)) {
-                    LOGGER.debug("Missing subtitle {} for event: {}", string, resourceLocation);
+        if (SharedConstants.IS_RUNNING_IN_IDE) {
+            for (ResourceLocation resourceLocation : this.registry.keySet()) {
+                WeighedSoundEvents weighedSoundEvents = this.registry.get(resourceLocation);
+                if (weighedSoundEvents.getSubtitle() instanceof TranslatableComponent) {
+                    String string = ((TranslatableComponent)weighedSoundEvents.getSubtitle()).getKey();
+                    if (!I18n.exists(string) && Registry.SOUND_EVENT.containsKey(resourceLocation)) {
+                        LOGGER.error("Missing subtitle {} for sound event: {}", string, resourceLocation);
+                    }
                 }
             }
         }
@@ -119,7 +122,7 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
         this.soundEngine.reload();
     }
 
-    private static boolean validateSoundResource(Sound sound, ResourceLocation soundLocation, ResourceManager resourceManager) {
+    static boolean validateSoundResource(Sound sound, ResourceLocation soundLocation, ResourceManager resourceManager) {
         ResourceLocation resourceLocation = sound.getPath();
         if (!resourceManager.hasResource(resourceLocation)) {
             LOGGER.warn("File {} does not exist, cannot add it to event {}", resourceLocation, soundLocation);
@@ -213,13 +216,10 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Preparations {
-        private final Map<ResourceLocation, WeighedSoundEvents> registry = Maps.newHashMap();
+    protected static class Preparations {
+        final Map<ResourceLocation, WeighedSoundEvents> registry = Maps.newHashMap();
 
-        protected Preparations() {
-        }
-
-        private void handleRegistration(ResourceLocation soundLocation, SoundEventRegistration soundList, ResourceManager resourceManager) {
+        void handleRegistration(ResourceLocation soundLocation, SoundEventRegistration soundList, ResourceManager resourceManager) {
             WeighedSoundEvents weighedSoundEvents = this.registry.get(soundLocation);
             boolean bl = weighedSoundEvents == null;
             if (bl || soundList.isReplace()) {

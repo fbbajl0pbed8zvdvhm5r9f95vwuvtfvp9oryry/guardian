@@ -1,8 +1,5 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
@@ -10,17 +7,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.JigsawBlockEntity;
 
 public class ServerboundSetJigsawBlockPacket implements Packet<ServerGamePacketListener> {
-    private BlockPos pos;
-    private ResourceLocation name;
-    private ResourceLocation target;
-    private ResourceLocation pool;
-    private String finalState;
-    private JigsawBlockEntity.JointType joint;
+    private final BlockPos pos;
+    private final ResourceLocation name;
+    private final ResourceLocation target;
+    private final ResourceLocation pool;
+    private final String finalState;
+    private final JigsawBlockEntity.JointType joint;
 
-    public ServerboundSetJigsawBlockPacket() {
-    }
-
-    @Environment(EnvType.CLIENT)
     public ServerboundSetJigsawBlockPacket(
         BlockPos pos, ResourceLocation name, ResourceLocation target, ResourceLocation pool, String finalState, JigsawBlockEntity.JointType joint
     ) {
@@ -32,21 +25,20 @@ public class ServerboundSetJigsawBlockPacket implements Packet<ServerGamePacketL
         this.joint = joint;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.pos = friendlyByteBuf.readBlockPos();
-        this.name = friendlyByteBuf.readResourceLocation();
-        this.target = friendlyByteBuf.readResourceLocation();
-        this.pool = friendlyByteBuf.readResourceLocation();
-        this.finalState = friendlyByteBuf.readUtf(32767);
-        this.joint = JigsawBlockEntity.JointType.byName(friendlyByteBuf.readUtf(32767)).orElse(JigsawBlockEntity.JointType.ALIGNED);
+    public ServerboundSetJigsawBlockPacket(FriendlyByteBuf buffer) {
+        this.pos = buffer.readBlockPos();
+        this.name = buffer.readResourceLocation();
+        this.target = buffer.readResourceLocation();
+        this.pool = buffer.readResourceLocation();
+        this.finalState = buffer.readUtf();
+        this.joint = JigsawBlockEntity.JointType.byName(buffer.readUtf()).orElse(JigsawBlockEntity.JointType.ALIGNED);
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeBlockPos(this.pos);
         buffer.writeResourceLocation(this.name);
         buffer.writeResourceLocation(this.target);

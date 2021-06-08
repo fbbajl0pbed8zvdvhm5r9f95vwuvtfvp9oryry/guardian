@@ -3,8 +3,6 @@ package net.minecraft.world.entity.projectile;
 import java.util.Optional;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -21,18 +19,18 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class ProjectileUtil {
-    public static HitResult getHitResult(Entity projectile, Predicate<Entity> filter) {
-        Vec3 vec3 = projectile.getDeltaMovement();
-        Level level = projectile.level;
-        Vec3 vec32 = projectile.position();
+    public static HitResult getHitResult(Entity entity, Predicate<Entity> predicate) {
+        Vec3 vec3 = entity.getDeltaMovement();
+        Level level = entity.level;
+        Vec3 vec32 = entity.position();
         Vec3 vec33 = vec32.add(vec3);
-        HitResult hitResult = level.clip(new ClipContext(vec32, vec33, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, projectile));
+        HitResult hitResult = level.clip(new ClipContext(vec32, vec33, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity));
         if (hitResult.getType() != HitResult.Type.MISS) {
             vec33 = hitResult.getLocation();
         }
 
         HitResult hitResult2 = getEntityHitResult(
-            level, projectile, vec32, vec33, projectile.getBoundingBox().expandTowards(projectile.getDeltaMovement()).inflate(1.0), filter
+            level, entity, vec32, vec33, entity.getBoundingBox().expandTowards(entity.getDeltaMovement()).inflate(1.0), predicate
         );
         if (hitResult2 != null) {
             hitResult = hitResult2;
@@ -45,7 +43,6 @@ public final class ProjectileUtil {
      * Gets the EntityRayTraceResult representing the entity hit
      */
     @Nullable
-    @Environment(EnvType.CLIENT)
     public static EntityHitResult getEntityHitResult(Entity shooter, Vec3 startVec, Vec3 endVec, AABB boundingBox, Predicate<Entity> filter, double distance) {
         Level level = shooter.level;
         double d = distance;
@@ -82,13 +79,21 @@ public final class ProjectileUtil {
         return entity == null ? null : new EntityHitResult(entity, vec3);
     }
 
+    /**
+     * Gets the EntityRayTraceResult representing the entity hit
+     */
     @Nullable
-    public static EntityHitResult getEntityHitResult(Level level, Entity entity, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate) {
+    public static EntityHitResult getEntityHitResult(Level level, Entity projectile, Vec3 startVec, Vec3 endVec, AABB boundingBox, Predicate<Entity> filter) {
+        return getEntityHitResult(level, projectile, startVec, endVec, boundingBox, filter, 0.3F);
+    }
+
+    @Nullable
+    public static EntityHitResult getEntityHitResult(Level level, Entity entity, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate, float f) {
         double d = Double.MAX_VALUE;
         Entity entity2 = null;
 
         for (Entity entity3 : level.getEntities(entity, aABB, predicate)) {
-            AABB aABB2 = entity3.getBoundingBox().inflate(0.3F);
+            AABB aABB2 = entity3.getBoundingBox().inflate(f);
             Optional<Vec3> optional = aABB2.clip(vec3, vec32);
             if (optional.isPresent()) {
                 double e = vec3.distanceToSqr(optional.get());
@@ -102,43 +107,43 @@ public final class ProjectileUtil {
         return entity2 == null ? null : new EntityHitResult(entity2);
     }
 
-    public static final void rotateTowardsMovement(Entity projectile, float rotationSpeed) {
+    public static void rotateTowardsMovement(Entity projectile, float rotationSpeed) {
         Vec3 vec3 = projectile.getDeltaMovement();
         if (vec3.lengthSqr() != 0.0) {
-            float f = Mth.sqrt(Entity.getHorizontalDistanceSqr(vec3));
-            projectile.yRot = (float)(Mth.atan2(vec3.z, vec3.x) * 180.0F / (float)Math.PI) + 90.0F;
-            projectile.xRot = (float)(Mth.atan2(f, vec3.y) * 180.0F / (float)Math.PI) - 90.0F;
+            double d = vec3.horizontalDistance();
+            projectile.setYRot((float)(Mth.atan2(vec3.z, vec3.x) * 180.0F / (float)Math.PI) + 90.0F);
+            projectile.setXRot((float)(Mth.atan2(d, vec3.y) * 180.0F / (float)Math.PI) - 90.0F);
 
-            while (projectile.xRot - projectile.xRotO < -180.0F) {
+            while (projectile.getXRot() - projectile.xRotO < -180.0F) {
                 projectile.xRotO -= 360.0F;
             }
 
-            while (projectile.xRot - projectile.xRotO >= 180.0F) {
+            while (projectile.getXRot() - projectile.xRotO >= 180.0F) {
                 projectile.xRotO += 360.0F;
             }
 
-            while (projectile.yRot - projectile.yRotO < -180.0F) {
+            while (projectile.getYRot() - projectile.yRotO < -180.0F) {
                 projectile.yRotO -= 360.0F;
             }
 
-            while (projectile.yRot - projectile.yRotO >= 180.0F) {
+            while (projectile.getYRot() - projectile.yRotO >= 180.0F) {
                 projectile.yRotO += 360.0F;
             }
 
-            projectile.xRot = Mth.lerp(rotationSpeed, projectile.xRotO, projectile.xRot);
-            projectile.yRot = Mth.lerp(rotationSpeed, projectile.yRotO, projectile.yRot);
+            projectile.setXRot(Mth.lerp(rotationSpeed, projectile.xRotO, projectile.getXRot()));
+            projectile.setYRot(Mth.lerp(rotationSpeed, projectile.yRotO, projectile.getYRot()));
         }
     }
 
-    public static InteractionHand getWeaponHoldingHand(LivingEntity shooter, Item weapon) {
-        return shooter.getMainHandItem().getItem() == weapon ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+    public static InteractionHand getWeaponHoldingHand(LivingEntity living, Item item) {
+        return living.getMainHandItem().is(item) ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
     }
 
-    public static AbstractArrow getMobArrow(LivingEntity shooter, ItemStack arrowStack, float velocity) {
+    public static AbstractArrow getMobArrow(LivingEntity shooter, ItemStack arrowStack, float distanceFactor) {
         ArrowItem arrowItem = (ArrowItem)(arrowStack.getItem() instanceof ArrowItem ? arrowStack.getItem() : Items.ARROW);
         AbstractArrow abstractArrow = arrowItem.createArrow(shooter.level, arrowStack, shooter);
-        abstractArrow.setEnchantmentEffectsFromEntity(shooter, velocity);
-        if (arrowStack.getItem() == Items.TIPPED_ARROW && abstractArrow instanceof Arrow) {
+        abstractArrow.setEnchantmentEffectsFromEntity(shooter, distanceFactor);
+        if (arrowStack.is(Items.TIPPED_ARROW) && abstractArrow instanceof Arrow) {
             ((Arrow)abstractArrow).setEffectsFromItem(arrowStack);
         }
 

@@ -1,24 +1,55 @@
 package net.minecraft.network.protocol.game;
 
+import com.google.common.collect.Lists;
 import io.netty.buffer.Unpooled;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.Map.Entry;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.StringUtil;
+import net.minecraft.world.Container;
+import net.minecraft.world.Nameable;
+import net.minecraft.world.damagesource.EntityDamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.behavior.Behavior;
+import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
+import net.minecraft.world.entity.ai.behavior.EntityTracker;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
+import net.minecraft.world.entity.ai.gossip.GossipType;
+import net.minecraft.world.entity.ai.memory.ExpirableValue;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.animal.Bee;
+import net.minecraft.world.entity.npc.InventoryCarrier;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.pathfinder.Path;
 import org.apache.logging.log4j.LogManager;
@@ -83,7 +114,162 @@ public class DebugPackets {
     public static void sendBeeInfo(Bee bee) {
     }
 
-    public static void sendHiveInfo(BeehiveBlockEntity beehiveBlockEntity) {
+    public static void sendGameEventInfo(Level level, GameEvent gameEvent, BlockPos pos) {
+    }
+
+    public static void sendGameEventListenerInfo(Level level, GameEventListener gameEventListener) {
+    }
+
+    public static void sendHiveInfo(Level level, BlockPos pos, BlockState blockState, BeehiveBlockEntity hiveBlockEntity) {
+    }
+
+    private static void writeBrain(LivingEntity livingEntity, FriendlyByteBuf buffer) {
+        Brain<?> brain = livingEntity.getBrain();
+        long l = livingEntity.level.getGameTime();
+        if (livingEntity instanceof InventoryCarrier) {
+            Container container = ((InventoryCarrier)livingEntity).getInventory();
+            buffer.writeUtf(container.isEmpty() ? "" : container.toString());
+        } else {
+            buffer.writeUtf("");
+        }
+
+        if (brain.hasMemoryValue(MemoryModuleType.PATH)) {
+            buffer.writeBoolean(true);
+            Path path = brain.getMemory(MemoryModuleType.PATH).get();
+            path.writeToStream(buffer);
+        } else {
+            buffer.writeBoolean(false);
+        }
+
+        if (livingEntity instanceof Villager villager) {
+            boolean bl = villager.wantsToSpawnGolem(l);
+            buffer.writeBoolean(bl);
+        } else {
+            buffer.writeBoolean(false);
+        }
+
+        buffer.writeCollection(brain.getActiveActivities(), (friendlyByteBuf, activity) -> friendlyByteBuf.writeUtf(activity.getName()));
+        Set<String> set = brain.getRunningBehaviors().stream().map(Behavior::toString).collect(Collectors.toSet());
+        buffer.writeCollection(set, FriendlyByteBuf::writeUtf);
+        buffer.writeCollection(getMemoryDescriptions(livingEntity, l), (friendlyByteBuf, string) -> {
+            String string2 = StringUtil.truncateStringIfNecessary(string, 255, true);
+            friendlyByteBuf.writeUtf(string2);
+        });
+        if (livingEntity instanceof Villager) {
+            Set<BlockPos> set2 = Stream.of(MemoryModuleType.JOB_SITE, MemoryModuleType.HOME, MemoryModuleType.MEETING_POINT)
+                .map(brain::getMemory)
+                .flatMap(Util::toStream)
+                .map(GlobalPos::pos)
+                .collect(Collectors.toSet());
+            buffer.writeCollection(set2, FriendlyByteBuf::writeBlockPos);
+        } else {
+            buffer.writeVarInt(0);
+        }
+
+        if (livingEntity instanceof Villager) {
+            Set<BlockPos> set3 = Stream.of(MemoryModuleType.POTENTIAL_JOB_SITE)
+                .map(brain::getMemory)
+                .flatMap(Util::toStream)
+                .map(GlobalPos::pos)
+                .collect(Collectors.toSet());
+            buffer.writeCollection(set3, FriendlyByteBuf::writeBlockPos);
+        } else {
+            buffer.writeVarInt(0);
+        }
+
+        if (livingEntity instanceof Villager) {
+            Map<UUID, Object2IntMap<GossipType>> map = ((Villager)livingEntity).getGossips().getGossipEntries();
+            List<String> list = Lists.newArrayList();
+            map.forEach((uUID, object2IntMap) -> {
+                String string = DebugEntityNameGenerator.getEntityName(uUID);
+                object2IntMap.forEach((gossipType, integer) -> list.add(string + ": " + gossipType + ": " + integer));
+            });
+            buffer.writeCollection(list, FriendlyByteBuf::writeUtf);
+        } else {
+            buffer.writeVarInt(0);
+        }
+    }
+
+    private static List<String> getMemoryDescriptions(LivingEntity livingEntity, long l) {
+        Map<MemoryModuleType<?>, Optional<? extends ExpirableValue<?>>> map = livingEntity.getBrain().getMemories();
+        List<String> list = Lists.newArrayList();
+
+        for (Entry<MemoryModuleType<?>, Optional<? extends ExpirableValue<?>>> entry : map.entrySet()) {
+            MemoryModuleType<?> memoryModuleType = entry.getKey();
+            Optional<? extends ExpirableValue<?>> optional = entry.getValue();
+            String string;
+            if (optional.isPresent()) {
+                ExpirableValue<?> expirableValue = (ExpirableValue<?>)optional.get();
+                Object object = expirableValue.getValue();
+                if (memoryModuleType == MemoryModuleType.HEARD_BELL_TIME) {
+                    long m = l - (Long)object;
+                    string = m + " ticks ago";
+                } else if (expirableValue.canExpire()) {
+                    string = getShortDescription((ServerLevel)livingEntity.level, object) + " (ttl: " + expirableValue.getTimeToLive() + ")";
+                } else {
+                    string = getShortDescription((ServerLevel)livingEntity.level, object);
+                }
+            } else {
+                string = "-";
+            }
+
+            list.add(Registry.MEMORY_MODULE_TYPE.getKey(memoryModuleType).getPath() + ": " + string);
+        }
+
+        list.sort(String::compareTo);
+        return list;
+    }
+
+    private static String getShortDescription(ServerLevel serverLevel, @Nullable Object object) {
+        if (object == null) {
+            return "-";
+        }
+
+        if (object instanceof UUID) {
+            return getShortDescription(serverLevel, serverLevel.getEntity((UUID)object));
+        }
+
+        if (object instanceof LivingEntity) {
+            Entity entity = (Entity)object;
+            return DebugEntityNameGenerator.getEntityName(entity);
+        }
+
+        if (object instanceof Nameable) {
+            return ((Nameable)object).getName().getString();
+        }
+
+        if (object instanceof WalkTarget) {
+            return getShortDescription(serverLevel, ((WalkTarget)object).getTarget());
+        }
+
+        if (object instanceof EntityTracker) {
+            return getShortDescription(serverLevel, ((EntityTracker)object).getEntity());
+        }
+
+        if (object instanceof GlobalPos) {
+            return getShortDescription(serverLevel, ((GlobalPos)object).pos());
+        }
+
+        if (object instanceof BlockPosTracker) {
+            return getShortDescription(serverLevel, ((BlockPosTracker)object).currentBlockPosition());
+        }
+
+        if (object instanceof EntityDamageSource) {
+            Entity entity2 = ((EntityDamageSource)object).getEntity();
+            return entity2 == null ? object.toString() : getShortDescription(serverLevel, entity2);
+        }
+
+        if (!(object instanceof Collection)) {
+            return object.toString();
+        }
+
+        List<String> list = Lists.newArrayList();
+
+        for (Object object2 : (Iterable)object) {
+            list.add(getShortDescription(serverLevel, object2));
+        }
+
+        return list.toString();
     }
 
     private static void sendPacketToAllPlayers(ServerLevel serverLevel, FriendlyByteBuf friendlyByteBuf, ResourceLocation resourceLocation) {

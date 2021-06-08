@@ -6,7 +6,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
 public class UsedEnderEyeTrigger extends SimpleCriterionTrigger<UsedEnderEyeTrigger.TriggerInstance> {
-    private static final ResourceLocation ID = new ResourceLocation("used_ender_eye");
+    static final ResourceLocation ID = new ResourceLocation("used_ender_eye");
 
     @Override
     public ResourceLocation getId() {
@@ -16,8 +16,8 @@ public class UsedEnderEyeTrigger extends SimpleCriterionTrigger<UsedEnderEyeTrig
     public UsedEnderEyeTrigger.TriggerInstance createInstance(
         JsonObject json, EntityPredicate.Composite entityPredicate, DeserializationContext conditionsParser
     ) {
-        MinMaxBounds.Floats floats = MinMaxBounds.Floats.fromJson(json.get("distance"));
-        return new UsedEnderEyeTrigger.TriggerInstance(entityPredicate, floats);
+        MinMaxBounds.Doubles doubles = MinMaxBounds.Doubles.fromJson(json.get("distance"));
+        return new UsedEnderEyeTrigger.TriggerInstance(entityPredicate, doubles);
     }
 
     public void trigger(ServerPlayer player, BlockPos pos) {
@@ -28,11 +28,11 @@ public class UsedEnderEyeTrigger extends SimpleCriterionTrigger<UsedEnderEyeTrig
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final MinMaxBounds.Floats level;
+        private final MinMaxBounds.Doubles level;
 
-        public TriggerInstance(EntityPredicate.Composite composite, MinMaxBounds.Floats floats) {
+        public TriggerInstance(EntityPredicate.Composite composite, MinMaxBounds.Doubles doubles) {
             super(UsedEnderEyeTrigger.ID, composite);
-            this.level = floats;
+            this.level = doubles;
         }
 
         public boolean matches(double distanceSq) {

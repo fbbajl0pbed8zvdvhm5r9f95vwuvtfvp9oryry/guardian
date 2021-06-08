@@ -13,16 +13,17 @@ import net.minecraft.world.level.block.Blocks;
 
 @Environment(EnvType.CLIENT)
 public class TntRenderer extends EntityRenderer<PrimedTnt> {
-    public TntRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher);
+    public TntRenderer(EntityRendererProvider.Context context) {
+        super(context);
         this.shadowRadius = 0.5F;
     }
 
     public void render(PrimedTnt entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
         matrixStack.pushPose();
         matrixStack.translate(0.0, 0.5, 0.0);
-        if (entity.getLife() - partialTicks + 1.0F < 10.0F) {
-            float f = 1.0F - (entity.getLife() - partialTicks + 1.0F) / 10.0F;
+        int i = entity.getFuse();
+        if (i - partialTicks + 1.0F < 10.0F) {
+            float f = 1.0F - (i - partialTicks + 1.0F) / 10.0F;
             f = Mth.clamp(f, 0.0F, 1.0F);
             f *= f;
             f *= f;
@@ -33,7 +34,7 @@ public class TntRenderer extends EntityRenderer<PrimedTnt> {
         matrixStack.mulPose(Vector3f.YP.rotationDegrees(-90.0F));
         matrixStack.translate(-0.5, -0.5, 0.5);
         matrixStack.mulPose(Vector3f.YP.rotationDegrees(90.0F));
-        TntMinecartRenderer.renderWhiteSolidBlock(Blocks.TNT.defaultBlockState(), matrixStack, buffer, packedLight, entity.getLife() / 5 % 2 == 0);
+        TntMinecartRenderer.renderWhiteSolidBlock(Blocks.TNT.defaultBlockState(), matrixStack, buffer, packedLight, i / 5 % 2 == 0);
         matrixStack.popPose();
         super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
     }

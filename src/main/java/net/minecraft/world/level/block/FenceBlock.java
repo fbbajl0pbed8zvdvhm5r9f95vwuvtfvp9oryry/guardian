@@ -51,20 +51,20 @@ public class FenceBlock extends CrossCollisionBlock {
 
     public boolean connectsTo(BlockState state, boolean isSideSolid, Direction direction) {
         Block block = state.getBlock();
-        boolean bl = this.isSameFence(block);
+        boolean bl = this.isSameFence(state);
         boolean bl2 = block instanceof FenceGateBlock && FenceGateBlock.connectsToDirection(state, direction);
-        return !isExceptionForConnection(block) && isSideSolid || bl || bl2;
+        return !isExceptionForConnection(state) && isSideSolid || bl || bl2;
     }
 
-    private boolean isSameFence(Block block) {
-        return block.is(BlockTags.FENCES) && block.is(BlockTags.WOODEN_FENCES) == this.defaultBlockState().is(BlockTags.WOODEN_FENCES);
+    private boolean isSameFence(BlockState blockState) {
+        return blockState.is(BlockTags.FENCES) && blockState.is(BlockTags.WOODEN_FENCES) == this.defaultBlockState().is(BlockTags.WOODEN_FENCES);
     }
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide) {
             ItemStack itemStack = player.getItemInHand(hand);
-            return itemStack.getItem() == Items.LEAD ? InteractionResult.SUCCESS : InteractionResult.PASS;
+            return itemStack.is(Items.LEAD) ? InteractionResult.SUCCESS : InteractionResult.PASS;
         } else {
             return LeadItem.bindPlayerMobs(player, level, pos);
         }

@@ -16,7 +16,7 @@ public interface TagType<T extends Tag> {
 
     static TagType<EndTag> createInvalid(final int id) {
         return new TagType<EndTag>() {
-            public EndTag load(DataInput input, int depth, NbtAccounter accounter) throws IOException {
+            public EndTag load(DataInput input, int depth, NbtAccounter accounter) {
                 throw new IllegalArgumentException("Invalid tag id: " + id);
             }
 

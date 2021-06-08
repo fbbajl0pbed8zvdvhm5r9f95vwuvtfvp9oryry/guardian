@@ -5,12 +5,12 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Random;
-import java.util.Set;
+import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.LevelSimulatedRW;
+import net.minecraft.world.level.LevelSimulatedReader;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class StraightTrunkPlacer extends TrunkPlacer {
     public static final Codec<StraightTrunkPlacer> CODEC = RecordCodecBuilder.create(
@@ -28,21 +28,15 @@ public class StraightTrunkPlacer extends TrunkPlacer {
 
     @Override
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        LevelSimulatedRW levelSimulatedRW,
-        Random random,
-        int i,
-        BlockPos blockPos,
-        Set<BlockPos> set,
-        BoundingBox boundingBox,
-        TreeConfiguration treeConfiguration
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, Random random, int freeTreeHeight, BlockPos pos, TreeConfiguration config
     ) {
-        setDirtAt(levelSimulatedRW, blockPos.below());
+        setDirtAt(level, biConsumer, random, pos.below(), config);
 
-        for (int j = 0; j < i; j++) {
-            placeLog(levelSimulatedRW, random, blockPos.above(j), set, boundingBox, treeConfiguration);
+        for (int i = 0; i < freeTreeHeight; i++) {
+            placeLog(level, biConsumer, random, pos.above(i), config);
         }
 
-        return ImmutableList.of(new FoliagePlacer.FoliageAttachment(blockPos.above(i), 0, false));
+        return ImmutableList.of(new FoliagePlacer.FoliageAttachment(pos.above(freeTreeHeight), 0, false));
     }
 }
 

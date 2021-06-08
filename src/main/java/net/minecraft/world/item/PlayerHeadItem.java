@@ -10,13 +10,15 @@ import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import org.apache.commons.lang3.StringUtils;
 
 public class PlayerHeadItem extends StandingAndWallBlockItem {
+    public static final String TAG_SKULL_OWNER = "SkullOwner";
+
     public PlayerHeadItem(Block block, Block block2, Item.Properties properties) {
         super(block, block2, properties);
     }
 
     @Override
     public Component getName(ItemStack stack) {
-        if (stack.getItem() == Items.PLAYER_HEAD && stack.hasTag()) {
+        if (stack.is(Items.PLAYER_HEAD) && stack.hasTag()) {
             String string = null;
             CompoundTag compoundTag = stack.getTag();
             if (compoundTag.contains("SkullOwner", 8)) {
@@ -37,15 +39,13 @@ public class PlayerHeadItem extends StandingAndWallBlockItem {
     }
 
     @Override
-    public boolean verifyTagAfterLoad(CompoundTag compoundTag) {
+    public void verifyTagAfterLoad(CompoundTag compoundTag) {
         super.verifyTagAfterLoad(compoundTag);
         if (compoundTag.contains("SkullOwner", 8) && !StringUtils.isBlank(compoundTag.getString("SkullOwner"))) {
             GameProfile gameProfile = new GameProfile(null, compoundTag.getString("SkullOwner"));
-            gameProfile = SkullBlockEntity.updateGameprofile(gameProfile);
-            compoundTag.put("SkullOwner", NbtUtils.writeGameProfile(new CompoundTag(), gameProfile));
-            return true;
-        } else {
-            return false;
+            SkullBlockEntity.updateGameprofile(
+                gameProfile, gameProfilex -> compoundTag.put("SkullOwner", NbtUtils.writeGameProfile(new CompoundTag(), gameProfilex))
+            );
         }
     }
 }

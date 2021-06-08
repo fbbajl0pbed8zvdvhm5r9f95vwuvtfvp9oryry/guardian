@@ -1,16 +1,14 @@
 package net.minecraft.world.entity.projectile;
 
+import com.google.common.base.MoreObjects;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -31,6 +29,8 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class ShulkerBullet extends Projectile {
+    private static final double SPEED = 0.15;
+    @Nullable
     private Entity finalTarget;
     @Nullable
     private Direction currentMoveDirection;
@@ -46,22 +46,15 @@ public class ShulkerBullet extends Projectile {
         this.noPhysics = true;
     }
 
-    @Environment(EnvType.CLIENT)
-    public ShulkerBullet(Level level, double x, double y, double z, double speedX, double speedY, double speedZ) {
+    public ShulkerBullet(Level level, LivingEntity livingEntity, Entity entity, Direction.Axis axis) {
         this(EntityType.SHULKER_BULLET, level);
-        this.moveTo(x, y, z, this.yRot, this.xRot);
-        this.setDeltaMovement(speedX, speedY, speedZ);
-    }
-
-    public ShulkerBullet(Level level, LivingEntity shooter, Entity finalTarget, Direction.Axis axis) {
-        this(EntityType.SHULKER_BULLET, level);
-        this.setOwner(shooter);
-        BlockPos blockPos = shooter.blockPosition();
+        this.setOwner(livingEntity);
+        BlockPos blockPos = livingEntity.blockPosition();
         double d = blockPos.getX() + 0.5;
         double e = blockPos.getY() + 0.5;
         double f = blockPos.getZ() + 0.5;
-        this.moveTo(d, e, f, this.yRot, this.xRot);
-        this.finalTarget = finalTarget;
+        this.moveTo(d, e, f, this.getYRot(), this.getXRot());
+        this.finalTarget = entity;
         this.currentMoveDirection = Direction.UP;
         this.selectNextMoveDirection(axis);
     }
@@ -109,6 +102,11 @@ public class ShulkerBullet extends Projectile {
 
     @Override
     protected void defineSynchedData() {
+    }
+
+    @Nullable
+    private Direction getMoveDirection() {
+        return this.currentMoveDirection;
     }
 
     private void setMoveDirection(@Nullable Direction direction) {
@@ -174,7 +172,7 @@ public class ShulkerBullet extends Projectile {
         double h = e - this.getX();
         double j = f - this.getY();
         double k = g - this.getZ();
-        double l = Mth.sqrt(h * h + j * j + k * k);
+        double l = Math.sqrt(h * h + j * j + k * k);
         if (l == 0.0) {
             this.targetDeltaX = 0.0;
             this.targetDeltaY = 0.0;
@@ -195,7 +193,7 @@ public class ShulkerBullet extends Projectile {
     @Override
     public void checkDespawn() {
         if (this.level.getDifficulty() == Difficulty.PEACEFUL) {
-            this.remove();
+            this.discard();
         }
     }
 
@@ -213,7 +211,7 @@ public class ShulkerBullet extends Projectile {
                 }
             }
 
-            if (this.finalTarget == null || !this.finalTarget.isAlive() || this.finalTarget instanceof Player && ((Player)this.finalTarget).isSpectator()) {
+            if (this.finalTarget == null || !this.finalTarget.isAlive() || this.finalTarget instanceof Player && this.finalTarget.isSpectator()) {
                 if (!this.isNoGravity()) {
                     this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.04, 0.0));
                 }
@@ -237,7 +235,7 @@ public class ShulkerBullet extends Projectile {
         ProjectileUtil.rotateTowardsMovement(this, 0.5F);
         if (this.level.isClientSide) {
             this.level.addParticle(ParticleTypes.END_ROD, this.getX() - vec32.x, this.getY() - vec32.y + 0.15, this.getZ() - vec32.z, 0.0, 0.0, 0.0);
-        } else if (this.finalTarget != null && !this.finalTarget.removed) {
+        } else if (this.finalTarget != null && !this.finalTarget.isRemoved()) {
             if (this.flightSteps > 0) {
                 this.flightSteps--;
                 if (this.flightSteps == 0) {
@@ -263,8 +261,8 @@ public class ShulkerBullet extends Projectile {
     }
 
     @Override
-    protected boolean canHitEntity(Entity target) {
-        return super.canHitEntity(target) && !target.noPhysics;
+    protected boolean canHitEntity(Entity entity) {
+        return super.canHitEntity(entity) && !entity.noPhysics;
     }
 
     /**
@@ -276,20 +274,19 @@ public class ShulkerBullet extends Projectile {
     }
 
     /**
+     * Checks if the entity is in range to render.
+     */
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distance) {
+        return distance < 16384.0;
+    }
+
+    /**
      * Gets how bright this entity is.
      */
     @Override
     public float getBrightness() {
         return 1.0F;
-    }
-
-    /**
-     * Checks if the entity is in range to render.
-     */
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldRenderAtSqrDistance(double distance) {
-        return distance < 16384.0;
     }
 
     /**
@@ -305,14 +302,14 @@ public class ShulkerBullet extends Projectile {
         if (bl) {
             this.doEnchantDamageEffects(livingEntity, entity);
             if (entity instanceof LivingEntity) {
-                ((LivingEntity)entity).addEffect(new MobEffectInstance(MobEffects.LEVITATION, 200));
+                ((LivingEntity)entity).addEffect(new MobEffectInstance(MobEffects.LEVITATION, 200), MoreObjects.firstNonNull(entity2, this));
             }
         }
     }
 
     @Override
-    protected void onHitBlock(BlockHitResult result) {
-        super.onHitBlock(result);
+    protected void onHitBlock(BlockHitResult blockHitResult) {
+        super.onHitBlock(blockHitResult);
         ((ServerLevel)this.level).sendParticles(ParticleTypes.EXPLOSION, this.getX(), this.getY(), this.getZ(), 2, 0.2, 0.2, 0.2, 0.0);
         this.playSound(SoundEvents.SHULKER_BULLET_HIT, 1.0F, 1.0F);
     }
@@ -323,7 +320,7 @@ public class ShulkerBullet extends Projectile {
     @Override
     protected void onHit(HitResult result) {
         super.onHit(result);
-        this.remove();
+        this.discard();
     }
 
     /**
@@ -342,15 +339,19 @@ public class ShulkerBullet extends Projectile {
         if (!this.level.isClientSide) {
             this.playSound(SoundEvents.SHULKER_BULLET_HURT, 1.0F, 1.0F);
             ((ServerLevel)this.level).sendParticles(ParticleTypes.CRIT, this.getX(), this.getY(), this.getZ(), 15, 0.2, 0.2, 0.2, 0.0);
-            this.remove();
+            this.discard();
         }
 
         return true;
     }
 
     @Override
-    public Packet<?> getAddEntityPacket() {
-        return new ClientboundAddEntityPacket(this);
+    public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
+        super.recreateFromPacket(clientboundAddEntityPacket);
+        double d = clientboundAddEntityPacket.getXa();
+        double e = clientboundAddEntityPacket.getYa();
+        double f = clientboundAddEntityPacket.getZa();
+        this.setDeltaMovement(d, e, f);
     }
 }
 

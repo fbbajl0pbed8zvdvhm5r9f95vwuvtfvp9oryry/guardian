@@ -8,17 +8,18 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicInteger;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.util.Unit;
 import net.minecraft.util.profiling.InactiveProfiler;
 
 public class SimpleReloadInstance<S> implements ReloadInstance {
+    private static final int PREPARATION_PROGRESS_WEIGHT = 2;
+    private static final int EXTRA_RELOAD_PROGRESS_WEIGHT = 2;
+    private static final int LISTENER_PROGRESS_WEIGHT = 1;
     protected final ResourceManager resourceManager;
     protected final CompletableFuture<Unit> allPreparations = new CompletableFuture<>();
     protected final CompletableFuture<List<S>> allDone;
-    private final Set<PreparableReloadListener> preparingListeners;
+    final Set<PreparableReloadListener> preparingListeners;
     private final int listenerCount;
     private int startedReloads;
     private int finishedReloads;
@@ -97,7 +98,7 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
             completableFuture2 = completableFuture4;
         }
 
-        this.allDone = Util.sequence(list2);
+        this.allDone = Util.sequenceFailFast(list2);
     }
 
     @Override
@@ -105,7 +106,6 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
         return this.allDone.thenApply(list -> Unit.INSTANCE);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public float getActualProgress() {
         int i = this.listenerCount - this.preparingListeners.size();
@@ -114,19 +114,11 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
         return f / g;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean isApplying() {
-        return this.allPreparations.isDone();
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean isDone() {
         return this.allDone.isDone();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void checkExceptions() {
         if (this.allDone.isCompletedExceptionally()) {
@@ -134,7 +126,7 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
         }
     }
 
-    public interface StateFactory<S> {
+    protected interface StateFactory<S> {
         CompletableFuture<S> create(
             PreparableReloadListener.PreparationBarrier preparationBarrier,
             ResourceManager resourceManager,

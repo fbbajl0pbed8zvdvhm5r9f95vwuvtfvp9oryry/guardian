@@ -7,7 +7,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -82,7 +82,7 @@ public class Cow extends Animal {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
-        if (itemStack.getItem() == Items.BUCKET && !this.isBaby()) {
+        if (itemStack.is(Items.BUCKET) && !this.isBaby()) {
             player.playSound(SoundEvents.COW_MILK, 1.0F, 1.0F);
             ItemStack itemStack2 = ItemUtils.createFilledResult(itemStack, player, Items.MILK_BUCKET.getDefaultInstance());
             player.setItemInHand(hand, itemStack2);
@@ -92,7 +92,7 @@ public class Cow extends Animal {
         }
     }
 
-    public Cow getBreedOffspring(ServerLevel serverLevel, AgableMob mate) {
+    public Cow getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         return EntityType.COW.create(serverLevel);
     }
 

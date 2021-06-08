@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens.social;
 
 import com.google.common.collect.ImmutableList;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Collection;
 import java.util.Locale;
@@ -19,6 +20,7 @@ import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -36,12 +38,23 @@ public class SocialInteractionsScreen extends Screen {
     private static final Component SEARCH_HINT = new TranslatableComponent("gui.socialInteractions.search_hint")
         .withStyle(ChatFormatting.ITALIC)
         .withStyle(ChatFormatting.GRAY);
-    private static final Component EMPTY_SEARCH = new TranslatableComponent("gui.socialInteractions.search_empty").withStyle(ChatFormatting.GRAY);
+    static final Component EMPTY_SEARCH = new TranslatableComponent("gui.socialInteractions.search_empty").withStyle(ChatFormatting.GRAY);
     private static final Component EMPTY_HIDDEN = new TranslatableComponent("gui.socialInteractions.empty_hidden").withStyle(ChatFormatting.GRAY);
     private static final Component EMPTY_BLOCKED = new TranslatableComponent("gui.socialInteractions.empty_blocked").withStyle(ChatFormatting.GRAY);
     private static final Component BLOCKING_HINT = new TranslatableComponent("gui.socialInteractions.blocking_hint");
-    private SocialInteractionsPlayerList socialInteractionsPlayerList;
-    private EditBox searchBox;
+    private static final String BLOCK_LINK = "https://aka.ms/javablocking";
+    private static final int BG_BORDER_SIZE = 8;
+    private static final int BG_UNITS = 16;
+    private static final int BG_WIDTH = 236;
+    private static final int SEARCH_HEIGHT = 16;
+    private static final int MARGIN_Y = 64;
+    public static final int LIST_START = 88;
+    public static final int SEARCH_START = 78;
+    private static final int IMAGE_WIDTH = 238;
+    private static final int BUTTON_HEIGHT = 20;
+    private static final int ITEM_HEIGHT = 36;
+    SocialInteractionsPlayerList socialInteractionsPlayerList;
+    EditBox searchBox;
     private String lastSearch = "";
     private SocialInteractionsScreen.Page page = SocialInteractionsScreen.Page.ALL;
     private Button allButton;
@@ -77,8 +90,8 @@ public class SocialInteractionsScreen extends Screen {
     }
 
     @Override
-    public String getNarrationMessage() {
-        return super.getNarrationMessage() + ". " + this.serverLabel.getString();
+    public Component getNarrationMessage() {
+        return this.serverLabel != null ? CommonComponents.joinForNarration(super.getNarrationMessage(), this.serverLabel) : super.getNarrationMessage();
     }
 
     @Override
@@ -102,18 +115,22 @@ public class SocialInteractionsScreen extends Screen {
         int l = this.font.width(BLOCKING_HINT) + 40;
         int m = 64 + 16 * this.backgroundUnits();
         int n = (this.width - l) / 2;
-        this.allButton = this.addButton(new Button(j, 45, i, 20, TAB_ALL, button -> this.showPage(SocialInteractionsScreen.Page.ALL)));
-        this.hiddenButton = this.addButton(
+        this.allButton = this.addRenderableWidget(new Button(j, 45, i, 20, TAB_ALL, button -> this.showPage(SocialInteractionsScreen.Page.ALL)));
+        this.hiddenButton = this.addRenderableWidget(
             new Button((j + k - i) / 2 + 1, 45, i, 20, TAB_HIDDEN, button -> this.showPage(SocialInteractionsScreen.Page.HIDDEN))
         );
-        this.blockedButton = this.addButton(new Button(k - i + 1, 45, i, 20, TAB_BLOCKED, button -> this.showPage(SocialInteractionsScreen.Page.BLOCKED)));
-        this.blockingHintButton = this.addButton(new Button(n, m, l, 20, BLOCKING_HINT, button -> this.minecraft.setScreen(new ConfirmLinkScreen(bl -> {
-            if (bl) {
-                Util.getPlatform().openUri("https://aka.ms/javablocking");
-            }
+        this.blockedButton = this.addRenderableWidget(
+            new Button(k - i + 1, 45, i, 20, TAB_BLOCKED, button -> this.showPage(SocialInteractionsScreen.Page.BLOCKED))
+        );
+        this.blockingHintButton = this.addRenderableWidget(
+            new Button(n, m, l, 20, BLOCKING_HINT, button -> this.minecraft.setScreen(new ConfirmLinkScreen(bl -> {
+                if (bl) {
+                    Util.getPlatform().openUri("https://aka.ms/javablocking");
+                }
 
-            this.minecraft.setScreen(this);
-        }, "https://aka.ms/javablocking", true))));
+                this.minecraft.setScreen(this);
+            }, "https://aka.ms/javablocking", true)))
+        );
         String string = this.searchBox != null ? this.searchBox.getValue() : "";
         this.searchBox = new EditBox(this.font, this.marginX() + 28, 78, 196, 16, SEARCH_HINT) {
             @Override
@@ -129,8 +146,8 @@ public class SocialInteractionsScreen extends Screen {
         this.searchBox.setTextColor(16777215);
         this.searchBox.setValue(string);
         this.searchBox.setResponder(this::checkSearchStringUpdate);
-        this.children.add(this.searchBox);
-        this.children.add(this.socialInteractionsPlayerList);
+        this.addWidget(this.searchBox);
+        this.addWidget(this.socialInteractionsPlayerList);
         this.initialized = true;
         this.showPage(this.page);
     }
@@ -140,34 +157,31 @@ public class SocialInteractionsScreen extends Screen {
         this.allButton.setMessage(TAB_ALL);
         this.hiddenButton.setMessage(TAB_HIDDEN);
         this.blockedButton.setMessage(TAB_BLOCKED);
-        Collection<UUID> collection;
-        switch (page) {
-            case ALL:
+
+        Collection collection4 = switch (page) {
+            case ALL -> {
                 this.allButton.setMessage(TAB_ALL_SELECTED);
-                collection = this.minecraft.player.connection.getOnlinePlayerIds();
-                break;
-            case HIDDEN:
+                yield this.minecraft.player.connection.getOnlinePlayerIds();
+            }
+            case HIDDEN -> {
                 this.hiddenButton.setMessage(TAB_HIDDEN_SELECTED);
-                collection = this.minecraft.getPlayerSocialManager().getHiddenPlayers();
-                break;
-            case BLOCKED:
+                yield this.minecraft.getPlayerSocialManager().getHiddenPlayers();
+            }
+            case BLOCKED -> {
                 this.blockedButton.setMessage(TAB_BLOCKED_SELECTED);
                 PlayerSocialManager playerSocialManager = this.minecraft.getPlayerSocialManager();
-                collection = this.minecraft.player.connection.getOnlinePlayerIds().stream().filter(playerSocialManager::isBlocked).collect(Collectors.toSet());
-                break;
-            default:
-                collection = ImmutableList.of();
-        }
-
-        this.page = page;
-        this.socialInteractionsPlayerList.updatePlayerList(collection, this.socialInteractionsPlayerList.getScrollAmount());
+                yield this.minecraft.player.connection.getOnlinePlayerIds().stream().filter(playerSocialManager::isBlocked).collect(Collectors.toSet());
+            }
+            default -> ImmutableList.of();
+        };
+        this.socialInteractionsPlayerList.updatePlayerList(collection4, this.socialInteractionsPlayerList.getScrollAmount());
         if (!this.searchBox.getValue().isEmpty() && this.socialInteractionsPlayerList.isEmpty() && !this.searchBox.isFocused()) {
-            NarratorChatListener.INSTANCE.sayNow(EMPTY_SEARCH.getString());
-        } else if (collection.isEmpty()) {
+            NarratorChatListener.INSTANCE.sayNow(EMPTY_SEARCH);
+        } else if (collection4.isEmpty()) {
             if (page == SocialInteractionsScreen.Page.HIDDEN) {
-                NarratorChatListener.INSTANCE.sayNow(EMPTY_HIDDEN.getString());
+                NarratorChatListener.INSTANCE.sayNow(EMPTY_HIDDEN);
             } else if (page == SocialInteractionsScreen.Page.BLOCKED) {
-                NarratorChatListener.INSTANCE.sayNow(EMPTY_BLOCKED.getString());
+                NarratorChatListener.INSTANCE.sayNow(EMPTY_BLOCKED);
             }
         }
     }
@@ -181,7 +195,7 @@ public class SocialInteractionsScreen extends Screen {
     public void renderBackground(PoseStack matrixStack) {
         int i = this.marginX() + 3;
         super.renderBackground(matrixStack);
-        this.minecraft.getTextureManager().bind(SOCIAL_INTERACTIONS_LOCATION);
+        RenderSystem.setShaderTexture(0, SOCIAL_INTERACTIONS_LOCATION);
         this.blit(matrixStack, i, 64, 1, 1, 236, 8);
         int j = this.backgroundUnits();
 
@@ -205,14 +219,10 @@ public class SocialInteractionsScreen extends Screen {
             this.socialInteractionsPlayerList.render(matrixStack, mouseX, mouseY, partialTicks);
         } else if (!this.searchBox.getValue().isEmpty()) {
             drawCenteredString(matrixStack, this.minecraft.font, EMPTY_SEARCH, this.width / 2, (78 + this.listEnd()) / 2, -1);
-        } else {
-            switch (this.page) {
-                case HIDDEN:
-                    drawCenteredString(matrixStack, this.minecraft.font, EMPTY_HIDDEN, this.width / 2, (78 + this.listEnd()) / 2, -1);
-                    break;
-                case BLOCKED:
-                    drawCenteredString(matrixStack, this.minecraft.font, EMPTY_BLOCKED, this.width / 2, (78 + this.listEnd()) / 2, -1);
-            }
+        } else if (this.page == SocialInteractionsScreen.Page.HIDDEN) {
+            drawCenteredString(matrixStack, this.minecraft.font, EMPTY_HIDDEN, this.width / 2, (78 + this.listEnd()) / 2, -1);
+        } else if (this.page == SocialInteractionsScreen.Page.BLOCKED) {
+            drawCenteredString(matrixStack, this.minecraft.font, EMPTY_BLOCKED, this.width / 2, (78 + this.listEnd()) / 2, -1);
         }
 
         if (!this.searchBox.isFocused() && this.searchBox.getValue().isEmpty()) {

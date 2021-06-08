@@ -42,7 +42,7 @@ public class StatePropertiesPredicate {
         return element.isJsonNull() ? null : element.getAsString();
     }
 
-    private StatePropertiesPredicate(List<StatePropertiesPredicate.PropertyMatcher> list) {
+    StatePropertiesPredicate(List<StatePropertiesPredicate.PropertyMatcher> list) {
         this.properties = ImmutableList.copyOf(list);
     }
 

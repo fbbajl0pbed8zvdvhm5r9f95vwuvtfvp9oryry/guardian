@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -16,11 +16,15 @@ import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.pathfinder.Path;
 
 public class VillagerMakeLove extends Behavior<Villager> {
+    private static final int INTERACT_DIST_SQR = 5;
+    private static final float SPEED_MODIFIER = 0.5F;
     private long birthTimestamp;
 
     public VillagerMakeLove() {
         super(
-            ImmutableMap.of(MemoryModuleType.BREED_TARGET, MemoryStatus.VALUE_PRESENT, MemoryModuleType.VISIBLE_LIVING_ENTITIES, MemoryStatus.VALUE_PRESENT),
+            ImmutableMap.of(
+                MemoryModuleType.BREED_TARGET, MemoryStatus.VALUE_PRESENT, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryStatus.VALUE_PRESENT
+            ),
             350,
             350
         );
@@ -35,9 +39,9 @@ public class VillagerMakeLove extends Behavior<Villager> {
     }
 
     protected void start(ServerLevel level, Villager entity, long gameTime) {
-        AgableMob agableMob = entity.getBrain().getMemory(MemoryModuleType.BREED_TARGET).get();
-        BehaviorUtils.lockGazeAndWalkToEachOther(entity, agableMob, 0.5F);
-        level.broadcastEntityEvent(agableMob, (byte)18);
+        AgeableMob ageableMob = entity.getBrain().getMemory(MemoryModuleType.BREED_TARGET).get();
+        BehaviorUtils.lockGazeAndWalkToEachOther(entity, ageableMob, 0.5F);
+        level.broadcastEntityEvent(ageableMob, (byte)18);
         level.broadcastEntityEvent(entity, (byte)18);
         int i = 275 + entity.getRandom().nextInt(50);
         this.birthTimestamp = gameTime + i;
@@ -80,7 +84,7 @@ public class VillagerMakeLove extends Behavior<Villager> {
 
     private boolean isBreedingPossible(Villager villager) {
         Brain<Villager> brain = villager.getBrain();
-        Optional<AgableMob> optional = brain.getMemory(MemoryModuleType.BREED_TARGET).filter(agableMob -> agableMob.getType() == EntityType.VILLAGER);
+        Optional<AgeableMob> optional = brain.getMemory(MemoryModuleType.BREED_TARGET).filter(ageableMob -> ageableMob.getType() == EntityType.VILLAGER);
         return !optional.isPresent()
             ? false
             : BehaviorUtils.targetIsValid(brain, MemoryModuleType.BREED_TARGET, EntityType.VILLAGER) && villager.canBreed() && optional.get().canBreed();

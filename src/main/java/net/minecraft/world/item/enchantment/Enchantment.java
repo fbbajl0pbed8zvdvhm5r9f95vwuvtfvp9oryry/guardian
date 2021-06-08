@@ -3,8 +3,6 @@ package net.minecraft.world.item.enchantment;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
@@ -43,15 +41,14 @@ public abstract class Enchantment {
      * @param id The internal numeric id of the enchantment.
      */
     @Nullable
-    @Environment(EnvType.CLIENT)
     public static Enchantment byId(int id) {
         return Registry.ENCHANTMENT.byId(id);
     }
 
-    protected Enchantment(Enchantment.Rarity rarity, EnchantmentCategory category, EquipmentSlot[] applicableSlots) {
+    protected Enchantment(Enchantment.Rarity rarity, EnchantmentCategory category, EquipmentSlot[] slots) {
         this.rarity = rarity;
         this.category = category;
-        this.slots = applicableSlots;
+        this.slots = slots;
     }
 
     /**
@@ -118,8 +115,9 @@ public abstract class Enchantment {
      * Calculates the amount of additional damage to deal when attacking with an item with the enchantment.
      * 
      * @param level The level of the enchantment being used.
+     * @param mobType The type of mob being damaged.
      */
-    public float getDamageBonus(int level, MobType type) {
+    public float getDamageBonus(int level, MobType mobType) {
         return 0.0F;
     }
 

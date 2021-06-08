@@ -8,13 +8,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.RegistryReadOps;
+import net.minecraft.resources.RegistryWriteOps;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
-import net.minecraft.world.level.levelgen.feature.structures.EmptyPoolElement;
 import net.minecraft.world.level.levelgen.feature.structures.JigsawJunction;
 import net.minecraft.world.level.levelgen.feature.structures.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
@@ -33,49 +36,49 @@ public class PoolElementStructurePiece extends StructurePiece {
     public PoolElementStructurePiece(
         StructureManager structureManager, StructurePoolElement element, BlockPos position, int groundLevelDelta, Rotation rotation, BoundingBox box
     ) {
-        super(StructurePieceType.JIGSAW, 0);
+        super(StructurePieceType.JIGSAW, 0, box);
         this.structureManager = structureManager;
         this.element = element;
         this.position = position;
         this.groundLevelDelta = groundLevelDelta;
         this.rotation = rotation;
-        this.boundingBox = box;
     }
 
-    public PoolElementStructurePiece(StructureManager structureManager, CompoundTag compoundTag) {
-        super(StructurePieceType.JIGSAW, compoundTag);
-        this.structureManager = structureManager;
-        this.position = new BlockPos(compoundTag.getInt("PosX"), compoundTag.getInt("PosY"), compoundTag.getInt("PosZ"));
-        this.groundLevelDelta = compoundTag.getInt("ground_level_delta");
+    public PoolElementStructurePiece(ServerLevel level, CompoundTag tag) {
+        super(StructurePieceType.JIGSAW, tag);
+        this.structureManager = level.getStructureManager();
+        this.position = new BlockPos(tag.getInt("PosX"), tag.getInt("PosY"), tag.getInt("PosZ"));
+        this.groundLevelDelta = tag.getInt("ground_level_delta");
+        RegistryReadOps<Tag> registryReadOps = RegistryReadOps.create(
+            NbtOps.INSTANCE, level.getServer().getResourceManager(), level.getServer().registryAccess()
+        );
         this.element = StructurePoolElement.CODEC
-            .parse(NbtOps.INSTANCE, compoundTag.getCompound("pool_element"))
+            .parse(registryReadOps, tag.getCompound("pool_element"))
             .resultOrPartial(LOGGER::error)
-            .orElse(EmptyPoolElement.INSTANCE);
-        this.rotation = Rotation.valueOf(compoundTag.getString("rotation"));
-        this.boundingBox = this.element.getBoundingBox(structureManager, this.position, this.rotation);
-        ListTag listTag = compoundTag.getList("junctions", 10);
+            .orElseThrow(() -> new IllegalStateException("Invalid pool element found"));
+        this.rotation = Rotation.valueOf(tag.getString("rotation"));
+        this.boundingBox = this.element.getBoundingBox(this.structureManager, this.position, this.rotation);
+        ListTag listTag = tag.getList("junctions", 10);
         this.junctions.clear();
-        listTag.forEach(tag -> this.junctions.add(JigsawJunction.deserialize(new Dynamic<>(NbtOps.INSTANCE, tag))));
+        listTag.forEach(tagx -> this.junctions.add(JigsawJunction.deserialize(new Dynamic<>(registryReadOps, tagx))));
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        compoundTag.putInt("PosX", this.position.getX());
-        compoundTag.putInt("PosY", this.position.getY());
-        compoundTag.putInt("PosZ", this.position.getZ());
-        compoundTag.putInt("ground_level_delta", this.groundLevelDelta);
-        StructurePoolElement.CODEC
-            .encodeStart(NbtOps.INSTANCE, this.element)
-            .resultOrPartial(LOGGER::error)
-            .ifPresent(tag -> compoundTag.put("pool_element", tag));
-        compoundTag.putString("rotation", this.rotation.name());
+    protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
+        tag.putInt("PosX", this.position.getX());
+        tag.putInt("PosY", this.position.getY());
+        tag.putInt("PosZ", this.position.getZ());
+        tag.putInt("ground_level_delta", this.groundLevelDelta);
+        RegistryWriteOps<Tag> registryWriteOps = RegistryWriteOps.create(NbtOps.INSTANCE, level.getServer().registryAccess());
+        StructurePoolElement.CODEC.encodeStart(registryWriteOps, this.element).resultOrPartial(LOGGER::error).ifPresent(tagx -> tag.put("pool_element", tagx));
+        tag.putString("rotation", this.rotation.name());
         ListTag listTag = new ListTag();
 
         for (JigsawJunction jigsawJunction : this.junctions) {
-            listTag.add(jigsawJunction.serialize(NbtOps.INSTANCE).getValue());
+            listTag.add(jigsawJunction.serialize(registryWriteOps).getValue());
         }
 
-        compoundTag.put("junctions", listTag);
+        tag.put("junctions", listTag);
     }
 
     @Override

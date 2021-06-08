@@ -8,9 +8,9 @@ public abstract class AbstractCriterionTriggerInstance implements CriterionTrigg
     private final ResourceLocation criterion;
     private final EntityPredicate.Composite player;
 
-    public AbstractCriterionTriggerInstance(ResourceLocation criterion, EntityPredicate.Composite player) {
-        this.criterion = criterion;
-        this.player = player;
+    public AbstractCriterionTriggerInstance(ResourceLocation resourceLocation, EntityPredicate.Composite composite) {
+        this.criterion = resourceLocation;
+        this.player = composite;
     }
 
     @Override
@@ -31,7 +31,7 @@ public abstract class AbstractCriterionTriggerInstance implements CriterionTrigg
 
     @Override
     public String toString() {
-        return "AbstractCriterionInstance{criterion=" + this.criterion + '}';
+        return "AbstractCriterionInstance{criterion=" + this.criterion + "}";
     }
 }
 

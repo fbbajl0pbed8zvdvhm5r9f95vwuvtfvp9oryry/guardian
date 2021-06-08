@@ -32,6 +32,7 @@ import org.apache.logging.log4j.Logger;
 
 public class McRegionUpgrader {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final String MCREGION_EXTENSION = ".mcr";
 
     static boolean convertLevel(LevelStorageSource.LevelStorageAccess levelSave, ProgressListener progress) {
         progress.progressStagePercentage(0);
@@ -54,7 +55,7 @@ public class McRegionUpgrader {
         int i = list.size() + list2.size() + list3.size();
         LOGGER.info("Total conversion count is {}", i);
         RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
-        RegistryReadOps<Tag> registryReadOps = RegistryReadOps.create(NbtOps.INSTANCE, ResourceManager.Empty.INSTANCE, registryHolder);
+        RegistryReadOps<Tag> registryReadOps = RegistryReadOps.createAndLoad(NbtOps.INSTANCE, ResourceManager.Empty.INSTANCE, registryHolder);
         WorldData worldData = levelSave.getDataTag(registryReadOps, DataPackConfig.DEFAULT);
         long l = worldData != null ? worldData.worldGenSettings().seed() : 0L;
         Registry<Biome> registry = registryHolder.registryOrThrow(Registry.BIOME_REGISTRY);

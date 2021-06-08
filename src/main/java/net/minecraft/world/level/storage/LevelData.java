@@ -3,6 +3,7 @@ package net.minecraft.world.level.storage;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.LevelHeightAccessor;
 
 public interface LevelData {
     /**
@@ -58,8 +59,10 @@ public interface LevelData {
 
     boolean isDifficultyLocked();
 
-    default void fillCrashReportCategory(CrashReportCategory crashReportCategory) {
-        crashReportCategory.setDetail("Level spawn location", () -> CrashReportCategory.formatLocation(this.getXSpawn(), this.getYSpawn(), this.getZSpawn()));
+    default void fillCrashReportCategory(CrashReportCategory crashReportCategory, LevelHeightAccessor level) {
+        crashReportCategory.setDetail(
+            "Level spawn location", () -> CrashReportCategory.formatLocation(level, this.getXSpawn(), this.getYSpawn(), this.getZSpawn())
+        );
         crashReportCategory.setDetail("Level time", () -> String.format("%d game time, %d day time", this.getGameTime(), this.getDayTime()));
     }
 }

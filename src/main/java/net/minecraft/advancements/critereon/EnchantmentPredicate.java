@@ -23,9 +23,9 @@ public class EnchantmentPredicate {
         this.level = MinMaxBounds.Ints.ANY;
     }
 
-    public EnchantmentPredicate(@Nullable Enchantment enchantment, MinMaxBounds.Ints level) {
+    public EnchantmentPredicate(@Nullable Enchantment enchantment, MinMaxBounds.Ints ints) {
         this.enchantment = enchantment;
-        this.level = level;
+        this.level = ints;
     }
 
     public boolean containedIn(Map<Enchantment, Integer> enchantments) {

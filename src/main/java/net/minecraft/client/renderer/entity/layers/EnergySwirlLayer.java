@@ -37,7 +37,7 @@ public abstract class EnergySwirlLayer<T extends Entity & PowerableMob, M extend
             EntityModel<T> entityModel = this.model();
             entityModel.prepareMobModel(livingEntity, limbSwing, limbSwingAmount, partialTicks);
             this.getParentModel().copyPropertiesTo(entityModel);
-            VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.energySwirl(this.getTextureLocation(), this.xOffset(f), f * 0.01F));
+            VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.energySwirl(this.getTextureLocation(), this.xOffset(f) % 1.0F, f * 0.01F % 1.0F));
             entityModel.setupAnim(livingEntity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
             entityModel.renderToBuffer(matrixStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 0.5F, 0.5F, 0.5F, 1.0F);
         }

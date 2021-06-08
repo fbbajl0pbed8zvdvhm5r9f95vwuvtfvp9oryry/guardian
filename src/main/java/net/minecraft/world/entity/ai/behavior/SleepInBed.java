@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class SleepInBed extends Behavior<LivingEntity> {
+    public static final int COOLDOWN_AFTER_BEING_WOKEN = 100;
     private long nextOkStartTime;
 
     public SleepInBed() {
@@ -42,7 +43,7 @@ public class SleepInBed extends Behavior<LivingEntity> {
         }
 
         BlockState blockState = level.getBlockState(globalPos.pos());
-        return globalPos.pos().closerThan(owner.position(), 2.0) && blockState.getBlock().is(BlockTags.BEDS) && !blockState.getValue(BedBlock.OCCUPIED);
+        return globalPos.pos().closerThan(owner.position(), 2.0) && blockState.is(BlockTags.BEDS) && !blockState.getValue(BedBlock.OCCUPIED);
     }
 
     @Override

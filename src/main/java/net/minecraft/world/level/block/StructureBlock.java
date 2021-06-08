@@ -8,8 +8,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.StructureBlockEntity;
@@ -21,16 +19,17 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.StructureMode;
 import net.minecraft.world.phys.BlockHitResult;
 
-public class StructureBlock extends BaseEntityBlock {
+public class StructureBlock extends BaseEntityBlock implements GameMasterBlock {
     public static final EnumProperty<StructureMode> MODE = BlockStateProperties.STRUCTUREBLOCK_MODE;
 
     protected StructureBlock(BlockBehaviour.Properties properties) {
         super(properties);
+        this.registerDefaultState(this.stateDefinition.any().setValue(MODE, StructureMode.LOAD));
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockGetter blockGetter) {
-        return new StructureBlockEntity();
+    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
+        return new StructureBlockEntity(blockPos, blockState);
     }
 
     @Override
@@ -68,11 +67,6 @@ public class StructureBlock extends BaseEntityBlock {
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.defaultBlockState().setValue(MODE, StructureMode.DATA);
-    }
-
-    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(MODE);
     }
@@ -80,9 +74,7 @@ public class StructureBlock extends BaseEntityBlock {
     @Override
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
         if (level instanceof ServerLevel) {
-            BlockEntity blockEntity = level.getBlockEntity(pos);
-            if (blockEntity instanceof StructureBlockEntity) {
-                StructureBlockEntity structureBlockEntity = (StructureBlockEntity)blockEntity;
+            if (level.getBlockEntity(pos) instanceof StructureBlockEntity structureBlockEntity) {
                 boolean bl = level.hasNeighborSignal(pos);
                 boolean bl2 = structureBlockEntity.isPowered();
                 if (bl && !bl2) {
@@ -95,16 +87,16 @@ public class StructureBlock extends BaseEntityBlock {
         }
     }
 
-    private void trigger(ServerLevel level, StructureBlockEntity blockEntity) {
-        switch (blockEntity.getMode()) {
+    private void trigger(ServerLevel level, StructureBlockEntity structureBlock) {
+        switch (structureBlock.getMode()) {
             case SAVE:
-                blockEntity.saveStructure(false);
+                structureBlock.saveStructure(false);
                 break;
             case LOAD:
-                blockEntity.loadStructure(level, false);
+                structureBlock.loadStructure(level, false);
                 break;
             case CORNER:
-                blockEntity.unloadStructure();
+                structureBlock.unloadStructure();
             case DATA:
         }
     }

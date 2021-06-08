@@ -30,8 +30,6 @@ import java.util.function.BiFunction;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.FileUtil;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
@@ -60,8 +58,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class LevelStorageSource {
-    private static final Logger LOGGER = LogManager.getLogger();
-    private static final DateTimeFormatter FORMATTER = new DateTimeFormatterBuilder()
+    static final Logger LOGGER = LogManager.getLogger();
+    static final DateTimeFormatter FORMATTER = new DateTimeFormatterBuilder()
         .appendValue(ChronoField.YEAR, 4, 10, SignStyle.EXCEEDS_PAD)
         .appendLiteral('-')
         .appendValue(ChronoField.MONTH_OF_YEAR, 2)
@@ -74,12 +72,13 @@ public class LevelStorageSource {
         .appendLiteral('-')
         .appendValue(ChronoField.SECOND_OF_MINUTE, 2)
         .toFormatter();
+    private static final String ICON_FILENAME = "icon.png";
     private static final ImmutableList<String> OLD_SETTINGS_KEYS = ImmutableList.of(
         "RandomSeed", "generatorName", "generatorOptions", "generatorVersion", "legacy_custom_options", "MapFeatures", "BonusChest"
     );
-    private final Path baseDir;
+    final Path baseDir;
     private final Path backupDir;
-    private final DataFixer fixerUpper;
+    final DataFixer fixerUpper;
 
     public LevelStorageSource(Path path, Path path2, DataFixer dataFixer) {
         this.fixerUpper = dataFixer;
@@ -140,7 +139,10 @@ public class LevelStorageSource {
         return DataPackConfig.CODEC.parse(nbt).resultOrPartial(LOGGER::error).orElse(DataPackConfig.DEFAULT);
     }
 
-    @Environment(EnvType.CLIENT)
+    public String getName() {
+        return "Anvil";
+    }
+
     public List<LevelSummary> getLevelList() throws LevelStorageException {
         if (!Files.isDirectory(this.baseDir)) {
             throw new LevelStorageException(new TranslatableComponent("selectWorld.load_folder_access").getString());
@@ -169,12 +171,12 @@ public class LevelStorageSource {
         return list;
     }
 
-    private int getStorageVersion() {
+    int getStorageVersion() {
         return 19133;
     }
 
     @Nullable
-    private <T> T readLevelData(File saveDir, BiFunction<File, DataFixer, T> levelDatReader) {
+    <T> T readLevelData(File saveDir, BiFunction<File, DataFixer, T> levelDatReader) {
         if (!saveDir.exists()) {
             return null;
         }
@@ -208,7 +210,7 @@ public class LevelStorageSource {
         }
     }
 
-    private static BiFunction<File, DataFixer, PrimaryLevelData> getLevelData(DynamicOps<Tag> nbt, DataPackConfig datapackCodec) {
+    static BiFunction<File, DataFixer, PrimaryLevelData> getLevelData(DynamicOps<Tag> nbt, DataPackConfig datapackCodec) {
         return (file, dataFixer) -> {
             try {
                 CompoundTag compoundTag = NbtIo.readCompressed(file);
@@ -230,7 +232,7 @@ public class LevelStorageSource {
         };
     }
 
-    private BiFunction<File, DataFixer, LevelSummary> levelSummaryReader(File saveDir, boolean locked) {
+    BiFunction<File, DataFixer, LevelSummary> levelSummaryReader(File saveDir, boolean locked) {
         return (file2, dataFixer) -> {
             try {
                 CompoundTag compoundTag = NbtIo.readCompressed(file2);
@@ -258,11 +260,6 @@ public class LevelStorageSource {
         };
     }
 
-    public LevelStorageSource.LevelStorageAccess createAccess(String saveName) throws IOException {
-        return new LevelStorageSource.LevelStorageAccess(saveName);
-    }
-
-    @Environment(EnvType.CLIENT)
     public boolean isNewLevelIdAcceptable(String saveName) {
         try {
             Path path = this.baseDir.resolve(saveName);
@@ -277,12 +274,10 @@ public class LevelStorageSource {
     /**
      * Return whether the given world can be loaded.
      */
-    @Environment(EnvType.CLIENT)
     public boolean levelExists(String saveName) {
         return Files.isDirectory(this.baseDir.resolve(saveName));
     }
 
-    @Environment(EnvType.CLIENT)
     public Path getBaseDir() {
         return this.baseDir;
     }
@@ -290,14 +285,17 @@ public class LevelStorageSource {
     /**
      * Gets the folder where backups are stored
      */
-    @Environment(EnvType.CLIENT)
     public Path getBackupPath() {
         return this.backupDir;
     }
 
+    public LevelStorageSource.LevelStorageAccess createAccess(String saveName) throws IOException {
+        return new LevelStorageSource.LevelStorageAccess(saveName);
+    }
+
     public class LevelStorageAccess implements AutoCloseable {
-        private final DirectoryLock lock;
-        private final Path levelPath;
+        final DirectoryLock lock;
+        final Path levelPath;
         private final String levelId;
         private final Map<LevelResource, Path> resources = Maps.newHashMap();
 
@@ -355,7 +353,7 @@ public class LevelStorageSource {
         @Nullable
         public DataPackConfig getDataPacks() {
             this.checkLock();
-            return LevelStorageSource.this.readLevelData(this.levelPath.toFile(), (file, dataFixer) -> LevelStorageSource.getDataPacks(file, dataFixer));
+            return LevelStorageSource.this.readLevelData(this.levelPath.toFile(), LevelStorageSource::getDataPacks);
         }
 
         public void saveDataTag(RegistryAccess registries, WorldData serverConfiguration) {
@@ -384,7 +382,6 @@ public class LevelStorageSource {
             return this.levelPath.resolve("icon.png").toFile();
         }
 
-        @Environment(EnvType.CLIENT)
         public void deleteLevel() throws IOException {
             this.checkLock();
             final Path path = this.levelPath.resolve("session.lock");
@@ -433,7 +430,6 @@ public class LevelStorageSource {
             }
         }
 
-        @Environment(EnvType.CLIENT)
         public void renameLevel(String saveName) throws IOException {
             this.checkLock();
             File file = new File(LevelStorageSource.this.baseDir.toFile(), this.levelId);
@@ -448,7 +444,6 @@ public class LevelStorageSource {
             }
         }
 
-        @Environment(EnvType.CLIENT)
         public long makeWorldBackup() throws IOException {
             this.checkLock();
             String string = LocalDateTime.now().format(LevelStorageSource.FORMATTER) + "_" + this.levelId;

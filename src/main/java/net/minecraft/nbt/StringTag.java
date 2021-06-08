@@ -4,10 +4,9 @@ import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
 import java.util.Objects;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
 
 public class StringTag implements Tag {
+    private static final int SELF_SIZE_IN_BITS = 288;
     public static final TagType<StringTag> TYPE = new TagType<StringTag>() {
         public StringTag load(DataInput input, int depth, NbtAccounter accounter) throws IOException {
             accounter.accountBits(288L);
@@ -32,6 +31,10 @@ public class StringTag implements Tag {
         }
     };
     private static final StringTag EMPTY = new StringTag("");
+    private static final char DOUBLE_QUOTE = '"';
+    private static final char SINGLE_QUOTE = '\'';
+    private static final char ESCAPE = '\\';
+    private static final char NOT_SET = '\u0000';
     private final String data;
 
     private StringTag(String data) {
@@ -43,17 +46,11 @@ public class StringTag implements Tag {
         return data.isEmpty() ? EMPTY : new StringTag(data);
     }
 
-    /**
-     * Write the actual data contents of the tag, implemented in NBT extension classes
-     */
     @Override
     public void write(DataOutput output) throws IOException {
         output.writeUTF(this.data);
     }
 
-    /**
-     * Gets the type byte for the tag.
-     */
     @Override
     public byte getId() {
         return 8;
@@ -66,12 +63,9 @@ public class StringTag implements Tag {
 
     @Override
     public String toString() {
-        return quoteAndEscape(this.data);
+        return Tag.super.getAsString();
     }
 
-    /**
-     * Creates a clone of the tag.
-     */
     public StringTag copy() {
         return this;
     }
@@ -92,11 +86,8 @@ public class StringTag implements Tag {
     }
 
     @Override
-    public Component getPrettyDisplay(String string, int i) {
-        String string2 = quoteAndEscape(this.data);
-        String string3 = string2.substring(0, 1);
-        Component component = new TextComponent(string2.substring(1, string2.length() - 1)).withStyle(SYNTAX_HIGHLIGHTING_STRING);
-        return new TextComponent(string3).append(component).append(string3);
+    public void accept(TagVisitor visitor) {
+        visitor.visitString(this);
     }
 
     public static String quoteAndEscape(String text) {

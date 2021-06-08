@@ -3,8 +3,11 @@ package net.minecraft.world.entity.ai.control;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 
-public class BodyRotationControl {
+public class BodyRotationControl implements Control {
     private final Mob mob;
+    private static final int HEAD_STABLE_ANGLE = 15;
+    private static final int DELAY_UNTIL_STARTING_TO_FACE_FORWARD = 10;
+    private static final int HOW_LONG_IT_TAKES_TO_FACE_FORWARD = 10;
     private int headStableTime;
     private float lastStableYHeadRot;
 
@@ -17,7 +20,7 @@ public class BodyRotationControl {
      */
     public void clientTick() {
         if (this.isMoving()) {
-            this.mob.yBodyRot = this.mob.yRot;
+            this.mob.yBodyRot = this.mob.getYRot();
             this.rotateHeadIfNecessary();
             this.lastStableYHeadRot = this.mob.yHeadRot;
             this.headStableTime = 0;
@@ -53,7 +56,7 @@ public class BodyRotationControl {
     }
 
     private boolean notCarryingMobPassengers() {
-        return this.mob.getPassengers().isEmpty() || !(this.mob.getPassengers().get(0) instanceof Mob);
+        return !(this.mob.getFirstPassenger() instanceof Mob);
     }
 
     private boolean isMoving() {

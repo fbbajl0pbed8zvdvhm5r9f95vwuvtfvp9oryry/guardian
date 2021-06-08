@@ -5,57 +5,83 @@ import java.util.BitSet;
 import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.levelgen.feature.configurations.ProbabilityFeatureConfiguration;
+import net.minecraft.world.level.levelgen.Aquifer;
 
 /**
  * A carver which creates Minecraft's most common cave types.
  */
-public class CaveWorldCarver extends WorldCarver<ProbabilityFeatureConfiguration> {
-    public CaveWorldCarver(Codec<ProbabilityFeatureConfiguration> codec, int i) {
-        super(codec, i);
+public class CaveWorldCarver extends WorldCarver<CaveCarverConfiguration> {
+    public CaveWorldCarver(Codec<CaveCarverConfiguration> codec) {
+        super(codec);
     }
 
-    public boolean isStartChunk(Random random, int i, int j, ProbabilityFeatureConfiguration probabilityFeatureConfiguration) {
-        return random.nextFloat() <= probabilityFeatureConfiguration.probability;
+    public boolean isStartChunk(CaveCarverConfiguration caveCarverConfiguration, Random random) {
+        return random.nextFloat() <= caveCarverConfiguration.probability;
     }
 
     public boolean carve(
+        CarvingContext carvingContext,
+        CaveCarverConfiguration caveCarverConfiguration,
         ChunkAccess chunkAccess,
         Function<BlockPos, Biome> function,
         Random random,
-        int i,
-        int j,
-        int k,
-        int l,
-        int m,
-        BitSet bitSet,
-        ProbabilityFeatureConfiguration probabilityFeatureConfiguration
+        Aquifer aquifer,
+        ChunkPos chunkPos,
+        BitSet bitSet
     ) {
-        int n = (this.getRange() * 2 - 1) * 16;
-        int o = random.nextInt(random.nextInt(random.nextInt(this.getCaveBound()) + 1) + 1);
+        int i = SectionPos.sectionToBlockCoord(this.getRange() * 2 - 1);
+        int j = random.nextInt(random.nextInt(random.nextInt(this.getCaveBound()) + 1) + 1);
 
-        for (int p = 0; p < o; p++) {
-            double d = j * 16 + random.nextInt(16);
-            double e = this.getCaveY(random);
-            double f = k * 16 + random.nextInt(16);
-            int q = 1;
+        for (int k = 0; k < j; k++) {
+            double d = chunkPos.getBlockX(random.nextInt(16));
+            double e = caveCarverConfiguration.y.sample(random, carvingContext);
+            double f = chunkPos.getBlockZ(random.nextInt(16));
+            double g = caveCarverConfiguration.horizontalRadiusMultiplier.sample(random);
+            double h = caveCarverConfiguration.verticalRadiusMultiplier.sample(random);
+            double l = caveCarverConfiguration.floorLevel.sample(random);
+            WorldCarver.CarveSkipChecker carveSkipChecker = (skipContext, relativeX, relativeY, relativeZ, y) -> shouldSkip(relativeX, relativeY, relativeZ, l);
+            int m = 1;
             if (random.nextInt(4) == 0) {
-                double g = 0.5;
-                float h = 1.0F + random.nextFloat() * 6.0F;
-                this.genRoom(chunkAccess, function, random.nextLong(), i, l, m, d, e, f, h, 0.5, bitSet);
-                q += random.nextInt(4);
+                double n = caveCarverConfiguration.yScale.sample(random);
+                float o = 1.0F + random.nextFloat() * 6.0F;
+                this.createRoom(
+                    carvingContext, caveCarverConfiguration, chunkAccess, function, random.nextLong(), aquifer, d, e, f, o, n, bitSet, carveSkipChecker
+                );
+                m += random.nextInt(4);
             }
 
-            for (int r = 0; r < q; r++) {
-                float s = random.nextFloat() * (float) (Math.PI * 2);
-                float t = (random.nextFloat() - 0.5F) / 4.0F;
-                float u = this.getThickness(random);
-                int v = n - random.nextInt(n / 4);
-                int w = 0;
-                this.genTunnel(chunkAccess, function, random.nextLong(), i, l, m, d, e, f, u, s, t, 0, v, this.getYScale(), bitSet);
+            for (int p = 0; p < m; p++) {
+                float q = random.nextFloat() * (float) (Math.PI * 2);
+                float r = (random.nextFloat() - 0.5F) / 4.0F;
+                float s = this.getThickness(random);
+                int t = i - random.nextInt(i / 4);
+                int u = 0;
+                this.createTunnel(
+                    carvingContext,
+                    caveCarverConfiguration,
+                    chunkAccess,
+                    function,
+                    random.nextLong(),
+                    aquifer,
+                    d,
+                    e,
+                    f,
+                    g,
+                    h,
+                    s,
+                    q,
+                    r,
+                    0,
+                    t,
+                    this.getYScale(),
+                    bitSet,
+                    carveSkipChecker
+                );
             }
         }
 
@@ -79,120 +105,139 @@ public class CaveWorldCarver extends WorldCarver<ProbabilityFeatureConfiguration
         return 1.0;
     }
 
-    protected int getCaveY(Random random) {
-        return random.nextInt(random.nextInt(120) + 8);
+    protected void createRoom(
+        CarvingContext context,
+        CaveCarverConfiguration config,
+        ChunkAccess chunk,
+        Function<BlockPos, Biome> biomeAccessor,
+        long seed,
+        Aquifer aquifer,
+        double x,
+        double y,
+        double z,
+        float radius,
+        double horizontalVerticalRatio,
+        BitSet carvingMask,
+        WorldCarver.CarveSkipChecker skipChecker
+    ) {
+        double d = 1.5 + Mth.sin((float) (Math.PI / 2)) * radius;
+        double e = d * horizontalVerticalRatio;
+        this.carveEllipsoid(context, config, chunk, biomeAccessor, seed, aquifer, x + 1.0, y, z, d, e, carvingMask, skipChecker);
     }
 
-    protected void genRoom(
-        ChunkAccess chunkAccess,
-        Function<BlockPos, Biome> function,
-        long l,
-        int i,
-        int j,
-        int k,
-        double d,
-        double e,
-        double f,
-        float g,
-        double h,
-        BitSet bitSet
+    protected void createTunnel(
+        CarvingContext context,
+        CaveCarverConfiguration config,
+        ChunkAccess chunk,
+        Function<BlockPos, Biome> biomeAccessor,
+        long seed,
+        Aquifer aquifer,
+        double x,
+        double y,
+        double z,
+        double horizontalRadiusMultiplier,
+        double verticalRadiusMultiplier,
+        float thickness,
+        float yaw,
+        float pitch,
+        int branchIndex,
+        int branchCount,
+        double horizontalVerticalRatio,
+        BitSet carvingMask,
+        WorldCarver.CarveSkipChecker skipChecker
     ) {
-        double m = 1.5 + Mth.sin((float) (Math.PI / 2)) * g;
-        double n = m * h;
-        this.carveSphere(chunkAccess, function, l, i, j, k, d + 1.0, e, f, m, n, bitSet);
-    }
-
-    protected void genTunnel(
-        ChunkAccess chunkAccess,
-        Function<BlockPos, Biome> function,
-        long l,
-        int i,
-        int j,
-        int k,
-        double d,
-        double e,
-        double f,
-        float g,
-        float h,
-        float m,
-        int n,
-        int o,
-        double p,
-        BitSet bitSet
-    ) {
-        Random random = new Random(l);
-        int q = random.nextInt(o / 2) + o / 4;
+        Random random = new Random(seed);
+        int i = random.nextInt(branchCount / 2) + branchCount / 4;
         boolean bl = random.nextInt(6) == 0;
-        float r = 0.0F;
-        float s = 0.0F;
+        float f = 0.0F;
+        float g = 0.0F;
 
-        for (int t = n; t < o; t++) {
-            double u = 1.5 + Mth.sin((float) Math.PI * t / o) * g;
-            double v = u * p;
-            float w = Mth.cos(m);
-            d += Mth.cos(h) * w;
-            e += Mth.sin(m);
-            f += Mth.sin(h) * w;
-            m *= bl ? 0.92F : 0.7F;
-            m += s * 0.1F;
-            h += r * 0.1F;
-            s *= 0.9F;
-            r *= 0.75F;
-            s += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 2.0F;
-            r += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 4.0F;
-            if (t == q && g > 1.0F) {
-                this.genTunnel(
-                    chunkAccess,
-                    function,
+        for (int j = branchIndex; j < branchCount; j++) {
+            double d = 1.5 + Mth.sin((float) Math.PI * j / branchCount) * thickness;
+            double e = d * horizontalVerticalRatio;
+            float h = Mth.cos(pitch);
+            x += Mth.cos(yaw) * h;
+            y += Mth.sin(pitch);
+            z += Mth.sin(yaw) * h;
+            pitch *= bl ? 0.92F : 0.7F;
+            pitch += g * 0.1F;
+            yaw += f * 0.1F;
+            g *= 0.9F;
+            f *= 0.75F;
+            g += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 2.0F;
+            f += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 4.0F;
+            if (j == i && thickness > 1.0F) {
+                this.createTunnel(
+                    context,
+                    config,
+                    chunk,
+                    biomeAccessor,
                     random.nextLong(),
-                    i,
-                    j,
-                    k,
-                    d,
-                    e,
-                    f,
+                    aquifer,
+                    x,
+                    y,
+                    z,
+                    horizontalRadiusMultiplier,
+                    verticalRadiusMultiplier,
                     random.nextFloat() * 0.5F + 0.5F,
-                    h - (float) (Math.PI / 2),
-                    m / 3.0F,
-                    t,
-                    o,
+                    yaw - (float) (Math.PI / 2),
+                    pitch / 3.0F,
+                    j,
+                    branchCount,
                     1.0,
-                    bitSet
+                    carvingMask,
+                    skipChecker
                 );
-                this.genTunnel(
-                    chunkAccess,
-                    function,
+                this.createTunnel(
+                    context,
+                    config,
+                    chunk,
+                    biomeAccessor,
                     random.nextLong(),
-                    i,
-                    j,
-                    k,
-                    d,
-                    e,
-                    f,
+                    aquifer,
+                    x,
+                    y,
+                    z,
+                    horizontalRadiusMultiplier,
+                    verticalRadiusMultiplier,
                     random.nextFloat() * 0.5F + 0.5F,
-                    h + (float) (Math.PI / 2),
-                    m / 3.0F,
-                    t,
-                    o,
+                    yaw + (float) (Math.PI / 2),
+                    pitch / 3.0F,
+                    j,
+                    branchCount,
                     1.0,
-                    bitSet
+                    carvingMask,
+                    skipChecker
                 );
                 return;
             }
 
             if (random.nextInt(4) != 0) {
-                if (!this.canReach(j, k, d, f, t, o, g)) {
+                if (!canReach(chunk.getPos(), x, z, j, branchCount, thickness)) {
                     return;
                 }
 
-                this.carveSphere(chunkAccess, function, l, i, j, k, d, e, f, u, v, bitSet);
+                this.carveEllipsoid(
+                    context,
+                    config,
+                    chunk,
+                    biomeAccessor,
+                    seed,
+                    aquifer,
+                    x,
+                    y,
+                    z,
+                    d * horizontalRadiusMultiplier,
+                    e * verticalRadiusMultiplier,
+                    carvingMask,
+                    skipChecker
+                );
             }
         }
     }
 
-    @Override
-    protected boolean skip(double d, double e, double f, int i) {
-        return e <= -0.7 || d * d + e * e + f * f >= 1.0;
+    private static boolean shouldSkip(double relative, double relativeY, double relativeZ, double minrelativeY) {
+        return relativeY <= minrelativeY ? true : relative * relative + relativeY * relativeY + relativeZ * relativeZ >= 1.0;
     }
 }
 

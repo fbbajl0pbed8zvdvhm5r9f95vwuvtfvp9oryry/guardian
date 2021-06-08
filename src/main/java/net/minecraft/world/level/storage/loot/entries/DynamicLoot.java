@@ -17,9 +17,9 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * @see LootContext.DynamicDrops
  */
 public class DynamicLoot extends LootPoolSingletonContainer {
-    private final ResourceLocation name;
+    final ResourceLocation name;
 
-    private DynamicLoot(ResourceLocation dynamicDropsName, int weight, int quality, LootItemCondition[] conditions, LootItemFunction[] functions) {
+    DynamicLoot(ResourceLocation dynamicDropsName, int weight, int quality, LootItemCondition[] conditions, LootItemFunction[] functions) {
         super(weight, quality, conditions, functions);
         this.name = dynamicDropsName;
     }
@@ -29,10 +29,6 @@ public class DynamicLoot extends LootPoolSingletonContainer {
         return LootPoolEntries.DYNAMIC;
     }
 
-    /**
-     * Generate the loot stacks of this entry.
-     * Contrary to the method name this method does not always generate one stack, it can also generate zero or multiple stacks.
-     */
     @Override
     public void createItemStack(Consumer<ItemStack> stackConsumer, LootContext lootContext) {
         lootContext.addDynamicDrops(this.name, stackConsumer);

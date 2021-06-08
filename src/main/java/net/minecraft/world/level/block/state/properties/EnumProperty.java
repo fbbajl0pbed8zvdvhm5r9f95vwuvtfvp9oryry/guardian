@@ -19,17 +19,17 @@ public class EnumProperty<T extends Enum<T> & StringRepresentable> extends Prope
      */
     private final Map<String, T> names = Maps.newHashMap();
 
-    protected EnumProperty(String name, Class<T> clazz, Collection<T> values) {
-        super(name, clazz);
-        this.values = ImmutableSet.copyOf(values);
+    protected EnumProperty(String string, Class<T> class_, Collection<T> collection) {
+        super(string, class_);
+        this.values = ImmutableSet.copyOf(collection);
 
-        for (T enum_ : values) {
-            String string = enum_.getSerializedName();
-            if (this.names.containsKey(string)) {
-                throw new IllegalArgumentException("Multiple values have the same name '" + string + "'");
+        for (T enum_ : collection) {
+            String string2 = enum_.getSerializedName();
+            if (this.names.containsKey(string2)) {
+                throw new IllegalArgumentException("Multiple values have the same name '" + string2 + "'");
             }
 
-            this.names.put(string, enum_);
+            this.names.put(string2, enum_);
         }
     }
 
@@ -51,11 +51,11 @@ public class EnumProperty<T extends Enum<T> & StringRepresentable> extends Prope
     }
 
     @Override
-    public boolean equals(Object other) {
-        if (this == other) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
-        } else if (other instanceof EnumProperty && super.equals(other)) {
-            EnumProperty<?> enumProperty = (EnumProperty<?>)other;
+        } else if (object instanceof EnumProperty && super.equals(object)) {
+            EnumProperty<?> enumProperty = (EnumProperty<?>)object;
             return this.values.equals(enumProperty.values) && this.names.equals(enumProperty.names);
         } else {
             return false;
@@ -70,28 +70,28 @@ public class EnumProperty<T extends Enum<T> & StringRepresentable> extends Prope
     }
 
     /**
-     * Create a new EnumProperty with all Enum constants of the given class.
+     * Create a new PropertyEnum with all Enum constants of the given class.
      */
     public static <T extends Enum<T> & StringRepresentable> EnumProperty<T> create(String name, Class<T> clazz) {
         return create(name, clazz, Predicates.alwaysTrue());
     }
 
     /**
-     * Create a new EnumProperty with all Enum constants of the given class that match the given Predicate.
+     * Create a new PropertyEnum with all Enum constants of the given class that match the given Predicate.
      */
     public static <T extends Enum<T> & StringRepresentable> EnumProperty<T> create(String name, Class<T> clazz, Predicate<T> filter) {
         return create(name, clazz, Arrays.<T>stream(clazz.getEnumConstants()).filter(filter).collect(Collectors.toList()));
     }
 
     /**
-     * Create a new EnumProperty with the specified values
+     * Create a new PropertyEnum with the specified values
      */
     public static <T extends Enum<T> & StringRepresentable> EnumProperty<T> create(String name, Class<T> clazz, T... values) {
         return create(name, clazz, Lists.newArrayList(values));
     }
 
     /**
-     * Create a new EnumProperty with the specified values
+     * Create a new PropertyEnum with the specified values
      */
     public static <T extends Enum<T> & StringRepresentable> EnumProperty<T> create(String name, Class<T> clazz, Collection<T> values) {
         return new EnumProperty<>(name, clazz, values);

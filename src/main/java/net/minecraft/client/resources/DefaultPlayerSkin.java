@@ -15,6 +15,8 @@ public class DefaultPlayerSkin {
      * The default skin for the Alex model.
      */
     private static final ResourceLocation ALEX_SKIN_LOCATION = new ResourceLocation("textures/entity/alex.png");
+    private static final String STEVE_MODEL = "default";
+    private static final String ALEX_MODEL = "slim";
 
     /**
      * Returns the default skind for versions prior to 1.8, which is always the Steve texture.

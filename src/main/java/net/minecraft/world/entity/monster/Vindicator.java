@@ -5,8 +5,6 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -49,8 +47,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 
 public class Vindicator extends AbstractIllager {
-    private static final Predicate<Difficulty> DOOR_BREAKING_PREDICATE = difficulty -> difficulty == Difficulty.NORMAL || difficulty == Difficulty.HARD;
-    private boolean isJohnny;
+    private static final String TAG_JOHNNY = "Johnny";
+    static final Predicate<Difficulty> DOOR_BREAKING_PREDICATE = difficulty -> difficulty == Difficulty.NORMAL || difficulty == Difficulty.HARD;
+    boolean isJohnny;
 
     public Vindicator(EntityType<? extends Vindicator> entityType, Level level) {
         super(entityType, level);
@@ -100,7 +99,6 @@ public class Vindicator extends AbstractIllager {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public AbstractIllager.IllagerArmPose getArmPose() {
         if (this.isAggressive()) {
@@ -186,7 +184,7 @@ public class Vindicator extends AbstractIllager {
     }
 
     @Override
-    public void applyRaidBuffs(int wave, boolean unusedFalse) {
+    public void applyRaidBuffs(int wave, boolean bl) {
         ItemStack itemStack = new ItemStack(Items.IRON_AXE);
         Raid raid = this.getCurrentRaid();
         int i = 1;
@@ -194,8 +192,8 @@ public class Vindicator extends AbstractIllager {
             i = 2;
         }
 
-        boolean bl = this.random.nextFloat() <= raid.getEnchantOdds();
-        if (bl) {
+        boolean bl2 = this.random.nextFloat() <= raid.getEnchantOdds();
+        if (bl2) {
             Map<Enchantment, Integer> map = Maps.newHashMap();
             map.put(Enchantments.SHARPNESS, i);
             EnchantmentHelper.setEnchantments(map, itemStack);

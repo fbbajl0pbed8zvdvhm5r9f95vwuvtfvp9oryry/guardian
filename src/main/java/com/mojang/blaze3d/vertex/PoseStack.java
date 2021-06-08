@@ -22,7 +22,7 @@ public class PoseStack {
 
     public void translate(double x, double y, double z) {
         PoseStack.Pose pose = this.poseStack.getLast();
-        pose.pose.multiply(Matrix4f.createTranslateMatrix((float)x, (float)y, (float)z));
+        pose.pose.multiplyWithTranslation((float)x, (float)y, (float)z);
     }
 
     public void scale(float x, float y, float z) {
@@ -66,12 +66,22 @@ public class PoseStack {
         return this.poseStack.size() == 1;
     }
 
+    public void setIdentity() {
+        PoseStack.Pose pose = this.poseStack.getLast();
+        pose.pose.setIdentity();
+        pose.normal.setIdentity();
+    }
+
+    public void mulPoseMatrix(Matrix4f matrix) {
+        this.poseStack.getLast().pose.multiply(matrix);
+    }
+
     @Environment(EnvType.CLIENT)
     public static final class Pose {
-        private final Matrix4f pose;
-        private final Matrix3f normal;
+        final Matrix4f pose;
+        final Matrix3f normal;
 
-        private Pose(Matrix4f pose, Matrix3f normal) {
+        Pose(Matrix4f pose, Matrix3f normal) {
             this.pose = pose;
             this.normal = normal;
         }

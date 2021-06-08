@@ -1,7 +1,5 @@
 package net.minecraft.world.item.crafting;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
@@ -18,15 +16,15 @@ public abstract class AbstractCookingRecipe implements Recipe<Container> {
     protected final int cookingTime;
 
     public AbstractCookingRecipe(
-        RecipeType<?> type, ResourceLocation id, String group, Ingredient ingredient, ItemStack result, float experience, int cookingTime
+        RecipeType<?> recipeType, ResourceLocation resourceLocation, String string, Ingredient ingredient, ItemStack itemStack, float f, int i
     ) {
-        this.type = type;
-        this.id = id;
-        this.group = group;
+        this.type = recipeType;
+        this.id = resourceLocation;
+        this.group = string;
         this.ingredient = ingredient;
-        this.result = result;
-        this.experience = experience;
-        this.cookingTime = cookingTime;
+        this.result = itemStack;
+        this.experience = f;
+        this.cookingTime = i;
     }
 
     /**
@@ -48,7 +46,6 @@ public abstract class AbstractCookingRecipe implements Recipe<Container> {
     /**
      * Used to determine if this recipe can fit in a grid of the given width/height
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean canCraftInDimensions(int width, int height) {
         return true;
@@ -77,19 +74,18 @@ public abstract class AbstractCookingRecipe implements Recipe<Container> {
     }
 
     /**
+     * Recipes with equal group are combined into one button in the recipe book
+     */
+    @Override
+    public String getGroup() {
+        return this.group;
+    }
+
+    /**
      * Gets the cook time in ticks
      */
     public int getCookingTime() {
         return this.cookingTime;
-    }
-
-    /**
-     * Recipes with equal group are combined into one button in the recipe book
-     */
-    @Environment(EnvType.CLIENT)
-    @Override
-    public String getGroup() {
-        return this.group;
     }
 
     @Override

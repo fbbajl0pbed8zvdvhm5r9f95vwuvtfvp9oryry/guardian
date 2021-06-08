@@ -36,11 +36,12 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class FontManager implements AutoCloseable {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
+    private static final String FONTS_PATH = "fonts.json";
     public static final ResourceLocation MISSING_FONT = new ResourceLocation("minecraft", "missing");
     private final FontSet missingFontSet;
-    private final Map<ResourceLocation, FontSet> fontSets = Maps.newHashMap();
-    private final TextureManager textureManager;
+    final Map<ResourceLocation, FontSet> fontSets = Maps.newHashMap();
+    final TextureManager textureManager;
     private Map<ResourceLocation, ResourceLocation> renames = ImmutableMap.of();
     private final PreparableReloadListener reloadListener = new SimplePreparableReloadListener<Map<ResourceLocation, List<GlyphProvider>>>() {
         /**
@@ -87,8 +88,9 @@ public class FontManager implements AutoCloseable {
                                 } catch (RuntimeException runtimeException) {
                                     FontManager.LOGGER
                                         .warn(
-                                            "Unable to read definition '{}' in fonts.json in resourcepack: '{}': {}",
+                                            "Unable to read definition '{}' in {} in resourcepack: '{}': {}",
                                             resourceLocation2,
+                                            "fonts.json",
                                             resource.getSourceName(),
                                             runtimeException.getMessage()
                                         );
@@ -99,8 +101,9 @@ public class FontManager implements AutoCloseable {
                         } catch (RuntimeException runtimeException2) {
                             FontManager.LOGGER
                                 .warn(
-                                    "Unable to load font '{}' in fonts.json in resourcepack: '{}': {}",
+                                    "Unable to load font '{}' in {} in resourcepack: '{}': {}",
                                     resourceLocation2,
+                                    "fonts.json",
                                     resource.getSourceName(),
                                     runtimeException2.getMessage()
                                 );
@@ -109,7 +112,7 @@ public class FontManager implements AutoCloseable {
                         profiler.pop();
                     }
                 } catch (IOException iOException) {
-                    FontManager.LOGGER.warn("Unable to load font '{}' in fonts.json: {}", resourceLocation2, iOException.getMessage());
+                    FontManager.LOGGER.warn("Unable to load font '{}' in {}: {}", resourceLocation2, "fonts.json", iOException.getMessage());
                 }
 
                 profiler.push("caching");

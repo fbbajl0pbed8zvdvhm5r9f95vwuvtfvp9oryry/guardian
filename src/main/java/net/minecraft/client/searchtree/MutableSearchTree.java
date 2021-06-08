@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface MutableSearchTree<T> extends SearchTree<T> {
-    void add(T obj);
+    void add(T object);
 
     void clear();
 

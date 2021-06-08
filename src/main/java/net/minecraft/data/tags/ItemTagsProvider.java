@@ -62,8 +62,17 @@ public class ItemTagsProvider extends TagsProvider<Item> {
         this.copy(BlockTags.FENCES, ItemTags.FENCES);
         this.copy(BlockTags.TALL_FLOWERS, ItemTags.TALL_FLOWERS);
         this.copy(BlockTags.FLOWERS, ItemTags.FLOWERS);
-        this.copy(BlockTags.GOLD_ORES, ItemTags.GOLD_ORES);
         this.copy(BlockTags.SOUL_FIRE_BASE_BLOCKS, ItemTags.SOUL_FIRE_BASE_BLOCKS);
+        this.copy(BlockTags.CANDLES, ItemTags.CANDLES);
+        this.copy(BlockTags.OCCLUDES_VIBRATION_SIGNALS, ItemTags.OCCLUDES_VIBRATION_SIGNALS);
+        this.copy(BlockTags.GOLD_ORES, ItemTags.GOLD_ORES);
+        this.copy(BlockTags.IRON_ORES, ItemTags.IRON_ORES);
+        this.copy(BlockTags.DIAMOND_ORES, ItemTags.DIAMOND_ORES);
+        this.copy(BlockTags.REDSTONE_ORES, ItemTags.REDSTONE_ORES);
+        this.copy(BlockTags.LAPIS_ORES, ItemTags.LAPIS_ORES);
+        this.copy(BlockTags.COAL_ORES, ItemTags.COAL_ORES);
+        this.copy(BlockTags.EMERALD_ORES, ItemTags.EMERALD_ORES);
+        this.copy(BlockTags.COPPER_ORES, ItemTags.COPPER_ORES);
         this.tag(ItemTags.BANNERS)
             .add(
                 Items.WHITE_BANNER,
@@ -129,8 +138,13 @@ public class ItemTagsProvider extends TagsProvider<Item> {
                 Items.GOLDEN_PICKAXE,
                 Items.GOLDEN_SHOVEL,
                 Items.GOLDEN_AXE,
-                Items.GOLDEN_HOE
+                Items.GOLDEN_HOE,
+                Items.RAW_GOLD,
+                Items.RAW_GOLD_BLOCK
             );
+        this.tag(ItemTags.IGNORED_BY_PIGLIN_BABIES).add(Items.LEATHER);
+        this.tag(ItemTags.PIGLIN_FOOD).add(Items.PORKCHOP, Items.COOKED_PORKCHOP);
+        this.tag(ItemTags.FOX_FOOD).add(Items.SWEET_BERRIES, Items.GLOW_BERRIES);
         this.tag(ItemTags.NON_FLAMMABLE_WOOD)
             .add(
                 Items.WARPED_STEM,
@@ -162,8 +176,13 @@ public class ItemTagsProvider extends TagsProvider<Item> {
                 Items.CRIMSON_SIGN,
                 Items.WARPED_SIGN
             );
-        this.tag(ItemTags.STONE_TOOL_MATERIALS).add(Items.COBBLESTONE, Items.BLACKSTONE);
-        this.tag(ItemTags.STONE_CRAFTING_MATERIALS).add(Items.COBBLESTONE, Items.BLACKSTONE);
+        this.tag(ItemTags.STONE_TOOL_MATERIALS).add(Items.COBBLESTONE, Items.BLACKSTONE, Items.COBBLED_DEEPSLATE);
+        this.tag(ItemTags.STONE_CRAFTING_MATERIALS).add(Items.COBBLESTONE, Items.BLACKSTONE, Items.COBBLED_DEEPSLATE);
+        this.tag(ItemTags.FREEZE_IMMUNE_WEARABLES)
+            .add(Items.LEATHER_BOOTS, Items.LEATHER_LEGGINGS, Items.LEATHER_CHESTPLATE, Items.LEATHER_HELMET, Items.LEATHER_HORSE_ARMOR);
+        this.tag(ItemTags.AXOLOTL_TEMPT_ITEMS).add(Items.TROPICAL_FISH_BUCKET);
+        this.tag(ItemTags.CLUSTER_MAX_HARVESTABLES)
+            .add(Items.DIAMOND_PICKAXE, Items.GOLDEN_PICKAXE, Items.IRON_PICKAXE, Items.NETHERITE_PICKAXE, Items.STONE_PICKAXE, Items.WOODEN_PICKAXE);
     }
 
     /**

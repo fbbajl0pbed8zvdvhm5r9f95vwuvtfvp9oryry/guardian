@@ -14,17 +14,23 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.material.Material;
 
 public class HugeFungusFeature extends Feature<HugeFungusConfiguration> {
+    private static final float HUGE_PROBABILITY = 0.06F;
+
     public HugeFungusFeature(Codec<HugeFungusConfiguration> codec) {
         super(codec);
     }
 
-    public boolean place(
-        WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, HugeFungusConfiguration hugeFungusConfiguration
-    ) {
+    @Override
+    public boolean place(FeaturePlaceContext<HugeFungusConfiguration> featurePlaceContext) {
+        WorldGenLevel worldGenLevel = featurePlaceContext.level();
+        BlockPos blockPos = featurePlaceContext.origin();
+        Random random = featurePlaceContext.random();
+        ChunkGenerator chunkGenerator = featurePlaceContext.chunkGenerator();
+        HugeFungusConfiguration hugeFungusConfiguration = featurePlaceContext.config();
         Block block = hugeFungusConfiguration.validBaseState.getBlock();
         BlockPos blockPos2 = null;
-        Block block2 = worldGenLevel.getBlockState(blockPos.below()).getBlock();
-        if (block2 == block) {
+        BlockState blockState = worldGenLevel.getBlockState(blockPos.below());
+        if (blockState.is(block)) {
             blockPos2 = blockPos;
         }
 
@@ -51,24 +57,24 @@ public class HugeFungusFeature extends Feature<HugeFungusConfiguration> {
         return true;
     }
 
-    private static boolean isReplaceable(LevelAccessor level, BlockPos pos, boolean replacePlants) {
-        return level.isStateAtPosition(pos, state -> {
-            Material material = state.getMaterial();
-            return state.getMaterial().isReplaceable() || replacePlants && material == Material.PLANT;
+    private static boolean isReplaceable(LevelAccessor level, BlockPos pos, boolean bl) {
+        return level.isStateAtPosition(pos, blockState -> {
+            Material material = blockState.getMaterial();
+            return blockState.getMaterial().isReplaceable() || bl && material == Material.PLANT;
         });
     }
 
-    private void placeStem(LevelAccessor level, Random random, HugeFungusConfiguration config, BlockPos pos, int height, boolean doubleWide) {
+    private void placeStem(LevelAccessor level, Random random, HugeFungusConfiguration config, BlockPos pos, int i, boolean bl) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         BlockState blockState = config.stemState;
-        int i = doubleWide ? 1 : 0;
+        int j = bl ? 1 : 0;
 
-        for (int j = -i; j <= i; j++) {
-            for (int k = -i; k <= i; k++) {
-                boolean bl = doubleWide && Mth.abs(j) == i && Mth.abs(k) == i;
+        for (int k = -j; k <= j; k++) {
+            for (int l = -j; l <= j; l++) {
+                boolean bl2 = bl && Mth.abs(k) == j && Mth.abs(l) == j;
 
-                for (int l = 0; l < height; l++) {
-                    mutableBlockPos.setWithOffset(pos, j, l, k);
+                for (int m = 0; m < i; m++) {
+                    mutableBlockPos.setWithOffset(pos, k, m, l);
                     if (isReplaceable(level, mutableBlockPos, true)) {
                         if (config.planted) {
                             if (!level.getBlockState(mutableBlockPos.below()).isAir()) {
@@ -76,7 +82,7 @@ public class HugeFungusFeature extends Feature<HugeFungusConfiguration> {
                             }
 
                             level.setBlock(mutableBlockPos, blockState, 3);
-                        } else if (bl) {
+                        } else if (bl2) {
                             if (random.nextFloat() < 0.1F) {
                                 this.setBlock(level, mutableBlockPos, blockState);
                             }
@@ -89,45 +95,45 @@ public class HugeFungusFeature extends Feature<HugeFungusConfiguration> {
         }
     }
 
-    private void placeHat(LevelAccessor level, Random random, HugeFungusConfiguration config, BlockPos pos, int height, boolean doubleWide) {
+    private void placeHat(LevelAccessor level, Random random, HugeFungusConfiguration config, BlockPos pos, int i, boolean bl) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        boolean bl = config.hatState.is(Blocks.NETHER_WART_BLOCK);
-        int i = Math.min(random.nextInt(1 + height / 3) + 5, height);
-        int j = height - i;
+        boolean bl2 = config.hatState.is(Blocks.NETHER_WART_BLOCK);
+        int j = Math.min(random.nextInt(1 + i / 3) + 5, i);
+        int k = i - j;
 
-        for (int k = j; k <= height; k++) {
-            int l = k < height - random.nextInt(3) ? 2 : 1;
-            if (i > 8 && k < j + 4) {
-                l = 3;
+        for (int l = k; l <= i; l++) {
+            int m = l < i - random.nextInt(3) ? 2 : 1;
+            if (j > 8 && l < k + 4) {
+                m = 3;
             }
 
-            if (doubleWide) {
-                l++;
+            if (bl) {
+                m++;
             }
 
-            for (int m = -l; m <= l; m++) {
-                for (int n = -l; n <= l; n++) {
-                    boolean bl2 = m == -l || m == l;
-                    boolean bl3 = n == -l || n == l;
-                    boolean bl4 = !bl2 && !bl3 && k != height;
-                    boolean bl5 = bl2 && bl3;
-                    boolean bl6 = k < j + 3;
-                    mutableBlockPos.setWithOffset(pos, m, k, n);
+            for (int n = -m; n <= m; n++) {
+                for (int o = -m; o <= m; o++) {
+                    boolean bl3 = n == -m || n == m;
+                    boolean bl4 = o == -m || o == m;
+                    boolean bl5 = !bl3 && !bl4 && l != i;
+                    boolean bl6 = bl3 && bl4;
+                    boolean bl7 = l < k + 3;
+                    mutableBlockPos.setWithOffset(pos, n, l, o);
                     if (isReplaceable(level, mutableBlockPos, false)) {
                         if (config.planted && !level.getBlockState(mutableBlockPos.below()).isAir()) {
                             level.destroyBlock(mutableBlockPos, true);
                         }
 
-                        if (bl6) {
-                            if (!bl4) {
-                                this.placeHatDropBlock(level, random, mutableBlockPos, config.hatState, bl);
+                        if (bl7) {
+                            if (!bl5) {
+                                this.placeHatDropBlock(level, random, mutableBlockPos, config.hatState, bl2);
                             }
-                        } else if (bl4) {
-                            this.placeHatBlock(level, random, config, mutableBlockPos, 0.1F, 0.2F, bl ? 0.1F : 0.0F);
                         } else if (bl5) {
-                            this.placeHatBlock(level, random, config, mutableBlockPos, 0.01F, 0.7F, bl ? 0.083F : 0.0F);
+                            this.placeHatBlock(level, random, config, mutableBlockPos, 0.1F, 0.2F, bl2 ? 0.1F : 0.0F);
+                        } else if (bl6) {
+                            this.placeHatBlock(level, random, config, mutableBlockPos, 0.01F, 0.7F, bl2 ? 0.083F : 0.0F);
                         } else {
-                            this.placeHatBlock(level, random, config, mutableBlockPos, 5.0E-4F, 0.98F, bl ? 0.07F : 0.0F);
+                            this.placeHatBlock(level, random, config, mutableBlockPos, 5.0E-4F, 0.98F, bl2 ? 0.07F : 0.0F);
                         }
                     }
                 }
@@ -135,20 +141,12 @@ public class HugeFungusFeature extends Feature<HugeFungusConfiguration> {
         }
     }
 
-    private void placeHatBlock(
-        LevelAccessor level,
-        Random random,
-        HugeFungusConfiguration config,
-        BlockPos.MutableBlockPos pos,
-        float decorationChance,
-        float hatChance,
-        float weepingVineChance
-    ) {
-        if (random.nextFloat() < decorationChance) {
+    private void placeHatBlock(LevelAccessor level, Random random, HugeFungusConfiguration config, BlockPos.MutableBlockPos pos, float f, float g, float h) {
+        if (random.nextFloat() < f) {
             this.setBlock(level, pos, config.decorState);
-        } else if (random.nextFloat() < hatChance) {
+        } else if (random.nextFloat() < g) {
             this.setBlock(level, pos, config.hatState);
-            if (random.nextFloat() < weepingVineChance) {
+            if (random.nextFloat() < h) {
                 tryPlaceWeepingVines(pos, level, random);
             }
         }

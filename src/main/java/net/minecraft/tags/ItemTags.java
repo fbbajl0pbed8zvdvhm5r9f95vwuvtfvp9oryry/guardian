@@ -1,11 +1,10 @@
 package net.minecraft.tags;
 
-import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.Registry;
 import net.minecraft.world.item.Item;
 
 public final class ItemTags {
-    protected static final StaticTagHelper<Item> HELPER = StaticTags.create(new ResourceLocation("item"), TagContainer::getItems);
+    protected static final StaticTagHelper<Item> HELPER = StaticTags.create(Registry.ITEM_REGISTRY, "tags/items");
     public static final Tag.Named<Item> WOOL = bind("wool");
     public static final Tag.Named<Item> PLANKS = bind("planks");
     public static final Tag.Named<Item> STONE_BRICKS = bind("stone_bricks");
@@ -46,9 +45,20 @@ public final class ItemTags {
     public static final Tag.Named<Item> FLOWERS = bind("flowers");
     public static final Tag.Named<Item> PIGLIN_REPELLENTS = bind("piglin_repellents");
     public static final Tag.Named<Item> PIGLIN_LOVED = bind("piglin_loved");
+    public static final Tag.Named<Item> IGNORED_BY_PIGLIN_BABIES = bind("ignored_by_piglin_babies");
+    public static final Tag.Named<Item> PIGLIN_FOOD = bind("piglin_food");
+    public static final Tag.Named<Item> FOX_FOOD = bind("fox_food");
     public static final Tag.Named<Item> GOLD_ORES = bind("gold_ores");
+    public static final Tag.Named<Item> IRON_ORES = bind("iron_ores");
+    public static final Tag.Named<Item> DIAMOND_ORES = bind("diamond_ores");
+    public static final Tag.Named<Item> REDSTONE_ORES = bind("redstone_ores");
+    public static final Tag.Named<Item> LAPIS_ORES = bind("lapis_ores");
+    public static final Tag.Named<Item> COAL_ORES = bind("coal_ores");
+    public static final Tag.Named<Item> EMERALD_ORES = bind("emerald_ores");
+    public static final Tag.Named<Item> COPPER_ORES = bind("copper_ores");
     public static final Tag.Named<Item> NON_FLAMMABLE_WOOD = bind("non_flammable_wood");
     public static final Tag.Named<Item> SOUL_FIRE_BASE_BLOCKS = bind("soul_fire_base_blocks");
+    public static final Tag.Named<Item> CANDLES = bind("candles");
     public static final Tag.Named<Item> BOATS = bind("boats");
     public static final Tag.Named<Item> FISHES = bind("fishes");
     public static final Tag.Named<Item> SIGNS = bind("signs");
@@ -60,6 +70,13 @@ public final class ItemTags {
     public static final Tag.Named<Item> BEACON_PAYMENT_ITEMS = bind("beacon_payment_items");
     public static final Tag.Named<Item> STONE_TOOL_MATERIALS = bind("stone_tool_materials");
     public static final Tag.Named<Item> STONE_CRAFTING_MATERIALS = bind("stone_crafting_materials");
+    public static final Tag.Named<Item> FREEZE_IMMUNE_WEARABLES = bind("freeze_immune_wearables");
+    public static final Tag.Named<Item> AXOLOTL_TEMPT_ITEMS = bind("axolotl_tempt_items");
+    public static final Tag.Named<Item> OCCLUDES_VIBRATION_SIGNALS = bind("occludes_vibration_signals");
+    public static final Tag.Named<Item> CLUSTER_MAX_HARVESTABLES = bind("cluster_max_harvestables");
+
+    private ItemTags() {
+    }
 
     private static Tag.Named<Item> bind(String id) {
         return HELPER.bind(id);
@@ -67,10 +84,6 @@ public final class ItemTags {
 
     public static TagCollection<Item> getAllTags() {
         return HELPER.getAllTags();
-    }
-
-    public static List<? extends Tag.Named<Item>> getWrappers() {
-        return HELPER.getWrappers();
     }
 }
 

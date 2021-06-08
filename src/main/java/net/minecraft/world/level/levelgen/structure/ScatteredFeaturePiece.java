@@ -1,9 +1,9 @@
 package net.minecraft.world.level.levelgen.structure;
 
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
@@ -14,17 +14,12 @@ public abstract class ScatteredFeaturePiece extends StructurePiece {
     protected final int depth;
     protected int heightPosition = -1;
 
-    protected ScatteredFeaturePiece(StructurePieceType structurePieceType, Random random, int i, int j, int k, int l, int m, int n) {
-        super(structurePieceType, 0);
-        this.width = l;
-        this.height = m;
-        this.depth = n;
-        this.setOrientation(Direction.Plane.HORIZONTAL.getRandomDirection(random));
-        if (this.getOrientation().getAxis() == Direction.Axis.Z) {
-            this.boundingBox = new BoundingBox(i, j, k, i + l - 1, j + m - 1, k + n - 1);
-        } else {
-            this.boundingBox = new BoundingBox(i, j, k, i + n - 1, j + m - 1, k + l - 1);
-        }
+    protected ScatteredFeaturePiece(StructurePieceType type, int x, int y, int z, int width, int height, int depth, Direction orientation) {
+        super(type, 0, StructurePiece.makeBoundingBox(x, y, z, orientation, width, height, depth));
+        this.width = width;
+        this.height = height;
+        this.depth = depth;
+        this.setOrientation(orientation);
     }
 
     protected ScatteredFeaturePiece(StructurePieceType structurePieceType, CompoundTag compoundTag) {
@@ -36,11 +31,11 @@ public abstract class ScatteredFeaturePiece extends StructurePiece {
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        compoundTag.putInt("Width", this.width);
-        compoundTag.putInt("Height", this.height);
-        compoundTag.putInt("Depth", this.depth);
-        compoundTag.putInt("HPos", this.heightPosition);
+    protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
+        tag.putInt("Width", this.width);
+        tag.putInt("Height", this.height);
+        tag.putInt("Depth", this.depth);
+        tag.putInt("HPos", this.heightPosition);
     }
 
     protected boolean updateAverageGroundHeight(LevelAccessor level, BoundingBox bounds, int height) {
@@ -52,8 +47,8 @@ public abstract class ScatteredFeaturePiece extends StructurePiece {
         int j = 0;
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-        for (int k = this.boundingBox.z0; k <= this.boundingBox.z1; k++) {
-            for (int l = this.boundingBox.x0; l <= this.boundingBox.x1; l++) {
+        for (int k = this.boundingBox.minZ(); k <= this.boundingBox.maxZ(); k++) {
+            for (int l = this.boundingBox.minX(); l <= this.boundingBox.maxX(); l++) {
                 mutableBlockPos.set(l, 64, k);
                 if (bounds.isInside(mutableBlockPos)) {
                     i += level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, mutableBlockPos).getY();
@@ -67,7 +62,7 @@ public abstract class ScatteredFeaturePiece extends StructurePiece {
         }
 
         this.heightPosition = i / j;
-        this.boundingBox.move(0, this.heightPosition - this.boundingBox.y0 + height, 0);
+        this.boundingBox.move(0, this.heightPosition - this.boundingBox.minY() + height, 0);
         return true;
     }
 }

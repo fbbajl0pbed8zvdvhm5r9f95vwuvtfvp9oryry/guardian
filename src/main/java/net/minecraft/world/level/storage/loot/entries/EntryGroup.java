@@ -1,5 +1,7 @@
 package net.minecraft.world.level.storage.loot.entries;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 /**
@@ -16,9 +18,6 @@ public class EntryGroup extends CompositeEntryBase {
         return LootPoolEntries.GROUP;
     }
 
-    /**
-     * Compose the given children into one container.
-     */
     @Override
     protected ComposableEntryContainer compose(ComposableEntryContainer[] entries) {
         switch (entries.length) {
@@ -42,6 +41,35 @@ public class EntryGroup extends CompositeEntryBase {
 
                     return true;
                 };
+        }
+    }
+
+    public static EntryGroup.Builder list(LootPoolEntryContainer.Builder<?>... children) {
+        return new EntryGroup.Builder(children);
+    }
+
+    public static class Builder extends LootPoolEntryContainer.Builder<EntryGroup.Builder> {
+        private final List<LootPoolEntryContainer> entries = Lists.newArrayList();
+
+        public Builder(LootPoolEntryContainer.Builder<?>... children) {
+            for (LootPoolEntryContainer.Builder<?> builder : children) {
+                this.entries.add(builder.build());
+            }
+        }
+
+        protected EntryGroup.Builder getThis() {
+            return this;
+        }
+
+        @Override
+        public EntryGroup.Builder append(LootPoolEntryContainer.Builder<?> childBuilder) {
+            this.entries.add(childBuilder.build());
+            return this;
+        }
+
+        @Override
+        public LootPoolEntryContainer build() {
+            return new EntryGroup(this.entries.toArray(new LootPoolEntryContainer[0]), this.getConditions());
         }
     }
 }

@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.Ops;
 import com.mojang.realmsclient.dto.PlayerInfo;
@@ -17,13 +18,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.realms.NarrationHelper;
-import net.minecraft.realms.RealmsLabel;
 import net.minecraft.realms.RealmsObjectSelectionList;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
@@ -43,21 +42,21 @@ public class RealmsPlayerScreen extends RealmsScreen {
     private static final Component INVITED_LABEL = new TranslatableComponent("mco.configure.world.invited");
     private Component toolTip;
     private final RealmsConfigureWorldScreen lastScreen;
-    private final RealmsServer serverData;
+    final RealmsServer serverData;
     private RealmsPlayerScreen.InvitedObjectSelectionList invitedObjectSelectionList;
-    private int column1X;
-    private int columnWidth;
+    int column1X;
+    int columnWidth;
     private int column2X;
     private Button removeButton;
     private Button opdeopButton;
     private int selectedInvitedIndex = -1;
     private String selectedInvited;
-    private int player = -1;
+    int player = -1;
     private boolean stateChanged;
-    private RealmsLabel titleLabel;
-    private RealmsPlayerScreen.UserAction hoveredUserAction = RealmsPlayerScreen.UserAction.NONE;
+    RealmsPlayerScreen.UserAction hoveredUserAction = RealmsPlayerScreen.UserAction.NONE;
 
     public RealmsPlayerScreen(RealmsConfigureWorldScreen realmsConfigureWorldScreen, RealmsServer realmsServer) {
+        super(new TranslatableComponent("mco.configure.world.players.title"));
         this.lastScreen = realmsConfigureWorldScreen;
         this.serverData = realmsServer;
     }
@@ -76,7 +75,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
             this.invitedObjectSelectionList.addEntry(playerInfo);
         }
 
-        this.addButton(
+        this.addRenderableWidget(
             new Button(
                 this.column2X,
                 row(1),
@@ -86,7 +85,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
                 button -> this.minecraft.setScreen(new RealmsInviteScreen(this.lastScreen, this, this.serverData))
             )
         );
-        this.removeButton = this.addButton(
+        this.removeButton = this.addRenderableWidget(
             new Button(
                 this.column2X,
                 row(7),
@@ -96,7 +95,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
                 button -> this.uninvite(this.player)
             )
         );
-        this.opdeopButton = this.addButton(
+        this.opdeopButton = this.addRenderableWidget(
             new Button(this.column2X, row(9), this.columnWidth + 10, 20, new TranslatableComponent("mco.configure.world.invites.ops.tooltip"), button -> {
                 if (this.serverData.players.get(this.player).isOperator()) {
                     this.deop(this.player);
@@ -105,7 +104,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
                 }
             })
         );
-        this.addButton(
+        this.addRenderableWidget(
             new Button(
                 this.column2X + this.columnWidth / 2 + 2,
                 row(12),
@@ -115,12 +114,10 @@ public class RealmsPlayerScreen extends RealmsScreen {
                 button -> this.backButtonClicked()
             )
         );
-        this.titleLabel = this.addWidget(new RealmsLabel(new TranslatableComponent("mco.configure.world.players.title"), this.width / 2, 17, 16777215));
-        this.narrateLabels();
         this.updateButtonStates();
     }
 
-    private void updateButtonStates() {
+    void updateButtonStates() {
         this.removeButton.visible = this.shouldRemoveAndOpdeopButtonBeVisible(this.player);
         this.opdeopButton.visible = this.shouldRemoveAndOpdeopButtonBeVisible(this.player);
     }
@@ -152,7 +149,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
         }
     }
 
-    private void op(int i) {
+    void op(int i) {
         this.updateButtonStates();
         RealmsClient realmsClient = RealmsClient.create();
         String string = this.serverData.players.get(i).getUuid();
@@ -164,7 +161,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
         }
     }
 
-    private void deop(int i) {
+    void deop(int i) {
         this.updateButtonStates();
         RealmsClient realmsClient = RealmsClient.create();
         String string = this.serverData.players.get(i).getUuid();
@@ -182,7 +179,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
         }
     }
 
-    private void uninvite(int i) {
+    void uninvite(int i) {
         this.updateButtonStates();
         if (i >= 0 && i < this.serverData.players.size()) {
             PlayerInfo playerInfo = this.serverData.players.get(i);
@@ -227,19 +224,20 @@ public class RealmsPlayerScreen extends RealmsScreen {
             this.invitedObjectSelectionList.render(matrixStack, mouseX, mouseY, partialTicks);
         }
 
+        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 17, 16777215);
         int i = row(12) + 20;
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
-        this.minecraft.getTextureManager().bind(OPTIONS_BACKGROUND);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        RenderSystem.setShaderTexture(0, OPTIONS_BACKGROUND);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         float f = 32.0F;
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         bufferBuilder.vertex(0.0, this.height, 0.0).uv(0.0F, (this.height - i) / 32.0F + 0.0F).color(64, 64, 64, 255).endVertex();
         bufferBuilder.vertex(this.width, this.height, 0.0).uv(this.width / 32.0F, (this.height - i) / 32.0F + 0.0F).color(64, 64, 64, 255).endVertex();
         bufferBuilder.vertex(this.width, i, 0.0).uv(this.width / 32.0F, 0.0F).color(64, 64, 64, 255).endVertex();
         bufferBuilder.vertex(0.0, i, 0.0).uv(0.0F, 0.0F).color(64, 64, 64, 255).endVertex();
         tesselator.end();
-        this.titleLabel.render(this, matrixStack);
         if (this.serverData != null && this.serverData.players != null) {
             this.font
                 .draw(
@@ -269,10 +267,10 @@ public class RealmsPlayerScreen extends RealmsScreen {
         }
     }
 
-    private void drawRemoveIcon(PoseStack poseStack, int i, int j, int k, int l) {
+    void drawRemoveIcon(PoseStack poseStack, int i, int j, int k, int l) {
         boolean bl = k >= i && k <= i + 9 && l >= j && l <= j + 9 && l < row(12) + 20 && l > row(1);
-        this.minecraft.getTextureManager().bind(CROSS_ICON_LOCATION);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, CROSS_ICON_LOCATION);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         float f = bl ? 7.0F : 0.0F;
         GuiComponent.blit(poseStack, i, j, 0.0F, f, 8, 7, 8, 14);
         if (bl) {
@@ -281,10 +279,10 @@ public class RealmsPlayerScreen extends RealmsScreen {
         }
     }
 
-    private void drawOpped(PoseStack poseStack, int i, int j, int k, int l) {
+    void drawOpped(PoseStack poseStack, int i, int j, int k, int l) {
         boolean bl = k >= i && k <= i + 9 && l >= j && l <= j + 9 && l < row(12) + 20 && l > row(1);
-        this.minecraft.getTextureManager().bind(OP_ICON_LOCATION);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, OP_ICON_LOCATION);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         float f = bl ? 8.0F : 0.0F;
         GuiComponent.blit(poseStack, i, j, 0.0F, f, 8, 8, 8, 16);
         if (bl) {
@@ -293,10 +291,10 @@ public class RealmsPlayerScreen extends RealmsScreen {
         }
     }
 
-    private void drawNormal(PoseStack poseStack, int i, int j, int k, int l) {
+    void drawNormal(PoseStack poseStack, int i, int j, int k, int l) {
         boolean bl = k >= i && k <= i + 9 && l >= j && l <= j + 9 && l < row(12) + 20 && l > row(1);
-        this.minecraft.getTextureManager().bind(USER_ICON_LOCATION);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, USER_ICON_LOCATION);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         float f = bl ? 8.0F : 0.0F;
         GuiComponent.blit(poseStack, i, j, 0.0F, f, 8, 8, 8, 16);
         if (bl) {
@@ -339,10 +337,15 @@ public class RealmsPlayerScreen extends RealmsScreen {
 
             RealmsPlayerScreen.this.drawRemoveIcon(poseStack, RealmsPlayerScreen.this.column1X + RealmsPlayerScreen.this.columnWidth - 22, j + 2, k, l);
             RealmsTextureManager.withBoundFace(playerInfo.getUuid(), () -> {
-                RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 GuiComponent.blit(poseStack, RealmsPlayerScreen.this.column1X + 2 + 2, j + 1, 8, 8, 8.0F, 8.0F, 8, 8, 64, 64);
                 GuiComponent.blit(poseStack, RealmsPlayerScreen.this.column1X + 2 + 2, j + 1, 8, 8, 40.0F, 8.0F, 8, 8, 64, 64);
             });
+        }
+
+        @Override
+        public Component getNarration() {
+            return new TranslatableComponent("narrator.select", this.playerInfo.getName());
         }
     }
 
@@ -403,11 +406,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
 
         @Override
         public void selectItem(int index) {
-            this.setSelectedItem(index);
-            if (index != -1) {
-                NarrationHelper.now(I18n.get("narrator.select", RealmsPlayerScreen.this.serverData.players.get(index).getName()));
-            }
-
+            super.selectItem(index);
             this.selectInviteListItem(index);
         }
 

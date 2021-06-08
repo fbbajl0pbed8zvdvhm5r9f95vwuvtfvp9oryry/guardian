@@ -25,20 +25,22 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.HttpTexture;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
 public class SkinManager {
+    public static final String PROPERTY_TEXTURES = "textures";
     private final TextureManager textureManager;
     private final File skinsDirectory;
     private final MinecraftSessionService sessionService;
     private final LoadingCache<String, Map<Type, MinecraftProfileTexture>> insecureSkinCache;
 
-    public SkinManager(TextureManager manager, File skinsDirectory, final MinecraftSessionService sessionService) {
-        this.textureManager = manager;
-        this.skinsDirectory = skinsDirectory;
-        this.sessionService = sessionService;
+    public SkinManager(TextureManager textureManager, File file, final MinecraftSessionService minecraftSessionService) {
+        this.textureManager = textureManager;
+        this.skinsDirectory = file;
+        this.sessionService = minecraftSessionService;
         this.insecureSkinCache = CacheBuilder.newBuilder()
             .expireAfterAccess(15L, TimeUnit.SECONDS)
             .build(new CacheLoader<String, Map<Type, MinecraftProfileTexture>>() {
@@ -47,7 +49,7 @@ public class SkinManager {
                     gameProfile.getProperties().put("textures", new Property("textures", string, ""));
 
                     try {
-                        return sessionService.getTextures(gameProfile, false);
+                        return minecraftSessionService.getTextures(gameProfile, false);
                     } catch (Throwable throwable) {
                         return ImmutableMap.of();
                     }
@@ -70,12 +72,8 @@ public class SkinManager {
     ) {
         String string = Hashing.sha1().hashUnencodedChars(profileTexture.getHash()).toString();
         ResourceLocation resourceLocation = new ResourceLocation("skins/" + string);
-        AbstractTexture abstractTexture = this.textureManager.getTexture(resourceLocation);
-        if (abstractTexture != null) {
-            if (skinAvailableCallback != null) {
-                skinAvailableCallback.onSkinTextureAvailable(textureType, resourceLocation, profileTexture);
-            }
-        } else {
+        AbstractTexture abstractTexture = this.textureManager.getTexture(resourceLocation, MissingTextureAtlasSprite.getTexture());
+        if (abstractTexture == MissingTextureAtlasSprite.getTexture()) {
             File file = new File(this.skinsDirectory, string.length() > 2 ? string.substring(0, 2) : "xx");
             File file2 = new File(file, string);
             HttpTexture httpTexture = new HttpTexture(file2, profileTexture.getUrl(), DefaultPlayerSkin.getDefaultSkin(), textureType == Type.SKIN, () -> {
@@ -84,6 +82,8 @@ public class SkinManager {
                 }
             });
             this.textureManager.register(resourceLocation, httpTexture);
+        } else if (skinAvailableCallback != null) {
+            skinAvailableCallback.onSkinTextureAvailable(textureType, resourceLocation, profileTexture);
         }
 
         return resourceLocation;
@@ -129,7 +129,7 @@ public class SkinManager {
 
     @Environment(EnvType.CLIENT)
     public interface SkinTextureCallback {
-        void onSkinTextureAvailable(Type skinType, ResourceLocation location, MinecraftProfileTexture profileTexture);
+        void onSkinTextureAvailable(Type type, ResourceLocation resourceLocation, MinecraftProfileTexture minecraftProfileTexture);
     }
 }
 

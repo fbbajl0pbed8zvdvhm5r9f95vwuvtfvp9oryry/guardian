@@ -2,9 +2,7 @@ package net.minecraft.world.entity.boss.enderdragon.phases;
 
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.player.Player;
@@ -13,8 +11,8 @@ import net.minecraft.world.phys.Vec3;
 public abstract class AbstractDragonPhaseInstance implements DragonPhaseInstance {
     protected final EnderDragon dragon;
 
-    public AbstractDragonPhaseInstance(EnderDragon dragon) {
-        this.dragon = dragon;
+    public AbstractDragonPhaseInstance(EnderDragon enderDragon) {
+        this.dragon = enderDragon;
     }
 
     @Override
@@ -71,13 +69,13 @@ public abstract class AbstractDragonPhaseInstance implements DragonPhaseInstance
     }
 
     @Override
-    public float onHurt(DamageSource damageSource, float amount) {
-        return amount;
+    public float onHurt(DamageSource damageSource, float f) {
+        return f;
     }
 
     @Override
     public float getTurnSpeed() {
-        float f = Mth.sqrt(Entity.getHorizontalDistanceSqr(this.dragon.getDeltaMovement())) + 1.0F;
+        float f = (float)this.dragon.getDeltaMovement().horizontalDistance() + 1.0F;
         float g = Math.min(f, 40.0F);
         return 0.7F / g / f;
     }

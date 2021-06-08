@@ -5,16 +5,12 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import java.util.Arrays;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -37,6 +33,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -46,8 +43,12 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public abstract class AbstractArrow extends Projectile {
+    private static final double ARROW_BASE_DAMAGE = 2.0;
     private static final EntityDataAccessor<Byte> ID_FLAGS = SynchedEntityData.defineId(AbstractArrow.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> PIERCE_LEVEL = SynchedEntityData.defineId(AbstractArrow.class, EntityDataSerializers.BYTE);
+    private static final int FLAG_CRIT = 1;
+    private static final int FLAG_NOPHYSICS = 2;
+    private static final int FLAG_CROSSBOW = 4;
     @Nullable
     private BlockState lastState;
     protected boolean inGround;
@@ -58,34 +59,35 @@ public abstract class AbstractArrow extends Projectile {
     private double baseDamage = 2.0;
     private int knockback;
     private SoundEvent soundEvent = this.getDefaultHitGroundSoundEvent();
+    @Nullable
     private IntOpenHashSet piercingIgnoreEntityIds;
+    @Nullable
     private List<Entity> piercedAndKilledEntities;
 
     protected AbstractArrow(EntityType<? extends AbstractArrow> entityType, Level level) {
         super(entityType, level);
     }
 
-    protected AbstractArrow(EntityType<? extends AbstractArrow> entityType, double x, double y, double z, Level level) {
+    protected AbstractArrow(EntityType<? extends AbstractArrow> entityType, double d, double e, double f, Level level) {
         this(entityType, level);
-        this.setPos(x, y, z);
+        this.setPos(d, e, f);
     }
 
-    protected AbstractArrow(EntityType<? extends AbstractArrow> entityType, LivingEntity shooter, Level level) {
-        this(entityType, shooter.getX(), shooter.getEyeY() - 0.1F, shooter.getZ(), level);
-        this.setOwner(shooter);
-        if (shooter instanceof Player) {
+    protected AbstractArrow(EntityType<? extends AbstractArrow> entityType, LivingEntity livingEntity, Level level) {
+        this(entityType, livingEntity.getX(), livingEntity.getEyeY() - 0.1F, livingEntity.getZ(), level);
+        this.setOwner(livingEntity);
+        if (livingEntity instanceof Player) {
             this.pickup = AbstractArrow.Pickup.ALLOWED;
         }
     }
 
-    public void setSoundEvent(SoundEvent soundEvent) {
-        this.soundEvent = soundEvent;
+    public void setSoundEvent(SoundEvent sound) {
+        this.soundEvent = sound;
     }
 
     /**
      * Checks if the entity is in range to render.
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
         double d = this.getBoundingBox().getSize() * 10.0;
@@ -115,7 +117,6 @@ public abstract class AbstractArrow extends Projectile {
     /**
      * Sets a target for the client to interpolate towards over the next few ticks
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void lerpTo(double x, double y, double z, float yaw, float pitch, int posRotationIncrements, boolean teleport) {
         this.setPos(x, y, z);
@@ -125,7 +126,6 @@ public abstract class AbstractArrow extends Projectile {
     /**
      * Updates the entity motion clientside, called by packets from the server
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void lerpMotion(double x, double y, double z) {
         super.lerpMotion(x, y, z);
@@ -141,11 +141,11 @@ public abstract class AbstractArrow extends Projectile {
         boolean bl = this.isNoPhysics();
         Vec3 vec3 = this.getDeltaMovement();
         if (this.xRotO == 0.0F && this.yRotO == 0.0F) {
-            float f = Mth.sqrt(getHorizontalDistanceSqr(vec3));
-            this.yRot = (float)(Mth.atan2(vec3.x, vec3.z) * 180.0F / (float)Math.PI);
-            this.xRot = (float)(Mth.atan2(vec3.y, f) * 180.0F / (float)Math.PI);
-            this.yRotO = this.yRot;
-            this.xRotO = this.xRot;
+            double d = vec3.horizontalDistance();
+            this.setYRot((float)(Mth.atan2(vec3.x, vec3.z) * 180.0F / (float)Math.PI));
+            this.setXRot((float)(Mth.atan2(vec3.y, d) * 180.0F / (float)Math.PI));
+            this.yRotO = this.getYRot();
+            this.xRotO = this.getXRot();
         }
 
         BlockPos blockPos = this.blockPosition();
@@ -168,7 +168,7 @@ public abstract class AbstractArrow extends Projectile {
             this.shakeTime--;
         }
 
-        if (this.isInWaterOrRain()) {
+        if (this.isInWaterOrRain() || blockState.is(Blocks.POWDER_SNOW)) {
             this.clearFire();
         }
 
@@ -189,7 +189,7 @@ public abstract class AbstractArrow extends Projectile {
                 vec34 = hitResult.getLocation();
             }
 
-            while (!this.removed) {
+            while (!this.isRemoved()) {
                 EntityHitResult entityHitResult = this.findHitEntity(vec33, vec34);
                 if (entityHitResult != null) {
                     hitResult = entityHitResult;
@@ -217,35 +217,35 @@ public abstract class AbstractArrow extends Projectile {
             }
 
             vec3 = this.getDeltaMovement();
-            double d = vec3.x;
-            double e = vec3.y;
+            double e = vec3.x;
+            double f = vec3.y;
             double g = vec3.z;
             if (this.isCritArrow()) {
                 for (int i = 0; i < 4; i++) {
                     this.level
-                        .addParticle(ParticleTypes.CRIT, this.getX() + d * i / 4.0, this.getY() + e * i / 4.0, this.getZ() + g * i / 4.0, -d, -e + 0.2, -g);
+                        .addParticle(ParticleTypes.CRIT, this.getX() + e * i / 4.0, this.getY() + f * i / 4.0, this.getZ() + g * i / 4.0, -e, -f + 0.2, -g);
                 }
             }
 
-            double h = this.getX() + d;
-            double j = this.getY() + e;
+            double h = this.getX() + e;
+            double j = this.getY() + f;
             double k = this.getZ() + g;
-            float l = Mth.sqrt(getHorizontalDistanceSqr(vec3));
+            double l = vec3.horizontalDistance();
             if (bl) {
-                this.yRot = (float)(Mth.atan2(-d, -g) * 180.0F / (float)Math.PI);
+                this.setYRot((float)(Mth.atan2(-e, -g) * 180.0F / (float)Math.PI));
             } else {
-                this.yRot = (float)(Mth.atan2(d, g) * 180.0F / (float)Math.PI);
+                this.setYRot((float)(Mth.atan2(e, g) * 180.0F / (float)Math.PI));
             }
 
-            this.xRot = (float)(Mth.atan2(e, l) * 180.0F / (float)Math.PI);
-            this.xRot = lerpRotation(this.xRotO, this.xRot);
-            this.yRot = lerpRotation(this.yRotO, this.yRot);
+            this.setXRot((float)(Mth.atan2(f, l) * 180.0F / (float)Math.PI));
+            this.setXRot(lerpRotation(this.xRotO, this.getXRot()));
+            this.setYRot(lerpRotation(this.yRotO, this.getYRot()));
             float m = 0.99F;
             float n = 0.05F;
             if (this.isInWater()) {
                 for (int o = 0; o < 4; o++) {
                     float p = 0.25F;
-                    this.level.addParticle(ParticleTypes.BUBBLE, h - d * 0.25, j - e * 0.25, k - g * 0.25, d, e, g);
+                    this.level.addParticle(ParticleTypes.BUBBLE, h - e * 0.25, j - f * 0.25, k - g * 0.25, e, f, g);
                 }
 
                 m = this.getWaterInertia();
@@ -284,7 +284,7 @@ public abstract class AbstractArrow extends Projectile {
     protected void tickDespawn() {
         this.life++;
         if (this.life >= 1200) {
-            this.remove();
+            this.discard();
         }
     }
 
@@ -317,7 +317,7 @@ public abstract class AbstractArrow extends Projectile {
             }
 
             if (this.piercingIgnoreEntityIds.size() >= this.getPierceLevel() + 1) {
-                this.remove();
+                this.discard();
                 return;
             }
 
@@ -351,8 +351,7 @@ public abstract class AbstractArrow extends Projectile {
                 return;
             }
 
-            if (entity instanceof LivingEntity) {
-                LivingEntity livingEntity = (LivingEntity)entity;
+            if (entity instanceof LivingEntity livingEntity) {
                 if (!this.level.isClientSide && this.getPierceLevel() <= 0) {
                     livingEntity.setArrowCount(livingEntity.getArrowCount() + 1);
                 }
@@ -378,8 +377,7 @@ public abstract class AbstractArrow extends Projectile {
                     this.piercedAndKilledEntities.add(livingEntity);
                 }
 
-                if (!this.level.isClientSide && entity2 instanceof ServerPlayer) {
-                    ServerPlayer serverPlayer = (ServerPlayer)entity2;
+                if (!this.level.isClientSide && entity2 instanceof ServerPlayer serverPlayer) {
                     if (this.piercedAndKilledEntities != null && this.shotFromCrossbow()) {
                         CriteriaTriggers.KILLED_BY_CROSSBOW.trigger(serverPlayer, this.piercedAndKilledEntities);
                     } else if (!entity.isAlive() && this.shotFromCrossbow()) {
@@ -390,28 +388,28 @@ public abstract class AbstractArrow extends Projectile {
 
             this.playSound(this.soundEvent, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
             if (this.getPierceLevel() <= 0) {
-                this.remove();
+                this.discard();
             }
         } else {
             entity.setRemainingFireTicks(j);
             this.setDeltaMovement(this.getDeltaMovement().scale(-0.1));
-            this.yRot += 180.0F;
+            this.setYRot(this.getYRot() + 180.0F);
             this.yRotO += 180.0F;
             if (!this.level.isClientSide && this.getDeltaMovement().lengthSqr() < 1.0E-7) {
                 if (this.pickup == AbstractArrow.Pickup.ALLOWED) {
                     this.spawnAtLocation(this.getPickupItem(), 0.1F);
                 }
 
-                this.remove();
+                this.discard();
             }
         }
     }
 
     @Override
-    protected void onHitBlock(BlockHitResult result) {
-        this.lastState = this.level.getBlockState(result.getBlockPos());
-        super.onHitBlock(result);
-        Vec3 vec3 = result.getLocation().subtract(this.getX(), this.getY(), this.getZ());
+    protected void onHitBlock(BlockHitResult blockHitResult) {
+        this.lastState = this.level.getBlockState(blockHitResult.getBlockPos());
+        super.onHitBlock(blockHitResult);
+        Vec3 vec3 = blockHitResult.getLocation().subtract(this.getX(), this.getY(), this.getZ());
         this.setDeltaMovement(vec3);
         Vec3 vec32 = vec3.normalize().scale(0.05F);
         this.setPosRaw(this.getX() - vec32.x, this.getY() - vec32.y, this.getZ() - vec32.z);
@@ -436,7 +434,7 @@ public abstract class AbstractArrow extends Projectile {
         return this.soundEvent;
     }
 
-    protected void doPostHurtEffects(LivingEntity target) {
+    protected void doPostHurtEffects(LivingEntity living) {
     }
 
     /**
@@ -450,8 +448,8 @@ public abstract class AbstractArrow extends Projectile {
     }
 
     @Override
-    protected boolean canHitEntity(Entity target) {
-        return super.canHitEntity(target) && (this.piercingIgnoreEntityIds == null || !this.piercingIgnoreEntityIds.contains(target.getId()));
+    protected boolean canHitEntity(Entity entity) {
+        return super.canHitEntity(entity) && (this.piercingIgnoreEntityIds == null || !this.piercingIgnoreEntityIds.contains(entity.getId()));
     }
 
     @Override
@@ -489,12 +487,7 @@ public abstract class AbstractArrow extends Projectile {
             this.baseDamage = compound.getDouble("damage");
         }
 
-        if (compound.contains("pickup", 99)) {
-            this.pickup = AbstractArrow.Pickup.byOrdinal(compound.getByte("pickup"));
-        } else if (compound.contains("player", 99)) {
-            this.pickup = compound.getBoolean("player") ? AbstractArrow.Pickup.ALLOWED : AbstractArrow.Pickup.DISALLOWED;
-        }
-
+        this.pickup = AbstractArrow.Pickup.byOrdinal(compound.getByte("pickup"));
         this.setCritArrow(compound.getBoolean("crit"));
         this.setPierceLevel(compound.getByte("PierceLevel"));
         if (compound.contains("SoundEvent", 8)) {
@@ -510,7 +503,7 @@ public abstract class AbstractArrow extends Projectile {
     public void setOwner(@Nullable Entity entity) {
         super.setOwner(entity);
         if (entity instanceof Player) {
-            this.pickup = ((Player)entity).abilities.instabuild ? AbstractArrow.Pickup.CREATIVE_ONLY : AbstractArrow.Pickup.ALLOWED;
+            this.pickup = ((Player)entity).getAbilities().instabuild ? AbstractArrow.Pickup.CREATIVE_ONLY : AbstractArrow.Pickup.ALLOWED;
         }
     }
 
@@ -520,29 +513,33 @@ public abstract class AbstractArrow extends Projectile {
     @Override
     public void playerTouch(Player entity) {
         if (!this.level.isClientSide && (this.inGround || this.isNoPhysics()) && this.shakeTime <= 0) {
-            boolean bl = this.pickup == AbstractArrow.Pickup.ALLOWED
-                || this.pickup == AbstractArrow.Pickup.CREATIVE_ONLY && entity.abilities.instabuild
-                || this.isNoPhysics() && this.getOwner().getUUID() == entity.getUUID();
-            if (this.pickup == AbstractArrow.Pickup.ALLOWED && !entity.inventory.add(this.getPickupItem())) {
-                bl = false;
-            }
-
-            if (bl) {
+            if (this.tryPickup(entity)) {
                 entity.take(this, 1);
-                this.remove();
+                this.discard();
             }
+        }
+    }
+
+    protected boolean tryPickup(Player player) {
+        switch (this.pickup) {
+            case ALLOWED:
+                return player.getInventory().add(this.getPickupItem());
+            case CREATIVE_ONLY:
+                return player.getAbilities().instabuild;
+            default:
+                return false;
         }
     }
 
     protected abstract ItemStack getPickupItem();
 
     @Override
-    protected boolean isMovementNoisy() {
-        return false;
+    protected Entity.MovementEmission getMovementEmission() {
+        return Entity.MovementEmission.NONE;
     }
 
-    public void setBaseDamage(double baseDamage) {
-        this.baseDamage = baseDamage;
+    public void setBaseDamage(double damage) {
+        this.baseDamage = damage;
     }
 
     public double getBaseDamage() {
@@ -552,8 +549,12 @@ public abstract class AbstractArrow extends Projectile {
     /**
      * Sets the amount of knockback the arrow applies when it hits a mob.
      */
-    public void setKnockback(int knockback) {
-        this.knockback = knockback;
+    public void setKnockback(int knockbackStrength) {
+        this.knockback = knockbackStrength;
+    }
+
+    public int getKnockback() {
+        return this.knockback;
     }
 
     /**
@@ -572,20 +573,20 @@ public abstract class AbstractArrow extends Projectile {
     /**
      * Whether the arrow has a stream of critical hit particles flying behind it.
      */
-    public void setCritArrow(boolean critArrow) {
-        this.setFlag(1, critArrow);
+    public void setCritArrow(boolean critical) {
+        this.setFlag(1, critical);
     }
 
-    public void setPierceLevel(byte pierceLevel) {
-        this.entityData.set(PIERCE_LEVEL, pierceLevel);
+    public void setPierceLevel(byte level) {
+        this.entityData.set(PIERCE_LEVEL, level);
     }
 
-    private void setFlag(int id, boolean value) {
+    private void setFlag(int i, boolean bl) {
         byte b = this.entityData.get(ID_FLAGS);
-        if (value) {
-            this.entityData.set(ID_FLAGS, (byte)(b | id));
+        if (bl) {
+            this.entityData.set(ID_FLAGS, (byte)(b | i));
         } else {
-            this.entityData.set(ID_FLAGS, (byte)(b & ~id));
+            this.entityData.set(ID_FLAGS, (byte)(b & ~i));
         }
     }
 
@@ -609,10 +610,10 @@ public abstract class AbstractArrow extends Projectile {
         return this.entityData.get(PIERCE_LEVEL);
     }
 
-    public void setEnchantmentEffectsFromEntity(LivingEntity shooter, float velocity) {
-        int i = EnchantmentHelper.getEnchantmentLevel(Enchantments.POWER_ARROWS, shooter);
-        int j = EnchantmentHelper.getEnchantmentLevel(Enchantments.PUNCH_ARROWS, shooter);
-        this.setBaseDamage(velocity * 2.0F + (this.random.nextGaussian() * 0.25 + this.level.getDifficulty().getId() * 0.11F));
+    public void setEnchantmentEffectsFromEntity(LivingEntity livingEntity, float f) {
+        int i = EnchantmentHelper.getEnchantmentLevel(Enchantments.POWER_ARROWS, livingEntity);
+        int j = EnchantmentHelper.getEnchantmentLevel(Enchantments.PUNCH_ARROWS, livingEntity);
+        this.setBaseDamage(f * 2.0F + (this.random.nextGaussian() * 0.25 + this.level.getDifficulty().getId() * 0.11F));
         if (i > 0) {
             this.setBaseDamage(this.getBaseDamage() + i * 0.5 + 0.5);
         }
@@ -621,7 +622,7 @@ public abstract class AbstractArrow extends Projectile {
             this.setKnockback(j);
         }
 
-        if (EnchantmentHelper.getEnchantmentLevel(Enchantments.FLAMING_ARROWS, shooter) > 0) {
+        if (EnchantmentHelper.getEnchantmentLevel(Enchantments.FLAMING_ARROWS, livingEntity) > 0) {
             this.setSecondsOnFire(100);
         }
     }
@@ -633,9 +634,9 @@ public abstract class AbstractArrow extends Projectile {
     /**
      * Sets if this arrow can noClip
      */
-    public void setNoPhysics(boolean noPhysics) {
-        this.noPhysics = noPhysics;
-        this.setFlag(2, noPhysics);
+    public void setNoPhysics(boolean noClip) {
+        this.noPhysics = noClip;
+        this.setFlag(2, noClip);
     }
 
     /**
@@ -648,14 +649,8 @@ public abstract class AbstractArrow extends Projectile {
     /**
      * Sets data about if this arrow entity was shot from a crossbow
      */
-    public void setShotFromCrossbow(boolean shotFromCrossbow) {
-        this.setFlag(4, shotFromCrossbow);
-    }
-
-    @Override
-    public Packet<?> getAddEntityPacket() {
-        Entity entity = this.getOwner();
-        return new ClientboundAddEntityPacket(this, entity == null ? 0 : entity.getId());
+    public void setShotFromCrossbow(boolean fromCrossbow) {
+        this.setFlag(4, fromCrossbow);
     }
 
     public enum Pickup {

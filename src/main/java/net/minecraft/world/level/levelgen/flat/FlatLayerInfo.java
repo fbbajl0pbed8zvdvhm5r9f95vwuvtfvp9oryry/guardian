@@ -6,22 +6,22 @@ import net.minecraft.core.Registry;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.dimension.DimensionType;
 
 public class FlatLayerInfo {
     public static final Codec<FlatLayerInfo> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                Codec.intRange(0, 256).fieldOf("height").forGetter(FlatLayerInfo::getHeight),
+                Codec.intRange(0, DimensionType.Y_SIZE).fieldOf("height").forGetter(FlatLayerInfo::getHeight),
                 Registry.BLOCK.fieldOf("block").orElse(Blocks.AIR).forGetter(flatLayerInfo -> flatLayerInfo.getBlockState().getBlock())
             )
             .apply(instance, FlatLayerInfo::new)
     );
-    private final BlockState blockState;
+    private final Block block;
     private final int height;
-    private int start;
 
     public FlatLayerInfo(int height, Block block) {
         this.height = height;
-        this.blockState = block.defaultBlockState();
+        this.block = block;
     }
 
     /**
@@ -32,20 +32,12 @@ public class FlatLayerInfo {
     }
 
     public BlockState getBlockState() {
-        return this.blockState;
-    }
-
-    public int getStart() {
-        return this.start;
-    }
-
-    public void setStart(int i) {
-        this.start = i;
+        return this.block.defaultBlockState();
     }
 
     @Override
     public String toString() {
-        return (this.height != 1 ? this.height + "*" : "") + Registry.BLOCK.getKey(this.blockState.getBlock());
+        return (this.height != 1 ? this.height + "*" : "") + Registry.BLOCK.getKey(this.block);
     }
 }
 

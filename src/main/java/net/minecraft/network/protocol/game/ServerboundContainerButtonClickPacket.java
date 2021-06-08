@@ -1,19 +1,12 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
 public class ServerboundContainerButtonClickPacket implements Packet<ServerGamePacketListener> {
-    private int containerId;
-    private int buttonId;
+    private final int containerId;
+    private final int buttonId;
 
-    public ServerboundContainerButtonClickPacket() {
-    }
-
-    @Environment(EnvType.CLIENT)
     public ServerboundContainerButtonClickPacket(int containerId, int buttonId) {
         this.containerId = containerId;
         this.buttonId = buttonId;
@@ -26,17 +19,16 @@ public class ServerboundContainerButtonClickPacket implements Packet<ServerGameP
         handler.handleContainerButtonClick(this);
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.containerId = friendlyByteBuf.readByte();
-        this.buttonId = friendlyByteBuf.readByte();
+    public ServerboundContainerButtonClickPacket(FriendlyByteBuf buffer) {
+        this.containerId = buffer.readByte();
+        this.buttonId = buffer.readByte();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeByte(this.containerId);
         buffer.writeByte(this.buttonId);
     }

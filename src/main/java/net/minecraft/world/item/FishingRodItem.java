@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
 
 public class FishingRodItem extends Item implements Vanishable {
     public FishingRodItem(Item.Properties properties) {
@@ -24,7 +25,7 @@ public class FishingRodItem extends Item implements Vanishable {
         if (player.fishing != null) {
             if (!level.isClientSide) {
                 int i = player.fishing.retrieve(itemStack);
-                itemStack.hurtAndBreak(i, player, contextEntity -> contextEntity.broadcastBreakEvent(hand));
+                itemStack.hurtAndBreak(i, player, playerx -> playerx.broadcastBreakEvent(hand));
             }
 
             level.playSound(
@@ -35,8 +36,9 @@ public class FishingRodItem extends Item implements Vanishable {
                 SoundEvents.FISHING_BOBBER_RETRIEVE,
                 SoundSource.NEUTRAL,
                 1.0F,
-                0.4F / (random.nextFloat() * 0.4F + 0.8F)
+                0.4F / (level.getRandom().nextFloat() * 0.4F + 0.8F)
             );
+            level.gameEvent(player, GameEvent.FISHING_ROD_REEL_IN, player);
         } else {
             level.playSound(
                 null,
@@ -46,7 +48,7 @@ public class FishingRodItem extends Item implements Vanishable {
                 SoundEvents.FISHING_BOBBER_THROW,
                 SoundSource.NEUTRAL,
                 0.5F,
-                0.4F / (random.nextFloat() * 0.4F + 0.8F)
+                0.4F / (level.getRandom().nextFloat() * 0.4F + 0.8F)
             );
             if (!level.isClientSide) {
                 int j = EnchantmentHelper.getFishingSpeedBonus(itemStack);
@@ -55,6 +57,7 @@ public class FishingRodItem extends Item implements Vanishable {
             }
 
             player.awardStat(Stats.ITEM_USED.get(this));
+            level.gameEvent(player, GameEvent.FISHING_ROD_CAST, player);
         }
 
         return InteractionResultHolder.sidedSuccess(itemStack, level.isClientSide());

@@ -6,8 +6,6 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -18,9 +16,9 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.IntRange;
 import net.minecraft.util.Mth;
 import net.minecraft.util.TimeUtil;
+import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -45,21 +43,22 @@ import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 
 public class IronGolem extends AbstractGolem implements NeutralMob {
     protected static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(IronGolem.class, EntityDataSerializers.BYTE);
+    private static final int IRON_INGOT_HEAL_AMOUNT = 25;
     private int attackAnimationTick;
     private int offerFlowerTick;
-    private static final IntRange PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
+    private static final UniformInt PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
     private int remainingPersistentAngerTime;
     private UUID persistentAngerTarget;
 
@@ -81,7 +80,12 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
         this.targetSelector.addGoal(2, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, this::isAngryAt));
         this.targetSelector
-            .addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 5, false, false, entity -> entity instanceof Enemy && !(entity instanceof Creeper)));
+            .addGoal(
+                3,
+                new NearestAttackableTargetGoal<>(
+                    this, Mob.class, 5, false, false, livingEntity -> livingEntity instanceof Enemy && !(livingEntity instanceof Creeper)
+                )
+            );
         this.targetSelector.addGoal(4, new ResetUniversalAngerTargetGoal<>(this, false));
     }
 
@@ -117,7 +121,7 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
     }
 
     /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -130,7 +134,7 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
             this.offerFlowerTick--;
         }
 
-        if (getHorizontalDistanceSqr(this.getDeltaMovement()) > 2.5000003E-7F && this.random.nextInt(5) == 0) {
+        if (this.getDeltaMovement().horizontalDistanceSqr() > 2.5000003E-7F && this.random.nextInt(5) == 0) {
             int i = Mth.floor(this.getX());
             int j = Mth.floor(this.getY() - 0.2F);
             int k = Mth.floor(this.getZ());
@@ -177,12 +181,12 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         this.setPlayerCreated(compound.getBoolean("PlayerCreated"));
-        this.readPersistentAngerSaveData((ServerLevel)this.level, compound);
+        this.readPersistentAngerSaveData(this.level, compound);
     }
 
     @Override
     public void startPersistentAngerTimer() {
-        this.setRemainingPersistentAngerTime(PERSISTENT_ANGER_TIME.randomValue(this.random));
+        this.setRemainingPersistentAngerTime(PERSISTENT_ANGER_TIME.sample(this.random));
     }
 
     @Override
@@ -244,9 +248,8 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
     }
 
     /**
-     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
+     * Handler for {@link World#setEntityState}
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 4) {
@@ -261,13 +264,12 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public int getAttackAnimationTick() {
         return this.attackAnimationTick;
     }
 
-    public void offerFlower(boolean offeringFlower) {
-        if (offeringFlower) {
+    public void offerFlower(boolean holdingRose) {
+        if (holdingRose) {
             this.offerFlowerTick = 400;
             this.level.broadcastEntityEvent(this, (byte)11);
         } else {
@@ -289,8 +291,7 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
-        Item item = itemStack.getItem();
-        if (item != Items.IRON_INGOT) {
+        if (!itemStack.is(Items.IRON_INGOT)) {
             return InteractionResult.PASS;
         }
 
@@ -302,7 +303,8 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
 
         float g = 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
         this.playSound(SoundEvents.IRON_GOLEM_REPAIR, 1.0F, g);
-        if (!player.abilities.instabuild) {
+        this.gameEvent(GameEvent.MOB_INTERACT, this.eyeBlockPosition());
+        if (!player.getAbilities().instabuild) {
             itemStack.shrink(1);
         }
 
@@ -314,13 +316,12 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
         this.playSound(SoundEvents.IRON_GOLEM_STEP, 1.0F, 1.0F);
     }
 
-    public boolean isPlayerCreated() {
-        return (this.entityData.get(DATA_FLAGS_ID) & 1) != 0;
-    }
-
-    @Environment(EnvType.CLIENT)
     public int getOfferFlowerTick() {
         return this.offerFlowerTick;
+    }
+
+    public boolean isPlayerCreated() {
+        return (this.entityData.get(DATA_FLAGS_ID) & 1) != 0;
     }
 
     public void setPlayerCreated(boolean playerCreated) {
@@ -361,7 +362,6 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
             && level.isUnobstructed(this);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public Vec3 getLeashOffset() {
         return new Vec3(0.0, 0.875F * this.getEyeHeight(), this.getBbWidth() * 0.4F);
@@ -374,17 +374,17 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
         HIGH(0.25F);
 
         private static final List<IronGolem.Crackiness> BY_DAMAGE = Stream.of(values())
-            .sorted(Comparator.comparingDouble(crack -> crack.fraction))
+            .sorted(Comparator.comparingDouble(crackiness -> crackiness.fraction))
             .collect(ImmutableList.toImmutableList());
         private final float fraction;
 
-        Crackiness(float fraction) {
-            this.fraction = fraction;
+        Crackiness(float f) {
+            this.fraction = f;
         }
 
-        public static IronGolem.Crackiness byFraction(float fraction) {
+        public static IronGolem.Crackiness byFraction(float f) {
             for (IronGolem.Crackiness crackiness : BY_DAMAGE) {
-                if (fraction < crackiness.fraction) {
+                if (f < crackiness.fraction) {
                     return crackiness;
                 }
             }

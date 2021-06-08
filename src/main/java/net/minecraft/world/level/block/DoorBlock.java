@@ -1,13 +1,12 @@
 package net.minecraft.world.level.block;
 
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -25,6 +24,7 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Material;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathComputationType;
@@ -39,6 +39,7 @@ public class DoorBlock extends Block {
     public static final EnumProperty<DoorHingeSide> HINGE = BlockStateProperties.DOOR_HINGE;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
+    protected static final float AABB_DOOR_THICKNESS = 3.0F;
     protected static final VoxelShape SOUTH_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 3.0);
     protected static final VoxelShape NORTH_AABB = Block.box(0.0, 0.0, 13.0, 16.0, 16.0, 16.0);
     protected static final VoxelShape WEST_AABB = Block.box(13.0, 0.0, 0.0, 16.0, 16.0, 16.0);
@@ -135,8 +136,8 @@ public class DoorBlock extends Block {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockPos blockPos = context.getClickedPos();
-        if (blockPos.getY() < 255 && context.getLevel().getBlockState(blockPos.above()).canBeReplaced(context)) {
-            Level level = context.getLevel();
+        Level level = context.getLevel();
+        if (blockPos.getY() < level.getMaxBuildHeight() - 1 && level.getBlockState(blockPos.above()).canBeReplaced(context)) {
             boolean bl = level.hasNeighborSignal(blockPos) || level.hasNeighborSignal(blockPos.above());
             return this.defaultBlockState()
                 .setValue(FACING, context.getHorizontalDirection())
@@ -205,6 +206,7 @@ public class DoorBlock extends Block {
         state = state.cycle(OPEN);
         level.setBlock(pos, state, 10);
         level.levelEvent(player, state.getValue(OPEN) ? this.getOpenSound() : this.getCloseSound(), pos, 0);
+        level.gameEvent(player, this.isOpen(state) ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
@@ -212,10 +214,11 @@ public class DoorBlock extends Block {
         return state.getValue(OPEN);
     }
 
-    public void setOpen(Level level, BlockState blockState, BlockPos blockPos, boolean bl) {
+    public void setOpen(@Nullable Entity entity, Level level, BlockState blockState, BlockPos blockPos, boolean bl) {
         if (blockState.is(this) && blockState.getValue(OPEN) != bl) {
             level.setBlock(blockPos, blockState.setValue(OPEN, bl), 10);
             this.playSound(level, blockPos, bl);
+            level.gameEvent(entity, bl ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, blockPos);
         }
     }
 
@@ -223,9 +226,10 @@ public class DoorBlock extends Block {
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
         boolean bl = level.hasNeighborSignal(pos)
             || level.hasNeighborSignal(pos.relative(state.getValue(HALF) == DoubleBlockHalf.LOWER ? Direction.UP : Direction.DOWN));
-        if (block != this && bl != state.getValue(POWERED)) {
+        if (!this.defaultBlockState().is(block) && bl != state.getValue(POWERED)) {
             if (bl != state.getValue(OPEN)) {
                 this.playSound(level, pos, bl);
+                level.gameEvent(bl ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
             }
 
             level.setBlock(pos, state.setValue(POWERED, bl).setValue(OPEN, bl), 2);
@@ -272,7 +276,6 @@ public class DoorBlock extends Block {
     /**
      * Return a random long to be passed to {@link IBakedModel#getQuads}, used for random model rotations
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public long getSeed(BlockState state, BlockPos pos) {
         return Mth.getSeed(pos.getX(), pos.below(state.getValue(HALF) == DoubleBlockHalf.LOWER ? 0 : 1).getY(), pos.getZ());

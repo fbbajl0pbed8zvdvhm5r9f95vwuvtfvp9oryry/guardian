@@ -1,12 +1,9 @@
 package net.minecraft.client.multiplayer;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
-import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -43,27 +40,36 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagContainer;
+import net.minecraft.util.CubicSampler;
 import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.EmptyTickList;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.TickList;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.entity.EntityTickList;
+import net.minecraft.world.level.entity.LevelCallback;
+import net.minecraft.world.level.entity.LevelEntityGetter;
+import net.minecraft.world.level.entity.TransientEntitySectionManager;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -75,15 +81,18 @@ import net.minecraft.world.scores.Scoreboard;
 
 @Environment(EnvType.CLIENT)
 public class ClientLevel extends Level {
-    private final Int2ObjectMap<Entity> entitiesById = new Int2ObjectOpenHashMap<>();
+    private static final double FLUID_PARTICLE_SPAWN_OFFSET = 0.05;
+    final EntityTickList tickingEntities = new EntityTickList();
+    private final TransientEntitySectionManager<Entity> entityStorage = new TransientEntitySectionManager<>(Entity.class, new ClientLevel.EntityCallbacks());
     private final ClientPacketListener connection;
     private final LevelRenderer levelRenderer;
     private final ClientLevel.ClientLevelData clientLevelData;
     private final DimensionSpecialEffects effects;
     private final Minecraft minecraft = Minecraft.getInstance();
-    private final List<AbstractClientPlayer> players = Lists.newArrayList();
+    final List<AbstractClientPlayer> players = Lists.newArrayList();
     private Scoreboard scoreboard = new Scoreboard();
     private final Map<String, MapItemSavedData> mapData = Maps.newHashMap();
+    private static final long CLOUD_COLOR = 16777215L;
     private int skyFlashTime;
     private final Object2ObjectArrayMap<ColorResolver, BlockTintCache> tintCaches = Util.make(new Object2ObjectArrayMap<>(3), object2ObjectArrayMap -> {
         object2ObjectArrayMap.put(BiomeColors.GRASS_COLOR_RESOLVER, new BlockTintCache());
@@ -155,115 +164,56 @@ public class ClientLevel extends Level {
     }
 
     public Iterable<Entity> entitiesForRendering() {
-        return this.entitiesById.values();
+        return this.getEntities().getAll();
     }
 
     public void tickEntities() {
         ProfilerFiller profilerFiller = this.getProfiler();
         profilerFiller.push("entities");
-        ObjectIterator<Entry<Entity>> objectIterator = this.entitiesById.int2ObjectEntrySet().iterator();
-
-        while (objectIterator.hasNext()) {
-            Entry<Entity> entry = objectIterator.next();
-            Entity entity = entry.getValue();
-            if (!entity.isPassenger()) {
-                profilerFiller.push("tick");
-                if (!entity.removed) {
-                    this.guardEntityTick(this::tickNonPassenger, entity);
-                }
-
-                profilerFiller.pop();
-                profilerFiller.push("remove");
-                if (entity.removed) {
-                    objectIterator.remove();
-                    this.onEntityRemoved(entity);
-                }
-
-                profilerFiller.pop();
+        this.tickingEntities.forEach(entity -> {
+            if (!entity.isRemoved() && !entity.isPassenger()) {
+                this.guardEntityTick(this::tickNonPassenger, entity);
             }
-        }
-
-        this.tickBlockEntities();
+        });
         profilerFiller.pop();
+        this.tickBlockEntities();
     }
 
     public void tickNonPassenger(Entity entity) {
-        if (!(entity instanceof Player) && !this.getChunkSource().isEntityTickingChunk(entity)) {
-            this.updateChunkPos(entity);
-        } else {
-            entity.setPosAndOldPos(entity.getX(), entity.getY(), entity.getZ());
-            entity.yRotO = entity.yRot;
-            entity.xRotO = entity.xRot;
-            if (entity.inChunk || entity.isSpectator()) {
-                entity.tickCount++;
-                this.getProfiler().push(() -> Registry.ENTITY_TYPE.getKey(entity.getType()).toString());
-                entity.tick();
-                this.getProfiler().pop();
-            }
+        entity.setOldPosAndRot();
+        entity.tickCount++;
+        this.getProfiler().push(() -> Registry.ENTITY_TYPE.getKey(entity.getType()).toString());
+        entity.tick();
+        this.getProfiler().pop();
 
-            this.updateChunkPos(entity);
-            if (entity.inChunk) {
-                for (Entity entity2 : entity.getPassengers()) {
-                    this.tickPassenger(entity, entity2);
-                }
-            }
+        for (Entity entity2 : entity.getPassengers()) {
+            this.tickPassenger(entity, entity2);
         }
     }
 
-    public void tickPassenger(Entity mount, Entity rider) {
-        if (rider.removed || rider.getVehicle() != mount) {
+    private void tickPassenger(Entity mount, Entity rider) {
+        if (rider.isRemoved() || rider.getVehicle() != mount) {
             rider.stopRiding();
-        } else if (rider instanceof Player || this.getChunkSource().isEntityTickingChunk(rider)) {
-            rider.setPosAndOldPos(rider.getX(), rider.getY(), rider.getZ());
-            rider.yRotO = rider.yRot;
-            rider.xRotO = rider.xRot;
-            if (rider.inChunk) {
-                rider.tickCount++;
-                rider.rideTick();
+        } else if (rider instanceof Player || this.tickingEntities.contains(rider)) {
+            rider.setOldPosAndRot();
+            rider.tickCount++;
+            rider.rideTick();
+
+            for (Entity entity : rider.getPassengers()) {
+                this.tickPassenger(rider, entity);
             }
-
-            this.updateChunkPos(rider);
-            if (rider.inChunk) {
-                for (Entity entity : rider.getPassengers()) {
-                    this.tickPassenger(rider, entity);
-                }
-            }
-        }
-    }
-
-    private void updateChunkPos(Entity entity) {
-        if (entity.checkAndResetUpdateChunkPos()) {
-            this.getProfiler().push("chunkCheck");
-            int i = Mth.floor(entity.getX() / 16.0);
-            int j = Mth.floor(entity.getY() / 16.0);
-            int k = Mth.floor(entity.getZ() / 16.0);
-            if (!entity.inChunk || entity.xChunk != i || entity.yChunk != j || entity.zChunk != k) {
-                if (entity.inChunk && this.hasChunk(entity.xChunk, entity.zChunk)) {
-                    this.getChunk(entity.xChunk, entity.zChunk).removeEntity(entity, entity.yChunk);
-                }
-
-                if (!entity.checkAndResetForcedChunkAdditionFlag() && !this.hasChunk(i, k)) {
-                    if (entity.inChunk) {
-                        LOGGER.warn("Entity {} left loaded chunk area", entity);
-                    }
-
-                    entity.inChunk = false;
-                } else {
-                    this.getChunk(i, k).addEntity(entity);
-                }
-            }
-
-            this.getProfiler().pop();
         }
     }
 
     public void unload(LevelChunk chunk) {
-        this.blockEntitiesToUnload.addAll(chunk.getBlockEntities().values());
+        chunk.invalidateAllBlockEntities();
         this.chunkSource.getLightEngine().enableLightSources(chunk.getPos(), false);
+        this.entityStorage.stopTicking(chunk.getPos());
     }
 
-    public void onChunkLoaded(int i, int j) {
-        this.tintCaches.forEach((colorResolver, blockTintCache) -> blockTintCache.invalidateForChunk(i, j));
+    public void onChunkLoaded(ChunkPos chunkPos) {
+        this.tintCaches.forEach((colorResolver, blockTintCache) -> blockTintCache.invalidateForChunk(chunkPos.x, chunkPos.z));
+        this.entityStorage.startTicking(chunkPos);
     }
 
     public void clearTintCaches() {
@@ -276,12 +226,11 @@ public class ClientLevel extends Level {
     }
 
     public int getEntityCount() {
-        return this.entitiesById.size();
+        return this.entityStorage.count();
     }
 
     public void addPlayer(int playerId, AbstractClientPlayer playerEntity) {
         this.addEntity(playerId, playerEntity);
-        this.players.add(playerEntity);
     }
 
     public void putNonPlayerEntity(int entityId, Entity entityToSpawn) {
@@ -289,38 +238,15 @@ public class ClientLevel extends Level {
     }
 
     private void addEntity(int entityId, Entity entityToSpawn) {
-        this.removeEntity(entityId);
-        this.entitiesById.put(entityId, entityToSpawn);
-        this.getChunkSource()
-            .getChunk(Mth.floor(entityToSpawn.getX() / 16.0), Mth.floor(entityToSpawn.getZ() / 16.0), ChunkStatus.FULL, true)
-            .addEntity(entityToSpawn);
+        this.removeEntity(entityId, Entity.RemovalReason.DISCARDED);
+        this.entityStorage.addEntity(entityToSpawn);
     }
 
-    public void removeEntity(int i) {
-        Entity entity = this.entitiesById.remove(i);
+    public void removeEntity(int i, Entity.RemovalReason removalReason) {
+        Entity entity = this.getEntities().get(i);
         if (entity != null) {
-            entity.remove();
-            this.onEntityRemoved(entity);
-        }
-    }
-
-    private void onEntityRemoved(Entity entity) {
-        entity.unRide();
-        if (entity.inChunk) {
-            this.getChunk(entity.xChunk, entity.zChunk).removeEntity(entity);
-        }
-
-        this.players.remove(entity);
-    }
-
-    public void reAddEntitiesToChunk(LevelChunk levelChunk) {
-        for (Entry<Entity> entry : this.entitiesById.int2ObjectEntrySet()) {
-            Entity entity = entry.getValue();
-            int i = Mth.floor(entity.getX() / 16.0);
-            int j = Mth.floor(entity.getZ() / 16.0);
-            if (i == levelChunk.getPos().x && j == levelChunk.getPos().z) {
-                levelChunk.addEntity(entity);
-            }
+            entity.setRemoved(removalReason);
+            entity.onClientRemoval();
         }
     }
 
@@ -330,7 +256,7 @@ public class ClientLevel extends Level {
     @Nullable
     @Override
     public Entity getEntity(int id) {
-        return this.entitiesById.get(id);
+        return this.getEntities().get(id);
     }
 
     public void setKnownState(BlockPos pos, BlockState state) {
@@ -348,25 +274,34 @@ public class ClientLevel extends Level {
     public void animateTick(int posX, int posY, int posZ) {
         int i = 32;
         Random random = new Random();
-        boolean bl = false;
-        if (this.minecraft.gameMode.getPlayerMode() == GameType.CREATIVE) {
-            for (ItemStack itemStack : this.minecraft.player.getHandSlots()) {
-                if (itemStack.getItem() == Blocks.BARRIER.asItem()) {
-                    bl = true;
-                    break;
-                }
-            }
-        }
-
+        ClientLevel.MarkerParticleStatus markerParticleStatus = this.getMarkerParticleStatus();
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for (int j = 0; j < 667; j++) {
-            this.doAnimateTick(posX, posY, posZ, 16, random, bl, mutableBlockPos);
-            this.doAnimateTick(posX, posY, posZ, 32, random, bl, mutableBlockPos);
+            this.doAnimateTick(posX, posY, posZ, 16, random, markerParticleStatus, mutableBlockPos);
+            this.doAnimateTick(posX, posY, posZ, 32, random, markerParticleStatus, mutableBlockPos);
         }
     }
 
-    public void doAnimateTick(int i, int j, int k, int l, Random random, boolean bl, BlockPos.MutableBlockPos mutableBlockPos) {
+    @Nullable
+    private ClientLevel.MarkerParticleStatus getMarkerParticleStatus() {
+        if (this.minecraft.gameMode.getPlayerMode() == GameType.CREATIVE) {
+            ItemStack itemStack = this.minecraft.player.getMainHandItem();
+            if (itemStack.getItem() == Items.BARRIER) {
+                return ClientLevel.MarkerParticleStatus.BARRIER;
+            }
+
+            if (itemStack.getItem() == Items.LIGHT) {
+                return ClientLevel.MarkerParticleStatus.LIGHT;
+            }
+        }
+
+        return null;
+    }
+
+    public void doAnimateTick(
+        int i, int j, int k, int l, Random random, @Nullable ClientLevel.MarkerParticleStatus markerParticleStatus, BlockPos.MutableBlockPos mutableBlockPos
+    ) {
         int m = i + this.random.nextInt(l) - this.random.nextInt(l);
         int n = j + this.random.nextInt(l) - this.random.nextInt(l);
         int o = k + this.random.nextInt(l) - this.random.nextInt(l);
@@ -378,14 +313,14 @@ public class ClientLevel extends Level {
             fluidState.animateTick(this, mutableBlockPos, random);
             ParticleOptions particleOptions = fluidState.getDripParticle();
             if (particleOptions != null && this.random.nextInt(10) == 0) {
-                boolean bl2 = blockState.isFaceSturdy(this, mutableBlockPos, Direction.DOWN);
+                boolean bl = blockState.isFaceSturdy(this, mutableBlockPos, Direction.DOWN);
                 BlockPos blockPos = mutableBlockPos.below();
-                this.trySpawnDripParticles(blockPos, this.getBlockState(blockPos), particleOptions, bl2);
+                this.trySpawnDripParticles(blockPos, this.getBlockState(blockPos), particleOptions, bl);
             }
         }
 
-        if (bl && blockState.is(Blocks.BARRIER)) {
-            this.addParticle(ParticleTypes.BARRIER, m + 0.5, n + 0.5, o + 0.5, 0.0, 0.0, 0.0);
+        if (markerParticleStatus != null && blockState.getBlock() == markerParticleStatus.block) {
+            this.addParticle(markerParticleStatus.particle, m + 0.5, n + 0.5, o + 0.5, 0.0, 0.0, 0.0);
         }
 
         if (!blockState.isCollisionShapeFullBlock(this, mutableBlockPos)) {
@@ -451,19 +386,6 @@ public class ClientLevel extends Level {
         this.addParticle(particleData, Mth.lerp(this.random.nextDouble(), xStart, xEnd), y, Mth.lerp(this.random.nextDouble(), zStart, zEnd), 0.0, 0.0, 0.0);
     }
 
-    public void removeAllPendingEntityRemovals() {
-        ObjectIterator<Entry<Entity>> objectIterator = this.entitiesById.int2ObjectEntrySet().iterator();
-
-        while (objectIterator.hasNext()) {
-            Entry<Entity> entry = objectIterator.next();
-            Entity entity = entry.getValue();
-            if (entity.removed) {
-                objectIterator.remove();
-                this.onEntityRemoved(entity);
-            }
-        }
-    }
-
     /**
      * Adds some basic stats of the world to the given crash report.
      */
@@ -487,7 +409,7 @@ public class ClientLevel extends Level {
     @Override
     public void playSound(@Nullable Player player, Entity entity, SoundEvent event, SoundSource category, float volume, float pitch) {
         if (player == this.minecraft.player) {
-            this.minecraft.getSoundManager().play(new EntityBoundSoundInstance(event, category, entity));
+            this.minecraft.getSoundManager().play(new EntityBoundSoundInstance(event, category, volume, pitch, entity));
         }
     }
 
@@ -550,8 +472,8 @@ public class ClientLevel extends Level {
     }
 
     @Override
-    public void setMapData(MapItemSavedData mapItemSavedData) {
-        this.mapData.put(mapItemSavedData.getId(), mapItemSavedData);
+    public void setMapData(String mapId, MapItemSavedData data) {
+        this.mapData.put(mapId, data);
     }
 
     @Override
@@ -608,7 +530,7 @@ public class ClientLevel extends Level {
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Playing level event");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Level event being played");
-            crashReportCategory.setDetail("Block coordinates", CrashReportCategory.formatLocation(pos));
+            crashReportCategory.setDetail("Block coordinates", CrashReportCategory.formatLocation(this, pos));
             crashReportCategory.setDetail("Event source", player);
             crashReportCategory.setDetail("Event type", type);
             crashReportCategory.setDetail("Event data", data);
@@ -658,49 +580,47 @@ public class ClientLevel extends Level {
         return g * 0.8F + 0.2F;
     }
 
-    public Vec3 getSkyColor(BlockPos blockPos, float f) {
+    public Vec3 getSkyColor(Vec3 vec3, float f) {
         float g = this.getTimeOfDay(f);
+        Vec3 vec32 = vec3.subtract(2.0, 2.0, 2.0).scale(0.25);
+        BiomeManager biomeManager = this.getBiomeManager();
+        Vec3 vec33 = CubicSampler.gaussianSampleVec3(vec32, (ix, jx, kx) -> Vec3.fromRGB24(biomeManager.getNoiseBiomeAtQuart(ix, jx, kx).getSkyColor()));
         float h = Mth.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.5F;
         h = Mth.clamp(h, 0.0F, 1.0F);
-        Biome biome = this.getBiome(blockPos);
-        int i = biome.getSkyColor();
-        float j = (i >> 16 & 0xFF) / 255.0F;
-        float k = (i >> 8 & 0xFF) / 255.0F;
-        float l = (i & 0xFF) / 255.0F;
-        j *= h;
-        k *= h;
-        l *= h;
-        float m = this.getRainLevel(f);
-        if (m > 0.0F) {
-            float n = (j * 0.3F + k * 0.59F + l * 0.11F) * 0.6F;
-            float o = 1.0F - m * 0.75F;
-            j = j * o + n * (1.0F - o);
-            k = k * o + n * (1.0F - o);
-            l = l * o + n * (1.0F - o);
+        float i = (float)vec33.x * h;
+        float j = (float)vec33.y * h;
+        float k = (float)vec33.z * h;
+        float l = this.getRainLevel(f);
+        if (l > 0.0F) {
+            float m = (i * 0.3F + j * 0.59F + k * 0.11F) * 0.6F;
+            float n = 1.0F - l * 0.75F;
+            i = i * n + m * (1.0F - n);
+            j = j * n + m * (1.0F - n);
+            k = k * n + m * (1.0F - n);
         }
 
-        float p = this.getThunderLevel(f);
-        if (p > 0.0F) {
-            float q = (j * 0.3F + k * 0.59F + l * 0.11F) * 0.2F;
-            float r = 1.0F - p * 0.75F;
-            j = j * r + q * (1.0F - r);
-            k = k * r + q * (1.0F - r);
-            l = l * r + q * (1.0F - r);
+        float o = this.getThunderLevel(f);
+        if (o > 0.0F) {
+            float p = (i * 0.3F + j * 0.59F + k * 0.11F) * 0.2F;
+            float q = 1.0F - o * 0.75F;
+            i = i * q + p * (1.0F - q);
+            j = j * q + p * (1.0F - q);
+            k = k * q + p * (1.0F - q);
         }
 
         if (this.skyFlashTime > 0) {
-            float s = this.skyFlashTime - f;
-            if (s > 1.0F) {
-                s = 1.0F;
+            float r = this.skyFlashTime - f;
+            if (r > 1.0F) {
+                r = 1.0F;
             }
 
-            s *= 0.45F;
-            j = j * (1.0F - s) + 0.8F * s;
-            k = k * (1.0F - s) + 0.8F * s;
-            l = l * (1.0F - s) + 1.0F * s;
+            r *= 0.45F;
+            i = i * (1.0F - r) + 0.8F * r;
+            j = j * (1.0F - r) + 0.8F * r;
+            k = k * (1.0F - r) + 1.0F * r;
         }
 
-        return new Vec3(j, k, l);
+        return new Vec3(i, j, k);
     }
 
     public Vec3 getCloudColor(float partialTicks) {
@@ -832,6 +752,33 @@ public class ClientLevel extends Level {
      */
     public ClientLevel.ClientLevelData getLevelData() {
         return this.clientLevelData;
+    }
+
+    @Override
+    public void gameEvent(@Nullable Entity entity, GameEvent gameEvent, BlockPos blockPos) {
+    }
+
+    protected Map<String, MapItemSavedData> getAllMapData() {
+        return ImmutableMap.copyOf(this.mapData);
+    }
+
+    protected void addMapData(Map<String, MapItemSavedData> map) {
+        this.mapData.putAll(map);
+    }
+
+    @Override
+    protected LevelEntityGetter<Entity> getEntities() {
+        return this.entityStorage.getEntityGetter();
+    }
+
+    @Override
+    public String gatherChunkSourceStats() {
+        return "Chunks[C] W: " + this.chunkSource.gatherStats() + " E: " + this.entityStorage.gatherStats();
+    }
+
+    @Override
+    public void addDestroyBlockEffect(BlockPos pos, BlockState state) {
+        this.minecraft.particleEngine.destroy(pos, state);
     }
 
     @Environment(EnvType.CLIENT)
@@ -994,8 +941,8 @@ public class ClientLevel extends Level {
         }
 
         @Override
-        public void fillCrashReportCategory(CrashReportCategory crashReportCategory) {
-            WritableLevelData.super.fillCrashReportCategory(crashReportCategory);
+        public void fillCrashReportCategory(CrashReportCategory crashReportCategory, LevelHeightAccessor level) {
+            WritableLevelData.super.fillCrashReportCategory(crashReportCategory, level);
         }
 
         public void setDifficulty(Difficulty difficulty) {
@@ -1006,12 +953,54 @@ public class ClientLevel extends Level {
             this.difficultyLocked = difficultyLocked;
         }
 
-        public double getHorizonHeight() {
-            return this.isFlat ? 0.0 : 63.0;
+        public double getHorizonHeight(LevelHeightAccessor levelHeightAccessor) {
+            return this.isFlat ? levelHeightAccessor.getMinBuildHeight() : 63.0;
         }
 
         public double getClearColorScale() {
             return this.isFlat ? 1.0 : 0.03125;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    final class EntityCallbacks implements LevelCallback<Entity> {
+        public void onCreated(Entity entity) {
+        }
+
+        public void onDestroyed(Entity entity) {
+        }
+
+        public void onTickingStart(Entity entity) {
+            ClientLevel.this.tickingEntities.add(entity);
+        }
+
+        public void onTickingEnd(Entity entity) {
+            ClientLevel.this.tickingEntities.remove(entity);
+        }
+
+        public void onTrackingStart(Entity entity) {
+            if (entity instanceof AbstractClientPlayer) {
+                ClientLevel.this.players.add((AbstractClientPlayer)entity);
+            }
+        }
+
+        public void onTrackingEnd(Entity entity) {
+            entity.unRide();
+            ClientLevel.this.players.remove(entity);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    enum MarkerParticleStatus {
+        BARRIER(Blocks.BARRIER, ParticleTypes.BARRIER),
+        LIGHT(Blocks.LIGHT, ParticleTypes.LIGHT);
+
+        final Block block;
+        final ParticleOptions particle;
+
+        MarkerParticleStatus(Block block, ParticleOptions particleOptions) {
+            this.block = block;
+            this.particle = particleOptions;
         }
     }
 }

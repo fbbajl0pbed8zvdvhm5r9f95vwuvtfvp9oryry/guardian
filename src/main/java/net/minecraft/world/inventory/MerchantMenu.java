@@ -1,7 +1,5 @@
 package net.minecraft.world.inventory;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
@@ -14,41 +12,48 @@ import net.minecraft.world.item.trading.Merchant;
 import net.minecraft.world.item.trading.MerchantOffers;
 
 public class MerchantMenu extends AbstractContainerMenu {
+    protected static final int PAYMENT1_SLOT = 0;
+    protected static final int PAYMENT2_SLOT = 1;
+    protected static final int RESULT_SLOT = 2;
+    private static final int INV_SLOT_START = 3;
+    private static final int INV_SLOT_END = 30;
+    private static final int USE_ROW_SLOT_START = 30;
+    private static final int USE_ROW_SLOT_END = 39;
+    private static final int SELLSLOT1_X = 136;
+    private static final int SELLSLOT2_X = 162;
+    private static final int BUYSLOT_X = 220;
+    private static final int ROW_Y = 37;
     private final Merchant trader;
     private final MerchantContainer tradeContainer;
-    @Environment(EnvType.CLIENT)
     private int merchantLevel;
-    @Environment(EnvType.CLIENT)
     private boolean showProgressBar;
-    @Environment(EnvType.CLIENT)
     private boolean canRestock;
 
-    public MerchantMenu(int containerId, Inventory playerInventory) {
-        this(containerId, playerInventory, new ClientSideMerchant(playerInventory.player));
+    public MerchantMenu(int i, Inventory inventory) {
+        this(i, inventory, new ClientSideMerchant(inventory.player));
     }
 
-    public MerchantMenu(int containerId, Inventory playerInventory, Merchant trader) {
-        super(MenuType.MERCHANT, containerId);
-        this.trader = trader;
-        this.tradeContainer = new MerchantContainer(trader);
+    public MerchantMenu(int i, Inventory inventory, Merchant merchant) {
+        super(MenuType.MERCHANT, i);
+        this.trader = merchant;
+        this.tradeContainer = new MerchantContainer(merchant);
         this.addSlot(new Slot(this.tradeContainer, 0, 136, 37));
         this.addSlot(new Slot(this.tradeContainer, 1, 162, 37));
-        this.addSlot(new MerchantResultSlot(playerInventory.player, trader, this.tradeContainer, 2, 220, 37));
+        this.addSlot(new MerchantResultSlot(inventory.player, merchant, this.tradeContainer, 2, 220, 37));
 
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 9; j++) {
-                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 108 + j * 18, 84 + i * 18));
+        for (int j = 0; j < 3; j++) {
+            for (int k = 0; k < 9; k++) {
+                this.addSlot(new Slot(inventory, k + j * 9 + 9, 108 + k * 18, 84 + j * 18));
             }
         }
 
-        for (int k = 0; k < 9; k++) {
-            this.addSlot(new Slot(playerInventory, k, 108 + k * 18, 142));
+        for (int l = 0; l < 9; l++) {
+            this.addSlot(new Slot(inventory, l, 108 + l * 18, 142));
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setShowProgressBar(boolean showProgressBar) {
-        this.showProgressBar = showProgressBar;
+    public void setShowProgressBar(boolean bl) {
+        this.showProgressBar = bl;
     }
 
     /**
@@ -72,47 +77,40 @@ public class MerchantMenu extends AbstractContainerMenu {
         return this.trader.getTradingPlayer() == player;
     }
 
+    public int getTraderXp() {
+        return this.trader.getVillagerXp();
+    }
+
+    public int getFutureTraderXp() {
+        return this.tradeContainer.getFutureXp();
+    }
+
+    public void setXp(int xp) {
+        this.trader.overrideXp(xp);
+    }
+
+    public int getTraderLevel() {
+        return this.merchantLevel;
+    }
+
+    public void setMerchantLevel(int level) {
+        this.merchantLevel = level;
+    }
+
+    public void setCanRestock(boolean bl) {
+        this.canRestock = bl;
+    }
+
+    public boolean canRestock() {
+        return this.canRestock;
+    }
+
     /**
      * Called to determine if the current slot is valid for the stack merging (double-click) code. The stack passed in is null for the initial slot that was double-clicked.
      */
     @Override
     public boolean canTakeItemForPickAll(ItemStack stack, Slot slot) {
         return false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getTraderXp() {
-        return this.trader.getVillagerXp();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getFutureTraderXp() {
-        return this.tradeContainer.getFutureXp();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void setXp(int xp) {
-        this.trader.overrideXp(xp);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getTraderLevel() {
-        return this.merchantLevel;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void setMerchantLevel(int level) {
-        this.merchantLevel = level;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void setCanRestock(boolean canRestock) {
-        this.canRestock = canRestock;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean canRestock() {
-        return this.canRestock;
     }
 
     /**
@@ -187,15 +185,15 @@ public class MerchantMenu extends AbstractContainerMenu {
                 if (!itemStack.isEmpty()) {
                     player.drop(itemStack, false);
                 }
-            } else {
-                player.inventory.placeItemBackInInventory(player.level, this.tradeContainer.removeItemNoUpdate(0));
-                player.inventory.placeItemBackInInventory(player.level, this.tradeContainer.removeItemNoUpdate(1));
+            } else if (player instanceof ServerPlayer) {
+                player.getInventory().placeItemBackInInventory(this.tradeContainer.removeItemNoUpdate(0));
+                player.getInventory().placeItemBackInInventory(this.tradeContainer.removeItemNoUpdate(1));
             }
         }
     }
 
-    public void tryMoveItems(int selectedMerchantRecipe) {
-        if (this.getOffers().size() > selectedMerchantRecipe) {
+    public void tryMoveItems(int i) {
+        if (this.getOffers().size() > i) {
             ItemStack itemStack = this.tradeContainer.getItem(0);
             if (!itemStack.isEmpty()) {
                 if (!this.moveItemStackTo(itemStack, 3, 39, true)) {
@@ -215,28 +213,28 @@ public class MerchantMenu extends AbstractContainerMenu {
             }
 
             if (this.tradeContainer.getItem(0).isEmpty() && this.tradeContainer.getItem(1).isEmpty()) {
-                ItemStack itemStack3 = this.getOffers().get(selectedMerchantRecipe).getCostA();
+                ItemStack itemStack3 = this.getOffers().get(i).getCostA();
                 this.moveFromInventoryToPaymentSlot(0, itemStack3);
-                ItemStack itemStack4 = this.getOffers().get(selectedMerchantRecipe).getCostB();
+                ItemStack itemStack4 = this.getOffers().get(i).getCostB();
                 this.moveFromInventoryToPaymentSlot(1, itemStack4);
             }
         }
     }
 
-    private void moveFromInventoryToPaymentSlot(int paymentSlotIndex, ItemStack paymentSlot) {
-        if (!paymentSlot.isEmpty()) {
-            for (int i = 3; i < 39; i++) {
-                ItemStack itemStack = this.slots.get(i).getItem();
-                if (!itemStack.isEmpty() && this.isSameItem(paymentSlot, itemStack)) {
-                    ItemStack itemStack2 = this.tradeContainer.getItem(paymentSlotIndex);
-                    int j = itemStack2.isEmpty() ? 0 : itemStack2.getCount();
-                    int k = Math.min(paymentSlot.getMaxStackSize() - j, itemStack.getCount());
-                    ItemStack itemStack3 = itemStack.copy();
-                    int l = j + k;
-                    itemStack.shrink(k);
-                    itemStack3.setCount(l);
-                    this.tradeContainer.setItem(paymentSlotIndex, itemStack3);
-                    if (l >= paymentSlot.getMaxStackSize()) {
+    private void moveFromInventoryToPaymentSlot(int i, ItemStack itemStack) {
+        if (!itemStack.isEmpty()) {
+            for (int j = 3; j < 39; j++) {
+                ItemStack itemStack2 = this.slots.get(j).getItem();
+                if (!itemStack2.isEmpty() && ItemStack.isSameItemSameTags(itemStack, itemStack2)) {
+                    ItemStack itemStack3 = this.tradeContainer.getItem(i);
+                    int k = itemStack3.isEmpty() ? 0 : itemStack3.getCount();
+                    int l = Math.min(itemStack.getMaxStackSize() - k, itemStack2.getCount());
+                    ItemStack itemStack4 = itemStack2.copy();
+                    int m = k + l;
+                    itemStack2.shrink(l);
+                    itemStack4.setCount(m);
+                    this.tradeContainer.setItem(i, itemStack4);
+                    if (m >= itemStack.getMaxStackSize()) {
                         break;
                     }
                 }
@@ -244,14 +242,9 @@ public class MerchantMenu extends AbstractContainerMenu {
         }
     }
 
-    private boolean isSameItem(ItemStack stack1, ItemStack stack2) {
-        return stack1.getItem() == stack2.getItem() && ItemStack.tagMatches(stack1, stack2);
-    }
-
     /**
      * net.minecraft.client.network.play.ClientPlayNetHandler uses this to set offers for the client side MerchantContainer
      */
-    @Environment(EnvType.CLIENT)
     public void setOffers(MerchantOffers offers) {
         this.trader.overrideOffers(offers);
     }
@@ -260,7 +253,6 @@ public class MerchantMenu extends AbstractContainerMenu {
         return this.trader.getOffers();
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean showProgressBar() {
         return this.showProgressBar;
     }

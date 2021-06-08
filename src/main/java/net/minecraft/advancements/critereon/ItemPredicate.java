@@ -1,5 +1,6 @@
 package net.minecraft.advancements.critereon;
 
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -9,6 +10,8 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
@@ -30,7 +33,7 @@ public class ItemPredicate {
     @Nullable
     private final Tag<Item> tag;
     @Nullable
-    private final Item item;
+    private final Set<Item> items;
     private final MinMaxBounds.Ints count;
     private final MinMaxBounds.Ints durability;
     private final EnchantmentPredicate[] enchantments;
@@ -41,7 +44,7 @@ public class ItemPredicate {
 
     public ItemPredicate() {
         this.tag = null;
-        this.item = null;
+        this.items = null;
         this.potion = null;
         this.count = MinMaxBounds.Ints.ANY;
         this.durability = MinMaxBounds.Ints.ANY;
@@ -52,22 +55,22 @@ public class ItemPredicate {
 
     public ItemPredicate(
         @Nullable Tag<Item> tag,
-        @Nullable Item item,
-        MinMaxBounds.Ints count,
-        MinMaxBounds.Ints durability,
-        EnchantmentPredicate[] enchantment,
-        EnchantmentPredicate[] storedEnchantments,
+        @Nullable Set<Item> set,
+        MinMaxBounds.Ints ints,
+        MinMaxBounds.Ints ints2,
+        EnchantmentPredicate[] enchantmentPredicates,
+        EnchantmentPredicate[] enchantmentPredicates2,
         @Nullable Potion potion,
-        NbtPredicate nbt
+        NbtPredicate nbtPredicate
     ) {
         this.tag = tag;
-        this.item = item;
-        this.count = count;
-        this.durability = durability;
-        this.enchantments = enchantment;
-        this.storedEnchantments = storedEnchantments;
+        this.items = set;
+        this.count = ints;
+        this.durability = ints2;
+        this.enchantments = enchantmentPredicates;
+        this.storedEnchantments = enchantmentPredicates2;
         this.potion = potion;
-        this.nbt = nbt;
+        this.nbt = nbtPredicate;
     }
 
     public boolean matches(ItemStack item) {
@@ -75,11 +78,11 @@ public class ItemPredicate {
             return true;
         }
 
-        if (this.tag != null && !this.tag.contains(item.getItem())) {
+        if (this.tag != null && !item.is(this.tag)) {
             return false;
         }
 
-        if (this.item != null && item.getItem() != this.item) {
+        if (this.items != null && !this.items.contains(item.getItem())) {
             return false;
         }
 
@@ -133,19 +136,28 @@ public class ItemPredicate {
             }
 
             NbtPredicate nbtPredicate = NbtPredicate.fromJson(jsonObject.get("nbt"));
-            Item item = null;
-            if (jsonObject.has("item")) {
-                ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "item"));
-                item = Registry.ITEM.getOptional(resourceLocation).orElseThrow(() -> new JsonSyntaxException("Unknown item id '" + resourceLocation + "'"));
+            Set<Item> set = null;
+            JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "items", null);
+            if (jsonArray != null) {
+                ImmutableSet.Builder<Item> builder = ImmutableSet.builder();
+
+                for (JsonElement jsonElement : jsonArray) {
+                    ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.convertToString(jsonElement, "item"));
+                    builder.add(
+                        Registry.ITEM.getOptional(resourceLocation).orElseThrow(() -> new JsonSyntaxException("Unknown item id '" + resourceLocation + "'"))
+                    );
+                }
+
+                set = builder.build();
             }
 
             Tag<Item> tag = null;
             if (jsonObject.has("tag")) {
                 ResourceLocation resourceLocation2 = new ResourceLocation(GsonHelper.getAsString(jsonObject, "tag"));
-                tag = SerializationTags.getInstance().getItems().getTag(resourceLocation2);
-                if (tag == null) {
-                    throw new JsonSyntaxException("Unknown item tag '" + resourceLocation2 + "'");
-                }
+                tag = SerializationTags.getInstance()
+                    .getTagOrThrow(
+                        Registry.ITEM_REGISTRY, resourceLocation2, resourceLocation -> new JsonSyntaxException("Unknown item tag '" + resourceLocation + "'")
+                    );
             }
 
             Potion potion = null;
@@ -158,7 +170,7 @@ public class ItemPredicate {
 
             EnchantmentPredicate[] enchantmentPredicates = EnchantmentPredicate.fromJsonArray(jsonObject.get("enchantments"));
             EnchantmentPredicate[] enchantmentPredicates2 = EnchantmentPredicate.fromJsonArray(jsonObject.get("stored_enchantments"));
-            return new ItemPredicate(tag, item, ints, ints2, enchantmentPredicates, enchantmentPredicates2, potion, nbtPredicate);
+            return new ItemPredicate(tag, set, ints, ints2, enchantmentPredicates, enchantmentPredicates2, potion, nbtPredicate);
         } else {
             return ANY;
         }
@@ -170,35 +182,44 @@ public class ItemPredicate {
         }
 
         JsonObject jsonObject = new JsonObject();
-        if (this.item != null) {
-            jsonObject.addProperty("item", Registry.ITEM.getKey(this.item).toString());
+        if (this.items != null) {
+            JsonArray jsonArray = new JsonArray();
+
+            for (Item item : this.items) {
+                jsonArray.add(Registry.ITEM.getKey(item).toString());
+            }
+
+            jsonObject.add("items", jsonArray);
         }
 
         if (this.tag != null) {
-            jsonObject.addProperty("tag", SerializationTags.getInstance().getItems().getIdOrThrow(this.tag).toString());
+            jsonObject.addProperty(
+                "tag",
+                SerializationTags.getInstance().getIdOrThrow(Registry.ITEM_REGISTRY, this.tag, () -> new IllegalStateException("Unknown item tag")).toString()
+            );
         }
 
         jsonObject.add("count", this.count.serializeToJson());
         jsonObject.add("durability", this.durability.serializeToJson());
         jsonObject.add("nbt", this.nbt.serializeToJson());
         if (this.enchantments.length > 0) {
-            JsonArray jsonArray = new JsonArray();
+            JsonArray jsonArray2 = new JsonArray();
 
             for (EnchantmentPredicate enchantmentPredicate : this.enchantments) {
-                jsonArray.add(enchantmentPredicate.serializeToJson());
+                jsonArray2.add(enchantmentPredicate.serializeToJson());
             }
 
-            jsonObject.add("enchantments", jsonArray);
+            jsonObject.add("enchantments", jsonArray2);
         }
 
         if (this.storedEnchantments.length > 0) {
-            JsonArray jsonArray2 = new JsonArray();
+            JsonArray jsonArray3 = new JsonArray();
 
             for (EnchantmentPredicate enchantmentPredicate2 : this.storedEnchantments) {
-                jsonArray2.add(enchantmentPredicate2.serializeToJson());
+                jsonArray3.add(enchantmentPredicate2.serializeToJson());
             }
 
-            jsonObject.add("stored_enchantments", jsonArray2);
+            jsonObject.add("stored_enchantments", jsonArray3);
         }
 
         if (this.potion != null) {
@@ -227,7 +248,7 @@ public class ItemPredicate {
         private final List<EnchantmentPredicate> enchantments = Lists.newArrayList();
         private final List<EnchantmentPredicate> storedEnchantments = Lists.newArrayList();
         @Nullable
-        private Item item;
+        private Set<Item> items;
         @Nullable
         private Tag<Item> tag;
         private MinMaxBounds.Ints count = MinMaxBounds.Ints.ANY;
@@ -243,13 +264,28 @@ public class ItemPredicate {
             return new ItemPredicate.Builder();
         }
 
-        public ItemPredicate.Builder of(ItemLike itemLike) {
-            this.item = itemLike.asItem();
+        public ItemPredicate.Builder of(ItemLike... itemLikes) {
+            this.items = Stream.of(itemLikes).map(ItemLike::asItem).collect(ImmutableSet.toImmutableSet());
             return this;
         }
 
         public ItemPredicate.Builder of(Tag<Item> tag) {
             this.tag = tag;
+            return this;
+        }
+
+        public ItemPredicate.Builder withCount(MinMaxBounds.Ints ints) {
+            this.count = ints;
+            return this;
+        }
+
+        public ItemPredicate.Builder hasDurability(MinMaxBounds.Ints ints) {
+            this.durability = ints;
+            return this;
+        }
+
+        public ItemPredicate.Builder isPotion(Potion potion) {
+            this.potion = potion;
             return this;
         }
 
@@ -263,10 +299,15 @@ public class ItemPredicate {
             return this;
         }
 
+        public ItemPredicate.Builder hasStoredEnchantment(EnchantmentPredicate enchantmentPredicate) {
+            this.storedEnchantments.add(enchantmentPredicate);
+            return this;
+        }
+
         public ItemPredicate build() {
             return new ItemPredicate(
                 this.tag,
-                this.item,
+                this.items,
                 this.count,
                 this.durability,
                 this.enchantments.toArray(EnchantmentPredicate.NONE),

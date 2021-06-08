@@ -1,8 +1,6 @@
 package net.minecraft.world.level.block;
 
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -52,7 +50,10 @@ public class DoublePlantBlock extends BushBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockPos blockPos = context.getClickedPos();
-        return blockPos.getY() < 255 && context.getLevel().getBlockState(blockPos.above()).canBeReplaced(context) ? super.getStateForPlacement(context) : null;
+        Level level = context.getLevel();
+        return blockPos.getY() < level.getMaxBuildHeight() - 1 && level.getBlockState(blockPos.above()).canBeReplaced(context)
+            ? super.getStateForPlacement(context)
+            : null;
     }
 
     /**
@@ -73,9 +74,9 @@ public class DoublePlantBlock extends BushBlock {
         return blockState.is(this) && blockState.getValue(HALF) == DoubleBlockHalf.LOWER;
     }
 
-    public void placeAt(LevelAccessor levelAccessor, BlockPos blockPos, int i) {
-        levelAccessor.setBlock(blockPos, this.defaultBlockState().setValue(HALF, DoubleBlockHalf.LOWER), i);
-        levelAccessor.setBlock(blockPos.above(), this.defaultBlockState().setValue(HALF, DoubleBlockHalf.UPPER), i);
+    public void placeAt(LevelAccessor levelAccessor, BlockState blockState, BlockPos blockPos, int i) {
+        levelAccessor.setBlock(blockPos, blockState.setValue(HALF, DoubleBlockHalf.LOWER), i);
+        levelAccessor.setBlock(blockPos.above(), blockState.setValue(HALF, DoubleBlockHalf.UPPER), i);
     }
 
     /**
@@ -107,8 +108,11 @@ public class DoublePlantBlock extends BushBlock {
         if (doubleBlockHalf == DoubleBlockHalf.UPPER) {
             BlockPos blockPos = pos.below();
             BlockState blockState = level.getBlockState(blockPos);
-            if (blockState.getBlock() == state.getBlock() && blockState.getValue(HALF) == DoubleBlockHalf.LOWER) {
-                level.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 35);
+            if (blockState.is(state.getBlock()) && blockState.getValue(HALF) == DoubleBlockHalf.LOWER) {
+                BlockState blockState2 = blockState.hasProperty(BlockStateProperties.WATERLOGGED) && blockState.getValue(BlockStateProperties.WATERLOGGED)
+                    ? Blocks.WATER.defaultBlockState()
+                    : Blocks.AIR.defaultBlockState();
+                level.setBlock(blockPos, blockState2, 35);
                 level.levelEvent(player, 2001, blockPos, Block.getId(blockState));
             }
         }
@@ -130,7 +134,6 @@ public class DoublePlantBlock extends BushBlock {
     /**
      * Return a random long to be passed to {@link IBakedModel#getQuads}, used for random model rotations
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public long getSeed(BlockState state, BlockPos pos) {
         return Mth.getSeed(pos.getX(), pos.below(state.getValue(HALF) == DoubleBlockHalf.LOWER ? 0 : 1).getY(), pos.getZ());

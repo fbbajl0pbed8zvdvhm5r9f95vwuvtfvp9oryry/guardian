@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.datafixers.DataFixUtils;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Transformation;
@@ -35,11 +36,13 @@ import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
+import net.minecraft.core.SectionPos;
 import net.minecraft.network.Connection;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -57,13 +60,16 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
 @Environment(EnvType.CLIENT)
 public class DebugScreenOverlay extends GuiComponent {
+    private static final int COLOR_GREY = 14737632;
+    private static final int MARGIN_RIGHT = 2;
+    private static final int MARGIN_LEFT = 2;
+    private static final int MARGIN_TOP = 2;
     private static final Map<Heightmap.Types, String> HEIGHTMAP_NAMES = Util.make(new EnumMap<>(Heightmap.Types.class), enumMap -> {
         enumMap.put(Heightmap.Types.WORLD_SURFACE_WG, "SW");
         enumMap.put(Heightmap.Types.WORLD_SURFACE, "S");
@@ -82,6 +88,9 @@ public class DebugScreenOverlay extends GuiComponent {
     private LevelChunk clientChunk;
     @Nullable
     private CompletableFuture<LevelChunk> serverChunk;
+    private static final int RED = -65536;
+    private static final int YELLOW = -256;
+    private static final int GREEN = -16711936;
 
     public DebugScreenOverlay(Minecraft minecraft) {
         this.minecraft = minecraft;
@@ -95,13 +104,11 @@ public class DebugScreenOverlay extends GuiComponent {
 
     public void render(PoseStack poseStack) {
         this.minecraft.getProfiler().push("debug");
-        RenderSystem.pushMatrix();
         Entity entity = this.minecraft.getCameraEntity();
         this.block = entity.pick(20.0, 0.0F, false);
         this.liquid = entity.pick(20.0, 0.0F, true);
         this.drawGameInformation(poseStack);
         this.drawSystemInformation(poseStack);
-        RenderSystem.popMatrix();
         if (this.minecraft.options.renderFpsChart) {
             int i = this.minecraft.getWindow().getGuiScaledWidth();
             this.drawChart(poseStack, this.minecraft.getFrameTimer(), 0, i / 2, true);
@@ -191,24 +198,14 @@ public class DebugScreenOverlay extends GuiComponent {
 
         Entity entity = this.minecraft.getCameraEntity();
         Direction direction = entity.getDirection();
-        String string3;
-        switch (direction) {
-            case NORTH:
-                string3 = "Towards negative Z";
-                break;
-            case SOUTH:
-                string3 = "Towards positive Z";
-                break;
-            case WEST:
-                string3 = "Towards negative X";
-                break;
-            case EAST:
-                string3 = "Towards positive X";
-                break;
-            default:
-                string3 = "Invalid";
-        }
 
+        String string7 = switch (direction) {
+            case NORTH -> "Towards negative Z";
+            case SOUTH -> "Towards positive Z";
+            case WEST -> "Towards negative X";
+            case EAST -> "Towards positive X";
+            default -> "Invalid";
+        };
         ChunkPos chunkPos = new ChunkPos(blockPos);
         if (!Objects.equals(this.lastPos, chunkPos)) {
             this.lastPos = chunkPos;
@@ -256,96 +253,74 @@ public class DebugScreenOverlay extends GuiComponent {
                 blockPos.getX() & 15,
                 blockPos.getY() & 15,
                 blockPos.getZ() & 15,
-                blockPos.getX() >> 4,
-                blockPos.getY() >> 4,
-                blockPos.getZ() >> 4
+                SectionPos.blockToSectionCoord(blockPos.getX()),
+                SectionPos.blockToSectionCoord(blockPos.getY()),
+                SectionPos.blockToSectionCoord(blockPos.getZ())
             )
         );
-        list.add(String.format(Locale.ROOT, "Facing: %s (%s) (%.1f / %.1f)", direction, string3, Mth.wrapDegrees(entity.yRot), Mth.wrapDegrees(entity.xRot)));
-        if (this.minecraft.level != null) {
-            if (this.minecraft.level.hasChunkAt(blockPos)) {
-                LevelChunk levelChunk = this.getClientChunk();
-                if (levelChunk.isEmpty()) {
-                    list.add("Waiting for chunk...");
-                } else {
-                    int i = this.minecraft.level.getChunkSource().getLightEngine().getRawBrightness(blockPos, 0);
-                    int j = this.minecraft.level.getBrightness(LightLayer.SKY, blockPos);
-                    int k = this.minecraft.level.getBrightness(LightLayer.BLOCK, blockPos);
-                    list.add("Client Light: " + i + " (" + j + " sky, " + k + " block)");
-                    LevelChunk levelChunk2 = this.getServerChunk();
+        list.add(
+            String.format(
+                Locale.ROOT, "Facing: %s (%s) (%.1f / %.1f)", direction, string7, Mth.wrapDegrees(entity.getYRot()), Mth.wrapDegrees(entity.getXRot())
+            )
+        );
+        LevelChunk levelChunk = this.getClientChunk();
+        if (levelChunk.isEmpty()) {
+            list.add("Waiting for chunk...");
+        } else {
+            int i = this.minecraft.level.getChunkSource().getLightEngine().getRawBrightness(blockPos, 0);
+            int j = this.minecraft.level.getBrightness(LightLayer.SKY, blockPos);
+            int k = this.minecraft.level.getBrightness(LightLayer.BLOCK, blockPos);
+            list.add("Client Light: " + i + " (" + j + " sky, " + k + " block)");
+            LevelChunk levelChunk2 = this.getServerChunk();
+            StringBuilder stringBuilder = new StringBuilder("CH");
+
+            for (Heightmap.Types types : Heightmap.Types.values()) {
+                if (types.sendToClient()) {
+                    stringBuilder.append(" ")
+                        .append(HEIGHTMAP_NAMES.get(types))
+                        .append(": ")
+                        .append(levelChunk.getHeight(types, blockPos.getX(), blockPos.getZ()));
+                }
+            }
+
+            list.add(stringBuilder.toString());
+            stringBuilder.setLength(0);
+            stringBuilder.append("SH");
+
+            for (Heightmap.Types types2 : Heightmap.Types.values()) {
+                if (types2.keepAfterWorldgen()) {
+                    stringBuilder.append(" ").append(HEIGHTMAP_NAMES.get(types2)).append(": ");
                     if (levelChunk2 != null) {
-                        LevelLightEngine levelLightEngine = level.getChunkSource().getLightEngine();
-                        list.add(
-                            "Server Light: ("
-                                + levelLightEngine.getLayerListener(LightLayer.SKY).getLightValue(blockPos)
-                                + " sky, "
-                                + levelLightEngine.getLayerListener(LightLayer.BLOCK).getLightValue(blockPos)
-                                + " block)"
-                        );
+                        stringBuilder.append(levelChunk2.getHeight(types2, blockPos.getX(), blockPos.getZ()));
                     } else {
-                        list.add("Server Light: (?? sky, ?? block)");
-                    }
-
-                    StringBuilder stringBuilder = new StringBuilder("CH");
-
-                    for (Heightmap.Types types : Heightmap.Types.values()) {
-                        if (types.sendToClient()) {
-                            stringBuilder.append(" ")
-                                .append(HEIGHTMAP_NAMES.get(types))
-                                .append(": ")
-                                .append(levelChunk.getHeight(types, blockPos.getX(), blockPos.getZ()));
-                        }
-                    }
-
-                    list.add(stringBuilder.toString());
-                    stringBuilder.setLength(0);
-                    stringBuilder.append("SH");
-
-                    for (Heightmap.Types types2 : Heightmap.Types.values()) {
-                        if (types2.keepAfterWorldgen()) {
-                            stringBuilder.append(" ").append(HEIGHTMAP_NAMES.get(types2)).append(": ");
-                            if (levelChunk2 != null) {
-                                stringBuilder.append(levelChunk2.getHeight(types2, blockPos.getX(), blockPos.getZ()));
-                            } else {
-                                stringBuilder.append("??");
-                            }
-                        }
-                    }
-
-                    list.add(stringBuilder.toString());
-                    if (blockPos.getY() >= 0 && blockPos.getY() < 256) {
-                        list.add(
-                            "Biome: "
-                                + this.minecraft
-                                    .level
-                                    .registryAccess()
-                                    .registryOrThrow(Registry.BIOME_REGISTRY)
-                                    .getKey(this.minecraft.level.getBiome(blockPos))
-                        );
-                        long l = 0L;
-                        float h = 0.0F;
-                        if (levelChunk2 != null) {
-                            h = level.getMoonBrightness();
-                            l = levelChunk2.getInhabitedTime();
-                        }
-
-                        DifficultyInstance difficultyInstance = new DifficultyInstance(level.getDifficulty(), level.getDayTime(), l, h);
-                        list.add(
-                            String.format(
-                                Locale.ROOT,
-                                "Local Difficulty: %.2f // %.2f (Day %d)",
-                                difficultyInstance.getEffectiveDifficulty(),
-                                difficultyInstance.getSpecialMultiplier(),
-                                this.minecraft.level.getDayTime() / 24000L
-                            )
-                        );
+                        stringBuilder.append("??");
                     }
                 }
-            } else {
-                list.add("Outside of world...");
             }
-        } else {
-            list.add("Outside of world...");
+
+            list.add(stringBuilder.toString());
+            if (blockPos.getY() >= this.minecraft.level.getMinBuildHeight() && blockPos.getY() < this.minecraft.level.getMaxBuildHeight()) {
+                list.add(
+                    "Biome: " + this.minecraft.level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).getKey(this.minecraft.level.getBiome(blockPos))
+                );
+                long l = 0L;
+                float h = 0.0F;
+                if (levelChunk2 != null) {
+                    h = level.getMoonBrightness();
+                    l = levelChunk2.getInhabitedTime();
+                }
+
+                DifficultyInstance difficultyInstance = new DifficultyInstance(level.getDifficulty(), level.getDayTime(), l, h);
+                list.add(
+                    String.format(
+                        Locale.ROOT,
+                        "Local Difficulty: %.2f // %.2f (Day %d)",
+                        difficultyInstance.getEffectiveDifficulty(),
+                        difficultyInstance.getSpecialMultiplier(),
+                        this.minecraft.level.getDayTime() / 24000L
+                    )
+                );
+            }
         }
 
         ServerLevel serverLevel = this.getServerLevel();
@@ -455,7 +430,11 @@ public class DebugScreenOverlay extends GuiComponent {
                 list.add(this.getPropertyValueString(entry));
             }
 
-            for (ResourceLocation resourceLocation : this.minecraft.getConnection().getTags().getBlocks().getMatchingTags(blockState.getBlock())) {
+            for (ResourceLocation resourceLocation : this.minecraft
+                .getConnection()
+                .getTags()
+                .getOrEmpty(Registry.BLOCK_REGISTRY)
+                .getMatchingTags(blockState.getBlock())) {
                 list.add("#" + resourceLocation);
             }
         }
@@ -471,7 +450,11 @@ public class DebugScreenOverlay extends GuiComponent {
                 list.add(this.getPropertyValueString(entry2));
             }
 
-            for (ResourceLocation resourceLocation2 : this.minecraft.getConnection().getTags().getFluids().getMatchingTags(fluidState.getType())) {
+            for (ResourceLocation resourceLocation2 : this.minecraft
+                .getConnection()
+                .getTags()
+                .getOrEmpty(Registry.FLUID_REGISTRY)
+                .getMatchingTags(fluidState.getType())) {
                 list.add("#" + resourceLocation2);
             }
         }
@@ -522,11 +505,12 @@ public class DebugScreenOverlay extends GuiComponent {
 
         int v = this.minecraft.getWindow().getGuiScaledHeight();
         fill(poseStack, i, v - 60, i + p, v, -1873784752);
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
         BufferBuilder bufferBuilder = Tesselator.getInstance().getBuilder();
         RenderSystem.enableBlend();
         RenderSystem.disableTexture();
         RenderSystem.defaultBlendFunc();
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
+        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         Matrix4f matrix4f = Transformation.identity().getMatrix();
 
         while (m != l) {

@@ -36,9 +36,9 @@ public class Motive {
         return Registry.register(Registry.MOTIVE, key, new Motive(width, height));
     }
 
-    public Motive(int width, int height) {
-        this.width = width;
-        this.height = height;
+    public Motive(int i, int j) {
+        this.width = i;
+        this.height = j;
     }
 
     public int getWidth() {

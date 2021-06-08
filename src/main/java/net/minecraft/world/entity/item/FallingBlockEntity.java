@@ -1,9 +1,6 @@
 package net.minecraft.world.entity.item;
 
-import com.google.common.collect.Lists;
-import java.util.List;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import java.util.function.Predicate;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -12,14 +9,17 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.item.ItemStack;
@@ -31,7 +31,7 @@ import net.minecraft.world.level.block.AnvilBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ConcretePowderBlock;
-import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.Fallable;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -48,7 +48,7 @@ public class FallingBlockEntity extends Entity {
     private boolean cancelDrop;
     private boolean hurtEntities;
     private int fallDamageMax = 40;
-    private float fallDamageAmount = 2.0F;
+    private float fallDamagePerDistance;
     public CompoundTag blockData;
     protected static final EntityDataAccessor<BlockPos> DATA_START_POS = SynchedEntityData.defineId(FallingBlockEntity.class, EntityDataSerializers.BLOCK_POS);
 
@@ -56,15 +56,15 @@ public class FallingBlockEntity extends Entity {
         super(entityType, level);
     }
 
-    public FallingBlockEntity(Level level, double x, double y, double z, BlockState state) {
+    public FallingBlockEntity(Level level, double d, double e, double f, BlockState blockState) {
         this(EntityType.FALLING_BLOCK, level);
-        this.blockState = state;
+        this.blockState = blockState;
         this.blocksBuilding = true;
-        this.setPos(x, y + (1.0F - this.getBbHeight()) / 2.0F, z);
+        this.setPos(d, e + (1.0F - this.getBbHeight()) / 2.0F, f);
         this.setDeltaMovement(Vec3.ZERO);
-        this.xo = x;
-        this.yo = y;
-        this.zo = z;
+        this.xo = d;
+        this.yo = e;
+        this.zo = f;
         this.setStartPos(this.blockPosition());
     }
 
@@ -76,18 +76,17 @@ public class FallingBlockEntity extends Entity {
         return false;
     }
 
-    public void setStartPos(BlockPos startPos) {
-        this.entityData.set(DATA_START_POS, startPos);
+    public void setStartPos(BlockPos origin) {
+        this.entityData.set(DATA_START_POS, origin);
     }
 
-    @Environment(EnvType.CLIENT)
     public BlockPos getStartPos() {
         return this.entityData.get(DATA_START_POS);
     }
 
     @Override
-    protected boolean isMovementNoisy() {
-        return false;
+    protected Entity.MovementEmission getMovementEmission() {
+        return Entity.MovementEmission.NONE;
     }
 
     @Override
@@ -100,7 +99,7 @@ public class FallingBlockEntity extends Entity {
      */
     @Override
     public boolean isPickable() {
-        return !this.removed;
+        return !this.isRemoved();
     }
 
     /**
@@ -109,7 +108,7 @@ public class FallingBlockEntity extends Entity {
     @Override
     public void tick() {
         if (this.blockState.isAir()) {
-            this.remove();
+            this.discard();
         } else {
             Block block = this.blockState.getBlock();
             if (this.time++ == 0) {
@@ -117,7 +116,7 @@ public class FallingBlockEntity extends Entity {
                 if (this.level.getBlockState(blockPos).is(block)) {
                     this.level.removeBlock(blockPos, false);
                 } else if (!this.level.isClientSide) {
-                    this.remove();
+                    this.discard();
                     return;
                 }
             }
@@ -149,7 +148,6 @@ public class FallingBlockEntity extends Entity {
                     BlockState blockState = this.level.getBlockState(blockPos2);
                     this.setDeltaMovement(this.getDeltaMovement().multiply(0.7, -0.5, 0.7));
                     if (!blockState.is(Blocks.MOVING_PISTON)) {
-                        this.remove();
                         if (!this.cancelDrop) {
                             boolean bl3 = blockState.canBeReplaced(
                                 new DirectionalPlaceContext(this.level, blockPos2, Direction.DOWN, ItemStack.EMPTY, Direction.UP)
@@ -163,11 +161,16 @@ public class FallingBlockEntity extends Entity {
                                 }
 
                                 if (this.level.setBlock(blockPos2, this.blockState, 3)) {
-                                    if (block instanceof FallingBlock) {
-                                        ((FallingBlock)block).onLand(this.level, blockPos2, this.blockState, blockState, this);
+                                    ((ServerLevel)this.level)
+                                        .getChunkSource()
+                                        .chunkMap
+                                        .broadcast(this, new ClientboundBlockUpdatePacket(blockPos2, this.level.getBlockState(blockPos2)));
+                                    this.discard();
+                                    if (block instanceof Fallable) {
+                                        ((Fallable)block).onLand(this.level, blockPos2, this.blockState, blockState, this);
                                     }
 
-                                    if (this.blockData != null && block instanceof EntityBlock) {
+                                    if (this.blockData != null && this.blockState.hasBlockEntity()) {
                                         BlockEntity blockEntity = this.level.getBlockEntity(blockPos2);
                                         if (blockEntity != null) {
                                             CompoundTag compoundTag = blockEntity.save(new CompoundTag());
@@ -179,26 +182,42 @@ public class FallingBlockEntity extends Entity {
                                                 }
                                             }
 
-                                            blockEntity.load(this.blockState, compoundTag);
+                                            try {
+                                                blockEntity.load(compoundTag);
+                                            } catch (Exception exception) {
+                                                LOGGER.error("Failed to load block entity from falling block", exception);
+                                            }
+
                                             blockEntity.setChanged();
                                         }
                                     }
                                 } else if (this.dropItem && this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+                                    this.discard();
+                                    this.callOnBrokenAfterFall(block, blockPos2);
                                     this.spawnAtLocation(block);
                                 }
-                            } else if (this.dropItem && this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
-                                this.spawnAtLocation(block);
+                            } else {
+                                this.discard();
+                                if (this.dropItem && this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+                                    this.callOnBrokenAfterFall(block, blockPos2);
+                                    this.spawnAtLocation(block);
+                                }
                             }
-                        } else if (block instanceof FallingBlock) {
-                            ((FallingBlock)block).onBroken(this.level, blockPos2, this);
+                        } else {
+                            this.discard();
+                            this.callOnBrokenAfterFall(block, blockPos2);
                         }
                     }
-                } else if (!this.level.isClientSide && (this.time > 100 && (blockPos2.getY() < 1 || blockPos2.getY() > 256) || this.time > 600)) {
+                } else if (!this.level.isClientSide
+                    && (
+                        this.time > 100 && (blockPos2.getY() <= this.level.getMinBuildHeight() || blockPos2.getY() > this.level.getMaxBuildHeight())
+                            || this.time > 600
+                    )) {
                     if (this.dropItem && this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
                         this.spawnAtLocation(block);
                     }
 
-                    this.remove();
+                    this.discard();
                 }
             }
 
@@ -206,27 +225,43 @@ public class FallingBlockEntity extends Entity {
         }
     }
 
+    public void callOnBrokenAfterFall(Block block, BlockPos blockPos) {
+        if (block instanceof Fallable) {
+            ((Fallable)block).onBrokenAfterFall(this.level, blockPos, this);
+        }
+    }
+
     @Override
-    public boolean causeFallDamage(float fallDistance, float damageMultiplier) {
-        if (this.hurtEntities) {
-            int i = Mth.ceil(fallDistance - 1.0F);
-            if (i > 0) {
-                List<Entity> list = Lists.newArrayList(this.level.getEntities(this, this.getBoundingBox()));
-                boolean bl = this.blockState.is(BlockTags.ANVIL);
-                DamageSource damageSource = bl ? DamageSource.ANVIL : DamageSource.FALLING_BLOCK;
+    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
+        if (!this.hurtEntities) {
+            return false;
+        }
 
-                for (Entity entity : list) {
-                    entity.hurt(damageSource, Math.min(Mth.floor(i * this.fallDamageAmount), this.fallDamageMax));
-                }
+        int i = Mth.ceil(f - 1.0F);
+        if (i < 0) {
+            return false;
+        }
 
-                if (bl && this.random.nextFloat() < 0.05F + i * 0.05) {
-                    BlockState blockState = AnvilBlock.damage(this.blockState);
-                    if (blockState == null) {
-                        this.cancelDrop = true;
-                    } else {
-                        this.blockState = blockState;
-                    }
-                }
+        Predicate<Entity> predicate;
+        DamageSource damageSource2;
+        if (this.blockState.getBlock() instanceof Fallable) {
+            Fallable fallable = (Fallable)this.blockState.getBlock();
+            predicate = fallable.getHurtsEntitySelector();
+            damageSource2 = fallable.getFallDamageSource();
+        } else {
+            predicate = EntitySelector.NO_SPECTATORS;
+            damageSource2 = DamageSource.FALLING_BLOCK;
+        }
+
+        float h = Math.min(Mth.floor(i * this.fallDamagePerDistance), this.fallDamageMax);
+        this.level.getEntities(this, this.getBoundingBox(), predicate).forEach(entity -> entity.hurt(damageSource2, h));
+        boolean bl = this.blockState.is(BlockTags.ANVIL);
+        if (bl && h > 0.0F && this.random.nextFloat() < 0.05F + i * 0.05F) {
+            BlockState blockState = AnvilBlock.damage(this.blockState);
+            if (blockState == null) {
+                this.cancelDrop = true;
+            } else {
+                this.blockState = blockState;
             }
         }
 
@@ -239,7 +274,7 @@ public class FallingBlockEntity extends Entity {
         compound.putInt("Time", this.time);
         compound.putBoolean("DropItem", this.dropItem);
         compound.putBoolean("HurtEntities", this.hurtEntities);
-        compound.putFloat("FallHurtAmount", this.fallDamageAmount);
+        compound.putFloat("FallHurtAmount", this.fallDamagePerDistance);
         compound.putInt("FallHurtMax", this.fallDamageMax);
         if (this.blockData != null) {
             compound.put("TileEntityData", this.blockData);
@@ -255,7 +290,7 @@ public class FallingBlockEntity extends Entity {
         this.time = compound.getInt("Time");
         if (compound.contains("HurtEntities", 99)) {
             this.hurtEntities = compound.getBoolean("HurtEntities");
-            this.fallDamageAmount = compound.getFloat("FallHurtAmount");
+            this.fallDamagePerDistance = compound.getFloat("FallHurtAmount");
             this.fallDamageMax = compound.getInt("FallHurtMax");
         } else if (this.blockState.is(BlockTags.ANVIL)) {
             this.hurtEntities = true;
@@ -274,19 +309,19 @@ public class FallingBlockEntity extends Entity {
         }
     }
 
-    public void setHurtsEntities(boolean hurtEntities) {
-        this.hurtEntities = hurtEntities;
-    }
-
-    @Environment(EnvType.CLIENT)
     public Level getLevel() {
         return this.level;
+    }
+
+    public void setHurtsEntities(float f, int i) {
+        this.hurtEntities = true;
+        this.fallDamagePerDistance = f;
+        this.fallDamageMax = i;
     }
 
     /**
      * Return whether this entity should be rendered as on fire.
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean displayFireAnimation() {
         return false;
@@ -313,6 +348,18 @@ public class FallingBlockEntity extends Entity {
     @Override
     public Packet<?> getAddEntityPacket() {
         return new ClientboundAddEntityPacket(this, Block.getId(this.getBlockState()));
+    }
+
+    @Override
+    public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
+        super.recreateFromPacket(clientboundAddEntityPacket);
+        this.blockState = Block.stateById(clientboundAddEntityPacket.getData());
+        this.blocksBuilding = true;
+        double d = clientboundAddEntityPacket.getX();
+        double e = clientboundAddEntityPacket.getY();
+        double f = clientboundAddEntityPacket.getZ();
+        this.setPos(d, e + (1.0F - this.getBbHeight()) / 2.0F, f);
+        this.setStartPos(this.blockPosition());
     }
 }
 

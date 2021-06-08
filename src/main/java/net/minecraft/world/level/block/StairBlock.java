@@ -2,8 +2,6 @@ package net.minecraft.world.level.block;
 
 import java.util.Random;
 import java.util.stream.IntStream;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -59,7 +57,7 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     /**
-     * Combines the shapes according to the mode set in the bitfield
+     * combines the shapes according to the mode set in the bitfield
      */
     private static VoxelShape makeStairShape(
         int bitfield, VoxelShape slabShape, VoxelShape nwCorner, VoxelShape neCorner, VoxelShape swCorner, VoxelShape seCorner
@@ -84,7 +82,7 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
         return voxelShape;
     }
 
-    protected StairBlock(BlockState baseState, BlockBehaviour.Properties properties) {
+    protected StairBlock(BlockState blockState, BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(
             this.stateDefinition
@@ -94,8 +92,8 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
                 .setValue(SHAPE, StairsShape.STRAIGHT)
                 .setValue(WATERLOGGED, false)
         );
-        this.base = baseState.getBlock();
-        this.baseState = baseState;
+        this.base = blockState.getBlock();
+        this.baseState = blockState;
     }
 
     @Override
@@ -115,7 +113,6 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
     /**
      * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
         this.base.animateTick(state, level, pos, rand);
@@ -158,8 +155,8 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     @Override
-    public void stepOn(Level level, BlockPos blockPos, Entity entity) {
-        this.base.stepOn(level, blockPos, entity);
+    public void stepOn(Level level, BlockPos blockPos, BlockState blockState, Entity entity) {
+        this.base.stepOn(level, blockPos, blockState, entity);
     }
 
     /**

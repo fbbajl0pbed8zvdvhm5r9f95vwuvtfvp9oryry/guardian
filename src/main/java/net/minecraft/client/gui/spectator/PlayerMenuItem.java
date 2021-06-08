@@ -21,7 +21,7 @@ import net.minecraft.world.entity.player.Player;
 public class PlayerMenuItem implements SpectatorMenuItem {
     private final GameProfile profile;
     private final ResourceLocation location;
-    private final TextComponent name;
+    private final Component name;
 
     public PlayerMenuItem(GameProfile gameProfile) {
         this.profile = gameProfile;
@@ -48,8 +48,8 @@ public class PlayerMenuItem implements SpectatorMenuItem {
 
     @Override
     public void renderIcon(PoseStack poseStack, float f, int i) {
-        Minecraft.getInstance().getTextureManager().bind(this.location);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, i / 255.0F);
+        RenderSystem.setShaderTexture(0, this.location);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, i / 255.0F);
         GuiComponent.blit(poseStack, 2, 2, 12, 12, 8.0F, 8.0F, 8, 8, 64, 64);
         GuiComponent.blit(poseStack, 2, 2, 12, 12, 40.0F, 8.0F, 8, 8, 64, 64);
     }

@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 import joptsimple.OptionParser;
 import joptsimple.OptionSet;
 import joptsimple.OptionSpec;
+import net.minecraft.SharedConstants;
 import net.minecraft.data.advancements.AdvancementProvider;
 import net.minecraft.data.info.BlockListReport;
 import net.minecraft.data.info.CommandsReport;
@@ -21,11 +22,15 @@ import net.minecraft.data.structures.StructureUpdater;
 import net.minecraft.data.tags.BlockTagsProvider;
 import net.minecraft.data.tags.EntityTypeTagsProvider;
 import net.minecraft.data.tags.FluidTagsProvider;
+import net.minecraft.data.tags.GameEventTagsProvider;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.data.worldgen.biome.BiomeReport;
+import net.minecraft.obfuscate.DontObfuscate;
 
 public class Main {
+    @DontObfuscate
     public static void main(String[] args) throws IOException {
+        SharedConstants.tryDetectVersion();
         OptionParser optionParser = new OptionParser();
         OptionSpec<Void> optionSpec = optionParser.accepts("help", "Show the help menu").forHelp();
         OptionSpec<Void> optionSpec2 = optionParser.accepts("server", "Include server generators");
@@ -78,6 +83,7 @@ public class Main {
             dataGenerator.addProvider(new RecipeProvider(dataGenerator));
             dataGenerator.addProvider(new AdvancementProvider(dataGenerator));
             dataGenerator.addProvider(new LootTableProvider(dataGenerator));
+            dataGenerator.addProvider(new GameEventTagsProvider(dataGenerator));
         }
 
         if (dev) {

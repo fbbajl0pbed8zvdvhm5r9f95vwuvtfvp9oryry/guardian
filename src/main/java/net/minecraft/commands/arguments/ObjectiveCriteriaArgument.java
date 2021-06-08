@@ -23,7 +23,7 @@ import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 public class ObjectiveCriteriaArgument implements ArgumentType<ObjectiveCriteria> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo.bar.baz", "minecraft:foo");
     public static final DynamicCommandExceptionType ERROR_INVALID_VALUE = new DynamicCommandExceptionType(
-        criterion -> new TranslatableComponent("argument.criteria.invalid", criterion)
+        object -> new TranslatableComponent("argument.criteria.invalid", object)
     );
 
     private ObjectiveCriteriaArgument() {
@@ -37,23 +37,23 @@ public class ObjectiveCriteriaArgument implements ArgumentType<ObjectiveCriteria
         return context.getArgument(name, ObjectiveCriteria.class);
     }
 
-    public ObjectiveCriteria parse(StringReader reader) throws CommandSyntaxException {
-        int i = reader.getCursor();
+    public ObjectiveCriteria parse(StringReader stringReader) throws CommandSyntaxException {
+        int i = stringReader.getCursor();
 
-        while (reader.canRead() && reader.peek() != ' ') {
-            reader.skip();
+        while (stringReader.canRead() && stringReader.peek() != ' ') {
+            stringReader.skip();
         }
 
-        String string = reader.getString().substring(i, reader.getCursor());
+        String string = stringReader.getString().substring(i, stringReader.getCursor());
         return ObjectiveCriteria.byName(string).orElseThrow(() -> {
-            reader.setCursor(i);
+            stringReader.setCursor(i);
             return ERROR_INVALID_VALUE.create(string);
         });
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        List<String> list = Lists.newArrayList(ObjectiveCriteria.CRITERIA_BY_NAME.keySet());
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
+        List<String> list = Lists.newArrayList(ObjectiveCriteria.getCustomCriteriaNames());
 
         for (StatType<?> statType : Registry.STAT_TYPE) {
             for (Object object : statType.getRegistry()) {
@@ -62,7 +62,7 @@ public class ObjectiveCriteriaArgument implements ArgumentType<ObjectiveCriteria
             }
         }
 
-        return SharedSuggestionProvider.suggest(list, builder);
+        return SharedSuggestionProvider.suggest(list, suggestionsBuilder);
     }
 
     public <T> String getName(StatType<T> type, Object value) {

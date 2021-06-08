@@ -27,8 +27,8 @@ public class MessageArgument implements ArgumentType<MessageArgument.Message> {
         return context.getArgument(name, MessageArgument.Message.class).toComponent(context.getSource(), context.getSource().hasPermission(2));
     }
 
-    public MessageArgument.Message parse(StringReader reader) throws CommandSyntaxException {
-        return MessageArgument.Message.parseText(reader, true);
+    public MessageArgument.Message parse(StringReader stringReader) throws CommandSyntaxException {
+        return MessageArgument.Message.parseText(stringReader, true);
     }
 
     @Override
@@ -40,9 +40,17 @@ public class MessageArgument implements ArgumentType<MessageArgument.Message> {
         private final String text;
         private final MessageArgument.Part[] parts;
 
-        public Message(String text, MessageArgument.Part[] parts) {
-            this.text = text;
+        public Message(String string, MessageArgument.Part[] parts) {
+            this.text = string;
             this.parts = parts;
+        }
+
+        public String getText() {
+            return this.text;
+        }
+
+        public MessageArgument.Part[] getParts() {
+            return this.parts;
         }
 
         /**
@@ -127,10 +135,10 @@ public class MessageArgument implements ArgumentType<MessageArgument.Message> {
         private final int end;
         private final EntitySelector selector;
 
-        public Part(int start, int end, EntitySelector selector) {
-            this.start = start;
-            this.end = end;
-            this.selector = selector;
+        public Part(int i, int j, EntitySelector entitySelector) {
+            this.start = i;
+            this.end = j;
+            this.selector = entitySelector;
         }
 
         public int getStart() {
@@ -139,6 +147,10 @@ public class MessageArgument implements ArgumentType<MessageArgument.Message> {
 
         public int getEnd() {
             return this.end;
+        }
+
+        public EntitySelector getSelector() {
+            return this.selector;
         }
 
         /**

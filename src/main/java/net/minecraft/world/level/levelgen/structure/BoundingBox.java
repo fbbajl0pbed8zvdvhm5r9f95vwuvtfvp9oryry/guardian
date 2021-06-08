@@ -1,40 +1,71 @@
 package net.minecraft.world.level.levelgen.structure;
 
 import com.google.common.base.MoreObjects;
+import com.mojang.serialization.Codec;
+import java.util.Iterator;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.stream.IntStream;
+import net.minecraft.SharedConstants;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
-import net.minecraft.nbt.IntArrayTag;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
-/**
- * A simple three dimensional mutable integer bounding box.
- * Note that this box is both mutable, and has an implementation of {@code hashCode()} and {@code equals()}.
- * This can be used as {@code HashMap} keys for example, if the user can ensure the instances themselves are not modified.
- */
 public class BoundingBox {
-    public int x0;
-    public int y0;
-    public int z0;
-    public int x1;
-    public int y1;
-    public int z1;
+    private static final Logger LOGGER = LogManager.getLogger();
+    public static final Codec<BoundingBox> CODEC = Codec.INT_STREAM
+        .<BoundingBox>comapFlatMap(
+            intStream -> Util.fixedSize(intStream, 6).map(is -> new BoundingBox(is[0], is[1], is[2], is[3], is[4], is[5])),
+            boundingBox -> IntStream.of(boundingBox.minX, boundingBox.minY, boundingBox.minZ, boundingBox.maxX, boundingBox.maxY, boundingBox.maxZ)
+        )
+        .stable();
+    private int minX;
+    private int minY;
+    private int minZ;
+    private int maxX;
+    private int maxY;
+    private int maxZ;
 
-    public BoundingBox() {
+    public BoundingBox(BlockPos pos) {
+        this(pos.getX(), pos.getY(), pos.getZ(), pos.getX(), pos.getY(), pos.getZ());
     }
 
-    public BoundingBox(int[] is) {
-        if (is.length == 6) {
-            this.x0 = is[0];
-            this.y0 = is[1];
-            this.z0 = is[2];
-            this.x1 = is[3];
-            this.y1 = is[4];
-            this.z1 = is[5];
+    public BoundingBox(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
+        this.minX = minX;
+        this.minY = minY;
+        this.minZ = minZ;
+        this.maxX = maxX;
+        this.maxY = maxY;
+        this.maxZ = maxZ;
+        if (maxX < minX || maxY < minY || maxZ < minZ) {
+            String string = "Invalid bounding box data, inverted bounds for: " + this;
+            if (SharedConstants.IS_RUNNING_IN_IDE) {
+                throw new IllegalStateException(string);
+            }
+
+            LOGGER.error(string);
+            this.minX = Math.min(minX, maxX);
+            this.minY = Math.min(minY, maxY);
+            this.minZ = Math.min(minZ, maxZ);
+            this.maxX = Math.max(minX, maxX);
+            this.maxY = Math.max(minY, maxY);
+            this.maxZ = Math.max(minZ, maxZ);
         }
     }
 
-    public static BoundingBox getUnknownBox() {
-        return new BoundingBox(Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE);
+    public static BoundingBox fromCorners(Vec3i minVec, Vec3i maxVec) {
+        return new BoundingBox(
+            Math.min(minVec.getX(), maxVec.getX()),
+            Math.min(minVec.getY(), maxVec.getY()),
+            Math.min(minVec.getZ(), maxVec.getZ()),
+            Math.max(minVec.getX(), maxVec.getX()),
+            Math.max(minVec.getY(), maxVec.getY()),
+            Math.max(minVec.getZ(), maxVec.getZ())
+        );
     }
 
     public static BoundingBox infinite() {
@@ -42,12 +73,22 @@ public class BoundingBox {
     }
 
     /**
-     * Create a bounding box with the specified dimensions and rotate it. Used to project a possible new component Bounding Box - to check if it would cut anything already spawned.
+     * Create a bounding box with the specified dimensions and rotate it. Used to project a possible new component Bounding Box - to check if it would cut anything already spawned
      */
     public static BoundingBox orientBox(
         int structureMinX, int structureMinY, int structureMinZ, int xMin, int yMin, int zMin, int xMax, int yMax, int zMax, Direction facing
     ) {
         switch (facing) {
+            case SOUTH:
+            default:
+                return new BoundingBox(
+                    structureMinX + xMin,
+                    structureMinY + yMin,
+                    structureMinZ + zMin,
+                    structureMinX + xMax - 1 + xMin,
+                    structureMinY + yMax - 1 + yMin,
+                    structureMinZ + zMax - 1 + zMin
+                );
             case NORTH:
                 return new BoundingBox(
                     structureMinX + xMin,
@@ -56,15 +97,6 @@ public class BoundingBox {
                     structureMinX + xMax - 1 + xMin,
                     structureMinY + yMax - 1 + yMin,
                     structureMinZ + zMin
-                );
-            case SOUTH:
-                return new BoundingBox(
-                    structureMinX + xMin,
-                    structureMinY + yMin,
-                    structureMinZ + zMin,
-                    structureMinX + xMax - 1 + xMin,
-                    structureMinY + yMax - 1 + yMin,
-                    structureMinZ + zMax - 1 + zMin
                 );
             case WEST:
                 return new BoundingBox(
@@ -84,160 +116,209 @@ public class BoundingBox {
                     structureMinY + yMax - 1 + yMin,
                     structureMinZ + xMax - 1 + xMin
                 );
-            default:
-                return new BoundingBox(
-                    structureMinX + xMin,
-                    structureMinY + yMin,
-                    structureMinZ + zMin,
-                    structureMinX + xMax - 1 + xMin,
-                    structureMinY + yMax - 1 + yMin,
-                    structureMinZ + zMax - 1 + zMin
-                );
         }
     }
 
-    public static BoundingBox createProper(int i, int j, int k, int l, int m, int n) {
-        return new BoundingBox(Math.min(i, l), Math.min(j, m), Math.min(k, n), Math.max(i, l), Math.max(j, m), Math.max(k, n));
-    }
-
-    public BoundingBox(BoundingBox boundingBox) {
-        this.x0 = boundingBox.x0;
-        this.y0 = boundingBox.y0;
-        this.z0 = boundingBox.z0;
-        this.x1 = boundingBox.x1;
-        this.y1 = boundingBox.y1;
-        this.z1 = boundingBox.z1;
-    }
-
-    public BoundingBox(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
-        this.x0 = minX;
-        this.y0 = minY;
-        this.z0 = minZ;
-        this.x1 = maxX;
-        this.y1 = maxY;
-        this.z1 = maxZ;
-    }
-
-    public BoundingBox(Vec3i vec3i, Vec3i vec3i2) {
-        this.x0 = Math.min(vec3i.getX(), vec3i2.getX());
-        this.y0 = Math.min(vec3i.getY(), vec3i2.getY());
-        this.z0 = Math.min(vec3i.getZ(), vec3i2.getZ());
-        this.x1 = Math.max(vec3i.getX(), vec3i2.getX());
-        this.y1 = Math.max(vec3i.getY(), vec3i2.getY());
-        this.z1 = Math.max(vec3i.getZ(), vec3i2.getZ());
-    }
-
-    public BoundingBox(int i, int j, int k, int l) {
-        this.x0 = i;
-        this.z0 = j;
-        this.x1 = k;
-        this.z1 = l;
-        this.y0 = 1;
-        this.y1 = 512;
-    }
-
     /**
-     * @return {@code true} if {@code box} intersects this box.
+     * Discover if bounding box can fit within the current bounding box object.
      */
-    public boolean intersects(BoundingBox box) {
-        return this.x1 >= box.x0 && this.x0 <= box.x1 && this.z1 >= box.z0 && this.z0 <= box.z1 && this.y1 >= box.y0 && this.y0 <= box.y1;
+    public boolean intersects(BoundingBox structurebb) {
+        return this.maxX >= structurebb.minX
+            && this.minX <= structurebb.maxX
+            && this.maxZ >= structurebb.minZ
+            && this.minZ <= structurebb.maxZ
+            && this.maxY >= structurebb.minY
+            && this.minY <= structurebb.maxY;
     }
 
     /**
-     * @return {@code true} if this bounding box intersects the horizontal x/z region described by the min and max parameters.
+     * Discover if a coordinate is inside the bounding box area.
      */
     public boolean intersects(int minX, int minZ, int maxX, int maxZ) {
-        return this.x1 >= minX && this.x0 <= maxX && this.z1 >= minZ && this.z0 <= maxZ;
+        return this.maxX >= minX && this.minX <= maxX && this.maxZ >= minZ && this.minZ <= maxZ;
     }
 
-    public void expand(BoundingBox boundingBox) {
-        this.x0 = Math.min(this.x0, boundingBox.x0);
-        this.y0 = Math.min(this.y0, boundingBox.y0);
-        this.z0 = Math.min(this.z0, boundingBox.z0);
-        this.x1 = Math.max(this.x1, boundingBox.x1);
-        this.y1 = Math.max(this.y1, boundingBox.y1);
-        this.z1 = Math.max(this.z1, boundingBox.z1);
+    public static Optional<BoundingBox> encapsulatingPositions(Iterable<BlockPos> positions) {
+        Iterator<BlockPos> iterator = positions.iterator();
+        if (!iterator.hasNext()) {
+            return Optional.empty();
+        }
+
+        BoundingBox boundingBox = new BoundingBox(iterator.next());
+        iterator.forEachRemaining(boundingBox::encapsulate);
+        return Optional.of(boundingBox);
     }
 
-    public void move(int i, int j, int k) {
-        this.x0 += i;
-        this.y0 += j;
-        this.z0 += k;
-        this.x1 += i;
-        this.y1 += j;
-        this.z1 += k;
+    public static Optional<BoundingBox> encapsulatingBoxes(Iterable<BoundingBox> boxes) {
+        Iterator<BoundingBox> iterator = boxes.iterator();
+        if (!iterator.hasNext()) {
+            return Optional.empty();
+        }
+
+        BoundingBox boundingBox = iterator.next();
+        BoundingBox boundingBox2 = new BoundingBox(boundingBox.minX, boundingBox.minY, boundingBox.minZ, boundingBox.maxX, boundingBox.maxY, boundingBox.maxZ);
+        iterator.forEachRemaining(boundingBox2::encapsulate);
+        return Optional.of(boundingBox2);
     }
 
-    /**
-     * @return A new bounding box equal to this box, translated by the given coordinates.
-     */
+    public BoundingBox encapsulate(BoundingBox box) {
+        this.minX = Math.min(this.minX, box.minX);
+        this.minY = Math.min(this.minY, box.minY);
+        this.minZ = Math.min(this.minZ, box.minZ);
+        this.maxX = Math.max(this.maxX, box.maxX);
+        this.maxY = Math.max(this.maxY, box.maxY);
+        this.maxZ = Math.max(this.maxZ, box.maxZ);
+        return this;
+    }
+
+    public BoundingBox encapsulate(BlockPos pos) {
+        this.minX = Math.min(this.minX, pos.getX());
+        this.minY = Math.min(this.minY, pos.getY());
+        this.minZ = Math.min(this.minZ, pos.getZ());
+        this.maxX = Math.max(this.maxX, pos.getX());
+        this.maxY = Math.max(this.maxY, pos.getY());
+        this.maxZ = Math.max(this.maxZ, pos.getZ());
+        return this;
+    }
+
+    public BoundingBox inflate(int value) {
+        this.minX -= value;
+        this.minY -= value;
+        this.minZ -= value;
+        this.maxX += value;
+        this.maxY += value;
+        this.maxZ += value;
+        return this;
+    }
+
+    public BoundingBox move(int x, int y, int z) {
+        this.minX += x;
+        this.minY += y;
+        this.minZ += z;
+        this.maxX += x;
+        this.maxY += y;
+        this.maxZ += z;
+        return this;
+    }
+
+    public BoundingBox move(Vec3i vec) {
+        return this.move(vec.getX(), vec.getY(), vec.getZ());
+    }
+
     public BoundingBox moved(int x, int y, int z) {
-        return new BoundingBox(this.x0 + x, this.y0 + y, this.z0 + z, this.x1 + x, this.y1 + y, this.z1 + z);
-    }
-
-    public void move(Vec3i vec3i) {
-        this.move(vec3i.getX(), vec3i.getY(), vec3i.getZ());
+        return new BoundingBox(this.minX + x, this.minY + y, this.minZ + z, this.maxX + x, this.maxY + y, this.maxZ + z);
     }
 
     /**
-     * @return {@code true} if the bounding box contains the {@code vector}.
+     * Checks if given Vec3i is inside of StructureBoundingBox
      */
-    public boolean isInside(Vec3i vector) {
-        return vector.getX() >= this.x0
-            && vector.getX() <= this.x1
-            && vector.getZ() >= this.z0
-            && vector.getZ() <= this.z1
-            && vector.getY() >= this.y0
-            && vector.getY() <= this.y1;
+    public boolean isInside(Vec3i vec) {
+        return vec.getX() >= this.minX
+            && vec.getX() <= this.maxX
+            && vec.getZ() >= this.minZ
+            && vec.getZ() <= this.maxZ
+            && vec.getY() >= this.minY
+            && vec.getY() <= this.maxY;
     }
 
-    /**
-     * Returns a vector describing the dimensions of this bounding box.
-     * Note that unlike {@code getXSpan()}, {@code getYSpan()}, and {@code getZSpan()}, the length is interpreted here as the difference in coordinates. So a box over a 1x1x1 area, which still contains a single point, will report length zero.
-     */
     public Vec3i getLength() {
-        return new Vec3i(this.x1 - this.x0, this.y1 - this.y0, this.z1 - this.z0);
+        return new Vec3i(this.maxX - this.minX, this.maxY - this.minY, this.maxZ - this.minZ);
     }
 
     /**
-     * @return The length of this bounding box along the x axis.
+     * Get dimension of the bounding box in the x direction.
      */
     public int getXSpan() {
-        return this.x1 - this.x0 + 1;
+        return this.maxX - this.minX + 1;
     }
 
     /**
-     * @return The length of this bounding box along the y axis.
+     * Get dimension of the bounding box in the y direction.
      */
     public int getYSpan() {
-        return this.y1 - this.y0 + 1;
+        return this.maxY - this.minY + 1;
     }
 
     /**
-     * @return The length of this bounding box along the z axis.
+     * Get dimension of the bounding box in the z direction.
      */
     public int getZSpan() {
-        return this.z1 - this.z0 + 1;
+        return this.maxZ - this.minZ + 1;
     }
 
-    public Vec3i getCenter() {
-        return new BlockPos(this.x0 + (this.x1 - this.x0 + 1) / 2, this.y0 + (this.y1 - this.y0 + 1) / 2, this.z0 + (this.z1 - this.z0 + 1) / 2);
+    public BlockPos getCenter() {
+        return new BlockPos(
+            this.minX + (this.maxX - this.minX + 1) / 2, this.minY + (this.maxY - this.minY + 1) / 2, this.minZ + (this.maxZ - this.minZ + 1) / 2
+        );
+    }
+
+    public void forAllCorners(Consumer<BlockPos> pos) {
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        pos.accept(mutableBlockPos.set(this.maxX, this.maxY, this.maxZ));
+        pos.accept(mutableBlockPos.set(this.minX, this.maxY, this.maxZ));
+        pos.accept(mutableBlockPos.set(this.maxX, this.minY, this.maxZ));
+        pos.accept(mutableBlockPos.set(this.minX, this.minY, this.maxZ));
+        pos.accept(mutableBlockPos.set(this.maxX, this.maxY, this.minZ));
+        pos.accept(mutableBlockPos.set(this.minX, this.maxY, this.minZ));
+        pos.accept(mutableBlockPos.set(this.maxX, this.minY, this.minZ));
+        pos.accept(mutableBlockPos.set(this.minX, this.minY, this.minZ));
     }
 
     @Override
     public String toString() {
         return MoreObjects.toStringHelper(this)
-            .add("x0", this.x0)
-            .add("y0", this.y0)
-            .add("z0", this.z0)
-            .add("x1", this.x1)
-            .add("y1", this.y1)
-            .add("z1", this.z1)
+            .add("minX", this.minX)
+            .add("minY", this.minY)
+            .add("minZ", this.minZ)
+            .add("maxX", this.maxX)
+            .add("maxY", this.maxY)
+            .add("maxZ", this.maxZ)
             .toString();
     }
 
-    public IntArrayTag createTag() {
-        return new IntArrayTag(new int[]{this.x0, this.y0, this.z0, this.x1, this.y1, this.z1});
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) {
+            return true;
+        } else {
+            return !(other instanceof BoundingBox boundingBox)
+                ? false
+                : this.minX == boundingBox.minX
+                    && this.minY == boundingBox.minY
+                    && this.minZ == boundingBox.minZ
+                    && this.maxX == boundingBox.maxX
+                    && this.maxY == boundingBox.maxY
+                    && this.maxZ == boundingBox.maxZ;
+        }
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(this.minX, this.minY, this.minZ, this.maxX, this.maxY, this.maxZ);
+    }
+
+    public int minX() {
+        return this.minX;
+    }
+
+    public int minY() {
+        return this.minY;
+    }
+
+    public int minZ() {
+        return this.minZ;
+    }
+
+    public int maxX() {
+        return this.maxX;
+    }
+
+    public int maxY() {
+        return this.maxY;
+    }
+
+    public int maxZ() {
+        return this.maxZ;
     }
 }
 

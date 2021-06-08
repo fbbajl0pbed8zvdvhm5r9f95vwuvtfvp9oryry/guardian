@@ -1,14 +1,15 @@
 package net.minecraft.world.level.block;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -20,9 +21,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.FlowingFluid;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -34,18 +33,21 @@ public class LiquidBlock extends Block implements BucketPickup {
     protected final FlowingFluid fluid;
     private final List<FluidState> stateCache;
     public static final VoxelShape STABLE_SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 8.0, 16.0);
+    public static final ImmutableList<Direction> POSSIBLE_FLOW_DIRECTIONS = ImmutableList.of(
+        Direction.DOWN, Direction.SOUTH, Direction.NORTH, Direction.EAST, Direction.WEST
+    );
 
-    protected LiquidBlock(FlowingFluid fluid, BlockBehaviour.Properties properties) {
+    protected LiquidBlock(FlowingFluid flowingFluid, BlockBehaviour.Properties properties) {
         super(properties);
-        this.fluid = fluid;
+        this.fluid = flowingFluid;
         this.stateCache = Lists.newArrayList();
-        this.stateCache.add(fluid.getSource(false));
+        this.stateCache.add(flowingFluid.getSource(false));
 
         for (int i = 1; i < 8; i++) {
-            this.stateCache.add(fluid.getFlowing(8 - i, false));
+            this.stateCache.add(flowingFluid.getFlowing(8 - i, false));
         }
 
-        this.stateCache.add(fluid.getFlowing(8, true));
+        this.stateCache.add(flowingFluid.getFlowing(8, true));
         this.registerDefaultState(this.stateDefinition.any().setValue(LEVEL, 0));
     }
 
@@ -88,7 +90,6 @@ public class LiquidBlock extends Block implements BucketPickup {
         return this.stateCache.get(Math.min(i, 8));
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean skipRendering(BlockState state, BlockState adjacentBlockState, Direction side) {
         return adjacentBlockState.getFluidState().getType().isSame(this.fluid);
@@ -145,21 +146,19 @@ public class LiquidBlock extends Block implements BucketPickup {
         if (this.fluid.is(FluidTags.LAVA)) {
             boolean bl = level.getBlockState(pos.below()).is(Blocks.SOUL_SOIL);
 
-            for (Direction direction : Direction.values()) {
-                if (direction != Direction.DOWN) {
-                    BlockPos blockPos = pos.relative(direction);
-                    if (level.getFluidState(blockPos).is(FluidTags.WATER)) {
-                        Block block = level.getFluidState(pos).isSource() ? Blocks.OBSIDIAN : Blocks.COBBLESTONE;
-                        level.setBlockAndUpdate(pos, block.defaultBlockState());
-                        this.fizz(level, pos);
-                        return false;
-                    }
+            for (Direction direction : POSSIBLE_FLOW_DIRECTIONS) {
+                BlockPos blockPos = pos.relative(direction.getOpposite());
+                if (level.getFluidState(blockPos).is(FluidTags.WATER)) {
+                    Block block = level.getFluidState(pos).isSource() ? Blocks.OBSIDIAN : Blocks.COBBLESTONE;
+                    level.setBlockAndUpdate(pos, block.defaultBlockState());
+                    this.fizz(level, pos);
+                    return false;
+                }
 
-                    if (bl && level.getBlockState(blockPos).is(Blocks.BLUE_ICE)) {
-                        level.setBlockAndUpdate(pos, Blocks.BASALT.defaultBlockState());
-                        this.fizz(level, pos);
-                        return false;
-                    }
+                if (bl && level.getBlockState(blockPos).is(Blocks.BLUE_ICE)) {
+                    level.setBlockAndUpdate(pos, Blocks.BASALT.defaultBlockState());
+                    this.fizz(level, pos);
+                    return false;
                 }
             }
         }
@@ -177,13 +176,18 @@ public class LiquidBlock extends Block implements BucketPickup {
     }
 
     @Override
-    public Fluid takeLiquid(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
+    public ItemStack pickupBlock(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
         if (blockState.getValue(LEVEL) == 0) {
             levelAccessor.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 11);
-            return this.fluid;
+            return new ItemStack(this.fluid.getBucket());
         } else {
-            return Fluids.EMPTY;
+            return ItemStack.EMPTY;
         }
+    }
+
+    @Override
+    public Optional<SoundEvent> getPickupSound() {
+        return this.fluid.getPickupSound();
     }
 }
 

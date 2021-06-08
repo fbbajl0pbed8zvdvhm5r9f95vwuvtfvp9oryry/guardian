@@ -16,10 +16,17 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
-import net.minecraft.world.entity.ai.util.RandomPos;
+import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.phys.Vec3;
 
 public class PlayTagWithOtherKids extends Behavior<PathfinderMob> {
+    private static final int MAX_FLEE_XZ_DIST = 20;
+    private static final int MAX_FLEE_Y_DIST = 8;
+    private static final float FLEE_SPEED_MODIFIER = 0.6F;
+    private static final float CHASE_SPEED_MODIFIER = 0.6F;
+    private static final int MAX_CHASERS_PER_TARGET = 5;
+    private static final int AVERAGE_WAIT_TIME_BETWEEN_RUNS = 10;
+
     public PlayTagWithOtherKids() {
         super(
             ImmutableMap.of(
@@ -55,7 +62,7 @@ public class PlayTagWithOtherKids extends Behavior<PathfinderMob> {
 
     private void fleeFromChaser(ServerLevel serverLevel, PathfinderMob pathfinderMob, LivingEntity livingEntity) {
         for (int i = 0; i < 10; i++) {
-            Vec3 vec3 = RandomPos.getLandPos(pathfinderMob, 20, 8);
+            Vec3 vec3 = LandRandomPos.getPos(pathfinderMob, 20, 8);
             if (vec3 != null && serverLevel.isVillage(new BlockPos(vec3))) {
                 pathfinderMob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(vec3, 0.6F, 0));
                 return;
@@ -86,9 +93,10 @@ public class PlayTagWithOtherKids extends Behavior<PathfinderMob> {
 
     private Map<LivingEntity, Integer> checkHowManyChasersEachFriendHas(PathfinderMob pathfinderMob) {
         Map<LivingEntity, Integer> map = Maps.newHashMap();
-        this.getFriendsNearby(pathfinderMob).stream().filter(this::isChasingSomeone).forEach(livingEntity -> {
-            Integer var10000 = map.compute(this.whoAreYouChasing(livingEntity), (livingEntityx, integer) -> integer == null ? 1 : integer + 1);
-        });
+        this.getFriendsNearby(pathfinderMob)
+            .stream()
+            .filter(this::isChasingSomeone)
+            .forEach(livingEntity -> map.compute(this.whoAreYouChasing(livingEntity), (livingEntityx, integer) -> integer == null ? 1 : integer + 1));
         return map;
     }
 

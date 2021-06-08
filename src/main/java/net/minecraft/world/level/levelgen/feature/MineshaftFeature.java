@@ -7,14 +7,17 @@ import java.util.stream.Collectors;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.feature.configurations.MineshaftConfiguration;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.MineShaftPieces;
-import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 
@@ -28,13 +31,13 @@ public class MineshaftFeature extends StructureFeature<MineshaftConfiguration> {
         BiomeSource biomeSource,
         long l,
         WorldgenRandom worldgenRandom,
-        int i,
-        int j,
-        Biome biome,
         ChunkPos chunkPos,
-        MineshaftConfiguration mineshaftConfiguration
+        Biome biome,
+        ChunkPos chunkPos2,
+        MineshaftConfiguration mineshaftConfiguration,
+        LevelHeightAccessor levelHeightAccessor
     ) {
-        worldgenRandom.setLargeFeatureSeed(l, i, j);
+        worldgenRandom.setLargeFeatureSeed(l, chunkPos.x, chunkPos.z);
         double d = mineshaftConfiguration.probability;
         return worldgenRandom.nextDouble() < d;
     }
@@ -45,62 +48,76 @@ public class MineshaftFeature extends StructureFeature<MineshaftConfiguration> {
     }
 
     public static class MineShaftStart extends StructureStart<MineshaftConfiguration> {
-        public MineShaftStart(StructureFeature<MineshaftConfiguration> structureFeature, int i, int j, BoundingBox boundingBox, int k, long l) {
-            super(structureFeature, i, j, boundingBox, k, l);
+        public MineShaftStart(StructureFeature<MineshaftConfiguration> structureFeature, ChunkPos chunkPos, int i, long l) {
+            super(structureFeature, chunkPos, i, l);
         }
 
         public void generatePieces(
             RegistryAccess registryAccess,
             ChunkGenerator chunkGenerator,
             StructureManager structureManager,
-            int i,
-            int j,
+            ChunkPos chunkPos,
             Biome biome,
-            MineshaftConfiguration mineshaftConfiguration
+            MineshaftConfiguration mineshaftConfiguration,
+            LevelHeightAccessor levelHeightAccessor
         ) {
             MineShaftPieces.MineShaftRoom mineShaftRoom = new MineShaftPieces.MineShaftRoom(
-                0, this.random, (i << 4) + 2, (j << 4) + 2, mineshaftConfiguration.type
+                0, this.random, chunkPos.getBlockX(2), chunkPos.getBlockZ(2), mineshaftConfiguration.type
             );
-            this.pieces.add(mineShaftRoom);
-            mineShaftRoom.addChildren(mineShaftRoom, this.pieces, this.random);
-            this.calculateBoundingBox();
+            this.addPiece(mineShaftRoom);
+            mineShaftRoom.addChildren(mineShaftRoom, this, this.random);
             if (mineshaftConfiguration.type == MineshaftFeature.Type.MESA) {
-                int k = -5;
-                int l = chunkGenerator.getSeaLevel() - this.boundingBox.y1 + this.boundingBox.getYSpan() / 2 - -5;
-                this.boundingBox.move(0, l, 0);
-
-                for (StructurePiece structurePiece : this.pieces) {
-                    structurePiece.move(0, l, 0);
-                }
+                int i = -5;
+                BoundingBox boundingBox = this.getBoundingBox();
+                int j = chunkGenerator.getSeaLevel() - boundingBox.maxY() + boundingBox.getYSpan() / 2 - -5;
+                this.offsetPiecesVertically(j);
             } else {
-                this.moveBelowSeaLevel(chunkGenerator.getSeaLevel(), this.random, 10);
+                this.moveBelowSeaLevel(chunkGenerator.getSeaLevel(), chunkGenerator.getMinY(), this.random, 10);
             }
         }
     }
 
     public enum Type implements StringRepresentable {
-        NORMAL("normal"),
-        MESA("mesa");
+        NORMAL("normal", Blocks.OAK_LOG, Blocks.OAK_PLANKS, Blocks.OAK_FENCE),
+        MESA("mesa", Blocks.DARK_OAK_LOG, Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_FENCE);
 
         public static final Codec<MineshaftFeature.Type> CODEC = StringRepresentable.fromEnum(MineshaftFeature.Type::values, MineshaftFeature.Type::byName);
         private static final Map<String, MineshaftFeature.Type> BY_NAME = Arrays.stream(values())
             .collect(Collectors.toMap(MineshaftFeature.Type::getName, type -> (MineshaftFeature.Type)type));
         private final String name;
+        private final BlockState woodState;
+        private final BlockState planksState;
+        private final BlockState fenceState;
 
-        Type(String string) {
+        Type(String string, Block block, Block block2, Block block3) {
             this.name = string;
+            this.woodState = block.defaultBlockState();
+            this.planksState = block2.defaultBlockState();
+            this.fenceState = block3.defaultBlockState();
         }
 
         public String getName() {
             return this.name;
         }
 
-        private static MineshaftFeature.Type byName(String name) {
-            return BY_NAME.get(name);
+        private static MineshaftFeature.Type byName(String string) {
+            return BY_NAME.get(string);
         }
 
         public static MineshaftFeature.Type byId(int id) {
             return id >= 0 && id < values().length ? values()[id] : NORMAL;
+        }
+
+        public BlockState getWoodState() {
+            return this.woodState;
+        }
+
+        public BlockState getPlanksState() {
+            return this.planksState;
+        }
+
+        public BlockState getFenceState() {
+            return this.fenceState;
         }
 
         @Override

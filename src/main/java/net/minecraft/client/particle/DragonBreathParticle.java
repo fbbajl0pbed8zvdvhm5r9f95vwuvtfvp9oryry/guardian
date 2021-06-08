@@ -8,14 +8,23 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class DragonBreathParticle extends TextureSheetParticle {
+    private static final int COLOR_MIN = 11993298;
+    private static final int COLOR_MAX = 14614777;
+    private static final float COLOR_MIN_RED = 0.7176471F;
+    private static final float COLOR_MIN_GREEN = 0.0F;
+    private static final float COLOR_MIN_BLUE = 0.8235294F;
+    private static final float COLOR_MAX_RED = 0.8745098F;
+    private static final float COLOR_MAX_GREEN = 0.0F;
+    private static final float COLOR_MAX_BLUE = 0.9764706F;
     private boolean hasHitGround;
     private final SpriteSet sprites;
 
-    private DragonBreathParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, SpriteSet sprites) {
-        super(level, x, y, z);
-        this.xd = xSpeed;
-        this.yd = ySpeed;
-        this.zd = zSpeed;
+    DragonBreathParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, SpriteSet spriteSet) {
+        super(clientLevel, d, e, f);
+        this.friction = 0.96F;
+        this.xd = g;
+        this.yd = h;
+        this.zd = i;
         this.rCol = Mth.nextFloat(this.random, 0.7176471F, 0.8745098F);
         this.gCol = Mth.nextFloat(this.random, 0.0F, 0.0F);
         this.bCol = Mth.nextFloat(this.random, 0.8235294F, 0.9764706F);
@@ -23,8 +32,8 @@ public class DragonBreathParticle extends TextureSheetParticle {
         this.lifetime = (int)(20.0 / (this.random.nextFloat() * 0.8 + 0.2));
         this.hasHitGround = false;
         this.hasPhysics = false;
-        this.sprites = sprites;
-        this.setSpriteFromAge(sprites);
+        this.sprites = spriteSet;
+        this.setSpriteFromAge(spriteSet);
     }
 
     @Override
@@ -51,10 +60,10 @@ public class DragonBreathParticle extends TextureSheetParticle {
                 this.zd *= 1.1;
             }
 
-            this.xd *= 0.96F;
-            this.zd *= 0.96F;
+            this.xd = this.xd * this.friction;
+            this.zd = this.zd * this.friction;
             if (this.hasHitGround) {
-                this.yd *= 0.96F;
+                this.yd = this.yd * this.friction;
             }
         }
     }
@@ -73,8 +82,8 @@ public class DragonBreathParticle extends TextureSheetParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public Provider(SpriteSet sprites) {
-            this.sprites = sprites;
+        public Provider(SpriteSet spriteSet) {
+            this.sprites = spriteSet;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {

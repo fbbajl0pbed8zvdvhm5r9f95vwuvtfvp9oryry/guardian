@@ -9,7 +9,7 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.level.Level;
 
 public class BreedGoal extends Goal {
-    private static final TargetingConditions PARTNER_TARGETING = new TargetingConditions().range(8.0).allowInvulnerable().allowSameTeam().allowUnseeable();
+    private static final TargetingConditions PARTNER_TARGETING = TargetingConditions.forNonCombat().range(8.0).ignoreLineOfSight();
     protected final Animal animal;
     private final Class<? extends Animal> partnerClass;
     protected final Level level;
@@ -77,7 +77,8 @@ public class BreedGoal extends Goal {
      */
     @Nullable
     private Animal getFreePartner() {
-        List<Animal> list = this.level.getNearbyEntities(this.partnerClass, PARTNER_TARGETING, this.animal, this.animal.getBoundingBox().inflate(8.0));
+        List<? extends Animal> list = this.level
+            .getNearbyEntities(this.partnerClass, PARTNER_TARGETING, this.animal, this.animal.getBoundingBox().inflate(8.0));
         double d = Double.MAX_VALUE;
         Animal animal = null;
 

@@ -1,12 +1,14 @@
 package net.minecraft.world.item;
 
-import com.google.common.collect.Sets;
 import com.google.common.collect.ImmutableMap.Builder;
 import java.util.Map;
-import java.util.Set;
+import java.util.Optional;
+import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.UseOnContext;
@@ -14,26 +16,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Material;
 
 public class AxeItem extends DiggerItem {
-    private static final Set<Material> DIGGABLE_MATERIALS = Sets.newHashSet(
-        Material.WOOD, Material.NETHER_WOOD, Material.PLANT, Material.REPLACEABLE_PLANT, Material.BAMBOO, Material.VEGETABLE
-    );
-    private static final Set<Block> OTHER_DIGGABLE_BLOCKS = Sets.newHashSet(
-        Blocks.LADDER,
-        Blocks.SCAFFOLDING,
-        Blocks.OAK_BUTTON,
-        Blocks.SPRUCE_BUTTON,
-        Blocks.BIRCH_BUTTON,
-        Blocks.JUNGLE_BUTTON,
-        Blocks.DARK_OAK_BUTTON,
-        Blocks.ACACIA_BUTTON,
-        Blocks.CRIMSON_BUTTON,
-        Blocks.WARPED_BUTTON
-    );
-    protected static final Map<Block, Block> STRIPABLES = new Builder<Block, Block>()
+    protected static final Map<Block, Block> STRIPPABLES = new Builder<Block, Block>()
         .put(Blocks.OAK_WOOD, Blocks.STRIPPED_OAK_WOOD)
         .put(Blocks.OAK_LOG, Blocks.STRIPPED_OAK_LOG)
         .put(Blocks.DARK_OAK_WOOD, Blocks.STRIPPED_DARK_OAK_WOOD)
@@ -52,14 +39,8 @@ public class AxeItem extends DiggerItem {
         .put(Blocks.CRIMSON_HYPHAE, Blocks.STRIPPED_CRIMSON_HYPHAE)
         .build();
 
-    protected AxeItem(Tier tier, float attackDamageModifier, float attackSpeedModifier, Item.Properties properties) {
-        super(attackDamageModifier, attackSpeedModifier, tier, OTHER_DIGGABLE_BLOCKS, properties);
-    }
-
-    @Override
-    public float getDestroySpeed(ItemStack stack, BlockState state) {
-        Material material = state.getMaterial();
-        return DIGGABLE_MATERIALS.contains(material) ? this.speed : super.getDestroySpeed(stack, state);
+    protected AxeItem(Tier tier, float f, float g, Item.Properties properties) {
+        super(f, g, tier, BlockTags.MINEABLE_WITH_AXE, properties);
     }
 
     /**
@@ -69,22 +50,46 @@ public class AxeItem extends DiggerItem {
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         BlockPos blockPos = context.getClickedPos();
+        Player player = context.getPlayer();
         BlockState blockState = level.getBlockState(blockPos);
-        Block block = STRIPABLES.get(blockState.getBlock());
-        if (block != null) {
-            Player player = context.getPlayer();
+        Optional<BlockState> optional = this.getStripped(blockState);
+        Optional<BlockState> optional2 = WeatheringCopper.getPrevious(blockState);
+        Optional<BlockState> optional3 = Optional.ofNullable(HoneycombItem.WAX_OFF_BY_BLOCK.get().get(blockState.getBlock()))
+            .map(block -> block.withPropertiesOf(blockState));
+        ItemStack itemStack = context.getItemInHand();
+        Optional<BlockState> optional4 = Optional.empty();
+        if (optional.isPresent()) {
             level.playSound(player, blockPos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1.0F, 1.0F);
-            if (!level.isClientSide) {
-                level.setBlock(blockPos, block.defaultBlockState().setValue(RotatedPillarBlock.AXIS, blockState.getValue(RotatedPillarBlock.AXIS)), 11);
-                if (player != null) {
-                    context.getItemInHand().hurtAndBreak(1, player, playerx -> playerx.broadcastBreakEvent(context.getHand()));
-                }
+            optional4 = optional;
+        } else if (optional2.isPresent()) {
+            level.playSound(player, blockPos, SoundEvents.AXE_SCRAPE, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.levelEvent(player, 3005, blockPos, 0);
+            optional4 = optional2;
+        } else if (optional3.isPresent()) {
+            level.playSound(player, blockPos, SoundEvents.AXE_WAX_OFF, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.levelEvent(player, 3004, blockPos, 0);
+            optional4 = optional3;
+        }
+
+        if (optional4.isPresent()) {
+            if (player instanceof ServerPlayer) {
+                CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer)player, blockPos, itemStack);
+            }
+
+            level.setBlock(blockPos, optional4.get(), 11);
+            if (player != null) {
+                itemStack.hurtAndBreak(1, player, playerx -> playerx.broadcastBreakEvent(context.getHand()));
             }
 
             return InteractionResult.sidedSuccess(level.isClientSide);
         } else {
             return InteractionResult.PASS;
         }
+    }
+
+    private Optional<BlockState> getStripped(BlockState blockState) {
+        return Optional.ofNullable(STRIPPABLES.get(blockState.getBlock()))
+            .map(block -> block.defaultBlockState().setValue(RotatedPillarBlock.AXIS, blockState.getValue(RotatedPillarBlock.AXIS)));
     }
 }
 

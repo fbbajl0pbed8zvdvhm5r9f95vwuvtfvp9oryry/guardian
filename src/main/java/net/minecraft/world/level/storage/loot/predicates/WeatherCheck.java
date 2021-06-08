@@ -14,11 +14,11 @@ import net.minecraft.world.level.storage.loot.LootContext;
  */
 public class WeatherCheck implements LootItemCondition {
     @Nullable
-    private final Boolean isRaining;
+    final Boolean isRaining;
     @Nullable
-    private final Boolean isThundering;
+    final Boolean isThundering;
 
-    private WeatherCheck(@Nullable Boolean isRaining, @Nullable Boolean isThundering) {
+    WeatherCheck(@Nullable Boolean isRaining, @Nullable Boolean isThundering) {
         this.isRaining = isRaining;
         this.isThundering = isThundering;
     }
@@ -33,6 +33,31 @@ public class WeatherCheck implements LootItemCondition {
         return this.isRaining != null && this.isRaining != serverLevel.isRaining()
             ? false
             : this.isThundering == null || this.isThundering == serverLevel.isThundering();
+    }
+
+    public static WeatherCheck.Builder weather() {
+        return new WeatherCheck.Builder();
+    }
+
+    public static class Builder implements LootItemCondition.Builder {
+        @Nullable
+        private Boolean isRaining;
+        @Nullable
+        private Boolean isThundering;
+
+        public WeatherCheck.Builder setRaining(@Nullable Boolean isRaining) {
+            this.isRaining = isRaining;
+            return this;
+        }
+
+        public WeatherCheck.Builder setThundering(@Nullable Boolean isThundering) {
+            this.isThundering = isThundering;
+            return this;
+        }
+
+        public WeatherCheck build() {
+            return new WeatherCheck(this.isRaining, this.isThundering);
+        }
     }
 
     public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<WeatherCheck> {

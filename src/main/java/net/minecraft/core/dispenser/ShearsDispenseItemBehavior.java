@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.BeehiveBlock;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 
 public class ShearsDispenseItemBehavior extends OptionalDispenseItemBehavior {
@@ -44,6 +45,7 @@ public class ShearsDispenseItemBehavior extends OptionalDispenseItemBehavior {
                 BeehiveBlock.dropHoneycomb(level, pos);
                 ((BeehiveBlock)blockState.getBlock())
                     .releaseBeesAndResetHoneyLevel(level, blockState, pos, null, BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED);
+                level.gameEvent(null, GameEvent.SHEAR, pos);
                 return true;
             }
         }
@@ -53,12 +55,10 @@ public class ShearsDispenseItemBehavior extends OptionalDispenseItemBehavior {
 
     private static boolean tryShearLivingEntity(ServerLevel level, BlockPos pos) {
         for (LivingEntity livingEntity : level.getEntitiesOfClass(LivingEntity.class, new AABB(pos), EntitySelector.NO_SPECTATORS)) {
-            if (livingEntity instanceof Shearable) {
-                Shearable shearable = (Shearable)livingEntity;
-                if (shearable.readyForShearing()) {
-                    shearable.shear(SoundSource.BLOCKS);
-                    return true;
-                }
+            if (livingEntity instanceof Shearable shearable && shearable.readyForShearing()) {
+                shearable.shear(SoundSource.BLOCKS);
+                level.gameEvent(null, GameEvent.SHEAR, pos);
+                return true;
             }
         }
 

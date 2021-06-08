@@ -2,8 +2,6 @@ package net.minecraft.world.item;
 
 import java.util.List;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -20,7 +18,6 @@ public class FireworkStarItem extends Item {
     /**
      * allows items to add custom lines of information to the mouseover description
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         CompoundTag compoundTag = stack.getTagElement("Explosion");
@@ -29,47 +26,42 @@ public class FireworkStarItem extends Item {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public static void appendHoverText(CompoundTag compound, List<Component> tooltipComponents) {
+    public static void appendHoverText(CompoundTag compound, List<Component> tooltip) {
         FireworkRocketItem.Shape shape = FireworkRocketItem.Shape.byId(compound.getByte("Type"));
-        tooltipComponents.add(new TranslatableComponent("item.minecraft.firework_star.shape." + shape.getName()).withStyle(ChatFormatting.GRAY));
+        tooltip.add(new TranslatableComponent("item.minecraft.firework_star.shape." + shape.getName()).withStyle(ChatFormatting.GRAY));
         int[] is = compound.getIntArray("Colors");
         if (is.length > 0) {
-            tooltipComponents.add(appendColors(new TextComponent("").withStyle(ChatFormatting.GRAY), is));
+            tooltip.add(appendColors(new TextComponent("").withStyle(ChatFormatting.GRAY), is));
         }
 
         int[] js = compound.getIntArray("FadeColors");
         if (js.length > 0) {
-            tooltipComponents.add(
-                appendColors(new TranslatableComponent("item.minecraft.firework_star.fade_to").append(" ").withStyle(ChatFormatting.GRAY), js)
-            );
+            tooltip.add(appendColors(new TranslatableComponent("item.minecraft.firework_star.fade_to").append(" ").withStyle(ChatFormatting.GRAY), js));
         }
 
         if (compound.getBoolean("Trail")) {
-            tooltipComponents.add(new TranslatableComponent("item.minecraft.firework_star.trail").withStyle(ChatFormatting.GRAY));
+            tooltip.add(new TranslatableComponent("item.minecraft.firework_star.trail").withStyle(ChatFormatting.GRAY));
         }
 
         if (compound.getBoolean("Flicker")) {
-            tooltipComponents.add(new TranslatableComponent("item.minecraft.firework_star.flicker").withStyle(ChatFormatting.GRAY));
+            tooltip.add(new TranslatableComponent("item.minecraft.firework_star.flicker").withStyle(ChatFormatting.GRAY));
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    private static Component appendColors(MutableComponent tooltipComponent, int[] colors) {
-        for (int i = 0; i < colors.length; i++) {
+    private static Component appendColors(MutableComponent mutableComponent, int[] is) {
+        for (int i = 0; i < is.length; i++) {
             if (i > 0) {
-                tooltipComponent.append(", ");
+                mutableComponent.append(", ");
             }
 
-            tooltipComponent.append(getColorName(colors[i]));
+            mutableComponent.append(getColorName(is[i]));
         }
 
-        return tooltipComponent;
+        return mutableComponent;
     }
 
-    @Environment(EnvType.CLIENT)
-    private static Component getColorName(int color) {
-        DyeColor dyeColor = DyeColor.byFireworkColor(color);
+    private static Component getColorName(int i) {
+        DyeColor dyeColor = DyeColor.byFireworkColor(i);
         return dyeColor == null
             ? new TranslatableComponent("item.minecraft.firework_star.custom_color")
             : new TranslatableComponent("item.minecraft.firework_star." + dyeColor.getName());

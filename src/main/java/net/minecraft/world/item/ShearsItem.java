@@ -18,8 +18,8 @@ public class ShearsItem extends Item {
      */
     @Override
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entityLiving) {
-        if (!level.isClientSide && !state.getBlock().is(BlockTags.FIRE)) {
-            stack.hurtAndBreak(1, entityLiving, contextEntity -> contextEntity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+        if (!level.isClientSide && !state.is(BlockTags.FIRE)) {
+            stack.hurtAndBreak(1, entityLiving, livingEntity -> livingEntity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
         }
 
         return !state.is(BlockTags.LEAVES)
@@ -27,6 +27,7 @@ public class ShearsItem extends Item {
                 && !state.is(Blocks.GRASS)
                 && !state.is(Blocks.FERN)
                 && !state.is(Blocks.DEAD_BUSH)
+                && !state.is(Blocks.HANGING_ROOTS)
                 && !state.is(Blocks.VINE)
                 && !state.is(Blocks.TRIPWIRE)
                 && !state.is(BlockTags.WOOL)
@@ -46,8 +47,10 @@ public class ShearsItem extends Item {
     public float getDestroySpeed(ItemStack stack, BlockState state) {
         if (state.is(Blocks.COBWEB) || state.is(BlockTags.LEAVES)) {
             return 15.0F;
+        } else if (state.is(BlockTags.WOOL)) {
+            return 5.0F;
         } else {
-            return state.is(BlockTags.WOOL) ? 5.0F : super.getDestroySpeed(stack, state);
+            return !state.is(Blocks.VINE) && !state.is(Blocks.GLOW_LICHEN) ? super.getDestroySpeed(stack, state) : 2.0F;
         }
     }
 }

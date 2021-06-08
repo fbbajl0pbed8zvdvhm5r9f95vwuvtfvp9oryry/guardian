@@ -5,8 +5,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public class DiggingEnchantment extends Enchantment {
-    protected DiggingEnchantment(Enchantment.Rarity rarity, EquipmentSlot... applicableSlots) {
-        super(rarity, EnchantmentCategory.DIGGER, applicableSlots);
+    protected DiggingEnchantment(Enchantment.Rarity rarity, EquipmentSlot... slots) {
+        super(rarity, EnchantmentCategory.DIGGER, slots);
     }
 
     /**
@@ -32,12 +32,10 @@ public class DiggingEnchantment extends Enchantment {
 
     /**
      * Determines if this enchantment can be applied to a specific ItemStack.
-     * 
-     * @param stack The ItemStack to test.
      */
     @Override
     public boolean canEnchant(ItemStack stack) {
-        return stack.getItem() == Items.SHEARS ? true : super.canEnchant(stack);
+        return stack.is(Items.SHEARS) ? true : super.canEnchant(stack);
     }
 }
 

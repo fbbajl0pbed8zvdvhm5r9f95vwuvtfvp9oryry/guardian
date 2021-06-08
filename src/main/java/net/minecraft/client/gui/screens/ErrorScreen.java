@@ -11,15 +11,15 @@ import net.minecraft.network.chat.Component;
 public class ErrorScreen extends Screen {
     private final Component message;
 
-    public ErrorScreen(Component title, Component message) {
-        super(title);
-        this.message = message;
+    public ErrorScreen(Component component, Component component2) {
+        super(component);
+        this.message = component2;
     }
 
     @Override
     protected void init() {
         super.init();
-        this.addButton(new Button(this.width / 2 - 100, 140, 200, 20, CommonComponents.GUI_CANCEL, button -> this.minecraft.setScreen(null)));
+        this.addRenderableWidget(new Button(this.width / 2 - 100, 140, 200, 20, CommonComponents.GUI_CANCEL, button -> this.minecraft.setScreen(null)));
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.mojang.realmsclient.gui.screens;
 
+import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.realmsclient.RealmsMainScreen;
@@ -13,6 +14,7 @@ import com.mojang.realmsclient.util.task.CloseServerTask;
 import com.mojang.realmsclient.util.task.OpenServerTask;
 import com.mojang.realmsclient.util.task.SwitchMinigameTask;
 import com.mojang.realmsclient.util.task.SwitchSlotTask;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -22,25 +24,28 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
+public class RealmsConfigureWorldScreen extends RealmsScreen {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final ResourceLocation ON_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/on_icon.png");
     private static final ResourceLocation OFF_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/off_icon.png");
     private static final ResourceLocation EXPIRED_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/expired_icon.png");
     private static final ResourceLocation EXPIRES_SOON_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/expires_soon_icon.png");
-    private static final Component TITLE = new TranslatableComponent("mco.configure.worlds.title");
-    private static final Component WORLD_TITLE = new TranslatableComponent("mco.configure.world.title");
+    private static final Component WORLD_LIST_TITLE = new TranslatableComponent("mco.configure.worlds.title");
+    private static final Component TITLE = new TranslatableComponent("mco.configure.world.title");
     private static final Component MINIGAME_PREFIX = new TranslatableComponent("mco.configure.current.minigame").append(": ");
     private static final Component SERVER_EXPIRED_TOOLTIP = new TranslatableComponent("mco.selectServer.expired");
     private static final Component SERVER_EXPIRING_SOON_TOOLTIP = new TranslatableComponent("mco.selectServer.expires.soon");
     private static final Component SERVER_EXPIRING_IN_DAY_TOOLTIP = new TranslatableComponent("mco.selectServer.expires.day");
     private static final Component SERVER_OPEN_TOOLTIP = new TranslatableComponent("mco.selectServer.open");
     private static final Component SERVER_CLOSED_TOOLTIP = new TranslatableComponent("mco.selectServer.closed");
+    private static final int DEFAULT_BUTTON_WIDTH = 80;
+    private static final int DEFAULT_BUTTON_OFFSET = 5;
     @Nullable
     private Component toolTip;
     private final RealmsMainScreen lastScreen;
@@ -59,8 +64,10 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
     private boolean stateChanged;
     private int animTick;
     private int clicks;
+    private final List<RealmsWorldSlotButton> slotButtonList = Lists.newArrayList();
 
     public RealmsConfigureWorldScreen(RealmsMainScreen realmsMainScreen, long l) {
+        super(TITLE);
         this.lastScreen = realmsMainScreen;
         this.serverId = l;
     }
@@ -74,7 +81,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
         this.leftX = this.width / 2 - 187;
         this.rightX = this.width / 2 + 190;
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.playersButton = this.addButton(
+        this.playersButton = this.addRenderableWidget(
             new Button(
                 this.centerButton(0, 3),
                 row(0),
@@ -84,7 +91,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
                 button -> this.minecraft.setScreen(new RealmsPlayerScreen(this, this.serverData))
             )
         );
-        this.settingsButton = this.addButton(
+        this.settingsButton = this.addRenderableWidget(
             new Button(
                 this.centerButton(1, 3),
                 row(0),
@@ -94,7 +101,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
                 button -> this.minecraft.setScreen(new RealmsSettingsScreen(this, this.serverData.clone()))
             )
         );
-        this.subscriptionButton = this.addButton(
+        this.subscriptionButton = this.addRenderableWidget(
             new Button(
                 this.centerButton(2, 3),
                 row(0),
@@ -104,19 +111,28 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
                 button -> this.minecraft.setScreen(new RealmsSubscriptionInfoScreen(this, this.serverData.clone(), this.lastScreen))
             )
         );
+        this.slotButtonList.clear();
 
         for (int i = 1; i < 5; i++) {
-            this.addSlotButton(i);
+            this.slotButtonList.add(this.addSlotButton(i));
         }
 
-        this.switchMinigameButton = this.addButton(
-            new Button(this.leftButton(0), row(13) - 5, 100, 20, new TranslatableComponent("mco.configure.world.buttons.switchminigame"), button -> {
-                RealmsSelectWorldTemplateScreen realmsSelectWorldTemplateScreen = new RealmsSelectWorldTemplateScreen(this, RealmsServer.WorldType.MINIGAME);
-                realmsSelectWorldTemplateScreen.setTitle(new TranslatableComponent("mco.template.title.minigame"));
-                this.minecraft.setScreen(realmsSelectWorldTemplateScreen);
-            })
+        this.switchMinigameButton = this.addRenderableWidget(
+            new Button(
+                this.leftButton(0),
+                row(13) - 5,
+                100,
+                20,
+                new TranslatableComponent("mco.configure.world.buttons.switchminigame"),
+                button -> this.minecraft
+                    .setScreen(
+                        new RealmsSelectWorldTemplateScreen(
+                            new TranslatableComponent("mco.template.title.minigame"), this::templateSelectionCallback, RealmsServer.WorldType.MINIGAME
+                        )
+                    )
+            )
         );
-        this.optionsButton = this.addButton(
+        this.optionsButton = this.addRenderableWidget(
             new Button(
                 this.leftButton(0),
                 row(13) - 5,
@@ -131,7 +147,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
                     )
             )
         );
-        this.backupButton = this.addButton(
+        this.backupButton = this.addRenderableWidget(
             new Button(
                 this.leftButton(1),
                 row(13) - 5,
@@ -141,7 +157,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
                 button -> this.minecraft.setScreen(new RealmsBackupScreen(this, this.serverData.clone(), this.serverData.activeSlot))
             )
         );
-        this.resetWorldButton = this.addButton(
+        this.resetWorldButton = this.addRenderableWidget(
             new Button(
                 this.leftButton(2),
                 row(13) - 5,
@@ -153,13 +169,13 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
                         new RealmsResetWorldScreen(
                             this,
                             this.serverData.clone(),
-                            () -> this.minecraft.setScreen(this.getNewScreen()),
+                            () -> this.minecraft.execute(() -> this.minecraft.setScreen(this.getNewScreen())),
                             () -> this.minecraft.setScreen(this.getNewScreen())
                         )
                     )
             )
         );
-        this.addButton(new Button(this.rightX - 80 + 8, row(13) - 5, 70, 20, CommonComponents.GUI_BACK, button -> this.backButtonClicked()));
+        this.addRenderableWidget(new Button(this.rightX - 80 + 8, row(13) - 5, 70, 20, CommonComponents.GUI_BACK, button -> this.backButtonClicked()));
         this.backupButton.active = true;
         if (this.serverData == null) {
             this.hideMinigameButtons();
@@ -177,7 +193,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
         }
     }
 
-    private void addSlotButton(int i) {
+    private RealmsWorldSlotButton addSlotButton(int i) {
         int j = this.frame(i);
         int k = row(5) + 5;
         RealmsWorldSlotButton realmsWorldSlotButton = new RealmsWorldSlotButton(
@@ -205,7 +221,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
                 }
             }
         );
-        this.addButton(realmsWorldSlotButton);
+        return this.addRenderableWidget(realmsWorldSlotButton);
     }
 
     private int leftButton(int i) {
@@ -224,22 +240,24 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
         if (this.clicks < 0) {
             this.clicks = 0;
         }
+
+        this.slotButtonList.forEach(RealmsWorldSlotButton::tick);
     }
 
     @Override
     public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
         this.toolTip = null;
         this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, TITLE, this.width / 2, row(4), 16777215);
+        drawCenteredString(matrixStack, this.font, WORLD_LIST_TITLE, this.width / 2, row(4), 16777215);
         super.render(matrixStack, mouseX, mouseY, partialTicks);
         if (this.serverData == null) {
-            drawCenteredString(matrixStack, this.font, WORLD_TITLE, this.width / 2, 17, 16777215);
+            drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 17, 16777215);
         } else {
             String string = this.serverData.getName();
             int i = this.font.width(string);
             int j = this.serverData.state == RealmsServer.State.CLOSED ? 10526880 : 8388479;
-            int k = this.font.width(WORLD_TITLE);
-            drawCenteredString(matrixStack, this.font, WORLD_TITLE, this.width / 2, 12, 16777215);
+            int k = this.font.width(this.title);
+            drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 12, 16777215);
             drawCenteredString(matrixStack, this.font, string, this.width / 2, 24, j);
             int l = Math.min(this.centerButton(2, 3) + 80 - 11, this.width / 2 + i / 2 + k / 2 + 10);
             this.drawServerStatus(matrixStack, l, 7, mouseX, mouseY);
@@ -286,15 +304,18 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
                     RealmsClient realmsClient = RealmsClient.create();
 
                     try {
-                        this.serverData = realmsClient.getOwnWorld(l);
-                        this.disableButtons();
-                        if (this.isMinigame()) {
-                            this.show(this.switchMinigameButton);
-                        } else {
-                            this.show(this.optionsButton);
-                            this.show(this.backupButton);
-                            this.show(this.resetWorldButton);
-                        }
+                        RealmsServer realmsServer = realmsClient.getOwnWorld(l);
+                        this.minecraft.execute(() -> {
+                            this.serverData = realmsServer;
+                            this.disableButtons();
+                            if (this.isMinigame()) {
+                                this.show(this.switchMinigameButton);
+                            } else {
+                                this.show(this.optionsButton);
+                                this.show(this.backupButton);
+                                this.show(this.resetWorldButton);
+                            }
+                        });
                     } catch (RealmsServiceException realmsServiceException) {
                         LOGGER.error("Couldn't get own world");
                         this.minecraft
@@ -326,8 +347,9 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
     }
 
     private void switchToMinigame() {
-        RealmsSelectWorldTemplateScreen realmsSelectWorldTemplateScreen = new RealmsSelectWorldTemplateScreen(this, RealmsServer.WorldType.MINIGAME);
-        realmsSelectWorldTemplateScreen.setTitle(new TranslatableComponent("mco.template.title.minigame"));
+        RealmsSelectWorldTemplateScreen realmsSelectWorldTemplateScreen = new RealmsSelectWorldTemplateScreen(
+            new TranslatableComponent("mco.template.title.minigame"), this::templateSelectionCallback, RealmsServer.WorldType.MINIGAME
+        );
         realmsSelectWorldTemplateScreen.setWarning(
             new TranslatableComponent("mco.minigame.world.info.line1"), new TranslatableComponent("mco.minigame.world.info.line2")
         );
@@ -345,7 +367,10 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
                             this.minecraft
                                 .setScreen(
                                     new RealmsLongRunningMcoTaskScreen(
-                                        this.lastScreen, new SwitchSlotTask(realmsServer.id, i, () -> this.minecraft.setScreen(this.getNewScreen()))
+                                        this.lastScreen,
+                                        new SwitchSlotTask(
+                                            realmsServer.id, i, () -> this.minecraft.execute(() -> this.minecraft.setScreen(this.getNewScreen()))
+                                        )
                                     )
                                 );
                         } else {
@@ -375,7 +400,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
                                 new TranslatableComponent("mco.configure.world.switch.slot.subtitle"),
                                 10526880,
                                 CommonComponents.GUI_CANCEL,
-                                () -> this.minecraft.setScreen(this.getNewScreen()),
+                                () -> this.minecraft.execute(() -> this.minecraft.setScreen(this.getNewScreen())),
                                 () -> this.minecraft.setScreen(this.getNewScreen())
                             );
                             realmsResetWorldScreen.setSlot(i);
@@ -420,8 +445,8 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
     }
 
     private void drawExpired(PoseStack poseStack, int i, int j, int k, int l) {
-        this.minecraft.getTextureManager().bind(EXPIRED_ICON_LOCATION);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, EXPIRED_ICON_LOCATION);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         GuiComponent.blit(poseStack, i, j, 0.0F, 0.0F, 10, 28, 10, 28);
         if (k >= i && k <= i + 9 && l >= j && l <= j + 27) {
             this.toolTip = SERVER_EXPIRED_TOOLTIP;
@@ -429,8 +454,8 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
     }
 
     private void drawExpiring(PoseStack poseStack, int i, int j, int k, int l, int m) {
-        this.minecraft.getTextureManager().bind(EXPIRES_SOON_ICON_LOCATION);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, EXPIRES_SOON_ICON_LOCATION);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         if (this.animTick % 20 < 10) {
             GuiComponent.blit(poseStack, i, j, 0.0F, 0.0F, 10, 28, 20, 28);
         } else {
@@ -449,8 +474,8 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
     }
 
     private void drawOpen(PoseStack poseStack, int i, int j, int k, int l) {
-        this.minecraft.getTextureManager().bind(ON_ICON_LOCATION);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, ON_ICON_LOCATION);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         GuiComponent.blit(poseStack, i, j, 0.0F, 0.0F, 10, 28, 10, 28);
         if (k >= i && k <= i + 9 && l >= j && l <= j + 27) {
             this.toolTip = SERVER_OPEN_TOOLTIP;
@@ -458,8 +483,8 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
     }
 
     private void drawClose(PoseStack poseStack, int i, int j, int k, int l) {
-        this.minecraft.getTextureManager().bind(OFF_ICON_LOCATION);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, OFF_ICON_LOCATION);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         GuiComponent.blit(poseStack, i, j, 0.0F, 0.0F, 10, 28, 10, 28);
         if (k >= i && k <= i + 9 && l >= j && l <= j + 27) {
             this.toolTip = SERVER_CLOSED_TOOLTIP;
@@ -478,13 +503,12 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
 
     private void hide(Button button) {
         button.visible = false;
-        this.children.remove(button);
-        this.buttons.remove(button);
+        this.removeWidget(button);
     }
 
     private void show(Button button) {
         button.visible = true;
-        this.addButton(button);
+        this.addRenderableWidget(button);
     }
 
     private void hideMinigameButtons() {
@@ -527,7 +551,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
     }
 
     public void openTheWorld(boolean bl, Screen screen) {
-        this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(screen, new OpenServerTask(this.serverData, this, this.lastScreen, bl)));
+        this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(screen, new OpenServerTask(this.serverData, this, this.lastScreen, bl, this.minecraft)));
     }
 
     public void closeTheWorld(Screen screen) {
@@ -538,15 +562,12 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
         this.stateChanged = true;
     }
 
-    @Override
-    protected void callback(@Nullable WorldTemplate worldTemplate) {
-        if (worldTemplate != null) {
-            if (WorldTemplate.WorldTemplateType.MINIGAME == worldTemplate.type) {
-                this.minecraft
-                    .setScreen(
-                        new RealmsLongRunningMcoTaskScreen(this.lastScreen, new SwitchMinigameTask(this.serverData.id, worldTemplate, this.getNewScreen()))
-                    );
-            }
+    private void templateSelectionCallback(@Nullable WorldTemplate worldTemplate) {
+        if (worldTemplate != null && WorldTemplate.WorldTemplateType.MINIGAME == worldTemplate.type) {
+            this.minecraft
+                .setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new SwitchMinigameTask(this.serverData.id, worldTemplate, this.getNewScreen())));
+        } else {
+            this.minecraft.setScreen(this);
         }
     }
 

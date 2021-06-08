@@ -1,85 +1,64 @@
 package net.minecraft.network.protocol.game;
 
-import com.google.common.collect.Lists;
-import java.io.IOException;
+import com.google.common.collect.ImmutableList;
 import java.util.Collection;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.scores.PlayerTeam;
-import net.minecraft.world.scores.Team;
 
 public class ClientboundSetPlayerTeamPacket implements Packet<ClientGamePacketListener> {
-    private String name = "";
-    private Component displayName = TextComponent.EMPTY;
-    private Component playerPrefix = TextComponent.EMPTY;
-    private Component playerSuffix = TextComponent.EMPTY;
-    private String nametagVisibility = Team.Visibility.ALWAYS.name;
-    private String collisionRule = Team.CollisionRule.ALWAYS.name;
-    private ChatFormatting color = ChatFormatting.RESET;
-    private final Collection<String> players = Lists.newArrayList();
-    private int method;
-    private int options;
+    private static final int METHOD_ADD = 0;
+    private static final int METHOD_REMOVE = 1;
+    private static final int METHOD_CHANGE = 2;
+    private static final int METHOD_JOIN = 3;
+    private static final int METHOD_LEAVE = 4;
+    private static final int MAX_VISIBILITY_LENGTH = 40;
+    private static final int MAX_COLLISION_LENGTH = 40;
+    private final int method;
+    private final String name;
+    private final Collection<String> players;
+    private final Optional<ClientboundSetPlayerTeamPacket.Parameters> parameters;
 
-    public ClientboundSetPlayerTeamPacket() {
+    private ClientboundSetPlayerTeamPacket(String name, int method, Optional<ClientboundSetPlayerTeamPacket.Parameters> parameters, Collection<String> players) {
+        this.name = name;
+        this.method = method;
+        this.parameters = parameters;
+        this.players = ImmutableList.copyOf(players);
     }
 
-    public ClientboundSetPlayerTeamPacket(PlayerTeam playerTeam, int i) {
-        this.name = playerTeam.getName();
-        this.method = i;
-        if (i == 0 || i == 2) {
-            this.displayName = playerTeam.getDisplayName();
-            this.options = playerTeam.packOptions();
-            this.nametagVisibility = playerTeam.getNameTagVisibility().name;
-            this.collisionRule = playerTeam.getCollisionRule().name;
-            this.color = playerTeam.getColor();
-            this.playerPrefix = playerTeam.getPlayerPrefix();
-            this.playerSuffix = playerTeam.getPlayerSuffix();
-        }
-
-        if (i == 0) {
-            this.players.addAll(playerTeam.getPlayers());
-        }
+    public static ClientboundSetPlayerTeamPacket createAddOrModifyPacket(PlayerTeam team, boolean useAdd) {
+        return new ClientboundSetPlayerTeamPacket(
+            team.getName(), useAdd ? 0 : 2, Optional.of(new ClientboundSetPlayerTeamPacket.Parameters(team)), useAdd ? team.getPlayers() : ImmutableList.of()
+        );
     }
 
-    public ClientboundSetPlayerTeamPacket(PlayerTeam playerTeam, Collection<String> collection, int i) {
-        if (i != 3 && i != 4) {
-            throw new IllegalArgumentException("Method must be join or leave for player constructor");
-        }
+    public static ClientboundSetPlayerTeamPacket createRemovePacket(PlayerTeam team) {
+        return new ClientboundSetPlayerTeamPacket(team.getName(), 1, Optional.empty(), ImmutableList.of());
+    }
 
-        if (collection != null && !collection.isEmpty()) {
-            this.method = i;
-            this.name = playerTeam.getName();
-            this.players.addAll(collection);
+    public static ClientboundSetPlayerTeamPacket createPlayerPacket(PlayerTeam team, String playerName, ClientboundSetPlayerTeamPacket.Action action) {
+        return new ClientboundSetPlayerTeamPacket(
+            team.getName(), action == ClientboundSetPlayerTeamPacket.Action.ADD ? 3 : 4, Optional.empty(), ImmutableList.of(playerName)
+        );
+    }
+
+    public ClientboundSetPlayerTeamPacket(FriendlyByteBuf buffer) {
+        this.name = buffer.readUtf(16);
+        this.method = buffer.readByte();
+        if (shouldHaveParameters(this.method)) {
+            this.parameters = Optional.of(new ClientboundSetPlayerTeamPacket.Parameters(buffer));
         } else {
-            throw new IllegalArgumentException("Players cannot be null/empty");
-        }
-    }
-
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.name = friendlyByteBuf.readUtf(16);
-        this.method = friendlyByteBuf.readByte();
-        if (this.method == 0 || this.method == 2) {
-            this.displayName = friendlyByteBuf.readComponent();
-            this.options = friendlyByteBuf.readByte();
-            this.nametagVisibility = friendlyByteBuf.readUtf(40);
-            this.collisionRule = friendlyByteBuf.readUtf(40);
-            this.color = friendlyByteBuf.readEnum(ChatFormatting.class);
-            this.playerPrefix = friendlyByteBuf.readComponent();
-            this.playerSuffix = friendlyByteBuf.readComponent();
+            this.parameters = Optional.empty();
         }
 
-        if (this.method == 0 || this.method == 3 || this.method == 4) {
-            int i = friendlyByteBuf.readVarInt();
-
-            for (int j = 0; j < i; j++) {
-                this.players.add(friendlyByteBuf.readUtf(40));
-            }
+        if (shouldHavePlayerList(this.method)) {
+            this.players = buffer.readList(FriendlyByteBuf::readUtf);
+        } else {
+            this.players = ImmutableList.of();
         }
     }
 
@@ -87,25 +66,50 @@ public class ClientboundSetPlayerTeamPacket implements Packet<ClientGamePacketLi
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeUtf(this.name);
         buffer.writeByte(this.method);
-        if (this.method == 0 || this.method == 2) {
-            buffer.writeComponent(this.displayName);
-            buffer.writeByte(this.options);
-            buffer.writeUtf(this.nametagVisibility);
-            buffer.writeUtf(this.collisionRule);
-            buffer.writeEnum(this.color);
-            buffer.writeComponent(this.playerPrefix);
-            buffer.writeComponent(this.playerSuffix);
+        if (shouldHaveParameters(this.method)) {
+            this.parameters.orElseThrow(() -> new IllegalStateException("Parameters not present, but method is" + this.method)).write(buffer);
         }
 
-        if (this.method == 0 || this.method == 3 || this.method == 4) {
-            buffer.writeVarInt(this.players.size());
+        if (shouldHavePlayerList(this.method)) {
+            buffer.writeCollection(this.players, FriendlyByteBuf::writeUtf);
+        }
+    }
 
-            for (String string : this.players) {
-                buffer.writeUtf(string);
-            }
+    private static boolean shouldHavePlayerList(int method) {
+        return method == 0 || method == 3 || method == 4;
+    }
+
+    private static boolean shouldHaveParameters(int method) {
+        return method == 0 || method == 2;
+    }
+
+    @Nullable
+    public ClientboundSetPlayerTeamPacket.Action getPlayerAction() {
+        switch (this.method) {
+            case 0:
+            case 3:
+                return ClientboundSetPlayerTeamPacket.Action.ADD;
+            case 1:
+            case 2:
+            default:
+                return null;
+            case 4:
+                return ClientboundSetPlayerTeamPacket.Action.REMOVE;
+        }
+    }
+
+    @Nullable
+    public ClientboundSetPlayerTeamPacket.Action getTeamAction() {
+        switch (this.method) {
+            case 0:
+                return ClientboundSetPlayerTeamPacket.Action.ADD;
+            case 1:
+                return ClientboundSetPlayerTeamPacket.Action.REMOVE;
+            default:
+                return null;
         }
     }
 
@@ -116,54 +120,89 @@ public class ClientboundSetPlayerTeamPacket implements Packet<ClientGamePacketLi
         handler.handleSetPlayerTeamPacket(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public String getName() {
         return this.name;
     }
 
-    @Environment(EnvType.CLIENT)
-    public Component getDisplayName() {
-        return this.displayName;
-    }
-
-    @Environment(EnvType.CLIENT)
     public Collection<String> getPlayers() {
         return this.players;
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getMethod() {
-        return this.method;
+    public Optional<ClientboundSetPlayerTeamPacket.Parameters> getParameters() {
+        return this.parameters;
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getOptions() {
-        return this.options;
+    public enum Action {
+        ADD,
+        REMOVE;
     }
 
-    @Environment(EnvType.CLIENT)
-    public ChatFormatting getColor() {
-        return this.color;
-    }
+    public static class Parameters {
+        private final Component displayName;
+        private final Component playerPrefix;
+        private final Component playerSuffix;
+        private final String nametagVisibility;
+        private final String collisionRule;
+        private final ChatFormatting color;
+        private final int options;
 
-    @Environment(EnvType.CLIENT)
-    public String getNametagVisibility() {
-        return this.nametagVisibility;
-    }
+        public Parameters(PlayerTeam team) {
+            this.displayName = team.getDisplayName();
+            this.options = team.packOptions();
+            this.nametagVisibility = team.getNameTagVisibility().name;
+            this.collisionRule = team.getCollisionRule().name;
+            this.color = team.getColor();
+            this.playerPrefix = team.getPlayerPrefix();
+            this.playerSuffix = team.getPlayerSuffix();
+        }
 
-    @Environment(EnvType.CLIENT)
-    public String getCollisionRule() {
-        return this.collisionRule;
-    }
+        public Parameters(FriendlyByteBuf buffer) {
+            this.displayName = buffer.readComponent();
+            this.options = buffer.readByte();
+            this.nametagVisibility = buffer.readUtf(40);
+            this.collisionRule = buffer.readUtf(40);
+            this.color = buffer.readEnum(ChatFormatting.class);
+            this.playerPrefix = buffer.readComponent();
+            this.playerSuffix = buffer.readComponent();
+        }
 
-    @Environment(EnvType.CLIENT)
-    public Component getPlayerPrefix() {
-        return this.playerPrefix;
-    }
+        public Component getDisplayName() {
+            return this.displayName;
+        }
 
-    @Environment(EnvType.CLIENT)
-    public Component getPlayerSuffix() {
-        return this.playerSuffix;
+        public int getOptions() {
+            return this.options;
+        }
+
+        public ChatFormatting getColor() {
+            return this.color;
+        }
+
+        public String getNametagVisibility() {
+            return this.nametagVisibility;
+        }
+
+        public String getCollisionRule() {
+            return this.collisionRule;
+        }
+
+        public Component getPlayerPrefix() {
+            return this.playerPrefix;
+        }
+
+        public Component getPlayerSuffix() {
+            return this.playerSuffix;
+        }
+
+        public void write(FriendlyByteBuf buffer) {
+            buffer.writeComponent(this.displayName);
+            buffer.writeByte(this.options);
+            buffer.writeUtf(this.nametagVisibility);
+            buffer.writeUtf(this.collisionRule);
+            buffer.writeEnum(this.color);
+            buffer.writeComponent(this.playerPrefix);
+            buffer.writeComponent(this.playerSuffix);
+        }
     }
 }
 

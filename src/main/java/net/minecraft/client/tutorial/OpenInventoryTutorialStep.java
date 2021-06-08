@@ -5,10 +5,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.toasts.TutorialToast;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.world.level.GameType;
 
 @Environment(EnvType.CLIENT)
 public class OpenInventoryTutorialStep implements TutorialStepInstance {
+    private static final int HINT_DELAY = 600;
     private static final Component TITLE = new TranslatableComponent("tutorial.open_inventory.title");
     private static final Component DESCRIPTION = new TranslatableComponent("tutorial.open_inventory.description", Tutorial.key("inventory"));
     private final Tutorial tutorial;
@@ -22,7 +22,7 @@ public class OpenInventoryTutorialStep implements TutorialStepInstance {
     @Override
     public void tick() {
         this.timeWaiting++;
-        if (this.tutorial.getGameMode() != GameType.SURVIVAL) {
+        if (!this.tutorial.isSurvival()) {
             this.tutorial.setStep(TutorialSteps.NONE);
         } else {
             if (this.timeWaiting >= 600 && this.toast == null) {

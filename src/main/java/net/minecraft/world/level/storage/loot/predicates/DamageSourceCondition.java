@@ -16,9 +16,9 @@ import net.minecraft.world.phys.Vec3;
  * A LootItemCondition which checks {@link LootContextParams#ORIGIN} and {@link LootContextParams#DAMAGE_SOURCE} against a {@link DamageSourcePredicate}.
  */
 public class DamageSourceCondition implements LootItemCondition {
-    private final DamageSourcePredicate predicate;
+    final DamageSourcePredicate predicate;
 
-    private DamageSourceCondition(DamageSourcePredicate damageSourcePredicate) {
+    DamageSourceCondition(DamageSourcePredicate damageSourcePredicate) {
         this.predicate = damageSourcePredicate;
     }
 
@@ -27,9 +27,6 @@ public class DamageSourceCondition implements LootItemCondition {
         return LootItemConditions.DAMAGE_SOURCE_PROPERTIES;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return ImmutableSet.of(LootContextParams.ORIGIN, LootContextParams.DAMAGE_SOURCE);

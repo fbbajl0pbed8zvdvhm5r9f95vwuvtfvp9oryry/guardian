@@ -32,7 +32,7 @@ public class StartAttacking<E extends Mob> extends Behavior<E> {
         }
 
         Optional<? extends LivingEntity> optional = this.targetFinderFunction.apply(owner);
-        return optional.isPresent() && optional.get().isAlive();
+        return optional.isPresent() ? owner.canAttack(optional.get()) : false;
     }
 
     protected void start(ServerLevel level, E entity, long gameTime) {

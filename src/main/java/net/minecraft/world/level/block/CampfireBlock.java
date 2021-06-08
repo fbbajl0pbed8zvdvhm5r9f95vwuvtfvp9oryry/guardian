@@ -3,8 +3,6 @@ package net.minecraft.world.level.block;
 import java.util.Optional;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -26,10 +24,11 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.crafting.CampfireCookingRecipe;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -37,6 +36,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
@@ -53,13 +53,14 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     private static final VoxelShape VIRTUAL_FENCE_POST = Block.box(6.0, 0.0, 6.0, 10.0, 16.0, 10.0);
+    private static final int SMOKE_DISTANCE = 5;
     private final boolean spawnParticles;
     private final int fireDamage;
 
-    public CampfireBlock(boolean spawnParticles, int fireDamage, BlockBehaviour.Properties properties) {
+    public CampfireBlock(boolean bl, int i, BlockBehaviour.Properties properties) {
         super(properties);
-        this.spawnParticles = spawnParticles;
-        this.fireDamage = fireDamage;
+        this.spawnParticles = bl;
+        this.fireDamage = i;
         this.registerDefaultState(
             this.stateDefinition.any().setValue(LIT, true).setValue(SIGNAL_FIRE, false).setValue(WATERLOGGED, false).setValue(FACING, Direction.NORTH)
         );
@@ -67,14 +68,12 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity instanceof CampfireBlockEntity) {
-            CampfireBlockEntity campfireBlockEntity = (CampfireBlockEntity)blockEntity;
+        if (level.getBlockEntity(pos) instanceof CampfireBlockEntity campfireBlockEntity) {
             ItemStack itemStack = player.getItemInHand(hand);
             Optional<CampfireCookingRecipe> optional = campfireBlockEntity.getCookableRecipe(itemStack);
             if (optional.isPresent()) {
                 if (!level.isClientSide
-                    && campfireBlockEntity.placeFood(player.abilities.instabuild ? itemStack.copy() : itemStack, optional.get().getCookingTime())) {
+                    && campfireBlockEntity.placeFood(player.getAbilities().instabuild ? itemStack.copy() : itemStack, optional.get().getCookingTime())) {
                     player.awardStat(Stats.INTERACT_WITH_CAMPFIRE);
                     return InteractionResult.SUCCESS;
                 }
@@ -137,7 +136,7 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
     }
 
     /**
-     * @return whether the given block state produces the thicker signal fire smoke when put below a campfire.
+     * Returns true if the block of the passed blockstate is a Hay block, otherwise false.
      */
     private boolean isSmokeSource(BlockState state) {
         return state.is(Blocks.HAY_BLOCK);
@@ -160,7 +159,6 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
     /**
      * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
         if (state.getValue(LIT)) {
@@ -187,7 +185,7 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
         }
     }
 
-    public static void dowse(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
+    public static void dowse(@Nullable Entity entity, LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
         if (levelAccessor.isClientSide()) {
             for (int i = 0; i < 20; i++) {
                 makeParticles((Level)levelAccessor, blockPos, blockState.getValue(SIGNAL_FIRE), true);
@@ -198,6 +196,8 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
         if (blockEntity instanceof CampfireBlockEntity) {
             ((CampfireBlockEntity)blockEntity).dowse();
         }
+
+        levelAccessor.gameEvent(entity, GameEvent.BLOCK_CHANGE, blockPos);
     }
 
     @Override
@@ -209,7 +209,7 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
                     level.playSound(null, pos, SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.BLOCKS, 1.0F, 1.0F);
                 }
 
-                dowse(level, pos, state);
+                dowse(null, level, pos, state);
             }
 
             level.setBlock(pos, state.setValue(WATERLOGGED, true).setValue(LIT, false), 3);
@@ -222,13 +222,9 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
 
     @Override
     public void onProjectileHit(Level level, BlockState state, BlockHitResult hit, Projectile projectile) {
-        if (!level.isClientSide && projectile.isOnFire()) {
-            Entity entity = projectile.getOwner();
-            boolean bl = entity == null || entity instanceof Player || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
-            if (bl && !state.getValue(LIT) && !state.getValue(WATERLOGGED)) {
-                BlockPos blockPos = hit.getBlockPos();
-                level.setBlock(blockPos, state.setValue(BlockStateProperties.LIT, true), 11);
-            }
+        BlockPos blockPos = hit.getBlockPos();
+        if (!level.isClientSide && projectile.isOnFire() && projectile.mayInteract(level, blockPos) && !state.getValue(LIT) && !state.getValue(WATERLOGGED)) {
+            level.setBlock(blockPos, state.setValue(BlockStateProperties.LIT, true), 11);
         }
     }
 
@@ -248,9 +244,9 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
         if (spawnExtraSmoke) {
             level.addParticle(
                 ParticleTypes.SMOKE,
-                pos.getX() + 0.25 + random.nextDouble() / 2.0 * (random.nextBoolean() ? 1 : -1),
+                pos.getX() + 0.5 + random.nextDouble() / 4.0 * (random.nextBoolean() ? 1 : -1),
                 pos.getY() + 0.4,
-                pos.getZ() + 0.25 + random.nextDouble() / 2.0 * (random.nextBoolean() ? 1 : -1),
+                pos.getZ() + 0.5 + random.nextDouble() / 4.0 * (random.nextBoolean() ? 1 : -1),
                 0.0,
                 0.005,
                 0.0
@@ -309,8 +305,20 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockGetter blockGetter) {
-        return new CampfireBlockEntity();
+    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
+        return new CampfireBlockEntity(blockPos, blockState);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
+        if (level.isClientSide) {
+            return blockState.getValue(LIT) ? createTickerHelper(blockEntityType, BlockEntityType.CAMPFIRE, CampfireBlockEntity::particleTick) : null;
+        } else {
+            return blockState.getValue(LIT)
+                ? createTickerHelper(blockEntityType, BlockEntityType.CAMPFIRE, CampfireBlockEntity::cookTick)
+                : createTickerHelper(blockEntityType, BlockEntityType.CAMPFIRE, CampfireBlockEntity::cooldownTick);
+        }
     }
 
     @Override
@@ -319,12 +327,9 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
     }
 
     public static boolean canLight(BlockState state) {
-        return state.is(
-                BlockTags.CAMPFIRES,
-                blockStateBase -> blockStateBase.hasProperty(BlockStateProperties.WATERLOGGED) && blockStateBase.hasProperty(BlockStateProperties.LIT)
-            )
-            && !state.getValue(BlockStateProperties.WATERLOGGED)
-            && !state.getValue(BlockStateProperties.LIT);
+        return state.is(BlockTags.CAMPFIRES, blockStateBase -> blockStateBase.hasProperty(WATERLOGGED) && blockStateBase.hasProperty(LIT))
+            && !state.getValue(WATERLOGGED)
+            && !state.getValue(LIT);
     }
 }
 

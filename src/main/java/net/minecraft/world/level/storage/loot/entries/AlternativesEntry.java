@@ -20,9 +20,6 @@ public class AlternativesEntry extends CompositeEntryBase {
         return LootPoolEntries.ALTERNATIVES;
     }
 
-    /**
-     * Compose the given children into one container.
-     */
     @Override
     protected ComposableEntryContainer compose(ComposableEntryContainer[] entries) {
         switch (entries.length) {

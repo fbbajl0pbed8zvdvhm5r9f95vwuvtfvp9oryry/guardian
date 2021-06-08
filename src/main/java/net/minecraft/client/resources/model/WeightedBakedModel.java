@@ -1,6 +1,7 @@
 package net.minecraft.client.resources.model;
 
 import com.google.common.collect.Lists;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
@@ -11,24 +12,27 @@ import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
-import net.minecraft.util.WeighedRandom;
+import net.minecraft.util.random.WeightedEntry;
+import net.minecraft.util.random.WeightedRandom;
 import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
 public class WeightedBakedModel implements BakedModel {
     private final int totalWeight;
-    private final List<WeightedBakedModel.WeightedModel> list;
+    private final List<WeightedEntry.Wrapper<BakedModel>> list;
     private final BakedModel wrapped;
 
-    public WeightedBakedModel(List<WeightedBakedModel.WeightedModel> list) {
+    public WeightedBakedModel(List<WeightedEntry.Wrapper<BakedModel>> list) {
         this.list = list;
-        this.totalWeight = WeighedRandom.getTotalWeight(list);
-        this.wrapped = list.get(0).model;
+        this.totalWeight = WeightedRandom.getTotalWeight(list);
+        this.wrapped = list.get(0).getData();
     }
 
     @Override
     public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, Random rand) {
-        return WeighedRandom.getWeightedItem(this.list, Math.abs((int)rand.nextLong()) % this.totalWeight).model.getQuads(state, side, rand);
+        return WeightedRandom.getWeightedItem(this.list, Math.abs((int)rand.nextLong()) % this.totalWeight)
+            .map(wrapper -> wrapper.getData().getQuads(state, side, rand))
+            .orElse(Collections.emptyList());
     }
 
     @Override
@@ -68,11 +72,11 @@ public class WeightedBakedModel implements BakedModel {
 
     @Environment(EnvType.CLIENT)
     public static class Builder {
-        private final List<WeightedBakedModel.WeightedModel> list = Lists.newArrayList();
+        private final List<WeightedEntry.Wrapper<BakedModel>> list = Lists.newArrayList();
 
         public WeightedBakedModel.Builder add(@Nullable BakedModel model, int weight) {
             if (model != null) {
-                this.list.add(new WeightedBakedModel.WeightedModel(model, weight));
+                this.list.add(WeightedEntry.wrap(model, weight));
             }
 
             return this;
@@ -83,18 +87,8 @@ public class WeightedBakedModel implements BakedModel {
             if (this.list.isEmpty()) {
                 return null;
             } else {
-                return this.list.size() == 1 ? this.list.get(0).model : new WeightedBakedModel(this.list);
+                return this.list.size() == 1 ? this.list.get(0).getData() : new WeightedBakedModel(this.list);
             }
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class WeightedModel extends WeighedRandom.WeighedRandomItem {
-        protected final BakedModel model;
-
-        public WeightedModel(BakedModel bakedModel, int i) {
-            super(i);
-            this.model = bakedModel;
         }
     }
 }

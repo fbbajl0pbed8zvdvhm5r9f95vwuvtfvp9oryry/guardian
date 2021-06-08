@@ -33,7 +33,7 @@ public class NearestAttackableTargetGoal<T extends LivingEntity> extends TargetG
         this.targetType = class_;
         this.randomInterval = i;
         this.setFlags(EnumSet.of(Goal.Flag.TARGET));
-        this.targetConditions = new TargetingConditions().range(this.getFollowDistance()).selector(predicate);
+        this.targetConditions = TargetingConditions.forCombat().range(this.getFollowDistance()).selector(predicate);
     }
 
     /**
@@ -57,14 +57,13 @@ public class NearestAttackableTargetGoal<T extends LivingEntity> extends TargetG
         if (this.targetType != Player.class && this.targetType != ServerPlayer.class) {
             this.target = this.mob
                 .level
-                .getNearestLoadedEntity(
-                    this.targetType,
+                .getNearestEntity(
+                    this.mob.level.getEntitiesOfClass(this.targetType, this.getTargetSearchArea(this.getFollowDistance()), livingEntity -> true),
                     this.targetConditions,
                     this.mob,
                     this.mob.getX(),
                     this.mob.getEyeY(),
-                    this.mob.getZ(),
-                    this.getTargetSearchArea(this.getFollowDistance())
+                    this.mob.getZ()
                 );
         } else {
             this.target = this.mob.level.getNearestPlayer(this.targetConditions, this.mob, this.mob.getX(), this.mob.getEyeY(), this.mob.getZ());

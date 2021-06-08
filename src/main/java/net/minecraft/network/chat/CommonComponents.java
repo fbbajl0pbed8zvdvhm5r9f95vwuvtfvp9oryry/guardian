@@ -1,9 +1,8 @@
 package net.minecraft.network.chat;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import java.util.Arrays;
+import java.util.Collection;
 
-@Environment(EnvType.CLIENT)
 public class CommonComponents {
     public static final Component OPTION_ON = new TranslatableComponent("options.on");
     public static final Component OPTION_OFF = new TranslatableComponent("options.off");
@@ -14,6 +13,8 @@ public class CommonComponents {
     public static final Component GUI_PROCEED = new TranslatableComponent("gui.proceed");
     public static final Component GUI_BACK = new TranslatableComponent("gui.back");
     public static final Component CONNECT_FAILED = new TranslatableComponent("connect.failed");
+    public static final Component NEW_LINE = new TextComponent("\n");
+    public static final Component NARRATION_SEPARATOR = new TextComponent(". ");
 
     public static Component optionStatus(boolean isEnabled) {
         return isEnabled ? OPTION_ON : OPTION_OFF;
@@ -21,6 +22,22 @@ public class CommonComponents {
 
     public static MutableComponent optionStatus(Component message, boolean composed) {
         return new TranslatableComponent(composed ? "options.on.composed" : "options.off.composed", message);
+    }
+
+    public static MutableComponent optionNameValue(Component caption, Component valueMessage) {
+        return new TranslatableComponent("options.generic_value", caption, valueMessage);
+    }
+
+    public static MutableComponent joinForNarration(Component firstComponent, Component secondComponent) {
+        return new TextComponent("").append(firstComponent).append(NARRATION_SEPARATOR).append(secondComponent);
+    }
+
+    public static Component joinLines(Component... lines) {
+        return joinLines(Arrays.asList(lines));
+    }
+
+    public static Component joinLines(Collection<? extends Component> lines) {
+        return ComponentUtils.formatList(lines, NEW_LINE);
     }
 }
 

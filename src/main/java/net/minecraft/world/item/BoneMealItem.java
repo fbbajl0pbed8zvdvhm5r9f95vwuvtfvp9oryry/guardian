@@ -2,9 +2,8 @@ package net.minecraft.world.item;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Random;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -23,6 +22,10 @@ import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class BoneMealItem extends Item {
+    public static final int GRASS_SPREAD_WIDTH = 3;
+    public static final int GRASS_SPREAD_HEIGHT = 1;
+    public static final int GRASS_COUNT_MULTIPLIER = 3;
+
     public BoneMealItem(Item.Properties properties) {
         super(properties);
     }
@@ -37,7 +40,7 @@ public class BoneMealItem extends Item {
         BlockPos blockPos2 = blockPos.relative(context.getClickedFace());
         if (growCrop(context.getItemInHand(), level, blockPos)) {
             if (!level.isClientSide) {
-                level.levelEvent(2005, blockPos, 0);
+                level.levelEvent(1505, blockPos, 0);
             }
 
             return InteractionResult.sidedSuccess(level.isClientSide);
@@ -46,7 +49,7 @@ public class BoneMealItem extends Item {
             boolean bl = blockState.isFaceSturdy(level, blockPos, context.getClickedFace());
             if (bl && growWaterPlant(context.getItemInHand(), level, blockPos2, context.getClickedFace())) {
                 if (!level.isClientSide) {
-                    level.levelEvent(2005, blockPos2, 0);
+                    level.levelEvent(1505, blockPos2, 0);
                 }
 
                 return InteractionResult.sidedSuccess(level.isClientSide);
@@ -76,11 +79,13 @@ public class BoneMealItem extends Item {
         return false;
     }
 
-    public static boolean growWaterPlant(ItemStack stack, Level level, BlockPos pos, @Nullable Direction clickedSide) {
+    public static boolean growWaterPlant(ItemStack stack, Level level, BlockPos pos, @Nullable Direction side) {
         if (level.getBlockState(pos).is(Blocks.WATER) && level.getFluidState(pos).getAmount() == 8) {
             if (!(level instanceof ServerLevel)) {
                 return true;
             }
+
+            Random random = level.getRandom();
 
             label80:
             for (int i = 0; i < 128; i++) {
@@ -96,17 +101,14 @@ public class BoneMealItem extends Item {
 
                 Optional<ResourceKey<Biome>> optional = level.getBiomeName(blockPos);
                 if (Objects.equals(optional, Optional.of(Biomes.WARM_OCEAN)) || Objects.equals(optional, Optional.of(Biomes.DEEP_WARM_OCEAN))) {
-                    if (i == 0 && clickedSide != null && clickedSide.getAxis().isHorizontal()) {
-                        blockState = BlockTags.WALL_CORALS
-                            .getRandomElement(level.random)
-                            .defaultBlockState()
-                            .setValue(BaseCoralWallFanBlock.FACING, clickedSide);
+                    if (i == 0 && side != null && side.getAxis().isHorizontal()) {
+                        blockState = BlockTags.WALL_CORALS.getRandomElement(level.random).defaultBlockState().setValue(BaseCoralWallFanBlock.FACING, side);
                     } else if (random.nextInt(4) == 0) {
                         blockState = BlockTags.UNDERWATER_BONEMEALS.getRandomElement(random).defaultBlockState();
                     }
                 }
 
-                if (blockState.getBlock().is(BlockTags.WALL_CORALS)) {
+                if (blockState.is(BlockTags.WALL_CORALS)) {
                     for (int k = 0; !blockState.canSurvive(level, blockPos) && k < 4; k++) {
                         blockState = blockState.setValue(BaseCoralWallFanBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(random));
                     }
@@ -129,7 +131,6 @@ public class BoneMealItem extends Item {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public static void addGrowthParticles(LevelAccessor level, BlockPos pos, int data) {
         if (data == 0) {
             data = 15;
@@ -153,6 +154,7 @@ public class BoneMealItem extends Item {
             }
 
             level.addParticle(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
+            Random random = level.getRandom();
 
             for (int i = 0; i < data; i++) {
                 double h = random.nextGaussian() * 0.02;

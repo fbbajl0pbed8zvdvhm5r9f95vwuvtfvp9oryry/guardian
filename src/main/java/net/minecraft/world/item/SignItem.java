@@ -9,8 +9,8 @@ import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class SignItem extends StandingAndWallBlockItem {
-    public SignItem(Item.Properties properties, Block standingBlock, Block wallBlock) {
-        super(standingBlock, wallBlock, properties);
+    public SignItem(Item.Properties properties, Block block, Block block2) {
+        super(block, block2, properties);
     }
 
     @Override

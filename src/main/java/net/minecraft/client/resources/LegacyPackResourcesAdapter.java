@@ -888,17 +888,17 @@ public class LegacyPackResourcesAdapter implements PackResources {
         return builder.build();
     });
 
-    private static ResourceLocation toMetaLocation(ResourceLocation location) {
-        return new ResourceLocation(location.getNamespace(), location.getPath() + ".mcmeta");
+    private static ResourceLocation toMetaLocation(ResourceLocation resourceLocation) {
+        return new ResourceLocation(resourceLocation.getNamespace(), resourceLocation.getPath() + ".mcmeta");
     }
 
-    public LegacyPackResourcesAdapter(PackResources source, Map<ResourceLocation, ResourceLocation> patches) {
-        this.source = source;
-        this.patches = patches;
+    public LegacyPackResourcesAdapter(PackResources packResources, Map<ResourceLocation, ResourceLocation> map) {
+        this.source = packResources;
+        this.patches = map;
     }
 
-    private ResourceLocation map(ResourceLocation location) {
-        return this.patches.getOrDefault(location, location);
+    private ResourceLocation map(ResourceLocation resourceLocation) {
+        return this.patches.getOrDefault(resourceLocation, resourceLocation);
     }
 
     @Override

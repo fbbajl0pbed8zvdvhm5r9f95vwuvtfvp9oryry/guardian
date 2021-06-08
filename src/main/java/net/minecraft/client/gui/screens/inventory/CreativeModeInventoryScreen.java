@@ -21,6 +21,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.player.inventory.Hotbar;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.searchtree.SearchRegistry;
 import net.minecraft.client.searchtree.SearchTree;
 import net.minecraft.core.NonNullList;
@@ -54,8 +55,17 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
      * The location of the creative inventory tabs texture
      */
     private static final ResourceLocation CREATIVE_TABS_LOCATION = new ResourceLocation("textures/gui/container/creative_inventory/tabs.png");
-    private static final SimpleContainer CONTAINER = new SimpleContainer(45);
+    private static final String GUI_CREATIVE_TAB_PREFIX = "textures/gui/container/creative_inventory/tab_";
+    private static final String CUSTOM_SLOT_LOCK = "CustomCreativeLock";
+    private static final int NUM_ROWS = 5;
+    private static final int NUM_COLS = 9;
+    private static final int TAB_WIDTH = 28;
+    private static final int TAB_HEIGHT = 32;
+    private static final int SCROLLER_WIDTH = 12;
+    private static final int SCROLLER_HEIGHT = 15;
+    static final SimpleContainer CONTAINER = new SimpleContainer(45);
     private static final Component TRASH_SLOT_TOOLTIP = new TranslatableComponent("inventory.binSlot");
+    private static final int TEXT_COLOR = 16777215;
     /**
      * Currently selected creative inventory tab index.
      */
@@ -79,7 +89,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
     private final Map<ResourceLocation, Tag<Item>> visibleTags = Maps.newTreeMap();
 
     public CreativeModeInventoryScreen(Player player) {
-        super(new CreativeModeInventoryScreen.ItemPickerMenu(player), player.inventory, TextComponent.EMPTY);
+        super(new CreativeModeInventoryScreen.ItemPickerMenu(player), player.getInventory(), TextComponent.EMPTY);
         player.containerMenu = this.menu;
         this.passEvents = true;
         this.imageHeight = 136;
@@ -108,16 +118,15 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         boolean bl = type == ClickType.QUICK_MOVE;
         type = slotId == -999 && type == ClickType.PICKUP ? ClickType.THROW : type;
         if (slot == null && selectedTab != CreativeModeTab.TAB_INVENTORY.getId() && type != ClickType.QUICK_CRAFT) {
-            Inventory inventory2 = this.minecraft.player.inventory;
-            if (!inventory2.getCarried().isEmpty() && this.hasClickedOutside) {
+            if (!this.menu.getCarried().isEmpty() && this.hasClickedOutside) {
                 if (mouseButton == 0) {
-                    this.minecraft.player.drop(inventory2.getCarried(), true);
-                    this.minecraft.gameMode.handleCreativeModeItemDrop(inventory2.getCarried());
-                    inventory2.setCarried(ItemStack.EMPTY);
+                    this.minecraft.player.drop(this.menu.getCarried(), true);
+                    this.minecraft.gameMode.handleCreativeModeItemDrop(this.menu.getCarried());
+                    this.menu.setCarried(ItemStack.EMPTY);
                 }
 
                 if (mouseButton == 1) {
-                    ItemStack itemStack11 = inventory2.getCarried().split(1);
+                    ItemStack itemStack11 = this.menu.getCarried().split(1);
                     this.minecraft.player.drop(itemStack11, true);
                     this.minecraft.gameMode.handleCreativeModeItemDrop(itemStack11);
                 }
@@ -133,17 +142,17 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
                 }
             } else if (selectedTab == CreativeModeTab.TAB_INVENTORY.getId()) {
                 if (slot == this.destroyItemSlot) {
-                    this.minecraft.player.inventory.setCarried(ItemStack.EMPTY);
+                    this.menu.setCarried(ItemStack.EMPTY);
                 } else if (type == ClickType.THROW && slot != null && slot.hasItem()) {
                     ItemStack itemStack = slot.remove(mouseButton == 0 ? 1 : slot.getItem().getMaxStackSize());
                     ItemStack itemStack2 = slot.getItem();
                     this.minecraft.player.drop(itemStack, true);
                     this.minecraft.gameMode.handleCreativeModeItemDrop(itemStack);
                     this.minecraft.gameMode.handleCreativeModeItemAdd(itemStack2, ((CreativeModeInventoryScreen.SlotWrapper)slot).target.index);
-                } else if (type == ClickType.THROW && !this.minecraft.player.inventory.getCarried().isEmpty()) {
-                    this.minecraft.player.drop(this.minecraft.player.inventory.getCarried(), true);
-                    this.minecraft.gameMode.handleCreativeModeItemDrop(this.minecraft.player.inventory.getCarried());
-                    this.minecraft.player.inventory.setCarried(ItemStack.EMPTY);
+                } else if (type == ClickType.THROW && !this.menu.getCarried().isEmpty()) {
+                    this.minecraft.player.drop(this.menu.getCarried(), true);
+                    this.minecraft.gameMode.handleCreativeModeItemDrop(this.menu.getCarried());
+                    this.menu.setCarried(ItemStack.EMPTY);
                 } else {
                     this.minecraft
                         .player
@@ -152,14 +161,13 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
                     this.minecraft.player.inventoryMenu.broadcastChanges();
                 }
             } else if (type != ClickType.QUICK_CRAFT && slot.container == CONTAINER) {
-                Inventory inventory = this.minecraft.player.inventory;
-                ItemStack itemStack3 = inventory.getCarried();
+                ItemStack itemStack3 = this.menu.getCarried();
                 ItemStack itemStack4 = slot.getItem();
                 if (type == ClickType.SWAP) {
                     if (!itemStack4.isEmpty()) {
                         ItemStack itemStack5 = itemStack4.copy();
                         itemStack5.setCount(itemStack5.getMaxStackSize());
-                        this.minecraft.player.inventory.setItem(mouseButton, itemStack5);
+                        this.minecraft.player.getInventory().setItem(mouseButton, itemStack5);
                         this.minecraft.player.inventoryMenu.broadcastChanges();
                     }
 
@@ -167,10 +175,10 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
                 }
 
                 if (type == ClickType.CLONE) {
-                    if (inventory.getCarried().isEmpty() && slot.hasItem()) {
+                    if (this.menu.getCarried().isEmpty() && slot.hasItem()) {
                         ItemStack itemStack6 = slot.getItem().copy();
                         itemStack6.setCount(itemStack6.getMaxStackSize());
-                        inventory.setCarried(itemStack6);
+                        this.menu.setCarried(itemStack6);
                     }
 
                     return;
@@ -198,15 +206,15 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
                         itemStack3.shrink(1);
                     }
                 } else if (!itemStack4.isEmpty() && itemStack3.isEmpty()) {
-                    inventory.setCarried(itemStack4.copy());
-                    itemStack3 = inventory.getCarried();
+                    this.menu.setCarried(itemStack4.copy());
+                    itemStack3 = this.menu.getCarried();
                     if (bl) {
                         itemStack3.setCount(itemStack3.getMaxStackSize());
                     }
                 } else if (mouseButton == 0) {
-                    inventory.setCarried(ItemStack.EMPTY);
+                    this.menu.setCarried(ItemStack.EMPTY);
                 } else {
-                    inventory.getCarried().shrink(1);
+                    this.menu.getCarried().shrink(1);
                 }
             } else if (this.menu != null) {
                 ItemStack itemStack8 = slot == null ? ItemStack.EMPTY : this.menu.getSlot(slot.index).getItem();
@@ -257,7 +265,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
             this.searchBox.setBordered(false);
             this.searchBox.setVisible(false);
             this.searchBox.setTextColor(16777215);
-            this.children.add(this.searchBox);
+            this.addWidget(this.searchBox);
             int i = selectedTab;
             selectedTab = -1;
             this.selectTab(CreativeModeTab.TABS[i]);
@@ -282,7 +290,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
     @Override
     public void removed() {
         super.removed();
-        if (this.minecraft.player != null && this.minecraft.player.inventory != null) {
+        if (this.minecraft.player != null && this.minecraft.player.getInventory() != null) {
             this.minecraft.player.inventoryMenu.removeSlotListener(this.listener);
         }
 
@@ -386,9 +394,10 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         }
 
         TagCollection<Item> tagCollection = ItemTags.getAllTags();
-        tagCollection.getAvailableTags().stream().filter(predicate).forEach(resourceLocation -> {
-            Tag var10000 = this.visibleTags.put(resourceLocation, tagCollection.getTag(resourceLocation));
-        });
+        tagCollection.getAvailableTags()
+            .stream()
+            .filter(predicate)
+            .forEach(resourceLocation -> this.visibleTags.put(resourceLocation, tagCollection.getTag(resourceLocation)));
     }
 
     @Override
@@ -610,7 +619,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
             this.renderTooltip(matrixStack, TRASH_SLOT_TOOLTIP, mouseX, mouseY);
         }
 
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         this.renderTooltip(matrixStack, mouseX, mouseY);
     }
 
@@ -623,7 +632,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
             List<Component> list2 = Lists.newArrayList(list);
             Item item = itemStack.getItem();
             CreativeModeTab creativeModeTab = item.getItemCategory();
-            if (creativeModeTab == null && item == Items.ENCHANTED_BOOK) {
+            if (creativeModeTab == null && itemStack.is(Items.ENCHANTED_BOOK)) {
                 Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(itemStack);
                 if (map.size() == 1) {
                     Enchantment enchantment = map.keySet().iterator().next();
@@ -638,7 +647,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
             }
 
             this.visibleTags.forEach((resourceLocation, tag) -> {
-                if (tag.contains(item)) {
+                if (itemStack.is((Tag<Item>)tag)) {
                     list2.add(1, new TextComponent("#" + resourceLocation).withStyle(ChatFormatting.DARK_PURPLE));
                 }
             });
@@ -646,7 +655,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
                 list2.add(1, creativeModeTab.getDisplayName().copy().withStyle(ChatFormatting.BLUE));
             }
 
-            this.renderComponentTooltip(matrixStack, list2, mouseX, mouseY);
+            this.renderTooltip(matrixStack, list2, itemStack.getTooltipImage(), mouseX, mouseY);
         } else {
             super.renderTooltip(matrixStack, itemStack, mouseX, mouseY);
         }
@@ -654,24 +663,27 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
 
     @Override
     protected void renderBg(PoseStack matrixStack, float partialTicks, int x, int y) {
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         CreativeModeTab creativeModeTab = CreativeModeTab.TABS[selectedTab];
 
         for (CreativeModeTab creativeModeTab2 : CreativeModeTab.TABS) {
-            this.minecraft.getTextureManager().bind(CREATIVE_TABS_LOCATION);
+            RenderSystem.setShader(GameRenderer::getPositionTexShader);
+            RenderSystem.setShaderTexture(0, CREATIVE_TABS_LOCATION);
             if (creativeModeTab2.getId() != selectedTab) {
                 this.renderTabButton(matrixStack, creativeModeTab2);
             }
         }
 
-        this.minecraft.getTextureManager().bind(new ResourceLocation("textures/gui/container/creative_inventory/tab_" + creativeModeTab.getBackgroundSuffix()));
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderTexture(0, new ResourceLocation("textures/gui/container/creative_inventory/tab_" + creativeModeTab.getBackgroundSuffix()));
         this.blit(matrixStack, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight);
         this.searchBox.render(matrixStack, x, y, partialTicks);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         int i = this.leftPos + 175;
         int j = this.topPos + 18;
         int k = j + 112;
-        this.minecraft.getTextureManager().bind(CREATIVE_TABS_LOCATION);
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderTexture(0, CREATIVE_TABS_LOCATION);
         if (creativeModeTab.canScroll()) {
             this.blit(matrixStack, i, j + (int)((k - j - 17) * this.scrollOffs), 232 + (this.canScroll() ? 0 : 12), 0, 12, 15);
         }
@@ -757,7 +769,6 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         this.itemRenderer.blitOffset = 100.0F;
         l += 6;
         m += 8 + (bl2 ? 1 : -1);
-        RenderSystem.enableRescaleNormal();
         ItemStack itemStack = creativeModeTab.getIconItem();
         this.itemRenderer.renderAndDecorateItem(itemStack, l, m);
         this.itemRenderer.renderGuiItemDecorations(this.font, itemStack, l, m);
@@ -778,14 +789,14 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         if (load) {
             for (int i = 0; i < Inventory.getSelectionSize(); i++) {
                 ItemStack itemStack = hotbar.get(i).copy();
-                localPlayer.inventory.setItem(i, itemStack);
+                localPlayer.getInventory().setItem(i, itemStack);
                 client.gameMode.handleCreativeModeItemAdd(itemStack, 36 + i);
             }
 
             localPlayer.inventoryMenu.broadcastChanges();
         } else if (save) {
             for (int j = 0; j < Inventory.getSelectionSize(); j++) {
-                hotbar.set(j, localPlayer.inventory.getItem(j).copy());
+                hotbar.set(j, localPlayer.getInventory().getItem(j).copy());
             }
 
             Component component = client.options.keyHotbarSlots[index].getTranslatedKeyMessage();
@@ -816,10 +827,12 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
          * The list of items in this container.
          */
         public final NonNullList<ItemStack> items = NonNullList.create();
+        private final AbstractContainerMenu inventoryMenu;
 
         public ItemPickerMenu(Player player) {
             super(null, 0);
-            Inventory inventory = player.inventory;
+            this.inventoryMenu = player.inventoryMenu;
+            Inventory inventory = player.getInventory();
 
             for (int i = 0; i < 5; i++) {
                 for (int j = 0; j < 9; j++) {
@@ -898,11 +911,21 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         public boolean canDragTo(Slot slot) {
             return slot.container != CreativeModeInventoryScreen.CONTAINER;
         }
+
+        @Override
+        public ItemStack getCarried() {
+            return this.inventoryMenu.getCarried();
+        }
+
+        @Override
+        public void setCarried(ItemStack stack) {
+            this.inventoryMenu.setCarried(stack);
+        }
     }
 
     @Environment(EnvType.CLIENT)
     static class SlotWrapper extends Slot {
-        private final Slot target;
+        final Slot target;
 
         public SlotWrapper(Slot slot, int index, int x, int y) {
             super(slot.container, index, x, y);
@@ -910,8 +933,8 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         }
 
         @Override
-        public ItemStack onTake(Player player, ItemStack stack) {
-            return this.target.onTake(player, stack);
+        public void onTake(Player player, ItemStack stack) {
+            this.target.onTake(player, stack);
         }
 
         /**

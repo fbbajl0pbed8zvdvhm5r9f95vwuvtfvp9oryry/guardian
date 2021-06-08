@@ -1,18 +1,11 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
 public class ServerboundContainerClosePacket implements Packet<ServerGamePacketListener> {
-    private int containerId;
+    private final int containerId;
 
-    public ServerboundContainerClosePacket() {
-    }
-
-    @Environment(EnvType.CLIENT)
     public ServerboundContainerClosePacket(int containerId) {
         this.containerId = containerId;
     }
@@ -24,17 +17,20 @@ public class ServerboundContainerClosePacket implements Packet<ServerGamePacketL
         handler.handleContainerClose(this);
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.containerId = friendlyByteBuf.readByte();
+    public ServerboundContainerClosePacket(FriendlyByteBuf buffer) {
+        this.containerId = buffer.readByte();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeByte(this.containerId);
+    }
+
+    public int getContainerId() {
+        return this.containerId;
     }
 }
 

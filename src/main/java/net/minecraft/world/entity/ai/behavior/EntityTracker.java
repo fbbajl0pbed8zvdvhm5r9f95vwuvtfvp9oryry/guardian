@@ -33,8 +33,12 @@ public class EntityTracker implements PositionTracker {
             return true;
         }
 
-        Optional<List<LivingEntity>> optional = entity.getBrain().getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES);
+        Optional<List<LivingEntity>> optional = entity.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
         return this.entity.isAlive() && optional.isPresent() && optional.get().contains(this.entity);
+    }
+
+    public Entity getEntity() {
+        return this.entity;
     }
 
     @Override

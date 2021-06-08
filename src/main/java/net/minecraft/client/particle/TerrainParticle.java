@@ -1,6 +1,5 @@
 package net.minecraft.client.particle;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -13,19 +12,29 @@ import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
 public class TerrainParticle extends TextureSheetParticle {
-    private final BlockState blockState;
-    private BlockPos pos;
+    private final BlockPos pos;
     private final float uo;
     private final float vo;
 
-    public TerrainParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, BlockState state) {
-        super(level, x, y, z, xSpeed, ySpeed, zSpeed);
-        this.blockState = state;
-        this.setSprite(Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(state));
+    public TerrainParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, BlockState blockState) {
+        this(clientLevel, d, e, f, g, h, i, blockState, new BlockPos(d, e, f));
+    }
+
+    public TerrainParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, BlockState blockState, BlockPos blockPos) {
+        super(clientLevel, d, e, f, g, h, i);
+        this.pos = blockPos;
+        this.setSprite(Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(blockState));
         this.gravity = 1.0F;
         this.rCol = 0.6F;
         this.gCol = 0.6F;
         this.bCol = 0.6F;
+        if (!blockState.is(Blocks.GRASS_BLOCK)) {
+            int j = Minecraft.getInstance().getBlockColors().getColor(blockState, clientLevel, blockPos, 0);
+            this.rCol *= (j >> 16 & 0xFF) / 255.0F;
+            this.gCol *= (j >> 8 & 0xFF) / 255.0F;
+            this.bCol *= (j & 0xFF) / 255.0F;
+        }
+
         this.quadSize /= 2.0F;
         this.uo = this.random.nextFloat() * 3.0F;
         this.vo = this.random.nextFloat() * 3.0F;
@@ -34,33 +43,6 @@ public class TerrainParticle extends TextureSheetParticle {
     @Override
     public ParticleRenderType getRenderType() {
         return ParticleRenderType.TERRAIN_SHEET;
-    }
-
-    public TerrainParticle init(BlockPos blockPos) {
-        this.pos = blockPos;
-        if (this.blockState.is(Blocks.GRASS_BLOCK)) {
-            return this;
-        }
-
-        this.multiplyColor(blockPos);
-        return this;
-    }
-
-    public TerrainParticle init() {
-        this.pos = new BlockPos(this.x, this.y, this.z);
-        if (this.blockState.is(Blocks.GRASS_BLOCK)) {
-            return this;
-        }
-
-        this.multiplyColor(this.pos);
-        return this;
-    }
-
-    protected void multiplyColor(@Nullable BlockPos blockPos) {
-        int i = Minecraft.getInstance().getBlockColors().getColor(this.blockState, this.level, blockPos, 0);
-        this.rCol *= (i >> 16 & 0xFF) / 255.0F;
-        this.gCol *= (i >> 8 & 0xFF) / 255.0F;
-        this.bCol *= (i & 0xFF) / 255.0F;
     }
 
     @Override
@@ -86,21 +68,14 @@ public class TerrainParticle extends TextureSheetParticle {
     @Override
     public int getLightColor(float partialTick) {
         int i = super.getLightColor(partialTick);
-        int j = 0;
-        if (this.level.hasChunkAt(this.pos)) {
-            j = LevelRenderer.getLightColor(this.level, this.pos);
-        }
-
-        return i == 0 ? j : i;
+        return i == 0 && this.level.hasChunkAt(this.pos) ? LevelRenderer.getLightColor(this.level, this.pos) : i;
     }
 
     @Environment(EnvType.CLIENT)
     public static class Provider implements ParticleProvider<BlockParticleOption> {
         public Particle createParticle(BlockParticleOption type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
             BlockState blockState = type.getState();
-            return !blockState.isAir() && !blockState.is(Blocks.MOVING_PISTON)
-                ? new TerrainParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, blockState).init()
-                : null;
+            return !blockState.isAir() && !blockState.is(Blocks.MOVING_PISTON) ? new TerrainParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, blockState) : null;
         }
     }
 }

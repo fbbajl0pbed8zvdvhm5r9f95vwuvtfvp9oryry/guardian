@@ -1,13 +1,12 @@
 package net.minecraft.world.level.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
@@ -22,6 +21,10 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class HoneyBlock extends HalfTransparentBlock {
+    private static final double SLIDE_STARTS_WHEN_VERTICAL_SPEED_IS_AT_LEAST = 0.13;
+    private static final double MIN_FALL_SPEED_TO_BE_CONSIDERED_SLIDING = 0.08;
+    private static final double THROTTLE_SLIDE_SPEED_TO = 0.05;
+    private static final int SLIDE_ADVANCEMENT_CHECK_INTERVAL = 20;
     protected static final VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 15.0, 15.0);
 
     public HoneyBlock(BlockBehaviour.Properties properties) {
@@ -38,13 +41,13 @@ public class HoneyBlock extends HalfTransparentBlock {
     }
 
     @Override
-    public void fallOn(Level level, BlockPos blockPos, Entity entity, float f) {
+    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, float f) {
         entity.playSound(SoundEvents.HONEY_BLOCK_SLIDE, 1.0F, 1.0F);
         if (!level.isClientSide) {
             level.broadcastEntityEvent(entity, (byte)54);
         }
 
-        if (entity.causeFallDamage(f, 0.2F)) {
+        if (entity.causeFallDamage(f, 0.2F, DamageSource.FALL)) {
             entity.playSound(this.soundType.getFallSound(), this.soundType.getVolume() * 0.5F, this.soundType.getPitch() * 0.75F);
         }
     }
@@ -109,17 +112,14 @@ public class HoneyBlock extends HalfTransparentBlock {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public static void showSlideParticles(Entity entity) {
         showParticles(entity, 5);
     }
 
-    @Environment(EnvType.CLIENT)
     public static void showJumpParticles(Entity entity) {
         showParticles(entity, 10);
     }
 
-    @Environment(EnvType.CLIENT)
     private static void showParticles(Entity entity, int particleCount) {
         if (entity.level.isClientSide) {
             BlockState blockState = Blocks.HONEY_BLOCK.defaultBlockState();

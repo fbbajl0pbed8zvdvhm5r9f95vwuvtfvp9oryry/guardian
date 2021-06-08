@@ -3,12 +3,14 @@ package net.minecraft.world.level.storage.loot.functions;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
+import java.util.Set;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.RandomValueBounds;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -17,11 +19,13 @@ import org.apache.logging.log4j.Logger;
  */
 public class SetItemDamageFunction extends LootItemConditionalFunction {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final RandomValueBounds damage;
+    final NumberProvider damage;
+    final boolean add;
 
-    private SetItemDamageFunction(LootItemCondition[] lootItemConditions, RandomValueBounds randomValueBounds) {
-        super(lootItemConditions);
-        this.damage = randomValueBounds;
+    SetItemDamageFunction(LootItemCondition[] conditions, NumberProvider damageValue, boolean add) {
+        super(conditions);
+        this.damage = damageValue;
+        this.add = add;
     }
 
     @Override
@@ -29,14 +33,18 @@ public class SetItemDamageFunction extends LootItemConditionalFunction {
         return LootItemFunctions.SET_DAMAGE;
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
+    @Override
+    public Set<LootContextParam<?>> getReferencedContextParams() {
+        return this.damage.getReferencedContextParams();
+    }
+
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         if (stack.isDamageableItem()) {
-            float f = 1.0F - this.damage.getFloat(context.getRandom());
-            stack.setDamageValue(Mth.floor(f * stack.getMaxDamage()));
+            int i = stack.getMaxDamage();
+            float f = this.add ? 1.0F - (float)stack.getDamageValue() / i : 0.0F;
+            float g = 1.0F - Mth.clamp(this.damage.getFloat(context) + f, 0.0F, 1.0F);
+            stack.setDamageValue(Mth.floor(g * i));
         } else {
             LOGGER.warn("Couldn't set damage of loot item {}", stack);
         }
@@ -44,21 +52,25 @@ public class SetItemDamageFunction extends LootItemConditionalFunction {
         return stack;
     }
 
-    public static LootItemConditionalFunction.Builder<?> setDamage(RandomValueBounds randomValueBounds) {
-        return simpleBuilder(lootItemConditions -> new SetItemDamageFunction(lootItemConditions, randomValueBounds));
+    public static LootItemConditionalFunction.Builder<?> setDamage(NumberProvider damageValue) {
+        return simpleBuilder(lootItemConditions -> new SetItemDamageFunction(lootItemConditions, damageValue, false));
+    }
+
+    public static LootItemConditionalFunction.Builder<?> setDamage(NumberProvider damageValue, boolean add) {
+        return simpleBuilder(lootItemConditions -> new SetItemDamageFunction(lootItemConditions, damageValue, add));
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetItemDamageFunction> {
-        /**
-         * Serialize the value by putting its data into the JsonObject.
-         */
-        public void serialize(JsonObject json, SetItemDamageFunction value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            json.add("damage", serializationContext.serialize(value.damage));
+        public void serialize(JsonObject jsonObject, SetItemDamageFunction setItemDamageFunction, JsonSerializationContext jsonSerializationContext) {
+            super.serialize(jsonObject, setItemDamageFunction, jsonSerializationContext);
+            jsonObject.add("damage", jsonSerializationContext.serialize(setItemDamageFunction.damage));
+            jsonObject.addProperty("add", setItemDamageFunction.add);
         }
 
         public SetItemDamageFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {
-            return new SetItemDamageFunction(conditions, GsonHelper.getAsObject(object, "damage", deserializationContext, RandomValueBounds.class));
+            NumberProvider numberProvider = GsonHelper.getAsObject(object, "damage", deserializationContext, NumberProvider.class);
+            boolean bl = GsonHelper.getAsBoolean(object, "add", false);
+            return new SetItemDamageFunction(conditions, numberProvider, bl);
         }
     }
 }

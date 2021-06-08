@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.vehicle;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -9,7 +7,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.level.BlockGetter;
@@ -21,14 +18,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 
 public class MinecartTNT extends AbstractMinecart {
+    private static final byte EVENT_PRIME = 10;
     private int fuse = -1;
 
     public MinecartTNT(EntityType<? extends MinecartTNT> entityType, Level level) {
         super(entityType, level);
     }
 
-    public MinecartTNT(Level level, double x, double y, double z) {
-        super(EntityType.TNT_MINECART, level, x, y, z);
+    public MinecartTNT(Level level, double d, double e, double f) {
+        super(EntityType.TNT_MINECART, level, d, e, f);
     }
 
     @Override
@@ -51,11 +49,11 @@ public class MinecartTNT extends AbstractMinecart {
             this.fuse--;
             this.level.addParticle(ParticleTypes.SMOKE, this.getX(), this.getY() + 0.5, this.getZ(), 0.0, 0.0, 0.0);
         } else if (this.fuse == 0) {
-            this.explode(getHorizontalDistanceSqr(this.getDeltaMovement()));
+            this.explode(this.getDeltaMovement().horizontalDistanceSqr());
         }
 
         if (this.horizontalCollision) {
-            double d = getHorizontalDistanceSqr(this.getDeltaMovement());
+            double d = this.getDeltaMovement().horizontalDistanceSqr();
             if (d >= 0.01F) {
                 this.explode(d);
             }
@@ -67,12 +65,8 @@ public class MinecartTNT extends AbstractMinecart {
      */
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        Entity entity = source.getDirectEntity();
-        if (entity instanceof AbstractArrow) {
-            AbstractArrow abstractArrow = (AbstractArrow)entity;
-            if (abstractArrow.isOnFire()) {
-                this.explode(abstractArrow.getDeltaMovement().lengthSqr());
-            }
+        if (source.getDirectEntity() instanceof AbstractArrow abstractArrow && abstractArrow.isOnFire()) {
+            this.explode(abstractArrow.getDeltaMovement().lengthSqr());
         }
 
         return super.hurt(source, amount);
@@ -80,7 +74,7 @@ public class MinecartTNT extends AbstractMinecart {
 
     @Override
     public void destroy(DamageSource source) {
-        double d = getHorizontalDistanceSqr(this.getDeltaMovement());
+        double d = this.getDeltaMovement().horizontalDistanceSqr();
         if (!source.isFire() && !source.isExplosion() && !(d >= 0.01F)) {
             super.destroy(source);
             if (!source.isExplosion() && this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
@@ -106,18 +100,18 @@ public class MinecartTNT extends AbstractMinecart {
 
             this.level
                 .explode(this, this.getX(), this.getY(), this.getZ(), (float)(4.0 + this.random.nextDouble() * 1.5 * d), Explosion.BlockInteraction.BREAK);
-            this.remove();
+            this.discard();
         }
     }
 
     @Override
-    public boolean causeFallDamage(float fallDistance, float damageMultiplier) {
-        if (fallDistance >= 3.0F) {
-            float f = fallDistance / 10.0F;
-            this.explode(f * f);
+    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
+        if (f >= 3.0F) {
+            float h = f / 10.0F;
+            this.explode(h * h);
         }
 
-        return super.causeFallDamage(fallDistance, damageMultiplier);
+        return super.causeFallDamage(f, g, damageSource);
     }
 
     /**
@@ -131,9 +125,8 @@ public class MinecartTNT extends AbstractMinecart {
     }
 
     /**
-     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
+     * Handler for {@link World#setEntityState}
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 10) {
@@ -157,18 +150,17 @@ public class MinecartTNT extends AbstractMinecart {
     }
 
     /**
+     * Gets the remaining fuse time in ticks.
+     */
+    public int getFuse() {
+        return this.fuse;
+    }
+
+    /**
      * Returns true if the TNT minecart is ignited.
      */
     public boolean isPrimed() {
         return this.fuse > -1;
-    }
-
-    /**
-     * Gets the remaining fuse time in ticks.
-     */
-    @Environment(EnvType.CLIENT)
-    public int getFuse() {
-        return this.fuse;
     }
 
     /**

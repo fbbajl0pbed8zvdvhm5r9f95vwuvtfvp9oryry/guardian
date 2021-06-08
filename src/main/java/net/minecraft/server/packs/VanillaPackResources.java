@@ -7,11 +7,11 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.FileSystem;
-import java.nio.file.FileSystemNotFoundException;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
@@ -28,10 +28,13 @@ import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
+import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceProvider;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class VanillaPackResources implements PackResources {
+public class VanillaPackResources implements PackResources, ResourceProvider {
     public static Path generatedDir;
     private static final Logger LOGGER = LogManager.getLogger();
     public static Class<?> clientObject;
@@ -46,21 +49,23 @@ public class VanillaPackResources implements PackResources {
                         FileSystem fileSystem;
                         try {
                             fileSystem = FileSystems.getFileSystem(uRI);
-                        } catch (FileSystemNotFoundException fileSystemNotFoundException) {
+                        } catch (Exception exception) {
                             fileSystem = FileSystems.newFileSystem(uRI, Collections.emptyMap());
                         }
 
                         hashMap.put(packType, fileSystem);
                     }
-                } catch (URISyntaxException | IOException exception) {
-                    LOGGER.error("Couldn't get a list of all vanilla resources", exception);
+                } catch (URISyntaxException | IOException exception2) {
+                    LOGGER.error("Couldn't get a list of all vanilla resources", exception2);
                 }
             }
         }
     });
+    public final PackMetadataSection packMetadata;
     public final Set<String> namespaces;
 
-    public VanillaPackResources(String... strings) {
+    public VanillaPackResources(PackMetadataSection packMetadataSection, String... strings) {
+        this.packMetadata = packMetadataSection;
         this.namespaces = ImmutableSet.copyOf(strings);
     }
 
@@ -218,10 +223,16 @@ public class VanillaPackResources implements PackResources {
     @Override
     public <T> T getMetadataSection(MetadataSectionSerializer<T> deserializer) throws IOException {
         try (InputStream inputStream = this.getRootResource("pack.mcmeta")) {
-            return AbstractPackResources.getMetadataFromStream(deserializer, inputStream);
-        } catch (RuntimeException | FileNotFoundException exception) {
-            return null;
+            if (inputStream != null) {
+                T object = AbstractPackResources.getMetadataFromStream(deserializer, inputStream);
+                if (object != null) {
+                    return object;
+                }
+            }
+        } catch (RuntimeException | FileNotFoundException var7) {
         }
+
+        return (T)(deserializer == PackMetadataSection.SERIALIZER ? this.packMetadata : null);
     }
 
     @Override
@@ -231,6 +242,53 @@ public class VanillaPackResources implements PackResources {
 
     @Override
     public void close() {
+    }
+
+    @Override
+    public Resource getResource(final ResourceLocation resourceLocation) throws IOException {
+        return new Resource() {
+            @Nullable
+            InputStream inputStream;
+
+            @Override
+            public void close() throws IOException {
+                if (this.inputStream != null) {
+                    this.inputStream.close();
+                }
+            }
+
+            @Override
+            public ResourceLocation getLocation() {
+                return resourceLocation;
+            }
+
+            @Override
+            public InputStream getInputStream() {
+                try {
+                    this.inputStream = VanillaPackResources.this.getResource(PackType.CLIENT_RESOURCES, resourceLocation);
+                } catch (IOException iOException) {
+                    throw new UncheckedIOException("Could not get client resource from vanilla pack", iOException);
+                }
+
+                return this.inputStream;
+            }
+
+            @Override
+            public boolean hasMetadata() {
+                return false;
+            }
+
+            @Nullable
+            @Override
+            public <T> T getMetadata(MetadataSectionSerializer<T> serializer) {
+                return null;
+            }
+
+            @Override
+            public String getSourceName() {
+                return resourceLocation.toString();
+            }
+        };
     }
 }
 

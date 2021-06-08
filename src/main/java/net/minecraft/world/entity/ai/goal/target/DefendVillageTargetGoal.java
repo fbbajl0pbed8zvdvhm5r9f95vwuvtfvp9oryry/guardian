@@ -13,7 +13,7 @@ import net.minecraft.world.phys.AABB;
 public class DefendVillageTargetGoal extends TargetGoal {
     private final IronGolem golem;
     private LivingEntity potentialTarget;
-    private final TargetingConditions attackTargeting = new TargetingConditions().range(64.0);
+    private final TargetingConditions attackTargeting = TargetingConditions.forCombat().range(64.0);
 
     public DefendVillageTargetGoal(IronGolem ironGolem) {
         super(ironGolem, false, true);
@@ -27,7 +27,7 @@ public class DefendVillageTargetGoal extends TargetGoal {
     @Override
     public boolean canUse() {
         AABB aABB = this.golem.getBoundingBox().inflate(10.0, 8.0, 10.0);
-        List<LivingEntity> list = this.golem.level.getNearbyEntities(Villager.class, this.attackTargeting, this.golem, aABB);
+        List<? extends LivingEntity> list = this.golem.level.getNearbyEntities(Villager.class, this.attackTargeting, this.golem, aABB);
         List<Player> list2 = this.golem.level.getNearbyPlayers(this.attackTargeting, this.golem, aABB);
 
         for (LivingEntity livingEntity : list) {

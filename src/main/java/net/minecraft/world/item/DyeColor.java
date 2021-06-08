@@ -5,8 +5,6 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.material.MaterialColor;
 
@@ -30,29 +28,25 @@ public enum DyeColor implements StringRepresentable {
 
     private static final DyeColor[] BY_ID = Arrays.stream(values()).sorted(Comparator.comparingInt(DyeColor::getId)).toArray(DyeColor[]::new);
     private static final Int2ObjectOpenHashMap<DyeColor> BY_FIREWORK_COLOR = new Int2ObjectOpenHashMap<>(
-        Arrays.stream(values()).collect(Collectors.toMap(fireworkColor -> fireworkColor.fireworkColor, dyeColor -> (DyeColor)dyeColor))
+        Arrays.stream(values()).collect(Collectors.toMap(dyeColor -> dyeColor.fireworkColor, dyeColor -> (DyeColor)dyeColor))
     );
     private final int id;
     private final String name;
     private final MaterialColor color;
-    private final int textureDiffuseColor;
-    private final int textureDiffuseColorBGR;
     private final float[] textureDiffuseColors;
     private final int fireworkColor;
     private final int textColor;
 
-    DyeColor(int id, String name, int textureColor, MaterialColor color, int fireworkColor, int textColor) {
-        this.id = id;
-        this.name = name;
-        this.textureDiffuseColor = textureColor;
-        this.color = color;
-        this.textColor = textColor;
-        int i = (textureColor & 0xFF0000) >> 16;
-        int j = (textureColor & 0xFF00) >> 8;
-        int k = (textureColor & 0xFF) >> 0;
-        this.textureDiffuseColorBGR = k << 16 | j << 8 | i << 0;
-        this.textureDiffuseColors = new float[]{i / 255.0F, j / 255.0F, k / 255.0F};
-        this.fireworkColor = fireworkColor;
+    DyeColor(int i, String string, int j, MaterialColor materialColor, int k, int l) {
+        this.id = i;
+        this.name = string;
+        this.color = materialColor;
+        this.textColor = l;
+        int m = (j & 0xFF0000) >> 16;
+        int n = (j & 0xFF00) >> 8;
+        int o = (j & 0xFF) >> 0;
+        this.textureDiffuseColors = new float[]{m / 255.0F, n / 255.0F, o / 255.0F};
+        this.fireworkColor = k;
     }
 
     public int getId() {
@@ -78,7 +72,6 @@ public enum DyeColor implements StringRepresentable {
         return this.fireworkColor;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getTextColor() {
         return this.textColor;
     }
@@ -102,7 +95,6 @@ public enum DyeColor implements StringRepresentable {
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public static DyeColor byFireworkColor(int fireworkColor) {
         return BY_FIREWORK_COLOR.get(fireworkColor);
     }

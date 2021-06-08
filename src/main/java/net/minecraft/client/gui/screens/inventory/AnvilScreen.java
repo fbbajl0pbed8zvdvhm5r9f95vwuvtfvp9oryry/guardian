@@ -11,6 +11,7 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.game.ServerboundRenameItemPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.Slot;
@@ -21,9 +22,11 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
     private static final ResourceLocation ANVIL_LOCATION = new ResourceLocation("textures/gui/container/anvil.png");
     private static final Component TOO_EXPENSIVE_TEXT = new TranslatableComponent("container.repair.expensive");
     private EditBox name;
+    private final Player player;
 
     public AnvilScreen(AnvilMenu anvilMenu, Inventory playerInventory, Component title) {
         super(anvilMenu, playerInventory, title, ANVIL_LOCATION);
+        this.player = playerInventory.player;
         this.titleLabelX = 60;
     }
 
@@ -43,10 +46,12 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
         this.name.setTextColor(-1);
         this.name.setTextColorUneditable(-1);
         this.name.setBordered(false);
-        this.name.setMaxLength(35);
+        this.name.setMaxLength(50);
         this.name.setResponder(this::onNameChanged);
-        this.children.add(this.name);
+        this.name.setValue("");
+        this.addWidget(this.name);
         this.setInitialFocus(this.name);
+        this.name.setEditable(false);
     }
 
     @Override
@@ -92,14 +97,14 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
         if (i > 0) {
             int j = 8453920;
             Component component;
-            if (i >= 40 && !this.minecraft.player.abilities.instabuild) {
+            if (i >= 40 && !this.minecraft.player.getAbilities().instabuild) {
                 component = TOO_EXPENSIVE_TEXT;
                 j = 16736352;
             } else if (!this.menu.getSlot(2).hasItem()) {
                 component = null;
             } else {
                 component = new TranslatableComponent("container.repair.cost", i);
-                if (!this.menu.getSlot(2).mayPickup(this.inventory.player)) {
+                if (!this.menu.getSlot(2).mayPickup(this.player)) {
                     j = 16736352;
                 }
             }

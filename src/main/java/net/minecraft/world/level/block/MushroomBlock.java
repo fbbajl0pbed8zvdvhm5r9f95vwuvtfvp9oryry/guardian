@@ -1,8 +1,8 @@
 package net.minecraft.world.level.block;
 
 import java.util.Random;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
-import net.minecraft.data.worldgen.Features;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.BlockGetter;
@@ -15,10 +15,13 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class MushroomBlock extends BushBlock implements BonemealableBlock {
+    protected static final float AABB_OFFSET = 3.0F;
     protected static final VoxelShape SHAPE = Block.box(5.0, 0.0, 5.0, 11.0, 6.0, 11.0);
+    private final Supplier<ConfiguredFeature<?, ?>> featureSupplier;
 
-    public MushroomBlock(BlockBehaviour.Properties properties) {
+    public MushroomBlock(BlockBehaviour.Properties properties, Supplier<ConfiguredFeature<?, ?>> supplier) {
         super(properties);
+        this.featureSupplier = supplier;
     }
 
     @Override
@@ -71,19 +74,7 @@ public class MushroomBlock extends BushBlock implements BonemealableBlock {
 
     public boolean growMushroom(ServerLevel level, BlockPos pos, BlockState state, Random random) {
         level.removeBlock(pos, false);
-        ConfiguredFeature<?, ?> configuredFeature;
-        if (this == Blocks.BROWN_MUSHROOM) {
-            configuredFeature = Features.HUGE_BROWN_MUSHROOM;
-        } else {
-            if (this != Blocks.RED_MUSHROOM) {
-                level.setBlock(pos, state, 3);
-                return false;
-            }
-
-            configuredFeature = Features.HUGE_RED_MUSHROOM;
-        }
-
-        if (configuredFeature.place(level, level.getChunkSource().getGenerator(), random, pos)) {
+        if (this.featureSupplier.get().place(level, level.getChunkSource().getGenerator(), random, pos)) {
             return true;
         }
 

@@ -7,16 +7,18 @@ import it.unimi.dsi.fastutil.longs.LongList;
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import it.unimi.dsi.fastutil.objects.Object2LongMaps;
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.IntSupplier;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
+import net.minecraft.util.profiling.metrics.MetricCategory;
+import org.apache.commons.lang3.tuple.Pair;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -35,6 +37,7 @@ public class ActiveProfiler implements ProfileCollector {
     @Nullable
     private ActiveProfiler.PathEntry currentEntry;
     private final boolean warn;
+    private final Set<Pair<String, MetricCategory>> chartedPaths = new ObjectArraySet<>();
 
     public ActiveProfiler(LongSupplier startTimeNano, IntSupplier startTimeTicks, boolean warn) {
         this.startTimeNano = startTimeNano.getAsLong();
@@ -81,7 +84,7 @@ public class ActiveProfiler implements ProfileCollector {
             LOGGER.error("Cannot push '{}' to profiler if profiler tick hasn't started - missing startTick()?", name);
         } else {
             if (!this.path.isEmpty()) {
-                this.path = this.path + '\u001e';
+                this.path = this.path + "\u001e";
             }
 
             this.path = this.path + name;
@@ -94,6 +97,11 @@ public class ActiveProfiler implements ProfileCollector {
     @Override
     public void push(Supplier<String> nameSupplier) {
         this.push(nameSupplier.get());
+    }
+
+    @Override
+    public void markForCharting(MetricCategory category) {
+        this.chartedPaths.add(Pair.of(this.path, category));
     }
 
     /**
@@ -111,8 +119,10 @@ public class ActiveProfiler implements ProfileCollector {
             this.paths.remove(this.paths.size() - 1);
             long n = l - m;
             ActiveProfiler.PathEntry pathEntry = this.getCurrentEntry();
-            pathEntry.duration = pathEntry.duration + n;
-            pathEntry.count = pathEntry.count + 1L;
+            pathEntry.accumulatedDuration += n;
+            pathEntry.count++;
+            pathEntry.maxDuration = Math.max(pathEntry.maxDuration, n);
+            pathEntry.minDuration = Math.min(pathEntry.minDuration, n);
             if (this.warn && n > WARNING_TIME_NANOS) {
                 LOGGER.warn("Something's taking too long! '{}' took aprox {} ms", () -> ProfileResults.demanglePath(this.path), () -> n / 1000000.0);
             }
@@ -128,7 +138,6 @@ public class ActiveProfiler implements ProfileCollector {
         this.push(name);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void popPush(Supplier<String> nameSupplier) {
         this.pop();
@@ -158,17 +167,32 @@ public class ActiveProfiler implements ProfileCollector {
         return new FilledProfileResults(this.entries, this.startTimeNano, this.startTimeTicks, this.getRealTime.getAsLong(), this.getTickTime.getAsInt());
     }
 
-    static class PathEntry implements ProfilerPathEntry {
-        private long duration;
-        private long count;
-        private Object2LongOpenHashMap<String> counters = new Object2LongOpenHashMap<>();
+    @Nullable
+    @Override
+    public ActiveProfiler.PathEntry getEntry(String entryId) {
+        return this.entries.get(entryId);
+    }
 
-        private PathEntry() {
-        }
+    @Override
+    public Set<Pair<String, MetricCategory>> getChartedPaths() {
+        return this.chartedPaths;
+    }
+
+    public static class PathEntry implements ProfilerPathEntry {
+        long maxDuration = Long.MIN_VALUE;
+        long minDuration = Long.MAX_VALUE;
+        long accumulatedDuration;
+        long count;
+        final Object2LongOpenHashMap<String> counters = new Object2LongOpenHashMap<>();
 
         @Override
         public long getDuration() {
-            return this.duration;
+            return this.accumulatedDuration;
+        }
+
+        @Override
+        public long getMaxDuration() {
+            return this.maxDuration;
         }
 
         @Override

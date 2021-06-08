@@ -5,31 +5,36 @@ import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
+import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.BitStorage;
+import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class Heightmap {
-    private static final Predicate<BlockState> NOT_AIR = blockState -> !blockState.isAir();
-    private static final Predicate<BlockState> MATERIAL_MOTION_BLOCKING = blockState -> blockState.getMaterial().blocksMotion();
-    private final BitStorage data = new BitStorage(9, 256);
+    private static final Logger LOGGER = LogManager.getLogger();
+    static final Predicate<BlockState> NOT_AIR = blockState -> !blockState.isAir();
+    static final Predicate<BlockState> MATERIAL_MOTION_BLOCKING = blockState -> blockState.getMaterial().blocksMotion();
+    private final BitStorage data;
     private final Predicate<BlockState> isOpaque;
     private final ChunkAccess chunk;
 
     public Heightmap(ChunkAccess chunk, Heightmap.Types type) {
         this.isOpaque = type.isOpaque();
         this.chunk = chunk;
+        int i = Mth.ceillog2(chunk.getHeight() + 1);
+        this.data = new BitStorage(i, 256);
     }
 
     public static void primeHeightmaps(ChunkAccess chunk, Set<Heightmap.Types> types) {
@@ -45,7 +50,7 @@ public class Heightmap {
                     objectList.add(chunk.getOrCreateHeightmapUnprimed(types2));
                 }
 
-                for (int m = j - 1; m >= 0; m--) {
+                for (int m = j - 1; m >= chunk.getMinBuildHeight(); m--) {
                     mutableBlockPos.set(k, m, l);
                     BlockState blockState = chunk.getBlockState(mutableBlockPos);
                     if (!blockState.is(Blocks.AIR)) {
@@ -82,7 +87,7 @@ public class Heightmap {
         } else if (i - 1 == y) {
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-            for (int j = y - 1; j >= 0; j--) {
+            for (int j = y - 1; j >= this.chunk.getMinBuildHeight(); j--) {
                 mutableBlockPos.set(x, j, z);
                 if (this.isOpaque.test(this.chunk.getBlockState(mutableBlockPos))) {
                     this.setHeight(x, z, j + 1);
@@ -90,7 +95,7 @@ public class Heightmap {
                 }
             }
 
-            this.setHeight(x, z, 0);
+            this.setHeight(x, z, this.chunk.getMinBuildHeight());
             return true;
         }
 
@@ -101,16 +106,26 @@ public class Heightmap {
         return this.getFirstAvailable(getIndex(x, z));
     }
 
+    public int getHighestTaken(int x, int z) {
+        return this.getFirstAvailable(getIndex(x, z)) - 1;
+    }
+
     private int getFirstAvailable(int dataArrayIndex) {
-        return this.data.get(dataArrayIndex);
+        return this.data.get(dataArrayIndex) + this.chunk.getMinBuildHeight();
     }
 
     private void setHeight(int x, int z, int value) {
-        this.data.set(getIndex(x, z), value);
+        this.data.set(getIndex(x, z), value - this.chunk.getMinBuildHeight());
     }
 
-    public void setRawData(long[] ls) {
-        System.arraycopy(ls, 0, this.data.getRaw(), 0, ls.length);
+    public void setRawData(ChunkAccess chunk, Heightmap.Types type, long[] data) {
+        long[] ls = this.data.getRaw();
+        if (ls.length == data.length) {
+            System.arraycopy(data, 0, ls, 0, data.length);
+        } else {
+            LOGGER.warn("Ignoring heightmap data for chunk " + chunk.getPos() + ", size does not match; expected: " + ls.length + ", got: " + data.length);
+            primeHeightmaps(chunk, EnumSet.of(type));
+        }
     }
 
     public long[] getRawData() {
@@ -159,7 +174,6 @@ public class Heightmap {
             return this.usage == Heightmap.Usage.CLIENT;
         }
 
-        @Environment(EnvType.CLIENT)
         public boolean keepAfterWorldgen() {
             return this.usage != Heightmap.Usage.WORLDGEN;
         }

@@ -19,9 +19,9 @@ public class ReloadableSearchTree<T> extends ReloadableIdSearchTree<T> {
     protected SuffixArray<T> tree = new SuffixArray<>();
     private final Function<T, Stream<String>> filler;
 
-    public ReloadableSearchTree(Function<T, Stream<String>> filler, Function<T, Stream<ResourceLocation>> idGetter) {
-        super(idGetter);
-        this.filler = filler;
+    public ReloadableSearchTree(Function<T, Stream<String>> function, Function<T, Stream<ResourceLocation>> function2) {
+        super(function2);
+        this.filler = function;
     }
 
     /**
@@ -40,7 +40,7 @@ public class ReloadableSearchTree<T> extends ReloadableIdSearchTree<T> {
     @Override
     protected void index(T element) {
         super.index(element);
-        this.filler.apply(element).forEach(filler -> this.tree.add(element, filler.toLowerCase(Locale.ROOT)));
+        this.filler.apply(element).forEach(string -> this.tree.add(element, string.toLowerCase(Locale.ROOT)));
     }
 
     /**
@@ -75,10 +75,10 @@ public class ReloadableSearchTree<T> extends ReloadableIdSearchTree<T> {
         private final PeekingIterator<T> secondIterator;
         private final Comparator<T> orderT;
 
-        public MergingUniqueIterator(Iterator<T> iterator, Iterator<T> iterator2, Comparator<T> orderT) {
+        public MergingUniqueIterator(Iterator<T> iterator, Iterator<T> iterator2, Comparator<T> comparator) {
             this.firstIterator = Iterators.peekingIterator(iterator);
             this.secondIterator = Iterators.peekingIterator(iterator2);
-            this.orderT = orderT;
+            this.orderT = comparator;
         }
 
         @Override

@@ -23,10 +23,12 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class ScaffoldingBlock extends Block implements SimpleWaterloggedBlock {
+    private static final int TICK_DELAY = 1;
     private static final VoxelShape STABLE_SHAPE;
     private static final VoxelShape UNSTABLE_SHAPE;
     private static final VoxelShape UNSTABLE_SHAPE_BOTTOM = Block.box(0.0, 0.0, 0.0, 16.0, 2.0, 16.0);
     private static final VoxelShape BELOW_BLOCK = Shapes.block().move(0.0, -1.0, 0.0);
+    public static final int STABILITY_MAX_DISTANCE = 7;
     public static final IntegerProperty DISTANCE = BlockStateProperties.STABILITY_DISTANCE;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final BooleanProperty BOTTOM = BlockStateProperties.BOTTOM;
@@ -57,7 +59,7 @@ public class ScaffoldingBlock extends Block implements SimpleWaterloggedBlock {
 
     @Override
     public boolean canBeReplaced(BlockState state, BlockPlaceContext useContext) {
-        return useContext.getItemInHand().getItem() == this.asItem();
+        return useContext.getItemInHand().is(this.asItem());
     }
 
     @Override
@@ -130,22 +132,22 @@ public class ScaffoldingBlock extends Block implements SimpleWaterloggedBlock {
         return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
-    private boolean isBottom(BlockGetter level, BlockPos pos, int distance) {
-        return distance > 0 && !level.getBlockState(pos.below()).is(this);
+    private boolean isBottom(BlockGetter blockReader, BlockPos pos, int distance) {
+        return distance > 0 && !blockReader.getBlockState(pos.below()).is(this);
     }
 
-    public static int getDistance(BlockGetter level, BlockPos pos) {
+    public static int getDistance(BlockGetter blockReader, BlockPos pos) {
         BlockPos.MutableBlockPos mutableBlockPos = pos.mutable().move(Direction.DOWN);
-        BlockState blockState = level.getBlockState(mutableBlockPos);
+        BlockState blockState = blockReader.getBlockState(mutableBlockPos);
         int i = 7;
         if (blockState.is(Blocks.SCAFFOLDING)) {
             i = blockState.getValue(DISTANCE);
-        } else if (blockState.isFaceSturdy(level, mutableBlockPos, Direction.UP)) {
+        } else if (blockState.isFaceSturdy(blockReader, mutableBlockPos, Direction.UP)) {
             return 0;
         }
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            BlockState blockState2 = level.getBlockState(mutableBlockPos.setWithOffset(pos, direction));
+            BlockState blockState2 = blockReader.getBlockState(mutableBlockPos.setWithOffset(pos, direction));
             if (blockState2.is(Blocks.SCAFFOLDING)) {
                 i = Math.min(i, blockState2.getValue(DISTANCE) + 1);
                 if (i == 1) {

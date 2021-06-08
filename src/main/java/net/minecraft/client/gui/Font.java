@@ -5,7 +5,6 @@ import com.ibm.icu.text.ArabicShaping;
 import com.ibm.icu.text.ArabicShapingException;
 import com.ibm.icu.text.Bidi;
 import com.mojang.blaze3d.font.GlyphInfo;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -36,6 +35,7 @@ import net.minecraft.util.StringDecomposer;
 
 @Environment(EnvType.CLIENT)
 public class Font {
+    private static final float EFFECT_DEPTH = 0.01F;
     private static final Vector3f SHADOW_OFFSET = new Vector3f(0.0F, 0.0F, 0.03F);
     public final int lineHeight = 9;
     public final Random random = new Random();
@@ -47,7 +47,7 @@ public class Font {
         this.splitter = new StringSplitter((i, style) -> this.getFontSet(style.getFont()).getGlyphInfo(i).getAdvance(style.isBold()));
     }
 
-    private FontSet getFontSet(ResourceLocation fontLocation) {
+    FontSet getFontSet(ResourceLocation fontLocation) {
         return this.fonts.apply(fontLocation);
     }
 
@@ -56,32 +56,26 @@ public class Font {
     }
 
     public int drawShadow(PoseStack matrixStack, String text, float x, float y, int color, boolean transparency) {
-        RenderSystem.enableAlphaTest();
         return this.drawInternal(text, x, y, color, matrixStack.last().pose(), true, transparency);
     }
 
     public int draw(PoseStack matrixStack, String text, float x, float y, int color) {
-        RenderSystem.enableAlphaTest();
         return this.drawInternal(text, x, y, color, matrixStack.last().pose(), false, this.isBidirectional());
     }
 
     public int drawShadow(PoseStack matrixStack, FormattedCharSequence text, float x, float y, int color) {
-        RenderSystem.enableAlphaTest();
         return this.drawInternal(text, x, y, color, matrixStack.last().pose(), true);
     }
 
     public int drawShadow(PoseStack matrixStack, Component text, float x, float y, int color) {
-        RenderSystem.enableAlphaTest();
         return this.drawInternal(text.getVisualOrderText(), x, y, color, matrixStack.last().pose(), true);
     }
 
     public int draw(PoseStack poseStack, FormattedCharSequence formattedCharSequence, float f, float g, int i) {
-        RenderSystem.enableAlphaTest();
         return this.drawInternal(formattedCharSequence, f, g, i, poseStack.last().pose(), false);
     }
 
     public int draw(PoseStack matrixStack, Component text, float x, float y, int color) {
-        RenderSystem.enableAlphaTest();
         return this.drawInternal(text.getVisualOrderText(), x, y, color, matrixStack.last().pose(), false);
     }
 
@@ -166,6 +160,38 @@ public class Font {
         int packedLight
     ) {
         return this.drawInternal(processor, x, y, color, dropShadow, matrix, buffer, transparent, colorBackground, packedLight);
+    }
+
+    public void drawInBatch8xOutline(
+        FormattedCharSequence formattedCharSequence, float f, float g, int i, int j, Matrix4f matrix4f, MultiBufferSource multiBufferSource, int k
+    ) {
+        int l = adjustColor(j);
+        Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(multiBufferSource, 0.0F, 0.0F, l, false, matrix4f, Font.DisplayMode.NORMAL, k);
+
+        for (int m = -1; m <= 1; m++) {
+            for (int n = -1; n <= 1; n++) {
+                if (m != 0 || n != 0) {
+                    float[] fs = new float[]{f};
+                    int o = m;
+                    int p = n;
+                    formattedCharSequence.accept((lx, style, mx) -> {
+                        boolean bl = style.isBold();
+                        FontSet fontSet = this.getFontSet(style.getFont());
+                        GlyphInfo glyphInfo = fontSet.getGlyphInfo(mx);
+                        stringRenderOutput.x = fs[0] + o * glyphInfo.getShadowOffset();
+                        stringRenderOutput.y = g + p * glyphInfo.getShadowOffset();
+                        fs[0] += glyphInfo.getAdvance(bl);
+                        return stringRenderOutput.accept(lx, style.withColor(l), mx);
+                    });
+                }
+            }
+        }
+
+        Font.StringRenderOutput stringRenderOutput2 = new Font.StringRenderOutput(
+            multiBufferSource, f, g, adjustColor(i), false, matrix4f, Font.DisplayMode.POLYGON_OFFSET, k
+        );
+        formattedCharSequence.accept(stringRenderOutput2);
+        stringRenderOutput2.finish(0, f);
     }
 
     private static int adjustColor(int color) {
@@ -257,7 +283,7 @@ public class Font {
         return stringRenderOutput.finish(j, f);
     }
 
-    private void renderChar(
+    void renderChar(
         BakedGlyph glyph,
         boolean bold,
         boolean italic,
@@ -337,6 +363,13 @@ public class Font {
     }
 
     @Environment(EnvType.CLIENT)
+    public enum DisplayMode {
+        NORMAL,
+        SEE_THROUGH,
+        POLYGON_OFFSET;
+    }
+
+    @Environment(EnvType.CLIENT)
     class StringRenderOutput implements FormattedCharSink {
         final MultiBufferSource bufferSource;
         private final boolean dropShadow;
@@ -346,10 +379,10 @@ public class Font {
         private final float b;
         private final float a;
         private final Matrix4f pose;
-        private final boolean seeThrough;
+        private final Font.DisplayMode mode;
         private final int packedLightCoords;
-        private float x;
-        private float y;
+        float x;
+        float y;
         @Nullable
         private List<BakedGlyph.Effect> effects;
 
@@ -362,6 +395,12 @@ public class Font {
         }
 
         public StringRenderOutput(MultiBufferSource multiBufferSource, float f, float g, int i, boolean bl, Matrix4f matrix4f, boolean bl2, int j) {
+            this(multiBufferSource, f, g, i, bl, matrix4f, bl2 ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL, j);
+        }
+
+        public StringRenderOutput(
+            MultiBufferSource multiBufferSource, float f, float g, int i, boolean bl, Matrix4f matrix4f, Font.DisplayMode displayMode, int j
+        ) {
             this.bufferSource = multiBufferSource;
             this.x = f;
             this.y = g;
@@ -372,7 +411,7 @@ public class Font {
             this.b = (i & 0xFF) / 255.0F * this.dimFactor;
             this.a = (i >> 24 & 0xFF) / 255.0F;
             this.pose = matrix4f;
-            this.seeThrough = bl2;
+            this.mode = displayMode;
             this.packedLightCoords = j;
         }
 
@@ -401,7 +440,7 @@ public class Font {
             if (!(bakedGlyph instanceof EmptyGlyph)) {
                 float p = bl ? glyphInfo.getBoldOffset() : 0.0F;
                 float q = this.dropShadow ? glyphInfo.getShadowOffset() : 0.0F;
-                VertexConsumer vertexConsumer = this.bufferSource.getBuffer(bakedGlyph.renderType(this.seeThrough));
+                VertexConsumer vertexConsumer = this.bufferSource.getBuffer(bakedGlyph.renderType(this.mode));
                 Font.this.renderChar(bakedGlyph, bl, style.isItalic(), p, this.x + q, this.y + q, this.pose, vertexConsumer, g, h, l, f, this.packedLightCoords);
             }
 
@@ -430,7 +469,7 @@ public class Font {
 
             if (this.effects != null) {
                 BakedGlyph bakedGlyph = Font.this.getFontSet(Style.DEFAULT_FONT).whiteGlyph();
-                VertexConsumer vertexConsumer = this.bufferSource.getBuffer(bakedGlyph.renderType(this.seeThrough));
+                VertexConsumer vertexConsumer = this.bufferSource.getBuffer(bakedGlyph.renderType(this.mode));
 
                 for (BakedGlyph.Effect effect : this.effects) {
                     bakedGlyph.renderEffect(effect, this.pose, vertexConsumer, this.packedLightCoords);

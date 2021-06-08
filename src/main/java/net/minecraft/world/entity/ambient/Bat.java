@@ -28,13 +28,21 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public class Bat extends AmbientCreature {
+    public static final float FLAP_DEGREES_PER_TICK = 74.48451F;
+    public static final int TICKS_PER_FLAP = Mth.ceil(2.4166098F);
     private static final EntityDataAccessor<Byte> DATA_ID_FLAGS = SynchedEntityData.defineId(Bat.class, EntityDataSerializers.BYTE);
-    private static final TargetingConditions BAT_RESTING_TARGETING = new TargetingConditions().range(4.0).allowSameTeam();
+    private static final int FLAG_RESTING = 1;
+    private static final TargetingConditions BAT_RESTING_TARGETING = TargetingConditions.forNonCombat().range(4.0);
     private BlockPos targetPosition;
 
     public Bat(EntityType<? extends Bat> entityType, Level level) {
         super(entityType, level);
         this.setResting(true);
+    }
+
+    @Override
+    public boolean isFlapping() {
+        return !this.isResting() && this.tickCount % TICKS_PER_FLAP == 0;
     }
 
     @Override
@@ -55,7 +63,7 @@ public class Bat extends AmbientCreature {
      * Gets the pitch of living sounds in living entities.
      */
     @Override
-    protected float getVoicePitch() {
+    public float getVoicePitch() {
         return super.getVoicePitch() * 0.95F;
     }
 
@@ -99,9 +107,9 @@ public class Bat extends AmbientCreature {
         return (this.entityData.get(DATA_ID_FLAGS) & 1) != 0;
     }
 
-    public void setResting(boolean isResting) {
+    public void setResting(boolean isHanging) {
         byte b = this.entityData.get(DATA_ID_FLAGS);
-        if (isResting) {
+        if (isHanging) {
             this.entityData.set(DATA_ID_FLAGS, (byte)(b | 1));
         } else {
             this.entityData.set(DATA_ID_FLAGS, (byte)(b & -2));
@@ -147,7 +155,7 @@ public class Bat extends AmbientCreature {
                 }
             }
         } else {
-            if (this.targetPosition != null && (!this.level.isEmptyBlock(this.targetPosition) || this.targetPosition.getY() < 1)) {
+            if (this.targetPosition != null && (!this.level.isEmptyBlock(this.targetPosition) || this.targetPosition.getY() <= this.level.getMinBuildHeight())) {
                 this.targetPosition = null;
             }
 
@@ -166,9 +174,9 @@ public class Bat extends AmbientCreature {
             Vec3 vec32 = vec3.add((Math.signum(d) * 0.5 - vec3.x) * 0.1F, (Math.signum(e) * 0.7F - vec3.y) * 0.1F, (Math.signum(f) * 0.5 - vec3.z) * 0.1F);
             this.setDeltaMovement(vec32);
             float g = (float)(Mth.atan2(vec32.z, vec32.x) * 180.0F / (float)Math.PI) - 90.0F;
-            float h = Mth.wrapDegrees(g - this.yRot);
+            float h = Mth.wrapDegrees(g - this.getYRot());
             this.zza = 0.5F;
-            this.yRot += h;
+            this.setYRot(this.getYRot() + h);
             if (this.random.nextInt(100) == 0 && this.level.getBlockState(blockPos2).isRedstoneConductor(this.level, blockPos2)) {
                 this.setResting(true);
             }
@@ -176,12 +184,12 @@ public class Bat extends AmbientCreature {
     }
 
     @Override
-    protected boolean isMovementNoisy() {
-        return false;
+    protected Entity.MovementEmission getMovementEmission() {
+        return Entity.MovementEmission.EVENTS;
     }
 
     @Override
-    public boolean causeFallDamage(float fallDistance, float damageMultiplier) {
+    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
         return false;
     }
 
@@ -228,7 +236,7 @@ public class Bat extends AmbientCreature {
         compound.putByte("BatFlags", this.entityData.get(DATA_ID_FLAGS));
     }
 
-    public static boolean checkBatSpawnRules(EntityType<Bat> bat, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+    public static boolean checkBatSpawnRules(EntityType<Bat> bat, LevelAccessor level, MobSpawnType reason, BlockPos pos, Random random) {
         if (pos.getY() >= level.getSeaLevel()) {
             return false;
         }
@@ -241,7 +249,7 @@ public class Bat extends AmbientCreature {
             return false;
         }
 
-        return i > random.nextInt(j) ? false : checkMobSpawnRules(bat, level, spawnType, pos, random);
+        return i > random.nextInt(j) ? false : checkMobSpawnRules(bat, level, reason, pos, random);
     }
 
     private static boolean isHalloween() {

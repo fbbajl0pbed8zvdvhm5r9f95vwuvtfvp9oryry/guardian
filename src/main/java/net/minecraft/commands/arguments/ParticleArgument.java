@@ -21,7 +21,7 @@ import net.minecraft.resources.ResourceLocation;
 public class ParticleArgument implements ArgumentType<ParticleOptions> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "particle with options");
     public static final DynamicCommandExceptionType ERROR_UNKNOWN_PARTICLE = new DynamicCommandExceptionType(
-        particle -> new TranslatableComponent("particle.notFound", particle)
+        object -> new TranslatableComponent("particle.notFound", object)
     );
 
     public static ParticleArgument particle() {
@@ -32,8 +32,8 @@ public class ParticleArgument implements ArgumentType<ParticleOptions> {
         return context.getArgument(name, ParticleOptions.class);
     }
 
-    public ParticleOptions parse(StringReader reader) throws CommandSyntaxException {
-        return readParticle(reader);
+    public ParticleOptions parse(StringReader stringReader) throws CommandSyntaxException {
+        return readParticle(stringReader);
     }
 
     @Override
@@ -58,8 +58,8 @@ public class ParticleArgument implements ArgumentType<ParticleOptions> {
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggestResource(Registry.PARTICLE_TYPE.keySet(), builder);
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
+        return SharedSuggestionProvider.suggestResource(Registry.PARTICLE_TYPE.keySet(), suggestionsBuilder);
     }
 }
 

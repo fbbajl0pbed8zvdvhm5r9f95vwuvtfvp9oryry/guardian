@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.FrontAndTop;
 import net.minecraft.core.Registry;
+import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -47,8 +48,9 @@ public class FeaturePoolElement extends StructurePoolElement {
         return compoundTag;
     }
 
-    public BlockPos getSize(StructureManager structureManager, Rotation rotation) {
-        return BlockPos.ZERO;
+    @Override
+    public Vec3i getSize(StructureManager structureManager, Rotation rotation) {
+        return Vec3i.ZERO;
     }
 
     @Override
@@ -66,8 +68,8 @@ public class FeaturePoolElement extends StructurePoolElement {
 
     @Override
     public BoundingBox getBoundingBox(StructureManager templateManager, BlockPos pos, Rotation rotation) {
-        BlockPos blockPos = this.getSize(templateManager, rotation);
-        return new BoundingBox(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + blockPos.getX(), pos.getY() + blockPos.getY(), pos.getZ() + blockPos.getZ());
+        Vec3i vec3i = this.getSize(templateManager, rotation);
+        return new BoundingBox(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + vec3i.getX(), pos.getY() + vec3i.getY(), pos.getZ() + vec3i.getZ());
     }
 
     @Override

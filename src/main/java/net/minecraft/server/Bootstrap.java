@@ -4,11 +4,13 @@ import java.io.PrintStream;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import net.minecraft.SharedConstants;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.selector.options.EntitySelectorOptions;
 import net.minecraft.commands.synchronization.ArgumentTypes;
 import net.minecraft.core.Registry;
+import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.locale.Language;
 import net.minecraft.tags.StaticTags;
@@ -31,7 +33,7 @@ public class Bootstrap {
     /**
      * Whether the blocks, items, etc have already been registered
      */
-    private static boolean isBootstrapped;
+    private static volatile boolean isBootstrapped;
     private static final Logger LOGGER = LogManager.getLogger();
 
     /**
@@ -53,6 +55,7 @@ public class Bootstrap {
             PotionBrewing.bootStrap();
             EntitySelectorOptions.bootStrap();
             DispenseItemBehavior.bootStrap();
+            CauldronInteraction.bootStrap();
             ArgumentTypes.bootStrap();
             StaticTags.bootStrap();
             wrapStreams();
@@ -94,13 +97,27 @@ public class Bootstrap {
         return set;
     }
 
-    public static void validate() {
+    public static void checkBootstrapCalled(Supplier<String> supplier) {
         if (!isBootstrapped) {
-            throw new IllegalArgumentException("Not bootstrapped");
+            throw createBootstrapException(supplier);
         }
+    }
 
+    private static RuntimeException createBootstrapException(Supplier<String> supplier) {
+        try {
+            String string = supplier.get();
+            return new IllegalArgumentException("Not bootstrapped (called from " + string + ")");
+        } catch (Exception exception) {
+            RuntimeException runtimeException = new IllegalArgumentException("Not bootstrapped (failed to resolve location)");
+            runtimeException.addSuppressed(exception);
+            return runtimeException;
+        }
+    }
+
+    public static void validate() {
+        checkBootstrapCalled(() -> "validate");
         if (SharedConstants.IS_RUNNING_IN_IDE) {
-            getMissingTranslations().forEach(string -> LOGGER.error("Missing translations: " + string));
+            getMissingTranslations().forEach(string -> LOGGER.error("Missing translations: {}", string));
             Commands.validate();
         }
 

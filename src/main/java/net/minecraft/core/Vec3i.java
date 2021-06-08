@@ -4,8 +4,6 @@ import com.google.common.base.MoreObjects;
 import com.mojang.serialization.Codec;
 import java.util.stream.IntStream;
 import javax.annotation.concurrent.Immutable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.util.Mth;
 
@@ -38,15 +36,12 @@ public class Vec3i implements Comparable<Vec3i> {
     public boolean equals(Object other) {
         if (this == other) {
             return true;
-        } else if (!(other instanceof Vec3i)) {
+        } else if (!(other instanceof Vec3i vec3i)) {
+            return false;
+        } else if (this.getX() != vec3i.getX()) {
             return false;
         } else {
-            Vec3i vec3i = (Vec3i)other;
-            if (this.getX() != vec3i.getX()) {
-                return false;
-            } else {
-                return this.getY() != vec3i.getY() ? false : this.getZ() == vec3i.getZ();
-            }
+            return this.getY() != vec3i.getY() ? false : this.getZ() == vec3i.getZ();
         }
     }
 
@@ -63,37 +58,55 @@ public class Vec3i implements Comparable<Vec3i> {
         }
     }
 
-    /**
-     * Gets the X coordinate.
-     */
     public int getX() {
         return this.x;
     }
 
-    /**
-     * Gets the Y coordinate.
-     */
     public int getY() {
         return this.y;
     }
 
-    /**
-     * Gets the Z coordinate.
-     */
     public int getZ() {
         return this.z;
     }
 
-    protected void setX(int i) {
-        this.x = i;
+    protected Vec3i setX(int x) {
+        this.x = x;
+        return this;
     }
 
-    protected void setY(int i) {
-        this.y = i;
+    protected Vec3i setY(int y) {
+        this.y = y;
+        return this;
     }
 
-    protected void setZ(int i) {
-        this.z = i;
+    protected Vec3i setZ(int z) {
+        this.z = z;
+        return this;
+    }
+
+    public Vec3i offset(double dx, double dy, double dz) {
+        return dx == 0.0 && dy == 0.0 && dz == 0.0 ? this : new Vec3i(this.getX() + dx, this.getY() + dy, this.getZ() + dz);
+    }
+
+    public Vec3i offset(int dx, int dy, int dz) {
+        return dx == 0 && dy == 0 && dz == 0 ? this : new Vec3i(this.getX() + dx, this.getY() + dy, this.getZ() + dz);
+    }
+
+    public Vec3i offset(Vec3i vector) {
+        return this.offset(vector.getX(), vector.getY(), vector.getZ());
+    }
+
+    public Vec3i subtract(Vec3i vec) {
+        return this.offset(-vec.getX(), -vec.getY(), -vec.getZ());
+    }
+
+    public Vec3i multiply(int scalar) {
+        if (scalar == 1) {
+            return this;
+        } else {
+            return scalar == 0 ? ZERO : new Vec3i(this.getX() * scalar, this.getY() * scalar, this.getZ() * scalar);
+        }
     }
 
     /**
@@ -124,6 +137,42 @@ public class Vec3i implements Comparable<Vec3i> {
         return this.relative(Direction.DOWN, distance);
     }
 
+    public Vec3i north() {
+        return this.north(1);
+    }
+
+    public Vec3i north(int distance) {
+        return this.relative(Direction.NORTH, distance);
+    }
+
+    public Vec3i south() {
+        return this.south(1);
+    }
+
+    public Vec3i south(int distance) {
+        return this.relative(Direction.SOUTH, distance);
+    }
+
+    public Vec3i west() {
+        return this.west(1);
+    }
+
+    public Vec3i west(int distance) {
+        return this.relative(Direction.WEST, distance);
+    }
+
+    public Vec3i east() {
+        return this.east(1);
+    }
+
+    public Vec3i east(int distance) {
+        return this.relative(Direction.EAST, distance);
+    }
+
+    public Vec3i relative(Direction direction) {
+        return this.relative(direction, 1);
+    }
+
     /**
      * Offsets this Vector by the given distance in the specified direction.
      */
@@ -133,6 +182,17 @@ public class Vec3i implements Comparable<Vec3i> {
             : new Vec3i(
                 this.getX() + direction.getStepX() * distance, this.getY() + direction.getStepY() * distance, this.getZ() + direction.getStepZ() * distance
             );
+    }
+
+    public Vec3i relative(Direction.Axis axis, int distance) {
+        if (distance == 0) {
+            return this;
+        }
+
+        int i = axis == Direction.Axis.X ? distance : 0;
+        int j = axis == Direction.Axis.Y ? distance : 0;
+        int k = axis == Direction.Axis.Z ? distance : 0;
+        return new Vec3i(this.getX() + i, this.getY() + j, this.getZ() + k);
     }
 
     /**
@@ -165,6 +225,10 @@ public class Vec3i implements Comparable<Vec3i> {
         return this.distSqr(position.x(), position.y(), position.z(), useCenter);
     }
 
+    public double distSqr(Vec3i vector, boolean useCenter) {
+        return this.distSqr(vector.x, vector.y, vector.z, useCenter);
+    }
+
     public double distSqr(double x, double y, double z, boolean useCenter) {
         double d = useCenter ? 0.5 : 0.0;
         double e = this.getX() + d - x;
@@ -189,9 +253,8 @@ public class Vec3i implements Comparable<Vec3i> {
         return MoreObjects.toStringHelper(this).add("x", this.getX()).add("y", this.getY()).add("z", this.getZ()).toString();
     }
 
-    @Environment(EnvType.CLIENT)
     public String toShortString() {
-        return "" + this.getX() + ", " + this.getY() + ", " + this.getZ();
+        return this.getX() + ", " + this.getY() + ", " + this.getZ();
     }
 }
 

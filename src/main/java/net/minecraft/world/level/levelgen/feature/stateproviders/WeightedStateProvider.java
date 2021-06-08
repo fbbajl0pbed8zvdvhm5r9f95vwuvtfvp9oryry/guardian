@@ -4,22 +4,26 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.ai.behavior.WeightedList;
+import net.minecraft.util.random.SimpleWeightedRandomList;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class WeightedStateProvider extends BlockStateProvider {
-    public static final Codec<WeightedStateProvider> CODEC = WeightedList.codec(BlockState.CODEC)
+    public static final Codec<WeightedStateProvider> CODEC = SimpleWeightedRandomList.wrappedCodec(BlockState.CODEC)
         .comapFlatMap(WeightedStateProvider::create, weightedStateProvider -> weightedStateProvider.weightedList)
         .fieldOf("entries")
         .codec();
-    private final WeightedList<BlockState> weightedList;
+    private final SimpleWeightedRandomList<BlockState> weightedList;
 
-    private static DataResult<WeightedStateProvider> create(WeightedList<BlockState> weightedList) {
+    private static DataResult<WeightedStateProvider> create(SimpleWeightedRandomList<BlockState> weightedList) {
         return weightedList.isEmpty() ? DataResult.error("WeightedStateProvider with no states") : DataResult.success(new WeightedStateProvider(weightedList));
     }
 
-    private WeightedStateProvider(WeightedList<BlockState> weightedList) {
+    public WeightedStateProvider(SimpleWeightedRandomList<BlockState> weightedList) {
         this.weightedList = weightedList;
+    }
+
+    public WeightedStateProvider(SimpleWeightedRandomList.Builder<BlockState> builder) {
+        this(builder.build());
     }
 
     @Override
@@ -27,18 +31,9 @@ public class WeightedStateProvider extends BlockStateProvider {
         return BlockStateProviderType.WEIGHTED_STATE_PROVIDER;
     }
 
-    public WeightedStateProvider() {
-        this(new WeightedList<>());
-    }
-
-    public WeightedStateProvider add(BlockState blockState, int i) {
-        this.weightedList.add(blockState, i);
-        return this;
-    }
-
     @Override
     public BlockState getState(Random random, BlockPos blockPos) {
-        return this.weightedList.getOne(random);
+        return this.weightedList.getRandomValue(random).orElseThrow(IllegalStateException::new);
     }
 }
 

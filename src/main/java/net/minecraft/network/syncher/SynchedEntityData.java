@@ -1,18 +1,17 @@
 package net.minecraft.network.syncher;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import io.netty.handler.codec.DecoderException;
 import io.netty.handler.codec.EncoderException;
-import java.io.IOException;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -31,9 +30,11 @@ import org.apache.logging.log4j.Logger;
  */
 public class SynchedEntityData {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Map<Class<? extends Entity>, Integer> ENTITY_ID_POOL = Maps.newHashMap();
+    private static final Object2IntMap<Class<? extends Entity>> ENTITY_ID_POOL = new Object2IntOpenHashMap<>();
+    private static final int EOF_MARKER = 255;
+    private static final int MAX_ID_VALUE = 254;
     private final Entity entity;
-    private final Map<Integer, SynchedEntityData.DataItem<?>> itemsById = Maps.newHashMap();
+    private final Int2ObjectMap<SynchedEntityData.DataItem<?>> itemsById = new Int2ObjectOpenHashMap<>();
     private final ReadWriteLock lock = new ReentrantReadWriteLock();
     private boolean isEmpty = true;
     private boolean isDirty;
@@ -59,7 +60,7 @@ public class SynchedEntityData {
 
         int i;
         if (ENTITY_ID_POOL.containsKey(clazz)) {
-            i = ENTITY_ID_POOL.get(clazz) + 1;
+            i = ENTITY_ID_POOL.getInt(clazz) + 1;
         } else {
             int j = 0;
             Class<?> class_2 = clazz;
@@ -67,7 +68,7 @@ public class SynchedEntityData {
             while (class_2 != Entity.class) {
                 class_2 = class_2.getSuperclass();
                 if (ENTITY_ID_POOL.containsKey(class_2)) {
-                    j = ENTITY_ID_POOL.get(class_2) + 1;
+                    j = ENTITY_ID_POOL.getInt(class_2) + 1;
                     break;
                 }
             }
@@ -76,7 +77,7 @@ public class SynchedEntityData {
         }
 
         if (i > 254) {
-            throw new IllegalArgumentException("Data value id is too big with " + i + "! (Max is " + 254 + ")");
+            throw new IllegalArgumentException("Data value id is too big with " + i + "! (Max is 254)");
         }
 
         ENTITY_ID_POOL.put(clazz, i);
@@ -89,7 +90,7 @@ public class SynchedEntityData {
     public <T> void define(EntityDataAccessor<T> key, T value) {
         int i = key.getId();
         if (i > 254) {
-            throw new IllegalArgumentException("Data value id is too big with " + i + "! (Max is " + 254 + ")");
+            throw new IllegalArgumentException("Data value id is too big with " + i + "! (Max is 254)");
         }
 
         if (this.itemsById.containsKey(i)) {
@@ -159,12 +160,10 @@ public class SynchedEntityData {
     /**
      * Encode the given data entries into the buffer.
      */
-    public static void pack(List<SynchedEntityData.DataItem<?>> entries, FriendlyByteBuf buffer) throws IOException {
+    public static void pack(@Nullable List<SynchedEntityData.DataItem<?>> entries, FriendlyByteBuf buffer) {
         if (entries != null) {
-            int i = 0;
-
-            for (int j = entries.size(); i < j; i++) {
-                writeDataItem(buffer, entries.get(i));
+            for (SynchedEntityData.DataItem<?> dataItem : entries) {
+                writeDataItem(buffer, dataItem);
             }
         }
 
@@ -218,7 +217,7 @@ public class SynchedEntityData {
         return list;
     }
 
-    private static <T> void writeDataItem(FriendlyByteBuf buffer, SynchedEntityData.DataItem<T> entry) throws IOException {
+    private static <T> void writeDataItem(FriendlyByteBuf buffer, SynchedEntityData.DataItem<T> entry) {
         EntityDataAccessor<T> entityDataAccessor = entry.getAccessor();
         int i = EntityDataSerializers.getSerializedId(entityDataAccessor.getSerializer());
         if (i < 0) {
@@ -234,7 +233,7 @@ public class SynchedEntityData {
      * Decode the data written by {@link #pack}.
      */
     @Nullable
-    public static List<SynchedEntityData.DataItem<?>> unpack(FriendlyByteBuf buffer) throws IOException {
+    public static List<SynchedEntityData.DataItem<?>> unpack(FriendlyByteBuf buffer) {
         List<SynchedEntityData.DataItem<?>> list = null;
 
         int i;
@@ -262,23 +261,24 @@ public class SynchedEntityData {
     /**
      * Updates the data using the given entries. Used on the client when the update packet is received.
      */
-    @Environment(EnvType.CLIENT)
     public void assignValues(List<SynchedEntityData.DataItem<?>> entries) {
         this.lock.writeLock().lock();
 
-        for (SynchedEntityData.DataItem<?> dataItem : entries) {
-            SynchedEntityData.DataItem<?> dataItem2 = this.itemsById.get(dataItem.getAccessor().getId());
-            if (dataItem2 != null) {
-                this.assignValue(dataItem2, dataItem);
-                this.entity.onSyncedDataUpdated(dataItem.getAccessor());
+        try {
+            for (SynchedEntityData.DataItem<?> dataItem : entries) {
+                SynchedEntityData.DataItem<?> dataItem2 = this.itemsById.get(dataItem.getAccessor().getId());
+                if (dataItem2 != null) {
+                    this.assignValue(dataItem2, dataItem);
+                    this.entity.onSyncedDataUpdated(dataItem.getAccessor());
+                }
             }
+        } finally {
+            this.lock.writeLock().unlock();
         }
 
-        this.lock.writeLock().unlock();
         this.isDirty = true;
     }
 
-    @Environment(EnvType.CLIENT)
     private <T> void assignValue(SynchedEntityData.DataItem<T> target, SynchedEntityData.DataItem<?> source) {
         if (!Objects.equals(source.accessor.getSerializer(), target.accessor.getSerializer())) {
             throw new IllegalStateException(
@@ -316,8 +316,8 @@ public class SynchedEntityData {
     }
 
     public static class DataItem<T> {
-        private final EntityDataAccessor<T> accessor;
-        private T value;
+        final EntityDataAccessor<T> accessor;
+        T value;
         private boolean dirty;
 
         public DataItem(EntityDataAccessor<T> accessor, T value) {

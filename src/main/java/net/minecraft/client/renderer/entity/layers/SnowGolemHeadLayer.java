@@ -7,12 +7,17 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.SnowGolemModel;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.entity.animal.SnowGolem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
 public class SnowGolemHeadLayer extends RenderLayer<SnowGolem, SnowGolemModel<SnowGolem>> {
@@ -32,28 +37,53 @@ public class SnowGolemHeadLayer extends RenderLayer<SnowGolem, SnowGolemModel<Sn
         float netHeadYaw,
         float headPitch
     ) {
-        if (!livingEntity.isInvisible() && livingEntity.hasPumpkin()) {
-            matrixStack.pushPose();
-            this.getParentModel().getHead().translateAndRotate(matrixStack);
-            float f = 0.625F;
-            matrixStack.translate(0.0, -0.34375, 0.0);
-            matrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F));
-            matrixStack.scale(0.625F, -0.625F, -0.625F);
-            ItemStack itemStack = new ItemStack(Blocks.CARVED_PUMPKIN);
-            Minecraft.getInstance()
-                .getItemRenderer()
-                .renderStatic(
-                    livingEntity,
-                    itemStack,
-                    ItemTransforms.TransformType.HEAD,
-                    false,
-                    matrixStack,
-                    buffer,
-                    livingEntity.level,
-                    packedLight,
-                    LivingEntityRenderer.getOverlayCoords(livingEntity, 0.0F)
-                );
-            matrixStack.popPose();
+        if (livingEntity.hasPumpkin()) {
+            Minecraft minecraft = Minecraft.getInstance();
+            boolean bl = minecraft.shouldEntityAppearGlowing(livingEntity) && livingEntity.isInvisible();
+            if (!livingEntity.isInvisible() || bl) {
+                matrixStack.pushPose();
+                this.getParentModel().getHead().translateAndRotate(matrixStack);
+                float f = 0.625F;
+                matrixStack.translate(0.0, -0.34375, 0.0);
+                matrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F));
+                matrixStack.scale(0.625F, -0.625F, -0.625F);
+                ItemStack itemStack = new ItemStack(Blocks.CARVED_PUMPKIN);
+                if (bl) {
+                    BlockState blockState = Blocks.CARVED_PUMPKIN.defaultBlockState();
+                    BlockRenderDispatcher blockRenderDispatcher = minecraft.getBlockRenderer();
+                    BakedModel bakedModel = blockRenderDispatcher.getBlockModel(blockState);
+                    int i = LivingEntityRenderer.getOverlayCoords(livingEntity, 0.0F);
+                    matrixStack.translate(-0.5, -0.5, -0.5);
+                    blockRenderDispatcher.getModelRenderer()
+                        .renderModel(
+                            matrixStack.last(),
+                            buffer.getBuffer(RenderType.outline(TextureAtlas.LOCATION_BLOCKS)),
+                            blockState,
+                            bakedModel,
+                            0.0F,
+                            0.0F,
+                            0.0F,
+                            packedLight,
+                            i
+                        );
+                } else {
+                    minecraft.getItemRenderer()
+                        .renderStatic(
+                            livingEntity,
+                            itemStack,
+                            ItemTransforms.TransformType.HEAD,
+                            false,
+                            matrixStack,
+                            buffer,
+                            livingEntity.level,
+                            packedLight,
+                            LivingEntityRenderer.getOverlayCoords(livingEntity, 0.0F),
+                            livingEntity.getId()
+                        );
+                }
+
+                matrixStack.popPose();
+            }
         }
     }
 }

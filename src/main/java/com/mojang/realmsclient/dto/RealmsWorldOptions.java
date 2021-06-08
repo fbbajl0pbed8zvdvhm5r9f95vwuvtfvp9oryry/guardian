@@ -3,49 +3,51 @@ package com.mojang.realmsclient.dto;
 import com.google.gson.JsonObject;
 import com.mojang.realmsclient.util.JsonUtils;
 import java.util.Objects;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resources.language.I18n;
 
 @Environment(EnvType.CLIENT)
 public class RealmsWorldOptions extends ValueObject {
-    public Boolean pvp;
-    public Boolean spawnAnimals;
-    public Boolean spawnMonsters;
-    public Boolean spawnNPCs;
-    public Integer spawnProtection;
-    public Boolean commandBlocks;
-    public Boolean forceGameMode;
-    public Integer difficulty;
-    public Integer gameMode;
-    public String slotName;
+    public final boolean pvp;
+    public final boolean spawnAnimals;
+    public final boolean spawnMonsters;
+    public final boolean spawnNPCs;
+    public final int spawnProtection;
+    public final boolean commandBlocks;
+    public final boolean forceGameMode;
+    public final int difficulty;
+    public final int gameMode;
+    @Nullable
+    private final String slotName;
     public long templateId;
+    @Nullable
     public String templateImage;
-    public boolean adventureMap;
     public boolean empty;
+    private static final boolean DEFAULT_FORCE_GAME_MODE = false;
+    private static final boolean DEFAULT_PVP = true;
+    private static final boolean DEFAULT_SPAWN_ANIMALS = true;
+    private static final boolean DEFAULT_SPAWN_MONSTERS = true;
+    private static final boolean DEFAULT_SPAWN_NPCS = true;
+    private static final int DEFAULT_SPAWN_PROTECTION = 0;
+    private static final boolean DEFAULT_COMMAND_BLOCKS = false;
+    private static final int DEFAULT_DIFFICULTY = 2;
+    private static final int DEFAULT_GAME_MODE = 0;
+    private static final String DEFAULT_SLOT_NAME = "";
+    private static final long DEFAULT_TEMPLATE_ID = -1L;
     private static final String DEFAULT_TEMPLATE_IMAGE = null;
 
-    public RealmsWorldOptions(
-        Boolean boolean_,
-        Boolean boolean_2,
-        Boolean boolean_3,
-        Boolean boolean_4,
-        Integer integer,
-        Boolean boolean_5,
-        Integer integer2,
-        Integer integer3,
-        Boolean boolean_6,
-        String string
-    ) {
-        this.pvp = boolean_;
-        this.spawnAnimals = boolean_2;
-        this.spawnMonsters = boolean_3;
-        this.spawnNPCs = boolean_4;
-        this.spawnProtection = integer;
-        this.commandBlocks = boolean_5;
-        this.difficulty = integer2;
-        this.gameMode = integer3;
-        this.forceGameMode = boolean_6;
+    public RealmsWorldOptions(boolean bl, boolean bl2, boolean bl3, boolean bl4, int i, boolean bl5, int j, int k, boolean bl6, @Nullable String string) {
+        this.pvp = bl;
+        this.spawnAnimals = bl2;
+        this.spawnMonsters = bl3;
+        this.spawnNPCs = bl4;
+        this.spawnProtection = i;
+        this.commandBlocks = bl5;
+        this.difficulty = j;
+        this.gameMode = k;
+        this.forceGameMode = bl6;
         this.slotName = string;
     }
 
@@ -78,7 +80,6 @@ public class RealmsWorldOptions extends ValueObject {
         );
         realmsWorldOptions.templateId = JsonUtils.getLongOr("worldTemplateId", jsonObject, -1L);
         realmsWorldOptions.templateImage = JsonUtils.getStringOr("worldTemplateImage", jsonObject, DEFAULT_TEMPLATE_IMAGE);
-        realmsWorldOptions.adventureMap = JsonUtils.getBooleanOr("adventureMap", jsonObject, false);
         return realmsWorldOptions;
     }
 

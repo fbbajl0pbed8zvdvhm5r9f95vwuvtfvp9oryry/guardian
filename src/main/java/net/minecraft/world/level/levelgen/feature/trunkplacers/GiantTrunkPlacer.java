@@ -5,12 +5,12 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Random;
-import java.util.Set;
+import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.LevelSimulatedRW;
+import net.minecraft.world.level.LevelSimulatedReader;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class GiantTrunkPlacer extends TrunkPlacer {
     public static final Codec<GiantTrunkPlacer> CODEC = RecordCodecBuilder.create(instance -> trunkPlacerParts(instance).apply(instance, GiantTrunkPlacer::new));
@@ -26,47 +26,40 @@ public class GiantTrunkPlacer extends TrunkPlacer {
 
     @Override
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        LevelSimulatedRW levelSimulatedRW,
-        Random random,
-        int i,
-        BlockPos blockPos,
-        Set<BlockPos> set,
-        BoundingBox boundingBox,
-        TreeConfiguration treeConfiguration
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, Random random, int freeTreeHeight, BlockPos pos, TreeConfiguration config
     ) {
-        BlockPos blockPos2 = blockPos.below();
-        setDirtAt(levelSimulatedRW, blockPos2);
-        setDirtAt(levelSimulatedRW, blockPos2.east());
-        setDirtAt(levelSimulatedRW, blockPos2.south());
-        setDirtAt(levelSimulatedRW, blockPos2.south().east());
+        BlockPos blockPos = pos.below();
+        setDirtAt(level, biConsumer, random, blockPos, config);
+        setDirtAt(level, biConsumer, random, blockPos.east(), config);
+        setDirtAt(level, biConsumer, random, blockPos.south(), config);
+        setDirtAt(level, biConsumer, random, blockPos.south().east(), config);
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-        for (int j = 0; j < i; j++) {
-            placeLogIfFreeWithOffset(levelSimulatedRW, random, mutableBlockPos, set, boundingBox, treeConfiguration, blockPos, 0, j, 0);
-            if (j < i - 1) {
-                placeLogIfFreeWithOffset(levelSimulatedRW, random, mutableBlockPos, set, boundingBox, treeConfiguration, blockPos, 1, j, 0);
-                placeLogIfFreeWithOffset(levelSimulatedRW, random, mutableBlockPos, set, boundingBox, treeConfiguration, blockPos, 1, j, 1);
-                placeLogIfFreeWithOffset(levelSimulatedRW, random, mutableBlockPos, set, boundingBox, treeConfiguration, blockPos, 0, j, 1);
+        for (int i = 0; i < freeTreeHeight; i++) {
+            placeLogIfFreeWithOffset(level, biConsumer, random, mutableBlockPos, config, pos, 0, i, 0);
+            if (i < freeTreeHeight - 1) {
+                placeLogIfFreeWithOffset(level, biConsumer, random, mutableBlockPos, config, pos, 1, i, 0);
+                placeLogIfFreeWithOffset(level, biConsumer, random, mutableBlockPos, config, pos, 1, i, 1);
+                placeLogIfFreeWithOffset(level, biConsumer, random, mutableBlockPos, config, pos, 0, i, 1);
             }
         }
 
-        return ImmutableList.of(new FoliagePlacer.FoliageAttachment(blockPos.above(i), 0, true));
+        return ImmutableList.of(new FoliagePlacer.FoliageAttachment(pos.above(freeTreeHeight), 0, true));
     }
 
     private static void placeLogIfFreeWithOffset(
-        LevelSimulatedRW levelSimulatedRW,
+        LevelSimulatedReader level,
+        BiConsumer<BlockPos, BlockState> biConsumer,
         Random random,
-        BlockPos.MutableBlockPos mutableBlockPos,
-        Set<BlockPos> set,
-        BoundingBox boundingBox,
-        TreeConfiguration treeConfiguration,
-        BlockPos blockPos,
-        int i,
-        int j,
-        int k
+        BlockPos.MutableBlockPos pos,
+        TreeConfiguration config,
+        BlockPos offsetPos,
+        int offsetX,
+        int offsetY,
+        int offsetZ
     ) {
-        mutableBlockPos.setWithOffset(blockPos, i, j, k);
-        placeLogIfFree(levelSimulatedRW, random, mutableBlockPos, set, boundingBox, treeConfiguration);
+        pos.setWithOffset(offsetPos, offsetX, offsetY, offsetZ);
+        placeLogIfFree(level, biConsumer, random, pos, config);
     }
 }
 

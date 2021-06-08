@@ -7,7 +7,7 @@ import net.minecraft.core.particles.SimpleParticleType;
 
 @Environment(EnvType.CLIENT)
 public class ReversePortalParticle extends PortalParticle {
-    private ReversePortalParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i) {
+    ReversePortalParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i) {
         super(clientLevel, d, e, f, g, h, i);
         this.quadSize = (float)(this.quadSize * 1.5);
         this.lifetime = (int)(Math.random() * 2.0) + 60;
@@ -38,8 +38,8 @@ public class ReversePortalParticle extends PortalParticle {
     public static class ReversePortalProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public ReversePortalProvider(SpriteSet sprites) {
-            this.sprite = sprites;
+        public ReversePortalProvider(SpriteSet spriteSet) {
+            this.sprite = spriteSet;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {

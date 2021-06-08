@@ -4,8 +4,6 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -29,7 +27,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
@@ -41,6 +39,7 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.Saddleable;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -56,7 +55,6 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.DismountHelper;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -66,16 +64,19 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public abstract class AbstractHorse extends Animal implements ContainerListener, PlayerRideableJumping, Saddleable {
-    private static final Predicate<LivingEntity> PARENT_HORSE_SELECTOR = entity -> entity instanceof AbstractHorse && ((AbstractHorse)entity).isBred();
-    private static final TargetingConditions MOMMY_TARGETING = new TargetingConditions()
+    public static final int EQUIPMENT_SLOT_OFFSET = 400;
+    public static final int CHEST_SLOT_OFFSET = 499;
+    public static final int INVENTORY_SLOT_OFFSET = 500;
+    private static final Predicate<LivingEntity> PARENT_HORSE_SELECTOR = livingEntity -> livingEntity instanceof AbstractHorse
+        && ((AbstractHorse)livingEntity).isBred();
+    private static final TargetingConditions MOMMY_TARGETING = TargetingConditions.forNonCombat()
         .range(16.0)
-        .allowInvulnerable()
-        .allowSameTeam()
-        .allowUnseeable()
+        .ignoreLineOfSight()
         .selector(PARENT_HORSE_SELECTOR);
     private static final Ingredient FOOD_ITEMS = Ingredient.of(
         Items.WHEAT, Items.SUGAR, Blocks.HAY_BLOCK.asItem(), Items.APPLE, Items.GOLDEN_CARROT, Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE
@@ -84,6 +85,15 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     private static final EntityDataAccessor<Optional<UUID>> DATA_ID_OWNER_UUID = SynchedEntityData.defineId(
         AbstractHorse.class, EntityDataSerializers.OPTIONAL_UUID
     );
+    private static final int FLAG_TAME = 2;
+    private static final int FLAG_SADDLE = 4;
+    private static final int FLAG_BRED = 8;
+    private static final int FLAG_EATING = 16;
+    private static final int FLAG_STANDING = 32;
+    private static final int FLAG_OPEN_MOUTH = 64;
+    public static final int INV_SLOT_SADDLE = 0;
+    public static final int INV_SLOT_ARMOR = 1;
+    public static final int INV_BASE_COUNT = 2;
     private int eatingCounter;
     private int mouthCounter;
     private int standCounter;
@@ -138,16 +148,16 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         this.entityData.define(DATA_ID_OWNER_UUID, Optional.empty());
     }
 
-    protected boolean getFlag(int flagId) {
-        return (this.entityData.get(DATA_ID_FLAGS) & flagId) != 0;
+    protected boolean getFlag(int i) {
+        return (this.entityData.get(DATA_ID_FLAGS) & i) != 0;
     }
 
-    protected void setFlag(int flagId, boolean value) {
+    protected void setFlag(int i, boolean bl) {
         byte b = this.entityData.get(DATA_ID_FLAGS);
-        if (value) {
-            this.entityData.set(DATA_ID_FLAGS, (byte)(b | flagId));
+        if (bl) {
+            this.entityData.set(DATA_ID_FLAGS, (byte)(b | i));
         } else {
-            this.entityData.set(DATA_ID_FLAGS, (byte)(b & ~flagId));
+            this.entityData.set(DATA_ID_FLAGS, (byte)(b & ~i));
         }
     }
 
@@ -160,8 +170,8 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         return this.entityData.get(DATA_ID_OWNER_UUID).orElse(null);
     }
 
-    public void setOwnerUUID(@Nullable UUID uuid) {
-        this.entityData.set(DATA_ID_OWNER_UUID, Optional.ofNullable(uuid));
+    public void setOwnerUUID(@Nullable UUID uniqueId) {
+        this.entityData.set(DATA_ID_OWNER_UUID, Optional.ofNullable(uniqueId));
     }
 
     public boolean isJumping() {
@@ -205,10 +215,10 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     @Override
-    public void equipSaddle(@Nullable SoundSource source) {
+    public void equipSaddle(@Nullable SoundSource soundSource) {
         this.inventory.setItem(0, new ItemStack(Items.SADDLE));
-        if (source != null) {
-            this.level.playSound(null, this, SoundEvents.HORSE_SADDLE, source, 0.5F, 1.0F);
+        if (soundSource != null) {
+            this.level.playSound(null, this, SoundEvents.HORSE_SADDLE, soundSource, 0.5F, 1.0F);
         }
     }
 
@@ -225,10 +235,10 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         this.temper = temper;
     }
 
-    public int modifyTemper(int addedTemper) {
-        int i = Mth.clamp(this.getTemper() + addedTemper, 0, this.getMaxTemper());
-        this.setTemper(i);
-        return i;
+    public int modifyTemper(int i) {
+        int j = Mth.clamp(this.getTemper() + i, 0, this.getMaxTemper());
+        this.setTemper(j);
+        return j;
     }
 
     /**
@@ -260,20 +270,20 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     @Override
-    public boolean causeFallDamage(float fallDistance, float damageMultiplier) {
-        if (fallDistance > 1.0F) {
+    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
+        if (f > 1.0F) {
             this.playSound(SoundEvents.HORSE_LAND, 0.4F, 1.0F);
         }
 
-        int i = this.calculateFallDamage(fallDistance, damageMultiplier);
+        int i = this.calculateFallDamage(f, g);
         if (i <= 0) {
             return false;
         }
 
-        this.hurt(DamageSource.FALL, i);
+        this.hurt(damageSource, i);
         if (this.isVehicle()) {
             for (Entity entity : this.getIndirectPassengers()) {
-                entity.hurt(DamageSource.FALL, i);
+                entity.hurt(damageSource, i);
             }
         }
 
@@ -428,16 +438,16 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         return 400;
     }
 
-    public void openInventory(Player player) {
-        if (!this.level.isClientSide && (!this.isVehicle() || this.hasPassenger(player)) && this.isTamed()) {
-            player.openHorseInventory(this, this.inventory);
+    public void openInventory(Player playerEntity) {
+        if (!this.level.isClientSide && (!this.isVehicle() || this.hasPassenger(playerEntity)) && this.isTamed()) {
+            playerEntity.openHorseInventory(this, this.inventory);
         }
     }
 
-    public InteractionResult fedFood(Player player, ItemStack stack) {
-        boolean bl = this.handleEating(player, stack);
-        if (!player.abilities.instabuild) {
-            stack.shrink(1);
+    public InteractionResult fedFood(Player player, ItemStack itemStack) {
+        boolean bl = this.handleEating(player, itemStack);
+        if (!player.getAbilities().instabuild) {
+            itemStack.shrink(1);
         }
 
         if (this.level.isClientSide) {
@@ -452,23 +462,22 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         float f = 0.0F;
         int i = 0;
         int j = 0;
-        Item item = stack.getItem();
-        if (item == Items.WHEAT) {
+        if (stack.is(Items.WHEAT)) {
             f = 2.0F;
             i = 20;
             j = 3;
-        } else if (item == Items.SUGAR) {
+        } else if (stack.is(Items.SUGAR)) {
             f = 1.0F;
             i = 30;
             j = 3;
-        } else if (item == Blocks.HAY_BLOCK.asItem()) {
+        } else if (stack.is(Blocks.HAY_BLOCK.asItem())) {
             f = 20.0F;
             i = 180;
-        } else if (item == Items.APPLE) {
+        } else if (stack.is(Items.APPLE)) {
             f = 3.0F;
             i = 60;
             j = 3;
-        } else if (item == Items.GOLDEN_CARROT) {
+        } else if (stack.is(Items.GOLDEN_CARROT)) {
             f = 4.0F;
             i = 60;
             j = 5;
@@ -476,7 +485,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
                 bl = true;
                 this.setInLove(player);
             }
-        } else if (item == Items.GOLDEN_APPLE || item == Items.ENCHANTED_GOLDEN_APPLE) {
+        } else if (stack.is(Items.GOLDEN_APPLE) || stack.is(Items.ENCHANTED_GOLDEN_APPLE)) {
             f = 10.0F;
             i = 240;
             j = 10;
@@ -509,6 +518,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
 
         if (bl) {
             this.eating();
+            this.gameEvent(GameEvent.EAT, this.eyeBlockPosition());
         }
 
         return bl;
@@ -518,8 +528,8 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         this.setEating(false);
         this.setStanding(false);
         if (!this.level.isClientSide) {
-            player.yRot = this.yRot;
-            player.xRot = this.xRot;
+            player.setYRot(this.getYRot());
+            player.setXRot(this.getXRot());
             player.startRiding(this);
         }
     }
@@ -558,7 +568,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -681,16 +691,16 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         }
     }
 
-    public void setEating(boolean eating) {
-        this.setFlag(16, eating);
+    public void setEating(boolean bl) {
+        this.setFlag(16, bl);
     }
 
-    public void setStanding(boolean standing) {
-        if (standing) {
+    public void setStanding(boolean rearing) {
+        if (rearing) {
             this.setEating(false);
         }
 
-        this.setFlag(32, standing);
+        this.setFlag(32, rearing);
     }
 
     private void stand() {
@@ -726,11 +736,11 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         if (this.isAlive()) {
             if (this.isVehicle() && this.canBeControlledByRider() && this.isSaddled()) {
                 LivingEntity livingEntity = (LivingEntity)this.getControllingPassenger();
-                this.yRot = livingEntity.yRot;
-                this.yRotO = this.yRot;
-                this.xRot = livingEntity.xRot * 0.5F;
-                this.setRot(this.yRot, this.xRot);
-                this.yBodyRot = this.yRot;
+                this.setYRot(livingEntity.getYRot());
+                this.yRotO = this.getYRot();
+                this.setXRot(livingEntity.getXRot() * 0.5F);
+                this.setRot(this.getYRot(), this.getXRot());
+                this.yBodyRot = this.getYRot();
                 this.yHeadRot = this.yBodyRot;
                 float f = livingEntity.xxa * 0.5F;
                 float g = livingEntity.zza;
@@ -758,8 +768,8 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
                     this.setIsJumping(true);
                     this.hasImpulse = true;
                     if (g > 0.0F) {
-                        float i = Mth.sin(this.yRot * (float) (Math.PI / 180.0));
-                        float j = Mth.cos(this.yRot * (float) (Math.PI / 180.0));
+                        float i = Mth.sin(this.getYRot() * (float) (Math.PI / 180.0));
+                        float j = Mth.cos(this.getYRot() * (float) (Math.PI / 180.0));
                         this.setDeltaMovement(this.getDeltaMovement().add(-0.4F * i * this.playerJumpPendingScale, 0.0, 0.4F * j * this.playerJumpPendingScale));
                     }
 
@@ -780,6 +790,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
                 }
 
                 this.calculateEntityAnimation(this, false);
+                this.tryCheckInsideBlocks();
             } else {
                 this.flyingSpeed = 0.02F;
                 super.travel(travelVector);
@@ -831,7 +842,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
 
         if (compound.contains("SaddleItem", 10)) {
             ItemStack itemStack = ItemStack.of(compound.getCompound("SaddleItem"));
-            if (itemStack.getItem() == Items.SADDLE) {
+            if (itemStack.is(Items.SADDLE)) {
                 this.inventory.setItem(0, itemStack);
             }
         }
@@ -856,19 +867,21 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
 
     @Nullable
     @Override
-    public AgableMob getBreedOffspring(ServerLevel serverLevel, AgableMob mate) {
+    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         return null;
     }
 
-    protected void setOffspringAttributes(AgableMob mate, AbstractHorse offspring) {
-        double d = this.getAttributeBaseValue(Attributes.MAX_HEALTH) + mate.getAttributeBaseValue(Attributes.MAX_HEALTH) + this.generateRandomMaxHealth();
-        offspring.getAttribute(Attributes.MAX_HEALTH).setBaseValue(d / 3.0);
+    protected void setOffspringAttributes(AgeableMob ageableMob, AbstractHorse abstractHorse) {
+        double d = this.getAttributeBaseValue(Attributes.MAX_HEALTH) + ageableMob.getAttributeBaseValue(Attributes.MAX_HEALTH) + this.generateRandomMaxHealth();
+        abstractHorse.getAttribute(Attributes.MAX_HEALTH).setBaseValue(d / 3.0);
         double e = this.getAttributeBaseValue(Attributes.JUMP_STRENGTH)
-            + mate.getAttributeBaseValue(Attributes.JUMP_STRENGTH)
+            + ageableMob.getAttributeBaseValue(Attributes.JUMP_STRENGTH)
             + this.generateRandomJumpStrength();
-        offspring.getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(e / 3.0);
-        double f = this.getAttributeBaseValue(Attributes.MOVEMENT_SPEED) + mate.getAttributeBaseValue(Attributes.MOVEMENT_SPEED) + this.generateRandomSpeed();
-        offspring.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(f / 3.0);
+        abstractHorse.getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(e / 3.0);
+        double f = this.getAttributeBaseValue(Attributes.MOVEMENT_SPEED)
+            + ageableMob.getAttributeBaseValue(Attributes.MOVEMENT_SPEED)
+            + this.generateRandomSpeed();
+        abstractHorse.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(f / 3.0);
     }
 
     /**
@@ -879,22 +892,18 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         return this.getControllingPassenger() instanceof LivingEntity;
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getEatAnim(float partialTick) {
-        return Mth.lerp(partialTick, this.eatAnimO, this.eatAnim);
+    public float getEatAnim(float f) {
+        return Mth.lerp(f, this.eatAnimO, this.eatAnim);
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getStandAnim(float partialTick) {
-        return Mth.lerp(partialTick, this.standAnimO, this.standAnim);
+    public float getStandAnim(float f) {
+        return Mth.lerp(f, this.standAnimO, this.standAnim);
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getMouthAnim(float partialTick) {
-        return Mth.lerp(partialTick, this.mouthAnimO, this.mouthAnim);
+    public float getMouthAnim(float f) {
+        return Mth.lerp(f, this.mouthAnimO, this.mouthAnim);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void onPlayerJump(int jumpPower) {
         if (this.isSaddled()) {
@@ -929,11 +938,38 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     public void handleStopJump() {
     }
 
+    /**
+     * Spawns particles for the horse entity. par1 tells whether to spawn hearts. If it is false, it spawns smoke."
+     */
+    protected void spawnTamingParticles(boolean bl) {
+        ParticleOptions particleOptions = bl ? ParticleTypes.HEART : ParticleTypes.SMOKE;
+
+        for (int i = 0; i < 7; i++) {
+            double d = this.random.nextGaussian() * 0.02;
+            double e = this.random.nextGaussian() * 0.02;
+            double f = this.random.nextGaussian() * 0.02;
+            this.level.addParticle(particleOptions, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), d, e, f);
+        }
+    }
+
+    /**
+     * Handler for {@link World#setEntityState}
+     */
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id == 7) {
+            this.spawnTamingParticles(true);
+        } else if (id == 6) {
+            this.spawnTamingParticles(false);
+        } else {
+            super.handleEntityEvent(id);
+        }
+    }
+
     @Override
     public void positionRider(Entity passenger) {
         super.positionRider(passenger);
-        if (passenger instanceof Mob) {
-            Mob mob = (Mob)passenger;
+        if (passenger instanceof Mob mob) {
             this.yBodyRot = mob.yBodyRot;
         }
 
@@ -946,36 +982,6 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
             if (passenger instanceof LivingEntity) {
                 ((LivingEntity)passenger).yBodyRot = this.yBodyRot;
             }
-        }
-    }
-
-    /**
-     * Spawns particles for the horse entity. par1 tells whether to spawn hearts. If it is false, it spawns smoke."
-     */
-    @Environment(EnvType.CLIENT)
-    protected void spawnTamingParticles(boolean tamed) {
-        ParticleOptions particleOptions = tamed ? ParticleTypes.HEART : ParticleTypes.SMOKE;
-
-        for (int i = 0; i < 7; i++) {
-            double d = this.random.nextGaussian() * 0.02;
-            double e = this.random.nextGaussian() * 0.02;
-            double f = this.random.nextGaussian() * 0.02;
-            this.level.addParticle(particleOptions, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), d, e, f);
-        }
-    }
-
-    /**
-     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
-     */
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void handleEntityEvent(byte id) {
-        if (id == 7) {
-            this.spawnTamingParticles(true);
-        } else if (id == 6) {
-            this.spawnTamingParticles(false);
-        } else {
-            super.handleEntityEvent(id);
         }
     }
 
@@ -1025,28 +1031,45 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         return false;
     }
 
-    @Override
-    public boolean setSlot(int slotIndex, ItemStack stack) {
-        int i = slotIndex - 400;
-        if (i >= 0 && i < 2 && i < this.inventory.getContainerSize()) {
-            if (i == 0 && stack.getItem() != Items.SADDLE) {
-                return false;
-            } else if (i != 1 || this.canWearArmor() && this.isArmor(stack)) {
-                this.inventory.setItem(i, stack);
-                this.updateContainerEquipment();
-                return true;
-            } else {
-                return false;
+    private SlotAccess createEquipmentSlotAccess(final int i, final Predicate<ItemStack> predicate) {
+        return new SlotAccess() {
+            @Override
+            public ItemStack get() {
+                return AbstractHorse.this.inventory.getItem(i);
             }
-        } else {
-            int j = slotIndex - 500 + 2;
-            if (j >= 2 && j < this.inventory.getContainerSize()) {
-                this.inventory.setItem(j, stack);
+
+            @Override
+            public boolean set(ItemStack itemStack) {
+                if (!predicate.test(itemStack)) {
+                    return false;
+                }
+
+                AbstractHorse.this.inventory.setItem(i, itemStack);
+                AbstractHorse.this.updateContainerEquipment();
                 return true;
-            } else {
-                return false;
+            }
+        };
+    }
+
+    @Override
+    public SlotAccess getSlot(int i) {
+        int j = i - 400;
+        if (j >= 0 && j < 2 && j < this.inventory.getContainerSize()) {
+            if (j == 0) {
+                return this.createEquipmentSlotAccess(j, itemStack -> itemStack.isEmpty() || itemStack.is(Items.SADDLE));
+            }
+
+            if (j == 1) {
+                if (!this.canWearArmor()) {
+                    return SlotAccess.NULL;
+                }
+
+                return this.createEquipmentSlotAccess(j, itemStack -> itemStack.isEmpty() || this.isArmor(itemStack));
             }
         }
+
+        int k = i - 500 + 2;
+        return k >= 2 && k < this.inventory.getContainerSize() ? SlotAccess.forContainer(this.inventory, k) : super.getSlot(i);
     }
 
     /**
@@ -1055,17 +1078,17 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     @Nullable
     @Override
     public Entity getControllingPassenger() {
-        return this.getPassengers().isEmpty() ? null : this.getPassengers().get(0);
+        return this.getFirstPassenger();
     }
 
     @Nullable
-    private Vec3 getDismountLocationInDirection(Vec3 direction, LivingEntity passenger) {
-        double d = this.getX() + direction.x;
+    private Vec3 getDismountLocationInDirection(Vec3 vec3, LivingEntity livingEntity) {
+        double d = this.getX() + vec3.x;
         double e = this.getBoundingBox().minY;
-        double f = this.getZ() + direction.z;
+        double f = this.getZ() + vec3.z;
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-        for (Pose pose : passenger.getDismountPoses()) {
+        for (Pose pose : livingEntity.getDismountPoses()) {
             mutableBlockPos.set(d, e, f);
             double g = this.getBoundingBox().maxY + 0.75;
 
@@ -1076,11 +1099,11 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
                 }
 
                 if (DismountHelper.isBlockFloorValid(h)) {
-                    AABB aABB = passenger.getLocalBoundsForPose(pose);
-                    Vec3 vec3 = new Vec3(d, mutableBlockPos.getY() + h, f);
-                    if (DismountHelper.canDismountTo(this.level, passenger, aABB.move(vec3))) {
-                        passenger.setPose(pose);
-                        return vec3;
+                    AABB aABB = livingEntity.getLocalBoundsForPose(pose);
+                    Vec3 vec32 = new Vec3(d, mutableBlockPos.getY() + h, f);
+                    if (DismountHelper.canDismountTo(this.level, livingEntity, aABB.move(vec32))) {
+                        livingEntity.setPose(pose);
+                        return vec32;
                     }
                 }
 
@@ -1094,7 +1117,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity livingEntity) {
         Vec3 vec3 = getCollisionHorizontalEscapeVector(
-            this.getBbWidth(), livingEntity.getBbWidth(), this.yRot + (livingEntity.getMainArm() == HumanoidArm.RIGHT ? 90.0F : -90.0F)
+            this.getBbWidth(), livingEntity.getBbWidth(), this.getYRot() + (livingEntity.getMainArm() == HumanoidArm.RIGHT ? 90.0F : -90.0F)
         );
         Vec3 vec32 = this.getDismountLocationInDirection(vec3, livingEntity);
         if (vec32 != null) {
@@ -1102,7 +1125,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         }
 
         Vec3 vec33 = getCollisionHorizontalEscapeVector(
-            this.getBbWidth(), livingEntity.getBbWidth(), this.yRot + (livingEntity.getMainArm() == HumanoidArm.LEFT ? 90.0F : -90.0F)
+            this.getBbWidth(), livingEntity.getBbWidth(), this.getYRot() + (livingEntity.getMainArm() == HumanoidArm.LEFT ? 90.0F : -90.0F)
         );
         Vec3 vec34 = this.getDismountLocationInDirection(vec33, livingEntity);
         return vec34 != null ? vec34 : this.position();
@@ -1117,11 +1140,15 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
     ) {
         if (spawnData == null) {
-            spawnData = new AgableMob.AgableMobGroupData(0.2F);
+            spawnData = new AgeableMob.AgeableMobGroupData(0.2F);
         }
 
         this.randomizeAttributes();
         return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+    }
+
+    public boolean hasInventoryChanged(Container container) {
+        return this.inventory != container;
     }
 }
 

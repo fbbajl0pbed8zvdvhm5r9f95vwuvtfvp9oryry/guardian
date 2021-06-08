@@ -7,7 +7,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
@@ -40,6 +40,7 @@ public class Chicken extends Animal {
     public float oFlapSpeed;
     public float oFlap;
     public float flapping = 1.0F;
+    private float nextFlap = 1.0F;
     public int eggTime = this.random.nextInt(6000) + 6000;
     public boolean isChickenJockey;
 
@@ -53,7 +54,7 @@ public class Chicken extends Animal {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new PanicGoal(this, 1.4));
         this.goalSelector.addGoal(2, new BreedGoal(this, 1.0));
-        this.goalSelector.addGoal(3, new TemptGoal(this, 1.0, false, FOOD_ITEMS));
+        this.goalSelector.addGoal(3, new TemptGoal(this, 1.0, FOOD_ITEMS, false));
         this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.1));
         this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 1.0));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
@@ -70,7 +71,7 @@ public class Chicken extends Animal {
     }
 
     /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -98,7 +99,17 @@ public class Chicken extends Animal {
     }
 
     @Override
-    public boolean causeFallDamage(float fallDistance, float damageMultiplier) {
+    protected boolean isFlapping() {
+        return this.flyDist > this.nextFlap;
+    }
+
+    @Override
+    protected void onFlap() {
+        this.nextFlap = this.flyDist + this.flapSpeed / 2.0F;
+    }
+
+    @Override
+    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
         return false;
     }
 
@@ -122,7 +133,7 @@ public class Chicken extends Animal {
         this.playSound(SoundEvents.CHICKEN_STEP, 0.15F, 1.0F);
     }
 
-    public Chicken getBreedOffspring(ServerLevel serverLevel, AgableMob mate) {
+    public Chicken getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         return EntityType.CHICKEN.create(serverLevel);
     }
 
@@ -189,8 +200,8 @@ public class Chicken extends Animal {
     /**
      * Sets whether this chicken is a jockey or not.
      */
-    public void setChickenJockey(boolean isChickenJockey) {
-        this.isChickenJockey = isChickenJockey;
+    public void setChickenJockey(boolean jockey) {
+        this.isChickenJockey = jockey;
     }
 }
 

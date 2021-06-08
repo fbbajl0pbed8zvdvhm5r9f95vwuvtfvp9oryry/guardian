@@ -4,9 +4,8 @@ import com.google.common.collect.Lists;
 import com.google.common.math.DoubleMath;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
 import java.util.List;
+import java.util.Optional;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.core.AxisCycle;
 import net.minecraft.core.BlockPos;
@@ -21,8 +20,8 @@ public abstract class VoxelShape {
     @Nullable
     private VoxelShape[] faces;
 
-    VoxelShape(DiscreteVoxelShape shape) {
-        this.shape = shape;
+    VoxelShape(DiscreteVoxelShape discreteVoxelShape) {
+        this.shape = discreteVoxelShape;
     }
 
     public double min(Direction.Axis axis) {
@@ -73,21 +72,20 @@ public abstract class VoxelShape {
 
     public VoxelShape optimize() {
         VoxelShape[] voxelShapes = new VoxelShape[]{Shapes.empty()};
-        this.forAllBoxes((x1, y1, z1, x2, y2, z2) -> voxelShapes[0] = Shapes.joinUnoptimized(voxelShapes[0], Shapes.box(x1, y1, z1, x2, y2, z2), BooleanOp.OR));
+        this.forAllBoxes((d, e, f, g, h, i) -> voxelShapes[0] = Shapes.joinUnoptimized(voxelShapes[0], Shapes.box(d, e, f, g, h, i), BooleanOp.OR));
         return voxelShapes[0];
     }
 
-    @Environment(EnvType.CLIENT)
     public void forAllEdges(Shapes.DoubleLineConsumer action) {
         this.shape
             .forAllEdges(
-                (x1, y1, z1, x2, y2, z2) -> action.consume(
-                    this.get(Direction.Axis.X, x1),
-                    this.get(Direction.Axis.Y, y1),
-                    this.get(Direction.Axis.Z, z1),
-                    this.get(Direction.Axis.X, x2),
-                    this.get(Direction.Axis.Y, y2),
-                    this.get(Direction.Axis.Z, z2)
+                (i, j, k, l, m, n) -> action.consume(
+                    this.get(Direction.Axis.X, i),
+                    this.get(Direction.Axis.Y, j),
+                    this.get(Direction.Axis.Z, k),
+                    this.get(Direction.Axis.X, l),
+                    this.get(Direction.Axis.Y, m),
+                    this.get(Direction.Axis.Z, n)
                 ),
                 true
             );
@@ -99,13 +97,13 @@ public abstract class VoxelShape {
         DoubleList doubleList3 = this.getCoords(Direction.Axis.Z);
         this.shape
             .forAllBoxes(
-                (x1, y1, z1, x2, y2, z2) -> action.consume(
-                    doubleList.getDouble(x1),
-                    doubleList2.getDouble(y1),
-                    doubleList3.getDouble(z1),
-                    doubleList.getDouble(x2),
-                    doubleList2.getDouble(y2),
-                    doubleList3.getDouble(z2)
+                (i, j, k, l, m, n) -> action.consume(
+                    doubleList.getDouble(i),
+                    doubleList2.getDouble(j),
+                    doubleList3.getDouble(k),
+                    doubleList.getDouble(l),
+                    doubleList2.getDouble(m),
+                    doubleList3.getDouble(n)
                 ),
                 true
             );
@@ -113,32 +111,30 @@ public abstract class VoxelShape {
 
     public List<AABB> toAabbs() {
         List<AABB> list = Lists.newArrayList();
-        this.forAllBoxes((x1, y1, z1, x2, y2, z2) -> list.add(new AABB(x1, y1, z1, x2, y2, z2)));
+        this.forAllBoxes((d, e, f, g, h, i) -> list.add(new AABB(d, e, f, g, h, i)));
         return list;
     }
 
-    @Environment(EnvType.CLIENT)
-    public double max(Direction.Axis axis, double primaryPosition, double secondaryPosition) {
+    public double min(Direction.Axis axis, double d, double e) {
         Direction.Axis axis2 = AxisCycle.FORWARD.cycle(axis);
         Direction.Axis axis3 = AxisCycle.BACKWARD.cycle(axis);
-        int i = this.findIndex(axis2, primaryPosition);
-        int j = this.findIndex(axis3, secondaryPosition);
+        int i = this.findIndex(axis2, d);
+        int j = this.findIndex(axis3, e);
+        int k = this.shape.firstFull(axis, i, j);
+        return k >= this.shape.getSize(axis) ? Double.POSITIVE_INFINITY : this.get(axis, k);
+    }
+
+    public double max(Direction.Axis axis, double position1, double d) {
+        Direction.Axis axis2 = AxisCycle.FORWARD.cycle(axis);
+        Direction.Axis axis3 = AxisCycle.BACKWARD.cycle(axis);
+        int i = this.findIndex(axis2, position1);
+        int j = this.findIndex(axis3, d);
         int k = this.shape.lastFull(axis, i, j);
         return k <= 0 ? Double.NEGATIVE_INFINITY : this.get(axis, k);
     }
 
     protected int findIndex(Direction.Axis axis, double position) {
-        return Mth.binarySearch(0, this.shape.getSize(axis) + 1, i -> {
-            if (i < 0) {
-                return false;
-            } else {
-                return i > this.shape.getSize(axis) ? true : position < this.get(axis, i);
-            }
-        }) - 1;
-    }
-
-    protected boolean isFullWide(double d, double e, double f) {
-        return this.shape.isFullWide(this.findIndex(Direction.Axis.X, d), this.findIndex(Direction.Axis.Y, e), this.findIndex(Direction.Axis.Z, f));
+        return Mth.binarySearch(0, this.shape.getSize(axis) + 1, i -> position < this.get(axis, i)) - 1;
     }
 
     @Nullable
@@ -153,9 +149,31 @@ public abstract class VoxelShape {
         }
 
         Vec3 vec32 = startVec.add(vec3.scale(0.001));
-        return this.isFullWide(vec32.x - pos.getX(), vec32.y - pos.getY(), vec32.z - pos.getZ())
+        return this.shape
+                .isFullWide(
+                    this.findIndex(Direction.Axis.X, vec32.x - pos.getX()),
+                    this.findIndex(Direction.Axis.Y, vec32.y - pos.getY()),
+                    this.findIndex(Direction.Axis.Z, vec32.z - pos.getZ())
+                )
             ? new BlockHitResult(vec32, Direction.getNearest(vec3.x, vec3.y, vec3.z).getOpposite(), pos, true)
             : AABB.clip(this.toAabbs(), startVec, endVec, pos);
+    }
+
+    public Optional<Vec3> closestPointTo(Vec3 vec3) {
+        if (this.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Vec3[] vec3s = new Vec3[1];
+        this.forAllBoxes((d, e, f, g, h, i) -> {
+            double j = Mth.clamp(vec3.x(), d, g);
+            double k = Mth.clamp(vec3.y(), e, h);
+            double l = Mth.clamp(vec3.z(), f, i);
+            if (vec3s[0] == null || vec3.distanceToSqr(j, k, l) < vec3.distanceToSqr(vec3s[0])) {
+                vec3s[0] = new Vec3(j, k, l);
+            }
+        });
+        return Optional.of(vec3s[0]);
     }
 
     /**
@@ -182,7 +200,6 @@ public abstract class VoxelShape {
 
     private VoxelShape calculateFace(Direction side) {
         Direction.Axis axis = side.getAxis();
-        Direction.AxisDirection axisDirection = side.getAxisDirection();
         DoubleList doubleList = this.getCoords(axis);
         if (doubleList.size() == 2
             && DoubleMath.fuzzyEquals(doubleList.getDouble(0), 0.0, 1.0E-7)
@@ -190,6 +207,7 @@ public abstract class VoxelShape {
             return this;
         }
 
+        Direction.AxisDirection axisDirection = side.getAxisDirection();
         int i = this.findIndex(axis, axisDirection == Direction.AxisDirection.POSITIVE ? 0.9999999 : 1.0E-7);
         return new SliceShape(this, axis, i);
     }

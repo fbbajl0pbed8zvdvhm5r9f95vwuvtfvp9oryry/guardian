@@ -39,41 +39,48 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class RegistryReadOps<T> extends DelegatingOps<T> {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
+    private static final String JSON = ".json";
     private final RegistryReadOps.ResourceAccess resources;
-    private final RegistryAccess.RegistryHolder registryHolder;
+    private final RegistryAccess registryAccess;
     private final Map<ResourceKey<? extends Registry<?>>, RegistryReadOps.ReadCache<?>> readCache;
     private final RegistryReadOps<JsonElement> jsonOps;
 
-    public static <T> RegistryReadOps<T> create(DynamicOps<T> dynamicOps, ResourceManager resourceManager, RegistryAccess.RegistryHolder registryHolder) {
-        return create(dynamicOps, RegistryReadOps.ResourceAccess.forResourceManager(resourceManager), registryHolder);
+    public static <T> RegistryReadOps<T> createAndLoad(DynamicOps<T> dynamicOps, ResourceManager resourceManager, RegistryAccess registryAccess) {
+        return createAndLoad(dynamicOps, RegistryReadOps.ResourceAccess.forResourceManager(resourceManager), registryAccess);
     }
 
-    public static <T> RegistryReadOps<T> create(
-        DynamicOps<T> dynamicOps, RegistryReadOps.ResourceAccess resourceAccess, RegistryAccess.RegistryHolder registryHolder
-    ) {
-        RegistryReadOps<T> registryReadOps = new RegistryReadOps<>(dynamicOps, resourceAccess, registryHolder, Maps.newIdentityHashMap());
-        RegistryAccess.load(registryHolder, registryReadOps);
+    public static <T> RegistryReadOps<T> createAndLoad(DynamicOps<T> dynamicOps, RegistryReadOps.ResourceAccess resourceAccess, RegistryAccess registryAccess) {
+        RegistryReadOps<T> registryReadOps = new RegistryReadOps<>(dynamicOps, resourceAccess, registryAccess, Maps.newIdentityHashMap());
+        RegistryAccess.load(registryAccess, registryReadOps);
         return registryReadOps;
+    }
+
+    public static <T> RegistryReadOps<T> create(DynamicOps<T> dynamicOps, ResourceManager resourceManager, RegistryAccess registryAccess) {
+        return create(dynamicOps, RegistryReadOps.ResourceAccess.forResourceManager(resourceManager), registryAccess);
+    }
+
+    public static <T> RegistryReadOps<T> create(DynamicOps<T> dynamicOps, RegistryReadOps.ResourceAccess resourceAccess, RegistryAccess registryAccess) {
+        return new RegistryReadOps<>(dynamicOps, resourceAccess, registryAccess, Maps.newIdentityHashMap());
     }
 
     private RegistryReadOps(
         DynamicOps<T> dynamicOps,
         RegistryReadOps.ResourceAccess resourceAccess,
-        RegistryAccess.RegistryHolder registryHolder,
+        RegistryAccess registryAccess,
         IdentityHashMap<ResourceKey<? extends Registry<?>>, RegistryReadOps.ReadCache<?>> identityHashMap
     ) {
         super(dynamicOps);
         this.resources = resourceAccess;
-        this.registryHolder = registryHolder;
+        this.registryAccess = registryAccess;
         this.readCache = identityHashMap;
-        this.jsonOps = dynamicOps == JsonOps.INSTANCE ? this : new RegistryReadOps<>(JsonOps.INSTANCE, resourceAccess, registryHolder, identityHashMap);
+        this.jsonOps = dynamicOps == JsonOps.INSTANCE ? this : new RegistryReadOps<>(JsonOps.INSTANCE, resourceAccess, registryAccess, identityHashMap);
     }
 
     protected <E> DataResult<Pair<Supplier<E>, T>> decodeElement(
         T input, ResourceKey<? extends Registry<E>> registryKey, Codec<E> mapCodec, boolean allowInlineDefinitions
     ) {
-        Optional<WritableRegistry<E>> optional = this.registryHolder.registry(registryKey);
+        Optional<WritableRegistry<E>> optional = this.registryAccess.ownedRegistry(registryKey);
         if (!optional.isPresent()) {
             return DataResult.error("Unknown registry: " + registryKey);
         }
@@ -116,9 +123,9 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
     }
 
     private <E> DataResult<Supplier<E>> readAndRegisterElement(
-        ResourceKey<? extends Registry<E>> registryKey, WritableRegistry<E> mutableRegistry, Codec<E> mapCodec, ResourceLocation id
+        ResourceKey<? extends Registry<E>> registryKey, final WritableRegistry<E> mutableRegistry, Codec<E> mapCodec, ResourceLocation id
     ) {
-        ResourceKey<E> resourceKey = ResourceKey.create(registryKey, id);
+        final ResourceKey<E> resourceKey = ResourceKey.create(registryKey, id);
         RegistryReadOps.ReadCache<E> readCache = this.readCache(registryKey);
         DataResult<Supplier<E>> dataResult = readCache.values.get(resourceKey);
         if (dataResult != null) {
@@ -134,22 +141,33 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
             }
         });
         readCache.values.put(resourceKey, DataResult.success(supplier));
-        DataResult<Pair<E, OptionalInt>> dataResult2 = this.resources.parseElement(this.jsonOps, registryKey, resourceKey, mapCodec);
-        Optional<Pair<E, OptionalInt>> optional = dataResult2.result();
-        if (optional.isPresent()) {
-            Pair<E, OptionalInt> pair = optional.get();
-            mutableRegistry.registerOrOverride(pair.getSecond(), resourceKey, pair.getFirst(), dataResult2.lifecycle());
-        }
+        Optional<DataResult<Pair<E, OptionalInt>>> optional = this.resources.parseElement(this.jsonOps, registryKey, resourceKey, mapCodec);
+        DataResult<Supplier<E>> dataResult2;
+        if (!optional.isPresent()) {
+            dataResult2 = DataResult.success(new Supplier<E>() {
+                @Override
+                public E get() {
+                    return mutableRegistry.get(resourceKey);
+                }
 
-        DataResult<Supplier<E>> dataResult3;
-        if (!optional.isPresent() && mutableRegistry.get(resourceKey) != null) {
-            dataResult3 = DataResult.success(() -> mutableRegistry.get(resourceKey), Lifecycle.stable());
+                @Override
+                public String toString() {
+                    return resourceKey.toString();
+                }
+            }, Lifecycle.stable());
         } else {
-            dataResult3 = dataResult2.map(pair -> () -> mutableRegistry.get(resourceKey));
+            DataResult<Pair<E, OptionalInt>> dataResult3 = optional.get();
+            Optional<Pair<E, OptionalInt>> optional2 = dataResult3.result();
+            if (optional2.isPresent()) {
+                Pair<E, OptionalInt> pair = optional2.get();
+                mutableRegistry.registerOrOverride(pair.getSecond(), resourceKey, pair.getFirst(), dataResult3.lifecycle());
+            }
+
+            dataResult2 = dataResult3.map(pairx -> () -> mutableRegistry.get(resourceKey));
         }
 
-        readCache.values.put(resourceKey, dataResult3);
-        return dataResult3;
+        readCache.values.put(resourceKey, dataResult2);
+        return dataResult2;
     }
 
     private <E> RegistryReadOps.ReadCache<E> readCache(ResourceKey<? extends Registry<E>> key) {
@@ -157,23 +175,20 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
     }
 
     protected <E> DataResult<Registry<E>> registry(ResourceKey<? extends Registry<E>> registryKey) {
-        return this.registryHolder
-            .registry(registryKey)
+        return this.registryAccess
+            .ownedRegistry(registryKey)
             .map(writableRegistry -> DataResult.success(writableRegistry, writableRegistry.elementsLifecycle()))
             .orElseGet(() -> DataResult.error("Unknown registry: " + registryKey));
     }
 
     static final class ReadCache<E> {
-        private final Map<ResourceKey<E>, DataResult<Supplier<E>>> values = Maps.newIdentityHashMap();
-
-        private ReadCache() {
-        }
+        final Map<ResourceKey<E>, DataResult<Supplier<E>>> values = Maps.newIdentityHashMap();
     }
 
     public interface ResourceAccess {
         Collection<ResourceLocation> listResources(ResourceKey<? extends Registry<?>> registryKey);
 
-        <E> DataResult<Pair<E, OptionalInt>> parseElement(
+        <E> Optional<DataResult<Pair<E, OptionalInt>>> parseElement(
             DynamicOps<JsonElement> dynamicOps, ResourceKey<? extends Registry<E>> resourceKey, ResourceKey<E> resourceKey2, Decoder<E> decoder
         );
 
@@ -185,13 +200,16 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
                 }
 
                 @Override
-                public <E> DataResult<Pair<E, OptionalInt>> parseElement(
+                public <E> Optional<DataResult<Pair<E, OptionalInt>>> parseElement(
                     DynamicOps<JsonElement> dynamicOps, ResourceKey<? extends Registry<E>> resourceKey, ResourceKey<E> resourceKey2, Decoder<E> decoder
                 ) {
                     ResourceLocation resourceLocation = resourceKey2.location();
                     ResourceLocation resourceLocation2 = new ResourceLocation(
                         resourceLocation.getNamespace(), resourceKey.location().getPath() + "/" + resourceLocation.getPath() + ".json"
                     );
+                    if (!manager.hasResource(resourceLocation2)) {
+                        return Optional.empty();
+                    }
 
                     try (
                         Resource resource = manager.getResource(resourceLocation2);
@@ -199,9 +217,9 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
                     ) {
                         JsonParser jsonParser = new JsonParser();
                         JsonElement jsonElement = jsonParser.parse(reader);
-                        return decoder.parse(dynamicOps, jsonElement).map(object -> Pair.of((E)object, OptionalInt.empty()));
+                        return Optional.of(decoder.parse(dynamicOps, jsonElement).map(object -> Pair.of((E)object, OptionalInt.empty())));
                     } catch (IOException | JsonIOException | JsonSyntaxException exception) {
-                        return DataResult.error("Failed to parse " + resourceLocation2 + " file: " + exception.getMessage());
+                        return Optional.of(DataResult.error("Failed to parse " + resourceLocation2 + " file: " + exception.getMessage()));
                     }
                 }
 
@@ -246,15 +264,17 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
             }
 
             @Override
-            public <E> DataResult<Pair<E, OptionalInt>> parseElement(
+            public <E> Optional<DataResult<Pair<E, OptionalInt>>> parseElement(
                 DynamicOps<JsonElement> dynamicOps, ResourceKey<? extends Registry<E>> resourceKey, ResourceKey<E> resourceKey2, Decoder<E> decoder
             ) {
                 JsonElement jsonElement = this.data.get(resourceKey2);
                 return jsonElement == null
-                    ? DataResult.error("Unknown element: " + resourceKey2)
-                    : decoder.parse(dynamicOps, jsonElement)
-                        .setLifecycle(this.lifecycles.get(resourceKey2))
-                        .map(object -> Pair.of((E)object, OptionalInt.of(this.ids.getInt(resourceKey2))));
+                    ? Optional.of(DataResult.error("Unknown element: " + resourceKey2))
+                    : Optional.of(
+                        decoder.parse(dynamicOps, jsonElement)
+                            .setLifecycle(this.lifecycles.get(resourceKey2))
+                            .map(object -> Pair.of((E)object, OptionalInt.of(this.ids.getInt(resourceKey2))))
+                    );
             }
         }
     }

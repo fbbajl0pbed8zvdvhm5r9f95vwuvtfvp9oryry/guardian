@@ -1,6 +1,7 @@
 package net.minecraft.world.level.block.entity;
 
 import java.util.Random;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -14,14 +15,15 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class DispenserBlockEntity extends RandomizableContainerBlockEntity {
     private static final Random RANDOM = new Random();
+    public static final int CONTAINER_SIZE = 9;
     private NonNullList<ItemStack> items = NonNullList.withSize(9, ItemStack.EMPTY);
 
-    protected DispenserBlockEntity(BlockEntityType<?> blockEntityType) {
-        super(blockEntityType);
+    protected DispenserBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
+        super(blockEntityType, blockPos, blockState);
     }
 
-    public DispenserBlockEntity() {
-        this(BlockEntityType.DISPENSER);
+    public DispenserBlockEntity(BlockPos blockPos, BlockState blockState) {
+        this(BlockEntityType.DISPENSER, blockPos, blockState);
     }
 
     /**
@@ -47,8 +49,7 @@ public class DispenserBlockEntity extends RandomizableContainerBlockEntity {
     }
 
     /**
-     * Add the given ItemStack to this dispenser.
-     * @return the slot the stack was placed in or -1 if no free slot is available.
+     * Add the given ItemStack to this Dispenser. Return the Slot the Item was placed in or -1 if no free slot is available.
      */
     public int addItem(ItemStack stack) {
         for (int i = 0; i < this.items.size(); i++) {
@@ -67,8 +68,8 @@ public class DispenserBlockEntity extends RandomizableContainerBlockEntity {
     }
 
     @Override
-    public void load(BlockState blockState, CompoundTag compoundTag) {
-        super.load(blockState, compoundTag);
+    public void load(CompoundTag compoundTag) {
+        super.load(compoundTag);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
         if (!this.tryLoadLootTable(compoundTag)) {
             ContainerHelper.loadAllItems(compoundTag, this.items);

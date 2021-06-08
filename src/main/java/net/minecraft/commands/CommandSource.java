@@ -5,7 +5,7 @@ import net.minecraft.network.chat.Component;
 
 public interface CommandSource {
     /**
-     * A {@code CommandSource} that ignores all messages.
+     * A CommandSource that ignores all messages.
      */
     CommandSource NULL = new CommandSource() {
         /**
@@ -41,5 +41,9 @@ public interface CommandSource {
     boolean acceptsFailure();
 
     boolean shouldInformAdmins();
+
+    default boolean alwaysAccepts() {
+        return false;
+    }
 }
 

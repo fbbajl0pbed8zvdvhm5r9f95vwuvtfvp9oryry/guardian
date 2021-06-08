@@ -20,10 +20,13 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionBrewing;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BrewingStandBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, TickableBlockEntity {
+public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
+    private static final int INGREDIENT_SLOT = 3;
+    private static final int FUEL_SLOT = 4;
     /**
      * an array of the input slot indices
      */
@@ -33,11 +36,15 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
      * an array of the output slot indices
      */
     private static final int[] SLOTS_FOR_SIDES = new int[]{0, 1, 2, 4};
+    public static final int FUEL_USES = 20;
+    public static final int DATA_BREW_TIME = 0;
+    public static final int DATA_FUEL_USES = 1;
+    public static final int NUM_DATA_VALUES = 2;
     /**
      * The ItemStacks currently placed in the slots of the brewing stand
      */
     private NonNullList<ItemStack> items = NonNullList.withSize(5, ItemStack.EMPTY);
-    private int brewTime;
+    int brewTime;
     /**
      * an integer with each bit specifying whether that slot of the stand contains a potion
      */
@@ -46,7 +53,7 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
      * used to check if the current ingredient has been removed from the brewing stand during brewing
      */
     private Item ingredient;
-    private int fuel;
+    int fuel;
     protected final ContainerData dataAccess = new ContainerData() {
         @Override
         public int get(int index) {
@@ -77,8 +84,8 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
         }
     };
 
-    public BrewingStandBlockEntity() {
-        super(BlockEntityType.BREWING_STAND);
+    public BrewingStandBlockEntity(BlockPos blockPos, BlockState blockState) {
+        super(BlockEntityType.BREWING_STAND, blockPos, blockState);
     }
 
     @Override
@@ -105,60 +112,54 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
         return true;
     }
 
-    @Override
-    public void tick() {
-        ItemStack itemStack = this.items.get(4);
-        if (this.fuel <= 0 && itemStack.getItem() == Items.BLAZE_POWDER) {
-            this.fuel = 20;
+    public static void serverTick(Level level, BlockPos blockPos, BlockState blockState, BrewingStandBlockEntity brewingStandBlockEntity) {
+        ItemStack itemStack = brewingStandBlockEntity.items.get(4);
+        if (brewingStandBlockEntity.fuel <= 0 && itemStack.is(Items.BLAZE_POWDER)) {
+            brewingStandBlockEntity.fuel = 20;
             itemStack.shrink(1);
-            this.setChanged();
+            setChanged(level, blockPos, blockState);
         }
 
-        boolean bl = this.isBrewable();
-        boolean bl2 = this.brewTime > 0;
-        ItemStack itemStack2 = this.items.get(3);
+        boolean bl = isBrewable(brewingStandBlockEntity.items);
+        boolean bl2 = brewingStandBlockEntity.brewTime > 0;
+        ItemStack itemStack2 = brewingStandBlockEntity.items.get(3);
         if (bl2) {
-            this.brewTime--;
-            boolean bl3 = this.brewTime == 0;
+            brewingStandBlockEntity.brewTime--;
+            boolean bl3 = brewingStandBlockEntity.brewTime == 0;
             if (bl3 && bl) {
-                this.doBrew();
-                this.setChanged();
-            } else if (!bl) {
-                this.brewTime = 0;
-                this.setChanged();
-            } else if (this.ingredient != itemStack2.getItem()) {
-                this.brewTime = 0;
-                this.setChanged();
+                doBrew(level, blockPos, brewingStandBlockEntity.items);
+                setChanged(level, blockPos, blockState);
+            } else if (!bl || !itemStack2.is(brewingStandBlockEntity.ingredient)) {
+                brewingStandBlockEntity.brewTime = 0;
+                setChanged(level, blockPos, blockState);
             }
-        } else if (bl && this.fuel > 0) {
-            this.fuel--;
-            this.brewTime = 400;
-            this.ingredient = itemStack2.getItem();
-            this.setChanged();
+        } else if (bl && brewingStandBlockEntity.fuel > 0) {
+            brewingStandBlockEntity.fuel--;
+            brewingStandBlockEntity.brewTime = 400;
+            brewingStandBlockEntity.ingredient = itemStack2.getItem();
+            setChanged(level, blockPos, blockState);
         }
 
-        if (!this.level.isClientSide) {
-            boolean[] bls = this.getPotionBits();
-            if (!Arrays.equals(bls, this.lastPotionCount)) {
-                this.lastPotionCount = bls;
-                BlockState blockState = this.level.getBlockState(this.getBlockPos());
-                if (!(blockState.getBlock() instanceof BrewingStandBlock)) {
-                    return;
-                }
-
-                for (int i = 0; i < BrewingStandBlock.HAS_BOTTLE.length; i++) {
-                    blockState = blockState.setValue(BrewingStandBlock.HAS_BOTTLE[i], bls[i]);
-                }
-
-                this.level.setBlock(this.worldPosition, blockState, 2);
+        boolean[] bls = brewingStandBlockEntity.getPotionBits();
+        if (!Arrays.equals(bls, brewingStandBlockEntity.lastPotionCount)) {
+            brewingStandBlockEntity.lastPotionCount = bls;
+            BlockState blockState2 = blockState;
+            if (!(blockState2.getBlock() instanceof BrewingStandBlock)) {
+                return;
             }
+
+            for (int i = 0; i < BrewingStandBlock.HAS_BOTTLE.length; i++) {
+                blockState2 = blockState2.setValue(BrewingStandBlock.HAS_BOTTLE[i], bls[i]);
+            }
+
+            level.setBlock(blockPos, blockState2, 2);
         }
     }
 
     /**
-     * @return an array of size 3 where every element represents whether or not the respective slot is not empty
+     * Creates an array of boolean values, each value represents a potion input slot, value is true if the slot is not null.
      */
-    public boolean[] getPotionBits() {
+    private boolean[] getPotionBits() {
         boolean[] bls = new boolean[3];
 
         for (int i = 0; i < 3; i++) {
@@ -170,8 +171,8 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
         return bls;
     }
 
-    private boolean isBrewable() {
-        ItemStack itemStack = this.items.get(3);
+    private static boolean isBrewable(NonNullList<ItemStack> nonNullList) {
+        ItemStack itemStack = nonNullList.get(3);
         if (itemStack.isEmpty()) {
             return false;
         }
@@ -181,7 +182,7 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
         }
 
         for (int i = 0; i < 3; i++) {
-            ItemStack itemStack2 = this.items.get(i);
+            ItemStack itemStack2 = nonNullList.get(i);
             if (!itemStack2.isEmpty() && PotionBrewing.hasMix(itemStack2, itemStack)) {
                 return true;
             }
@@ -190,31 +191,30 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
         return false;
     }
 
-    private void doBrew() {
-        ItemStack itemStack = this.items.get(3);
+    private static void doBrew(Level level, BlockPos blockPos, NonNullList<ItemStack> nonNullList) {
+        ItemStack itemStack = nonNullList.get(3);
 
         for (int i = 0; i < 3; i++) {
-            this.items.set(i, PotionBrewing.mix(itemStack, this.items.get(i)));
+            nonNullList.set(i, PotionBrewing.mix(itemStack, nonNullList.get(i)));
         }
 
         itemStack.shrink(1);
-        BlockPos blockPos = this.getBlockPos();
         if (itemStack.getItem().hasCraftingRemainingItem()) {
             ItemStack itemStack2 = new ItemStack(itemStack.getItem().getCraftingRemainingItem());
             if (itemStack.isEmpty()) {
                 itemStack = itemStack2;
-            } else if (!this.level.isClientSide) {
-                Containers.dropItemStack(this.level, blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack2);
+            } else {
+                Containers.dropItemStack(level, blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack2);
             }
         }
 
-        this.items.set(3, itemStack);
-        this.level.levelEvent(1035, blockPos, 0);
+        nonNullList.set(3, itemStack);
+        level.levelEvent(1035, blockPos, 0);
     }
 
     @Override
-    public void load(BlockState blockState, CompoundTag compoundTag) {
-        super.load(blockState, compoundTag);
+    public void load(CompoundTag compoundTag) {
+        super.load(compoundTag);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
         ContainerHelper.loadAllItems(compoundTag, this.items);
         this.brewTime = compoundTag.getShort("BrewTime");
@@ -281,13 +281,12 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
     public boolean canPlaceItem(int index, ItemStack stack) {
         if (index == 3) {
             return PotionBrewing.isIngredient(stack);
+        } else {
+            return index == 4
+                ? stack.is(Items.BLAZE_POWDER)
+                : (stack.is(Items.POTION) || stack.is(Items.SPLASH_POTION) || stack.is(Items.LINGERING_POTION) || stack.is(Items.GLASS_BOTTLE))
+                    && this.getItem(index).isEmpty();
         }
-
-        Item item = stack.getItem();
-        return index == 4
-            ? item == Items.BLAZE_POWDER
-            : (item == Items.POTION || item == Items.SPLASH_POTION || item == Items.LINGERING_POTION || item == Items.GLASS_BOTTLE)
-                && this.getItem(index).isEmpty();
     }
 
     @Override
@@ -312,7 +311,7 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
      */
     @Override
     public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
-        return index == 3 ? stack.getItem() == Items.GLASS_BOTTLE : true;
+        return index == 3 ? stack.is(Items.GLASS_BOTTLE) : true;
     }
 
     @Override

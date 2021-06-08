@@ -4,11 +4,9 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.minecraft.commands.arguments.ParticleArgument;
 import net.minecraft.core.Registry;
@@ -34,10 +32,12 @@ import org.apache.logging.log4j.Logger;
 
 public class AreaEffectCloud extends Entity {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int TIME_BETWEEN_APPLICATIONS = 5;
     private static final EntityDataAccessor<Float> DATA_RADIUS = SynchedEntityData.defineId(AreaEffectCloud.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> DATA_COLOR = SynchedEntityData.defineId(AreaEffectCloud.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_WAITING = SynchedEntityData.defineId(AreaEffectCloud.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<ParticleOptions> DATA_PARTICLE = SynchedEntityData.defineId(AreaEffectCloud.class, EntityDataSerializers.PARTICLE);
+    private static final float MAX_RADIUS = 32.0F;
     private Potion potion = Potions.EMPTY;
     private final List<MobEffectInstance> effects = Lists.newArrayList();
     private final Map<Entity, Integer> victims = Maps.newHashMap();
@@ -48,7 +48,9 @@ public class AreaEffectCloud extends Entity {
     private int durationOnUse;
     private float radiusOnUse;
     private float radiusPerTick;
+    @Nullable
     private LivingEntity owner;
+    @Nullable
     private UUID ownerUUID;
 
     public AreaEffectCloud(EntityType<? extends AreaEffectCloud> entityType, Level level) {
@@ -57,9 +59,9 @@ public class AreaEffectCloud extends Entity {
         this.setRadius(3.0F);
     }
 
-    public AreaEffectCloud(Level level, double x, double y, double z) {
+    public AreaEffectCloud(Level level, double d, double e, double f) {
         this(EntityType.AREA_EFFECT_CLOUD, level);
-        this.setPos(x, y, z);
+        this.setPos(d, e, f);
     }
 
     @Override
@@ -72,7 +74,7 @@ public class AreaEffectCloud extends Entity {
 
     public void setRadius(float radius) {
         if (!this.level.isClientSide) {
-            this.getEntityData().set(DATA_RADIUS, radius);
+            this.getEntityData().set(DATA_RADIUS, Mth.clamp(radius, 0.0F, 32.0F));
         }
     }
 
@@ -104,8 +106,8 @@ public class AreaEffectCloud extends Entity {
         }
     }
 
-    public void addEffect(MobEffectInstance effectInstance) {
-        this.effects.add(effectInstance);
+    public void addEffect(MobEffectInstance effect) {
+        this.effects.add(effect);
         if (!this.fixedColor) {
             this.updateColor();
         }
@@ -124,19 +126,19 @@ public class AreaEffectCloud extends Entity {
         return this.getEntityData().get(DATA_PARTICLE);
     }
 
-    public void setParticle(ParticleOptions particleOption) {
-        this.getEntityData().set(DATA_PARTICLE, particleOption);
+    public void setParticle(ParticleOptions particleData) {
+        this.getEntityData().set(DATA_PARTICLE, particleData);
     }
 
     /**
-     * Sets if the cloud is waiting. While waiting, the radius is ignored and the cloud shows less particles in its area.
+     * Sets if the radius should be ignored, and the effect should be shown in a single point instead of an area
      */
-    protected void setWaiting(boolean waiting) {
-        this.getEntityData().set(DATA_WAITING, waiting);
+    protected void setWaiting(boolean ignoreRadius) {
+        this.getEntityData().set(DATA_WAITING, ignoreRadius);
     }
 
     /**
-     * Returns true if the cloud is waiting. While waiting, the radius is ignored and the cloud shows less particles in its area.
+     * Returns true if the radius should be ignored, and the effect should be shown in a single point instead of an area
      */
     public boolean isWaiting() {
         return this.getEntityData().get(DATA_WAITING);
@@ -159,57 +161,50 @@ public class AreaEffectCloud extends Entity {
         boolean bl = this.isWaiting();
         float f = this.getRadius();
         if (this.level.isClientSide) {
-            ParticleOptions particleOptions = this.getParticle();
-            if (bl) {
-                if (this.random.nextBoolean()) {
-                    for (int i = 0; i < 2; i++) {
-                        float g = this.random.nextFloat() * (float) (Math.PI * 2);
-                        float h = Mth.sqrt(this.random.nextFloat()) * 0.2F;
-                        float j = Mth.cos(g) * h;
-                        float k = Mth.sin(g) * h;
-                        if (particleOptions.getType() == ParticleTypes.ENTITY_EFFECT) {
-                            int l = this.random.nextBoolean() ? 16777215 : this.getColor();
-                            int m = l >> 16 & 0xFF;
-                            int n = l >> 8 & 0xFF;
-                            int o = l & 0xFF;
-                            this.level
-                                .addAlwaysVisibleParticle(particleOptions, this.getX() + j, this.getY(), this.getZ() + k, m / 255.0F, n / 255.0F, o / 255.0F);
-                        } else {
-                            this.level.addAlwaysVisibleParticle(particleOptions, this.getX() + j, this.getY(), this.getZ() + k, 0.0, 0.0, 0.0);
-                        }
-                    }
-                }
-            } else {
-                float p = (float) Math.PI * f * f;
+            if (bl && this.random.nextBoolean()) {
+                return;
+            }
 
-                for (int q = 0; q < p; q++) {
-                    float r = this.random.nextFloat() * (float) (Math.PI * 2);
-                    float s = Mth.sqrt(this.random.nextFloat()) * f;
-                    float t = Mth.cos(r) * s;
-                    float u = Mth.sin(r) * s;
-                    if (particleOptions.getType() == ParticleTypes.ENTITY_EFFECT) {
-                        int v = this.getColor();
-                        int w = v >> 16 & 0xFF;
-                        int x = v >> 8 & 0xFF;
-                        int y = v & 0xFF;
-                        this.level.addAlwaysVisibleParticle(particleOptions, this.getX() + t, this.getY(), this.getZ() + u, w / 255.0F, x / 255.0F, y / 255.0F);
-                    } else {
-                        this.level
-                            .addAlwaysVisibleParticle(
-                                particleOptions,
-                                this.getX() + t,
-                                this.getY(),
-                                this.getZ() + u,
-                                (0.5 - this.random.nextDouble()) * 0.15,
-                                0.01F,
-                                (0.5 - this.random.nextDouble()) * 0.15
-                            );
-                    }
+            ParticleOptions particleOptions = this.getParticle();
+            int i;
+            float g;
+            if (bl) {
+                i = 2;
+                g = 0.2F;
+            } else {
+                i = Mth.ceil((float) Math.PI * f * f);
+                g = f;
+            }
+
+            for (int k = 0; k < i; k++) {
+                float l = this.random.nextFloat() * (float) (Math.PI * 2);
+                float m = Mth.sqrt(this.random.nextFloat()) * g;
+                double d = this.getX() + Mth.cos(l) * m;
+                double e = this.getY();
+                double n = this.getZ() + Mth.sin(l) * m;
+                double p;
+                double q;
+                double r;
+                if (particleOptions.getType() == ParticleTypes.ENTITY_EFFECT) {
+                    int o = bl && this.random.nextBoolean() ? 16777215 : this.getColor();
+                    p = (o >> 16 & 0xFF) / 255.0F;
+                    q = (o >> 8 & 0xFF) / 255.0F;
+                    r = (o & 0xFF) / 255.0F;
+                } else if (bl) {
+                    p = 0.0;
+                    q = 0.0;
+                    r = 0.0;
+                } else {
+                    p = (0.5 - this.random.nextDouble()) * 0.15;
+                    q = 0.01F;
+                    r = (0.5 - this.random.nextDouble()) * 0.15;
                 }
+
+                this.level.addAlwaysVisibleParticle(particleOptions, d, e, n, p, q, r);
             }
         } else {
             if (this.tickCount >= this.waitTime + this.duration) {
-                this.remove();
+                this.discard();
                 return;
             }
 
@@ -225,7 +220,7 @@ public class AreaEffectCloud extends Entity {
             if (this.radiusPerTick != 0.0F) {
                 f += this.radiusPerTick;
                 if (f < 0.5F) {
-                    this.remove();
+                    this.discard();
                     return;
                 }
 
@@ -233,15 +228,7 @@ public class AreaEffectCloud extends Entity {
             }
 
             if (this.tickCount % 5 == 0) {
-                Iterator<Entry<Entity, Integer>> iterator = this.victims.entrySet().iterator();
-
-                while (iterator.hasNext()) {
-                    Entry<Entity, Integer> entry = iterator.next();
-                    if (this.tickCount >= entry.getValue()) {
-                        iterator.remove();
-                    }
-                }
-
+                this.victims.entrySet().removeIf(entry -> this.tickCount >= entry.getValue());
                 List<MobEffectInstance> list = Lists.newArrayList();
 
                 for (MobEffectInstance mobEffectInstance : this.potion.getEffects()) {
@@ -264,10 +251,10 @@ public class AreaEffectCloud extends Entity {
                     if (!list2.isEmpty()) {
                         for (LivingEntity livingEntity : list2) {
                             if (!this.victims.containsKey(livingEntity) && livingEntity.isAffectedByPotions()) {
-                                double d = livingEntity.getX() - this.getX();
-                                double e = livingEntity.getZ() - this.getZ();
-                                double z = d * d + e * e;
-                                if (z <= f * f) {
+                                double y = livingEntity.getX() - this.getX();
+                                double z = livingEntity.getZ() - this.getZ();
+                                double ab = y * y + z * z;
+                                if (ab <= f * f) {
                                     this.victims.put(livingEntity, this.tickCount + this.reapplicationDelay);
 
                                     for (MobEffectInstance mobEffectInstance2 : list) {
@@ -275,14 +262,14 @@ public class AreaEffectCloud extends Entity {
                                             mobEffectInstance2.getEffect()
                                                 .applyInstantenousEffect(this, this.getOwner(), livingEntity, mobEffectInstance2.getAmplifier(), 0.5);
                                         } else {
-                                            livingEntity.addEffect(new MobEffectInstance(mobEffectInstance2));
+                                            livingEntity.addEffect(new MobEffectInstance(mobEffectInstance2), this);
                                         }
                                     }
 
                                     if (this.radiusOnUse != 0.0F) {
                                         f += this.radiusOnUse;
                                         if (f < 0.5F) {
-                                            this.remove();
+                                            this.discard();
                                             return;
                                         }
 
@@ -292,7 +279,7 @@ public class AreaEffectCloud extends Entity {
                                     if (this.durationOnUse != 0) {
                                         this.duration = this.duration + this.durationOnUse;
                                         if (this.duration <= 0) {
-                                            this.remove();
+                                            this.discard();
                                             return;
                                         }
                                     }
@@ -305,12 +292,32 @@ public class AreaEffectCloud extends Entity {
         }
     }
 
+    public float getRadiusOnUse() {
+        return this.radiusOnUse;
+    }
+
     public void setRadiusOnUse(float radiusOnUse) {
         this.radiusOnUse = radiusOnUse;
     }
 
+    public float getRadiusPerTick() {
+        return this.radiusPerTick;
+    }
+
     public void setRadiusPerTick(float radiusPerTick) {
         this.radiusPerTick = radiusPerTick;
+    }
+
+    public int getDurationOnUse() {
+        return this.durationOnUse;
+    }
+
+    public void setDurationOnUse(int i) {
+        this.durationOnUse = i;
+    }
+
+    public int getWaitTime() {
+        return this.waitTime;
     }
 
     public void setWaitTime(int waitTime) {
@@ -399,7 +406,7 @@ public class AreaEffectCloud extends Entity {
             compound.putInt("Color", this.getColor());
         }
 
-        if (this.potion != Potions.EMPTY && this.potion != null) {
+        if (this.potion != Potions.EMPTY) {
             compound.putString("Potion", Registry.POTION.getKey(this.potion).toString());
         }
 
@@ -421,6 +428,10 @@ public class AreaEffectCloud extends Entity {
         }
 
         super.onSyncedDataUpdated(key);
+    }
+
+    public Potion getPotion() {
+        return this.potion;
     }
 
     @Override

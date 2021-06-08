@@ -1,5 +1,6 @@
 package net.minecraft.world.level;
 
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -9,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
@@ -16,9 +18,14 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public interface BlockGetter {
+public interface BlockGetter extends LevelHeightAccessor {
     @Nullable
     BlockEntity getBlockEntity(BlockPos pos);
+
+    default <T extends BlockEntity> Optional<T> getBlockEntity(BlockPos pos, BlockEntityType<T> blockEntityType) {
+        BlockEntity blockEntity = this.getBlockEntity(pos);
+        return blockEntity != null && blockEntity.getType() == blockEntityType ? Optional.of((T)blockEntity) : Optional.empty();
+    }
 
     BlockState getBlockState(BlockPos pos);
 
@@ -32,16 +39,35 @@ public interface BlockGetter {
         return 15;
     }
 
-    default int getMaxBuildHeight() {
-        return 256;
-    }
-
     default Stream<BlockState> getBlockStates(AABB area) {
         return BlockPos.betweenClosedStream(area).map(this::getBlockState);
     }
 
+    default BlockHitResult isBlockInLine(ClipBlockStateContext context) {
+        return traverseBlocks(
+            context.getFrom(),
+            context.getTo(),
+            context,
+            (clipBlockStateContext, blockPos) -> {
+                BlockState blockState = this.getBlockState(blockPos);
+                Vec3 vec3 = clipBlockStateContext.getFrom().subtract(clipBlockStateContext.getTo());
+                return clipBlockStateContext.isTargetBlock().test(blockState)
+                    ? new BlockHitResult(
+                        clipBlockStateContext.getTo(), Direction.getNearest(vec3.x, vec3.y, vec3.z), new BlockPos(clipBlockStateContext.getTo()), false
+                    )
+                    : null;
+            },
+            clipBlockStateContext -> {
+                Vec3 vec3 = clipBlockStateContext.getFrom().subtract(clipBlockStateContext.getTo());
+                return BlockHitResult.miss(
+                    clipBlockStateContext.getTo(), Direction.getNearest(vec3.x, vec3.y, vec3.z), new BlockPos(clipBlockStateContext.getTo())
+                );
+            }
+        );
+    }
+
     default BlockHitResult clip(ClipContext context) {
-        return traverseBlocks(context, (clipContext, blockPos) -> {
+        return traverseBlocks(context.getFrom(), context.getTo(), context, (clipContext, blockPos) -> {
             BlockState blockState = this.getBlockState(blockPos);
             FluidState fluidState = this.getFluidState(blockPos);
             Vec3 vec3 = clipContext.getFrom();
@@ -89,24 +115,22 @@ public interface BlockGetter {
         });
     }
 
-    static <T> T traverseBlocks(ClipContext clipContext, BiFunction<ClipContext, BlockPos, T> biFunction, Function<ClipContext, T> function) {
-        Vec3 vec3 = clipContext.getFrom();
-        Vec3 vec32 = clipContext.getTo();
-        if (vec3.equals(vec32)) {
-            return function.apply(clipContext);
+    static <T, C> T traverseBlocks(Vec3 from, Vec3 to, C context, BiFunction<C, BlockPos, T> biFunction, Function<C, T> function) {
+        if (from.equals(to)) {
+            return function.apply(context);
         }
 
-        double d = Mth.lerp(-1.0E-7, vec32.x, vec3.x);
-        double e = Mth.lerp(-1.0E-7, vec32.y, vec3.y);
-        double f = Mth.lerp(-1.0E-7, vec32.z, vec3.z);
-        double g = Mth.lerp(-1.0E-7, vec3.x, vec32.x);
-        double h = Mth.lerp(-1.0E-7, vec3.y, vec32.y);
-        double i = Mth.lerp(-1.0E-7, vec3.z, vec32.z);
+        double d = Mth.lerp(-1.0E-7, to.x, from.x);
+        double e = Mth.lerp(-1.0E-7, to.y, from.y);
+        double f = Mth.lerp(-1.0E-7, to.z, from.z);
+        double g = Mth.lerp(-1.0E-7, from.x, to.x);
+        double h = Mth.lerp(-1.0E-7, from.y, to.y);
+        double i = Mth.lerp(-1.0E-7, from.z, to.z);
         int j = Mth.floor(g);
         int k = Mth.floor(h);
         int l = Mth.floor(i);
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(j, k, l);
-        T object = biFunction.apply(clipContext, mutableBlockPos);
+        T object = biFunction.apply(context, mutableBlockPos);
         if (object != null) {
             return object;
         }
@@ -141,13 +165,13 @@ public interface BlockGetter {
                 x += u;
             }
 
-            T object2 = biFunction.apply(clipContext, mutableBlockPos.set(j, k, l));
+            T object2 = biFunction.apply(context, mutableBlockPos.set(j, k, l));
             if (object2 != null) {
                 return object2;
             }
         }
 
-        return function.apply(clipContext);
+        return function.apply(context);
     }
 }
 

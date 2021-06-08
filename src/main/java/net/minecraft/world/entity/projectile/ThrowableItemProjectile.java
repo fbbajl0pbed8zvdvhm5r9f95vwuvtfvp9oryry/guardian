@@ -1,8 +1,5 @@
 package net.minecraft.world.entity.projectile;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.EnvironmentInterface;
-import net.fabricmc.api.EnvironmentInterfaces;
 import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -14,7 +11,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-@EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = ItemSupplier.class))
 public abstract class ThrowableItemProjectile extends ThrowableProjectile implements ItemSupplier {
     private static final EntityDataAccessor<ItemStack> DATA_ITEM_STACK = SynchedEntityData.defineId(
         ThrowableItemProjectile.class, EntityDataSerializers.ITEM_STACK
@@ -33,7 +29,7 @@ public abstract class ThrowableItemProjectile extends ThrowableProjectile implem
     }
 
     public void setItem(ItemStack stack) {
-        if (stack.getItem() != this.getDefaultItem() || stack.hasTag()) {
+        if (!stack.is(this.getDefaultItem()) || stack.hasTag()) {
             this.getEntityData().set(DATA_ITEM_STACK, Util.make(stack.copy(), itemStack -> itemStack.setCount(1)));
         }
     }

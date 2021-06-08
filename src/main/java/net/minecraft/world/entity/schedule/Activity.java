@@ -18,12 +18,15 @@ public class Activity {
     public static final Activity ADMIRE_ITEM = register("admire_item");
     public static final Activity AVOID = register("avoid");
     public static final Activity RIDE = register("ride");
+    public static final Activity PLAY_DEAD = register("play_dead");
+    public static final Activity LONG_JUMP = register("long_jump");
+    public static final Activity RAM = register("ram");
     private final String name;
     private final int hashCode;
 
-    private Activity(String name) {
-        this.name = name;
-        this.hashCode = name.hashCode();
+    private Activity(String string) {
+        this.name = string;
+        this.hashCode = string.hashCode();
     }
 
     public String getName() {
@@ -35,11 +38,11 @@ public class Activity {
     }
 
     @Override
-    public boolean equals(Object other) {
-        if (this == other) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
-        } else if (other != null && this.getClass() == other.getClass()) {
-            Activity activity = (Activity)other;
+        } else if (object != null && this.getClass() == object.getClass()) {
+            Activity activity = (Activity)object;
             return this.name.equals(activity.name);
         } else {
             return false;

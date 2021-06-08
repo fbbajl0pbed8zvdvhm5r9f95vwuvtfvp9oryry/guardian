@@ -23,8 +23,6 @@ public interface ServerGamePacketListener extends PacketListener {
      */
     void handleClientInformation(ServerboundClientInformationPacket packet);
 
-    void handleContainerAck(ServerboundContainerAckPacket serverboundContainerAckPacket);
-
     /**
      * Enchants the item identified by the packet given some convoluted conditions (matching window, which should/shouldn't be in use?)
      */
@@ -61,6 +59,8 @@ public interface ServerGamePacketListener extends PacketListener {
      * Processes clients perspective on player positioning and/or orientation
      */
     void handleMovePlayer(ServerboundMovePlayerPacket packet);
+
+    void handlePong(ServerboundPongPacket serverboundPongPacket);
 
     /**
      * Processes a player starting/stopping flying

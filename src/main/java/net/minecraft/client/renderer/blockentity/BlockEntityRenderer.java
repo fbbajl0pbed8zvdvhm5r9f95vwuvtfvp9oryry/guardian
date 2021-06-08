@@ -5,19 +5,22 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
-public abstract class BlockEntityRenderer<T extends BlockEntity> {
-    protected final BlockEntityRenderDispatcher renderer;
+public interface BlockEntityRenderer<T extends BlockEntity> {
+    void render(T blockEntity, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay);
 
-    public BlockEntityRenderer(BlockEntityRenderDispatcher blockEntityRenderDispatcher) {
-        this.renderer = blockEntityRenderDispatcher;
+    default boolean shouldRenderOffScreen(T te) {
+        return false;
     }
 
-    public abstract void render(T blockEntity, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay);
+    default int getViewDistance() {
+        return 64;
+    }
 
-    public boolean shouldRenderOffScreen(T te) {
-        return false;
+    default boolean shouldRender(T blockEntity, Vec3 vec3) {
+        return Vec3.atCenterOf(blockEntity.getBlockPos()).closerThan(vec3, this.getViewDistance());
     }
 }
 

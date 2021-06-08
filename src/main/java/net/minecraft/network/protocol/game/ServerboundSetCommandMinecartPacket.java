@@ -1,9 +1,6 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.entity.Entity;
@@ -12,32 +9,27 @@ import net.minecraft.world.level.BaseCommandBlock;
 import net.minecraft.world.level.Level;
 
 public class ServerboundSetCommandMinecartPacket implements Packet<ServerGamePacketListener> {
-    private int entity;
-    private String command;
-    private boolean trackOutput;
+    private final int entity;
+    private final String command;
+    private final boolean trackOutput;
 
-    public ServerboundSetCommandMinecartPacket() {
-    }
-
-    @Environment(EnvType.CLIENT)
     public ServerboundSetCommandMinecartPacket(int entity, String command, boolean trackOutput) {
         this.entity = entity;
         this.command = command;
         this.trackOutput = trackOutput;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.entity = friendlyByteBuf.readVarInt();
-        this.command = friendlyByteBuf.readUtf(32767);
-        this.trackOutput = friendlyByteBuf.readBoolean();
+    public ServerboundSetCommandMinecartPacket(FriendlyByteBuf buffer) {
+        this.entity = buffer.readVarInt();
+        this.command = buffer.readUtf();
+        this.trackOutput = buffer.readBoolean();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.entity);
         buffer.writeUtf(this.command);
         buffer.writeBoolean(this.trackOutput);

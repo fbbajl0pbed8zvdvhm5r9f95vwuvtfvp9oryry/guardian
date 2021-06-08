@@ -6,7 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 
 public class EntityHurtPlayerTrigger extends SimpleCriterionTrigger<EntityHurtPlayerTrigger.TriggerInstance> {
-    private static final ResourceLocation ID = new ResourceLocation("entity_hurt_player");
+    static final ResourceLocation ID = new ResourceLocation("entity_hurt_player");
 
     @Override
     public ResourceLocation getId() {
@@ -30,6 +30,14 @@ public class EntityHurtPlayerTrigger extends SimpleCriterionTrigger<EntityHurtPl
         public TriggerInstance(EntityPredicate.Composite composite, DamagePredicate damagePredicate) {
             super(EntityHurtPlayerTrigger.ID, composite);
             this.damage = damagePredicate;
+        }
+
+        public static EntityHurtPlayerTrigger.TriggerInstance entityHurtPlayer() {
+            return new EntityHurtPlayerTrigger.TriggerInstance(EntityPredicate.Composite.ANY, DamagePredicate.ANY);
+        }
+
+        public static EntityHurtPlayerTrigger.TriggerInstance entityHurtPlayer(DamagePredicate damagePredicate) {
+            return new EntityHurtPlayerTrigger.TriggerInstance(EntityPredicate.Composite.ANY, damagePredicate);
         }
 
         public static EntityHurtPlayerTrigger.TriggerInstance entityHurtPlayer(DamagePredicate.Builder damageConditionBuilder) {

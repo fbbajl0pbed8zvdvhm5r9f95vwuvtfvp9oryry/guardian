@@ -6,13 +6,17 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.ClickEvent;
@@ -25,13 +29,15 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.WrittenBookItem;
 
 @Environment(EnvType.CLIENT)
 public class BookViewScreen extends Screen {
+    public static final int PAGE_INDICATOR_TEXT_Y_OFFSET = 16;
+    public static final int PAGE_TEXT_X_OFFSET = 36;
+    public static final int PAGE_TEXT_Y_OFFSET = 30;
     public static final BookViewScreen.BookAccess EMPTY_ACCESS = new BookViewScreen.BookAccess() {
         /**
          * Returns the size of the book
@@ -47,6 +53,10 @@ public class BookViewScreen extends Screen {
         }
     };
     public static final ResourceLocation BOOK_LOCATION = new ResourceLocation("textures/gui/book.png");
+    protected static final int TEXT_WIDTH = 114;
+    protected static final int TEXT_HEIGHT = 128;
+    protected static final int IMAGE_WIDTH = 192;
+    protected static final int IMAGE_HEIGHT = 192;
     private BookViewScreen.BookAccess bookAccess;
     private int currentPage;
     /**
@@ -112,14 +122,14 @@ public class BookViewScreen extends Screen {
     }
 
     protected void createMenuControls() {
-        this.addButton(new Button(this.width / 2 - 100, 196, 200, 20, CommonComponents.GUI_DONE, button -> this.minecraft.setScreen(null)));
+        this.addRenderableWidget(new Button(this.width / 2 - 100, 196, 200, 20, CommonComponents.GUI_DONE, button -> this.minecraft.setScreen(null)));
     }
 
     protected void createPageControlButtons() {
         int i = (this.width - 192) / 2;
         int j = 2;
-        this.forwardButton = this.addButton(new PageButton(i + 116, 159, true, button -> this.pageForward(), this.playTurnSound));
-        this.backButton = this.addButton(new PageButton(i + 43, 159, false, button -> this.pageBack(), this.playTurnSound));
+        this.forwardButton = this.addRenderableWidget(new PageButton(i + 116, 159, true, button -> this.pageForward(), this.playTurnSound));
+        this.backButton = this.addRenderableWidget(new PageButton(i + 43, 159, false, button -> this.pageBack(), this.playTurnSound));
         this.updateButtonVisibility();
     }
 
@@ -175,8 +185,9 @@ public class BookViewScreen extends Screen {
     @Override
     public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
         this.renderBackground(matrixStack);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bind(BOOK_LOCATION);
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, BOOK_LOCATION);
         int i = (this.width - 192) / 2;
         int j = 2;
         this.blit(matrixStack, i, 2, 0, 0, 192, 192);
@@ -235,11 +246,15 @@ public class BookViewScreen extends Screen {
         } else {
             boolean bl = super.handleComponentClicked(style);
             if (bl && clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
-                this.minecraft.setScreen(null);
+                this.closeScreen();
             }
 
             return bl;
         }
+    }
+
+    protected void closeScreen() {
+        this.minecraft.setScreen(null);
     }
 
     @Nullable
@@ -268,15 +283,28 @@ public class BookViewScreen extends Screen {
         }
     }
 
-    public static List<String> convertPages(CompoundTag compoundTag) {
-        ListTag listTag = compoundTag.getList("pages", 8).copy();
+    static List<String> loadPages(CompoundTag compoundTag) {
         Builder<String> builder = ImmutableList.builder();
+        loadPages(compoundTag, builder::add);
+        return builder.build();
+    }
 
-        for (int i = 0; i < listTag.size(); i++) {
-            builder.add(listTag.getString(i));
+    public static void loadPages(CompoundTag compoundTag, Consumer<String> consumer) {
+        ListTag listTag = compoundTag.getList("pages", 8).copy();
+        IntFunction<String> intFunction;
+        if (Minecraft.getInstance().isTextFilteringEnabled() && compoundTag.contains("filtered_pages", 10)) {
+            CompoundTag compoundTag2 = compoundTag.getCompound("filtered_pages");
+            intFunction = ix -> {
+                String string = String.valueOf(ix);
+                return compoundTag2.contains(string) ? compoundTag2.getString(string) : listTag.getString(ix);
+            };
+        } else {
+            intFunction = listTag::getString;
         }
 
-        return builder.build();
+        for (int i = 0; i < listTag.size(); i++) {
+            consumer.accept(intFunction.apply(i));
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -293,11 +321,10 @@ public class BookViewScreen extends Screen {
         }
 
         static BookViewScreen.BookAccess fromItem(ItemStack itemStack) {
-            Item item = itemStack.getItem();
-            if (item == Items.WRITTEN_BOOK) {
+            if (itemStack.is(Items.WRITTEN_BOOK)) {
                 return new BookViewScreen.WrittenBookAccess(itemStack);
             } else {
-                return item == Items.WRITABLE_BOOK ? new BookViewScreen.WritableBookAccess(itemStack) : BookViewScreen.EMPTY_ACCESS;
+                return itemStack.is(Items.WRITABLE_BOOK) ? new BookViewScreen.WritableBookAccess(itemStack) : BookViewScreen.EMPTY_ACCESS;
             }
         }
     }
@@ -312,7 +339,7 @@ public class BookViewScreen extends Screen {
 
         private static List<String> readPages(ItemStack itemStack) {
             CompoundTag compoundTag = itemStack.getTag();
-            return compoundTag != null ? BookViewScreen.convertPages(compoundTag) : ImmutableList.of();
+            return compoundTag != null ? BookViewScreen.loadPages(compoundTag) : ImmutableList.of();
         }
 
         /**
@@ -340,7 +367,7 @@ public class BookViewScreen extends Screen {
         private static List<String> readPages(ItemStack itemStack) {
             CompoundTag compoundTag = itemStack.getTag();
             return compoundTag != null && WrittenBookItem.makeSureTagIsValid(compoundTag)
-                ? BookViewScreen.convertPages(compoundTag)
+                ? BookViewScreen.loadPages(compoundTag)
                 : ImmutableList.of(Component.Serializer.toJson(new TranslatableComponent("book.invalid.tag").withStyle(ChatFormatting.DARK_RED)));
         }
 

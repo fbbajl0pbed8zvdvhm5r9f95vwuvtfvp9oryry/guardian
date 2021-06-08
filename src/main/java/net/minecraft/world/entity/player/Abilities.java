@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.player;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.nbt.CompoundTag;
 
 public class Abilities {
@@ -13,7 +11,7 @@ public class Abilities {
     private float flyingSpeed = 0.05F;
     private float walkingSpeed = 0.1F;
 
-    public void addSaveData(CompoundTag compound) {
+    public void addSaveData(CompoundTag tagCompound) {
         CompoundTag compoundTag = new CompoundTag();
         compoundTag.putBoolean("invulnerable", this.invulnerable);
         compoundTag.putBoolean("flying", this.flying);
@@ -22,12 +20,12 @@ public class Abilities {
         compoundTag.putBoolean("mayBuild", this.mayBuild);
         compoundTag.putFloat("flySpeed", this.flyingSpeed);
         compoundTag.putFloat("walkSpeed", this.walkingSpeed);
-        compound.put("abilities", compoundTag);
+        tagCompound.put("abilities", compoundTag);
     }
 
-    public void loadSaveData(CompoundTag compound) {
-        if (compound.contains("abilities", 10)) {
-            CompoundTag compoundTag = compound.getCompound("abilities");
+    public void loadSaveData(CompoundTag tagCompound) {
+        if (tagCompound.contains("abilities", 10)) {
+            CompoundTag compoundTag = tagCompound.getCompound("abilities");
             this.invulnerable = compoundTag.getBoolean("invulnerable");
             this.flying = compoundTag.getBoolean("flying");
             this.mayfly = compoundTag.getBoolean("mayfly");
@@ -47,18 +45,16 @@ public class Abilities {
         return this.flyingSpeed;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setFlyingSpeed(float flyingSpeed) {
-        this.flyingSpeed = flyingSpeed;
+    public void setFlyingSpeed(float speed) {
+        this.flyingSpeed = speed;
     }
 
     public float getWalkingSpeed() {
         return this.walkingSpeed;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setWalkingSpeed(float walkingSpeed) {
-        this.walkingSpeed = walkingSpeed;
+    public void setWalkingSpeed(float speed) {
+        this.walkingSpeed = speed;
     }
 }
 

@@ -18,8 +18,6 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
@@ -33,6 +31,7 @@ public enum Direction implements StringRepresentable {
     WEST(4, 5, 1, "west", Direction.AxisDirection.NEGATIVE, Direction.Axis.X, new Vec3i(-1, 0, 0)),
     EAST(5, 4, 3, "east", Direction.AxisDirection.POSITIVE, Direction.Axis.X, new Vec3i(1, 0, 0));
 
+    public static final Codec<Direction> CODEC = StringRepresentable.fromEnum(Direction::values, Direction::byName);
     /**
      * Ordering index for D-U-N-S-W-E
      */
@@ -115,14 +114,10 @@ public enum Direction implements StringRepresentable {
         }
     }
 
-    /**
-     * Creates an array of x y z equivalent facing values.
-     */
     private static Direction[] makeDirectionArray(Direction first, Direction second, Direction third) {
         return new Direction[]{first, second, third, third.getOpposite(), second.getOpposite(), first.getOpposite()};
     }
 
-    @Environment(EnvType.CLIENT)
     public static Direction rotate(Matrix4f matrix, Direction direction) {
         Vec3i vec3i = direction.getNormal();
         Vector4f vector4f = new Vector4f(vec3i.getX(), vec3i.getY(), vec3i.getZ(), 0.0F);
@@ -130,7 +125,6 @@ public enum Direction implements StringRepresentable {
         return getNearest(vector4f.x(), vector4f.y(), vector4f.z());
     }
 
-    @Environment(EnvType.CLIENT)
     public Quaternion getRotation() {
         Quaternion quaternion = Vector3f.XP.rotationDegrees(90.0F);
         switch (this) {
@@ -167,11 +161,20 @@ public enum Direction implements StringRepresentable {
         return this.data2d;
     }
 
-    /**
-     * Get the AxisDirection of this Facing.
-     */
     public Direction.AxisDirection getAxisDirection() {
         return this.axisDirection;
+    }
+
+    public static Direction getFacingAxis(Entity entity, Direction.Axis axis) {
+        switch (axis) {
+            case X:
+                return EAST.isFacingAngle(entity.getViewYRot(1.0F)) ? EAST : WEST;
+            case Z:
+                return SOUTH.isFacingAngle(entity.getViewYRot(1.0F)) ? SOUTH : NORTH;
+            case Y:
+            default:
+                return entity.getViewXRot(1.0F) < 0.0F ? UP : DOWN;
+        }
     }
 
     /**
@@ -179,6 +182,56 @@ public enum Direction implements StringRepresentable {
      */
     public Direction getOpposite() {
         return from3DDataValue(this.oppositeIndex);
+    }
+
+    public Direction getClockWise(Direction.Axis axis) {
+        switch (axis) {
+            case X:
+                if (this != WEST && this != EAST) {
+                    return this.getClockWiseX();
+                }
+
+                return this;
+            case Z:
+                if (this != NORTH && this != SOUTH) {
+                    return this.getClockWiseZ();
+                }
+
+                return this;
+            case Y:
+                if (this != UP && this != DOWN) {
+                    return this.getClockWise();
+                }
+
+                return this;
+            default:
+                throw new IllegalStateException("Unable to get CW facing for axis " + axis);
+        }
+    }
+
+    public Direction getCounterClockWise(Direction.Axis axis) {
+        switch (axis) {
+            case X:
+                if (this != WEST && this != EAST) {
+                    return this.getCounterClockWiseX();
+                }
+
+                return this;
+            case Z:
+                if (this != NORTH && this != SOUTH) {
+                    return this.getCounterClockWiseZ();
+                }
+
+                return this;
+            case Y:
+                if (this != UP && this != DOWN) {
+                    return this.getCounterClockWise();
+                }
+
+                return this;
+            default:
+                throw new IllegalStateException("Unable to get CW facing for axis " + axis);
+        }
     }
 
     /**
@@ -196,6 +249,70 @@ public enum Direction implements StringRepresentable {
                 return SOUTH;
             default:
                 throw new IllegalStateException("Unable to get Y-rotated facing of " + this);
+        }
+    }
+
+    private Direction getClockWiseX() {
+        switch (this) {
+            case DOWN:
+                return SOUTH;
+            case UP:
+                return NORTH;
+            case NORTH:
+                return DOWN;
+            case SOUTH:
+                return UP;
+            default:
+                throw new IllegalStateException("Unable to get X-rotated facing of " + this);
+        }
+    }
+
+    private Direction getCounterClockWiseX() {
+        switch (this) {
+            case DOWN:
+                return NORTH;
+            case UP:
+                return SOUTH;
+            case NORTH:
+                return UP;
+            case SOUTH:
+                return DOWN;
+            default:
+                throw new IllegalStateException("Unable to get X-rotated facing of " + this);
+        }
+    }
+
+    private Direction getClockWiseZ() {
+        switch (this) {
+            case DOWN:
+                return WEST;
+            case UP:
+                return EAST;
+            case NORTH:
+            case SOUTH:
+            default:
+                throw new IllegalStateException("Unable to get Z-rotated facing of " + this);
+            case WEST:
+                return UP;
+            case EAST:
+                return DOWN;
+        }
+    }
+
+    private Direction getCounterClockWiseZ() {
+        switch (this) {
+            case DOWN:
+                return EAST;
+            case UP:
+                return WEST;
+            case NORTH:
+            case SOUTH:
+            default:
+                throw new IllegalStateException("Unable to get Z-rotated facing of " + this);
+            case WEST:
+                return DOWN;
+            case EAST:
+                return UP;
         }
     }
 
@@ -238,20 +355,24 @@ public enum Direction implements StringRepresentable {
         return this.normal.getZ();
     }
 
-    /**
-     * Same as getName, but does not override the method from Enum.
-     */
-    public String getName() {
-        return this.name;
-    }
-
-    @Environment(EnvType.CLIENT)
     public Vector3f step() {
         return new Vector3f(this.getStepX(), this.getStepY(), this.getStepZ());
     }
 
+    public String getName() {
+        return this.name;
+    }
+
     public Direction.Axis getAxis() {
         return this.axis;
+    }
+
+    /**
+     * @return the Direction specified by the given name or null if no such Direction exists
+     */
+    @Nullable
+    public static Direction byName(@Nullable String name) {
+        return name == null ? null : BY_NAME.get(name.toLowerCase(Locale.ROOT));
     }
 
     /**
@@ -263,20 +384,16 @@ public enum Direction implements StringRepresentable {
     }
 
     /**
-     * @return the Direction specified by the given name or null if no such Direction exists
-     */
-    @Nullable
-    @Environment(EnvType.CLIENT)
-    public static Direction byName(@Nullable String name) {
-        return name == null ? null : BY_NAME.get(name.toLowerCase(Locale.ROOT));
-    }
-
-    /**
      * @return the Direction corresponding to the given horizontal index (0-3). Out of bounds values are wrapped around. The order is S-W-N-E.
      * @see #get2DDataValue
      */
     public static Direction from2DDataValue(int horizontalIndex) {
         return BY_2D_DATA[Mth.abs(horizontalIndex % BY_2D_DATA.length)];
+    }
+
+    @Nullable
+    public static Direction fromNormal(BlockPos normal) {
+        return BY_NORMAL.get(normal.asLong());
     }
 
     @Nullable
@@ -295,11 +412,11 @@ public enum Direction implements StringRepresentable {
         switch (axis) {
             case X:
                 return axisDirection == Direction.AxisDirection.POSITIVE ? EAST : WEST;
-            case Y:
-                return axisDirection == Direction.AxisDirection.POSITIVE ? UP : DOWN;
             case Z:
             default:
                 return axisDirection == Direction.AxisDirection.POSITIVE ? SOUTH : NORTH;
+            case Y:
+                return axisDirection == Direction.AxisDirection.POSITIVE ? UP : DOWN;
         }
     }
 
@@ -403,7 +520,7 @@ public enum Direction implements StringRepresentable {
             }
         };
 
-        private static final Direction.Axis[] VALUES = values();
+        public static final Direction.Axis[] VALUES = values();
         public static final Codec<Direction.Axis> CODEC = StringRepresentable.fromEnum(Direction.Axis::values, Direction.Axis::byName);
         private static final Map<String, Direction.Axis> BY_NAME = Arrays.stream(VALUES)
             .collect(Collectors.toMap(Direction.Axis::getName, axis -> (Direction.Axis)axis));
@@ -421,9 +538,6 @@ public enum Direction implements StringRepresentable {
             return BY_NAME.get(name.toLowerCase(Locale.ROOT));
         }
 
-        /**
-         * Like getName but doesn't override the method from Enum.
-         */
         public String getName() {
             return this.name;
         }
@@ -494,6 +608,10 @@ public enum Direction implements StringRepresentable {
          */
         public int getStep() {
             return this.step;
+        }
+
+        public String getName() {
+            return this.name;
         }
 
         @Override

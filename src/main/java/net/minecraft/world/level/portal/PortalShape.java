@@ -19,6 +19,10 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
 public class PortalShape {
+    private static final int MIN_WIDTH = 2;
+    public static final int MAX_WIDTH = 21;
+    private static final int MIN_HEIGHT = 3;
+    public static final int MAX_HEIGHT = 21;
     private static final BlockBehaviour.StatePredicate FRAME = (blockState, blockGetter, blockPos) -> blockState.is(Blocks.OBSIDIAN);
     private final LevelAccessor level;
     private final Direction.Axis axis;
@@ -27,7 +31,7 @@ public class PortalShape {
     @Nullable
     private BlockPos bottomLeft;
     private int height;
-    private int width;
+    private final int width;
 
     public static Optional<PortalShape> findEmptyPortalShape(LevelAccessor levelAccessor, BlockPos blockPos, Direction.Axis axis) {
         return findPortalShape(levelAccessor, blockPos, portalShape -> portalShape.isValid() && portalShape.numPortalBlocks == 0, axis);
@@ -62,7 +66,7 @@ public class PortalShape {
 
     @Nullable
     private BlockPos calculateBottomLeft(BlockPos blockPos) {
-        int i = Math.max(0, blockPos.getY() - 21);
+        int i = Math.max(this.level.getMinBuildHeight(), blockPos.getY() - 21);
 
         while (blockPos.getY() > i && isEmpty(this.level.getBlockState(blockPos.below()))) {
             blockPos = blockPos.below();
@@ -200,7 +204,7 @@ public class PortalShape {
     ) {
         BlockPos blockPos = foundRectangle.minCorner;
         BlockState blockState = serverLevel.getBlockState(blockPos);
-        Direction.Axis axis2 = blockState.getValue(BlockStateProperties.HORIZONTAL_AXIS);
+        Direction.Axis axis2 = blockState.getOptionalValue(BlockStateProperties.HORIZONTAL_AXIS).orElse(Direction.Axis.X);
         double d = foundRectangle.axis1Size;
         double e = foundRectangle.axis2Size;
         int i = axis == axis2 ? 0 : 90;

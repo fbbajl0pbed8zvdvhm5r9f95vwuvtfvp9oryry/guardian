@@ -8,8 +8,10 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class HeartParticle extends TextureSheetParticle {
-    private HeartParticle(ClientLevel clientLevel, double d, double e, double f) {
+    HeartParticle(ClientLevel clientLevel, double d, double e, double f) {
         super(clientLevel, d, e, f, 0.0, 0.0, 0.0);
+        this.speedUpWhenYMotionIsBlocked = true;
+        this.friction = 0.86F;
         this.xd *= 0.01F;
         this.yd *= 0.01F;
         this.zd *= 0.01F;
@@ -29,36 +31,12 @@ public class HeartParticle extends TextureSheetParticle {
         return this.quadSize * Mth.clamp((this.age + scaleFactor) / this.lifetime * 32.0F, 0.0F, 1.0F);
     }
 
-    @Override
-    public void tick() {
-        this.xo = this.x;
-        this.yo = this.y;
-        this.zo = this.z;
-        if (this.age++ >= this.lifetime) {
-            this.remove();
-        } else {
-            this.move(this.xd, this.yd, this.zd);
-            if (this.y == this.yo) {
-                this.xd *= 1.1;
-                this.zd *= 1.1;
-            }
-
-            this.xd *= 0.86F;
-            this.yd *= 0.86F;
-            this.zd *= 0.86F;
-            if (this.onGround) {
-                this.xd *= 0.7F;
-                this.zd *= 0.7F;
-            }
-        }
-    }
-
     @Environment(EnvType.CLIENT)
     public static class AngryVillagerProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public AngryVillagerProvider(SpriteSet sprites) {
-            this.sprite = sprites;
+        public AngryVillagerProvider(SpriteSet spriteSet) {
+            this.sprite = spriteSet;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
@@ -73,8 +51,8 @@ public class HeartParticle extends TextureSheetParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public Provider(SpriteSet sprites) {
-            this.sprite = sprites;
+        public Provider(SpriteSet spriteSet) {
+            this.sprite = spriteSet;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {

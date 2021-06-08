@@ -7,7 +7,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
 public class ShotCrossbowTrigger extends SimpleCriterionTrigger<ShotCrossbowTrigger.TriggerInstance> {
-    private static final ResourceLocation ID = new ResourceLocation("shot_crossbow");
+    static final ResourceLocation ID = new ResourceLocation("shot_crossbow");
 
     @Override
     public ResourceLocation getId() {
@@ -31,6 +31,10 @@ public class ShotCrossbowTrigger extends SimpleCriterionTrigger<ShotCrossbowTrig
         public TriggerInstance(EntityPredicate.Composite composite, ItemPredicate itemPredicate) {
             super(ShotCrossbowTrigger.ID, composite);
             this.item = itemPredicate;
+        }
+
+        public static ShotCrossbowTrigger.TriggerInstance shotCrossbow(ItemPredicate itemPredicate) {
+            return new ShotCrossbowTrigger.TriggerInstance(EntityPredicate.Composite.ANY, itemPredicate);
         }
 
         public static ShotCrossbowTrigger.TriggerInstance shotCrossbow(ItemLike itemProvider) {

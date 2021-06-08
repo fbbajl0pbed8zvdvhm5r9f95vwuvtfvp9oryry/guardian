@@ -12,6 +12,7 @@ import java.util.TimeZone;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
@@ -19,14 +20,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.realms.NarrationHelper;
 import net.minecraft.realms.RealmsScreen;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsSubscriptionInfoScreen extends RealmsScreen {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final Component SUBSCRIPTION_TITLE = new TranslatableComponent("mco.configure.world.subscription.title");
     private static final Component SUBSCRIPTION_START_LABEL = new TranslatableComponent("mco.configure.world.subscription.start");
     private static final Component TIME_LEFT_LABEL = new TranslatableComponent("mco.configure.world.subscription.timeleft");
@@ -38,13 +38,15 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
     private static final Component DAY_SUFFIX = new TranslatableComponent("mco.configure.world.subscription.day");
     private static final Component DAYS_SUFFIX = new TranslatableComponent("mco.configure.world.subscription.days");
     private final Screen lastScreen;
-    private final RealmsServer serverData;
-    private final Screen mainScreen;
+    final RealmsServer serverData;
+    final Screen mainScreen;
     private Component daysLeft;
     private String startDate;
     private Subscription.SubscriptionType type;
+    private static final String PURCHASE_LINK = "https://aka.ms/ExtendJavaRealms";
 
     public RealmsSubscriptionInfoScreen(Screen screen, RealmsServer realmsServer, Screen screen2) {
+        super(NarratorChatListener.NO_TITLE);
         this.lastScreen = screen;
         this.serverData = realmsServer;
         this.mainScreen = screen2;
@@ -53,11 +55,8 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
     @Override
     public void init() {
         this.getSubscription(this.serverData.id);
-        NarrationHelper.now(
-            SUBSCRIPTION_TITLE.getString(), SUBSCRIPTION_START_LABEL.getString(), this.startDate, TIME_LEFT_LABEL.getString(), this.daysLeft.getString()
-        );
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.addButton(
+        this.addRenderableWidget(
             new Button(
                 this.width / 2 - 100,
                 row(6),
@@ -74,9 +73,11 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
                 }
             )
         );
-        this.addButton(new Button(this.width / 2 - 100, row(12), 200, 20, CommonComponents.GUI_BACK, button -> this.minecraft.setScreen(this.lastScreen)));
+        this.addRenderableWidget(
+            new Button(this.width / 2 - 100, row(12), 200, 20, CommonComponents.GUI_BACK, button -> this.minecraft.setScreen(this.lastScreen))
+        );
         if (this.serverData.expired) {
-            this.addButton(
+            this.addRenderableWidget(
                 new Button(
                     this.width / 2 - 100,
                     row(10),
@@ -94,6 +95,11 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
                 )
             );
         }
+    }
+
+    @Override
+    public Component getNarrationMessage() {
+        return CommonComponents.joinLines(SUBSCRIPTION_TITLE, SUBSCRIPTION_START_LABEL, new TextComponent(this.startDate), TIME_LEFT_LABEL, this.daysLeft);
     }
 
     private void deleteRealm(boolean bl) {

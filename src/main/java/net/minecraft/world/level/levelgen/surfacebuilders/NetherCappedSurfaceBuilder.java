@@ -35,26 +35,27 @@ public abstract class NetherCappedSurfaceBuilder extends SurfaceBuilder<SurfaceB
         BlockState blockState,
         BlockState blockState2,
         int l,
-        long m,
+        int m,
+        long n,
         SurfaceBuilderBaseConfiguration surfaceBuilderBaseConfiguration
     ) {
-        int n = l + 1;
-        int o = i & 15;
-        int p = j & 15;
-        int q = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
+        int o = l + 1;
+        int p = i & 15;
+        int q = j & 15;
         int r = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
+        int s = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
         double e = 0.03125;
         boolean bl = this.patchNoise.getValue(i * 0.03125, 109.0, j * 0.03125) * 75.0 + random.nextDouble() > 0.0;
         BlockState blockState3 = this.ceilingNoises.entrySet().stream().max(Comparator.comparing(entry -> entry.getValue().getValue(i, l, j))).get().getKey();
         BlockState blockState4 = this.floorNoises.entrySet().stream().max(Comparator.comparing(entry -> entry.getValue().getValue(i, l, j))).get().getKey();
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        BlockState blockState5 = chunkAccess.getBlockState(mutableBlockPos.set(o, 128, p));
+        BlockState blockState5 = chunkAccess.getBlockState(mutableBlockPos.set(p, 128, q));
 
-        for (int s = 127; s >= 0; s--) {
-            mutableBlockPos.set(o, s, p);
+        for (int t = 127; t >= m; t--) {
+            mutableBlockPos.set(p, t, q);
             BlockState blockState6 = chunkAccess.getBlockState(mutableBlockPos);
             if (blockState5.is(blockState.getBlock()) && (blockState6.isAir() || blockState6 == blockState2)) {
-                for (int t = 0; t < q; t++) {
+                for (int u = 0; u < r; u++) {
                     mutableBlockPos.move(Direction.UP);
                     if (!chunkAccess.getBlockState(mutableBlockPos).is(blockState.getBlock())) {
                         break;
@@ -63,12 +64,12 @@ public abstract class NetherCappedSurfaceBuilder extends SurfaceBuilder<SurfaceB
                     chunkAccess.setBlockState(mutableBlockPos, blockState3, false);
                 }
 
-                mutableBlockPos.set(o, s, p);
+                mutableBlockPos.set(p, t, q);
             }
 
             if ((blockState5.isAir() || blockState5 == blockState2) && blockState6.is(blockState.getBlock())) {
-                for (int u = 0; u < r && chunkAccess.getBlockState(mutableBlockPos).is(blockState.getBlock()); u++) {
-                    if (bl && s >= n - 4 && s <= n + 1) {
+                for (int v = 0; v < s && chunkAccess.getBlockState(mutableBlockPos).is(blockState.getBlock()); v++) {
+                    if (bl && t >= o - 4 && t <= o + 1) {
                         chunkAccess.setBlockState(mutableBlockPos, this.getPatchBlockState(), false);
                     } else {
                         chunkAccess.setBlockState(mutableBlockPos, blockState4, false);
@@ -82,10 +83,6 @@ public abstract class NetherCappedSurfaceBuilder extends SurfaceBuilder<SurfaceB
         }
     }
 
-    /**
-     * Initialize this surface builder with the current world seed.
-     * This is called prior to {@link #apply}. In general, most subclasses cache the world seed and only re-initialize if the cached seed is different from the provided seed, for performance.
-     */
     @Override
     public void initNoise(long seed) {
         if (this.seed != seed || this.patchNoise == null || this.floorNoises.isEmpty() || this.ceilingNoises.isEmpty()) {
@@ -97,12 +94,12 @@ public abstract class NetherCappedSurfaceBuilder extends SurfaceBuilder<SurfaceB
         this.seed = seed;
     }
 
-    private static ImmutableMap<BlockState, PerlinNoise> initPerlinNoises(ImmutableList<BlockState> states, long seed) {
+    private static ImmutableMap<BlockState, PerlinNoise> initPerlinNoises(ImmutableList<BlockState> immutableList, long l) {
         Builder<BlockState, PerlinNoise> builder = new Builder<>();
 
-        for (BlockState blockState : states) {
-            builder.put(blockState, new PerlinNoise(new WorldgenRandom(seed), ImmutableList.of(-4)));
-            seed++;
+        for (BlockState blockState : immutableList) {
+            builder.put(blockState, new PerlinNoise(new WorldgenRandom(l), ImmutableList.of(-4)));
+            l++;
         }
 
         return builder.build();

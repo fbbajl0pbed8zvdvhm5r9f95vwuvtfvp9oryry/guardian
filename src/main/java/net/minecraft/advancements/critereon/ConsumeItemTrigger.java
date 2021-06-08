@@ -1,5 +1,6 @@
 package net.minecraft.advancements.critereon;
 
+import com.google.common.collect.ImmutableSet;
 import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -7,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
 public class ConsumeItemTrigger extends SimpleCriterionTrigger<ConsumeItemTrigger.TriggerInstance> {
-    private static final ResourceLocation ID = new ResourceLocation("consume_item");
+    static final ResourceLocation ID = new ResourceLocation("consume_item");
 
     @Override
     public ResourceLocation getId() {
@@ -36,12 +37,16 @@ public class ConsumeItemTrigger extends SimpleCriterionTrigger<ConsumeItemTrigge
             return new ConsumeItemTrigger.TriggerInstance(EntityPredicate.Composite.ANY, ItemPredicate.ANY);
         }
 
+        public static ConsumeItemTrigger.TriggerInstance usedItem(ItemPredicate itemPredicate) {
+            return new ConsumeItemTrigger.TriggerInstance(EntityPredicate.Composite.ANY, itemPredicate);
+        }
+
         public static ConsumeItemTrigger.TriggerInstance usedItem(ItemLike item) {
             return new ConsumeItemTrigger.TriggerInstance(
                 EntityPredicate.Composite.ANY,
                 new ItemPredicate(
                     null,
-                    item.asItem(),
+                    ImmutableSet.of(item.asItem()),
                     MinMaxBounds.Ints.ANY,
                     MinMaxBounds.Ints.ANY,
                     EnchantmentPredicate.NONE,

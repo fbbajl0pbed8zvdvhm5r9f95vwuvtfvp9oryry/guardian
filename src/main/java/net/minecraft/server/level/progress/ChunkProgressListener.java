@@ -9,6 +9,8 @@ public interface ChunkProgressListener {
 
     void onStatusChange(ChunkPos chunkPosition, @Nullable ChunkStatus newStatus);
 
+    void start();
+
     void stop();
 }
 

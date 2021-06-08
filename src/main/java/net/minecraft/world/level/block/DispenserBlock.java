@@ -23,7 +23,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -35,6 +34,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 
 public class DispenserBlock extends BaseEntityBlock {
@@ -44,8 +44,9 @@ public class DispenserBlock extends BaseEntityBlock {
      * Registry for all dispense behaviors.
      */
     private static final Map<Item, DispenseItemBehavior> DISPENSER_REGISTRY = Util.make(
-        new Object2ObjectOpenHashMap<>(), map -> map.defaultReturnValue(new DefaultDispenseItemBehavior())
+        new Object2ObjectOpenHashMap<>(), object2ObjectOpenHashMap -> object2ObjectOpenHashMap.defaultReturnValue(new DefaultDispenseItemBehavior())
     );
+    private static final int TRIGGER_DURATION = 4;
 
     public static void registerBehavior(ItemLike item, DispenseItemBehavior behavior) {
         DISPENSER_REGISTRY.put(item.asItem(), behavior);
@@ -81,6 +82,7 @@ public class DispenserBlock extends BaseEntityBlock {
         int i = dispenserBlockEntity.getRandomSlot();
         if (i < 0) {
             level.levelEvent(1001, pos, 0);
+            level.gameEvent(GameEvent.DISPENSE_FAIL, pos);
         } else {
             ItemStack itemStack = dispenserBlockEntity.getItem(i);
             DispenseItemBehavior dispenseItemBehavior = this.getDispenseMethod(itemStack);
@@ -112,8 +114,8 @@ public class DispenserBlock extends BaseEntityBlock {
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockGetter blockGetter) {
-        return new DispenserBlockEntity();
+    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
+        return new DispenserBlockEntity(blockPos, blockState);
     }
 
     @Override
@@ -148,13 +150,13 @@ public class DispenserBlock extends BaseEntityBlock {
     }
 
     /**
-     * @return the position where the dispenser at the given position should dispense to.
+     * Get the position where the dispenser at the given Coordinates should dispense to.
      */
-    public static Position getDispensePosition(BlockSource blockSource) {
-        Direction direction = blockSource.getBlockState().getValue(FACING);
-        double d = blockSource.x() + 0.7 * direction.getStepX();
-        double e = blockSource.y() + 0.7 * direction.getStepY();
-        double f = blockSource.z() + 0.7 * direction.getStepZ();
+    public static Position getDispensePosition(BlockSource coords) {
+        Direction direction = coords.getBlockState().getValue(FACING);
+        double d = coords.x() + 0.7 * direction.getStepX();
+        double e = coords.y() + 0.7 * direction.getStepY();
+        double f = coords.z() + 0.7 * direction.getStepZ();
         return new PositionImpl(d, e, f);
     }
 

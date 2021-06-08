@@ -16,7 +16,7 @@ public class CarvingMaskDecorator extends FeatureDecorator<CarvingMaskDecoratorC
     public Stream<BlockPos> getPositions(DecorationContext helper, Random random, CarvingMaskDecoratorConfiguration config, BlockPos pos) {
         ChunkPos chunkPos = new ChunkPos(pos);
         BitSet bitSet = helper.getCarvingMask(chunkPos, config.step);
-        return IntStream.range(0, bitSet.length()).filter(i -> bitSet.get(i) && random.nextFloat() < config.probability).mapToObj(i -> {
+        return IntStream.range(0, bitSet.length()).filter(bitSet::get).mapToObj(i -> {
             int j = i & 15;
             int k = i >> 4 & 15;
             int l = i >> 8;

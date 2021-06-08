@@ -8,6 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.model.PandaModel;
+import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.PandaHoldsItemLayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -25,8 +26,8 @@ public class PandaRenderer extends MobRenderer<Panda, PandaModel<Panda>> {
         enumMap.put(Panda.Gene.AGGRESSIVE, new ResourceLocation("textures/entity/panda/aggressive_panda.png"));
     });
 
-    public PandaRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new PandaModel<>(9, 0.0F), 0.9F);
+    public PandaRenderer(EntityRendererProvider.Context context) {
+        super(context, new PandaModel<>(context.bakeLayer(ModelLayers.PANDA)), 0.9F);
         this.addLayer(new PandaHoldsItemLayer(this));
     }
 
@@ -77,7 +78,7 @@ public class PandaRenderer extends MobRenderer<Panda, PandaModel<Panda>> {
         float y = entityLiving.getSitAmount(partialTicks);
         if (y > 0.0F) {
             matrixStack.translate(0.0, 0.8F * y, 0.0);
-            matrixStack.mulPose(Vector3f.XP.rotationDegrees(Mth.lerp(y, entityLiving.xRot, entityLiving.xRot + 90.0F)));
+            matrixStack.mulPose(Vector3f.XP.rotationDegrees(Mth.lerp(y, entityLiving.getXRot(), entityLiving.getXRot() + 90.0F)));
             matrixStack.translate(0.0, -1.0F * y, 0.0);
             if (entityLiving.isScared()) {
                 float z = (float)(Math.cos(entityLiving.tickCount * 1.25) * Math.PI * 0.05F);
@@ -92,7 +93,7 @@ public class PandaRenderer extends MobRenderer<Panda, PandaModel<Panda>> {
         if (ab > 0.0F) {
             float bb = entityLiving.isBaby() ? 0.5F : 1.3F;
             matrixStack.translate(0.0, bb * ab, 0.0);
-            matrixStack.mulPose(Vector3f.XP.rotationDegrees(Mth.lerp(ab, entityLiving.xRot, entityLiving.xRot + 180.0F)));
+            matrixStack.mulPose(Vector3f.XP.rotationDegrees(Mth.lerp(ab, entityLiving.getXRot(), entityLiving.getXRot() + 180.0F)));
         }
     }
 

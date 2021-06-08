@@ -20,13 +20,13 @@ public enum Tiers implements Tier {
     private final int enchantmentValue;
     private final LazyLoadedValue<Ingredient> repairIngredient;
 
-    Tiers(int level, int uses, float speed, float damage, int enchantmentValue, Supplier<Ingredient> repairIngredient) {
-        this.level = level;
-        this.uses = uses;
-        this.speed = speed;
-        this.damage = damage;
-        this.enchantmentValue = enchantmentValue;
-        this.repairIngredient = new LazyLoadedValue<>(repairIngredient);
+    Tiers(int i, int j, float f, float g, int k, Supplier<Ingredient> supplier) {
+        this.level = i;
+        this.uses = j;
+        this.speed = f;
+        this.damage = g;
+        this.enchantmentValue = k;
+        this.repairIngredient = new LazyLoadedValue<>(supplier);
     }
 
     @Override

@@ -1,10 +1,12 @@
 package net.minecraft.world.entity.ai.goal;
 
+import com.mojang.datafixers.DataFixUtils;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.world.entity.animal.AbstractSchoolingFish;
 
 public class FollowFlockLeaderGoal extends Goal {
+    private static final int INTERVAL_TICKS = 200;
     private final AbstractSchoolingFish mob;
     private int timeToRecalcPath;
     private int nextStartTick;
@@ -34,10 +36,10 @@ public class FollowFlockLeaderGoal extends Goal {
             this.nextStartTick = this.nextStartTick(this.mob);
             Predicate<AbstractSchoolingFish> predicate = abstractSchoolingFishx -> abstractSchoolingFishx.canBeFollowed()
                 || !abstractSchoolingFishx.isFollower();
-            List<AbstractSchoolingFish> list = this.mob
+            List<? extends AbstractSchoolingFish> list = this.mob
                 .level
                 .getEntitiesOfClass((Class<? extends AbstractSchoolingFish>)this.mob.getClass(), this.mob.getBoundingBox().inflate(8.0, 8.0, 8.0), predicate);
-            AbstractSchoolingFish abstractSchoolingFish = list.stream().filter(AbstractSchoolingFish::canBeFollowed).findAny().orElse(this.mob);
+            AbstractSchoolingFish abstractSchoolingFish = DataFixUtils.orElse(list.stream().filter(AbstractSchoolingFish::canBeFollowed).findAny(), this.mob);
             abstractSchoolingFish.addFollowers(list.stream().filter(abstractSchoolingFishx -> !abstractSchoolingFishx.isFollower()));
             return this.mob.isFollower();
         }

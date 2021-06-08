@@ -3,8 +3,6 @@ package net.minecraft.world.entity.item;
 import java.util.Objects;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -15,9 +13,10 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -28,10 +27,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 
 public class ItemEntity extends Entity {
     private static final EntityDataAccessor<ItemStack> DATA_ITEM = SynchedEntityData.defineId(ItemEntity.class, EntityDataSerializers.ITEM_STACK);
+    private static final int LIFETIME = 6000;
+    private static final int INFINITE_PICKUP_DELAY = 32767;
+    private static final int INFINITE_LIFETIME = -32768;
     private int age;
     private int pickupDelay;
     private int health = 5;
@@ -41,22 +44,21 @@ public class ItemEntity extends Entity {
 
     public ItemEntity(EntityType<? extends ItemEntity> entityType, Level level) {
         super(entityType, level);
-        this.bobOffs = (float)(Math.random() * Math.PI * 2.0);
+        this.bobOffs = this.random.nextFloat() * (float) Math.PI * 2.0F;
+        this.setYRot(this.random.nextFloat() * 360.0F);
     }
 
-    public ItemEntity(Level level, double x, double y, double z) {
+    public ItemEntity(Level level, double d, double e, double f, ItemStack itemStack) {
+        this(level, d, e, f, itemStack, level.random.nextDouble() * 0.2 - 0.1, 0.2, level.random.nextDouble() * 0.2 - 0.1);
+    }
+
+    public ItemEntity(Level level, double d, double e, double f, ItemStack itemStack, double g, double h, double i) {
         this(EntityType.ITEM, level);
-        this.setPos(x, y, z);
-        this.yRot = this.random.nextFloat() * 360.0F;
-        this.setDeltaMovement(this.random.nextDouble() * 0.2 - 0.1, 0.2, this.random.nextDouble() * 0.2 - 0.1);
+        this.setPos(d, e, f);
+        this.setDeltaMovement(g, h, i);
+        this.setItem(itemStack);
     }
 
-    public ItemEntity(Level level, double x, double y, double z, ItemStack stack) {
-        this(level, x, y, z);
-        this.setItem(stack);
-    }
-
-    @Environment(EnvType.CLIENT)
     private ItemEntity(ItemEntity itemEntity) {
         super(itemEntity.getType(), itemEntity.level);
         this.setItem(itemEntity.getItem().copy());
@@ -66,8 +68,13 @@ public class ItemEntity extends Entity {
     }
 
     @Override
-    protected boolean isMovementNoisy() {
-        return false;
+    public boolean occludesVibrations() {
+        return ItemTags.OCCLUDES_VIBRATION_SIGNALS.contains(this.getItem().getItem());
+    }
+
+    @Override
+    protected Entity.MovementEmission getMovementEmission() {
+        return Entity.MovementEmission.NONE;
     }
 
     @Override
@@ -81,7 +88,7 @@ public class ItemEntity extends Entity {
     @Override
     public void tick() {
         if (this.getItem().isEmpty()) {
-            this.remove();
+            this.discard();
         } else {
             super.tick();
             if (this.pickupDelay > 0 && this.pickupDelay != 32767) {
@@ -104,13 +111,13 @@ public class ItemEntity extends Entity {
             if (this.level.isClientSide) {
                 this.noPhysics = false;
             } else {
-                this.noPhysics = !this.level.noCollision(this);
+                this.noPhysics = !this.level.noCollision(this, this.getBoundingBox().deflate(1.0E-7), entity -> true);
                 if (this.noPhysics) {
                     this.moveTowardsClosestSpace(this.getX(), (this.getBoundingBox().minY + this.getBoundingBox().maxY) / 2.0, this.getZ());
                 }
             }
 
-            if (!this.onGround || getHorizontalDistanceSqr(this.getDeltaMovement()) > 1.0E-5F || (this.tickCount + this.getId()) % 4 == 0) {
+            if (!this.onGround || this.getDeltaMovement().horizontalDistanceSqr() > 1.0E-5F || (this.tickCount + this.getId()) % 4 == 0) {
                 this.move(MoverType.SELF, this.getDeltaMovement());
                 float g = 0.98F;
                 if (this.onGround) {
@@ -130,14 +137,8 @@ public class ItemEntity extends Entity {
                 || Mth.floor(this.yo) != Mth.floor(this.getY())
                 || Mth.floor(this.zo) != Mth.floor(this.getZ());
             int i = bl ? 2 : 40;
-            if (this.tickCount % i == 0) {
-                if (this.level.getFluidState(this.blockPosition()).is(FluidTags.LAVA) && !this.fireImmune()) {
-                    this.playSound(SoundEvents.GENERIC_BURN, 0.4F, 2.0F + this.random.nextFloat() * 0.4F);
-                }
-
-                if (!this.level.isClientSide && this.isMergable()) {
-                    this.mergeWithNeighbours();
-                }
+            if (this.tickCount % i == 0 && !this.level.isClientSide && this.isMergable()) {
+                this.mergeWithNeighbours();
             }
 
             if (this.age != -32768) {
@@ -153,7 +154,7 @@ public class ItemEntity extends Entity {
             }
 
             if (!this.level.isClientSide && this.age >= 6000) {
-                this.remove();
+                this.discard();
             }
         }
     }
@@ -174,10 +175,12 @@ public class ItemEntity extends Entity {
     private void mergeWithNeighbours() {
         if (this.isMergable()) {
             for (ItemEntity itemEntity : this.level
-                .getEntitiesOfClass(ItemEntity.class, this.getBoundingBox().inflate(0.5, 0.0, 0.5), neighbour -> neighbour != this && neighbour.isMergable())) {
+                .getEntitiesOfClass(
+                    ItemEntity.class, this.getBoundingBox().inflate(0.5, 0.0, 0.5), itemEntityx -> itemEntityx != this && itemEntityx.isMergable()
+                )) {
                 if (itemEntity.isMergable()) {
                     this.tryToMerge(itemEntity);
-                    if (this.removed) {
+                    if (this.isRemoved()) {
                         break;
                     }
                 }
@@ -202,35 +205,35 @@ public class ItemEntity extends Entity {
         }
     }
 
-    public static boolean areMergable(ItemStack destinationStack, ItemStack originStack) {
-        if (originStack.getItem() != destinationStack.getItem()) {
+    public static boolean areMergable(ItemStack stack1, ItemStack stack2) {
+        if (!stack2.is(stack1.getItem())) {
             return false;
-        } else if (originStack.getCount() + destinationStack.getCount() > originStack.getMaxStackSize()) {
+        } else if (stack2.getCount() + stack1.getCount() > stack2.getMaxStackSize()) {
             return false;
         } else {
-            return originStack.hasTag() ^ destinationStack.hasTag() ? false : !originStack.hasTag() || originStack.getTag().equals(destinationStack.getTag());
+            return stack2.hasTag() ^ stack1.hasTag() ? false : !stack2.hasTag() || stack2.getTag().equals(stack1.getTag());
         }
     }
 
-    public static ItemStack merge(ItemStack destinationStack, ItemStack originStack, int amount) {
-        int i = Math.min(Math.min(destinationStack.getMaxStackSize(), amount) - destinationStack.getCount(), originStack.getCount());
-        ItemStack itemStack = destinationStack.copy();
-        itemStack.grow(i);
-        originStack.shrink(i);
+    public static ItemStack merge(ItemStack stack1, ItemStack stack2, int i) {
+        int j = Math.min(Math.min(stack1.getMaxStackSize(), i) - stack1.getCount(), stack2.getCount());
+        ItemStack itemStack = stack1.copy();
+        itemStack.grow(j);
+        stack2.shrink(j);
         return itemStack;
     }
 
-    private static void merge(ItemEntity destinationEntity, ItemStack destinationStack, ItemStack originStack) {
-        ItemStack itemStack = merge(destinationStack, originStack, 64);
-        destinationEntity.setItem(itemStack);
+    private static void merge(ItemEntity itemEntity, ItemStack itemStack, ItemStack itemStack2) {
+        ItemStack itemStack3 = merge(itemStack, itemStack2, 64);
+        itemEntity.setItem(itemStack3);
     }
 
-    private static void merge(ItemEntity destinationEntity, ItemStack destinationStack, ItemEntity originEntity, ItemStack originStack) {
-        merge(destinationEntity, destinationStack, originStack);
-        destinationEntity.pickupDelay = Math.max(destinationEntity.pickupDelay, originEntity.pickupDelay);
-        destinationEntity.age = Math.min(destinationEntity.age, originEntity.age);
-        if (originStack.isEmpty()) {
-            originEntity.remove();
+    private static void merge(ItemEntity itemEntity, ItemStack itemStack, ItemEntity itemEntity2, ItemStack itemStack2) {
+        merge(itemEntity, itemStack, itemStack2);
+        itemEntity.pickupDelay = Math.max(itemEntity.pickupDelay, itemEntity2.pickupDelay);
+        itemEntity.age = Math.min(itemEntity.age, itemEntity2.age);
+        if (itemStack2.isEmpty()) {
+            itemEntity2.discard();
         }
     }
 
@@ -248,7 +251,7 @@ public class ItemEntity extends Entity {
             return false;
         }
 
-        if (!this.getItem().isEmpty() && this.getItem().getItem() == Items.NETHER_STAR && source.isExplosion()) {
+        if (!this.getItem().isEmpty() && this.getItem().is(Items.NETHER_STAR) && source.isExplosion()) {
             return false;
         }
 
@@ -258,11 +261,13 @@ public class ItemEntity extends Entity {
 
         this.markHurt();
         this.health = (int)(this.health - amount);
+        this.gameEvent(GameEvent.ENTITY_DAMAGED, source.getEntity());
         if (this.health <= 0) {
-            this.remove();
+            this.getItem().onDestroyed(this);
+            this.discard();
         }
 
-        return false;
+        return true;
     }
 
     @Override
@@ -305,7 +310,7 @@ public class ItemEntity extends Entity {
         CompoundTag compoundTag = compound.getCompound("Item");
         this.setItem(ItemStack.of(compoundTag));
         if (this.getItem().isEmpty()) {
-            this.remove();
+            this.discard();
         }
     }
 
@@ -318,10 +323,10 @@ public class ItemEntity extends Entity {
             ItemStack itemStack = this.getItem();
             Item item = itemStack.getItem();
             int i = itemStack.getCount();
-            if (this.pickupDelay == 0 && (this.owner == null || this.owner.equals(entity.getUUID())) && entity.inventory.add(itemStack)) {
+            if (this.pickupDelay == 0 && (this.owner == null || this.owner.equals(entity.getUUID())) && entity.getInventory().add(itemStack)) {
                 entity.take(this, i);
                 if (itemStack.isEmpty()) {
-                    this.remove();
+                    this.discard();
                     itemStack.setCount(i);
                 }
 
@@ -383,8 +388,8 @@ public class ItemEntity extends Entity {
         return this.owner;
     }
 
-    public void setOwner(@Nullable UUID owner) {
-        this.owner = owner;
+    public void setOwner(@Nullable UUID ownerId) {
+        this.owner = ownerId;
     }
 
     @Nullable
@@ -392,17 +397,16 @@ public class ItemEntity extends Entity {
         return this.thrower;
     }
 
-    public void setThrower(@Nullable UUID thrower) {
-        this.thrower = thrower;
+    public void setThrower(@Nullable UUID throwerId) {
+        this.thrower = throwerId;
+    }
+
+    public int getAge() {
+        return this.age;
     }
 
     public void setDefaultPickUpDelay() {
         this.pickupDelay = 10;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getAge() {
-        return this.age;
     }
 
     public void setNoPickUpDelay() {
@@ -413,12 +417,16 @@ public class ItemEntity extends Entity {
         this.pickupDelay = 32767;
     }
 
-    public void setPickUpDelay(int pickupDelay) {
-        this.pickupDelay = pickupDelay;
+    public void setPickUpDelay(int ticks) {
+        this.pickupDelay = ticks;
     }
 
     public boolean hasPickUpDelay() {
         return this.pickupDelay > 0;
+    }
+
+    public void setUnlimitedLifetime() {
+        this.age = -32768;
     }
 
     public void setExtendedLifetime() {
@@ -430,7 +438,6 @@ public class ItemEntity extends Entity {
         this.age = 5999;
     }
 
-    @Environment(EnvType.CLIENT)
     public float getSpin(float partialTicks) {
         return (this.getAge() + partialTicks) / 20.0F + this.bobOffs;
     }
@@ -440,9 +447,13 @@ public class ItemEntity extends Entity {
         return new ClientboundAddEntityPacket(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public ItemEntity copy() {
         return new ItemEntity(this);
+    }
+
+    @Override
+    public SoundSource getSoundSource() {
+        return SoundSource.AMBIENT;
     }
 }
 

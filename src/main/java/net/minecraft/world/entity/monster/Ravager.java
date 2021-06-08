@@ -2,8 +2,6 @@ package net.minecraft.world.entity.monster;
 
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -39,6 +37,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
@@ -47,6 +46,14 @@ import net.minecraft.world.phys.Vec3;
 
 public class Ravager extends Raider {
     private static final Predicate<Entity> NO_RAVAGER_AND_ALIVE = entity -> entity.isAlive() && !(entity instanceof Ravager);
+    private static final double BASE_MOVEMENT_SPEED = 0.3;
+    private static final double ATTACK_MOVEMENT_SPEED = 0.35;
+    private static final int STUNNED_COLOR = 8356754;
+    private static final double STUNNED_COLOR_BLUE = 0.5725490196078431;
+    private static final double STUNNED_COLOR_GREEN = 0.5137254901960784;
+    private static final double STUNNED_COLOR_RED = 0.4980392156862745;
+    private static final int ATTACK_DURATION = 10;
+    public static final int STUN_DURATION = 40;
     private int attackTick;
     private int stunnedTick;
     private int roarTick;
@@ -153,11 +160,11 @@ public class Ravager extends Raider {
     @Nullable
     @Override
     public Entity getControllingPassenger() {
-        return this.getPassengers().isEmpty() ? null : this.getPassengers().get(0);
+        return this.getFirstPassenger();
     }
 
     /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -230,8 +237,8 @@ public class Ravager extends Raider {
     }
 
     @Override
-    public boolean canSee(Entity entity) {
-        return this.stunnedTick <= 0 && this.roarTick <= 0 ? super.canSee(entity) : false;
+    public boolean hasLineOfSight(Entity entity) {
+        return this.stunnedTick <= 0 && this.roarTick <= 0 ? super.hasLineOfSight(entity) : false;
     }
 
     @Override
@@ -252,12 +259,12 @@ public class Ravager extends Raider {
 
     private void roar() {
         if (this.isAlive()) {
-            for (Entity entity : this.level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0), NO_RAVAGER_AND_ALIVE)) {
-                if (!(entity instanceof AbstractIllager)) {
-                    entity.hurt(DamageSource.mobAttack(this), 6.0F);
+            for (LivingEntity livingEntity : this.level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0), NO_RAVAGER_AND_ALIVE)) {
+                if (!(livingEntity instanceof AbstractIllager)) {
+                    livingEntity.hurt(DamageSource.mobAttack(this), 6.0F);
                 }
 
-                this.strongKnockback(entity);
+                this.strongKnockback(livingEntity);
             }
 
             Vec3 vec3 = this.getBoundingBox().getCenter();
@@ -268,6 +275,8 @@ public class Ravager extends Raider {
                 double f = this.random.nextGaussian() * 0.2;
                 this.level.addParticle(ParticleTypes.POOF, vec3.x, vec3.y, vec3.z, d, e, f);
             }
+
+            this.level.gameEvent(this, GameEvent.RAVAGER_ROAR, this.eyeBlockPosition());
         }
     }
 
@@ -279,9 +288,8 @@ public class Ravager extends Raider {
     }
 
     /**
-     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
+     * Handler for {@link World#setEntityState}
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 4) {
@@ -294,17 +302,14 @@ public class Ravager extends Raider {
         super.handleEntityEvent(id);
     }
 
-    @Environment(EnvType.CLIENT)
     public int getAttackTick() {
         return this.attackTick;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getStunnedTick() {
         return this.stunnedTick;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getRoarTick() {
         return this.roarTick;
     }
@@ -344,7 +349,7 @@ public class Ravager extends Raider {
     }
 
     @Override
-    public void applyRaidBuffs(int wave, boolean unusedFalse) {
+    public void applyRaidBuffs(int wave, boolean bl) {
     }
 
     @Override
@@ -370,16 +375,13 @@ public class Ravager extends Raider {
         }
 
         @Override
-        protected PathFinder createPathFinder(int maxVisitedNodes) {
+        protected PathFinder createPathFinder(int i) {
             this.nodeEvaluator = new Ravager.RavagerNodeEvaluator();
-            return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
+            return new PathFinder(this.nodeEvaluator, i);
         }
     }
 
     static class RavagerNodeEvaluator extends WalkNodeEvaluator {
-        private RavagerNodeEvaluator() {
-        }
-
         /**
          * Returns the exact path node type according to abilities and settings of the entity
          */

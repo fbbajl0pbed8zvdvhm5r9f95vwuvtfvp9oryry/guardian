@@ -31,6 +31,7 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.scores.Team;
 
 public class SpreadPlayersCommand {
+    private static final int MAX_ITERATION_COUNT = 10000;
     private static final Dynamic4CommandExceptionType ERROR_FAILED_TO_SPREAD_TEAMS = new Dynamic4CommandExceptionType(
         (object, object2, object3, object4) -> new TranslatableComponent("commands.spreadplayers.failed.teams", object, object2, object3, object4)
     );
@@ -58,7 +59,7 @@ public class SpreadPlayersCommand {
                                                                 Vec2Argument.getVec2(commandContext, "center"),
                                                                 FloatArgumentType.getFloat(commandContext, "spreadDistance"),
                                                                 FloatArgumentType.getFloat(commandContext, "maxRange"),
-                                                                256,
+                                                                commandContext.getSource().getLevel().getMaxBuildHeight(),
                                                                 BoolArgumentType.getBool(commandContext, "respectTeams"),
                                                                 EntityArgument.getEntities(commandContext, "targets")
                                                             )
@@ -171,8 +172,8 @@ public class SpreadPlayersCommand {
                 }
 
                 if (m > 0) {
-                    position2.x = position2.x / m;
-                    position2.z = position2.z / m;
+                    position2.x /= m;
+                    position2.z /= m;
                     double p = position2.getLength();
                     if (p > 0.0) {
                         position2.normalize();
@@ -261,8 +262,8 @@ public class SpreadPlayersCommand {
     }
 
     static class Position {
-        private double x;
-        private double z;
+        double x;
+        double z;
 
         double dist(SpreadPlayersCommand.Position other) {
             double d = this.x - other.x;
@@ -276,8 +277,8 @@ public class SpreadPlayersCommand {
             this.z /= d;
         }
 
-        float getLength() {
-            return Mth.sqrt(this.x * this.x + this.z * this.z);
+        double getLength() {
+            return Math.sqrt(this.x * this.x + this.z * this.z);
         }
 
         public void moveAway(SpreadPlayersCommand.Position other) {
@@ -312,7 +313,7 @@ public class SpreadPlayersCommand {
             mutableBlockPos.move(Direction.DOWN);
             boolean bl2 = level.getBlockState(mutableBlockPos).isAir();
 
-            while (mutableBlockPos.getY() > 0) {
+            while (mutableBlockPos.getY() > level.getMinBuildHeight()) {
                 mutableBlockPos.move(Direction.DOWN);
                 boolean bl3 = level.getBlockState(mutableBlockPos).isAir();
                 if (!bl3 && bl2 && bl) {

@@ -22,7 +22,7 @@ public interface DragonPhaseInstance {
      */
     void doServerTick();
 
-    void onCrystalDestroyed(EndCrystal crystal, BlockPos pos, DamageSource damageSource, @Nullable Player player);
+    void onCrystalDestroyed(EndCrystal crystal, BlockPos pos, DamageSource dmgSrc, @Nullable Player plyr);
 
     /**
      * Called when this phase is set to active
@@ -46,6 +46,6 @@ public interface DragonPhaseInstance {
     @Nullable
     Vec3 getFlyTargetLocation();
 
-    float onHurt(DamageSource damageSource, float amount);
+    float onHurt(DamageSource damageSource, float f);
 }
 

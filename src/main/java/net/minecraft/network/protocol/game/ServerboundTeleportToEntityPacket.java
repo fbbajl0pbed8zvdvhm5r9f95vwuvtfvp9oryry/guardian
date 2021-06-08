@@ -1,6 +1,5 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
@@ -9,25 +8,21 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 
 public class ServerboundTeleportToEntityPacket implements Packet<ServerGamePacketListener> {
-    private UUID uuid;
-
-    public ServerboundTeleportToEntityPacket() {
-    }
+    private final UUID uuid;
 
     public ServerboundTeleportToEntityPacket(UUID uuid) {
         this.uuid = uuid;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.uuid = friendlyByteBuf.readUUID();
+    public ServerboundTeleportToEntityPacket(FriendlyByteBuf buffer) {
+        this.uuid = buffer.readUUID();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeUUID(this.uuid);
     }
 

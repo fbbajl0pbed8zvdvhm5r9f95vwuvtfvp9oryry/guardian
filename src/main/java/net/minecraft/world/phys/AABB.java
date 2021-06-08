@@ -2,14 +2,13 @@ package net.minecraft.world.phys;
 
 import java.util.Optional;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class AABB {
+    private static final double EPSILON = 1.0E-7;
     public final double minX;
     public final double minY;
     public final double minZ;
@@ -39,11 +38,35 @@ public class AABB {
     }
 
     public static AABB of(BoundingBox mutableBox) {
-        return new AABB(mutableBox.x0, mutableBox.y0, mutableBox.z0, mutableBox.x1 + 1, mutableBox.y1 + 1, mutableBox.z1 + 1);
+        return new AABB(mutableBox.minX(), mutableBox.minY(), mutableBox.minZ(), mutableBox.maxX() + 1, mutableBox.maxY() + 1, mutableBox.maxZ() + 1);
     }
 
     public static AABB unitCubeFromLowerCorner(Vec3 vector) {
         return new AABB(vector.x, vector.y, vector.z, vector.x + 1.0, vector.y + 1.0, vector.z + 1.0);
+    }
+
+    public AABB setMinX(double minX) {
+        return new AABB(minX, this.minY, this.minZ, this.maxX, this.maxY, this.maxZ);
+    }
+
+    public AABB setMinY(double minY) {
+        return new AABB(this.minX, minY, this.minZ, this.maxX, this.maxY, this.maxZ);
+    }
+
+    public AABB setMinZ(double minZ) {
+        return new AABB(this.minX, this.minY, minZ, this.maxX, this.maxY, this.maxZ);
+    }
+
+    public AABB setMaxX(double maxX) {
+        return new AABB(this.minX, this.minY, this.minZ, maxX, this.maxY, this.maxZ);
+    }
+
+    public AABB setMaxY(double maxY) {
+        return new AABB(this.minX, this.minY, this.minZ, this.maxX, maxY, this.maxZ);
+    }
+
+    public AABB setMaxZ(double maxZ) {
+        return new AABB(this.minX, this.minY, this.minZ, this.maxX, this.maxY, maxZ);
     }
 
     public double min(Direction.Axis axis) {
@@ -58,21 +81,18 @@ public class AABB {
     public boolean equals(Object object) {
         if (this == object) {
             return true;
-        } else if (!(object instanceof AABB)) {
+        } else if (!(object instanceof AABB aABB)) {
+            return false;
+        } else if (Double.compare(aABB.minX, this.minX) != 0) {
+            return false;
+        } else if (Double.compare(aABB.minY, this.minY) != 0) {
+            return false;
+        } else if (Double.compare(aABB.minZ, this.minZ) != 0) {
+            return false;
+        } else if (Double.compare(aABB.maxX, this.maxX) != 0) {
             return false;
         } else {
-            AABB aABB = (AABB)object;
-            if (Double.compare(aABB.minX, this.minX) != 0) {
-                return false;
-            } else if (Double.compare(aABB.minY, this.minY) != 0) {
-                return false;
-            } else if (Double.compare(aABB.minZ, this.minZ) != 0) {
-                return false;
-            } else if (Double.compare(aABB.maxX, this.maxX) != 0) {
-                return false;
-            } else {
-                return Double.compare(aABB.maxY, this.maxY) != 0 ? false : Double.compare(aABB.maxZ, this.maxZ) == 0;
-            }
+            return Double.compare(aABB.maxY, this.maxY) != 0 ? false : Double.compare(aABB.maxZ, this.maxZ) == 0;
         }
     }
 
@@ -292,7 +312,6 @@ public class AABB {
         return this.minX < x2 && this.maxX > x1 && this.minY < y2 && this.maxY > y1 && this.minZ < z2 && this.maxZ > z1;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean intersects(Vec3 min, Vec3 max) {
         return this.intersects(
             Math.min(min.x, max.x), Math.min(min.y, max.y), Math.min(min.z, max.z), Math.max(min.x, max.x), Math.max(min.y, max.y), Math.max(min.z, max.z)
@@ -330,6 +349,10 @@ public class AABB {
 
     public double getZsize() {
         return this.maxZ - this.minZ;
+    }
+
+    public AABB deflate(double x, double y, double z) {
+        return this.inflate(-x, -y, -z);
     }
 
     /**
@@ -447,7 +470,6 @@ public class AABB {
         return "AABB[" + this.minX + ", " + this.minY + ", " + this.minZ + "] -> [" + this.maxX + ", " + this.maxY + ", " + this.maxZ + "]";
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean hasNaN() {
         return Double.isNaN(this.minX)
             || Double.isNaN(this.minY)
@@ -461,8 +483,10 @@ public class AABB {
         return new Vec3(Mth.lerp(0.5, this.minX, this.maxX), Mth.lerp(0.5, this.minY, this.maxY), Mth.lerp(0.5, this.minZ, this.maxZ));
     }
 
-    public static AABB ofSize(double d, double e, double f) {
-        return new AABB(-d / 2.0, -e / 2.0, -f / 2.0, d / 2.0, e / 2.0, f / 2.0);
+    public static AABB ofSize(Vec3 center, double xSize, double ySize, double zSize) {
+        return new AABB(
+            center.x - xSize / 2.0, center.y - ySize / 2.0, center.z - zSize / 2.0, center.x + xSize / 2.0, center.y + ySize / 2.0, center.z + zSize / 2.0
+        );
     }
 }
 

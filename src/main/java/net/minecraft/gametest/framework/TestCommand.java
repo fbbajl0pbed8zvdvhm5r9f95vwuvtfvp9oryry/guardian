@@ -23,9 +23,10 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.blocks.BlockInput;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
 import net.minecraft.data.structures.NbtToSnbt;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.nbt.TagParser;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -45,6 +46,16 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.apache.commons.io.IOUtils;
 
 public class TestCommand {
+    private static final int DEFAULT_CLEAR_RADIUS = 200;
+    private static final int MAX_CLEAR_RADIUS = 1024;
+    private static final int STRUCTURE_BLOCK_NEARBY_SEARCH_RADIUS = 15;
+    private static final int STRUCTURE_BLOCK_FULL_SEARCH_RADIUS = 200;
+    private static final int TEST_POS_Z_OFFSET_FROM_PLAYER = 3;
+    private static final int SHOW_POS_DURATION_MS = 10000;
+    private static final int DEFAULT_X_SIZE = 5;
+    private static final int DEFAULT_Y_SIZE = 5;
+    private static final int DEFAULT_Z_SIZE = 5;
+
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("test")
@@ -238,13 +249,13 @@ public class TestCommand {
             BlockPos blockPos2 = new BlockPos(
                 blockPos.getX(), source.getLevel().getHeightmapPos(Heightmap.Types.WORLD_SURFACE, blockPos).getY(), blockPos.getZ() + 3
             );
-            StructureUtils.createNewEmptyStructureBlock(structureName.toLowerCase(), blockPos2, new BlockPos(x, y, z), Rotation.NONE, serverLevel);
+            StructureUtils.createNewEmptyStructureBlock(structureName.toLowerCase(), blockPos2, new Vec3i(x, y, z), Rotation.NONE, serverLevel);
 
             for (int i = 0; i < x; i++) {
                 for (int j = 0; j < z; j++) {
                     BlockPos blockPos3 = new BlockPos(blockPos2.getX() + i, blockPos2.getY() + 1, blockPos2.getZ() + j);
                     Block block = Blocks.POLISHED_ANDESITE;
-                    BlockInput blockInput = new BlockInput(block.defaultBlockState(), Collections.EMPTY_SET, null);
+                    BlockInput blockInput = new BlockInput(block.defaultBlockState(), Collections.emptySet(), null);
                     blockInput.place(serverLevel, blockPos3, 2);
                 }
             }
@@ -330,20 +341,20 @@ public class TestCommand {
         runTestPreparation(testFunction, serverLevel);
         AABB aABB = StructureUtils.getStructureBounds(structureBlockEntity);
         BlockPos blockPos = new BlockPos(aABB.minX, aABB.minY, aABB.minZ);
-        GameTestRunner.runTest(gameTestInfo, blockPos, GameTestTicker.singleton);
+        GameTestRunner.runTest(gameTestInfo, blockPos, GameTestTicker.SINGLETON);
     }
 
-    private static void showTestSummaryIfAllDone(ServerLevel serverLevel, MultipleTestTracker tracker) {
+    static void showTestSummaryIfAllDone(ServerLevel serverLevel, MultipleTestTracker tracker) {
         if (tracker.isDone()) {
             say(serverLevel, "GameTest done! " + tracker.getTotalCount() + " tests were run", ChatFormatting.WHITE);
             if (tracker.hasFailedRequired()) {
-                say(serverLevel, "" + tracker.getFailedRequiredCount() + " required tests failed :(", ChatFormatting.RED);
+                say(serverLevel, tracker.getFailedRequiredCount() + " required tests failed :(", ChatFormatting.RED);
             } else {
                 say(serverLevel, "All required tests passed :)", ChatFormatting.GREEN);
             }
 
             if (tracker.hasFailedOptional()) {
-                say(serverLevel, "" + tracker.getFailedOptionalCount() + " optional tests failed", ChatFormatting.GRAY);
+                say(serverLevel, tracker.getFailedOptionalCount() + " optional tests failed", ChatFormatting.GRAY);
             }
         }
     }
@@ -356,7 +367,7 @@ public class TestCommand {
             source.getLevel().getHeightmapPos(Heightmap.Types.WORLD_SURFACE, new BlockPos(source.getPosition())).getY(),
             source.getPosition().z
         );
-        GameTestRunner.clearAllTests(serverLevel, blockPos, GameTestTicker.singleton, Mth.clamp(radius, 0, 1024));
+        GameTestRunner.clearAllTests(serverLevel, blockPos, GameTestTicker.SINGLETON, Mth.clamp(radius, 0, 1024));
         return 1;
     }
 
@@ -369,7 +380,7 @@ public class TestCommand {
         runTestPreparation(function, serverLevel);
         Rotation rotation = StructureUtils.getRotationForRotationSteps(rotationSteps);
         GameTestInfo gameTestInfo = new GameTestInfo(function, rotation, serverLevel);
-        GameTestRunner.runTest(gameTestInfo, blockPos2, GameTestTicker.singleton);
+        GameTestRunner.runTest(gameTestInfo, blockPos2, GameTestTicker.SINGLETON);
         return 1;
     }
 
@@ -424,7 +435,7 @@ public class TestCommand {
         );
         ServerLevel serverLevel = source.getLevel();
         Rotation rotation = StructureUtils.getRotationForRotationSteps(rotationSteps);
-        Collection<GameTestInfo> collection2 = GameTestRunner.runTests(collection, blockPos2, rotation, serverLevel, GameTestTicker.singleton, testsPerRow);
+        Collection<GameTestInfo> collection2 = GameTestRunner.runTests(collection, blockPos2, rotation, serverLevel, GameTestTicker.SINGLETON, testsPerRow);
         MultipleTestTracker multipleTestTracker = new MultipleTestTracker(collection2);
         multipleTestTracker.addListener(new TestCommand.TestSummaryDisplayer(serverLevel, multipleTestTracker));
         multipleTestTracker.addFailureListener(testInfo -> GameTestRegistry.rememberFailedTest(testInfo.getTestFunction()));
@@ -481,7 +492,7 @@ public class TestCommand {
             Files.createDirectories(path2.getParent());
 
             try (OutputStream outputStream = Files.newOutputStream(path2)) {
-                NbtIo.writeCompressed(TagParser.parseTag(string), outputStream);
+                NbtIo.writeCompressed(NbtUtils.snbtToStructure(string), outputStream);
             }
 
             say(source, "Imported to " + path2.toAbsolutePath());
@@ -508,6 +519,11 @@ public class TestCommand {
 
         @Override
         public void testStructureLoaded(GameTestInfo testInfo) {
+        }
+
+        @Override
+        public void testPassed(GameTestInfo testInfo) {
+            TestCommand.showTestSummaryIfAllDone(this.level, this.tracker);
         }
 
         @Override

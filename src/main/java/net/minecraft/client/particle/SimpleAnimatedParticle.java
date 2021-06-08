@@ -7,17 +7,16 @@ import net.minecraft.client.multiplayer.ClientLevel;
 @Environment(EnvType.CLIENT)
 public class SimpleAnimatedParticle extends TextureSheetParticle {
     protected final SpriteSet sprites;
-    private final float baseGravity;
-    private float baseAirFriction = 0.91F;
     private float fadeR;
     private float fadeG;
     private float fadeB;
     private boolean hasFade;
 
-    protected SimpleAnimatedParticle(ClientLevel level, double x, double y, double z, SpriteSet sprites, float gravity) {
-        super(level, x, y, z);
-        this.sprites = sprites;
-        this.baseGravity = gravity;
+    protected SimpleAnimatedParticle(ClientLevel clientLevel, double d, double e, double f, SpriteSet spriteSet, float g) {
+        super(clientLevel, d, e, f);
+        this.friction = 0.91F;
+        this.gravity = g;
+        this.sprites = spriteSet;
     }
 
     public void setColor(int color) {
@@ -45,30 +44,14 @@ public class SimpleAnimatedParticle extends TextureSheetParticle {
 
     @Override
     public void tick() {
-        this.xo = this.x;
-        this.yo = this.y;
-        this.zo = this.z;
-        if (this.age++ >= this.lifetime) {
-            this.remove();
-        } else {
-            this.setSpriteFromAge(this.sprites);
-            if (this.age > this.lifetime / 2) {
-                this.setAlpha(1.0F - ((float)this.age - this.lifetime / 2) / this.lifetime);
-                if (this.hasFade) {
-                    this.rCol = this.rCol + (this.fadeR - this.rCol) * 0.2F;
-                    this.gCol = this.gCol + (this.fadeG - this.gCol) * 0.2F;
-                    this.bCol = this.bCol + (this.fadeB - this.bCol) * 0.2F;
-                }
-            }
-
-            this.yd = this.yd + this.baseGravity;
-            this.move(this.xd, this.yd, this.zd);
-            this.xd = this.xd * this.baseAirFriction;
-            this.yd = this.yd * this.baseAirFriction;
-            this.zd = this.zd * this.baseAirFriction;
-            if (this.onGround) {
-                this.xd *= 0.7F;
-                this.zd *= 0.7F;
+        super.tick();
+        this.setSpriteFromAge(this.sprites);
+        if (this.age > this.lifetime / 2) {
+            this.setAlpha(1.0F - ((float)this.age - this.lifetime / 2) / this.lifetime);
+            if (this.hasFade) {
+                this.rCol = this.rCol + (this.fadeR - this.rCol) * 0.2F;
+                this.gCol = this.gCol + (this.fadeG - this.gCol) * 0.2F;
+                this.bCol = this.bCol + (this.fadeB - this.bCol) * 0.2F;
             }
         }
     }
@@ -76,10 +59,6 @@ public class SimpleAnimatedParticle extends TextureSheetParticle {
     @Override
     public int getLightColor(float partialTick) {
         return 15728880;
-    }
-
-    protected void setBaseAirFriction(float f) {
-        this.baseAirFriction = f;
     }
 }
 

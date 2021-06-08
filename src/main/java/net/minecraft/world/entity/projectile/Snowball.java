@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.projectile;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -22,12 +20,12 @@ public class Snowball extends ThrowableItemProjectile {
         super(entityType, level);
     }
 
-    public Snowball(Level level, LivingEntity shooter) {
-        super(EntityType.SNOWBALL, shooter, level);
+    public Snowball(Level level, LivingEntity livingEntity) {
+        super(EntityType.SNOWBALL, livingEntity, level);
     }
 
-    public Snowball(Level level, double x, double y, double z) {
-        super(EntityType.SNOWBALL, x, y, z, level);
+    public Snowball(Level level, double d, double e, double f) {
+        super(EntityType.SNOWBALL, d, e, f, level);
     }
 
     @Override
@@ -35,16 +33,14 @@ public class Snowball extends ThrowableItemProjectile {
         return Items.SNOWBALL;
     }
 
-    @Environment(EnvType.CLIENT)
     private ParticleOptions getParticle() {
         ItemStack itemStack = this.getItemRaw();
         return itemStack.isEmpty() ? ParticleTypes.ITEM_SNOWBALL : new ItemParticleOption(ParticleTypes.ITEM, itemStack);
     }
 
     /**
-     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
+     * Handler for {@link World#setEntityState}
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 3) {
@@ -75,7 +71,7 @@ public class Snowball extends ThrowableItemProjectile {
         super.onHit(result);
         if (!this.level.isClientSide) {
             this.level.broadcastEntityEvent(this, (byte)3);
-            this.remove();
+            this.discard();
         }
     }
 }

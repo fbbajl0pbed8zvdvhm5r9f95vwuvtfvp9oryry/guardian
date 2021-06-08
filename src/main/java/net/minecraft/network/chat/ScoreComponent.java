@@ -18,6 +18,7 @@ import net.minecraft.world.scores.Scoreboard;
  * A Component that shows the score for an entity which is selected by an {@link EntitySelector}.
  */
 public class ScoreComponent extends BaseComponent implements ContextAwareComponent {
+    private static final String SCORER_PLACEHOLDER = "*";
     private final String name;
     @Nullable
     private final EntitySelector selector;
@@ -47,6 +48,11 @@ public class ScoreComponent extends BaseComponent implements ContextAwareCompone
      */
     public String getName() {
         return this.name;
+    }
+
+    @Nullable
+    public EntitySelector getSelector() {
+        return this.selector;
     }
 
     /**
@@ -85,9 +91,6 @@ public class ScoreComponent extends BaseComponent implements ContextAwareCompone
         return "";
     }
 
-    /**
-     * Creates a copy of this component, losing any style or siblings.
-     */
     public ScoreComponent plainCopy() {
         return new ScoreComponent(this.name, this.selector, this.objective);
     }
@@ -107,29 +110,16 @@ public class ScoreComponent extends BaseComponent implements ContextAwareCompone
     public boolean equals(Object object) {
         if (this == object) {
             return true;
+        } else {
+            return !(object instanceof ScoreComponent scoreComponent)
+                ? false
+                : this.name.equals(scoreComponent.name) && this.objective.equals(scoreComponent.objective) && super.equals(object);
         }
-
-        if (!(object instanceof ScoreComponent)) {
-            return false;
-        }
-
-        ScoreComponent scoreComponent = (ScoreComponent)object;
-        return this.name.equals(scoreComponent.name) && this.objective.equals(scoreComponent.objective) && super.equals(object);
     }
 
     @Override
     public String toString() {
-        return "ScoreComponent{name='"
-            + this.name
-            + '\''
-            + "objective='"
-            + this.objective
-            + '\''
-            + ", siblings="
-            + this.siblings
-            + ", style="
-            + this.getStyle()
-            + '}';
+        return "ScoreComponent{name='" + this.name + "'objective='" + this.objective + "', siblings=" + this.siblings + ", style=" + this.getStyle() + "}";
     }
 }
 

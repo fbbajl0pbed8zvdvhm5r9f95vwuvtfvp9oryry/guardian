@@ -2,11 +2,9 @@ package net.minecraft.world.entity.animal.horse;
 
 import java.util.EnumSet;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.DifficultyInstance;
-import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,7 +26,6 @@ public class TraderLlama extends Llama {
         super(entityType, level);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean isTraderLlama() {
         return true;
@@ -63,6 +60,10 @@ public class TraderLlama extends Llama {
         this.targetSelector.addGoal(1, new TraderLlama.TraderLlamaDefendWanderingTraderGoal(this));
     }
 
+    public void setDespawnDelay(int i) {
+        this.despawnDelay = i;
+    }
+
     @Override
     protected void doPlayerRide(Player player) {
         Entity entity = this.getLeashHolder();
@@ -72,7 +73,7 @@ public class TraderLlama extends Llama {
     }
 
     /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -87,13 +88,13 @@ public class TraderLlama extends Llama {
             this.despawnDelay = this.isLeashedToWanderingTrader() ? ((WanderingTrader)this.getLeashHolder()).getDespawnDelay() - 1 : this.despawnDelay - 1;
             if (this.despawnDelay <= 0) {
                 this.dropLeash(true, false);
-                this.remove();
+                this.discard();
             }
         }
     }
 
     private boolean canDespawn() {
-        return !this.isTamed() && !this.isLeashedToSomethingOtherThanTheWanderingTrader() && !this.hasOnePlayerPassenger();
+        return !this.isTamed() && !this.isLeashedToSomethingOtherThanTheWanderingTrader() && !this.hasExactlyOnePlayerPassenger();
     }
 
     private boolean isLeashedToWanderingTrader() {
@@ -114,13 +115,13 @@ public class TraderLlama extends Llama {
         }
 
         if (spawnData == null) {
-            spawnData = new AgableMob.AgableMobGroupData(false);
+            spawnData = new AgeableMob.AgeableMobGroupData(false);
         }
 
         return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
     }
 
-    public class TraderLlamaDefendWanderingTraderGoal extends TargetGoal {
+    protected static class TraderLlamaDefendWanderingTraderGoal extends TargetGoal {
         private final Llama llama;
         private LivingEntity ownerLastHurtBy;
         private int timestamp;
@@ -138,17 +139,13 @@ public class TraderLlama extends Llama {
         public boolean canUse() {
             if (!this.llama.isLeashed()) {
                 return false;
-            }
-
-            Entity entity = this.llama.getLeashHolder();
-            if (!(entity instanceof WanderingTrader)) {
+            } else if (!(this.llama.getLeashHolder() instanceof WanderingTrader wanderingTrader)) {
                 return false;
+            } else {
+                this.ownerLastHurtBy = wanderingTrader.getLastHurtByMob();
+                int i = wanderingTrader.getLastHurtByMobTimestamp();
+                return i != this.timestamp && this.canAttack(this.ownerLastHurtBy, TargetingConditions.DEFAULT);
             }
-
-            WanderingTrader wanderingTrader = (WanderingTrader)entity;
-            this.ownerLastHurtBy = wanderingTrader.getLastHurtByMob();
-            int i = wanderingTrader.getLastHurtByMobTimestamp();
-            return i != this.timestamp && this.canAttack(this.ownerLastHurtBy, TargetingConditions.DEFAULT);
         }
 
         /**

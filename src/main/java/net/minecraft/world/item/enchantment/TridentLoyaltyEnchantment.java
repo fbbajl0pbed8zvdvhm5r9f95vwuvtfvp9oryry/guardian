@@ -3,8 +3,8 @@ package net.minecraft.world.item.enchantment;
 import net.minecraft.world.entity.EquipmentSlot;
 
 public class TridentLoyaltyEnchantment extends Enchantment {
-    public TridentLoyaltyEnchantment(Enchantment.Rarity rarity, EquipmentSlot... applicableSlots) {
-        super(rarity, EnchantmentCategory.TRIDENT, applicableSlots);
+    public TridentLoyaltyEnchantment(Enchantment.Rarity rarity, EquipmentSlot... slots) {
+        super(rarity, EnchantmentCategory.TRIDENT, slots);
     }
 
     /**
@@ -26,17 +26,6 @@ public class TridentLoyaltyEnchantment extends Enchantment {
     @Override
     public int getMaxLevel() {
         return 3;
-    }
-
-    /**
-     * Checks if the enchantment can be applied with another enchantment. Being incompatible will prevent the two enchantments from being applied to the same item.
-     * @return Whether or not the two enchantments are compatible.
-     * 
-     * @param other The other enchantment to test compatibility with.
-     */
-    @Override
-    public boolean checkCompatibility(Enchantment other) {
-        return super.checkCompatibility(other);
     }
 }
 

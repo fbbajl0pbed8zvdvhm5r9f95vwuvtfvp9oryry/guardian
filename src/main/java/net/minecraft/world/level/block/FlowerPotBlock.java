@@ -2,8 +2,6 @@ package net.minecraft.world.level.block;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.stats.Stats;
@@ -18,6 +16,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -25,13 +24,14 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class FlowerPotBlock extends Block {
     private static final Map<Block, Block> POTTED_BY_CONTENT = Maps.newHashMap();
+    public static final float AABB_SIZE = 3.0F;
     protected static final VoxelShape SHAPE = Block.box(5.0, 0.0, 5.0, 11.0, 6.0, 11.0);
     private final Block content;
 
-    public FlowerPotBlock(Block content, BlockBehaviour.Properties properties) {
+    public FlowerPotBlock(Block block, BlockBehaviour.Properties properties) {
         super(properties);
-        this.content = content;
-        POTTED_BY_CONTENT.put(content, this);
+        this.content = block;
+        POTTED_BY_CONTENT.put(block, this);
     }
 
     @Override
@@ -52,14 +52,15 @@ public class FlowerPotBlock extends Block {
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         ItemStack itemStack = player.getItemInHand(hand);
         Item item = itemStack.getItem();
-        Block block = item instanceof BlockItem ? POTTED_BY_CONTENT.getOrDefault(((BlockItem)item).getBlock(), Blocks.AIR) : Blocks.AIR;
-        boolean bl = block == Blocks.AIR;
-        boolean bl2 = this.content == Blocks.AIR;
+        BlockState blockState = (item instanceof BlockItem ? POTTED_BY_CONTENT.getOrDefault(((BlockItem)item).getBlock(), Blocks.AIR) : Blocks.AIR)
+            .defaultBlockState();
+        boolean bl = blockState.is(Blocks.AIR);
+        boolean bl2 = this.isEmpty();
         if (bl != bl2) {
             if (bl2) {
-                level.setBlock(pos, block.defaultBlockState(), 3);
+                level.setBlock(pos, blockState, 3);
                 player.awardStat(Stats.POT_FLOWER);
-                if (!player.abilities.instabuild) {
+                if (!player.getAbilities().instabuild) {
                     itemStack.shrink(1);
                 }
             } else {
@@ -73,16 +74,20 @@ public class FlowerPotBlock extends Block {
                 level.setBlock(pos, Blocks.FLOWER_POT.defaultBlockState(), 3);
             }
 
+            level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
             return InteractionResult.sidedSuccess(level.isClientSide);
         } else {
             return InteractionResult.CONSUME;
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
-        return this.content == Blocks.AIR ? super.getCloneItemStack(level, pos, state) : new ItemStack(this.content);
+        return this.isEmpty() ? super.getCloneItemStack(level, pos, state) : new ItemStack(this.content);
+    }
+
+    private boolean isEmpty() {
+        return this.content == Blocks.AIR;
     }
 
     /**

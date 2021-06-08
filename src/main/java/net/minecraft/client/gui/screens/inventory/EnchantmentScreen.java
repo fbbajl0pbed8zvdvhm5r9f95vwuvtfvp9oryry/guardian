@@ -14,6 +14,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.model.BookModel;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
@@ -38,11 +40,11 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
      * The ResourceLocation containing the texture for the Book rendered above the enchantment table
      */
     private static final ResourceLocation ENCHANTING_BOOK_LOCATION = new ResourceLocation("textures/entity/enchanting_table_book.png");
-    private static final BookModel BOOK_MODEL = new BookModel();
     /**
      * A Random instance for use with the enchantment gui
      */
     private final Random random = new Random();
+    private BookModel bookModel;
     public int time;
     public float flip;
     public float oFlip;
@@ -54,6 +56,12 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
 
     public EnchantmentScreen(EnchantmentMenu enchantmentMenu, Inventory playerInventory, Component title) {
         super(enchantmentMenu, playerInventory, title);
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        this.bookModel = new BookModel(this.minecraft.getEntityModels().bakeLayer(ModelLayers.BOOK));
     }
 
     @Override
@@ -82,19 +90,18 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
     @Override
     protected void renderBg(PoseStack matrixStack, float partialTicks, int x, int y) {
         Lighting.setupForFlatItems();
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bind(ENCHANTING_TABLE_LOCATION);
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, ENCHANTING_TABLE_LOCATION);
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
         this.blit(matrixStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
-        RenderSystem.matrixMode(5889);
-        RenderSystem.pushMatrix();
-        RenderSystem.loadIdentity();
         int k = (int)this.minecraft.getWindow().getGuiScale();
         RenderSystem.viewport((this.width - 320) / 2 * k, (this.height - 240) / 2 * k, 320 * k, 240 * k);
-        RenderSystem.translatef(-0.34F, 0.23F, 0.0F);
-        RenderSystem.multMatrix(Matrix4f.perspective(90.0, 1.3333334F, 9.0F, 80.0F));
-        RenderSystem.matrixMode(5888);
+        Matrix4f matrix4f = Matrix4f.createTranslateMatrix(-0.34F, 0.23F, 0.0F);
+        matrix4f.multiply(Matrix4f.perspective(90.0, 1.3333334F, 9.0F, 80.0F));
+        RenderSystem.backupProjectionMatrix();
+        RenderSystem.setProjectionMatrix(matrix4f);
         matrixStack.pushPose();
         PoseStack.Pose pose = matrixStack.last();
         pose.pose().setIdentity();
@@ -129,19 +136,16 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
             m = 1.0F;
         }
 
-        RenderSystem.enableRescaleNormal();
-        BOOK_MODEL.setupAnim(0.0F, l, m, g);
+        this.bookModel.setupAnim(0.0F, l, m, g);
         MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(BOOK_MODEL.renderType(ENCHANTING_BOOK_LOCATION));
-        BOOK_MODEL.renderToBuffer(matrixStack, vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+        VertexConsumer vertexConsumer = bufferSource.getBuffer(this.bookModel.renderType(ENCHANTING_BOOK_LOCATION));
+        this.bookModel.renderToBuffer(matrixStack, vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
         bufferSource.endBatch();
         matrixStack.popPose();
-        RenderSystem.matrixMode(5889);
         RenderSystem.viewport(0, 0, this.minecraft.getWindow().getWidth(), this.minecraft.getWindow().getHeight());
-        RenderSystem.popMatrix();
-        RenderSystem.matrixMode(5888);
+        RenderSystem.restoreProjectionMatrix();
         Lighting.setupFor3DItems();
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         EnchantmentNames.getInstance().initSeed(this.menu.getEnchantmentSeed());
         int n = this.menu.getGoldCount();
 
@@ -149,17 +153,18 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
             int p = i + 60;
             int q = p + 20;
             this.setBlitOffset(0);
-            this.minecraft.getTextureManager().bind(ENCHANTING_TABLE_LOCATION);
+            RenderSystem.setShader(GameRenderer::getPositionTexShader);
+            RenderSystem.setShaderTexture(0, ENCHANTING_TABLE_LOCATION);
             int r = this.menu.costs[o];
-            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             if (r == 0) {
                 this.blit(matrixStack, p, j + 14 + 19 * o, 0, 185, 108, 19);
             } else {
-                String string = "" + r;
+                String string = r + "";
                 int s = 86 - this.font.width(string);
                 FormattedText formattedText = EnchantmentNames.getInstance().getRandomName(this.font, s);
                 int t = 6839882;
-                if ((n < o + 1 || this.minecraft.player.experienceLevel < r) && !this.minecraft.player.abilities.instabuild) {
+                if ((n < o + 1 || this.minecraft.player.experienceLevel < r) && !this.minecraft.player.getAbilities().instabuild) {
                     this.blit(matrixStack, p, j + 14 + 19 * o, 0, 185, 108, 19);
                     this.blit(matrixStack, p + 1, j + 15 + 19 * o, 16 * o, 239, 16, 16);
                     this.font.drawWordWrap(formattedText, q, j + 16 + 19 * o, s, (t & 16711422) >> 1);
@@ -190,7 +195,7 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
         this.renderBackground(matrixStack);
         super.render(matrixStack, mouseX, mouseY, partialTicks);
         this.renderTooltip(matrixStack, mouseX, mouseY);
-        boolean bl = this.minecraft.player.abilities.instabuild;
+        boolean bl = this.minecraft.player.getAbilities().instabuild;
         int i = this.menu.getGoldCount();
 
         for (int j = 0; j < 3; j++) {

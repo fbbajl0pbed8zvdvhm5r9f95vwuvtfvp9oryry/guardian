@@ -4,17 +4,19 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.feature.configurations.ProbabilityFeatureConfiguration;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.BuriedTreasurePieces;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 
 public class BuriedTreasureFeature extends StructureFeature<ProbabilityFeatureConfiguration> {
+    private static final int RANDOM_SALT = 10387320;
+
     public BuriedTreasureFeature(Codec<ProbabilityFeatureConfiguration> codec) {
         super(codec);
     }
@@ -24,13 +26,13 @@ public class BuriedTreasureFeature extends StructureFeature<ProbabilityFeatureCo
         BiomeSource biomeSource,
         long l,
         WorldgenRandom worldgenRandom,
-        int i,
-        int j,
-        Biome biome,
         ChunkPos chunkPos,
-        ProbabilityFeatureConfiguration probabilityFeatureConfiguration
+        Biome biome,
+        ChunkPos chunkPos2,
+        ProbabilityFeatureConfiguration probabilityFeatureConfiguration,
+        LevelHeightAccessor levelHeightAccessor
     ) {
-        worldgenRandom.setLargeFeatureWithSalt(l, i, j, 10387320);
+        worldgenRandom.setLargeFeatureWithSalt(l, chunkPos.x, chunkPos.z, 10387320);
         return worldgenRandom.nextFloat() < probabilityFeatureConfiguration.probability;
     }
 
@@ -40,29 +42,27 @@ public class BuriedTreasureFeature extends StructureFeature<ProbabilityFeatureCo
     }
 
     public static class BuriedTreasureStart extends StructureStart<ProbabilityFeatureConfiguration> {
-        public BuriedTreasureStart(StructureFeature<ProbabilityFeatureConfiguration> structureFeature, int i, int j, BoundingBox boundingBox, int k, long l) {
-            super(structureFeature, i, j, boundingBox, k, l);
+        public BuriedTreasureStart(StructureFeature<ProbabilityFeatureConfiguration> structureFeature, ChunkPos chunkPos, int i, long l) {
+            super(structureFeature, chunkPos, i, l);
         }
 
         public void generatePieces(
             RegistryAccess registryAccess,
             ChunkGenerator chunkGenerator,
             StructureManager structureManager,
-            int i,
-            int j,
+            ChunkPos chunkPos,
             Biome biome,
-            ProbabilityFeatureConfiguration probabilityFeatureConfiguration
+            ProbabilityFeatureConfiguration probabilityFeatureConfiguration,
+            LevelHeightAccessor levelHeightAccessor
         ) {
-            int k = i * 16;
-            int l = j * 16;
-            BlockPos blockPos = new BlockPos(k + 9, 90, l + 9);
-            this.pieces.add(new BuriedTreasurePieces.BuriedTreasurePiece(blockPos));
-            this.calculateBoundingBox();
+            BlockPos blockPos = new BlockPos(chunkPos.getBlockX(9), 90, chunkPos.getBlockZ(9));
+            this.addPiece(new BuriedTreasurePieces.BuriedTreasurePiece(blockPos));
         }
 
         @Override
         public BlockPos getLocatePos() {
-            return new BlockPos((this.getChunkX() << 4) + 9, 0, (this.getChunkZ() << 4) + 9);
+            ChunkPos chunkPos = this.getChunkPos();
+            return new BlockPos(chunkPos.getBlockX(9), 0, chunkPos.getBlockZ(9));
         }
     }
 }

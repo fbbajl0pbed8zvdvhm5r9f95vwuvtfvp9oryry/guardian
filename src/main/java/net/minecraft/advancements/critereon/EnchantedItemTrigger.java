@@ -6,7 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 public class EnchantedItemTrigger extends SimpleCriterionTrigger<EnchantedItemTrigger.TriggerInstance> {
-    private static final ResourceLocation ID = new ResourceLocation("enchanted_item");
+    static final ResourceLocation ID = new ResourceLocation("enchanted_item");
 
     @Override
     public ResourceLocation getId() {
@@ -29,10 +29,10 @@ public class EnchantedItemTrigger extends SimpleCriterionTrigger<EnchantedItemTr
         private final ItemPredicate item;
         private final MinMaxBounds.Ints levels;
 
-        public TriggerInstance(EntityPredicate.Composite player, ItemPredicate item, MinMaxBounds.Ints levels) {
-            super(EnchantedItemTrigger.ID, player);
-            this.item = item;
-            this.levels = levels;
+        public TriggerInstance(EntityPredicate.Composite composite, ItemPredicate itemPredicate, MinMaxBounds.Ints ints) {
+            super(EnchantedItemTrigger.ID, composite);
+            this.item = itemPredicate;
+            this.levels = ints;
         }
 
         public static EnchantedItemTrigger.TriggerInstance enchantedItem() {

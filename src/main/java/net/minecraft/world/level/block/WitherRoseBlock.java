@@ -1,8 +1,6 @@
 package net.minecraft.world.level.block;
 
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.Difficulty;
@@ -21,8 +19,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class WitherRoseBlock extends FlowerBlock {
-    public WitherRoseBlock(MobEffect suspiciousStewEffect, BlockBehaviour.Properties properties) {
-        super(suspiciousStewEffect, 8, properties);
+    public WitherRoseBlock(MobEffect mobEffect, BlockBehaviour.Properties properties) {
+        super(mobEffect, 8, properties);
     }
 
     @Override
@@ -33,7 +31,6 @@ public class WitherRoseBlock extends FlowerBlock {
     /**
      * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, Random random) {
         VoxelShape voxelShape = this.getShape(state, level, pos, CollisionContext.empty());
@@ -53,11 +50,8 @@ public class WitherRoseBlock extends FlowerBlock {
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         if (!level.isClientSide && level.getDifficulty() != Difficulty.PEACEFUL) {
-            if (entity instanceof LivingEntity) {
-                LivingEntity livingEntity = (LivingEntity)entity;
-                if (!livingEntity.isInvulnerableTo(DamageSource.WITHER)) {
-                    livingEntity.addEffect(new MobEffectInstance(MobEffects.WITHER, 40));
-                }
+            if (entity instanceof LivingEntity livingEntity && !livingEntity.isInvulnerableTo(DamageSource.WITHER)) {
+                livingEntity.addEffect(new MobEffectInstance(MobEffects.WITHER, 40));
             }
         }
     }

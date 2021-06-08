@@ -17,16 +17,19 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.gui.components.AbstractSelectionList;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
+import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.FormattedCharSequence;
@@ -53,11 +56,11 @@ public class EditGameRulesScreen extends Screen {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         super.init();
         this.rules = new EditGameRulesScreen.RuleList(this.gameRules);
-        this.children.add(this.rules);
-        this.addButton(
+        this.addWidget(this.rules);
+        this.addRenderableWidget(
             new Button(this.width / 2 - 155 + 160, this.height - 29, 150, 20, CommonComponents.GUI_CANCEL, button -> this.exitCallback.accept(Optional.empty()))
         );
-        this.doneButton = this.addButton(
+        this.doneButton = this.addRenderableWidget(
             new Button(
                 this.width / 2 - 155, this.height - 29, 150, 20, CommonComponents.GUI_DONE, button -> this.exitCallback.accept(Optional.of(this.gameRules))
             )
@@ -85,7 +88,7 @@ public class EditGameRulesScreen extends Screen {
         }
     }
 
-    private void setTooltip(@Nullable List<FormattedCharSequence> list) {
+    void setTooltip(@Nullable List<FormattedCharSequence> list) {
         this.tooltip = list;
     }
 
@@ -93,32 +96,26 @@ public class EditGameRulesScreen extends Screen {
         this.doneButton.active = this.invalidEntries.isEmpty();
     }
 
-    private void markInvalid(EditGameRulesScreen.RuleEntry ruleEntry) {
+    void markInvalid(EditGameRulesScreen.RuleEntry ruleEntry) {
         this.invalidEntries.add(ruleEntry);
         this.updateDoneButton();
     }
 
-    private void clearInvalid(EditGameRulesScreen.RuleEntry ruleEntry) {
+    void clearInvalid(EditGameRulesScreen.RuleEntry ruleEntry) {
         this.invalidEntries.remove(ruleEntry);
         this.updateDoneButton();
     }
 
     @Environment(EnvType.CLIENT)
     public class BooleanRuleEntry extends EditGameRulesScreen.GameRuleEntry {
-        private final Button checkbox;
+        private final CycleButton<Boolean> checkbox;
 
-        public BooleanRuleEntry(final Component component, List<FormattedCharSequence> list, final String string, final GameRules.BooleanValue booleanValue) {
+        public BooleanRuleEntry(Component component, List<FormattedCharSequence> list, String string, GameRules.BooleanValue booleanValue) {
             super(list, component);
-            this.checkbox = new Button(10, 5, 44, 20, CommonComponents.optionStatus(booleanValue.get()), button -> {
-                boolean bl = !booleanValue.get();
-                booleanValue.set(bl, null);
-                button.setMessage(CommonComponents.optionStatus(booleanValue.get()));
-            }) {
-                @Override
-                protected MutableComponent createNarrationMessage() {
-                    return CommonComponents.optionStatus(component, booleanValue.get()).append("\n").append(string);
-                }
-            };
+            this.checkbox = CycleButton.onOffBuilder(booleanValue.get())
+                .displayOnlyValue()
+                .withCustomNarration(cycleButton -> cycleButton.createDefaultNarrationMessage().append("\n").append(string))
+                .create(10, 5, 44, 20, component, (cycleButton, boolean_) -> booleanValue.set(boolean_, null));
             this.children.add(this.checkbox);
         }
 
@@ -135,7 +132,7 @@ public class EditGameRulesScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     public class CategoryRuleEntry extends EditGameRulesScreen.RuleEntry {
-        private final Component label;
+        final Component label;
 
         public CategoryRuleEntry(Component component) {
             super(null);
@@ -153,6 +150,21 @@ public class EditGameRulesScreen extends Screen {
         public List<? extends GuiEventListener> children() {
             return ImmutableList.of();
         }
+
+        @Override
+        public List<? extends NarratableEntry> narratables() {
+            return ImmutableList.of(new NarratableEntry() {
+                @Override
+                public NarratableEntry.NarrationPriority narrationPriority() {
+                    return NarratableEntry.NarrationPriority.HOVERED;
+                }
+
+                @Override
+                public void updateNarration(NarrationElementOutput narrationElementOutput) {
+                    narrationElementOutput.add(NarratedElementType.TITLE, CategoryRuleEntry.this.label);
+                }
+            });
+        }
     }
 
     @FunctionalInterface
@@ -164,15 +176,20 @@ public class EditGameRulesScreen extends Screen {
     @Environment(EnvType.CLIENT)
     public abstract class GameRuleEntry extends EditGameRulesScreen.RuleEntry {
         private final List<FormattedCharSequence> label;
-        protected final List<GuiEventListener> children = Lists.newArrayList();
+        protected final List<AbstractWidget> children = Lists.newArrayList();
 
-        public GameRuleEntry(List<FormattedCharSequence> list, @Nullable Component component) {
+        public GameRuleEntry(@Nullable List<FormattedCharSequence> list, Component component) {
             super(list);
             this.label = EditGameRulesScreen.this.minecraft.font.split(component, 175);
         }
 
         @Override
         public List<? extends GuiEventListener> children() {
+            return this.children;
+        }
+
+        @Override
+        public List<? extends NarratableEntry> narratables() {
             return this.children;
         }
 
@@ -220,9 +237,9 @@ public class EditGameRulesScreen extends Screen {
     @Environment(EnvType.CLIENT)
     public abstract class RuleEntry extends ContainerObjectSelectionList.Entry<EditGameRulesScreen.RuleEntry> {
         @Nullable
-        private final List<FormattedCharSequence> tooltip;
+        final List<FormattedCharSequence> tooltip;
 
-        public RuleEntry(List<FormattedCharSequence> list) {
+        public RuleEntry(@Nullable List<FormattedCharSequence> list) {
             this.tooltip = list;
         }
     }
@@ -295,7 +312,7 @@ public class EditGameRulesScreen extends Screen {
                             .entrySet()
                             .stream()
                             .sorted(Map.Entry.comparingByKey(Comparator.comparing(GameRules.Key::getId)))
-                            .forEach(entryx -> this.addEntry((AbstractSelectionList.Entry)entryx.getValue()));
+                            .forEach(entryx -> this.addEntry((EditGameRulesScreen.RuleEntry)entryx.getValue()));
                     }
                 );
         }
@@ -303,11 +320,9 @@ public class EditGameRulesScreen extends Screen {
         @Override
         public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
             super.render(matrixStack, mouseX, mouseY, partialTicks);
-            if (this.isMouseOver(mouseX, mouseY)) {
-                EditGameRulesScreen.RuleEntry ruleEntry = this.getEntryAtPosition(mouseX, mouseY);
-                if (ruleEntry != null) {
-                    EditGameRulesScreen.this.setTooltip(ruleEntry.tooltip);
-                }
+            EditGameRulesScreen.RuleEntry ruleEntry = this.getHovered();
+            if (ruleEntry != null) {
+                EditGameRulesScreen.this.setTooltip(ruleEntry.tooltip);
             }
         }
     }

@@ -1,13 +1,13 @@
 package net.minecraft.world.level.material;
 
+import java.util.Optional;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.IdMapper;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.Tag;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.BlockGetter;
@@ -47,7 +47,6 @@ public abstract class Fluid {
 
     public abstract Item getBucket();
 
-    @Environment(EnvType.CLIENT)
     protected void animateTick(Level level, BlockPos pos, FluidState state, Random random) {
     }
 
@@ -58,7 +57,6 @@ public abstract class Fluid {
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     protected ParticleOptions getDripParticle() {
         return null;
     }
@@ -98,5 +96,9 @@ public abstract class Fluid {
     }
 
     public abstract VoxelShape getShape(FluidState fluidState, BlockGetter blockGetter, BlockPos blockPos);
+
+    public Optional<SoundEvent> getPickupSound() {
+        return Optional.empty();
+    }
 }
 

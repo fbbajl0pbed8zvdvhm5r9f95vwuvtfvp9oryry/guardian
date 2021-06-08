@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Rotation;
@@ -22,13 +23,18 @@ public class EmptyPoolElement extends StructurePoolElement {
     }
 
     @Override
+    public Vec3i getSize(StructureManager structureManager, Rotation rotation) {
+        return Vec3i.ZERO;
+    }
+
+    @Override
     public List<StructureTemplate.StructureBlockInfo> getShuffledJigsawBlocks(StructureManager templateManager, BlockPos pos, Rotation rotation, Random random) {
         return Collections.emptyList();
     }
 
     @Override
     public BoundingBox getBoundingBox(StructureManager templateManager, BlockPos pos, Rotation rotation) {
-        return BoundingBox.getUnknownBox();
+        throw new IllegalStateException("Invalid call to EmtyPoolElement.getBoundingBox, filter me!");
     }
 
     @Override

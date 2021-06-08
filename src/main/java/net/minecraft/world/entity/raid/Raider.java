@@ -7,8 +7,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -30,7 +28,7 @@ import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.PathfindToRaidGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
-import net.minecraft.world.entity.ai.util.RandomPos;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.animal.Wolf;
@@ -46,7 +44,7 @@ import net.minecraft.world.phys.Vec3;
 
 public abstract class Raider extends PatrollingMonster {
     protected static final EntityDataAccessor<Boolean> IS_CELEBRATING = SynchedEntityData.defineId(Raider.class, EntityDataSerializers.BOOLEAN);
-    private static final Predicate<ItemEntity> ALLOWED_ITEMS = itemEntity -> !itemEntity.hasPickUpDelay()
+    static final Predicate<ItemEntity> ALLOWED_ITEMS = itemEntity -> !itemEntity.hasPickUpDelay()
         && itemEntity.isAlive()
         && ItemStack.matches(itemEntity.getItem(), Raid.getLeaderBannerInstance());
     @Nullable
@@ -74,18 +72,18 @@ public abstract class Raider extends PatrollingMonster {
         this.entityData.define(IS_CELEBRATING, false);
     }
 
-    public abstract void applyRaidBuffs(int wave, boolean unusedFalse);
+    public abstract void applyRaidBuffs(int wave, boolean bl);
 
     public boolean canJoinRaid() {
         return this.canJoinRaid;
     }
 
-    public void setCanJoinRaid(boolean canJoinRaid) {
-        this.canJoinRaid = canJoinRaid;
+    public void setCanJoinRaid(boolean canJoin) {
+        this.canJoinRaid = canJoin;
     }
 
     /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -142,8 +140,7 @@ public abstract class Raider extends PatrollingMonster {
                 Entity entity2 = entity;
                 if (entity2 instanceof Player) {
                     player = (Player)entity2;
-                } else if (entity2 instanceof Wolf) {
-                    Wolf wolf = (Wolf)entity2;
+                } else if (entity2 instanceof Wolf wolf) {
                     LivingEntity livingEntity = wolf.getOwner();
                     if (wolf.isTame() && livingEntity instanceof Player) {
                         player = (Player)livingEntity;
@@ -198,13 +195,12 @@ public abstract class Raider extends PatrollingMonster {
         return this.wave;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isCelebrating() {
         return this.entityData.get(IS_CELEBRATING);
     }
 
-    public void setCelebrating(boolean celebrating) {
-        this.entityData.set(IS_CELEBRATING, celebrating);
+    public void setCelebrating(boolean celebrate) {
+        this.entityData.set(IS_CELEBRATING, celebrate);
     }
 
     @Override
@@ -257,7 +253,7 @@ public abstract class Raider extends PatrollingMonster {
             this.onItemPickup(itemEntity);
             this.setItemSlot(equipmentSlot, itemStack);
             this.take(itemEntity, itemStack.getCount());
-            itemEntity.remove();
+            itemEntity.discard();
             this.getCurrentRaid().setLeader(this.getWave(), this);
             this.setPatrolLeader(true);
         } else {
@@ -279,8 +275,8 @@ public abstract class Raider extends PatrollingMonster {
         return this.ticksOutsideRaid;
     }
 
-    public void setTicksOutsideRaid(int ticksOutsideRaid) {
-        this.ticksOutsideRaid = ticksOutsideRaid;
+    public void setTicksOutsideRaid(int delay) {
+        this.ticksOutsideRaid = delay;
     }
 
     /**
@@ -306,20 +302,14 @@ public abstract class Raider extends PatrollingMonster {
 
     public abstract SoundEvent getCelebrateSound();
 
-    public class HoldGroundAttackGoal extends Goal {
+    protected class HoldGroundAttackGoal extends Goal {
         private final Raider mob;
         private final float hostileRadiusSqr;
-        public final TargetingConditions shoutTargeting = new TargetingConditions()
-            .range(8.0)
-            .allowNonAttackable()
-            .allowInvulnerable()
-            .allowSameTeam()
-            .allowUnseeable()
-            .ignoreInvisibilityTesting();
+        public final TargetingConditions shoutTargeting = TargetingConditions.forNonCombat().range(8.0).ignoreLineOfSight().ignoreInvisibilityTesting();
 
-        public HoldGroundAttackGoal(AbstractIllager mob, float hostileRadiusSquare) {
-            this.mob = mob;
-            this.hostileRadiusSqr = hostileRadiusSquare * hostileRadiusSquare;
+        public HoldGroundAttackGoal(AbstractIllager abstractIllager, float f) {
+            this.mob = abstractIllager;
+            this.hostileRadiusSqr = f * f;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         }
 
@@ -394,8 +384,8 @@ public abstract class Raider extends PatrollingMonster {
     public class ObtainRaidLeaderBannerGoal<T extends Raider> extends Goal {
         private final T mob;
 
-        public ObtainRaidLeaderBannerGoal(T mob) {
-            this.mob = mob;
+        public ObtainRaidLeaderBannerGoal(T raider2) {
+            this.mob = raider2;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 
@@ -444,8 +434,8 @@ public abstract class Raider extends PatrollingMonster {
     public class RaiderCelebration extends Goal {
         private final Raider mob;
 
-        RaiderCelebration(Raider mob) {
-            this.mob = mob;
+        RaiderCelebration(Raider raider2) {
+            this.mob = raider2;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 
@@ -501,10 +491,10 @@ public abstract class Raider extends PatrollingMonster {
         private final int distanceToPoi;
         private boolean stuck;
 
-        public RaiderMoveThroughVillageGoal(Raider raider, double speedModifier, int distanceToPoi) {
+        public RaiderMoveThroughVillageGoal(Raider raider, double d, int i) {
             this.raider = raider;
-            this.speedModifier = speedModifier;
-            this.distanceToPoi = distanceToPoi;
+            this.speedModifier = d;
+            this.distanceToPoi = i;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 
@@ -574,9 +564,9 @@ public abstract class Raider extends PatrollingMonster {
         public void tick() {
             if (this.raider.getNavigation().isDone()) {
                 Vec3 vec3 = Vec3.atBottomCenterOf(this.poiPos);
-                Vec3 vec32 = RandomPos.getPosTowards(this.raider, 16, 7, vec3, (float) (Math.PI / 10));
+                Vec3 vec32 = DefaultRandomPos.getPosTowards(this.raider, 16, 7, vec3, (float) (Math.PI / 10));
                 if (vec32 == null) {
-                    vec32 = RandomPos.getPosTowards(this.raider, 8, 7, vec3);
+                    vec32 = DefaultRandomPos.getPosTowards(this.raider, 8, 7, vec3, (float) (Math.PI / 2));
                 }
 
                 if (vec32 == null) {

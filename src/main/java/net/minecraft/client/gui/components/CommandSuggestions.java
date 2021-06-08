@@ -36,7 +36,6 @@ import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
@@ -57,48 +56,40 @@ public class CommandSuggestions {
         )
         .map(Style.EMPTY::withColor)
         .collect(ImmutableList.toImmutableList());
-    private final Minecraft minecraft;
-    private final Screen screen;
-    private final EditBox input;
-    private final Font font;
+    final Minecraft minecraft;
+    final Screen screen;
+    final EditBox input;
+    final Font font;
     private final boolean commandsOnly;
     private final boolean onlyShowIfCursorPastError;
-    private final int lineStartOffset;
-    private final int suggestionLineLimit;
-    private final boolean anchorToBottom;
-    private final int fillColor;
+    final int lineStartOffset;
+    final int suggestionLineLimit;
+    final boolean anchorToBottom;
+    final int fillColor;
     private final List<FormattedCharSequence> commandUsage = Lists.newArrayList();
     private int commandUsagePosition;
     private int commandUsageWidth;
+    @Nullable
     private ParseResults<SharedSuggestionProvider> currentParse;
+    @Nullable
     private CompletableFuture<Suggestions> pendingSuggestions;
-    private CommandSuggestions.SuggestionsList suggestions;
+    @Nullable
+    CommandSuggestions.SuggestionsList suggestions;
     private boolean allowSuggestions;
-    private boolean keepSuggestions;
+    boolean keepSuggestions;
 
-    public CommandSuggestions(
-        Minecraft minecraft,
-        Screen screen,
-        EditBox input,
-        Font font,
-        boolean commandsOnly,
-        boolean onlyShowIfCursorPastError,
-        int lineStartOffset,
-        int suggestionLineLimit,
-        boolean anchorToBottom,
-        int fillColor
-    ) {
+    public CommandSuggestions(Minecraft minecraft, Screen screen, EditBox editBox, Font font, boolean bl, boolean bl2, int i, int j, boolean bl3, int k) {
         this.minecraft = minecraft;
         this.screen = screen;
-        this.input = input;
+        this.input = editBox;
         this.font = font;
-        this.commandsOnly = commandsOnly;
-        this.onlyShowIfCursorPastError = onlyShowIfCursorPastError;
-        this.lineStartOffset = lineStartOffset;
-        this.suggestionLineLimit = suggestionLineLimit;
-        this.anchorToBottom = anchorToBottom;
-        this.fillColor = fillColor;
-        input.setFormatter(this::formatChat);
+        this.commandsOnly = bl;
+        this.onlyShowIfCursorPastError = bl2;
+        this.lineStartOffset = i;
+        this.suggestionLineLimit = j;
+        this.anchorToBottom = bl3;
+        this.fillColor = k;
+        editBox.setFormatter(this::formatChat);
     }
 
     public void setAllowSuggestions(boolean autoSuggest) {
@@ -296,7 +287,7 @@ public class CommandSuggestions {
     }
 
     @Nullable
-    private static String calculateSuggestionSuffix(String inputText, String suggestionText) {
+    static String calculateSuggestionSuffix(String inputText, String suggestionText) {
         return suggestionText.startsWith(inputText) ? suggestionText.substring(inputText.length()) : null;
     }
 
@@ -368,7 +359,7 @@ public class CommandSuggestions {
         private boolean tabCycles;
         private int lastNarratedEntry;
 
-        private SuggestionsList(int i, int j, int k, List<Suggestion> list, boolean bl) {
+        SuggestionsList(int i, int j, int k, List<Suggestion> list, boolean bl) {
             int l = i - 1;
             int m = CommandSuggestions.this.anchorToBottom ? j - 3 - Math.min(list.size(), CommandSuggestions.this.suggestionLineLimit) * 12 : j;
             this.rect = new Rect2i(l, m, k + 1, Math.min(list.size(), CommandSuggestions.this.suggestionLineLimit) * 12);
@@ -378,7 +369,7 @@ public class CommandSuggestions {
             this.select(0);
         }
 
-        public void render(PoseStack poseStack, int mouseX, int mouseY) {
+        public void render(PoseStack matrixStack, int mouseX, int mouseY) {
             int i = Math.min(this.suggestionList.size(), CommandSuggestions.this.suggestionLineLimit);
             int j = -5592406;
             boolean bl = this.offset > 0;
@@ -391,7 +382,7 @@ public class CommandSuggestions {
 
             if (bl3) {
                 GuiComponent.fill(
-                    poseStack,
+                    matrixStack,
                     this.rect.getX(),
                     this.rect.getY() - 1,
                     this.rect.getX() + this.rect.getWidth(),
@@ -399,7 +390,7 @@ public class CommandSuggestions {
                     CommandSuggestions.this.fillColor
                 );
                 GuiComponent.fill(
-                    poseStack,
+                    matrixStack,
                     this.rect.getX(),
                     this.rect.getY() + this.rect.getHeight(),
                     this.rect.getX() + this.rect.getWidth(),
@@ -409,7 +400,7 @@ public class CommandSuggestions {
                 if (bl) {
                     for (int k = 0; k < this.rect.getWidth(); k++) {
                         if (k % 2 == 0) {
-                            GuiComponent.fill(poseStack, this.rect.getX() + k, this.rect.getY() - 1, this.rect.getX() + k + 1, this.rect.getY(), -1);
+                            GuiComponent.fill(matrixStack, this.rect.getX() + k, this.rect.getY() - 1, this.rect.getX() + k + 1, this.rect.getY(), -1);
                         }
                     }
                 }
@@ -418,7 +409,7 @@ public class CommandSuggestions {
                     for (int l = 0; l < this.rect.getWidth(); l++) {
                         if (l % 2 == 0) {
                             GuiComponent.fill(
-                                poseStack,
+                                matrixStack,
                                 this.rect.getX() + l,
                                 this.rect.getY() + this.rect.getHeight(),
                                 this.rect.getX() + l + 1,
@@ -435,7 +426,7 @@ public class CommandSuggestions {
             for (int m = 0; m < i; m++) {
                 Suggestion suggestion = this.suggestionList.get(m + this.offset);
                 GuiComponent.fill(
-                    poseStack,
+                    matrixStack,
                     this.rect.getX(),
                     this.rect.getY() + 12 * m,
                     this.rect.getX() + this.rect.getWidth(),
@@ -455,14 +446,18 @@ public class CommandSuggestions {
 
                 CommandSuggestions.this.font
                     .drawShadow(
-                        poseStack, suggestion.getText(), this.rect.getX() + 1, this.rect.getY() + 2 + 12 * m, m + this.offset == this.current ? -256 : -5592406
+                        matrixStack,
+                        suggestion.getText(),
+                        this.rect.getX() + 1,
+                        this.rect.getY() + 2 + 12 * m,
+                        m + this.offset == this.current ? -256 : -5592406
                     );
             }
 
             if (bl5) {
                 Message message = this.suggestionList.get(this.current).getTooltip();
                 if (message != null) {
-                    CommandSuggestions.this.screen.renderTooltip(poseStack, ComponentUtils.fromMessage(message), mouseX, mouseY);
+                    CommandSuggestions.this.screen.renderTooltip(matrixStack, ComponentUtils.fromMessage(message), mouseX, mouseY);
                 }
             }
         }
@@ -556,7 +551,7 @@ public class CommandSuggestions {
             Suggestion suggestion = this.suggestionList.get(this.current);
             CommandSuggestions.this.input
                 .setSuggestion(CommandSuggestions.calculateSuggestionSuffix(CommandSuggestions.this.input.getValue(), suggestion.apply(this.originalContents)));
-            if (NarratorChatListener.INSTANCE.isActive() && this.lastNarratedEntry != this.current) {
+            if (this.lastNarratedEntry != this.current) {
                 NarratorChatListener.INSTANCE.sayNow(this.getNarrationMessage());
             }
         }
@@ -573,13 +568,13 @@ public class CommandSuggestions {
             this.tabCycles = true;
         }
 
-        private String getNarrationMessage() {
+        Component getNarrationMessage() {
             this.lastNarratedEntry = this.current;
             Suggestion suggestion = this.suggestionList.get(this.current);
             Message message = suggestion.getTooltip();
             return message != null
-                ? I18n.get("narration.suggestion.tooltip", this.current + 1, this.suggestionList.size(), suggestion.getText(), message.getString())
-                : I18n.get("narration.suggestion", this.current + 1, this.suggestionList.size(), suggestion.getText());
+                ? new TranslatableComponent("narration.suggestion.tooltip", this.current + 1, this.suggestionList.size(), suggestion.getText(), message)
+                : new TranslatableComponent("narration.suggestion", this.current + 1, this.suggestionList.size(), suggestion.getText());
         }
 
         public void hide() {

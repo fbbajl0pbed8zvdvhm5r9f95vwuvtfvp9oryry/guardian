@@ -55,6 +55,7 @@ import net.minecraft.server.commands.GameModeCommand;
 import net.minecraft.server.commands.GameRuleCommand;
 import net.minecraft.server.commands.GiveCommand;
 import net.minecraft.server.commands.HelpCommand;
+import net.minecraft.server.commands.ItemCommands;
 import net.minecraft.server.commands.KickCommand;
 import net.minecraft.server.commands.KillCommand;
 import net.minecraft.server.commands.ListPlayersCommand;
@@ -66,11 +67,11 @@ import net.minecraft.server.commands.OpCommand;
 import net.minecraft.server.commands.PardonCommand;
 import net.minecraft.server.commands.PardonIpCommand;
 import net.minecraft.server.commands.ParticleCommand;
+import net.minecraft.server.commands.PerfCommand;
 import net.minecraft.server.commands.PlaySoundCommand;
 import net.minecraft.server.commands.PublishCommand;
 import net.minecraft.server.commands.RecipeCommand;
 import net.minecraft.server.commands.ReloadCommand;
-import net.minecraft.server.commands.ReplaceItemCommand;
 import net.minecraft.server.commands.SaveAllCommand;
 import net.minecraft.server.commands.SaveOffCommand;
 import net.minecraft.server.commands.SaveOnCommand;
@@ -105,9 +106,14 @@ import org.apache.logging.log4j.Logger;
 
 public class Commands {
     private static final Logger LOGGER = LogManager.getLogger();
+    public static final int LEVEL_ALL = 0;
+    public static final int LEVEL_MODERATORS = 1;
+    public static final int LEVEL_GAMEMASTERS = 2;
+    public static final int LEVEL_ADMINS = 3;
+    public static final int LEVEL_OWNERS = 4;
     private final CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
 
-    public Commands(Commands.CommandSelection selection) {
+    public Commands(Commands.CommandSelection commandSelection) {
         AdvancementCommands.register(this.dispatcher);
         AttributeCommand.register(this.dispatcher);
         ExecuteCommand.register(this.dispatcher);
@@ -130,6 +136,7 @@ public class Commands {
         GameRuleCommand.register(this.dispatcher);
         GiveCommand.register(this.dispatcher);
         HelpCommand.register(this.dispatcher);
+        ItemCommands.register(this.dispatcher);
         KickCommand.register(this.dispatcher);
         KillCommand.register(this.dispatcher);
         ListPlayersCommand.register(this.dispatcher);
@@ -141,11 +148,10 @@ public class Commands {
         PlaySoundCommand.register(this.dispatcher);
         ReloadCommand.register(this.dispatcher);
         RecipeCommand.register(this.dispatcher);
-        ReplaceItemCommand.register(this.dispatcher);
         SayCommand.register(this.dispatcher);
         ScheduleCommand.register(this.dispatcher);
         ScoreboardCommand.register(this.dispatcher);
-        SeedCommand.register(this.dispatcher, selection != Commands.CommandSelection.INTEGRATED);
+        SeedCommand.register(this.dispatcher, commandSelection != Commands.CommandSelection.INTEGRATED);
         SetBlockCommand.register(this.dispatcher);
         SetSpawnCommand.register(this.dispatcher);
         SetWorldSpawnCommand.register(this.dispatcher);
@@ -167,7 +173,7 @@ public class Commands {
             TestCommand.register(this.dispatcher);
         }
 
-        if (selection.includeDedicated) {
+        if (commandSelection.includeDedicated) {
             BanIpCommands.register(this.dispatcher);
             BanListCommands.register(this.dispatcher);
             BanPlayerCommands.register(this.dispatcher);
@@ -175,6 +181,7 @@ public class Commands {
             OpCommand.register(this.dispatcher);
             PardonCommand.register(this.dispatcher);
             PardonIpCommand.register(this.dispatcher);
+            PerfCommand.register(this.dispatcher);
             SaveAllCommand.register(this.dispatcher);
             SaveOffCommand.register(this.dispatcher);
             SaveOnCommand.register(this.dispatcher);
@@ -183,17 +190,20 @@ public class Commands {
             WhitelistCommand.register(this.dispatcher);
         }
 
-        if (selection.includeIntegrated) {
+        if (commandSelection.includeIntegrated) {
             PublishCommand.register(this.dispatcher);
         }
 
         this.dispatcher
             .findAmbiguities(
-                (parent, child, sibling, inputs) -> LOGGER.warn(
-                    "Ambiguity between arguments {} and {} with inputs: {}", this.dispatcher.getPath(child), this.dispatcher.getPath(sibling), inputs
+                (commandNode, commandNode2, commandNode3, collection) -> LOGGER.warn(
+                    "Ambiguity between arguments {} and {} with inputs: {}",
+                    this.dispatcher.getPath(commandNode2),
+                    this.dispatcher.getPath(commandNode3),
+                    collection
                 )
             );
-        this.dispatcher.setConsumer((context, success, result) -> context.getSource().onCommandComplete(context, success, result));
+        this.dispatcher.setConsumer((commandContext, bl, i) -> commandContext.getSource().onCommandComplete(commandContext, bl, i));
     }
 
     /**
@@ -259,7 +269,7 @@ public class Commands {
             );
             if (SharedConstants.IS_RUNNING_IN_IDE) {
                 source.sendFailure(new TextComponent(Util.describeError(exception)));
-                LOGGER.error("'" + command + "' threw an exception", exception);
+                LOGGER.error("'{}' threw an exception", command, exception);
             }
 
             return 0;
@@ -285,16 +295,14 @@ public class Commands {
         for (CommandNode<CommandSourceStack> commandNode : rootCommandSource.getChildren()) {
             if (commandNode.canUse(source)) {
                 ArgumentBuilder<SharedSuggestionProvider, ?> argumentBuilder = commandNode.createBuilder();
-                argumentBuilder.requires(suggestionProvider -> true);
+                argumentBuilder.requires(sharedSuggestionProvider -> true);
                 if (argumentBuilder.getCommand() != null) {
-                    argumentBuilder.executes(context -> 0);
+                    argumentBuilder.executes(commandContext -> 0);
                 }
 
-                if (argumentBuilder instanceof RequiredArgumentBuilder) {
-                    RequiredArgumentBuilder<SharedSuggestionProvider, ?> requiredArgumentBuilder = (RequiredArgumentBuilder<SharedSuggestionProvider, ?>)argumentBuilder;
-                    if (requiredArgumentBuilder.getSuggestionsProvider() != null) {
-                        requiredArgumentBuilder.suggests(SuggestionProviders.safelySwap(requiredArgumentBuilder.getSuggestionsProvider()));
-                    }
+                if (argumentBuilder instanceof RequiredArgumentBuilder<SharedSuggestionProvider, ?> requiredArgumentBuilder
+                    && requiredArgumentBuilder.getSuggestionsProvider() != null) {
+                    requiredArgumentBuilder.suggests(SuggestionProviders.safelySwap(requiredArgumentBuilder.getSuggestionsProvider()));
                 }
 
                 if (argumentBuilder.getRedirect() != null) {
@@ -326,9 +334,9 @@ public class Commands {
     }
 
     public static Predicate<String> createValidator(Commands.ParseFunction parser) {
-        return input -> {
+        return string -> {
             try {
-                parser.parse(new StringReader(input));
+                parser.parse(new StringReader(string));
                 return true;
             } catch (CommandSyntaxException commandSyntaxException) {
                 return false;
@@ -341,24 +349,29 @@ public class Commands {
     }
 
     @Nullable
-    public static <S> CommandSyntaxException getParseException(ParseResults<S> result) {
-        if (!result.getReader().canRead()) {
+    public static <S> CommandSyntaxException getParseException(ParseResults<S> parseResults) {
+        if (!parseResults.getReader().canRead()) {
             return null;
-        } else if (result.getExceptions().size() == 1) {
-            return result.getExceptions().values().iterator().next();
+        } else if (parseResults.getExceptions().size() == 1) {
+            return parseResults.getExceptions().values().iterator().next();
         } else {
-            return result.getContext().getRange().isEmpty()
-                ? CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().createWithContext(result.getReader())
-                : CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownArgument().createWithContext(result.getReader());
+            return parseResults.getContext().getRange().isEmpty()
+                ? CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().createWithContext(parseResults.getReader())
+                : CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownArgument().createWithContext(parseResults.getReader());
         }
     }
 
     public static void validate() {
         RootCommandNode<CommandSourceStack> rootCommandNode = new Commands(Commands.CommandSelection.ALL).getDispatcher().getRoot();
         Set<ArgumentType<?>> set = ArgumentTypes.findUsedArgumentTypes(rootCommandNode);
-        Set<ArgumentType<?>> set2 = set.stream().filter(type -> !ArgumentTypes.isTypeRegistered((ArgumentType<?>)type)).collect(Collectors.toSet());
+        Set<ArgumentType<?>> set2 = set.stream()
+            .filter(argumentType -> !ArgumentTypes.isTypeRegistered((ArgumentType<?>)argumentType))
+            .collect(Collectors.toSet());
         if (!set2.isEmpty()) {
-            LOGGER.warn("Missing type registration for following arguments:\n {}", set2.stream().map(type -> "\t" + type).collect(Collectors.joining(",\n")));
+            LOGGER.warn(
+                "Missing type registration for following arguments:\n {}",
+                set2.stream().map(argumentType -> "\t" + argumentType).collect(Collectors.joining(",\n"))
+            );
             throw new IllegalStateException("Unregistered argument types");
         }
     }
@@ -368,18 +381,18 @@ public class Commands {
         DEDICATED(false, true),
         INTEGRATED(true, false);
 
-        private final boolean includeIntegrated;
-        private final boolean includeDedicated;
+        final boolean includeIntegrated;
+        final boolean includeDedicated;
 
-        CommandSelection(boolean includeIntegrated, boolean includeDedicated) {
-            this.includeIntegrated = includeIntegrated;
-            this.includeDedicated = includeDedicated;
+        CommandSelection(boolean bl, boolean bl2) {
+            this.includeIntegrated = bl;
+            this.includeDedicated = bl2;
         }
     }
 
     @FunctionalInterface
     public interface ParseFunction {
-        void parse(StringReader input) throws CommandSyntaxException;
+        void parse(StringReader stringReader) throws CommandSyntaxException;
     }
 }
 

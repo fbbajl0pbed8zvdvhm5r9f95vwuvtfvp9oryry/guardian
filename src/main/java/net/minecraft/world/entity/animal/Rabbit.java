@@ -2,8 +2,6 @@ package net.minecraft.world.entity.animal;
 
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -19,7 +17,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -43,7 +41,6 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -61,13 +58,28 @@ import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
 public class Rabbit extends Animal {
+    public static final double STROLL_SPEED_MOD = 0.6;
+    public static final double BREED_SPEED_MOD = 0.8;
+    public static final double FOLLOW_SPEED_MOD = 1.0;
+    public static final double FLEE_SPEED_MOD = 2.2;
+    public static final double ATTACK_SPEED_MOD = 1.4;
     private static final EntityDataAccessor<Integer> DATA_TYPE_ID = SynchedEntityData.defineId(Rabbit.class, EntityDataSerializers.INT);
+    public static final int TYPE_BROWN = 0;
+    public static final int TYPE_WHITE = 1;
+    public static final int TYPE_BLACK = 2;
+    public static final int TYPE_WHITE_SPLOTCHED = 3;
+    public static final int TYPE_GOLD = 4;
+    public static final int TYPE_SALT = 5;
+    public static final int TYPE_EVIL = 99;
     private static final ResourceLocation KILLER_BUNNY = new ResourceLocation("killer_bunny");
+    public static final int EVIL_ATTACK_POWER = 8;
+    public static final int EVIL_ARMOR_VALUE = 8;
+    private static final int MORE_CARROTS_DELAY = 40;
     private int jumpTicks;
     private int jumpDuration;
     private boolean wasOnGround;
     private int jumpDelayTicks;
-    private int moreCarrotTicks;
+    int moreCarrotTicks;
 
     public Rabbit(EntityType<? extends Rabbit> entityType, Level level) {
         super(entityType, level);
@@ -115,7 +127,7 @@ public class Rabbit extends Animal {
         super.jumpFromGround();
         double d = this.moveControl.getSpeedModifier();
         if (d > 0.0) {
-            double e = getHorizontalDistanceSqr(this.getDeltaMovement());
+            double e = this.getDeltaMovement().horizontalDistanceSqr();
             if (e < 0.01) {
                 this.moveRelative(0.1F, new Vec3(0.0, 0.0, 1.0));
             }
@@ -126,14 +138,13 @@ public class Rabbit extends Animal {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getJumpCompletion(float partialTick) {
-        return this.jumpDuration == 0 ? 0.0F : (this.jumpTicks + partialTick) / this.jumpDuration;
+    public float getJumpCompletion(float f) {
+        return this.jumpDuration == 0 ? 0.0F : (this.jumpTicks + f) / this.jumpDuration;
     }
 
-    public void setSpeedModifier(double speedModifier) {
-        this.getNavigation().setSpeedModifier(speedModifier);
-        this.moveControl.setWantedPosition(this.moveControl.getWantedX(), this.moveControl.getWantedY(), this.moveControl.getWantedZ(), speedModifier);
+    public void setSpeedModifier(double newSpeed) {
+        this.getNavigation().setSpeedModifier(newSpeed);
+        this.moveControl.setWantedPosition(this.moveControl.getWantedX(), this.moveControl.getWantedY(), this.moveControl.getWantedZ(), newSpeed);
     }
 
     @Override
@@ -211,7 +222,7 @@ public class Rabbit extends Animal {
     }
 
     private void facePoint(double x, double z) {
-        this.yRot = (float)(Mth.atan2(z - this.getZ(), x - this.getX()) * 180.0F / (float)Math.PI) - 90.0F;
+        this.setYRot((float)(Mth.atan2(z - this.getZ(), x - this.getX()) * 180.0F / (float)Math.PI) - 90.0F);
     }
 
     private void enableJumpControl() {
@@ -236,7 +247,7 @@ public class Rabbit extends Animal {
     }
 
     /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -305,24 +316,16 @@ public class Rabbit extends Animal {
         return this.getRabbitType() == 99 ? SoundSource.HOSTILE : SoundSource.NEUTRAL;
     }
 
-    /**
-     * Called when the entity is attacked.
-     */
-    @Override
-    public boolean hurt(DamageSource source, float amount) {
-        return this.isInvulnerableTo(source) ? false : super.hurt(source, amount);
+    private static boolean isTemptingItem(ItemStack itemStack) {
+        return itemStack.is(Items.CARROT) || itemStack.is(Items.GOLDEN_CARROT) || itemStack.is(Blocks.DANDELION.asItem());
     }
 
-    private boolean isTemptingItem(Item item) {
-        return item == Items.CARROT || item == Items.GOLDEN_CARROT || item == Blocks.DANDELION.asItem();
-    }
-
-    public Rabbit getBreedOffspring(ServerLevel serverLevel, AgableMob mate) {
+    public Rabbit getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         Rabbit rabbit = EntityType.RABBIT.create(serverLevel);
         int i = this.getRandomRabbitType(serverLevel);
         if (this.random.nextInt(20) != 0) {
-            if (mate instanceof Rabbit && this.random.nextBoolean()) {
-                i = ((Rabbit)mate).getRabbitType();
+            if (ageableMob instanceof Rabbit && this.random.nextBoolean()) {
+                i = ((Rabbit)ageableMob).getRabbitType();
             } else {
                 i = this.getRabbitType();
             }
@@ -337,7 +340,7 @@ public class Rabbit extends Animal {
      */
     @Override
     public boolean isFood(ItemStack stack) {
-        return this.isTemptingItem(stack.getItem());
+        return isTemptingItem(stack);
     }
 
     public int getRabbitType() {
@@ -375,8 +378,8 @@ public class Rabbit extends Animal {
         return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
     }
 
-    private int getRandomRabbitType(LevelAccessor level) {
-        Biome biome = level.getBiome(this.blockPosition());
+    private int getRandomRabbitType(LevelAccessor levelAccessor) {
+        Biome biome = levelAccessor.getBiome(this.blockPosition());
         int i = this.random.nextInt(100);
         if (biome.getPrecipitation() == Biome.Precipitation.SNOW) {
             return i < 80 ? 1 : 3;
@@ -387,22 +390,24 @@ public class Rabbit extends Animal {
         }
     }
 
-    public static boolean checkRabbitSpawnRules(EntityType<Rabbit> rabbit, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
-        BlockState blockState = level.getBlockState(pos.below());
-        return (blockState.is(Blocks.GRASS_BLOCK) || blockState.is(Blocks.SNOW) || blockState.is(Blocks.SAND)) && level.getRawBrightness(pos, 0) > 8;
+    public static boolean checkRabbitSpawnRules(
+        EntityType<Rabbit> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
+    ) {
+        BlockState blockState = levelAccessor.getBlockState(blockPos.below());
+        return (blockState.is(Blocks.GRASS_BLOCK) || blockState.is(Blocks.SNOW) || blockState.is(Blocks.SAND))
+            && levelAccessor.getRawBrightness(blockPos, 0) > 8;
     }
 
     /**
      * Returns true if {@link net.minecraft.entity.passive.EntityRabbit#carrotTicks carrotTicks} has reached zero
      */
-    private boolean wantsMoreFood() {
+    boolean wantsMoreFood() {
         return this.moreCarrotTicks == 0;
     }
 
     /**
-     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
+     * Handler for {@link World#setEntityState}
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 1) {
@@ -414,7 +419,6 @@ public class Rabbit extends Animal {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public Vec3 getLeashOffset() {
         return new Vec3(0.0, 0.6F * this.getEyeHeight(), this.getBbWidth() * 0.4F);
@@ -434,8 +438,8 @@ public class Rabbit extends Animal {
     static class RabbitAvoidEntityGoal<T extends LivingEntity> extends AvoidEntityGoal<T> {
         private final Rabbit rabbit;
 
-        public RabbitAvoidEntityGoal(Rabbit rabbit, Class<T> entityClassToAvoid, float maxDist, double walkSpeedModifier, double sprintSpeedModifier) {
-            super(rabbit, entityClassToAvoid, maxDist, walkSpeedModifier, sprintSpeedModifier);
+        public RabbitAvoidEntityGoal(Rabbit rabbit, Class<T> class_, float f, double d, double e) {
+            super(rabbit, class_, f, d, e);
             this.rabbit = rabbit;
         }
 
@@ -448,12 +452,12 @@ public class Rabbit extends Animal {
         }
     }
 
-    public static class RabbitGroupData extends AgableMob.AgableMobGroupData {
+    public static class RabbitGroupData extends AgeableMob.AgeableMobGroupData {
         public final int rabbitType;
 
-        public RabbitGroupData(int rabbitType) {
+        public RabbitGroupData(int i) {
             super(1.0F);
-            this.rabbitType = rabbitType;
+            this.rabbitType = i;
         }
     }
 
@@ -461,9 +465,9 @@ public class Rabbit extends Animal {
         private final Rabbit rabbit;
         private boolean canJump;
 
-        public RabbitJumpControl(Rabbit rabbit) {
-            super(rabbit);
-            this.rabbit = rabbit;
+        public RabbitJumpControl(Rabbit rabbit2) {
+            super(rabbit2);
+            this.rabbit = rabbit2;
         }
 
         public boolean wantJump() {
@@ -529,8 +533,8 @@ public class Rabbit extends Animal {
     static class RabbitPanicGoal extends PanicGoal {
         private final Rabbit rabbit;
 
-        public RabbitPanicGoal(Rabbit rabbit, double speedModifier) {
-            super(rabbit, speedModifier);
+        public RabbitPanicGoal(Rabbit rabbit, double d) {
+            super(rabbit, d);
             this.rabbit = rabbit;
         }
 
@@ -595,12 +599,12 @@ public class Rabbit extends Animal {
                 BlockState blockState = level.getBlockState(blockPos);
                 Block block = blockState.getBlock();
                 if (this.canRaid && block instanceof CarrotBlock) {
-                    Integer integer = blockState.getValue(CarrotBlock.AGE);
-                    if (integer == 0) {
+                    int i = blockState.getValue(CarrotBlock.AGE);
+                    if (i == 0) {
                         level.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 2);
                         level.destroyBlock(blockPos, true, this.rabbit);
                     } else {
-                        level.setBlock(blockPos, blockState.setValue(CarrotBlock.AGE, integer - 1), 2);
+                        level.setBlock(blockPos, blockState.setValue(CarrotBlock.AGE, i - 1), 2);
                         level.levelEvent(2001, blockPos, Block.getId(blockState));
                     }
 
@@ -617,12 +621,10 @@ public class Rabbit extends Animal {
          */
         @Override
         protected boolean isValidTarget(LevelReader level, BlockPos pos) {
-            Block block = level.getBlockState(pos).getBlock();
-            if (block == Blocks.FARMLAND && this.wantsToRaid && !this.canRaid) {
-                pos = pos.above();
-                BlockState blockState = level.getBlockState(pos);
-                block = blockState.getBlock();
-                if (block instanceof CarrotBlock && ((CarrotBlock)block).isMaxAge(blockState)) {
+            BlockState blockState = level.getBlockState(pos);
+            if (blockState.is(Blocks.FARMLAND) && this.wantsToRaid && !this.canRaid) {
+                blockState = level.getBlockState(pos.above());
+                if (blockState.getBlock() instanceof CarrotBlock && ((CarrotBlock)blockState.getBlock()).isMaxAge(blockState)) {
                     this.canRaid = true;
                     return true;
                 }

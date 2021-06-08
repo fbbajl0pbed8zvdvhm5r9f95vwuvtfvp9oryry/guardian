@@ -13,6 +13,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
@@ -21,11 +22,13 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.feature.configurations.SpikeConfiguration;
 import net.minecraft.world.phys.AABB;
 
 public class SpikeFeature extends Feature<SpikeConfiguration> {
+    public static final int NUMBER_OF_SPIKES = 10;
+    private static final int SPIKE_DISTANCE = 42;
     private static final LoadingCache<Long, List<SpikeFeature.EndSpike>> SPIKE_CACHE = CacheBuilder.newBuilder()
         .expireAfterWrite(5L, TimeUnit.MINUTES)
         .build(new SpikeFeature.SpikeCacheLoader());
@@ -34,13 +37,18 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
         super(codec);
     }
 
-    public static List<SpikeFeature.EndSpike> getSpikesForLevel(WorldGenLevel level) {
-        Random random = new Random(level.getSeed());
+    public static List<SpikeFeature.EndSpike> getSpikesForLevel(WorldGenLevel reader) {
+        Random random = new Random(reader.getSeed());
         long l = random.nextLong() & 65535L;
         return SPIKE_CACHE.getUnchecked(l);
     }
 
-    public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, SpikeConfiguration spikeConfiguration) {
+    @Override
+    public boolean place(FeaturePlaceContext<SpikeConfiguration> featurePlaceContext) {
+        SpikeConfiguration spikeConfiguration = featurePlaceContext.config();
+        WorldGenLevel worldGenLevel = featurePlaceContext.level();
+        Random random = featurePlaceContext.random();
+        BlockPos blockPos = featurePlaceContext.origin();
         List<SpikeFeature.EndSpike> list = spikeConfiguration.getSpikes();
         if (list.isEmpty()) {
             list = getSpikesForLevel(worldGenLevel);
@@ -62,7 +70,7 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
         int i = spike.getRadius();
 
         for (BlockPos blockPos : BlockPos.betweenClosed(
-            new BlockPos(spike.getCenterX() - i, 0, spike.getCenterZ() - i),
+            new BlockPos(spike.getCenterX() - i, level.getMinBuildHeight(), spike.getCenterZ() - i),
             new BlockPos(spike.getCenterX() + i, spike.getHeight() + 10, spike.getCenterZ() + i)
         )) {
             if (blockPos.distSqr(spike.getCenterX(), blockPos.getY(), spike.getCenterZ(), false) <= i * i + 1 && blockPos.getY() < spike.getHeight()) {
@@ -132,11 +140,12 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
             this.radius = radius;
             this.height = height;
             this.guarded = guarded;
-            this.topBoundingBox = new AABB(centerX - radius, 0.0, centerZ - radius, centerX + radius, 256.0, centerZ + radius);
+            this.topBoundingBox = new AABB(centerX - radius, DimensionType.MIN_Y, centerZ - radius, centerX + radius, DimensionType.MAX_Y, centerZ + radius);
         }
 
         public boolean isCenterWithinChunk(BlockPos pos) {
-            return pos.getX() >> 4 == this.centerX >> 4 && pos.getZ() >> 4 == this.centerZ >> 4;
+            return SectionPos.blockToSectionCoord(pos.getX()) == SectionPos.blockToSectionCoord(this.centerX)
+                && SectionPos.blockToSectionCoord(pos.getZ()) == SectionPos.blockToSectionCoord(this.centerZ);
         }
 
         public int getCenterX() {
@@ -165,9 +174,6 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
     }
 
     static class SpikeCacheLoader extends CacheLoader<Long, List<SpikeFeature.EndSpike>> {
-        private SpikeCacheLoader() {
-        }
-
         public List<SpikeFeature.EndSpike> load(Long long_) {
             List<Integer> list = IntStream.range(0, 10).boxed().collect(Collectors.toList());
             Collections.shuffle(list, new Random(long_));

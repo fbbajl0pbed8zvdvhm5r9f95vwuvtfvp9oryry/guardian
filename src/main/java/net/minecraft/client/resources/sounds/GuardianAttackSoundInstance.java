@@ -8,6 +8,10 @@ import net.minecraft.world.entity.monster.Guardian;
 
 @Environment(EnvType.CLIENT)
 public class GuardianAttackSoundInstance extends AbstractTickableSoundInstance {
+    private static final float VOLUME_MIN = 0.0F;
+    private static final float VOLUME_SCALE = 1.0F;
+    private static final float PITCH_MIN = 0.7F;
+    private static final float PITCH_SCALE = 0.5F;
     private final Guardian guardian;
 
     public GuardianAttackSoundInstance(Guardian guardian) {
@@ -25,7 +29,7 @@ public class GuardianAttackSoundInstance extends AbstractTickableSoundInstance {
 
     @Override
     public void tick() {
-        if (!this.guardian.removed && this.guardian.getTarget() == null) {
+        if (!this.guardian.isRemoved() && this.guardian.getTarget() == null) {
             this.x = (float)this.guardian.getX();
             this.y = (float)this.guardian.getY();
             this.z = (float)this.guardian.getZ();

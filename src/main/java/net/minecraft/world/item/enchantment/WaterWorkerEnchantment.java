@@ -3,8 +3,8 @@ package net.minecraft.world.item.enchantment;
 import net.minecraft.world.entity.EquipmentSlot;
 
 public class WaterWorkerEnchantment extends Enchantment {
-    public WaterWorkerEnchantment(Enchantment.Rarity rarity, EquipmentSlot... applicableSlots) {
-        super(rarity, EnchantmentCategory.ARMOR_HEAD, applicableSlots);
+    public WaterWorkerEnchantment(Enchantment.Rarity rarity, EquipmentSlot... slots) {
+        super(rarity, EnchantmentCategory.ARMOR_HEAD, slots);
     }
 
     /**

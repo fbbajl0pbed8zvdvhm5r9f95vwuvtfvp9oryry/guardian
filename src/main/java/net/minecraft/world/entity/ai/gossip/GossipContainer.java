@@ -19,14 +19,27 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.DoublePredicate;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.Util;
 import net.minecraft.core.SerializableUUID;
+import net.minecraft.util.VisibleForDebug;
 
 public class GossipContainer {
+    public static final int DISCARD_THRESHOLD = 2;
     private final Map<UUID, GossipContainer.EntityGossips> gossips = Maps.newHashMap();
+
+    @VisibleForDebug
+    public Map<UUID, Object2IntMap<GossipType>> getGossipEntries() {
+        Map<UUID, Object2IntMap<GossipType>> map = Maps.newHashMap();
+        this.gossips.keySet().forEach(uUID -> {
+            GossipContainer.EntityGossips entityGossips = this.gossips.get(uUID);
+            map.put(uUID, entityGossips.entries);
+        });
+        return map;
+    }
 
     public void decay() {
         Iterator<GossipContainer.EntityGossips> iterator = this.gossips.values().iterator();
@@ -89,12 +102,46 @@ public class GossipContainer {
         return entityGossips != null ? entityGossips.weightedValue(gossip) : 0;
     }
 
+    public long getCountForType(GossipType gossipType, DoublePredicate doublePredicate) {
+        return this.gossips
+            .values()
+            .stream()
+            .filter(entityGossips -> doublePredicate.test(entityGossips.entries.getOrDefault(gossipType, 0) * gossipType.weight))
+            .count();
+    }
+
     public void add(UUID identifier, GossipType gossipType, int gossipValue) {
         GossipContainer.EntityGossips entityGossips = this.getOrCreate(identifier);
         entityGossips.entries.mergeInt(gossipType, gossipValue, (integer, integer2) -> this.mergeValuesForAddition(gossipType, integer, integer2));
         entityGossips.makeSureValueIsntTooLowOrTooHigh(gossipType);
         if (entityGossips.isEmpty()) {
             this.gossips.remove(identifier);
+        }
+    }
+
+    public void remove(UUID uUID, GossipType gossipType, int i) {
+        this.add(uUID, gossipType, -i);
+    }
+
+    public void remove(UUID uUID, GossipType gossipType) {
+        GossipContainer.EntityGossips entityGossips = this.gossips.get(uUID);
+        if (entityGossips != null) {
+            entityGossips.remove(gossipType);
+            if (entityGossips.isEmpty()) {
+                this.gossips.remove(uUID);
+            }
+        }
+    }
+
+    public void remove(GossipType gossipType) {
+        Iterator<GossipContainer.EntityGossips> iterator = this.gossips.values().iterator();
+
+        while (iterator.hasNext()) {
+            GossipContainer.EntityGossips entityGossips = iterator.next();
+            entityGossips.remove(gossipType);
+            if (entityGossips.isEmpty()) {
+                iterator.remove();
+            }
         }
     }
 
@@ -122,10 +169,7 @@ public class GossipContainer {
     }
 
     static class EntityGossips {
-        private final Object2IntMap<GossipType> entries = new Object2IntOpenHashMap<>();
-
-        private EntityGossips() {
-        }
+        final Object2IntMap<GossipType> entries = new Object2IntOpenHashMap<>();
 
         public int weightedValue(Predicate<GossipType> gossipType) {
             return this.entries
@@ -175,6 +219,9 @@ public class GossipContainer {
     }
 
     static class GossipEntry {
+        public static final String TAG_TARGET = "Target";
+        public static final String TAG_TYPE = "Type";
+        public static final String TAG_VALUE = "Value";
         public final UUID target;
         public final GossipType type;
         public final int value;
@@ -191,7 +238,7 @@ public class GossipContainer {
 
         @Override
         public String toString() {
-            return "GossipEntry{target=" + this.target + ", type=" + this.type + ", value=" + this.value + '}';
+            return "GossipEntry{target=" + this.target + ", type=" + this.type + ", value=" + this.value + "}";
         }
 
         public <T> Dynamic<T> store(DynamicOps<T> dynamic) {

@@ -109,7 +109,7 @@ public class SimpleContainer implements Container, StackedContentsCompatible {
         boolean bl = false;
 
         for (ItemStack itemStack : this.items) {
-            if (itemStack.isEmpty() || this.isSameItem(itemStack, stack) && itemStack.getCount() < itemStack.getMaxStackSize()) {
+            if (itemStack.isEmpty() || ItemStack.isSameItemSameTags(itemStack, stack) && itemStack.getCount() < itemStack.getMaxStackSize()) {
                 bl = true;
                 break;
             }
@@ -216,17 +216,13 @@ public class SimpleContainer implements Container, StackedContentsCompatible {
     private void moveItemToOccupiedSlotsWithSameType(ItemStack stack) {
         for (int i = 0; i < this.size; i++) {
             ItemStack itemStack = this.getItem(i);
-            if (this.isSameItem(itemStack, stack)) {
+            if (ItemStack.isSameItemSameTags(itemStack, stack)) {
                 this.moveItemsBetweenStacks(stack, itemStack);
                 if (stack.isEmpty()) {
                     return;
                 }
             }
         }
-    }
-
-    private boolean isSameItem(ItemStack itemStack, ItemStack itemStack2) {
-        return itemStack.getItem() == itemStack2.getItem() && ItemStack.tagMatches(itemStack, itemStack2);
     }
 
     private void moveItemsBetweenStacks(ItemStack itemStack, ItemStack itemStack2) {

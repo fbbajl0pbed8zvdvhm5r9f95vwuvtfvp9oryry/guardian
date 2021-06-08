@@ -1,9 +1,5 @@
 package net.minecraft.world.inventory;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.recipebook.ServerPlaceSmeltingRecipe;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -17,6 +13,15 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 
 public abstract class AbstractFurnaceMenu extends RecipeBookMenu<Container> {
+    public static final int INGREDIENT_SLOT = 0;
+    public static final int FUEL_SLOT = 1;
+    public static final int RESULT_SLOT = 2;
+    public static final int SLOT_COUNT = 3;
+    public static final int DATA_COUNT = 4;
+    private static final int INV_SLOT_START = 3;
+    private static final int INV_SLOT_END = 30;
+    private static final int USE_ROW_SLOT_START = 30;
+    private static final int USE_ROW_SLOT_END = 39;
     private final Container container;
     private final ContainerData data;
     protected final Level level;
@@ -24,43 +29,43 @@ public abstract class AbstractFurnaceMenu extends RecipeBookMenu<Container> {
     private final RecipeBookType recipeBookType;
 
     protected AbstractFurnaceMenu(
-        MenuType<?> menuType, RecipeType<? extends AbstractCookingRecipe> recipeType, RecipeBookType recipeBookType, int containerId, Inventory playerInventory
+        MenuType<?> menuType, RecipeType<? extends AbstractCookingRecipe> recipeType, RecipeBookType recipeBookType, int i, Inventory inventory
     ) {
-        this(menuType, recipeType, recipeBookType, containerId, playerInventory, new SimpleContainer(3), new SimpleContainerData(4));
+        this(menuType, recipeType, recipeBookType, i, inventory, new SimpleContainer(3), new SimpleContainerData(4));
     }
 
     protected AbstractFurnaceMenu(
         MenuType<?> menuType,
         RecipeType<? extends AbstractCookingRecipe> recipeType,
         RecipeBookType recipeBookType,
-        int containerId,
-        Inventory playerInventory,
+        int i,
+        Inventory inventory,
         Container container,
-        ContainerData data
+        ContainerData containerData
     ) {
-        super(menuType, containerId);
+        super(menuType, i);
         this.recipeType = recipeType;
         this.recipeBookType = recipeBookType;
         checkContainerSize(container, 3);
-        checkContainerDataCount(data, 4);
+        checkContainerDataCount(containerData, 4);
         this.container = container;
-        this.data = data;
-        this.level = playerInventory.player.level;
+        this.data = containerData;
+        this.level = inventory.player.level;
         this.addSlot(new Slot(container, 0, 56, 17));
         this.addSlot(new FurnaceFuelSlot(this, container, 1, 56, 53));
-        this.addSlot(new FurnaceResultSlot(playerInventory.player, container, 2, 116, 35));
+        this.addSlot(new FurnaceResultSlot(inventory.player, container, 2, 116, 35));
 
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 9; j++) {
-                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+        for (int j = 0; j < 3; j++) {
+            for (int k = 0; k < 9; k++) {
+                this.addSlot(new Slot(inventory, k + j * 9 + 9, 8 + k * 18, 84 + j * 18));
             }
         }
 
-        for (int k = 0; k < 9; k++) {
-            this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142));
+        for (int l = 0; l < 9; l++) {
+            this.addSlot(new Slot(inventory, l, 8 + l * 18, 142));
         }
 
-        this.addDataSlots(data);
+        this.addDataSlots(containerData);
     }
 
     @Override
@@ -72,12 +77,8 @@ public abstract class AbstractFurnaceMenu extends RecipeBookMenu<Container> {
 
     @Override
     public void clearCraftingContent() {
-        this.container.clearContent();
-    }
-
-    @Override
-    public void handlePlacement(boolean placeAll, Recipe<?> recipe, ServerPlayer player) {
-        new ServerPlaceSmeltingRecipe<>(this).recipeClicked(player, (Recipe<Container>)recipe, placeAll);
+        this.getSlot(0).set(ItemStack.EMPTY);
+        this.getSlot(2).set(ItemStack.EMPTY);
     }
 
     @Override
@@ -100,7 +101,6 @@ public abstract class AbstractFurnaceMenu extends RecipeBookMenu<Container> {
         return 1;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getSize() {
         return 3;
@@ -174,14 +174,12 @@ public abstract class AbstractFurnaceMenu extends RecipeBookMenu<Container> {
         return AbstractFurnaceBlockEntity.isFuel(stack);
     }
 
-    @Environment(EnvType.CLIENT)
     public int getBurnProgress() {
         int i = this.data.get(2);
         int j = this.data.get(3);
         return j != 0 && i != 0 ? i * 24 / j : 0;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getLitProgress() {
         int i = this.data.get(1);
         if (i == 0) {
@@ -191,15 +189,18 @@ public abstract class AbstractFurnaceMenu extends RecipeBookMenu<Container> {
         return this.data.get(0) * 13 / i;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isLit() {
         return this.data.get(0) > 0;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public RecipeBookType getRecipeBookType() {
         return this.recipeBookType;
+    }
+
+    @Override
+    public boolean shouldMoveToInventory(int i) {
+        return i != 1;
     }
 }
 

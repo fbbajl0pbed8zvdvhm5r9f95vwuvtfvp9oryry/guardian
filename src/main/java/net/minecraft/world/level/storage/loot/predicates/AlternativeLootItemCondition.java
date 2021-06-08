@@ -16,10 +16,10 @@ import net.minecraft.world.level.storage.loot.ValidationContext;
  * @see LootItemConditions#orConditions
  */
 public class AlternativeLootItemCondition implements LootItemCondition {
-    private final LootItemCondition[] terms;
+    final LootItemCondition[] terms;
     private final Predicate<LootContext> composedPredicate;
 
-    private AlternativeLootItemCondition(LootItemCondition[] terms) {
+    AlternativeLootItemCondition(LootItemCondition[] terms) {
         this.terms = terms;
         this.composedPredicate = LootItemConditions.orConditions(terms);
     }
@@ -33,9 +33,6 @@ public class AlternativeLootItemCondition implements LootItemCondition {
         return this.composedPredicate.test(lootContext);
     }
 
-    /**
-     * Validate that this object is used correctly according to the given ValidationContext.
-     */
     @Override
     public void validate(ValidationContext context) {
         LootItemCondition.super.validate(context);

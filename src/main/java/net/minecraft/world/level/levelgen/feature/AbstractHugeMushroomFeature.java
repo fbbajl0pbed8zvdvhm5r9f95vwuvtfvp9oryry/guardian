@@ -7,9 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.HugeMushroomFeatureConfiguration;
 
 public abstract class AbstractHugeMushroomFeature extends Feature<HugeMushroomFeatureConfiguration> {
@@ -41,9 +39,9 @@ public abstract class AbstractHugeMushroomFeature extends Feature<HugeMushroomFe
         LevelAccessor level, BlockPos pos, int maxHeight, BlockPos.MutableBlockPos mutablePos, HugeMushroomFeatureConfiguration config
     ) {
         int i = pos.getY();
-        if (i >= 1 && i + maxHeight + 1 < 256) {
-            Block block = level.getBlockState(pos.below()).getBlock();
-            if (!isDirt(block) && !block.is(BlockTags.MUSHROOM_GROW_BLOCK)) {
+        if (i >= level.getMinBuildHeight() + 1 && i + maxHeight + 1 < level.getMaxBuildHeight()) {
+            BlockState blockState = level.getBlockState(pos.below());
+            if (!isDirt(blockState) && !blockState.is(BlockTags.MUSHROOM_GROW_BLOCK)) {
                 return false;
             }
 
@@ -52,8 +50,8 @@ public abstract class AbstractHugeMushroomFeature extends Feature<HugeMushroomFe
 
                 for (int l = -k; l <= k; l++) {
                     for (int m = -k; m <= k; m++) {
-                        BlockState blockState = level.getBlockState(mutablePos.setWithOffset(pos, l, j, m));
-                        if (!blockState.isAir() && !blockState.is(BlockTags.LEAVES)) {
+                        BlockState blockState2 = level.getBlockState(mutablePos.setWithOffset(pos, l, j, m));
+                        if (!blockState2.isAir() && !blockState2.is(BlockTags.LEAVES)) {
                             return false;
                         }
                     }
@@ -66,13 +64,12 @@ public abstract class AbstractHugeMushroomFeature extends Feature<HugeMushroomFe
         }
     }
 
-    public boolean place(
-        WorldGenLevel worldGenLevel,
-        ChunkGenerator chunkGenerator,
-        Random random,
-        BlockPos blockPos,
-        HugeMushroomFeatureConfiguration hugeMushroomFeatureConfiguration
-    ) {
+    @Override
+    public boolean place(FeaturePlaceContext<HugeMushroomFeatureConfiguration> featurePlaceContext) {
+        WorldGenLevel worldGenLevel = featurePlaceContext.level();
+        BlockPos blockPos = featurePlaceContext.origin();
+        Random random = featurePlaceContext.random();
+        HugeMushroomFeatureConfiguration hugeMushroomFeatureConfiguration = featurePlaceContext.config();
         int i = this.getTreeHeight(random);
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         if (!this.isValidPosition(worldGenLevel, blockPos, i, mutableBlockPos, hugeMushroomFeatureConfiguration)) {
@@ -84,10 +81,10 @@ public abstract class AbstractHugeMushroomFeature extends Feature<HugeMushroomFe
         return true;
     }
 
-    protected abstract int getTreeRadiusForHeight(int i, int j, int foliageRadius, int y);
+    protected abstract int getTreeRadiusForHeight(int i, int j, int foliageRadius, int k);
 
     protected abstract void makeCap(
-        LevelAccessor level, Random random, BlockPos pos, int treeHeight, BlockPos.MutableBlockPos mutablePos, HugeMushroomFeatureConfiguration config
+        LevelAccessor level, Random random, BlockPos pos, int i, BlockPos.MutableBlockPos mutablePos, HugeMushroomFeatureConfiguration config
     );
 }
 

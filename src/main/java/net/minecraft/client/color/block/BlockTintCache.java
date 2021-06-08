@@ -7,17 +7,19 @@ import java.util.function.IntSupplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
 
 @Environment(EnvType.CLIENT)
 public class BlockTintCache {
-    private final ThreadLocal<BlockTintCache.LatestCacheInfo> latestChunkOnThread = ThreadLocal.withInitial(() -> new BlockTintCache.LatestCacheInfo());
+    private static final int MAX_CACHE_ENTRIES = 256;
+    private final ThreadLocal<BlockTintCache.LatestCacheInfo> latestChunkOnThread = ThreadLocal.withInitial(BlockTintCache.LatestCacheInfo::new);
     private final Long2ObjectLinkedOpenHashMap<int[]> cache = new Long2ObjectLinkedOpenHashMap<>(256, 0.25F);
     private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
 
     public int getColor(BlockPos blockPos, IntSupplier colorSupplier) {
-        int i = blockPos.getX() >> 4;
-        int j = blockPos.getZ() >> 4;
+        int i = SectionPos.blockToSectionCoord(blockPos.getX());
+        int j = SectionPos.blockToSectionCoord(blockPos.getZ());
         BlockTintCache.LatestCacheInfo latestCacheInfo = this.latestChunkOnThread.get();
         if (latestCacheInfo.x != i || latestCacheInfo.z != j) {
             latestCacheInfo.x = i;

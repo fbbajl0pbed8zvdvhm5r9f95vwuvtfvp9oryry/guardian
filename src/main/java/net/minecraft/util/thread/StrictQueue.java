@@ -16,6 +16,8 @@ public interface StrictQueue<T, F> {
 
     boolean isEmpty();
 
+    int size();
+
     final class FixedPriorityQueue implements StrictQueue<StrictQueue.IntRunnable, Runnable> {
         private final List<Queue<Runnable>> queueList;
 
@@ -44,6 +46,17 @@ public interface StrictQueue<T, F> {
         @Override
         public boolean isEmpty() {
             return this.queueList.stream().allMatch(Collection::isEmpty);
+        }
+
+        @Override
+        public int size() {
+            int i = 0;
+
+            for (Queue<Runnable> queue : this.queueList) {
+                i += queue.size();
+            }
+
+            return i;
         }
     }
 
@@ -87,6 +100,11 @@ public interface StrictQueue<T, F> {
         @Override
         public boolean isEmpty() {
             return this.queue.isEmpty();
+        }
+
+        @Override
+        public int size() {
+            return this.queue.size();
         }
     }
 }

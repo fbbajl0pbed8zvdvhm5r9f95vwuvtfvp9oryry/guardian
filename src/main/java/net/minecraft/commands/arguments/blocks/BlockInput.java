@@ -19,18 +19,22 @@ public class BlockInput implements Predicate<BlockInWorld> {
     @Nullable
     private final CompoundTag tag;
 
-    public BlockInput(BlockState state, Set<Property<?>> properties, @Nullable CompoundTag tag) {
-        this.state = state;
-        this.properties = properties;
-        this.tag = tag;
+    public BlockInput(BlockState blockState, Set<Property<?>> set, @Nullable CompoundTag compoundTag) {
+        this.state = blockState;
+        this.properties = set;
+        this.tag = compoundTag;
     }
 
     public BlockState getState() {
         return this.state;
     }
 
-    public boolean test(BlockInWorld block) {
-        BlockState blockState = block.getState();
+    public Set<Property<?>> getDefinedProperties() {
+        return this.properties;
+    }
+
+    public boolean test(BlockInWorld blockInWorld) {
+        BlockState blockState = blockInWorld.getState();
         if (!blockState.is(this.state.getBlock())) {
             return false;
         }
@@ -45,8 +49,12 @@ public class BlockInput implements Predicate<BlockInWorld> {
             return true;
         }
 
-        BlockEntity blockEntity = block.getEntity();
+        BlockEntity blockEntity = blockInWorld.getEntity();
         return blockEntity != null && NbtUtils.compareNbt(this.tag, blockEntity.save(new CompoundTag()), true);
+    }
+
+    public boolean test(ServerLevel serverLevel, BlockPos blockPos) {
+        return this.test(new BlockInWorld(serverLevel, blockPos, false));
     }
 
     public boolean place(ServerLevel level, BlockPos pos, int flags) {
@@ -66,7 +74,7 @@ public class BlockInput implements Predicate<BlockInWorld> {
                 compoundTag.putInt("x", pos.getX());
                 compoundTag.putInt("y", pos.getY());
                 compoundTag.putInt("z", pos.getZ());
-                blockEntity.load(blockState, compoundTag);
+                blockEntity.load(compoundTag);
             }
         }
 

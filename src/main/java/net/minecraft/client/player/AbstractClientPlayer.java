@@ -10,6 +10,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.HttpTexture;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.resources.ResourceLocation;
@@ -17,11 +18,23 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractClientPlayer extends Player {
+    private static final String SKIN_URL_TEMPLATE = "http://skins.minecraft.net/MinecraftSkins/%s.png";
+    public static final int SKIN_HEAD_U = 8;
+    public static final int SKIN_HEAD_V = 8;
+    public static final int SKIN_HEAD_WIDTH = 8;
+    public static final int SKIN_HEAD_HEIGHT = 8;
+    public static final int SKIN_HAT_U = 40;
+    public static final int SKIN_HAT_V = 8;
+    public static final int SKIN_HAT_WIDTH = 8;
+    public static final int SKIN_HAT_HEIGHT = 8;
+    public static final int SKIN_TEX_WIDTH = 64;
+    public static final int SKIN_TEX_HEIGHT = 64;
     private PlayerInfo playerInfo;
     public float elytraRotX;
     public float elytraRotY;
@@ -99,10 +112,10 @@ public abstract class AbstractClientPlayer extends Player {
         return playerInfo == null ? null : playerInfo.getElytraLocation();
     }
 
-    public static HttpTexture registerSkinTexture(ResourceLocation location, String string) {
+    public static void registerSkinTexture(ResourceLocation resourceLocation, String string) {
         TextureManager textureManager = Minecraft.getInstance().getTextureManager();
-        AbstractTexture abstractTexture = textureManager.getTexture(location);
-        if (abstractTexture == null) {
+        AbstractTexture abstractTexture = textureManager.getTexture(resourceLocation, MissingTextureAtlasSprite.getTexture());
+        if (abstractTexture == MissingTextureAtlasSprite.getTexture()) {
             abstractTexture = new HttpTexture(
                 null,
                 String.format("http://skins.minecraft.net/MinecraftSkins/%s.png", StringUtil.stripColor(string)),
@@ -110,10 +123,8 @@ public abstract class AbstractClientPlayer extends Player {
                 true,
                 null
             );
-            textureManager.register(location, abstractTexture);
+            textureManager.register(resourceLocation, abstractTexture);
         }
-
-        return (HttpTexture)abstractTexture;
     }
 
     /**
@@ -130,25 +141,30 @@ public abstract class AbstractClientPlayer extends Player {
 
     public float getFieldOfViewModifier() {
         float f = 1.0F;
-        if (this.abilities.flying) {
+        if (this.getAbilities().flying) {
             f *= 1.1F;
         }
 
-        f = (float)(f * ((this.getAttributeValue(Attributes.MOVEMENT_SPEED) / this.abilities.getWalkingSpeed() + 1.0) / 2.0));
-        if (this.abilities.getWalkingSpeed() == 0.0F || Float.isNaN(f) || Float.isInfinite(f)) {
+        f = (float)(f * ((this.getAttributeValue(Attributes.MOVEMENT_SPEED) / this.getAbilities().getWalkingSpeed() + 1.0) / 2.0));
+        if (this.getAbilities().getWalkingSpeed() == 0.0F || Float.isNaN(f) || Float.isInfinite(f)) {
             f = 1.0F;
         }
 
-        if (this.isUsingItem() && this.getUseItem().getItem() == Items.BOW) {
-            int i = this.getTicksUsingItem();
-            float g = i / 20.0F;
-            if (g > 1.0F) {
-                g = 1.0F;
-            } else {
-                g *= g;
-            }
+        ItemStack itemStack = this.getUseItem();
+        if (this.isUsingItem()) {
+            if (itemStack.is(Items.BOW)) {
+                int i = this.getTicksUsingItem();
+                float g = i / 20.0F;
+                if (g > 1.0F) {
+                    g = 1.0F;
+                } else {
+                    g *= g;
+                }
 
-            f *= 1.0F - g * 0.15F;
+                f *= 1.0F - g * 0.15F;
+            } else if (Minecraft.getInstance().options.getCameraType().isFirstPerson() && this.isScoping()) {
+                return 0.1F;
+            }
         }
 
         return Mth.lerp(Minecraft.getInstance().options.fovEffectScale, 1.0F, f);

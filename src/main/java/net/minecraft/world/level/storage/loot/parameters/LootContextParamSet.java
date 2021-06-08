@@ -18,9 +18,16 @@ public class LootContextParamSet {
     private final Set<LootContextParam<?>> required;
     private final Set<LootContextParam<?>> all;
 
-    private LootContextParamSet(Set<LootContextParam<?>> required, Set<LootContextParam<?>> optional) {
+    LootContextParamSet(Set<LootContextParam<?>> required, Set<LootContextParam<?>> optional) {
         this.required = ImmutableSet.copyOf(required);
         this.all = ImmutableSet.copyOf(Sets.union(required, optional));
+    }
+
+    /**
+     * Whether the given parameter is allowed in this set.
+     */
+    public boolean isAllowed(LootContextParam<?> param) {
+        return this.all.contains(param);
     }
 
     /**
@@ -54,6 +61,10 @@ public class LootContextParamSet {
         if (!set2.isEmpty()) {
             validationContext.reportProblem("Parameters " + set2 + " are not provided in this context");
         }
+    }
+
+    public static LootContextParamSet.Builder builder() {
+        return new LootContextParamSet.Builder();
     }
 
     public static class Builder {

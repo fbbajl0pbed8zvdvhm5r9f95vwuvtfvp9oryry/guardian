@@ -6,23 +6,23 @@ import com.mojang.serialization.codecs.RecordCodecBuilder.Instance;
 import com.mojang.serialization.codecs.RecordCodecBuilder.Mu;
 import java.util.List;
 import java.util.Random;
-import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
-import net.minecraft.world.level.LevelSimulatedRW;
 import net.minecraft.world.level.LevelSimulatedReader;
-import net.minecraft.world.level.LevelWriter;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.TreeFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public abstract class TrunkPlacer {
     public static final Codec<TrunkPlacer> CODEC = Registry.TRUNK_PLACER_TYPES.dispatch(TrunkPlacer::type, TrunkPlacerType::codec);
+    private static final int MAX_BASE_HEIGHT = 32;
+    private static final int MAX_RAND = 24;
+    public static final int MAX_HEIGHT = 80;
     protected final int baseHeight;
     protected final int heightRandA;
     protected final int heightRandB;
@@ -44,43 +44,41 @@ public abstract class TrunkPlacer {
     protected abstract TrunkPlacerType<?> type();
 
     public abstract List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        LevelSimulatedRW levelSimulatedRW,
-        Random random,
-        int i,
-        BlockPos blockPos,
-        Set<BlockPos> set,
-        BoundingBox boundingBox,
-        TreeConfiguration treeConfiguration
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, Random random, int freeTreeHeight, BlockPos pos, TreeConfiguration config
     );
 
     public int getTreeHeight(Random random) {
         return this.baseHeight + random.nextInt(this.heightRandA + 1) + random.nextInt(this.heightRandB + 1);
     }
 
-    protected static void setBlock(LevelWriter levelWriter, BlockPos blockPos, BlockState blockState, BoundingBox boundingBox) {
-        TreeFeature.setBlockKnownShape(levelWriter, blockPos, blockState);
-        boundingBox.expand(new BoundingBox(blockPos, blockPos));
-    }
-
     private static boolean isDirt(LevelSimulatedReader level, BlockPos pos) {
-        return level.isStateAtPosition(pos, blockState -> {
-            Block block = blockState.getBlock();
-            return Feature.isDirt(block) && !blockState.is(Blocks.GRASS_BLOCK) && !blockState.is(Blocks.MYCELIUM);
-        });
+        return level.isStateAtPosition(pos, blockState -> Feature.isDirt(blockState) && !blockState.is(Blocks.GRASS_BLOCK) && !blockState.is(Blocks.MYCELIUM));
     }
 
-    protected static void setDirtAt(LevelSimulatedRW levelSimulatedRW, BlockPos blockPos) {
-        if (!isDirt(levelSimulatedRW, blockPos)) {
-            TreeFeature.setBlockKnownShape(levelSimulatedRW, blockPos, Blocks.DIRT.defaultBlockState());
+    protected static void setDirtAt(
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, Random random, BlockPos pos, TreeConfiguration config
+    ) {
+        if (config.forceDirt || !isDirt(level, pos)) {
+            biConsumer.accept(pos, config.dirtProvider.getState(random, pos));
         }
     }
 
     protected static boolean placeLog(
-        LevelSimulatedRW levelSimulatedRW, Random random, BlockPos blockPos, Set<BlockPos> set, BoundingBox boundingBox, TreeConfiguration treeConfiguration
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, Random random, BlockPos pos, TreeConfiguration config
     ) {
-        if (TreeFeature.validTreePos(levelSimulatedRW, blockPos)) {
-            setBlock(levelSimulatedRW, blockPos, treeConfiguration.trunkProvider.getState(random, blockPos), boundingBox);
-            set.add(blockPos.immutable());
+        return placeLog(level, biConsumer, random, pos, config, Function.identity());
+    }
+
+    protected static boolean placeLog(
+        LevelSimulatedReader level,
+        BiConsumer<BlockPos, BlockState> biConsumer,
+        Random random,
+        BlockPos pos,
+        TreeConfiguration config,
+        Function<BlockState, BlockState> function
+    ) {
+        if (TreeFeature.validTreePos(level, pos)) {
+            biConsumer.accept(pos, function.apply(config.trunkProvider.getState(random, pos)));
             return true;
         } else {
             return false;
@@ -88,15 +86,10 @@ public abstract class TrunkPlacer {
     }
 
     protected static void placeLogIfFree(
-        LevelSimulatedRW levelSimulatedRW,
-        Random random,
-        BlockPos.MutableBlockPos mutableBlockPos,
-        Set<BlockPos> set,
-        BoundingBox boundingBox,
-        TreeConfiguration treeConfiguration
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, Random random, BlockPos.MutableBlockPos pos, TreeConfiguration config
     ) {
-        if (TreeFeature.isFree(levelSimulatedRW, mutableBlockPos)) {
-            placeLog(levelSimulatedRW, random, mutableBlockPos, set, boundingBox, treeConfiguration);
+        if (TreeFeature.isFree(level, pos)) {
+            placeLog(level, biConsumer, random, pos, config);
         }
     }
 }

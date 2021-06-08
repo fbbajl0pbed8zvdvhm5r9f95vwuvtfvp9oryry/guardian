@@ -2,8 +2,6 @@ package net.minecraft.world.entity.projectile;
 
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -17,32 +15,37 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
 public class EvokerFangs extends Entity {
+    public static final int ATTACK_DURATION = 20;
+    public static final int LIFE_OFFSET = 2;
+    public static final int ATTACK_TRIGGER_TICKS = 14;
     private int warmupDelayTicks;
     private boolean sentSpikeEvent;
     private int lifeTicks = 22;
     private boolean clientSideAttackStarted;
+    @Nullable
     private LivingEntity owner;
+    @Nullable
     private UUID ownerUUID;
 
     public EvokerFangs(EntityType<? extends EvokerFangs> entityType, Level level) {
         super(entityType, level);
     }
 
-    public EvokerFangs(Level level, double x, double y, double z, float yRot, int warmupDelay, LivingEntity owner) {
+    public EvokerFangs(Level level, double d, double e, double f, float g, int i, LivingEntity livingEntity) {
         this(EntityType.EVOKER_FANGS, level);
-        this.warmupDelayTicks = warmupDelay;
-        this.setOwner(owner);
-        this.yRot = yRot * (180.0F / (float)Math.PI);
-        this.setPos(x, y, z);
+        this.warmupDelayTicks = i;
+        this.setOwner(livingEntity);
+        this.setYRot(g * (180.0F / (float)Math.PI));
+        this.setPos(d, e, f);
     }
 
     @Override
     protected void defineSynchedData() {
     }
 
-    public void setOwner(@Nullable LivingEntity owner) {
-        this.owner = owner;
-        this.ownerUUID = owner == null ? null : owner.getUUID();
+    public void setOwner(@Nullable LivingEntity livingEntity) {
+        this.owner = livingEntity;
+        this.ownerUUID = livingEntity == null ? null : livingEntity.getUUID();
     }
 
     @Nullable
@@ -110,30 +113,29 @@ public class EvokerFangs extends Entity {
             }
 
             if (--this.lifeTicks < 0) {
-                this.remove();
+                this.discard();
             }
         }
     }
 
-    private void dealDamageTo(LivingEntity target) {
-        LivingEntity livingEntity = this.getOwner();
-        if (target.isAlive() && !target.isInvulnerable() && target != livingEntity) {
-            if (livingEntity == null) {
-                target.hurt(DamageSource.MAGIC, 6.0F);
+    private void dealDamageTo(LivingEntity livingEntity) {
+        LivingEntity livingEntity2 = this.getOwner();
+        if (livingEntity.isAlive() && !livingEntity.isInvulnerable() && livingEntity != livingEntity2) {
+            if (livingEntity2 == null) {
+                livingEntity.hurt(DamageSource.MAGIC, 6.0F);
             } else {
-                if (livingEntity.isAlliedTo(target)) {
+                if (livingEntity2.isAlliedTo(livingEntity)) {
                     return;
                 }
 
-                target.hurt(DamageSource.indirectMagic(this, livingEntity), 6.0F);
+                livingEntity.hurt(DamageSource.indirectMagic(this, livingEntity2), 6.0F);
             }
         }
     }
 
     /**
-     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
+     * Handler for {@link World#setEntityState}
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void handleEntityEvent(byte id) {
         super.handleEntityEvent(id);
@@ -155,7 +157,6 @@ public class EvokerFangs extends Entity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public float getAnimationProgress(float partialTicks) {
         if (!this.clientSideAttackStarted) {
             return 0.0F;

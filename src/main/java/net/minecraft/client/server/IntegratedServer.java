@@ -1,5 +1,6 @@
 package net.minecraft.client.server;
 
+import com.google.common.base.MoreObjects;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
@@ -9,10 +10,12 @@ import java.io.IOException;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.SharedConstants;
+import net.minecraft.SystemReport;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.RegistryAccess;
@@ -22,6 +25,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.progress.ChunkProgressListenerFactory;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.players.GameProfileCache;
+import net.minecraft.stats.Stats;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.Snooper;
 import net.minecraft.world.level.GameType;
@@ -32,43 +36,45 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class IntegratedServer extends MinecraftServer {
+    public static final int CLIENT_VIEW_DISTANCE_OFFSET = -1;
     private static final Logger LOGGER = LogManager.getLogger();
     private final Minecraft minecraft;
     private boolean paused;
     private int publishedPort = -1;
+    @Nullable
+    private GameType publishedGameType;
     private LanServerPinger lanPinger;
     private UUID uuid;
 
     public IntegratedServer(
-        Thread serverThread,
+        Thread thread,
         Minecraft minecraft,
         RegistryAccess.RegistryHolder registryHolder,
-        LevelStorageSource.LevelStorageAccess storageSource,
+        LevelStorageSource.LevelStorageAccess levelStorageAccess,
         PackRepository packRepository,
-        ServerResources resources,
+        ServerResources serverResources,
         WorldData worldData,
-        MinecraftSessionService sessionService,
-        GameProfileRepository profileRepository,
-        GameProfileCache profileCache,
-        ChunkProgressListenerFactory progressListenerfactory
+        MinecraftSessionService minecraftSessionService,
+        GameProfileRepository gameProfileRepository,
+        GameProfileCache gameProfileCache,
+        ChunkProgressListenerFactory chunkProgressListenerFactory
     ) {
         super(
-            serverThread,
+            thread,
             registryHolder,
-            storageSource,
+            levelStorageAccess,
             worldData,
             packRepository,
             minecraft.getProxy(),
             minecraft.getFixerUpper(),
-            resources,
-            sessionService,
-            profileRepository,
-            profileCache,
-            progressListenerfactory
+            serverResources,
+            minecraftSessionService,
+            gameProfileRepository,
+            gameProfileCache,
+            chunkProgressListenerFactory
         );
         this.setSingleplayerName(minecraft.getUser().getName());
         this.setDemo(minecraft.isDemo());
-        this.setMaxBuildHeight(256);
         this.setPlayerList(new IntegratedPlayerList(this, this.registryHolder, this.playerDataStorage));
         this.minecraft = minecraft;
     }
@@ -78,7 +84,7 @@ public class IntegratedServer extends MinecraftServer {
      */
     @Override
     public boolean initServer() {
-        LOGGER.info("Starting integrated minecraft server version " + SharedConstants.getCurrentVersion().getName());
+        LOGGER.info("Starting integrated minecraft server version {}", SharedConstants.getCurrentVersion().getName());
         this.setUsesAuthentication(true);
         this.setPvpAllowed(true);
         this.setFlightAllowed(true);
@@ -104,13 +110,21 @@ public class IntegratedServer extends MinecraftServer {
             profilerFiller.pop();
         }
 
-        if (!this.paused) {
+        if (this.paused) {
+            this.tickPaused();
+        } else {
             super.tickServer(hasTimeLeft);
             int i = Math.max(2, this.minecraft.options.renderDistance + -1);
             if (i != this.getPlayerList().getViewDistance()) {
                 LOGGER.info("Changing view distance to {}, from {}", i, this.getPlayerList().getViewDistance());
                 this.getPlayerList().setViewDistance(i);
             }
+        }
+    }
+
+    private void tickPaused() {
+        for (ServerPlayer serverPlayer : this.getPlayerList().getPlayers()) {
+            serverPlayer.awardStat(Stats.TOTAL_WORLD_TIME);
         }
     }
 
@@ -156,11 +170,9 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public CrashReport fillReport(CrashReport report) {
-        report = super.fillReport(report);
-        report.getSystemDetails().setDetail("Type", "Integrated Server (map_client.txt)");
-        report.getSystemDetails()
-            .setDetail("Is Modded", () -> this.getModdedStatus().orElse("Probably not. Jar signature remains and both client + server brands are untouched."));
+    public SystemReport fillServerSystemReport(SystemReport report) {
+        report.setDetail("Type", "Integrated Server (map_client.txt)");
+        report.setDetail("Is Modded", () -> this.getModdedStatus().orElse("Probably not. Jar signature remains and both client + server brands are untouched."));
         return report;
     }
 
@@ -186,14 +198,19 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public boolean publishServer(GameType gameMode, boolean cheats, int port) {
+    public boolean isSnooperEnabled() {
+        return Minecraft.getInstance().isSnooperEnabled();
+    }
+
+    @Override
+    public boolean publishServer(@Nullable GameType gameMode, boolean cheats, int port) {
         try {
             this.getConnection().startTcpServerListener(null, port);
             LOGGER.info("Started serving on {}", port);
             this.publishedPort = port;
             this.lanPinger = new LanServerPinger(this.getMotd(), port + "");
             this.lanPinger.start();
-            this.getPlayerList().setOverrideGameMode(gameMode);
+            this.publishedGameType = gameMode;
             this.getPlayerList().setAllowCheatsForAllPlayers(cheats);
             int i = this.getProfilePermissions(this.minecraft.player.getGameProfile());
             this.minecraft.player.setPermissionLevel(i);
@@ -261,7 +278,7 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     public void setDefaultGameType(GameType gameMode) {
         super.setDefaultGameType(gameMode);
-        this.getPlayerList().setOverrideGameMode(gameMode);
+        this.publishedGameType = null;
     }
 
     /**
@@ -299,6 +316,12 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     public boolean forceSynchronousWrites() {
         return this.minecraft.options.syncWrites;
+    }
+
+    @Nullable
+    @Override
+    public GameType getForcedGameType() {
+        return this.isPublished() ? MoreObjects.firstNonNull(this.publishedGameType, this.worldData.getGameType()) : null;
     }
 }
 

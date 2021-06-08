@@ -18,15 +18,13 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.ItemLike;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
-public class ShapelessRecipeBuilder {
-    private static final Logger LOGGER = LogManager.getLogger();
+public class ShapelessRecipeBuilder implements RecipeBuilder {
     private final Item result;
     private final int count;
     private final List<Ingredient> ingredients = Lists.newArrayList();
     private final Advancement.Builder advancement = Advancement.Builder.advancement();
+    @Nullable
     private String group;
 
     public ShapelessRecipeBuilder(ItemLike result, int count) {
@@ -96,42 +94,33 @@ public class ShapelessRecipeBuilder {
         return this;
     }
 
-    public ShapelessRecipeBuilder group(String string) {
+    public ShapelessRecipeBuilder group(@Nullable String string) {
         this.group = string;
         return this;
     }
 
-    public void save(Consumer<FinishedRecipe> consumer) {
-        this.save(consumer, Registry.ITEM.getKey(this.result));
+    @Override
+    public Item getResult() {
+        return this.result;
     }
 
-    public void save(Consumer<FinishedRecipe> consumer, String string) {
-        ResourceLocation resourceLocation = Registry.ITEM.getKey(this.result);
-        if (new ResourceLocation(string).equals(resourceLocation)) {
-            throw new IllegalStateException("Shapeless Recipe " + string + " should remove its 'save' argument");
-        }
-
-        this.save(consumer, new ResourceLocation(string));
-    }
-
-    public void save(Consumer<FinishedRecipe> consumer, ResourceLocation resourceLocation) {
-        this.ensureValid(resourceLocation);
+    @Override
+    public void save(Consumer<FinishedRecipe> finishedRecipeConsumer, ResourceLocation recipeId) {
+        this.ensureValid(recipeId);
         this.advancement
             .parent(new ResourceLocation("recipes/root"))
-            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(resourceLocation))
-            .rewards(AdvancementRewards.Builder.recipe(resourceLocation))
+            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeId))
+            .rewards(AdvancementRewards.Builder.recipe(recipeId))
             .requirements(RequirementsStrategy.OR);
-        consumer.accept(
+        finishedRecipeConsumer.accept(
             new ShapelessRecipeBuilder.Result(
-                resourceLocation,
+                recipeId,
                 this.result,
                 this.count,
                 this.group == null ? "" : this.group,
                 this.ingredients,
                 this.advancement,
-                new ResourceLocation(
-                    resourceLocation.getNamespace(), "recipes/" + this.result.getItemCategory().getRecipeFolderName() + "/" + resourceLocation.getPath()
-                )
+                new ResourceLocation(recipeId.getNamespace(), "recipes/" + this.result.getItemCategory().getRecipeFolderName() + "/" + recipeId.getPath())
             )
         );
     }

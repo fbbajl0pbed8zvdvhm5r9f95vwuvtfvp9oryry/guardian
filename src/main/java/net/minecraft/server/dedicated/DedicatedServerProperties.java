@@ -3,6 +3,7 @@ package net.minecraft.server.dedicated;
 import java.nio.file.Path;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
+import javax.annotation.Nullable;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
@@ -18,6 +19,8 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final boolean pvp = this.get("pvp", true);
     public final boolean allowFlight = this.get("allow-flight", false);
     public final String resourcePack = this.get("resource-pack", "");
+    public final boolean requireResourcePack = this.get("require-resource-pack", false);
+    public final String resourcePackPrompt = this.get("resource-pack-prompt", "");
     public final String motd = this.get("motd", "A Minecraft Server");
     public final boolean forceGameMode = this.get("force-gamemode", false);
     public final boolean enforceWhitelist = this.get("enforce-whitelist", false);
@@ -27,7 +30,6 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final GameType gamemode = this.get("gamemode", dispatchNumberOrString(GameType::byId, GameType::byName), GameType::getName, GameType.SURVIVAL);
     public final String levelName = this.get("level-name", "world");
     public final int serverPort = this.get("server-port", 25565);
-    public final int maxBuildHeight = this.get("max-build-height", integer -> Mth.clamp((integer + 8) / 16 * 16, 64, 256), 256);
     public final Boolean announcePlayerAchievements = this.getLegacyBoolean("announce-player-achievements");
     public final boolean enableQuery = this.get("enable-query", false);
     public final int queryPort = this.get("query.port", 25565);
@@ -63,9 +65,10 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final String textFilteringConfig;
     public final Settings<DedicatedServerProperties>.MutableValue<Integer> playerIdleTimeout;
     public final Settings<DedicatedServerProperties>.MutableValue<Boolean> whiteList;
-    public final WorldGenSettings worldGenSettings;
+    @Nullable
+    private WorldGenSettings worldGenSettings;
 
-    public DedicatedServerProperties(Properties properties, RegistryAccess registryAccess) {
+    public DedicatedServerProperties(Properties properties) {
         super(properties);
         if (this.get("snooper-enabled", true)) {
         }
@@ -91,15 +94,24 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         this.textFilteringConfig = this.get("text-filtering-config", "");
         this.playerIdleTimeout = this.getMutable("player-idle-timeout", 0);
         this.whiteList = this.getMutable("white-list", false);
-        this.worldGenSettings = WorldGenSettings.create(registryAccess, properties);
     }
 
-    public static DedicatedServerProperties fromFile(RegistryAccess registryAccess, Path path) {
-        return new DedicatedServerProperties(loadFromFile(path), registryAccess);
+    public static DedicatedServerProperties fromFile(Path path) {
+        return new DedicatedServerProperties(loadFromFile(path));
     }
 
     protected DedicatedServerProperties reload(RegistryAccess registryAccess, Properties properties) {
-        return new DedicatedServerProperties(properties, registryAccess);
+        DedicatedServerProperties dedicatedServerProperties = new DedicatedServerProperties(properties);
+        dedicatedServerProperties.getWorldGenSettings(registryAccess);
+        return dedicatedServerProperties;
+    }
+
+    public WorldGenSettings getWorldGenSettings(RegistryAccess registryAccess) {
+        if (this.worldGenSettings == null) {
+            this.worldGenSettings = WorldGenSettings.create(registryAccess, this.properties);
+        }
+
+        return this.worldGenSettings;
     }
 }
 

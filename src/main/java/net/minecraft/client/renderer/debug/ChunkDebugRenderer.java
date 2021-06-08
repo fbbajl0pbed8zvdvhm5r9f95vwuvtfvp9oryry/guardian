@@ -16,6 +16,7 @@ import net.minecraft.client.multiplayer.ClientChunkCache;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
@@ -25,7 +26,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 
 @Environment(EnvType.CLIENT)
 public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
-    private final Minecraft minecraft;
+    final Minecraft minecraft;
     private double lastUpdateTime = Double.MIN_VALUE;
     private final int radius = 12;
     @Nullable
@@ -68,7 +69,9 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
                 int i = 0;
 
                 for (String string2 : strings) {
-                    DebugRenderer.renderFloatingText(string2, (chunkPos.x << 4) + 8, e + i, (chunkPos.z << 4) + 8, -1, 0.15F);
+                    DebugRenderer.renderFloatingText(
+                        string2, SectionPos.sectionToBlockCoord(chunkPos.x, 8), e + i, SectionPos.sectionToBlockCoord(chunkPos.z, 8), -1, 0.15F
+                    );
                     i -= 2;
                 }
             }
@@ -81,14 +84,14 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
 
     @Environment(EnvType.CLIENT)
     final class ChunkData {
-        private final Map<ChunkPos, String> clientData;
-        private final CompletableFuture<Map<ChunkPos, String>> serverData;
+        final Map<ChunkPos, String> clientData;
+        final CompletableFuture<Map<ChunkPos, String>> serverData;
 
-        private ChunkData(IntegratedServer integratedServer, double d, double e) {
+        ChunkData(IntegratedServer integratedServer, double d, double e) {
             ClientLevel clientLevel = ChunkDebugRenderer.this.minecraft.level;
             ResourceKey<Level> resourceKey = clientLevel.dimension();
-            int i = (int)d >> 4;
-            int j = (int)e >> 4;
+            int i = SectionPos.posToSectionCoord(d);
+            int j = SectionPos.posToSectionCoord(e);
             Builder<ChunkPos, String> builder = ImmutableMap.builder();
             ClientChunkCache clientChunkCache = clientLevel.getChunkSource();
 

@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.realmsclient.Unit;
 import com.mojang.realmsclient.client.FileUpload;
 import com.mojang.realmsclient.client.RealmsClient;
@@ -19,21 +20,23 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
-import java.util.stream.Stream;
 import java.util.zip.GZIPOutputStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.realms.NarrationHelper;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.world.level.storage.LevelSummary;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
@@ -70,6 +73,7 @@ public class RealmsUploadScreen extends RealmsScreen {
     private final Runnable callback;
 
     public RealmsUploadScreen(long l, int i, RealmsResetWorldScreen realmsResetWorldScreen, LevelSummary levelSummary, Runnable runnable) {
+        super(NarratorChatListener.NO_TITLE);
         this.worldId = l;
         this.slotId = i;
         this.lastScreen = realmsResetWorldScreen;
@@ -82,9 +86,13 @@ public class RealmsUploadScreen extends RealmsScreen {
     @Override
     public void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.backButton = this.addButton(new Button(this.width / 2 - 100, this.height - 42, 200, 20, CommonComponents.GUI_BACK, button -> this.onBack()));
+        this.backButton = this.addRenderableWidget(
+            new Button(this.width / 2 - 100, this.height - 42, 200, 20, CommonComponents.GUI_BACK, button -> this.onBack())
+        );
         this.backButton.visible = false;
-        this.cancelButton = this.addButton(new Button(this.width / 2 - 100, this.height - 42, 200, 20, CommonComponents.GUI_CANCEL, button -> this.onCancel()));
+        this.cancelButton = this.addRenderableWidget(
+            new Button(this.width / 2 - 100, this.height - 42, 200, 20, CommonComponents.GUI_CANCEL, button -> this.onCancel())
+        );
         if (!this.uploadStarted) {
             if (this.lastScreen.slot == -1) {
                 this.upload();
@@ -164,13 +172,14 @@ public class RealmsUploadScreen extends RealmsScreen {
     private void drawProgressBar(PoseStack poseStack) {
         double d = Math.min((double)this.uploadStatus.bytesWritten / this.uploadStatus.totalBytes, 1.0);
         this.progress = String.format(Locale.ROOT, "%.1f", d * 100.0);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.disableTexture();
         double e = this.width / 2 - 100;
         double f = 0.5;
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
+        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         bufferBuilder.vertex(e - 0.5, 95.5, 0.0).color(217, 210, 210, 255).endVertex();
         bufferBuilder.vertex(e + 200.0 * d + 0.5, 95.5, 0.0).color(217, 210, 210, 255).endVertex();
         bufferBuilder.vertex(e + 200.0 * d + 0.5, 79.5, 0.0).color(217, 210, 210, 255).endVertex();
@@ -216,18 +225,23 @@ public class RealmsUploadScreen extends RealmsScreen {
         super.tick();
         this.tickCount++;
         if (this.status != null && this.narrationRateLimiter.tryAcquire(1)) {
-            List<String> list = Lists.newArrayList();
-            list.add(this.status.getString());
-            if (this.progress != null) {
-                list.add(this.progress + "%");
-            }
-
-            if (this.errorMessage != null) {
-                Stream.of(this.errorMessage).map(Component::getString).forEach(list::add);
-            }
-
-            NarrationHelper.now(String.join(System.lineSeparator(), list));
+            Component component = this.createProgressNarrationMessage();
+            NarratorChatListener.INSTANCE.sayNow(component);
         }
+    }
+
+    private Component createProgressNarrationMessage() {
+        List<Component> list = Lists.newArrayList();
+        list.add(this.status);
+        if (this.progress != null) {
+            list.add(new TextComponent(this.progress + "%"));
+        }
+
+        if (this.errorMessage != null) {
+            list.addAll(Arrays.asList(this.errorMessage));
+        }
+
+        return CommonComponents.joinLines(list);
     }
 
     private void upload() {
@@ -348,7 +362,7 @@ public class RealmsUploadScreen extends RealmsScreen {
                             this.backButton.visible = true;
                             this.cancelButton.visible = false;
                             if (file != null) {
-                                LOGGER.debug("Deleting file " + file.getAbsolutePath());
+                                LOGGER.debug("Deleting file {}", file.getAbsolutePath());
                                 file.delete();
                             }
                         } else {

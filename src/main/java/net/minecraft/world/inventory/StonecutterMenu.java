@@ -2,8 +2,6 @@ package net.minecraft.world.inventory;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
@@ -18,6 +16,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 
 public class StonecutterMenu extends AbstractContainerMenu {
+    public static final int INPUT_SLOT = 0;
+    public static final int RESULT_SLOT = 1;
+    private static final int INV_SLOT_START = 2;
+    private static final int INV_SLOT_END = 29;
+    private static final int USE_ROW_SLOT_START = 29;
+    private static final int USE_ROW_SLOT_END = 38;
     private final ContainerLevelAccess access;
     /**
      * The index of the selected recipe in the GUI.
@@ -32,13 +36,13 @@ public class StonecutterMenu extends AbstractContainerMenu {
     /**
      * Stores the game time of the last time the player took items from the the crafting result slot. This is used to prevent the sound from being played multiple times on the same tick.
      */
-    private long lastSoundTime;
+    long lastSoundTime;
     final Slot inputSlot;
     /**
      * The inventory slot that stores the output of the crafting recipe.
      */
     final Slot resultSlot;
-    private Runnable slotUpdateListener = () -> {};
+    Runnable slotUpdateListener = () -> {};
     public final Container container = new SimpleContainer(1) {
         /**
          * For tile entities, ensures the chunk containing the tile entity is saved to disk later - the game won't think it hasn't changed and skip it.
@@ -53,16 +57,16 @@ public class StonecutterMenu extends AbstractContainerMenu {
     /**
      * The inventory that stores the output of the crafting recipe.
      */
-    private final ResultContainer resultContainer = new ResultContainer();
+    final ResultContainer resultContainer = new ResultContainer();
 
-    public StonecutterMenu(int containerId, Inventory playerInventory) {
-        this(containerId, playerInventory, ContainerLevelAccess.NULL);
+    public StonecutterMenu(int i, Inventory inventory) {
+        this(i, inventory, ContainerLevelAccess.NULL);
     }
 
-    public StonecutterMenu(int containerId, Inventory playerInventory, final ContainerLevelAccess access) {
-        super(MenuType.STONECUTTER, containerId);
-        this.access = access;
-        this.level = playerInventory.player.level;
+    public StonecutterMenu(int i, Inventory inventory, final ContainerLevelAccess containerLevelAccess) {
+        super(MenuType.STONECUTTER, i);
+        this.access = containerLevelAccess;
+        this.level = inventory.player.level;
         this.inputSlot = this.addSlot(new Slot(this.container, 0, 20, 33));
         this.resultSlot = this.addSlot(new Slot(this.resultContainer, 1, 143, 33) {
             /**
@@ -74,7 +78,7 @@ public class StonecutterMenu extends AbstractContainerMenu {
             }
 
             @Override
-            public ItemStack onTake(Player player, ItemStack stack) {
+            public void onTake(Player player, ItemStack stack) {
                 stack.onCraftedBy(player.level, player, stack.getCount());
                 StonecutterMenu.this.resultContainer.awardUsedRecipes(player);
                 ItemStack itemStack = StonecutterMenu.this.inputSlot.remove(1);
@@ -82,25 +86,25 @@ public class StonecutterMenu extends AbstractContainerMenu {
                     StonecutterMenu.this.setupResultSlot();
                 }
 
-                access.execute((level, blockPos) -> {
+                containerLevelAccess.execute((level, blockPos) -> {
                     long l = level.getGameTime();
                     if (StonecutterMenu.this.lastSoundTime != l) {
                         level.playSound(null, blockPos, SoundEvents.UI_STONECUTTER_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
                         StonecutterMenu.this.lastSoundTime = l;
                     }
                 });
-                return super.onTake(player, stack);
+                super.onTake(player, stack);
             }
         });
 
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 9; j++) {
-                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+        for (int j = 0; j < 3; j++) {
+            for (int k = 0; k < 9; k++) {
+                this.addSlot(new Slot(inventory, k + j * 9 + 9, 8 + k * 18, 84 + j * 18));
             }
         }
 
-        for (int k = 0; k < 9; k++) {
-            this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142));
+        for (int l = 0; l < 9; l++) {
+            this.addSlot(new Slot(inventory, l, 8 + l * 18, 142));
         }
 
         this.addDataSlot(this.selectedRecipeIndex);
@@ -109,22 +113,18 @@ public class StonecutterMenu extends AbstractContainerMenu {
     /**
      * Returns the index of the selected recipe.
      */
-    @Environment(EnvType.CLIENT)
     public int getSelectedRecipeIndex() {
         return this.selectedRecipeIndex.get();
     }
 
-    @Environment(EnvType.CLIENT)
     public List<StonecutterRecipe> getRecipes() {
         return this.recipes;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getNumRecipes() {
         return this.recipes.size();
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean hasInputItem() {
         return this.inputSlot.hasItem() && !this.recipes.isEmpty();
     }
@@ -150,8 +150,8 @@ public class StonecutterMenu extends AbstractContainerMenu {
         return true;
     }
 
-    private boolean isValidRecipeIndex(int recipeIndex) {
-        return recipeIndex >= 0 && recipeIndex < this.recipes.size();
+    private boolean isValidRecipeIndex(int i) {
+        return i >= 0 && i < this.recipes.size();
     }
 
     /**
@@ -160,7 +160,7 @@ public class StonecutterMenu extends AbstractContainerMenu {
     @Override
     public void slotsChanged(Container inventory) {
         ItemStack itemStack = this.inputSlot.getItem();
-        if (itemStack.getItem() != this.input.getItem()) {
+        if (!itemStack.is(this.input.getItem())) {
             this.input = itemStack.copy();
             this.setupRecipeList(inventory, itemStack);
         }
@@ -175,7 +175,7 @@ public class StonecutterMenu extends AbstractContainerMenu {
         }
     }
 
-    private void setupResultSlot() {
+    void setupResultSlot() {
         if (!this.recipes.isEmpty() && this.isValidRecipeIndex(this.selectedRecipeIndex.get())) {
             StonecutterRecipe stonecutterRecipe = this.recipes.get(this.selectedRecipeIndex.get());
             this.resultContainer.setRecipeUsed(stonecutterRecipe);
@@ -192,17 +192,16 @@ public class StonecutterMenu extends AbstractContainerMenu {
         return MenuType.STONECUTTER;
     }
 
+    public void registerUpdateListener(Runnable listener) {
+        this.slotUpdateListener = listener;
+    }
+
     /**
      * Called to determine if the current slot is valid for the stack merging (double-click) code. The stack passed in is null for the initial slot that was double-clicked.
      */
     @Override
     public boolean canTakeItemForPickAll(ItemStack stack, Slot slot) {
         return slot.container != this.resultContainer && super.canTakeItemForPickAll(stack, slot);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void registerUpdateListener(Runnable listener) {
-        this.slotUpdateListener = listener;
     }
 
     /**
@@ -262,7 +261,7 @@ public class StonecutterMenu extends AbstractContainerMenu {
     public void removed(Player player) {
         super.removed(player);
         this.resultContainer.removeItemNoUpdate(1);
-        this.access.execute((level, blockPos) -> this.clearContainer(player, player.level, this.container));
+        this.access.execute((level, blockPos) -> this.clearContainer(player, this.container));
     }
 }
 

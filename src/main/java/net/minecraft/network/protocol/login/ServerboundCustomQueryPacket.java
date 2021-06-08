@@ -1,35 +1,28 @@
 package net.minecraft.network.protocol.login;
 
-import java.io.IOException;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
 public class ServerboundCustomQueryPacket implements Packet<ServerLoginPacketListener> {
-    private int transactionId;
-    private FriendlyByteBuf data;
+    private static final int MAX_PAYLOAD_SIZE = 1048576;
+    private final int transactionId;
+    private final FriendlyByteBuf data;
 
-    public ServerboundCustomQueryPacket() {
-    }
-
-    @Environment(EnvType.CLIENT)
     public ServerboundCustomQueryPacket(int transactionId, @Nullable FriendlyByteBuf data) {
         this.transactionId = transactionId;
         this.data = data;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.transactionId = friendlyByteBuf.readVarInt();
-        if (friendlyByteBuf.readBoolean()) {
-            int i = friendlyByteBuf.readableBytes();
+    public ServerboundCustomQueryPacket(FriendlyByteBuf buffer) {
+        this.transactionId = buffer.readVarInt();
+        if (buffer.readBoolean()) {
+            int i = buffer.readableBytes();
             if (i < 0 || i > 1048576) {
-                throw new IOException("Payload may not be larger than 1048576 bytes");
+                throw new IllegalArgumentException("Payload may not be larger than 1048576 bytes");
             }
 
-            this.data = new FriendlyByteBuf(friendlyByteBuf.readBytes(i));
+            this.data = new FriendlyByteBuf(buffer.readBytes(i));
         } else {
             this.data = null;
         }
@@ -39,7 +32,7 @@ public class ServerboundCustomQueryPacket implements Packet<ServerLoginPacketLis
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.transactionId);
         if (this.data != null) {
             buffer.writeBoolean(true);
@@ -54,6 +47,14 @@ public class ServerboundCustomQueryPacket implements Packet<ServerLoginPacketLis
      */
     public void handle(ServerLoginPacketListener handler) {
         handler.handleCustomQueryPacket(this);
+    }
+
+    public int getTransactionId() {
+        return this.transactionId;
+    }
+
+    public FriendlyByteBuf getData() {
+        return this.data;
     }
 }
 

@@ -10,17 +10,18 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class FlowerBlock extends BushBlock {
+    protected static final float AABB_OFFSET = 3.0F;
     protected static final VoxelShape SHAPE = Block.box(5.0, 0.0, 5.0, 11.0, 10.0, 11.0);
     private final MobEffect suspiciousStewEffect;
     private final int effectDuration;
 
-    public FlowerBlock(MobEffect suspiciousStewEffect, int effectDuration, BlockBehaviour.Properties properties) {
+    public FlowerBlock(MobEffect mobEffect, int i, BlockBehaviour.Properties properties) {
         super(properties);
-        this.suspiciousStewEffect = suspiciousStewEffect;
-        if (suspiciousStewEffect.isInstantenous()) {
-            this.effectDuration = effectDuration;
+        this.suspiciousStewEffect = mobEffect;
+        if (mobEffect.isInstantenous()) {
+            this.effectDuration = i;
         } else {
-            this.effectDuration = effectDuration * 20;
+            this.effectDuration = i * 20;
         }
     }
 
@@ -39,14 +40,14 @@ public class FlowerBlock extends BushBlock {
     }
 
     /**
-     * @return the effect that is applied when making suspicious stew with this flower.
+     * Gets the effect that is applied when making suspicious stew.
      */
     public MobEffect getSuspiciousStewEffect() {
         return this.suspiciousStewEffect;
     }
 
     /**
-     * @return the duration of the effect granted by a suspicious stew made with this flower.
+     * The duration of the effect granted by a suspicious stew made with this item.
      */
     public int getEffectDuration() {
         return this.effectDuration;

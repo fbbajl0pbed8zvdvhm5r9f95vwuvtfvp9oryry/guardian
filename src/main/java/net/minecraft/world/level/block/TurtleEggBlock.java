@@ -29,6 +29,9 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class TurtleEggBlock extends Block {
+    public static final int MAX_HATCH_LEVEL = 2;
+    public static final int MIN_EGGS = 1;
+    public static final int MAX_EGGS = 4;
     private static final VoxelShape ONE_EGG_AABB = Block.box(3.0, 0.0, 3.0, 12.0, 7.0, 12.0);
     private static final VoxelShape MULTIPLE_EGGS_AABB = Block.box(1.0, 0.0, 1.0, 15.0, 7.0, 15.0);
     public static final IntegerProperty HATCH = BlockStateProperties.HATCH;
@@ -40,27 +43,24 @@ public class TurtleEggBlock extends Block {
     }
 
     @Override
-    public void stepOn(Level level, BlockPos blockPos, Entity entity) {
-        this.destroyEgg(level, blockPos, entity, 100);
-        super.stepOn(level, blockPos, entity);
+    public void stepOn(Level level, BlockPos blockPos, BlockState blockState, Entity entity) {
+        this.destroyEgg(level, blockState, blockPos, entity, 100);
+        super.stepOn(level, blockPos, blockState, entity);
     }
 
     @Override
-    public void fallOn(Level level, BlockPos blockPos, Entity entity, float f) {
+    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, float f) {
         if (!(entity instanceof Zombie)) {
-            this.destroyEgg(level, blockPos, entity, 3);
+            this.destroyEgg(level, blockState, blockPos, entity, 3);
         }
 
-        super.fallOn(level, blockPos, entity, f);
+        super.fallOn(level, blockState, blockPos, entity, f);
     }
 
-    private void destroyEgg(Level level, BlockPos blockPos, Entity entity, int i) {
+    private void destroyEgg(Level level, BlockState blockState, BlockPos blockPos, Entity entity, int i) {
         if (this.canDestroyEgg(level, entity)) {
-            if (!level.isClientSide && level.random.nextInt(i) == 0) {
-                BlockState blockState = level.getBlockState(blockPos);
-                if (blockState.is(Blocks.TURTLE_EGG)) {
-                    this.decreaseEggs(level, blockPos, blockState);
-                }
+            if (!level.isClientSide && level.random.nextInt(i) == 0 && blockState.is(Blocks.TURTLE_EGG)) {
+                this.decreaseEggs(level, blockPos, blockState);
             }
         }
     }
@@ -102,8 +102,8 @@ public class TurtleEggBlock extends Block {
         }
     }
 
-    public static boolean onSand(BlockGetter reader, BlockPos pos) {
-        return isSand(reader, pos.below());
+    public static boolean onSand(BlockGetter reader, BlockPos blockReader) {
+        return isSand(reader, blockReader.below());
     }
 
     public static boolean isSand(BlockGetter reader, BlockPos pos) {
@@ -133,7 +133,9 @@ public class TurtleEggBlock extends Block {
 
     @Override
     public boolean canBeReplaced(BlockState state, BlockPlaceContext useContext) {
-        return useContext.getItemInHand().getItem() == this.asItem() && state.getValue(EGGS) < 4 ? true : super.canBeReplaced(state, useContext);
+        return !useContext.isSecondaryUseActive() && useContext.getItemInHand().is(this.asItem()) && state.getValue(EGGS) < 4
+            ? true
+            : super.canBeReplaced(state, useContext);
     }
 
     @Nullable
@@ -153,11 +155,11 @@ public class TurtleEggBlock extends Block {
         builder.add(HATCH, EGGS);
     }
 
-    private boolean canDestroyEgg(Level level, Entity entity) {
-        if (entity instanceof Turtle || entity instanceof Bat) {
+    private boolean canDestroyEgg(Level level, Entity trampler) {
+        if (trampler instanceof Turtle || trampler instanceof Bat) {
             return false;
         } else {
-            return !(entity instanceof LivingEntity) ? false : entity instanceof Player || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+            return !(trampler instanceof LivingEntity) ? false : trampler instanceof Player || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
         }
     }
 }

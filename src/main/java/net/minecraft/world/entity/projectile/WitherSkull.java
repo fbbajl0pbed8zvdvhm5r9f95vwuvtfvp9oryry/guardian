@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.projectile;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -30,13 +28,8 @@ public class WitherSkull extends AbstractHurtingProjectile {
         super(entityType, level);
     }
 
-    public WitherSkull(Level level, LivingEntity shooter, double offsetX, double offsetY, double offsetZ) {
-        super(EntityType.WITHER_SKULL, shooter, offsetX, offsetY, offsetZ, level);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public WitherSkull(Level level, double x, double y, double z, double offsetX, double offsetY, double offsetZ) {
-        super(EntityType.WITHER_SKULL, x, y, z, offsetX, offsetY, offsetZ, level);
+    public WitherSkull(Level level, LivingEntity livingEntity, double d, double e, double f) {
+        super(EntityType.WITHER_SKULL, livingEntity, d, e, f, level);
     }
 
     /**
@@ -73,10 +66,8 @@ public class WitherSkull extends AbstractHurtingProjectile {
         super.onHitEntity(result);
         if (!this.level.isClientSide) {
             Entity entity = result.getEntity();
-            Entity entity2 = this.getOwner();
             boolean bl;
-            if (entity2 instanceof LivingEntity) {
-                LivingEntity livingEntity = (LivingEntity)entity2;
+            if (this.getOwner() instanceof LivingEntity livingEntity) {
                 bl = entity.hurt(DamageSource.witherSkull(this, livingEntity), 8.0F);
                 if (bl) {
                     if (entity.isAlive()) {
@@ -98,7 +89,7 @@ public class WitherSkull extends AbstractHurtingProjectile {
                 }
 
                 if (i > 0) {
-                    ((LivingEntity)entity).addEffect(new MobEffectInstance(MobEffects.WITHER, 20 * i, 1));
+                    ((LivingEntity)entity).addEffect(new MobEffectInstance(MobEffects.WITHER, 20 * i, 1), this.getEffectSource());
                 }
             }
         }
@@ -115,7 +106,7 @@ public class WitherSkull extends AbstractHurtingProjectile {
                 ? Explosion.BlockInteraction.DESTROY
                 : Explosion.BlockInteraction.NONE;
             this.level.explode(this, this.getX(), this.getY(), this.getZ(), 1.0F, false, blockInteraction);
-            this.remove();
+            this.discard();
         }
     }
 

@@ -8,6 +8,11 @@ public enum AxisCycle {
         }
 
         @Override
+        public double cycle(double x, double y, double z, Direction.Axis axis) {
+            return axis.choose(x, y, z);
+        }
+
+        @Override
         public Direction.Axis cycle(Direction.Axis axis) {
             return axis;
         }
@@ -20,6 +25,11 @@ public enum AxisCycle {
     FORWARD {
         @Override
         public int cycle(int x, int y, int z, Direction.Axis axis) {
+            return axis.choose(z, x, y);
+        }
+
+        @Override
+        public double cycle(double x, double y, double z, Direction.Axis axis) {
             return axis.choose(z, x, y);
         }
 
@@ -40,6 +50,11 @@ public enum AxisCycle {
         }
 
         @Override
+        public double cycle(double x, double y, double z, Direction.Axis axis) {
+            return axis.choose(y, z, x);
+        }
+
+        @Override
         public Direction.Axis cycle(Direction.Axis axis) {
             return AXIS_VALUES[Math.floorMod(axis.ordinal() - 1, 3)];
         }
@@ -53,10 +68,9 @@ public enum AxisCycle {
     public static final Direction.Axis[] AXIS_VALUES = Direction.Axis.values();
     public static final AxisCycle[] VALUES = values();
 
-    AxisCycle() {
-    }
-
     public abstract int cycle(int x, int y, int z, Direction.Axis axis);
+
+    public abstract double cycle(double x, double y, double z, Direction.Axis axis);
 
     public abstract Direction.Axis cycle(Direction.Axis axis);
 

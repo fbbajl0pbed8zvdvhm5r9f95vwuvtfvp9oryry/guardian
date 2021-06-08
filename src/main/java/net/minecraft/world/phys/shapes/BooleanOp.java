@@ -1,23 +1,23 @@
 package net.minecraft.world.phys.shapes;
 
 public interface BooleanOp {
-    BooleanOp FALSE = (left, right) -> false;
-    BooleanOp NOT_OR = (left, right) -> !left && !right;
-    BooleanOp ONLY_SECOND = (left, right) -> right && !left;
-    BooleanOp NOT_FIRST = (left, right) -> !left;
-    BooleanOp ONLY_FIRST = (left, right) -> left && !right;
-    BooleanOp NOT_SECOND = (left, right) -> !right;
-    BooleanOp NOT_SAME = (left, right) -> left != right;
-    BooleanOp NOT_AND = (left, right) -> !left || !right;
-    BooleanOp AND = (left, right) -> left && right;
-    BooleanOp SAME = (left, right) -> left == right;
-    BooleanOp SECOND = (left, right) -> right;
-    BooleanOp CAUSES = (left, right) -> !left || right;
-    BooleanOp FIRST = (left, right) -> left;
-    BooleanOp CAUSED_BY = (left, right) -> left || !right;
-    BooleanOp OR = (left, right) -> left || right;
-    BooleanOp TRUE = (left, right) -> true;
+    BooleanOp FALSE = (bl, bl2) -> false;
+    BooleanOp NOT_OR = (bl, bl2) -> !bl && !bl2;
+    BooleanOp ONLY_SECOND = (bl, bl2) -> bl2 && !bl;
+    BooleanOp NOT_FIRST = (bl, bl2) -> !bl;
+    BooleanOp ONLY_FIRST = (bl, bl2) -> bl && !bl2;
+    BooleanOp NOT_SECOND = (bl, bl2) -> !bl2;
+    BooleanOp NOT_SAME = (bl, bl2) -> bl != bl2;
+    BooleanOp NOT_AND = (bl, bl2) -> !bl || !bl2;
+    BooleanOp AND = (bl, bl2) -> bl && bl2;
+    BooleanOp SAME = (bl, bl2) -> bl == bl2;
+    BooleanOp SECOND = (bl, bl2) -> bl2;
+    BooleanOp CAUSES = (bl, bl2) -> !bl || bl2;
+    BooleanOp FIRST = (bl, bl2) -> bl;
+    BooleanOp CAUSED_BY = (bl, bl2) -> bl || !bl2;
+    BooleanOp OR = (bl, bl2) -> bl || bl2;
+    BooleanOp TRUE = (bl, bl2) -> true;
 
-    boolean apply(boolean primaryBool, boolean secondaryBool);
+    boolean apply(boolean bl, boolean bl2);
 }
 

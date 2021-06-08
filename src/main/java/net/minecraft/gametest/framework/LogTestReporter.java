@@ -10,10 +10,14 @@ public class LogTestReporter implements TestReporter {
     @Override
     public void onTestFailed(GameTestInfo testInfo) {
         if (testInfo.isRequired()) {
-            LOGGER.error(testInfo.getTestName() + " failed! " + Util.describeError(testInfo.getError()));
+            LOGGER.error("{} failed! {}", testInfo.getTestName(), Util.describeError(testInfo.getError()));
         } else {
-            LOGGER.warn("(optional) " + testInfo.getTestName() + " failed. " + Util.describeError(testInfo.getError()));
+            LOGGER.warn("(optional) {} failed. {}", testInfo.getTestName(), Util.describeError(testInfo.getError()));
         }
+    }
+
+    @Override
+    public void onTestSuccess(GameTestInfo testInfo) {
     }
 }
 

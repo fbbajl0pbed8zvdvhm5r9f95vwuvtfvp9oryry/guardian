@@ -9,7 +9,7 @@ import net.minecraft.tags.FluidTags;
 
 @Environment(EnvType.CLIENT)
 public class BubbleParticle extends TextureSheetParticle {
-    private BubbleParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i) {
+    BubbleParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i) {
         super(clientLevel, d, e, f);
         this.setSize(0.02F, 0.02F);
         this.quadSize = this.quadSize * (this.random.nextFloat() * 0.6F + 0.2F);
@@ -47,8 +47,8 @@ public class BubbleParticle extends TextureSheetParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public Provider(SpriteSet sprites) {
-            this.sprite = sprites;
+        public Provider(SpriteSet spriteSet) {
+            this.sprite = spriteSet;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {

@@ -1,17 +1,14 @@
 package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Option;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
-import net.minecraft.client.gui.components.OptionButton;
 import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.network.chat.CommonComponents;
@@ -32,9 +29,7 @@ public class LanguageSelectScreen extends OptionsSubScreen {
     /**
      * Reference to the LanguageManager object.
      */
-    private final LanguageManager languageManager;
-    private OptionButton forceUnicodeButton;
-    private Button doneButton;
+    final LanguageManager languageManager;
 
     public LanguageSelectScreen(Screen screen, Options options, LanguageManager languageManager) {
         super(screen, options, new TranslatableComponent("options.language"));
@@ -44,25 +39,14 @@ public class LanguageSelectScreen extends OptionsSubScreen {
     @Override
     protected void init() {
         this.packSelectionList = new LanguageSelectScreen.LanguageSelectionList(this.minecraft);
-        this.children.add(this.packSelectionList);
-        this.forceUnicodeButton = this.addButton(
-            new OptionButton(
-                this.width / 2 - 155, this.height - 38, 150, 20, Option.FORCE_UNICODE_FONT, Option.FORCE_UNICODE_FONT.getMessage(this.options), button -> {
-                    Option.FORCE_UNICODE_FONT.toggle(this.options);
-                    this.options.save();
-                    button.setMessage(Option.FORCE_UNICODE_FONT.getMessage(this.options));
-                    this.minecraft.resizeDisplay();
-                }
-            )
-        );
-        this.doneButton = this.addButton(new Button(this.width / 2 - 155 + 160, this.height - 38, 150, 20, CommonComponents.GUI_DONE, button -> {
+        this.addWidget(this.packSelectionList);
+        this.addRenderableWidget(Option.FORCE_UNICODE_FONT.createButton(this.options, this.width / 2 - 155, this.height - 38, 150));
+        this.addRenderableWidget(new Button(this.width / 2 - 155 + 160, this.height - 38, 150, 20, CommonComponents.GUI_DONE, button -> {
             LanguageSelectScreen.LanguageSelectionList.Entry entry = this.packSelectionList.getSelected();
             if (entry != null && !entry.language.getCode().equals(this.languageManager.getSelected().getCode())) {
                 this.languageManager.setSelected(entry.language);
                 this.options.languageCode = entry.language.getCode();
                 this.minecraft.reloadResourcePacks();
-                this.doneButton.setMessage(CommonComponents.GUI_DONE);
-                this.forceUnicodeButton.setMessage(Option.FORCE_UNICODE_FONT.getMessage(this.options));
                 this.options.save();
             }
 
@@ -107,13 +91,6 @@ public class LanguageSelectScreen extends OptionsSubScreen {
             return super.getRowWidth() + 50;
         }
 
-        public void setSelected(@Nullable LanguageSelectScreen.LanguageSelectionList.Entry entry) {
-            super.setSelected(entry);
-            if (entry != null) {
-                NarratorChatListener.INSTANCE.sayNow(new TranslatableComponent("narrator.select", entry.language).getString());
-            }
-        }
-
         @Override
         protected void renderBackground(PoseStack matrixStack) {
             LanguageSelectScreen.this.renderBackground(matrixStack);
@@ -126,10 +103,10 @@ public class LanguageSelectScreen extends OptionsSubScreen {
 
         @Environment(EnvType.CLIENT)
         public class Entry extends ObjectSelectionList.Entry<LanguageSelectScreen.LanguageSelectionList.Entry> {
-            private final LanguageInfo language;
+            final LanguageInfo language;
 
-            public Entry(LanguageInfo language) {
-                this.language = language;
+            public Entry(LanguageInfo languageInfo) {
+                this.language = languageInfo;
             }
 
             @Override
@@ -155,6 +132,11 @@ public class LanguageSelectScreen extends OptionsSubScreen {
 
             private void select() {
                 LanguageSelectionList.this.setSelected(this);
+            }
+
+            @Override
+            public Component getNarration() {
+                return new TranslatableComponent("narrator.select", this.language);
             }
         }
     }

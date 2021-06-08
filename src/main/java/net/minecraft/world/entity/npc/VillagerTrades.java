@@ -45,10 +45,24 @@ import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 public class VillagerTrades {
+    private static final int DEFAULT_SUPPLY = 12;
+    private static final int COMMON_ITEMS_SUPPLY = 16;
+    private static final int UNCOMMON_ITEMS_SUPPLY = 3;
+    private static final int XP_LEVEL_1_SELL = 1;
+    private static final int XP_LEVEL_1_BUY = 2;
+    private static final int XP_LEVEL_2_SELL = 5;
+    private static final int XP_LEVEL_2_BUY = 10;
+    private static final int XP_LEVEL_3_SELL = 10;
+    private static final int XP_LEVEL_3_BUY = 20;
+    private static final int XP_LEVEL_4_SELL = 15;
+    private static final int XP_LEVEL_4_BUY = 30;
+    private static final int XP_LEVEL_5_TRADE = 30;
+    private static final float LOW_TIER_PRICE_MULTIPLIER = 0.05F;
+    private static final float HIGH_TIER_PRICE_MULTIPLIER = 0.2F;
     public static final Map<VillagerProfession, Int2ObjectMap<VillagerTrades.ItemListing[]>> TRADES = Util.make(
         Maps.newHashMap(),
-        map -> {
-            map.put(
+        hashMap -> {
+            hashMap.put(
                 VillagerProfession.FARMER,
                 toIntMap(
                     ImmutableMap.of(
@@ -88,7 +102,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            map.put(
+            hashMap.put(
                 VillagerProfession.FISHERMAN,
                 toIntMap(
                     ImmutableMap.of(
@@ -133,7 +147,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            map.put(
+            hashMap.put(
                 VillagerProfession.SHEPHERD,
                 toIntMap(
                     ImmutableMap.of(
@@ -239,7 +253,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            map.put(
+            hashMap.put(
                 VillagerProfession.FLETCHER,
                 toIntMap(
                     ImmutableMap.of(
@@ -270,7 +284,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            map.put(
+            hashMap.put(
                 VillagerProfession.LIBRARIAN,
                 toIntMap(
                     ImmutableMap.<Integer, VillagerTrades.ItemListing[]>builder()
@@ -311,7 +325,7 @@ public class VillagerTrades {
                         .build()
                 )
             );
-            map.put(
+            hashMap.put(
                 VillagerProfession.CARTOGRAPHER,
                 toIntMap(
                     ImmutableMap.of(
@@ -354,7 +368,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            map.put(
+            hashMap.put(
                 VillagerProfession.CLERIC,
                 toIntMap(
                     ImmutableMap.of(
@@ -385,7 +399,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            map.put(
+            hashMap.put(
                 VillagerProfession.ARMORER,
                 toIntMap(
                     ImmutableMap.of(
@@ -425,7 +439,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            map.put(
+            hashMap.put(
                 VillagerProfession.WEAPONSMITH,
                 toIntMap(
                     ImmutableMap.of(
@@ -452,7 +466,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            map.put(
+            hashMap.put(
                 VillagerProfession.TOOLSMITH,
                 toIntMap(
                     ImmutableMap.of(
@@ -488,7 +502,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            map.put(
+            hashMap.put(
                 VillagerProfession.BUTCHER,
                 toIntMap(
                     ImmutableMap.of(
@@ -516,7 +530,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            map.put(
+            hashMap.put(
                 VillagerProfession.LEATHERWORKER,
                 toIntMap(
                     ImmutableMap.of(
@@ -550,7 +564,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            map.put(
+            hashMap.put(
                 VillagerProfession.MASON,
                 toIntMap(
                     ImmutableMap.of(
@@ -568,6 +582,7 @@ public class VillagerTrades {
                             new VillagerTrades.EmeraldForItems(Blocks.GRANITE, 16, 16, 20),
                             new VillagerTrades.EmeraldForItems(Blocks.ANDESITE, 16, 16, 20),
                             new VillagerTrades.EmeraldForItems(Blocks.DIORITE, 16, 16, 20),
+                            new VillagerTrades.ItemsForEmeralds(Blocks.DRIPSTONE_BLOCK, 1, 4, 16, 10),
                             new VillagerTrades.ItemsForEmeralds(Blocks.POLISHED_ANDESITE, 1, 4, 16, 10),
                             new VillagerTrades.ItemsForEmeralds(Blocks.POLISHED_DIORITE, 1, 4, 16, 10),
                             new VillagerTrades.ItemsForEmeralds(Blocks.POLISHED_GRANITE, 1, 4, 16, 10)
@@ -678,8 +693,12 @@ public class VillagerTrades {
                 new VillagerTrades.ItemsForEmeralds(Items.BROWN_MUSHROOM, 1, 1, 12, 1),
                 new VillagerTrades.ItemsForEmeralds(Items.RED_MUSHROOM, 1, 1, 12, 1),
                 new VillagerTrades.ItemsForEmeralds(Items.LILY_PAD, 1, 2, 5, 1),
+                new VillagerTrades.ItemsForEmeralds(Items.SMALL_DRIPLEAF, 1, 2, 5, 1),
                 new VillagerTrades.ItemsForEmeralds(Items.SAND, 1, 8, 8, 1),
-                new VillagerTrades.ItemsForEmeralds(Items.RED_SAND, 1, 4, 6, 1)
+                new VillagerTrades.ItemsForEmeralds(Items.RED_SAND, 1, 4, 6, 1),
+                new VillagerTrades.ItemsForEmeralds(Items.POINTED_DRIPSTONE, 1, 2, 5, 1),
+                new VillagerTrades.ItemsForEmeralds(Items.ROOTED_DIRT, 1, 2, 5, 1),
+                new VillagerTrades.ItemsForEmeralds(Items.MOSS_BLOCK, 1, 2, 5, 1)
             },
             2,
             new VillagerTrades.ItemListing[]{
@@ -769,8 +788,8 @@ public class VillagerTrades {
         private final int villagerXp;
 
         public EmeraldsForVillagerTypeItem(int cost, int maxUses, int villagerXp, Map<VillagerType, Item> trades) {
-            Registry.VILLAGER_TYPE.stream().filter(type -> !trades.containsKey(type)).findAny().ifPresent(type -> {
-                throw new IllegalStateException("Missing trade for villager type: " + Registry.VILLAGER_TYPE.getKey(type));
+            Registry.VILLAGER_TYPE.stream().filter(villagerType -> !trades.containsKey(villagerType)).findAny().ifPresent(villagerType -> {
+                throw new IllegalStateException("Missing trade for villager type: " + Registry.VILLAGER_TYPE.getKey(villagerType));
             });
             this.trades = trades;
             this.cost = cost;
@@ -847,7 +866,7 @@ public class VillagerTrades {
 
     public interface ItemListing {
         @Nullable
-        MerchantOffer getOffer(Entity trader, Random random);
+        MerchantOffer getOffer(Entity trader, Random rand);
     }
 
     static class ItemsAndEmeraldsToItems implements VillagerTrades.ItemListing {
@@ -860,12 +879,12 @@ public class VillagerTrades {
         private final int villagerXp;
         private final float priceMultiplier;
 
-        public ItemsAndEmeraldsToItems(ItemLike fromItem, int fromCount, Item toItem, int toCount, int maxUses, int villagerXp) {
-            this(fromItem, fromCount, 1, toItem, toCount, maxUses, villagerXp);
+        public ItemsAndEmeraldsToItems(ItemLike forItem, int fromCount, Item toItem, int toCount, int maxUses, int villagerXp) {
+            this(forItem, fromCount, 1, toItem, toCount, maxUses, villagerXp);
         }
 
-        public ItemsAndEmeraldsToItems(ItemLike fromItem, int fromCount, int emeraldCost, Item toItem, int toCount, int maxUses, int villagerXp) {
-            this.fromItem = new ItemStack(fromItem);
+        public ItemsAndEmeraldsToItems(ItemLike forItem, int fromCount, int emeraldCost, Item toItem, int toCount, int maxUses, int villagerXp) {
+            this.fromItem = new ItemStack(forItem);
             this.fromCount = fromCount;
             this.emeraldCost = emeraldCost;
             this.toItem = new ItemStack(toItem);
@@ -913,9 +932,9 @@ public class VillagerTrades {
             this(itemStack, emeraldCost, numberOfItems, maxUses, villagerXp, 0.05F);
         }
 
-        public ItemsForEmeralds(ItemStack itemStack, int emeraldCost, int numberOfItems, int maxUses, int villagerXp, float priceMultiplier) {
+        public ItemsForEmeralds(ItemStack itemStack, int emeralCost, int numberOfItems, int maxUses, int villagerXp, float priceMultiplier) {
             this.itemStack = itemStack;
-            this.emeraldCost = emeraldCost;
+            this.emeraldCost = emeralCost;
             this.numberOfItems = numberOfItems;
             this.maxUses = maxUses;
             this.villagerXp = villagerXp;
@@ -1011,10 +1030,9 @@ public class VillagerTrades {
         @Nullable
         @Override
         public MerchantOffer getOffer(Entity trader, Random rand) {
-            if (!(trader.level instanceof ServerLevel)) {
+            if (!(trader.level instanceof ServerLevel serverLevel)) {
                 return null;
             } else {
-                ServerLevel serverLevel = (ServerLevel)trader.level;
                 BlockPos blockPos = serverLevel.findNearestMapFeature(this.destination, trader.blockPosition(), 100, true);
                 if (blockPos != null) {
                     ItemStack itemStack = MapItem.create(serverLevel, blockPos.getX(), blockPos.getZ(), (byte)2, true, true);

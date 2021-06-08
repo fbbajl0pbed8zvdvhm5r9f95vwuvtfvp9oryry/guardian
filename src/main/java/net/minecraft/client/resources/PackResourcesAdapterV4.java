@@ -25,18 +25,27 @@ import net.minecraft.world.level.block.state.properties.ChestType;
 
 @Environment(EnvType.CLIENT)
 public class PackResourcesAdapterV4 implements PackResources {
-    private static final Map<String, Pair<ChestType, ResourceLocation>> CHESTS = Util.make(Maps.newHashMap(), map -> {
-        map.put("textures/entity/chest/normal_left.png", new Pair<>(ChestType.LEFT, new ResourceLocation("textures/entity/chest/normal_double.png")));
-        map.put("textures/entity/chest/normal_right.png", new Pair<>(ChestType.RIGHT, new ResourceLocation("textures/entity/chest/normal_double.png")));
-        map.put("textures/entity/chest/normal.png", new Pair<>(ChestType.SINGLE, new ResourceLocation("textures/entity/chest/normal.png")));
-        map.put("textures/entity/chest/trapped_left.png", new Pair<>(ChestType.LEFT, new ResourceLocation("textures/entity/chest/trapped_double.png")));
-        map.put("textures/entity/chest/trapped_right.png", new Pair<>(ChestType.RIGHT, new ResourceLocation("textures/entity/chest/trapped_double.png")));
-        map.put("textures/entity/chest/trapped.png", new Pair<>(ChestType.SINGLE, new ResourceLocation("textures/entity/chest/trapped.png")));
-        map.put("textures/entity/chest/christmas_left.png", new Pair<>(ChestType.LEFT, new ResourceLocation("textures/entity/chest/christmas_double.png")));
-        map.put("textures/entity/chest/christmas_right.png", new Pair<>(ChestType.RIGHT, new ResourceLocation("textures/entity/chest/christmas_double.png")));
-        map.put("textures/entity/chest/christmas.png", new Pair<>(ChestType.SINGLE, new ResourceLocation("textures/entity/chest/christmas.png")));
-        map.put("textures/entity/chest/ender.png", new Pair<>(ChestType.SINGLE, new ResourceLocation("textures/entity/chest/ender.png")));
-    });
+    private static final Map<String, Pair<ChestType, ResourceLocation>> CHESTS = Util.make(
+        Maps.newHashMap(),
+        hashMap -> {
+            hashMap.put("textures/entity/chest/normal_left.png", new Pair<>(ChestType.LEFT, new ResourceLocation("textures/entity/chest/normal_double.png")));
+            hashMap.put("textures/entity/chest/normal_right.png", new Pair<>(ChestType.RIGHT, new ResourceLocation("textures/entity/chest/normal_double.png")));
+            hashMap.put("textures/entity/chest/normal.png", new Pair<>(ChestType.SINGLE, new ResourceLocation("textures/entity/chest/normal.png")));
+            hashMap.put("textures/entity/chest/trapped_left.png", new Pair<>(ChestType.LEFT, new ResourceLocation("textures/entity/chest/trapped_double.png")));
+            hashMap.put(
+                "textures/entity/chest/trapped_right.png", new Pair<>(ChestType.RIGHT, new ResourceLocation("textures/entity/chest/trapped_double.png"))
+            );
+            hashMap.put("textures/entity/chest/trapped.png", new Pair<>(ChestType.SINGLE, new ResourceLocation("textures/entity/chest/trapped.png")));
+            hashMap.put(
+                "textures/entity/chest/christmas_left.png", new Pair<>(ChestType.LEFT, new ResourceLocation("textures/entity/chest/christmas_double.png"))
+            );
+            hashMap.put(
+                "textures/entity/chest/christmas_right.png", new Pair<>(ChestType.RIGHT, new ResourceLocation("textures/entity/chest/christmas_double.png"))
+            );
+            hashMap.put("textures/entity/chest/christmas.png", new Pair<>(ChestType.SINGLE, new ResourceLocation("textures/entity/chest/christmas.png")));
+            hashMap.put("textures/entity/chest/ender.png", new Pair<>(ChestType.SINGLE, new ResourceLocation("textures/entity/chest/ender.png")));
+        }
+    );
     private static final List<String> PATTERNS = Lists.newArrayList(
         "base",
         "border",
@@ -79,15 +88,19 @@ public class PackResourcesAdapterV4 implements PackResources {
         "triangles_bottom",
         "triangles_top"
     );
-    private static final Set<String> SHIELDS = PATTERNS.stream().map(name -> "textures/entity/shield/" + name + ".png").collect(Collectors.toSet());
-    private static final Set<String> BANNERS = PATTERNS.stream().map(name -> "textures/entity/banner/" + name + ".png").collect(Collectors.toSet());
+    private static final Set<String> SHIELDS = PATTERNS.stream().map(string -> "textures/entity/shield/" + string + ".png").collect(Collectors.toSet());
+    private static final Set<String> BANNERS = PATTERNS.stream().map(string -> "textures/entity/banner/" + string + ".png").collect(Collectors.toSet());
     public static final ResourceLocation SHIELD_BASE = new ResourceLocation("textures/entity/shield_base.png");
     public static final ResourceLocation BANNER_BASE = new ResourceLocation("textures/entity/banner_base.png");
+    public static final int DEFAULT_CHEST_SIZE = 64;
+    public static final int DEFAULT_SHIELD_SIZE = 64;
+    public static final int DEFAULT_BANNER_SIZE = 64;
     public static final ResourceLocation OLD_IRON_GOLEM_LOCATION = new ResourceLocation("textures/entity/iron_golem.png");
+    public static final String NEW_IRON_GOLEM_PATH = "textures/entity/iron_golem/iron_golem.png";
     private final PackResources pack;
 
-    public PackResourcesAdapterV4(PackResources pack) {
-        this.pack = pack;
+    public PackResourcesAdapterV4(PackResources packResources) {
+        this.pack = packResources;
     }
 
     @Override
@@ -207,8 +220,8 @@ public class PackResourcesAdapterV4 implements PackResources {
         return null;
     }
 
-    public static InputStream fixConduitEyeTexture(InputStream input) throws IOException {
-        try (NativeImage nativeImage = NativeImage.read(input)) {
+    public static InputStream fixConduitEyeTexture(InputStream inputStream) throws IOException {
+        try (NativeImage nativeImage = NativeImage.read(inputStream)) {
             int i = nativeImage.getWidth();
             int j = nativeImage.getHeight();
 
@@ -219,8 +232,8 @@ public class PackResourcesAdapterV4 implements PackResources {
         }
     }
 
-    public static InputStream fixLeftChest(InputStream input) throws IOException {
-        try (NativeImage nativeImage = NativeImage.read(input)) {
+    public static InputStream fixLeftChest(InputStream inputStream) throws IOException {
+        try (NativeImage nativeImage = NativeImage.read(inputStream)) {
             int i = nativeImage.getWidth();
             int j = nativeImage.getHeight();
 
@@ -246,8 +259,8 @@ public class PackResourcesAdapterV4 implements PackResources {
         }
     }
 
-    public static InputStream fixRightChest(InputStream input) throws IOException {
-        try (NativeImage nativeImage = NativeImage.read(input)) {
+    public static InputStream fixRightChest(InputStream inputStream) throws IOException {
+        try (NativeImage nativeImage = NativeImage.read(inputStream)) {
             int i = nativeImage.getWidth();
             int j = nativeImage.getHeight();
 
@@ -273,8 +286,8 @@ public class PackResourcesAdapterV4 implements PackResources {
         }
     }
 
-    public static InputStream fixSingleChest(InputStream input) throws IOException {
-        try (NativeImage nativeImage = NativeImage.read(input)) {
+    public static InputStream fixSingleChest(InputStream inputStream) throws IOException {
+        try (NativeImage nativeImage = NativeImage.read(inputStream)) {
             int i = nativeImage.getWidth();
             int j = nativeImage.getHeight();
 

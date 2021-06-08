@@ -14,14 +14,24 @@ import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.Blocks;
 
 public class Stray extends AbstractSkeleton {
     public Stray(EntityType<? extends Stray> entityType, Level level) {
         super(entityType, level);
     }
 
-    public static boolean checkStraySpawnRules(EntityType<Stray> stray, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
-        return checkMonsterSpawnRules(stray, level, spawnType, pos, random) && (spawnType == MobSpawnType.SPAWNER || level.canSeeSky(pos));
+    public static boolean checkStraySpawnRules(
+        EntityType<Stray> entityType, ServerLevelAccessor serverLevelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
+    ) {
+        BlockPos blockPos2 = blockPos;
+
+        do {
+            blockPos2 = blockPos2.above();
+        } while (serverLevelAccessor.getBlockState(blockPos2).is(Blocks.POWDER_SNOW));
+
+        return checkMonsterSpawnRules(entityType, serverLevelAccessor, mobSpawnType, blockPos, random)
+            && (mobSpawnType == MobSpawnType.SPAWNER || serverLevelAccessor.canSeeSky(blockPos2.below()));
     }
 
     @Override

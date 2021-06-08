@@ -6,22 +6,22 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.saveddata.SavedData;
 
 public class ForcedChunksSavedData extends SavedData {
-    private LongSet chunks = new LongOpenHashSet();
+    public static final String FILE_ID = "chunks";
+    private static final String TAG_FORCED = "Forced";
+    private final LongSet chunks;
+
+    private ForcedChunksSavedData(LongSet chunks) {
+        this.chunks = chunks;
+    }
 
     public ForcedChunksSavedData() {
-        super("chunks");
+        this(new LongOpenHashSet());
     }
 
-    @Override
-    public void load(CompoundTag compoundTag) {
-        this.chunks = new LongOpenHashSet(compoundTag.getLongArray("Forced"));
+    public static ForcedChunksSavedData load(CompoundTag tag) {
+        return new ForcedChunksSavedData(new LongOpenHashSet(tag.getLongArray("Forced")));
     }
 
-    /**
-     * Used to save the {@code SavedData} to a {@code CompoundTag}
-     * 
-     * @param compound the {@code CompoundTag} to save the {@code SavedData} to
-     */
     @Override
     public CompoundTag save(CompoundTag compound) {
         compound.putLongArray("Forced", this.chunks.toLongArray());

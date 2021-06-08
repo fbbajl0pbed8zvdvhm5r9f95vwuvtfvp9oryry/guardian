@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.projectile;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -14,19 +12,15 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 
 public class LargeFireball extends Fireball {
-    public int explosionPower = 1;
+    private int explosionPower = 1;
 
     public LargeFireball(EntityType<? extends LargeFireball> entityType, Level level) {
         super(entityType, level);
     }
 
-    @Environment(EnvType.CLIENT)
-    public LargeFireball(Level level, double x, double y, double z, double offsetX, double offsetY, double offsetZ) {
-        super(EntityType.FIREBALL, x, y, z, offsetX, offsetY, offsetZ, level);
-    }
-
-    public LargeFireball(Level level, LivingEntity shooter, double offsetX, double offsetY, double offsetZ) {
-        super(EntityType.FIREBALL, shooter, offsetX, offsetY, offsetZ, level);
+    public LargeFireball(Level level, LivingEntity livingEntity, double d, double e, double f, int i) {
+        super(EntityType.FIREBALL, livingEntity, d, e, f, level);
+        this.explosionPower = i;
     }
 
     /**
@@ -47,7 +41,7 @@ public class LargeFireball extends Fireball {
                     bl,
                     bl ? Explosion.BlockInteraction.DESTROY : Explosion.BlockInteraction.NONE
                 );
-            this.remove();
+            this.discard();
         }
     }
 
@@ -70,7 +64,7 @@ public class LargeFireball extends Fireball {
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        compound.putInt("ExplosionPower", this.explosionPower);
+        compound.putByte("ExplosionPower", (byte)this.explosionPower);
     }
 
     /**
@@ -80,7 +74,7 @@ public class LargeFireball extends Fireball {
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         if (compound.contains("ExplosionPower", 99)) {
-            this.explosionPower = compound.getInt("ExplosionPower");
+            this.explosionPower = compound.getByte("ExplosionPower");
         }
     }
 }

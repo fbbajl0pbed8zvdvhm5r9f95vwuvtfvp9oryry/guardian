@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -28,6 +29,10 @@ public class TripWireHookBlock extends Block {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final BooleanProperty ATTACHED = BlockStateProperties.ATTACHED;
+    protected static final int WIRE_DIST_MIN = 1;
+    protected static final int WIRE_DIST_MAX = 42;
+    private static final int RECHECK_PERIOD = 10;
+    protected static final int AABB_OFFSET = 3;
     protected static final VoxelShape NORTH_AABB = Block.box(5.0, 0.0, 10.0, 11.0, 10.0, 16.0);
     protected static final VoxelShape SOUTH_AABB = Block.box(5.0, 0.0, 0.0, 11.0, 10.0, 6.0);
     protected static final VoxelShape WEST_AABB = Block.box(10.0, 0.0, 5.0, 16.0, 10.0, 11.0);
@@ -182,18 +187,22 @@ public class TripWireHookBlock extends Block {
     private void playSound(Level level, BlockPos pos, boolean attaching, boolean activated, boolean detaching, boolean deactivating) {
         if (activated && !deactivating) {
             level.playSound(null, pos, SoundEvents.TRIPWIRE_CLICK_ON, SoundSource.BLOCKS, 0.4F, 0.6F);
+            level.gameEvent(GameEvent.BLOCK_PRESS, pos);
         } else if (!activated && deactivating) {
             level.playSound(null, pos, SoundEvents.TRIPWIRE_CLICK_OFF, SoundSource.BLOCKS, 0.4F, 0.5F);
+            level.gameEvent(GameEvent.BLOCK_UNPRESS, pos);
         } else if (attaching && !detaching) {
             level.playSound(null, pos, SoundEvents.TRIPWIRE_ATTACH, SoundSource.BLOCKS, 0.4F, 0.7F);
+            level.gameEvent(GameEvent.BLOCK_ATTACH, pos);
         } else if (!attaching && detaching) {
             level.playSound(null, pos, SoundEvents.TRIPWIRE_DETACH, SoundSource.BLOCKS, 0.4F, 1.2F / (level.random.nextFloat() * 0.2F + 0.9F));
+            level.gameEvent(GameEvent.BLOCK_DETACH, pos);
         }
     }
 
-    private void notifyNeighbors(Level level, BlockPos pos, Direction direction) {
+    private void notifyNeighbors(Level level, BlockPos pos, Direction side) {
         level.updateNeighborsAt(pos, this);
-        level.updateNeighborsAt(pos.relative(direction.getOpposite()), this);
+        level.updateNeighborsAt(pos.relative(side.getOpposite()), this);
     }
 
     @Override

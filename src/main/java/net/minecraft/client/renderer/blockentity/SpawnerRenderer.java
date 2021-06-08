@@ -12,9 +12,8 @@ import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 
 @Environment(EnvType.CLIENT)
-public class SpawnerRenderer extends BlockEntityRenderer<SpawnerBlockEntity> {
-    public SpawnerRenderer(BlockEntityRenderDispatcher blockEntityRenderDispatcher) {
-        super(blockEntityRenderDispatcher);
+public class SpawnerRenderer implements BlockEntityRenderer<SpawnerBlockEntity> {
+    public SpawnerRenderer(BlockEntityRendererProvider.Context context) {
     }
 
     public void render(
@@ -23,7 +22,7 @@ public class SpawnerRenderer extends BlockEntityRenderer<SpawnerBlockEntity> {
         matrixStack.pushPose();
         matrixStack.translate(0.5, 0.0, 0.5);
         BaseSpawner baseSpawner = blockEntity.getSpawner();
-        Entity entity = baseSpawner.getOrCreateDisplayEntity();
+        Entity entity = baseSpawner.getOrCreateDisplayEntity(blockEntity.getLevel());
         if (entity != null) {
             float f = 0.53125F;
             float g = Math.max(entity.getBbWidth(), entity.getBbHeight());

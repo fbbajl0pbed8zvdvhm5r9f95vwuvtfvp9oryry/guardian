@@ -10,21 +10,21 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.Squid;
 
 @Environment(EnvType.CLIENT)
-public class SquidRenderer extends MobRenderer<Squid, SquidModel<Squid>> {
-    private static final ResourceLocation SQUID_LOCATION = new ResourceLocation("textures/entity/squid.png");
+public class SquidRenderer<T extends Squid> extends MobRenderer<T, SquidModel<T>> {
+    private static final ResourceLocation SQUID_LOCATION = new ResourceLocation("textures/entity/squid/squid.png");
 
-    public SquidRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new SquidModel<>(), 0.7F);
+    public SquidRenderer(EntityRendererProvider.Context context, SquidModel<T> squidModel) {
+        super(context, squidModel, 0.7F);
     }
 
     /**
      * Returns the location of an entity's texture.
      */
-    public ResourceLocation getTextureLocation(Squid entity) {
+    public ResourceLocation getTextureLocation(T entity) {
         return SQUID_LOCATION;
     }
 
-    protected void setupRotations(Squid entityLiving, PoseStack matrixStack, float ageInTicks, float rotationYaw, float partialTicks) {
+    protected void setupRotations(T entityLiving, PoseStack matrixStack, float ageInTicks, float rotationYaw, float partialTicks) {
         float f = Mth.lerp(partialTicks, entityLiving.xBodyRotO, entityLiving.xBodyRot);
         float g = Mth.lerp(partialTicks, entityLiving.zBodyRotO, entityLiving.zBodyRot);
         matrixStack.translate(0.0, 0.5, 0.0);
@@ -37,7 +37,7 @@ public class SquidRenderer extends MobRenderer<Squid, SquidModel<Squid>> {
     /**
      * Defines what float the third param in setRotationAngles of ModelBase is
      */
-    protected float getBob(Squid livingBase, float partialTicks) {
+    protected float getBob(T livingBase, float partialTicks) {
         return Mth.lerp(partialTicks, livingBase.oldTentacleAngle, livingBase.tentacleAngle);
     }
 }

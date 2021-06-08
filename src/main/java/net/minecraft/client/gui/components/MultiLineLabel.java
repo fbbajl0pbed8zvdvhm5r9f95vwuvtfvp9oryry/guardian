@@ -71,6 +71,16 @@ public interface MultiLineLabel {
         );
     }
 
+    static MultiLineLabel create(Font font, List<Component> list) {
+        return createFixed(
+            font,
+            list.stream()
+                .map(Component::getVisualOrderText)
+                .map(formattedCharSequence -> new MultiLineLabel.TextWithWidth(formattedCharSequence, font.width(formattedCharSequence)))
+                .collect(ImmutableList.toImmutableList())
+        );
+    }
+
     static MultiLineLabel createFixed(final Font font, final List<MultiLineLabel.TextWithWidth> list) {
         return list.isEmpty() ? EMPTY : new MultiLineLabel() {
             @Override
@@ -133,10 +143,10 @@ public interface MultiLineLabel {
 
     @Environment(EnvType.CLIENT)
     class TextWithWidth {
-        private final FormattedCharSequence text;
-        private final int width;
+        final FormattedCharSequence text;
+        final int width;
 
-        private TextWithWidth(FormattedCharSequence formattedCharSequence, int i) {
+        TextWithWidth(FormattedCharSequence formattedCharSequence, int i) {
             this.text = formattedCharSequence;
             this.width = i;
         }

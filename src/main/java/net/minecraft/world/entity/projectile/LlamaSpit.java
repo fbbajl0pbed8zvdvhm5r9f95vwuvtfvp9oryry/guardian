@@ -1,9 +1,6 @@
 package net.minecraft.world.entity.projectile;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -23,27 +20,14 @@ public class LlamaSpit extends Projectile {
         super(entityType, level);
     }
 
-    public LlamaSpit(Level level, Llama spitter) {
+    public LlamaSpit(Level level, Llama llama) {
         this(EntityType.LLAMA_SPIT, level);
-        super.setOwner(spitter);
+        this.setOwner(llama);
         this.setPos(
-            spitter.getX() - (spitter.getBbWidth() + 1.0F) * 0.5 * Mth.sin(spitter.yBodyRot * (float) (Math.PI / 180.0)),
-            spitter.getEyeY() - 0.1F,
-            spitter.getZ() + (spitter.getBbWidth() + 1.0F) * 0.5 * Mth.cos(spitter.yBodyRot * (float) (Math.PI / 180.0))
+            llama.getX() - (llama.getBbWidth() + 1.0F) * 0.5 * Mth.sin(llama.yBodyRot * (float) (Math.PI / 180.0)),
+            llama.getEyeY() - 0.1F,
+            llama.getZ() + (llama.getBbWidth() + 1.0F) * 0.5 * Mth.cos(llama.yBodyRot * (float) (Math.PI / 180.0))
         );
-    }
-
-    @Environment(EnvType.CLIENT)
-    public LlamaSpit(Level level, double x, double y, double z, double speedX, double speedY, double speedZ) {
-        this(EntityType.LLAMA_SPIT, level);
-        this.setPos(x, y, z);
-
-        for (int i = 0; i < 7; i++) {
-            double d = 0.4 + 0.1 * i;
-            level.addParticle(ParticleTypes.SPIT, x, y, z, speedX * d, speedY, speedZ * d);
-        }
-
-        this.setDeltaMovement(speedX, speedY, speedZ);
     }
 
     /**
@@ -54,10 +38,7 @@ public class LlamaSpit extends Projectile {
         super.tick();
         Vec3 vec3 = this.getDeltaMovement();
         HitResult hitResult = ProjectileUtil.getHitResult(this, this::canHitEntity);
-        if (hitResult != null) {
-            this.onHit(hitResult);
-        }
-
+        this.onHit(hitResult);
         double d = this.getX() + vec3.x;
         double e = this.getY() + vec3.y;
         double f = this.getZ() + vec3.z;
@@ -65,9 +46,9 @@ public class LlamaSpit extends Projectile {
         float g = 0.99F;
         float h = 0.06F;
         if (this.level.getBlockStates(this.getBoundingBox()).noneMatch(BlockBehaviour.BlockStateBase::isAir)) {
-            this.remove();
+            this.discard();
         } else if (this.isInWaterOrBubble()) {
-            this.remove();
+            this.discard();
         } else {
             this.setDeltaMovement(vec3.scale(0.99F));
             if (!this.isNoGravity()) {
@@ -91,10 +72,10 @@ public class LlamaSpit extends Projectile {
     }
 
     @Override
-    protected void onHitBlock(BlockHitResult result) {
-        super.onHitBlock(result);
+    protected void onHitBlock(BlockHitResult blockHitResult) {
+        super.onHitBlock(blockHitResult);
         if (!this.level.isClientSide) {
-            this.remove();
+            this.discard();
         }
     }
 
@@ -103,8 +84,18 @@ public class LlamaSpit extends Projectile {
     }
 
     @Override
-    public Packet<?> getAddEntityPacket() {
-        return new ClientboundAddEntityPacket(this);
+    public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
+        super.recreateFromPacket(clientboundAddEntityPacket);
+        double d = clientboundAddEntityPacket.getXa();
+        double e = clientboundAddEntityPacket.getYa();
+        double f = clientboundAddEntityPacket.getZa();
+
+        for (int i = 0; i < 7; i++) {
+            double g = 0.4 + 0.1 * i;
+            this.level.addParticle(ParticleTypes.SPIT, this.getX(), this.getY(), this.getZ(), d * g, e, f * g);
+        }
+
+        this.setDeltaMovement(d, e, f);
     }
 }
 

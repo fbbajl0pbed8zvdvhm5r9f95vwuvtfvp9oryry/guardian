@@ -1,23 +1,17 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import java.util.Objects;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.ServerScoreboard;
 
 public class ClientboundSetScorePacket implements Packet<ClientGamePacketListener> {
-    private String owner = "";
+    private final String owner;
     @Nullable
-    private String objectiveName;
-    private int score;
-    private ServerScoreboard.Method method;
-
-    public ClientboundSetScorePacket() {
-    }
+    private final String objectiveName;
+    private final int score;
+    private final ServerScoreboard.Method method;
 
     public ClientboundSetScorePacket(ServerScoreboard.Method method, @Nullable String objectiveName, String owner, int score) {
         if (method != ServerScoreboard.Method.REMOVE && objectiveName == null) {
@@ -30,14 +24,15 @@ public class ClientboundSetScorePacket implements Packet<ClientGamePacketListene
         this.method = method;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.owner = friendlyByteBuf.readUtf(40);
-        this.method = friendlyByteBuf.readEnum(ServerScoreboard.Method.class);
-        String string = friendlyByteBuf.readUtf(16);
+    public ClientboundSetScorePacket(FriendlyByteBuf buffer) {
+        this.owner = buffer.readUtf(40);
+        this.method = buffer.readEnum(ServerScoreboard.Method.class);
+        String string = buffer.readUtf(16);
         this.objectiveName = Objects.equals(string, "") ? null : string;
         if (this.method != ServerScoreboard.Method.REMOVE) {
-            this.score = friendlyByteBuf.readVarInt();
+            this.score = buffer.readVarInt();
+        } else {
+            this.score = 0;
         }
     }
 
@@ -45,7 +40,7 @@ public class ClientboundSetScorePacket implements Packet<ClientGamePacketListene
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeUtf(this.owner);
         buffer.writeEnum(this.method);
         buffer.writeUtf(this.objectiveName == null ? "" : this.objectiveName);
@@ -61,23 +56,19 @@ public class ClientboundSetScorePacket implements Packet<ClientGamePacketListene
         handler.handleSetScore(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public String getOwner() {
         return this.owner;
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public String getObjectiveName() {
         return this.objectiveName;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getScore() {
         return this.score;
     }
 
-    @Environment(EnvType.CLIENT)
     public ServerScoreboard.Method getMethod() {
         return this.method;
     }

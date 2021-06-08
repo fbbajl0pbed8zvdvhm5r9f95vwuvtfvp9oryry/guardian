@@ -7,8 +7,10 @@ interface IndexMerger {
 
     boolean forMergedIndexes(IndexMerger.IndexConsumer consumer);
 
+    int size();
+
     interface IndexConsumer {
-        boolean merge(int firstValue, int secondValue, int thirdValue);
+        boolean merge(int i, int j, int k);
     }
 }
 

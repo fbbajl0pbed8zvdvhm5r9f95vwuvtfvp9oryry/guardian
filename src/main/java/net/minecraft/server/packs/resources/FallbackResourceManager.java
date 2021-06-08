@@ -14,8 +14,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
@@ -23,7 +21,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class FallbackResourceManager implements ResourceManager {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     protected final List<PackResources> fallbacks = Lists.newArrayList();
     private final PackType type;
     private final String namespace;
@@ -37,7 +35,6 @@ public class FallbackResourceManager implements ResourceManager {
         this.fallbacks.add(resourcePack);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public Set<String> getNamespaces() {
         return ImmutableSet.of(this.namespace);
@@ -68,14 +65,6 @@ public class FallbackResourceManager implements ResourceManager {
         throw new FileNotFoundException(resourceLocation.toString());
     }
 
-    protected InputStream getWrappedResource(ResourceLocation location, PackResources resourcePack) throws IOException {
-        InputStream inputStream = resourcePack.getResource(this.type, location);
-        return LOGGER.isDebugEnabled()
-            ? new FallbackResourceManager.LeakedResourceWarningInputStream(inputStream, location, resourcePack.getName())
-            : inputStream;
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean hasResource(ResourceLocation path) {
         if (!this.isValidLocation(path)) {
@@ -90,6 +79,13 @@ public class FallbackResourceManager implements ResourceManager {
         }
 
         return false;
+    }
+
+    protected InputStream getWrappedResource(ResourceLocation location, PackResources resourcePack) throws IOException {
+        InputStream inputStream = resourcePack.getResource(this.type, location);
+        return LOGGER.isDebugEnabled()
+            ? new FallbackResourceManager.LeakedResourceWarningInputStream(inputStream, location, resourcePack.getName())
+            : inputStream;
     }
 
     private void validateLocation(ResourceLocation location) throws IOException {
@@ -136,7 +132,6 @@ public class FallbackResourceManager implements ResourceManager {
         return list;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public Stream<PackResources> listPacks() {
         return this.fallbacks.stream();

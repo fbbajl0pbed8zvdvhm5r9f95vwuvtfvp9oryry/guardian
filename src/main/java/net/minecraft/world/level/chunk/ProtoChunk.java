@@ -18,10 +18,11 @@ import java.util.Map.Entry;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -49,57 +50,64 @@ public class ProtoChunk implements ChunkAccess {
     private volatile ChunkStatus status = ChunkStatus.EMPTY;
     private final Map<BlockPos, BlockEntity> blockEntities = Maps.newHashMap();
     private final Map<BlockPos, CompoundTag> blockEntityNbts = Maps.newHashMap();
-    private final LevelChunkSection[] sections = new LevelChunkSection[16];
+    private final LevelChunkSection[] sections;
     private final List<CompoundTag> entities = Lists.newArrayList();
     private final List<BlockPos> lights = Lists.newArrayList();
-    private final ShortList[] postProcessing = new ShortList[16];
+    private final ShortList[] postProcessing;
     private final Map<StructureFeature<?>, StructureStart<?>> structureStarts = Maps.newHashMap();
     private final Map<StructureFeature<?>, LongSet> structuresRefences = Maps.newHashMap();
     private final UpgradeData upgradeData;
     private final ProtoTickList<Block> blockTicks;
     private final ProtoTickList<Fluid> liquidTicks;
+    private final LevelHeightAccessor levelHeightAccessor;
     private long inhabitedTime;
     private final Map<GenerationStep.Carving, BitSet> carvingMasks = new Object2ObjectArrayMap<>();
     private volatile boolean isLightCorrect;
 
-    public ProtoChunk(ChunkPos chunkPos, UpgradeData upgradeData) {
+    public ProtoChunk(ChunkPos pos, UpgradeData data, LevelHeightAccessor levelHeightAccessor) {
         this(
-            chunkPos,
-            upgradeData,
+            pos,
+            data,
             null,
-            new ProtoTickList<>(block -> block == null || block.defaultBlockState().isAir(), chunkPos),
-            new ProtoTickList<>(fluid -> fluid == null || fluid == Fluids.EMPTY, chunkPos)
+            new ProtoTickList<>(block -> block == null || block.defaultBlockState().isAir(), pos, levelHeightAccessor),
+            new ProtoTickList<>(fluid -> fluid == null || fluid == Fluids.EMPTY, pos, levelHeightAccessor),
+            levelHeightAccessor
         );
     }
 
     public ProtoChunk(
-        ChunkPos chunkPos,
-        UpgradeData upgradeData,
-        @Nullable LevelChunkSection[] levelChunkSections,
-        ProtoTickList<Block> protoTickList,
-        ProtoTickList<Fluid> protoTickList2
+        ChunkPos pos,
+        UpgradeData data,
+        @Nullable LevelChunkSection[] sections,
+        ProtoTickList<Block> blockTicks,
+        ProtoTickList<Fluid> liquidTicks,
+        LevelHeightAccessor levelHeightAccessor
     ) {
-        this.chunkPos = chunkPos;
-        this.upgradeData = upgradeData;
-        this.blockTicks = protoTickList;
-        this.liquidTicks = protoTickList2;
-        if (levelChunkSections != null) {
-            if (this.sections.length == levelChunkSections.length) {
-                System.arraycopy(levelChunkSections, 0, this.sections, 0, this.sections.length);
+        this.chunkPos = pos;
+        this.upgradeData = data;
+        this.blockTicks = blockTicks;
+        this.liquidTicks = liquidTicks;
+        this.levelHeightAccessor = levelHeightAccessor;
+        this.sections = new LevelChunkSection[levelHeightAccessor.getSectionsCount()];
+        if (sections != null) {
+            if (this.sections.length == sections.length) {
+                System.arraycopy(sections, 0, this.sections, 0, this.sections.length);
             } else {
-                LOGGER.warn("Could not set level chunk sections, array length is {} instead of {}", levelChunkSections.length, this.sections.length);
+                LOGGER.warn("Could not set level chunk sections, array length is {} instead of {}", sections.length, this.sections.length);
             }
         }
+
+        this.postProcessing = new ShortList[levelHeightAccessor.getSectionsCount()];
     }
 
     @Override
     public BlockState getBlockState(BlockPos pos) {
         int i = pos.getY();
-        if (Level.isOutsideBuildHeight(i)) {
+        if (this.isOutsideBuildHeight(i)) {
             return Blocks.VOID_AIR.defaultBlockState();
         }
 
-        LevelChunkSection levelChunkSection = this.getSections()[i >> 4];
+        LevelChunkSection levelChunkSection = this.getSections()[this.getSectionIndex(i)];
         return LevelChunkSection.isEmpty(levelChunkSection)
             ? Blocks.AIR.defaultBlockState()
             : levelChunkSection.getBlockState(pos.getX() & 15, i & 15, pos.getZ() & 15);
@@ -108,11 +116,11 @@ public class ProtoChunk implements ChunkAccess {
     @Override
     public FluidState getFluidState(BlockPos pos) {
         int i = pos.getY();
-        if (Level.isOutsideBuildHeight(i)) {
+        if (this.isOutsideBuildHeight(i)) {
             return Fluids.EMPTY.defaultFluidState();
         }
 
-        LevelChunkSection levelChunkSection = this.getSections()[i >> 4];
+        LevelChunkSection levelChunkSection = this.getSections()[this.getSectionIndex(i)];
         return LevelChunkSection.isEmpty(levelChunkSection)
             ? Fluids.EMPTY.defaultFluidState()
             : levelChunkSection.getFluidState(pos.getX() & 15, i & 15, pos.getZ() & 15);
@@ -124,17 +132,17 @@ public class ProtoChunk implements ChunkAccess {
     }
 
     public ShortList[] getPackedLights() {
-        ShortList[] shortLists = new ShortList[16];
+        ShortList[] shortLists = new ShortList[this.getSectionsCount()];
 
         for (BlockPos blockPos : this.lights) {
-            ChunkAccess.getOrCreateOffsetList(shortLists, blockPos.getY() >> 4).add(packOffsetCoordinates(blockPos));
+            ChunkAccess.getOrCreateOffsetList(shortLists, this.getSectionIndex(blockPos.getY())).add(packOffsetCoordinates(blockPos));
         }
 
         return shortLists;
     }
 
     public void addLight(short packedPosition, int lightValue) {
-        this.addLight(unpackOffsetCoordinates(packedPosition, lightValue, this.chunkPos));
+        this.addLight(unpackOffsetCoordinates(packedPosition, this.getSectionYFromSectionIndex(lightValue), this.chunkPos));
     }
 
     public void addLight(BlockPos lightPos) {
@@ -147,8 +155,9 @@ public class ProtoChunk implements ChunkAccess {
         int i = pos.getX();
         int j = pos.getY();
         int k = pos.getZ();
-        if (j >= 0 && j < 256) {
-            if (this.sections[j >> 4] == LevelChunk.EMPTY_SECTION && state.is(Blocks.AIR)) {
+        if (j >= this.getMinBuildHeight() && j < this.getMaxBuildHeight()) {
+            int l = this.getSectionIndex(j);
+            if (this.sections[l] == LevelChunk.EMPTY_SECTION && state.is(Blocks.AIR)) {
                 return state;
             }
 
@@ -156,7 +165,7 @@ public class ProtoChunk implements ChunkAccess {
                 this.lights.add(new BlockPos((i & 15) + this.getPos().getMinBlockX(), j, (k & 15) + this.getPos().getMinBlockZ()));
             }
 
-            LevelChunkSection levelChunkSection = this.getOrCreateSection(j >> 4);
+            LevelChunkSection levelChunkSection = this.getOrCreateSection(l);
             BlockState blockState = levelChunkSection.setBlockState(i & 15, j & 15, k & 15, state);
             if (this.status.isOrAfter(ChunkStatus.FEATURES)
                 && state != blockState
@@ -166,8 +175,7 @@ public class ProtoChunk implements ChunkAccess {
                         || state.useShapeForLightOcclusion()
                         || blockState.useShapeForLightOcclusion()
                 )) {
-                LevelLightEngine levelLightEngine = this.getLightEngine();
-                levelLightEngine.checkBlock(pos);
+                this.lightEngine.checkBlock(pos);
             }
 
             EnumSet<Heightmap.Types> enumSet = this.getStatus().heightmapsAfter();
@@ -198,18 +206,9 @@ public class ProtoChunk implements ChunkAccess {
         }
     }
 
-    public LevelChunkSection getOrCreateSection(int i) {
-        if (this.sections[i] == LevelChunk.EMPTY_SECTION) {
-            this.sections[i] = new LevelChunkSection(i << 4);
-        }
-
-        return this.sections[i];
-    }
-
     @Override
-    public void setBlockEntity(BlockPos blockPos, BlockEntity blockEntity) {
-        blockEntity.setPosition(blockPos);
-        this.blockEntities.put(blockPos, blockEntity);
+    public void setBlockEntity(BlockEntity blockEntity) {
+        this.blockEntities.put(blockEntity.getBlockPos(), blockEntity);
     }
 
     @Override
@@ -284,19 +283,9 @@ public class ProtoChunk implements ChunkAccess {
         return this.sections;
     }
 
-    @Nullable
-    public LevelLightEngine getLightEngine() {
-        return this.lightEngine;
-    }
-
     @Override
     public Collection<Entry<Heightmap.Types, Heightmap>> getHeightmaps() {
         return Collections.unmodifiableSet(this.heightmaps.entrySet());
-    }
-
-    @Override
-    public void setHeightmap(Heightmap.Types type, long[] data) {
-        this.getOrCreateHeightmapUnprimed(type).setRawData(data);
     }
 
     @Override
@@ -315,16 +304,30 @@ public class ProtoChunk implements ChunkAccess {
         return heightmap.getFirstAvailable(x & 15, z & 15) - 1;
     }
 
+    @Override
+    public BlockPos getHeighestPosition(Heightmap.Types types) {
+        int i = this.getMinBuildHeight();
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+
+        for (int j = this.chunkPos.getMinBlockX(); j <= this.chunkPos.getMaxBlockX(); j++) {
+            for (int k = this.chunkPos.getMinBlockZ(); k <= this.chunkPos.getMaxBlockZ(); k++) {
+                int l = this.getHeight(types, j & 15, k & 15);
+                if (l > i) {
+                    i = l;
+                    mutableBlockPos.set(j, i, k);
+                }
+            }
+        }
+
+        return mutableBlockPos.immutable();
+    }
+
     /**
      * Gets a {@link ChunkPos} representing the x and z coordinates of this chunk.
      */
     @Override
     public ChunkPos getPos() {
         return this.chunkPos;
-    }
-
-    @Override
-    public void setLastSaveTime(long l) {
     }
 
     @Nullable
@@ -385,16 +388,16 @@ public class ProtoChunk implements ChunkAccess {
     }
 
     public static BlockPos unpackOffsetCoordinates(short packedPos, int yOffset, ChunkPos chunkPos) {
-        int i = (packedPos & 15) + (chunkPos.x << 4);
-        int j = (packedPos >>> 4 & 15) + (yOffset << 4);
-        int k = (packedPos >>> 8 & 15) + (chunkPos.z << 4);
+        int i = SectionPos.sectionToBlockCoord(chunkPos.x, packedPos & 15);
+        int j = SectionPos.sectionToBlockCoord(yOffset, packedPos >>> 4 & 15);
+        int k = SectionPos.sectionToBlockCoord(chunkPos.z, packedPos >>> 8 & 15);
         return new BlockPos(i, j, k);
     }
 
     @Override
     public void markPosForPostprocessing(BlockPos pos) {
-        if (!Level.isOutsideBuildHeight(pos)) {
-            ChunkAccess.getOrCreateOffsetList(this.postProcessing, pos.getY() >> 4).add(packOffsetCoordinates(pos));
+        if (!this.isOutsideBuildHeight(pos)) {
+            ChunkAccess.getOrCreateOffsetList(this.postProcessing, this.getSectionIndex(pos.getY())).add(packOffsetCoordinates(pos));
         }
     }
 
@@ -484,6 +487,16 @@ public class ProtoChunk implements ChunkAccess {
     public void setLightCorrect(boolean lightCorrect) {
         this.isLightCorrect = lightCorrect;
         this.setUnsaved(true);
+    }
+
+    @Override
+    public int getMinBuildHeight() {
+        return this.levelHeightAccessor.getMinBuildHeight();
+    }
+
+    @Override
+    public int getHeight() {
+        return this.levelHeightAccessor.getHeight();
     }
 }
 

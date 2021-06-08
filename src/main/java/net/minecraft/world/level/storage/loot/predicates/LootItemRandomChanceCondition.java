@@ -10,9 +10,9 @@ import net.minecraft.world.level.storage.loot.LootContext;
  * A LootItemCondition that succeeds with a given probability.
  */
 public class LootItemRandomChanceCondition implements LootItemCondition {
-    private final float probability;
+    final float probability;
 
-    private LootItemRandomChanceCondition(float probability) {
+    LootItemRandomChanceCondition(float probability) {
         this.probability = probability;
     }
 

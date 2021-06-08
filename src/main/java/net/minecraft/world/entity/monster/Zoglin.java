@@ -5,8 +5,6 @@ import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Dynamic;
 import java.util.Optional;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.DebugPackets;
@@ -16,10 +14,9 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.IntRange;
+import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobType;
@@ -51,15 +48,25 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class Zoglin extends Monster implements Enemy, HoglinBase {
     private static final EntityDataAccessor<Boolean> DATA_BABY_ID = SynchedEntityData.defineId(Zoglin.class, EntityDataSerializers.BOOLEAN);
+    private static final int MAX_HEALTH = 40;
+    private static final int ATTACK_KNOCKBACK = 1;
+    private static final float KNOCKBACK_RESISTANCE = 0.6F;
+    private static final int ATTACK_DAMAGE = 6;
+    private static final float BABY_ATTACK_DAMAGE = 0.5F;
+    private static final int ATTACK_INTERVAL = 40;
+    private static final int BABY_ATTACK_INTERVAL = 15;
+    private static final int ATTACK_DURATION = 200;
+    private static final float MOVEMENT_SPEED_WHEN_FIGHTING = 0.3F;
+    private static final float SPEED_MULTIPLIER_WHEN_IDLING = 0.4F;
     private int attackAnimationRemainingTicks;
     protected static final ImmutableList<? extends SensorType<? extends Sensor<? super Zoglin>>> SENSOR_TYPES = ImmutableList.of(
         SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS
     );
     protected static final ImmutableList<? extends MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(
-        MemoryModuleType.LIVING_ENTITIES,
-        MemoryModuleType.VISIBLE_LIVING_ENTITIES,
+        MemoryModuleType.NEAREST_LIVING_ENTITIES,
+        MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
         MemoryModuleType.NEAREST_VISIBLE_PLAYER,
-        MemoryModuleType.NEAREST_VISIBLE_TARGETABLE_PLAYER,
+        MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER,
         MemoryModuleType.LOOK_TARGET,
         MemoryModuleType.WALK_TARGET,
         MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
@@ -100,7 +107,7 @@ public class Zoglin extends Monster implements Enemy, HoglinBase {
             10,
             ImmutableList.of(
                 new StartAttacking<>(Zoglin::findNearestValidAttackTarget),
-                new RunSometimes(new SetEntityLookTarget(8.0F), IntRange.of(30, 60)),
+                new RunSometimes(new SetEntityLookTarget(8.0F), UniformInt.of(30, 60)),
                 new RunOne(
                     ImmutableList.of(
                         Pair.of(new RandomStroll(0.4F), 2), Pair.of(new SetWalkTargetFromLookTarget(0.4F, 3), 2), Pair.of(new DoNothing(30, 60), 1)
@@ -125,12 +132,17 @@ public class Zoglin extends Monster implements Enemy, HoglinBase {
     }
 
     private Optional<? extends LivingEntity> findNearestValidAttackTarget() {
-        return this.getBrain().getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES).orElse(ImmutableList.of()).stream().filter(Zoglin::isTargetable).findFirst();
+        return this.getBrain()
+            .getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
+            .orElse(ImmutableList.of())
+            .stream()
+            .filter(this::isTargetable)
+            .findFirst();
     }
 
-    private static boolean isTargetable(LivingEntity livingEntity) {
+    private boolean isTargetable(LivingEntity livingEntity) {
         EntityType<?> entityType = livingEntity.getType();
-        return entityType != EntityType.ZOGLIN && entityType != EntityType.CREEPER && EntitySelector.ATTACK_ALLOWED.test(livingEntity);
+        return entityType != EntityType.ZOGLIN && entityType != EntityType.CREEPER && Sensor.isEntityAttackable(this, livingEntity);
     }
 
     @Override
@@ -204,9 +216,7 @@ public class Zoglin extends Monster implements Enemy, HoglinBase {
 
         if (bl && source.getEntity() instanceof LivingEntity) {
             LivingEntity livingEntity = (LivingEntity)source.getEntity();
-            if (EntitySelector.ATTACK_ALLOWED.test(livingEntity) && !BehaviorUtils.isOtherTargetMuchFurtherAwayThanCurrentAttackTarget(this, livingEntity, 4.0)
-                )
-             {
+            if (this.canAttack(livingEntity) && !BehaviorUtils.isOtherTargetMuchFurtherAwayThanCurrentAttackTarget(this, livingEntity, 4.0)) {
                 this.setAttackTarget(livingEntity);
             }
 
@@ -216,9 +226,9 @@ public class Zoglin extends Monster implements Enemy, HoglinBase {
         }
     }
 
-    private void setAttackTarget(LivingEntity target) {
+    private void setAttackTarget(LivingEntity livingEntity) {
         this.brain.eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
-        this.brain.setMemoryWithExpiry(MemoryModuleType.ATTACK_TARGET, target, 200L);
+        this.brain.setMemoryWithExpiry(MemoryModuleType.ATTACK_TARGET, livingEntity, 200L);
     }
 
     @Override
@@ -265,7 +275,7 @@ public class Zoglin extends Monster implements Enemy, HoglinBase {
     }
 
     /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -277,9 +287,8 @@ public class Zoglin extends Monster implements Enemy, HoglinBase {
     }
 
     /**
-     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
+     * Handler for {@link World#setEntityState}
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 4) {
@@ -290,7 +299,6 @@ public class Zoglin extends Monster implements Enemy, HoglinBase {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getAttackAnimationRemainingTicks() {
         return this.attackAnimationRemainingTicks;

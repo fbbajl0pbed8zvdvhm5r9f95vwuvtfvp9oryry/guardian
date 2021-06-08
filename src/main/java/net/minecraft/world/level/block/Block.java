@@ -3,13 +3,15 @@ package net.minecraft.world.level.block;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
+import com.google.common.collect.ImmutableMap;
 import it.unimi.dsi.fastutil.objects.Object2ByteLinkedOpenHashMap;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -22,8 +24,10 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.Tag;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -42,10 +46,13 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
@@ -66,19 +73,34 @@ public class Block extends BlockBehaviour implements ItemLike {
                 return !Shapes.joinIsNotEmpty(Shapes.block(), voxelShape, BooleanOp.NOT_SAME);
             }
         });
+    public static final int UPDATE_NEIGHBORS = 1;
+    public static final int UPDATE_CLIENTS = 2;
+    public static final int UPDATE_INVISIBLE = 4;
+    public static final int UPDATE_IMMEDIATE = 8;
+    public static final int UPDATE_KNOWN_SHAPE = 16;
+    public static final int UPDATE_SUPPRESS_DROPS = 32;
+    public static final int UPDATE_MOVE_BY_PISTON = 64;
+    public static final int UPDATE_SUPPRESS_LIGHT = 128;
+    public static final int UPDATE_NONE = 4;
+    public static final int UPDATE_ALL = 3;
+    public static final int UPDATE_ALL_IMMEDIATE = 11;
+    public static final float INDESTRUCTIBLE = -1.0F;
+    public static final float INSTANT = 0.0F;
+    public static final int UPDATE_LIMIT = 512;
     protected final StateDefinition<Block, BlockState> stateDefinition;
     private BlockState defaultBlockState;
     @Nullable
     private String descriptionId;
     @Nullable
     private Item item;
+    private static final int CACHE_SIZE = 2048;
     private static final ThreadLocal<Object2ByteLinkedOpenHashMap<Block.BlockStatePairKey>> OCCLUSION_CACHE = ThreadLocal.withInitial(
         () -> {
             Object2ByteLinkedOpenHashMap<Block.BlockStatePairKey> object2ByteLinkedOpenHashMap = new Object2ByteLinkedOpenHashMap<Block.BlockStatePairKey>(
                 2048, 0.25F
             ) {
                 @Override
-                protected void rehash(int newN) {
+                protected void rehash(int i) {
                 }
             };
             object2ByteLinkedOpenHashMap.defaultReturnValue((byte)127);
@@ -107,6 +129,9 @@ public class Block extends BlockBehaviour implements ItemLike {
     public static BlockState pushEntitiesUp(BlockState oldState, BlockState newState, Level level, BlockPos pos) {
         VoxelShape voxelShape = Shapes.joinUnoptimized(oldState.getCollisionShape(level, pos), newState.getCollisionShape(level, pos), BooleanOp.ONLY_SECOND)
             .move(pos.getX(), pos.getY(), pos.getZ());
+        if (voxelShape.isEmpty()) {
+            return newState;
+        }
 
         for (Entity entity : level.getEntities(null, voxelShape.bounds())) {
             double d = Shapes.collide(Direction.Axis.Y, entity.getBoundingBox().move(0.0, 1.0, 0.0), Stream.of(voxelShape), -1.0);
@@ -118,14 +143,6 @@ public class Block extends BlockBehaviour implements ItemLike {
 
     public static VoxelShape box(double x1, double y1, double z1, double x2, double y2, double z2) {
         return Shapes.box(x1 / 16.0, y1 / 16.0, z1 / 16.0, x2 / 16.0, y2 / 16.0, z2 / 16.0);
-    }
-
-    public boolean is(Tag<Block> tag) {
-        return tag.contains(this);
-    }
-
-    public boolean is(Block block) {
-        return this == block;
     }
 
     /**
@@ -144,7 +161,7 @@ public class Block extends BlockBehaviour implements ItemLike {
     }
 
     /**
-     * Replaces oldState with newState, possibly playing effects and creating drops. Flags are as in {@link net.minecraft.world.level.Level#setBlock}
+     * Replaces oldState with newState, possibly playing effects and creating drops. Flags are as in {@link World#setBlockState}
      */
     public static void updateOrDestroy(BlockState oldState, BlockState newState, LevelAccessor level, BlockPos pos, int flags) {
         updateOrDestroy(oldState, newState, level, pos, flags, 512);
@@ -168,28 +185,32 @@ public class Block extends BlockBehaviour implements ItemLike {
         this.createBlockStateDefinition(builder);
         this.stateDefinition = builder.create(Block::defaultBlockState, BlockState::new);
         this.registerDefaultState(this.stateDefinition.any());
+        if (SharedConstants.IS_RUNNING_IN_IDE) {
+            String string = this.getClass().getSimpleName();
+            if (!string.endsWith("Block")) {
+                LOGGER.error("Block classes should end with Block and {} doesn't.", string);
+            }
+        }
     }
 
-    public static boolean isExceptionForConnection(Block block) {
-        return block instanceof LeavesBlock
-            || block == Blocks.BARRIER
-            || block == Blocks.CARVED_PUMPKIN
-            || block == Blocks.JACK_O_LANTERN
-            || block == Blocks.MELON
-            || block == Blocks.PUMPKIN
-            || block.is(BlockTags.SHULKER_BOXES);
+    public static boolean isExceptionForConnection(BlockState blockState) {
+        return blockState.getBlock() instanceof LeavesBlock
+            || blockState.is(Blocks.BARRIER)
+            || blockState.is(Blocks.CARVED_PUMPKIN)
+            || blockState.is(Blocks.JACK_O_LANTERN)
+            || blockState.is(Blocks.MELON)
+            || blockState.is(Blocks.PUMPKIN)
+            || blockState.is(BlockTags.SHULKER_BOXES);
     }
 
     /**
-     * @return whether this block needs random ticking.
+     * Returns whether or not this block is of a type that needs random ticking. Called for ref-counting purposes by ExtendedBlockStorage in order to broadly cull a chunk from the random chunk update list for efficiency's sake.
      */
     public boolean isRandomlyTicking(BlockState state) {
         return this.isRandomlyTicking;
     }
 
-    @Environment(EnvType.CLIENT)
-    public static boolean shouldRenderFace(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        BlockPos blockPos2 = blockPos.relative(direction);
+    public static boolean shouldRenderFace(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction, BlockPos blockPos2) {
         BlockState blockState2 = blockGetter.getBlockState(blockPos2);
         if (blockState.skipRendering(blockState2, direction)) {
             return false;
@@ -204,6 +225,10 @@ public class Block extends BlockBehaviour implements ItemLike {
             }
 
             VoxelShape voxelShape = blockState.getFaceOcclusionShape(blockGetter, blockPos, direction);
+            if (voxelShape.isEmpty()) {
+                return true;
+            }
+
             VoxelShape voxelShape2 = blockState2.getFaceOcclusionShape(blockGetter, blockPos2, direction.getOpposite());
             boolean bl = Shapes.joinIsNotEmpty(voxelShape, voxelShape2, BooleanOp.ONLY_FIRST);
             if (object2ByteLinkedOpenHashMap.size() == 2048) {
@@ -218,14 +243,14 @@ public class Block extends BlockBehaviour implements ItemLike {
     }
 
     /**
-     * @return whether the given position has a rigid top face
+     * Returns true if the block in given position has a solid top face
      */
     public static boolean canSupportRigidBlock(BlockGetter level, BlockPos pos) {
         return level.getBlockState(pos).isFaceSturdy(level, pos, Direction.UP, SupportType.RIGID);
     }
 
     /**
-     * @return whether the given position has a solid center in the given direction
+     * Returns true if the block can stay on position if attached to given side
      */
     public static boolean canSupportCenter(LevelReader level, BlockPos pos, Direction direction) {
         BlockState blockState = level.getBlockState(pos);
@@ -234,33 +259,32 @@ public class Block extends BlockBehaviour implements ItemLike {
             : blockState.isFaceSturdy(level, pos, direction, SupportType.CENTER);
     }
 
-    public static boolean isFaceFull(VoxelShape shape, Direction face) {
-        VoxelShape voxelShape = shape.getFaceShape(face);
+    public static boolean isFaceFull(VoxelShape shape, Direction side) {
+        VoxelShape voxelShape = shape.getFaceShape(side);
         return isShapeFullBlock(voxelShape);
     }
 
     /**
-     * @return whether the provided {@link net.minecraft.world.phys.shapes.VoxelShape} is a full block (1x1x1)
+     * Gets whether the provided {@link VoxelShape} is opaque
      */
     public static boolean isShapeFullBlock(VoxelShape shape) {
         return SHAPE_FULL_BLOCK_CACHE.getUnchecked(shape);
     }
 
-    public boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
-        return !isShapeFullBlock(state.getShape(level, pos)) && state.getFluidState().isEmpty();
+    public boolean propagatesSkylightDown(BlockState state, BlockGetter reader, BlockPos pos) {
+        return !isShapeFullBlock(state.getShape(reader, pos)) && state.getFluidState().isEmpty();
     }
 
     /**
-     * Called after this block has been removed by a player.
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
+     */
+    public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
+    }
+
+    /**
+     * Called after a player destroys this Block - the posiiton pos may no longer hold the state indicated.
      */
     public void destroy(LevelAccessor level, BlockPos pos, BlockState state) {
-    }
-
-    /**
-     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
-     */
-    @Environment(EnvType.CLIENT)
-    public void animateTick(BlockState state, Level level, BlockPos pos, Random random) {
     }
 
     public static List<ItemStack> getDrops(BlockState state, ServerLevel level, BlockPos pos, @Nullable BlockEntity blockEntity) {
@@ -273,68 +297,90 @@ public class Block extends BlockBehaviour implements ItemLike {
     }
 
     public static List<ItemStack> getDrops(
-        BlockState state, ServerLevel level, BlockPos pos, @Nullable BlockEntity blockEntity, @Nullable Entity entity, ItemStack tool
+        BlockState state, ServerLevel level, BlockPos pos, @Nullable BlockEntity blockEntity, @Nullable Entity entity, ItemStack stack
     ) {
         LootContext.Builder builder = new LootContext.Builder(level)
             .withRandom(level.random)
             .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
-            .withParameter(LootContextParams.TOOL, tool)
+            .withParameter(LootContextParams.TOOL, stack)
             .withOptionalParameter(LootContextParams.THIS_ENTITY, entity)
             .withOptionalParameter(LootContextParams.BLOCK_ENTITY, blockEntity);
         return state.getDrops(builder);
     }
 
+    public static void dropResources(BlockState blockState, LootContext.Builder builder) {
+        ServerLevel serverLevel = builder.getLevel();
+        BlockPos blockPos = new BlockPos(builder.getParameter(LootContextParams.ORIGIN));
+        blockState.getDrops(builder).forEach(itemStack -> popResource(serverLevel, blockPos, itemStack));
+        blockState.spawnAfterBreak(serverLevel, blockPos, ItemStack.EMPTY);
+    }
+
     public static void dropResources(BlockState state, Level level, BlockPos pos) {
         if (level instanceof ServerLevel) {
-            getDrops(state, (ServerLevel)level, pos, null).forEach(stack -> popResource(level, pos, stack));
+            getDrops(state, (ServerLevel)level, pos, null).forEach(itemStack -> popResource(level, pos, itemStack));
             state.spawnAfterBreak((ServerLevel)level, pos, ItemStack.EMPTY);
         }
     }
 
     public static void dropResources(BlockState state, LevelAccessor level, BlockPos pos, @Nullable BlockEntity blockEntity) {
         if (level instanceof ServerLevel) {
-            getDrops(state, (ServerLevel)level, pos, blockEntity).forEach(stack -> popResource((ServerLevel)level, pos, stack));
+            getDrops(state, (ServerLevel)level, pos, blockEntity).forEach(itemStack -> popResource((ServerLevel)level, pos, itemStack));
             state.spawnAfterBreak((ServerLevel)level, pos, ItemStack.EMPTY);
         }
     }
 
-    public static void dropResources(BlockState state, Level level, BlockPos pos, @Nullable BlockEntity blockEntity, Entity entity, ItemStack tool) {
+    public static void dropResources(BlockState state, Level level, BlockPos pos, @Nullable BlockEntity blockEntity, Entity entity, ItemStack stack) {
         if (level instanceof ServerLevel) {
-            getDrops(state, (ServerLevel)level, pos, blockEntity, entity, tool).forEach(stack -> popResource(level, pos, stack));
-            state.spawnAfterBreak((ServerLevel)level, pos, tool);
+            getDrops(state, (ServerLevel)level, pos, blockEntity, entity, stack).forEach(itemStack -> popResource(level, pos, itemStack));
+            state.spawnAfterBreak((ServerLevel)level, pos, stack);
         }
     }
 
     /**
-     * Spawns the given stack into the Level at the given position, respecting the doTileDrops gamerule
+     * Spawns the given stack into the World at the given position, respecting the doTileDrops gamerule
      */
     public static void popResource(Level level, BlockPos pos, ItemStack stack) {
-        if (!level.isClientSide && !stack.isEmpty() && level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS)) {
-            float f = 0.5F;
-            double d = level.random.nextFloat() * 0.5F + 0.25;
-            double e = level.random.nextFloat() * 0.5F + 0.25;
-            double g = level.random.nextFloat() * 0.5F + 0.25;
-            ItemEntity itemEntity = new ItemEntity(level, pos.getX() + d, pos.getY() + e, pos.getZ() + g, stack);
+        float f = EntityType.ITEM.getHeight() / 2.0F;
+        double d = pos.getX() + 0.5F + Mth.nextDouble(level.random, -0.25, 0.25);
+        double e = pos.getY() + 0.5F + Mth.nextDouble(level.random, -0.25, 0.25) - f;
+        double g = pos.getZ() + 0.5F + Mth.nextDouble(level.random, -0.25, 0.25);
+        popResource(level, () -> new ItemEntity(level, d, e, g, stack), stack);
+    }
+
+    public static void popResourceFromFace(Level level, BlockPos blockPos, Direction direction, ItemStack itemStack) {
+        int i = direction.getStepX();
+        int j = direction.getStepY();
+        int k = direction.getStepZ();
+        float f = EntityType.ITEM.getWidth() / 2.0F;
+        float g = EntityType.ITEM.getHeight() / 2.0F;
+        double d = blockPos.getX() + 0.5F + (i == 0 ? Mth.nextDouble(level.random, -0.25, 0.25) : i * (0.5F + f));
+        double e = blockPos.getY() + 0.5F + (j == 0 ? Mth.nextDouble(level.random, -0.25, 0.25) : j * (0.5F + g)) - g;
+        double h = blockPos.getZ() + 0.5F + (k == 0 ? Mth.nextDouble(level.random, -0.25, 0.25) : k * (0.5F + f));
+        double l = i == 0 ? Mth.nextDouble(level.random, -0.1, 0.1) : i * 0.1;
+        double m = j == 0 ? Mth.nextDouble(level.random, 0.0, 0.1) : j * 0.1 + 0.1;
+        double n = k == 0 ? Mth.nextDouble(level.random, -0.1, 0.1) : k * 0.1;
+        popResource(level, () -> new ItemEntity(level, d, e, h, itemStack, l, m, n), itemStack);
+    }
+
+    private static void popResource(Level level, Supplier<ItemEntity> supplier, ItemStack itemStack) {
+        if (!level.isClientSide && !itemStack.isEmpty() && level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS)) {
+            ItemEntity itemEntity = supplier.get();
             itemEntity.setDefaultPickUpDelay();
             level.addFreshEntity(itemEntity);
         }
     }
 
     /**
-     * Spawns the given amount of experience into the Level as experience orb entities.
+     * Spawns the given amount of experience into the World as XP orb entities
      */
     protected void popExperience(ServerLevel level, BlockPos pos, int amount) {
         if (level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS)) {
-            while (amount > 0) {
-                int i = ExperienceOrb.getExperienceValue(amount);
-                amount -= i;
-                level.addFreshEntity(new ExperienceOrb(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, i));
-            }
+            ExperienceOrb.award(level, Vec3.atCenterOf(pos), amount);
         }
     }
 
     /**
-     * @return how much this block resists an explosion
+     * Returns how much this block can resist explosions from the passed in entity.
      */
     public float getExplosionResistance() {
         return this.explosionResistance;
@@ -346,7 +392,7 @@ public class Block extends BlockBehaviour implements ItemLike {
     public void wasExploded(Level level, BlockPos pos, Explosion explosion) {
     }
 
-    public void stepOn(Level level, BlockPos blockPos, Entity entity) {
+    public void stepOn(Level level, BlockPos blockPos, BlockState blockState, Entity entity) {
     }
 
     @Nullable
@@ -355,34 +401,33 @@ public class Block extends BlockBehaviour implements ItemLike {
     }
 
     /**
-     * Called after a player has successfully harvested this block. This method will only be called if the player has used the correct tool and drops should be spawned.
+     * Spawns the block's drops in the world. By the time this is called the Block has possibly been set to air via Block.removedByPlayer
      */
-    public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity, ItemStack tool) {
+    public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity te, ItemStack stack) {
         player.awardStat(Stats.BLOCK_MINED.get(this));
         player.causeFoodExhaustion(0.005F);
-        dropResources(state, level, pos, blockEntity, player, tool);
+        dropResources(state, level, pos, te, player, stack);
     }
 
     /**
-     * Called by BlockItem after this block has been placed.
+     * Called by ItemBlocks after a block is set in the world, to allow post-place logic
      */
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
     }
 
     /**
-     * @return true if an entity can be spawned inside this block
+     * Return true if an entity can be spawned inside the block (used to get the player's bed spawn location)
      */
     public boolean isPossibleToRespawnInThis() {
         return !this.material.isSolid() && !this.material.isLiquid();
     }
 
-    @Environment(EnvType.CLIENT)
     public MutableComponent getName() {
         return new TranslatableComponent(this.getDescriptionId());
     }
 
     /**
-     * @return the description ID of this block, for use with language files.
+     * Returns the unlocalized name of the block with "tile." appended to the front.
      */
     public String getDescriptionId() {
         if (this.descriptionId == null) {
@@ -392,28 +437,26 @@ public class Block extends BlockBehaviour implements ItemLike {
         return this.descriptionId;
     }
 
-    public void fallOn(Level level, BlockPos blockPos, Entity entity, float f) {
-        entity.causeFallDamage(f, 1.0F);
+    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, float f) {
+        entity.causeFallDamage(f, 1.0F, DamageSource.FALL);
     }
 
     /**
-     * Called when an Entity lands on this Block.
-     * This method is responsible for doing any modification on the motion of the entity that should result from the landing.
+     * Called when an Entity lands on this Block. This method *must* update motionY because the entity will not do that on its own
      */
     public void updateEntityAfterFallOn(BlockGetter level, Entity entity) {
         entity.setDeltaMovement(entity.getDeltaMovement().multiply(1.0, 0.0, 1.0));
     }
 
-    /**
-     * Fill the given creative tab with the ItemStacks for this block.
-     */
-    public void fillItemCategory(CreativeModeTab tab, NonNullList<ItemStack> items) {
-        items.add(new ItemStack(this));
-    }
-
-    @Environment(EnvType.CLIENT)
     public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
         return new ItemStack(this);
+    }
+
+    /**
+     * returns a list of blocks with the same ID, but different meta (eg: wood returns 4 blocks)
+     */
+    public void fillItemCategory(CreativeModeTab group, NonNullList<ItemStack> items) {
+        items.add(new ItemStack(this));
     }
 
     public float getFriction() {
@@ -428,22 +471,27 @@ public class Block extends BlockBehaviour implements ItemLike {
         return this.jumpFactor;
     }
 
+    protected void spawnDestroyParticles(Level level, Player player, BlockPos blockPos, BlockState blockState) {
+        level.levelEvent(player, 2001, blockPos, getId(blockState));
+    }
+
     /**
-     * Called before this block is destroyed by a player (regardless of whether the correct tool is used or not).
-     * This method is called before the block has been removed.
+     * Called before the Block is set to air in the world. Called regardless of if the player's tool can actually collect this block
      */
     public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        level.levelEvent(player, 2001, pos, getId(state));
-        if (this.is(BlockTags.GUARDED_BY_PIGLINS)) {
+        this.spawnDestroyParticles(level, player, pos, state);
+        if (state.is(BlockTags.GUARDED_BY_PIGLINS)) {
             PiglinAi.angerNearbyPiglins(player, false);
         }
+
+        level.gameEvent(player, GameEvent.BLOCK_DESTROY, pos);
     }
 
-    public void handleRain(Level level, BlockPos blockPos) {
+    public void handlePrecipitation(BlockState blockState, Level level, BlockPos blockPos, Biome.Precipitation precipitation) {
     }
 
     /**
-     * @return whether this block should drop its drops when destroyed by the given explosion
+     * Return whether this block can drop from an explosion.
      */
     public boolean dropFromExplosion(Explosion explosion) {
         return true;
@@ -465,6 +513,22 @@ public class Block extends BlockBehaviour implements ItemLike {
      */
     public final BlockState defaultBlockState() {
         return this.defaultBlockState;
+    }
+
+    public final BlockState withPropertiesOf(BlockState blockState) {
+        BlockState blockState2 = this.defaultBlockState();
+
+        for (Property<?> property : blockState.getBlock().getStateDefinition().getProperties()) {
+            if (blockState2.hasProperty(property)) {
+                blockState2 = copyProperty(blockState, blockState2, property);
+            }
+        }
+
+        return blockState2;
+    }
+
+    private static <T extends Comparable<T>> BlockState copyProperty(BlockState blockState, BlockState blockState2, Property<T> property) {
+        return blockState2.setValue(property, blockState.getValue(property));
     }
 
     public SoundType getSoundType(BlockState state) {
@@ -489,7 +553,6 @@ public class Block extends BlockBehaviour implements ItemLike {
         return "Block{" + Registry.BLOCK.getKey(this) + "}";
     }
 
-    @Environment(EnvType.CLIENT)
     public void appendHoverText(ItemStack stack, @Nullable BlockGetter level, List<Component> tooltip, TooltipFlag flag) {
     }
 
@@ -498,29 +561,30 @@ public class Block extends BlockBehaviour implements ItemLike {
         return this;
     }
 
+    protected ImmutableMap<BlockState, VoxelShape> getShapeForEachState(Function<BlockState, VoxelShape> function) {
+        return this.stateDefinition.getPossibleStates().stream().collect(ImmutableMap.toImmutableMap(Function.identity(), function));
+    }
+
     public static final class BlockStatePairKey {
         private final BlockState first;
         private final BlockState second;
         private final Direction direction;
 
-        public BlockStatePairKey(BlockState first, BlockState second, Direction direction) {
-            this.first = first;
-            this.second = second;
+        public BlockStatePairKey(BlockState blockState, BlockState blockState2, Direction direction) {
+            this.first = blockState;
+            this.second = blockState2;
             this.direction = direction;
         }
 
         @Override
-        public boolean equals(Object other) {
-            if (this == other) {
+        public boolean equals(Object object) {
+            if (this == object) {
                 return true;
+            } else {
+                return !(object instanceof Block.BlockStatePairKey blockStatePairKey)
+                    ? false
+                    : this.first == blockStatePairKey.first && this.second == blockStatePairKey.second && this.direction == blockStatePairKey.direction;
             }
-
-            if (!(other instanceof Block.BlockStatePairKey)) {
-                return false;
-            }
-
-            Block.BlockStatePairKey blockStatePairKey = (Block.BlockStatePairKey)other;
-            return this.first == blockStatePairKey.first && this.second == blockStatePairKey.second && this.direction == blockStatePairKey.direction;
         }
 
         @Override

@@ -1,7 +1,5 @@
 package net.minecraft.world.item.crafting;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
@@ -14,17 +12,16 @@ public interface Recipe<C extends Container> {
     /**
      * Used to check if a recipe matches current crafting inventory
      */
-    boolean matches(C container, Level level);
+    boolean matches(C inv, Level level);
 
     /**
      * Returns an Item that is the result of this recipe
      */
-    ItemStack assemble(C container);
+    ItemStack assemble(C inv);
 
     /**
      * Used to determine if this recipe can fit in a grid of the given width/height
      */
-    @Environment(EnvType.CLIENT)
     boolean canCraftInDimensions(int width, int height);
 
     /**
@@ -32,11 +29,11 @@ public interface Recipe<C extends Container> {
      */
     ItemStack getResultItem();
 
-    default NonNullList<ItemStack> getRemainingItems(C container) {
-        NonNullList<ItemStack> nonNullList = NonNullList.withSize(container.getContainerSize(), ItemStack.EMPTY);
+    default NonNullList<ItemStack> getRemainingItems(C inv) {
+        NonNullList<ItemStack> nonNullList = NonNullList.withSize(inv.getContainerSize(), ItemStack.EMPTY);
 
         for (int i = 0; i < nonNullList.size(); i++) {
-            Item item = container.getItem(i).getItem();
+            Item item = inv.getItem(i).getItem();
             if (item.hasCraftingRemainingItem()) {
                 nonNullList.set(i, new ItemStack(item.getCraftingRemainingItem()));
             }
@@ -59,12 +56,10 @@ public interface Recipe<C extends Container> {
     /**
      * Recipes with equal group are combined into one button in the recipe book
      */
-    @Environment(EnvType.CLIENT)
     default String getGroup() {
         return "";
     }
 
-    @Environment(EnvType.CLIENT)
     default ItemStack getToastSymbol() {
         return new ItemStack(Blocks.CRAFTING_TABLE);
     }
@@ -74,5 +69,10 @@ public interface Recipe<C extends Container> {
     RecipeSerializer<?> getSerializer();
 
     RecipeType<?> getType();
+
+    default boolean isIncomplete() {
+        NonNullList<Ingredient> nonNullList = this.getIngredients();
+        return nonNullList.isEmpty() || nonNullList.stream().anyMatch(ingredient -> ingredient.getItems().length == 0);
+    }
 }
 

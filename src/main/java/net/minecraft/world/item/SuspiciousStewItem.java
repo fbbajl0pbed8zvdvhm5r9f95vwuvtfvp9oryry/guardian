@@ -9,12 +9,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 public class SuspiciousStewItem extends Item {
+    public static final String EFFECTS_TAG = "Effects";
+    public static final String EFFECT_ID_TAG = "EffectId";
+    public static final String EFFECT_DURATION_TAG = "EffectDuration";
+
     public SuspiciousStewItem(Item.Properties properties) {
         super(properties);
     }
 
-    public static void saveMobEffect(ItemStack bowlStack, MobEffect effect, int effectDuration) {
-        CompoundTag compoundTag = bowlStack.getOrCreateTag();
+    public static void saveMobEffect(ItemStack itemStack, MobEffect effect, int effectDuration) {
+        CompoundTag compoundTag = itemStack.getOrCreateTag();
         ListTag listTag = compoundTag.getList("Effects", 9);
         CompoundTag compoundTag2 = new CompoundTag();
         compoundTag2.putByte("EffectId", (byte)MobEffect.getId(effect));
@@ -47,7 +51,7 @@ public class SuspiciousStewItem extends Item {
             }
         }
 
-        return entityLiving instanceof Player && ((Player)entityLiving).abilities.instabuild ? itemStack : new ItemStack(Items.BOWL);
+        return entityLiving instanceof Player && ((Player)entityLiving).getAbilities().instabuild ? itemStack : new ItemStack(Items.BOWL);
     }
 }
 

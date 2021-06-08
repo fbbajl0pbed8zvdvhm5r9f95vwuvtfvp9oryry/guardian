@@ -16,8 +16,12 @@ public enum RailShape implements StringRepresentable {
 
     private final String name;
 
-    RailShape(String name) {
-        this.name = name;
+    RailShape(String string) {
+        this.name = string;
+    }
+
+    public String getName() {
+        return this.name;
     }
 
     @Override

@@ -1,7 +1,12 @@
 package net.minecraft.client.multiplayer;
 
+import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Pair;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.ClientRecipeBook;
@@ -10,9 +15,11 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.NonNullList;
 import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundPickItemPacket;
 import net.minecraft.network.protocol.game.ServerboundPlaceRecipePacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
@@ -30,16 +37,15 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.CommandBlock;
-import net.minecraft.world.level.block.JigsawBlock;
+import net.minecraft.world.level.block.GameMasterBlock;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.StructureBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -59,9 +65,11 @@ public class MultiPlayerGameMode {
     private float destroyTicks;
     private int destroyDelay;
     private boolean isDestroying;
-    private GameType localPlayerMode = GameType.SURVIVAL;
-    private GameType previousLocalPlayerMode = GameType.NOT_SET;
+    private GameType localPlayerMode = GameType.DEFAULT_MODE;
+    @Nullable
+    private GameType previousLocalPlayerMode;
     private final Object2ObjectLinkedOpenHashMap<Pair<BlockPos, ServerboundPlayerActionPacket.Action>, Vec3> unAckedActions = new Object2ObjectLinkedOpenHashMap<>();
+    private static final int MAX_ACTIONS_SIZE = 50;
     private int carriedIndex;
 
     public MultiPlayerGameMode(Minecraft minecraft, ClientPacketListener clientPacketListener) {
@@ -73,11 +81,13 @@ public class MultiPlayerGameMode {
      * Sets player capabilities depending on current gametype. params: player
      */
     public void adjustPlayer(Player player) {
-        this.localPlayerMode.updatePlayerAbilities(player.abilities);
+        this.localPlayerMode.updatePlayerAbilities(player.getAbilities());
     }
 
-    public void setPreviousLocalMode(GameType gameType) {
-        this.previousLocalPlayerMode = gameType;
+    public void setLocalMode(GameType gameType, @Nullable GameType gameType2) {
+        this.localPlayerMode = gameType;
+        this.previousLocalPlayerMode = gameType2;
+        this.localPlayerMode.updatePlayerAbilities(this.minecraft.player.getAbilities());
     }
 
     /**
@@ -89,7 +99,7 @@ public class MultiPlayerGameMode {
         }
 
         this.localPlayerMode = type;
-        this.localPlayerMode.updatePlayerAbilities(this.minecraft.player.abilities);
+        this.localPlayerMode.updatePlayerAbilities(this.minecraft.player.getAbilities());
     }
 
     public boolean canHurtPlayer() {
@@ -108,8 +118,7 @@ public class MultiPlayerGameMode {
         }
 
         Block block = blockState.getBlock();
-        if ((block instanceof CommandBlock || block instanceof StructureBlock || block instanceof JigsawBlock)
-            && !this.minecraft.player.canUseGameMasterBlocks()) {
+        if (block instanceof GameMasterBlock && !this.minecraft.player.canUseGameMasterBlocks()) {
             return false;
         }
 
@@ -261,7 +270,7 @@ public class MultiPlayerGameMode {
         ItemStack itemStack = this.minecraft.player.getMainHandItem();
         boolean bl = this.destroyingItem.isEmpty() && itemStack.isEmpty();
         if (!this.destroyingItem.isEmpty() && !itemStack.isEmpty()) {
-            bl = itemStack.getItem() == this.destroyingItem.getItem()
+            bl = itemStack.is(this.destroyingItem.getItem())
                 && ItemStack.tagMatches(itemStack, this.destroyingItem)
                 && (itemStack.isDamageableItem() || itemStack.getDamageValue() == this.destroyingItem.getDamageValue());
         }
@@ -273,7 +282,7 @@ public class MultiPlayerGameMode {
      * Syncs the current player item with the server
      */
     private void ensureHasSentCarriedItem() {
-        int i = this.minecraft.player.inventory.selected;
+        int i = this.minecraft.player.getInventory().selected;
         if (i != this.carriedIndex) {
             this.carriedIndex = i;
             this.connection.send(new ServerboundSetCarriedItemPacket(this.carriedIndex));
@@ -327,13 +336,14 @@ public class MultiPlayerGameMode {
         }
 
         this.ensureHasSentCarriedItem();
+        this.connection
+            .send(new ServerboundMovePlayerPacket.PosRot(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot(), player.isOnGround()));
         this.connection.send(new ServerboundUseItemPacket(hand));
         ItemStack itemStack = player.getItemInHand(hand);
         if (player.getCooldowns().isOnCooldown(itemStack.getItem())) {
             return InteractionResult.PASS;
         }
 
-        int i = itemStack.getCount();
         InteractionResultHolder<ItemStack> interactionResultHolder = itemStack.use(level, player, hand);
         ItemStack itemStack2 = interactionResultHolder.getObject();
         if (itemStack2 != itemStack) {
@@ -356,7 +366,7 @@ public class MultiPlayerGameMode {
      */
     public void attack(Player player, Entity targetEntity) {
         this.ensureHasSentCarriedItem();
-        this.connection.send(new ServerboundInteractPacket(targetEntity, player.isShiftKeyDown()));
+        this.connection.send(ServerboundInteractPacket.createAttackPacket(targetEntity, player.isShiftKeyDown()));
         if (this.localPlayerMode != GameType.SPECTATOR) {
             player.attack(targetEntity);
             player.resetAttackStrengthTicker();
@@ -368,7 +378,7 @@ public class MultiPlayerGameMode {
      */
     public InteractionResult interact(Player player, Entity target, InteractionHand hand) {
         this.ensureHasSentCarriedItem();
-        this.connection.send(new ServerboundInteractPacket(target, hand, player.isShiftKeyDown()));
+        this.connection.send(ServerboundInteractPacket.createInteractionPacket(target, player.isShiftKeyDown(), hand));
         return this.localPlayerMode == GameType.SPECTATOR ? InteractionResult.PASS : player.interactOn(target, hand);
     }
 
@@ -378,15 +388,31 @@ public class MultiPlayerGameMode {
     public InteractionResult interactAt(Player player, Entity target, EntityHitResult ray, InteractionHand hand) {
         this.ensureHasSentCarriedItem();
         Vec3 vec3 = ray.getLocation().subtract(target.getX(), target.getY(), target.getZ());
-        this.connection.send(new ServerboundInteractPacket(target, hand, vec3, player.isShiftKeyDown()));
+        this.connection.send(ServerboundInteractPacket.createInteractionPacket(target, player.isShiftKeyDown(), hand, vec3));
         return this.localPlayerMode == GameType.SPECTATOR ? InteractionResult.PASS : target.interactAt(player, vec3, hand);
     }
 
-    public ItemStack handleInventoryMouseClick(int i, int j, int k, ClickType clickType, Player player) {
-        short s = player.containerMenu.backup(player.inventory);
-        ItemStack itemStack = player.containerMenu.clicked(j, k, clickType, player);
-        this.connection.send(new ServerboundContainerClickPacket(i, j, k, clickType, itemStack, s));
-        return itemStack;
+    public void handleInventoryMouseClick(int i, int j, int k, ClickType clickType, Player player) {
+        NonNullList<Slot> nonNullList = player.containerMenu.slots;
+        int l = nonNullList.size();
+        List<ItemStack> list = Lists.newArrayListWithCapacity(l);
+
+        for (Slot slot : nonNullList) {
+            list.add(slot.getItem().copy());
+        }
+
+        player.containerMenu.clicked(j, k, clickType, player);
+        Int2ObjectMap<ItemStack> int2ObjectMap = new Int2ObjectOpenHashMap<>();
+
+        for (int m = 0; m < l; m++) {
+            ItemStack itemStack = list.get(m);
+            ItemStack itemStack2 = nonNullList.get(m).getItem();
+            if (!ItemStack.matches(itemStack, itemStack2)) {
+                int2ObjectMap.put(m, itemStack2.copy());
+            }
+        }
+
+        this.connection.send(new ServerboundContainerClickPacket(i, j, k, clickType, player.containerMenu.getCarried().copy(), int2ObjectMap));
     }
 
     public void handlePlaceRecipe(int i, Recipe<?> recipe, boolean placeAll) {
@@ -460,6 +486,7 @@ public class MultiPlayerGameMode {
         return this.localPlayerMode == GameType.SPECTATOR;
     }
 
+    @Nullable
     public GameType getPreviousPlayerMode() {
         return this.previousLocalPlayerMode;
     }
@@ -499,7 +526,7 @@ public class MultiPlayerGameMode {
         while (this.unAckedActions.size() >= 50) {
             Pair<BlockPos, ServerboundPlayerActionPacket.Action> pair = this.unAckedActions.firstKey();
             this.unAckedActions.removeFirst();
-            LOGGER.error("Too many unacked block actions, dropping " + pair);
+            LOGGER.error("Too many unacked block actions, dropping {}", pair);
         }
     }
 }

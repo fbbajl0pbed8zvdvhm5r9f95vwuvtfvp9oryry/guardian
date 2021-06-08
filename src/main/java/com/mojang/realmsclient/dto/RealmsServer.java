@@ -77,7 +77,7 @@ public class RealmsServer extends ValueObject {
                 try {
                     string2 = RealmsUtil.uuidToName(string);
                 } catch (Exception exception) {
-                    LOGGER.error("Could not get name for " + string, exception);
+                    LOGGER.error("Could not get name for {}", string, exception);
                     continue;
                 }
 
@@ -123,7 +123,7 @@ public class RealmsServer extends ValueObject {
             realmsServer.minigameId = JsonUtils.getIntOr("minigameId", jsonObject, -1);
             realmsServer.minigameImage = JsonUtils.getStringOr("minigameImage", jsonObject, null);
         } catch (Exception exception) {
-            LOGGER.error("Could not parse McoServer: " + exception.getMessage());
+            LOGGER.error("Could not parse McoServer: {}", exception.getMessage());
         }
 
         return realmsServer;
@@ -201,7 +201,7 @@ public class RealmsServer extends ValueObject {
         try {
             return parse(new JsonParser().parse(string).getAsJsonObject());
         } catch (Exception exception) {
-            LOGGER.error("Could not parse McoServer: " + exception.getMessage());
+            LOGGER.error("Could not parse McoServer: {}", exception.getMessage());
             return new RealmsServer();
         }
     }

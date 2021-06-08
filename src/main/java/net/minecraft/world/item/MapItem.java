@@ -6,8 +6,6 @@ import com.google.common.collect.Multiset;
 import com.google.common.collect.Multisets;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -35,6 +33,11 @@ import net.minecraft.world.level.material.MaterialColor;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 public class MapItem extends ComplexItem {
+    public static final int IMAGE_WIDTH = 128;
+    public static final int IMAGE_HEIGHT = 128;
+    private static final int DEFAULT_MAP_COLOR = -12173266;
+    private static final String TAG_MAP = "map";
+
     public MapItem(Item.Properties properties) {
         super(properties);
     }
@@ -46,36 +49,36 @@ public class MapItem extends ComplexItem {
     }
 
     @Nullable
-    public static MapItemSavedData getSavedData(ItemStack stack, Level level) {
-        return level.getMapData(makeKey(getMapId(stack)));
+    public static MapItemSavedData getSavedData(@Nullable Integer integer, Level level) {
+        return integer == null ? null : level.getMapData(makeKey(integer));
     }
 
     @Nullable
-    public static MapItemSavedData getOrCreateSavedData(ItemStack itemStack, Level level) {
-        MapItemSavedData mapItemSavedData = getSavedData(itemStack, level);
-        if (mapItemSavedData == null && level instanceof ServerLevel) {
-            mapItemSavedData = createAndStoreSavedData(
-                itemStack, level, level.getLevelData().getXSpawn(), level.getLevelData().getZSpawn(), 3, false, false, level.dimension()
-            );
-        }
-
-        return mapItemSavedData;
+    public static MapItemSavedData getSavedData(ItemStack stack, Level level) {
+        Integer integer = getMapId(stack);
+        return getSavedData(integer, level);
     }
 
-    public static int getMapId(ItemStack itemStack) {
+    @Nullable
+    public static Integer getMapId(ItemStack itemStack) {
         CompoundTag compoundTag = itemStack.getTag();
-        return compoundTag != null && compoundTag.contains("map", 99) ? compoundTag.getInt("map") : 0;
+        return compoundTag != null && compoundTag.contains("map", 99) ? compoundTag.getInt("map") : null;
     }
 
-    private static MapItemSavedData createAndStoreSavedData(
-        ItemStack itemStack, Level level, int i, int j, int k, boolean bl, boolean bl2, ResourceKey<Level> resourceKey
-    ) {
+    private static int createNewSavedData(Level level, int i, int j, int k, boolean bl, boolean bl2, ResourceKey<Level> resourceKey) {
+        MapItemSavedData mapItemSavedData = MapItemSavedData.createFresh(i, j, (byte)k, bl, bl2, resourceKey);
         int l = level.getFreeMapId();
-        MapItemSavedData mapItemSavedData = new MapItemSavedData(makeKey(l));
-        mapItemSavedData.setProperties(i, j, k, bl, bl2, resourceKey);
-        level.setMapData(mapItemSavedData);
-        itemStack.getOrCreateTag().putInt("map", l);
-        return mapItemSavedData;
+        level.setMapData(makeKey(l), mapItemSavedData);
+        return l;
+    }
+
+    private static void storeMapData(ItemStack itemStack, int i) {
+        itemStack.getOrCreateTag().putInt("map", i);
+    }
+
+    private static void createAndStoreSavedData(ItemStack itemStack, Level level, int i, int j, int k, boolean bl, boolean bl2, ResourceKey<Level> resourceKey) {
+        int l = createNewSavedData(level, i, j, k, bl, bl2, resourceKey);
+        storeMapData(itemStack, l);
     }
 
     public static String makeKey(int mapId) {
@@ -136,15 +139,17 @@ public class MapItem extends ComplexItem {
                                         for (int z = 0; z < i; z++) {
                                             int ab = levelChunk.getHeight(Heightmap.Types.WORLD_SURFACE, y + u, z + v) + 1;
                                             BlockState blockState3;
-                                            if (ab <= 1) {
+                                            if (ab <= level.getMinBuildHeight() + 1) {
                                                 blockState3 = Blocks.BEDROCK.defaultBlockState();
                                             } else {
                                                 do {
                                                     mutableBlockPos.set(chunkPos.getMinBlockX() + y + u, --ab, chunkPos.getMinBlockZ() + z + v);
                                                     blockState3 = levelChunk.getBlockState(mutableBlockPos);
-                                                } while (blockState3.getMapColor(level, mutableBlockPos) == MaterialColor.NONE && ab > 0);
+                                                } while (
+                                                    blockState3.getMapColor(level, mutableBlockPos) == MaterialColor.NONE && ab > level.getMinBuildHeight()
+                                                );
 
-                                                if (ab > 0 && !blockState3.getFluidState().isEmpty()) {
+                                                if (ab > level.getMinBuildHeight() && !blockState3.getFluidState().isEmpty()) {
                                                     int bb = ab - 1;
                                                     mutableBlockPos2.set(mutableBlockPos);
 
@@ -153,7 +158,7 @@ public class MapItem extends ComplexItem {
                                                         mutableBlockPos2.setY(bb--);
                                                         blockState2 = levelChunk.getBlockState(mutableBlockPos2);
                                                         w++;
-                                                    } while (bb > 0 && !blockState2.getFluidState().isEmpty());
+                                                    } while (bb > level.getMinBuildHeight() && !blockState2.getFluidState().isEmpty());
 
                                                     blockState3 = this.getCorrectStateForFluidBlock(level, blockState3, mutableBlockPos);
                                                 }
@@ -192,13 +197,7 @@ public class MapItem extends ComplexItem {
 
                                 d = e;
                                 if (p >= 0 && q * q + r * r < n * n && (!bl2 || (o + p & 1) != 0)) {
-                                    byte b = data.colors[o + p * 128];
-                                    byte c = (byte)(materialColor.id * 4 + cb);
-                                    if (b != c) {
-                                        data.colors[o + p * 128] = c;
-                                        data.setDirty(o, p);
-                                        bl = true;
-                                    }
+                                    bl |= data.updateColor(o, p, (byte)(materialColor.id * 4 + cb));
                                 }
                             }
                         }
@@ -208,17 +207,17 @@ public class MapItem extends ComplexItem {
         }
     }
 
-    private BlockState getCorrectStateForFluidBlock(Level level, BlockState state, BlockPos pos) {
-        FluidState fluidState = state.getFluidState();
-        return !fluidState.isEmpty() && !state.isFaceSturdy(level, pos, Direction.UP) ? fluidState.createLegacyBlock() : state;
+    private BlockState getCorrectStateForFluidBlock(Level level, BlockState blockState, BlockPos blockPos) {
+        FluidState fluidState = blockState.getFluidState();
+        return !fluidState.isEmpty() && !blockState.isFaceSturdy(level, blockPos, Direction.UP) ? fluidState.createLegacyBlock() : blockState;
     }
 
-    private static boolean isLand(Biome[] biomes, int scale, int x, int z) {
-        return biomes[x * scale + z * scale * 128 * scale].getDepth() >= 0.0F;
+    private static boolean isLand(Biome[] biomes, int i, int j, int k) {
+        return biomes[j * i + k * i * 128 * i].getDepth() >= 0.0F;
     }
 
-    public static void renderBiomePreviewMap(ServerLevel serverLevel, ItemStack stack) {
-        MapItemSavedData mapItemSavedData = getOrCreateSavedData(stack, serverLevel);
+    public static void renderBiomePreviewMap(ServerLevel serverLevel, ItemStack itemStack) {
+        MapItemSavedData mapItemSavedData = getSavedData(itemStack, serverLevel);
         if (mapItemSavedData != null) {
             if (serverLevel.dimension() == mapItemSavedData.dimension) {
                 int i = 1 << mapItemSavedData.scale;
@@ -299,8 +298,7 @@ public class MapItem extends ComplexItem {
                             }
 
                             if (materialColor != MaterialColor.NONE) {
-                                mapItemSavedData.colors[n + o * 128] = (byte)(materialColor.id * 4 + q);
-                                mapItemSavedData.setDirty(n, o);
+                                mapItemSavedData.setColor(n, o, (byte)(materialColor.id * 4 + q));
                             }
                         }
                     }
@@ -315,10 +313,9 @@ public class MapItem extends ComplexItem {
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int itemSlot, boolean isSelected) {
         if (!level.isClientSide) {
-            MapItemSavedData mapItemSavedData = getOrCreateSavedData(stack, level);
+            MapItemSavedData mapItemSavedData = getSavedData(stack, level);
             if (mapItemSavedData != null) {
-                if (entity instanceof Player) {
-                    Player player = (Player)entity;
+                if (entity instanceof Player player) {
                     mapItemSavedData.tickCarriedBy(player, stack);
                 }
 
@@ -332,7 +329,9 @@ public class MapItem extends ComplexItem {
     @Nullable
     @Override
     public Packet<?> getUpdatePacket(ItemStack stack, Level level, Player player) {
-        return getOrCreateSavedData(stack, level).getUpdatePacket(stack, level, player);
+        Integer integer = getMapId(stack);
+        MapItemSavedData mapItemSavedData = getSavedData(integer, level);
+        return mapItemSavedData != null ? mapItemSavedData.getUpdatePacket(integer, player) : null;
     }
 
     /**
@@ -350,46 +349,40 @@ public class MapItem extends ComplexItem {
         }
     }
 
-    protected static void scaleMap(ItemStack stack, Level level, int scale) {
-        MapItemSavedData mapItemSavedData = getOrCreateSavedData(stack, level);
+    private static void scaleMap(ItemStack itemStack, Level level, int i) {
+        MapItemSavedData mapItemSavedData = getSavedData(itemStack, level);
         if (mapItemSavedData != null) {
-            createAndStoreSavedData(
-                stack,
-                level,
-                mapItemSavedData.x,
-                mapItemSavedData.z,
-                Mth.clamp(mapItemSavedData.scale + scale, 0, 4),
-                mapItemSavedData.trackingPosition,
-                mapItemSavedData.unlimitedTracking,
-                mapItemSavedData.dimension
-            );
+            int j = level.getFreeMapId();
+            level.setMapData(makeKey(j), mapItemSavedData.scaled(i));
+            storeMapData(itemStack, j);
         }
     }
 
-    public static void lockMap(Level level, ItemStack stack) {
-        MapItemSavedData mapItemSavedData = getOrCreateSavedData(stack, level);
+    public static void lockMap(Level level, ItemStack itemStack) {
+        MapItemSavedData mapItemSavedData = getSavedData(itemStack, level);
         if (mapItemSavedData != null) {
-            MapItemSavedData mapItemSavedData2 = createAndStoreSavedData(
-                stack, level, 0, 0, mapItemSavedData.scale, mapItemSavedData.trackingPosition, mapItemSavedData.unlimitedTracking, mapItemSavedData.dimension
-            );
-            mapItemSavedData2.lockData(mapItemSavedData);
+            int i = level.getFreeMapId();
+            String string = makeKey(i);
+            MapItemSavedData mapItemSavedData2 = mapItemSavedData.locked();
+            level.setMapData(string, mapItemSavedData2);
+            storeMapData(itemStack, i);
         }
     }
 
     /**
      * allows items to add custom lines of information to the mouseover description
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        MapItemSavedData mapItemSavedData = level == null ? null : getOrCreateSavedData(stack, level);
+        Integer integer = getMapId(stack);
+        MapItemSavedData mapItemSavedData = level == null ? null : getSavedData(integer, level);
         if (mapItemSavedData != null && mapItemSavedData.locked) {
-            tooltip.add(new TranslatableComponent("filled_map.locked", getMapId(stack)).withStyle(ChatFormatting.GRAY));
+            tooltip.add(new TranslatableComponent("filled_map.locked", integer).withStyle(ChatFormatting.GRAY));
         }
 
         if (flag.isAdvanced()) {
             if (mapItemSavedData != null) {
-                tooltip.add(new TranslatableComponent("filled_map.id", getMapId(stack)).withStyle(ChatFormatting.GRAY));
+                tooltip.add(new TranslatableComponent("filled_map.id", integer).withStyle(ChatFormatting.GRAY));
                 tooltip.add(new TranslatableComponent("filled_map.scale", 1 << mapItemSavedData.scale).withStyle(ChatFormatting.GRAY));
                 tooltip.add(new TranslatableComponent("filled_map.level", mapItemSavedData.scale, 4).withStyle(ChatFormatting.GRAY));
             } else {
@@ -398,7 +391,6 @@ public class MapItem extends ComplexItem {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public static int getColor(ItemStack stack) {
         CompoundTag compoundTag = stack.getTagElement("display");
         if (compoundTag != null && compoundTag.contains("MapColor", 99)) {
@@ -417,8 +409,10 @@ public class MapItem extends ComplexItem {
         BlockState blockState = context.getLevel().getBlockState(context.getClickedPos());
         if (blockState.is(BlockTags.BANNERS)) {
             if (!context.getLevel().isClientSide) {
-                MapItemSavedData mapItemSavedData = getOrCreateSavedData(context.getItemInHand(), context.getLevel());
-                mapItemSavedData.toggleBanner(context.getLevel(), context.getClickedPos());
+                MapItemSavedData mapItemSavedData = getSavedData(context.getItemInHand(), context.getLevel());
+                if (mapItemSavedData != null && !mapItemSavedData.toggleBanner(context.getLevel(), context.getClickedPos())) {
+                    return InteractionResult.FAIL;
+                }
             }
 
             return InteractionResult.sidedSuccess(context.getLevel().isClientSide);

@@ -25,12 +25,7 @@ public class TickNextTickData<T> {
 
     @Override
     public boolean equals(Object other) {
-        if (!(other instanceof TickNextTickData)) {
-            return false;
-        }
-
-        TickNextTickData<?> tickNextTickData = (TickNextTickData<?>)other;
-        return this.pos.equals(tickNextTickData.pos) && this.type == tickNextTickData.type;
+        return !(other instanceof TickNextTickData<?> tickNextTickData) ? false : this.pos.equals(tickNextTickData.pos) && this.type == tickNextTickData.type;
     }
 
     @Override

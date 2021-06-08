@@ -25,13 +25,11 @@ public class BedBlockEntityInjecter extends DataFix {
     public TypeRewriteRule makeRule() {
         Type<?> type = this.getOutputSchema().getType(References.CHUNK);
         Type<?> type2 = type.findFieldType("Level");
-        Type<?> type3 = type2.findFieldType("TileEntities");
-        if (!(type3 instanceof ListType)) {
+        if (!(type2.findFieldType("TileEntities") instanceof ListType<?> listType)) {
             throw new IllegalStateException("Tile entity type is not a list type.");
+        } else {
+            return this.cap(type2, listType);
         }
-
-        ListType<?> listType = (ListType<?>)type3;
-        return this.cap(type2, listType);
     }
 
     private <TE> TypeRewriteRule cap(Type<?> levelType, ListType<TE> tileType) {

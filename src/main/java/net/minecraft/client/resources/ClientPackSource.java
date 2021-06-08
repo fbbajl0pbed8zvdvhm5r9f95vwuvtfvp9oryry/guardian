@@ -20,12 +20,18 @@ import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ConfirmScreen;
+import net.minecraft.client.gui.screens.GenericDirtMessageScreen;
 import net.minecraft.client.gui.screens.ProgressScreen;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.FilePackResources;
 import net.minecraft.server.packs.FolderPackResources;
 import net.minecraft.server.packs.PackResources;
+import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.VanillaPackResources;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.server.packs.repository.Pack;
@@ -42,8 +48,18 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ClientPackSource implements RepositorySource {
+    private static final PackMetadataSection BUILT_IN = new PackMetadataSection(
+        new TranslatableComponent("resourcePack.vanilla.description"), PackType.CLIENT_RESOURCES.getVersion(SharedConstants.getCurrentVersion())
+    );
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Pattern SHA1 = Pattern.compile("^[a-fA-F0-9]{40}$");
+    private static final int MAX_WEB_FILESIZE = 104857600;
+    private static final int MAX_KEPT_PACKS = 10;
+    private static final String VANILLA_ID = "vanilla";
+    private static final String SERVER_ID = "server";
+    private static final String PROGRAMMER_ART_ID = "programer_art";
+    private static final String PROGRAMMER_ART_NAME = "Programmer Art";
+    private static final Component APPLYING_PACK_TEXT = new TranslatableComponent("multiplayer.applyingPack");
     private final VanillaPackResources vanillaPack;
     private final File serverPackDir;
     private final ReentrantLock downloadLock = new ReentrantLock();
@@ -53,10 +69,10 @@ public class ClientPackSource implements RepositorySource {
     @Nullable
     private Pack serverPack;
 
-    public ClientPackSource(File serverPackDirectory, AssetIndex assetIndex) {
-        this.serverPackDir = serverPackDirectory;
+    public ClientPackSource(File file, AssetIndex assetIndex) {
+        this.serverPackDir = file;
         this.assetIndex = assetIndex;
-        this.vanillaPack = new DefaultClientPackResources(assetIndex);
+        this.vanillaPack = new DefaultClientPackResources(BUILT_IN, assetIndex);
     }
 
     @Override
@@ -86,12 +102,12 @@ public class ClientPackSource implements RepositorySource {
         map.put("X-Minecraft-UUID", Minecraft.getInstance().getUser().getUuid());
         map.put("X-Minecraft-Version", SharedConstants.getCurrentVersion().getName());
         map.put("X-Minecraft-Version-ID", SharedConstants.getCurrentVersion().getId());
-        map.put("X-Minecraft-Pack-Format", String.valueOf(SharedConstants.getCurrentVersion().getPackVersion()));
+        map.put("X-Minecraft-Pack-Format", String.valueOf(PackType.CLIENT_RESOURCES.getVersion(SharedConstants.getCurrentVersion())));
         map.put("User-Agent", "Minecraft Java/" + SharedConstants.getCurrentVersion().getName());
         return map;
     }
 
-    public CompletableFuture<?> downloadAndSelectResourcePack(String string, String string2) {
+    public CompletableFuture<?> downloadAndSelectResourcePack(String string, String string2, boolean bl) {
         String string3 = DigestUtils.sha1Hex(string);
         String string4 = SHA1.matcher(string2).matches() ? string2 : "";
         this.downloadLock.lock();
@@ -104,24 +120,55 @@ public class ClientPackSource implements RepositorySource {
             if (file.exists()) {
                 completableFuture = CompletableFuture.completedFuture("");
             } else {
-                ProgressScreen progressScreen = new ProgressScreen();
+                ProgressScreen progressScreen = new ProgressScreen(bl);
                 Map<String, String> map = getDownloadHeaders();
                 Minecraft minecraft = Minecraft.getInstance();
                 minecraft.executeBlocking(() -> minecraft.setScreen(progressScreen));
                 completableFuture = HttpUtil.downloadTo(file, string, map, 104857600, progressScreen, minecraft.getProxy());
             }
 
-            this.currentDownload = completableFuture.<Void>thenCompose(
-                    object -> !this.checkHash(string4, file)
-                        ? Util.failedFuture(new RuntimeException("Hash check failure for file " + file + ", see log"))
-                        : this.setServerPack(file, PackSource.SERVER)
-                )
-                .whenComplete((void_, throwable) -> {
-                    if (throwable != null) {
-                        LOGGER.warn("Pack application failed: {}, deleting file {}", throwable.getMessage(), file);
-                        deleteQuietly(file);
+            this.currentDownload = completableFuture.<Void>thenCompose(object -> {
+                    if (!this.checkHash(string4, file)) {
+                        return Util.failedFuture(new RuntimeException("Hash check failure for file " + file + ", see log"));
                     }
-                });
+
+                    Minecraft minecraftx = Minecraft.getInstance();
+                    minecraftx.execute(() -> {
+                        if (!bl) {
+                            minecraftx.setScreen(new GenericDirtMessageScreen(APPLYING_PACK_TEXT));
+                        }
+                    });
+                    return this.setServerPack(file, PackSource.SERVER);
+                })
+                .whenComplete(
+                    (void_, throwable) -> {
+                        if (throwable != null) {
+                            LOGGER.warn("Pack application failed: {}, deleting file {}", throwable.getMessage(), file);
+                            deleteQuietly(file);
+                            Minecraft minecraftx = Minecraft.getInstance();
+                            minecraftx.execute(
+                                () -> minecraftx.setScreen(
+                                    new ConfirmScreen(
+                                        blx -> {
+                                            if (blx) {
+                                                minecraftx.setScreen(null);
+                                            } else {
+                                                ClientPacketListener clientPacketListener = minecraftx.getConnection();
+                                                if (clientPacketListener != null) {
+                                                    clientPacketListener.getConnection().disconnect(new TranslatableComponent("connect.aborted"));
+                                                }
+                                            }
+                                        },
+                                        new TranslatableComponent("multiplayer.texturePrompt.failure.line1"),
+                                        new TranslatableComponent("multiplayer.texturePrompt.failure.line2"),
+                                        CommonComponents.GUI_PROCEED,
+                                        new TranslatableComponent("menu.disconnect")
+                                    )
+                                )
+                            );
+                        }
+                    }
+                );
             return this.currentDownload;
         } finally {
             this.downloadLock.unlock();
@@ -156,11 +203,22 @@ public class ClientPackSource implements RepositorySource {
 
     private boolean checkHash(String expectedHash, File file) {
         try {
+            FileInputStream fileInputStream = new FileInputStream(file);
+
             String string;
-            try (FileInputStream fileInputStream = new FileInputStream(file)) {
+            try {
                 string = DigestUtils.sha1Hex(fileInputStream);
+            } catch (Throwable var8) {
+                try {
+                    fileInputStream.close();
+                } catch (Throwable var7) {
+                    var8.addSuppressed(var7);
+                }
+
+                throw var8;
             }
 
+            fileInputStream.close();
             if (expectedHash.isEmpty()) {
                 LOGGER.info("Found file {} without verification hash", file);
                 return true;
@@ -211,7 +269,7 @@ public class ClientPackSource implements RepositorySource {
             () -> new FilePackResources(file),
             new TranslatableComponent("resourcePack.server.name"),
             packMetadataSection.getDescription(),
-            PackCompatibility.forFormat(packMetadataSection.getPackFormat()),
+            PackCompatibility.forMetadata(packMetadataSection, PackType.CLIENT_RESOURCES),
             Pack.Position.TOP,
             true,
             packSource
@@ -238,8 +296,8 @@ public class ClientPackSource implements RepositorySource {
     }
 
     @Nullable
-    private static Pack createProgrammerArtPack(Pack.PackConstructor packConstructor, Supplier<PackResources> resources) {
-        return Pack.create("programer_art", false, resources, packConstructor, Pack.Position.TOP, PackSource.BUILT_IN);
+    private static Pack createProgrammerArtPack(Pack.PackConstructor packConstructor, Supplier<PackResources> supplier) {
+        return Pack.create("programer_art", false, supplier, packConstructor, Pack.Position.TOP, PackSource.BUILT_IN);
     }
 
     private static FolderPackResources createProgrammerArtDirPack(File file) {

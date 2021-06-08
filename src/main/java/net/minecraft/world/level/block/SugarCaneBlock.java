@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
@@ -19,6 +20,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class SugarCaneBlock extends Block {
     public static final IntegerProperty AGE = BlockStateProperties.AGE_15;
+    protected static final float AABB_OFFSET = 6.0F;
     protected static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 16.0, 14.0);
 
     protected SugarCaneBlock(BlockBehaviour.Properties properties) {
@@ -32,7 +34,7 @@ public class SugarCaneBlock extends Block {
     }
 
     @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random rand) {
         if (!state.canSurvive(level, pos)) {
             level.destroyBlock(pos, true);
         }
@@ -79,16 +81,11 @@ public class SugarCaneBlock extends Block {
     @Override
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockState blockState = level.getBlockState(pos.below());
-        if (blockState.getBlock() == this) {
+        if (blockState.is(this)) {
             return true;
         }
 
-        if (blockState.is(Blocks.GRASS_BLOCK)
-            || blockState.is(Blocks.DIRT)
-            || blockState.is(Blocks.COARSE_DIRT)
-            || blockState.is(Blocks.PODZOL)
-            || blockState.is(Blocks.SAND)
-            || blockState.is(Blocks.RED_SAND)) {
+        if (blockState.is(BlockTags.DIRT) || blockState.is(Blocks.SAND) || blockState.is(Blocks.RED_SAND)) {
             BlockPos blockPos = pos.below();
 
             for (Direction direction : Direction.Plane.HORIZONTAL) {

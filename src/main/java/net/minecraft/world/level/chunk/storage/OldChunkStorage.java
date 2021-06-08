@@ -5,12 +5,26 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkBiomeContainer;
 import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.OldDataLayer;
 
 public class OldChunkStorage {
+    private static final int DATALAYER_BITS = 7;
+    private static final LevelHeightAccessor OLD_LEVEL_HEIGHT = new LevelHeightAccessor() {
+        @Override
+        public int getMinBuildHeight() {
+            return 0;
+        }
+
+        @Override
+        public int getHeight() {
+            return 128;
+        }
+    };
+
     public static OldChunkStorage.OldLevelChunk load(CompoundTag chunkData) {
         int i = chunkData.getInt("xPos");
         int j = chunkData.getInt("zPos");
@@ -98,7 +112,10 @@ public class OldChunkStorage {
         newChunkData.put("Sections", listTag);
         newChunkData.putIntArray(
             "Biomes",
-            new ChunkBiomeContainer(registryHolder.registryOrThrow(Registry.BIOME_REGISTRY), new ChunkPos(oldChunk.x, oldChunk.z), biomeSource).writeBiomes()
+            new ChunkBiomeContainer(
+                    registryHolder.registryOrThrow(Registry.BIOME_REGISTRY), OLD_LEVEL_HEIGHT, new ChunkPos(oldChunk.x, oldChunk.z), biomeSource
+                )
+                .writeBiomes()
         );
         newChunkData.put("Entities", oldChunk.entities);
         newChunkData.put("TileEntities", oldChunk.blockEntities);

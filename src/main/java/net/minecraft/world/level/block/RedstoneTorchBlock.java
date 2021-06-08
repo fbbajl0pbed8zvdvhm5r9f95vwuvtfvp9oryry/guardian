@@ -5,8 +5,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.WeakHashMap;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -22,6 +20,10 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 public class RedstoneTorchBlock extends TorchBlock {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     private static final Map<BlockGetter, List<RedstoneTorchBlock.Toggle>> RECENT_TOGGLES = new WeakHashMap<>();
+    public static final int RECENT_TOGGLE_TIMER = 60;
+    public static final int MAX_RECENT_TOGGLES = 8;
+    public static final int RESTART_DELAY = 160;
+    private static final int TOGGLE_DELAY = 2;
 
     protected RedstoneTorchBlock(BlockBehaviour.Properties properties) {
         super(properties, DustParticleOptions.REDSTONE);
@@ -105,7 +107,6 @@ public class RedstoneTorchBlock extends TorchBlock {
     /**
      * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
         if (state.getValue(LIT)) {
@@ -140,12 +141,12 @@ public class RedstoneTorchBlock extends TorchBlock {
     }
 
     public static class Toggle {
-        private final BlockPos pos;
-        private final long when;
+        final BlockPos pos;
+        final long when;
 
-        public Toggle(BlockPos pos, long when) {
-            this.pos = pos;
-            this.when = when;
+        public Toggle(BlockPos blockPos, long l) {
+            this.pos = blockPos;
+            this.when = l;
         }
     }
 }

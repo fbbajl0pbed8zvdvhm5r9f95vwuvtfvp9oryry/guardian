@@ -64,7 +64,7 @@ public class PredicateManager extends SimpleJsonResourceReloadListener {
                 validationContext.enterCondition("{" + resourceLocation + "}", resourceLocation)
             )
         );
-        validationContext.getProblems().forEach((string, string2) -> LOGGER.warn("Found validation problem in " + string + ": " + string2));
+        validationContext.getProblems().forEach((string, string2) -> LOGGER.warn("Found validation problem in {}: {}", string, string2));
         this.conditions = map;
     }
 
@@ -79,7 +79,7 @@ public class PredicateManager extends SimpleJsonResourceReloadListener {
         private final LootItemCondition[] terms;
         private final Predicate<LootContext> composedPredicate;
 
-        private CompositePredicate(LootItemCondition[] terms) {
+        CompositePredicate(LootItemCondition[] terms) {
             this.terms = terms;
             this.composedPredicate = LootItemConditions.andConditions(terms);
         }
@@ -88,9 +88,6 @@ public class PredicateManager extends SimpleJsonResourceReloadListener {
             return this.composedPredicate.test(lootContext);
         }
 
-        /**
-         * Validate that this object is used correctly according to the given ValidationContext.
-         */
         @Override
         public void validate(ValidationContext context) {
             LootItemCondition.super.validate(context);

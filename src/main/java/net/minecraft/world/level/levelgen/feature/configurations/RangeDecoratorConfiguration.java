@@ -2,24 +2,17 @@ package net.minecraft.world.level.levelgen.feature.configurations;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 
-public class RangeDecoratorConfiguration implements DecoratorConfiguration {
+public class RangeDecoratorConfiguration implements DecoratorConfiguration, FeatureConfiguration {
     public static final Codec<RangeDecoratorConfiguration> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                Codec.INT.fieldOf("bottom_offset").orElse(0).forGetter(rangeDecoratorConfiguration -> rangeDecoratorConfiguration.bottomOffset),
-                Codec.INT.fieldOf("top_offset").orElse(0).forGetter(rangeDecoratorConfiguration -> rangeDecoratorConfiguration.topOffset),
-                Codec.INT.fieldOf("maximum").orElse(0).forGetter(rangeDecoratorConfiguration -> rangeDecoratorConfiguration.maximum)
-            )
+        instance -> instance.group(HeightProvider.CODEC.fieldOf("height").forGetter(rangeDecoratorConfiguration -> rangeDecoratorConfiguration.height))
             .apply(instance, RangeDecoratorConfiguration::new)
     );
-    public final int bottomOffset;
-    public final int topOffset;
-    public final int maximum;
+    public final HeightProvider height;
 
-    public RangeDecoratorConfiguration(int i, int j, int k) {
-        this.bottomOffset = i;
-        this.topOffset = j;
-        this.maximum = k;
+    public RangeDecoratorConfiguration(HeightProvider height) {
+        this.height = height;
     }
 }
 

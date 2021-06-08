@@ -15,9 +15,9 @@ public class PreloadedTexture extends SimpleTexture {
     @Nullable
     private CompletableFuture<SimpleTexture.TextureImage> future;
 
-    public PreloadedTexture(ResourceManager manager, ResourceLocation location, Executor executor) {
-        super(location);
-        this.future = CompletableFuture.supplyAsync(() -> SimpleTexture.TextureImage.load(manager, location), executor);
+    public PreloadedTexture(ResourceManager resourceManager, ResourceLocation resourceLocation, Executor executor) {
+        super(resourceLocation);
+        this.future = CompletableFuture.supplyAsync(() -> SimpleTexture.TextureImage.load(resourceManager, resourceLocation), executor);
     }
 
     @Override

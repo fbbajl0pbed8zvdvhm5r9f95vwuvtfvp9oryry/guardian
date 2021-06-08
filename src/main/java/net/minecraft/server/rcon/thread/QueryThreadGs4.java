@@ -23,6 +23,10 @@ import org.apache.logging.log4j.Logger;
 
 public class QueryThreadGs4 extends GenericThread {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final String GAME_TYPE = "SMP";
+    private static final String GAME_ID = "MINECRAFT";
+    private static final long CHALLENGE_CHECK_INTERVAL = 30000L;
+    private static final long RESPONSE_CACHE_TIME = 5000L;
     private long lastChallengeCheck;
     private final int port;
     private final int serverPort;
@@ -165,11 +169,11 @@ public class QueryThreadGs4 extends GenericThread {
         this.rulesResponse.writeString("map");
         this.rulesResponse.writeString(this.worldName);
         this.rulesResponse.writeString("numplayers");
-        this.rulesResponse.writeString("" + this.serverInterface.getPlayerCount());
+        this.rulesResponse.writeString(this.serverInterface.getPlayerCount() + "");
         this.rulesResponse.writeString("maxplayers");
-        this.rulesResponse.writeString("" + this.maxPlayers);
+        this.rulesResponse.writeString(this.maxPlayers + "");
         this.rulesResponse.writeString("hostport");
-        this.rulesResponse.writeString("" + this.serverPort);
+        this.rulesResponse.writeString(this.serverPort + "");
         this.rulesResponse.writeString("hostip");
         this.rulesResponse.writeString(this.hostIp);
         this.rulesResponse.write(0);
@@ -334,6 +338,10 @@ public class QueryThreadGs4 extends GenericThread {
          */
         public byte[] getIdentBytes() {
             return this.identBytes;
+        }
+
+        public String getIdent() {
+            return this.ident;
         }
     }
 }

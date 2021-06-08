@@ -63,7 +63,7 @@ public class MultiPartGenerator implements BlockStateGenerator {
     static class ConditionalEntry extends MultiPartGenerator.Entry {
         private final Condition condition;
 
-        private ConditionalEntry(Condition condition, List<Variant> variants) {
+        ConditionalEntry(Condition condition, List<Variant> variants) {
             super(variants);
             this.condition = condition;
         }
@@ -82,7 +82,7 @@ public class MultiPartGenerator implements BlockStateGenerator {
     static class Entry implements Supplier<JsonElement> {
         private final List<Variant> variants;
 
-        private Entry(List<Variant> variants) {
+        Entry(List<Variant> variants) {
             this.variants = variants;
         }
 

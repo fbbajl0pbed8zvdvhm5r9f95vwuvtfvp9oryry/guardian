@@ -9,6 +9,7 @@ import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.RecipeBookCategories;
 import net.minecraft.client.gui.components.StateSwitchingButton;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.item.ItemStack;
@@ -17,6 +18,7 @@ import net.minecraft.world.item.crafting.Recipe;
 @Environment(EnvType.CLIENT)
 public class RecipeBookTabButton extends StateSwitchingButton {
     private final RecipeBookCategories category;
+    private static final float ANIMATION_TIME = 15.0F;
     private float animationTime;
 
     public RecipeBookTabButton(RecipeBookCategories recipeBookCategories) {
@@ -44,14 +46,15 @@ public class RecipeBookTabButton extends StateSwitchingButton {
     public void renderButton(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
         if (this.animationTime > 0.0F) {
             float f = 1.0F + 0.1F * (float)Math.sin(this.animationTime / 15.0F * (float) Math.PI);
-            RenderSystem.pushMatrix();
-            RenderSystem.translatef(this.x + 8, this.y + 12, 0.0F);
-            RenderSystem.scalef(1.0F, f, 1.0F);
-            RenderSystem.translatef(-(this.x + 8), -(this.y + 12), 0.0F);
+            matrixStack.pushPose();
+            matrixStack.translate(this.x + 8, this.y + 12, 0.0);
+            matrixStack.scale(1.0F, f, 1.0F);
+            matrixStack.translate(-(this.x + 8), -(this.y + 12), 0.0);
         }
 
         Minecraft minecraft = Minecraft.getInstance();
-        minecraft.getTextureManager().bind(this.resourceLocation);
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderTexture(0, this.resourceLocation);
         RenderSystem.disableDepthTest();
         int i = this.xTexStart;
         int j = this.yTexStart;
@@ -68,12 +71,12 @@ public class RecipeBookTabButton extends StateSwitchingButton {
             k -= 2;
         }
 
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         this.blit(matrixStack, k, this.y, i, j, this.width, this.height);
         RenderSystem.enableDepthTest();
         this.renderIcon(minecraft.getItemRenderer());
         if (this.animationTime > 0.0F) {
-            RenderSystem.popMatrix();
+            matrixStack.popPose();
             this.animationTime -= partialTicks;
         }
     }

@@ -7,29 +7,28 @@ import net.minecraft.core.particles.SimpleParticleType;
 
 @Environment(EnvType.CLIENT)
 public class TotemParticle extends SimpleAnimatedParticle {
-    private TotemParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, SpriteSet sprites) {
-        super(level, x, y, z, sprites, -0.05F);
-        this.xd = xSpeed;
-        this.yd = ySpeed;
-        this.zd = zSpeed;
+    TotemParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, SpriteSet spriteSet) {
+        super(clientLevel, d, e, f, spriteSet, 1.25F);
+        this.friction = 0.6F;
+        this.xd = g;
+        this.yd = h;
+        this.zd = i;
         this.quadSize *= 0.75F;
         this.lifetime = 60 + this.random.nextInt(12);
-        this.setSpriteFromAge(sprites);
+        this.setSpriteFromAge(spriteSet);
         if (this.random.nextInt(4) == 0) {
             this.setColor(0.6F + this.random.nextFloat() * 0.2F, 0.6F + this.random.nextFloat() * 0.3F, this.random.nextFloat() * 0.2F);
         } else {
             this.setColor(0.1F + this.random.nextFloat() * 0.2F, 0.4F + this.random.nextFloat() * 0.3F, this.random.nextFloat() * 0.2F);
         }
-
-        this.setBaseAirFriction(0.6F);
     }
 
     @Environment(EnvType.CLIENT)
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public Provider(SpriteSet sprites) {
-            this.sprites = sprites;
+        public Provider(SpriteSet spriteSet) {
+            this.sprites = spriteSet;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {

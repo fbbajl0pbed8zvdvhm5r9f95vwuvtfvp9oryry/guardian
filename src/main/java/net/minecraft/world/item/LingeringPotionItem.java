@@ -2,8 +2,6 @@ package net.minecraft.world.item;
 
 import java.util.List;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -21,7 +19,6 @@ public class LingeringPotionItem extends ThrowablePotionItem {
     /**
      * allows items to add custom lines of information to the mouseover description
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         PotionUtils.addPotionTooltip(stack, tooltip, 0.25F);
@@ -40,7 +37,7 @@ public class LingeringPotionItem extends ThrowablePotionItem {
             SoundEvents.LINGERING_POTION_THROW,
             SoundSource.NEUTRAL,
             0.5F,
-            0.4F / (random.nextFloat() * 0.4F + 0.8F)
+            0.4F / (level.getRandom().nextFloat() * 0.4F + 0.8F)
         );
         return super.use(level, player, hand);
     }

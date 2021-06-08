@@ -1,51 +1,56 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import java.util.EnumSet;
 import java.util.Set;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
 public class ClientboundPlayerPositionPacket implements Packet<ClientGamePacketListener> {
-    private double x;
-    private double y;
-    private double z;
-    private float yRot;
-    private float xRot;
-    private Set<ClientboundPlayerPositionPacket.RelativeArgument> relativeArguments;
-    private int id;
+    private final double x;
+    private final double y;
+    private final double z;
+    private final float yRot;
+    private final float xRot;
+    private final Set<ClientboundPlayerPositionPacket.RelativeArgument> relativeArguments;
+    private final int id;
+    private final boolean dismountVehicle;
 
-    public ClientboundPlayerPositionPacket() {
+    public ClientboundPlayerPositionPacket(
+        double x,
+        double y,
+        double z,
+        float yRot,
+        float xRot,
+        Set<ClientboundPlayerPositionPacket.RelativeArgument> relativeArguments,
+        int id,
+        boolean dismountVehicle
+    ) {
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        this.yRot = yRot;
+        this.xRot = xRot;
+        this.relativeArguments = relativeArguments;
+        this.id = id;
+        this.dismountVehicle = dismountVehicle;
     }
 
-    public ClientboundPlayerPositionPacket(double d, double e, double f, float g, float h, Set<ClientboundPlayerPositionPacket.RelativeArgument> set, int i) {
-        this.x = d;
-        this.y = e;
-        this.z = f;
-        this.yRot = g;
-        this.xRot = h;
-        this.relativeArguments = set;
-        this.id = i;
-    }
-
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.x = friendlyByteBuf.readDouble();
-        this.y = friendlyByteBuf.readDouble();
-        this.z = friendlyByteBuf.readDouble();
-        this.yRot = friendlyByteBuf.readFloat();
-        this.xRot = friendlyByteBuf.readFloat();
-        this.relativeArguments = ClientboundPlayerPositionPacket.RelativeArgument.unpack(friendlyByteBuf.readUnsignedByte());
-        this.id = friendlyByteBuf.readVarInt();
+    public ClientboundPlayerPositionPacket(FriendlyByteBuf buffer) {
+        this.x = buffer.readDouble();
+        this.y = buffer.readDouble();
+        this.z = buffer.readDouble();
+        this.yRot = buffer.readFloat();
+        this.xRot = buffer.readFloat();
+        this.relativeArguments = ClientboundPlayerPositionPacket.RelativeArgument.unpack(buffer.readUnsignedByte());
+        this.id = buffer.readVarInt();
+        this.dismountVehicle = buffer.readBoolean();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeDouble(this.x);
         buffer.writeDouble(this.y);
         buffer.writeDouble(this.z);
@@ -53,6 +58,7 @@ public class ClientboundPlayerPositionPacket implements Packet<ClientGamePacketL
         buffer.writeFloat(this.xRot);
         buffer.writeByte(ClientboundPlayerPositionPacket.RelativeArgument.pack(this.relativeArguments));
         buffer.writeVarInt(this.id);
+        buffer.writeBoolean(this.dismountVehicle);
     }
 
     /**
@@ -62,40 +68,37 @@ public class ClientboundPlayerPositionPacket implements Packet<ClientGamePacketL
         handler.handleMovePlayer(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public double getX() {
         return this.x;
     }
 
-    @Environment(EnvType.CLIENT)
     public double getY() {
         return this.y;
     }
 
-    @Environment(EnvType.CLIENT)
     public double getZ() {
         return this.z;
     }
 
-    @Environment(EnvType.CLIENT)
     public float getYRot() {
         return this.yRot;
     }
 
-    @Environment(EnvType.CLIENT)
     public float getXRot() {
         return this.xRot;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getId() {
         return this.id;
+    }
+
+    public boolean requestDismountVehicle() {
+        return this.dismountVehicle;
     }
 
     /**
      * Returns a set of which fields are relative. Items in this set indicate that the value is a relative change applied to the player's position, rather than an exact value.
      */
-    @Environment(EnvType.CLIENT)
     public Set<ClientboundPlayerPositionPacket.RelativeArgument> getRelativeArguments() {
         return this.relativeArguments;
     }

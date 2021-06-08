@@ -14,15 +14,18 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.realms.RealmsScreen;
 
 @Environment(EnvType.CLIENT)
 public class RealmsBackupInfoScreen extends RealmsScreen {
+    private static final Component TEXT_UNKNOWN = new TextComponent("UNKNOWN");
     private final Screen lastScreen;
-    private final Backup backup;
+    final Backup backup;
     private RealmsBackupInfoScreen.BackupInfoList backupInfoList;
 
     public RealmsBackupInfoScreen(Screen screen, Backup backup) {
+        super(new TextComponent("Changes from last backup"));
         this.lastScreen = screen;
         this.backup = backup;
     }
@@ -34,7 +37,7 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
     @Override
     public void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.addButton(
+        this.addRenderableWidget(
             new Button(
                 this.width / 2 - 100, this.height / 4 + 120 + 24, 200, 20, CommonComponents.GUI_BACK, button -> this.minecraft.setScreen(this.lastScreen)
             )
@@ -62,12 +65,12 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
     @Override
     public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
         this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, "Changes from last backup", this.width / 2, 10, 16777215);
         this.backupInfoList.render(matrixStack, mouseX, mouseY, partialTicks);
+        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 10, 16777215);
         super.render(matrixStack, mouseX, mouseY, partialTicks);
     }
 
-    private Component checkForSpecificMetadata(String string, String string2) {
+    Component checkForSpecificMetadata(String string, String string2) {
         String string3 = string.toLowerCase(Locale.ROOT);
         if (string3.contains("game") && string3.contains("mode")) {
             return this.gameModeMetadata(string2);
@@ -78,17 +81,17 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
 
     private Component gameDifficultyMetadata(String string) {
         try {
-            return RealmsSlotOptionsScreen.DIFFICULTIES[Integer.parseInt(string)];
+            return RealmsSlotOptionsScreen.DIFFICULTIES.get(Integer.parseInt(string)).getDisplayName();
         } catch (Exception exception) {
-            return new TextComponent("UNKNOWN");
+            return TEXT_UNKNOWN;
         }
     }
 
     private Component gameModeMetadata(String string) {
         try {
-            return RealmsSlotOptionsScreen.GAME_MODES[Integer.parseInt(string)];
+            return RealmsSlotOptionsScreen.GAME_MODES.get(Integer.parseInt(string)).getShortDisplayName();
         } catch (Exception exception) {
-            return new TextComponent("UNKNOWN");
+            return TEXT_UNKNOWN;
         }
     }
 
@@ -122,6 +125,11 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
             Font font = RealmsBackupInfoScreen.this.minecraft.font;
             GuiComponent.drawString(matrixStack, font, this.key, left, top, 10526880);
             GuiComponent.drawString(matrixStack, font, RealmsBackupInfoScreen.this.checkForSpecificMetadata(this.key, this.value), left, top + 12, 16777215);
+        }
+
+        @Override
+        public Component getNarration() {
+            return new TranslatableComponent("narrator.select", this.key + " " + this.value);
         }
     }
 }

@@ -9,11 +9,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.levelgen.feature.configurations.ProbabilityFeatureConfiguration;
+import net.minecraft.world.level.levelgen.Aquifer;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 
 public class UnderwaterCanyonWorldCarver extends CanyonWorldCarver {
-    public UnderwaterCanyonWorldCarver(Codec<ProbabilityFeatureConfiguration> codec) {
+    public UnderwaterCanyonWorldCarver(Codec<CanyonCarverConfiguration> codec) {
         super(codec);
         this.replaceableBlocks = ImmutableSet.of(
             Blocks.STONE,
@@ -56,30 +56,23 @@ public class UnderwaterCanyonWorldCarver extends CanyonWorldCarver {
     }
 
     @Override
-    protected boolean hasWater(ChunkAccess chunkAccess, int i, int j, int k, int l, int m, int n, int o, int p) {
+    protected boolean hasDisallowedLiquid(ChunkAccess chunk, int minX, int maxX, int minY, int maxY, int minZ, int maxZ) {
         return false;
     }
 
-    @Override
     protected boolean carveBlock(
+        CarvingContext carvingContext,
+        CanyonCarverConfiguration canyonCarverConfiguration,
         ChunkAccess chunkAccess,
         Function<BlockPos, Biome> function,
         BitSet bitSet,
         Random random,
         BlockPos.MutableBlockPos mutableBlockPos,
         BlockPos.MutableBlockPos mutableBlockPos2,
-        BlockPos.MutableBlockPos mutableBlockPos3,
-        int i,
-        int j,
-        int k,
-        int l,
-        int m,
-        int n,
-        int o,
-        int p,
+        Aquifer aquifer,
         MutableBoolean mutableBoolean
     ) {
-        return UnderwaterCaveWorldCarver.carveBlock(this, chunkAccess, bitSet, random, mutableBlockPos, i, j, k, l, m, n, o, p);
+        return UnderwaterCaveWorldCarver.carveBlock(this, chunkAccess, random, mutableBlockPos, mutableBlockPos2, aquifer);
     }
 }
 

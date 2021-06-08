@@ -42,6 +42,14 @@ public class NetworkDataOutputStream {
         this.dataOutputStream.writeShort(Short.reverseBytes(data));
     }
 
+    public void writeInt(int i) throws IOException {
+        this.dataOutputStream.writeInt(Integer.reverseBytes(i));
+    }
+
+    public void writeFloat(float f) throws IOException {
+        this.dataOutputStream.writeInt(Integer.reverseBytes(Float.floatToIntBits(f)));
+    }
+
     /**
      * Returns the contents of the output stream as a byte array
      */

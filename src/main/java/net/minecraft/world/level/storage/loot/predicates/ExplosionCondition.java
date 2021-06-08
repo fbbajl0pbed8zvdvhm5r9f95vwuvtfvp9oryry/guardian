@@ -15,7 +15,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
  * This condition checks the {@linkplain LootContextParams#EXPLOSION_RADIUS explosion radius loot parameter}.
  */
 public class ExplosionCondition implements LootItemCondition {
-    private static final ExplosionCondition INSTANCE = new ExplosionCondition();
+    static final ExplosionCondition INSTANCE = new ExplosionCondition();
 
     private ExplosionCondition() {
     }
@@ -25,9 +25,6 @@ public class ExplosionCondition implements LootItemCondition {
         return LootItemConditions.SURVIVES_EXPLOSION;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return ImmutableSet.of(LootContextParams.EXPLOSION_RADIUS);

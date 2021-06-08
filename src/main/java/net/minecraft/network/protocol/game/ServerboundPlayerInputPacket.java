@@ -1,24 +1,19 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
 public class ServerboundPlayerInputPacket implements Packet<ServerGamePacketListener> {
+    private static final int FLAG_JUMPING = 1;
+    private static final int FLAG_SHIFT_KEY_DOWN = 2;
     /**
      * Positive for left strafe, negative for right
      */
-    private float xxa;
-    private float zza;
-    private boolean isJumping;
-    private boolean isShiftKeyDown;
+    private final float xxa;
+    private final float zza;
+    private final boolean isJumping;
+    private final boolean isShiftKeyDown;
 
-    public ServerboundPlayerInputPacket() {
-    }
-
-    @Environment(EnvType.CLIENT)
     public ServerboundPlayerInputPacket(float xxa, float zza, boolean isJumping, boolean isShiftKeyDown) {
         this.xxa = xxa;
         this.zza = zza;
@@ -26,11 +21,10 @@ public class ServerboundPlayerInputPacket implements Packet<ServerGamePacketList
         this.isShiftKeyDown = isShiftKeyDown;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.xxa = friendlyByteBuf.readFloat();
-        this.zza = friendlyByteBuf.readFloat();
-        byte b = friendlyByteBuf.readByte();
+    public ServerboundPlayerInputPacket(FriendlyByteBuf buffer) {
+        this.xxa = buffer.readFloat();
+        this.zza = buffer.readFloat();
+        byte b = buffer.readByte();
         this.isJumping = (b & 1) > 0;
         this.isShiftKeyDown = (b & 2) > 0;
     }
@@ -39,7 +33,7 @@ public class ServerboundPlayerInputPacket implements Packet<ServerGamePacketList
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeFloat(this.xxa);
         buffer.writeFloat(this.zza);
         byte b = 0;

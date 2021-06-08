@@ -22,27 +22,28 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class LanguageManager implements ResourceManagerReloadListener {
     private static final Logger LOGGER = LogManager.getLogger();
+    public static final String DEFAULT_LANGUAGE_CODE = "en_us";
     private static final LanguageInfo DEFAULT_LANGUAGE = new LanguageInfo("en_us", "US", "English", false);
     private Map<String, LanguageInfo> languages = ImmutableMap.of("en_us", DEFAULT_LANGUAGE);
     private String currentCode;
     private LanguageInfo currentLanguage = DEFAULT_LANGUAGE;
 
-    public LanguageManager(String currentCode) {
-        this.currentCode = currentCode;
+    public LanguageManager(String string) {
+        this.currentCode = string;
     }
 
-    private static Map<String, LanguageInfo> extractLanguages(Stream<PackResources> resources) {
+    private static Map<String, LanguageInfo> extractLanguages(Stream<PackResources> stream) {
         Map<String, LanguageInfo> map = Maps.newHashMap();
-        resources.forEach(resource -> {
+        stream.forEach(packResources -> {
             try {
-                LanguageMetadataSection languageMetadataSection = resource.getMetadataSection(LanguageMetadataSection.SERIALIZER);
+                LanguageMetadataSection languageMetadataSection = packResources.getMetadataSection(LanguageMetadataSection.SERIALIZER);
                 if (languageMetadataSection != null) {
                     for (LanguageInfo languageInfo : languageMetadataSection.getLanguages()) {
                         map.putIfAbsent(languageInfo.getCode(), languageInfo);
                     }
                 }
             } catch (RuntimeException | IOException exception) {
-                LOGGER.warn("Unable to parse language metadata section of resourcepack: {}", resource.getName(), exception);
+                LOGGER.warn("Unable to parse language metadata section of resourcepack: {}", packResources.getName(), exception);
             }
         });
         return ImmutableMap.copyOf(map);
@@ -76,8 +77,8 @@ public class LanguageManager implements ResourceManagerReloadListener {
         return Sets.newTreeSet(this.languages.values());
     }
 
-    public LanguageInfo getLanguage(String code) {
-        return this.languages.get(code);
+    public LanguageInfo getLanguage(String string) {
+        return this.languages.get(string);
     }
 }
 

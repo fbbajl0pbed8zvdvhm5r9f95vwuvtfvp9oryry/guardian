@@ -4,9 +4,13 @@ import com.google.common.annotations.VisibleForTesting;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntStack;
+import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 public class BlockUtil {
     /**
@@ -125,6 +129,18 @@ public class BlockUtil {
         return new Pair<>(new BlockUtil.IntBounds(i, j - 1), k);
     }
 
+    public static Optional<BlockPos> getTopConnectedBlock(BlockGetter getter, BlockPos pos, Block baseBlock, Direction direction, Block endBlock) {
+        BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
+
+        BlockState blockState;
+        do {
+            mutableBlockPos.move(direction);
+            blockState = getter.getBlockState(mutableBlockPos);
+        } while (blockState.is(baseBlock));
+
+        return blockState.is(endBlock) ? Optional.of(mutableBlockPos) : Optional.empty();
+    }
+
     public static class FoundRectangle {
         /**
          * Starting position of the rectangle represented by this result
@@ -163,7 +179,7 @@ public class BlockUtil {
 
         @Override
         public String toString() {
-            return "IntBounds{min=" + this.min + ", max=" + this.max + '}';
+            return "IntBounds{min=" + this.min + ", max=" + this.max + "}";
         }
     }
 }

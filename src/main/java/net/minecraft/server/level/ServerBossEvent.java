@@ -6,6 +6,7 @@ import com.google.common.collect.Sets;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Set;
+import java.util.function.Function;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBossEventPacket;
 import net.minecraft.util.Mth;
@@ -21,10 +22,10 @@ public class ServerBossEvent extends BossEvent {
     }
 
     @Override
-    public void setPercent(float f) {
-        if (f != this.percent) {
-            super.setPercent(f);
-            this.broadcast(ClientboundBossEventPacket.Operation.UPDATE_PCT);
+    public void setProgress(float progress) {
+        if (progress != this.progress) {
+            super.setProgress(progress);
+            this.broadcast(ClientboundBossEventPacket::createUpdateProgressPacket);
         }
     }
 
@@ -32,7 +33,7 @@ public class ServerBossEvent extends BossEvent {
     public void setColor(BossEvent.BossBarColor color) {
         if (color != this.color) {
             super.setColor(color);
-            this.broadcast(ClientboundBossEventPacket.Operation.UPDATE_STYLE);
+            this.broadcast(ClientboundBossEventPacket::createUpdateStylePacket);
         }
     }
 
@@ -40,7 +41,7 @@ public class ServerBossEvent extends BossEvent {
     public void setOverlay(BossEvent.BossBarOverlay overlay) {
         if (overlay != this.overlay) {
             super.setOverlay(overlay);
-            this.broadcast(ClientboundBossEventPacket.Operation.UPDATE_STYLE);
+            this.broadcast(ClientboundBossEventPacket::createUpdateStylePacket);
         }
     }
 
@@ -48,7 +49,7 @@ public class ServerBossEvent extends BossEvent {
     public BossEvent setDarkenScreen(boolean darkenSky) {
         if (darkenSky != this.darkenScreen) {
             super.setDarkenScreen(darkenSky);
-            this.broadcast(ClientboundBossEventPacket.Operation.UPDATE_PROPERTIES);
+            this.broadcast(ClientboundBossEventPacket::createUpdatePropertiesPacket);
         }
 
         return this;
@@ -58,7 +59,7 @@ public class ServerBossEvent extends BossEvent {
     public BossEvent setPlayBossMusic(boolean playEndBossMusic) {
         if (playEndBossMusic != this.playBossMusic) {
             super.setPlayBossMusic(playEndBossMusic);
-            this.broadcast(ClientboundBossEventPacket.Operation.UPDATE_PROPERTIES);
+            this.broadcast(ClientboundBossEventPacket::createUpdatePropertiesPacket);
         }
 
         return this;
@@ -68,7 +69,7 @@ public class ServerBossEvent extends BossEvent {
     public BossEvent setCreateWorldFog(boolean createFog) {
         if (createFog != this.createWorldFog) {
             super.setCreateWorldFog(createFog);
-            this.broadcast(ClientboundBossEventPacket.Operation.UPDATE_PROPERTIES);
+            this.broadcast(ClientboundBossEventPacket::createUpdatePropertiesPacket);
         }
 
         return this;
@@ -78,13 +79,13 @@ public class ServerBossEvent extends BossEvent {
     public void setName(Component name) {
         if (!Objects.equal(name, this.name)) {
             super.setName(name);
-            this.broadcast(ClientboundBossEventPacket.Operation.UPDATE_NAME);
+            this.broadcast(ClientboundBossEventPacket::createUpdateNamePacket);
         }
     }
 
-    private void broadcast(ClientboundBossEventPacket.Operation operation) {
+    private void broadcast(Function<BossEvent, ClientboundBossEventPacket> function) {
         if (this.visible) {
-            ClientboundBossEventPacket clientboundBossEventPacket = new ClientboundBossEventPacket(operation, this);
+            ClientboundBossEventPacket clientboundBossEventPacket = function.apply(this);
 
             for (ServerPlayer serverPlayer : this.players) {
                 serverPlayer.connection.send(clientboundBossEventPacket);
@@ -97,7 +98,7 @@ public class ServerBossEvent extends BossEvent {
      */
     public void addPlayer(ServerPlayer player) {
         if (this.players.add(player) && this.visible) {
-            player.connection.send(new ClientboundBossEventPacket(ClientboundBossEventPacket.Operation.ADD, this));
+            player.connection.send(ClientboundBossEventPacket.createAddPacket(this));
         }
     }
 
@@ -106,7 +107,7 @@ public class ServerBossEvent extends BossEvent {
      */
     public void removePlayer(ServerPlayer player) {
         if (this.players.remove(player) && this.visible) {
-            player.connection.send(new ClientboundBossEventPacket(ClientboundBossEventPacket.Operation.REMOVE, this));
+            player.connection.send(ClientboundBossEventPacket.createRemovePacket(this.getId()));
         }
     }
 
@@ -128,9 +129,7 @@ public class ServerBossEvent extends BossEvent {
 
             for (ServerPlayer serverPlayer : this.players) {
                 serverPlayer.connection
-                    .send(
-                        new ClientboundBossEventPacket(visible ? ClientboundBossEventPacket.Operation.ADD : ClientboundBossEventPacket.Operation.REMOVE, this)
-                    );
+                    .send(visible ? ClientboundBossEventPacket.createAddPacket(this) : ClientboundBossEventPacket.createRemovePacket(this.getId()));
             }
         }
     }

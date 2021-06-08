@@ -16,6 +16,8 @@ public interface ClientGamePacketListener extends PacketListener {
      */
     void handleAddExperienceOrb(ClientboundAddExperienceOrbPacket packet);
 
+    void handleAddVibrationSignal(ClientboundAddVibrationSignalPacket packet);
+
     /**
      * Spawns the mob entity at the specified location, with the specified rotation, momentum and type. Updates the entities Datawatchers with the entity metadata specified in the packet
      */
@@ -87,8 +89,6 @@ public interface ClientGamePacketListener extends PacketListener {
      * Updates the worlds MapStorage with the specified MapData for the specified map-identifier and invokes a MapItemRenderer for it
      */
     void handleMapItemData(ClientboundMapItemDataPacket packet);
-
-    void handleContainerAck(ClientboundContainerAckPacket clientboundContainerAckPacket);
 
     /**
      * Resets the ItemStack held in hand and closes the window that is opened
@@ -166,11 +166,13 @@ public interface ClientGamePacketListener extends PacketListener {
      */
     void handleParticleEvent(ClientboundLevelParticlesPacket packet);
 
+    void handlePing(ClientboundPingPacket packet);
+
     void handlePlayerAbilities(ClientboundPlayerAbilitiesPacket packet);
 
     void handlePlayerInfo(ClientboundPlayerInfoPacket packet);
 
-    void handleRemoveEntity(ClientboundRemoveEntitiesPacket clientboundRemoveEntitiesPacket);
+    void handleRemoveEntity(ClientboundRemoveEntityPacket packet);
 
     void handleRemoveMobEffect(ClientboundRemoveMobEffectPacket packet);
 
@@ -243,15 +245,27 @@ public interface ClientGamePacketListener extends PacketListener {
 
     void handleUpdateTags(ClientboundUpdateTagsPacket packet);
 
-    void handlePlayerCombat(ClientboundPlayerCombatPacket clientboundPlayerCombatPacket);
+    void handlePlayerCombatEnd(ClientboundPlayerCombatEndPacket packet);
+
+    void handlePlayerCombatEnter(ClientboundPlayerCombatEnterPacket packet);
+
+    void handlePlayerCombatKill(ClientboundPlayerCombatKillPacket packet);
 
     void handleChangeDifficulty(ClientboundChangeDifficultyPacket packet);
 
     void handleSetCamera(ClientboundSetCameraPacket packet);
 
-    void handleSetBorder(ClientboundSetBorderPacket clientboundSetBorderPacket);
+    void handleInitializeBorder(ClientboundInitializeBorderPacket packet);
 
-    void handleSetTitles(ClientboundSetTitlesPacket clientboundSetTitlesPacket);
+    void handleSetBorderLerpSize(ClientboundSetBorderLerpSizePacket packet);
+
+    void handleSetBorderSize(ClientboundSetBorderSizePacket packet);
+
+    void handleSetBorderWarningDelay(ClientboundSetBorderWarningDelayPacket packet);
+
+    void handleSetBorderWarningDistance(ClientboundSetBorderWarningDistancePacket packet);
+
+    void handleSetBorderCenter(ClientboundSetBorderCenterPacket packet);
 
     void handleTabListCustomisation(ClientboundTabListPacket packet);
 
@@ -297,5 +311,15 @@ public interface ClientGamePacketListener extends PacketListener {
     void handleSetChunkCacheCenter(ClientboundSetChunkCacheCenterPacket packet);
 
     void handleBlockBreakAck(ClientboundBlockBreakAckPacket packet);
+
+    void setActionBarText(ClientboundSetActionBarTextPacket packet);
+
+    void setSubtitleText(ClientboundSetSubtitleTextPacket packet);
+
+    void setTitleText(ClientboundSetTitleTextPacket packet);
+
+    void setTitlesAnimation(ClientboundSetTitlesAnimationPacket packet);
+
+    void handleTitlesClear(ClientboundClearTitlesPacket packet);
 }
 

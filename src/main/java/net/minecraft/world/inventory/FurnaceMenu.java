@@ -5,12 +5,12 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.crafting.RecipeType;
 
 public class FurnaceMenu extends AbstractFurnaceMenu {
-    public FurnaceMenu(int containerId, Inventory playerInventory) {
-        super(MenuType.FURNACE, RecipeType.SMELTING, RecipeBookType.FURNACE, containerId, playerInventory);
+    public FurnaceMenu(int i, Inventory inventory) {
+        super(MenuType.FURNACE, RecipeType.SMELTING, RecipeBookType.FURNACE, i, inventory);
     }
 
-    public FurnaceMenu(int containerId, Inventory playerInventory, Container furnaceContainer, ContainerData furnaceData) {
-        super(MenuType.FURNACE, RecipeType.SMELTING, RecipeBookType.FURNACE, containerId, playerInventory, furnaceContainer, furnaceData);
+    public FurnaceMenu(int i, Inventory inventory, Container container, ContainerData containerData) {
+        super(MenuType.FURNACE, RecipeType.SMELTING, RecipeBookType.FURNACE, i, inventory, container, containerData);
     }
 }
 

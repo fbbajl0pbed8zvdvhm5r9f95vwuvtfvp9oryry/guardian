@@ -30,6 +30,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -282,7 +283,7 @@ public class LootCommand {
     private static Container getContainer(CommandSourceStack commandSourceStack, BlockPos blockPos) throws CommandSyntaxException {
         BlockEntity blockEntity = commandSourceStack.getLevel().getBlockEntity(blockPos);
         if (!(blockEntity instanceof Container)) {
-            throw ReplaceItemCommand.ERROR_NOT_A_CONTAINER.create();
+            throw ItemCommands.ERROR_TARGET_NOT_A_CONTAINER.create(blockPos.getX(), blockPos.getY(), blockPos.getZ());
         } else {
             return (Container)blockEntity;
         }
@@ -346,12 +347,12 @@ public class LootCommand {
             callback.accept(list2);
             return list2.size();
         } else {
-            throw ReplaceItemCommand.ERROR_INAPPLICABLE_SLOT.create(i);
+            throw ItemCommands.ERROR_TARGET_INAPPLICABLE_SLOT.create(i);
         }
     }
 
     private static boolean canMergeItems(ItemStack itemStack, ItemStack itemStack2) {
-        return itemStack.getItem() == itemStack2.getItem()
+        return itemStack.is(itemStack2.getItem())
             && itemStack.getDamageValue() == itemStack2.getDamageValue()
             && itemStack.getCount() <= itemStack.getMaxStackSize()
             && Objects.equals(itemStack.getTag(), itemStack2.getTag());
@@ -362,7 +363,7 @@ public class LootCommand {
 
         for (ItemStack itemStack : list) {
             for (ServerPlayer serverPlayer : collection) {
-                if (serverPlayer.inventory.add(itemStack.copy())) {
+                if (serverPlayer.getInventory().add(itemStack.copy())) {
                     list2.add(itemStack);
                 }
             }
@@ -375,7 +376,8 @@ public class LootCommand {
     private static void setSlots(Entity entity, List<ItemStack> list, int i, int j, List<ItemStack> list2) {
         for (int k = 0; k < j; k++) {
             ItemStack itemStack = k < list.size() ? list.get(k) : ItemStack.EMPTY;
-            if (entity.setSlot(i + k, itemStack.copy())) {
+            SlotAccess slotAccess = entity.getSlot(i + k);
+            if (slotAccess != SlotAccess.NULL && slotAccess.set(itemStack.copy())) {
                 list2.add(itemStack);
             }
         }
@@ -385,11 +387,9 @@ public class LootCommand {
         List<ItemStack> list2 = Lists.newArrayListWithCapacity(list.size());
 
         for (Entity entity : collection) {
-            if (entity instanceof ServerPlayer) {
-                ServerPlayer serverPlayer = (ServerPlayer)entity;
-                serverPlayer.inventoryMenu.broadcastChanges();
+            if (entity instanceof ServerPlayer serverPlayer) {
                 setSlots(entity, list, i, j, list2);
-                serverPlayer.inventoryMenu.broadcastChanges();
+                serverPlayer.containerMenu.broadcastChanges();
             } else {
                 setSlots(entity, list, i, j, list2);
             }

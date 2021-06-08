@@ -38,10 +38,6 @@ public class BlockSourceImpl implements BlockSource {
         return this.pos;
     }
 
-    /**
-     * Gets the block state of this position and returns it.
-     * @return Block state in this position
-     */
     @Override
     public BlockState getBlockState() {
         return this.level.getBlockState(this.pos);

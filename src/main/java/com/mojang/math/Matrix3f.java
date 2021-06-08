@@ -1,12 +1,12 @@
 package com.mojang.math;
 
 import com.mojang.datafixers.util.Pair;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import java.nio.FloatBuffer;
 import net.minecraft.util.Mth;
 import org.apache.commons.lang3.tuple.Triple;
 
 public final class Matrix3f {
+    private static final int ORDER = 3;
     private static final float G = 3.0F + 2.0F * (float)Math.sqrt(2.0);
     private static final float CS = (float)Math.cos(Math.PI / 8);
     private static final float SS = (float)Math.sin(Math.PI / 8);
@@ -49,7 +49,6 @@ public final class Matrix3f {
         this.m12 = 2.0F * (n - p);
     }
 
-    @Environment(EnvType.CLIENT)
     public static Matrix3f createScaleMatrix(float m00, float m11, float m22) {
         Matrix3f matrix3f = new Matrix3f();
         matrix3f.m00 = m00;
@@ -87,7 +86,6 @@ public final class Matrix3f {
         this.m22 = other.m22;
     }
 
-    @Environment(EnvType.CLIENT)
     private static Pair<Float, Float> approxGivensQuat(float f, float g, float h) {
         float i = 2.0F * (f - h);
         float j = g;
@@ -99,7 +97,6 @@ public final class Matrix3f {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     private static Pair<Float, Float> qrGivensQuat(float f, float g) {
         float h = (float)Math.hypot(f, g);
         float i = h > 1.0E-6F ? g : 0.0F;
@@ -116,7 +113,6 @@ public final class Matrix3f {
         return Pair.of(i, j);
     }
 
-    @Environment(EnvType.CLIENT)
     private static Quaternion stepJacobi(Matrix3f matrix3f) {
         Matrix3f matrix3f2 = new Matrix3f();
         Quaternion quaternion = Quaternion.ONE.copy();
@@ -186,7 +182,57 @@ public final class Matrix3f {
         return quaternion;
     }
 
-    @Environment(EnvType.CLIENT)
+    private static void sortSingularValues(Matrix3f matrix3f, Quaternion quaternion) {
+        float f = matrix3f.m00 * matrix3f.m00 + matrix3f.m10 * matrix3f.m10 + matrix3f.m20 * matrix3f.m20;
+        float g = matrix3f.m01 * matrix3f.m01 + matrix3f.m11 * matrix3f.m11 + matrix3f.m21 * matrix3f.m21;
+        float h = matrix3f.m02 * matrix3f.m02 + matrix3f.m12 * matrix3f.m12 + matrix3f.m22 * matrix3f.m22;
+        if (f < g) {
+            float i = matrix3f.m10;
+            matrix3f.m10 = -matrix3f.m00;
+            matrix3f.m00 = i;
+            i = matrix3f.m11;
+            matrix3f.m11 = -matrix3f.m01;
+            matrix3f.m01 = i;
+            i = matrix3f.m12;
+            matrix3f.m12 = -matrix3f.m02;
+            matrix3f.m02 = i;
+            Quaternion quaternion2 = new Quaternion(0.0F, 0.0F, SQ2, SQ2);
+            quaternion.mul(quaternion2);
+            i = f;
+            f = g;
+            g = i;
+        }
+
+        if (f < h) {
+            float j = matrix3f.m20;
+            matrix3f.m20 = -matrix3f.m00;
+            matrix3f.m00 = j;
+            j = matrix3f.m21;
+            matrix3f.m21 = -matrix3f.m01;
+            matrix3f.m01 = j;
+            j = matrix3f.m22;
+            matrix3f.m22 = -matrix3f.m02;
+            matrix3f.m02 = j;
+            Quaternion quaternion3 = new Quaternion(0.0F, SQ2, 0.0F, SQ2);
+            quaternion.mul(quaternion3);
+            h = f;
+        }
+
+        if (g < h) {
+            float k = matrix3f.m20;
+            matrix3f.m20 = -matrix3f.m10;
+            matrix3f.m10 = k;
+            k = matrix3f.m21;
+            matrix3f.m21 = -matrix3f.m11;
+            matrix3f.m11 = k;
+            k = matrix3f.m22;
+            matrix3f.m22 = -matrix3f.m12;
+            matrix3f.m12 = k;
+            Quaternion quaternion4 = new Quaternion(SQ2, 0.0F, 0.0F, SQ2);
+            quaternion.mul(quaternion4);
+        }
+    }
+
     public void transpose() {
         float f = this.m01;
         this.m01 = this.m10;
@@ -199,7 +245,6 @@ public final class Matrix3f {
         this.m21 = f;
     }
 
-    @Environment(EnvType.CLIENT)
     public Triple<Quaternion, Vector3f, Quaternion> svdDecompose() {
         Quaternion quaternion = Quaternion.ONE.copy();
         Quaternion quaternion2 = Quaternion.ONE.copy();
@@ -305,7 +350,42 @@ public final class Matrix3f {
         return 31 * i + (this.m22 != 0.0F ? Float.floatToIntBits(this.m22) : 0);
     }
 
-    @Environment(EnvType.CLIENT)
+    private static int bufferIndex(int i, int j) {
+        return j * 3 + i;
+    }
+
+    public void load(FloatBuffer buffer) {
+        this.m00 = buffer.get(bufferIndex(0, 0));
+        this.m01 = buffer.get(bufferIndex(0, 1));
+        this.m02 = buffer.get(bufferIndex(0, 2));
+        this.m10 = buffer.get(bufferIndex(1, 0));
+        this.m11 = buffer.get(bufferIndex(1, 1));
+        this.m12 = buffer.get(bufferIndex(1, 2));
+        this.m20 = buffer.get(bufferIndex(2, 0));
+        this.m21 = buffer.get(bufferIndex(2, 1));
+        this.m22 = buffer.get(bufferIndex(2, 2));
+    }
+
+    public void loadTransposed(FloatBuffer buffer) {
+        this.m00 = buffer.get(bufferIndex(0, 0));
+        this.m01 = buffer.get(bufferIndex(1, 0));
+        this.m02 = buffer.get(bufferIndex(2, 0));
+        this.m10 = buffer.get(bufferIndex(0, 1));
+        this.m11 = buffer.get(bufferIndex(1, 1));
+        this.m12 = buffer.get(bufferIndex(2, 1));
+        this.m20 = buffer.get(bufferIndex(0, 2));
+        this.m21 = buffer.get(bufferIndex(1, 2));
+        this.m22 = buffer.get(bufferIndex(2, 2));
+    }
+
+    public void load(FloatBuffer buffer, boolean transpose) {
+        if (transpose) {
+            this.loadTransposed(buffer);
+        } else {
+            this.load(buffer);
+        }
+    }
+
     public void load(Matrix3f other) {
         this.m00 = other.m00;
         this.m01 = other.m01;
@@ -343,6 +423,90 @@ public final class Matrix3f {
         return stringBuilder.toString();
     }
 
+    public void store(FloatBuffer buffer) {
+        buffer.put(bufferIndex(0, 0), this.m00);
+        buffer.put(bufferIndex(0, 1), this.m01);
+        buffer.put(bufferIndex(0, 2), this.m02);
+        buffer.put(bufferIndex(1, 0), this.m10);
+        buffer.put(bufferIndex(1, 1), this.m11);
+        buffer.put(bufferIndex(1, 2), this.m12);
+        buffer.put(bufferIndex(2, 0), this.m20);
+        buffer.put(bufferIndex(2, 1), this.m21);
+        buffer.put(bufferIndex(2, 2), this.m22);
+    }
+
+    public void storeTransposed(FloatBuffer buffer) {
+        buffer.put(bufferIndex(0, 0), this.m00);
+        buffer.put(bufferIndex(1, 0), this.m01);
+        buffer.put(bufferIndex(2, 0), this.m02);
+        buffer.put(bufferIndex(0, 1), this.m10);
+        buffer.put(bufferIndex(1, 1), this.m11);
+        buffer.put(bufferIndex(2, 1), this.m12);
+        buffer.put(bufferIndex(0, 2), this.m20);
+        buffer.put(bufferIndex(1, 2), this.m21);
+        buffer.put(bufferIndex(2, 2), this.m22);
+    }
+
+    public void store(FloatBuffer buffer, boolean transpose) {
+        if (transpose) {
+            this.storeTransposed(buffer);
+        } else {
+            this.store(buffer);
+        }
+    }
+
+    public void setIdentity() {
+        this.m00 = 1.0F;
+        this.m01 = 0.0F;
+        this.m02 = 0.0F;
+        this.m10 = 0.0F;
+        this.m11 = 1.0F;
+        this.m12 = 0.0F;
+        this.m20 = 0.0F;
+        this.m21 = 0.0F;
+        this.m22 = 1.0F;
+    }
+
+    public float adjugateAndDet() {
+        float f = this.m11 * this.m22 - this.m12 * this.m21;
+        float g = -(this.m10 * this.m22 - this.m12 * this.m20);
+        float h = this.m10 * this.m21 - this.m11 * this.m20;
+        float i = -(this.m01 * this.m22 - this.m02 * this.m21);
+        float j = this.m00 * this.m22 - this.m02 * this.m20;
+        float k = -(this.m00 * this.m21 - this.m01 * this.m20);
+        float l = this.m01 * this.m12 - this.m02 * this.m11;
+        float m = -(this.m00 * this.m12 - this.m02 * this.m10);
+        float n = this.m00 * this.m11 - this.m01 * this.m10;
+        float o = this.m00 * f + this.m01 * g + this.m02 * h;
+        this.m00 = f;
+        this.m10 = g;
+        this.m20 = h;
+        this.m01 = i;
+        this.m11 = j;
+        this.m21 = k;
+        this.m02 = l;
+        this.m12 = m;
+        this.m22 = n;
+        return o;
+    }
+
+    public float determinant() {
+        float f = this.m11 * this.m22 - this.m12 * this.m21;
+        float g = -(this.m10 * this.m22 - this.m12 * this.m20);
+        float h = this.m10 * this.m21 - this.m11 * this.m20;
+        return this.m00 * f + this.m01 * g + this.m02 * h;
+    }
+
+    public boolean invert() {
+        float f = this.adjugateAndDet();
+        if (Math.abs(f) > 1.0E-6F) {
+            this.mul(f);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
     public void set(int i, int j, float value) {
         if (i == 0) {
             if (j == 0) {
@@ -369,54 +533,6 @@ public final class Matrix3f {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setIdentity() {
-        this.m00 = 1.0F;
-        this.m01 = 0.0F;
-        this.m02 = 0.0F;
-        this.m10 = 0.0F;
-        this.m11 = 1.0F;
-        this.m12 = 0.0F;
-        this.m20 = 0.0F;
-        this.m21 = 0.0F;
-        this.m22 = 1.0F;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float adjugateAndDet() {
-        float f = this.m11 * this.m22 - this.m12 * this.m21;
-        float g = -(this.m10 * this.m22 - this.m12 * this.m20);
-        float h = this.m10 * this.m21 - this.m11 * this.m20;
-        float i = -(this.m01 * this.m22 - this.m02 * this.m21);
-        float j = this.m00 * this.m22 - this.m02 * this.m20;
-        float k = -(this.m00 * this.m21 - this.m01 * this.m20);
-        float l = this.m01 * this.m12 - this.m02 * this.m11;
-        float m = -(this.m00 * this.m12 - this.m02 * this.m10);
-        float n = this.m00 * this.m11 - this.m01 * this.m10;
-        float o = this.m00 * f + this.m01 * g + this.m02 * h;
-        this.m00 = f;
-        this.m10 = g;
-        this.m20 = h;
-        this.m01 = i;
-        this.m11 = j;
-        this.m21 = k;
-        this.m02 = l;
-        this.m12 = m;
-        this.m22 = n;
-        return o;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean invert() {
-        float f = this.adjugateAndDet();
-        if (Math.abs(f) > 1.0E-6F) {
-            this.mul(f);
-            return true;
-        } else {
-            return false;
-        }
-    }
-
     public void mul(Matrix3f other) {
         float f = this.m00 * other.m00 + this.m01 * other.m10 + this.m02 * other.m20;
         float g = this.m00 * other.m01 + this.m01 * other.m11 + this.m02 * other.m21;
@@ -438,12 +554,10 @@ public final class Matrix3f {
         this.m22 = n;
     }
 
-    @Environment(EnvType.CLIENT)
     public void mul(Quaternion quaternion) {
         this.mul(new Matrix3f(quaternion));
     }
 
-    @Environment(EnvType.CLIENT)
     public void mul(float multiplier) {
         this.m00 *= multiplier;
         this.m01 *= multiplier;
@@ -456,7 +570,34 @@ public final class Matrix3f {
         this.m22 *= multiplier;
     }
 
-    @Environment(EnvType.CLIENT)
+    public void add(Matrix3f other) {
+        this.m00 = this.m00 + other.m00;
+        this.m01 = this.m01 + other.m01;
+        this.m02 = this.m02 + other.m02;
+        this.m10 = this.m10 + other.m10;
+        this.m11 = this.m11 + other.m11;
+        this.m12 = this.m12 + other.m12;
+        this.m20 = this.m20 + other.m20;
+        this.m21 = this.m21 + other.m21;
+        this.m22 = this.m22 + other.m22;
+    }
+
+    public void sub(Matrix3f other) {
+        this.m00 = this.m00 - other.m00;
+        this.m01 = this.m01 - other.m01;
+        this.m02 = this.m02 - other.m02;
+        this.m10 = this.m10 - other.m10;
+        this.m11 = this.m11 - other.m11;
+        this.m12 = this.m12 - other.m12;
+        this.m20 = this.m20 - other.m20;
+        this.m21 = this.m21 - other.m21;
+        this.m22 = this.m22 - other.m22;
+    }
+
+    public float trace() {
+        return this.m00 + this.m11 + this.m22;
+    }
+
     public Matrix3f copy() {
         return new Matrix3f(this);
     }

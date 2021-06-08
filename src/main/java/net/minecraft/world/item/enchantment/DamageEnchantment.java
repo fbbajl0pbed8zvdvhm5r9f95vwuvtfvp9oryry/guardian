@@ -10,15 +10,18 @@ import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.ItemStack;
 
 public class DamageEnchantment extends Enchantment {
+    public static final int ALL = 0;
+    public static final int UNDEAD = 1;
+    public static final int ARTHROPODS = 2;
     private static final String[] NAMES = new String[]{"all", "undead", "arthropods"};
     private static final int[] MIN_COST = new int[]{1, 5, 5};
     private static final int[] LEVEL_COST = new int[]{11, 8, 8};
     private static final int[] LEVEL_COST_SPAN = new int[]{20, 20, 20};
     public final int type;
 
-    public DamageEnchantment(Enchantment.Rarity rarity, int type, EquipmentSlot... applicableSlots) {
-        super(rarity, EnchantmentCategory.WEAPON, applicableSlots);
-        this.type = type;
+    public DamageEnchantment(Enchantment.Rarity rarity, int damageType, EquipmentSlot... slots) {
+        super(rarity, EnchantmentCategory.WEAPON, slots);
+        this.type = damageType;
     }
 
     /**
@@ -44,8 +47,6 @@ public class DamageEnchantment extends Enchantment {
 
     /**
      * Calculates the additional damage that will be dealt by an item with this enchantment. This alternative to calcModifierDamage is sensitive to the targets EnumCreatureAttribute.
-     * 
-     * @param level The level of the enchantment being used.
      */
     @Override
     public float getDamageBonus(int level, MobType creatureType) {
@@ -60,8 +61,6 @@ public class DamageEnchantment extends Enchantment {
 
     /**
      * Determines if the enchantment passed can be applyied together with this enchantment.
-     * 
-     * @param ench The other enchantment to test compatibility with.
      */
     @Override
     public boolean checkCompatibility(Enchantment ench) {
@@ -70,8 +69,6 @@ public class DamageEnchantment extends Enchantment {
 
     /**
      * Determines if this enchantment can be applied to a specific ItemStack.
-     * 
-     * @param stack The ItemStack to test.
      */
     @Override
     public boolean canEnchant(ItemStack stack) {
@@ -80,19 +77,12 @@ public class DamageEnchantment extends Enchantment {
 
     /**
      * Called whenever a mob is damaged with an item that has this enchantment on it.
-     * 
-     * @param user The user of the enchantment.
-     * @param target The entity being attacked.
-     * @param level The level of the enchantment.
      */
     @Override
     public void doPostAttack(LivingEntity user, Entity target, int level) {
-        if (target instanceof LivingEntity) {
-            LivingEntity livingEntity = (LivingEntity)target;
-            if (this.type == 2 && livingEntity.getMobType() == MobType.ARTHROPOD) {
-                int i = 20 + user.getRandom().nextInt(10 * level);
-                livingEntity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, i, 3));
-            }
+        if (target instanceof LivingEntity livingEntity && this.type == 2 && level > 0 && livingEntity.getMobType() == MobType.ARTHROPOD) {
+            int i = 20 + user.getRandom().nextInt(10 * level);
+            livingEntity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, i, 3));
         }
     }
 }

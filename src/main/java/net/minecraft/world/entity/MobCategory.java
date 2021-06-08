@@ -10,13 +10,14 @@ public enum MobCategory implements StringRepresentable {
     MONSTER("monster", 70, false, false, 128),
     CREATURE("creature", 10, true, true, 128),
     AMBIENT("ambient", 15, true, false, 128),
+    UNDERGROUND_WATER_CREATURE("underground_water_creature", 5, true, false, 128),
     WATER_CREATURE("water_creature", 5, true, false, 128),
     WATER_AMBIENT("water_ambient", 20, true, false, 64),
     MISC("misc", -1, true, true, 128);
 
     public static final Codec<MobCategory> CODEC = StringRepresentable.fromEnum(MobCategory::values, MobCategory::byName);
     private static final Map<String, MobCategory> BY_NAME = Arrays.stream(values())
-        .collect(Collectors.toMap(MobCategory::getName, category -> (MobCategory)category));
+        .collect(Collectors.toMap(MobCategory::getName, mobCategory -> (MobCategory)mobCategory));
     private final int max;
     private final boolean isFriendly;
     private final boolean isPersistent;
@@ -24,12 +25,12 @@ public enum MobCategory implements StringRepresentable {
     private final int noDespawnDistance = 32;
     private final int despawnDistance;
 
-    MobCategory(String name, int max, boolean isFriendly, boolean isPersistent, int despawnDistance) {
-        this.name = name;
-        this.max = max;
-        this.isFriendly = isFriendly;
-        this.isPersistent = isPersistent;
-        this.despawnDistance = despawnDistance;
+    MobCategory(String string, int i, boolean bl, boolean bl2, int j) {
+        this.name = string;
+        this.max = i;
+        this.isFriendly = bl;
+        this.isPersistent = bl2;
+        this.despawnDistance = j;
     }
 
     public String getName() {

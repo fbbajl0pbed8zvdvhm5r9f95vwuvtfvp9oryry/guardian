@@ -30,6 +30,7 @@ public enum BlockModelRotation implements ModelState {
     X270_Y180(270, 180),
     X270_Y270(270, 270);
 
+    private static final int DEGREES = 360;
     private static final Map<Integer, BlockModelRotation> BY_INDEX = Arrays.stream(values())
         .collect(Collectors.toMap(blockModelRotation -> blockModelRotation.index, blockModelRotation -> (BlockModelRotation)blockModelRotation));
     private final Transformation transformation;
@@ -42,8 +43,8 @@ public enum BlockModelRotation implements ModelState {
 
     BlockModelRotation(int i, int j) {
         this.index = getIndex(i, j);
-        Quaternion quaternion = new Quaternion(new Vector3f(0.0F, 1.0F, 0.0F), -j, true);
-        quaternion.mul(new Quaternion(new Vector3f(1.0F, 0.0F, 0.0F), -i, true));
+        Quaternion quaternion = Vector3f.YP.rotationDegrees(-j);
+        quaternion.mul(Vector3f.XP.rotationDegrees(-i));
         OctahedralGroup octahedralGroup = OctahedralGroup.IDENTITY;
 
         for (int k = 0; k < j; k += 90) {
@@ -65,6 +66,10 @@ public enum BlockModelRotation implements ModelState {
 
     public static BlockModelRotation by(int x, int y) {
         return BY_INDEX.get(getIndex(Mth.positiveModulo(x, 360), Mth.positiveModulo(y, 360)));
+    }
+
+    public OctahedralGroup actualRotation() {
+        return this.actualRotation;
     }
 }
 

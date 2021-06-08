@@ -3,10 +3,9 @@ package net.minecraft.nbt;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
 
 public class IntTag extends NumericTag {
+    private static final int SELF_SIZE_IN_BITS = 96;
     public static final TagType<IntTag> TYPE = new TagType<IntTag>() {
         public IntTag load(DataInput input, int depth, NbtAccounter accounter) throws IOException {
             accounter.accountBits(96L);
@@ -30,25 +29,19 @@ public class IntTag extends NumericTag {
     };
     private final int data;
 
-    private IntTag(int data) {
+    IntTag(int data) {
         this.data = data;
     }
 
     public static IntTag valueOf(int data) {
-        return data >= -128 && data <= 1024 ? IntTag.Cache.cache[data + 128] : new IntTag(data);
+        return data >= -128 && data <= 1024 ? IntTag.Cache.cache[data - -128] : new IntTag(data);
     }
 
-    /**
-     * Write the actual data contents of the tag, implemented in NBT extension classes
-     */
     @Override
     public void write(DataOutput output) throws IOException {
         output.writeInt(this.data);
     }
 
-    /**
-     * Gets the type byte for the tag.
-     */
     @Override
     public byte getId() {
         return 3;
@@ -59,14 +52,6 @@ public class IntTag extends NumericTag {
         return TYPE;
     }
 
-    @Override
-    public String toString() {
-        return String.valueOf(this.data);
-    }
-
-    /**
-     * Creates a clone of the tag.
-     */
     public IntTag copy() {
         return this;
     }
@@ -82,8 +67,8 @@ public class IntTag extends NumericTag {
     }
 
     @Override
-    public Component getPrettyDisplay(String string, int i) {
-        return new TextComponent(String.valueOf(this.data)).withStyle(SYNTAX_HIGHLIGHTING_NUMBER);
+    public void accept(TagVisitor visitor) {
+        visitor.visitInt(this);
     }
 
     @Override
@@ -122,7 +107,12 @@ public class IntTag extends NumericTag {
     }
 
     static class Cache {
+        private static final int HIGH = 1024;
+        private static final int LOW = -128;
         static final IntTag[] cache = new IntTag[1153];
+
+        private Cache() {
+        }
 
         static {
             for (int i = 0; i < cache.length; i++) {

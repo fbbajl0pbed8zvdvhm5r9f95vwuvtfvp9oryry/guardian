@@ -1,11 +1,7 @@
 package net.minecraft.util;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
 public class FastColor {
     public static class ARGB32 {
-        @Environment(EnvType.CLIENT)
         public static int alpha(int packedColor) {
             return packedColor >>> 24;
         }
@@ -22,12 +18,10 @@ public class FastColor {
             return packedColor & 0xFF;
         }
 
-        @Environment(EnvType.CLIENT)
         public static int color(int alpha, int red, int green, int blue) {
             return alpha << 24 | red << 16 | green << 8 | blue;
         }
 
-        @Environment(EnvType.CLIENT)
         public static int multiply(int packedColourOne, int packedColorTwo) {
             return color(
                 alpha(packedColourOne) * alpha(packedColorTwo) / 255,

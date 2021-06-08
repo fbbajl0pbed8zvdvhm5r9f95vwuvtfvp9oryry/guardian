@@ -22,10 +22,10 @@ import net.minecraft.world.level.Level;
 
 public class DimensionArgument implements ArgumentType<ResourceLocation> {
     private static final Collection<String> EXAMPLES = Stream.of(Level.OVERWORLD, Level.NETHER)
-        .map(key -> key.location().toString())
+        .map(resourceKey -> resourceKey.location().toString())
         .collect(Collectors.toList());
     private static final DynamicCommandExceptionType ERROR_INVALID_VALUE = new DynamicCommandExceptionType(
-        dimension -> new TranslatableComponent("argument.dimension.invalid", dimension)
+        object -> new TranslatableComponent("argument.dimension.invalid", object)
     );
 
     public ResourceLocation parse(StringReader stringReader) throws CommandSyntaxException {
@@ -33,9 +33,11 @@ public class DimensionArgument implements ArgumentType<ResourceLocation> {
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return context.getSource() instanceof SharedSuggestionProvider
-            ? SharedSuggestionProvider.suggestResource(((SharedSuggestionProvider)context.getSource()).levels().stream().map(ResourceKey::location), builder)
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
+        return commandContext.getSource() instanceof SharedSuggestionProvider
+            ? SharedSuggestionProvider.suggestResource(
+                ((SharedSuggestionProvider)commandContext.getSource()).levels().stream().map(ResourceKey::location), suggestionsBuilder
+            )
             : Suggestions.empty();
     }
 

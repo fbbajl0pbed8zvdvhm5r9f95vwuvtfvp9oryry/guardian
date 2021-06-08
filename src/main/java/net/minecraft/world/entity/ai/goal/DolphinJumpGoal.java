@@ -5,7 +5,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Dolphin;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
@@ -60,7 +59,7 @@ public class DolphinJumpGoal extends JumpGoal {
     @Override
     public boolean canContinueToUse() {
         double d = this.dolphin.getDeltaMovement().y;
-        return (!(d * d < 0.03F) || this.dolphin.xRot == 0.0F || !(Math.abs(this.dolphin.xRot) < 10.0F) || !this.dolphin.isInWater())
+        return (!(d * d < 0.03F) || this.dolphin.getXRot() == 0.0F || !(Math.abs(this.dolphin.getXRot()) < 10.0F) || !this.dolphin.isInWater())
             && !this.dolphin.isOnGround();
     }
 
@@ -84,7 +83,7 @@ public class DolphinJumpGoal extends JumpGoal {
      */
     @Override
     public void stop() {
-        this.dolphin.xRot = 0.0F;
+        this.dolphin.setXRot(0.0F);
     }
 
     /**
@@ -103,12 +102,12 @@ public class DolphinJumpGoal extends JumpGoal {
         }
 
         Vec3 vec3 = this.dolphin.getDeltaMovement();
-        if (vec3.y * vec3.y < 0.03F && this.dolphin.xRot != 0.0F) {
-            this.dolphin.xRot = Mth.rotlerp(this.dolphin.xRot, 0.0F, 0.2F);
-        } else {
-            double d = Math.sqrt(Entity.getHorizontalDistanceSqr(vec3));
-            double e = Math.signum(-vec3.y) * Math.acos(d / vec3.length()) * 180.0F / (float)Math.PI;
-            this.dolphin.xRot = (float)e;
+        if (vec3.y * vec3.y < 0.03F && this.dolphin.getXRot() != 0.0F) {
+            this.dolphin.setXRot(Mth.rotlerp(this.dolphin.getXRot(), 0.0F, 0.2F));
+        } else if (vec3.length() > 1.0E-5F) {
+            double d = vec3.horizontalDistance();
+            double e = Math.atan2(-vec3.y, d) * 180.0F / (float)Math.PI;
+            this.dolphin.setXRot((float)e);
         }
     }
 }

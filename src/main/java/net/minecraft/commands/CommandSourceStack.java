@@ -52,58 +52,77 @@ public class CommandSourceStack implements SharedSuggestionProvider {
     private final Vec2 rotation;
 
     public CommandSourceStack(
-        CommandSource source,
-        Vec3 worldPosition,
-        Vec2 rotation,
-        ServerLevel level,
-        int permissionLevel,
-        String textName,
-        Component displayName,
-        MinecraftServer server,
+        CommandSource commandSource,
+        Vec3 vec3,
+        Vec2 vec2,
+        ServerLevel serverLevel,
+        int i,
+        String string,
+        Component component,
+        MinecraftServer minecraftServer,
         @Nullable Entity entity
     ) {
         this(
-            source,
-            worldPosition,
-            rotation,
-            level,
-            permissionLevel,
-            textName,
-            displayName,
-            server,
+            commandSource,
+            vec3,
+            vec2,
+            serverLevel,
+            i,
+            string,
+            component,
+            minecraftServer,
             entity,
             false,
-            (context, success, result) -> {},
+            (commandContext, bl, ix) -> {},
             EntityAnchorArgument.Anchor.FEET
         );
     }
 
     protected CommandSourceStack(
-        CommandSource source,
-        Vec3 worldPosition,
-        Vec2 rotation,
-        ServerLevel level,
-        int permissionLevel,
-        String textName,
-        Component displayName,
-        MinecraftServer server,
+        CommandSource commandSource,
+        Vec3 vec3,
+        Vec2 vec2,
+        ServerLevel serverLevel,
+        int i,
+        String string,
+        Component component,
+        MinecraftServer minecraftServer,
         @Nullable Entity entity,
-        boolean silent,
-        ResultConsumer<CommandSourceStack> consumer,
+        boolean bl,
+        ResultConsumer<CommandSourceStack> resultConsumer,
         EntityAnchorArgument.Anchor anchor
     ) {
-        this.source = source;
-        this.worldPosition = worldPosition;
-        this.level = level;
-        this.silent = silent;
+        this.source = commandSource;
+        this.worldPosition = vec3;
+        this.level = serverLevel;
+        this.silent = bl;
         this.entity = entity;
-        this.permissionLevel = permissionLevel;
-        this.textName = textName;
-        this.displayName = displayName;
-        this.server = server;
-        this.consumer = consumer;
+        this.permissionLevel = i;
+        this.textName = string;
+        this.displayName = component;
+        this.server = minecraftServer;
+        this.consumer = resultConsumer;
         this.anchor = anchor;
-        this.rotation = rotation;
+        this.rotation = vec2;
+    }
+
+    public CommandSourceStack withSource(CommandSource commandSource) {
+        return this.source == commandSource
+            ? this
+            : new CommandSourceStack(
+                commandSource,
+                this.worldPosition,
+                this.rotation,
+                this.level,
+                this.permissionLevel,
+                this.textName,
+                this.displayName,
+                this.server,
+                this.entity,
+                this.silent,
+                this.consumer,
+                this.anchor
+            );
     }
 
     public CommandSourceStack withEntity(Entity entity) {
@@ -144,13 +163,13 @@ public class CommandSourceStack implements SharedSuggestionProvider {
             );
     }
 
-    public CommandSourceStack withRotation(Vec2 rotation) {
-        return this.rotation.equals(rotation)
+    public CommandSourceStack withRotation(Vec2 pitchYaw) {
+        return this.rotation.equals(pitchYaw)
             ? this
             : new CommandSourceStack(
                 this.source,
                 this.worldPosition,
-                rotation,
+                pitchYaw,
                 this.level,
                 this.permissionLevel,
                 this.textName,
@@ -163,8 +182,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
             );
     }
 
-    public CommandSourceStack withCallback(ResultConsumer<CommandSourceStack> consumer) {
-        return this.consumer.equals(consumer)
+    public CommandSourceStack withCallback(ResultConsumer<CommandSourceStack> resultConsumer) {
+        return this.consumer.equals(resultConsumer)
             ? this
             : new CommandSourceStack(
                 this.source,
@@ -177,7 +196,7 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.server,
                 this.entity,
                 this.silent,
-                consumer,
+                resultConsumer,
                 this.anchor
             );
     }
@@ -190,9 +209,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
     }
 
     public CommandSourceStack withSuppressedOutput() {
-        return this.silent
-            ? this
-            : new CommandSourceStack(
+        return !this.silent && !this.source.alwaysAccepts()
+            ? new CommandSourceStack(
                 this.source,
                 this.worldPosition,
                 this.rotation,
@@ -205,18 +223,19 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 true,
                 this.consumer,
                 this.anchor
-            );
+            )
+            : this;
     }
 
-    public CommandSourceStack withPermission(int permissionLevel) {
-        return permissionLevel == this.permissionLevel
+    public CommandSourceStack withPermission(int level) {
+        return level == this.permissionLevel
             ? this
             : new CommandSourceStack(
                 this.source,
                 this.worldPosition,
                 this.rotation,
                 this.level,
-                permissionLevel,
+                level,
                 this.textName,
                 this.displayName,
                 this.server,
@@ -227,15 +246,15 @@ public class CommandSourceStack implements SharedSuggestionProvider {
             );
     }
 
-    public CommandSourceStack withMaximumPermission(int permissionLevel) {
-        return permissionLevel <= this.permissionLevel
+    public CommandSourceStack withMaximumPermission(int level) {
+        return level <= this.permissionLevel
             ? this
             : new CommandSourceStack(
                 this.source,
                 this.worldPosition,
                 this.rotation,
                 this.level,
-                permissionLevel,
+                level,
                 this.textName,
                 this.displayName,
                 this.server,
@@ -246,8 +265,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
             );
     }
 
-    public CommandSourceStack withAnchor(EntityAnchorArgument.Anchor anchor) {
-        return anchor == this.anchor
+    public CommandSourceStack withAnchor(EntityAnchorArgument.Anchor entityAnchorType) {
+        return entityAnchorType == this.anchor
             ? this
             : new CommandSourceStack(
                 this.source,
@@ -261,7 +280,7 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.entity,
                 this.silent,
                 this.consumer,
-                anchor
+                entityAnchorType
             );
     }
 
@@ -288,16 +307,16 @@ public class CommandSourceStack implements SharedSuggestionProvider {
         );
     }
 
-    public CommandSourceStack facing(Entity entity, EntityAnchorArgument.Anchor anchor) throws CommandSyntaxException {
-        return this.facing(anchor.apply(entity));
+    public CommandSourceStack facing(Entity entity, EntityAnchorArgument.Anchor anchorType) {
+        return this.facing(anchorType.apply(entity));
     }
 
-    public CommandSourceStack facing(Vec3 lookPos) throws CommandSyntaxException {
+    public CommandSourceStack facing(Vec3 lookPos) {
         Vec3 vec3 = this.anchor.apply(this);
         double d = lookPos.x - vec3.x;
         double e = lookPos.y - vec3.y;
         double f = lookPos.z - vec3.z;
-        double g = Mth.sqrt(d * d + f * f);
+        double g = Math.sqrt(d * d + f * f);
         float h = Mth.wrapDegrees((float)(-(Mth.atan2(e, g) * 180.0F / (float)Math.PI)));
         float i = Mth.wrapDegrees((float)(Mth.atan2(f, d) * 180.0F / (float)Math.PI) - 90.0F);
         return this.withRotation(new Vec2(h, i));

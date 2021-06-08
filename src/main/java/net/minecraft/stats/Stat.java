@@ -2,8 +2,6 @@ package net.minecraft.stats;
 
 import java.util.Objects;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
@@ -13,11 +11,11 @@ public class Stat<T> extends ObjectiveCriteria {
     private final T value;
     private final StatType<T> type;
 
-    protected Stat(StatType<T> type, T value, StatFormatter formatter) {
-        super(buildName(type, value));
-        this.type = type;
-        this.formatter = formatter;
-        this.value = value;
+    protected Stat(StatType<T> statType, T object, StatFormatter statFormatter) {
+        super(buildName(statType, object));
+        this.type = statType;
+        this.formatter = statFormatter;
+        this.value = object;
     }
 
     public static <T> String buildName(StatType<T> type, T value) {
@@ -36,14 +34,13 @@ public class Stat<T> extends ObjectiveCriteria {
         return this.value;
     }
 
-    @Environment(EnvType.CLIENT)
     public String format(int number) {
         return this.formatter.format(number);
     }
 
     @Override
-    public boolean equals(Object other) {
-        return this == other || other instanceof Stat && Objects.equals(this.getName(), ((Stat)other).getName());
+    public boolean equals(Object object) {
+        return this == object || object instanceof Stat && Objects.equals(this.getName(), ((Stat)object).getName());
     }
 
     @Override
@@ -53,7 +50,7 @@ public class Stat<T> extends ObjectiveCriteria {
 
     @Override
     public String toString() {
-        return "Stat{name=" + this.getName() + ", formatter=" + this.formatter + '}';
+        return "Stat{name=" + this.getName() + ", formatter=" + this.formatter + "}";
     }
 }
 

@@ -11,10 +11,11 @@ import java.util.Random;
 import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -38,6 +39,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnorePr
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockMatchTest;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LavaSubmergedBlockProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.ProcessorRule;
+import net.minecraft.world.level.levelgen.structure.templatesystem.ProtectedBlockProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.RandomBlockMatchTest;
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
@@ -48,87 +50,99 @@ import org.apache.logging.log4j.Logger;
 
 public class RuinedPortalPiece extends TemplateStructurePiece {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final ResourceLocation templateLocation;
-    private final Rotation rotation;
-    private final Mirror mirror;
+    private static final float PROBABILITY_OF_GOLD_GONE = 0.3F;
+    private static final float PROBABILITY_OF_MAGMA_INSTEAD_OF_NETHERRACK = 0.07F;
+    private static final float PROBABILITY_OF_MAGMA_INSTEAD_OF_LAVA = 0.2F;
+    private static final float DEFAULT_MOSSINESS = 0.2F;
     private final RuinedPortalPiece.VerticalPlacement verticalPlacement;
     private final RuinedPortalPiece.Properties properties;
 
     public RuinedPortalPiece(
-        BlockPos blockPos,
+        StructureManager structureManager,
+        BlockPos templatePosition,
         RuinedPortalPiece.VerticalPlacement verticalPlacement,
         RuinedPortalPiece.Properties properties,
-        ResourceLocation resourceLocation,
-        StructureTemplate structureTemplate,
+        ResourceLocation location,
+        StructureTemplate template,
         Rotation rotation,
         Mirror mirror,
-        BlockPos blockPos2
+        BlockPos pivotPos
     ) {
-        super(StructurePieceType.RUINED_PORTAL, 0);
-        this.templatePosition = blockPos;
-        this.templateLocation = resourceLocation;
-        this.rotation = rotation;
-        this.mirror = mirror;
+        super(
+            StructurePieceType.RUINED_PORTAL,
+            0,
+            structureManager,
+            location,
+            location.toString(),
+            makeSettings(mirror, rotation, verticalPlacement, pivotPos, properties),
+            templatePosition
+        );
         this.verticalPlacement = verticalPlacement;
         this.properties = properties;
-        this.loadTemplate(structureTemplate, blockPos2);
     }
 
-    public RuinedPortalPiece(StructureManager structureManager, CompoundTag compoundTag) {
-        super(StructurePieceType.RUINED_PORTAL, compoundTag);
-        this.templateLocation = new ResourceLocation(compoundTag.getString("Template"));
-        this.rotation = Rotation.valueOf(compoundTag.getString("Rotation"));
-        this.mirror = Mirror.valueOf(compoundTag.getString("Mirror"));
-        this.verticalPlacement = RuinedPortalPiece.VerticalPlacement.byName(compoundTag.getString("VerticalPlacement"));
-        this.properties = RuinedPortalPiece.Properties.CODEC
-            .parse(new Dynamic<>(NbtOps.INSTANCE, compoundTag.get("Properties")))
-            .getOrThrow(true, LOGGER::error);
-        StructureTemplate structureTemplate = structureManager.getOrCreate(this.templateLocation);
-        this.loadTemplate(structureTemplate, new BlockPos(structureTemplate.getSize().getX() / 2, 0, structureTemplate.getSize().getZ() / 2));
+    public RuinedPortalPiece(ServerLevel level, CompoundTag tag) {
+        super(StructurePieceType.RUINED_PORTAL, tag, level, resourceLocation -> makeSettings(level, tag, resourceLocation));
+        this.verticalPlacement = RuinedPortalPiece.VerticalPlacement.byName(tag.getString("VerticalPlacement"));
+        this.properties = RuinedPortalPiece.Properties.CODEC.parse(new Dynamic<>(NbtOps.INSTANCE, tag.get("Properties"))).getOrThrow(true, LOGGER::error);
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.putString("Template", this.templateLocation.toString());
-        compoundTag.putString("Rotation", this.rotation.name());
-        compoundTag.putString("Mirror", this.mirror.name());
-        compoundTag.putString("VerticalPlacement", this.verticalPlacement.getName());
+    protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
+        super.addAdditionalSaveData(level, tag);
+        tag.putString("Rotation", this.placeSettings.getRotation().name());
+        tag.putString("Mirror", this.placeSettings.getMirror().name());
+        tag.putString("VerticalPlacement", this.verticalPlacement.getName());
         RuinedPortalPiece.Properties.CODEC
             .encodeStart(NbtOps.INSTANCE, this.properties)
             .resultOrPartial(LOGGER::error)
-            .ifPresent(tag -> compoundTag.put("Properties", tag));
+            .ifPresent(tagx -> tag.put("Properties", tagx));
     }
 
-    private void loadTemplate(StructureTemplate structureTemplate, BlockPos blockPos) {
-        BlockIgnoreProcessor blockIgnoreProcessor = this.properties.airPocket ? BlockIgnoreProcessor.STRUCTURE_BLOCK : BlockIgnoreProcessor.STRUCTURE_AND_AIR;
+    private static StructurePlaceSettings makeSettings(ServerLevel level, CompoundTag tag, ResourceLocation location) {
+        StructureTemplate structureTemplate = level.getStructureManager().getOrCreate(location);
+        BlockPos blockPos = new BlockPos(structureTemplate.getSize().getX() / 2, 0, structureTemplate.getSize().getZ() / 2);
+        return makeSettings(
+            Mirror.valueOf(tag.getString("Mirror")),
+            Rotation.valueOf(tag.getString("Rotation")),
+            RuinedPortalPiece.VerticalPlacement.byName(tag.getString("VerticalPlacement")),
+            blockPos,
+            RuinedPortalPiece.Properties.CODEC.parse(new Dynamic<>(NbtOps.INSTANCE, tag.get("Properties"))).getOrThrow(true, LOGGER::error)
+        );
+    }
+
+    private static StructurePlaceSettings makeSettings(
+        Mirror mirror, Rotation rotation, RuinedPortalPiece.VerticalPlacement placement, BlockPos pivotPos, RuinedPortalPiece.Properties properties
+    ) {
+        BlockIgnoreProcessor blockIgnoreProcessor = properties.airPocket ? BlockIgnoreProcessor.STRUCTURE_BLOCK : BlockIgnoreProcessor.STRUCTURE_AND_AIR;
         List<ProcessorRule> list = Lists.newArrayList();
         list.add(getBlockReplaceRule(Blocks.GOLD_BLOCK, 0.3F, Blocks.AIR));
-        list.add(this.getLavaProcessorRule());
-        if (!this.properties.cold) {
+        list.add(getLavaProcessorRule(placement, properties));
+        if (!properties.cold) {
             list.add(getBlockReplaceRule(Blocks.NETHERRACK, 0.07F, Blocks.MAGMA_BLOCK));
         }
 
         StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings()
-            .setRotation(this.rotation)
-            .setMirror(this.mirror)
-            .setRotationPivot(blockPos)
+            .setRotation(rotation)
+            .setMirror(mirror)
+            .setRotationPivot(pivotPos)
             .addProcessor(blockIgnoreProcessor)
             .addProcessor(new RuleProcessor(list))
-            .addProcessor(new BlockAgeProcessor(this.properties.mossiness))
+            .addProcessor(new BlockAgeProcessor(properties.mossiness))
+            .addProcessor(new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE.getName()))
             .addProcessor(new LavaSubmergedBlockProcessor());
-        if (this.properties.replaceWithBlackstone) {
+        if (properties.replaceWithBlackstone) {
             structurePlaceSettings.addProcessor(BlackstoneReplaceProcessor.INSTANCE);
         }
 
-        this.setup(structureTemplate, this.templatePosition, structurePlaceSettings);
+        return structurePlaceSettings;
     }
 
-    private ProcessorRule getLavaProcessorRule() {
-        if (this.verticalPlacement == RuinedPortalPiece.VerticalPlacement.ON_OCEAN_FLOOR) {
+    private static ProcessorRule getLavaProcessorRule(RuinedPortalPiece.VerticalPlacement placement, RuinedPortalPiece.Properties properties) {
+        if (placement == RuinedPortalPiece.VerticalPlacement.ON_OCEAN_FLOOR) {
             return getBlockReplaceRule(Blocks.LAVA, Blocks.MAGMA_BLOCK);
         } else {
-            return this.properties.cold ? getBlockReplaceRule(Blocks.LAVA, Blocks.NETHERRACK) : getBlockReplaceRule(Blocks.LAVA, 0.2F, Blocks.MAGMA_BLOCK);
+            return properties.cold ? getBlockReplaceRule(Blocks.LAVA, Blocks.NETHERRACK) : getBlockReplaceRule(Blocks.LAVA, 0.2F, Blocks.MAGMA_BLOCK);
         }
     }
 
@@ -146,7 +160,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
             return true;
         }
 
-        box.expand(this.template.getBoundingBox(this.placeSettings, this.templatePosition));
+        box.encapsulate(this.template.getBoundingBox(this.placeSettings, this.templatePosition));
         boolean bl = super.postProcess(level, structureManager, chunkGenerator, random, box, chunkPos, pos);
         this.spreadNetherrack(random, level);
         this.addNetherrackDripColumnsBelowPortal(random, level);
@@ -172,7 +186,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
     private void maybeAddVines(Random random, LevelAccessor level, BlockPos pos) {
         BlockState blockState = level.getBlockState(pos);
         if (!blockState.isAir() && !blockState.is(Blocks.VINE)) {
-            Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+            Direction direction = getRandomHorizontalDirection(random);
             BlockPos blockPos = pos.relative(direction);
             BlockState blockState2 = level.getBlockState(blockPos);
             if (blockState2.isAir()) {
@@ -191,9 +205,9 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
     }
 
     private void addNetherrackDripColumnsBelowPortal(Random random, LevelAccessor level) {
-        for (int i = this.boundingBox.x0 + 1; i < this.boundingBox.x1; i++) {
-            for (int j = this.boundingBox.z0 + 1; j < this.boundingBox.z1; j++) {
-                BlockPos blockPos = new BlockPos(i, this.boundingBox.y0, j);
+        for (int i = this.boundingBox.minX() + 1; i < this.boundingBox.maxX(); i++) {
+            for (int j = this.boundingBox.minZ() + 1; j < this.boundingBox.maxZ(); j++) {
+                BlockPos blockPos = new BlockPos(i, this.boundingBox.minY(), j);
                 if (level.getBlockState(blockPos).is(Blocks.NETHERRACK)) {
                     this.addNetherrackDripColumn(random, level, blockPos.below());
                 }
@@ -216,9 +230,9 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
     private void spreadNetherrack(Random random, LevelAccessor level) {
         boolean bl = this.verticalPlacement == RuinedPortalPiece.VerticalPlacement.ON_LAND_SURFACE
             || this.verticalPlacement == RuinedPortalPiece.VerticalPlacement.ON_OCEAN_FLOOR;
-        Vec3i vec3i = this.boundingBox.getCenter();
-        int i = vec3i.getX();
-        int j = vec3i.getZ();
+        BlockPos blockPos = this.boundingBox.getCenter();
+        int i = blockPos.getX();
+        int j = blockPos.getZ();
         float[] fs = new float[]{1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 0.9F, 0.9F, 0.8F, 0.7F, 0.6F, 0.4F, 0.2F};
         int k = fs.length;
         int l = (this.boundingBox.getXSpan() + this.boundingBox.getZSpan()) / 2;
@@ -234,9 +248,9 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
                     float f = fs[r];
                     if (random.nextDouble() < f) {
                         int s = getSurfaceY(level, o, p, this.verticalPlacement);
-                        int t = bl ? s : Math.min(this.boundingBox.y0, s);
+                        int t = bl ? s : Math.min(this.boundingBox.minY(), s);
                         mutableBlockPos.set(o, t, p);
-                        if (Math.abs(t - this.boundingBox.y0) <= 3 && this.canBlockBeReplacedByNetherrackOrMagma(level, mutableBlockPos)) {
+                        if (Math.abs(t - this.boundingBox.minY()) <= 3 && this.canBlockBeReplacedByNetherrackOrMagma(level, mutableBlockPos)) {
                             this.placeNetherrackOrMagma(random, level, mutableBlockPos);
                             if (this.properties.overgrown) {
                                 this.maybeAddLeavesAbove(random, level, mutableBlockPos);
@@ -254,7 +268,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
         BlockState blockState = level.getBlockState(pos);
         return !blockState.is(Blocks.AIR)
             && !blockState.is(Blocks.OBSIDIAN)
-            && !blockState.is(Blocks.CHEST)
+            && !blockState.is(BlockTags.FEATURES_CANNOT_REPLACE)
             && (this.verticalPlacement == RuinedPortalPiece.VerticalPlacement.IN_NETHER || !blockState.is(Blocks.LAVA));
     }
 

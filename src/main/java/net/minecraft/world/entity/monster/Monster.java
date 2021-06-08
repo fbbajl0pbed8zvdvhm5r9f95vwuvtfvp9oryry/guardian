@@ -36,7 +36,7 @@ public abstract class Monster extends PathfinderMob implements Enemy {
     }
 
     /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -65,14 +65,6 @@ public abstract class Monster extends PathfinderMob implements Enemy {
     @Override
     protected SoundEvent getSwimSplashSound() {
         return SoundEvents.HOSTILE_SPLASH;
-    }
-
-    /**
-     * Called when the entity is attacked.
-     */
-    @Override
-    public boolean hurt(DamageSource source, float amount) {
-        return this.isInvulnerableTo(source) ? false : super.hurt(source, amount);
     }
 
     @Override
@@ -111,20 +103,18 @@ public abstract class Monster extends PathfinderMob implements Enemy {
      * Static predicate for determining whether or not a monster can spawn at the provided location, incorporating a check of the current light level at the location.
      */
     public static boolean checkMonsterSpawnRules(
-        EntityType<? extends Monster> type, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random
+        EntityType<? extends Monster> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, Random random
     ) {
-        return level.getDifficulty() != Difficulty.PEACEFUL
-            && isDarkEnoughToSpawn(level, pos, random)
-            && checkMobSpawnRules(type, level, spawnType, pos, random);
+        return level.getDifficulty() != Difficulty.PEACEFUL && isDarkEnoughToSpawn(level, pos, random) && checkMobSpawnRules(type, level, reason, pos, random);
     }
 
     /**
      * Static predicate for determining whether or not a monster can spawn at the provided location.
      */
     public static boolean checkAnyLightMonsterSpawnRules(
-        EntityType<? extends Monster> type, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random
+        EntityType<? extends Monster> type, LevelAccessor level, MobSpawnType reason, BlockPos pos, Random random
     ) {
-        return level.getDifficulty() != Difficulty.PEACEFUL && checkMobSpawnRules(type, level, spawnType, pos, random);
+        return level.getDifficulty() != Difficulty.PEACEFUL && checkMobSpawnRules(type, level, reason, pos, random);
     }
 
     public static AttributeSupplier.Builder createMonsterAttributes() {
@@ -139,9 +129,6 @@ public abstract class Monster extends PathfinderMob implements Enemy {
         return true;
     }
 
-    /**
-     * Entity won't drop items if this returns false
-     */
     @Override
     protected boolean shouldDropLoot() {
         return true;

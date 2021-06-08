@@ -30,33 +30,35 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
 
     @Override
     protected int getLightValue(long levelPos) {
-        long l = SectionPos.blockToSection(levelPos);
-        int i = SectionPos.y(l);
-        SkyLightSectionStorage.SkyDataLayerStorageMap skyDataLayerStorageMap = this.visibleSectionData;
-        int j = skyDataLayerStorageMap.topSections.get(SectionPos.getZeroNode(l));
+        return this.getLightValue(levelPos, false);
+    }
+
+    protected int getLightValue(long l, boolean bl) {
+        long m = SectionPos.blockToSection(l);
+        int i = SectionPos.y(m);
+        SkyLightSectionStorage.SkyDataLayerStorageMap skyDataLayerStorageMap = bl ? this.updatingSectionData : this.visibleSectionData;
+        int j = skyDataLayerStorageMap.topSections.get(SectionPos.getZeroNode(m));
         if (j != skyDataLayerStorageMap.currentLowestY && i < j) {
-            DataLayer dataLayer = this.getDataLayer(skyDataLayerStorageMap, l);
+            DataLayer dataLayer = this.getDataLayer(skyDataLayerStorageMap, m);
             if (dataLayer == null) {
-                levelPos = BlockPos.getFlatIndex(levelPos);
+                l = BlockPos.getFlatIndex(l);
 
                 while (dataLayer == null) {
-                    l = SectionPos.offset(l, Direction.UP);
                     if (++i >= j) {
                         return 15;
                     }
 
-                    levelPos = BlockPos.offset(levelPos, 0, 16, 0);
-                    dataLayer = this.getDataLayer(skyDataLayerStorageMap, l);
+                    l = BlockPos.offset(l, 0, 16, 0);
+                    m = SectionPos.offset(m, Direction.UP);
+                    dataLayer = this.getDataLayer(skyDataLayerStorageMap, m);
                 }
             }
 
             return dataLayer.get(
-                SectionPos.sectionRelative(BlockPos.getX(levelPos)),
-                SectionPos.sectionRelative(BlockPos.getY(levelPos)),
-                SectionPos.sectionRelative(BlockPos.getZ(levelPos))
+                SectionPos.sectionRelative(BlockPos.getX(l)), SectionPos.sectionRelative(BlockPos.getY(l)), SectionPos.sectionRelative(BlockPos.getZ(l))
             );
         } else {
-            return 15;
+            return bl && !this.lightOnInSection(m) ? 0 : 15;
         }
     }
 
@@ -228,14 +230,14 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
                             for (int y = 0; y < 16; y++) {
                                 for (int z = 0; z < 16; z++) {
                                     long ab = BlockPos.asLong(
-                                        SectionPos.sectionToBlockCoord(SectionPos.x(l)) + y,
+                                        SectionPos.sectionToBlockCoord(SectionPos.x(l), y),
                                         SectionPos.sectionToBlockCoord(SectionPos.y(l)),
-                                        SectionPos.sectionToBlockCoord(SectionPos.z(l)) + z
+                                        SectionPos.sectionToBlockCoord(SectionPos.z(l), z)
                                     );
                                     long bb = BlockPos.asLong(
-                                        SectionPos.sectionToBlockCoord(SectionPos.x(l)) + y,
+                                        SectionPos.sectionToBlockCoord(SectionPos.x(l), y),
                                         SectionPos.sectionToBlockCoord(SectionPos.y(l)) - 1,
-                                        SectionPos.sectionToBlockCoord(SectionPos.z(l)) + z
+                                        SectionPos.sectionToBlockCoord(SectionPos.z(l), z)
                                     );
                                     engine.checkEdge(ab, bb, engine.computeLevelFromNeighbor(ab, bb, 0), true);
                                 }
@@ -244,9 +246,9 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
                             for (int cb = 0; cb < 16; cb++) {
                                 for (int db = 0; db < 16; db++) {
                                     long eb = BlockPos.asLong(
-                                        SectionPos.sectionToBlockCoord(SectionPos.x(l)) + cb,
-                                        SectionPos.sectionToBlockCoord(SectionPos.y(l)) + 16 - 1,
-                                        SectionPos.sectionToBlockCoord(SectionPos.z(l)) + db
+                                        SectionPos.sectionToBlockCoord(SectionPos.x(l), cb),
+                                        SectionPos.sectionToBlockCoord(SectionPos.y(l), 15),
+                                        SectionPos.sectionToBlockCoord(SectionPos.z(l), db)
                                     );
                                     engine.checkEdge(Long.MAX_VALUE, eb, 0, true);
                                 }
@@ -263,9 +265,9 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
                         for (int gb = 0; gb < 16; gb++) {
                             for (int hb = 0; hb < 16; hb++) {
                                 long ib = BlockPos.asLong(
-                                    SectionPos.sectionToBlockCoord(SectionPos.x(fb)) + gb,
-                                    SectionPos.sectionToBlockCoord(SectionPos.y(fb)) + 16 - 1,
-                                    SectionPos.sectionToBlockCoord(SectionPos.z(fb)) + hb
+                                    SectionPos.sectionToBlockCoord(SectionPos.x(fb), gb),
+                                    SectionPos.sectionToBlockCoord(SectionPos.y(fb), 15),
+                                    SectionPos.sectionToBlockCoord(SectionPos.z(fb), hb)
                                 );
                                 engine.checkEdge(Long.MAX_VALUE, ib, 15, false);
                             }
@@ -283,22 +285,6 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
         return i >= this.updatingSectionData.currentLowestY;
     }
 
-    protected boolean hasLightSource(long l) {
-        int i = BlockPos.getY(l);
-        if ((i & 15) != 15) {
-            return false;
-        }
-
-        long m = SectionPos.blockToSection(l);
-        long n = SectionPos.getZeroNode(m);
-        if (!this.columnsWithSkySources.contains(n)) {
-            return false;
-        }
-
-        int j = this.updatingSectionData.topSections.get(n);
-        return SectionPos.sectionToBlockCoord(j) == i + 16;
-    }
-
     protected boolean isAboveData(long l) {
         long m = SectionPos.getZeroNode(l);
         int i = this.updatingSectionData.topSections.get(m);
@@ -310,9 +296,9 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
         return this.columnsWithSkySources.contains(m);
     }
 
-    public static final class SkyDataLayerStorageMap extends DataLayerStorageMap<SkyLightSectionStorage.SkyDataLayerStorageMap> {
-        private int currentLowestY;
-        private final Long2IntOpenHashMap topSections;
+    protected static final class SkyDataLayerStorageMap extends DataLayerStorageMap<SkyLightSectionStorage.SkyDataLayerStorageMap> {
+        int currentLowestY;
+        final Long2IntOpenHashMap topSections;
 
         public SkyDataLayerStorageMap(Long2ObjectOpenHashMap<DataLayer> long2ObjectOpenHashMap, Long2IntOpenHashMap long2IntOpenHashMap, int i) {
             super(long2ObjectOpenHashMap);

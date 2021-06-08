@@ -16,6 +16,7 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -23,6 +24,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -30,7 +32,6 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 public abstract class AbstractMinecartContainer extends AbstractMinecart implements Container, MenuProvider {
     private NonNullList<ItemStack> itemStacks = NonNullList.withSize(36, ItemStack.EMPTY);
-    private boolean dropEquipment = true;
     @Nullable
     private ResourceLocation lootTable;
     private long lootTableSeed;
@@ -39,8 +40,8 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
         super(entityType, level);
     }
 
-    protected AbstractMinecartContainer(EntityType<?> entityType, double x, double y, double z, Level level) {
-        super(entityType, level, x, y, z);
+    protected AbstractMinecartContainer(EntityType<?> entityType, double d, double e, double f, Level level) {
+        super(entityType, level, d, e, f);
     }
 
     @Override
@@ -114,13 +115,19 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
     }
 
     @Override
-    public boolean setSlot(int slotIndex, ItemStack stack) {
-        if (slotIndex >= 0 && slotIndex < this.getContainerSize()) {
-            this.setItem(slotIndex, stack);
-            return true;
-        } else {
-            return false;
-        }
+    public SlotAccess getSlot(final int i) {
+        return i >= 0 && i < this.getContainerSize() ? new SlotAccess() {
+            @Override
+            public ItemStack get() {
+                return AbstractMinecartContainer.this.getItem(i);
+            }
+
+            @Override
+            public boolean set(ItemStack itemStack) {
+                AbstractMinecartContainer.this.setItem(i, itemStack);
+                return true;
+            }
+        } : super.getSlot(i);
     }
 
     /**
@@ -135,23 +142,16 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
      */
     @Override
     public boolean stillValid(Player player) {
-        return this.removed ? false : !(player.distanceToSqr(this) > 64.0);
-    }
-
-    @Nullable
-    @Override
-    public Entity changeDimension(ServerLevel server) {
-        this.dropEquipment = false;
-        return super.changeDimension(server);
+        return this.isRemoved() ? false : !(player.distanceToSqr(this) > 64.0);
     }
 
     @Override
-    public void remove() {
-        if (!this.level.isClientSide && this.dropEquipment) {
+    public void remove(Entity.RemovalReason removalReason) {
+        if (!this.level.isClientSide && removalReason.shouldDestroy()) {
             Containers.dropContents(this.level, this, this);
         }
 
-        super.remove();
+        super.remove(removalReason);
     }
 
     @Override
@@ -186,6 +186,7 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
     public InteractionResult interact(Player player, InteractionHand hand) {
         player.openMenu(this);
         if (!player.level.isClientSide) {
+            this.gameEvent(GameEvent.CONTAINER_OPEN, player);
             PiglinAi.angerNearbyPiglins(player, true);
             return InteractionResult.CONSUME;
         } else {
@@ -199,6 +200,10 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
         if (this.lootTable == null) {
             int i = 15 - AbstractContainerMenu.getRedstoneSignalFromContainer(this);
             f += i * 0.001F;
+        }
+
+        if (this.isInWater()) {
+            f *= 0.95F;
         }
 
         this.setDeltaMovement(this.getDeltaMovement().multiply(f, 0.0, f));
@@ -248,6 +253,6 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
         return this.createMenu(containerId, inventory);
     }
 
-    protected abstract AbstractContainerMenu createMenu(int containerId, Inventory playerInventory);
+    protected abstract AbstractContainerMenu createMenu(int id, Inventory playerInventory);
 }
 

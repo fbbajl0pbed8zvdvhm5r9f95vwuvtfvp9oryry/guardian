@@ -19,6 +19,9 @@ import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 
 public class InteractWithDoor extends Behavior<LivingEntity> {
+    private static final int COOLDOWN_BEFORE_RERUNNING_IN_SAME_NODE = 20;
+    private static final double SKIP_CLOSING_DOOR_IF_FURTHER_AWAY_THAN = 2.0;
+    private static final double MAX_DISTANCE_TO_HOLD_DOOR_OPEN_FOR_OTHER_MOBS = 2.0;
     @Nullable
     private Node lastCheckedNode;
     private int remainingCooldown;
@@ -57,7 +60,7 @@ public class InteractWithDoor extends Behavior<LivingEntity> {
         if (blockState.is(BlockTags.WOODEN_DOORS)) {
             DoorBlock doorBlock = (DoorBlock)blockState.getBlock();
             if (!doorBlock.isOpen(blockState)) {
-                doorBlock.setOpen(level, blockState, blockPos, true);
+                doorBlock.setOpen(entity, level, blockState, blockPos, true);
             }
 
             this.rememberDoorToClose(level, entity, blockPos);
@@ -68,7 +71,7 @@ public class InteractWithDoor extends Behavior<LivingEntity> {
         if (blockState2.is(BlockTags.WOODEN_DOORS)) {
             DoorBlock doorBlock2 = (DoorBlock)blockState2.getBlock();
             if (!doorBlock2.isOpen(blockState2)) {
-                doorBlock2.setOpen(level, blockState2, blockPos2, true);
+                doorBlock2.setOpen(entity, level, blockState2, blockPos2, true);
                 this.rememberDoorToClose(level, entity, blockPos2);
             }
         }
@@ -98,7 +101,7 @@ public class InteractWithDoor extends Behavior<LivingEntity> {
                             } else if (areOtherMobsComingThroughDoor(serverLevel, livingEntity, blockPos)) {
                                 iterator.remove();
                             } else {
-                                doorBlock.setOpen(serverLevel, blockState, blockPos, false);
+                                doorBlock.setOpen(livingEntity, serverLevel, blockState, blockPos, false);
                                 iterator.remove();
                             }
                         }
@@ -110,9 +113,9 @@ public class InteractWithDoor extends Behavior<LivingEntity> {
 
     private static boolean areOtherMobsComingThroughDoor(ServerLevel serverLevel, LivingEntity livingEntity, BlockPos blockPos) {
         Brain<?> brain = livingEntity.getBrain();
-        return !brain.hasMemoryValue(MemoryModuleType.LIVING_ENTITIES)
+        return !brain.hasMemoryValue(MemoryModuleType.NEAREST_LIVING_ENTITIES)
             ? false
-            : brain.getMemory(MemoryModuleType.LIVING_ENTITIES)
+            : brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES)
                 .get()
                 .stream()
                 .filter(livingEntity2 -> livingEntity2.getType() == livingEntity.getType())

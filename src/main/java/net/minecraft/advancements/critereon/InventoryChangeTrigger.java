@@ -1,5 +1,6 @@
 package net.minecraft.advancements.critereon;
 
+import com.google.common.collect.ImmutableSet;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -12,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
 public class InventoryChangeTrigger extends SimpleCriterionTrigger<InventoryChangeTrigger.TriggerInstance> {
-    private static final ResourceLocation ID = new ResourceLocation("inventory_changed");
+    static final ResourceLocation ID = new ResourceLocation("inventory_changed");
 
     @Override
     public ResourceLocation getId() {
@@ -82,7 +83,7 @@ public class InventoryChangeTrigger extends SimpleCriterionTrigger<InventoryChan
             for (int i = 0; i < items.length; i++) {
                 itemPredicates[i] = new ItemPredicate(
                     null,
-                    items[i].asItem(),
+                    ImmutableSet.of(items[i].asItem()),
                     MinMaxBounds.Ints.ANY,
                     MinMaxBounds.Ints.ANY,
                     EnchantmentPredicate.NONE,

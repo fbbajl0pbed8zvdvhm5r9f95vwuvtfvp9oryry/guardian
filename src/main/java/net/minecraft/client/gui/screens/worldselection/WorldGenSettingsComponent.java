@@ -13,35 +13,34 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
+import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.MultiLineLabel;
-import net.minecraft.client.gui.components.TickableWidget;
 import net.minecraft.client.gui.components.Widget;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.ConfirmScreen;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.RegistryReadOps;
 import net.minecraft.resources.RegistryWriteOps;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerResources;
+import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.FolderRepositorySource;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.PackSource;
@@ -53,18 +52,20 @@ import org.apache.logging.log4j.Logger;
 import org.lwjgl.util.tinyfd.TinyFileDialogs;
 
 @Environment(EnvType.CLIENT)
-public class WorldGenSettingsComponent implements TickableWidget, Widget {
+public class WorldGenSettingsComponent implements Widget {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Component CUSTOM_WORLD_DESCRIPTION = new TranslatableComponent("generator.custom");
     private static final Component AMPLIFIED_HELP_TEXT = new TranslatableComponent("generator.amplified.info");
     private static final Component MAP_FEATURES_INFO = new TranslatableComponent("selectWorld.mapFeatures.info");
+    private static final Component SELECT_FILE_PROMPT = new TranslatableComponent("selectWorld.import_worldgen_settings.select_file");
     private MultiLineLabel amplifiedWorldInfo = MultiLineLabel.EMPTY;
     private Font font;
     private int width;
     private EditBox seedEdit;
-    private Button featuresButton;
-    public Button bonusItemsButton;
-    private Button typeButton;
+    private CycleButton<Boolean> featuresButton;
+    private CycleButton<Boolean> bonusItemsButton;
+    private CycleButton<WorldPreset> typeButton;
+    private Button customWorldDummyButton;
     private Button customizeTypeButton;
     private Button importSettingsButton;
     private RegistryAccess.RegistryHolder registryHolder;
@@ -81,7 +82,7 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
         this.seed = optionalLong;
     }
 
-    public void init(final CreateWorldScreen createWorldScreen, Minecraft minecraft, Font font) {
+    public void init(CreateWorldScreen createWorldScreen, Minecraft minecraft, Font font) {
         this.font = font;
         this.width = createWorldScreen.width;
         this.seedEdit = new EditBox(this.font, this.width / 2 - 100, 60, 200, 20, new TranslatableComponent("selectWorld.enterSeed"));
@@ -90,89 +91,77 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
         createWorldScreen.addWidget(this.seedEdit);
         int i = this.width / 2 - 155;
         int j = this.width / 2 + 5;
-        this.featuresButton = createWorldScreen.addButton(new Button(i, 100, 150, 20, new TranslatableComponent("selectWorld.mapFeatures"), button -> {
-            this.settings = this.settings.withFeaturesToggled();
-            button.queueNarration(250);
-        }) {
-            @Override
-            public Component getMessage() {
-                return CommonComponents.optionStatus(super.getMessage(), WorldGenSettingsComponent.this.settings.generateFeatures());
-            }
-
-            @Override
-            protected MutableComponent createNarrationMessage() {
-                return super.createNarrationMessage().append(". ").append(new TranslatableComponent("selectWorld.mapFeatures.info"));
-            }
-        });
+        this.featuresButton = createWorldScreen.addRenderableWidget(
+            CycleButton.onOffBuilder(this.settings.generateFeatures())
+                .withCustomNarration(
+                    cycleButton -> CommonComponents.joinForNarration(
+                        cycleButton.createDefaultNarrationMessage(), new TranslatableComponent("selectWorld.mapFeatures.info")
+                    )
+                )
+                .create(
+                    i,
+                    100,
+                    150,
+                    20,
+                    new TranslatableComponent("selectWorld.mapFeatures"),
+                    (cycleButton, boolean_) -> this.settings = this.settings.withFeaturesToggled()
+                )
+        );
         this.featuresButton.visible = false;
-        this.typeButton = createWorldScreen.addButton(
-            new Button(
-                j,
-                100,
-                150,
-                20,
-                new TranslatableComponent("selectWorld.mapType"),
-                button -> {
-                    while (this.preset.isPresent()) {
-                        int ix = WorldPreset.PRESETS.indexOf(this.preset.get()) + 1;
-                        if (ix >= WorldPreset.PRESETS.size()) {
-                            ix = 0;
-                        }
-
-                        WorldPreset worldPreset = WorldPreset.PRESETS.get(ix);
+        this.typeButton = createWorldScreen.addRenderableWidget(
+            CycleButton.builder(WorldPreset::description)
+                .withValues(WorldPreset.PRESETS.stream().filter(WorldPreset::isVisibleByDefault).collect(Collectors.toList()), WorldPreset.PRESETS)
+                .withCustomNarration(
+                    cycleButton -> cycleButton.getValue() == WorldPreset.AMPLIFIED
+                        ? CommonComponents.joinForNarration(cycleButton.createDefaultNarrationMessage(), AMPLIFIED_HELP_TEXT)
+                        : cycleButton.createDefaultNarrationMessage()
+                )
+                .create(
+                    j,
+                    100,
+                    150,
+                    20,
+                    new TranslatableComponent("selectWorld.mapType"),
+                    (cycleButton, worldPreset) -> {
                         this.preset = Optional.of(worldPreset);
                         this.settings = worldPreset.create(
                             this.registryHolder, this.settings.seed(), this.settings.generateFeatures(), this.settings.generateBonusChest()
                         );
-                        if (!this.settings.isDebug() || Screen.hasShiftDown()) {
-                            break;
-                        }
+                        createWorldScreen.refreshWorldGenSettingsVisibility();
                     }
-
-                    createWorldScreen.updateDisplayOptions();
-                    button.queueNarration(250);
-                }
-            ) {
-                @Override
-                public Component getMessage() {
-                    return super.getMessage()
-                        .copy()
-                        .append(" ")
-                        .append(WorldGenSettingsComponent.this.preset.map(WorldPreset::description).orElse(WorldGenSettingsComponent.CUSTOM_WORLD_DESCRIPTION));
-                }
-
-                @Override
-                protected MutableComponent createNarrationMessage() {
-                    return Objects.equals(WorldGenSettingsComponent.this.preset, Optional.of(WorldPreset.AMPLIFIED))
-                        ? super.createNarrationMessage().append(". ").append(WorldGenSettingsComponent.AMPLIFIED_HELP_TEXT)
-                        : super.createNarrationMessage();
-                }
-            }
+                )
         );
+        this.preset.ifPresent(this.typeButton::setValue);
         this.typeButton.visible = false;
-        this.typeButton.active = this.preset.isPresent();
-        this.customizeTypeButton = createWorldScreen.addButton(new Button(j, 120, 150, 20, new TranslatableComponent("selectWorld.customizeType"), button -> {
-            WorldPreset.PresetEditor presetEditor = WorldPreset.EDITORS.get(this.preset);
-            if (presetEditor != null) {
-                minecraft.setScreen(presetEditor.createEditScreen(createWorldScreen, this.settings));
-            }
-        }));
-        this.customizeTypeButton.visible = false;
-        this.bonusItemsButton = createWorldScreen.addButton(
-            new Button(i, 151, 150, 20, new TranslatableComponent("selectWorld.bonusItems"), button -> {
-                this.settings = this.settings.withBonusChestToggled();
-                button.queueNarration(250);
-            }) {
-                @Override
-                public Component getMessage() {
-                    return CommonComponents.optionStatus(
-                        super.getMessage(), WorldGenSettingsComponent.this.settings.generateBonusChest() && !createWorldScreen.hardCore
-                    );
+        this.customWorldDummyButton = createWorldScreen.addRenderableWidget(
+            new Button(
+                j, 100, 150, 20, CommonComponents.optionNameValue(new TranslatableComponent("selectWorld.mapType"), CUSTOM_WORLD_DESCRIPTION), button -> {}
+            )
+        );
+        this.customWorldDummyButton.active = false;
+        this.customWorldDummyButton.visible = false;
+        this.customizeTypeButton = createWorldScreen.addRenderableWidget(
+            new Button(j, 120, 150, 20, new TranslatableComponent("selectWorld.customizeType"), button -> {
+                WorldPreset.PresetEditor presetEditor = WorldPreset.EDITORS.get(this.preset);
+                if (presetEditor != null) {
+                    minecraft.setScreen(presetEditor.createEditScreen(createWorldScreen, this.settings));
                 }
-            }
+            })
+        );
+        this.customizeTypeButton.visible = false;
+        this.bonusItemsButton = createWorldScreen.addRenderableWidget(
+            CycleButton.onOffBuilder(this.settings.generateBonusChest() && !createWorldScreen.hardCore)
+                .create(
+                    i,
+                    151,
+                    150,
+                    20,
+                    new TranslatableComponent("selectWorld.bonusItems"),
+                    (cycleButton, boolean_) -> this.settings = this.settings.withBonusChestToggled()
+                )
         );
         this.bonusItemsButton.visible = false;
-        this.importSettingsButton = createWorldScreen.addButton(
+        this.importSettingsButton = createWorldScreen.addRenderableWidget(
             new Button(
                 i,
                 185,
@@ -180,19 +169,20 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
                 20,
                 new TranslatableComponent("selectWorld.import_worldgen_settings"),
                 button -> {
-                    TranslatableComponent translatableComponent = new TranslatableComponent("selectWorld.import_worldgen_settings.select_file");
-                    String string = TinyFileDialogs.tinyfd_openFileDialog(translatableComponent.getString(), null, null, null, false);
+                    String string = TinyFileDialogs.tinyfd_openFileDialog(SELECT_FILE_PROMPT.getString(), null, null, null, false);
                     if (string != null) {
                         RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
                         PackRepository packRepository = new PackRepository(
-                            new ServerPacksSource(), new FolderRepositorySource(createWorldScreen.getTempDataPackDir().toFile(), PackSource.WORLD)
+                            PackType.SERVER_DATA,
+                            new ServerPacksSource(),
+                            new FolderRepositorySource(createWorldScreen.getTempDataPackDir().toFile(), PackSource.WORLD)
                         );
 
                         ServerResources serverResources;
                         try {
                             MinecraftServer.configurePackRepository(packRepository, createWorldScreen.dataPacks, false);
                             CompletableFuture<ServerResources> completableFuture = ServerResources.loadResources(
-                                packRepository.openAllSelected(), Commands.CommandSelection.INTEGRATED, 2, Util.backgroundExecutor(), minecraft
+                                packRepository.openAllSelected(), registryHolder, Commands.CommandSelection.INTEGRATED, 2, Util.backgroundExecutor(), minecraft
                             );
                             minecraft.managedBlock(completableFuture::isDone);
                             serverResources = completableFuture.get();
@@ -206,7 +196,7 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
                             return;
                         }
 
-                        RegistryReadOps<JsonElement> registryReadOps = RegistryReadOps.create(
+                        RegistryReadOps<JsonElement> registryReadOps = RegistryReadOps.createAndLoad(
                             JsonOps.INSTANCE, serverResources.getResourceManager(), registryHolder
                         );
                         JsonParser jsonParser = new JsonParser();
@@ -272,12 +262,11 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
         this.registryHolder = registryHolder;
         this.settings = worldGenSettings;
         this.preset = WorldPreset.of(worldGenSettings);
+        this.selectWorldTypeButton(true);
         this.seed = OptionalLong.of(worldGenSettings.seed());
         this.seedEdit.setValue(toString(this.seed));
-        this.typeButton.active = this.preset.isPresent();
     }
 
-    @Override
     public void tick() {
         this.seedEdit.tick();
     }
@@ -336,8 +325,8 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
         return this.settings.isDebug();
     }
 
-    public void setDisplayOptions(boolean bl) {
-        this.typeButton.visible = bl;
+    public void setVisibility(boolean bl) {
+        this.selectWorldTypeButton(bl);
         if (this.settings.isDebug()) {
             this.featuresButton.visible = false;
             this.bonusItemsButton.visible = false;
@@ -353,6 +342,16 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
         this.seedEdit.setVisible(bl);
     }
 
+    private void selectWorldTypeButton(boolean bl) {
+        if (this.preset.isPresent()) {
+            this.typeButton.visible = bl;
+            this.customWorldDummyButton.visible = false;
+        } else {
+            this.typeButton.visible = false;
+            this.customWorldDummyButton.visible = bl;
+        }
+    }
+
     public RegistryAccess.RegistryHolder registryHolder() {
         return this.registryHolder;
     }
@@ -360,7 +359,7 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
     void updateDataPacks(ServerResources serverResources) {
         RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
         RegistryWriteOps<JsonElement> registryWriteOps = RegistryWriteOps.create(JsonOps.INSTANCE, this.registryHolder);
-        RegistryReadOps<JsonElement> registryReadOps = RegistryReadOps.create(JsonOps.INSTANCE, serverResources.getResourceManager(), registryHolder);
+        RegistryReadOps<JsonElement> registryReadOps = RegistryReadOps.createAndLoad(JsonOps.INSTANCE, serverResources.getResourceManager(), registryHolder);
         DataResult<WorldGenSettings> dataResult = WorldGenSettings.CODEC
             .encodeStart(registryWriteOps, this.settings)
             .flatMap(jsonElement -> WorldGenSettings.CODEC.parse(registryReadOps, jsonElement));
@@ -368,6 +367,16 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
             this.settings = worldGenSettings;
             this.registryHolder = registryHolder;
         });
+    }
+
+    public void switchToHardcore() {
+        this.bonusItemsButton.active = false;
+        this.bonusItemsButton.setValue(false);
+    }
+
+    public void switchOutOfHardcode() {
+        this.bonusItemsButton.active = true;
+        this.bonusItemsButton.setValue(this.settings.generateBonusChest());
     }
 }
 

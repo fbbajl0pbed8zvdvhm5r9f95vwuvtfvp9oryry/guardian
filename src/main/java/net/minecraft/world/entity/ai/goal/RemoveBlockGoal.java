@@ -3,6 +3,7 @@ package net.minecraft.world.entity.ai.goal;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -24,6 +25,7 @@ public class RemoveBlockGoal extends MoveToBlockGoal {
     private final Block blockToRemove;
     private final Mob removerMob;
     private int ticksSinceReachedGoal;
+    private static final int WAIT_AFTER_BLOCK_FOUND = 20;
 
     public RemoveBlockGoal(Block block, PathfinderMob pathfinderMob, double d, int i) {
         super(pathfinderMob, d, 24, i);
@@ -158,7 +160,9 @@ public class RemoveBlockGoal extends MoveToBlockGoal {
      */
     @Override
     protected boolean isValidTarget(LevelReader level, BlockPos pos) {
-        ChunkAccess chunkAccess = level.getChunk(pos.getX() >> 4, pos.getZ() >> 4, ChunkStatus.FULL, false);
+        ChunkAccess chunkAccess = level.getChunk(
+            SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()), ChunkStatus.FULL, false
+        );
         return chunkAccess == null
             ? false
             : chunkAccess.getBlockState(pos).is(this.blockToRemove)

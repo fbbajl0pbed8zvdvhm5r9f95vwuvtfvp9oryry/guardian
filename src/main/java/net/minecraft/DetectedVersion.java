@@ -3,6 +3,7 @@ package net.minecraft;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.mojang.bridge.game.GameVersion;
+import com.mojang.bridge.game.PackType;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -21,19 +22,21 @@ public class DetectedVersion implements GameVersion {
     private final boolean stable;
     private final int worldVersion;
     private final int protocolVersion;
-    private final int packVersion;
+    private final int resourcePackVersion;
+    private final int dataPackVersion;
     private final Date buildTime;
     private final String releaseTarget;
 
     private DetectedVersion() {
         this.id = UUID.randomUUID().toString().replaceAll("-", "");
-        this.name = "1.16.5";
+        this.name = "1.17";
         this.stable = true;
-        this.worldVersion = 2586;
+        this.worldVersion = 2724;
         this.protocolVersion = SharedConstants.getProtocolVersion();
-        this.packVersion = 6;
+        this.resourcePackVersion = 7;
+        this.dataPackVersion = 7;
         this.buildTime = new Date();
-        this.releaseTarget = "1.16.5";
+        this.releaseTarget = "1.17";
     }
 
     private DetectedVersion(JsonObject json) {
@@ -43,7 +46,9 @@ public class DetectedVersion implements GameVersion {
         this.stable = GsonHelper.getAsBoolean(json, "stable");
         this.worldVersion = GsonHelper.getAsInt(json, "world_version");
         this.protocolVersion = GsonHelper.getAsInt(json, "protocol_version");
-        this.packVersion = GsonHelper.getAsInt(json, "pack_version");
+        JsonObject jsonObject = GsonHelper.getAsJsonObject(json, "pack_version");
+        this.resourcePackVersion = GsonHelper.getAsInt(jsonObject, "resource");
+        this.dataPackVersion = GsonHelper.getAsInt(jsonObject, "data");
         this.buildTime = Date.from(ZonedDateTime.parse(GsonHelper.getAsString(json, "build_time")).toInstant());
     }
 
@@ -93,8 +98,8 @@ public class DetectedVersion implements GameVersion {
     }
 
     @Override
-    public int getPackVersion() {
-        return this.packVersion;
+    public int getPackVersion(PackType type) {
+        return type == PackType.DATA ? this.dataPackVersion : this.resourcePackVersion;
     }
 
     @Override

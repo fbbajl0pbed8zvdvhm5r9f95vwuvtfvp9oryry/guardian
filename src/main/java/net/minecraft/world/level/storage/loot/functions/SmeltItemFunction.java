@@ -18,7 +18,7 @@ import org.apache.logging.log4j.Logger;
 public class SmeltItemFunction extends LootItemConditionalFunction {
     private static final Logger LOGGER = LogManager.getLogger();
 
-    private SmeltItemFunction(LootItemCondition[] lootItemConditions) {
+    SmeltItemFunction(LootItemCondition[] lootItemConditions) {
         super(lootItemConditions);
     }
 
@@ -27,9 +27,6 @@ public class SmeltItemFunction extends LootItemConditionalFunction {
         return LootItemFunctions.FURNACE_SMELT;
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         if (stack.isEmpty()) {

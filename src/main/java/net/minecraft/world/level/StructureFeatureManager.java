@@ -34,7 +34,7 @@ public class StructureFeatureManager {
             .getChunk(pos.x(), pos.z(), ChunkStatus.STRUCTURE_REFERENCES)
             .getReferencesForFeature(structure)
             .stream()
-            .map(long_ -> SectionPos.of(new ChunkPos(long_), 0))
+            .map(long_ -> SectionPos.of(new ChunkPos(long_), this.level.getMinSection()))
             .map(
                 sectionPos -> this.getStartForFeature(sectionPos, structure, this.level.getChunk(sectionPos.x(), sectionPos.z(), ChunkStatus.STRUCTURE_STARTS))
             )
@@ -61,8 +61,11 @@ public class StructureFeatureManager {
     public StructureStart<?> getStructureAt(BlockPos pos, boolean bl, StructureFeature<?> structure) {
         return DataFixUtils.orElse(
             this.startsForFeature(SectionPos.of(pos), structure)
-                .filter(structureStart -> structureStart.getBoundingBox().isInside(pos))
-                .filter(structureStart -> !bl || structureStart.getPieces().stream().anyMatch(structurePiece -> structurePiece.getBoundingBox().isInside(pos)))
+                .filter(
+                    structureStart -> bl
+                        ? structureStart.getPieces().stream().anyMatch(structurePiece -> structurePiece.getBoundingBox().isInside(pos))
+                        : structureStart.getBoundingBox().isInside(pos)
+                )
                 .findFirst(),
             StructureStart.INVALID_START
         );

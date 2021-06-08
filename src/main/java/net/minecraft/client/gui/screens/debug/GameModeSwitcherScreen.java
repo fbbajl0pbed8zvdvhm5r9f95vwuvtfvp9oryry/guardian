@@ -12,7 +12,10 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.multiplayer.MultiPlayerGameMode;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.Component;
@@ -25,8 +28,14 @@ import net.minecraft.world.level.block.Blocks;
 
 @Environment(EnvType.CLIENT)
 public class GameModeSwitcherScreen extends Screen {
-    private static final ResourceLocation GAMEMODE_SWITCHER_LOCATION = new ResourceLocation("textures/gui/container/gamemode_switcher.png");
-    private static final int ALL_SLOTS_WIDTH = GameModeSwitcherScreen.GameModeIcon.values().length * 30 - 5;
+    static final ResourceLocation GAMEMODE_SWITCHER_LOCATION = new ResourceLocation("textures/gui/container/gamemode_switcher.png");
+    private static final int SPRITE_SHEET_WIDTH = 128;
+    private static final int SPRITE_SHEET_HEIGHT = 128;
+    private static final int SLOT_AREA = 26;
+    private static final int SLOT_PADDING = 5;
+    private static final int SLOT_AREA_PADDED = 31;
+    private static final int HELP_TIPS_OFFSET_Y = 5;
+    private static final int ALL_SLOTS_WIDTH = GameModeSwitcherScreen.GameModeIcon.values().length * 31 - 5;
     private static final Component SELECT_KEY = new TranslatableComponent(
         "debug.gamemodes.select_next", new TranslatableComponent("debug.gamemodes.press_f4").withStyle(ChatFormatting.AQUA)
     );
@@ -43,17 +52,13 @@ public class GameModeSwitcherScreen extends Screen {
     }
 
     private GameType getDefaultSelected() {
-        GameType gameType = Minecraft.getInstance().gameMode.getPlayerMode();
-        GameType gameType2 = Minecraft.getInstance().gameMode.getPreviousPlayerMode();
-        if (gameType2 == GameType.NOT_SET) {
-            if (gameType == GameType.CREATIVE) {
-                gameType2 = GameType.SURVIVAL;
-            } else {
-                gameType2 = GameType.CREATIVE;
-            }
+        MultiPlayerGameMode multiPlayerGameMode = Minecraft.getInstance().gameMode;
+        GameType gameType = multiPlayerGameMode.getPreviousPlayerMode();
+        if (gameType != null) {
+            return gameType;
+        } else {
+            return multiPlayerGameMode.getPlayerMode() == GameType.CREATIVE ? GameType.SURVIVAL : GameType.CREATIVE;
         }
-
-        return gameType2;
     }
 
     @Override
@@ -65,23 +70,24 @@ public class GameModeSwitcherScreen extends Screen {
 
         for (int i = 0; i < GameModeSwitcherScreen.GameModeIcon.VALUES.length; i++) {
             GameModeSwitcherScreen.GameModeIcon gameModeIcon = GameModeSwitcherScreen.GameModeIcon.VALUES[i];
-            this.slots.add(new GameModeSwitcherScreen.GameModeSlot(gameModeIcon, this.width / 2 - ALL_SLOTS_WIDTH / 2 + i * 30, this.height / 2 - 30));
+            this.slots.add(new GameModeSwitcherScreen.GameModeSlot(gameModeIcon, this.width / 2 - ALL_SLOTS_WIDTH / 2 + i * 31, this.height / 2 - 31));
         }
     }
 
     @Override
     public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
         if (!this.checkToClose()) {
+            RenderSystem.setShader(GameRenderer::getPositionTexShader);
             matrixStack.pushPose();
             RenderSystem.enableBlend();
-            this.minecraft.getTextureManager().bind(GAMEMODE_SWITCHER_LOCATION);
+            RenderSystem.setShaderTexture(0, GAMEMODE_SWITCHER_LOCATION);
             int i = this.width / 2 - 62;
-            int j = this.height / 2 - 30 - 27;
+            int j = this.height / 2 - 31 - 27;
             blit(matrixStack, i, j, 0.0F, 0.0F, 125, 75, 128, 128);
             matrixStack.popPose();
             super.render(matrixStack, mouseX, mouseY, partialTicks);
             this.currentlyHovered
-                .ifPresent(gameModeIcon -> drawCenteredString(matrixStack, this.font, gameModeIcon.getName(), this.width / 2, this.height / 2 - 30 - 20, -1));
+                .ifPresent(gameModeIcon -> drawCenteredString(matrixStack, this.font, gameModeIcon.getName(), this.width / 2, this.height / 2 - 31 - 20, -1));
             drawCenteredString(matrixStack, this.font, SELECT_KEY, this.width / 2, this.height / 2 + 5, 16777215);
             if (!this.setFirstMousePos) {
                 this.firstMouseX = mouseX;
@@ -149,6 +155,8 @@ public class GameModeSwitcherScreen extends Screen {
         SPECTATOR(new TranslatableComponent("gameMode.spectator"), "/gamemode spectator", new ItemStack(Items.ENDER_EYE));
 
         protected static final GameModeSwitcherScreen.GameModeIcon[] VALUES = values();
+        private static final int ICON_AREA = 16;
+        protected static final int ICON_TOP_LEFT = 5;
         final Component name;
         final String command;
         final ItemStack renderStack;
@@ -159,19 +167,19 @@ public class GameModeSwitcherScreen extends Screen {
             this.renderStack = itemStack;
         }
 
-        private void drawIcon(ItemRenderer itemRenderer, int i, int j) {
+        void drawIcon(ItemRenderer itemRenderer, int i, int j) {
             itemRenderer.renderAndDecorateItem(this.renderStack, i, j);
         }
 
-        private Component getName() {
+        Component getName() {
             return this.name;
         }
 
-        private String getCommand() {
+        String getCommand() {
             return this.command;
         }
 
-        private Optional<GameModeSwitcherScreen.GameModeIcon> getNext() {
+        Optional<GameModeSwitcherScreen.GameModeIcon> getNext() {
             switch (this) {
                 case CREATIVE:
                     return Optional.of(SURVIVAL);
@@ -184,7 +192,7 @@ public class GameModeSwitcherScreen extends Screen {
             }
         }
 
-        private static Optional<GameModeSwitcherScreen.GameModeIcon> getFromGameType(GameType gameType) {
+        static Optional<GameModeSwitcherScreen.GameModeIcon> getFromGameType(GameType gameType) {
             switch (gameType) {
                 case SPECTATOR:
                     return Optional.of(SPECTATOR);
@@ -202,11 +210,11 @@ public class GameModeSwitcherScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     public class GameModeSlot extends AbstractWidget {
-        private final GameModeSwitcherScreen.GameModeIcon icon;
+        final GameModeSwitcherScreen.GameModeIcon icon;
         private boolean isSelected;
 
         public GameModeSlot(GameModeSwitcherScreen.GameModeIcon gameModeIcon, int i, int j) {
-            super(i, j, 25, 25, gameModeIcon.getName());
+            super(i, j, 26, 26, gameModeIcon.getName());
             this.icon = gameModeIcon;
         }
 
@@ -221,28 +229,34 @@ public class GameModeSwitcherScreen extends Screen {
         }
 
         @Override
+        public void updateNarration(NarrationElementOutput narrationElementOutput) {
+            this.defaultButtonNarrationText(narrationElementOutput);
+        }
+
+        @Override
         public boolean isHovered() {
             return super.isHovered() || this.isSelected;
         }
 
         public void setSelected(boolean bl) {
             this.isSelected = bl;
-            this.narrate();
         }
 
         private void drawSlot(PoseStack poseStack, TextureManager textureManager) {
-            textureManager.bind(GameModeSwitcherScreen.GAMEMODE_SWITCHER_LOCATION);
+            RenderSystem.setShader(GameRenderer::getPositionTexShader);
+            RenderSystem.setShaderTexture(0, GameModeSwitcherScreen.GAMEMODE_SWITCHER_LOCATION);
             poseStack.pushPose();
             poseStack.translate(this.x, this.y, 0.0);
-            blit(poseStack, 0, 0, 0.0F, 75.0F, 25, 25, 128, 128);
+            blit(poseStack, 0, 0, 0.0F, 75.0F, 26, 26, 128, 128);
             poseStack.popPose();
         }
 
         private void drawSelection(PoseStack poseStack, TextureManager textureManager) {
-            textureManager.bind(GameModeSwitcherScreen.GAMEMODE_SWITCHER_LOCATION);
+            RenderSystem.setShader(GameRenderer::getPositionTexShader);
+            RenderSystem.setShaderTexture(0, GameModeSwitcherScreen.GAMEMODE_SWITCHER_LOCATION);
             poseStack.pushPose();
             poseStack.translate(this.x, this.y, 0.0);
-            blit(poseStack, 0, 0, 25.0F, 75.0F, 25, 25, 128, 128);
+            blit(poseStack, 0, 0, 26.0F, 75.0F, 26, 26, 128, 128);
             poseStack.popPose();
         }
     }

@@ -9,9 +9,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 public class BeeNestDestroyedTrigger extends SimpleCriterionTrigger<BeeNestDestroyedTrigger.TriggerInstance> {
-    private static final ResourceLocation ID = new ResourceLocation("bee_nest_destroyed");
+    static final ResourceLocation ID = new ResourceLocation("bee_nest_destroyed");
 
     @Override
     public ResourceLocation getId() {
@@ -37,8 +38,8 @@ public class BeeNestDestroyedTrigger extends SimpleCriterionTrigger<BeeNestDestr
         }
     }
 
-    public void trigger(ServerPlayer player, Block block, ItemStack stack, int beesNumber) {
-        this.trigger(player, triggerInstance -> triggerInstance.matches(block, stack, beesNumber));
+    public void trigger(ServerPlayer serverPlayer, BlockState blockState, ItemStack itemStack, int i) {
+        this.trigger(serverPlayer, triggerInstance -> triggerInstance.matches(blockState, itemStack, i));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
@@ -47,11 +48,11 @@ public class BeeNestDestroyedTrigger extends SimpleCriterionTrigger<BeeNestDestr
         private final ItemPredicate item;
         private final MinMaxBounds.Ints numBees;
 
-        public TriggerInstance(EntityPredicate.Composite player, @Nullable Block block, ItemPredicate item, MinMaxBounds.Ints numBees) {
-            super(BeeNestDestroyedTrigger.ID, player);
+        public TriggerInstance(EntityPredicate.Composite composite, @Nullable Block block, ItemPredicate itemPredicate, MinMaxBounds.Ints ints) {
+            super(BeeNestDestroyedTrigger.ID, composite);
             this.block = block;
-            this.item = item;
-            this.numBees = numBees;
+            this.item = itemPredicate;
+            this.numBees = ints;
         }
 
         public static BeeNestDestroyedTrigger.TriggerInstance destroyedBeeNest(
@@ -60,11 +61,11 @@ public class BeeNestDestroyedTrigger extends SimpleCriterionTrigger<BeeNestDestr
             return new BeeNestDestroyedTrigger.TriggerInstance(EntityPredicate.Composite.ANY, block, itemConditionBuilder.build(), beesContained);
         }
 
-        public boolean matches(Block block, ItemStack stack, int beesNumber) {
-            if (this.block != null && block != this.block) {
+        public boolean matches(BlockState blockState, ItemStack itemStack, int i) {
+            if (this.block != null && !blockState.is(this.block)) {
                 return false;
             } else {
-                return !this.item.matches(stack) ? false : this.numBees.matches(beesNumber);
+                return !this.item.matches(itemStack) ? false : this.numBees.matches(i);
             }
         }
 

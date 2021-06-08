@@ -31,8 +31,10 @@ public class MagmaCube extends Slime {
         return Monster.createMonsterAttributes().add(Attributes.MOVEMENT_SPEED, 0.2F);
     }
 
-    public static boolean checkMagmaCubeSpawnRules(EntityType<MagmaCube> magmaCube, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
-        return level.getDifficulty() != Difficulty.PEACEFUL;
+    public static boolean checkMagmaCubeSpawnRules(
+        EntityType<MagmaCube> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
+    ) {
+        return levelAccessor.getDifficulty() != Difficulty.PEACEFUL;
     }
 
     @Override
@@ -107,7 +109,7 @@ public class MagmaCube extends Slime {
     }
 
     @Override
-    public boolean causeFallDamage(float fallDistance, float damageMultiplier) {
+    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
         return false;
     }
 

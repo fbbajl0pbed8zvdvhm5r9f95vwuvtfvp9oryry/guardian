@@ -28,7 +28,7 @@ public class KeyValueCondition implements Condition {
     public Predicate<BlockState> getPredicate(StateDefinition<Block, BlockState> stateDefinition) {
         Property<?> property = stateDefinition.getProperty(this.key);
         if (property == null) {
-            throw new RuntimeException(String.format("Unknown property '%s' on '%s'", this.key, stateDefinition.getOwner().toString()));
+            throw new RuntimeException(String.format("Unknown property '%s' on '%s'", this.key, stateDefinition.getOwner()));
         }
 
         String string = this.value;
@@ -39,7 +39,7 @@ public class KeyValueCondition implements Condition {
 
         List<String> list = PIPE_SPLITTER.splitToList(string);
         if (list.isEmpty()) {
-            throw new RuntimeException(String.format("Empty value '%s' for property '%s' on '%s'", this.value, this.key, stateDefinition.getOwner().toString()));
+            throw new RuntimeException(String.format("Empty value '%s' for property '%s' on '%s'", this.value, this.key, stateDefinition.getOwner()));
         }
 
         Predicate<BlockState> predicate;
@@ -58,9 +58,7 @@ public class KeyValueCondition implements Condition {
     private Predicate<BlockState> getBlockStatePredicate(StateDefinition<Block, BlockState> container, Property<?> property, String value) {
         Optional<?> optional = property.getValue(value);
         if (!optional.isPresent()) {
-            throw new RuntimeException(
-                String.format("Unknown value '%s' for property '%s' on '%s' in '%s'", value, this.key, container.getOwner().toString(), this.value)
-            );
+            throw new RuntimeException(String.format("Unknown value '%s' for property '%s' on '%s' in '%s'", value, this.key, container.getOwner(), this.value));
         } else {
             return blockState -> blockState.getValue(property).equals(optional.get());
         }

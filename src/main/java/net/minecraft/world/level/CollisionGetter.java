@@ -1,17 +1,18 @@
 package net.minecraft.world.level;
 
+import java.util.Optional;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -61,13 +62,27 @@ public interface CollisionGetter extends BlockGetter {
         return StreamSupport.stream(new CollisionSpliterator(this, entity, collisionBox), false);
     }
 
-    @Environment(EnvType.CLIENT)
-    default boolean noBlockCollision(@Nullable Entity entity, AABB aABB, BiPredicate<BlockState, BlockPos> biPredicate) {
-        return this.getBlockCollisions(entity, aABB, biPredicate).allMatch(VoxelShape::isEmpty);
+    default boolean hasBlockCollision(@Nullable Entity entity, AABB collisionBox, BiPredicate<BlockState, BlockPos> filter) {
+        return !this.getBlockCollisions(entity, collisionBox, filter).allMatch(VoxelShape::isEmpty);
     }
 
     default Stream<VoxelShape> getBlockCollisions(@Nullable Entity entity, AABB collisionBox, BiPredicate<BlockState, BlockPos> filter) {
         return StreamSupport.stream(new CollisionSpliterator(this, entity, collisionBox, filter), false);
+    }
+
+    default Optional<Vec3> findFreePosition(@Nullable Entity entity, VoxelShape shape, Vec3 pos, double x, double y, double z) {
+        if (shape.isEmpty()) {
+            return Optional.empty();
+        }
+
+        AABB aABB = shape.bounds().inflate(x, y, z);
+        VoxelShape voxelShape = this.getBlockCollisions(entity, aABB)
+            .flatMap(voxelShapex -> voxelShapex.toAabbs().stream())
+            .map(aABBx -> aABBx.inflate(x / 2.0, y / 2.0, z / 2.0))
+            .map(Shapes::create)
+            .reduce(Shapes.empty(), Shapes::or);
+        VoxelShape voxelShape2 = Shapes.join(shape, voxelShape, BooleanOp.ONLY_FIRST);
+        return voxelShape2.closestPointTo(pos);
     }
 }
 

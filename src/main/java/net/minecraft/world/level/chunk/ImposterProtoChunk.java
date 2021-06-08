@@ -17,7 +17,6 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
-import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -26,7 +25,7 @@ public class ImposterProtoChunk extends ProtoChunk {
     private final LevelChunk wrapped;
 
     public ImposterProtoChunk(LevelChunk wrapped) {
-        super(wrapped.getPos(), UpgradeData.EMPTY);
+        super(wrapped.getPos(), UpgradeData.EMPTY, wrapped);
         this.wrapped = wrapped;
     }
 
@@ -59,7 +58,7 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Override
-    public void setBlockEntity(BlockPos blockPos, BlockEntity blockEntity) {
+    public void setBlockEntity(BlockEntity blockEntity) {
     }
 
     /**
@@ -76,12 +75,6 @@ public class ImposterProtoChunk extends ProtoChunk {
     @Override
     public LevelChunkSection[] getSections() {
         return this.wrapped.getSections();
-    }
-
-    @Nullable
-    @Override
-    public LevelLightEngine getLightEngine() {
-        return this.wrapped.getLightEngine();
     }
 
     @Override
@@ -101,16 +94,17 @@ public class ImposterProtoChunk extends ProtoChunk {
         return this.wrapped.getHeight(this.fixType(heightmapType), x, z);
     }
 
+    @Override
+    public BlockPos getHeighestPosition(Heightmap.Types types) {
+        return this.wrapped.getHeighestPosition(this.fixType(types));
+    }
+
     /**
      * Gets a {@link ChunkPos} representing the x and z coordinates of this chunk.
      */
     @Override
     public ChunkPos getPos() {
         return this.wrapped.getPos();
-    }
-
-    @Override
-    public void setLastSaveTime(long l) {
     }
 
     @Nullable
@@ -204,12 +198,12 @@ public class ImposterProtoChunk extends ProtoChunk {
 
     @Override
     public ProtoTickList<Block> getBlockTicks() {
-        return new ProtoTickList<>(block -> block.defaultBlockState().isAir(), this.getPos());
+        return new ProtoTickList<>(block -> block.defaultBlockState().isAir(), this.getPos(), this);
     }
 
     @Override
     public ProtoTickList<Fluid> getLiquidTicks() {
-        return new ProtoTickList<>(fluid -> fluid == Fluids.EMPTY, this.getPos());
+        return new ProtoTickList<>(fluid -> fluid == Fluids.EMPTY, this.getPos(), this);
     }
 
     @Override

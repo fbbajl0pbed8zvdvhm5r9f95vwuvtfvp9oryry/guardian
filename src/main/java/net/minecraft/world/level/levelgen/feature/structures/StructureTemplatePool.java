@@ -13,7 +13,6 @@ import java.util.Random;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.RegistryFileCodec;
@@ -29,14 +28,14 @@ import org.apache.logging.log4j.Logger;
 
 public class StructureTemplatePool {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int SIZE_UNSET = Integer.MIN_VALUE;
     public static final Codec<StructureTemplatePool> DIRECT_CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 ResourceLocation.CODEC.fieldOf("name").forGetter(StructureTemplatePool::getName),
                 ResourceLocation.CODEC.fieldOf("fallback").forGetter(StructureTemplatePool::getFallback),
-                Codec.mapPair(StructurePoolElement.CODEC.fieldOf("element"), Codec.INT.fieldOf("weight"))
+                Codec.mapPair(StructurePoolElement.CODEC.fieldOf("element"), Codec.intRange(1, 150).fieldOf("weight"))
                     .codec()
                     .listOf()
-                    .promotePartial(Util.prefix("Pool element: ", LOGGER::error))
                     .fieldOf("elements")
                     .forGetter(structureTemplatePool -> structureTemplatePool.rawTemplates)
             )
@@ -91,6 +90,7 @@ public class StructureTemplatePool {
         if (this.maxSize == Integer.MIN_VALUE) {
             this.maxSize = this.templates
                 .stream()
+                .filter(structurePoolElement -> structurePoolElement != EmptyPoolElement.INSTANCE)
                 .mapToInt(structurePoolElement -> structurePoolElement.getBoundingBox(templateManager, BlockPos.ZERO, Rotation.NONE).getYSpan())
                 .max()
                 .orElse(0);

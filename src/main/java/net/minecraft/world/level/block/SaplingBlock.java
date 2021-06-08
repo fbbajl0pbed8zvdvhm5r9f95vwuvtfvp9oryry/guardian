@@ -16,12 +16,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class SaplingBlock extends BushBlock implements BonemealableBlock {
     public static final IntegerProperty STAGE = BlockStateProperties.STAGE;
+    protected static final float AABB_OFFSET = 6.0F;
     protected static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 12.0, 14.0);
     private final AbstractTreeGrower treeGrower;
 
-    protected SaplingBlock(AbstractTreeGrower treeGrower, BlockBehaviour.Properties properties) {
+    protected SaplingBlock(AbstractTreeGrower abstractTreeGrower, BlockBehaviour.Properties properties) {
         super(properties);
-        this.treeGrower = treeGrower;
+        this.treeGrower = abstractTreeGrower;
         this.registerDefaultState(this.stateDefinition.any().setValue(STAGE, 0));
     }
 

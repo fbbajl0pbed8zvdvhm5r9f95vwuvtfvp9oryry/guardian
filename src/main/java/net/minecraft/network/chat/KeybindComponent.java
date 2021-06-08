@@ -3,8 +3,6 @@ package net.minecraft.network.chat;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 /**
  * A Component which displays a KeyBinding's display name.
@@ -18,7 +16,6 @@ public class KeybindComponent extends BaseComponent {
         this.name = name;
     }
 
-    @Environment(EnvType.CLIENT)
     public static void setKeyResolver(Function<String, Supplier<Component>> keyResolver) {
         KeybindComponent.keyResolver = keyResolver;
     }
@@ -36,15 +33,11 @@ public class KeybindComponent extends BaseComponent {
         return this.getNestedComponent().visit(consumer);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public <T> Optional<T> visitSelf(FormattedText.StyledContentConsumer<T> consumer, Style style) {
         return this.getNestedComponent().visit(consumer, style);
     }
 
-    /**
-     * Creates a copy of this component, losing any style or siblings.
-     */
     public KeybindComponent plainCopy() {
         return new KeybindComponent(this.name);
     }
@@ -53,19 +46,14 @@ public class KeybindComponent extends BaseComponent {
     public boolean equals(Object object) {
         if (this == object) {
             return true;
+        } else {
+            return !(object instanceof KeybindComponent keybindComponent) ? false : this.name.equals(keybindComponent.name) && super.equals(object);
         }
-
-        if (!(object instanceof KeybindComponent)) {
-            return false;
-        }
-
-        KeybindComponent keybindComponent = (KeybindComponent)object;
-        return this.name.equals(keybindComponent.name) && super.equals(object);
     }
 
     @Override
     public String toString() {
-        return "KeybindComponent{keybind='" + this.name + '\'' + ", siblings=" + this.siblings + ", style=" + this.getStyle() + '}';
+        return "KeybindComponent{keybind='" + this.name + "', siblings=" + this.siblings + ", style=" + this.getStyle() + "}";
     }
 
     public String getName() {

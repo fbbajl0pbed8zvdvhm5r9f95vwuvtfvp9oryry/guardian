@@ -1,10 +1,7 @@
 package com.mojang.math;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.Mth;
 
-@Environment(EnvType.CLIENT)
 public class Vector4f {
     private float x;
     private float y;
@@ -69,6 +66,13 @@ public class Vector4f {
         return this.w;
     }
 
+    public void mul(float multiplier) {
+        this.x *= multiplier;
+        this.y *= multiplier;
+        this.z *= multiplier;
+        this.w *= multiplier;
+    }
+
     public void mul(Vector3f vec) {
         this.x = this.x * vec.x();
         this.y = this.y * vec.y();
@@ -80,6 +84,13 @@ public class Vector4f {
         this.y = y;
         this.z = z;
         this.w = w;
+    }
+
+    public void add(float x, float y, float z, float w) {
+        this.x += x;
+        this.y += y;
+        this.z += z;
+        this.w += w;
     }
 
     public float dot(Vector4f other) {
@@ -125,6 +136,14 @@ public class Vector4f {
         this.y = this.y / this.w;
         this.z = this.z / this.w;
         this.w = 1.0F;
+    }
+
+    public void lerp(Vector4f other, float delta) {
+        float f = 1.0F - delta;
+        this.x = this.x * f + other.x * delta;
+        this.y = this.y * f + other.y * delta;
+        this.z = this.z * f + other.z * delta;
+        this.w = this.w * f + other.w * delta;
     }
 
     @Override

@@ -16,6 +16,7 @@ import java.util.Map.Entry;
 import java.util.function.Supplier;
 import net.minecraft.Util;
 import net.minecraft.data.worldgen.SurfaceBuilders;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.carver.CarverConfiguration;
@@ -36,22 +37,29 @@ public class BiomeGenerationSettings {
     );
     public static final MapCodec<BiomeGenerationSettings> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                ConfiguredSurfaceBuilder.CODEC.fieldOf("surface_builder").forGetter(biomeGenerationSettings -> biomeGenerationSettings.surfaceBuilder),
+                ConfiguredSurfaceBuilder.CODEC
+                    .fieldOf("surface_builder")
+                    .flatXmap(ExtraCodecs.nonNullSupplierCheck(), ExtraCodecs.nonNullSupplierCheck())
+                    .forGetter(biomeGenerationSettings -> biomeGenerationSettings.surfaceBuilder),
                 Codec.simpleMap(
                         GenerationStep.Carving.CODEC,
-                        ConfiguredWorldCarver.LIST_CODEC.promotePartial(Util.prefix("Carver: ", LOGGER::error)),
+                        ConfiguredWorldCarver.LIST_CODEC
+                            .promotePartial(Util.prefix("Carver: ", LOGGER::error))
+                            .flatXmap(ExtraCodecs.nonNullSupplierListCheck(), ExtraCodecs.nonNullSupplierListCheck()),
                         StringRepresentable.keys(GenerationStep.Carving.values())
                     )
                     .fieldOf("carvers")
                     .forGetter(biomeGenerationSettings -> biomeGenerationSettings.carvers),
                 ConfiguredFeature.LIST_CODEC
                     .promotePartial(Util.prefix("Feature: ", LOGGER::error))
+                    .flatXmap(ExtraCodecs.nonNullSupplierListCheck(), ExtraCodecs.nonNullSupplierListCheck())
                     .listOf()
                     .fieldOf("features")
                     .forGetter(biomeGenerationSettings -> biomeGenerationSettings.features),
                 ConfiguredStructureFeature.LIST_CODEC
                     .promotePartial(Util.prefix("Structure start: ", LOGGER::error))
                     .fieldOf("starts")
+                    .flatXmap(ExtraCodecs.nonNullSupplierListCheck(), ExtraCodecs.nonNullSupplierListCheck())
                     .forGetter(biomeGenerationSettings -> biomeGenerationSettings.structureStarts)
             )
             .apply(instance, BiomeGenerationSettings::new)
@@ -62,7 +70,7 @@ public class BiomeGenerationSettings {
     private final List<Supplier<ConfiguredStructureFeature<?, ?>>> structureStarts;
     private final List<ConfiguredFeature<?, ?>> flowerFeatures;
 
-    private BiomeGenerationSettings(
+    BiomeGenerationSettings(
         Supplier<ConfiguredSurfaceBuilder<?>> surfaceBuilder,
         Map<GenerationStep.Carving, List<Supplier<ConfiguredWorldCarver<?>>>> carvers,
         List<List<Supplier<ConfiguredFeature<?, ?>>>> features,
@@ -163,10 +171,7 @@ public class BiomeGenerationSettings {
         public BiomeGenerationSettings build() {
             return new BiomeGenerationSettings(
                 this.surfaceBuilder.orElseThrow(() -> new IllegalStateException("Missing surface builder")),
-                this.carvers
-                    .entrySet()
-                    .stream()
-                    .collect(ImmutableMap.toImmutableMap(Entry::getKey, entry -> ImmutableList.copyOf((Collection)entry.getValue()))),
+                this.carvers.entrySet().stream().collect(ImmutableMap.toImmutableMap(Entry::getKey, entry -> ImmutableList.copyOf(entry.getValue()))),
                 this.features.stream().map(ImmutableList::copyOf).collect(ImmutableList.toImmutableList()),
                 ImmutableList.copyOf(this.structureStarts)
             );

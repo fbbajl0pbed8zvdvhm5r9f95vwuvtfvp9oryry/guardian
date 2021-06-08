@@ -1,5 +1,6 @@
 package net.minecraft.client.resources.model;
 
+import com.google.common.annotations.VisibleForTesting;
 import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -7,11 +8,17 @@ import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
 public class ModelResourceLocation extends ResourceLocation {
+    @VisibleForTesting
+    static final char VARIANT_SEPARATOR = '#';
     private final String variant;
 
     protected ModelResourceLocation(String[] strings) {
         super(strings);
         this.variant = strings[2].toLowerCase(Locale.ROOT);
+    }
+
+    public ModelResourceLocation(String string, String string2, String string3) {
+        this(new String[]{string, string2, string3});
     }
 
     public ModelResourceLocation(String string) {
@@ -23,7 +30,7 @@ public class ModelResourceLocation extends ResourceLocation {
     }
 
     public ModelResourceLocation(String string, String string2) {
-        this(decompose(string + '#' + string2));
+        this(decompose(string + "#" + string2));
     }
 
     protected static String[] decompose(String path) {
@@ -64,7 +71,7 @@ public class ModelResourceLocation extends ResourceLocation {
 
     @Override
     public String toString() {
-        return super.toString() + '#' + this.variant;
+        return super.toString() + "#" + this.variant;
     }
 }
 

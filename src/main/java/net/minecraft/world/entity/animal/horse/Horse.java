@@ -15,7 +15,7 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.MobSpawnType;
@@ -65,8 +65,8 @@ public class Horse extends AbstractHorse {
         return this.getItemBySlot(EquipmentSlot.CHEST);
     }
 
-    private void setArmor(ItemStack stack) {
-        this.setItemSlot(EquipmentSlot.CHEST, stack);
+    private void setArmor(ItemStack itemStack) {
+        this.setItemSlot(EquipmentSlot.CHEST, itemStack);
         this.setDropChance(EquipmentSlot.CHEST, 0.0F);
     }
 
@@ -87,16 +87,16 @@ public class Horse extends AbstractHorse {
         this.updateContainerEquipment();
     }
 
-    private void setTypeVariant(int typeVariant) {
-        this.entityData.set(DATA_ID_TYPE_VARIANT, typeVariant);
+    private void setTypeVariant(int i) {
+        this.entityData.set(DATA_ID_TYPE_VARIANT, i);
     }
 
     private int getTypeVariant() {
         return this.entityData.get(DATA_ID_TYPE_VARIANT);
     }
 
-    private void setVariantAndMarkings(Variant variant, Markings marking) {
-        this.setTypeVariant(variant.getId() & 0xFF | marking.getId() << 8 & 0xFF00);
+    private void setVariantAndMarkings(Variant variant, Markings markings) {
+        this.setTypeVariant(variant.getId() & 0xFF | markings.getId() << 8 & 0xFF00);
     }
 
     public Variant getVariant() {
@@ -116,12 +116,12 @@ public class Horse extends AbstractHorse {
         }
     }
 
-    private void setArmorEquipment(ItemStack stack) {
-        this.setArmor(stack);
+    private void setArmorEquipment(ItemStack itemStack) {
+        this.setArmor(itemStack);
         if (!this.level.isClientSide) {
             this.getAttribute(Attributes.ARMOR).removeModifier(ARMOR_MODIFIER_UUID);
-            if (this.isArmor(stack)) {
-                int i = ((HorseArmorItem)stack.getItem()).getProtection();
+            if (this.isArmor(itemStack)) {
+                int i = ((HorseArmorItem)itemStack.getItem()).getProtection();
                 if (i != 0) {
                     this.getAttribute(Attributes.ARMOR)
                         .addTransientModifier(new AttributeModifier(ARMOR_MODIFIER_UUID, "Horse armor bonus", i, AttributeModifier.Operation.ADDITION));
@@ -210,7 +210,7 @@ public class Horse extends AbstractHorse {
                 return InteractionResult.sidedSuccess(this.level.isClientSide);
             }
 
-            boolean bl = !this.isBaby() && !this.isSaddled() && itemStack.getItem() == Items.SADDLE;
+            boolean bl = !this.isBaby() && !this.isSaddled() && itemStack.is(Items.SADDLE);
             if (this.isArmor(itemStack) || bl) {
                 this.openInventory(player);
                 return InteractionResult.sidedSuccess(this.level.isClientSide);
@@ -238,12 +238,12 @@ public class Horse extends AbstractHorse {
     }
 
     @Override
-    public AgableMob getBreedOffspring(ServerLevel serverLevel, AgableMob mate) {
+    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         AbstractHorse abstractHorse;
-        if (mate instanceof Donkey) {
+        if (ageableMob instanceof Donkey) {
             abstractHorse = EntityType.MULE.create(serverLevel);
         } else {
-            Horse horse = (Horse)mate;
+            Horse horse = (Horse)ageableMob;
             abstractHorse = EntityType.HORSE.create(serverLevel);
             int i = this.random.nextInt(9);
             Variant variant;
@@ -268,7 +268,7 @@ public class Horse extends AbstractHorse {
             ((Horse)abstractHorse).setVariantAndMarkings(variant, markings);
         }
 
-        this.setOffspringAttributes(mate, abstractHorse);
+        this.setOffspringAttributes(ageableMob, abstractHorse);
         return abstractHorse;
     }
 
@@ -299,7 +299,7 @@ public class Horse extends AbstractHorse {
         return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
     }
 
-    public static class HorseGroupData extends AgableMob.AgableMobGroupData {
+    public static class HorseGroupData extends AgeableMob.AgeableMobGroupData {
         public final Variant variant;
 
         public HorseGroupData(Variant variant) {

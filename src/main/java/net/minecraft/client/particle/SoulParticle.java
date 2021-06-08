@@ -9,11 +9,11 @@ import net.minecraft.core.particles.SimpleParticleType;
 public class SoulParticle extends RisingParticle {
     private final SpriteSet sprites;
 
-    private SoulParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, SpriteSet sprites) {
-        super(level, x, y, z, xSpeed, ySpeed, zSpeed);
-        this.sprites = sprites;
+    SoulParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, SpriteSet spriteSet) {
+        super(clientLevel, d, e, f, g, h, i);
+        this.sprites = spriteSet;
         this.scale(1.5F);
-        this.setSpriteFromAge(sprites);
+        this.setSpriteFromAge(spriteSet);
     }
 
     @Override
@@ -24,17 +24,15 @@ public class SoulParticle extends RisingParticle {
     @Override
     public void tick() {
         super.tick();
-        if (!this.removed) {
-            this.setSpriteFromAge(this.sprites);
-        }
+        this.setSpriteFromAge(this.sprites);
     }
 
     @Environment(EnvType.CLIENT)
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public Provider(SpriteSet sprites) {
-            this.sprite = sprites;
+        public Provider(SpriteSet spriteSet) {
+            this.sprite = spriteSet;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {

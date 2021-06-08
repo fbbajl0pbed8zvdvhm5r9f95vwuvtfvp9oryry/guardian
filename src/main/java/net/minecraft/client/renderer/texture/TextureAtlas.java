@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -41,19 +42,20 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
     public static final ResourceLocation LOCATION_BLOCKS = InventoryMenu.BLOCK_ATLAS;
     @Deprecated
     public static final ResourceLocation LOCATION_PARTICLES = new ResourceLocation("textures/atlas/particles.png");
-    private final List<TextureAtlasSprite> animatedTextures = Lists.newArrayList();
+    private static final String FILE_EXTENSION = ".png";
+    private final List<Tickable> animatedTextures = Lists.newArrayList();
     private final Set<ResourceLocation> sprites = Sets.newHashSet();
     private final Map<ResourceLocation, TextureAtlasSprite> texturesByName = Maps.newHashMap();
     private final ResourceLocation location;
     private final int maxSupportedTextureSize;
 
-    public TextureAtlas(ResourceLocation location) {
-        this.location = location;
+    public TextureAtlas(ResourceLocation resourceLocation) {
+        this.location = resourceLocation;
         this.maxSupportedTextureSize = RenderSystem.maxSupportedTextureSize();
     }
 
     @Override
-    public void load(ResourceManager manager) throws IOException {
+    public void load(ResourceManager manager) {
     }
 
     public void reload(TextureAtlas.Preparations sheetData) {
@@ -76,8 +78,9 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
                 throw new ReportedException(crashReport);
             }
 
-            if (textureAtlasSprite.isAnimation()) {
-                this.animatedTextures.add(textureAtlasSprite);
+            Tickable tickable = textureAtlasSprite.getAnimationTicker();
+            if (tickable != null) {
+                this.animatedTextures.add(tickable);
             }
         }
     }
@@ -86,8 +89,8 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
         ResourceManager resourceManager, Stream<ResourceLocation> resourceLocations, ProfilerFiller profiler, int maxMipmapLevel
     ) {
         profiler.push("preparing");
-        Set<ResourceLocation> set = resourceLocations.peek(location -> {
-            if (location == null) {
+        Set<ResourceLocation> set = resourceLocations.peek(resourceLocation -> {
+            if (resourceLocation == null) {
                 throw new IllegalArgumentException("Location cannot be null!");
             }
         }).collect(Collectors.toSet());
@@ -146,7 +149,7 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
 
     private Collection<TextureAtlasSprite.Info> getBasicSpriteInfos(ResourceManager resourceManager, Set<ResourceLocation> spriteLocations) {
         List<CompletableFuture<?>> list = Lists.newArrayList();
-        ConcurrentLinkedQueue<TextureAtlasSprite.Info> concurrentLinkedQueue = new ConcurrentLinkedQueue<>();
+        Queue<TextureAtlasSprite.Info> queue = new ConcurrentLinkedQueue<>();
 
         for (ResourceLocation resourceLocation : spriteLocations) {
             if (!MissingTextureAtlasSprite.getLocation().equals(resourceLocation)) {
@@ -171,33 +174,33 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
                         return;
                     }
 
-                    concurrentLinkedQueue.add(info);
+                    queue.add(info);
                 }, Util.backgroundExecutor()));
             }
         }
 
         CompletableFuture.allOf(list.toArray(new CompletableFuture[0])).join();
-        return concurrentLinkedQueue;
+        return queue;
     }
 
     private List<TextureAtlasSprite> getLoadedSprites(ResourceManager resourceManager, Stitcher stitcher, int mipmapLevel) {
-        ConcurrentLinkedQueue<TextureAtlasSprite> concurrentLinkedQueue = new ConcurrentLinkedQueue<>();
+        Queue<TextureAtlasSprite> queue = new ConcurrentLinkedQueue<>();
         List<CompletableFuture<?>> list = Lists.newArrayList();
         stitcher.gatherSprites((info, j, k, l, m) -> {
             if (info == MissingTextureAtlasSprite.info()) {
                 MissingTextureAtlasSprite missingTextureAtlasSprite = MissingTextureAtlasSprite.newInstance(this, mipmapLevel, j, k, l, m);
-                concurrentLinkedQueue.add(missingTextureAtlasSprite);
+                queue.add(missingTextureAtlasSprite);
             } else {
                 list.add(CompletableFuture.runAsync(() -> {
                     TextureAtlasSprite textureAtlasSprite = this.load(resourceManager, info, j, k, mipmapLevel, l, m);
                     if (textureAtlasSprite != null) {
-                        concurrentLinkedQueue.add(textureAtlasSprite);
+                        queue.add(textureAtlasSprite);
                     }
                 }, Util.backgroundExecutor()));
             }
         });
         CompletableFuture.allOf(list.toArray(new CompletableFuture[0])).join();
-        return Lists.newArrayList(concurrentLinkedQueue);
+        return Lists.newArrayList(queue);
     }
 
     @Nullable
@@ -225,8 +228,8 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
     public void cycleAnimationFrames() {
         this.bind();
 
-        for (TextureAtlasSprite textureAtlasSprite : this.animatedTextures) {
-            textureAtlasSprite.cycleFrames();
+        for (Tickable tickable : this.animatedTextures) {
+            tickable.tick();
         }
     }
 
@@ -269,12 +272,12 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
         final int mipLevel;
         final List<TextureAtlasSprite> regions;
 
-        public Preparations(Set<ResourceLocation> sprites, int width, int height, int mipLevel, List<TextureAtlasSprite> regions) {
-            this.sprites = sprites;
-            this.width = width;
-            this.height = height;
-            this.mipLevel = mipLevel;
-            this.regions = regions;
+        public Preparations(Set<ResourceLocation> set, int i, int j, int k, List<TextureAtlasSprite> list) {
+            this.sprites = set;
+            this.width = i;
+            this.height = j;
+            this.mipLevel = k;
+            this.regions = list;
         }
     }
 }

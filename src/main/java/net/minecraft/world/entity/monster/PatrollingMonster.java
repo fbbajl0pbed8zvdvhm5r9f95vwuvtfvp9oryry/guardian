@@ -100,9 +100,11 @@ public abstract class PatrollingMonster extends Monster {
     }
 
     public static boolean checkPatrollingMonsterSpawnRules(
-        EntityType<? extends PatrollingMonster> patrollingMonster, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random
+        EntityType<? extends PatrollingMonster> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
     ) {
-        return level.getBrightness(LightLayer.BLOCK, pos) > 8 ? false : checkAnyLightMonsterSpawnRules(patrollingMonster, level, spawnType, pos, random);
+        return levelAccessor.getBrightness(LightLayer.BLOCK, blockPos) > 8
+            ? false
+            : checkAnyLightMonsterSpawnRules(entityType, levelAccessor, mobSpawnType, blockPos, random);
     }
 
     @Override
@@ -110,8 +112,8 @@ public abstract class PatrollingMonster extends Monster {
         return !this.patrolling || distanceToClosestPlayer > 16384.0;
     }
 
-    public void setPatrolTarget(BlockPos patrolTarget) {
-        this.patrolTarget = patrolTarget;
+    public void setPatrolTarget(BlockPos blockPos) {
+        this.patrolTarget = blockPos;
         this.patrolling = true;
     }
 
@@ -123,8 +125,8 @@ public abstract class PatrollingMonster extends Monster {
         return this.patrolTarget != null;
     }
 
-    public void setPatrolLeader(boolean patrolLeader) {
-        this.patrolLeader = patrolLeader;
+    public void setPatrolLeader(boolean isLeader) {
+        this.patrolLeader = isLeader;
         this.patrolling = true;
     }
 
@@ -145,20 +147,21 @@ public abstract class PatrollingMonster extends Monster {
         return this.patrolling;
     }
 
-    protected void setPatrolling(boolean patrolling) {
-        this.patrolling = patrolling;
+    protected void setPatrolling(boolean bl) {
+        this.patrolling = bl;
     }
 
     public static class LongDistancePatrolGoal<T extends PatrollingMonster> extends Goal {
+        private static final int NAVIGATION_FAILED_COOLDOWN = 200;
         private final T mob;
         private final double speedModifier;
         private final double leaderSpeedModifier;
         private long cooldownUntil;
 
-        public LongDistancePatrolGoal(T mob, double speedModifier, double leaderSpeedModifier) {
-            this.mob = mob;
-            this.speedModifier = speedModifier;
-            this.leaderSpeedModifier = leaderSpeedModifier;
+        public LongDistancePatrolGoal(T patrollingMonster, double d, double e) {
+            this.mob = patrollingMonster;
+            this.speedModifier = d;
+            this.leaderSpeedModifier = e;
             this.cooldownUntil = -1L;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }

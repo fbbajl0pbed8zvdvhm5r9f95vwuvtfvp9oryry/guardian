@@ -3,21 +3,26 @@ package net.minecraft.world.level.storage.loot.functions;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
+import java.util.Set;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.RandomIntGenerator;
-import net.minecraft.world.level.storage.loot.RandomIntGenerators;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 
 /**
  * LootItemFunction that sets the stack's count based on a {@link NumberProvider}, optionally adding to any existing count.
  */
 public class SetItemCountFunction extends LootItemConditionalFunction {
-    private final RandomIntGenerator value;
+    final NumberProvider value;
+    final boolean add;
 
-    private SetItemCountFunction(LootItemCondition[] lootItemConditions, RandomIntGenerator randomIntGenerator) {
-        super(lootItemConditions);
-        this.value = randomIntGenerator;
+    SetItemCountFunction(LootItemCondition[] conditions, NumberProvider countValue, boolean add) {
+        super(conditions);
+        this.value = countValue;
+        this.add = add;
     }
 
     @Override
@@ -25,31 +30,37 @@ public class SetItemCountFunction extends LootItemConditionalFunction {
         return LootItemFunctions.SET_COUNT;
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
+    @Override
+    public Set<LootContextParam<?>> getReferencedContextParams() {
+        return this.value.getReferencedContextParams();
+    }
+
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
-        stack.setCount(this.value.getInt(context.getRandom()));
+        int i = this.add ? stack.getCount() : 0;
+        stack.setCount(Mth.clamp(i + this.value.getInt(context), 0, stack.getMaxStackSize()));
         return stack;
     }
 
-    public static LootItemConditionalFunction.Builder<?> setCount(RandomIntGenerator randomIntGenerator) {
-        return simpleBuilder(lootItemConditions -> new SetItemCountFunction(lootItemConditions, randomIntGenerator));
+    public static LootItemConditionalFunction.Builder<?> setCount(NumberProvider countValue) {
+        return simpleBuilder(lootItemConditions -> new SetItemCountFunction(lootItemConditions, countValue, false));
+    }
+
+    public static LootItemConditionalFunction.Builder<?> setCount(NumberProvider countValue, boolean add) {
+        return simpleBuilder(lootItemConditions -> new SetItemCountFunction(lootItemConditions, countValue, add));
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetItemCountFunction> {
-        /**
-         * Serialize the value by putting its data into the JsonObject.
-         */
-        public void serialize(JsonObject json, SetItemCountFunction value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            json.add("count", RandomIntGenerators.serialize(value.value, serializationContext));
+        public void serialize(JsonObject jsonObject, SetItemCountFunction setItemCountFunction, JsonSerializationContext jsonSerializationContext) {
+            super.serialize(jsonObject, setItemCountFunction, jsonSerializationContext);
+            jsonObject.add("count", jsonSerializationContext.serialize(setItemCountFunction.value));
+            jsonObject.addProperty("add", setItemCountFunction.add);
         }
 
         public SetItemCountFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {
-            RandomIntGenerator randomIntGenerator = RandomIntGenerators.deserialize(object.get("count"), deserializationContext);
-            return new SetItemCountFunction(conditions, randomIntGenerator);
+            NumberProvider numberProvider = GsonHelper.getAsObject(object, "count", deserializationContext, NumberProvider.class);
+            boolean bl = GsonHelper.getAsBoolean(object, "add", false);
+            return new SetItemCountFunction(conditions, numberProvider, bl);
         }
     }
 }

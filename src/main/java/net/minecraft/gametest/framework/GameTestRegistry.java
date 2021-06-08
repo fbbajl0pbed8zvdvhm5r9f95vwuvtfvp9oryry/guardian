@@ -3,40 +3,87 @@ package net.minecraft.gametest.framework;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import java.lang.annotation.Annotation;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Rotation;
 
 public class GameTestRegistry {
-    private static final Collection<TestFunction> testFunctions = Lists.newArrayList();
-    private static final Set<String> testClassNames = Sets.newHashSet();
-    private static final Map<String, Consumer<ServerLevel>> beforeBatchFunctions = Maps.newHashMap();
-    private static final Collection<TestFunction> lastFailedTests = Sets.newHashSet();
+    private static final Collection<TestFunction> TEST_FUNCTIONS = Lists.newArrayList();
+    private static final Set<String> TEST_CLASS_NAMES = Sets.newHashSet();
+    private static final Map<String, Consumer<ServerLevel>> BEFORE_BATCH_FUNCTIONS = Maps.newHashMap();
+    private static final Map<String, Consumer<ServerLevel>> AFTER_BATCH_FUNCTIONS = Maps.newHashMap();
+    private static final Collection<TestFunction> LAST_FAILED_TESTS = Sets.newHashSet();
+
+    public static void register(Class<?> testClass) {
+        Arrays.stream(testClass.getDeclaredMethods()).forEach(GameTestRegistry::register);
+    }
+
+    public static void register(Method testMethod) {
+        String string = testMethod.getDeclaringClass().getSimpleName();
+        GameTest gameTest = testMethod.getAnnotation(GameTest.class);
+        if (gameTest != null) {
+            TEST_FUNCTIONS.add(turnMethodIntoTestFunction(testMethod));
+            TEST_CLASS_NAMES.add(string);
+        }
+
+        GameTestGenerator gameTestGenerator = testMethod.getAnnotation(GameTestGenerator.class);
+        if (gameTestGenerator != null) {
+            TEST_FUNCTIONS.addAll(useTestGeneratorMethod(testMethod));
+            TEST_CLASS_NAMES.add(string);
+        }
+
+        registerBatchFunction(testMethod, BeforeBatch.class, BeforeBatch::batch, BEFORE_BATCH_FUNCTIONS);
+        registerBatchFunction(testMethod, AfterBatch.class, AfterBatch::batch, AFTER_BATCH_FUNCTIONS);
+    }
+
+    private static <T extends Annotation> void registerBatchFunction(
+        Method testMethod, Class<T> annotationType, Function<T, String> function, Map<String, Consumer<ServerLevel>> map
+    ) {
+        T annotation = testMethod.getAnnotation(annotationType);
+        if (annotation != null) {
+            String string = function.apply(annotation);
+            Consumer<ServerLevel> consumer = map.putIfAbsent(string, (Consumer<ServerLevel>)turnMethodIntoConsumer(testMethod));
+            if (consumer != null) {
+                throw new RuntimeException("Hey, there should only be one " + annotationType + " method per batch. Batch '" + string + "' has more than one!");
+            }
+        }
+    }
 
     public static Collection<TestFunction> getTestFunctionsForClassName(String className) {
-        return testFunctions.stream().filter(testFunction -> isTestFunctionPartOfClass(testFunction, className)).collect(Collectors.toList());
+        return TEST_FUNCTIONS.stream().filter(testFunction -> isTestFunctionPartOfClass(testFunction, className)).collect(Collectors.toList());
     }
 
     public static Collection<TestFunction> getAllTestFunctions() {
-        return testFunctions;
+        return TEST_FUNCTIONS;
     }
 
     public static Collection<String> getAllTestClassNames() {
-        return testClassNames;
+        return TEST_CLASS_NAMES;
     }
 
     public static boolean isTestClass(String className) {
-        return testClassNames.contains(className);
+        return TEST_CLASS_NAMES.contains(className);
     }
 
     @Nullable
     public static Consumer<ServerLevel> getBeforeBatchFunction(String functionName) {
-        return beforeBatchFunctions.get(functionName);
+        return BEFORE_BATCH_FUNCTIONS.get(functionName);
+    }
+
+    @Nullable
+    public static Consumer<ServerLevel> getAfterBatchFunction(String functionName) {
+        return AFTER_BATCH_FUNCTIONS.get(functionName);
     }
 
     public static Optional<TestFunction> findTestFunction(String testName) {
@@ -52,20 +99,68 @@ public class GameTestRegistry {
         }
     }
 
+    private static Collection<TestFunction> useTestGeneratorMethod(Method testMethod) {
+        try {
+            Object object = testMethod.getDeclaringClass().newInstance();
+            return (Collection<TestFunction>)testMethod.invoke(object);
+        } catch (ReflectiveOperationException reflectiveOperationException) {
+            throw new RuntimeException(reflectiveOperationException);
+        }
+    }
+
+    private static TestFunction turnMethodIntoTestFunction(Method testMethod) {
+        GameTest gameTest = testMethod.getAnnotation(GameTest.class);
+        String string = testMethod.getDeclaringClass().getSimpleName();
+        String string2 = string.toLowerCase();
+        String string3 = string2 + "." + testMethod.getName().toLowerCase();
+        String string4 = gameTest.template().isEmpty() ? string3 : string2 + "." + gameTest.template();
+        String string5 = gameTest.batch();
+        Rotation rotation = StructureUtils.getRotationForRotationSteps(gameTest.rotationSteps());
+        return new TestFunction(
+            string5,
+            string3,
+            string4,
+            rotation,
+            gameTest.timeoutTicks(),
+            gameTest.setupTicks(),
+            gameTest.required(),
+            gameTest.requiredSuccesses(),
+            gameTest.attempts(),
+            (Consumer<GameTestHelper>)turnMethodIntoConsumer(testMethod)
+        );
+    }
+
+    private static Consumer<?> turnMethodIntoConsumer(Method testMethod) {
+        return object -> {
+            try {
+                Object object2 = testMethod.getDeclaringClass().newInstance();
+                testMethod.invoke(object2, object);
+            } catch (InvocationTargetException invocationTargetException) {
+                if (invocationTargetException.getCause() instanceof RuntimeException) {
+                    throw (RuntimeException)invocationTargetException.getCause();
+                } else {
+                    throw new RuntimeException(invocationTargetException.getCause());
+                }
+            } catch (ReflectiveOperationException reflectiveOperationException) {
+                throw new RuntimeException(reflectiveOperationException);
+            }
+        };
+    }
+
     private static boolean isTestFunctionPartOfClass(TestFunction testFunction, String className) {
         return testFunction.getTestName().toLowerCase().startsWith(className.toLowerCase() + ".");
     }
 
     public static Collection<TestFunction> getLastFailedTests() {
-        return lastFailedTests;
+        return LAST_FAILED_TESTS;
     }
 
     public static void rememberFailedTest(TestFunction testFunction) {
-        lastFailedTests.add(testFunction);
+        LAST_FAILED_TESTS.add(testFunction);
     }
 
     public static void forgetFailedTests() {
-        lastFailedTests.clear();
+        LAST_FAILED_TESTS.clear();
     }
 }
 

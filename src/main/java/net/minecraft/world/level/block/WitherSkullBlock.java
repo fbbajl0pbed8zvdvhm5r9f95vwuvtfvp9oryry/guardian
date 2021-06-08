@@ -50,7 +50,7 @@ public class WitherSkullBlock extends SkullBlock {
         if (!level.isClientSide) {
             BlockState blockState = blockEntity.getBlockState();
             boolean bl = blockState.is(Blocks.WITHER_SKELETON_SKULL) || blockState.is(Blocks.WITHER_SKELETON_WALL_SKULL);
-            if (bl && pos.getY() >= 0 && level.getDifficulty() != Difficulty.PEACEFUL) {
+            if (bl && pos.getY() >= level.getMinBuildHeight() && level.getDifficulty() != Difficulty.PEACEFUL) {
                 BlockPattern blockPattern = getOrCreateWitherFull();
                 BlockPattern.BlockPatternMatch blockPatternMatch = blockPattern.find(level, pos);
                 if (blockPatternMatch != null) {
@@ -91,7 +91,10 @@ public class WitherSkullBlock extends SkullBlock {
     }
 
     public static boolean canSpawnMob(Level level, BlockPos pos, ItemStack stack) {
-        return stack.getItem() == Items.WITHER_SKELETON_SKULL && pos.getY() >= 2 && level.getDifficulty() != Difficulty.PEACEFUL && !level.isClientSide
+        return stack.is(Items.WITHER_SKELETON_SKULL)
+                && pos.getY() >= level.getMinBuildHeight() + 2
+                && level.getDifficulty() != Difficulty.PEACEFUL
+                && !level.isClientSide
             ? getOrCreateWitherBase().find(level, pos) != null
             : false;
     }

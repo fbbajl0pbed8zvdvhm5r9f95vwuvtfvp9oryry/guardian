@@ -10,14 +10,17 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 
 public interface NeutralMob {
+    String TAG_ANGER_TIME = "AngerTime";
+    String TAG_ANGRY_AT = "AngryAt";
+
     int getRemainingPersistentAngerTime();
 
-    void setRemainingPersistentAngerTime(int remainingPersistentAngerTime);
+    void setRemainingPersistentAngerTime(int time);
 
     @Nullable
     UUID getPersistentAngerTarget();
 
-    void setPersistentAngerTarget(@Nullable UUID persistentAngerTarget);
+    void setPersistentAngerTarget(@Nullable UUID target);
 
     void startPersistentAngerTimer();
 
@@ -28,27 +31,29 @@ public interface NeutralMob {
         }
     }
 
-    default void readPersistentAngerSaveData(ServerLevel serverLevel, CompoundTag compound) {
-        this.setRemainingPersistentAngerTime(compound.getInt("AngerTime"));
-        if (!compound.hasUUID("AngryAt")) {
-            this.setPersistentAngerTarget(null);
-        } else {
-            UUID uUID = compound.getUUID("AngryAt");
-            this.setPersistentAngerTarget(uUID);
-            Entity entity = serverLevel.getEntity(uUID);
-            if (entity != null) {
-                if (entity instanceof Mob) {
-                    this.setLastHurtByMob((Mob)entity);
-                }
+    default void readPersistentAngerSaveData(Level level, CompoundTag compoundTag) {
+        this.setRemainingPersistentAngerTime(compoundTag.getInt("AngerTime"));
+        if (level instanceof ServerLevel) {
+            if (!compoundTag.hasUUID("AngryAt")) {
+                this.setPersistentAngerTarget(null);
+            } else {
+                UUID uUID = compoundTag.getUUID("AngryAt");
+                this.setPersistentAngerTarget(uUID);
+                Entity entity = ((ServerLevel)level).getEntity(uUID);
+                if (entity != null) {
+                    if (entity instanceof Mob) {
+                        this.setLastHurtByMob((Mob)entity);
+                    }
 
-                if (entity.getType() == EntityType.PLAYER) {
-                    this.setLastHurtByPlayer((Player)entity);
+                    if (entity.getType() == EntityType.PLAYER) {
+                        this.setLastHurtByPlayer((Player)entity);
+                    }
                 }
             }
         }
     }
 
-    default void updatePersistentAnger(ServerLevel serverLevel, boolean updateAnger) {
+    default void updatePersistentAnger(ServerLevel serverLevel, boolean bl) {
         LivingEntity livingEntity = this.getTarget();
         UUID uUID = this.getPersistentAngerTarget();
         if ((livingEntity == null || livingEntity.isDeadOrDying()) && uUID != null && serverLevel.getEntity(uUID) instanceof Mob) {
@@ -59,7 +64,7 @@ public interface NeutralMob {
                 this.startPersistentAngerTimer();
             }
 
-            if (this.getRemainingPersistentAngerTime() > 0 && (livingEntity == null || livingEntity.getType() != EntityType.PLAYER || !updateAnger)) {
+            if (this.getRemainingPersistentAngerTime() > 0 && (livingEntity == null || livingEntity.getType() != EntityType.PLAYER || !bl)) {
                 this.setRemainingPersistentAngerTime(this.getRemainingPersistentAngerTime() - 1);
                 if (this.getRemainingPersistentAngerTime() == 0) {
                     this.stopBeingAngry();
@@ -68,13 +73,13 @@ public interface NeutralMob {
         }
     }
 
-    default boolean isAngryAt(LivingEntity target) {
-        if (!EntitySelector.ATTACK_ALLOWED.test(target)) {
+    default boolean isAngryAt(LivingEntity livingEntity) {
+        if (!this.canAttack(livingEntity)) {
             return false;
         } else {
-            return target.getType() == EntityType.PLAYER && this.isAngryAtAllPlayers(target.level)
+            return livingEntity.getType() == EntityType.PLAYER && this.isAngryAtAllPlayers(livingEntity.level)
                 ? true
-                : target.getUUID().equals(this.getPersistentAngerTarget());
+                : livingEntity.getUUID().equals(this.getPersistentAngerTarget());
         }
     }
 
@@ -106,10 +111,13 @@ public interface NeutralMob {
         this.setRemainingPersistentAngerTime(0);
     }
 
+    @Nullable
+    LivingEntity getLastHurtByMob();
+
     /**
      * Hint to AI tasks that we were attacked by the passed EntityLivingBase and should retaliate. Is not guaranteed to change our actual active target (for example if we are currently busy attacking someone else)
      */
-    void setLastHurtByMob(@Nullable LivingEntity livingEntity);
+    void setLastHurtByMob(@Nullable LivingEntity livingBase);
 
     void setLastHurtByPlayer(@Nullable Player player);
 
@@ -117,6 +125,8 @@ public interface NeutralMob {
      * Sets the active target the Task system uses for tracking
      */
     void setTarget(@Nullable LivingEntity livingEntity);
+
+    boolean canAttack(LivingEntity livingEntity);
 
     /**
      * Gets the active target the Task system uses for tracking

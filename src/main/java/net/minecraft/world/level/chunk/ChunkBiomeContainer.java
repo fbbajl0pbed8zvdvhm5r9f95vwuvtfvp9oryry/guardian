@@ -1,87 +1,89 @@
 package net.minecraft.world.level.chunk;
 
+import java.util.Arrays;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.IdMap;
+import net.minecraft.core.QuartPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.dimension.DimensionType;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class ChunkBiomeContainer implements BiomeManager.NoiseBiomeSource {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final int WIDTH_BITS = (int)Math.round(Math.log(16.0) / Math.log(2.0)) - 2;
-    private static final int HEIGHT_BITS = (int)Math.round(Math.log(256.0) / Math.log(2.0)) - 2;
-    public static final int BIOMES_SIZE = 1 << WIDTH_BITS + WIDTH_BITS + HEIGHT_BITS;
-    public static final int HORIZONTAL_MASK = (1 << WIDTH_BITS) - 1;
-    public static final int VERTICAL_MASK = (1 << HEIGHT_BITS) - 1;
+    private static final int WIDTH_BITS = Mth.ceillog2(16) - 2;
+    private static final int HORIZONTAL_MASK = (1 << WIDTH_BITS) - 1;
+    public static final int MAX_SIZE = 1 << WIDTH_BITS + WIDTH_BITS + DimensionType.BITS_FOR_Y - 2;
     private final IdMap<Biome> biomeRegistry;
     private final Biome[] biomes;
+    private final int quartMinY;
+    private final int quartHeight;
 
-    public ChunkBiomeContainer(IdMap<Biome> idMap, Biome[] biomes) {
-        this.biomeRegistry = idMap;
+    protected ChunkBiomeContainer(IdMap<Biome> biomeRegistry, LevelHeightAccessor level, Biome[] biomes) {
+        this.biomeRegistry = biomeRegistry;
         this.biomes = biomes;
+        this.quartMinY = QuartPos.fromBlock(level.getMinBuildHeight());
+        this.quartHeight = QuartPos.fromBlock(level.getHeight()) - 1;
     }
 
-    private ChunkBiomeContainer(IdMap<Biome> idMap) {
-        this(idMap, new Biome[BIOMES_SIZE]);
-    }
+    public ChunkBiomeContainer(IdMap<Biome> biomeRegistry, LevelHeightAccessor level, int[] biomes) {
+        this(biomeRegistry, level, new Biome[biomes.length]);
+        int i = -1;
 
-    @Environment(EnvType.CLIENT)
-    public ChunkBiomeContainer(IdMap<Biome> idMap, int[] is) {
-        this(idMap);
-
-        for (int i = 0; i < this.biomes.length; i++) {
-            int j = is[i];
-            Biome biome = idMap.byId(j);
+        for (int j = 0; j < this.biomes.length; j++) {
+            int k = biomes[j];
+            Biome biome = biomeRegistry.byId(k);
             if (biome == null) {
-                LOGGER.warn("Received invalid biome id: " + j);
-                this.biomes[i] = idMap.byId(0);
-            } else {
-                this.biomes[i] = biome;
-            }
-        }
-    }
-
-    public ChunkBiomeContainer(IdMap<Biome> idMap, ChunkPos chunkPos, BiomeSource biomeSource) {
-        this(idMap);
-        int i = chunkPos.getMinBlockX() >> 2;
-        int j = chunkPos.getMinBlockZ() >> 2;
-
-        for (int k = 0; k < this.biomes.length; k++) {
-            int l = k & HORIZONTAL_MASK;
-            int m = k >> WIDTH_BITS + WIDTH_BITS & VERTICAL_MASK;
-            int n = k >> WIDTH_BITS & HORIZONTAL_MASK;
-            this.biomes[k] = biomeSource.getNoiseBiome(i + l, m, j + n);
-        }
-    }
-
-    public ChunkBiomeContainer(IdMap<Biome> idMap, ChunkPos chunkPos, BiomeSource biomeSource, @Nullable int[] is) {
-        this(idMap);
-        int i = chunkPos.getMinBlockX() >> 2;
-        int j = chunkPos.getMinBlockZ() >> 2;
-        if (is != null) {
-            for (int k = 0; k < is.length; k++) {
-                this.biomes[k] = idMap.byId(is[k]);
-                if (this.biomes[k] == null) {
-                    int l = k & HORIZONTAL_MASK;
-                    int m = k >> WIDTH_BITS + WIDTH_BITS & VERTICAL_MASK;
-                    int n = k >> WIDTH_BITS & HORIZONTAL_MASK;
-                    this.biomes[k] = biomeSource.getNoiseBiome(i + l, m, j + n);
+                if (i == -1) {
+                    i = j;
                 }
-            }
-        } else {
-            for (int o = 0; o < this.biomes.length; o++) {
-                int p = o & HORIZONTAL_MASK;
-                int q = o >> WIDTH_BITS + WIDTH_BITS & VERTICAL_MASK;
-                int r = o >> WIDTH_BITS & HORIZONTAL_MASK;
-                this.biomes[o] = biomeSource.getNoiseBiome(i + p, q, j + r);
+
+                this.biomes[j] = biomeRegistry.byId(0);
+            } else {
+                this.biomes[j] = biome;
             }
         }
+
+        if (i != -1) {
+            LOGGER.warn("Invalid biome data received, starting from {}: {}", i, Arrays.toString(biomes));
+        }
+    }
+
+    public ChunkBiomeContainer(IdMap<Biome> biomeRegistry, LevelHeightAccessor level, ChunkPos pos, BiomeSource biomeSource) {
+        this(biomeRegistry, level, pos, biomeSource, null);
+    }
+
+    public ChunkBiomeContainer(IdMap<Biome> biomeRegistry, LevelHeightAccessor level, ChunkPos pos, BiomeSource biomeSource, @Nullable int[] biomes) {
+        this(biomeRegistry, level, new Biome[(1 << WIDTH_BITS + WIDTH_BITS) * ceilDiv(level.getHeight(), 4)]);
+        int i = QuartPos.fromBlock(pos.getMinBlockX());
+        int j = this.quartMinY;
+        int k = QuartPos.fromBlock(pos.getMinBlockZ());
+
+        for (int l = 0; l < this.biomes.length; l++) {
+            if (biomes != null && l < biomes.length) {
+                this.biomes[l] = biomeRegistry.byId(biomes[l]);
+            }
+
+            if (this.biomes[l] == null) {
+                this.biomes[l] = generateBiomeForIndex(biomeSource, i, j, k, l);
+            }
+        }
+    }
+
+    private static int ceilDiv(int i, int j) {
+        return (i + j - 1) / j;
+    }
+
+    private static Biome generateBiomeForIndex(BiomeSource source, int i, int j, int k, int l) {
+        int m = l & HORIZONTAL_MASK;
+        int n = l >> WIDTH_BITS + WIDTH_BITS;
+        int o = l >> WIDTH_BITS & HORIZONTAL_MASK;
+        return source.getNoiseBiome(i + m, j + n, k + o);
     }
 
     public int[] writeBiomes() {
@@ -97,7 +99,7 @@ public class ChunkBiomeContainer implements BiomeManager.NoiseBiomeSource {
     @Override
     public Biome getNoiseBiome(int x, int y, int z) {
         int i = x & HORIZONTAL_MASK;
-        int j = Mth.clamp(y, 0, VERTICAL_MASK);
+        int j = Mth.clamp(y - this.quartMinY, 0, this.quartHeight);
         int k = z & HORIZONTAL_MASK;
         return this.biomes[j << WIDTH_BITS + WIDTH_BITS | k << WIDTH_BITS | i];
     }

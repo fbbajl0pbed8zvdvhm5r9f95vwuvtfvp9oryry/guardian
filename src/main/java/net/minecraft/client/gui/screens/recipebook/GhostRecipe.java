@@ -18,9 +18,10 @@ import net.minecraft.world.item.crafting.Recipe;
 
 @Environment(EnvType.CLIENT)
 public class GhostRecipe {
+    @Nullable
     private Recipe<?> recipe;
     private final List<GhostRecipe.GhostIngredient> ingredients = Lists.newArrayList();
-    private float time;
+    float time;
 
     public void clear() {
         this.recipe = null;
@@ -98,7 +99,7 @@ public class GhostRecipe {
 
         public ItemStack getItem() {
             ItemStack[] itemStacks = this.ingredient.getItems();
-            return itemStacks[Mth.floor(GhostRecipe.this.time / 30.0F) % itemStacks.length];
+            return itemStacks.length == 0 ? ItemStack.EMPTY : itemStacks[Mth.floor(GhostRecipe.this.time / 30.0F) % itemStacks.length];
         }
     }
 }

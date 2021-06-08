@@ -19,9 +19,9 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.util.IntRange;
 import net.minecraft.util.Mth;
 import net.minecraft.util.TimeUtil;
+import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.IndirectEntityDamageSource;
 import net.minecraft.world.entity.Entity;
@@ -52,6 +52,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -62,15 +63,16 @@ public class EnderMan extends Monster implements NeutralMob {
     private static final AttributeModifier SPEED_MODIFIER_ATTACKING = new AttributeModifier(
         SPEED_MODIFIER_ATTACKING_UUID, "Attacking speed boost", 0.15F, AttributeModifier.Operation.ADDITION
     );
+    private static final int DELAY_BETWEEN_CREEPY_STARE_SOUND = 400;
+    private static final int MIN_DEAGGRESSION_TIME = 600;
     private static final EntityDataAccessor<Optional<BlockState>> DATA_CARRY_STATE = SynchedEntityData.defineId(
         EnderMan.class, EntityDataSerializers.BLOCK_STATE
     );
     private static final EntityDataAccessor<Boolean> DATA_CREEPY = SynchedEntityData.defineId(EnderMan.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_STARED_AT = SynchedEntityData.defineId(EnderMan.class, EntityDataSerializers.BOOLEAN);
-    private static final Predicate<LivingEntity> ENDERMITE_SELECTOR = entity -> entity instanceof Endermite && ((Endermite)entity).isPlayerSpawned();
     private int lastStareSound = Integer.MIN_VALUE;
     private int targetChangeTime;
-    private static final IntRange PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
+    private static final UniformInt PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
     private int remainingPersistentAngerTime;
     private UUID persistentAngerTarget;
 
@@ -92,7 +94,7 @@ public class EnderMan extends Monster implements NeutralMob {
         this.goalSelector.addGoal(11, new EnderMan.EndermanTakeBlockGoal(this));
         this.targetSelector.addGoal(1, new EnderMan.EndermanLookForPlayerGoal(this, this::isAngryAt));
         this.targetSelector.addGoal(2, new HurtByTargetGoal(this));
-        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Endermite.class, 10, true, false, ENDERMITE_SELECTOR));
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Endermite.class, true, false));
         this.targetSelector.addGoal(4, new ResetUniversalAngerTargetGoal<>(this, false));
     }
 
@@ -135,7 +137,7 @@ public class EnderMan extends Monster implements NeutralMob {
 
     @Override
     public void startPersistentAngerTimer() {
-        this.setRemainingPersistentAngerTime(PERSISTENT_ANGER_TIME.randomValue(this.random));
+        this.setRemainingPersistentAngerTime(PERSISTENT_ANGER_TIME.sample(this.random));
     }
 
     @Override
@@ -202,15 +204,15 @@ public class EnderMan extends Monster implements NeutralMob {
         }
 
         this.setCarriedBlock(blockState);
-        this.readPersistentAngerSaveData((ServerLevel)this.level, compound);
+        this.readPersistentAngerSaveData(this.level, compound);
     }
 
     /**
      * Checks to see if this enderman should be attacking this player
      */
-    private boolean isLookingAtMe(Player player) {
-        ItemStack itemStack = player.inventory.armor.get(3);
-        if (itemStack.getItem() == Blocks.CARVED_PUMPKIN.asItem()) {
+    boolean isLookingAtMe(Player player) {
+        ItemStack itemStack = player.getInventory().armor.get(3);
+        if (itemStack.is(Blocks.CARVED_PUMPKIN.asItem())) {
             return false;
         }
 
@@ -219,7 +221,7 @@ public class EnderMan extends Monster implements NeutralMob {
         double d = vec32.length();
         vec32 = vec32.normalize();
         double e = vec3.dot(vec32);
-        return e > 1.0 - 0.025 / d ? player.canSee(this) : false;
+        return e > 1.0 - 0.025 / d ? player.hasLineOfSight(this) : false;
     }
 
     @Override
@@ -228,7 +230,7 @@ public class EnderMan extends Monster implements NeutralMob {
     }
 
     /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -290,8 +292,8 @@ public class EnderMan extends Monster implements NeutralMob {
     /**
      * Teleport the enderman to another entity
      */
-    private boolean teleportTowards(Entity target) {
-        Vec3 vec3 = new Vec3(this.getX() - target.getX(), this.getY(0.5) - target.getEyeY(), this.getZ() - target.getZ());
+    boolean teleportTowards(Entity entity) {
+        Vec3 vec3 = new Vec3(this.getX() - entity.getX(), this.getY(0.5) - entity.getEyeY(), this.getZ() - entity.getZ());
         vec3 = vec3.normalize();
         double d = 16.0;
         double e = this.getX() + (this.random.nextDouble() - 0.5) * 8.0 - vec3.x * 16.0;
@@ -306,7 +308,7 @@ public class EnderMan extends Monster implements NeutralMob {
     private boolean teleport(double x, double y, double z) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(x, y, z);
 
-        while (mutableBlockPos.getY() > 0 && !this.level.getBlockState(mutableBlockPos).getMaterial().blocksMotion()) {
+        while (mutableBlockPos.getY() > this.level.getMinBuildHeight() && !this.level.getBlockState(mutableBlockPos).getMaterial().blocksMotion()) {
             mutableBlockPos.move(Direction.DOWN);
         }
 
@@ -407,8 +409,8 @@ public class EnderMan extends Monster implements NeutralMob {
         private final EnderMan enderman;
         private LivingEntity target;
 
-        public EndermanFreezeWhenLookedAt(EnderMan enderman) {
-            this.enderman = enderman;
+        public EndermanFreezeWhenLookedAt(EnderMan enderMan) {
+            this.enderman = enderMan;
             this.setFlags(EnumSet.of(Goal.Flag.JUMP, Goal.Flag.MOVE));
         }
 
@@ -446,8 +448,8 @@ public class EnderMan extends Monster implements NeutralMob {
     static class EndermanLeaveBlockGoal extends Goal {
         private final EnderMan enderman;
 
-        public EndermanLeaveBlockGoal(EnderMan enderman) {
-            this.enderman = enderman;
+        public EndermanLeaveBlockGoal(EnderMan enderMan) {
+            this.enderman = enderMan;
         }
 
         /**
@@ -481,25 +483,19 @@ public class EnderMan extends Monster implements NeutralMob {
                 blockState3 = Block.updateFromNeighbourShapes(blockState3, this.enderman.level, blockPos);
                 if (this.canPlaceBlock(level, blockPos, blockState3, blockState, blockState2, blockPos2)) {
                     level.setBlock(blockPos, blockState3, 3);
+                    level.gameEvent(this.enderman, GameEvent.BLOCK_PLACE, blockPos);
                     this.enderman.setCarriedBlock(null);
                 }
             }
         }
 
-        private boolean canPlaceBlock(
-            Level level,
-            BlockPos destinationPos,
-            BlockState carriedState,
-            BlockState destinationState,
-            BlockState belowDestinationState,
-            BlockPos belowDestinationPos
-        ) {
-            return destinationState.isAir()
-                && !belowDestinationState.isAir()
-                && !belowDestinationState.is(Blocks.BEDROCK)
-                && belowDestinationState.isCollisionShapeFullBlock(level, belowDestinationPos)
-                && carriedState.canSurvive(level, destinationPos)
-                && level.getEntities(this.enderman, AABB.unitCubeFromLowerCorner(Vec3.atLowerCornerOf(destinationPos))).isEmpty();
+        private boolean canPlaceBlock(Level level, BlockPos blockPos, BlockState blockState, BlockState blockState2, BlockState blockState3, BlockPos blockPos2) {
+            return blockState2.isAir()
+                && !blockState3.isAir()
+                && !blockState3.is(Blocks.BEDROCK)
+                && blockState3.isCollisionShapeFullBlock(level, blockPos2)
+                && blockState.canSurvive(level, blockPos)
+                && level.getEntities(this.enderman, AABB.unitCubeFromLowerCorner(Vec3.atLowerCornerOf(blockPos))).isEmpty();
         }
     }
 
@@ -512,14 +508,14 @@ public class EnderMan extends Monster implements NeutralMob {
         private int aggroTime;
         private int teleportTime;
         private final TargetingConditions startAggroTargetConditions;
-        private final TargetingConditions continueAggroTargetConditions = new TargetingConditions().allowUnseeable();
+        private final TargetingConditions continueAggroTargetConditions = TargetingConditions.forCombat().ignoreLineOfSight();
 
-        public EndermanLookForPlayerGoal(EnderMan enderman, @Nullable Predicate<LivingEntity> selectionPredicate) {
-            super(enderman, Player.class, 10, false, false, selectionPredicate);
-            this.enderman = enderman;
-            this.startAggroTargetConditions = new TargetingConditions()
+        public EndermanLookForPlayerGoal(EnderMan enderMan, @Nullable Predicate<LivingEntity> predicate) {
+            super(enderMan, Player.class, 10, false, false, predicate);
+            this.enderman = enderMan;
+            this.startAggroTargetConditions = TargetingConditions.forCombat()
                 .range(this.getFollowDistance())
-                .selector(entity -> enderman.isLookingAtMe((Player)entity));
+                .selector(livingEntity -> enderMan.isLookingAtMe((Player)livingEntity));
         }
 
         /**
@@ -603,8 +599,8 @@ public class EnderMan extends Monster implements NeutralMob {
     static class EndermanTakeBlockGoal extends Goal {
         private final EnderMan enderman;
 
-        public EndermanTakeBlockGoal(EnderMan enderman) {
-            this.enderman = enderman;
+        public EndermanTakeBlockGoal(EnderMan enderMan) {
+            this.enderman = enderMan;
         }
 
         /**
@@ -631,13 +627,13 @@ public class EnderMan extends Monster implements NeutralMob {
             int k = Mth.floor(this.enderman.getZ() - 2.0 + random.nextDouble() * 4.0);
             BlockPos blockPos = new BlockPos(i, j, k);
             BlockState blockState = level.getBlockState(blockPos);
-            Block block = blockState.getBlock();
-            Vec3 vec3 = new Vec3(Mth.floor(this.enderman.getX()) + 0.5, j + 0.5, Mth.floor(this.enderman.getZ()) + 0.5);
+            Vec3 vec3 = new Vec3(this.enderman.getBlockX() + 0.5, j + 0.5, this.enderman.getBlockZ() + 0.5);
             Vec3 vec32 = new Vec3(i + 0.5, j + 0.5, k + 0.5);
             BlockHitResult blockHitResult = level.clip(new ClipContext(vec3, vec32, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, this.enderman));
             boolean bl = blockHitResult.getBlockPos().equals(blockPos);
-            if (block.is(BlockTags.ENDERMAN_HOLDABLE) && bl) {
+            if (blockState.is(BlockTags.ENDERMAN_HOLDABLE) && bl) {
                 level.removeBlock(blockPos, false);
+                level.gameEvent(this.enderman, GameEvent.BLOCK_DESTROY, blockPos);
                 this.enderman.setCarriedBlock(blockState.getBlock().defaultBlockState());
             }
         }

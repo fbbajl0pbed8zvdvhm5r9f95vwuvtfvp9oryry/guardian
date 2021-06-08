@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Matrix4f;
 import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
@@ -17,7 +18,9 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.SignRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.Material;
@@ -29,10 +32,10 @@ import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.WoodType;
 
 @Environment(EnvType.CLIENT)
 public class SignEditScreen extends Screen {
-    private final SignRenderer.SignModel signModel = new SignRenderer.SignModel();
     /**
      * Reference to the sign object.
      */
@@ -46,18 +49,23 @@ public class SignEditScreen extends Screen {
      */
     private int line;
     private TextFieldHelper signField;
+    private WoodType woodType;
+    private SignRenderer.SignModel signModel;
     private final String[] messages;
 
-    public SignEditScreen(SignBlockEntity signBlockEntity) {
+    public SignEditScreen(SignBlockEntity signBlockEntity, boolean isTextFilteringEnabled) {
         super(new TranslatableComponent("sign.edit"));
-        this.messages = IntStream.range(0, 4).mapToObj(signBlockEntity::getMessage).map(Component::getString).toArray(String[]::new);
+        this.messages = IntStream.range(0, 4)
+            .mapToObj(i -> signBlockEntity.getMessage(i, isTextFilteringEnabled))
+            .map(Component::getString)
+            .toArray(String[]::new);
         this.sign = signBlockEntity;
     }
 
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 120, 200, 20, CommonComponents.GUI_DONE, button -> this.onDone()));
+        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 120, 200, 20, CommonComponents.GUI_DONE, button -> this.onDone()));
         this.sign.setEditable(false);
         this.signField = new TextFieldHelper(
             () -> this.messages[this.line],
@@ -69,6 +77,9 @@ public class SignEditScreen extends Screen {
             TextFieldHelper.createClipboardSetter(this.minecraft),
             string -> this.minecraft.font.width(string) <= 90
         );
+        BlockState blockState = this.sign.getBlockState();
+        this.woodType = SignRenderer.getWoodType(blockState.getBlock());
+        this.signModel = SignRenderer.createSignModel(this.minecraft.getEntityModels(), this.woodType);
     }
 
     @Override
@@ -87,7 +98,7 @@ public class SignEditScreen extends Screen {
     @Override
     public void tick() {
         this.frame++;
-        if (!this.sign.getType().isValid(this.sign.getBlockState().getBlock())) {
+        if (!this.sign.getType().isValid(this.sign.getBlockState())) {
             this.onDone();
         }
     }
@@ -144,13 +155,10 @@ public class SignEditScreen extends Screen {
         matrixStack.pushPose();
         matrixStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
         MultiBufferSource.BufferSource bufferSource = this.minecraft.renderBuffers().bufferSource();
-        Material material = SignRenderer.getMaterial(blockState.getBlock());
+        Material material = Sheets.getSignMaterial(this.woodType);
         VertexConsumer vertexConsumer = material.buffer(bufferSource, this.signModel::renderType);
-        this.signModel.sign.render(matrixStack, vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY);
-        if (bl) {
-            this.signModel.stick.render(matrixStack, vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY);
-        }
-
+        this.signModel.stick.visible = bl;
+        this.signModel.root.render(matrixStack, vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY);
         matrixStack.popPose();
         float h = 0.010416667F;
         matrixStack.translate(0.0, 0.33333334F, 0.046666667F);
@@ -200,10 +208,11 @@ public class SignEditScreen extends Screen {
                     int y = Math.max(v, w);
                     Tesselator tesselator = Tesselator.getInstance();
                     BufferBuilder bufferBuilder = tesselator.getBuilder();
+                    RenderSystem.setShader(GameRenderer::getPositionColorShader);
                     RenderSystem.disableTexture();
                     RenderSystem.enableColorLogicOp();
                     RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
-                    bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
+                    bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
                     bufferBuilder.vertex(matrix4f, x, l + 9, 0.0F).color(0, 0, 255, 255).endVertex();
                     bufferBuilder.vertex(matrix4f, y, l + 9, 0.0F).color(0, 0, 255, 255).endVertex();
                     bufferBuilder.vertex(matrix4f, y, l, 0.0F).color(0, 0, 255, 255).endVertex();

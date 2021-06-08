@@ -14,13 +14,15 @@ import net.minecraft.util.GsonHelper;
 
 @Environment(EnvType.CLIENT)
 public class LanguageMetadataSectionSerializer implements MetadataSectionSerializer<LanguageMetadataSection> {
+    private static final int MAX_LANGUAGE_LENGTH = 16;
+
     public LanguageMetadataSection fromJson(JsonObject json) {
         Set<LanguageInfo> set = Sets.newHashSet();
 
         for (Entry<String, JsonElement> entry : json.entrySet()) {
             String string = entry.getKey();
             if (string.length() > 16) {
-                throw new JsonParseException("Invalid language->'" + string + "': language code must not be more than " + 16 + " characters long");
+                throw new JsonParseException("Invalid language->'" + string + "': language code must not be more than 16 characters long");
             }
 
             JsonObject jsonObject = GsonHelper.convertToJsonObject(entry.getValue(), "language");

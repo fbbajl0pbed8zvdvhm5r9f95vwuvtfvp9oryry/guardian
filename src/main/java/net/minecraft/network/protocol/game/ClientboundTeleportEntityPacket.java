@@ -1,50 +1,43 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.entity.Entity;
 
 public class ClientboundTeleportEntityPacket implements Packet<ClientGamePacketListener> {
-    private int id;
-    private double x;
-    private double y;
-    private double z;
-    private byte yRot;
-    private byte xRot;
-    private boolean onGround;
-
-    public ClientboundTeleportEntityPacket() {
-    }
+    private final int id;
+    private final double x;
+    private final double y;
+    private final double z;
+    private final byte yRot;
+    private final byte xRot;
+    private final boolean onGround;
 
     public ClientboundTeleportEntityPacket(Entity entity) {
         this.id = entity.getId();
         this.x = entity.getX();
         this.y = entity.getY();
         this.z = entity.getZ();
-        this.yRot = (byte)(entity.yRot * 256.0F / 360.0F);
-        this.xRot = (byte)(entity.xRot * 256.0F / 360.0F);
+        this.yRot = (byte)(entity.getYRot() * 256.0F / 360.0F);
+        this.xRot = (byte)(entity.getXRot() * 256.0F / 360.0F);
         this.onGround = entity.isOnGround();
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.id = friendlyByteBuf.readVarInt();
-        this.x = friendlyByteBuf.readDouble();
-        this.y = friendlyByteBuf.readDouble();
-        this.z = friendlyByteBuf.readDouble();
-        this.yRot = friendlyByteBuf.readByte();
-        this.xRot = friendlyByteBuf.readByte();
-        this.onGround = friendlyByteBuf.readBoolean();
+    public ClientboundTeleportEntityPacket(FriendlyByteBuf buffer) {
+        this.id = buffer.readVarInt();
+        this.x = buffer.readDouble();
+        this.y = buffer.readDouble();
+        this.z = buffer.readDouble();
+        this.yRot = buffer.readByte();
+        this.xRot = buffer.readByte();
+        this.onGround = buffer.readBoolean();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.id);
         buffer.writeDouble(this.x);
         buffer.writeDouble(this.y);
@@ -61,37 +54,30 @@ public class ClientboundTeleportEntityPacket implements Packet<ClientGamePacketL
         handler.handleTeleportEntity(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public int getId() {
         return this.id;
     }
 
-    @Environment(EnvType.CLIENT)
     public double getX() {
         return this.x;
     }
 
-    @Environment(EnvType.CLIENT)
     public double getY() {
         return this.y;
     }
 
-    @Environment(EnvType.CLIENT)
     public double getZ() {
         return this.z;
     }
 
-    @Environment(EnvType.CLIENT)
     public byte getyRot() {
         return this.yRot;
     }
 
-    @Environment(EnvType.CLIENT)
     public byte getxRot() {
         return this.xRot;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isOnGround() {
         return this.onGround;
     }

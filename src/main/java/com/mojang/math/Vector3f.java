@@ -1,18 +1,27 @@
 package com.mojang.math;
 
+import com.google.common.collect.ImmutableList;
+import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.floats.Float2FloatFunction;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import java.util.List;
+import net.minecraft.Util;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 public final class Vector3f {
+    public static final Codec<Vector3f> CODEC = Codec.FLOAT
+        .listOf()
+        .comapFlatMap(
+            list -> Util.fixedSize((List<Float>)list, 3).map(listx -> new Vector3f((Float)listx.get(0), (Float)listx.get(1), (Float)listx.get(2))),
+            vector3f -> ImmutableList.of(vector3f.x, vector3f.y, vector3f.z)
+        );
     public static Vector3f XN = new Vector3f(-1.0F, 0.0F, 0.0F);
     public static Vector3f XP = new Vector3f(1.0F, 0.0F, 0.0F);
     public static Vector3f YN = new Vector3f(0.0F, -1.0F, 0.0F);
     public static Vector3f YP = new Vector3f(0.0F, 1.0F, 0.0F);
     public static Vector3f ZN = new Vector3f(0.0F, 0.0F, -1.0F);
     public static Vector3f ZP = new Vector3f(0.0F, 0.0F, 1.0F);
+    public static Vector3f ZERO = new Vector3f(0.0F, 0.0F, 0.0F);
     private float x;
     private float y;
     private float z;
@@ -24,6 +33,10 @@ public final class Vector3f {
         this.x = x;
         this.y = y;
         this.z = z;
+    }
+
+    public Vector3f(Vector4f vector4f) {
+        this(vector4f.x(), vector4f.y(), vector4f.z());
     }
 
     public Vector3f(Vec3 vec3) {
@@ -67,21 +80,24 @@ public final class Vector3f {
         return this.z;
     }
 
-    @Environment(EnvType.CLIENT)
     public void mul(float multiplier) {
         this.x *= multiplier;
         this.y *= multiplier;
         this.z *= multiplier;
     }
 
-    @Environment(EnvType.CLIENT)
     public void mul(float mx, float my, float mz) {
         this.x *= mx;
         this.y *= my;
         this.z *= mz;
     }
 
-    @Environment(EnvType.CLIENT)
+    public void clamp(Vector3f min, Vector3f max) {
+        this.x = Mth.clamp(this.x, min.x(), max.x());
+        this.y = Mth.clamp(this.y, min.x(), max.y());
+        this.z = Mth.clamp(this.z, min.z(), max.z());
+    }
+
     public void clamp(float min, float max) {
         this.x = Mth.clamp(this.x, min, max);
         this.y = Mth.clamp(this.y, min, max);
@@ -94,42 +110,34 @@ public final class Vector3f {
         this.z = z;
     }
 
-    public void transform(Quaternion quaternion) {
-        Quaternion quaternion2 = new Quaternion(quaternion);
-        quaternion2.mul(new Quaternion(this.x(), this.y(), this.z(), 0.0F));
-        Quaternion quaternion3 = new Quaternion(quaternion);
-        quaternion3.conj();
-        quaternion2.mul(quaternion3);
-        this.set(quaternion2.i(), quaternion2.j(), quaternion2.k());
+    public void load(Vector3f other) {
+        this.x = other.x;
+        this.y = other.y;
+        this.z = other.z;
     }
 
-    @Environment(EnvType.CLIENT)
     public void add(float x, float y, float z) {
         this.x += x;
         this.y += y;
         this.z += z;
     }
 
-    @Environment(EnvType.CLIENT)
     public void add(Vector3f other) {
         this.x = this.x + other.x;
         this.y = this.y + other.y;
         this.z = this.z + other.z;
     }
 
-    @Environment(EnvType.CLIENT)
     public void sub(Vector3f other) {
         this.x = this.x - other.x;
         this.y = this.y - other.y;
         this.z = this.z - other.z;
     }
 
-    @Environment(EnvType.CLIENT)
     public float dot(Vector3f other) {
         return this.x * other.x + this.y * other.y + this.z * other.z;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean normalize() {
         float f = this.x * this.x + this.y * this.y + this.z * this.z;
         if (f < 1.0E-5) {
@@ -143,7 +151,6 @@ public final class Vector3f {
         return true;
     }
 
-    @Environment(EnvType.CLIENT)
     public void cross(Vector3f other) {
         float f = this.x;
         float g = this.y;
@@ -156,7 +163,6 @@ public final class Vector3f {
         this.z = f * j - g * i;
     }
 
-    @Environment(EnvType.CLIENT)
     public void transform(Matrix3f matrix) {
         float f = this.x;
         float g = this.y;
@@ -166,7 +172,15 @@ public final class Vector3f {
         this.z = matrix.m20 * f + matrix.m21 * g + matrix.m22 * h;
     }
 
-    @Environment(EnvType.CLIENT)
+    public void transform(Quaternion quaternion) {
+        Quaternion quaternion2 = new Quaternion(quaternion);
+        quaternion2.mul(new Quaternion(this.x(), this.y(), this.z(), 0.0F));
+        Quaternion quaternion3 = new Quaternion(quaternion);
+        quaternion3.conj();
+        quaternion2.mul(quaternion3);
+        this.set(quaternion2.i(), quaternion2.j(), quaternion2.k());
+    }
+
     public void lerp(Vector3f vector, float delta) {
         float f = 1.0F - delta;
         this.x = this.x * f + vector.x * delta;
@@ -174,22 +188,18 @@ public final class Vector3f {
         this.z = this.z * f + vector.z * delta;
     }
 
-    @Environment(EnvType.CLIENT)
     public Quaternion rotation(float value) {
         return new Quaternion(this, value, false);
     }
 
-    @Environment(EnvType.CLIENT)
     public Quaternion rotationDegrees(float value) {
         return new Quaternion(this, value, true);
     }
 
-    @Environment(EnvType.CLIENT)
     public Vector3f copy() {
         return new Vector3f(this.x, this.y, this.z);
     }
 
-    @Environment(EnvType.CLIENT)
     public void map(Float2FloatFunction mapper) {
         this.x = mapper.get(this.x);
         this.y = mapper.get(this.y);

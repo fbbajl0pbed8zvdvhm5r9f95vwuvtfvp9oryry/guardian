@@ -1,9 +1,5 @@
 package net.minecraft.world.entity.projectile;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.api.EnvironmentInterface;
-import net.fabricmc.api.EnvironmentInterfaces;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -23,7 +19,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-@EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = ItemSupplier.class))
 public class EyeOfEnder extends Entity implements ItemSupplier {
     private static final EntityDataAccessor<ItemStack> DATA_ITEM_STACK = SynchedEntityData.defineId(EyeOfEnder.class, EntityDataSerializers.ITEM_STACK);
     private double tx;
@@ -36,15 +31,14 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
         super(entityType, level);
     }
 
-    public EyeOfEnder(Level level, double x, double y, double z) {
+    public EyeOfEnder(Level level, double d, double e, double f) {
         this(EntityType.EYE_OF_ENDER, level);
-        this.life = 0;
-        this.setPos(x, y, z);
+        this.setPos(d, e, f);
     }
 
-    public void setItem(ItemStack stack) {
-        if (stack.getItem() != Items.ENDER_EYE || stack.hasTag()) {
-            this.getEntityData().set(DATA_ITEM_STACK, Util.make(stack.copy(), copy -> copy.setCount(1)));
+    public void setItem(ItemStack itemStack) {
+        if (!itemStack.is(Items.ENDER_EYE) || itemStack.hasTag()) {
+            this.getEntityData().set(DATA_ITEM_STACK, Util.make(itemStack.copy(), itemStackx -> itemStackx.setCount(1)));
         }
     }
 
@@ -66,7 +60,6 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
     /**
      * Checks if the entity is in range to render.
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
         double d = this.getBoundingBox().getSize() * 4.0;
@@ -84,8 +77,8 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
         double e = pos.getZ();
         double f = d - this.getX();
         double g = e - this.getZ();
-        float h = Mth.sqrt(f * f + g * g);
-        if (h > 12.0F) {
+        double h = Math.sqrt(f * f + g * g);
+        if (h > 12.0) {
             this.tx = this.getX() + f / h * 12.0;
             this.tz = this.getZ() + g / h * 12.0;
             this.ty = this.getY() + 8.0;
@@ -100,6 +93,21 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
     }
 
     /**
+     * Updates the entity motion clientside, called by packets from the server
+     */
+    @Override
+    public void lerpMotion(double x, double y, double z) {
+        this.setDeltaMovement(x, y, z);
+        if (this.xRotO == 0.0F && this.yRotO == 0.0F) {
+            double d = Math.sqrt(x * x + z * z);
+            this.setYRot((float)(Mth.atan2(x, z) * 180.0F / (float)Math.PI));
+            this.setXRot((float)(Mth.atan2(y, d) * 180.0F / (float)Math.PI));
+            this.yRotO = this.getYRot();
+            this.xRotO = this.getXRot();
+        }
+    }
+
+    /**
      * Called to update the entity's position/logic.
      */
     @Override
@@ -109,9 +117,9 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
         double d = this.getX() + vec3.x;
         double e = this.getY() + vec3.y;
         double f = this.getZ() + vec3.z;
-        float g = Mth.sqrt(getHorizontalDistanceSqr(vec3));
-        this.xRot = Projectile.lerpRotation(this.xRotO, (float)(Mth.atan2(vec3.y, g) * 180.0F / (float)Math.PI));
-        this.yRot = Projectile.lerpRotation(this.yRotO, (float)(Mth.atan2(vec3.x, vec3.z) * 180.0F / (float)Math.PI));
+        double g = vec3.horizontalDistance();
+        this.setXRot(Projectile.lerpRotation(this.xRotO, (float)(Mth.atan2(vec3.y, g) * 180.0F / (float)Math.PI)));
+        this.setYRot(Projectile.lerpRotation(this.yRotO, (float)(Mth.atan2(vec3.x, vec3.z) * 180.0F / (float)Math.PI)));
         if (!this.level.isClientSide) {
             double h = this.tx - d;
             double i = this.tz - f;
@@ -152,7 +160,7 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
             this.life++;
             if (this.life > 80 && !this.level.isClientSide) {
                 this.playSound(SoundEvents.ENDER_EYE_DEATH, 1.0F, 1.0F);
-                this.remove();
+                this.discard();
                 if (this.surviveAfterDeath) {
                     this.level.addFreshEntity(new ItemEntity(this.level, this.getX(), this.getY(), this.getZ(), this.getItem()));
                 } else {
@@ -161,22 +169,6 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
             }
         } else {
             this.setPosRaw(d, e, f);
-        }
-    }
-
-    /**
-     * Updates the entity motion clientside, called by packets from the server
-     */
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void lerpMotion(double x, double y, double z) {
-        this.setDeltaMovement(x, y, z);
-        if (this.xRotO == 0.0F && this.yRotO == 0.0F) {
-            float f = Mth.sqrt(x * x + z * z);
-            this.yRot = (float)(Mth.atan2(x, z) * 180.0F / (float)Math.PI);
-            this.xRot = (float)(Mth.atan2(y, f) * 180.0F / (float)Math.PI);
-            this.yRotO = this.yRot;
-            this.xRotO = this.xRot;
         }
     }
 

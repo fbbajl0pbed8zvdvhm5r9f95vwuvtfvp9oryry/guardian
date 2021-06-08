@@ -12,21 +12,33 @@ import javax.annotation.Nullable;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class EntitySelector {
+    public static final int INFINITE = Integer.MAX_VALUE;
+    private static final EntityTypeTest<Entity, ?> ANY_TYPE = new EntityTypeTest<Entity, Entity>() {
+        public Entity tryCast(Entity entity) {
+            return entity;
+        }
+
+        @Override
+        public Class<? extends Entity> getBaseClass() {
+            return Entity.class;
+        }
+    };
     private final int maxResults;
     private final boolean includesEntities;
     private final boolean worldLimited;
     private final Predicate<Entity> predicate;
-    private final MinMaxBounds.Floats range;
+    private final MinMaxBounds.Doubles range;
     private final Function<Vec3, Vec3> position;
     @Nullable
     private final AABB aabb;
@@ -36,38 +48,37 @@ public class EntitySelector {
     private final String playerName;
     @Nullable
     private final UUID entityUUID;
-    @Nullable
-    private final EntityType<?> type;
+    private EntityTypeTest<Entity, ?> type;
     private final boolean usesSelector;
 
     public EntitySelector(
-        int maxResults,
-        boolean includesEntities,
-        boolean worldLimited,
+        int i,
+        boolean bl,
+        boolean bl2,
         Predicate<Entity> predicate,
-        MinMaxBounds.Floats range,
-        Function<Vec3, Vec3> position,
-        @Nullable AABB aabb,
-        BiConsumer<Vec3, List<? extends Entity>> order,
-        boolean currentEntity,
-        @Nullable String playerName,
-        @Nullable UUID entityUUID,
-        @Nullable EntityType<?> type,
-        boolean usesSelector
+        MinMaxBounds.Doubles doubles,
+        Function<Vec3, Vec3> function,
+        @Nullable AABB aABB,
+        BiConsumer<Vec3, List<? extends Entity>> biConsumer,
+        boolean bl3,
+        @Nullable String string,
+        @Nullable UUID uUID,
+        @Nullable EntityType<?> entityType,
+        boolean bl4
     ) {
-        this.maxResults = maxResults;
-        this.includesEntities = includesEntities;
-        this.worldLimited = worldLimited;
+        this.maxResults = i;
+        this.includesEntities = bl;
+        this.worldLimited = bl2;
         this.predicate = predicate;
-        this.range = range;
-        this.position = position;
-        this.aabb = aabb;
-        this.order = order;
-        this.currentEntity = currentEntity;
-        this.playerName = playerName;
-        this.entityUUID = entityUUID;
-        this.type = type;
-        this.usesSelector = usesSelector;
+        this.range = doubles;
+        this.position = function;
+        this.aabb = aABB;
+        this.order = biConsumer;
+        this.currentEntity = bl3;
+        this.playerName = string;
+        this.entityUUID = uUID;
+        this.type = entityType == null ? ANY_TYPE : entityType;
+        this.usesSelector = bl4;
     }
 
     public int getMaxResults() {
@@ -84,6 +95,10 @@ public class EntitySelector {
 
     public boolean isWorldLimited() {
         return this.worldLimited;
+    }
+
+    public boolean usesSelector() {
+        return this.usesSelector;
     }
 
     private void checkPermissions(CommandSourceStack source) throws CommandSyntaxException {
@@ -149,9 +164,9 @@ public class EntitySelector {
      */
     private void addEntities(List<Entity> result, ServerLevel level, Vec3 pos, Predicate<Entity> predicate) {
         if (this.aabb != null) {
-            result.addAll(level.getEntities((EntityType<? extends Entity>)this.type, this.aabb.move(pos), predicate));
+            result.addAll(level.getEntities((EntityTypeTest<Entity, ? extends Entity>)this.type, this.aabb.move(pos), predicate));
         } else {
-            result.addAll(level.getEntities(this.type, predicate));
+            result.addAll(level.getEntities((EntityTypeTest<Entity, Entity>)this.type, predicate));
         }
     }
 
@@ -191,7 +206,7 @@ public class EntitySelector {
         } else {
             List<ServerPlayer> list;
             if (this.isWorldLimited()) {
-                list = source.getLevel().getPlayers(predicate::test);
+                list = source.getLevel().getPlayers(predicate);
             } else {
                 list = Lists.newArrayList();
 
@@ -231,8 +246,8 @@ public class EntitySelector {
         return entities.subList(0, Math.min(this.maxResults, entities.size()));
     }
 
-    public static MutableComponent joinNames(List<? extends Entity> entities) {
-        return ComponentUtils.formatList(entities, Entity::getDisplayName);
+    public static Component joinNames(List<? extends Entity> list) {
+        return ComponentUtils.formatList(list, Entity::getDisplayName);
     }
 }
 

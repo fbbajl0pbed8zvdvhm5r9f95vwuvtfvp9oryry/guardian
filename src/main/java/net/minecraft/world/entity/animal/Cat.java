@@ -4,8 +4,6 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -22,7 +20,7 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySelector;
@@ -70,23 +68,39 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 
 public class Cat extends TamableAnimal {
+    public static final double TEMPT_SPEED_MOD = 0.6;
+    public static final double WALK_SPEED_MOD = 0.8;
+    public static final double SPRINT_SPEED_MOD = 1.33;
     private static final Ingredient TEMPT_INGREDIENT = Ingredient.of(Items.COD, Items.SALMON);
     private static final EntityDataAccessor<Integer> DATA_TYPE_ID = SynchedEntityData.defineId(Cat.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> IS_LYING = SynchedEntityData.defineId(Cat.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> RELAX_STATE_ONE = SynchedEntityData.defineId(Cat.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_COLLAR_COLOR = SynchedEntityData.defineId(Cat.class, EntityDataSerializers.INT);
-    public static final Map<Integer, ResourceLocation> TEXTURE_BY_TYPE = Util.make(Maps.newHashMap(), map -> {
-        map.put(0, new ResourceLocation("textures/entity/cat/tabby.png"));
-        map.put(1, new ResourceLocation("textures/entity/cat/black.png"));
-        map.put(2, new ResourceLocation("textures/entity/cat/red.png"));
-        map.put(3, new ResourceLocation("textures/entity/cat/siamese.png"));
-        map.put(4, new ResourceLocation("textures/entity/cat/british_shorthair.png"));
-        map.put(5, new ResourceLocation("textures/entity/cat/calico.png"));
-        map.put(6, new ResourceLocation("textures/entity/cat/persian.png"));
-        map.put(7, new ResourceLocation("textures/entity/cat/ragdoll.png"));
-        map.put(8, new ResourceLocation("textures/entity/cat/white.png"));
-        map.put(9, new ResourceLocation("textures/entity/cat/jellie.png"));
-        map.put(10, new ResourceLocation("textures/entity/cat/all_black.png"));
+    public static final int TYPE_TABBY = 0;
+    public static final int TYPE_BLACK = 1;
+    public static final int TYPE_RED = 2;
+    public static final int TYPE_SIAMESE = 3;
+    public static final int TYPE_BRITISH = 4;
+    public static final int TYPE_CALICO = 5;
+    public static final int TYPE_PERSIAN = 6;
+    public static final int TYPE_RAGDOLL = 7;
+    public static final int TYPE_WHITE = 8;
+    public static final int TYPE_JELLIE = 9;
+    public static final int TYPE_ALL_BLACK = 10;
+    private static final int NUMBER_OF_CAT_TYPES = 11;
+    private static final int NUMBER_OF_CAT_TYPES_EXCEPT_ALL_BLACK = 10;
+    public static final Map<Integer, ResourceLocation> TEXTURE_BY_TYPE = Util.make(Maps.newHashMap(), hashMap -> {
+        hashMap.put(0, new ResourceLocation("textures/entity/cat/tabby.png"));
+        hashMap.put(1, new ResourceLocation("textures/entity/cat/black.png"));
+        hashMap.put(2, new ResourceLocation("textures/entity/cat/red.png"));
+        hashMap.put(3, new ResourceLocation("textures/entity/cat/siamese.png"));
+        hashMap.put(4, new ResourceLocation("textures/entity/cat/british_shorthair.png"));
+        hashMap.put(5, new ResourceLocation("textures/entity/cat/calico.png"));
+        hashMap.put(6, new ResourceLocation("textures/entity/cat/persian.png"));
+        hashMap.put(7, new ResourceLocation("textures/entity/cat/ragdoll.png"));
+        hashMap.put(8, new ResourceLocation("textures/entity/cat/white.png"));
+        hashMap.put(9, new ResourceLocation("textures/entity/cat/jellie.png"));
+        hashMap.put(10, new ResourceLocation("textures/entity/cat/all_black.png"));
     });
     private Cat.CatAvoidEntityGoal<Player> avoidPlayersGoal;
     private TemptGoal temptGoal;
@@ -136,16 +150,16 @@ public class Cat extends TamableAnimal {
         this.entityData.set(DATA_TYPE_ID, type);
     }
 
-    public void setLying(boolean lying) {
-        this.entityData.set(IS_LYING, lying);
+    public void setLying(boolean bl) {
+        this.entityData.set(IS_LYING, bl);
     }
 
     public boolean isLying() {
         return this.entityData.get(IS_LYING);
     }
 
-    public void setRelaxStateOne(boolean relaxStateOne) {
-        this.entityData.set(RELAX_STATE_ONE, relaxStateOne);
+    public void setRelaxStateOne(boolean bl) {
+        this.entityData.set(RELAX_STATE_ONE, bl);
     }
 
     public boolean isRelaxStateOne() {
@@ -249,17 +263,17 @@ public class Cat extends TamableAnimal {
     }
 
     @Override
-    public boolean causeFallDamage(float fallDistance, float damageMultiplier) {
+    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
         return false;
     }
 
     @Override
-    protected void usePlayerItem(Player player, ItemStack stack) {
-        if (this.isFood(stack)) {
+    protected void usePlayerItem(Player player, InteractionHand interactionHand, ItemStack itemStack) {
+        if (this.isFood(itemStack)) {
             this.playSound(SoundEvents.CAT_EAT, 1.0F, 1.0F);
         }
 
-        super.usePlayerItem(player, stack);
+        super.usePlayerItem(player, interactionHand, itemStack);
     }
 
     private float getAttackDamage() {
@@ -314,28 +328,25 @@ public class Cat extends TamableAnimal {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getLieDownAmount(float partialTicks) {
-        return Mth.lerp(partialTicks, this.lieDownAmountO, this.lieDownAmount);
+    public float getLieDownAmount(float f) {
+        return Mth.lerp(f, this.lieDownAmountO, this.lieDownAmount);
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getLieDownAmountTail(float partialTicks) {
-        return Mth.lerp(partialTicks, this.lieDownAmountOTail, this.lieDownAmountTail);
+    public float getLieDownAmountTail(float f) {
+        return Mth.lerp(f, this.lieDownAmountOTail, this.lieDownAmountTail);
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getRelaxStateOneAmount(float partialTicks) {
-        return Mth.lerp(partialTicks, this.relaxStateOneAmountO, this.relaxStateOneAmount);
+    public float getRelaxStateOneAmount(float f) {
+        return Mth.lerp(f, this.relaxStateOneAmountO, this.relaxStateOneAmount);
     }
 
-    public Cat getBreedOffspring(ServerLevel serverLevel, AgableMob mate) {
+    public Cat getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         Cat cat = EntityType.CAT.create(serverLevel);
-        if (mate instanceof Cat) {
+        if (ageableMob instanceof Cat) {
             if (this.random.nextBoolean()) {
                 cat.setCatType(this.getCatType());
             } else {
-                cat.setCatType(((Cat)mate).getCatType());
+                cat.setCatType(((Cat)ageableMob).getCatType());
             }
 
             if (this.isTame()) {
@@ -344,7 +355,7 @@ public class Cat extends TamableAnimal {
                 if (this.random.nextBoolean()) {
                     cat.setCollarColor(this.getCollarColor());
                 } else {
-                    cat.setCollarColor(((Cat)mate).getCollarColor());
+                    cat.setCollarColor(((Cat)ageableMob).getCollarColor());
                 }
             }
         }
@@ -359,14 +370,9 @@ public class Cat extends TamableAnimal {
     public boolean canMate(Animal otherAnimal) {
         if (!this.isTame()) {
             return false;
+        } else {
+            return !(otherAnimal instanceof Cat cat) ? false : cat.isTame() && super.canMate(otherAnimal);
         }
-
-        if (!(otherAnimal instanceof Cat)) {
-            return false;
-        }
-
-        Cat cat = (Cat)otherAnimal;
-        return cat.isTame() && super.canMate(otherAnimal);
     }
 
     @Nullable
@@ -408,7 +414,7 @@ public class Cat extends TamableAnimal {
                 if (this.isOwnedBy(player)) {
                     if (!(item instanceof DyeItem)) {
                         if (item.isEdible() && this.isFood(itemStack) && this.getHealth() < this.getMaxHealth()) {
-                            this.usePlayerItem(player, itemStack);
+                            this.usePlayerItem(player, hand, itemStack);
                             this.heal(item.getFoodProperties().getNutrition());
                             return InteractionResult.CONSUME;
                         }
@@ -424,7 +430,7 @@ public class Cat extends TamableAnimal {
                     DyeColor dyeColor = ((DyeItem)item).getDyeColor();
                     if (dyeColor != this.getCollarColor()) {
                         this.setCollarColor(dyeColor);
-                        if (!player.abilities.instabuild) {
+                        if (!player.getAbilities().instabuild) {
                             itemStack.shrink(1);
                         }
 
@@ -433,7 +439,7 @@ public class Cat extends TamableAnimal {
                     }
                 }
             } else if (this.isFood(itemStack)) {
-                this.usePlayerItem(player, itemStack);
+                this.usePlayerItem(player, hand, itemStack);
                 if (this.random.nextInt(3) == 0) {
                     this.tame(player);
                     this.setOrderedToSit(true);
@@ -485,11 +491,16 @@ public class Cat extends TamableAnimal {
         }
     }
 
+    @Override
+    public boolean isSteppingCarefully() {
+        return this.getPose() == Pose.CROUCHING || super.isSteppingCarefully();
+    }
+
     static class CatAvoidEntityGoal<T extends LivingEntity> extends AvoidEntityGoal<T> {
         private final Cat cat;
 
-        public CatAvoidEntityGoal(Cat cat, Class<T> entityClassToAvoid, float maxDist, double walkSpeedModifier, double sprintSpeedModifier) {
-            super(cat, entityClassToAvoid, maxDist, walkSpeedModifier, sprintSpeedModifier, EntitySelector.NO_CREATIVE_OR_SPECTATOR::test);
+        public CatAvoidEntityGoal(Cat cat, Class<T> class_, float f, double d, double e) {
+            super(cat, class_, f, d, e, EntitySelector.NO_CREATIVE_OR_SPECTATOR::test);
             this.cat = cat;
         }
 
@@ -546,7 +557,7 @@ public class Cat extends TamableAnimal {
 
                 BlockPos blockPos = this.ownerPlayer.blockPosition();
                 BlockState blockState = this.cat.level.getBlockState(blockPos);
-                if (blockState.getBlock().is(BlockTags.BEDS)) {
+                if (blockState.is(BlockTags.BEDS)) {
                     this.goalPos = blockState.getOptionalValue(BedBlock.FACING)
                         .map(direction -> blockPos.relative(direction.getOpposite()))
                         .orElseGet(() -> new BlockPos(blockPos));
@@ -669,8 +680,8 @@ public class Cat extends TamableAnimal {
         private Player selectedPlayer;
         private final Cat cat;
 
-        public CatTemptGoal(Cat cat, double speedModifier, Ingredient items, boolean canScare) {
-            super(cat, speedModifier, items, canScare);
+        public CatTemptGoal(Cat cat, double d, Ingredient ingredient, boolean bl) {
+            super(cat, d, ingredient, bl);
             this.cat = cat;
         }
 

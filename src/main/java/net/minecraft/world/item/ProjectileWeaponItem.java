@@ -6,8 +6,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 
 public abstract class ProjectileWeaponItem extends Item {
-    public static final Predicate<ItemStack> ARROW_ONLY = stack -> stack.getItem().is(ItemTags.ARROWS);
-    public static final Predicate<ItemStack> ARROW_OR_FIREWORK = ARROW_ONLY.or(stack -> stack.getItem() == Items.FIREWORK_ROCKET);
+    public static final Predicate<ItemStack> ARROW_ONLY = itemStack -> itemStack.is(ItemTags.ARROWS);
+    public static final Predicate<ItemStack> ARROW_OR_FIREWORK = ARROW_ONLY.or(itemStack -> itemStack.is(Items.FIREWORK_ROCKET));
 
     public ProjectileWeaponItem(Item.Properties properties) {
         super(properties);
@@ -22,11 +22,11 @@ public abstract class ProjectileWeaponItem extends Item {
      */
     public abstract Predicate<ItemStack> getAllSupportedProjectiles();
 
-    public static ItemStack getHeldProjectile(LivingEntity shooter, Predicate<ItemStack> isAmmo) {
-        if (isAmmo.test(shooter.getItemInHand(InteractionHand.OFF_HAND))) {
-            return shooter.getItemInHand(InteractionHand.OFF_HAND);
+    public static ItemStack getHeldProjectile(LivingEntity living, Predicate<ItemStack> isAmmo) {
+        if (isAmmo.test(living.getItemInHand(InteractionHand.OFF_HAND))) {
+            return living.getItemInHand(InteractionHand.OFF_HAND);
         } else {
-            return isAmmo.test(shooter.getItemInHand(InteractionHand.MAIN_HAND)) ? shooter.getItemInHand(InteractionHand.MAIN_HAND) : ItemStack.EMPTY;
+            return isAmmo.test(living.getItemInHand(InteractionHand.MAIN_HAND)) ? living.getItemInHand(InteractionHand.MAIN_HAND) : ItemStack.EMPTY;
         }
     }
 

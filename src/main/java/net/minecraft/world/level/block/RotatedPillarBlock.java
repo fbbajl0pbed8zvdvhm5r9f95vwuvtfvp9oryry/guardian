@@ -21,20 +21,24 @@ public class RotatedPillarBlock extends Block {
      * @deprecated call via {@link IBlockState#withRotation(Rotation)} whenever possible. Implementing/overriding is fine.
      */
     @Override
-    public BlockState rotate(BlockState state, Rotation rot) {
-        switch (rot) {
+    public BlockState rotate(BlockState state, Rotation rotation) {
+        return rotatePillar(state, rotation);
+    }
+
+    public static BlockState rotatePillar(BlockState blockState, Rotation rotation) {
+        switch (rotation) {
             case COUNTERCLOCKWISE_90:
             case CLOCKWISE_90:
-                switch ((Direction.Axis)state.getValue(AXIS)) {
+                switch ((Direction.Axis)blockState.getValue(AXIS)) {
                     case X:
-                        return state.setValue(AXIS, Direction.Axis.Z);
+                        return blockState.setValue(AXIS, Direction.Axis.Z);
                     case Z:
-                        return state.setValue(AXIS, Direction.Axis.X);
+                        return blockState.setValue(AXIS, Direction.Axis.X);
                     default:
-                        return state;
+                        return blockState;
                 }
             default:
-                return state;
+                return blockState;
         }
     }
 

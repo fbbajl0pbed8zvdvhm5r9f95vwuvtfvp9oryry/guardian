@@ -6,6 +6,8 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
 
 public class ItemBasedSteering {
+    private static final int MIN_BOOST_TIME = 140;
+    private static final int MAX_BOOST_TIME = 700;
     private final SynchedEntityData entityData;
     private final EntityDataAccessor<Integer> boostTimeAccessor;
     private final EntityDataAccessor<Boolean> hasSaddleAccessor;
@@ -13,10 +15,12 @@ public class ItemBasedSteering {
     public int boostTime;
     public int boostTimeTotal;
 
-    public ItemBasedSteering(SynchedEntityData entityData, EntityDataAccessor<Integer> boostTimeAccessor, EntityDataAccessor<Boolean> hasSaddleAccessor) {
-        this.entityData = entityData;
-        this.boostTimeAccessor = boostTimeAccessor;
-        this.hasSaddleAccessor = hasSaddleAccessor;
+    public ItemBasedSteering(
+        SynchedEntityData synchedEntityData, EntityDataAccessor<Integer> entityDataAccessor, EntityDataAccessor<Boolean> entityDataAccessor2
+    ) {
+        this.entityData = synchedEntityData;
+        this.boostTimeAccessor = entityDataAccessor;
+        this.hasSaddleAccessor = entityDataAccessor2;
     }
 
     public void onSynced() {
@@ -25,14 +29,14 @@ public class ItemBasedSteering {
         this.boostTimeTotal = this.entityData.get(this.boostTimeAccessor);
     }
 
-    public boolean boost(Random random) {
+    public boolean boost(Random rand) {
         if (this.boosting) {
             return false;
         }
 
         this.boosting = true;
         this.boostTime = 0;
-        this.boostTimeTotal = random.nextInt(841) + 140;
+        this.boostTimeTotal = rand.nextInt(841) + 140;
         this.entityData.set(this.boostTimeAccessor, this.boostTimeTotal);
         return true;
     }

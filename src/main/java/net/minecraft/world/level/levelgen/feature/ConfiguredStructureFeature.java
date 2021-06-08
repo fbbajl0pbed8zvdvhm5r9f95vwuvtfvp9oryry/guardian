@@ -7,6 +7,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -34,29 +35,20 @@ public class ConfiguredStructureFeature<FC extends FeatureConfiguration, F exten
     }
 
     public StructureStart<?> generate(
-        RegistryAccess registryAccess,
+        RegistryAccess registry,
         ChunkGenerator chunkGenerator,
         BiomeSource biomeSource,
         StructureManager structureManager,
-        long l,
+        long seed,
         ChunkPos chunkPos,
         Biome biome,
-        int i,
-        StructureFeatureConfiguration structureFeatureConfiguration
+        int references,
+        StructureFeatureConfiguration config,
+        LevelHeightAccessor level
     ) {
         return this.feature
             .generate(
-                registryAccess,
-                chunkGenerator,
-                biomeSource,
-                structureManager,
-                l,
-                chunkPos,
-                biome,
-                i,
-                new WorldgenRandom(),
-                structureFeatureConfiguration,
-                this.config
+                registry, chunkGenerator, biomeSource, structureManager, seed, chunkPos, biome, references, new WorldgenRandom(), config, this.config, level
             );
     }
 }

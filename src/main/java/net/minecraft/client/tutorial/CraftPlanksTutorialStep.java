@@ -11,10 +11,10 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.Tag;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameType;
 
 @Environment(EnvType.CLIENT)
 public class CraftPlanksTutorialStep implements TutorialStepInstance {
+    private static final int HINT_DELAY = 1200;
     private static final Component CRAFT_TITLE = new TranslatableComponent("tutorial.craft_planks.title");
     private static final Component CRAFT_DESCRIPTION = new TranslatableComponent("tutorial.craft_planks.description");
     private final Tutorial tutorial;
@@ -28,13 +28,13 @@ public class CraftPlanksTutorialStep implements TutorialStepInstance {
     @Override
     public void tick() {
         this.timeWaiting++;
-        if (this.tutorial.getGameMode() != GameType.SURVIVAL) {
+        if (!this.tutorial.isSurvival()) {
             this.tutorial.setStep(TutorialSteps.NONE);
         } else {
             if (this.timeWaiting == 1) {
                 LocalPlayer localPlayer = this.tutorial.getMinecraft().player;
                 if (localPlayer != null) {
-                    if (localPlayer.inventory.contains(ItemTags.PLANKS)) {
+                    if (localPlayer.getInventory().contains(ItemTags.PLANKS)) {
                         this.tutorial.setStep(TutorialSteps.NONE);
                         return;
                     }
@@ -66,8 +66,7 @@ public class CraftPlanksTutorialStep implements TutorialStepInstance {
      */
     @Override
     public void onGetItem(ItemStack stack) {
-        Item item = stack.getItem();
-        if (ItemTags.PLANKS.contains(item)) {
+        if (stack.is(ItemTags.PLANKS)) {
             this.tutorial.setStep(TutorialSteps.NONE);
         }
     }

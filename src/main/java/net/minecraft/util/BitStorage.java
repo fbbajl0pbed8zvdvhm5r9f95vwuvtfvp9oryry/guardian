@@ -286,6 +286,10 @@ public class BitStorage {
         return this.size;
     }
 
+    public int getBits() {
+        return this.bits;
+    }
+
     public void getAll(IntConsumer consumer) {
         int i = 0;
 

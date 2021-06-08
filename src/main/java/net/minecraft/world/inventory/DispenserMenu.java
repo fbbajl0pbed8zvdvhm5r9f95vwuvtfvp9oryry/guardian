@@ -7,32 +7,37 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 public class DispenserMenu extends AbstractContainerMenu {
+    private static final int SLOT_COUNT = 9;
+    private static final int INV_SLOT_START = 9;
+    private static final int INV_SLOT_END = 36;
+    private static final int USE_ROW_SLOT_START = 36;
+    private static final int USE_ROW_SLOT_END = 45;
     private final Container dispenser;
 
-    public DispenserMenu(int containerId, Inventory playerInventory) {
-        this(containerId, playerInventory, new SimpleContainer(9));
+    public DispenserMenu(int i, Inventory inventory) {
+        this(i, inventory, new SimpleContainer(9));
     }
 
-    public DispenserMenu(int containerId, Inventory playerInventory, Container container) {
-        super(MenuType.GENERIC_3x3, containerId);
+    public DispenserMenu(int i, Inventory inventory, Container container) {
+        super(MenuType.GENERIC_3x3, i);
         checkContainerSize(container, 9);
         this.dispenser = container;
-        container.startOpen(playerInventory.player);
+        container.startOpen(inventory.player);
 
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 3; j++) {
-                this.addSlot(new Slot(container, j + i * 3, 62 + j * 18, 17 + i * 18));
+        for (int j = 0; j < 3; j++) {
+            for (int k = 0; k < 3; k++) {
+                this.addSlot(new Slot(container, k + j * 3, 62 + k * 18, 17 + j * 18));
             }
         }
 
-        for (int k = 0; k < 3; k++) {
-            for (int l = 0; l < 9; l++) {
-                this.addSlot(new Slot(playerInventory, l + k * 9 + 9, 8 + l * 18, 84 + k * 18));
+        for (int l = 0; l < 3; l++) {
+            for (int m = 0; m < 9; m++) {
+                this.addSlot(new Slot(inventory, m + l * 9 + 9, 8 + m * 18, 84 + l * 18));
             }
         }
 
-        for (int m = 0; m < 9; m++) {
-            this.addSlot(new Slot(playerInventory, m, 8 + m * 18, 142));
+        for (int n = 0; n < 9; n++) {
+            this.addSlot(new Slot(inventory, n, 8 + n * 18, 142));
         }
     }
 

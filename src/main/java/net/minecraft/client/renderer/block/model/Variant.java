@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.block.model;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
@@ -49,24 +50,21 @@ public class Variant implements ModelState {
 
     @Override
     public String toString() {
-        return "Variant{modelLocation=" + this.modelLocation + ", rotation=" + this.rotation + ", uvLock=" + this.uvLock + ", weight=" + this.weight + '}';
+        return "Variant{modelLocation=" + this.modelLocation + ", rotation=" + this.rotation + ", uvLock=" + this.uvLock + ", weight=" + this.weight + "}";
     }
 
     @Override
     public boolean equals(Object object) {
         if (this == object) {
             return true;
+        } else {
+            return !(object instanceof Variant variant)
+                ? false
+                : this.modelLocation.equals(variant.modelLocation)
+                    && Objects.equals(this.rotation, variant.rotation)
+                    && this.uvLock == variant.uvLock
+                    && this.weight == variant.weight;
         }
-
-        if (!(object instanceof Variant)) {
-            return false;
-        }
-
-        Variant variant = (Variant)object;
-        return this.modelLocation.equals(variant.modelLocation)
-            && Objects.equals(this.rotation, variant.rotation)
-            && this.uvLock == variant.uvLock
-            && this.weight == variant.weight;
     }
 
     @Override
@@ -79,6 +77,15 @@ public class Variant implements ModelState {
 
     @Environment(EnvType.CLIENT)
     public static class Deserializer implements JsonDeserializer<Variant> {
+        @VisibleForTesting
+        static final boolean DEFAULT_UVLOCK = false;
+        @VisibleForTesting
+        static final int DEFAULT_WEIGHT = 1;
+        @VisibleForTesting
+        static final int DEFAULT_X_ROTATION = 0;
+        @VisibleForTesting
+        static final int DEFAULT_Y_ROTATION = 0;
+
         public Variant deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             JsonObject jsonObject = jsonElement.getAsJsonObject();
             ResourceLocation resourceLocation = this.getModel(jsonObject);

@@ -27,12 +27,20 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class BambooBlock extends Block implements BonemealableBlock {
+    protected static final float SMALL_LEAVES_AABB_OFFSET = 3.0F;
+    protected static final float LARGE_LEAVES_AABB_OFFSET = 5.0F;
+    protected static final float COLLISION_AABB_OFFSET = 1.5F;
     protected static final VoxelShape SMALL_SHAPE = Block.box(5.0, 0.0, 5.0, 11.0, 16.0, 11.0);
     protected static final VoxelShape LARGE_SHAPE = Block.box(3.0, 0.0, 3.0, 13.0, 16.0, 13.0);
     protected static final VoxelShape COLLISION_SHAPE = Block.box(6.5, 0.0, 6.5, 9.5, 16.0, 9.5);
     public static final IntegerProperty AGE = BlockStateProperties.AGE_1;
     public static final EnumProperty<BambooLeaves> LEAVES = BlockStateProperties.BAMBOO_LEAVES;
     public static final IntegerProperty STAGE = BlockStateProperties.STAGE;
+    public static final int MAX_HEIGHT = 16;
+    public static final int STAGE_GROWING = 0;
+    public static final int STAGE_DONE_GROWING = 1;
+    public static final int AGE_THIN_BAMBOO = 0;
+    public static final int AGE_THICK_BAMBOO = 1;
 
     public BambooBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -75,6 +83,11 @@ public class BambooBlock extends Block implements BonemealableBlock {
         return COLLISION_SHAPE.move(vec3.x, vec3.y, vec3.z);
     }
 
+    @Override
+    public boolean isCollisionShapeFullBlock(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+        return false;
+    }
+
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
@@ -92,9 +105,9 @@ public class BambooBlock extends Block implements BonemealableBlock {
                 return this.defaultBlockState().setValue(AGE, i);
             } else {
                 BlockState blockState2 = context.getLevel().getBlockState(context.getClickedPos().above());
-                return !blockState2.is(Blocks.BAMBOO) && !blockState2.is(Blocks.BAMBOO_SAPLING)
-                    ? Blocks.BAMBOO_SAPLING.defaultBlockState()
-                    : this.defaultBlockState().setValue(AGE, blockState2.getValue(AGE));
+                return blockState2.is(Blocks.BAMBOO)
+                    ? this.defaultBlockState().setValue(AGE, blockState2.getValue(AGE))
+                    : Blocks.BAMBOO_SAPLING.defaultBlockState();
             }
         } else {
             return null;
@@ -198,30 +211,30 @@ public class BambooBlock extends Block implements BonemealableBlock {
         return player.getMainHandItem().getItem() instanceof SwordItem ? 1.0F : super.getDestroyProgress(state, player, level, pos);
     }
 
-    protected void growBamboo(BlockState state, Level level, BlockPos pos, Random random, int maxTotalSize) {
-        BlockState blockState = level.getBlockState(pos.below());
+    protected void growBamboo(BlockState blockState, Level level, BlockPos pos, Random rand, int maxTotalSize) {
+        BlockState blockState2 = level.getBlockState(pos.below());
         BlockPos blockPos = pos.below(2);
-        BlockState blockState2 = level.getBlockState(blockPos);
+        BlockState blockState3 = level.getBlockState(blockPos);
         BambooLeaves bambooLeaves = BambooLeaves.NONE;
         if (maxTotalSize >= 1) {
-            if (!blockState.is(Blocks.BAMBOO) || blockState.getValue(LEAVES) == BambooLeaves.NONE) {
+            if (!blockState2.is(Blocks.BAMBOO) || blockState2.getValue(LEAVES) == BambooLeaves.NONE) {
                 bambooLeaves = BambooLeaves.SMALL;
-            } else if (blockState.is(Blocks.BAMBOO) && blockState.getValue(LEAVES) != BambooLeaves.NONE) {
+            } else if (blockState2.is(Blocks.BAMBOO) && blockState2.getValue(LEAVES) != BambooLeaves.NONE) {
                 bambooLeaves = BambooLeaves.LARGE;
-                if (blockState2.is(Blocks.BAMBOO)) {
-                    level.setBlock(pos.below(), blockState.setValue(LEAVES, BambooLeaves.SMALL), 3);
-                    level.setBlock(blockPos, blockState2.setValue(LEAVES, BambooLeaves.NONE), 3);
+                if (blockState3.is(Blocks.BAMBOO)) {
+                    level.setBlock(pos.below(), blockState2.setValue(LEAVES, BambooLeaves.SMALL), 3);
+                    level.setBlock(blockPos, blockState3.setValue(LEAVES, BambooLeaves.NONE), 3);
                 }
             }
         }
 
-        int i = state.getValue(AGE) != 1 && !blockState2.is(Blocks.BAMBOO) ? 0 : 1;
-        int j = (maxTotalSize < 11 || !(random.nextFloat() < 0.25F)) && maxTotalSize != 15 ? 0 : 1;
+        int i = blockState.getValue(AGE) != 1 && !blockState3.is(Blocks.BAMBOO) ? 0 : 1;
+        int j = (maxTotalSize < 11 || !(rand.nextFloat() < 0.25F)) && maxTotalSize != 15 ? 0 : 1;
         level.setBlock(pos.above(), this.defaultBlockState().setValue(AGE, i).setValue(LEAVES, bambooLeaves).setValue(STAGE, j), 3);
     }
 
     /**
-     * @return the number of continuous bamboo blocks above the position passed in, up to 16.
+     * Returns the number of continuous bamboo blocks above the position passed in, up to 16.
      */
     protected int getHeightAboveUpToMax(BlockGetter level, BlockPos pos) {
         int i = 0;
@@ -234,7 +247,7 @@ public class BambooBlock extends Block implements BonemealableBlock {
     }
 
     /**
-     * @return the number of continuous bamboo blocks below the position passed in, up to 16.
+     * Returns the number of continuous bamboo blocks below the position passed in, up to 16.
      */
     protected int getHeightBelowUpToMax(BlockGetter level, BlockPos pos) {
         int i = 0;

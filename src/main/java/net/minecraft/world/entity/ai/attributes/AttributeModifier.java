@@ -67,16 +67,7 @@ public class AttributeModifier {
 
     @Override
     public String toString() {
-        return "AttributeModifier{amount="
-            + this.amount
-            + ", operation="
-            + this.operation
-            + ", name='"
-            + this.nameGetter.get()
-            + '\''
-            + ", id="
-            + this.id
-            + '}';
+        return "AttributeModifier{amount=" + this.amount + ", operation=" + this.operation + ", name='" + this.nameGetter.get() + "', id=" + this.id + "}";
     }
 
     public CompoundTag save() {

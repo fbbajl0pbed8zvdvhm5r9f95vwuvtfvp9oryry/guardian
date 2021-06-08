@@ -27,7 +27,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class OldUsersConverter {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     public static final File OLD_IPBANLIST = new File("banned-ips.txt");
     public static final File OLD_USERBANLIST = new File("banned-players.txt");
     public static final File OLD_OPLIST = new File("ops.txt");
@@ -353,7 +353,7 @@ public class OldUsersConverter {
         }
     }
 
-    private static void ensureDirectoryExists(File dir) {
+    static void ensureDirectoryExists(File dir) {
         if (dir.exists()) {
             if (!dir.isDirectory()) {
                 throw new OldUsersConverter.ConversionError("Can't create directory " + dir.getName() + " in world save directory.");
@@ -437,7 +437,7 @@ public class OldUsersConverter {
         convertedFile.renameTo(file);
     }
 
-    private static Date parseDate(String input, Date defaultValue) {
+    static Date parseDate(String input, Date defaultValue) {
         Date date;
         try {
             date = BanListEntry.DATE_FORMAT.parse(input);
@@ -449,11 +449,11 @@ public class OldUsersConverter {
     }
 
     static class ConversionError extends RuntimeException {
-        private ConversionError(String string, Throwable throwable) {
+        ConversionError(String string, Throwable throwable) {
             super(string, throwable);
         }
 
-        private ConversionError(String string) {
+        ConversionError(String string) {
             super(string);
         }
     }

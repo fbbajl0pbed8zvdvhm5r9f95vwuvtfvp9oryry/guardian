@@ -1,13 +1,13 @@
 package net.minecraft.world.level.material;
 
+import java.util.Optional;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
@@ -25,6 +25,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 
 public abstract class LavaFluid extends FlowingFluid {
+    public static final float MIN_LEVEL_CUTOFF = 0.44444445F;
+
     @Override
     public Fluid getFlowing() {
         return Fluids.FLOWING_LAVA;
@@ -40,7 +42,6 @@ public abstract class LavaFluid extends FlowingFluid {
         return Items.LAVA_BUCKET;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void animateTick(Level level, BlockPos pos, FluidState state, Random random) {
         BlockPos blockPos = pos.above();
@@ -119,19 +120,20 @@ public abstract class LavaFluid extends FlowingFluid {
     }
 
     private boolean isFlammable(LevelReader level, BlockPos pos) {
-        return pos.getY() >= 0 && pos.getY() < 256 && !level.hasChunkAt(pos) ? false : level.getBlockState(pos).getMaterial().isFlammable();
+        return pos.getY() >= level.getMinBuildHeight() && pos.getY() < level.getMaxBuildHeight() && !level.hasChunkAt(pos)
+            ? false
+            : level.getBlockState(pos).getMaterial().isFlammable();
+    }
+
+    @Nullable
+    @Override
+    public ParticleOptions getDripParticle() {
+        return ParticleTypes.DRIPPING_LAVA;
     }
 
     @Override
     protected void beforeDestroyingBlock(LevelAccessor level, BlockPos pos, BlockState state) {
         this.fizz(level, pos);
-    }
-
-    @Nullable
-    @Environment(EnvType.CLIENT)
-    @Override
-    public ParticleOptions getDripParticle() {
-        return ParticleTypes.DRIPPING_LAVA;
     }
 
     @Override
@@ -213,6 +215,11 @@ public abstract class LavaFluid extends FlowingFluid {
     @Override
     protected float getExplosionResistance() {
         return 100.0F;
+    }
+
+    @Override
+    public Optional<SoundEvent> getPickupSound() {
+        return Optional.of(SoundEvents.BUCKET_FILL_LAVA);
     }
 
     public static class Flowing extends LavaFluid {

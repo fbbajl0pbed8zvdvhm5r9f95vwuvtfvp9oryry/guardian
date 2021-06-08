@@ -27,15 +27,12 @@ public class MinecartCommandBlockEditScreen extends AbstractCommandBlockEditScre
     @Override
     protected void init() {
         super.init();
-        this.trackOutput = this.getCommandBlock().isTrackOutput();
-        this.updateCommandOutput();
         this.commandEdit.setValue(this.getCommandBlock().getCommand());
     }
 
     @Override
     protected void populateAndSendPacket(BaseCommandBlock commandBlock) {
-        if (commandBlock instanceof MinecartCommandBlock.MinecartCommandBase) {
-            MinecartCommandBlock.MinecartCommandBase minecartCommandBase = (MinecartCommandBlock.MinecartCommandBase)commandBlock;
+        if (commandBlock instanceof MinecartCommandBlock.MinecartCommandBase minecartCommandBase) {
             this.minecraft
                 .getConnection()
                 .send(

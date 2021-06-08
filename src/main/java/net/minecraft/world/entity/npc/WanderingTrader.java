@@ -12,7 +12,7 @@ import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.Mob;
@@ -35,7 +35,6 @@ import net.minecraft.world.entity.monster.Vindicator;
 import net.minecraft.world.entity.monster.Zoglin;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionUtils;
@@ -46,13 +45,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public class WanderingTrader extends AbstractVillager {
+    private static final int NUMBER_OF_TRADE_OFFERS = 5;
     @Nullable
     private BlockPos wanderTarget;
     private int despawnDelay;
 
     public WanderingTrader(EntityType<? extends WanderingTrader> entityType, Level level) {
         super(entityType, level);
-        this.forcedLoading = true;
     }
 
     @Override
@@ -97,7 +96,7 @@ public class WanderingTrader extends AbstractVillager {
 
     @Nullable
     @Override
-    public AgableMob getBreedOffspring(ServerLevel serverLevel, AgableMob mate) {
+    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         return null;
     }
 
@@ -109,7 +108,7 @@ public class WanderingTrader extends AbstractVillager {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
-        if (itemStack.getItem() != Items.VILLAGER_SPAWN_EGG && this.isAlive() && !this.isTrading() && !this.isBaby()) {
+        if (!itemStack.is(Items.VILLAGER_SPAWN_EGG) && this.isAlive() && !this.isTrading() && !this.isBaby()) {
             if (hand == InteractionHand.MAIN_HAND) {
                 player.awardStat(Stats.TALKED_TO_VILLAGER);
             }
@@ -201,8 +200,7 @@ public class WanderingTrader extends AbstractVillager {
 
     @Override
     protected SoundEvent getDrinkingSound(ItemStack stack) {
-        Item item = stack.getItem();
-        return item == Items.MILK_BUCKET ? SoundEvents.WANDERING_TRADER_DRINK_MILK : SoundEvents.WANDERING_TRADER_DRINK_POTION;
+        return stack.is(Items.MILK_BUCKET) ? SoundEvents.WANDERING_TRADER_DRINK_MILK : SoundEvents.WANDERING_TRADER_DRINK_POTION;
     }
 
     @Override
@@ -215,8 +213,8 @@ public class WanderingTrader extends AbstractVillager {
         return SoundEvents.WANDERING_TRADER_YES;
     }
 
-    public void setDespawnDelay(int despawnDelay) {
-        this.despawnDelay = despawnDelay;
+    public void setDespawnDelay(int delay) {
+        this.despawnDelay = delay;
     }
 
     public int getDespawnDelay() {
@@ -224,7 +222,7 @@ public class WanderingTrader extends AbstractVillager {
     }
 
     /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -236,16 +234,16 @@ public class WanderingTrader extends AbstractVillager {
 
     private void maybeDespawn() {
         if (this.despawnDelay > 0 && !this.isTrading() && --this.despawnDelay == 0) {
-            this.remove();
+            this.discard();
         }
     }
 
-    public void setWanderTarget(@Nullable BlockPos wanderTarget) {
-        this.wanderTarget = wanderTarget;
+    public void setWanderTarget(@Nullable BlockPos pos) {
+        this.wanderTarget = pos;
     }
 
     @Nullable
-    private BlockPos getWanderTarget() {
+    BlockPos getWanderTarget() {
         return this.wanderTarget;
     }
 
@@ -254,10 +252,10 @@ public class WanderingTrader extends AbstractVillager {
         final double stopDistance;
         final double speedModifier;
 
-        WanderToPositionGoal(WanderingTrader trader, double stopDistance, double speedModifier) {
-            this.trader = trader;
-            this.stopDistance = stopDistance;
-            this.speedModifier = speedModifier;
+        WanderToPositionGoal(WanderingTrader wanderingTrader, double d, double e) {
+            this.trader = wanderingTrader;
+            this.stopDistance = d;
+            this.speedModifier = e;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 

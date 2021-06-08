@@ -6,6 +6,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.network.chat.TranslatableComponent;
 
 public class WorldCoordinate {
+    private static final char PREFIX_RELATIVE = '~';
     public static final SimpleCommandExceptionType ERROR_EXPECTED_DOUBLE = new SimpleCommandExceptionType(
         new TranslatableComponent("argument.pos.missing.double")
     );
@@ -13,16 +14,16 @@ public class WorldCoordinate {
     private final boolean relative;
     private final double value;
 
-    public WorldCoordinate(boolean relative, double value) {
-        this.relative = relative;
-        this.value = value;
+    public WorldCoordinate(boolean bl, double d) {
+        this.relative = bl;
+        this.value = d;
     }
 
     public double get(double coord) {
         return this.relative ? this.value + coord : this.value;
     }
 
-    public static WorldCoordinate parseDouble(StringReader reader, boolean centerCorrect) throws CommandSyntaxException {
+    public static WorldCoordinate parseDouble(StringReader reader, boolean centerIntegers) throws CommandSyntaxException {
         if (reader.canRead() && reader.peek() == '^') {
             throw Vec3Argument.ERROR_MIXED_TYPE.createWithContext(reader);
         }
@@ -39,7 +40,7 @@ public class WorldCoordinate {
             return new WorldCoordinate(true, 0.0);
         }
 
-        if (!string.contains(".") && !bl && centerCorrect) {
+        if (!string.contains(".") && !bl && centerIntegers) {
             d += 0.5;
         }
 
@@ -79,17 +80,14 @@ public class WorldCoordinate {
     }
 
     @Override
-    public boolean equals(Object other) {
-        if (this == other) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
-        }
-
-        if (!(other instanceof WorldCoordinate)) {
+        } else if (!(object instanceof WorldCoordinate worldCoordinate)) {
             return false;
+        } else {
+            return this.relative != worldCoordinate.relative ? false : Double.compare(worldCoordinate.value, this.value) == 0;
         }
-
-        WorldCoordinate worldCoordinate = (WorldCoordinate)other;
-        return this.relative != worldCoordinate.relative ? false : Double.compare(worldCoordinate.value, this.value) == 0;
     }
 
     @Override

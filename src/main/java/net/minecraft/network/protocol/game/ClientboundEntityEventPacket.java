@@ -1,36 +1,30 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 
 public class ClientboundEntityEventPacket implements Packet<ClientGamePacketListener> {
-    private int entityId;
-    private byte eventId;
-
-    public ClientboundEntityEventPacket() {
-    }
+    private final int entityId;
+    private final byte eventId;
 
     public ClientboundEntityEventPacket(Entity entity, byte eventId) {
         this.entityId = entity.getId();
         this.eventId = eventId;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.entityId = friendlyByteBuf.readInt();
-        this.eventId = friendlyByteBuf.readByte();
+    public ClientboundEntityEventPacket(FriendlyByteBuf buffer) {
+        this.entityId = buffer.readInt();
+        this.eventId = buffer.readByte();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeInt(this.entityId);
         buffer.writeByte(this.eventId);
     }
@@ -42,12 +36,11 @@ public class ClientboundEntityEventPacket implements Packet<ClientGamePacketList
         handler.handleEntityEvent(this);
     }
 
-    @Environment(EnvType.CLIENT)
+    @Nullable
     public Entity getEntity(Level level) {
         return level.getEntity(this.entityId);
     }
 
-    @Environment(EnvType.CLIENT)
     public byte getEventId() {
         return this.eventId;
     }

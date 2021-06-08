@@ -11,6 +11,7 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -20,12 +21,12 @@ public interface EntityGetter {
     /**
      * Gets all entities within the specified AABB excluding the one passed into it.
      */
-    List<Entity> getEntities(@Nullable Entity entity, AABB area, @Nullable Predicate<? super Entity> predicate);
+    List<Entity> getEntities(@Nullable Entity entity, AABB area, Predicate<? super Entity> predicate);
 
-    <T extends Entity> List<T> getEntitiesOfClass(Class<? extends T> clazz, AABB area, @Nullable Predicate<? super T> filter);
+    <T extends Entity> List<T> getEntities(EntityTypeTest<Entity, T> entityTypeTest, AABB area, Predicate<? super T> predicate);
 
-    default <T extends Entity> List<T> getLoadedEntitiesOfClass(Class<? extends T> class_, AABB aABB, @Nullable Predicate<? super T> predicate) {
-        return this.getEntitiesOfClass(class_, aABB, predicate);
+    default <T extends Entity> List<T> getEntitiesOfClass(Class<T> clazz, AABB area, Predicate<? super T> filter) {
+        return this.getEntities(EntityTypeTest.forClass(clazz), area, filter);
     }
 
     List<? extends Player> players();
@@ -43,7 +44,7 @@ public interface EntityGetter {
         }
 
         for (Entity entity2 : this.getEntities(entity, shape.bounds())) {
-            if (!entity2.removed
+            if (!entity2.isRemoved()
                 && entity2.blocksBuilding
                 && (entity == null || !entity2.isPassengerOfSameVehicle(entity))
                 && Shapes.joinIsNotEmpty(shape, Shapes.create(entity2.getBoundingBox()), BooleanOp.AND)) {
@@ -54,12 +55,8 @@ public interface EntityGetter {
         return true;
     }
 
-    default <T extends Entity> List<T> getEntitiesOfClass(Class<? extends T> entityClass, AABB area) {
+    default <T extends Entity> List<T> getEntitiesOfClass(Class<T> entityClass, AABB area) {
         return this.getEntitiesOfClass(entityClass, area, EntitySelector.NO_SPECTATORS);
-    }
-
-    default <T extends Entity> List<T> getLoadedEntitiesOfClass(Class<? extends T> class_, AABB aABB) {
-        return this.getLoadedEntitiesOfClass(class_, aABB, EntitySelector.NO_SPECTATORS);
     }
 
     default Stream<VoxelShape> getEntityCollisions(@Nullable Entity entity, AABB area, Predicate<Entity> filter) {
@@ -141,14 +138,7 @@ public interface EntityGetter {
     default <T extends LivingEntity> T getNearestEntity(
         Class<? extends T> entityClazz, TargetingConditions conditions, @Nullable LivingEntity target, double x, double y, double z, AABB boundingBox
     ) {
-        return this.getNearestEntity(this.getEntitiesOfClass(entityClazz, boundingBox, null), conditions, target, x, y, z);
-    }
-
-    @Nullable
-    default <T extends LivingEntity> T getNearestLoadedEntity(
-        Class<? extends T> class_, TargetingConditions targetingConditions, @Nullable LivingEntity livingEntity, double d, double e, double f, AABB aABB
-    ) {
-        return this.getNearestEntity(this.getLoadedEntitiesOfClass(class_, aABB, null), targetingConditions, livingEntity, d, e, f);
+        return this.getNearestEntity(this.getEntitiesOfClass(entityClazz, boundingBox, livingEntity -> true), conditions, target, x, y, z);
     }
 
     @Nullable
@@ -183,10 +173,8 @@ public interface EntityGetter {
         return list;
     }
 
-    default <T extends LivingEntity> List<T> getNearbyEntities(
-        Class<? extends T> entityClazz, TargetingConditions entityPredicate, LivingEntity entity, AABB area
-    ) {
-        List<T> list = this.getEntitiesOfClass(entityClazz, area, null);
+    default <T extends LivingEntity> List<T> getNearbyEntities(Class<T> entityClazz, TargetingConditions entityPredicate, LivingEntity entity, AABB area) {
+        List<T> list = this.getEntitiesOfClass(entityClazz, area, livingEntityx -> true);
         List<T> list2 = Lists.newArrayList();
 
         for (T livingEntity : list) {

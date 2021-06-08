@@ -11,7 +11,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.RecordItem;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -68,9 +67,7 @@ public class JukeboxBlock extends BaseEntityBlock {
 
     private void dropRecording(Level level, BlockPos pos) {
         if (!level.isClientSide) {
-            BlockEntity blockEntity = level.getBlockEntity(pos);
-            if (blockEntity instanceof JukeboxBlockEntity) {
-                JukeboxBlockEntity jukeboxBlockEntity = (JukeboxBlockEntity)blockEntity;
+            if (level.getBlockEntity(pos) instanceof JukeboxBlockEntity jukeboxBlockEntity) {
                 ItemStack itemStack = jukeboxBlockEntity.getRecord();
                 if (!itemStack.isEmpty()) {
                     level.levelEvent(1010, pos, 0);
@@ -97,8 +94,8 @@ public class JukeboxBlock extends BaseEntityBlock {
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockGetter blockGetter) {
-        return new JukeboxBlockEntity();
+    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
+        return new JukeboxBlockEntity(blockPos, blockState);
     }
 
     /**

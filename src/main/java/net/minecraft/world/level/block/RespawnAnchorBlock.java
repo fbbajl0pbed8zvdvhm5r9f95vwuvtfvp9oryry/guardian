@@ -4,8 +4,6 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableList.Builder;
 import java.util.Optional;
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -39,6 +37,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class RespawnAnchorBlock extends Block {
+    public static final int MIN_CHARGES = 0;
+    public static final int MAX_CHARGES = 4;
     public static final IntegerProperty CHARGE = BlockStateProperties.RESPAWN_ANCHOR_CHARGES;
     private static final ImmutableList<Vec3i> RESPAWN_HORIZONTAL_OFFSETS = ImmutableList.of(
         new Vec3i(0, 0, -1),
@@ -71,7 +71,7 @@ public class RespawnAnchorBlock extends Block {
 
         if (isRespawnFuel(itemStack) && canBeCharged(state)) {
             charge(level, pos, state);
-            if (!player.abilities.instabuild) {
+            if (!player.getAbilities().instabuild) {
                 itemStack.shrink(1);
             }
 
@@ -90,7 +90,7 @@ public class RespawnAnchorBlock extends Block {
             } else {
                 if (!level.isClientSide) {
                     ServerPlayer serverPlayer = (ServerPlayer)player;
-                    if (serverPlayer.getRespawnDimension() != level.dimension() || !serverPlayer.getRespawnPosition().equals(pos)) {
+                    if (serverPlayer.getRespawnDimension() != level.dimension() || !pos.equals(serverPlayer.getRespawnPosition())) {
                         serverPlayer.setRespawnPosition(level.dimension(), pos, 0.0F, false, true);
                         level.playSound(
                             null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.RESPAWN_ANCHOR_SET_SPAWN, SoundSource.BLOCKS, 1.0F, 1.0F
@@ -105,7 +105,7 @@ public class RespawnAnchorBlock extends Block {
     }
 
     private static boolean isRespawnFuel(ItemStack stack) {
-        return stack.getItem() == Items.GLOWSTONE;
+        return stack.is(Items.GLOWSTONE);
     }
 
     private static boolean canBeCharged(BlockState state) {
@@ -168,7 +168,6 @@ public class RespawnAnchorBlock extends Block {
     /**
      * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, Random random) {
         if (state.getValue(CHARGE) != 0) {
@@ -209,17 +208,17 @@ public class RespawnAnchorBlock extends Block {
         return getScaledChargeLevel(blockState, 15);
     }
 
-    public static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, CollisionGetter level, BlockPos pos) {
-        Optional<Vec3> optional = findStandUpPosition(entityType, level, pos, true);
-        return optional.isPresent() ? optional : findStandUpPosition(entityType, level, pos, false);
+    public static Optional<Vec3> findStandUpPosition(EntityType<?> entity, CollisionGetter reader, BlockPos pos) {
+        Optional<Vec3> optional = findStandUpPosition(entity, reader, pos, true);
+        return optional.isPresent() ? optional : findStandUpPosition(entity, reader, pos, false);
     }
 
-    private static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, CollisionGetter level, BlockPos pos, boolean bl) {
+    private static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, CollisionGetter collisionGetter, BlockPos blockPos, boolean bl) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for (Vec3i vec3i : RESPAWN_OFFSETS) {
-            mutableBlockPos.set(pos).move(vec3i);
-            Vec3 vec3 = DismountHelper.findSafeDismountLocation(entityType, level, mutableBlockPos, bl);
+            mutableBlockPos.set(blockPos).move(vec3i);
+            Vec3 vec3 = DismountHelper.findSafeDismountLocation(entityType, collisionGetter, mutableBlockPos, bl);
             if (vec3 != null) {
                 return Optional.of(vec3);
             }

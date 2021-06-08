@@ -1,20 +1,26 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
 public class ClientboundOpenSignEditorPacket implements Packet<ClientGamePacketListener> {
-    private BlockPos pos;
-
-    public ClientboundOpenSignEditorPacket() {
-    }
+    private final BlockPos pos;
 
     public ClientboundOpenSignEditorPacket(BlockPos pos) {
         this.pos = pos;
+    }
+
+    public ClientboundOpenSignEditorPacket(FriendlyByteBuf buffer) {
+        this.pos = buffer.readBlockPos();
+    }
+
+    /**
+     * Writes the raw packet data to the data stream.
+     */
+    @Override
+    public void write(FriendlyByteBuf buffer) {
+        buffer.writeBlockPos(this.pos);
     }
 
     /**
@@ -24,20 +30,6 @@ public class ClientboundOpenSignEditorPacket implements Packet<ClientGamePacketL
         handler.handleOpenSignEditor(this);
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.pos = friendlyByteBuf.readBlockPos();
-    }
-
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
-        buffer.writeBlockPos(this.pos);
-    }
-
-    @Environment(EnvType.CLIENT)
     public BlockPos getPos() {
         return this.pos;
     }

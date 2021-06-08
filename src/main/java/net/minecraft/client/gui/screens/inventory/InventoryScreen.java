@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screens.inventory;
 
+import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Quaternion;
@@ -10,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -37,7 +39,7 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
     private boolean buttonClicked;
 
     public InventoryScreen(Player player) {
-        super(player.inventoryMenu, player.inventory, new TranslatableComponent("container.crafting"));
+        super(player.inventoryMenu, player.getInventory(), new TranslatableComponent("container.crafting"));
         this.passEvents = true;
         this.titleLabelX = 97;
     }
@@ -60,16 +62,15 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
             this.widthTooNarrow = this.width < 379;
             this.recipeBookComponent.init(this.width, this.height, this.minecraft, this.widthTooNarrow, this.menu);
             this.recipeBookComponentInitialized = true;
-            this.leftPos = this.recipeBookComponent.updateScreenPosition(this.widthTooNarrow, this.width, this.imageWidth);
-            this.children.add(this.recipeBookComponent);
-            this.setInitialFocus(this.recipeBookComponent);
-            this.addButton(new ImageButton(this.leftPos + 104, this.height / 2 - 22, 20, 18, 0, 0, 19, RECIPE_BUTTON_LOCATION, button -> {
-                this.recipeBookComponent.initVisuals(this.widthTooNarrow);
+            this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
+            this.addRenderableWidget(new ImageButton(this.leftPos + 104, this.height / 2 - 22, 20, 18, 0, 0, 19, RECIPE_BUTTON_LOCATION, button -> {
                 this.recipeBookComponent.toggleVisibility();
-                this.leftPos = this.recipeBookComponent.updateScreenPosition(this.widthTooNarrow, this.width, this.imageWidth);
+                this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
                 ((ImageButton)button).setPosition(this.leftPos + 104, this.height / 2 - 22);
                 this.buttonClicked = true;
             }));
+            this.addWidget(this.recipeBookComponent);
+            this.setInitialFocus(this.recipeBookComponent);
         }
     }
 
@@ -99,8 +100,9 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
 
     @Override
     protected void renderBg(PoseStack matrixStack, float partialTicks, int x, int y) {
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bind(INVENTORY_LOCATION);
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, INVENTORY_LOCATION);
         int i = this.leftPos;
         int j = this.topPos;
         this.blit(matrixStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
@@ -110,40 +112,45 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
     public static void renderEntityInInventory(int posX, int posY, int scale, float mouseX, float mouseY, LivingEntity livingEntity) {
         float f = (float)Math.atan(mouseX / 40.0F);
         float g = (float)Math.atan(mouseY / 40.0F);
-        RenderSystem.pushMatrix();
-        RenderSystem.translatef(posX, posY, 1050.0F);
-        RenderSystem.scalef(1.0F, 1.0F, -1.0F);
-        PoseStack poseStack = new PoseStack();
-        poseStack.translate(0.0, 0.0, 1000.0);
-        poseStack.scale(scale, scale, scale);
+        PoseStack poseStack = RenderSystem.getModelViewStack();
+        poseStack.pushPose();
+        poseStack.translate(posX, posY, 1050.0);
+        poseStack.scale(1.0F, 1.0F, -1.0F);
+        RenderSystem.applyModelViewMatrix();
+        PoseStack poseStack2 = new PoseStack();
+        poseStack2.translate(0.0, 0.0, 1000.0);
+        poseStack2.scale(scale, scale, scale);
         Quaternion quaternion = Vector3f.ZP.rotationDegrees(180.0F);
         Quaternion quaternion2 = Vector3f.XP.rotationDegrees(g * 20.0F);
         quaternion.mul(quaternion2);
-        poseStack.mulPose(quaternion);
+        poseStack2.mulPose(quaternion);
         float h = livingEntity.yBodyRot;
-        float i = livingEntity.yRot;
-        float j = livingEntity.xRot;
+        float i = livingEntity.getYRot();
+        float j = livingEntity.getXRot();
         float k = livingEntity.yHeadRotO;
         float l = livingEntity.yHeadRot;
         livingEntity.yBodyRot = 180.0F + f * 20.0F;
-        livingEntity.yRot = 180.0F + f * 40.0F;
-        livingEntity.xRot = -g * 20.0F;
-        livingEntity.yHeadRot = livingEntity.yRot;
-        livingEntity.yHeadRotO = livingEntity.yRot;
+        livingEntity.setYRot(180.0F + f * 40.0F);
+        livingEntity.setXRot(-g * 20.0F);
+        livingEntity.yHeadRot = livingEntity.getYRot();
+        livingEntity.yHeadRotO = livingEntity.getYRot();
+        Lighting.setupForEntityInInventory();
         EntityRenderDispatcher entityRenderDispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
         quaternion2.conj();
         entityRenderDispatcher.overrideCameraOrientation(quaternion2);
         entityRenderDispatcher.setRenderShadow(false);
         MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
-        RenderSystem.runAsFancy(() -> entityRenderDispatcher.render(livingEntity, 0.0, 0.0, 0.0, 0.0F, 1.0F, poseStack, bufferSource, 15728880));
+        RenderSystem.runAsFancy(() -> entityRenderDispatcher.render(livingEntity, 0.0, 0.0, 0.0, 0.0F, 1.0F, poseStack2, bufferSource, 15728880));
         bufferSource.endBatch();
         entityRenderDispatcher.setRenderShadow(true);
         livingEntity.yBodyRot = h;
-        livingEntity.yRot = i;
-        livingEntity.xRot = j;
+        livingEntity.setYRot(i);
+        livingEntity.setXRot(j);
         livingEntity.yHeadRotO = k;
         livingEntity.yHeadRot = l;
-        RenderSystem.popMatrix();
+        poseStack.popPose();
+        RenderSystem.applyModelViewMatrix();
+        Lighting.setupFor3DItems();
     }
 
     @Override

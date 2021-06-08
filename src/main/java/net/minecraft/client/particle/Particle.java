@@ -1,6 +1,7 @@
 package net.minecraft.client.particle;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.Optional;
 import java.util.Random;
 import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
@@ -9,7 +10,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
+import net.minecraft.core.particles.ParticleGroup;
 import net.minecraft.util.RewindableStream;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
@@ -46,27 +47,29 @@ public abstract class Particle {
     protected float alpha = 1.0F;
     protected float roll;
     protected float oRoll;
+    protected float friction = 0.98F;
+    protected boolean speedUpWhenYMotionIsBlocked = false;
 
-    protected Particle(ClientLevel level, double x, double y, double z) {
-        this.level = level;
+    protected Particle(ClientLevel clientLevel, double d, double e, double f) {
+        this.level = clientLevel;
         this.setSize(0.2F, 0.2F);
-        this.setPos(x, y, z);
-        this.xo = x;
-        this.yo = y;
-        this.zo = z;
+        this.setPos(d, e, f);
+        this.xo = d;
+        this.yo = e;
+        this.zo = f;
         this.lifetime = (int)(4.0F / (this.random.nextFloat() * 0.9F + 0.1F));
     }
 
-    public Particle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-        this(level, x, y, z);
-        this.xd = xSpeed + (Math.random() * 2.0 - 1.0) * 0.4F;
-        this.yd = ySpeed + (Math.random() * 2.0 - 1.0) * 0.4F;
-        this.zd = zSpeed + (Math.random() * 2.0 - 1.0) * 0.4F;
-        float f = (float)(Math.random() + Math.random() + 1.0) * 0.15F;
-        float g = Mth.sqrt(this.xd * this.xd + this.yd * this.yd + this.zd * this.zd);
-        this.xd = this.xd / g * f * 0.4F;
-        this.yd = this.yd / g * f * 0.4F + 0.1F;
-        this.zd = this.zd / g * f * 0.4F;
+    public Particle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i) {
+        this(clientLevel, d, e, f);
+        this.xd = g + (Math.random() * 2.0 - 1.0) * 0.4F;
+        this.yd = h + (Math.random() * 2.0 - 1.0) * 0.4F;
+        this.zd = i + (Math.random() * 2.0 - 1.0) * 0.4F;
+        double j = (Math.random() + Math.random() + 1.0) * 0.15F;
+        double k = Math.sqrt(this.xd * this.xd + this.yd * this.yd + this.zd * this.zd);
+        this.xd = this.xd / k * j * 0.4F;
+        this.yd = this.yd / k * j * 0.4F + 0.1F;
+        this.zd = this.zd / k * j * 0.4F;
     }
 
     public Particle setPower(float multiplier) {
@@ -74,6 +77,12 @@ public abstract class Particle {
         this.yd = (this.yd - 0.1F) * multiplier + 0.1F;
         this.zd *= multiplier;
         return this;
+    }
+
+    public void setParticleSpeed(double d, double e, double f) {
+        this.xd = d;
+        this.yd = e;
+        this.zd = f;
     }
 
     public Particle scale(float scale) {
@@ -111,9 +120,14 @@ public abstract class Particle {
         } else {
             this.yd = this.yd - 0.04 * this.gravity;
             this.move(this.xd, this.yd, this.zd);
-            this.xd *= 0.98F;
-            this.yd *= 0.98F;
-            this.zd *= 0.98F;
+            if (this.speedUpWhenYMotionIsBlocked && this.y == this.yo) {
+                this.xd *= 1.1;
+                this.zd *= 1.1;
+            }
+
+            this.xd = this.xd * this.friction;
+            this.yd = this.yd * this.friction;
+            this.zd = this.zd * this.friction;
             if (this.onGround) {
                 this.xd *= 0.7F;
                 this.zd *= 0.7F;
@@ -153,13 +167,13 @@ public abstract class Particle {
         this.removed = true;
     }
 
-    protected void setSize(float width, float height) {
-        if (width != this.bbWidth || height != this.bbHeight) {
-            this.bbWidth = width;
-            this.bbHeight = height;
+    protected void setSize(float particleWidth, float particleHeight) {
+        if (particleWidth != this.bbWidth || particleHeight != this.bbHeight) {
+            this.bbWidth = particleWidth;
+            this.bbHeight = particleHeight;
             AABB aABB = this.getBoundingBox();
-            double d = (aABB.minX + aABB.maxX - width) / 2.0;
-            double e = (aABB.minZ + aABB.maxZ - width) / 2.0;
+            double d = (aABB.minX + aABB.maxX - particleWidth) / 2.0;
+            double e = (aABB.minZ + aABB.maxZ - particleWidth) / 2.0;
             this.setBoundingBox(new AABB(d, aABB.minY, e, d + this.bbWidth, aABB.minY + this.bbHeight, e + this.bbWidth));
         }
     }
@@ -232,6 +246,10 @@ public abstract class Particle {
 
     public void setBoundingBox(AABB bb) {
         this.bb = bb;
+    }
+
+    public Optional<ParticleGroup> getParticleGroup() {
+        return Optional.empty();
     }
 }
 

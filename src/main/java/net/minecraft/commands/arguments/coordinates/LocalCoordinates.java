@@ -9,14 +9,15 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
 public class LocalCoordinates implements Coordinates {
+    public static final char PREFIX_LOCAL_COORDINATE = '^';
     private final double left;
     private final double up;
     private final double forwards;
 
-    public LocalCoordinates(double left, double up, double forwards) {
-        this.left = left;
-        this.up = up;
-        this.forwards = forwards;
+    public LocalCoordinates(double d, double e, double f) {
+        this.left = d;
+        this.up = e;
+        this.forwards = f;
     }
 
     @Override
@@ -91,17 +92,14 @@ public class LocalCoordinates implements Coordinates {
     }
 
     @Override
-    public boolean equals(Object other) {
-        if (this == other) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
+        } else {
+            return !(object instanceof LocalCoordinates localCoordinates)
+                ? false
+                : this.left == localCoordinates.left && this.up == localCoordinates.up && this.forwards == localCoordinates.forwards;
         }
-
-        if (!(other instanceof LocalCoordinates)) {
-            return false;
-        }
-
-        LocalCoordinates localCoordinates = (LocalCoordinates)other;
-        return this.left == localCoordinates.left && this.up == localCoordinates.up && this.forwards == localCoordinates.forwards;
     }
 
     @Override

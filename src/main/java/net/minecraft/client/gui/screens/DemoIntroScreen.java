@@ -24,11 +24,11 @@ public class DemoIntroScreen extends Screen {
     @Override
     protected void init() {
         int i = -16;
-        this.addButton(new Button(this.width / 2 - 116, this.height / 2 + 62 + -16, 114, 20, new TranslatableComponent("demo.help.buy"), button -> {
+        this.addRenderableWidget(new Button(this.width / 2 - 116, this.height / 2 + 62 + -16, 114, 20, new TranslatableComponent("demo.help.buy"), button -> {
             button.active = false;
             Util.getPlatform().openUri("http://www.minecraft.net/store?source=demo");
         }));
-        this.addButton(new Button(this.width / 2 + 2, this.height / 2 + 62 + -16, 114, 20, new TranslatableComponent("demo.help.later"), button -> {
+        this.addRenderableWidget(new Button(this.width / 2 + 2, this.height / 2 + 62 + -16, 114, 20, new TranslatableComponent("demo.help.later"), button -> {
             this.minecraft.setScreen(null);
             this.minecraft.mouseHandler.grabMouse();
         }));
@@ -52,8 +52,8 @@ public class DemoIntroScreen extends Screen {
     @Override
     public void renderBackground(PoseStack matrixStack) {
         super.renderBackground(matrixStack);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bind(DEMO_BACKGROUND_LOCATION);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, DEMO_BACKGROUND_LOCATION);
         int i = (this.width - 248) / 2;
         int j = (this.height - 166) / 2;
         this.blit(matrixStack, i, j, 0, 0, 248, 166);

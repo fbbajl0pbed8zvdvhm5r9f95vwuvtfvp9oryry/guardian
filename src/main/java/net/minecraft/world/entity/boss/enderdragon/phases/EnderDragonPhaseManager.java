@@ -10,8 +10,8 @@ public class EnderDragonPhaseManager {
     private final DragonPhaseInstance[] phases = new DragonPhaseInstance[EnderDragonPhase.getCount()];
     private DragonPhaseInstance currentPhase;
 
-    public EnderDragonPhaseManager(EnderDragon dragon) {
-        this.dragon = dragon;
+    public EnderDragonPhaseManager(EnderDragon enderDragon) {
+        this.dragon = enderDragon;
         this.setPhase(EnderDragonPhase.HOVERING);
     }
 

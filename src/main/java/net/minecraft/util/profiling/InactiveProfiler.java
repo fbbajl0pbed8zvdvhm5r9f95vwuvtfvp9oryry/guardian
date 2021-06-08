@@ -1,8 +1,11 @@
 package net.minecraft.util.profiling;
 
+import com.google.common.collect.ImmutableSet;
+import java.util.Set;
 import java.util.function.Supplier;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import javax.annotation.Nullable;
+import net.minecraft.util.profiling.metrics.MetricCategory;
+import org.apache.commons.lang3.tuple.Pair;
 
 public class InactiveProfiler implements ProfileCollector {
     public static final InactiveProfiler INSTANCE = new InactiveProfiler();
@@ -29,6 +32,10 @@ public class InactiveProfiler implements ProfileCollector {
     public void push(Supplier<String> nameSupplier) {
     }
 
+    @Override
+    public void markForCharting(MetricCategory category) {
+    }
+
     /**
      * End section
      */
@@ -40,7 +47,6 @@ public class InactiveProfiler implements ProfileCollector {
     public void popPush(String name) {
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void popPush(Supplier<String> nameSupplier) {
     }
@@ -56,6 +62,17 @@ public class InactiveProfiler implements ProfileCollector {
     @Override
     public ProfileResults getResults() {
         return EmptyProfileResults.EMPTY;
+    }
+
+    @Nullable
+    @Override
+    public ActiveProfiler.PathEntry getEntry(String entryId) {
+        return null;
+    }
+
+    @Override
+    public Set<Pair<String, MetricCategory>> getChartedPaths() {
+        return ImmutableSet.of();
     }
 }
 

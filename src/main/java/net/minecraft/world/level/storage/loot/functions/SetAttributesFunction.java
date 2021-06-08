@@ -1,6 +1,7 @@
 package net.minecraft.world.level.storage.loot.functions;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonDeserializationContext;
@@ -9,8 +10,10 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSyntaxException;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
@@ -22,16 +25,17 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.RandomValueBounds;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 
 /**
  * LootItemFunction that adds a list of attribute modifiers to the stacks.
  */
 public class SetAttributesFunction extends LootItemConditionalFunction {
-    private final List<SetAttributesFunction.Modifier> modifiers;
+    final List<SetAttributesFunction.Modifier> modifiers;
 
-    private SetAttributesFunction(LootItemCondition[] conditions, List<SetAttributesFunction.Modifier> modifiers) {
+    SetAttributesFunction(LootItemCondition[] conditions, List<SetAttributesFunction.Modifier> modifiers) {
         super(conditions);
         this.modifiers = ImmutableList.copyOf(modifiers);
     }
@@ -41,9 +45,11 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
         return LootItemFunctions.SET_ATTRIBUTES;
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
+    @Override
+    public Set<LootContextParam<?>> getReferencedContextParams() {
+        return this.modifiers.stream().flatMap(modifier -> modifier.amount.getReferencedContextParams().stream()).collect(ImmutableSet.toImmutableSet());
+    }
+
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         Random random = context.getRandom();
@@ -56,36 +62,55 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
 
             EquipmentSlot equipmentSlot = Util.getRandom(modifier.slots, random);
             stack.addAttributeModifier(
-                modifier.attribute, new AttributeModifier(uUID, modifier.name, modifier.amount.getFloat(random), modifier.operation), equipmentSlot
+                modifier.attribute, new AttributeModifier(uUID, modifier.name, modifier.amount.getFloat(context), modifier.operation), equipmentSlot
             );
         }
 
         return stack;
     }
 
-    static class Modifier {
-        private final String name;
-        private final Attribute attribute;
-        private final AttributeModifier.Operation operation;
-        private final RandomValueBounds amount;
-        @Nullable
-        private final UUID id;
-        private final EquipmentSlot[] slots;
+    public static SetAttributesFunction.ModifierBuilder modifier(String name, Attribute attribute, AttributeModifier.Operation operation, NumberProvider value) {
+        return new SetAttributesFunction.ModifierBuilder(name, attribute, operation, value);
+    }
 
-        private Modifier(
-            String string,
-            Attribute attribute,
-            AttributeModifier.Operation operation,
-            RandomValueBounds randomValueBounds,
-            EquipmentSlot[] equipmentSlots,
-            @Nullable UUID uUID
-        ) {
-            this.name = string;
+    public static SetAttributesFunction.Builder setAttributes() {
+        return new SetAttributesFunction.Builder();
+    }
+
+    public static class Builder extends LootItemConditionalFunction.Builder<SetAttributesFunction.Builder> {
+        private final List<SetAttributesFunction.Modifier> modifiers = Lists.newArrayList();
+
+        protected SetAttributesFunction.Builder getThis() {
+            return this;
+        }
+
+        public SetAttributesFunction.Builder withModifier(SetAttributesFunction.ModifierBuilder modifierBuilder) {
+            this.modifiers.add(modifierBuilder.build());
+            return this;
+        }
+
+        @Override
+        public LootItemFunction build() {
+            return new SetAttributesFunction(this.getConditions(), this.modifiers);
+        }
+    }
+
+    static class Modifier {
+        final String name;
+        final Attribute attribute;
+        final AttributeModifier.Operation operation;
+        final NumberProvider amount;
+        @Nullable
+        final UUID id;
+        final EquipmentSlot[] slots;
+
+        Modifier(String name, Attribute attribute, AttributeModifier.Operation operation, NumberProvider amount, EquipmentSlot[] slots, @Nullable UUID id) {
+            this.name = name;
             this.attribute = attribute;
             this.operation = operation;
-            this.amount = randomValueBounds;
-            this.id = uUID;
-            this.slots = equipmentSlots;
+            this.amount = amount;
+            this.id = id;
+            this.slots = slots;
         }
 
         public JsonObject serialize(JsonSerializationContext context) {
@@ -122,7 +147,7 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
             }
 
             AttributeModifier.Operation operation = operationFromString(GsonHelper.getAsString(jsonObj, "operation"));
-            RandomValueBounds randomValueBounds = GsonHelper.getAsObject(jsonObj, "amount", context, RandomValueBounds.class);
+            NumberProvider numberProvider = GsonHelper.getAsObject(jsonObj, "amount", context, NumberProvider.class);
             UUID uUID = null;
             EquipmentSlot[] equipmentSlots;
             if (GsonHelper.isStringValue(jsonObj, "slot")) {
@@ -155,7 +180,7 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
                 }
             }
 
-            return new SetAttributesFunction.Modifier(string, attribute, operation, randomValueBounds, equipmentSlots, uUID);
+            return new SetAttributesFunction.Modifier(string, attribute, operation, numberProvider, equipmentSlots, uUID);
         }
 
         private static String operationToString(AttributeModifier.Operation operation) {
@@ -185,19 +210,47 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
         }
     }
 
+    public static class ModifierBuilder {
+        private final String name;
+        private final Attribute attribute;
+        private final AttributeModifier.Operation operation;
+        private final NumberProvider amount;
+        @Nullable
+        private UUID id;
+        private final Set<EquipmentSlot> slots = EnumSet.noneOf(EquipmentSlot.class);
+
+        public ModifierBuilder(String name, Attribute attribute, AttributeModifier.Operation operation, NumberProvider amount) {
+            this.name = name;
+            this.attribute = attribute;
+            this.operation = operation;
+            this.amount = amount;
+        }
+
+        public SetAttributesFunction.ModifierBuilder forSlot(EquipmentSlot slot) {
+            this.slots.add(slot);
+            return this;
+        }
+
+        public SetAttributesFunction.ModifierBuilder withUuid(UUID id) {
+            this.id = id;
+            return this;
+        }
+
+        public SetAttributesFunction.Modifier build() {
+            return new SetAttributesFunction.Modifier(this.name, this.attribute, this.operation, this.amount, this.slots.toArray(new EquipmentSlot[0]), this.id);
+        }
+    }
+
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetAttributesFunction> {
-        /**
-         * Serialize the value by putting its data into the JsonObject.
-         */
-        public void serialize(JsonObject json, SetAttributesFunction value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
+        public void serialize(JsonObject jsonObject, SetAttributesFunction setAttributesFunction, JsonSerializationContext jsonSerializationContext) {
+            super.serialize(jsonObject, setAttributesFunction, jsonSerializationContext);
             JsonArray jsonArray = new JsonArray();
 
-            for (SetAttributesFunction.Modifier modifier : value.modifiers) {
-                jsonArray.add(modifier.serialize(serializationContext));
+            for (SetAttributesFunction.Modifier modifier : setAttributesFunction.modifiers) {
+                jsonArray.add(modifier.serialize(jsonSerializationContext));
             }
 
-            json.add("modifiers", jsonArray);
+            jsonObject.add("modifiers", jsonArray);
         }
 
         public SetAttributesFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {

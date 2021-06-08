@@ -2,8 +2,6 @@ package net.minecraft.world.entity.monster;
 
 import java.util.List;
 import java.util.UUID;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -11,7 +9,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -61,7 +58,7 @@ public class Witch extends Raider implements RangedAttackMob {
     protected void registerGoals() {
         super.registerGoals();
         this.healRaidersGoal = new NearestHealableRaiderTargetGoal<>(
-            this, Raider.class, true, entity -> entity != null && this.hasActiveRaid() && entity.getType() != EntityType.WITCH
+            this, Raider.class, true, livingEntity -> livingEntity != null && this.hasActiveRaid() && livingEntity.getType() != EntityType.WITCH
         );
         this.attackPlayersGoal = new NearestAttackableWitchTargetGoal<>(this, Player.class, 10, true, false, null);
         this.goalSelector.addGoal(1, new FloatGoal(this));
@@ -98,8 +95,8 @@ public class Witch extends Raider implements RangedAttackMob {
     /**
      * Set whether this witch is aggressive at an entity.
      */
-    public void setUsingItem(boolean usingItem) {
-        this.getEntityData().set(DATA_USING_ITEM, usingItem);
+    public void setUsingItem(boolean drinkingPotion) {
+        this.getEntityData().set(DATA_USING_ITEM, drinkingPotion);
     }
 
     public boolean isDrinkingPotion() {
@@ -111,7 +108,7 @@ public class Witch extends Raider implements RangedAttackMob {
     }
 
     /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -128,7 +125,7 @@ public class Witch extends Raider implements RangedAttackMob {
                     this.setUsingItem(false);
                     ItemStack itemStack = this.getMainHandItem();
                     this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-                    if (itemStack.getItem() == Items.POTION) {
+                    if (itemStack.is(Items.POTION)) {
                         List<MobEffectInstance> list = PotionUtils.getMobEffects(itemStack);
                         if (list != null) {
                             for (MobEffectInstance mobEffectInstance : list) {
@@ -194,9 +191,8 @@ public class Witch extends Raider implements RangedAttackMob {
     }
 
     /**
-     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
+     * Handler for {@link World#setEntityState}
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 15) {
@@ -244,7 +240,7 @@ public class Witch extends Raider implements RangedAttackMob {
             double d = target.getX() + vec3.x - this.getX();
             double e = target.getEyeY() - 1.1F - this.getY();
             double f = target.getZ() + vec3.z - this.getZ();
-            float g = Mth.sqrt(d * d + f * f);
+            double g = Math.sqrt(d * d + f * f);
             Potion potion = Potions.HARMING;
             if (target instanceof Raider) {
                 if (target.getHealth() <= 4.0F) {
@@ -254,18 +250,18 @@ public class Witch extends Raider implements RangedAttackMob {
                 }
 
                 this.setTarget(null);
-            } else if (g >= 8.0F && !target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)) {
+            } else if (g >= 8.0 && !target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)) {
                 potion = Potions.SLOWNESS;
             } else if (target.getHealth() >= 8.0F && !target.hasEffect(MobEffects.POISON)) {
                 potion = Potions.POISON;
-            } else if (g <= 3.0F && !target.hasEffect(MobEffects.WEAKNESS) && this.random.nextFloat() < 0.25F) {
+            } else if (g <= 3.0 && !target.hasEffect(MobEffects.WEAKNESS) && this.random.nextFloat() < 0.25F) {
                 potion = Potions.WEAKNESS;
             }
 
             ThrownPotion thrownPotion = new ThrownPotion(this.level, this);
             thrownPotion.setItem(PotionUtils.setPotion(new ItemStack(Items.SPLASH_POTION), potion));
-            thrownPotion.xRot -= -20.0F;
-            thrownPotion.shoot(d, e + g * 0.2F, f, 0.75F, 8.0F);
+            thrownPotion.setXRot(thrownPotion.getXRot() - -20.0F);
+            thrownPotion.shoot(d, e + g * 0.2, f, 0.75F, 8.0F);
             if (!this.isSilent()) {
                 this.level
                     .playSound(
@@ -290,7 +286,7 @@ public class Witch extends Raider implements RangedAttackMob {
     }
 
     @Override
-    public void applyRaidBuffs(int wave, boolean unusedFalse) {
+    public void applyRaidBuffs(int wave, boolean bl) {
     }
 
     @Override

@@ -12,6 +12,7 @@ import net.minecraft.core.SectionPos;
 
 @Environment(EnvType.CLIENT)
 public class VillageSectionsDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
+    private static final int MAX_RENDER_DIST_FOR_VILLAGE_SECTIONS = 60;
     private final Set<SectionPos> villageSections = Sets.newHashSet();
 
     VillageSectionsDebugRenderer() {
@@ -32,14 +33,12 @@ public class VillageSectionsDebugRenderer implements DebugRenderer.SimpleDebugRe
 
     @Override
     public void render(PoseStack matrixStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
-        RenderSystem.pushMatrix();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableTexture();
         this.doRender(camX, camY, camZ);
         RenderSystem.enableTexture();
         RenderSystem.disableBlend();
-        RenderSystem.popMatrix();
     }
 
     private void doRender(double d, double e, double f) {

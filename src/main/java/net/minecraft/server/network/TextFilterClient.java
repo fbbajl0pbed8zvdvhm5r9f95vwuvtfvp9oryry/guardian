@@ -1,5 +1,6 @@
 package net.minecraft.server.network;
 
+import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableList;
 import com.google.gson.JsonObject;
 import com.google.gson.internal.Streams;
@@ -11,19 +12,23 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.net.HttpURLConnection;
+import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicInteger;
+import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.thread.ProcessorMailbox;
+import org.apache.commons.codec.binary.Base64;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -36,15 +41,52 @@ public class TextFilterClient implements AutoCloseable {
         return thread;
     };
     private final URL chatEndpoint;
-    private final URL joinEndpoint;
-    private final URL leaveEndpoint;
+    final URL joinEndpoint;
+    final URL leaveEndpoint;
     private final String authKey;
     private final int ruleId;
     private final String serverId;
-    private final TextFilterClient.IgnoreStrategy chatIgnoreStrategy;
-    private final ExecutorService workerPool;
+    final TextFilterClient.IgnoreStrategy chatIgnoreStrategy;
+    final ExecutorService workerPool;
 
-    private void processJoinOrLeave(GameProfile gameProfile, URL uRL, Executor executor) {
+    private TextFilterClient(URI uRI, String string, int i, String string2, TextFilterClient.IgnoreStrategy ignoreStrategy, int j) throws MalformedURLException {
+        this.authKey = string;
+        this.ruleId = i;
+        this.serverId = string2;
+        this.chatIgnoreStrategy = ignoreStrategy;
+        this.chatEndpoint = uRI.resolve("/v1/chat").toURL();
+        this.joinEndpoint = uRI.resolve("/v1/join").toURL();
+        this.leaveEndpoint = uRI.resolve("/v1/leave").toURL();
+        this.workerPool = Executors.newFixedThreadPool(j, THREAD_FACTORY);
+    }
+
+    @Nullable
+    public static TextFilterClient createFromConfig(String string) {
+        if (Strings.isNullOrEmpty(string)) {
+            return null;
+        }
+
+        try {
+            JsonObject jsonObject = GsonHelper.parse(string);
+            URI uRI = new URI(GsonHelper.getAsString(jsonObject, "apiServer"));
+            String string2 = GsonHelper.getAsString(jsonObject, "apiKey");
+            if (string2.isEmpty()) {
+                throw new IllegalArgumentException("Missing API key");
+            }
+
+            int i = GsonHelper.getAsInt(jsonObject, "ruleId", 1);
+            String string3 = GsonHelper.getAsString(jsonObject, "serverId", "");
+            int j = GsonHelper.getAsInt(jsonObject, "hashesToDrop", -1);
+            int k = GsonHelper.getAsInt(jsonObject, "maxConcurrentRequests", 7);
+            TextFilterClient.IgnoreStrategy ignoreStrategy = TextFilterClient.IgnoreStrategy.select(j);
+            return new TextFilterClient(uRI, new Base64().encodeToString(string2.getBytes(StandardCharsets.US_ASCII)), i, string3, ignoreStrategy, k);
+        } catch (Exception exception) {
+            LOGGER.warn("Failed to parse chat filter config {}", string, exception);
+            return null;
+        }
+    }
+
+    void processJoinOrLeave(GameProfile gameProfile, URL uRL, Executor executor) {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("server", this.serverId);
         jsonObject.addProperty("room", "Chat");
@@ -59,11 +101,11 @@ public class TextFilterClient implements AutoCloseable {
         });
     }
 
-    private CompletableFuture<Optional<String>> requestMessageProcessing(
+    CompletableFuture<TextFilter.FilteredText> requestMessageProcessing(
         GameProfile gameProfile, String string, TextFilterClient.IgnoreStrategy ignoreStrategy, Executor executor
     ) {
         if (string.isEmpty()) {
-            return CompletableFuture.completedFuture(Optional.of(""));
+            return CompletableFuture.completedFuture(TextFilter.FilteredText.EMPTY);
         }
 
         JsonObject jsonObject = new JsonObject();
@@ -78,19 +120,19 @@ public class TextFilterClient implements AutoCloseable {
                 JsonObject jsonObject2 = this.processRequestResponse(jsonObject, this.chatEndpoint);
                 boolean bl = GsonHelper.getAsBoolean(jsonObject2, "response", false);
                 if (bl) {
-                    return Optional.of(string);
+                    return TextFilter.FilteredText.passThrough(string);
                 }
 
                 String string2 = GsonHelper.getAsString(jsonObject2, "hashed", null);
                 if (string2 == null) {
-                    return Optional.empty();
+                    return TextFilter.FilteredText.fullyFiltered(string);
                 }
 
                 int i = GsonHelper.getAsJsonArray(jsonObject2, "hashes").size();
-                return ignoreStrategy.shouldIgnore(string2, i) ? Optional.empty() : Optional.of(string2);
+                return ignoreStrategy.shouldIgnore(string2, i) ? TextFilter.FilteredText.fullyFiltered(string) : new TextFilter.FilteredText(string, string2);
             } catch (Exception exception) {
                 LOGGER.warn("Failed to validate message '{}'", string, exception);
-                return Optional.empty();
+                return TextFilter.FilteredText.fullyFiltered(string);
             }
         }, executor);
     }
@@ -143,14 +185,21 @@ public class TextFilterClient implements AutoCloseable {
         httpURLConnection.setRequestProperty("Accept", "application/json");
         httpURLConnection.setRequestProperty("Authorization", "Basic " + this.authKey);
         httpURLConnection.setRequestProperty("User-Agent", "Minecraft server" + SharedConstants.getCurrentVersion().getName());
+        OutputStreamWriter outputStreamWriter = new OutputStreamWriter(httpURLConnection.getOutputStream(), StandardCharsets.UTF_8);
 
-        try (
-            OutputStreamWriter outputStreamWriter = new OutputStreamWriter(httpURLConnection.getOutputStream(), StandardCharsets.UTF_8);
-            JsonWriter jsonWriter = new JsonWriter(outputStreamWriter);
-        ) {
+        try (JsonWriter jsonWriter = new JsonWriter(outputStreamWriter)) {
             Streams.write(jsonObject, jsonWriter);
+        } catch (Throwable var11) {
+            try {
+                outputStreamWriter.close();
+            } catch (Throwable var8) {
+                var11.addSuppressed(var8);
+            }
+
+            throw var11;
         }
 
+        outputStreamWriter.close();
         int i = httpURLConnection.getResponseCode();
         if (i >= 200 && i < 300) {
             return httpURLConnection;
@@ -168,6 +217,21 @@ public class TextFilterClient implements AutoCloseable {
         TextFilterClient.IgnoreStrategy NEVER_IGNORE = (string, i) -> false;
         TextFilterClient.IgnoreStrategy IGNORE_FULLY_FILTERED = (string, i) -> string.length() == i;
 
+        static TextFilterClient.IgnoreStrategy ignoreOverThreshold(int i) {
+            return (string, j) -> j >= i;
+        }
+
+        static TextFilterClient.IgnoreStrategy select(int i) {
+            switch (i) {
+                case -1:
+                    return NEVER_IGNORE;
+                case 0:
+                    return IGNORE_FULLY_FILTERED;
+                default:
+                    return ignoreOverThreshold(i);
+            }
+        }
+
         boolean shouldIgnore(String string, int i);
     }
 
@@ -175,7 +239,7 @@ public class TextFilterClient implements AutoCloseable {
         private final GameProfile profile;
         private final Executor streamExecutor;
 
-        private PlayerContext(GameProfile gameProfile) {
+        PlayerContext(GameProfile gameProfile) {
             this.profile = gameProfile;
             ProcessorMailbox<Runnable> processorMailbox = ProcessorMailbox.create(TextFilterClient.this.workerPool, "chat stream for " + gameProfile.getName());
             this.streamExecutor = processorMailbox::tell;
@@ -192,27 +256,25 @@ public class TextFilterClient implements AutoCloseable {
         }
 
         @Override
-        public CompletableFuture<Optional<List<String>>> processMessageBundle(List<String> list) {
-            List<CompletableFuture<Optional<String>>> list2 = list.stream()
+        public CompletableFuture<List<TextFilter.FilteredText>> processMessageBundle(List<String> list) {
+            List<CompletableFuture<TextFilter.FilteredText>> list2 = list.stream()
                 .map(
                     string -> TextFilterClient.this.requestMessageProcessing(
                         this.profile, string, TextFilterClient.this.chatIgnoreStrategy, this.streamExecutor
                     )
                 )
                 .collect(ImmutableList.toImmutableList());
-            return Util.sequence(list2)
-                .thenApply(listx -> Optional.of(listx.stream().map(optional -> optional.orElse("")).collect(ImmutableList.toImmutableList())))
-                .exceptionally(throwable -> Optional.empty());
+            return Util.sequenceFailFast(list2).exceptionally(throwable -> ImmutableList.of());
         }
 
         @Override
-        public CompletableFuture<Optional<String>> processStreamMessage(String string) {
+        public CompletableFuture<TextFilter.FilteredText> processStreamMessage(String string) {
             return TextFilterClient.this.requestMessageProcessing(this.profile, string, TextFilterClient.this.chatIgnoreStrategy, this.streamExecutor);
         }
     }
 
     public static class RequestFailedException extends RuntimeException {
-        private RequestFailedException(String string) {
+        RequestFailedException(String string) {
             super(string);
         }
     }

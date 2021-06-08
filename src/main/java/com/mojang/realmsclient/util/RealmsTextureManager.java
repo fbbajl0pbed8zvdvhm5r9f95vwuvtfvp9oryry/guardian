@@ -14,7 +14,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.IntBuffer;
@@ -35,45 +34,40 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class RealmsTextureManager {
     private static final Map<String, RealmsTextureManager.RealmsTexture> TEXTURES = Maps.newHashMap();
-    private static final Map<String, Boolean> SKIN_FETCH_STATUS = Maps.newHashMap();
-    private static final Map<String, String> FETCHED_SKINS = Maps.newHashMap();
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Map<String, Boolean> SKIN_FETCH_STATUS = Maps.newHashMap();
+    static final Map<String, String> FETCHED_SKINS = Maps.newHashMap();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final ResourceLocation TEMPLATE_ICON_LOCATION = new ResourceLocation("textures/gui/presets/isles.png");
 
     public static void bindWorldTemplate(String string, @Nullable String string2) {
         if (string2 == null) {
-            Minecraft.getInstance().getTextureManager().bind(TEMPLATE_ICON_LOCATION);
+            RenderSystem.setShaderTexture(0, TEMPLATE_ICON_LOCATION);
         } else {
             int i = getTextureId(string, string2);
-            RenderSystem.bindTexture(i);
+            RenderSystem.setShaderTexture(0, i);
         }
     }
 
     public static void withBoundFace(String string, Runnable runnable) {
-        RenderSystem.pushTextureAttributes();
-
-        try {
-            bindFace(string);
-            runnable.run();
-        } finally {
-            RenderSystem.popAttributes();
-        }
+        bindFace(string);
+        runnable.run();
     }
 
     private static void bindDefaultFace(UUID uUID) {
-        Minecraft.getInstance().getTextureManager().bind(DefaultPlayerSkin.getDefaultSkin(uUID));
+        RenderSystem.setShaderTexture(0, DefaultPlayerSkin.getDefaultSkin(uUID));
     }
 
     private static void bindFace(final String string) {
         UUID uUID = UUIDTypeAdapter.fromString(string);
         if (TEXTURES.containsKey(string)) {
-            RenderSystem.bindTexture(TEXTURES.get(string).textureId);
+            int i = TEXTURES.get(string).textureId;
+            RenderSystem.setShaderTexture(0, i);
         } else if (SKIN_FETCH_STATUS.containsKey(string)) {
             if (!SKIN_FETCH_STATUS.get(string)) {
                 bindDefaultFace(uUID);
             } else if (FETCHED_SKINS.containsKey(string)) {
-                int i = getTextureId(string, FETCHED_SKINS.get(string));
-                RenderSystem.bindTexture(i);
+                int j = getTextureId(string, FETCHED_SKINS.get(string));
+                RenderSystem.setShaderTexture(0, j);
             } else {
                 bindDefaultFace(uUID);
             }
@@ -136,14 +130,13 @@ public class RealmsTextureManager {
     }
 
     private static int getTextureId(String string, String string2) {
-        int i;
-        if (TEXTURES.containsKey(string)) {
-            RealmsTextureManager.RealmsTexture realmsTexture = TEXTURES.get(string);
-            if (realmsTexture.image.equals(string2)) {
-                return realmsTexture.textureId;
-            }
+        RealmsTextureManager.RealmsTexture realmsTexture = TEXTURES.get(string);
+        if (realmsTexture != null && realmsTexture.image.equals(string2)) {
+            return realmsTexture.textureId;
+        }
 
-            RenderSystem.deleteTexture(realmsTexture.textureId);
+        int i;
+        if (realmsTexture != null) {
             i = realmsTexture.textureId;
         } else {
             i = GlStateManager._genTexture();
@@ -169,13 +162,13 @@ public class RealmsTextureManager {
             bufferedImage.getRGB(0, 0, k, l, is, 0, k);
             intBuffer = ByteBuffer.allocateDirect(4 * k * l).order(ByteOrder.nativeOrder()).asIntBuffer();
             intBuffer.put(is);
-            ((Buffer)intBuffer).flip();
+            intBuffer.flip();
         } catch (IOException iOException) {
             iOException.printStackTrace();
         }
 
         RenderSystem.activeTexture(33984);
-        RenderSystem.bindTexture(i);
+        RenderSystem.bindTextureForSetup(i);
         TextureUtil.initTexture(intBuffer, k, l);
         TEXTURES.put(string, new RealmsTextureManager.RealmsTexture(string2, i));
         return i;
@@ -183,8 +176,8 @@ public class RealmsTextureManager {
 
     @Environment(EnvType.CLIENT)
     public static class RealmsTexture {
-        private final String image;
-        private final int textureId;
+        final String image;
+        final int textureId;
 
         public RealmsTexture(String string, int i) {
             this.image = string;

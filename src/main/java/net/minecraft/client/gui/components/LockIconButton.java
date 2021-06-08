@@ -4,7 +4,8 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 
@@ -12,19 +13,18 @@ import net.minecraft.network.chat.TranslatableComponent;
 public class LockIconButton extends Button {
     private boolean locked;
 
-    public LockIconButton(int x, int y, Button.OnPress onPress) {
-        super(x, y, 20, 20, new TranslatableComponent("narrator.button.difficulty_lock"), onPress);
+    public LockIconButton(int i, int j, Button.OnPress onPress) {
+        super(i, j, 20, 20, new TranslatableComponent("narrator.button.difficulty_lock"), onPress);
     }
 
     @Override
     protected MutableComponent createNarrationMessage() {
-        return super.createNarrationMessage()
-            .append(". ")
-            .append(
-                this.isLocked()
-                    ? new TranslatableComponent("narrator.button.difficulty_lock.locked")
-                    : new TranslatableComponent("narrator.button.difficulty_lock.unlocked")
-            );
+        return CommonComponents.joinForNarration(
+            super.createNarrationMessage(),
+            this.isLocked()
+                ? new TranslatableComponent("narrator.button.difficulty_lock.locked")
+                : new TranslatableComponent("narrator.button.difficulty_lock.unlocked")
+        );
     }
 
     public boolean isLocked() {
@@ -37,8 +37,9 @@ public class LockIconButton extends Button {
 
     @Override
     public void renderButton(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        Minecraft.getInstance().getTextureManager().bind(Button.WIDGETS_LOCATION);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderTexture(0, Button.WIDGETS_LOCATION);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         LockIconButton.Icon icon;
         if (!this.active) {
             icon = this.locked ? LockIconButton.Icon.LOCKED_DISABLED : LockIconButton.Icon.UNLOCKED_DISABLED;
@@ -63,9 +64,9 @@ public class LockIconButton extends Button {
         private final int x;
         private final int y;
 
-        Icon(int x, int y) {
-            this.x = x;
-            this.y = y;
+        Icon(int i, int j) {
+            this.x = i;
+            this.y = j;
         }
 
         public int getX() {

@@ -20,8 +20,12 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class FaceBakery {
+    public static final int VERTEX_INT_SIZE = 8;
     private static final float RESCALE_22_5 = 1.0F / (float)Math.cos((float) (Math.PI / 8)) - 1.0F;
     private static final float RESCALE_45 = 1.0F / (float)Math.cos((float) (Math.PI / 4)) - 1.0F;
+    public static final int VERTEX_COUNT = 4;
+    private static final int COLOR_INDEX = 3;
+    public static final int UV_INDEX = 4;
 
     public BakedQuad bakeQuad(
         Vector3f posFrom,
@@ -163,22 +167,22 @@ public class FaceBakery {
             Vector3f vector3f2;
             switch (partRotation.axis) {
                 case X:
-                    vector3f = new Vector3f(1.0F, 0.0F, 0.0F);
+                    vector3f = Vector3f.XP;
                     vector3f2 = new Vector3f(0.0F, 1.0F, 1.0F);
                     break;
                 case Y:
-                    vector3f = new Vector3f(0.0F, 1.0F, 0.0F);
+                    vector3f = Vector3f.YP;
                     vector3f2 = new Vector3f(1.0F, 0.0F, 1.0F);
                     break;
                 case Z:
-                    vector3f = new Vector3f(0.0F, 0.0F, 1.0F);
+                    vector3f = Vector3f.ZP;
                     vector3f2 = new Vector3f(1.0F, 1.0F, 0.0F);
                     break;
                 default:
                     throw new IllegalArgumentException("There are only 3 axes");
             }
 
-            Quaternion quaternion = new Quaternion(vector3f, partRotation.angle, true);
+            Quaternion quaternion = vector3f.rotationDegrees(partRotation.angle);
             if (partRotation.rescale) {
                 if (Math.abs(partRotation.angle) == 22.5F) {
                     vector3f2.mul(RESCALE_22_5);

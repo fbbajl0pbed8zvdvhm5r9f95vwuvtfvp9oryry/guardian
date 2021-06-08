@@ -1,33 +1,33 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import java.util.Map;
+import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.tags.TagContainer;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagCollection;
 
 public class ClientboundUpdateTagsPacket implements Packet<ClientGamePacketListener> {
-    private TagContainer tags;
+    private final Map<ResourceKey<? extends Registry<?>>, TagCollection.NetworkPayload> tags;
 
-    public ClientboundUpdateTagsPacket() {
+    public ClientboundUpdateTagsPacket(Map<ResourceKey<? extends Registry<?>>, TagCollection.NetworkPayload> tags) {
+        this.tags = tags;
     }
 
-    public ClientboundUpdateTagsPacket(TagContainer tagContainer) {
-        this.tags = tagContainer;
-    }
-
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.tags = TagContainer.deserializeFromNetwork(friendlyByteBuf);
+    public ClientboundUpdateTagsPacket(FriendlyByteBuf buffer) {
+        this.tags = buffer.readMap(friendlyByteBuf -> ResourceKey.createRegistryKey(friendlyByteBuf.readResourceLocation()), TagCollection.NetworkPayload::read);
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
-        this.tags.serializeToNetwork(buffer);
+    public void write(FriendlyByteBuf buffer) {
+        buffer.writeMap(
+            this.tags,
+            (friendlyByteBuf, resourceKey) -> friendlyByteBuf.writeResourceLocation(resourceKey.location()),
+            (friendlyByteBuf, networkPayload) -> networkPayload.write(friendlyByteBuf)
+        );
     }
 
     /**
@@ -37,8 +37,7 @@ public class ClientboundUpdateTagsPacket implements Packet<ClientGamePacketListe
         handler.handleUpdateTags(this);
     }
 
-    @Environment(EnvType.CLIENT)
-    public TagContainer getTags() {
+    public Map<ResourceKey<? extends Registry<?>>, TagCollection.NetworkPayload> getTags() {
         return this.tags;
     }
 }

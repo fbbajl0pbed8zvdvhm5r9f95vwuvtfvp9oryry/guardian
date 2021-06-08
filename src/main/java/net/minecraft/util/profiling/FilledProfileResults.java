@@ -5,11 +5,10 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import it.unimi.dsi.fastutil.objects.Object2LongMaps;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Iterator;
@@ -29,6 +28,11 @@ public class FilledProfileResults implements ProfileResults {
     private static final ProfilerPathEntry EMPTY = new ProfilerPathEntry() {
         @Override
         public long getDuration() {
+            return 0L;
+        }
+
+        @Override
+        public long getMaxDuration() {
             return 0L;
         }
 
@@ -78,7 +82,7 @@ public class FilledProfileResults implements ProfileResults {
         long n = profilerPathEntry2.getCount();
         List<ResultField> list = Lists.newArrayList();
         if (!sectionPath.isEmpty()) {
-            sectionPath = sectionPath + '\u001e';
+            sectionPath = sectionPath + "\u001e";
         }
 
         long o = 0L;
@@ -161,16 +165,16 @@ public class FilledProfileResults implements ProfileResults {
     }
 
     @Override
-    public boolean saveResults(File file) {
-        file.getParentFile().mkdirs();
+    public boolean saveResults(Path path) {
         Writer writer = null;
 
         try {
-            writer = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8);
+            Files.createDirectories(path.getParent());
+            writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8);
             writer.write(this.getProfilerResults(this.getNanoDuration(), this.getTickDuration()));
             return true;
         } catch (Throwable throwable) {
-            LOGGER.error("Could not save profiler results to {}", file, throwable);
+            LOGGER.error("Could not save profiler results to {}", path, throwable);
             return false;
         } finally {
             IOUtils.closeQuietly(writer);
@@ -201,6 +205,13 @@ public class FilledProfileResults implements ProfileResults {
             stringBuilder.append("--- END COUNTER DUMP ---\n\n");
         }
 
+        return stringBuilder.toString();
+    }
+
+    @Override
+    public String getProfilerResults() {
+        StringBuilder stringBuilder = new StringBuilder();
+        this.appendProfilerResults(0, "root", stringBuilder);
         return stringBuilder.toString();
     }
 
@@ -244,7 +255,7 @@ public class FilledProfileResults implements ProfileResults {
                     .append("%\n");
                 if (!"unspecified".equals(resultField.name)) {
                     try {
-                        this.appendProfilerResults(i + 1, string + '\u001e' + resultField.name, stringBuilder);
+                        this.appendProfilerResults(i + 1, string + "\u001e" + resultField.name, stringBuilder);
                     } catch (Exception exception) {
                         stringBuilder.append("[[ EXCEPTION ").append(exception).append(" ]]");
                     }
@@ -311,12 +322,9 @@ public class FilledProfileResults implements ProfileResults {
     }
 
     static class CounterCollector {
-        private long selfValue;
-        private long totalValue;
-        private final Map<String, FilledProfileResults.CounterCollector> children = Maps.newHashMap();
-
-        private CounterCollector() {
-        }
+        long selfValue;
+        long totalValue;
+        final Map<String, FilledProfileResults.CounterCollector> children = Maps.newHashMap();
 
         public void addValue(Iterator<String> iterator, long l) {
             this.totalValue += l;

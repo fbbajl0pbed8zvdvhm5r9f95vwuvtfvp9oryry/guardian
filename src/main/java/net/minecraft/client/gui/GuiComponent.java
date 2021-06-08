@@ -7,10 +7,12 @@ import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Matrix4f;
 import java.util.function.BiConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -68,7 +70,8 @@ public abstract class GuiComponent {
         RenderSystem.enableBlend();
         RenderSystem.disableTexture();
         RenderSystem.defaultBlendFunc();
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         bufferBuilder.vertex(matrix, minX, maxY, 0.0F).color(g, h, k, f).endVertex();
         bufferBuilder.vertex(matrix, maxX, maxY, 0.0F).color(g, h, k, f).endVertex();
         bufferBuilder.vertex(matrix, maxX, minY, 0.0F).color(g, h, k, f).endVertex();
@@ -80,19 +83,20 @@ public abstract class GuiComponent {
     }
 
     protected void fillGradient(PoseStack poseStack, int x1, int y1, int x2, int y2, int colorFrom, int colorTo) {
+        fillGradient(poseStack, x1, y1, x2, y2, colorFrom, colorTo, this.blitOffset);
+    }
+
+    protected static void fillGradient(PoseStack poseStack, int x1, int y1, int x2, int y2, int colorFrom, int colorTo, int blitOffset) {
         RenderSystem.disableTexture();
         RenderSystem.enableBlend();
-        RenderSystem.disableAlphaTest();
         RenderSystem.defaultBlendFunc();
-        RenderSystem.shadeModel(7425);
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
-        fillGradient(poseStack.last().pose(), bufferBuilder, x1, y1, x2, y2, this.blitOffset, colorFrom, colorTo);
+        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        fillGradient(poseStack.last().pose(), bufferBuilder, x1, y1, x2, y2, blitOffset, colorFrom, colorTo);
         tesselator.end();
-        RenderSystem.shadeModel(7424);
         RenderSystem.disableBlend();
-        RenderSystem.enableAlphaTest();
         RenderSystem.enableTexture();
     }
 
@@ -120,7 +124,15 @@ public abstract class GuiComponent {
         font.drawShadow(poseStack, formattedCharSequence, x - font.width(formattedCharSequence) / 2, y, color);
     }
 
+    public static void drawCenteredString(PoseStack poseStack, Font font, FormattedCharSequence text, int x, int y, int color) {
+        font.drawShadow(poseStack, text, x - font.width(text) / 2, y, color);
+    }
+
     public static void drawString(PoseStack poseStack, Font font, String text, int x, int y, int color) {
+        font.drawShadow(poseStack, text, x, y, color);
+    }
+
+    public static void drawString(PoseStack poseStack, Font font, FormattedCharSequence text, int x, int y, int color) {
         font.drawShadow(poseStack, text, x, y, color);
     }
 
@@ -196,14 +208,14 @@ public abstract class GuiComponent {
     }
 
     private static void innerBlit(Matrix4f matrix, int x1, int x2, int y1, int y2, int blitOffset, float minU, float maxU, float minV, float maxV) {
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         BufferBuilder bufferBuilder = Tesselator.getInstance().getBuilder();
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
+        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
         bufferBuilder.vertex(matrix, x1, y2, blitOffset).uv(minU, maxV).endVertex();
         bufferBuilder.vertex(matrix, x2, y2, blitOffset).uv(maxU, maxV).endVertex();
         bufferBuilder.vertex(matrix, x2, y1, blitOffset).uv(maxU, minV).endVertex();
         bufferBuilder.vertex(matrix, x1, y1, blitOffset).uv(minU, minV).endVertex();
         bufferBuilder.end();
-        RenderSystem.enableAlphaTest();
         BufferUploader.end(bufferBuilder);
     }
 

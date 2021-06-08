@@ -30,12 +30,11 @@ public class PacketDecoder extends ByteToMessageDecoder {
         if (byteBuf.readableBytes() != 0) {
             FriendlyByteBuf friendlyByteBuf = new FriendlyByteBuf(byteBuf);
             int i = friendlyByteBuf.readVarInt();
-            Packet<?> packet = channelHandlerContext.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get().createPacket(this.flow, i);
+            Packet<?> packet = channelHandlerContext.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get().createPacket(this.flow, i, friendlyByteBuf);
             if (packet == null) {
                 throw new IOException("Bad packet id " + i);
             }
 
-            packet.read(friendlyByteBuf);
             if (friendlyByteBuf.readableBytes() > 0) {
                 throw new IOException(
                     "Packet "

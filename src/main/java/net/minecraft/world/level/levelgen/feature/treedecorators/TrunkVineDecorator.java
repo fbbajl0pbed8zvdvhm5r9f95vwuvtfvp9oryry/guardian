@@ -3,12 +3,12 @@ package net.minecraft.world.level.levelgen.feature.treedecorators;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.Random;
-import java.util.Set;
+import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.block.VineBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class TrunkVineDecorator extends TreeDecorator {
     public static final Codec<TrunkVineDecorator> CODEC = Codec.unit(() -> TrunkVineDecorator.INSTANCE);
@@ -20,33 +20,33 @@ public class TrunkVineDecorator extends TreeDecorator {
     }
 
     @Override
-    public void place(WorldGenLevel worldGenLevel, Random random, List<BlockPos> list, List<BlockPos> list2, Set<BlockPos> set, BoundingBox boundingBox) {
+    public void place(LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, Random random, List<BlockPos> list, List<BlockPos> list2) {
         list.forEach(blockPos -> {
             if (random.nextInt(3) > 0) {
                 BlockPos blockPos2 = blockPos.west();
-                if (Feature.isAir(worldGenLevel, blockPos2)) {
-                    this.placeVine(worldGenLevel, blockPos2, VineBlock.EAST, set, boundingBox);
+                if (Feature.isAir(level, blockPos2)) {
+                    placeVine(biConsumer, blockPos2, VineBlock.EAST);
                 }
             }
 
             if (random.nextInt(3) > 0) {
                 BlockPos blockPos3 = blockPos.east();
-                if (Feature.isAir(worldGenLevel, blockPos3)) {
-                    this.placeVine(worldGenLevel, blockPos3, VineBlock.WEST, set, boundingBox);
+                if (Feature.isAir(level, blockPos3)) {
+                    placeVine(biConsumer, blockPos3, VineBlock.WEST);
                 }
             }
 
             if (random.nextInt(3) > 0) {
                 BlockPos blockPos4 = blockPos.north();
-                if (Feature.isAir(worldGenLevel, blockPos4)) {
-                    this.placeVine(worldGenLevel, blockPos4, VineBlock.SOUTH, set, boundingBox);
+                if (Feature.isAir(level, blockPos4)) {
+                    placeVine(biConsumer, blockPos4, VineBlock.SOUTH);
                 }
             }
 
             if (random.nextInt(3) > 0) {
                 BlockPos blockPos5 = blockPos.south();
-                if (Feature.isAir(worldGenLevel, blockPos5)) {
-                    this.placeVine(worldGenLevel, blockPos5, VineBlock.NORTH, set, boundingBox);
+                if (Feature.isAir(level, blockPos5)) {
+                    placeVine(biConsumer, blockPos5, VineBlock.NORTH);
                 }
             }
         });

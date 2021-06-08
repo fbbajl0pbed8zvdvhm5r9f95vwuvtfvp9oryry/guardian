@@ -5,6 +5,10 @@ import net.minecraft.util.LinearCongruentialGenerator;
 public enum FuzzyOffsetBiomeZoomer implements BiomeZoomer {
     INSTANCE;
 
+    private static final int ZOOM_BITS = 2;
+    private static final int ZOOM = 4;
+    private static final int ZOOM_MASK = 3;
+
     @Override
     public Biome getBiome(long seed, int x, int y, int z, BiomeManager.NoiseBiomeSource biomeReader) {
         int i = x - 2;
@@ -16,34 +20,29 @@ public enum FuzzyOffsetBiomeZoomer implements BiomeZoomer {
         double d = (i & 3) / 4.0;
         double e = (j & 3) / 4.0;
         double f = (k & 3) / 4.0;
-        double[] ds = new double[8];
+        int o = 0;
+        double g = Double.POSITIVE_INFINITY;
 
-        for (int o = 0; o < 8; o++) {
-            boolean bl = (o & 4) == 0;
-            boolean bl2 = (o & 2) == 0;
-            boolean bl3 = (o & 1) == 0;
-            int p = bl ? l : l + 1;
-            int q = bl2 ? m : m + 1;
-            int r = bl3 ? n : n + 1;
-            double g = bl ? d : d - 1.0;
-            double h = bl2 ? e : e - 1.0;
-            double s = bl3 ? f : f - 1.0;
-            ds[o] = getFiddledDistance(seed, p, q, r, g, h, s);
-        }
-
-        int t = 0;
-        double u = ds[0];
-
-        for (int v = 1; v < 8; v++) {
-            if (u > ds[v]) {
-                t = v;
-                u = ds[v];
+        for (int p = 0; p < 8; p++) {
+            boolean bl = (p & 4) == 0;
+            boolean bl2 = (p & 2) == 0;
+            boolean bl3 = (p & 1) == 0;
+            int q = bl ? l : l + 1;
+            int r = bl2 ? m : m + 1;
+            int s = bl3 ? n : n + 1;
+            double h = bl ? d : d - 1.0;
+            double t = bl2 ? e : e - 1.0;
+            double u = bl3 ? f : f - 1.0;
+            double v = getFiddledDistance(seed, q, r, s, h, t, u);
+            if (g > v) {
+                o = p;
+                g = v;
             }
         }
 
-        int w = (t & 4) == 0 ? l : l + 1;
-        int ab = (t & 2) == 0 ? m : m + 1;
-        int bb = (t & 1) == 0 ? n : n + 1;
+        int w = (o & 4) == 0 ? l : l + 1;
+        int ab = (o & 2) == 0 ? m : m + 1;
+        int bb = (o & 1) == 0 ? n : n + 1;
         return biomeReader.getNoiseBiome(w, ab, bb);
     }
 
@@ -64,7 +63,7 @@ public enum FuzzyOffsetBiomeZoomer implements BiomeZoomer {
     }
 
     private static double getFiddle(long seed) {
-        double d = (int)Math.floorMod(seed >> 24, 1024L) / 1024.0;
+        double d = Math.floorMod(seed >> 24, 1024) / 1024.0;
         return (d - 0.5) * 0.9;
     }
 

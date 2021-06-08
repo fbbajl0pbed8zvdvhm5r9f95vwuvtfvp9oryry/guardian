@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
+import net.minecraft.world.level.gameevent.GameEvent;
 
 public class MinecartItem extends Item {
     private static final DispenseItemBehavior DISPENSE_ITEM_BEHAVIOR = new DefaultDispenseItemBehavior() {
@@ -75,7 +76,7 @@ public class MinecartItem extends Item {
             source.getLevel().levelEvent(1000, source.getPos(), 0);
         }
     };
-    private final AbstractMinecart.Type type;
+    final AbstractMinecart.Type type;
 
     public MinecartItem(AbstractMinecart.Type type, Item.Properties properties) {
         super(properties);
@@ -113,6 +114,7 @@ public class MinecartItem extends Item {
             }
 
             level.addFreshEntity(abstractMinecart);
+            level.gameEvent(context.getPlayer(), GameEvent.ENTITY_PLACE, blockPos);
         }
 
         itemStack.shrink(1);

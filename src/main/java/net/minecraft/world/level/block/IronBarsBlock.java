@@ -1,7 +1,5 @@
 package net.minecraft.world.level.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -67,7 +65,6 @@ public class IronBarsBlock extends CrossCollisionBlock {
         return Shapes.empty();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean skipRendering(BlockState state, BlockState adjacentBlockState, Direction side) {
         if (adjacentBlockState.is(this)) {
@@ -84,8 +81,7 @@ public class IronBarsBlock extends CrossCollisionBlock {
     }
 
     public final boolean attachsTo(BlockState state, boolean solidSide) {
-        Block block = state.getBlock();
-        return !isExceptionForConnection(block) && solidSide || block instanceof IronBarsBlock || block.is(BlockTags.WALLS);
+        return !isExceptionForConnection(state) && solidSide || state.getBlock() instanceof IronBarsBlock || state.is(BlockTags.WALLS);
     }
 
     @Override

@@ -2,6 +2,7 @@ package net.minecraft.network.chat;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.selector.EntitySelector;
@@ -21,16 +22,18 @@ public class SelectorComponent extends BaseComponent implements ContextAwareComp
     private final String pattern;
     @Nullable
     private final EntitySelector selector;
+    protected final Optional<Component> separator;
 
-    public SelectorComponent(String string) {
-        this.pattern = string;
+    public SelectorComponent(String pattern, Optional<Component> separator) {
+        this.pattern = pattern;
+        this.separator = separator;
         EntitySelector entitySelector = null;
 
         try {
-            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(new StringReader(string));
+            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(new StringReader(pattern));
             entitySelector = entitySelectorParser.parse();
         } catch (CommandSyntaxException commandSyntaxException) {
-            LOGGER.warn("Invalid selector component: {}", string, commandSyntaxException.getMessage());
+            LOGGER.warn("Invalid selector component: {}: {}", pattern, commandSyntaxException.getMessage());
         }
 
         this.selector = entitySelector;
@@ -43,11 +46,23 @@ public class SelectorComponent extends BaseComponent implements ContextAwareComp
         return this.pattern;
     }
 
+    @Nullable
+    public EntitySelector getSelector() {
+        return this.selector;
+    }
+
+    public Optional<Component> getSeparator() {
+        return this.separator;
+    }
+
     @Override
     public MutableComponent resolve(@Nullable CommandSourceStack commandSourceStack, @Nullable Entity entity, int recursionDepth) throws CommandSyntaxException {
-        return commandSourceStack != null && this.selector != null
-            ? EntitySelector.joinNames(this.selector.findEntities(commandSourceStack))
-            : new TextComponent("");
+        if (commandSourceStack != null && this.selector != null) {
+            Optional<? extends Component> optional = ComponentUtils.updateForEntity(commandSourceStack, this.separator, entity, recursionDepth);
+            return ComponentUtils.formatList(this.selector.findEntities(commandSourceStack), optional, Entity::getDisplayName);
+        } else {
+            return new TextComponent("");
+        }
     }
 
     /**
@@ -58,30 +73,22 @@ public class SelectorComponent extends BaseComponent implements ContextAwareComp
         return this.pattern;
     }
 
-    /**
-     * Creates a copy of this component, losing any style or siblings.
-     */
     public SelectorComponent plainCopy() {
-        return new SelectorComponent(this.pattern);
+        return new SelectorComponent(this.pattern, this.separator);
     }
 
     @Override
     public boolean equals(Object object) {
         if (this == object) {
             return true;
+        } else {
+            return !(object instanceof SelectorComponent selectorComponent) ? false : this.pattern.equals(selectorComponent.pattern) && super.equals(object);
         }
-
-        if (!(object instanceof SelectorComponent)) {
-            return false;
-        }
-
-        SelectorComponent selectorComponent = (SelectorComponent)object;
-        return this.pattern.equals(selectorComponent.pattern) && super.equals(object);
     }
 
     @Override
     public String toString() {
-        return "SelectorComponent{pattern='" + this.pattern + '\'' + ", siblings=" + this.siblings + ", style=" + this.getStyle() + '}';
+        return "SelectorComponent{pattern='" + this.pattern + "', siblings=" + this.siblings + ", style=" + this.getStyle() + "}";
     }
 }
 

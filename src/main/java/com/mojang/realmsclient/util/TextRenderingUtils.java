@@ -10,6 +10,9 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class TextRenderingUtils {
+    private TextRenderingUtils() {
+    }
+
     @VisibleForTesting
     protected static List<String> lineBreak(String string) {
         return Arrays.asList(string.split("\\n"));
@@ -74,13 +77,17 @@ public class TextRenderingUtils {
     public static class Line {
         public final List<TextRenderingUtils.LineSegment> segments;
 
+        Line(TextRenderingUtils.LineSegment... lineSegments) {
+            this(Arrays.asList(lineSegments));
+        }
+
         Line(List<TextRenderingUtils.LineSegment> list) {
             this.segments = list;
         }
 
         @Override
         public String toString() {
-            return "Line{segments=" + this.segments + '}';
+            return "Line{segments=" + this.segments + "}";
         }
 
         @Override
@@ -140,7 +147,7 @@ public class TextRenderingUtils {
 
         @Override
         public String toString() {
-            return "Segment{fullText='" + this.fullText + '\'' + ", linkTitle='" + this.linkTitle + '\'' + ", linkUrl='" + this.linkUrl + '\'' + '}';
+            return "Segment{fullText='" + this.fullText + "', linkTitle='" + this.linkTitle + "', linkUrl='" + this.linkUrl + "'}";
         }
 
         public String renderedText() {

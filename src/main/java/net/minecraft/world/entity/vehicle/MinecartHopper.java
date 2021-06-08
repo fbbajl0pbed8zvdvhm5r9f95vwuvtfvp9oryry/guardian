@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class MinecartHopper extends AbstractMinecartContainer implements Hopper {
+    public static final int MOVE_ITEM_SPEED = 4;
     private boolean enabled = true;
     private int cooldownTime = -1;
     private final BlockPos lastPosition = BlockPos.ZERO;
@@ -26,8 +27,8 @@ public class MinecartHopper extends AbstractMinecartContainer implements Hopper 
         super(entityType, level);
     }
 
-    public MinecartHopper(Level level, double x, double y, double z) {
-        super(EntityType.HOPPER_MINECART, x, y, z, level);
+    public MinecartHopper(Level level, double d, double e, double f) {
+        super(EntityType.HOPPER_MINECART, d, e, f, level);
     }
 
     @Override
@@ -74,13 +75,8 @@ public class MinecartHopper extends AbstractMinecartContainer implements Hopper 
     /**
      * Set whether this hopper minecart is being blocked by an activator rail.
      */
-    public void setEnabled(boolean enabled) {
-        this.enabled = enabled;
-    }
-
-    @Override
-    public Level getLevel() {
-        return this.level;
+    public void setEnabled(boolean blocked) {
+        this.enabled = blocked;
     }
 
     /**
@@ -132,7 +128,7 @@ public class MinecartHopper extends AbstractMinecartContainer implements Hopper 
     }
 
     public boolean suckInItems() {
-        if (HopperBlockEntity.suckInItems(this)) {
+        if (HopperBlockEntity.suckInItems(this.level, this)) {
             return true;
         }
 
@@ -173,8 +169,8 @@ public class MinecartHopper extends AbstractMinecartContainer implements Hopper 
     /**
      * Sets the transfer ticker, used to determine the delay between transfers.
      */
-    public void setCooldown(int cooldownTime) {
-        this.cooldownTime = cooldownTime;
+    public void setCooldown(int transferTicker) {
+        this.cooldownTime = transferTicker;
     }
 
     /**

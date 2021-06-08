@@ -2,15 +2,16 @@ package net.minecraft.client.gui.components;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
@@ -21,19 +22,17 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public abstract class AbstractWidget extends GuiComponent implements Widget, GuiEventListener {
+public abstract class AbstractWidget extends GuiComponent implements Widget, GuiEventListener, NarratableEntry {
     public static final ResourceLocation WIDGETS_LOCATION = new ResourceLocation("textures/gui/widgets.png");
     protected int width;
     protected int height;
     public int x;
     public int y;
     private Component message;
-    private boolean wasHovered;
     protected boolean isHovered;
     public boolean active = true;
     public boolean visible = true;
     protected float alpha = 1.0F;
-    protected long nextNarration = Long.MAX_VALUE;
     private boolean focused;
 
     public AbstractWidget(int x, int y, int width, int height, Component message) {
@@ -63,46 +62,24 @@ public abstract class AbstractWidget extends GuiComponent implements Widget, Gui
     public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
         if (this.visible) {
             this.isHovered = mouseX >= this.x && mouseY >= this.y && mouseX < this.x + this.width && mouseY < this.y + this.height;
-            if (this.wasHovered != this.isHovered()) {
-                if (this.isHovered()) {
-                    if (this.focused) {
-                        this.queueNarration(200);
-                    } else {
-                        this.queueNarration(750);
-                    }
-                } else {
-                    this.nextNarration = Long.MAX_VALUE;
-                }
-            }
-
-            if (this.visible) {
-                this.renderButton(matrixStack, mouseX, mouseY, partialTicks);
-            }
-
-            this.narrate();
-            this.wasHovered = this.isHovered();
-        }
-    }
-
-    protected void narrate() {
-        if (this.active && this.isHovered() && Util.getMillis() > this.nextNarration) {
-            String string = this.createNarrationMessage().getString();
-            if (!string.isEmpty()) {
-                NarratorChatListener.INSTANCE.sayNow(string);
-                this.nextNarration = Long.MAX_VALUE;
-            }
+            this.renderButton(matrixStack, mouseX, mouseY, partialTicks);
         }
     }
 
     protected MutableComponent createNarrationMessage() {
-        return new TranslatableComponent("gui.narrate.button", this.getMessage());
+        return wrapDefaultNarrationMessage(this.getMessage());
+    }
+
+    public static MutableComponent wrapDefaultNarrationMessage(Component component) {
+        return new TranslatableComponent("gui.narrate.button", component);
     }
 
     public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTicks) {
         Minecraft minecraft = Minecraft.getInstance();
         Font font = minecraft.font;
-        minecraft.getTextureManager().bind(WIDGETS_LOCATION);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, this.alpha);
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderTexture(0, WIDGETS_LOCATION);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, this.alpha);
         int i = this.getYImage(this.isHovered());
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
@@ -114,7 +91,7 @@ public abstract class AbstractWidget extends GuiComponent implements Widget, Gui
         drawCenteredString(poseStack, font, this.getMessage(), this.x + this.width / 2, this.y + (this.height - 8) / 2, j | Mth.ceil(this.alpha * 255.0F) << 24);
     }
 
-    protected void renderBg(PoseStack poseStack, Minecraft minecraft, int mouseX, int mouseY) {
+    protected void renderBg(PoseStack matrixStack, Minecraft minecraft, int mouseX, int mouseY) {
     }
 
     public void onClick(double mouseX, double mouseY) {
@@ -215,15 +192,7 @@ public abstract class AbstractWidget extends GuiComponent implements Widget, Gui
     }
 
     public void setMessage(Component message) {
-        if (!Objects.equals(message.getString(), this.message.getString())) {
-            this.queueNarration(250);
-        }
-
         this.message = message;
-    }
-
-    public void queueNarration(int i) {
-        this.nextNarration = Util.getMillis() + i;
     }
 
     public Component getMessage() {
@@ -234,8 +203,33 @@ public abstract class AbstractWidget extends GuiComponent implements Widget, Gui
         return this.focused;
     }
 
+    @Override
+    public boolean isActive() {
+        return this.visible && this.active;
+    }
+
     protected void setFocused(boolean focused) {
         this.focused = focused;
+    }
+
+    @Override
+    public NarratableEntry.NarrationPriority narrationPriority() {
+        if (this.focused) {
+            return NarratableEntry.NarrationPriority.FOCUSED;
+        } else {
+            return this.isHovered ? NarratableEntry.NarrationPriority.HOVERED : NarratableEntry.NarrationPriority.NONE;
+        }
+    }
+
+    protected void defaultButtonNarrationText(NarrationElementOutput narrationElementOutput) {
+        narrationElementOutput.add(NarratedElementType.TITLE, this.createNarrationMessage());
+        if (this.active) {
+            if (this.isFocused()) {
+                narrationElementOutput.add(NarratedElementType.USAGE, new TranslatableComponent("narration.button.usage.focused"));
+            } else {
+                narrationElementOutput.add(NarratedElementType.USAGE, new TranslatableComponent("narration.button.usage.hovered"));
+            }
+        }
     }
 }
 

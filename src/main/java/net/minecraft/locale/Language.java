@@ -17,8 +17,6 @@ import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
 import java.util.regex.Pattern;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
@@ -34,41 +32,41 @@ public abstract class Language {
      * Pattern that matches numeric variable placeholders in a resource string, such as "%d", "%3$d", "%.2f"
      */
     private static final Pattern UNSUPPORTED_FORMAT_PATTERN = Pattern.compile("%(\\d+\\$)?[\\d.]*[df]");
+    public static final String DEFAULT = "en_us";
     private static volatile Language instance = loadDefault();
 
     private static Language loadDefault() {
         Builder<String, String> builder = ImmutableMap.builder();
         BiConsumer<String, String> biConsumer = builder::put;
+        String string = "/assets/minecraft/lang/en_us.json";
 
         try (InputStream inputStream = Language.class.getResourceAsStream("/assets/minecraft/lang/en_us.json")) {
             loadFromJson(inputStream, biConsumer);
         } catch (IOException | JsonParseException exception) {
-            LOGGER.error("Couldn't read strings from /assets/minecraft/lang/en_us.json", exception);
+            LOGGER.error("Couldn't read strings from {}", "/assets/minecraft/lang/en_us.json", exception);
         }
 
         final Map<String, String> map = builder.build();
         return new Language() {
             @Override
-            public String getOrDefault(String id) {
-                return map.getOrDefault(id, id);
+            public String getOrDefault(String string) {
+                return map.getOrDefault(string, string);
             }
 
             @Override
-            public boolean has(String id) {
-                return map.containsKey(id);
+            public boolean has(String string) {
+                return map.containsKey(string);
             }
 
-            @Environment(EnvType.CLIENT)
             @Override
             public boolean isDefaultRightToLeft() {
                 return false;
             }
 
-            @Environment(EnvType.CLIENT)
             @Override
-            public FormattedCharSequence getVisualOrder(FormattedText text) {
-                return formattedCharSink -> text.visit(
-                        (style, string) -> StringDecomposer.iterateFormatted(string, style, formattedCharSink)
+            public FormattedCharSequence getVisualOrder(FormattedText formattedText) {
+                return formattedCharSink -> formattedText.visit(
+                        (style, stringx) -> StringDecomposer.iterateFormatted(stringx, style, formattedCharSink)
                             ? Optional.empty()
                             : FormattedText.STOP_ITERATION,
                         Style.EMPTY
@@ -94,24 +92,20 @@ public abstract class Language {
         return instance;
     }
 
-    @Environment(EnvType.CLIENT)
     public static void inject(Language language) {
         instance = language;
     }
 
-    public abstract String getOrDefault(String id);
+    public abstract String getOrDefault(String string);
 
-    public abstract boolean has(String id);
+    public abstract boolean has(String string);
 
-    @Environment(EnvType.CLIENT)
     public abstract boolean isDefaultRightToLeft();
 
-    @Environment(EnvType.CLIENT)
-    public abstract FormattedCharSequence getVisualOrder(FormattedText text);
+    public abstract FormattedCharSequence getVisualOrder(FormattedText formattedText);
 
-    @Environment(EnvType.CLIENT)
     public List<FormattedCharSequence> getVisualOrder(List<FormattedText> list) {
-        return list.stream().map(getInstance()::getVisualOrder).collect(ImmutableList.toImmutableList());
+        return list.stream().map(this::getVisualOrder).collect(ImmutableList.toImmutableList());
     }
 }
 

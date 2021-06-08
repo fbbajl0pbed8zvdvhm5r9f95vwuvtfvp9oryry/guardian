@@ -7,6 +7,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Matrix4f;
@@ -30,6 +31,7 @@ import org.apache.commons.io.IOUtils;
 
 @Environment(EnvType.CLIENT)
 public class PostChain implements AutoCloseable {
+    private static final String MAIN_RENDER_TARGET = "minecraft:main";
     private final RenderTarget screenTarget;
     private final ResourceManager resourceManager;
     private final String name;
@@ -177,7 +179,8 @@ public class PostChain implements AutoCloseable {
                             IOUtils.closeQuietly(resource);
                         }
 
-                        textureManager.bind(resourceLocation);
+                        RenderSystem.setShaderTexture(0, resourceLocation);
+                        textureManager.bindForSetup(resourceLocation);
                         AbstractTexture abstractTexture = textureManager.getTexture(resourceLocation);
                         int j = GsonHelper.getAsInt(jsonObject2, "width");
                         int k = GsonHelper.getAsInt(jsonObject2, "height");
@@ -270,7 +273,7 @@ public class PostChain implements AutoCloseable {
     }
 
     public void addTempTarget(String name, int width, int height) {
-        RenderTarget renderTarget = new RenderTarget(width, height, true, Minecraft.ON_OSX);
+        RenderTarget renderTarget = new TextureTarget(width, height, true, Minecraft.ON_OSX);
         renderTarget.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
         this.customRenderTargets.put(name, renderTarget);
         if (width == this.screenWidth && height == this.screenHeight) {
@@ -298,7 +301,7 @@ public class PostChain implements AutoCloseable {
     }
 
     private void updateOrthoMatrix() {
-        this.shaderOrthoMatrix = Matrix4f.orthographic(this.screenTarget.width, this.screenTarget.height, 0.1F, 1000.0F);
+        this.shaderOrthoMatrix = Matrix4f.orthographic(0.0F, this.screenTarget.width, this.screenTarget.height, 0.0F, 0.1F, 1000.0F);
     }
 
     public void resize(int width, int height) {

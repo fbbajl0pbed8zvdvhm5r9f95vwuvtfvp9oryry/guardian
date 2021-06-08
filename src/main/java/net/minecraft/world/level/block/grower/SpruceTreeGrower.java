@@ -21,8 +21,8 @@ public class SpruceTreeGrower extends AbstractMegaTreeGrower {
      */
     @Nullable
     @Override
-    protected ConfiguredFeature<TreeConfiguration, ?> getConfiguredMegaFeature(Random random) {
-        return random.nextBoolean() ? Features.MEGA_SPRUCE : Features.MEGA_PINE;
+    protected ConfiguredFeature<TreeConfiguration, ?> getConfiguredMegaFeature(Random rand) {
+        return rand.nextBoolean() ? Features.MEGA_SPRUCE : Features.MEGA_PINE;
     }
 }
 

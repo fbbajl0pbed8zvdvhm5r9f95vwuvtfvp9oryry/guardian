@@ -4,8 +4,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.MobType;
 
 public class TridentImpalerEnchantment extends Enchantment {
-    public TridentImpalerEnchantment(Enchantment.Rarity rarity, EquipmentSlot... applicableSlots) {
-        super(rarity, EnchantmentCategory.TRIDENT, applicableSlots);
+    public TridentImpalerEnchantment(Enchantment.Rarity rarity, EquipmentSlot... slots) {
+        super(rarity, EnchantmentCategory.TRIDENT, slots);
     }
 
     /**
@@ -31,8 +31,6 @@ public class TridentImpalerEnchantment extends Enchantment {
 
     /**
      * Calculates the additional damage that will be dealt by an item with this enchantment. This alternative to calcModifierDamage is sensitive to the targets EnumCreatureAttribute.
-     * 
-     * @param level The level of the enchantment being used.
      */
     @Override
     public float getDamageBonus(int level, MobType creatureType) {

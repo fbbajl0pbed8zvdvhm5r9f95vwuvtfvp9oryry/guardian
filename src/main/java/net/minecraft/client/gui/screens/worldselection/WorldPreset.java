@@ -166,7 +166,7 @@ public abstract class WorldPreset {
     );
     private final Component description;
 
-    private WorldPreset(String string) {
+    WorldPreset(String string) {
         this.description = new TranslatableComponent("generator." + string);
     }
 
@@ -230,6 +230,10 @@ public abstract class WorldPreset {
     }
 
     protected abstract ChunkGenerator generator(Registry<Biome> registry, Registry<NoiseGeneratorSettings> registry2, long l);
+
+    public static boolean isVisibleByDefault(WorldPreset worldPreset) {
+        return worldPreset != DEBUG;
+    }
 
     @Environment(EnvType.CLIENT)
     public interface PresetEditor {

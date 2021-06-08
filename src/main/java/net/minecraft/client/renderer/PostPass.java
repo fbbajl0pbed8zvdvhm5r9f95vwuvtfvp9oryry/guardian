@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Matrix4f;
 import java.io.IOException;
 import java.util.List;
@@ -27,15 +28,19 @@ public class PostPass implements AutoCloseable {
     private final List<Integer> auxHeights = Lists.newArrayList();
     private Matrix4f shaderOrthoMatrix;
 
-    public PostPass(ResourceManager resourceManager, String name, RenderTarget inTarget, RenderTarget outTarget) throws IOException {
-        this.effect = new EffectInstance(resourceManager, name);
-        this.inTarget = inTarget;
-        this.outTarget = outTarget;
+    public PostPass(ResourceManager resourceManager, String string, RenderTarget renderTarget, RenderTarget renderTarget2) throws IOException {
+        this.effect = new EffectInstance(resourceManager, string);
+        this.inTarget = renderTarget;
+        this.outTarget = renderTarget2;
     }
 
     @Override
     public void close() {
         this.effect.close();
+    }
+
+    public final String getName() {
+        return this.effect.getName();
     }
 
     public void addAuxAsset(String auxName, IntSupplier auxFramebuffer, int width, int height) {
@@ -58,27 +63,27 @@ public class PostPass implements AutoCloseable {
 
         for (int i = 0; i < this.auxAssets.size(); i++) {
             this.effect.setSampler(this.auxNames.get(i), this.auxAssets.get(i));
-            this.effect.safeGetUniform("AuxSize" + i).set(this.auxWidths.get(i).intValue(), this.auxHeights.get(i).intValue());
+            this.effect.safeGetUniform("AuxSize" + i).set((float)this.auxWidths.get(i).intValue(), (float)this.auxHeights.get(i).intValue());
         }
 
         this.effect.safeGetUniform("ProjMat").set(this.shaderOrthoMatrix);
-        this.effect.safeGetUniform("InSize").set(this.inTarget.width, this.inTarget.height);
+        this.effect.safeGetUniform("InSize").set((float)this.inTarget.width, (float)this.inTarget.height);
         this.effect.safeGetUniform("OutSize").set(f, g);
         this.effect.safeGetUniform("Time").set(partialTicks);
         Minecraft minecraft = Minecraft.getInstance();
-        this.effect.safeGetUniform("ScreenSize").set(minecraft.getWindow().getWidth(), minecraft.getWindow().getHeight());
+        this.effect.safeGetUniform("ScreenSize").set((float)minecraft.getWindow().getWidth(), (float)minecraft.getWindow().getHeight());
         this.effect.apply();
         this.outTarget.clear(Minecraft.ON_OSX);
         this.outTarget.bindWrite(false);
         RenderSystem.depthFunc(519);
         BufferBuilder bufferBuilder = Tesselator.getInstance().getBuilder();
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
-        bufferBuilder.vertex(0.0, 0.0, 500.0).color(255, 255, 255, 255).endVertex();
-        bufferBuilder.vertex(f, 0.0, 500.0).color(255, 255, 255, 255).endVertex();
-        bufferBuilder.vertex(f, g, 500.0).color(255, 255, 255, 255).endVertex();
-        bufferBuilder.vertex(0.0, g, 500.0).color(255, 255, 255, 255).endVertex();
+        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
+        bufferBuilder.vertex(0.0, 0.0, 500.0).endVertex();
+        bufferBuilder.vertex(f, 0.0, 500.0).endVertex();
+        bufferBuilder.vertex(f, g, 500.0).endVertex();
+        bufferBuilder.vertex(0.0, g, 500.0).endVertex();
         bufferBuilder.end();
-        BufferUploader.end(bufferBuilder);
+        BufferUploader._endInternal(bufferBuilder);
         RenderSystem.depthFunc(515);
         this.effect.clear();
         this.outTarget.unbindWrite();

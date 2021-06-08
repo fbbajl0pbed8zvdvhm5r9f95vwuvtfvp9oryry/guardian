@@ -9,8 +9,8 @@ public enum BambooLeaves implements StringRepresentable {
 
     private final String name;
 
-    BambooLeaves(String name) {
-        this.name = name;
+    BambooLeaves(String string) {
+        this.name = string;
     }
 
     @Override

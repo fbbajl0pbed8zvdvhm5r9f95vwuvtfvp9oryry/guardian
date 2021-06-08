@@ -1,9 +1,6 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
@@ -12,22 +9,22 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public class ClientboundPlayerLookAtPacket implements Packet<ClientGamePacketListener> {
-    private double x;
-    private double y;
-    private double z;
-    private int entity;
-    private EntityAnchorArgument.Anchor fromAnchor;
-    private EntityAnchorArgument.Anchor toAnchor;
-    private boolean atEntity;
-
-    public ClientboundPlayerLookAtPacket() {
-    }
+    private final double x;
+    private final double y;
+    private final double z;
+    private final int entity;
+    private final EntityAnchorArgument.Anchor fromAnchor;
+    private final EntityAnchorArgument.Anchor toAnchor;
+    private final boolean atEntity;
 
     public ClientboundPlayerLookAtPacket(EntityAnchorArgument.Anchor fromAnchor, double x, double y, double z) {
         this.fromAnchor = fromAnchor;
         this.x = x;
         this.y = y;
         this.z = z;
+        this.entity = 0;
+        this.atEntity = false;
+        this.toAnchor = null;
     }
 
     public ClientboundPlayerLookAtPacket(EntityAnchorArgument.Anchor fromAnchor, Entity entity, EntityAnchorArgument.Anchor toAnchor) {
@@ -41,16 +38,18 @@ public class ClientboundPlayerLookAtPacket implements Packet<ClientGamePacketLis
         this.atEntity = true;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.fromAnchor = friendlyByteBuf.readEnum(EntityAnchorArgument.Anchor.class);
-        this.x = friendlyByteBuf.readDouble();
-        this.y = friendlyByteBuf.readDouble();
-        this.z = friendlyByteBuf.readDouble();
-        if (friendlyByteBuf.readBoolean()) {
-            this.atEntity = true;
-            this.entity = friendlyByteBuf.readVarInt();
-            this.toAnchor = friendlyByteBuf.readEnum(EntityAnchorArgument.Anchor.class);
+    public ClientboundPlayerLookAtPacket(FriendlyByteBuf buffer) {
+        this.fromAnchor = buffer.readEnum(EntityAnchorArgument.Anchor.class);
+        this.x = buffer.readDouble();
+        this.y = buffer.readDouble();
+        this.z = buffer.readDouble();
+        this.atEntity = buffer.readBoolean();
+        if (this.atEntity) {
+            this.entity = buffer.readVarInt();
+            this.toAnchor = buffer.readEnum(EntityAnchorArgument.Anchor.class);
+        } else {
+            this.entity = 0;
+            this.toAnchor = null;
         }
     }
 
@@ -58,7 +57,7 @@ public class ClientboundPlayerLookAtPacket implements Packet<ClientGamePacketLis
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeEnum(this.fromAnchor);
         buffer.writeDouble(this.x);
         buffer.writeDouble(this.y);
@@ -77,13 +76,11 @@ public class ClientboundPlayerLookAtPacket implements Packet<ClientGamePacketLis
         handler.handleLookAt(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public EntityAnchorArgument.Anchor getFromAnchor() {
         return this.fromAnchor;
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public Vec3 getPosition(Level level) {
         if (this.atEntity) {
             Entity entity = level.getEntity(this.entity);

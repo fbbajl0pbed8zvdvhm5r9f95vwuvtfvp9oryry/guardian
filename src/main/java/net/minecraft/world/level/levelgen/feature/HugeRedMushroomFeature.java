@@ -5,6 +5,7 @@ import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.HugeMushroomBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.HugeMushroomFeatureConfiguration;
 
 public class HugeRedMushroomFeature extends AbstractHugeMushroomFeature {
@@ -14,34 +15,37 @@ public class HugeRedMushroomFeature extends AbstractHugeMushroomFeature {
 
     @Override
     protected void makeCap(
-        LevelAccessor level, Random random, BlockPos pos, int treeHeight, BlockPos.MutableBlockPos mutablePos, HugeMushroomFeatureConfiguration config
+        LevelAccessor level, Random random, BlockPos pos, int i, BlockPos.MutableBlockPos mutablePos, HugeMushroomFeatureConfiguration config
     ) {
-        for (int i = treeHeight - 3; i <= treeHeight; i++) {
-            int j = i < treeHeight ? config.foliageRadius : config.foliageRadius - 1;
-            int k = config.foliageRadius - 2;
+        for (int j = i - 3; j <= i; j++) {
+            int k = j < i ? config.foliageRadius : config.foliageRadius - 1;
+            int l = config.foliageRadius - 2;
 
-            for (int l = -j; l <= j; l++) {
-                for (int m = -j; m <= j; m++) {
-                    boolean bl = l == -j;
-                    boolean bl2 = l == j;
-                    boolean bl3 = m == -j;
-                    boolean bl4 = m == j;
+            for (int m = -k; m <= k; m++) {
+                for (int n = -k; n <= k; n++) {
+                    boolean bl = m == -k;
+                    boolean bl2 = m == k;
+                    boolean bl3 = n == -k;
+                    boolean bl4 = n == k;
                     boolean bl5 = bl || bl2;
                     boolean bl6 = bl3 || bl4;
-                    if (i >= treeHeight || bl5 != bl6) {
-                        mutablePos.setWithOffset(pos, l, i, m);
+                    if (j >= i || bl5 != bl6) {
+                        mutablePos.setWithOffset(pos, m, j, n);
                         if (!level.getBlockState(mutablePos).isSolidRender(level, mutablePos)) {
-                            this.setBlock(
-                                level,
-                                mutablePos,
-                                config.capProvider
-                                    .getState(random, pos)
-                                    .setValue(HugeMushroomBlock.UP, i >= treeHeight - 1)
-                                    .setValue(HugeMushroomBlock.WEST, l < -k)
-                                    .setValue(HugeMushroomBlock.EAST, l > k)
-                                    .setValue(HugeMushroomBlock.NORTH, m < -k)
-                                    .setValue(HugeMushroomBlock.SOUTH, m > k)
-                            );
+                            BlockState blockState = config.capProvider.getState(random, pos);
+                            if (blockState.hasProperty(HugeMushroomBlock.WEST)
+                                && blockState.hasProperty(HugeMushroomBlock.EAST)
+                                && blockState.hasProperty(HugeMushroomBlock.NORTH)
+                                && blockState.hasProperty(HugeMushroomBlock.SOUTH)
+                                && blockState.hasProperty(HugeMushroomBlock.UP)) {
+                                blockState = blockState.setValue(HugeMushroomBlock.UP, j >= i - 1)
+                                    .setValue(HugeMushroomBlock.WEST, m < -l)
+                                    .setValue(HugeMushroomBlock.EAST, m > l)
+                                    .setValue(HugeMushroomBlock.NORTH, n < -l)
+                                    .setValue(HugeMushroomBlock.SOUTH, n > l);
+                            }
+
+                            this.setBlock(level, mutablePos, blockState);
                         }
                     }
                 }
@@ -50,15 +54,15 @@ public class HugeRedMushroomFeature extends AbstractHugeMushroomFeature {
     }
 
     @Override
-    protected int getTreeRadiusForHeight(int i, int j, int foliageRadius, int y) {
-        int k = 0;
-        if (y < j && y >= j - 3) {
-            k = foliageRadius;
-        } else if (y == j) {
-            k = foliageRadius;
+    protected int getTreeRadiusForHeight(int i, int j, int foliageRadius, int k) {
+        int l = 0;
+        if (k < j && k >= j - 3) {
+            l = foliageRadius;
+        } else if (k == j) {
+            l = foliageRadius;
         }
 
-        return k;
+        return l;
     }
 }
 

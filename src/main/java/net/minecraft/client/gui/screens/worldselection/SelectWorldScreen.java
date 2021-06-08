@@ -10,9 +10,12 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.FormattedCharSequence;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class SelectWorldScreen extends Screen {
+    private static final Logger LOGGER = LogManager.getLogger();
     protected final Screen lastScreen;
     private List<FormattedCharSequence> toolTip;
     private Button deleteButton;
@@ -43,9 +46,9 @@ public class SelectWorldScreen extends Screen {
         this.searchBox = new EditBox(this.font, this.width / 2 - 100, 22, 200, 20, this.searchBox, new TranslatableComponent("selectWorld.search"));
         this.searchBox.setResponder(string -> this.list.refreshList(() -> string, false));
         this.list = new WorldSelectionList(this, this.minecraft, this.width, this.height, 48, this.height - 64, 36, () -> this.searchBox.getValue(), this.list);
-        this.children.add(this.searchBox);
-        this.children.add(this.list);
-        this.selectButton = this.addButton(
+        this.addWidget(this.searchBox);
+        this.addWidget(this.list);
+        this.selectButton = this.addRenderableWidget(
             new Button(
                 this.width / 2 - 154,
                 this.height - 52,
@@ -55,7 +58,7 @@ public class SelectWorldScreen extends Screen {
                 button -> this.list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::joinWorld)
             )
         );
-        this.addButton(
+        this.addRenderableWidget(
             new Button(
                 this.width / 2 + 4,
                 this.height - 52,
@@ -65,7 +68,7 @@ public class SelectWorldScreen extends Screen {
                 button -> this.minecraft.setScreen(CreateWorldScreen.create(this))
             )
         );
-        this.renameButton = this.addButton(
+        this.renameButton = this.addRenderableWidget(
             new Button(
                 this.width / 2 - 154,
                 this.height - 28,
@@ -75,7 +78,7 @@ public class SelectWorldScreen extends Screen {
                 button -> this.list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::editWorld)
             )
         );
-        this.deleteButton = this.addButton(
+        this.deleteButton = this.addRenderableWidget(
             new Button(
                 this.width / 2 - 76,
                 this.height - 28,
@@ -85,7 +88,7 @@ public class SelectWorldScreen extends Screen {
                 button -> this.list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::deleteWorld)
             )
         );
-        this.copyButton = this.addButton(
+        this.copyButton = this.addRenderableWidget(
             new Button(
                 this.width / 2 + 4,
                 this.height - 28,
@@ -95,7 +98,7 @@ public class SelectWorldScreen extends Screen {
                 button -> this.list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::recreateWorld)
             )
         );
-        this.addButton(
+        this.addRenderableWidget(
             new Button(this.width / 2 + 82, this.height - 28, 72, 20, CommonComponents.GUI_CANCEL, button -> this.minecraft.setScreen(this.lastScreen))
         );
         this.updateButtonStatus(false);

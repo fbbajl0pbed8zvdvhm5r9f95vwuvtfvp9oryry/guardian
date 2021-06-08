@@ -1,25 +1,21 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.level.block.entity.CommandBlockEntity;
 
 public class ServerboundSetCommandBlockPacket implements Packet<ServerGamePacketListener> {
-    private BlockPos pos;
-    private String command;
-    private boolean trackOutput;
-    private boolean conditional;
-    private boolean automatic;
-    private CommandBlockEntity.Mode mode;
+    private static final int FLAG_TRACK_OUTPUT = 1;
+    private static final int FLAG_CONDITIONAL = 2;
+    private static final int FLAG_AUTOMATIC = 4;
+    private final BlockPos pos;
+    private final String command;
+    private final boolean trackOutput;
+    private final boolean conditional;
+    private final boolean automatic;
+    private final CommandBlockEntity.Mode mode;
 
-    public ServerboundSetCommandBlockPacket() {
-    }
-
-    @Environment(EnvType.CLIENT)
     public ServerboundSetCommandBlockPacket(
         BlockPos pos, String command, CommandBlockEntity.Mode mode, boolean trackOutput, boolean conditional, boolean automatic
     ) {
@@ -31,12 +27,11 @@ public class ServerboundSetCommandBlockPacket implements Packet<ServerGamePacket
         this.mode = mode;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.pos = friendlyByteBuf.readBlockPos();
-        this.command = friendlyByteBuf.readUtf(32767);
-        this.mode = friendlyByteBuf.readEnum(CommandBlockEntity.Mode.class);
-        int i = friendlyByteBuf.readByte();
+    public ServerboundSetCommandBlockPacket(FriendlyByteBuf buffer) {
+        this.pos = buffer.readBlockPos();
+        this.command = buffer.readUtf();
+        this.mode = buffer.readEnum(CommandBlockEntity.Mode.class);
+        int i = buffer.readByte();
         this.trackOutput = (i & 1) != 0;
         this.conditional = (i & 2) != 0;
         this.automatic = (i & 4) != 0;
@@ -46,7 +41,7 @@ public class ServerboundSetCommandBlockPacket implements Packet<ServerGamePacket
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeBlockPos(this.pos);
         buffer.writeUtf(this.command);
         buffer.writeEnum(this.mode);

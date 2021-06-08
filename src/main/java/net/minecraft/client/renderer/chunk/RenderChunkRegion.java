@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.Level;
@@ -32,10 +33,10 @@ public class RenderChunkRegion implements BlockAndTintGetter {
      */
     @Nullable
     public static RenderChunkRegion createIfNotEmpty(Level level, BlockPos from, BlockPos to, int padding) {
-        int i = from.getX() - padding >> 4;
-        int j = from.getZ() - padding >> 4;
-        int k = to.getX() + padding >> 4;
-        int l = to.getZ() + padding >> 4;
+        int i = SectionPos.blockToSectionCoord(from.getX() - padding);
+        int j = SectionPos.blockToSectionCoord(from.getZ() - padding);
+        int k = SectionPos.blockToSectionCoord(to.getX() + padding);
+        int l = SectionPos.blockToSectionCoord(to.getZ() + padding);
         LevelChunk[][] levelChunks = new LevelChunk[k - i + 1][l - j + 1];
 
         for (int m = i; m <= k; m++) {
@@ -55,8 +56,8 @@ public class RenderChunkRegion implements BlockAndTintGetter {
     }
 
     public static boolean isAllEmpty(BlockPos blockPos, BlockPos blockPos2, int i, int j, LevelChunk[][] levelChunks) {
-        for (int k = blockPos.getX() >> 4; k <= blockPos2.getX() >> 4; k++) {
-            for (int l = blockPos.getZ() >> 4; l <= blockPos2.getZ() >> 4; l++) {
+        for (int k = SectionPos.blockToSectionCoord(blockPos.getX()); k <= SectionPos.blockToSectionCoord(blockPos2.getX()); k++) {
+            for (int l = SectionPos.blockToSectionCoord(blockPos.getZ()); l <= SectionPos.blockToSectionCoord(blockPos2.getZ()); l++) {
                 LevelChunk levelChunk = levelChunks[k - i][l - j];
                 if (!levelChunk.isYSpaceEmpty(blockPos.getY(), blockPos2.getY())) {
                     return false;
@@ -80,8 +81,8 @@ public class RenderChunkRegion implements BlockAndTintGetter {
         this.fluidStates = new FluidState[this.xLength * this.yLength * this.zLength];
 
         for (BlockPos blockPos3 : BlockPos.betweenClosed(blockPos, blockPos2)) {
-            int k = (blockPos3.getX() >> 4) - i;
-            int l = (blockPos3.getZ() >> 4) - j;
+            int k = SectionPos.blockToSectionCoord(blockPos3.getX()) - i;
+            int l = SectionPos.blockToSectionCoord(blockPos3.getZ()) - j;
             LevelChunk levelChunk = levelChunks[k][l];
             int m = this.index(blockPos3);
             this.blockStates[m] = levelChunk.getBlockState(blockPos3);
@@ -128,14 +129,24 @@ public class RenderChunkRegion implements BlockAndTintGetter {
 
     @Nullable
     public BlockEntity getBlockEntity(BlockPos pos, LevelChunk.EntityCreationType creationType) {
-        int i = (pos.getX() >> 4) - this.centerX;
-        int j = (pos.getZ() >> 4) - this.centerZ;
+        int i = SectionPos.blockToSectionCoord(pos.getX()) - this.centerX;
+        int j = SectionPos.blockToSectionCoord(pos.getZ()) - this.centerZ;
         return this.chunks[i][j].getBlockEntity(pos, creationType);
     }
 
     @Override
     public int getBlockTint(BlockPos blockPos, ColorResolver colorResolver) {
         return this.level.getBlockTint(blockPos, colorResolver);
+    }
+
+    @Override
+    public int getMinBuildHeight() {
+        return this.level.getMinBuildHeight();
+    }
+
+    @Override
+    public int getHeight() {
+        return this.level.getHeight();
     }
 }
 

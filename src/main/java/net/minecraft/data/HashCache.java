@@ -31,9 +31,7 @@ public class HashCache {
         Path path2 = path.resolve(".cache");
         Files.createDirectories(path2);
         this.cachePath = path2.resolve(cacheFileName);
-        this.walkOutputFiles().forEach(pathx -> {
-            String var10000 = this.oldCache.put(pathx, "");
-        });
+        this.walkOutputFiles().forEach(pathx -> this.oldCache.put(pathx, ""));
         if (Files.isReadable(this.cachePath)) {
             IOUtils.readLines(Files.newInputStream(this.cachePath), Charsets.UTF_8).forEach(string -> {
                 int i = string.indexOf(32);
@@ -57,7 +55,7 @@ public class HashCache {
         }
 
         IOUtils.writeLines(
-            this.newCache.entrySet().stream().map(entry -> entry.getValue() + ' ' + this.path.relativize(entry.getKey())).collect(Collectors.toList()),
+            this.newCache.entrySet().stream().map(entry -> entry.getValue() + " " + this.path.relativize(entry.getKey())).collect(Collectors.toList()),
             System.lineSeparator(),
             writer
         );

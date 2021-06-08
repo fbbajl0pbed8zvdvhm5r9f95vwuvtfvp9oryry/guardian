@@ -2,28 +2,28 @@ package net.minecraft.world.entity.npc;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.Registry;
 
 public class VillagerData {
+    public static final int MIN_VILLAGER_LEVEL = 1;
+    public static final int MAX_VILLAGER_LEVEL = 5;
     private static final int[] NEXT_LEVEL_XP_THRESHOLDS = new int[]{0, 10, 70, 150, 250};
     public static final Codec<VillagerData> CODEC = RecordCodecBuilder.create(
-        codecInstance -> codecInstance.group(
+        instance -> instance.group(
                 Registry.VILLAGER_TYPE.fieldOf("type").orElseGet(() -> VillagerType.PLAINS).forGetter(villagerData -> villagerData.type),
                 Registry.VILLAGER_PROFESSION.fieldOf("profession").orElseGet(() -> VillagerProfession.NONE).forGetter(villagerData -> villagerData.profession),
                 Codec.INT.fieldOf("level").orElse(1).forGetter(villagerData -> villagerData.level)
             )
-            .apply(codecInstance, VillagerData::new)
+            .apply(instance, VillagerData::new)
     );
     private final VillagerType type;
     private final VillagerProfession profession;
     private final int level;
 
-    public VillagerData(VillagerType type, VillagerProfession profession, int level) {
-        this.type = type;
-        this.profession = profession;
-        this.level = Math.max(1, level);
+    public VillagerData(VillagerType villagerType, VillagerProfession villagerProfession, int i) {
+        this.type = villagerType;
+        this.profession = villagerProfession;
+        this.level = Math.max(1, i);
     }
 
     public VillagerType getType() {
@@ -50,7 +50,6 @@ public class VillagerData {
         return new VillagerData(this.type, this.profession, level);
     }
 
-    @Environment(EnvType.CLIENT)
     public static int getMinXpPerLevel(int level) {
         return canLevelUp(level) ? NEXT_LEVEL_XP_THRESHOLDS[level - 1] : 0;
     }

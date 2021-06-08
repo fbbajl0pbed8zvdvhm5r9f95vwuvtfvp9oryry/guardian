@@ -11,27 +11,24 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 
 public class ConfiguredSurfaceBuilder<SC extends SurfaceBuilderConfiguration> {
     public static final Codec<ConfiguredSurfaceBuilder<?>> DIRECT_CODEC = Registry.SURFACE_BUILDER
-        .dispatch(config -> config.surfaceBuilder, SurfaceBuilder::configuredCodec);
+        .dispatch(configuredSurfaceBuilder -> configuredSurfaceBuilder.surfaceBuilder, SurfaceBuilder::configuredCodec);
     public static final Codec<Supplier<ConfiguredSurfaceBuilder<?>>> CODEC = RegistryFileCodec.create(
         Registry.CONFIGURED_SURFACE_BUILDER_REGISTRY, DIRECT_CODEC
     );
     public final SurfaceBuilder<SC> surfaceBuilder;
     public final SC config;
 
-    public ConfiguredSurfaceBuilder(SurfaceBuilder<SC> surfaceBuilder, SC config) {
+    public ConfiguredSurfaceBuilder(SurfaceBuilder<SC> surfaceBuilder, SC surfaceBuilderConfiguration) {
         this.surfaceBuilder = surfaceBuilder;
-        this.config = config;
+        this.config = surfaceBuilderConfiguration;
     }
 
     public void apply(
-        Random random, ChunkAccess chunkAccess, Biome biome, int i, int j, int k, double d, BlockState blockState, BlockState blockState2, int l, long m
+        Random random, ChunkAccess chunkAccess, Biome biome, int i, int j, int k, double d, BlockState blockState, BlockState blockState2, int l, int m, long n
     ) {
-        this.surfaceBuilder.apply(random, chunkAccess, biome, i, j, k, d, blockState, blockState2, l, m, this.config);
+        this.surfaceBuilder.apply(random, chunkAccess, biome, i, j, k, d, blockState, blockState2, l, m, n, this.config);
     }
 
-    /**
-     * @see net.minecraft.world.level.levelgen.surfacebuilders.SurfaceBuilder#initNoise(long)
-     */
     public void initNoise(long seed) {
         this.surfaceBuilder.initNoise(seed);
     }

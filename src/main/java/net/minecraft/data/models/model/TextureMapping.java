@@ -9,6 +9,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 
 public class TextureMapping {
     private final Map<TextureSlot, ResourceLocation> slots = Maps.newHashMap();
@@ -19,8 +20,19 @@ public class TextureMapping {
         return this;
     }
 
+    public TextureMapping putForced(TextureSlot textureSlot, ResourceLocation textureLocation) {
+        this.slots.put(textureSlot, textureLocation);
+        this.forcedSlots.add(textureSlot);
+        return this;
+    }
+
     public Stream<TextureSlot> getForced() {
         return this.forcedSlots.stream();
+    }
+
+    public TextureMapping copySlot(TextureSlot sourceSlot, TextureSlot targetSlot) {
+        this.slots.put(targetSlot, this.slots.get(sourceSlot));
+        return this;
     }
 
     public TextureMapping copyForced(TextureSlot sourceSlot, TextureSlot targetSlot) {
@@ -94,6 +106,10 @@ public class TextureMapping {
         return singleSlot(TextureSlot.WOOL, getBlockTexture(woolBlock));
     }
 
+    public static TextureMapping wool(ResourceLocation woolTextureLocation) {
+        return singleSlot(TextureSlot.WOOL, woolTextureLocation);
+    }
+
     public static TextureMapping stem(Block stemBlock) {
         return singleSlot(TextureSlot.STEM, getBlockTexture(stemBlock));
     }
@@ -160,6 +176,10 @@ public class TextureMapping {
             .put(TextureSlot.WALL, resourceLocation)
             .put(TextureSlot.SIDE, resourceLocation)
             .put(TextureSlot.END, getBlockTexture(columnBlock, "_top"));
+    }
+
+    public static TextureMapping door(ResourceLocation topTextureLocation, ResourceLocation bottomTextureLocation) {
+        return new TextureMapping().put(TextureSlot.TOP, topTextureLocation).put(TextureSlot.BOTTOM, bottomTextureLocation);
     }
 
     public static TextureMapping door(Block doorBlock) {
@@ -257,6 +277,25 @@ public class TextureMapping {
         return new TextureMapping()
             .put(TextureSlot.LIT_LOG, getBlockTexture(campfireBlock, "_log_lit"))
             .put(TextureSlot.FIRE, getBlockTexture(campfireBlock, "_fire"));
+    }
+
+    public static TextureMapping candleCake(Block candleCakeBlock, boolean lit) {
+        return new TextureMapping()
+            .put(TextureSlot.PARTICLE, getBlockTexture(Blocks.CAKE, "_side"))
+            .put(TextureSlot.BOTTOM, getBlockTexture(Blocks.CAKE, "_bottom"))
+            .put(TextureSlot.TOP, getBlockTexture(Blocks.CAKE, "_top"))
+            .put(TextureSlot.SIDE, getBlockTexture(Blocks.CAKE, "_side"))
+            .put(TextureSlot.CANDLE, getBlockTexture(candleCakeBlock, lit ? "_lit" : ""));
+    }
+
+    public static TextureMapping cauldron(ResourceLocation cauldronContentTextureLocation) {
+        return new TextureMapping()
+            .put(TextureSlot.PARTICLE, getBlockTexture(Blocks.CAULDRON, "_side"))
+            .put(TextureSlot.SIDE, getBlockTexture(Blocks.CAULDRON, "_side"))
+            .put(TextureSlot.TOP, getBlockTexture(Blocks.CAULDRON, "_top"))
+            .put(TextureSlot.BOTTOM, getBlockTexture(Blocks.CAULDRON, "_bottom"))
+            .put(TextureSlot.INSIDE, getBlockTexture(Blocks.CAULDRON, "_inner"))
+            .put(TextureSlot.CONTENT, cauldronContentTextureLocation);
     }
 
     public static TextureMapping layer0(Item layerZeroItem) {

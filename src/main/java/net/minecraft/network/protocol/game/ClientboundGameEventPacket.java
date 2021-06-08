@@ -2,9 +2,6 @@ package net.minecraft.network.protocol.game;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
@@ -21,28 +18,29 @@ public class ClientboundGameEventPacket implements Packet<ClientGamePacketListen
     public static final ClientboundGameEventPacket.Type PUFFER_FISH_STING = new ClientboundGameEventPacket.Type(9);
     public static final ClientboundGameEventPacket.Type GUARDIAN_ELDER_EFFECT = new ClientboundGameEventPacket.Type(10);
     public static final ClientboundGameEventPacket.Type IMMEDIATE_RESPAWN = new ClientboundGameEventPacket.Type(11);
-    private ClientboundGameEventPacket.Type event;
-    private float param;
-
-    public ClientboundGameEventPacket() {
-    }
+    public static final int DEMO_PARAM_INTRO = 0;
+    public static final int DEMO_PARAM_HINT_1 = 101;
+    public static final int DEMO_PARAM_HINT_2 = 102;
+    public static final int DEMO_PARAM_HINT_3 = 103;
+    public static final int DEMO_PARAM_HINT_4 = 104;
+    private final ClientboundGameEventPacket.Type event;
+    private final float param;
 
     public ClientboundGameEventPacket(ClientboundGameEventPacket.Type event, float param) {
         this.event = event;
         this.param = param;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.event = ClientboundGameEventPacket.Type.TYPES.get(friendlyByteBuf.readUnsignedByte());
-        this.param = friendlyByteBuf.readFloat();
+    public ClientboundGameEventPacket(FriendlyByteBuf buffer) {
+        this.event = ClientboundGameEventPacket.Type.TYPES.get(buffer.readUnsignedByte());
+        this.param = buffer.readFloat();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeByte(this.event.id);
         buffer.writeFloat(this.param);
     }
@@ -54,19 +52,17 @@ public class ClientboundGameEventPacket implements Packet<ClientGamePacketListen
         handler.handleGameEvent(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public ClientboundGameEventPacket.Type getEvent() {
         return this.event;
     }
 
-    @Environment(EnvType.CLIENT)
     public float getParam() {
         return this.param;
     }
 
     public static class Type {
-        private static final Int2ObjectMap<ClientboundGameEventPacket.Type> TYPES = new Int2ObjectOpenHashMap<>();
-        private final int id;
+        static final Int2ObjectMap<ClientboundGameEventPacket.Type> TYPES = new Int2ObjectOpenHashMap<>();
+        final int id;
 
         public Type(int id) {
             this.id = id;

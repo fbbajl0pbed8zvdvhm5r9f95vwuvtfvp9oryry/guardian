@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.AbstractList;
 import java.util.Collection;
 import java.util.List;
@@ -19,10 +20,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entry<E>> extends AbstractContainerEventHandler implements Widget {
+public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entry<E>> extends AbstractContainerEventHandler implements Widget, NarratableEntry {
     protected final Minecraft minecraft;
     protected final int itemHeight;
     private final List<E> children = new AbstractSelectionList.TrackedList();
@@ -38,19 +44,22 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     private boolean renderHeader;
     protected int headerHeight;
     private boolean scrolling;
+    @Nullable
     private E selected;
     private boolean renderBackground = true;
     private boolean renderTopAndBottom = true;
+    @Nullable
+    private E hovered;
 
-    public AbstractSelectionList(Minecraft minecraft, int width, int height, int y0, int y1, int itemHeight) {
+    public AbstractSelectionList(Minecraft minecraft, int i, int j, int k, int l, int m) {
         this.minecraft = minecraft;
-        this.width = width;
-        this.height = height;
-        this.y0 = y0;
-        this.y1 = y1;
-        this.itemHeight = itemHeight;
+        this.width = i;
+        this.height = j;
+        this.y0 = k;
+        this.y1 = l;
+        this.itemHeight = m;
         this.x0 = 0;
-        this.x1 = width;
+        this.x1 = i;
     }
 
     public void setRenderSelection(boolean value) {
@@ -78,12 +87,12 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         this.selected = entry;
     }
 
-    public void setRenderBackground(boolean renderBackground) {
-        this.renderBackground = renderBackground;
+    public void setRenderBackground(boolean bl) {
+        this.renderBackground = bl;
     }
 
-    public void setRenderTopAndBottom(boolean renderTopAndButton) {
-        this.renderTopAndBottom = renderTopAndButton;
+    public void setRenderTopAndBottom(boolean bl) {
+        this.renderTopAndBottom = bl;
     }
 
     @Nullable
@@ -135,11 +144,11 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
             : null;
     }
 
-    public void updateSize(int width, int height, int y0, int y1) {
+    public void updateSize(int width, int height, int i, int j) {
         this.width = width;
         this.height = height;
-        this.y0 = y0;
-        this.y1 = y1;
+        this.y0 = i;
+        this.y1 = j;
         this.x0 = 0;
         this.x1 = width;
     }
@@ -156,13 +165,13 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     protected void clickedHeader(int i, int j) {
     }
 
-    protected void renderHeader(PoseStack poseStack, int x, int y, Tesselator tessellator) {
+    protected void renderHeader(PoseStack matrixStack, int x, int y, Tesselator tessellator) {
     }
 
-    protected void renderBackground(PoseStack poseStack) {
+    protected void renderBackground(PoseStack matrixStack) {
     }
 
-    protected void renderDecorations(PoseStack poseStack, int mouseX, int mouseY) {
+    protected void renderDecorations(PoseStack matrixStack, int mouseX, int mouseY) {
     }
 
     @Override
@@ -172,11 +181,13 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         int j = i + 6;
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        this.hovered = this.isMouseOver(mouseX, mouseY) ? this.getEntryAtPosition(mouseX, mouseY) : null;
         if (this.renderBackground) {
-            this.minecraft.getTextureManager().bind(GuiComponent.BACKGROUND_LOCATION);
-            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShaderTexture(0, GuiComponent.BACKGROUND_LOCATION);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             float f = 32.0F;
-            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+            bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             bufferBuilder.vertex(this.x0, this.y1, 0.0).uv(this.x0 / 32.0F, (this.y1 + (int)this.getScrollAmount()) / 32.0F).color(32, 32, 32, 255).endVertex();
             bufferBuilder.vertex(this.x1, this.y1, 0.0).uv(this.x1 / 32.0F, (this.y1 + (int)this.getScrollAmount()) / 32.0F).color(32, 32, 32, 255).endVertex();
             bufferBuilder.vertex(this.x1, this.y0, 0.0).uv(this.x1 / 32.0F, (this.y0 + (int)this.getScrollAmount()) / 32.0F).color(32, 32, 32, 255).endVertex();
@@ -192,12 +203,13 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
 
         this.renderList(matrixStack, k, l, mouseX, mouseY, partialTicks);
         if (this.renderTopAndBottom) {
-            this.minecraft.getTextureManager().bind(GuiComponent.BACKGROUND_LOCATION);
+            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+            RenderSystem.setShaderTexture(0, GuiComponent.BACKGROUND_LOCATION);
             RenderSystem.enableDepthTest();
             RenderSystem.depthFunc(519);
             float g = 32.0F;
             int m = -100;
-            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+            bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             bufferBuilder.vertex(this.x0, this.y0, -100.0).uv(0.0F, this.y0 / 32.0F).color(64, 64, 64, 255).endVertex();
             bufferBuilder.vertex(this.x0 + this.width, this.y0, -100.0).uv(this.width / 32.0F, this.y0 / 32.0F).color(64, 64, 64, 255).endVertex();
             bufferBuilder.vertex(this.x0 + this.width, 0.0, -100.0).uv(this.width / 32.0F, 0.0F).color(64, 64, 64, 255).endVertex();
@@ -216,25 +228,25 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
                 GlStateManager.SourceFactor.ZERO,
                 GlStateManager.DestFactor.ONE
             );
-            RenderSystem.disableAlphaTest();
-            RenderSystem.shadeModel(7425);
             RenderSystem.disableTexture();
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
             int n = 4;
-            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-            bufferBuilder.vertex(this.x0, this.y0 + 4, 0.0).uv(0.0F, 1.0F).color(0, 0, 0, 0).endVertex();
-            bufferBuilder.vertex(this.x1, this.y0 + 4, 0.0).uv(1.0F, 1.0F).color(0, 0, 0, 0).endVertex();
-            bufferBuilder.vertex(this.x1, this.y0, 0.0).uv(1.0F, 0.0F).color(0, 0, 0, 255).endVertex();
-            bufferBuilder.vertex(this.x0, this.y0, 0.0).uv(0.0F, 0.0F).color(0, 0, 0, 255).endVertex();
-            bufferBuilder.vertex(this.x0, this.y1, 0.0).uv(0.0F, 1.0F).color(0, 0, 0, 255).endVertex();
-            bufferBuilder.vertex(this.x1, this.y1, 0.0).uv(1.0F, 1.0F).color(0, 0, 0, 255).endVertex();
-            bufferBuilder.vertex(this.x1, this.y1 - 4, 0.0).uv(1.0F, 0.0F).color(0, 0, 0, 0).endVertex();
-            bufferBuilder.vertex(this.x0, this.y1 - 4, 0.0).uv(0.0F, 0.0F).color(0, 0, 0, 0).endVertex();
+            bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+            bufferBuilder.vertex(this.x0, this.y0 + 4, 0.0).color(0, 0, 0, 0).endVertex();
+            bufferBuilder.vertex(this.x1, this.y0 + 4, 0.0).color(0, 0, 0, 0).endVertex();
+            bufferBuilder.vertex(this.x1, this.y0, 0.0).color(0, 0, 0, 255).endVertex();
+            bufferBuilder.vertex(this.x0, this.y0, 0.0).color(0, 0, 0, 255).endVertex();
+            bufferBuilder.vertex(this.x0, this.y1, 0.0).color(0, 0, 0, 255).endVertex();
+            bufferBuilder.vertex(this.x1, this.y1, 0.0).color(0, 0, 0, 255).endVertex();
+            bufferBuilder.vertex(this.x1, this.y1 - 4, 0.0).color(0, 0, 0, 0).endVertex();
+            bufferBuilder.vertex(this.x0, this.y1 - 4, 0.0).color(0, 0, 0, 0).endVertex();
             tesselator.end();
         }
 
         int o = this.getMaxScroll();
         if (o > 0) {
             RenderSystem.disableTexture();
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
             int p = (int)((float)((this.y1 - this.y0) * (this.y1 - this.y0)) / this.getMaxPosition());
             p = Mth.clamp(p, 32, this.y1 - this.y0 - 8);
             int q = (int)this.getScrollAmount() * (this.y1 - this.y0 - p) / o + this.y0;
@@ -242,26 +254,24 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
                 q = this.y0;
             }
 
-            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-            bufferBuilder.vertex(i, this.y1, 0.0).uv(0.0F, 1.0F).color(0, 0, 0, 255).endVertex();
-            bufferBuilder.vertex(j, this.y1, 0.0).uv(1.0F, 1.0F).color(0, 0, 0, 255).endVertex();
-            bufferBuilder.vertex(j, this.y0, 0.0).uv(1.0F, 0.0F).color(0, 0, 0, 255).endVertex();
-            bufferBuilder.vertex(i, this.y0, 0.0).uv(0.0F, 0.0F).color(0, 0, 0, 255).endVertex();
-            bufferBuilder.vertex(i, q + p, 0.0).uv(0.0F, 1.0F).color(128, 128, 128, 255).endVertex();
-            bufferBuilder.vertex(j, q + p, 0.0).uv(1.0F, 1.0F).color(128, 128, 128, 255).endVertex();
-            bufferBuilder.vertex(j, q, 0.0).uv(1.0F, 0.0F).color(128, 128, 128, 255).endVertex();
-            bufferBuilder.vertex(i, q, 0.0).uv(0.0F, 0.0F).color(128, 128, 128, 255).endVertex();
-            bufferBuilder.vertex(i, q + p - 1, 0.0).uv(0.0F, 1.0F).color(192, 192, 192, 255).endVertex();
-            bufferBuilder.vertex(j - 1, q + p - 1, 0.0).uv(1.0F, 1.0F).color(192, 192, 192, 255).endVertex();
-            bufferBuilder.vertex(j - 1, q, 0.0).uv(1.0F, 0.0F).color(192, 192, 192, 255).endVertex();
-            bufferBuilder.vertex(i, q, 0.0).uv(0.0F, 0.0F).color(192, 192, 192, 255).endVertex();
+            bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+            bufferBuilder.vertex(i, this.y1, 0.0).color(0, 0, 0, 255).endVertex();
+            bufferBuilder.vertex(j, this.y1, 0.0).color(0, 0, 0, 255).endVertex();
+            bufferBuilder.vertex(j, this.y0, 0.0).color(0, 0, 0, 255).endVertex();
+            bufferBuilder.vertex(i, this.y0, 0.0).color(0, 0, 0, 255).endVertex();
+            bufferBuilder.vertex(i, q + p, 0.0).color(128, 128, 128, 255).endVertex();
+            bufferBuilder.vertex(j, q + p, 0.0).color(128, 128, 128, 255).endVertex();
+            bufferBuilder.vertex(j, q, 0.0).color(128, 128, 128, 255).endVertex();
+            bufferBuilder.vertex(i, q, 0.0).color(128, 128, 128, 255).endVertex();
+            bufferBuilder.vertex(i, q + p - 1, 0.0).color(192, 192, 192, 255).endVertex();
+            bufferBuilder.vertex(j - 1, q + p - 1, 0.0).color(192, 192, 192, 255).endVertex();
+            bufferBuilder.vertex(j - 1, q, 0.0).color(192, 192, 192, 255).endVertex();
+            bufferBuilder.vertex(i, q, 0.0).color(192, 192, 192, 255).endVertex();
             tesselator.end();
         }
 
         this.renderDecorations(matrixStack, mouseX, mouseY);
         RenderSystem.enableTexture();
-        RenderSystem.shadeModel(7424);
-        RenderSystem.enableAlphaTest();
         RenderSystem.disableBlend();
     }
 
@@ -296,6 +306,10 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
 
     public int getMaxScroll() {
         return Math.max(0, this.getMaxPosition() - (this.y1 - this.y0 - 4));
+    }
+
+    public int getScrollBottom() {
+        return (int)this.getScrollAmount() - this.height - this.headerHeight;
     }
 
     protected void updateScrollingState(double mouseX, double mouseY, int button) {
@@ -440,16 +454,17 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
                     int p = this.x0 + this.width / 2 - o / 2;
                     int q = this.x0 + this.width / 2 + o / 2;
                     RenderSystem.disableTexture();
+                    RenderSystem.setShader(GameRenderer::getPositionShader);
                     float f = this.isFocused() ? 1.0F : 0.5F;
-                    RenderSystem.color4f(f, f, f, 1.0F);
-                    bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
+                    RenderSystem.setShaderColor(f, f, f, 1.0F);
+                    bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
                     bufferBuilder.vertex(p, m + n + 2, 0.0).endVertex();
                     bufferBuilder.vertex(q, m + n + 2, 0.0).endVertex();
                     bufferBuilder.vertex(q, m - 2, 0.0).endVertex();
                     bufferBuilder.vertex(p, m - 2, 0.0).endVertex();
                     tesselator.end();
-                    RenderSystem.color4f(0.0F, 0.0F, 0.0F, 1.0F);
-                    bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
+                    RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 1.0F);
+                    bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
                     bufferBuilder.vertex(p + 1, m + n + 1, 0.0).endVertex();
                     bufferBuilder.vertex(q - 1, m + n + 1, 0.0).endVertex();
                     bufferBuilder.vertex(q - 1, m - 1, 0.0).endVertex();
@@ -459,18 +474,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
                 }
 
                 int r = this.getRowLeft();
-                entry.render(
-                    matrixStack,
-                    j,
-                    k,
-                    r,
-                    o,
-                    n,
-                    mouseX,
-                    mouseY,
-                    this.isMouseOver(mouseX, mouseY) && Objects.equals(this.getEntryAtPosition(mouseX, mouseY), entry),
-                    partialTicks
-                );
+                entry.render(matrixStack, j, k, r, o, n, mouseX, mouseY, Objects.equals(this.hovered, entry), partialTicks);
             }
         }
     }
@@ -483,8 +487,8 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return this.getRowLeft() + this.getRowWidth();
     }
 
-    protected int getRowTop(int index) {
-        return this.y0 + 4 - (int)this.getScrollAmount() + index * this.itemHeight + this.headerHeight;
+    protected int getRowTop(int i) {
+        return this.y0 + 4 - (int)this.getScrollAmount() + i * this.itemHeight + this.headerHeight;
     }
 
     private int getRowBottom(int index) {
@@ -495,6 +499,16 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return false;
     }
 
+    @Override
+    public NarratableEntry.NarrationPriority narrationPriority() {
+        if (this.isFocused()) {
+            return NarratableEntry.NarrationPriority.FOCUSED;
+        } else {
+            return this.hovered != null ? NarratableEntry.NarrationPriority.HOVERED : NarratableEntry.NarrationPriority.NONE;
+        }
+    }
+
+    @Nullable
     protected E remove(int index) {
         E entry = this.children.get(index);
         return this.removeEntry(this.children.get(index)) ? entry : null;
@@ -509,14 +523,29 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return bl;
     }
 
-    private void bindEntryToSelf(AbstractSelectionList.Entry<E> entry) {
+    @Nullable
+    protected E getHovered() {
+        return this.hovered;
+    }
+
+    void bindEntryToSelf(AbstractSelectionList.Entry<E> entry) {
         entry.list = this;
+    }
+
+    protected void narrateListElementPosition(NarrationElementOutput narrationElementOutput, E entry) {
+        List<E> list = this.children();
+        if (list.size() > 1) {
+            int i = list.indexOf(entry);
+            if (i != -1) {
+                narrationElementOutput.add(NarratedElementType.POSITION, new TranslatableComponent("narrator.position.list", i + 1, list.size()));
+            }
+        }
     }
 
     @Environment(EnvType.CLIENT)
     public abstract static class Entry<E extends AbstractSelectionList.Entry<E>> implements GuiEventListener {
         @Deprecated
-        private AbstractSelectionList<E> list;
+        AbstractSelectionList<E> list;
 
         public abstract void render(
             PoseStack matrixStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTicks
@@ -529,7 +558,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     }
 
     @Environment(EnvType.CLIENT)
-    public enum SelectionDirection {
+    protected enum SelectionDirection {
         UP,
         DOWN;
     }
@@ -537,9 +566,6 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     @Environment(EnvType.CLIENT)
     class TrackedList extends AbstractList<E> {
         private final List<E> delegate = Lists.newArrayList();
-
-        private TrackedList() {
-        }
 
         public E get(int i) {
             return this.delegate.get(i);

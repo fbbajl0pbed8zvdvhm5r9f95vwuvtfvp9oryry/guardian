@@ -5,8 +5,8 @@ import com.google.gson.JsonObject;
 import java.util.function.Function;
 
 public class VariantProperty<T> {
-    private final String key;
-    private final Function<T, JsonElement> serializer;
+    final String key;
+    final Function<T, JsonElement> serializer;
 
     public VariantProperty(String key, Function<T, JsonElement> serializer) {
         this.key = key;
@@ -27,6 +27,10 @@ public class VariantProperty<T> {
 
         public Value(T value) {
             this.value = value;
+        }
+
+        public VariantProperty<T> getKey() {
+            return VariantProperty.this;
         }
 
         public void addToVariant(JsonObject jsonObject) {

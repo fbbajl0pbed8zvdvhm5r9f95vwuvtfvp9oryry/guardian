@@ -1,8 +1,8 @@
 package net.minecraft.client.gui.screens;
 
+import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Options;
@@ -17,9 +17,9 @@ public class OptionsSubScreen extends Screen {
     protected final Screen lastScreen;
     protected final Options options;
 
-    public OptionsSubScreen(Screen lastScreen, Options options, Component title) {
-        super(title);
-        this.lastScreen = lastScreen;
+    public OptionsSubScreen(Screen screen, Options options, Component component) {
+        super(component);
+        this.lastScreen = screen;
         this.options = options;
     }
 
@@ -33,15 +33,9 @@ public class OptionsSubScreen extends Screen {
         this.minecraft.setScreen(this.lastScreen);
     }
 
-    @Nullable
-    public static List<FormattedCharSequence> tooltipAt(OptionsList options, int x, int y) {
-        Optional<AbstractWidget> optional = options.getMouseOver(x, y);
-        if (optional.isPresent() && optional.get() instanceof TooltipAccessor) {
-            Optional<List<FormattedCharSequence>> optional2 = ((TooltipAccessor)optional.get()).getTooltip();
-            return optional2.orElse(null);
-        } else {
-            return null;
-        }
+    public static List<FormattedCharSequence> tooltipAt(OptionsList optionsList, int i, int j) {
+        Optional<AbstractWidget> optional = optionsList.getMouseOver(i, j);
+        return optional.isPresent() && optional.get() instanceof TooltipAccessor ? ((TooltipAccessor)optional.get()).getTooltip() : ImmutableList.of();
     }
 }
 

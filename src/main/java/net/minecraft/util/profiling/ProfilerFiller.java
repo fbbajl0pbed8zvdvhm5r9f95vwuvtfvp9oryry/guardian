@@ -1,10 +1,11 @@
 package net.minecraft.util.profiling;
 
 import java.util.function.Supplier;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraft.util.profiling.metrics.MetricCategory;
 
 public interface ProfilerFiller {
+    String ROOT = "root";
+
     void startTick();
 
     void endTick();
@@ -23,8 +24,9 @@ public interface ProfilerFiller {
 
     void popPush(String name);
 
-    @Environment(EnvType.CLIENT)
     void popPush(Supplier<String> nameSupplier);
+
+    void markForCharting(MetricCategory category);
 
     void incrementCounter(String entryId);
 
@@ -62,6 +64,12 @@ public interface ProfilerFiller {
                     profilerFiller2.push(nameSupplier);
                 }
 
+                @Override
+                public void markForCharting(MetricCategory category) {
+                    profilerFiller.markForCharting(category);
+                    profilerFiller2.markForCharting(category);
+                }
+
                 /**
                  * End section
                  */
@@ -77,7 +85,6 @@ public interface ProfilerFiller {
                     profilerFiller2.popPush(name);
                 }
 
-                @Environment(EnvType.CLIENT)
                 @Override
                 public void popPush(Supplier<String> nameSupplier) {
                     profilerFiller.popPush(nameSupplier);

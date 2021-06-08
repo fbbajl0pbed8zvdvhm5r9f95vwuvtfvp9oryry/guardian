@@ -13,7 +13,7 @@ public class StopHoldingItemIfNoLongerAdmiring<E extends Piglin> extends Behavio
     }
 
     protected boolean checkExtraStartConditions(ServerLevel level, E owner) {
-        return !owner.getOffhandItem().isEmpty() && owner.getOffhandItem().getItem() != Items.SHIELD;
+        return !owner.getOffhandItem().isEmpty() && !owner.getOffhandItem().is(Items.SHIELD);
     }
 
     protected void start(ServerLevel level, E entity, long gameTime) {

@@ -9,20 +9,20 @@ import java.util.Set;
 public class IntegerProperty extends Property<Integer> {
     private final ImmutableSet<Integer> values;
 
-    protected IntegerProperty(String name, int min, int max) {
-        super(name, Integer.class);
-        if (min < 0) {
-            throw new IllegalArgumentException("Min value of " + name + " must be 0 or greater");
+    protected IntegerProperty(String string, int i, int j) {
+        super(string, Integer.class);
+        if (i < 0) {
+            throw new IllegalArgumentException("Min value of " + string + " must be 0 or greater");
         }
 
-        if (max <= min) {
-            throw new IllegalArgumentException("Max value of " + name + " must be greater than min (" + min + ")");
+        if (j <= i) {
+            throw new IllegalArgumentException("Max value of " + string + " must be greater than min (" + i + ")");
         }
 
         Set<Integer> set = Sets.newHashSet();
 
-        for (int i = min; i <= max; i++) {
-            set.add(i);
+        for (int k = i; k <= j; k++) {
+            set.add(k);
         }
 
         this.values = ImmutableSet.copyOf(set);
@@ -34,11 +34,11 @@ public class IntegerProperty extends Property<Integer> {
     }
 
     @Override
-    public boolean equals(Object other) {
-        if (this == other) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
-        } else if (other instanceof IntegerProperty && super.equals(other)) {
-            IntegerProperty integerProperty = (IntegerProperty)other;
+        } else if (object instanceof IntegerProperty && super.equals(object)) {
+            IntegerProperty integerProperty = (IntegerProperty)object;
             return this.values.equals(integerProperty.values);
         } else {
             return false;

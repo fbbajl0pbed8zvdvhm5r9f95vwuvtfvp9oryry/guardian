@@ -25,14 +25,14 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.Vec3;
 
 public class Raids extends SavedData {
+    private static final String RAID_FILE_ID = "raids";
     private final Map<Integer, Raid> raidMap = Maps.newHashMap();
     private final ServerLevel level;
     private int nextAvailableID;
     private int tick;
 
-    public Raids(ServerLevel level) {
-        super(getFileId(level.dimensionType()));
-        this.level = level;
+    public Raids(ServerLevel serverLevel) {
+        this.level = serverLevel;
         this.nextAvailableID = 1;
         this.setDirty();
     }
@@ -73,8 +73,8 @@ public class Raids extends SavedData {
     }
 
     @Nullable
-    public Raid createOrExtendRaid(ServerPlayer serverPlayer) {
-        if (serverPlayer.isSpectator()) {
+    public Raid createOrExtendRaid(ServerPlayer player) {
+        if (player.isSpectator()) {
             return null;
         }
 
@@ -82,12 +82,12 @@ public class Raids extends SavedData {
             return null;
         }
 
-        DimensionType dimensionType = serverPlayer.level.dimensionType();
+        DimensionType dimensionType = player.level.dimensionType();
         if (!dimensionType.hasRaids()) {
             return null;
         }
 
-        BlockPos blockPos = serverPlayer.blockPosition();
+        BlockPos blockPos = player.blockPosition();
         List<PoiRecord> list = this.level.getPoiManager().getInRange(PoiType.ALL, blockPos, 64, PoiManager.Occupancy.IS_OCCUPIED).collect(Collectors.toList());
         int i = 0;
         Vec3 vec3 = Vec3.ZERO;
@@ -106,7 +106,7 @@ public class Raids extends SavedData {
             blockPos3 = blockPos;
         }
 
-        Raid raid = this.getOrCreateRaid(serverPlayer.getLevel(), blockPos3);
+        Raid raid = this.getOrCreateRaid(player.getLevel(), blockPos3);
         boolean bl = false;
         if (!raid.isStarted()) {
             if (!this.raidMap.containsKey(raid.getId())) {
@@ -117,16 +117,16 @@ public class Raids extends SavedData {
         } else if (raid.getBadOmenLevel() < raid.getMaxBadOmenLevel()) {
             bl = true;
         } else {
-            serverPlayer.removeEffect(MobEffects.BAD_OMEN);
-            serverPlayer.connection.send(new ClientboundEntityEventPacket(serverPlayer, (byte)43));
+            player.removeEffect(MobEffects.BAD_OMEN);
+            player.connection.send(new ClientboundEntityEventPacket(player, (byte)43));
         }
 
         if (bl) {
-            raid.absorbBadOmen(serverPlayer);
-            serverPlayer.connection.send(new ClientboundEntityEventPacket(serverPlayer, (byte)43));
+            raid.absorbBadOmen(player);
+            player.connection.send(new ClientboundEntityEventPacket(player, (byte)43));
             if (!raid.hasFirstWaveSpawned()) {
-                serverPlayer.awardStat(Stats.RAID_TRIGGER);
-                CriteriaTriggers.BAD_OMEN.trigger(serverPlayer);
+                player.awardStat(Stats.RAID_TRIGGER);
+                CriteriaTriggers.BAD_OMEN.trigger(player);
             }
         }
 
@@ -134,29 +134,26 @@ public class Raids extends SavedData {
         return raid;
     }
 
-    private Raid getOrCreateRaid(ServerLevel serverLevel, BlockPos pos) {
-        Raid raid = serverLevel.getRaidAt(pos);
-        return raid != null ? raid : new Raid(this.getUniqueId(), serverLevel, pos);
+    private Raid getOrCreateRaid(ServerLevel level, BlockPos pos) {
+        Raid raid = level.getRaidAt(pos);
+        return raid != null ? raid : new Raid(this.getUniqueId(), level, pos);
     }
 
-    @Override
-    public void load(CompoundTag compoundTag) {
-        this.nextAvailableID = compoundTag.getInt("NextAvailableID");
-        this.tick = compoundTag.getInt("Tick");
+    public static Raids load(ServerLevel serverLevel, CompoundTag compoundTag) {
+        Raids raids = new Raids(serverLevel);
+        raids.nextAvailableID = compoundTag.getInt("NextAvailableID");
+        raids.tick = compoundTag.getInt("Tick");
         ListTag listTag = compoundTag.getList("Raids", 10);
 
         for (int i = 0; i < listTag.size(); i++) {
             CompoundTag compoundTag2 = listTag.getCompound(i);
-            Raid raid = new Raid(this.level, compoundTag2);
-            this.raidMap.put(raid.getId(), raid);
+            Raid raid = new Raid(serverLevel, compoundTag2);
+            raids.raidMap.put(raid.getId(), raid);
         }
+
+        return raids;
     }
 
-    /**
-     * Used to save the {@code SavedData} to a {@code CompoundTag}
-     * 
-     * @param compound the {@code CompoundTag} to save the {@code SavedData} to
-     */
     @Override
     public CompoundTag save(CompoundTag compound) {
         compound.putInt("NextAvailableID", this.nextAvailableID);

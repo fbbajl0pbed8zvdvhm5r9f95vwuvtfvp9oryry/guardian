@@ -4,11 +4,10 @@ import com.google.common.base.MoreObjects;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
-import java.io.IOException;
+import com.mojang.authlib.properties.PropertyMap;
+import java.util.Collection;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -16,14 +15,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 
 public class ClientboundPlayerInfoPacket implements Packet<ClientGamePacketListener> {
-    private ClientboundPlayerInfoPacket.Action action;
-    private final List<ClientboundPlayerInfoPacket.PlayerUpdate> entries = Lists.newArrayList();
-
-    public ClientboundPlayerInfoPacket() {
-    }
+    private final ClientboundPlayerInfoPacket.Action action;
+    private final List<ClientboundPlayerInfoPacket.PlayerUpdate> entries;
 
     public ClientboundPlayerInfoPacket(ClientboundPlayerInfoPacket.Action action, ServerPlayer... players) {
         this.action = action;
+        this.entries = Lists.newArrayListWithCapacity(players.length);
 
         for (ServerPlayer serverPlayer : players) {
             this.entries
@@ -35,10 +32,11 @@ public class ClientboundPlayerInfoPacket implements Packet<ClientGamePacketListe
         }
     }
 
-    public ClientboundPlayerInfoPacket(ClientboundPlayerInfoPacket.Action action, Iterable<ServerPlayer> iterable) {
+    public ClientboundPlayerInfoPacket(ClientboundPlayerInfoPacket.Action action, Collection<ServerPlayer> players) {
         this.action = action;
+        this.entries = Lists.newArrayListWithCapacity(players.size());
 
-        for (ServerPlayer serverPlayer : iterable) {
+        for (ServerPlayer serverPlayer : players) {
             this.entries
                 .add(
                     new ClientboundPlayerInfoPacket.PlayerUpdate(
@@ -48,116 +46,18 @@ public class ClientboundPlayerInfoPacket implements Packet<ClientGamePacketListe
         }
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.action = friendlyByteBuf.readEnum(ClientboundPlayerInfoPacket.Action.class);
-        int i = friendlyByteBuf.readVarInt();
-
-        for (int j = 0; j < i; j++) {
-            GameProfile gameProfile = null;
-            int k = 0;
-            GameType gameType = null;
-            Component component = null;
-            switch (this.action) {
-                case ADD_PLAYER:
-                    gameProfile = new GameProfile(friendlyByteBuf.readUUID(), friendlyByteBuf.readUtf(16));
-                    int l = friendlyByteBuf.readVarInt();
-                    int m = 0;
-
-                    for (; m < l; m++) {
-                        String string = friendlyByteBuf.readUtf(32767);
-                        String string2 = friendlyByteBuf.readUtf(32767);
-                        if (friendlyByteBuf.readBoolean()) {
-                            gameProfile.getProperties().put(string, new Property(string, string2, friendlyByteBuf.readUtf(32767)));
-                        } else {
-                            gameProfile.getProperties().put(string, new Property(string, string2));
-                        }
-                    }
-
-                    gameType = GameType.byId(friendlyByteBuf.readVarInt());
-                    k = friendlyByteBuf.readVarInt();
-                    if (friendlyByteBuf.readBoolean()) {
-                        component = friendlyByteBuf.readComponent();
-                    }
-                    break;
-                case UPDATE_GAME_MODE:
-                    gameProfile = new GameProfile(friendlyByteBuf.readUUID(), null);
-                    gameType = GameType.byId(friendlyByteBuf.readVarInt());
-                    break;
-                case UPDATE_LATENCY:
-                    gameProfile = new GameProfile(friendlyByteBuf.readUUID(), null);
-                    k = friendlyByteBuf.readVarInt();
-                    break;
-                case UPDATE_DISPLAY_NAME:
-                    gameProfile = new GameProfile(friendlyByteBuf.readUUID(), null);
-                    if (friendlyByteBuf.readBoolean()) {
-                        component = friendlyByteBuf.readComponent();
-                    }
-                    break;
-                case REMOVE_PLAYER:
-                    gameProfile = new GameProfile(friendlyByteBuf.readUUID(), null);
-            }
-
-            this.entries.add(new ClientboundPlayerInfoPacket.PlayerUpdate(gameProfile, k, gameType, component));
-        }
+    public ClientboundPlayerInfoPacket(FriendlyByteBuf buffer) {
+        this.action = buffer.readEnum(ClientboundPlayerInfoPacket.Action.class);
+        this.entries = buffer.readList(this.action::read);
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeEnum(this.action);
-        buffer.writeVarInt(this.entries.size());
-
-        for (ClientboundPlayerInfoPacket.PlayerUpdate playerUpdate : this.entries) {
-            switch (this.action) {
-                case ADD_PLAYER:
-                    buffer.writeUUID(playerUpdate.getProfile().getId());
-                    buffer.writeUtf(playerUpdate.getProfile().getName());
-                    buffer.writeVarInt(playerUpdate.getProfile().getProperties().size());
-
-                    for (Property property : playerUpdate.getProfile().getProperties().values()) {
-                        buffer.writeUtf(property.getName());
-                        buffer.writeUtf(property.getValue());
-                        if (property.hasSignature()) {
-                            buffer.writeBoolean(true);
-                            buffer.writeUtf(property.getSignature());
-                        } else {
-                            buffer.writeBoolean(false);
-                        }
-                    }
-
-                    buffer.writeVarInt(playerUpdate.getGameMode().getId());
-                    buffer.writeVarInt(playerUpdate.getLatency());
-                    if (playerUpdate.getDisplayName() == null) {
-                        buffer.writeBoolean(false);
-                    } else {
-                        buffer.writeBoolean(true);
-                        buffer.writeComponent(playerUpdate.getDisplayName());
-                    }
-                    break;
-                case UPDATE_GAME_MODE:
-                    buffer.writeUUID(playerUpdate.getProfile().getId());
-                    buffer.writeVarInt(playerUpdate.getGameMode().getId());
-                    break;
-                case UPDATE_LATENCY:
-                    buffer.writeUUID(playerUpdate.getProfile().getId());
-                    buffer.writeVarInt(playerUpdate.getLatency());
-                    break;
-                case UPDATE_DISPLAY_NAME:
-                    buffer.writeUUID(playerUpdate.getProfile().getId());
-                    if (playerUpdate.getDisplayName() == null) {
-                        buffer.writeBoolean(false);
-                    } else {
-                        buffer.writeBoolean(true);
-                        buffer.writeComponent(playerUpdate.getDisplayName());
-                    }
-                    break;
-                case REMOVE_PLAYER:
-                    buffer.writeUUID(playerUpdate.getProfile().getId());
-            }
-        }
+        buffer.writeCollection(this.entries, this.action::write);
     }
 
     /**
@@ -167,14 +67,26 @@ public class ClientboundPlayerInfoPacket implements Packet<ClientGamePacketListe
         handler.handlePlayerInfo(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public List<ClientboundPlayerInfoPacket.PlayerUpdate> getEntries() {
         return this.entries;
     }
 
-    @Environment(EnvType.CLIENT)
     public ClientboundPlayerInfoPacket.Action getAction() {
         return this.action;
+    }
+
+    @Nullable
+    static Component readDisplayName(FriendlyByteBuf buffer) {
+        return buffer.readBoolean() ? buffer.readComponent() : null;
+    }
+
+    static void writeDisplayName(FriendlyByteBuf buffer, @Nullable Component displayName) {
+        if (displayName == null) {
+            buffer.writeBoolean(false);
+        } else {
+            buffer.writeBoolean(true);
+            buffer.writeComponent(displayName);
+        }
     }
 
     @Override
@@ -183,24 +95,118 @@ public class ClientboundPlayerInfoPacket implements Packet<ClientGamePacketListe
     }
 
     public enum Action {
-        ADD_PLAYER,
-        UPDATE_GAME_MODE,
-        UPDATE_LATENCY,
-        UPDATE_DISPLAY_NAME,
-        REMOVE_PLAYER;
+        ADD_PLAYER {
+            @Override
+            protected ClientboundPlayerInfoPacket.PlayerUpdate read(FriendlyByteBuf buffer) {
+                GameProfile gameProfile = new GameProfile(buffer.readUUID(), buffer.readUtf(16));
+                PropertyMap propertyMap = gameProfile.getProperties();
+                buffer.readWithCount(friendlyByteBuf -> {
+                    String string = friendlyByteBuf.readUtf();
+                    String string2 = friendlyByteBuf.readUtf();
+                    if (friendlyByteBuf.readBoolean()) {
+                        String string3 = friendlyByteBuf.readUtf();
+                        propertyMap.put(string, new Property(string, string2, string3));
+                    } else {
+                        propertyMap.put(string, new Property(string, string2));
+                    }
+                });
+                GameType gameType = GameType.byId(buffer.readVarInt());
+                int i = buffer.readVarInt();
+                Component component = ClientboundPlayerInfoPacket.readDisplayName(buffer);
+                return new ClientboundPlayerInfoPacket.PlayerUpdate(gameProfile, i, gameType, component);
+            }
+
+            @Override
+            protected void write(FriendlyByteBuf buffer, ClientboundPlayerInfoPacket.PlayerUpdate updateData) {
+                buffer.writeUUID(updateData.getProfile().getId());
+                buffer.writeUtf(updateData.getProfile().getName());
+                buffer.writeCollection(updateData.getProfile().getProperties().values(), (friendlyByteBuf, property) -> {
+                    friendlyByteBuf.writeUtf(property.getName());
+                    friendlyByteBuf.writeUtf(property.getValue());
+                    if (property.hasSignature()) {
+                        friendlyByteBuf.writeBoolean(true);
+                        friendlyByteBuf.writeUtf(property.getSignature());
+                    } else {
+                        friendlyByteBuf.writeBoolean(false);
+                    }
+                });
+                buffer.writeVarInt(updateData.getGameMode().getId());
+                buffer.writeVarInt(updateData.getLatency());
+                ClientboundPlayerInfoPacket.writeDisplayName(buffer, updateData.getDisplayName());
+            }
+        },
+        UPDATE_GAME_MODE {
+            @Override
+            protected ClientboundPlayerInfoPacket.PlayerUpdate read(FriendlyByteBuf buffer) {
+                GameProfile gameProfile = new GameProfile(buffer.readUUID(), null);
+                GameType gameType = GameType.byId(buffer.readVarInt());
+                return new ClientboundPlayerInfoPacket.PlayerUpdate(gameProfile, 0, gameType, null);
+            }
+
+            @Override
+            protected void write(FriendlyByteBuf buffer, ClientboundPlayerInfoPacket.PlayerUpdate updateData) {
+                buffer.writeUUID(updateData.getProfile().getId());
+                buffer.writeVarInt(updateData.getGameMode().getId());
+            }
+        },
+        UPDATE_LATENCY {
+            @Override
+            protected ClientboundPlayerInfoPacket.PlayerUpdate read(FriendlyByteBuf buffer) {
+                GameProfile gameProfile = new GameProfile(buffer.readUUID(), null);
+                int i = buffer.readVarInt();
+                return new ClientboundPlayerInfoPacket.PlayerUpdate(gameProfile, i, null, null);
+            }
+
+            @Override
+            protected void write(FriendlyByteBuf buffer, ClientboundPlayerInfoPacket.PlayerUpdate updateData) {
+                buffer.writeUUID(updateData.getProfile().getId());
+                buffer.writeVarInt(updateData.getLatency());
+            }
+        },
+        UPDATE_DISPLAY_NAME {
+            @Override
+            protected ClientboundPlayerInfoPacket.PlayerUpdate read(FriendlyByteBuf buffer) {
+                GameProfile gameProfile = new GameProfile(buffer.readUUID(), null);
+                Component component = ClientboundPlayerInfoPacket.readDisplayName(buffer);
+                return new ClientboundPlayerInfoPacket.PlayerUpdate(gameProfile, 0, null, component);
+            }
+
+            @Override
+            protected void write(FriendlyByteBuf buffer, ClientboundPlayerInfoPacket.PlayerUpdate updateData) {
+                buffer.writeUUID(updateData.getProfile().getId());
+                ClientboundPlayerInfoPacket.writeDisplayName(buffer, updateData.getDisplayName());
+            }
+        },
+        REMOVE_PLAYER {
+            @Override
+            protected ClientboundPlayerInfoPacket.PlayerUpdate read(FriendlyByteBuf buffer) {
+                GameProfile gameProfile = new GameProfile(buffer.readUUID(), null);
+                return new ClientboundPlayerInfoPacket.PlayerUpdate(gameProfile, 0, null, null);
+            }
+
+            @Override
+            protected void write(FriendlyByteBuf buffer, ClientboundPlayerInfoPacket.PlayerUpdate updateData) {
+                buffer.writeUUID(updateData.getProfile().getId());
+            }
+        };
+
+        protected abstract ClientboundPlayerInfoPacket.PlayerUpdate read(FriendlyByteBuf buffer);
+
+        protected abstract void write(FriendlyByteBuf buffer, ClientboundPlayerInfoPacket.PlayerUpdate updateData);
     }
 
-    public class PlayerUpdate {
+    public static class PlayerUpdate {
         private final int latency;
         private final GameType gameMode;
         private final GameProfile profile;
+        @Nullable
         private final Component displayName;
 
-        public PlayerUpdate(GameProfile gameProfile, int i, GameType gameType, @Nullable Component component) {
-            this.profile = gameProfile;
-            this.latency = i;
-            this.gameMode = gameType;
-            this.displayName = component;
+        public PlayerUpdate(GameProfile profile, int latency, @Nullable GameType gameMode, @Nullable Component displayName) {
+            this.profile = profile;
+            this.latency = latency;
+            this.gameMode = gameMode;
+            this.displayName = displayName;
         }
 
         public GameProfile getProfile() {

@@ -7,7 +7,7 @@ import net.minecraft.core.particles.SimpleParticleType;
 
 @Environment(EnvType.CLIENT)
 public class SuspendedTownParticle extends TextureSheetParticle {
-    private SuspendedTownParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i) {
+    SuspendedTownParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i) {
         super(clientLevel, d, e, f, g, h, i);
         float j = this.random.nextFloat() * 0.1F + 0.2F;
         this.rCol = j;
@@ -51,8 +51,8 @@ public class SuspendedTownParticle extends TextureSheetParticle {
     public static class ComposterFillProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public ComposterFillProvider(SpriteSet sprites) {
-            this.sprite = sprites;
+        public ComposterFillProvider(SpriteSet spriteSet) {
+            this.sprite = spriteSet;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
@@ -68,8 +68,8 @@ public class SuspendedTownParticle extends TextureSheetParticle {
     public static class DolphinSpeedProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public DolphinSpeedProvider(SpriteSet sprites) {
-            this.sprite = sprites;
+        public DolphinSpeedProvider(SpriteSet spriteSet) {
+            this.sprite = spriteSet;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
@@ -86,8 +86,8 @@ public class SuspendedTownParticle extends TextureSheetParticle {
     public static class HappyVillagerProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public HappyVillagerProvider(SpriteSet sprites) {
-            this.sprite = sprites;
+        public HappyVillagerProvider(SpriteSet spriteSet) {
+            this.sprite = spriteSet;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
@@ -102,8 +102,8 @@ public class SuspendedTownParticle extends TextureSheetParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public Provider(SpriteSet sprites) {
-            this.sprite = sprites;
+        public Provider(SpriteSet spriteSet) {
+            this.sprite = spriteSet;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {

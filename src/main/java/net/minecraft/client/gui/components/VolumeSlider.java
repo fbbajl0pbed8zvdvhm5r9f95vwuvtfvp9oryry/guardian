@@ -13,9 +13,9 @@ import net.minecraft.sounds.SoundSource;
 public class VolumeSlider extends AbstractOptionSliderButton {
     private final SoundSource source;
 
-    public VolumeSlider(Minecraft minecraft, int x, int y, SoundSource source, int width) {
-        super(minecraft.options, x, y, width, 20, minecraft.options.getSoundSourceVolume(source));
-        this.source = source;
+    public VolumeSlider(Minecraft minecraft, int i, int j, SoundSource soundSource, int k) {
+        super(minecraft.options, i, j, k, 20, minecraft.options.getSoundSourceVolume(soundSource));
+        this.source = soundSource;
         this.updateMessage();
     }
 

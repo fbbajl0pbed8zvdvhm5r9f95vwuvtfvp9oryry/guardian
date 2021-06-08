@@ -1,34 +1,27 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 
 public class ClientboundSetCameraPacket implements Packet<ClientGamePacketListener> {
-    public int cameraId;
-
-    public ClientboundSetCameraPacket() {
-    }
+    private final int cameraId;
 
     public ClientboundSetCameraPacket(Entity cameraEntity) {
         this.cameraId = cameraEntity.getId();
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.cameraId = friendlyByteBuf.readVarInt();
+    public ClientboundSetCameraPacket(FriendlyByteBuf buffer) {
+        this.cameraId = buffer.readVarInt();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.cameraId);
     }
 
@@ -40,7 +33,6 @@ public class ClientboundSetCameraPacket implements Packet<ClientGamePacketListen
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public Entity getEntity(Level level) {
         return level.getEntity(this.cameraId);
     }

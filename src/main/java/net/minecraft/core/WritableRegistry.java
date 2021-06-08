@@ -14,5 +14,7 @@ public abstract class WritableRegistry<T> extends Registry<T> {
     public abstract <V extends T> V register(ResourceKey<T> key, V value, Lifecycle lifecycle);
 
     public abstract <V extends T> V registerOrOverride(OptionalInt id, ResourceKey<T> key, V value, Lifecycle lifecycle);
+
+    public abstract boolean isEmpty();
 }
 

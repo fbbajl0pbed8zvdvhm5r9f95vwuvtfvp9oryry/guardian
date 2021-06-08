@@ -1,9 +1,8 @@
 package net.minecraft.world.entity.animal;
 
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -12,6 +11,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -22,6 +22,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -80,6 +81,15 @@ public class Squid extends WaterAnimal {
         return SoundEvents.SQUID_DEATH;
     }
 
+    protected SoundEvent getSquirtSound() {
+        return SoundEvents.SQUID_SQUIRT;
+    }
+
+    @Override
+    public boolean canBeLeashed(Player player) {
+        return !this.isLeashed();
+    }
+
     /**
      * Returns the volume for the sounds this mob makes.
      */
@@ -89,12 +99,12 @@ public class Squid extends WaterAnimal {
     }
 
     @Override
-    protected boolean isMovementNoisy() {
-        return false;
+    protected Entity.MovementEmission getMovementEmission() {
+        return Entity.MovementEmission.EVENTS;
     }
 
     /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -138,22 +148,22 @@ public class Squid extends WaterAnimal {
             }
 
             Vec3 vec3 = this.getDeltaMovement();
-            float g = Mth.sqrt(getHorizontalDistanceSqr(vec3));
+            double d = vec3.horizontalDistance();
             this.yBodyRot = this.yBodyRot + (-((float)Mth.atan2(vec3.x, vec3.z)) * (180.0F / (float)Math.PI) - this.yBodyRot) * 0.1F;
-            this.yRot = this.yBodyRot;
+            this.setYRot(this.yBodyRot);
             this.zBodyRot = (float)(this.zBodyRot + Math.PI * this.rotateSpeed * 1.5);
-            this.xBodyRot = this.xBodyRot + (-((float)Mth.atan2(g, vec3.y)) * (180.0F / (float)Math.PI) - this.xBodyRot) * 0.1F;
+            this.xBodyRot = this.xBodyRot + (-((float)Mth.atan2(d, vec3.y)) * (180.0F / (float)Math.PI) - this.xBodyRot) * 0.1F;
         } else {
             this.tentacleAngle = Mth.abs(Mth.sin(this.tentacleMovement)) * (float) Math.PI * 0.25F;
             if (!this.level.isClientSide) {
-                double d = this.getDeltaMovement().y;
+                double e = this.getDeltaMovement().y;
                 if (this.hasEffect(MobEffects.LEVITATION)) {
-                    d = 0.05 * (this.getEffect(MobEffects.LEVITATION).getAmplifier() + 1);
+                    e = 0.05 * (this.getEffect(MobEffects.LEVITATION).getAmplifier() + 1);
                 } else if (!this.isNoGravity()) {
-                    d -= 0.08;
+                    e -= 0.08;
                 }
 
-                this.setDeltaMovement(0.0, d * 0.98F, 0.0);
+                this.setDeltaMovement(0.0, e * 0.98F, 0.0);
             }
 
             this.xBodyRot = (float)(this.xBodyRot + (-90.0F - this.xBodyRot) * 0.02);
@@ -173,20 +183,24 @@ public class Squid extends WaterAnimal {
         }
     }
 
-    private Vec3 rotateVector(Vec3 vector) {
-        Vec3 vec3 = vector.xRot(this.xBodyRotO * (float) (Math.PI / 180.0));
-        return vec3.yRot(-this.yBodyRotO * (float) (Math.PI / 180.0));
+    private Vec3 rotateVector(Vec3 vec3) {
+        Vec3 vec32 = vec3.xRot(this.xBodyRotO * (float) (Math.PI / 180.0));
+        return vec32.yRot(-this.yBodyRotO * (float) (Math.PI / 180.0));
     }
 
     private void spawnInk() {
-        this.playSound(SoundEvents.SQUID_SQUIRT, this.getSoundVolume(), this.getVoicePitch());
+        this.playSound(this.getSquirtSound(), this.getSoundVolume(), this.getVoicePitch());
         Vec3 vec3 = this.rotateVector(new Vec3(0.0, -1.0, 0.0)).add(this.getX(), this.getY(), this.getZ());
 
         for (int i = 0; i < 30; i++) {
             Vec3 vec32 = this.rotateVector(new Vec3(this.random.nextFloat() * 0.6 - 0.3, -1.0, this.random.nextFloat() * 0.6 - 0.3));
             Vec3 vec33 = vec32.scale(0.3 + this.random.nextFloat() * 2.0F);
-            ((ServerLevel)this.level).sendParticles(ParticleTypes.SQUID_INK, vec3.x, vec3.y + 0.5, vec3.z, 0, vec33.x, vec33.y, vec33.z, 0.1F);
+            ((ServerLevel)this.level).sendParticles(this.getInkParticle(), vec3.x, vec3.y + 0.5, vec3.z, 0, vec33.x, vec33.y, vec33.z, 0.1F);
         }
+    }
+
+    protected ParticleOptions getInkParticle() {
+        return ParticleTypes.SQUID_INK;
     }
 
     @Override
@@ -194,14 +208,15 @@ public class Squid extends WaterAnimal {
         this.move(MoverType.SELF, this.getDeltaMovement());
     }
 
-    public static boolean checkSquidSpawnRules(EntityType<Squid> squid, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
-        return pos.getY() > 45 && pos.getY() < level.getSeaLevel();
+    public static boolean checkSquidSpawnRules(
+        EntityType<Squid> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
+    ) {
+        return blockPos.getY() > 45 && blockPos.getY() < levelAccessor.getSeaLevel();
     }
 
     /**
-     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
+     * Handler for {@link World#setEntityState}
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 19) {
@@ -211,10 +226,10 @@ public class Squid extends WaterAnimal {
         }
     }
 
-    public void setMovementVector(float tx, float ty, float tz) {
-        this.tx = tx;
-        this.ty = ty;
-        this.tz = tz;
+    public void setMovementVector(float randomMotionVecX, float randomMotionVecY, float randomMotionVecZ) {
+        this.tx = randomMotionVecX;
+        this.ty = randomMotionVecY;
+        this.tz = randomMotionVecZ;
     }
 
     public boolean hasMovementVector() {
@@ -222,10 +237,10 @@ public class Squid extends WaterAnimal {
     }
 
     class SquidFleeGoal extends Goal {
+        private static final float SQUID_FLEE_SPEED = 3.0F;
+        private static final float SQUID_FLEE_MIN_DISTANCE = 5.0F;
+        private static final float SQUID_FLEE_MAX_DISTANCE = 10.0F;
         private int fleeTicks;
-
-        private SquidFleeGoal() {
-        }
 
         /**
          * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.

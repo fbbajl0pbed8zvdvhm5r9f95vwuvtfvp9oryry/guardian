@@ -3,19 +3,25 @@ package net.minecraft.client.particle;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class SpellParticle extends TextureSheetParticle {
     private static final Random RANDOM = new Random();
     private final SpriteSet sprites;
 
-    private SpellParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, SpriteSet sprites) {
-        super(level, x, y, z, 0.5 - RANDOM.nextDouble(), ySpeed, 0.5 - RANDOM.nextDouble());
-        this.sprites = sprites;
+    SpellParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, SpriteSet spriteSet) {
+        super(clientLevel, d, e, f, 0.5 - RANDOM.nextDouble(), h, 0.5 - RANDOM.nextDouble());
+        this.friction = 0.96F;
+        this.gravity = -0.1F;
+        this.speedUpWhenYMotionIsBlocked = true;
+        this.sprites = spriteSet;
         this.yd *= 0.2F;
-        if (xSpeed == 0.0 && zSpeed == 0.0) {
+        if (g == 0.0 && i == 0.0) {
             this.xd *= 0.1F;
             this.zd *= 0.1F;
         }
@@ -23,7 +29,10 @@ public class SpellParticle extends TextureSheetParticle {
         this.quadSize *= 0.75F;
         this.lifetime = (int)(8.0 / (Math.random() * 0.8 + 0.2));
         this.hasPhysics = false;
-        this.setSpriteFromAge(sprites);
+        this.setSpriteFromAge(spriteSet);
+        if (this.isCloseToScopingPlayer()) {
+            this.setAlpha(0.0F);
+        }
     }
 
     @Override
@@ -33,36 +42,30 @@ public class SpellParticle extends TextureSheetParticle {
 
     @Override
     public void tick() {
-        this.xo = this.x;
-        this.yo = this.y;
-        this.zo = this.z;
-        if (this.age++ >= this.lifetime) {
-            this.remove();
+        super.tick();
+        this.setSpriteFromAge(this.sprites);
+        if (this.isCloseToScopingPlayer()) {
+            this.setAlpha(0.0F);
         } else {
-            this.setSpriteFromAge(this.sprites);
-            this.yd += 0.004;
-            this.move(this.xd, this.yd, this.zd);
-            if (this.y == this.yo) {
-                this.xd *= 1.1;
-                this.zd *= 1.1;
-            }
-
-            this.xd *= 0.96F;
-            this.yd *= 0.96F;
-            this.zd *= 0.96F;
-            if (this.onGround) {
-                this.xd *= 0.7F;
-                this.zd *= 0.7F;
-            }
+            this.setAlpha(Mth.lerp(0.05F, this.alpha, 1.0F));
         }
+    }
+
+    private boolean isCloseToScopingPlayer() {
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer localPlayer = minecraft.player;
+        return localPlayer != null
+            && localPlayer.getEyePosition().distanceToSqr(this.x, this.y, this.z) <= 9.0
+            && minecraft.options.getCameraType().isFirstPerson()
+            && localPlayer.isScoping();
     }
 
     @Environment(EnvType.CLIENT)
     public static class AmbientMobProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public AmbientMobProvider(SpriteSet sprites) {
-            this.sprite = sprites;
+        public AmbientMobProvider(SpriteSet spriteSet) {
+            this.sprite = spriteSet;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
@@ -77,8 +80,8 @@ public class SpellParticle extends TextureSheetParticle {
     public static class InstantProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public InstantProvider(SpriteSet sprites) {
-            this.sprite = sprites;
+        public InstantProvider(SpriteSet spriteSet) {
+            this.sprite = spriteSet;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
@@ -90,8 +93,8 @@ public class SpellParticle extends TextureSheetParticle {
     public static class MobProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public MobProvider(SpriteSet sprites) {
-            this.sprite = sprites;
+        public MobProvider(SpriteSet spriteSet) {
+            this.sprite = spriteSet;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
@@ -105,8 +108,8 @@ public class SpellParticle extends TextureSheetParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public Provider(SpriteSet sprites) {
-            this.sprite = sprites;
+        public Provider(SpriteSet spriteSet) {
+            this.sprite = spriteSet;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
@@ -118,8 +121,8 @@ public class SpellParticle extends TextureSheetParticle {
     public static class WitchProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public WitchProvider(SpriteSet sprites) {
-            this.sprite = sprites;
+        public WitchProvider(SpriteSet spriteSet) {
+            this.sprite = spriteSet;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {

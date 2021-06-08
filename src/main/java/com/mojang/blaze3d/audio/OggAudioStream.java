@@ -3,7 +3,6 @@ package com.mojang.blaze3d.audio;
 import com.google.common.collect.Lists;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
@@ -22,6 +21,7 @@ import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public class OggAudioStream implements AudioStream {
+    private static final int EXPECTED_MAX_FRAME_SIZE = 8192;
     private long handle;
     private final AudioFormat audioFormat;
     private final InputStream input;
@@ -29,7 +29,7 @@ public class OggAudioStream implements AudioStream {
 
     public OggAudioStream(InputStream input) throws IOException {
         this.input = input;
-        ((Buffer)this.buffer).limit(0);
+        this.buffer.limit(0);
 
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
             IntBuffer intBuffer = memoryStack.mallocInt(1);
@@ -41,9 +41,9 @@ public class OggAudioStream implements AudioStream {
                 }
 
                 int i = this.buffer.position();
-                ((Buffer)this.buffer).position(0);
+                this.buffer.position(0);
                 this.handle = STBVorbis.stb_vorbis_open_pushdata(this.buffer, intBuffer, intBuffer2, null);
-                ((Buffer)this.buffer).position(i);
+                this.buffer.position(i);
                 int j = intBuffer2.get(0);
                 if (j == 1) {
                     this.forwardBuffer();
@@ -52,7 +52,7 @@ public class OggAudioStream implements AudioStream {
                 }
             }
 
-            ((Buffer)this.buffer).position(this.buffer.position() + intBuffer.get(0));
+            this.buffer.position(this.buffer.position() + intBuffer.get(0));
             STBVorbisInfo sTBVorbisInfo = STBVorbisInfo.mallocStack(memoryStack);
             STBVorbis.stb_vorbis_get_info(this.handle, sTBVorbisInfo);
             this.audioFormat = new AudioFormat(sTBVorbisInfo.sample_rate(), 16, sTBVorbisInfo.channels(), true, false);
@@ -73,10 +73,10 @@ public class OggAudioStream implements AudioStream {
         }
 
         int l = this.buffer.position();
-        ((Buffer)this.buffer).limit(i + k);
-        ((Buffer)this.buffer).position(i);
+        this.buffer.limit(i + k);
+        this.buffer.position(i);
         this.buffer.put(bs, 0, k);
-        ((Buffer)this.buffer).position(l);
+        this.buffer.position(l);
         return true;
     }
 
@@ -84,13 +84,13 @@ public class OggAudioStream implements AudioStream {
         boolean bl = this.buffer.position() == 0;
         boolean bl2 = this.buffer.position() == this.buffer.limit();
         if (bl2 && !bl) {
-            ((Buffer)this.buffer).position(0);
-            ((Buffer)this.buffer).limit(0);
+            this.buffer.position(0);
+            this.buffer.limit(0);
         } else {
             ByteBuffer byteBuffer = MemoryUtil.memAlloc(bl ? 2 * this.buffer.capacity() : this.buffer.capacity());
             byteBuffer.put(this.buffer);
             MemoryUtil.memFree(this.buffer);
-            ((Buffer)byteBuffer).flip();
+            byteBuffer.flip();
             this.buffer = byteBuffer;
         }
     }
@@ -107,7 +107,7 @@ public class OggAudioStream implements AudioStream {
 
             while (true) {
                 int i = STBVorbis.stb_vorbis_decode_frame_pushdata(this.handle, this.buffer, intBuffer, pointerBuffer, intBuffer2);
-                ((Buffer)this.buffer).position(this.buffer.position() + i);
+                this.buffer.position(this.buffer.position() + i);
                 int j = STBVorbis.stb_vorbis_get_error(this.handle);
                 if (j == 1) {
                     this.forwardBuffer();
@@ -128,12 +128,12 @@ public class OggAudioStream implements AudioStream {
                             return true;
                         }
 
-                        if (l == 2) {
-                            this.convertStereo(pointerBuffer2.getFloatBuffer(0, k), pointerBuffer2.getFloatBuffer(1, k), output);
-                            return true;
+                        if (l != 2) {
+                            throw new IllegalStateException("Invalid number of channels: " + l);
                         }
 
-                        throw new IllegalStateException("Invalid number of channels: " + l);
+                        this.convertStereo(pointerBuffer2.getFloatBuffer(0, k), pointerBuffer2.getFloatBuffer(1, k), output);
+                        return true;
                     }
                 }
             }
@@ -192,7 +192,7 @@ public class OggAudioStream implements AudioStream {
     static class OutputConcat {
         private final List<ByteBuffer> buffers = Lists.newArrayList();
         private final int bufferSize;
-        private int byteCount;
+        int byteCount;
         private ByteBuffer currentBuffer;
 
         public OutputConcat(int size) {
@@ -206,7 +206,7 @@ public class OggAudioStream implements AudioStream {
 
         public void put(float sample) {
             if (this.currentBuffer.remaining() == 0) {
-                ((Buffer)this.currentBuffer).flip();
+                this.currentBuffer.flip();
                 this.buffers.add(this.currentBuffer);
                 this.createNewBuffer();
             }
@@ -217,7 +217,7 @@ public class OggAudioStream implements AudioStream {
         }
 
         public ByteBuffer get() {
-            ((Buffer)this.currentBuffer).flip();
+            this.currentBuffer.flip();
             if (this.buffers.isEmpty()) {
                 return this.currentBuffer;
             }
@@ -225,7 +225,7 @@ public class OggAudioStream implements AudioStream {
             ByteBuffer byteBuffer = BufferUtils.createByteBuffer(this.byteCount);
             this.buffers.forEach(byteBuffer::put);
             byteBuffer.put(this.currentBuffer);
-            ((Buffer)byteBuffer).flip();
+            byteBuffer.flip();
             return byteBuffer;
         }
     }

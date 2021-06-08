@@ -50,7 +50,7 @@ public class RemotePlayer extends AbstractClientPlayer {
     }
 
     /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -58,11 +58,11 @@ public class RemotePlayer extends AbstractClientPlayer {
             double d = this.getX() + (this.lerpX - this.getX()) / this.lerpSteps;
             double e = this.getY() + (this.lerpY - this.getY()) / this.lerpSteps;
             double f = this.getZ() + (this.lerpZ - this.getZ()) / this.lerpSteps;
-            this.yRot = (float)(this.yRot + Mth.wrapDegrees(this.lerpYRot - this.yRot) / this.lerpSteps);
-            this.xRot = (float)(this.xRot + (this.lerpXRot - this.xRot) / this.lerpSteps);
+            this.setYRot(this.getYRot() + (float)Mth.wrapDegrees(this.lerpYRot - this.getYRot()) / this.lerpSteps);
+            this.setXRot(this.getXRot() + (float)(this.lerpXRot - this.getXRot()) / this.lerpSteps);
             this.lerpSteps--;
             this.setPos(d, e, f);
-            this.setRot(this.yRot, this.xRot);
+            this.setRot(this.getYRot(), this.getXRot());
         }
 
         if (this.lerpHeadSteps > 0) {
@@ -74,15 +74,9 @@ public class RemotePlayer extends AbstractClientPlayer {
         this.updateSwingTime();
         float h;
         if (this.onGround && !this.isDeadOrDying()) {
-            h = Math.min(0.1F, Mth.sqrt(getHorizontalDistanceSqr(this.getDeltaMovement())));
+            h = (float)Math.min(0.1, this.getDeltaMovement().horizontalDistance());
         } else {
             h = 0.0F;
-        }
-
-        if (!this.onGround && !this.isDeadOrDying()) {
-            float j = (float)Math.atan(-this.getDeltaMovement().y * 0.2F) * 15.0F;
-        } else {
-            float i = 0.0F;
         }
 
         this.bob = this.bob + (h - this.bob) * 0.4F;

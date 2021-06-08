@@ -13,6 +13,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -29,6 +30,11 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
      * The location of the inventory background texture
      */
     public static final ResourceLocation INVENTORY_LOCATION = new ResourceLocation("textures/gui/container/inventory.png");
+    private static final float SNAPBACK_SPEED = 100.0F;
+    private static final int QUICKDROP_DELAY = 500;
+    private static final int DOUBLECLICK_SPEED = 250;
+    public static final int SLOT_ITEM_BLIT_OFFSET = 100;
+    private static final int HOVER_ITEM_BLIT_OFFSET = 200;
     /**
      * The X size of the inventory window in pixels.
      */
@@ -45,7 +51,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
      * A list of the players inventory slots
      */
     protected final T menu;
-    protected final Inventory inventory;
+    protected final Component playerInventoryTitle;
     /**
      * Holds the slot currently hovered
      */
@@ -100,7 +106,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     public AbstractContainerScreen(T menu, Inventory playerInventory, Component title) {
         super(title);
         this.menu = menu;
-        this.inventory = playerInventory;
+        this.playerInventoryTitle = playerInventory.getDisplayName();
         this.skipNextRelease = true;
         this.titleLabelX = 8;
         this.titleLabelY = 6;
@@ -120,43 +126,36 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         int i = this.leftPos;
         int j = this.topPos;
         this.renderBg(matrixStack, partialTicks, mouseX, mouseY);
-        RenderSystem.disableRescaleNormal();
         RenderSystem.disableDepthTest();
         super.render(matrixStack, mouseX, mouseY, partialTicks);
-        RenderSystem.pushMatrix();
-        RenderSystem.translatef(i, j, 0.0F);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.enableRescaleNormal();
+        PoseStack poseStack = RenderSystem.getModelViewStack();
+        poseStack.pushPose();
+        poseStack.translate(i, j, 0.0);
+        RenderSystem.applyModelViewMatrix();
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         this.hoveredSlot = null;
-        int k = 240;
-        int l = 240;
-        RenderSystem.glMultiTexCoord2f(33986, 240.0F, 240.0F);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
-        for (int m = 0; m < this.menu.slots.size(); m++) {
-            Slot slot = this.menu.slots.get(m);
+        for (int k = 0; k < this.menu.slots.size(); k++) {
+            Slot slot = this.menu.slots.get(k);
             if (slot.isActive()) {
+                RenderSystem.setShader(GameRenderer::getPositionTexShader);
                 this.renderSlot(matrixStack, slot);
             }
 
             if (this.isHovering(slot, mouseX, mouseY) && slot.isActive()) {
                 this.hoveredSlot = slot;
-                RenderSystem.disableDepthTest();
-                int n = slot.x;
-                int o = slot.y;
-                RenderSystem.colorMask(true, true, true, false);
-                this.fillGradient(matrixStack, n, o, n + 16, o + 16, -2130706433, -2130706433);
-                RenderSystem.colorMask(true, true, true, true);
-                RenderSystem.enableDepthTest();
+                int l = slot.x;
+                int m = slot.y;
+                renderSlotHighlight(matrixStack, l, m, this.getBlitOffset());
             }
         }
 
         this.renderLabels(matrixStack, mouseX, mouseY);
-        Inventory inventory = this.minecraft.player.inventory;
-        ItemStack itemStack = this.draggingItem.isEmpty() ? inventory.getCarried() : this.draggingItem;
+        ItemStack itemStack = this.draggingItem.isEmpty() ? this.menu.getCarried() : this.draggingItem;
         if (!itemStack.isEmpty()) {
-            int p = 8;
-            int q = this.draggingItem.isEmpty() ? 8 : 16;
+            int n = 8;
+            int o = this.draggingItem.isEmpty() ? 8 : 16;
             String string = null;
             if (!this.draggingItem.isEmpty() && this.isSplittingStack) {
                 itemStack = itemStack.copy();
@@ -165,11 +164,11 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                 itemStack = itemStack.copy();
                 itemStack.setCount(this.quickCraftingRemainder);
                 if (itemStack.isEmpty()) {
-                    string = "" + ChatFormatting.YELLOW + "0";
+                    string = ChatFormatting.YELLOW + "0";
                 }
             }
 
-            this.renderFloatingItem(itemStack, mouseX - i - 8, mouseY - j - q, string);
+            this.renderFloatingItem(itemStack, mouseX - i - 8, mouseY - j - o, string);
         }
 
         if (!this.snapbackItem.isEmpty()) {
@@ -179,19 +178,28 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                 this.snapbackItem = ItemStack.EMPTY;
             }
 
-            int r = this.snapbackEnd.x - this.snapbackStartX;
-            int s = this.snapbackEnd.y - this.snapbackStartY;
-            int t = this.snapbackStartX + (int)(r * f);
-            int u = this.snapbackStartY + (int)(s * f);
-            this.renderFloatingItem(this.snapbackItem, t, u, null);
+            int p = this.snapbackEnd.x - this.snapbackStartX;
+            int q = this.snapbackEnd.y - this.snapbackStartY;
+            int r = this.snapbackStartX + (int)(p * f);
+            int s = this.snapbackStartY + (int)(q * f);
+            this.renderFloatingItem(this.snapbackItem, r, s, null);
         }
 
-        RenderSystem.popMatrix();
+        poseStack.popPose();
+        RenderSystem.applyModelViewMatrix();
+        RenderSystem.enableDepthTest();
+    }
+
+    public static void renderSlotHighlight(PoseStack poseStack, int x, int y, int blitOffset) {
+        RenderSystem.disableDepthTest();
+        RenderSystem.colorMask(true, true, true, false);
+        fillGradient(poseStack, x, y, x + 16, y + 16, -2130706433, -2130706433, blitOffset);
+        RenderSystem.colorMask(true, true, true, true);
         RenderSystem.enableDepthTest();
     }
 
     protected void renderTooltip(PoseStack poseStack, int x, int y) {
-        if (this.minecraft.player.inventory.getCarried().isEmpty() && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
+        if (this.menu.getCarried().isEmpty() && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
             this.renderTooltip(poseStack, this.hoveredSlot.getItem(), x, y);
         }
     }
@@ -202,7 +210,9 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
      * The z index is increased by 32 (and not decreased afterwards), and the item is then rendered at z=200.
      */
     private void renderFloatingItem(ItemStack stack, int x, int y, String altText) {
-        RenderSystem.translatef(0.0F, 0.0F, 32.0F);
+        PoseStack poseStack = RenderSystem.getModelViewStack();
+        poseStack.translate(0.0, 0.0, 32.0);
+        RenderSystem.applyModelViewMatrix();
         this.setBlitOffset(200);
         this.itemRenderer.blitOffset = 200.0F;
         this.itemRenderer.renderAndDecorateItem(stack, x, y);
@@ -213,7 +223,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
 
     protected void renderLabels(PoseStack poseStack, int mouseX, int mouseY) {
         this.font.draw(poseStack, this.title, this.titleLabelX, this.titleLabelY, 4210752);
-        this.font.draw(poseStack, this.inventory.getDisplayName(), this.inventoryLabelX, this.inventoryLabelY, 4210752);
+        this.font.draw(poseStack, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 4210752);
     }
 
     protected abstract void renderBg(PoseStack poseStack, float partialTicks, int mouseX, int mouseY);
@@ -224,7 +234,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         ItemStack itemStack = slot.getItem();
         boolean bl = false;
         boolean bl2 = slot == this.clickedSlot && !this.draggingItem.isEmpty() && !this.isSplittingStack;
-        ItemStack itemStack2 = this.minecraft.player.inventory.getCarried();
+        ItemStack itemStack2 = this.menu.getCarried();
         String string = null;
         if (slot == this.clickedSlot && !this.draggingItem.isEmpty() && this.isSplittingStack && !itemStack.isEmpty()) {
             itemStack = itemStack.copy();
@@ -257,7 +267,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
             Pair<ResourceLocation, ResourceLocation> pair = slot.getNoItemIcon();
             if (pair != null) {
                 TextureAtlasSprite textureAtlasSprite = this.minecraft.getTextureAtlas(pair.getFirst()).apply(pair.getSecond());
-                this.minecraft.getTextureManager().bind(textureAtlasSprite.atlas().location());
+                RenderSystem.setShaderTexture(0, textureAtlasSprite.atlas().location());
                 blit(poseStack, i, j, this.getBlitOffset(), 16, 16, textureAtlasSprite);
                 bl2 = true;
             }
@@ -269,7 +279,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
             }
 
             RenderSystem.enableDepthTest();
-            this.itemRenderer.renderAndDecorateItem(this.minecraft.player, itemStack, i, j);
+            this.itemRenderer.renderAndDecorateItem(this.minecraft.player, itemStack, i, j, slot.x + slot.y * this.imageWidth);
             this.itemRenderer.renderGuiItemDecorations(this.font, itemStack, i, j, string);
         }
 
@@ -278,7 +288,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     }
 
     private void recalculateQuickCraftRemaining() {
-        ItemStack itemStack = this.minecraft.player.inventory.getCarried();
+        ItemStack itemStack = this.menu.getCarried();
         if (!itemStack.isEmpty() && this.isQuickCrafting) {
             if (this.quickCraftingType == 2) {
                 this.quickCraftingRemainder = itemStack.getMaxStackSize();
@@ -339,7 +349,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                 k = -999;
             }
 
-            if (this.minecraft.options.touchscreen && bl2 && this.minecraft.player.inventory.getCarried().isEmpty()) {
+            if (this.minecraft.options.touchscreen && bl2 && this.menu.getCarried().isEmpty()) {
                 this.minecraft.setScreen(null);
                 return true;
             }
@@ -354,7 +364,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                         this.clickedSlot = null;
                     }
                 } else if (!this.isQuickCrafting) {
-                    if (this.minecraft.player.inventory.getCarried().isEmpty()) {
+                    if (this.menu.getCarried().isEmpty()) {
                         if (this.minecraft.options.keyPickItem.matchesMouse(button)) {
                             this.slotClicked(slot, k, button, ClickType.CLONE);
                         } else {
@@ -398,7 +408,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     }
 
     private void checkHotbarMouseClicked(int keyCode) {
-        if (this.hoveredSlot != null && this.minecraft.player.inventory.getCarried().isEmpty()) {
+        if (this.hoveredSlot != null && this.menu.getCarried().isEmpty()) {
             if (this.minecraft.options.keySwapOffhand.matchesMouse(keyCode)) {
                 this.slotClicked(this.hoveredSlot, this.hoveredSlot.index, 40, ClickType.SWAP);
                 return;
@@ -419,7 +429,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         Slot slot = this.findSlot(mouseX, mouseY);
-        ItemStack itemStack = this.minecraft.player.inventory.getCarried();
+        ItemStack itemStack = this.menu.getCarried();
         if (this.clickedSlot != null && this.minecraft.options.touchscreen) {
             if (button == 0 || button == 1) {
                 if (this.draggingItem.isEmpty()) {
@@ -513,7 +523,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                     if (k != -1 && !this.draggingItem.isEmpty() && bl2) {
                         this.slotClicked(this.clickedSlot, this.clickedSlot.index, button, ClickType.PICKUP);
                         this.slotClicked(slot, k, 0, ClickType.PICKUP);
-                        if (this.minecraft.player.inventory.getCarried().isEmpty()) {
+                        if (this.menu.getCarried().isEmpty()) {
                             this.snapbackItem = ItemStack.EMPTY;
                         } else {
                             this.slotClicked(this.clickedSlot, this.clickedSlot.index, button, ClickType.PICKUP);
@@ -542,7 +552,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                 }
 
                 this.slotClicked(null, -999, AbstractContainerMenu.getQuickcraftMask(2, this.quickCraftingType), ClickType.QUICK_CRAFT);
-            } else if (!this.minecraft.player.inventory.getCarried().isEmpty()) {
+            } else if (!this.menu.getCarried().isEmpty()) {
                 if (this.minecraft.options.keyPickItem.matchesMouse(button)) {
                     this.slotClicked(slot, k, button, ClickType.CLONE);
                 } else {
@@ -560,7 +570,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
             }
         }
 
-        if (this.minecraft.player.inventory.getCarried().isEmpty()) {
+        if (this.menu.getCarried().isEmpty()) {
             this.lastClickTime = 0L;
         }
 
@@ -615,7 +625,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     }
 
     protected boolean checkHotbarKeyPressed(int keyCode, int scanCode) {
-        if (this.minecraft.player.inventory.getCarried().isEmpty() && this.hoveredSlot != null) {
+        if (this.menu.getCarried().isEmpty() && this.hoveredSlot != null) {
             if (this.minecraft.options.keySwapOffhand.matches(keyCode, scanCode)) {
                 this.slotClicked(this.hoveredSlot, this.hoveredSlot.index, 40, ClickType.SWAP);
                 return true;
@@ -647,7 +657,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     @Override
     public void tick() {
         super.tick();
-        if (!this.minecraft.player.isAlive() || this.minecraft.player.removed) {
+        if (!this.minecraft.player.isAlive() || this.minecraft.player.isRemoved()) {
             this.minecraft.player.closeContainer();
         }
     }

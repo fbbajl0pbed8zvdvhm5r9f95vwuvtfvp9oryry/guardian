@@ -60,7 +60,8 @@ public class ClassInstanceMultiMap<T> extends AbstractCollection<T> {
             throw new IllegalArgumentException("Don't know how to search for " + class_);
         }
 
-        List<T> list = this.byClass.computeIfAbsent(class_, class_x -> this.allInstances.stream().filter(class_x::isInstance).collect(Collectors.toList()));
+        List<? extends T> list = this.byClass
+            .computeIfAbsent(class_, class_x -> this.allInstances.stream().filter(class_x::isInstance).collect(Collectors.toList()));
         return (Collection<S>)Collections.unmodifiableCollection(list);
     }
 

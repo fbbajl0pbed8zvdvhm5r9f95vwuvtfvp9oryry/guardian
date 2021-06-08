@@ -109,7 +109,7 @@ public class MenuScreens {
     @Environment(EnvType.CLIENT)
     interface ScreenConstructor<T extends AbstractContainerMenu, U extends Screen & MenuAccess<T>> {
         default void fromPacket(Component title, MenuType<T> type, Minecraft mc, int windowId) {
-            U screen = this.create(type.create(windowId, mc.player.inventory), mc.player.inventory, title);
+            U screen = this.create(type.create(windowId, mc.player.getInventory()), mc.player.getInventory(), title);
             mc.player.containerMenu = screen.getMenu();
             mc.setScreen(screen);
         }

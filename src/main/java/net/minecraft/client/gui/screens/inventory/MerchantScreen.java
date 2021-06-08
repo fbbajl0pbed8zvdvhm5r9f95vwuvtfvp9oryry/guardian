@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -24,6 +25,24 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
      * The GUI texture for the villager merchant GUI.
      */
     private static final ResourceLocation VILLAGER_LOCATION = new ResourceLocation("textures/gui/container/villager2.png");
+    private static final int TEXTURE_WIDTH = 512;
+    private static final int TEXTURE_HEIGHT = 256;
+    private static final int MERCHANT_MENU_PART_X = 99;
+    private static final int PROGRESS_BAR_X = 136;
+    private static final int PROGRESS_BAR_Y = 16;
+    private static final int SELL_ITEM_1_X = 5;
+    private static final int SELL_ITEM_2_X = 35;
+    private static final int BUY_ITEM_X = 68;
+    private static final int LABEL_Y = 6;
+    private static final int NUMBER_OF_OFFER_BUTTONS = 7;
+    private static final int TRADE_BUTTON_X = 5;
+    private static final int TRADE_BUTTON_HEIGHT = 20;
+    private static final int TRADE_BUTTON_WIDTH = 89;
+    private static final int SCROLLER_HEIGHT = 27;
+    private static final int SCROLLER_WIDTH = 6;
+    private static final int SCROLL_BAR_HEIGHT = 139;
+    private static final int SCROLL_BAR_TOP_POS_Y = 18;
+    private static final int SCROLL_BAR_START_X = 94;
     private static final Component TRADES_LABEL = new TranslatableComponent("merchant.trades");
     private static final Component LEVEL_SEPARATOR = new TextComponent(" - ");
     private static final Component DEPRECATED_TOOLTIP = new TranslatableComponent("merchant.deprecated");
@@ -32,7 +51,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
      */
     private int shopItem;
     private final MerchantScreen.TradeOfferButton[] tradeOfferButtons = new MerchantScreen.TradeOfferButton[7];
-    private int scrollOff;
+    int scrollOff;
     private boolean isDragging;
 
     public MerchantScreen(MerchantMenu merchantMenu, Inventory playerInventory, Component title) {
@@ -55,7 +74,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
         int k = j + 16 + 2;
 
         for (int l = 0; l < 7; l++) {
-            this.tradeOfferButtons[l] = this.addButton(new MerchantScreen.TradeOfferButton(i + 5, k, l, button -> {
+            this.tradeOfferButtons[l] = this.addRenderableWidget(new MerchantScreen.TradeOfferButton(i + 5, k, l, button -> {
                 if (button instanceof MerchantScreen.TradeOfferButton) {
                     this.shopItem = ((MerchantScreen.TradeOfferButton)button).getIndex() + this.scrollOff;
                     this.postButtonClick();
@@ -77,15 +96,16 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
             this.font.draw(matrixStack, this.title, 49 + this.imageWidth / 2 - this.font.width(this.title) / 2, 6.0F, 4210752);
         }
 
-        this.font.draw(matrixStack, this.inventory.getDisplayName(), this.inventoryLabelX, this.inventoryLabelY, 4210752);
+        this.font.draw(matrixStack, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 4210752);
         int l = this.font.width(TRADES_LABEL);
         this.font.draw(matrixStack, TRADES_LABEL, 5 - l / 2 + 48, 6.0F, 4210752);
     }
 
     @Override
     protected void renderBg(PoseStack matrixStack, float partialTicks, int x, int y) {
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bind(VILLAGER_LOCATION);
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, VILLAGER_LOCATION);
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
         blit(matrixStack, i, j, this.getBlitOffset(), 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 512);
@@ -98,15 +118,16 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
 
             MerchantOffer merchantOffer = merchantOffers.get(k);
             if (merchantOffer.isOutOfStock()) {
-                this.minecraft.getTextureManager().bind(VILLAGER_LOCATION);
-                RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+                RenderSystem.setShaderTexture(0, VILLAGER_LOCATION);
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 blit(matrixStack, this.leftPos + 83 + 99, this.topPos + 35, this.getBlitOffset(), 311.0F, 0.0F, 28, 21, 256, 512);
             }
         }
     }
 
     private void renderProgressBar(PoseStack poseStack, int posX, int posY, MerchantOffer merchantOffer) {
-        this.minecraft.getTextureManager().bind(VILLAGER_LOCATION);
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderTexture(0, VILLAGER_LOCATION);
         int i = this.menu.getTraderLevel();
         int j = this.menu.getTraderXp();
         if (i < 5) {
@@ -153,9 +174,8 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
             int j = (this.height - this.imageHeight) / 2;
             int k = j + 16 + 1;
             int l = i + 5 + 5;
-            RenderSystem.pushMatrix();
-            RenderSystem.enableRescaleNormal();
-            this.minecraft.getTextureManager().bind(VILLAGER_LOCATION);
+            RenderSystem.setShader(GameRenderer::getPositionTexShader);
+            RenderSystem.setShaderTexture(0, VILLAGER_LOCATION);
             this.renderScroller(matrixStack, i, j, merchantOffers);
             int m = 0;
 
@@ -202,7 +222,6 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
                 tradeOfferButton.visible = tradeOfferButton.index < this.menu.getOffers().size();
             }
 
-            RenderSystem.popMatrix();
             RenderSystem.enableDepthTest();
         }
 
@@ -211,7 +230,8 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
 
     private void renderButtonArrows(PoseStack poseStack, MerchantOffer merchantOffer, int posX, int posY) {
         RenderSystem.enableBlend();
-        this.minecraft.getTextureManager().bind(VILLAGER_LOCATION);
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderTexture(0, VILLAGER_LOCATION);
         if (merchantOffer.isOutOfStock()) {
             blit(poseStack, posX + 5 + 35 + 20, posY + 3, this.getBlitOffset(), 25.0F, 171.0F, 10, 9, 256, 512);
         } else {
@@ -226,7 +246,8 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
         } else {
             this.itemRenderer.renderGuiItemDecorations(this.font, baseCost, x, y, baseCost.getCount() == 1 ? "1" : null);
             this.itemRenderer.renderGuiItemDecorations(this.font, realCost, x + 14, y, realCost.getCount() == 1 ? "1" : null);
-            this.minecraft.getTextureManager().bind(VILLAGER_LOCATION);
+            RenderSystem.setShader(GameRenderer::getPositionTexShader);
+            RenderSystem.setShaderTexture(0, VILLAGER_LOCATION);
             this.setBlitOffset(this.getBlitOffset() + 300);
             blit(poseStack, x + 7, y + 12, this.getBlitOffset(), 0.0F, 176.0F, 9, 2, 256, 512);
             this.setBlitOffset(this.getBlitOffset() - 300);

@@ -3,8 +3,6 @@ package net.minecraft.world.entity.monster;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -13,6 +11,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.Container;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.SimpleContainer;
@@ -24,6 +23,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.MobType;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -36,12 +36,12 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.item.BannerItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
@@ -54,8 +54,11 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class Pillager extends AbstractIllager implements CrossbowAttackMob {
+public class Pillager extends AbstractIllager implements CrossbowAttackMob, InventoryCarrier {
     private static final EntityDataAccessor<Boolean> IS_CHARGING_CROSSBOW = SynchedEntityData.defineId(Pillager.class, EntityDataSerializers.BOOLEAN);
+    private static final int INVENTORY_SIZE = 5;
+    private static final int SLOT_OFFSET = 300;
+    private static final float CROSSBOW_POWER = 1.6F;
     private final SimpleContainer inventory = new SimpleContainer(5);
 
     public Pillager(EntityType<? extends Pillager> entityType, Level level) {
@@ -92,11 +95,10 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob {
     }
 
     @Override
-    public boolean canFireProjectileWeapon(ProjectileWeaponItem projectileWeapon) {
-        return projectileWeapon == Items.CROSSBOW;
+    public boolean canFireProjectileWeapon(ProjectileWeaponItem projectileWeaponItem) {
+        return projectileWeaponItem == Items.CROSSBOW;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isChargingCrossbow() {
         return this.entityData.get(IS_CHARGING_CROSSBOW);
     }
@@ -126,6 +128,17 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob {
         compound.put("Inventory", listTag);
     }
 
+    @Override
+    public AbstractIllager.IllagerArmPose getArmPose() {
+        if (this.isChargingCrossbow()) {
+            return AbstractIllager.IllagerArmPose.CROSSBOW_CHARGE;
+        } else if (this.isHolding(Items.CROSSBOW)) {
+            return AbstractIllager.IllagerArmPose.CROSSBOW_HOLD;
+        } else {
+            return this.isAggressive() ? AbstractIllager.IllagerArmPose.ATTACKING : AbstractIllager.IllagerArmPose.NEUTRAL;
+        }
+    }
+
     /**
      * (abstract) Protected helper method to read subclass entity data from NBT.
      */
@@ -142,18 +155,6 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob {
         }
 
         this.setCanPickUpLoot(true);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public AbstractIllager.IllagerArmPose getArmPose() {
-        if (this.isChargingCrossbow()) {
-            return AbstractIllager.IllagerArmPose.CROSSBOW_CHARGE;
-        } else if (this.isHolding(Items.CROSSBOW)) {
-            return AbstractIllager.IllagerArmPose.CROSSBOW_HOLD;
-        } else {
-            return this.isAggressive() ? AbstractIllager.IllagerArmPose.ATTACKING : AbstractIllager.IllagerArmPose.NEUTRAL;
-        }
     }
 
     @Override
@@ -189,11 +190,11 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob {
     }
 
     @Override
-    protected void enchantSpawnedWeapon(float chanceMultiplier) {
-        super.enchantSpawnedWeapon(chanceMultiplier);
+    protected void enchantSpawnedWeapon(float f) {
+        super.enchantSpawnedWeapon(f);
         if (this.random.nextInt(300) == 0) {
             ItemStack itemStack = this.getMainHandItem();
-            if (itemStack.getItem() == Items.CROSSBOW) {
+            if (itemStack.is(Items.CROSSBOW)) {
                 Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(itemStack);
                 map.putIfAbsent(Enchantments.PIERCING, 1);
                 EnchantmentHelper.setEnchantments(map, itemStack);
@@ -240,8 +241,13 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob {
     }
 
     @Override
-    public void shootCrossbowProjectile(LivingEntity target, ItemStack crossbowStack, Projectile projectile, float projectileAngle) {
-        this.shootCrossbowProjectile(this, target, projectile, projectileAngle, 1.6F);
+    public void shootCrossbowProjectile(LivingEntity livingEntity, ItemStack itemStack, Projectile projectile, float f) {
+        this.shootCrossbowProjectile(this, livingEntity, projectile, f, 1.6F);
+    }
+
+    @Override
+    public Container getInventory() {
+        return this.inventory;
     }
 
     /**
@@ -252,44 +258,32 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob {
         ItemStack itemStack = itemEntity.getItem();
         if (itemStack.getItem() instanceof BannerItem) {
             super.pickUpItem(itemEntity);
-        } else {
-            Item item = itemStack.getItem();
-            if (this.wantsItem(item)) {
-                this.onItemPickup(itemEntity);
-                ItemStack itemStack2 = this.inventory.addItem(itemStack);
-                if (itemStack2.isEmpty()) {
-                    itemEntity.remove();
-                } else {
-                    itemStack.setCount(itemStack2.getCount());
-                }
-            }
-        }
-    }
-
-    private boolean wantsItem(Item item) {
-        return this.hasActiveRaid() && item == Items.WHITE_BANNER;
-    }
-
-    @Override
-    public boolean setSlot(int slotIndex, ItemStack stack) {
-        if (super.setSlot(slotIndex, stack)) {
-            return true;
-        } else {
-            int i = slotIndex - 300;
-            if (i >= 0 && i < this.inventory.getContainerSize()) {
-                this.inventory.setItem(i, stack);
-                return true;
+        } else if (this.wantsItem(itemStack)) {
+            this.onItemPickup(itemEntity);
+            ItemStack itemStack2 = this.inventory.addItem(itemStack);
+            if (itemStack2.isEmpty()) {
+                itemEntity.discard();
             } else {
-                return false;
+                itemStack.setCount(itemStack2.getCount());
             }
         }
     }
 
+    private boolean wantsItem(ItemStack itemStack) {
+        return this.hasActiveRaid() && itemStack.is(Items.WHITE_BANNER);
+    }
+
     @Override
-    public void applyRaidBuffs(int wave, boolean unusedFalse) {
+    public SlotAccess getSlot(int i) {
+        int j = i - 300;
+        return j >= 0 && j < this.inventory.getContainerSize() ? SlotAccess.forContainer(this.inventory, j) : super.getSlot(i);
+    }
+
+    @Override
+    public void applyRaidBuffs(int wave, boolean bl) {
         Raid raid = this.getCurrentRaid();
-        boolean bl = this.random.nextFloat() <= raid.getEnchantOdds();
-        if (bl) {
+        boolean bl2 = this.random.nextFloat() <= raid.getEnchantOdds();
+        if (bl2) {
             ItemStack itemStack = new ItemStack(Items.CROSSBOW);
             Map<Enchantment, Integer> map = Maps.newHashMap();
             if (wave > raid.getNumGroups(Difficulty.NORMAL)) {

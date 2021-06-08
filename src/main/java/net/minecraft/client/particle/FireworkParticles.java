@@ -25,8 +25,8 @@ public class FireworkParticles {
     public static class FlashProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public FlashProvider(SpriteSet sprites) {
-            this.sprite = sprites;
+        public FlashProvider(SpriteSet spriteSet) {
+            this.sprite = spriteSet;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
@@ -38,7 +38,7 @@ public class FireworkParticles {
 
     @Environment(EnvType.CLIENT)
     public static class OverlayParticle extends TextureSheetParticle {
-        private OverlayParticle(ClientLevel clientLevel, double d, double e, double f) {
+        OverlayParticle(ClientLevel clientLevel, double d, double e, double f) {
             super(clientLevel, d, e, f);
             this.lifetime = 4;
         }
@@ -70,17 +70,15 @@ public class FireworkParticles {
         private float fadeB;
         private boolean hasFade;
 
-        private SparkParticle(
-            ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, ParticleEngine engine, SpriteSet sprites
-        ) {
-            super(level, x, y, z, sprites, -0.004F);
-            this.xd = xSpeed;
-            this.yd = ySpeed;
-            this.zd = zSpeed;
-            this.engine = engine;
+        SparkParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, ParticleEngine particleEngine, SpriteSet spriteSet) {
+            super(clientLevel, d, e, f, spriteSet, 0.1F);
+            this.xd = g;
+            this.yd = h;
+            this.zd = i;
+            this.engine = particleEngine;
             this.quadSize *= 0.75F;
             this.lifetime = 48 + this.random.nextInt(12);
-            this.setSpriteFromAge(sprites);
+            this.setSpriteFromAge(spriteSet);
         }
 
         public void setTrail(boolean trail) {
@@ -125,8 +123,8 @@ public class FireworkParticles {
     public static class SparkProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public SparkProvider(SpriteSet sprites) {
-            this.sprites = sprites;
+        public SparkProvider(SpriteSet spriteSet) {
+            this.sprites = spriteSet;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
@@ -146,24 +144,32 @@ public class FireworkParticles {
         private boolean twinkleDelay;
 
         public Starter(
-            ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, ParticleEngine engine, @Nullable CompoundTag tag
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            ParticleEngine particleEngine,
+            @Nullable CompoundTag compoundTag
         ) {
-            super(level, x, y, z);
-            this.xd = xSpeed;
-            this.yd = ySpeed;
-            this.zd = zSpeed;
-            this.engine = engine;
+            super(clientLevel, d, e, f);
+            this.xd = g;
+            this.yd = h;
+            this.zd = i;
+            this.engine = particleEngine;
             this.lifetime = 8;
-            if (tag != null) {
-                this.explosions = tag.getList("Explosions", 10);
+            if (compoundTag != null) {
+                this.explosions = compoundTag.getList("Explosions", 10);
                 if (this.explosions.isEmpty()) {
                     this.explosions = null;
                 } else {
                     this.lifetime = this.explosions.size() * 2 - 1;
 
-                    for (int i = 0; i < this.explosions.size(); i++) {
-                        CompoundTag compoundTag = this.explosions.getCompound(i);
-                        if (compoundTag.getBoolean("Flicker")) {
+                    for (int j = 0; j < this.explosions.size(); j++) {
+                        CompoundTag compoundTag2 = this.explosions.getCompound(j);
+                        if (compoundTag2.getBoolean("Flicker")) {
                             this.twinkleDelay = true;
                             this.lifetime += 15;
                             break;
@@ -332,7 +338,7 @@ public class FireworkParticles {
                         double g = j + (this.random.nextDouble() - this.random.nextDouble()) * 0.5;
                         double h = i + (this.random.nextDouble() - this.random.nextDouble()) * 0.5;
                         double l = k + (this.random.nextDouble() - this.random.nextDouble()) * 0.5;
-                        double m = Mth.sqrt(g * g + h * h + l * l) / speed + this.random.nextGaussian() * 0.05;
+                        double m = Math.sqrt(g * g + h * h + l * l) / speed + this.random.nextGaussian() * 0.05;
                         this.createParticle(d, e, f, g / m, h / m, l / m, colours, fadeColours, trail, twinkle);
                         if (i != -size && i != size && j != -size && j != size) {
                             k += size * 2 - 1;
@@ -345,12 +351,12 @@ public class FireworkParticles {
         /**
          * Creates a creeper-shaped or star-shaped explosion.
          */
-        private void createParticleShape(double speed, double[][] shape, int[] colours, int[] fadeColours, boolean trail, boolean twinkle, boolean creeper) {
+        private void createParticleShape(double speed, double[][] shape, int[] colours, int[] fadeColours, boolean trail, boolean twinkle, boolean bl) {
             double d = shape[0][0];
             double e = shape[0][1];
             this.createParticle(this.x, this.y, this.z, d * speed, e * speed, 0.0, colours, fadeColours, trail, twinkle);
             float f = this.random.nextFloat() * (float) Math.PI;
-            double g = creeper ? 0.034 : 0.34;
+            double g = bl ? 0.034 : 0.34;
 
             for (int i = 0; i < 3; i++) {
                 double h = f + i * (float) Math.PI * g;

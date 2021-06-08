@@ -85,7 +85,7 @@ public enum DragonRespawnAnimation {
                 for (EndCrystal endCrystal : crystals) {
                     endCrystal.setBeamTarget(null);
                     level.explode(endCrystal, endCrystal.getX(), endCrystal.getY(), endCrystal.getZ(), 6.0F, Explosion.BlockInteraction.NONE);
-                    endCrystal.remove();
+                    endCrystal.discard();
                 }
             } else if (ticks >= 80) {
                 level.levelEvent(3001, new BlockPos(0, 128, 0), 0);
@@ -103,9 +103,6 @@ public enum DragonRespawnAnimation {
         public void tick(ServerLevel level, EndDragonFight manager, List<EndCrystal> crystals, int ticks, BlockPos pos) {
         }
     };
-
-    DragonRespawnAnimation() {
-    }
 
     public abstract void tick(ServerLevel level, EndDragonFight manager, List<EndCrystal> crystals, int ticks, BlockPos pos);
 }

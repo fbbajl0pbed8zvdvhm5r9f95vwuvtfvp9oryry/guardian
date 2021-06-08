@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screens.inventory;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -17,11 +16,6 @@ import net.minecraft.world.item.ItemStack;
 public class LecternScreen extends BookViewScreen implements MenuAccess<LecternMenu> {
     private final LecternMenu menu;
     private final ContainerListener listener = new ContainerListener() {
-        @Override
-        public void refreshContainer(AbstractContainerMenu containerToSend, NonNullList<ItemStack> itemsList) {
-            LecternScreen.this.bookChanged();
-        }
-
         /**
          * Sends the contents of an inventory slot to the client-side Container. This doesn't have to match the actual contents of that slot.
          */
@@ -31,8 +25,8 @@ public class LecternScreen extends BookViewScreen implements MenuAccess<LecternM
         }
 
         @Override
-        public void setContainerData(AbstractContainerMenu container, int varToUpdate, int newValue) {
-            if (varToUpdate == 0) {
+        public void dataChanged(AbstractContainerMenu containerMenu, int dataSlotIndex, int value) {
+            if (dataSlotIndex == 0) {
                 LecternScreen.this.pageChanged();
             }
         }
@@ -67,8 +61,10 @@ public class LecternScreen extends BookViewScreen implements MenuAccess<LecternM
     @Override
     protected void createMenuControls() {
         if (this.minecraft.player.mayBuild()) {
-            this.addButton(new Button(this.width / 2 - 100, 196, 98, 20, CommonComponents.GUI_DONE, button -> this.minecraft.setScreen(null)));
-            this.addButton(new Button(this.width / 2 + 2, 196, 98, 20, new TranslatableComponent("lectern.take_book"), button -> this.sendButtonClick(3)));
+            this.addRenderableWidget(new Button(this.width / 2 - 100, 196, 98, 20, CommonComponents.GUI_DONE, button -> this.onClose()));
+            this.addRenderableWidget(
+                new Button(this.width / 2 + 2, 196, 98, 20, new TranslatableComponent("lectern.take_book"), button -> this.sendButtonClick(3))
+            );
         } else {
             super.createMenuControls();
         }
@@ -112,13 +108,18 @@ public class LecternScreen extends BookViewScreen implements MenuAccess<LecternM
         return false;
     }
 
-    private void bookChanged() {
+    void bookChanged() {
         ItemStack itemStack = this.menu.getBook();
         this.setBookAccess(BookViewScreen.BookAccess.fromItem(itemStack));
     }
 
-    private void pageChanged() {
+    void pageChanged() {
         this.setPage(this.menu.getPage());
+    }
+
+    @Override
+    protected void closeScreen() {
+        this.minecraft.player.closeContainer();
     }
 }
 

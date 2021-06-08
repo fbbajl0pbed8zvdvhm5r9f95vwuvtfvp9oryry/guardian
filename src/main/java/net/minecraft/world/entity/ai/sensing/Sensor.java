@@ -9,11 +9,15 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 
 public abstract class Sensor<E extends LivingEntity> {
     private static final Random RANDOM = new Random();
-    private static final TargetingConditions TARGET_CONDITIONS = new TargetingConditions().range(16.0).allowSameTeam().allowNonAttackable();
-    private static final TargetingConditions TARGET_CONDITIONS_IGNORE_INVISIBILITY_TESTING = new TargetingConditions()
+    private static final int DEFAULT_SCAN_RATE = 20;
+    protected static final int TARGETING_RANGE = 16;
+    private static final TargetingConditions TARGET_CONDITIONS = TargetingConditions.forNonCombat().range(16.0);
+    private static final TargetingConditions TARGET_CONDITIONS_IGNORE_INVISIBILITY_TESTING = TargetingConditions.forNonCombat()
         .range(16.0)
-        .allowSameTeam()
-        .allowNonAttackable()
+        .ignoreInvisibilityTesting();
+    private static final TargetingConditions ATTACK_TARGET_CONDITIONS = TargetingConditions.forCombat().range(16.0);
+    private static final TargetingConditions ATTACK_TARGET_CONDITIONS_IGNORE_INVISIBILITY_TESTING = TargetingConditions.forCombat()
+        .range(16.0)
         .ignoreInvisibilityTesting();
     private final int scanRate;
     private long timeToTick;
@@ -42,6 +46,12 @@ public abstract class Sensor<E extends LivingEntity> {
         return livingEntity.getBrain().isMemoryValue(MemoryModuleType.ATTACK_TARGET, target)
             ? TARGET_CONDITIONS_IGNORE_INVISIBILITY_TESTING.test(livingEntity, target)
             : TARGET_CONDITIONS.test(livingEntity, target);
+    }
+
+    public static boolean isEntityAttackable(LivingEntity livingEntity, LivingEntity livingEntity2) {
+        return livingEntity.getBrain().isMemoryValue(MemoryModuleType.ATTACK_TARGET, livingEntity2)
+            ? ATTACK_TARGET_CONDITIONS_IGNORE_INVISIBILITY_TESTING.test(livingEntity, livingEntity2)
+            : ATTACK_TARGET_CONDITIONS.test(livingEntity, livingEntity2);
     }
 }
 

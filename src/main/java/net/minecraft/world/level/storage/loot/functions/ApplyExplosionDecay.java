@@ -12,7 +12,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * LootItemFunction that reduces a stack's count based on the {@linkplain LootContextParams#EXPLOSION_RADIUS explosion radius}.
  */
 public class ApplyExplosionDecay extends LootItemConditionalFunction {
-    private ApplyExplosionDecay(LootItemCondition[] lootItemConditions) {
+    ApplyExplosionDecay(LootItemCondition[] lootItemConditions) {
         super(lootItemConditions);
     }
 
@@ -21,9 +21,6 @@ public class ApplyExplosionDecay extends LootItemConditionalFunction {
         return LootItemFunctions.EXPLOSION_DECAY;
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         Float float_ = context.getParamOrNull(LootContextParams.EXPLOSION_RADIUS);

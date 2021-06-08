@@ -27,6 +27,7 @@ import net.minecraft.world.level.material.MaterialColor;
 
 @Environment(EnvType.CLIENT)
 public class BlockColors {
+    private static final int DEFAULT = -1;
     private final IdMapper<BlockColor> blockColors = new IdMapper<>(32);
     private final Map<Block, Set<Property<?>>> coloringStates = Maps.newHashMap();
 
@@ -69,7 +70,7 @@ public class BlockColors {
                 : -1,
             Blocks.WATER,
             Blocks.BUBBLE_COLUMN,
-            Blocks.CAULDRON
+            Blocks.WATER_CAULDRON
         );
         blockColors.register(
             (blockState, blockAndTintGetter, blockPos, i) -> RedStoneWireBlock.getColorForPower(blockState.getValue(RedStoneWireBlock.POWER)),

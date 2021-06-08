@@ -2,9 +2,10 @@ package net.minecraft.world.entity.ai.attributes;
 
 import com.google.common.collect.ImmutableMap;
 import java.util.Map;
-import net.minecraft.SharedConstants;
+import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.GlowSquid;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
@@ -28,6 +29,8 @@ import net.minecraft.world.entity.animal.SnowGolem;
 import net.minecraft.world.entity.animal.Squid;
 import net.minecraft.world.entity.animal.Turtle;
 import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.axolotl.Axolotl;
+import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.animal.horse.Llama;
@@ -73,6 +76,7 @@ public class DefaultAttributes {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Map<EntityType<? extends LivingEntity>, AttributeSupplier> SUPPLIERS = ImmutableMap.<EntityType<? extends LivingEntity>, AttributeSupplier>builder()
         .put(EntityType.ARMOR_STAND, LivingEntity.createLivingAttributes().build())
+        .put(EntityType.AXOLOTL, Axolotl.createAttributes().build())
         .put(EntityType.BAT, Bat.createAttributes().build())
         .put(EntityType.BEE, Bee.createAttributes().build())
         .put(EntityType.BLAZE, Blaze.createAttributes().build())
@@ -93,6 +97,8 @@ public class DefaultAttributes {
         .put(EntityType.FOX, Fox.createAttributes().build())
         .put(EntityType.GHAST, Ghast.createAttributes().build())
         .put(EntityType.GIANT, Giant.createAttributes().build())
+        .put(EntityType.GLOW_SQUID, GlowSquid.createAttributes().build())
+        .put(EntityType.GOAT, Goat.createAttributes().build())
         .put(EntityType.GUARDIAN, Guardian.createAttributes().build())
         .put(EntityType.HOGLIN, Hoglin.createAttributes().build())
         .put(EntityType.HORSE, AbstractHorse.createBaseHorseAttributes().build())
@@ -160,13 +166,7 @@ public class DefaultAttributes {
             .filter(entityType -> entityType.getCategory() != MobCategory.MISC)
             .filter(entityType -> !hasSupplier((EntityType<?>)entityType))
             .map(Registry.ENTITY_TYPE::getKey)
-            .forEach(resourceLocation -> {
-                if (SharedConstants.IS_RUNNING_IN_IDE) {
-                    throw new IllegalStateException("Entity " + resourceLocation + " has no attributes");
-                }
-
-                LOGGER.error("Entity {} has no attributes", resourceLocation);
-            });
+            .forEach(resourceLocation -> Util.logAndPauseIfInIde("Entity " + resourceLocation + " has no attributes"));
     }
 }
 

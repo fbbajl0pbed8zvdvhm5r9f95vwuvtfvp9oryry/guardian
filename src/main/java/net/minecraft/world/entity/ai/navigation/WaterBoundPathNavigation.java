@@ -5,8 +5,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.animal.Dolphin;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.PathFinder;
@@ -22,10 +22,10 @@ public class WaterBoundPathNavigation extends PathNavigation {
     }
 
     @Override
-    protected PathFinder createPathFinder(int maxVisitedNodes) {
-        this.allowBreaching = this.mob instanceof Dolphin;
+    protected PathFinder createPathFinder(int i) {
+        this.allowBreaching = this.mob.getType() == EntityType.DOLPHIN;
         this.nodeEvaluator = new SwimNodeEvaluator(this.allowBreaching);
-        return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
+        return new PathFinder(this.nodeEvaluator, i);
     }
 
     /**
@@ -53,9 +53,7 @@ public class WaterBoundPathNavigation extends PathNavigation {
                 this.followThePath();
             } else if (this.path != null && !this.path.isDone()) {
                 Vec3 vec3 = this.path.getNextEntityPos(this.mob);
-                if (Mth.floor(this.mob.getX()) == Mth.floor(vec3.x)
-                    && Mth.floor(this.mob.getY()) == Mth.floor(vec3.y)
-                    && Mth.floor(this.mob.getZ()) == Mth.floor(vec3.z)) {
+                if (this.mob.getBlockX() == Mth.floor(vec3.x) && this.mob.getBlockY() == Mth.floor(vec3.y) && this.mob.getBlockZ() == Mth.floor(vec3.z)) {
                     this.path.advance();
                 }
             }

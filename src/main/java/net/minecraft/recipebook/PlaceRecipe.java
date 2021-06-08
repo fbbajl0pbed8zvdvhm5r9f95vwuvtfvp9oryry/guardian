@@ -9,8 +9,7 @@ public interface PlaceRecipe<T> {
     default void placeRecipe(int width, int height, int outputSlot, Recipe<?> recipe, Iterator<T> ingredients, int maxAmount) {
         int i = width;
         int j = height;
-        if (recipe instanceof ShapedRecipe) {
-            ShapedRecipe shapedRecipe = (ShapedRecipe)recipe;
+        if (recipe instanceof ShapedRecipe shapedRecipe) {
             i = shapedRecipe.getWidth();
             j = shapedRecipe.getHeight();
         }

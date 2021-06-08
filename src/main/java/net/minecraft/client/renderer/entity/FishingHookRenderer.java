@@ -24,9 +24,10 @@ import net.minecraft.world.phys.Vec3;
 public class FishingHookRenderer extends EntityRenderer<FishingHook> {
     private static final ResourceLocation TEXTURE_LOCATION = new ResourceLocation("textures/entity/fishing_hook.png");
     private static final RenderType RENDER_TYPE = RenderType.entityCutout(TEXTURE_LOCATION);
+    private static final double VIEW_BOBBING_SCALE = 960.0;
 
-    public FishingHookRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher);
+    public FishingHookRenderer(EntityRendererProvider.Context context) {
+        super(context);
     }
 
     public void render(FishingHook entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
@@ -48,7 +49,7 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
             matrixStack.popPose();
             int i = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
             ItemStack itemStack = player.getMainHandItem();
-            if (itemStack.getItem() != Items.FISHING_ROD) {
+            if (!itemStack.is(Items.FISHING_ROD)) {
                 i = -i;
             }
 
@@ -65,11 +66,9 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
             float t;
             if ((this.entityRenderDispatcher.options == null || this.entityRenderDispatcher.options.getCameraType().isFirstPerson())
                 && player == Minecraft.getInstance().player) {
-                double p = this.entityRenderDispatcher.options.fov;
-                p /= 100.0;
-                Vec3 vec3 = new Vec3(i * -0.36 * p, -0.045 * p, 0.4);
-                vec3 = vec3.xRot(-Mth.lerp(partialTicks, player.xRotO, player.xRot) * (float) (Math.PI / 180.0));
-                vec3 = vec3.yRot(-Mth.lerp(partialTicks, player.yRotO, player.yRot) * (float) (Math.PI / 180.0));
+                double p = 960.0 / this.entityRenderDispatcher.options.fov;
+                Vec3 vec3 = this.entityRenderDispatcher.camera.getNearPlane().getPointOnPlane(i * 0.525F, -0.1F);
+                vec3 = vec3.scale(p);
                 vec3 = vec3.yRot(g * 0.5F);
                 vec3 = vec3.xRot(-g * 0.7F);
                 q = Mth.lerp(partialTicks, player.xo, player.getX()) + vec3.x;
@@ -89,13 +88,12 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
             float x = (float)(q - u);
             float y = (float)(r - v) + t;
             float z = (float)(s - w);
-            VertexConsumer vertexConsumer2 = buffer.getBuffer(RenderType.lines());
-            Matrix4f matrix4f2 = matrixStack.last().pose();
+            VertexConsumer vertexConsumer2 = buffer.getBuffer(RenderType.lineStrip());
+            PoseStack.Pose pose2 = matrixStack.last();
             int ab = 16;
 
-            for (int bb = 0; bb < 16; bb++) {
-                stringVertex(x, y, z, vertexConsumer2, matrix4f2, fraction(bb, 16));
-                stringVertex(x, y, z, vertexConsumer2, matrix4f2, fraction(bb + 1, 16));
+            for (int bb = 0; bb <= 16; bb++) {
+                stringVertex(x, y, z, vertexConsumer2, pose2, fraction(bb, 16), fraction(bb + 1, 16));
             }
 
             matrixStack.popPose();
@@ -117,8 +115,18 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
             .endVertex();
     }
 
-    private static void stringVertex(float f, float g, float h, VertexConsumer vertexConsumer, Matrix4f matrix4f, float i) {
-        vertexConsumer.vertex(matrix4f, f * i, g * (i * i + i) * 0.5F + 0.25F, h * i).color(0, 0, 0, 255).endVertex();
+    private static void stringVertex(float f, float g, float h, VertexConsumer vertexConsumer, PoseStack.Pose pose, float i, float j) {
+        float k = f * i;
+        float l = g * (i * i + i) * 0.5F + 0.25F;
+        float m = h * i;
+        float n = f * j - k;
+        float o = g * (j * j + j) * 0.5F + 0.25F - l;
+        float p = h * j - m;
+        float q = Mth.sqrt(n * n + o * o + p * p);
+        n /= q;
+        o /= q;
+        p /= q;
+        vertexConsumer.vertex(pose.pose(), k, l, m).color(0, 0, 0, 255).normal(pose.normal(), n, o, p).endVertex();
     }
 
     /**

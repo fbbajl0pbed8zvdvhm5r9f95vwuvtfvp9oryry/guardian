@@ -16,6 +16,8 @@ import net.minecraft.util.FormattedCharSequence;
 
 @Environment(EnvType.CLIENT)
 public class SystemToast implements Toast {
+    private static final long DISPLAY_TIME = 5000L;
+    private static final int MAX_LINE_SIZE = 200;
     private final SystemToast.SystemToastIds id;
     private Component title;
     private List<FormattedCharSequence> messageLines;
@@ -23,26 +25,26 @@ public class SystemToast implements Toast {
     private boolean changed;
     private final int width;
 
-    public SystemToast(SystemToast.SystemToastIds id, Component title, @Nullable Component message) {
-        this(id, title, nullToEmpty(message), 160);
+    public SystemToast(SystemToast.SystemToastIds systemToastIds, Component component, @Nullable Component component2) {
+        this(systemToastIds, component, nullToEmpty(component2), 160);
     }
 
-    public static SystemToast multiline(Minecraft minecraft, SystemToast.SystemToastIds id, Component title, Component message) {
+    public static SystemToast multiline(Minecraft minecraft, SystemToast.SystemToastIds systemToastIds, Component component, Component component2) {
         Font font = minecraft.font;
-        List<FormattedCharSequence> list = font.split(message, 200);
+        List<FormattedCharSequence> list = font.split(component2, 200);
         int i = Math.max(200, list.stream().mapToInt(font::width).max().orElse(200));
-        return new SystemToast(id, title, list, i + 30);
+        return new SystemToast(systemToastIds, component, list, i + 30);
     }
 
-    private SystemToast(SystemToast.SystemToastIds id, Component title, List<FormattedCharSequence> messageLines, int width) {
-        this.id = id;
-        this.title = title;
-        this.messageLines = messageLines;
-        this.width = width;
+    private SystemToast(SystemToast.SystemToastIds systemToastIds, Component component, List<FormattedCharSequence> list, int i) {
+        this.id = systemToastIds;
+        this.title = component;
+        this.messageLines = list;
+        this.width = i;
     }
 
-    private static ImmutableList<FormattedCharSequence> nullToEmpty(@Nullable Component message) {
-        return message == null ? ImmutableList.of() : ImmutableList.of(message.getVisualOrderText());
+    private static ImmutableList<FormattedCharSequence> nullToEmpty(@Nullable Component component) {
+        return component == null ? ImmutableList.of() : ImmutableList.of(component.getVisualOrderText());
     }
 
     @Override
@@ -57,8 +59,8 @@ public class SystemToast implements Toast {
             this.changed = false;
         }
 
-        toastComponent.getMinecraft().getTextureManager().bind(TEXTURE);
-        RenderSystem.color3f(1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, TEXTURE);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         int i = this.width();
         int j = 12;
         if (i == 160 && this.messageLines.size() <= 1) {
@@ -101,9 +103,9 @@ public class SystemToast implements Toast {
         toastComponent.blit(poseStack, i - n, k, 160 - n, 64 + j, n, l);
     }
 
-    public void reset(Component title, @Nullable Component message) {
-        this.title = title;
-        this.messageLines = nullToEmpty(message);
+    public void reset(Component titleComponent, @Nullable Component subtitleComponent) {
+        this.title = titleComponent;
+        this.messageLines = nullToEmpty(subtitleComponent);
         this.changed = true;
     }
 
@@ -111,39 +113,41 @@ public class SystemToast implements Toast {
         return this.id;
     }
 
-    public static void add(ToastComponent toastComponent, SystemToast.SystemToastIds id, Component title, @Nullable Component message) {
-        toastComponent.addToast(new SystemToast(id, title, message));
+    public static void add(ToastComponent toastComponent, SystemToast.SystemToastIds systemToastIds, Component component, @Nullable Component component2) {
+        toastComponent.addToast(new SystemToast(systemToastIds, component, component2));
     }
 
-    public static void addOrUpdate(ToastComponent toastComponent, SystemToast.SystemToastIds id, Component title, @Nullable Component message) {
-        SystemToast systemToast = toastComponent.getToast(SystemToast.class, id);
+    public static void addOrUpdate(
+        ToastComponent toastComponent, SystemToast.SystemToastIds systemToastIds, Component component, @Nullable Component component2
+    ) {
+        SystemToast systemToast = toastComponent.getToast(SystemToast.class, systemToastIds);
         if (systemToast == null) {
-            add(toastComponent, id, title, message);
+            add(toastComponent, systemToastIds, component, component2);
         } else {
-            systemToast.reset(title, message);
+            systemToast.reset(component, component2);
         }
     }
 
-    public static void onWorldAccessFailure(Minecraft minecraft, String message) {
+    public static void onWorldAccessFailure(Minecraft minecraft, String string) {
         add(
             minecraft.getToasts(),
             SystemToast.SystemToastIds.WORLD_ACCESS_FAILURE,
             new TranslatableComponent("selectWorld.access_failure"),
-            new TextComponent(message)
+            new TextComponent(string)
         );
     }
 
-    public static void onWorldDeleteFailure(Minecraft minecraft, String message) {
+    public static void onWorldDeleteFailure(Minecraft minecraft, String string) {
         add(
             minecraft.getToasts(),
             SystemToast.SystemToastIds.WORLD_ACCESS_FAILURE,
             new TranslatableComponent("selectWorld.delete_failure"),
-            new TextComponent(message)
+            new TextComponent(string)
         );
     }
 
-    public static void onPackCopyFailure(Minecraft minecraft, String message) {
-        add(minecraft.getToasts(), SystemToast.SystemToastIds.PACK_COPY_FAILURE, new TranslatableComponent("pack.copyFailure"), new TextComponent(message));
+    public static void onPackCopyFailure(Minecraft minecraft, String string) {
+        add(minecraft.getToasts(), SystemToast.SystemToastIds.PACK_COPY_FAILURE, new TranslatableComponent("pack.copyFailure"), new TextComponent(string));
     }
 
     @Environment(EnvType.CLIENT)

@@ -1,6 +1,7 @@
 package net.minecraft.world.level.storage.loot.functions;
 
 import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.Sets;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
@@ -11,22 +12,23 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.RandomValueBounds;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 
 /**
  * LootItemFunction that grows the stack's count by multiplying the {@linkplain LootContextParams#KILLER_ENTITY killer}'s looting enchantment level with some multiplier. Optionally a limit to the stack size is applied.
  */
 public class LootingEnchantFunction extends LootItemConditionalFunction {
-    private final RandomValueBounds value;
-    private final int limit;
+    public static final int NO_LIMIT = 0;
+    final NumberProvider value;
+    final int limit;
 
-    private LootingEnchantFunction(LootItemCondition[] lootItemConditions, RandomValueBounds randomValueBounds, int i) {
-        super(lootItemConditions);
-        this.value = randomValueBounds;
-        this.limit = i;
+    LootingEnchantFunction(LootItemCondition[] conditions, NumberProvider lootingMultiplier, int countLimit) {
+        super(conditions);
+        this.value = lootingMultiplier;
+        this.limit = countLimit;
     }
 
     @Override
@@ -34,21 +36,15 @@ public class LootingEnchantFunction extends LootItemConditionalFunction {
         return LootItemFunctions.LOOTING_ENCHANT;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
-        return ImmutableSet.of(LootContextParams.KILLER_ENTITY);
+        return Sets.union(ImmutableSet.of(LootContextParams.KILLER_ENTITY), this.value.getReferencedContextParams());
     }
 
-    private boolean hasLimit() {
+    boolean hasLimit() {
         return this.limit > 0;
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         Entity entity = context.getParamOrNull(LootContextParams.KILLER_ENTITY);
@@ -58,7 +54,7 @@ public class LootingEnchantFunction extends LootItemConditionalFunction {
                 return stack;
             }
 
-            float f = i * this.value.getFloat(context.getRandom());
+            float f = i * this.value.getFloat(context);
             stack.grow(Math.round(f));
             if (this.hasLimit() && stack.getCount() > this.limit) {
                 stack.setCount(this.limit);
@@ -68,16 +64,16 @@ public class LootingEnchantFunction extends LootItemConditionalFunction {
         return stack;
     }
 
-    public static LootingEnchantFunction.Builder lootingMultiplier(RandomValueBounds randomValueBounds) {
-        return new LootingEnchantFunction.Builder(randomValueBounds);
+    public static LootingEnchantFunction.Builder lootingMultiplier(NumberProvider lootingMultiplier) {
+        return new LootingEnchantFunction.Builder(lootingMultiplier);
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<LootingEnchantFunction.Builder> {
-        private final RandomValueBounds count;
+        private final NumberProvider count;
         private int limit = 0;
 
-        public Builder(RandomValueBounds randomValueBounds) {
-            this.count = randomValueBounds;
+        public Builder(NumberProvider lootingMultiplier) {
+            this.count = lootingMultiplier;
         }
 
         protected LootingEnchantFunction.Builder getThis() {
@@ -96,20 +92,17 @@ public class LootingEnchantFunction extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<LootingEnchantFunction> {
-        /**
-         * Serialize the value by putting its data into the JsonObject.
-         */
-        public void serialize(JsonObject json, LootingEnchantFunction value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            json.add("count", serializationContext.serialize(value.value));
-            if (value.hasLimit()) {
-                json.add("limit", serializationContext.serialize(value.limit));
+        public void serialize(JsonObject jsonObject, LootingEnchantFunction lootingEnchantFunction, JsonSerializationContext jsonSerializationContext) {
+            super.serialize(jsonObject, lootingEnchantFunction, jsonSerializationContext);
+            jsonObject.add("count", jsonSerializationContext.serialize(lootingEnchantFunction.value));
+            if (lootingEnchantFunction.hasLimit()) {
+                jsonObject.add("limit", jsonSerializationContext.serialize(lootingEnchantFunction.limit));
             }
         }
 
         public LootingEnchantFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {
             int i = GsonHelper.getAsInt(object, "limit", 0);
-            return new LootingEnchantFunction(conditions, GsonHelper.getAsObject(object, "count", deserializationContext, RandomValueBounds.class), i);
+            return new LootingEnchantFunction(conditions, GsonHelper.getAsObject(object, "count", deserializationContext, NumberProvider.class), i);
         }
     }
 }

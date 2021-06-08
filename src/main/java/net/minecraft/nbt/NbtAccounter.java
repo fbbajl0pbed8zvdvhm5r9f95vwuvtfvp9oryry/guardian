@@ -2,9 +2,6 @@ package net.minecraft.nbt;
 
 public class NbtAccounter {
     public static final NbtAccounter UNLIMITED = new NbtAccounter(0L) {
-        /**
-         * Tracks the reading of the given amount of bits(!)
-         */
         @Override
         public void accountBits(long bits) {
         }

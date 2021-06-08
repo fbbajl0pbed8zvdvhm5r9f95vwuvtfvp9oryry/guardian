@@ -8,6 +8,7 @@ import org.apache.logging.log4j.Logger;
 
 public class DragonChargePlayerPhase extends AbstractDragonPhaseInstance {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int CHARGE_RECOVERY_TIME = 10;
     private Vec3 targetLocation;
     private int timeSinceCharge;
 
@@ -43,8 +44,8 @@ public class DragonChargePlayerPhase extends AbstractDragonPhaseInstance {
         this.timeSinceCharge = 0;
     }
 
-    public void setTarget(Vec3 targetLocation) {
-        this.targetLocation = targetLocation;
+    public void setTarget(Vec3 vec3) {
+        this.targetLocation = vec3;
     }
 
     /**

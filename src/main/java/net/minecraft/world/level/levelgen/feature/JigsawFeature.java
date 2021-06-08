@@ -4,19 +4,20 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.data.worldgen.Pools;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.JigsawConfiguration;
 import net.minecraft.world.level.levelgen.feature.structures.JigsawPlacement;
-import net.minecraft.world.level.levelgen.structure.BeardedStructureStart;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.NoiseAffectingStructureStart;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 
 public class JigsawFeature extends StructureFeature<JigsawConfiguration> {
-    private final int startY;
-    private final boolean doExpansionHack;
-    private final boolean projectStartToHeightmap;
+    final int startY;
+    final boolean doExpansionHack;
+    final boolean projectStartToHeightmap;
 
     public JigsawFeature(Codec<JigsawConfiguration> codec, int startY, boolean doExpansionHack, boolean projectStartToHeightmap) {
         super(codec);
@@ -27,27 +28,27 @@ public class JigsawFeature extends StructureFeature<JigsawConfiguration> {
 
     @Override
     public StructureFeature.StructureStartFactory<JigsawConfiguration> getStartFactory() {
-        return (structureFeature, i, j, boundingBox, k, l) -> new JigsawFeature.FeatureStart(this, i, j, boundingBox, k, l);
+        return (structureFeature, chunkPos, i, l) -> new JigsawFeature.FeatureStart(this, chunkPos, i, l);
     }
 
-    public static class FeatureStart extends BeardedStructureStart<JigsawConfiguration> {
+    public static class FeatureStart extends NoiseAffectingStructureStart<JigsawConfiguration> {
         private final JigsawFeature feature;
 
-        public FeatureStart(JigsawFeature jigsawFeature, int i, int j, BoundingBox boundingBox, int k, long l) {
-            super(jigsawFeature, i, j, boundingBox, k, l);
-            this.feature = jigsawFeature;
+        public FeatureStart(JigsawFeature feature, ChunkPos chunkPos, int references, long seed) {
+            super(feature, chunkPos, references, seed);
+            this.feature = feature;
         }
 
         public void generatePieces(
             RegistryAccess registryAccess,
             ChunkGenerator chunkGenerator,
             StructureManager structureManager,
-            int i,
-            int j,
+            ChunkPos chunkPos,
             Biome biome,
-            JigsawConfiguration jigsawConfiguration
+            JigsawConfiguration jigsawConfiguration,
+            LevelHeightAccessor levelHeightAccessor
         ) {
-            BlockPos blockPos = new BlockPos(i * 16, this.feature.startY, j * 16);
+            BlockPos blockPos = new BlockPos(chunkPos.getMinBlockX(), this.feature.startY, chunkPos.getMinBlockZ());
             Pools.bootstrap();
             JigsawPlacement.addPieces(
                 registryAccess,
@@ -56,12 +57,12 @@ public class JigsawFeature extends StructureFeature<JigsawConfiguration> {
                 chunkGenerator,
                 structureManager,
                 blockPos,
-                this.pieces,
+                this,
                 this.random,
                 this.feature.doExpansionHack,
-                this.feature.projectStartToHeightmap
+                this.feature.projectStartToHeightmap,
+                levelHeightAccessor
             );
-            this.calculateBoundingBox();
         }
     }
 }

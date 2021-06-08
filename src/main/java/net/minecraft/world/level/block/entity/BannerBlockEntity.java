@@ -3,10 +3,8 @@ package net.minecraft.world.level.block.entity;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Pair;
 import java.util.List;
-import java.util.function.Supplier;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
@@ -20,10 +18,13 @@ import net.minecraft.world.level.block.BannerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class BannerBlockEntity extends BlockEntity implements Nameable {
+    public static final int MAX_PATTERNS = 6;
+    public static final String TAG_PATTERNS = "Patterns";
+    public static final String TAG_PATTERN = "Pattern";
+    public static final String TAG_COLOR = "Color";
     @Nullable
     private Component name;
-    @Nullable
-    private DyeColor baseColor = DyeColor.WHITE;
+    private DyeColor baseColor;
     /**
      * A list of all the banner patterns.
      */
@@ -36,17 +37,17 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     @Nullable
     private List<Pair<BannerPattern, DyeColor>> patterns;
 
-    public BannerBlockEntity() {
-        super(BlockEntityType.BANNER);
+    public BannerBlockEntity(BlockPos blockPos, BlockState blockState) {
+        super(BlockEntityType.BANNER, blockPos, blockState);
+        this.baseColor = ((AbstractBannerBlock)blockState.getBlock()).getColor();
     }
 
-    public BannerBlockEntity(DyeColor dyeColor) {
-        this();
+    public BannerBlockEntity(BlockPos blockPos, BlockState blockState, DyeColor dyeColor) {
+        this(blockPos, blockState);
         this.baseColor = dyeColor;
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public static ListTag getItemPatterns(ItemStack stack) {
         ListTag listTag = null;
         CompoundTag compoundTag = stack.getTagElement("BlockEntityTag");
@@ -57,7 +58,6 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         return listTag;
     }
 
-    @Environment(EnvType.CLIENT)
     public void fromItem(ItemStack stack, DyeColor color) {
         this.itemPatterns = getItemPatterns(stack);
         this.baseColor = color;
@@ -96,16 +96,10 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     }
 
     @Override
-    public void load(BlockState blockState, CompoundTag compoundTag) {
-        super.load(blockState, compoundTag);
+    public void load(CompoundTag compoundTag) {
+        super.load(compoundTag);
         if (compoundTag.contains("CustomName", 8)) {
             this.name = Component.Serializer.fromJson(compoundTag.getString("CustomName"));
-        }
-
-        if (this.hasLevel()) {
-            this.baseColor = ((AbstractBannerBlock)this.getBlockState().getBlock()).getColor();
-        } else {
-            this.baseColor = null;
         }
 
         this.itemPatterns = compoundTag.getList("Patterns", 10);
@@ -131,7 +125,7 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     }
 
     /**
-     * @return the amount of patterns stored in the given ItemStack. Defaults to zero if none are stored.
+     * Retrieves the amount of patterns stored on an ItemStack. If the tag does not exist this value will be 0.
      */
     public static int getPatternCount(ItemStack stack) {
         CompoundTag compoundTag = stack.getTagElement("BlockEntityTag");
@@ -139,24 +133,22 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     }
 
     /**
-     * @return the patterns for this banner.
+     * Retrieves the list of patterns for this tile entity. The banner data will be initialized/refreshed before this happens.
      */
-    @Environment(EnvType.CLIENT)
     public List<Pair<BannerPattern, DyeColor>> getPatterns() {
         if (this.patterns == null && this.receivedData) {
-            this.patterns = createPatterns(this.getBaseColor(this::getBlockState), this.itemPatterns);
+            this.patterns = createPatterns(this.baseColor, this.itemPatterns);
         }
 
         return this.patterns;
     }
 
-    @Environment(EnvType.CLIENT)
-    public static List<Pair<BannerPattern, DyeColor>> createPatterns(DyeColor color, @Nullable ListTag listTag) {
+    public static List<Pair<BannerPattern, DyeColor>> createPatterns(DyeColor color, @Nullable ListTag nbtList) {
         List<Pair<BannerPattern, DyeColor>> list = Lists.newArrayList();
         list.add(Pair.of(BannerPattern.BASE, color));
-        if (listTag != null) {
-            for (int i = 0; i < listTag.size(); i++) {
-                CompoundTag compoundTag = listTag.getCompound(i);
+        if (nbtList != null) {
+            for (int i = 0; i < nbtList.size(); i++) {
+                CompoundTag compoundTag = nbtList.getCompound(i);
                 BannerPattern bannerPattern = BannerPattern.byHash(compoundTag.getString("Pattern"));
                 if (bannerPattern != null) {
                     int j = compoundTag.getInt("Color");
@@ -169,7 +161,7 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     }
 
     /**
-     * Removes all banner data from the given ItemStack.
+     * Removes all the banner related data from a provided instance of ItemStack.
      */
     public static void removeLastPattern(ItemStack stack) {
         CompoundTag compoundTag = stack.getTagElement("BlockEntityTag");
@@ -184,17 +176,8 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         }
     }
 
-    public DyeColor getBaseColor(Supplier<BlockState> supplier) {
-        if (this.baseColor == null) {
-            this.baseColor = ((AbstractBannerBlock)supplier.get().getBlock()).getColor();
-        }
-
-        return this.baseColor;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public ItemStack getItem(BlockState blockState) {
-        ItemStack itemStack = new ItemStack(BannerBlock.byColor(this.getBaseColor(() -> blockState)));
+    public ItemStack getItem() {
+        ItemStack itemStack = new ItemStack(BannerBlock.byColor(this.baseColor));
         if (this.itemPatterns != null && !this.itemPatterns.isEmpty()) {
             itemStack.getOrCreateTagElement("BlockEntityTag").put("Patterns", this.itemPatterns.copy());
         }
@@ -204,6 +187,10 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         }
 
         return itemStack;
+    }
+
+    public DyeColor getBaseColor() {
+        return this.baseColor;
     }
 }
 

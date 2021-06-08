@@ -14,6 +14,7 @@ import org.apache.logging.log4j.Logger;
 
 public class DragonStrafePlayerPhase extends AbstractDragonPhaseInstance {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int FIREBALL_CHARGE_AMOUNT = 5;
     private int fireballCharge;
     private Path currentPath;
     private Vec3 targetLocation;
@@ -39,7 +40,7 @@ public class DragonStrafePlayerPhase extends AbstractDragonPhaseInstance {
                 double e = this.attackTarget.getZ();
                 double f = d - this.dragon.getX();
                 double g = e - this.dragon.getZ();
-                double h = Mth.sqrt(f * f + g * g);
+                double h = Math.sqrt(f * f + g * g);
                 double i = Math.min(0.4F + h / 80.0 - 1.0, 10.0);
                 this.targetLocation = new Vec3(d, this.attackTarget.getY() + i, e);
             }
@@ -51,10 +52,12 @@ public class DragonStrafePlayerPhase extends AbstractDragonPhaseInstance {
 
             double k = 64.0;
             if (this.attackTarget.distanceToSqr(this.dragon) < 4096.0) {
-                if (this.dragon.canSee(this.attackTarget)) {
+                if (this.dragon.hasLineOfSight(this.attackTarget)) {
                     this.fireballCharge++;
                     Vec3 vec3 = new Vec3(this.attackTarget.getX() - this.dragon.getX(), 0.0, this.attackTarget.getZ() - this.dragon.getZ()).normalize();
-                    Vec3 vec32 = new Vec3(Mth.sin(this.dragon.yRot * (float) (Math.PI / 180.0)), 0.0, -Mth.cos(this.dragon.yRot * (float) (Math.PI / 180.0)))
+                    Vec3 vec32 = new Vec3(
+                            Mth.sin(this.dragon.getYRot() * (float) (Math.PI / 180.0)), 0.0, -Mth.cos(this.dragon.getYRot() * (float) (Math.PI / 180.0))
+                        )
                         .normalize();
                     float l = (float)vec32.dot(vec3);
                     float m = (float)(Math.acos(l) * 180.0F / (float)Math.PI);
@@ -155,15 +158,15 @@ public class DragonStrafePlayerPhase extends AbstractDragonPhaseInstance {
         this.attackTarget = null;
     }
 
-    public void setTarget(LivingEntity attackTarget) {
-        this.attackTarget = attackTarget;
+    public void setTarget(LivingEntity livingEntity) {
+        this.attackTarget = livingEntity;
         int i = this.dragon.findClosestNode();
         int j = this.dragon.findClosestNode(this.attackTarget.getX(), this.attackTarget.getY(), this.attackTarget.getZ());
-        int k = Mth.floor(this.attackTarget.getX());
-        int l = Mth.floor(this.attackTarget.getZ());
+        int k = this.attackTarget.getBlockX();
+        int l = this.attackTarget.getBlockZ();
         double d = k - this.dragon.getX();
         double e = l - this.dragon.getZ();
-        double f = Mth.sqrt(d * d + e * e);
+        double f = Math.sqrt(d * d + e * e);
         double g = Math.min(0.4F + f / 80.0 - 1.0, 10.0);
         int m = Mth.floor(this.attackTarget.getY() + g);
         Node node = new Node(k, m, l);

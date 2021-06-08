@@ -1,9 +1,8 @@
 package net.minecraft.world.level.chunk;
 
 import java.io.IOException;
+import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.lighting.LevelLightEngine;
@@ -35,10 +34,14 @@ public abstract class ChunkSource implements LightChunkGetter, AutoCloseable {
     @Nullable
     public abstract ChunkAccess getChunk(int chunkX, int chunkZ, ChunkStatus requiredStatus, boolean load);
 
+    public abstract void tick(BooleanSupplier hasTimeLeft);
+
     /**
      * Converts the instance data to a readable string.
      */
     public abstract String gatherStats();
+
+    public abstract int getLoadedChunksCount();
 
     @Override
     public void close() throws IOException {
@@ -50,18 +53,6 @@ public abstract class ChunkSource implements LightChunkGetter, AutoCloseable {
     }
 
     public void updateChunkForced(ChunkPos pos, boolean add) {
-    }
-
-    public boolean isEntityTickingChunk(Entity entity) {
-        return true;
-    }
-
-    public boolean isEntityTickingChunk(ChunkPos chunkPos) {
-        return true;
-    }
-
-    public boolean isTickingChunk(BlockPos blockPos) {
-        return true;
     }
 }
 

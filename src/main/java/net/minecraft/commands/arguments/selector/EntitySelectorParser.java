@@ -30,11 +30,23 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class EntitySelectorParser {
+    public static final char SYNTAX_SELECTOR_START = '@';
+    private static final char SYNTAX_OPTIONS_START = '[';
+    private static final char SYNTAX_OPTIONS_END = ']';
+    public static final char SYNTAX_OPTIONS_KEY_VALUE_SEPARATOR = '=';
+    private static final char SYNTAX_OPTIONS_SEPARATOR = ',';
+    public static final char SYNTAX_NOT = '!';
+    public static final char SYNTAX_TAG = '#';
+    private static final char SELECTOR_NEAREST_PLAYER = 'p';
+    private static final char SELECTOR_ALL_PLAYERS = 'a';
+    private static final char SELECTOR_RANDOM_PLAYERS = 'r';
+    private static final char SELECTOR_CURRENT_ENTITY = 's';
+    private static final char SELECTOR_ALL_ENTITIES = 'e';
     public static final SimpleCommandExceptionType ERROR_INVALID_NAME_OR_UUID = new SimpleCommandExceptionType(
         new TranslatableComponent("argument.entity.invalid")
     );
     public static final DynamicCommandExceptionType ERROR_UNKNOWN_SELECTOR_TYPE = new DynamicCommandExceptionType(
-        type -> new TranslatableComponent("argument.entity.selector.unknown", type)
+        object -> new TranslatableComponent("argument.entity.selector.unknown", object)
     );
     public static final SimpleCommandExceptionType ERROR_SELECTORS_NOT_ALLOWED = new SimpleCommandExceptionType(
         new TranslatableComponent("argument.entity.selector.not_allowed")
@@ -46,23 +58,23 @@ public class EntitySelectorParser {
         new TranslatableComponent("argument.entity.options.unterminated")
     );
     public static final DynamicCommandExceptionType ERROR_EXPECTED_OPTION_VALUE = new DynamicCommandExceptionType(
-        value -> new TranslatableComponent("argument.entity.options.valueless", value)
+        object -> new TranslatableComponent("argument.entity.options.valueless", object)
     );
-    public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_ARBITRARY = (pos, entities) -> {};
-    public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_NEAREST = (pos, entities) -> entities.sort(
-        (entity, entity2) -> Doubles.compare(entity.distanceToSqr(pos), entity2.distanceToSqr(pos))
+    public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_ARBITRARY = (vec3, list) -> {};
+    public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_NEAREST = (vec3, list) -> list.sort(
+        (entity, entity2) -> Doubles.compare(entity.distanceToSqr(vec3), entity2.distanceToSqr(vec3))
     );
-    public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_FURTHEST = (vector, entities) -> entities.sort(
-        (entity, entity2) -> Doubles.compare(entity2.distanceToSqr(vector), entity.distanceToSqr(vector))
+    public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_FURTHEST = (vec3, list) -> list.sort(
+        (entity, entity2) -> Doubles.compare(entity2.distanceToSqr(vec3), entity.distanceToSqr(vec3))
     );
-    public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_RANDOM = (vector, entities) -> Collections.shuffle(entities);
-    public static final BiFunction<SuggestionsBuilder, Consumer<SuggestionsBuilder>, CompletableFuture<Suggestions>> SUGGEST_NOTHING = (builder, consumer) -> builder.buildFuture();
+    public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_RANDOM = (vec3, list) -> Collections.shuffle(list);
+    public static final BiFunction<SuggestionsBuilder, Consumer<SuggestionsBuilder>, CompletableFuture<Suggestions>> SUGGEST_NOTHING = (suggestionsBuilder, consumer) -> suggestionsBuilder.buildFuture();
     private final StringReader reader;
     private final boolean allowSelectors;
     private int maxResults;
     private boolean includesEntities;
     private boolean worldLimited;
-    private MinMaxBounds.Floats distance = MinMaxBounds.Floats.ANY;
+    private MinMaxBounds.Doubles distance = MinMaxBounds.Doubles.ANY;
     private MinMaxBounds.Ints level = MinMaxBounds.Ints.ANY;
     @Nullable
     private Double x;
@@ -102,21 +114,21 @@ public class EntitySelectorParser {
     private boolean hasAdvancements;
     private boolean usesSelectors;
 
-    public EntitySelectorParser(StringReader reader) {
-        this(reader, true);
+    public EntitySelectorParser(StringReader stringReader) {
+        this(stringReader, true);
     }
 
-    public EntitySelectorParser(StringReader reader, boolean allowSelectors) {
-        this.reader = reader;
-        this.allowSelectors = allowSelectors;
+    public EntitySelectorParser(StringReader stringReader, boolean bl) {
+        this.reader = stringReader;
+        this.allowSelectors = bl;
     }
 
     public EntitySelector getSelector() {
         AABB aABB2;
         if (this.deltaX == null && this.deltaY == null && this.deltaZ == null) {
             if (this.distance.getMax() != null) {
-                float f = (Float)this.distance.getMax();
-                aABB2 = new AABB(-f, -f, -f, f + 1.0F, f + 1.0F, f + 1.0F);
+                double d = (Double)this.distance.getMax();
+                aABB2 = new AABB(-d, -d, -d, d + 1.0, d + 1.0, d + 1.0);
             } else {
                 aABB2 = null;
             }
@@ -126,9 +138,9 @@ public class EntitySelectorParser {
 
         Function<Vec3, Vec3> function;
         if (this.x == null && this.y == null && this.z == null) {
-            function = vector -> vector;
+            function = vec3 -> vec3;
         } else {
-            function = vector -> new Vec3(this.x == null ? vector.x : this.x, this.y == null ? vector.y : this.y, this.z == null ? vector.z : this.z);
+            function = vec3 -> new Vec3(this.x == null ? vec3.x : this.x, this.y == null ? vec3.y : this.y, this.z == null ? vec3.z : this.z);
         }
 
         return new EntitySelector(
@@ -163,11 +175,11 @@ public class EntitySelectorParser {
 
     private void finalizePredicates() {
         if (this.rotX != WrappedMinMaxBounds.ANY) {
-            this.predicate = this.predicate.and(this.createRotationPredicate(this.rotX, entity -> entity.xRot));
+            this.predicate = this.predicate.and(this.createRotationPredicate(this.rotX, Entity::getXRot));
         }
 
         if (this.rotY != WrappedMinMaxBounds.ANY) {
-            this.predicate = this.predicate.and(this.createRotationPredicate(this.rotY, entity -> entity.yRot));
+            this.predicate = this.predicate.and(this.createRotationPredicate(this.rotY, Entity::getYRot));
         }
 
         if (!this.level.isAny()) {
@@ -176,11 +188,11 @@ public class EntitySelectorParser {
         }
     }
 
-    private Predicate<Entity> createRotationPredicate(WrappedMinMaxBounds angleBounds, ToDoubleFunction<Entity> angleFunction) {
+    private Predicate<Entity> createRotationPredicate(WrappedMinMaxBounds angleBounds, ToDoubleFunction<Entity> angleFunc) {
         double d = Mth.wrapDegrees(angleBounds.getMin() == null ? 0.0F : angleBounds.getMin());
         double e = Mth.wrapDegrees(angleBounds.getMax() == null ? 359.0F : angleBounds.getMax());
         return entity -> {
-            double f = Mth.wrapDegrees(angleFunction.applyAsDouble(entity));
+            double f = Mth.wrapDegrees(angleFunc.applyAsDouble(entity));
             return d > e ? f >= d || f <= e : f >= d && f <= e;
         };
     }
@@ -216,7 +228,7 @@ public class EntitySelectorParser {
         } else {
             if (c != 'e') {
                 this.reader.setCursor(i);
-                throw ERROR_UNKNOWN_SELECTOR_TYPE.createWithContext(this.reader, '@' + String.valueOf(c));
+                throw ERROR_UNKNOWN_SELECTOR_TYPE.createWithContext(this.reader, "@" + c);
             }
 
             this.maxResults = Integer.MAX_VALUE;
@@ -325,20 +337,20 @@ public class EntitySelectorParser {
         return this.reader;
     }
 
-    public void addPredicate(Predicate<Entity> predicate) {
-        this.predicate = this.predicate.and(predicate);
+    public void addPredicate(Predicate<Entity> filter) {
+        this.predicate = this.predicate.and(filter);
     }
 
     public void setWorldLimited() {
         this.worldLimited = true;
     }
 
-    public MinMaxBounds.Floats getDistance() {
+    public MinMaxBounds.Doubles getDistance() {
         return this.distance;
     }
 
-    public void setDistance(MinMaxBounds.Floats distance) {
-        this.distance = distance;
+    public void setDistance(MinMaxBounds.Doubles doubles) {
+        this.distance = doubles;
     }
 
     public MinMaxBounds.Ints getLevel() {
@@ -353,16 +365,16 @@ public class EntitySelectorParser {
         return this.rotX;
     }
 
-    public void setRotX(WrappedMinMaxBounds rotX) {
-        this.rotX = rotX;
+    public void setRotX(WrappedMinMaxBounds xRotation) {
+        this.rotX = xRotation;
     }
 
     public WrappedMinMaxBounds getRotY() {
         return this.rotY;
     }
 
-    public void setRotY(WrappedMinMaxBounds rotY) {
-        this.rotY = rotY;
+    public void setRotY(WrappedMinMaxBounds yRotation) {
+        this.rotY = yRotation;
     }
 
     @Nullable
@@ -392,16 +404,16 @@ public class EntitySelectorParser {
         this.z = z;
     }
 
-    public void setDeltaX(double deltaX) {
-        this.deltaX = deltaX;
+    public void setDeltaX(double dx) {
+        this.deltaX = dx;
     }
 
-    public void setDeltaY(double deltaY) {
-        this.deltaY = deltaY;
+    public void setDeltaY(double dy) {
+        this.deltaY = dy;
     }
 
-    public void setDeltaZ(double deltaZ) {
-        this.deltaZ = deltaZ;
+    public void setDeltaZ(double dz) {
+        this.deltaZ = dz;
     }
 
     @Nullable
@@ -419,16 +431,20 @@ public class EntitySelectorParser {
         return this.deltaZ;
     }
 
-    public void setMaxResults(int maxResults) {
-        this.maxResults = maxResults;
+    public void setMaxResults(int limit) {
+        this.maxResults = limit;
     }
 
-    public void setIncludesEntities(boolean includesEntities) {
-        this.includesEntities = includesEntities;
+    public void setIncludesEntities(boolean includeNonPlayers) {
+        this.includesEntities = includeNonPlayers;
     }
 
-    public void setOrder(BiConsumer<Vec3, List<? extends Entity>> order) {
-        this.order = order;
+    public BiConsumer<Vec3, List<? extends Entity>> getOrder() {
+        return this.order;
+    }
+
+    public void setOrder(BiConsumer<Vec3, List<? extends Entity>> sorter) {
+        this.order = sorter;
     }
 
     public EntitySelector parse() throws CommandSyntaxException {
@@ -449,21 +465,21 @@ public class EntitySelectorParser {
         return this.getSelector();
     }
 
-    private static void fillSelectorSuggestions(SuggestionsBuilder builder) {
-        builder.suggest("@p", new TranslatableComponent("argument.entity.selector.nearestPlayer"));
-        builder.suggest("@a", new TranslatableComponent("argument.entity.selector.allPlayers"));
-        builder.suggest("@r", new TranslatableComponent("argument.entity.selector.randomPlayer"));
-        builder.suggest("@s", new TranslatableComponent("argument.entity.selector.self"));
-        builder.suggest("@e", new TranslatableComponent("argument.entity.selector.allEntities"));
+    private static void fillSelectorSuggestions(SuggestionsBuilder suggestionBuilder) {
+        suggestionBuilder.suggest("@p", new TranslatableComponent("argument.entity.selector.nearestPlayer"));
+        suggestionBuilder.suggest("@a", new TranslatableComponent("argument.entity.selector.allPlayers"));
+        suggestionBuilder.suggest("@r", new TranslatableComponent("argument.entity.selector.randomPlayer"));
+        suggestionBuilder.suggest("@s", new TranslatableComponent("argument.entity.selector.self"));
+        suggestionBuilder.suggest("@e", new TranslatableComponent("argument.entity.selector.allEntities"));
     }
 
-    private CompletableFuture<Suggestions> suggestNameOrSelector(SuggestionsBuilder builder, Consumer<SuggestionsBuilder> consumer) {
-        consumer.accept(builder);
+    private CompletableFuture<Suggestions> suggestNameOrSelector(SuggestionsBuilder suggestionBuilder, Consumer<SuggestionsBuilder> consumer) {
+        consumer.accept(suggestionBuilder);
         if (this.allowSelectors) {
-            fillSelectorSuggestions(builder);
+            fillSelectorSuggestions(suggestionBuilder);
         }
 
-        return builder.buildFuture();
+        return suggestionBuilder.buildFuture();
     }
 
     private CompletableFuture<Suggestions> suggestName(SuggestionsBuilder builder, Consumer<SuggestionsBuilder> consumer) {
@@ -501,6 +517,11 @@ public class EntitySelectorParser {
         return builder.buildFuture();
     }
 
+    private CompletableFuture<Suggestions> suggestEquals(SuggestionsBuilder suggestionsBuilder, Consumer<SuggestionsBuilder> consumer) {
+        suggestionsBuilder.suggest(String.valueOf('='));
+        return suggestionsBuilder.buildFuture();
+    }
+
     public boolean isCurrentEntity() {
         return this.currentEntity;
     }
@@ -517,64 +538,68 @@ public class EntitySelectorParser {
         return this.hasNameEquals;
     }
 
-    public void setHasNameEquals(boolean hasNameEquals) {
-        this.hasNameEquals = hasNameEquals;
+    public void setHasNameEquals(boolean value) {
+        this.hasNameEquals = value;
     }
 
     public boolean hasNameNotEquals() {
         return this.hasNameNotEquals;
     }
 
-    public void setHasNameNotEquals(boolean hasNameNotEquals) {
-        this.hasNameNotEquals = hasNameNotEquals;
+    public void setHasNameNotEquals(boolean value) {
+        this.hasNameNotEquals = value;
     }
 
     public boolean isLimited() {
         return this.isLimited;
     }
 
-    public void setLimited(boolean isLimited) {
-        this.isLimited = isLimited;
+    public void setLimited(boolean value) {
+        this.isLimited = value;
     }
 
     public boolean isSorted() {
         return this.isSorted;
     }
 
-    public void setSorted(boolean isSorted) {
-        this.isSorted = isSorted;
+    public void setSorted(boolean value) {
+        this.isSorted = value;
     }
 
     public boolean hasGamemodeEquals() {
         return this.hasGamemodeEquals;
     }
 
-    public void setHasGamemodeEquals(boolean hasGamemodeEquals) {
-        this.hasGamemodeEquals = hasGamemodeEquals;
+    public void setHasGamemodeEquals(boolean value) {
+        this.hasGamemodeEquals = value;
     }
 
     public boolean hasGamemodeNotEquals() {
         return this.hasGamemodeNotEquals;
     }
 
-    public void setHasGamemodeNotEquals(boolean hasGamemodeNotEquals) {
-        this.hasGamemodeNotEquals = hasGamemodeNotEquals;
+    public void setHasGamemodeNotEquals(boolean value) {
+        this.hasGamemodeNotEquals = value;
     }
 
     public boolean hasTeamEquals() {
         return this.hasTeamEquals;
     }
 
-    public void setHasTeamEquals(boolean hasTeamEquals) {
-        this.hasTeamEquals = hasTeamEquals;
+    public void setHasTeamEquals(boolean value) {
+        this.hasTeamEquals = value;
     }
 
-    public void setHasTeamNotEquals(boolean hasTeamNotEquals) {
-        this.hasTeamNotEquals = hasTeamNotEquals;
+    public boolean hasTeamNotEquals() {
+        return this.hasTeamNotEquals;
     }
 
-    public void limitToType(EntityType<?> type) {
-        this.type = type;
+    public void setHasTeamNotEquals(boolean value) {
+        this.hasTeamNotEquals = value;
+    }
+
+    public void limitToType(EntityType<?> entityType) {
+        this.type = entityType;
     }
 
     public void setTypeLimitedInversely() {
@@ -593,16 +618,16 @@ public class EntitySelectorParser {
         return this.hasScores;
     }
 
-    public void setHasScores(boolean hasScores) {
-        this.hasScores = hasScores;
+    public void setHasScores(boolean value) {
+        this.hasScores = value;
     }
 
     public boolean hasAdvancements() {
         return this.hasAdvancements;
     }
 
-    public void setHasAdvancements(boolean hasAdvancements) {
-        this.hasAdvancements = hasAdvancements;
+    public void setHasAdvancements(boolean value) {
+        this.hasAdvancements = value;
     }
 }
 

@@ -37,7 +37,7 @@ public class FluidPredicate {
         } else {
             FluidState fluidState = level.getFluidState(pos);
             Fluid fluid = fluidState.getType();
-            if (this.tag != null && !this.tag.contains(fluid)) {
+            if (this.tag != null && !fluid.is(this.tag)) {
                 return false;
             } else {
                 return this.fluid != null && fluid != this.fluid ? false : this.properties.matches(fluidState);
@@ -57,10 +57,10 @@ public class FluidPredicate {
             Tag<Fluid> tag = null;
             if (jsonObject.has("tag")) {
                 ResourceLocation resourceLocation2 = new ResourceLocation(GsonHelper.getAsString(jsonObject, "tag"));
-                tag = SerializationTags.getInstance().getFluids().getTag(resourceLocation2);
-                if (tag == null) {
-                    throw new JsonSyntaxException("Unknown fluid tag '" + resourceLocation2 + "'");
-                }
+                tag = SerializationTags.getInstance()
+                    .getTagOrThrow(
+                        Registry.FLUID_REGISTRY, resourceLocation2, resourceLocation -> new JsonSyntaxException("Unknown fluid tag '" + resourceLocation + "'")
+                    );
             }
 
             StatePropertiesPredicate statePropertiesPredicate = StatePropertiesPredicate.fromJson(jsonObject.get("state"));
@@ -81,11 +81,50 @@ public class FluidPredicate {
         }
 
         if (this.tag != null) {
-            jsonObject.addProperty("tag", SerializationTags.getInstance().getFluids().getIdOrThrow(this.tag).toString());
+            jsonObject.addProperty(
+                "tag",
+                SerializationTags.getInstance()
+                    .getIdOrThrow(Registry.FLUID_REGISTRY, this.tag, () -> new IllegalStateException("Unknown fluid tag"))
+                    .toString()
+            );
         }
 
         jsonObject.add("state", this.properties.serializeToJson());
         return jsonObject;
+    }
+
+    public static class Builder {
+        @Nullable
+        private Fluid fluid;
+        @Nullable
+        private Tag<Fluid> fluids;
+        private StatePropertiesPredicate properties = StatePropertiesPredicate.ANY;
+
+        private Builder() {
+        }
+
+        public static FluidPredicate.Builder fluid() {
+            return new FluidPredicate.Builder();
+        }
+
+        public FluidPredicate.Builder of(Fluid fluid) {
+            this.fluid = fluid;
+            return this;
+        }
+
+        public FluidPredicate.Builder of(Tag<Fluid> tag) {
+            this.fluids = tag;
+            return this;
+        }
+
+        public FluidPredicate.Builder setProperties(StatePropertiesPredicate statePropertiesPredicate) {
+            this.properties = statePropertiesPredicate;
+            return this;
+        }
+
+        public FluidPredicate build() {
+            return new FluidPredicate(this.fluids, this.fluid, this.properties);
+        }
     }
 }
 

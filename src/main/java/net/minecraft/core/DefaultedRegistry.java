@@ -32,18 +32,12 @@ public class DefaultedRegistry<T> extends MappedRegistry<T> {
         return super.registerMapping(id, name, instance, lifecycle);
     }
 
-    /**
-     * Gets the integer ID we use to identify the given object.
-     */
     @Override
     public int getId(@Nullable T value) {
         int i = super.getId(value);
         return i == -1 ? super.getId(this.defaultValue) : i;
     }
 
-    /**
-     * Gets the name we use to identify the given object.
-     */
     @Nonnull
     @Override
     public ResourceLocation getKey(T value) {

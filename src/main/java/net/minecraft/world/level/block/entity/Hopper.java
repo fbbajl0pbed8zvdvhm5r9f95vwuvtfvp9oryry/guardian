@@ -1,8 +1,6 @@
 package net.minecraft.world.level.block.entity;
 
-import javax.annotation.Nullable;
 import net.minecraft.world.Container;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -16,21 +14,18 @@ public interface Hopper extends Container {
         return SUCK;
     }
 
-    @Nullable
-    Level getLevel();
-
     /**
-     * @return the x position for this hopper.
+     * Gets the world X position for this hopper entity.
      */
     double getLevelX();
 
     /**
-     * @return the x position for this hopper.
+     * Gets the world Y position for this hopper entity.
      */
     double getLevelY();
 
     /**
-     * @return the x position for this hopper.
+     * Gets the world Z position for this hopper entity.
      */
     double getLevelZ();
 }

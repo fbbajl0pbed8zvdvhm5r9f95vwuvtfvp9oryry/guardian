@@ -1,32 +1,25 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.InteractionHand;
 
 public class ClientboundOpenBookPacket implements Packet<ClientGamePacketListener> {
-    private InteractionHand hand;
-
-    public ClientboundOpenBookPacket() {
-    }
+    private final InteractionHand hand;
 
     public ClientboundOpenBookPacket(InteractionHand hand) {
         this.hand = hand;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.hand = friendlyByteBuf.readEnum(InteractionHand.class);
+    public ClientboundOpenBookPacket(FriendlyByteBuf buffer) {
+        this.hand = buffer.readEnum(InteractionHand.class);
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeEnum(this.hand);
     }
 
@@ -37,7 +30,6 @@ public class ClientboundOpenBookPacket implements Packet<ClientGamePacketListene
         handler.handleOpenBook(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public InteractionHand getHand() {
         return this.hand;
     }

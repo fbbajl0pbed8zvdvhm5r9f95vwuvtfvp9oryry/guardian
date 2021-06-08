@@ -28,6 +28,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class FireBlock extends BaseFireBlock {
+    public static final int MAX_AGE = 15;
     public static final IntegerProperty AGE = BlockStateProperties.AGE_15;
     public static final BooleanProperty NORTH = PipeBlock.NORTH;
     public static final BooleanProperty EAST = PipeBlock.EAST;
@@ -45,6 +46,14 @@ public class FireBlock extends BaseFireBlock {
     private static final VoxelShape NORTH_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 1.0);
     private static final VoxelShape SOUTH_AABB = Block.box(0.0, 0.0, 15.0, 16.0, 16.0, 16.0);
     private final Map<BlockState, VoxelShape> shapesCache;
+    private static final int FLAME_INSTANT = 60;
+    private static final int FLAME_EASY = 30;
+    private static final int FLAME_MEDIUM = 15;
+    private static final int FLAME_HARD = 5;
+    private static final int BURN_INSTANT = 100;
+    private static final int BURN_EASY = 60;
+    private static final int BURN_MEDIUM = 20;
+    private static final int BURN_HARD = 5;
     private final Object2IntMap<Block> flameOdds = new Object2IntOpenHashMap<>();
     private final Object2IntMap<Block> burnOdds = new Object2IntOpenHashMap<>();
 
@@ -114,16 +123,16 @@ public class FireBlock extends BaseFireBlock {
         return this.getStateForPlacement(context.getLevel(), context.getClickedPos());
     }
 
-    protected BlockState getStateForPlacement(BlockGetter level, BlockPos pos) {
+    protected BlockState getStateForPlacement(BlockGetter blockReader, BlockPos pos) {
         BlockPos blockPos = pos.below();
-        BlockState blockState = level.getBlockState(blockPos);
-        if (!this.canBurn(blockState) && !blockState.isFaceSturdy(level, blockPos, Direction.UP)) {
+        BlockState blockState = blockReader.getBlockState(blockPos);
+        if (!this.canBurn(blockState) && !blockState.isFaceSturdy(blockReader, blockPos, Direction.UP)) {
             BlockState blockState2 = this.defaultBlockState();
 
             for (Direction direction : Direction.values()) {
                 BooleanProperty booleanProperty = PROPERTY_BY_DIRECTION.get(direction);
                 if (booleanProperty != null) {
-                    blockState2 = blockState2.setValue(booleanProperty, this.canBurn(level.getBlockState(pos.relative(direction))));
+                    blockState2 = blockState2.setValue(booleanProperty, this.canBurn(blockReader.getBlockState(pos.relative(direction))));
                 }
             }
 
@@ -297,8 +306,8 @@ public class FireBlock extends BaseFireBlock {
     /**
      * Gets the delay before this block ticks again (without counting random ticks)
      */
-    private static int getFireTickDelay(Random random) {
-        return 30 + random.nextInt(10);
+    private static int getFireTickDelay(Random rand) {
+        return 30 + rand.nextInt(10);
     }
 
     @Override
@@ -441,6 +450,18 @@ public class FireBlock extends BaseFireBlock {
         fireBlock.setFlammable(Blocks.SWEET_BERRY_BUSH, 60, 100);
         fireBlock.setFlammable(Blocks.BEEHIVE, 5, 20);
         fireBlock.setFlammable(Blocks.BEE_NEST, 30, 20);
+        fireBlock.setFlammable(Blocks.AZALEA_LEAVES, 30, 60);
+        fireBlock.setFlammable(Blocks.FLOWERING_AZALEA_LEAVES, 30, 60);
+        fireBlock.setFlammable(Blocks.CAVE_VINES, 15, 60);
+        fireBlock.setFlammable(Blocks.CAVE_VINES_PLANT, 15, 60);
+        fireBlock.setFlammable(Blocks.SPORE_BLOSSOM, 60, 100);
+        fireBlock.setFlammable(Blocks.AZALEA, 30, 60);
+        fireBlock.setFlammable(Blocks.FLOWERING_AZALEA, 30, 60);
+        fireBlock.setFlammable(Blocks.BIG_DRIPLEAF, 60, 100);
+        fireBlock.setFlammable(Blocks.BIG_DRIPLEAF_STEM, 60, 100);
+        fireBlock.setFlammable(Blocks.SMALL_DRIPLEAF, 60, 100);
+        fireBlock.setFlammable(Blocks.HANGING_ROOTS, 30, 60);
+        fireBlock.setFlammable(Blocks.GLOW_LICHEN, 15, 100);
     }
 }
 

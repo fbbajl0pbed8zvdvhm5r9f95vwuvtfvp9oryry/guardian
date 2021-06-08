@@ -12,6 +12,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class RingBell extends Behavior<LivingEntity> {
+    private static final float BELL_RING_CHANCE = 0.95F;
+    public static final int RING_BELL_FROM_DISTANCE = 3;
+
     public RingBell() {
         super(ImmutableMap.of(MemoryModuleType.MEETING_POINT, MemoryStatus.VALUE_PRESENT));
     }
@@ -29,7 +32,7 @@ public class RingBell extends Behavior<LivingEntity> {
             BlockState blockState = level.getBlockState(blockPos);
             if (blockState.is(Blocks.BELL)) {
                 BellBlock bellBlock = (BellBlock)blockState.getBlock();
-                bellBlock.attemptToRing(level, blockPos, null);
+                bellBlock.attemptToRing(entity, level, blockPos, null);
             }
         }
     }

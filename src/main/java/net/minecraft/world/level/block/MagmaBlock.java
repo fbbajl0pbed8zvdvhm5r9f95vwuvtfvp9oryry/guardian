@@ -18,22 +18,24 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class MagmaBlock extends Block {
+    private static final int BUBBLE_COLUMN_CHECK_DELAY = 20;
+
     public MagmaBlock(BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    public void stepOn(Level level, BlockPos blockPos, Entity entity) {
+    public void stepOn(Level level, BlockPos blockPos, BlockState blockState, Entity entity) {
         if (!entity.fireImmune() && entity instanceof LivingEntity && !EnchantmentHelper.hasFrostWalker((LivingEntity)entity)) {
             entity.hurt(DamageSource.HOT_FLOOR, 1.0F);
         }
 
-        super.stepOn(level, blockPos, entity);
+        super.stepOn(level, blockPos, blockState, entity);
     }
 
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, Random rand) {
-        BubbleColumnBlock.growColumn(level, pos.above(), true);
+        BubbleColumnBlock.updateColumn(level, pos.above(), state);
     }
 
     /**

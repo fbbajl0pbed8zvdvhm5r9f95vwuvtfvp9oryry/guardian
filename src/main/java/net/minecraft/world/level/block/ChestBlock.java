@@ -3,16 +3,16 @@ package net.minecraft.world.level.block;
 import it.unimi.dsi.fastutil.floats.Float2FloatFunction;
 import java.util.List;
 import java.util.Optional;
+import java.util.Random;
 import java.util.function.BiPredicate;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stat;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.CompoundContainer;
@@ -34,6 +34,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.LidBlockEntity;
@@ -57,6 +58,9 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<ChestType> TYPE = BlockStateProperties.CHEST_TYPE;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+    public static final int EVENT_SET_OPEN_COUNT = 1;
+    protected static final int AABB_OFFSET = 1;
+    protected static final int AABB_HEIGHT = 14;
     protected static final VoxelShape NORTH_AABB = Block.box(1.0, 0.0, 0.0, 15.0, 14.0, 15.0);
     protected static final VoxelShape SOUTH_AABB = Block.box(1.0, 0.0, 1.0, 15.0, 14.0, 16.0);
     protected static final VoxelShape WEST_AABB = Block.box(0.0, 0.0, 1.0, 15.0, 14.0, 15.0);
@@ -180,7 +184,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     }
 
     /**
-     * @return the Direction pointing from the given state to its attached double chest
+     * Returns a facing pointing from the given state to its attached double chest
      */
     public static Direction getConnectedDirection(BlockState state) {
         Direction direction = state.getValue(FACING);
@@ -273,6 +277,10 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         return Stats.CUSTOM.get(Stats.OPEN_CHEST);
     }
 
+    public BlockEntityType<? extends ChestBlockEntity> blockEntityType() {
+        return this.blockEntityType.get();
+    }
+
     @Nullable
     public static Container getContainer(ChestBlock chest, BlockState state, Level level, BlockPos pos, boolean override) {
         return chest.combine(state, level, pos, override).apply(CHEST_COMBINER).orElse(null);
@@ -298,7 +306,6 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         return this.combine(state, level, pos, false).apply(MENU_PROVIDER_COMBINER).orElse(null);
     }
 
-    @Environment(EnvType.CLIENT)
     public static DoubleBlockCombiner.Combiner<ChestBlockEntity, Float2FloatFunction> opennessCombiner(final LidBlockEntity lid) {
         return new DoubleBlockCombiner.Combiner<ChestBlockEntity, Float2FloatFunction>() {
             public Float2FloatFunction acceptDouble(ChestBlockEntity chestBlockEntity, ChestBlockEntity chestBlockEntity2) {
@@ -316,17 +323,23 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockGetter blockGetter) {
-        return new ChestBlockEntity();
+    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
+        return new ChestBlockEntity(blockPos, blockState);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
+        return level.isClientSide ? createTickerHelper(blockEntityType, this.blockEntityType(), ChestBlockEntity::lidAnimateTick) : null;
     }
 
     public static boolean isChestBlockedAt(LevelAccessor level, BlockPos pos) {
         return isBlockedChestByBlock(level, pos) || isCatSittingOnChest(level, pos);
     }
 
-    private static boolean isBlockedChestByBlock(BlockGetter level, BlockPos pos) {
-        BlockPos blockPos = pos.above();
-        return level.getBlockState(blockPos).isRedstoneConductor(level, blockPos);
+    private static boolean isBlockedChestByBlock(BlockGetter reader, BlockPos level) {
+        BlockPos blockPos = level.above();
+        return reader.getBlockState(blockPos).isRedstoneConductor(reader, blockPos);
     }
 
     private static boolean isCatSittingOnChest(LevelAccessor level, BlockPos pos) {
@@ -384,6 +397,14 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     @Override
     public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
         return false;
+    }
+
+    @Override
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random rand) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (blockEntity instanceof ChestBlockEntity) {
+            ((ChestBlockEntity)blockEntity).recheckOpen();
+        }
     }
 }
 

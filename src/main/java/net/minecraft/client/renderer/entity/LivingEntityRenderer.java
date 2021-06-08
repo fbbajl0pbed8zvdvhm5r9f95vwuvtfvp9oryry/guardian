@@ -30,11 +30,12 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public abstract class LivingEntityRenderer<T extends LivingEntity, M extends EntityModel<T>> extends EntityRenderer<T> implements RenderLayerParent<T, M> {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final float EYE_BED_OFFSET = 0.1F;
     protected M model;
     protected final List<RenderLayer<T, M>> layers = Lists.newArrayList();
 
-    public LivingEntityRenderer(EntityRenderDispatcher entityRenderDispatcher, M entityModel, float f) {
-        super(entityRenderDispatcher);
+    public LivingEntityRenderer(EntityRendererProvider.Context context, M entityModel, float f) {
+        super(context);
         this.model = entityModel;
         this.shadowRadius = f;
     }
@@ -77,7 +78,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
             h = g - f;
         }
 
-        float j = Mth.lerp(partialTicks, entity.xRotO, entity.xRot);
+        float j = Mth.lerp(partialTicks, entity.xRotO, entity.getXRot());
         if (entity.getPose() == Pose.SLEEPING) {
             Direction direction = entity.getBedOrientation();
             if (direction != null) {
@@ -164,7 +165,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
     }
 
     protected boolean isShaking(T livingEntity) {
-        return false;
+        return livingEntity.isFullyFrozen();
     }
 
     protected void setupRotations(T entityLiving, PoseStack matrixStack, float ageInTicks, float rotationYaw, float partialTicks) {
@@ -186,7 +187,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
 
             matrixStack.mulPose(Vector3f.ZP.rotationDegrees(f * this.getFlipDegrees(entityLiving)));
         } else if (entityLiving.isAutoSpinAttack()) {
-            matrixStack.mulPose(Vector3f.XP.rotationDegrees(-90.0F - entityLiving.xRot));
+            matrixStack.mulPose(Vector3f.XP.rotationDegrees(-90.0F - entityLiving.getXRot()));
             matrixStack.mulPose(Vector3f.YP.rotationDegrees((entityLiving.tickCount + partialTicks) * -75.0F));
         } else if (pose == Pose.SLEEPING) {
             Direction direction = entityLiving.getBedOrientation();

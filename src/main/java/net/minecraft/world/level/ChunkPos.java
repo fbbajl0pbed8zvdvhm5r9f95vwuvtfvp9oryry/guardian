@@ -6,14 +6,22 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 
 public class ChunkPos {
     /**
      * Value representing an absent or invalid chunkpos
      */
     public static final long INVALID_CHUNK_POS = asLong(1875016, 1875016);
+    private static final long COORD_BITS = 32L;
+    private static final long COORD_MASK = 4294967295L;
+    private static final int REGION_BITS = 5;
+    private static final int REGION_MASK = 31;
     public final int x;
     public final int z;
+    private static final int HASH_A = 1664525;
+    private static final int HASH_C = 1013904223;
+    private static final int HASH_Z_XOR = -559038737;
 
     public ChunkPos(int x, int y) {
         this.x = x;
@@ -21,8 +29,8 @@ public class ChunkPos {
     }
 
     public ChunkPos(BlockPos pos) {
-        this.x = pos.getX() >> 4;
-        this.z = pos.getZ() >> 4;
+        this.x = SectionPos.blockToSectionCoord(pos.getX());
+        this.z = SectionPos.blockToSectionCoord(pos.getZ());
     }
 
     public ChunkPos(long l) {
@@ -39,6 +47,10 @@ public class ChunkPos {
      */
     public static long asLong(int x, int z) {
         return x & 4294967295L | (z & 4294967295L) << 32;
+    }
+
+    public static long asLong(BlockPos pos) {
+        return asLong(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
     }
 
     public static int getX(long chunkAsLong) {
@@ -60,42 +72,45 @@ public class ChunkPos {
     public boolean equals(Object other) {
         if (this == other) {
             return true;
+        } else {
+            return !(other instanceof ChunkPos chunkPos) ? false : this.x == chunkPos.x && this.z == chunkPos.z;
         }
+    }
 
-        if (!(other instanceof ChunkPos)) {
-            return false;
-        }
+    public int getMiddleBlockX() {
+        return this.getBlockX(8);
+    }
 
-        ChunkPos chunkPos = (ChunkPos)other;
-        return this.x == chunkPos.x && this.z == chunkPos.z;
+    public int getMiddleBlockZ() {
+        return this.getBlockZ(8);
     }
 
     /**
      * Get the first world X coordinate that belongs to this Chunk
      */
     public int getMinBlockX() {
-        return this.x << 4;
+        return SectionPos.sectionToBlockCoord(this.x);
     }
 
     /**
      * Get the first world Z coordinate that belongs to this Chunk
      */
     public int getMinBlockZ() {
-        return this.z << 4;
+        return SectionPos.sectionToBlockCoord(this.z);
     }
 
     /**
      * Get the last world X coordinate that belongs to this Chunk
      */
     public int getMaxBlockX() {
-        return (this.x << 4) + 15;
+        return this.getBlockX(15);
     }
 
     /**
      * Get the last world Z coordinate that belongs to this Chunk
      */
     public int getMaxBlockZ() {
-        return (this.z << 4) + 15;
+        return this.getBlockZ(15);
     }
 
     /**
@@ -124,6 +139,22 @@ public class ChunkPos {
      */
     public int getRegionLocalZ() {
         return this.z & 31;
+    }
+
+    public BlockPos getBlockAt(int xSection, int y, int zSection) {
+        return new BlockPos(this.getBlockX(xSection), y, this.getBlockZ(zSection));
+    }
+
+    public int getBlockX(int x) {
+        return SectionPos.sectionToBlockCoord(this.x, x);
+    }
+
+    public int getBlockZ(int z) {
+        return SectionPos.sectionToBlockCoord(this.z, z);
+    }
+
+    public BlockPos getMiddleBlockPosition(int y) {
+        return new BlockPos(this.getMiddleBlockX(), y, this.getMiddleBlockZ());
     }
 
     @Override

@@ -1,29 +1,24 @@
 package net.minecraft.network.protocol.status;
 
-import java.io.IOException;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
 public class ClientboundPongResponsePacket implements Packet<ClientStatusPacketListener> {
-    private long time;
-
-    public ClientboundPongResponsePacket() {
-    }
+    private final long time;
 
     public ClientboundPongResponsePacket(long time) {
         this.time = time;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.time = friendlyByteBuf.readLong();
+    public ClientboundPongResponsePacket(FriendlyByteBuf buffer) {
+        this.time = buffer.readLong();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeLong(this.time);
     }
 
@@ -32,6 +27,10 @@ public class ClientboundPongResponsePacket implements Packet<ClientStatusPacketL
      */
     public void handle(ClientStatusPacketListener handler) {
         handler.handlePongResponse(this);
+    }
+
+    public long getTime() {
+        return this.time;
     }
 }
 

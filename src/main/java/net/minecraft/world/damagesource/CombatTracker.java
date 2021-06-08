@@ -16,6 +16,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class CombatTracker {
+    public static final int RESET_DAMAGE_STATUS_TIME = 100;
+    public static final int RESET_COMBAT_STATUS_TIME = 300;
     private final List<CombatEntry> entries = Lists.newArrayList();
     private final LivingEntity mob;
     private int lastDamageTime;
@@ -23,10 +25,11 @@ public class CombatTracker {
     private int combatEndTime;
     private boolean inCombat;
     private boolean takingDamage;
+    @Nullable
     private String nextLocation;
 
-    public CombatTracker(LivingEntity mob) {
-        this.mob = mob;
+    public CombatTracker(LivingEntity livingEntity) {
+        this.mob = livingEntity;
     }
 
     public void prepareForDamage() {
@@ -84,7 +87,7 @@ public class CombatTracker {
             Component component2 = combatEntry.getAttackerName();
             if (combatEntry.getSource() == DamageSource.FALL || combatEntry.getSource() == DamageSource.OUT_OF_WORLD) {
                 component3 = new TranslatableComponent("death.fell.accident." + this.getFallLocation(combatEntry), this.mob.getDisplayName());
-            } else if (component2 != null && (component == null || !component2.equals(component))) {
+            } else if (component2 != null && !component2.equals(component)) {
                 Entity entity2 = combatEntry.getSource().getEntity();
                 ItemStack itemStack = entity2 instanceof LivingEntity ? ((LivingEntity)entity2).getMainHandItem() : ItemStack.EMPTY;
                 if (!itemStack.isEmpty() && itemStack.hasCustomHoverName()) {
@@ -170,6 +173,16 @@ public class CombatTracker {
         return entry.getLocation() == null ? "generic" : entry.getLocation();
     }
 
+    public boolean isTakingDamage() {
+        this.recheckStatus();
+        return this.takingDamage;
+    }
+
+    public boolean isInCombat() {
+        this.recheckStatus();
+        return this.inCombat;
+    }
+
     public int getCombatDuration() {
         return this.inCombat ? this.mob.tickCount - this.combatStartTime : this.combatEndTime - this.combatStartTime;
     }
@@ -201,6 +214,16 @@ public class CombatTracker {
      */
     public LivingEntity getMob() {
         return this.mob;
+    }
+
+    @Nullable
+    public CombatEntry getLastEntry() {
+        return this.entries.isEmpty() ? null : this.entries.get(this.entries.size() - 1);
+    }
+
+    public int getKillerId() {
+        LivingEntity livingEntity = this.getKiller();
+        return livingEntity == null ? -1 : livingEntity.getId();
     }
 }
 

@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureFeatureManager;
@@ -19,12 +20,13 @@ import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class NetherBridgePieces {
-    private static final NetherBridgePieces.PieceWeight[] BRIDGE_PIECE_WEIGHTS = new NetherBridgePieces.PieceWeight[]{
+    private static final int MAX_DEPTH = 30;
+    private static final int LOWEST_Y_POSITION = 10;
+    static final NetherBridgePieces.PieceWeight[] BRIDGE_PIECE_WEIGHTS = new NetherBridgePieces.PieceWeight[]{
         new NetherBridgePieces.PieceWeight(NetherBridgePieces.BridgeStraight.class, 30, 0, true),
         new NetherBridgePieces.PieceWeight(NetherBridgePieces.BridgeCrossing.class, 10, 4),
         new NetherBridgePieces.PieceWeight(NetherBridgePieces.RoomCrossing.class, 10, 4),
@@ -32,7 +34,7 @@ public class NetherBridgePieces {
         new NetherBridgePieces.PieceWeight(NetherBridgePieces.MonsterThrone.class, 5, 2),
         new NetherBridgePieces.PieceWeight(NetherBridgePieces.CastleEntrance.class, 5, 1)
     };
-    private static final NetherBridgePieces.PieceWeight[] CASTLE_PIECE_WEIGHTS = new NetherBridgePieces.PieceWeight[]{
+    static final NetherBridgePieces.PieceWeight[] CASTLE_PIECE_WEIGHTS = new NetherBridgePieces.PieceWeight[]{
         new NetherBridgePieces.PieceWeight(NetherBridgePieces.CastleSmallCorridorPiece.class, 25, 0, true),
         new NetherBridgePieces.PieceWeight(NetherBridgePieces.CastleSmallCorridorCrossingPiece.class, 15, 5),
         new NetherBridgePieces.PieceWeight(NetherBridgePieces.CastleSmallCorridorRightTurnPiece.class, 5, 10),
@@ -42,78 +44,76 @@ public class NetherBridgePieces {
         new NetherBridgePieces.PieceWeight(NetherBridgePieces.CastleStalkRoom.class, 5, 2)
     };
 
-    private static NetherBridgePieces.NetherBridgePiece findAndCreateBridgePieceFactory(
-        NetherBridgePieces.PieceWeight pieceWeight, List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l
+    static NetherBridgePieces.NetherBridgePiece findAndCreateBridgePieceFactory(
+        NetherBridgePieces.PieceWeight weight, StructurePieceAccessor pieces, Random random, int x, int y, int z, Direction orientation, int genDepth
     ) {
-        Class<? extends NetherBridgePieces.NetherBridgePiece> class_ = pieceWeight.pieceClass;
+        Class<? extends NetherBridgePieces.NetherBridgePiece> class_ = weight.pieceClass;
         NetherBridgePieces.NetherBridgePiece netherBridgePiece = null;
         if (class_ == NetherBridgePieces.BridgeStraight.class) {
-            netherBridgePiece = NetherBridgePieces.BridgeStraight.createPiece(list, random, i, j, k, direction, l);
+            netherBridgePiece = NetherBridgePieces.BridgeStraight.createPiece(pieces, random, x, y, z, orientation, genDepth);
         } else if (class_ == NetherBridgePieces.BridgeCrossing.class) {
-            netherBridgePiece = NetherBridgePieces.BridgeCrossing.createPiece(list, i, j, k, direction, l);
+            netherBridgePiece = NetherBridgePieces.BridgeCrossing.createPiece(pieces, x, y, z, orientation, genDepth);
         } else if (class_ == NetherBridgePieces.RoomCrossing.class) {
-            netherBridgePiece = NetherBridgePieces.RoomCrossing.createPiece(list, i, j, k, direction, l);
+            netherBridgePiece = NetherBridgePieces.RoomCrossing.createPiece(pieces, x, y, z, orientation, genDepth);
         } else if (class_ == NetherBridgePieces.StairsRoom.class) {
-            netherBridgePiece = NetherBridgePieces.StairsRoom.createPiece(list, i, j, k, l, direction);
+            netherBridgePiece = NetherBridgePieces.StairsRoom.createPiece(pieces, x, y, z, genDepth, orientation);
         } else if (class_ == NetherBridgePieces.MonsterThrone.class) {
-            netherBridgePiece = NetherBridgePieces.MonsterThrone.createPiece(list, i, j, k, l, direction);
+            netherBridgePiece = NetherBridgePieces.MonsterThrone.createPiece(pieces, x, y, z, genDepth, orientation);
         } else if (class_ == NetherBridgePieces.CastleEntrance.class) {
-            netherBridgePiece = NetherBridgePieces.CastleEntrance.createPiece(list, random, i, j, k, direction, l);
+            netherBridgePiece = NetherBridgePieces.CastleEntrance.createPiece(pieces, random, x, y, z, orientation, genDepth);
         } else if (class_ == NetherBridgePieces.CastleSmallCorridorPiece.class) {
-            netherBridgePiece = NetherBridgePieces.CastleSmallCorridorPiece.createPiece(list, i, j, k, direction, l);
+            netherBridgePiece = NetherBridgePieces.CastleSmallCorridorPiece.createPiece(pieces, x, y, z, orientation, genDepth);
         } else if (class_ == NetherBridgePieces.CastleSmallCorridorRightTurnPiece.class) {
-            netherBridgePiece = NetherBridgePieces.CastleSmallCorridorRightTurnPiece.createPiece(list, random, i, j, k, direction, l);
+            netherBridgePiece = NetherBridgePieces.CastleSmallCorridorRightTurnPiece.createPiece(pieces, random, x, y, z, orientation, genDepth);
         } else if (class_ == NetherBridgePieces.CastleSmallCorridorLeftTurnPiece.class) {
-            netherBridgePiece = NetherBridgePieces.CastleSmallCorridorLeftTurnPiece.createPiece(list, random, i, j, k, direction, l);
+            netherBridgePiece = NetherBridgePieces.CastleSmallCorridorLeftTurnPiece.createPiece(pieces, random, x, y, z, orientation, genDepth);
         } else if (class_ == NetherBridgePieces.CastleCorridorStairsPiece.class) {
-            netherBridgePiece = NetherBridgePieces.CastleCorridorStairsPiece.createPiece(list, i, j, k, direction, l);
+            netherBridgePiece = NetherBridgePieces.CastleCorridorStairsPiece.createPiece(pieces, x, y, z, orientation, genDepth);
         } else if (class_ == NetherBridgePieces.CastleCorridorTBalconyPiece.class) {
-            netherBridgePiece = NetherBridgePieces.CastleCorridorTBalconyPiece.createPiece(list, i, j, k, direction, l);
+            netherBridgePiece = NetherBridgePieces.CastleCorridorTBalconyPiece.createPiece(pieces, x, y, z, orientation, genDepth);
         } else if (class_ == NetherBridgePieces.CastleSmallCorridorCrossingPiece.class) {
-            netherBridgePiece = NetherBridgePieces.CastleSmallCorridorCrossingPiece.createPiece(list, i, j, k, direction, l);
+            netherBridgePiece = NetherBridgePieces.CastleSmallCorridorCrossingPiece.createPiece(pieces, x, y, z, orientation, genDepth);
         } else if (class_ == NetherBridgePieces.CastleStalkRoom.class) {
-            netherBridgePiece = NetherBridgePieces.CastleStalkRoom.createPiece(list, i, j, k, direction, l);
+            netherBridgePiece = NetherBridgePieces.CastleStalkRoom.createPiece(pieces, x, y, z, orientation, genDepth);
         }
 
         return netherBridgePiece;
     }
 
     public static class BridgeCrossing extends NetherBridgePieces.NetherBridgePiece {
+        private static final int WIDTH = 19;
+        private static final int HEIGHT = 10;
+        private static final int DEPTH = 19;
+
         public BridgeCrossing(int genDepth, BoundingBox box, Direction orientation) {
-            super(StructurePieceType.NETHER_FORTRESS_BRIDGE_CROSSING, genDepth);
+            super(StructurePieceType.NETHER_FORTRESS_BRIDGE_CROSSING, genDepth, box);
             this.setOrientation(orientation);
-            this.boundingBox = box;
         }
 
-        protected BridgeCrossing(Random random, int i, int j) {
-            super(StructurePieceType.NETHER_FORTRESS_BRIDGE_CROSSING, 0);
-            this.setOrientation(Direction.Plane.HORIZONTAL.getRandomDirection(random));
-            if (this.getOrientation().getAxis() == Direction.Axis.Z) {
-                this.boundingBox = new BoundingBox(i, 64, j, i + 19 - 1, 73, j + 19 - 1);
-            } else {
-                this.boundingBox = new BoundingBox(i, 64, j, i + 19 - 1, 73, j + 19 - 1);
-            }
+        protected BridgeCrossing(int x, int z, Direction orientation) {
+            super(StructurePieceType.NETHER_FORTRESS_BRIDGE_CROSSING, 0, StructurePiece.makeBoundingBox(x, 64, z, orientation, 19, 10, 19));
+            this.setOrientation(orientation);
         }
 
         protected BridgeCrossing(StructurePieceType structurePieceType, CompoundTag compoundTag) {
             super(structurePieceType, compoundTag);
         }
 
-        public BridgeCrossing(StructureManager structureManager, CompoundTag compoundTag) {
-            this(StructurePieceType.NETHER_FORTRESS_BRIDGE_CROSSING, compoundTag);
+        public BridgeCrossing(ServerLevel level, CompoundTag tag) {
+            this(StructurePieceType.NETHER_FORTRESS_BRIDGE_CROSSING, tag);
         }
 
         @Override
-        public void addChildren(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
-            this.generateChildForward((NetherBridgePieces.StartPiece)structurePiece, list, random, 8, 3, false);
-            this.generateChildLeft((NetherBridgePieces.StartPiece)structurePiece, list, random, 3, 8, false);
-            this.generateChildRight((NetherBridgePieces.StartPiece)structurePiece, list, random, 3, 8, false);
+        public void addChildren(StructurePiece piece, StructurePieceAccessor pieces, Random random) {
+            this.generateChildForward((NetherBridgePieces.StartPiece)piece, pieces, random, 8, 3, false);
+            this.generateChildLeft((NetherBridgePieces.StartPiece)piece, pieces, random, 3, 8, false);
+            this.generateChildRight((NetherBridgePieces.StartPiece)piece, pieces, random, 3, 8, false);
         }
 
-        public static NetherBridgePieces.BridgeCrossing createPiece(List<StructurePiece> list, int i, int j, int k, Direction direction, int l) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -8, -3, 0, 19, 10, 19, direction);
-            return isOkBox(boundingBox) && StructurePiece.findCollisionPiece(list, boundingBox) == null
-                ? new NetherBridgePieces.BridgeCrossing(l, boundingBox, direction)
+        public static NetherBridgePieces.BridgeCrossing createPiece(StructurePieceAccessor pieces, int x, int y, int z, Direction orientation, int genDepth) {
+            BoundingBox boundingBox = BoundingBox.orientBox(x, y, z, -8, -3, 0, 19, 10, 19, orientation);
+            return isOkBox(boundingBox) && pieces.findCollisionPiece(boundingBox) == null
+                ? new NetherBridgePieces.BridgeCrossing(genDepth, boundingBox, orientation)
                 : null;
         }
 
@@ -168,31 +168,35 @@ public class NetherBridgePieces {
     }
 
     public static class BridgeEndFiller extends NetherBridgePieces.NetherBridgePiece {
+        private static final int WIDTH = 5;
+        private static final int HEIGHT = 10;
+        private static final int DEPTH = 8;
         private final int selfSeed;
 
         public BridgeEndFiller(int genDepth, Random random, BoundingBox box, Direction orientation) {
-            super(StructurePieceType.NETHER_FORTRESS_BRIDGE_END_FILLER, genDepth);
+            super(StructurePieceType.NETHER_FORTRESS_BRIDGE_END_FILLER, genDepth, box);
             this.setOrientation(orientation);
-            this.boundingBox = box;
             this.selfSeed = random.nextInt();
         }
 
-        public BridgeEndFiller(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_BRIDGE_END_FILLER, compoundTag);
-            this.selfSeed = compoundTag.getInt("Seed");
+        public BridgeEndFiller(ServerLevel level, CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_BRIDGE_END_FILLER, tag);
+            this.selfSeed = tag.getInt("Seed");
         }
 
-        public static NetherBridgePieces.BridgeEndFiller createPiece(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -1, -3, 0, 5, 10, 8, direction);
-            return isOkBox(boundingBox) && StructurePiece.findCollisionPiece(list, boundingBox) == null
-                ? new NetherBridgePieces.BridgeEndFiller(l, random, boundingBox, direction)
+        public static NetherBridgePieces.BridgeEndFiller createPiece(
+            StructurePieceAccessor pieces, Random random, int x, int y, int z, Direction orientation, int genDepth
+        ) {
+            BoundingBox boundingBox = BoundingBox.orientBox(x, y, z, -1, -3, 0, 5, 10, 8, orientation);
+            return isOkBox(boundingBox) && pieces.findCollisionPiece(boundingBox) == null
+                ? new NetherBridgePieces.BridgeEndFiller(genDepth, random, boundingBox, orientation)
                 : null;
         }
 
         @Override
-        protected void addAdditionalSaveData(CompoundTag compoundTag) {
-            super.addAdditionalSaveData(compoundTag);
-            compoundTag.putInt("Seed", this.selfSeed);
+        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
+            super.addAdditionalSaveData(level, tag);
+            tag.putInt("Seed", this.selfSeed);
         }
 
         @Override
@@ -236,25 +240,30 @@ public class NetherBridgePieces {
     }
 
     public static class BridgeStraight extends NetherBridgePieces.NetherBridgePiece {
+        private static final int WIDTH = 5;
+        private static final int HEIGHT = 10;
+        private static final int DEPTH = 19;
+
         public BridgeStraight(int genDepth, Random random, BoundingBox box, Direction orientation) {
-            super(StructurePieceType.NETHER_FORTRESS_BRIDGE_STRAIGHT, genDepth);
+            super(StructurePieceType.NETHER_FORTRESS_BRIDGE_STRAIGHT, genDepth, box);
             this.setOrientation(orientation);
-            this.boundingBox = box;
         }
 
-        public BridgeStraight(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_BRIDGE_STRAIGHT, compoundTag);
+        public BridgeStraight(ServerLevel level, CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_BRIDGE_STRAIGHT, tag);
         }
 
         @Override
-        public void addChildren(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
-            this.generateChildForward((NetherBridgePieces.StartPiece)structurePiece, list, random, 1, 3, false);
+        public void addChildren(StructurePiece piece, StructurePieceAccessor pieces, Random random) {
+            this.generateChildForward((NetherBridgePieces.StartPiece)piece, pieces, random, 1, 3, false);
         }
 
-        public static NetherBridgePieces.BridgeStraight createPiece(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -1, -3, 0, 5, 10, 19, direction);
-            return isOkBox(boundingBox) && StructurePiece.findCollisionPiece(list, boundingBox) == null
-                ? new NetherBridgePieces.BridgeStraight(l, random, boundingBox, direction)
+        public static NetherBridgePieces.BridgeStraight createPiece(
+            StructurePieceAccessor pieces, Random random, int x, int y, int z, Direction orientation, int genDepth
+        ) {
+            BoundingBox boundingBox = BoundingBox.orientBox(x, y, z, -1, -3, 0, 5, 10, 19, orientation);
+            return isOkBox(boundingBox) && pieces.findCollisionPiece(boundingBox) == null
+                ? new NetherBridgePieces.BridgeStraight(genDepth, random, boundingBox, orientation)
                 : null;
         }
 
@@ -300,25 +309,30 @@ public class NetherBridgePieces {
     }
 
     public static class CastleCorridorStairsPiece extends NetherBridgePieces.NetherBridgePiece {
+        private static final int WIDTH = 5;
+        private static final int HEIGHT = 14;
+        private static final int DEPTH = 10;
+
         public CastleCorridorStairsPiece(int genDepth, BoundingBox box, Direction orientation) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_CORRIDOR_STAIRS, genDepth);
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_CORRIDOR_STAIRS, genDepth, box);
             this.setOrientation(orientation);
-            this.boundingBox = box;
         }
 
-        public CastleCorridorStairsPiece(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_CORRIDOR_STAIRS, compoundTag);
+        public CastleCorridorStairsPiece(ServerLevel level, CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_CORRIDOR_STAIRS, tag);
         }
 
         @Override
-        public void addChildren(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
-            this.generateChildForward((NetherBridgePieces.StartPiece)structurePiece, list, random, 1, 0, true);
+        public void addChildren(StructurePiece piece, StructurePieceAccessor pieces, Random random) {
+            this.generateChildForward((NetherBridgePieces.StartPiece)piece, pieces, random, 1, 0, true);
         }
 
-        public static NetherBridgePieces.CastleCorridorStairsPiece createPiece(List<StructurePiece> list, int i, int j, int k, Direction direction, int l) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -1, -7, 0, 5, 14, 10, direction);
-            return isOkBox(boundingBox) && StructurePiece.findCollisionPiece(list, boundingBox) == null
-                ? new NetherBridgePieces.CastleCorridorStairsPiece(l, boundingBox, direction)
+        public static NetherBridgePieces.CastleCorridorStairsPiece createPiece(
+            StructurePieceAccessor pieces, int x, int y, int z, Direction orientation, int genDepth
+        ) {
+            BoundingBox boundingBox = BoundingBox.orientBox(x, y, z, -1, -7, 0, 5, 14, 10, orientation);
+            return isOkBox(boundingBox) && pieces.findCollisionPiece(boundingBox) == null
+                ? new NetherBridgePieces.CastleCorridorStairsPiece(genDepth, boundingBox, orientation)
                 : null;
         }
 
@@ -369,32 +383,37 @@ public class NetherBridgePieces {
     }
 
     public static class CastleCorridorTBalconyPiece extends NetherBridgePieces.NetherBridgePiece {
+        private static final int WIDTH = 9;
+        private static final int HEIGHT = 7;
+        private static final int DEPTH = 9;
+
         public CastleCorridorTBalconyPiece(int genDepth, BoundingBox box, Direction orientation) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_CORRIDOR_T_BALCONY, genDepth);
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_CORRIDOR_T_BALCONY, genDepth, box);
             this.setOrientation(orientation);
-            this.boundingBox = box;
         }
 
-        public CastleCorridorTBalconyPiece(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_CORRIDOR_T_BALCONY, compoundTag);
+        public CastleCorridorTBalconyPiece(ServerLevel level, CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_CORRIDOR_T_BALCONY, tag);
         }
 
         @Override
-        public void addChildren(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
+        public void addChildren(StructurePiece piece, StructurePieceAccessor pieces, Random random) {
             int i = 1;
             Direction direction = this.getOrientation();
             if (direction == Direction.WEST || direction == Direction.NORTH) {
                 i = 5;
             }
 
-            this.generateChildLeft((NetherBridgePieces.StartPiece)structurePiece, list, random, 0, i, random.nextInt(8) > 0);
-            this.generateChildRight((NetherBridgePieces.StartPiece)structurePiece, list, random, 0, i, random.nextInt(8) > 0);
+            this.generateChildLeft((NetherBridgePieces.StartPiece)piece, pieces, random, 0, i, random.nextInt(8) > 0);
+            this.generateChildRight((NetherBridgePieces.StartPiece)piece, pieces, random, 0, i, random.nextInt(8) > 0);
         }
 
-        public static NetherBridgePieces.CastleCorridorTBalconyPiece createPiece(List<StructurePiece> list, int i, int j, int k, Direction direction, int l) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -3, 0, 0, 9, 7, 9, direction);
-            return isOkBox(boundingBox) && StructurePiece.findCollisionPiece(list, boundingBox) == null
-                ? new NetherBridgePieces.CastleCorridorTBalconyPiece(l, boundingBox, direction)
+        public static NetherBridgePieces.CastleCorridorTBalconyPiece createPiece(
+            StructurePieceAccessor pieces, int x, int y, int z, Direction orientation, int genDepth
+        ) {
+            BoundingBox boundingBox = BoundingBox.orientBox(x, y, z, -3, 0, 0, 9, 7, 9, orientation);
+            return isOkBox(boundingBox) && pieces.findCollisionPiece(boundingBox) == null
+                ? new NetherBridgePieces.CastleCorridorTBalconyPiece(genDepth, boundingBox, orientation)
                 : null;
         }
 
@@ -443,25 +462,30 @@ public class NetherBridgePieces {
     }
 
     public static class CastleEntrance extends NetherBridgePieces.NetherBridgePiece {
+        private static final int WIDTH = 13;
+        private static final int HEIGHT = 14;
+        private static final int DEPTH = 13;
+
         public CastleEntrance(int genDepth, Random random, BoundingBox box, Direction orientation) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_ENTRANCE, genDepth);
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_ENTRANCE, genDepth, box);
             this.setOrientation(orientation);
-            this.boundingBox = box;
         }
 
-        public CastleEntrance(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_ENTRANCE, compoundTag);
+        public CastleEntrance(ServerLevel level, CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_ENTRANCE, tag);
         }
 
         @Override
-        public void addChildren(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
-            this.generateChildForward((NetherBridgePieces.StartPiece)structurePiece, list, random, 5, 3, true);
+        public void addChildren(StructurePiece piece, StructurePieceAccessor pieces, Random random) {
+            this.generateChildForward((NetherBridgePieces.StartPiece)piece, pieces, random, 5, 3, true);
         }
 
-        public static NetherBridgePieces.CastleEntrance createPiece(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -5, -3, 0, 13, 14, 13, direction);
-            return isOkBox(boundingBox) && StructurePiece.findCollisionPiece(list, boundingBox) == null
-                ? new NetherBridgePieces.CastleEntrance(l, random, boundingBox, direction)
+        public static NetherBridgePieces.CastleEntrance createPiece(
+            StructurePieceAccessor pieces, Random random, int x, int y, int z, Direction orientation, int genDepth
+        ) {
+            BoundingBox boundingBox = BoundingBox.orientBox(x, y, z, -5, -3, 0, 13, 14, 13, orientation);
+            return isOkBox(boundingBox) && pieces.findCollisionPiece(boundingBox) == null
+                ? new NetherBridgePieces.CastleEntrance(genDepth, random, boundingBox, orientation)
                 : null;
         }
 
@@ -552,7 +576,7 @@ public class NetherBridgePieces {
             this.generateBox(level, box, 6, 1, 6, 6, 4, 6, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
             this.placeBlock(level, Blocks.NETHER_BRICKS.defaultBlockState(), 6, 0, 6, box);
             this.placeBlock(level, Blocks.LAVA.defaultBlockState(), 6, 5, 6, box);
-            BlockPos blockPos = new BlockPos(this.getWorldX(6, 6), this.getWorldY(5), this.getWorldZ(6, 6));
+            BlockPos blockPos = this.getWorldPos(6, 5, 6);
             if (box.isInside(blockPos)) {
                 level.getLiquidTicks().scheduleTick(blockPos, Fluids.LAVA, 0);
             }
@@ -562,29 +586,32 @@ public class NetherBridgePieces {
     }
 
     public static class CastleSmallCorridorCrossingPiece extends NetherBridgePieces.NetherBridgePiece {
+        private static final int WIDTH = 5;
+        private static final int HEIGHT = 7;
+        private static final int DEPTH = 5;
+
         public CastleSmallCorridorCrossingPiece(int genDepth, BoundingBox box, Direction orientation) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_CROSSING, genDepth);
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_CROSSING, genDepth, box);
             this.setOrientation(orientation);
-            this.boundingBox = box;
         }
 
-        public CastleSmallCorridorCrossingPiece(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_CROSSING, compoundTag);
+        public CastleSmallCorridorCrossingPiece(ServerLevel level, CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_CROSSING, tag);
         }
 
         @Override
-        public void addChildren(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
-            this.generateChildForward((NetherBridgePieces.StartPiece)structurePiece, list, random, 1, 0, true);
-            this.generateChildLeft((NetherBridgePieces.StartPiece)structurePiece, list, random, 0, 1, true);
-            this.generateChildRight((NetherBridgePieces.StartPiece)structurePiece, list, random, 0, 1, true);
+        public void addChildren(StructurePiece piece, StructurePieceAccessor pieces, Random random) {
+            this.generateChildForward((NetherBridgePieces.StartPiece)piece, pieces, random, 1, 0, true);
+            this.generateChildLeft((NetherBridgePieces.StartPiece)piece, pieces, random, 0, 1, true);
+            this.generateChildRight((NetherBridgePieces.StartPiece)piece, pieces, random, 0, 1, true);
         }
 
         public static NetherBridgePieces.CastleSmallCorridorCrossingPiece createPiece(
-            List<StructurePiece> list, int i, int j, int k, Direction direction, int l
+            StructurePieceAccessor pieces, int x, int y, int z, Direction orientation, int genDepth
         ) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -1, 0, 0, 5, 7, 5, direction);
-            return isOkBox(boundingBox) && StructurePiece.findCollisionPiece(list, boundingBox) == null
-                ? new NetherBridgePieces.CastleSmallCorridorCrossingPiece(l, boundingBox, direction)
+            BoundingBox boundingBox = BoundingBox.orientBox(x, y, z, -1, 0, 0, 5, 7, 5, orientation);
+            return isOkBox(boundingBox) && pieces.findCollisionPiece(boundingBox) == null
+                ? new NetherBridgePieces.CastleSmallCorridorCrossingPiece(genDepth, boundingBox, orientation)
                 : null;
         }
 
@@ -617,37 +644,39 @@ public class NetherBridgePieces {
     }
 
     public static class CastleSmallCorridorLeftTurnPiece extends NetherBridgePieces.NetherBridgePiece {
+        private static final int WIDTH = 5;
+        private static final int HEIGHT = 7;
+        private static final int DEPTH = 5;
         private boolean isNeedingChest;
 
         public CastleSmallCorridorLeftTurnPiece(int genDepth, Random random, BoundingBox box, Direction orientation) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_LEFT_TURN, genDepth);
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_LEFT_TURN, genDepth, box);
             this.setOrientation(orientation);
-            this.boundingBox = box;
             this.isNeedingChest = random.nextInt(3) == 0;
         }
 
-        public CastleSmallCorridorLeftTurnPiece(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_LEFT_TURN, compoundTag);
-            this.isNeedingChest = compoundTag.getBoolean("Chest");
+        public CastleSmallCorridorLeftTurnPiece(ServerLevel level, CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_LEFT_TURN, tag);
+            this.isNeedingChest = tag.getBoolean("Chest");
         }
 
         @Override
-        protected void addAdditionalSaveData(CompoundTag compoundTag) {
-            super.addAdditionalSaveData(compoundTag);
-            compoundTag.putBoolean("Chest", this.isNeedingChest);
+        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
+            super.addAdditionalSaveData(level, tag);
+            tag.putBoolean("Chest", this.isNeedingChest);
         }
 
         @Override
-        public void addChildren(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
-            this.generateChildLeft((NetherBridgePieces.StartPiece)structurePiece, list, random, 0, 1, true);
+        public void addChildren(StructurePiece piece, StructurePieceAccessor pieces, Random random) {
+            this.generateChildLeft((NetherBridgePieces.StartPiece)piece, pieces, random, 0, 1, true);
         }
 
         public static NetherBridgePieces.CastleSmallCorridorLeftTurnPiece createPiece(
-            List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l
+            StructurePieceAccessor pieces, Random random, int x, int y, int z, Direction orientation, int genDepth
         ) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -1, 0, 0, 5, 7, 5, direction);
-            return isOkBox(boundingBox) && StructurePiece.findCollisionPiece(list, boundingBox) == null
-                ? new NetherBridgePieces.CastleSmallCorridorLeftTurnPiece(l, random, boundingBox, direction)
+            BoundingBox boundingBox = BoundingBox.orientBox(x, y, z, -1, 0, 0, 5, 7, 5, orientation);
+            return isOkBox(boundingBox) && pieces.findCollisionPiece(boundingBox) == null
+                ? new NetherBridgePieces.CastleSmallCorridorLeftTurnPiece(genDepth, random, boundingBox, orientation)
                 : null;
         }
 
@@ -672,7 +701,7 @@ public class NetherBridgePieces {
             this.generateBox(level, box, 0, 2, 4, 3, 5, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
             this.generateBox(level, box, 1, 3, 4, 1, 4, 4, blockState, blockState, false);
             this.generateBox(level, box, 3, 3, 4, 3, 4, 4, blockState, blockState, false);
-            if (this.isNeedingChest && box.isInside(new BlockPos(this.getWorldX(3, 3), this.getWorldY(2), this.getWorldZ(3, 3)))) {
+            if (this.isNeedingChest && box.isInside(this.getWorldPos(3, 2, 3))) {
                 this.isNeedingChest = false;
                 this.createChest(level, box, random, 3, 2, 3, BuiltInLootTables.NETHER_BRIDGE);
             }
@@ -690,25 +719,30 @@ public class NetherBridgePieces {
     }
 
     public static class CastleSmallCorridorPiece extends NetherBridgePieces.NetherBridgePiece {
+        private static final int WIDTH = 5;
+        private static final int HEIGHT = 7;
+        private static final int DEPTH = 5;
+
         public CastleSmallCorridorPiece(int genDepth, BoundingBox box, Direction orientation) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR, genDepth);
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR, genDepth, box);
             this.setOrientation(orientation);
-            this.boundingBox = box;
         }
 
-        public CastleSmallCorridorPiece(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR, compoundTag);
+        public CastleSmallCorridorPiece(ServerLevel level, CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR, tag);
         }
 
         @Override
-        public void addChildren(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
-            this.generateChildForward((NetherBridgePieces.StartPiece)structurePiece, list, random, 1, 0, true);
+        public void addChildren(StructurePiece piece, StructurePieceAccessor pieces, Random random) {
+            this.generateChildForward((NetherBridgePieces.StartPiece)piece, pieces, random, 1, 0, true);
         }
 
-        public static NetherBridgePieces.CastleSmallCorridorPiece createPiece(List<StructurePiece> list, int i, int j, int k, Direction direction, int l) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -1, 0, 0, 5, 7, 5, direction);
-            return isOkBox(boundingBox) && StructurePiece.findCollisionPiece(list, boundingBox) == null
-                ? new NetherBridgePieces.CastleSmallCorridorPiece(l, boundingBox, direction)
+        public static NetherBridgePieces.CastleSmallCorridorPiece createPiece(
+            StructurePieceAccessor pieces, int x, int y, int z, Direction orientation, int genDepth
+        ) {
+            BoundingBox boundingBox = BoundingBox.orientBox(x, y, z, -1, 0, 0, 5, 7, 5, orientation);
+            return isOkBox(boundingBox) && pieces.findCollisionPiece(boundingBox) == null
+                ? new NetherBridgePieces.CastleSmallCorridorPiece(genDepth, boundingBox, orientation)
                 : null;
         }
 
@@ -744,37 +778,39 @@ public class NetherBridgePieces {
     }
 
     public static class CastleSmallCorridorRightTurnPiece extends NetherBridgePieces.NetherBridgePiece {
+        private static final int WIDTH = 5;
+        private static final int HEIGHT = 7;
+        private static final int DEPTH = 5;
         private boolean isNeedingChest;
 
         public CastleSmallCorridorRightTurnPiece(int genDepth, Random random, BoundingBox box, Direction orientation) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_RIGHT_TURN, genDepth);
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_RIGHT_TURN, genDepth, box);
             this.setOrientation(orientation);
-            this.boundingBox = box;
             this.isNeedingChest = random.nextInt(3) == 0;
         }
 
-        public CastleSmallCorridorRightTurnPiece(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_RIGHT_TURN, compoundTag);
-            this.isNeedingChest = compoundTag.getBoolean("Chest");
+        public CastleSmallCorridorRightTurnPiece(ServerLevel level, CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_RIGHT_TURN, tag);
+            this.isNeedingChest = tag.getBoolean("Chest");
         }
 
         @Override
-        protected void addAdditionalSaveData(CompoundTag compoundTag) {
-            super.addAdditionalSaveData(compoundTag);
-            compoundTag.putBoolean("Chest", this.isNeedingChest);
+        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
+            super.addAdditionalSaveData(level, tag);
+            tag.putBoolean("Chest", this.isNeedingChest);
         }
 
         @Override
-        public void addChildren(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
-            this.generateChildRight((NetherBridgePieces.StartPiece)structurePiece, list, random, 0, 1, true);
+        public void addChildren(StructurePiece piece, StructurePieceAccessor pieces, Random random) {
+            this.generateChildRight((NetherBridgePieces.StartPiece)piece, pieces, random, 0, 1, true);
         }
 
         public static NetherBridgePieces.CastleSmallCorridorRightTurnPiece createPiece(
-            List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l
+            StructurePieceAccessor pieces, Random random, int x, int y, int z, Direction orientation, int genDepth
         ) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -1, 0, 0, 5, 7, 5, direction);
-            return isOkBox(boundingBox) && StructurePiece.findCollisionPiece(list, boundingBox) == null
-                ? new NetherBridgePieces.CastleSmallCorridorRightTurnPiece(l, random, boundingBox, direction)
+            BoundingBox boundingBox = BoundingBox.orientBox(x, y, z, -1, 0, 0, 5, 7, 5, orientation);
+            return isOkBox(boundingBox) && pieces.findCollisionPiece(boundingBox) == null
+                ? new NetherBridgePieces.CastleSmallCorridorRightTurnPiece(genDepth, random, boundingBox, orientation)
                 : null;
         }
 
@@ -799,7 +835,7 @@ public class NetherBridgePieces {
             this.generateBox(level, box, 1, 2, 4, 4, 5, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
             this.generateBox(level, box, 1, 3, 4, 1, 4, 4, blockState, blockState, false);
             this.generateBox(level, box, 3, 3, 4, 3, 4, 4, blockState, blockState, false);
-            if (this.isNeedingChest && box.isInside(new BlockPos(this.getWorldX(1, 3), this.getWorldY(2), this.getWorldZ(1, 3)))) {
+            if (this.isNeedingChest && box.isInside(this.getWorldPos(1, 2, 3))) {
                 this.isNeedingChest = false;
                 this.createChest(level, box, random, 1, 2, 3, BuiltInLootTables.NETHER_BRIDGE);
             }
@@ -817,26 +853,29 @@ public class NetherBridgePieces {
     }
 
     public static class CastleStalkRoom extends NetherBridgePieces.NetherBridgePiece {
+        private static final int WIDTH = 13;
+        private static final int HEIGHT = 14;
+        private static final int DEPTH = 13;
+
         public CastleStalkRoom(int genDepth, BoundingBox box, Direction orientation) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_STALK_ROOM, genDepth);
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_STALK_ROOM, genDepth, box);
             this.setOrientation(orientation);
-            this.boundingBox = box;
         }
 
-        public CastleStalkRoom(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_STALK_ROOM, compoundTag);
+        public CastleStalkRoom(ServerLevel level, CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_STALK_ROOM, tag);
         }
 
         @Override
-        public void addChildren(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
-            this.generateChildForward((NetherBridgePieces.StartPiece)structurePiece, list, random, 5, 3, true);
-            this.generateChildForward((NetherBridgePieces.StartPiece)structurePiece, list, random, 5, 11, true);
+        public void addChildren(StructurePiece piece, StructurePieceAccessor pieces, Random random) {
+            this.generateChildForward((NetherBridgePieces.StartPiece)piece, pieces, random, 5, 3, true);
+            this.generateChildForward((NetherBridgePieces.StartPiece)piece, pieces, random, 5, 11, true);
         }
 
-        public static NetherBridgePieces.CastleStalkRoom createPiece(List<StructurePiece> list, int i, int j, int k, Direction direction, int l) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -5, -3, 0, 13, 14, 13, direction);
-            return isOkBox(boundingBox) && StructurePiece.findCollisionPiece(list, boundingBox) == null
-                ? new NetherBridgePieces.CastleStalkRoom(l, boundingBox, direction)
+        public static NetherBridgePieces.CastleStalkRoom createPiece(StructurePieceAccessor pieces, int x, int y, int z, Direction orientation, int genDepth) {
+            BoundingBox boundingBox = BoundingBox.orientBox(x, y, z, -5, -3, 0, 13, 14, 13, orientation);
+            return isOkBox(boundingBox) && pieces.findCollisionPiece(boundingBox) == null
+                ? new NetherBridgePieces.CastleStalkRoom(genDepth, boundingBox, orientation)
                 : null;
         }
 
@@ -978,29 +1017,31 @@ public class NetherBridgePieces {
     }
 
     public static class MonsterThrone extends NetherBridgePieces.NetherBridgePiece {
+        private static final int WIDTH = 7;
+        private static final int HEIGHT = 8;
+        private static final int DEPTH = 9;
         private boolean hasPlacedSpawner;
 
         public MonsterThrone(int genDepth, BoundingBox box, Direction orientation) {
-            super(StructurePieceType.NETHER_FORTRESS_MONSTER_THRONE, genDepth);
+            super(StructurePieceType.NETHER_FORTRESS_MONSTER_THRONE, genDepth, box);
             this.setOrientation(orientation);
-            this.boundingBox = box;
         }
 
-        public MonsterThrone(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_MONSTER_THRONE, compoundTag);
-            this.hasPlacedSpawner = compoundTag.getBoolean("Mob");
+        public MonsterThrone(ServerLevel level, CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_MONSTER_THRONE, tag);
+            this.hasPlacedSpawner = tag.getBoolean("Mob");
         }
 
         @Override
-        protected void addAdditionalSaveData(CompoundTag compoundTag) {
-            super.addAdditionalSaveData(compoundTag);
-            compoundTag.putBoolean("Mob", this.hasPlacedSpawner);
+        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
+            super.addAdditionalSaveData(level, tag);
+            tag.putBoolean("Mob", this.hasPlacedSpawner);
         }
 
-        public static NetherBridgePieces.MonsterThrone createPiece(List<StructurePiece> list, int i, int j, int k, int l, Direction direction) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -2, 0, 0, 7, 8, 9, direction);
-            return isOkBox(boundingBox) && StructurePiece.findCollisionPiece(list, boundingBox) == null
-                ? new NetherBridgePieces.MonsterThrone(l, boundingBox, direction)
+        public static NetherBridgePieces.MonsterThrone createPiece(StructurePieceAccessor pieces, int x, int y, int z, int genDepth, Direction orientation) {
+            BoundingBox boundingBox = BoundingBox.orientBox(x, y, z, -2, 0, 0, 7, 8, 9, orientation);
+            return isOkBox(boundingBox) && pieces.findCollisionPiece(boundingBox) == null
+                ? new NetherBridgePieces.MonsterThrone(genDepth, boundingBox, orientation)
                 : null;
         }
 
@@ -1044,7 +1085,7 @@ public class NetherBridgePieces {
             this.placeBlock(level, blockState, 3, 8, 8, box);
             this.placeBlock(level, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true), 4, 8, 8, box);
             if (!this.hasPlacedSpawner) {
-                BlockPos blockPos = new BlockPos(this.getWorldX(3, 5), this.getWorldY(5), this.getWorldZ(3, 5));
+                BlockPos blockPos = this.getWorldPos(3, 5, 5);
                 if (box.isInside(blockPos)) {
                     this.hasPlacedSpawner = true;
                     level.setBlock(blockPos, Blocks.SPAWNER.defaultBlockState(), 2);
@@ -1066,8 +1107,8 @@ public class NetherBridgePieces {
     }
 
     abstract static class NetherBridgePiece extends StructurePiece {
-        protected NetherBridgePiece(StructurePieceType structurePieceType, int i) {
-            super(structurePieceType, i);
+        protected NetherBridgePiece(StructurePieceType structurePieceType, int i, BoundingBox boundingBox) {
+            super(structurePieceType, i, boundingBox);
         }
 
         public NetherBridgePiece(StructurePieceType structurePieceType, CompoundTag compoundTag) {
@@ -1075,7 +1116,7 @@ public class NetherBridgePieces {
         }
 
         @Override
-        protected void addAdditionalSaveData(CompoundTag compoundTag) {
+        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
         }
 
         private int updatePieceWeight(List<NetherBridgePieces.PieceWeight> weights) {
@@ -1095,38 +1136,38 @@ public class NetherBridgePieces {
 
         private NetherBridgePieces.NetherBridgePiece generatePiece(
             NetherBridgePieces.StartPiece startPiece,
-            List<NetherBridgePieces.PieceWeight> list,
-            List<StructurePiece> list2,
+            List<NetherBridgePieces.PieceWeight> weights,
+            StructurePieceAccessor pieces,
             Random random,
-            int i,
-            int j,
-            int k,
-            Direction direction,
-            int l
+            int x,
+            int y,
+            int z,
+            Direction orientation,
+            int genDepth
         ) {
-            int m = this.updatePieceWeight(list);
-            boolean bl = m > 0 && l <= 30;
-            int n = 0;
+            int i = this.updatePieceWeight(weights);
+            boolean bl = i > 0 && genDepth <= 30;
+            int j = 0;
 
-            while (n < 5 && bl) {
-                n++;
-                int o = random.nextInt(m);
+            while (j < 5 && bl) {
+                j++;
+                int k = random.nextInt(i);
 
-                for (NetherBridgePieces.PieceWeight pieceWeight : list) {
-                    o -= pieceWeight.weight;
-                    if (o < 0) {
-                        if (!pieceWeight.doPlace(l) || pieceWeight == startPiece.previousPiece && !pieceWeight.allowInRow) {
+                for (NetherBridgePieces.PieceWeight pieceWeight : weights) {
+                    k -= pieceWeight.weight;
+                    if (k < 0) {
+                        if (!pieceWeight.doPlace(genDepth) || pieceWeight == startPiece.previousPiece && !pieceWeight.allowInRow) {
                             break;
                         }
 
                         NetherBridgePieces.NetherBridgePiece netherBridgePiece = NetherBridgePieces.findAndCreateBridgePieceFactory(
-                            pieceWeight, list2, random, i, j, k, direction, l
+                            pieceWeight, pieces, random, x, y, z, orientation, genDepth
                         );
                         if (netherBridgePiece != null) {
                             pieceWeight.placeCount++;
                             startPiece.previousPiece = pieceWeight;
                             if (!pieceWeight.isValid()) {
-                                list.remove(pieceWeight);
+                                weights.remove(pieceWeight);
                             }
 
                             return netherBridgePiece;
@@ -1135,41 +1176,41 @@ public class NetherBridgePieces {
                 }
             }
 
-            return NetherBridgePieces.BridgeEndFiller.createPiece(list2, random, i, j, k, direction, l);
+            return NetherBridgePieces.BridgeEndFiller.createPiece(pieces, random, x, y, z, orientation, genDepth);
         }
 
         private StructurePiece generateAndAddPiece(
             NetherBridgePieces.StartPiece startPiece,
-            List<StructurePiece> list,
+            StructurePieceAccessor pieces,
             Random random,
-            int i,
-            int j,
-            int k,
-            @Nullable Direction direction,
-            int l,
+            int x,
+            int y,
+            int z,
+            @Nullable Direction orientation,
+            int genDepth,
             boolean bl
         ) {
-            if (Math.abs(i - startPiece.getBoundingBox().x0) <= 112 && Math.abs(k - startPiece.getBoundingBox().z0) <= 112) {
-                List<NetherBridgePieces.PieceWeight> list2 = startPiece.availableBridgePieces;
+            if (Math.abs(x - startPiece.getBoundingBox().minX()) <= 112 && Math.abs(z - startPiece.getBoundingBox().minZ()) <= 112) {
+                List<NetherBridgePieces.PieceWeight> list = startPiece.availableBridgePieces;
                 if (bl) {
-                    list2 = startPiece.availableCastlePieces;
+                    list = startPiece.availableCastlePieces;
                 }
 
-                StructurePiece structurePiece = this.generatePiece(startPiece, list2, list, random, i, j, k, direction, l + 1);
+                StructurePiece structurePiece = this.generatePiece(startPiece, list, pieces, random, x, y, z, orientation, genDepth + 1);
                 if (structurePiece != null) {
-                    list.add(structurePiece);
+                    pieces.addPiece(structurePiece);
                     startPiece.pendingChildren.add(structurePiece);
                 }
 
                 return structurePiece;
             } else {
-                return NetherBridgePieces.BridgeEndFiller.createPiece(list, random, i, j, k, direction, l);
+                return NetherBridgePieces.BridgeEndFiller.createPiece(pieces, random, x, y, z, orientation, genDepth);
             }
         }
 
         @Nullable
         protected StructurePiece generateChildForward(
-            NetherBridgePieces.StartPiece startPiece, List<StructurePiece> list, Random random, int i, int j, boolean bl
+            NetherBridgePieces.StartPiece startPiece, StructurePieceAccessor pieces, Random random, int offsetX, int offsetY, boolean bl
         ) {
             Direction direction = this.getOrientation();
             if (direction != null) {
@@ -1177,11 +1218,11 @@ public class NetherBridgePieces {
                     case NORTH:
                         return this.generateAndAddPiece(
                             startPiece,
-                            list,
+                            pieces,
                             random,
-                            this.boundingBox.x0 + i,
-                            this.boundingBox.y0 + j,
-                            this.boundingBox.z0 - 1,
+                            this.boundingBox.minX() + offsetX,
+                            this.boundingBox.minY() + offsetY,
+                            this.boundingBox.minZ() - 1,
                             direction,
                             this.getGenDepth(),
                             bl
@@ -1189,11 +1230,11 @@ public class NetherBridgePieces {
                     case SOUTH:
                         return this.generateAndAddPiece(
                             startPiece,
-                            list,
+                            pieces,
                             random,
-                            this.boundingBox.x0 + i,
-                            this.boundingBox.y0 + j,
-                            this.boundingBox.z1 + 1,
+                            this.boundingBox.minX() + offsetX,
+                            this.boundingBox.minY() + offsetY,
+                            this.boundingBox.maxZ() + 1,
                             direction,
                             this.getGenDepth(),
                             bl
@@ -1201,11 +1242,11 @@ public class NetherBridgePieces {
                     case WEST:
                         return this.generateAndAddPiece(
                             startPiece,
-                            list,
+                            pieces,
                             random,
-                            this.boundingBox.x0 - 1,
-                            this.boundingBox.y0 + j,
-                            this.boundingBox.z0 + i,
+                            this.boundingBox.minX() - 1,
+                            this.boundingBox.minY() + offsetY,
+                            this.boundingBox.minZ() + offsetX,
                             direction,
                             this.getGenDepth(),
                             bl
@@ -1213,11 +1254,11 @@ public class NetherBridgePieces {
                     case EAST:
                         return this.generateAndAddPiece(
                             startPiece,
-                            list,
+                            pieces,
                             random,
-                            this.boundingBox.x1 + 1,
-                            this.boundingBox.y0 + j,
-                            this.boundingBox.z0 + i,
+                            this.boundingBox.maxX() + 1,
+                            this.boundingBox.minY() + offsetY,
+                            this.boundingBox.minZ() + offsetX,
                             direction,
                             this.getGenDepth(),
                             bl
@@ -1229,18 +1270,20 @@ public class NetherBridgePieces {
         }
 
         @Nullable
-        protected StructurePiece generateChildLeft(NetherBridgePieces.StartPiece startPiece, List<StructurePiece> list, Random random, int i, int j, boolean bl) {
+        protected StructurePiece generateChildLeft(
+            NetherBridgePieces.StartPiece startPiece, StructurePieceAccessor pieces, Random random, int offsetY, int offsetX, boolean bl
+        ) {
             Direction direction = this.getOrientation();
             if (direction != null) {
                 switch (direction) {
                     case NORTH:
                         return this.generateAndAddPiece(
                             startPiece,
-                            list,
+                            pieces,
                             random,
-                            this.boundingBox.x0 - 1,
-                            this.boundingBox.y0 + i,
-                            this.boundingBox.z0 + j,
+                            this.boundingBox.minX() - 1,
+                            this.boundingBox.minY() + offsetY,
+                            this.boundingBox.minZ() + offsetX,
                             Direction.WEST,
                             this.getGenDepth(),
                             bl
@@ -1248,11 +1291,11 @@ public class NetherBridgePieces {
                     case SOUTH:
                         return this.generateAndAddPiece(
                             startPiece,
-                            list,
+                            pieces,
                             random,
-                            this.boundingBox.x0 - 1,
-                            this.boundingBox.y0 + i,
-                            this.boundingBox.z0 + j,
+                            this.boundingBox.minX() - 1,
+                            this.boundingBox.minY() + offsetY,
+                            this.boundingBox.minZ() + offsetX,
                             Direction.WEST,
                             this.getGenDepth(),
                             bl
@@ -1260,11 +1303,11 @@ public class NetherBridgePieces {
                     case WEST:
                         return this.generateAndAddPiece(
                             startPiece,
-                            list,
+                            pieces,
                             random,
-                            this.boundingBox.x0 + j,
-                            this.boundingBox.y0 + i,
-                            this.boundingBox.z0 - 1,
+                            this.boundingBox.minX() + offsetX,
+                            this.boundingBox.minY() + offsetY,
+                            this.boundingBox.minZ() - 1,
                             Direction.NORTH,
                             this.getGenDepth(),
                             bl
@@ -1272,11 +1315,11 @@ public class NetherBridgePieces {
                     case EAST:
                         return this.generateAndAddPiece(
                             startPiece,
-                            list,
+                            pieces,
                             random,
-                            this.boundingBox.x0 + j,
-                            this.boundingBox.y0 + i,
-                            this.boundingBox.z0 - 1,
+                            this.boundingBox.minX() + offsetX,
+                            this.boundingBox.minY() + offsetY,
+                            this.boundingBox.minZ() - 1,
                             Direction.NORTH,
                             this.getGenDepth(),
                             bl
@@ -1289,7 +1332,7 @@ public class NetherBridgePieces {
 
         @Nullable
         protected StructurePiece generateChildRight(
-            NetherBridgePieces.StartPiece startPiece, List<StructurePiece> list, Random random, int i, int j, boolean bl
+            NetherBridgePieces.StartPiece startPiece, StructurePieceAccessor pieces, Random random, int offsetY, int offsetX, boolean bl
         ) {
             Direction direction = this.getOrientation();
             if (direction != null) {
@@ -1297,11 +1340,11 @@ public class NetherBridgePieces {
                     case NORTH:
                         return this.generateAndAddPiece(
                             startPiece,
-                            list,
+                            pieces,
                             random,
-                            this.boundingBox.x1 + 1,
-                            this.boundingBox.y0 + i,
-                            this.boundingBox.z0 + j,
+                            this.boundingBox.maxX() + 1,
+                            this.boundingBox.minY() + offsetY,
+                            this.boundingBox.minZ() + offsetX,
                             Direction.EAST,
                             this.getGenDepth(),
                             bl
@@ -1309,11 +1352,11 @@ public class NetherBridgePieces {
                     case SOUTH:
                         return this.generateAndAddPiece(
                             startPiece,
-                            list,
+                            pieces,
                             random,
-                            this.boundingBox.x1 + 1,
-                            this.boundingBox.y0 + i,
-                            this.boundingBox.z0 + j,
+                            this.boundingBox.maxX() + 1,
+                            this.boundingBox.minY() + offsetY,
+                            this.boundingBox.minZ() + offsetX,
                             Direction.EAST,
                             this.getGenDepth(),
                             bl
@@ -1321,11 +1364,11 @@ public class NetherBridgePieces {
                     case WEST:
                         return this.generateAndAddPiece(
                             startPiece,
-                            list,
+                            pieces,
                             random,
-                            this.boundingBox.x0 + j,
-                            this.boundingBox.y0 + i,
-                            this.boundingBox.z1 + 1,
+                            this.boundingBox.minX() + offsetX,
+                            this.boundingBox.minY() + offsetY,
+                            this.boundingBox.maxZ() + 1,
                             Direction.SOUTH,
                             this.getGenDepth(),
                             bl
@@ -1333,11 +1376,11 @@ public class NetherBridgePieces {
                     case EAST:
                         return this.generateAndAddPiece(
                             startPiece,
-                            list,
+                            pieces,
                             random,
-                            this.boundingBox.x0 + j,
-                            this.boundingBox.y0 + i,
-                            this.boundingBox.z1 + 1,
+                            this.boundingBox.minX() + offsetX,
+                            this.boundingBox.minY() + offsetY,
+                            this.boundingBox.maxZ() + 1,
                             Direction.SOUTH,
                             this.getGenDepth(),
                             bl
@@ -1352,7 +1395,7 @@ public class NetherBridgePieces {
          * Checks if the bounding box's minY is > 10
          */
         protected static boolean isOkBox(BoundingBox box) {
-            return box != null && box.y0 > 10;
+            return box != null && box.minY() > 10;
         }
     }
 
@@ -1384,27 +1427,30 @@ public class NetherBridgePieces {
     }
 
     public static class RoomCrossing extends NetherBridgePieces.NetherBridgePiece {
+        private static final int WIDTH = 7;
+        private static final int HEIGHT = 9;
+        private static final int DEPTH = 7;
+
         public RoomCrossing(int genDepth, BoundingBox box, Direction orientation) {
-            super(StructurePieceType.NETHER_FORTRESS_ROOM_CROSSING, genDepth);
+            super(StructurePieceType.NETHER_FORTRESS_ROOM_CROSSING, genDepth, box);
             this.setOrientation(orientation);
-            this.boundingBox = box;
         }
 
-        public RoomCrossing(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_ROOM_CROSSING, compoundTag);
+        public RoomCrossing(ServerLevel level, CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_ROOM_CROSSING, tag);
         }
 
         @Override
-        public void addChildren(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
-            this.generateChildForward((NetherBridgePieces.StartPiece)structurePiece, list, random, 2, 0, false);
-            this.generateChildLeft((NetherBridgePieces.StartPiece)structurePiece, list, random, 0, 2, false);
-            this.generateChildRight((NetherBridgePieces.StartPiece)structurePiece, list, random, 0, 2, false);
+        public void addChildren(StructurePiece piece, StructurePieceAccessor pieces, Random random) {
+            this.generateChildForward((NetherBridgePieces.StartPiece)piece, pieces, random, 2, 0, false);
+            this.generateChildLeft((NetherBridgePieces.StartPiece)piece, pieces, random, 0, 2, false);
+            this.generateChildRight((NetherBridgePieces.StartPiece)piece, pieces, random, 0, 2, false);
         }
 
-        public static NetherBridgePieces.RoomCrossing createPiece(List<StructurePiece> list, int i, int j, int k, Direction direction, int l) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -2, 0, 0, 7, 9, 7, direction);
-            return isOkBox(boundingBox) && StructurePiece.findCollisionPiece(list, boundingBox) == null
-                ? new NetherBridgePieces.RoomCrossing(l, boundingBox, direction)
+        public static NetherBridgePieces.RoomCrossing createPiece(StructurePieceAccessor pieces, int x, int y, int z, Direction orientation, int genDepth) {
+            BoundingBox boundingBox = BoundingBox.orientBox(x, y, z, -2, 0, 0, 7, 9, 7, orientation);
+            return isOkBox(boundingBox) && pieces.findCollisionPiece(boundingBox) == null
+                ? new NetherBridgePieces.RoomCrossing(genDepth, boundingBox, orientation)
                 : null;
         }
 
@@ -1450,25 +1496,28 @@ public class NetherBridgePieces {
     }
 
     public static class StairsRoom extends NetherBridgePieces.NetherBridgePiece {
+        private static final int WIDTH = 7;
+        private static final int HEIGHT = 11;
+        private static final int DEPTH = 7;
+
         public StairsRoom(int genDepth, BoundingBox box, Direction orientation) {
-            super(StructurePieceType.NETHER_FORTRESS_STAIRS_ROOM, genDepth);
+            super(StructurePieceType.NETHER_FORTRESS_STAIRS_ROOM, genDepth, box);
             this.setOrientation(orientation);
-            this.boundingBox = box;
         }
 
-        public StairsRoom(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_STAIRS_ROOM, compoundTag);
+        public StairsRoom(ServerLevel level, CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_STAIRS_ROOM, tag);
         }
 
         @Override
-        public void addChildren(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
-            this.generateChildRight((NetherBridgePieces.StartPiece)structurePiece, list, random, 6, 2, false);
+        public void addChildren(StructurePiece piece, StructurePieceAccessor pieces, Random random) {
+            this.generateChildRight((NetherBridgePieces.StartPiece)piece, pieces, random, 6, 2, false);
         }
 
-        public static NetherBridgePieces.StairsRoom createPiece(List<StructurePiece> list, int i, int j, int k, int l, Direction direction) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -2, 0, 0, 7, 11, 7, direction);
-            return isOkBox(boundingBox) && StructurePiece.findCollisionPiece(list, boundingBox) == null
-                ? new NetherBridgePieces.StairsRoom(l, boundingBox, direction)
+        public static NetherBridgePieces.StairsRoom createPiece(StructurePieceAccessor pieces, int x, int y, int z, int genDepth, Direction orientation) {
+            BoundingBox boundingBox = BoundingBox.orientBox(x, y, z, -2, 0, 0, 7, 11, 7, orientation);
+            return isOkBox(boundingBox) && pieces.findCollisionPiece(boundingBox) == null
+                ? new NetherBridgePieces.StairsRoom(genDepth, boundingBox, orientation)
                 : null;
         }
 
@@ -1521,7 +1570,7 @@ public class NetherBridgePieces {
         public final List<StructurePiece> pendingChildren = Lists.newArrayList();
 
         public StartPiece(Random random, int x, int z) {
-            super(random, x, z);
+            super(x, z, getRandomHorizontalDirection(random));
             this.availableBridgePieces = Lists.newArrayList();
 
             for (NetherBridgePieces.PieceWeight pieceWeight : NetherBridgePieces.BRIDGE_PIECE_WEIGHTS) {
@@ -1537,7 +1586,7 @@ public class NetherBridgePieces {
             }
         }
 
-        public StartPiece(StructureManager structureManager, CompoundTag compoundTag) {
+        public StartPiece(ServerLevel serverLevel, CompoundTag compoundTag) {
             super(StructurePieceType.NETHER_FORTRESS_START, compoundTag);
         }
     }

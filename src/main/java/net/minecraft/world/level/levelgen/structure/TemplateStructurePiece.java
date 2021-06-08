@@ -3,10 +3,13 @@ package net.minecraft.world.level.levelgen.structure;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.StructureFeatureManager;
@@ -17,6 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.StructureMode;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import org.apache.logging.log4j.LogManager;
@@ -24,32 +28,49 @@ import org.apache.logging.log4j.Logger;
 
 public abstract class TemplateStructurePiece extends StructurePiece {
     private static final Logger LOGGER = LogManager.getLogger();
+    protected final String templateName;
     protected StructureTemplate template;
     protected StructurePlaceSettings placeSettings;
     protected BlockPos templatePosition;
 
-    public TemplateStructurePiece(StructurePieceType structurePieceType, int i) {
-        super(structurePieceType, i);
-    }
-
-    public TemplateStructurePiece(StructurePieceType structurePieceType, CompoundTag compoundTag) {
-        super(structurePieceType, compoundTag);
-        this.templatePosition = new BlockPos(compoundTag.getInt("TPX"), compoundTag.getInt("TPY"), compoundTag.getInt("TPZ"));
-    }
-
-    protected void setup(StructureTemplate structureTemplate, BlockPos blockPos, StructurePlaceSettings structurePlaceSettings) {
-        this.template = structureTemplate;
+    public TemplateStructurePiece(
+        StructurePieceType type,
+        int genDepth,
+        StructureManager structureManager,
+        ResourceLocation location,
+        String templateName,
+        StructurePlaceSettings placeSettings,
+        BlockPos templatePosition
+    ) {
+        super(type, genDepth, structureManager.getOrCreate(location).getBoundingBox(placeSettings, templatePosition));
         this.setOrientation(Direction.NORTH);
-        this.templatePosition = blockPos;
-        this.placeSettings = structurePlaceSettings;
-        this.boundingBox = structureTemplate.getBoundingBox(structurePlaceSettings, blockPos);
+        this.templateName = templateName;
+        this.templatePosition = templatePosition;
+        this.template = structureManager.getOrCreate(location);
+        this.placeSettings = placeSettings;
+    }
+
+    public TemplateStructurePiece(StructurePieceType type, CompoundTag tag, ServerLevel level, Function<ResourceLocation, StructurePlaceSettings> function) {
+        super(type, tag);
+        this.setOrientation(Direction.NORTH);
+        this.templateName = tag.getString("Template");
+        this.templatePosition = new BlockPos(tag.getInt("TPX"), tag.getInt("TPY"), tag.getInt("TPZ"));
+        ResourceLocation resourceLocation = this.makeTemplateLocation();
+        this.template = level.getStructureManager().getOrCreate(resourceLocation);
+        this.placeSettings = function.apply(resourceLocation);
+        this.boundingBox = this.template.getBoundingBox(this.placeSettings, this.templatePosition);
+    }
+
+    protected ResourceLocation makeTemplateLocation() {
+        return new ResourceLocation(this.templateName);
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        compoundTag.putInt("TPX", this.templatePosition.getX());
-        compoundTag.putInt("TPY", this.templatePosition.getY());
-        compoundTag.putInt("TPZ", this.templatePosition.getZ());
+    protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
+        tag.putInt("TPX", this.templatePosition.getX());
+        tag.putInt("TPY", this.templatePosition.getY());
+        tag.putInt("TPZ", this.templatePosition.getZ());
+        tag.putString("Template", this.templateName);
     }
 
     @Override

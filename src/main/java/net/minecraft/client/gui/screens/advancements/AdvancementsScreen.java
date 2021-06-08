@@ -13,6 +13,7 @@ import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket;
@@ -22,6 +23,18 @@ import net.minecraft.resources.ResourceLocation;
 public class AdvancementsScreen extends Screen implements ClientAdvancements.Listener {
     private static final ResourceLocation WINDOW_LOCATION = new ResourceLocation("textures/gui/advancements/window.png");
     private static final ResourceLocation TABS_LOCATION = new ResourceLocation("textures/gui/advancements/tabs.png");
+    public static final int WINDOW_WIDTH = 252;
+    public static final int WINDOW_HEIGHT = 140;
+    private static final int WINDOW_INSIDE_X = 9;
+    private static final int WINDOW_INSIDE_Y = 18;
+    public static final int WINDOW_INSIDE_WIDTH = 234;
+    public static final int WINDOW_INSIDE_HEIGHT = 113;
+    private static final int WINDOW_TITLE_X = 8;
+    private static final int WINDOW_TITLE_Y = 6;
+    public static final int BACKGROUND_TILE_WIDTH = 16;
+    public static final int BACKGROUND_TILE_HEIGHT = 16;
+    public static final int BACKGROUND_TILE_COUNT_X = 14;
+    public static final int BACKGROUND_TILE_COUNT_Y = 7;
     private static final Component VERY_SAD_LABEL = new TranslatableComponent("advancements.sad_label");
     private static final Component NO_ADVANCEMENTS_LABEL = new TranslatableComponent("advancements.empty");
     private static final Component TITLE = new TranslatableComponent("gui.advancements");
@@ -118,28 +131,31 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
             drawCenteredString(matrixStack, this.font, NO_ADVANCEMENTS_LABEL, i, offsetY + 18 + 56 - 9 / 2, -1);
             drawCenteredString(matrixStack, this.font, VERY_SAD_LABEL, i, offsetY + 18 + 113 - 9, -1);
         } else {
-            RenderSystem.pushMatrix();
-            RenderSystem.translatef(offsetX + 9, offsetY + 18, 0.0F);
+            PoseStack poseStack = RenderSystem.getModelViewStack();
+            poseStack.pushPose();
+            poseStack.translate(offsetX + 9, offsetY + 18, 0.0);
+            RenderSystem.applyModelViewMatrix();
             advancementTab.drawContents(matrixStack);
-            RenderSystem.popMatrix();
+            poseStack.popPose();
+            RenderSystem.applyModelViewMatrix();
             RenderSystem.depthFunc(515);
             RenderSystem.disableDepthTest();
         }
     }
 
     public void renderWindow(PoseStack matrixStack, int offsetX, int offsetY) {
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.enableBlend();
-        this.minecraft.getTextureManager().bind(WINDOW_LOCATION);
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderTexture(0, WINDOW_LOCATION);
         this.blit(matrixStack, offsetX, offsetY, 0, 0, 252, 140);
         if (this.tabs.size() > 1) {
-            this.minecraft.getTextureManager().bind(TABS_LOCATION);
+            RenderSystem.setShaderTexture(0, TABS_LOCATION);
 
             for (AdvancementTab advancementTab : this.tabs.values()) {
                 advancementTab.drawTab(matrixStack, offsetX, offsetY, advancementTab == this.selectedTab);
             }
 
-            RenderSystem.enableRescaleNormal();
             RenderSystem.defaultBlendFunc();
 
             for (AdvancementTab advancementTab2 : this.tabs.values()) {
@@ -153,14 +169,17 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
     }
 
     private void renderTooltips(PoseStack matrixStack, int mouseX, int mouseY, int offsetX, int offsetY) {
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         if (this.selectedTab != null) {
-            RenderSystem.pushMatrix();
+            PoseStack poseStack = RenderSystem.getModelViewStack();
+            poseStack.pushPose();
+            poseStack.translate(offsetX + 9, offsetY + 18, 400.0);
+            RenderSystem.applyModelViewMatrix();
             RenderSystem.enableDepthTest();
-            RenderSystem.translatef(offsetX + 9, offsetY + 18, 400.0F);
             this.selectedTab.drawTooltips(matrixStack, mouseX - offsetX - 9, mouseY - offsetY - 18, offsetX, offsetY);
             RenderSystem.disableDepthTest();
-            RenderSystem.popMatrix();
+            poseStack.popPose();
+            RenderSystem.applyModelViewMatrix();
         }
 
         if (this.tabs.size() > 1) {

@@ -20,10 +20,10 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
  * A LootItemCondition that checks whether the {@linkplain LootContextParams#BLOCK_STATE block state} matches a given Block and {@link StatePropertiesPredicate}.
  */
 public class LootItemBlockStatePropertyCondition implements LootItemCondition {
-    private final Block block;
-    private final StatePropertiesPredicate properties;
+    final Block block;
+    final StatePropertiesPredicate properties;
 
-    private LootItemBlockStatePropertyCondition(Block block, StatePropertiesPredicate statePredicate) {
+    LootItemBlockStatePropertyCondition(Block block, StatePropertiesPredicate statePredicate) {
         this.block = block;
         this.properties = statePredicate;
     }
@@ -33,9 +33,6 @@ public class LootItemBlockStatePropertyCondition implements LootItemCondition {
         return LootItemConditions.BLOCK_STATE_PROPERTY;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return ImmutableSet.of(LootContextParams.BLOCK_STATE);
@@ -43,7 +40,7 @@ public class LootItemBlockStatePropertyCondition implements LootItemCondition {
 
     public boolean test(LootContext lootContext) {
         BlockState blockState = lootContext.getParamOrNull(LootContextParams.BLOCK_STATE);
-        return blockState != null && this.block == blockState.getBlock() && this.properties.matches(blockState);
+        return blockState != null && blockState.is(this.block) && this.properties.matches(blockState);
     }
 
     public static LootItemBlockStatePropertyCondition.Builder hasBlockStateProperties(Block block) {

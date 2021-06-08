@@ -21,8 +21,8 @@ public class TickTrigger extends SimpleCriterionTrigger<TickTrigger.TriggerInsta
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        public TriggerInstance(EntityPredicate.Composite player) {
-            super(TickTrigger.ID, player);
+        public TriggerInstance(EntityPredicate.Composite composite) {
+            super(TickTrigger.ID, composite);
         }
     }
 }

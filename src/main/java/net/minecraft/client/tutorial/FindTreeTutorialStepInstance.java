@@ -11,7 +11,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -20,6 +19,7 @@ import net.minecraft.world.phys.HitResult;
 
 @Environment(EnvType.CLIENT)
 public class FindTreeTutorialStepInstance implements TutorialStepInstance {
+    private static final int HINT_DELAY = 6000;
     private static final Set<Block> TREE_BLOCKS = Sets.newHashSet(
         Blocks.OAK_LOG,
         Blocks.SPRUCE_LOG,
@@ -44,7 +44,9 @@ public class FindTreeTutorialStepInstance implements TutorialStepInstance {
         Blocks.ACACIA_LEAVES,
         Blocks.DARK_OAK_LEAVES,
         Blocks.NETHER_WART_BLOCK,
-        Blocks.WARPED_WART_BLOCK
+        Blocks.WARPED_WART_BLOCK,
+        Blocks.AZALEA_LEAVES,
+        Blocks.FLOWERING_AZALEA_LEAVES
     );
     private static final Component TITLE = new TranslatableComponent("tutorial.find_tree.title");
     private static final Component DESCRIPTION = new TranslatableComponent("tutorial.find_tree.description");
@@ -59,14 +61,14 @@ public class FindTreeTutorialStepInstance implements TutorialStepInstance {
     @Override
     public void tick() {
         this.timeWaiting++;
-        if (this.tutorial.getGameMode() != GameType.SURVIVAL) {
+        if (!this.tutorial.isSurvival()) {
             this.tutorial.setStep(TutorialSteps.NONE);
         } else {
             if (this.timeWaiting == 1) {
                 LocalPlayer localPlayer = this.tutorial.getMinecraft().player;
                 if (localPlayer != null) {
                     for (Block block : TREE_BLOCKS) {
-                        if (localPlayer.inventory.contains(new ItemStack(block))) {
+                        if (localPlayer.getInventory().contains(new ItemStack(block))) {
                             this.tutorial.setStep(TutorialSteps.CRAFT_PLANKS);
                             return;
                         }
@@ -113,16 +115,16 @@ public class FindTreeTutorialStepInstance implements TutorialStepInstance {
     @Override
     public void onGetItem(ItemStack stack) {
         for (Block block : TREE_BLOCKS) {
-            if (stack.getItem() == block.asItem()) {
+            if (stack.is(block.asItem())) {
                 this.tutorial.setStep(TutorialSteps.CRAFT_PLANKS);
                 return;
             }
         }
     }
 
-    public static boolean hasPunchedTreesPreviously(LocalPlayer player) {
+    public static boolean hasPunchedTreesPreviously(LocalPlayer localPlayer) {
         for (Block block : TREE_BLOCKS) {
-            if (player.getStats().getValue(Stats.BLOCK_MINED.get(block)) > 0) {
+            if (localPlayer.getStats().getValue(Stats.BLOCK_MINED.get(block)) > 0) {
                 return true;
             }
         }

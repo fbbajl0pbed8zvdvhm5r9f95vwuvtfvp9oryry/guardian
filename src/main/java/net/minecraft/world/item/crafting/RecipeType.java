@@ -15,17 +15,17 @@ public interface RecipeType<T extends Recipe<?>> {
     RecipeType<StonecutterRecipe> STONECUTTING = register("stonecutting");
     RecipeType<UpgradeRecipe> SMITHING = register("smithing");
 
-    static <T extends Recipe<?>> RecipeType<T> register(final String identifier) {
-        return Registry.register(Registry.RECIPE_TYPE, new ResourceLocation(identifier), new RecipeType<T>() {
+    static <T extends Recipe<?>> RecipeType<T> register(final String key) {
+        return Registry.register(Registry.RECIPE_TYPE, new ResourceLocation(key), new RecipeType<T>() {
             @Override
             public String toString() {
-                return identifier;
+                return key;
             }
         });
     }
 
-    default <C extends Container> Optional<T> tryMatch(Recipe<C> recipe, Level level, C container) {
-        return recipe.matches(container, level) ? Optional.of((T)recipe) : Optional.empty();
+    default <C extends Container> Optional<T> tryMatch(Recipe<C> recipe, Level level, C inv) {
+        return recipe.matches(inv, level) ? Optional.of((T)recipe) : Optional.empty();
     }
 }
 

@@ -13,8 +13,8 @@ import net.minecraft.resources.ResourceLocation;
 public class AtlasSet implements AutoCloseable {
     private final Map<ResourceLocation, TextureAtlas> atlases;
 
-    public AtlasSet(Collection<TextureAtlas> atlases) {
-        this.atlases = atlases.stream().collect(Collectors.toMap(TextureAtlas::location, Function.identity()));
+    public AtlasSet(Collection<TextureAtlas> collection) {
+        this.atlases = collection.stream().collect(Collectors.toMap(TextureAtlas::location, Function.identity()));
     }
 
     public TextureAtlas getAtlas(ResourceLocation location) {

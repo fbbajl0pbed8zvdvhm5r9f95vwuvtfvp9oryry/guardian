@@ -26,7 +26,7 @@ public class CustomBossEvent extends ServerBossEvent {
     public CustomBossEvent(ResourceLocation resourceLocation, Component component) {
         super(component, BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.PROGRESS);
         this.id = resourceLocation;
-        this.setPercent(0.0F);
+        this.setProgress(0.0F);
     }
 
     public ResourceLocation getTextId() {
@@ -71,12 +71,12 @@ public class CustomBossEvent extends ServerBossEvent {
 
     public void setValue(int value) {
         this.value = value;
-        this.setPercent(Mth.clamp((float)value / this.max, 0.0F, 1.0F));
+        this.setProgress(Mth.clamp((float)value / this.max, 0.0F, 1.0F));
     }
 
     public void setMax(int max) {
         this.max = max;
-        this.setPercent(Mth.clamp((float)this.value / max, 0.0F, 1.0F));
+        this.setProgress(Mth.clamp((float)this.value / max, 0.0F, 1.0F));
     }
 
     public final Component getDisplayName() {

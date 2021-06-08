@@ -4,8 +4,6 @@ import com.google.common.collect.Sets;
 import java.util.Collection;
 import java.util.Set;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
@@ -15,6 +13,9 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextComponent;
 
 public class PlayerTeam extends Team {
+    public static final int MAX_NAME_LENGTH = 16;
+    private static final int BIT_FRIENDLY_FIRE = 0;
+    private static final int BIT_SEE_INVISIBLES = 1;
     private final Scoreboard scoreboard;
     private final String name;
     private final Set<String> players = Sets.newHashSet();
@@ -29,11 +30,15 @@ public class PlayerTeam extends Team {
     private Team.CollisionRule collisionRule = Team.CollisionRule.ALWAYS;
     private final Style displayNameStyle;
 
-    public PlayerTeam(Scoreboard scoreboard, String name) {
+    public PlayerTeam(Scoreboard scoreboard, String string) {
         this.scoreboard = scoreboard;
-        this.name = name;
-        this.displayName = new TextComponent(name);
-        this.displayNameStyle = Style.EMPTY.withInsertion(name).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent(name)));
+        this.name = string;
+        this.displayName = new TextComponent(string);
+        this.displayNameStyle = Style.EMPTY.withInsertion(string).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent(string)));
+    }
+
+    public Scoreboard getScoreboard() {
+        return this.scoreboard;
     }
 
     /**
@@ -73,8 +78,8 @@ public class PlayerTeam extends Team {
         this.scoreboard.onTeamChanged(this);
     }
 
-    public void setPlayerPrefix(@Nullable Component playerPrefix) {
-        this.playerPrefix = playerPrefix == null ? TextComponent.EMPTY : playerPrefix;
+    public void setPlayerPrefix(@Nullable Component component) {
+        this.playerPrefix = component == null ? TextComponent.EMPTY : component;
         this.scoreboard.onTeamChanged(this);
     }
 
@@ -82,8 +87,8 @@ public class PlayerTeam extends Team {
         return this.playerPrefix;
     }
 
-    public void setPlayerSuffix(@Nullable Component playerSuffix) {
-        this.playerSuffix = playerSuffix == null ? TextComponent.EMPTY : playerSuffix;
+    public void setPlayerSuffix(@Nullable Component component) {
+        this.playerSuffix = component == null ? TextComponent.EMPTY : component;
         this.scoreboard.onTeamChanged(this);
     }
 
@@ -100,8 +105,8 @@ public class PlayerTeam extends Team {
     }
 
     @Override
-    public MutableComponent getFormattedName(Component formattedName) {
-        MutableComponent mutableComponent = new TextComponent("").append(this.playerPrefix).append(formattedName).append(this.playerSuffix);
+    public MutableComponent getFormattedName(Component component) {
+        MutableComponent mutableComponent = new TextComponent("").append(this.playerPrefix).append(component).append(this.playerSuffix);
         ChatFormatting chatFormatting = this.getColor();
         if (chatFormatting != ChatFormatting.RESET) {
             mutableComponent.withStyle(chatFormatting);
@@ -110,8 +115,8 @@ public class PlayerTeam extends Team {
         return mutableComponent;
     }
 
-    public static MutableComponent formatNameForTeam(@Nullable Team playerTeam, Component playerName) {
-        return playerTeam == null ? playerName.copy() : playerTeam.getFormattedName(playerName);
+    public static MutableComponent formatNameForTeam(@Nullable Team team, Component component) {
+        return team == null ? component.copy() : team.getFormattedName(component);
     }
 
     /**
@@ -213,7 +218,6 @@ public class PlayerTeam extends Team {
     /**
      * Sets friendly fire and invisibles flags based off of the given bitmask.
      */
-    @Environment(EnvType.CLIENT)
     public void unpackOptions(int flags) {
         this.setAllowFriendlyFire((flags & 1) > 0);
         this.setSeeFriendlyInvisibles((flags & 2) > 0);

@@ -14,10 +14,10 @@ import net.minecraft.world.phys.Vec3;
  * LootItemCondition that checks the {@link LootContextParams.ORIGIN} position against a {@link LocationPredicate} after applying an offset to the origin position.
  */
 public class LocationCheck implements LootItemCondition {
-    private final LocationPredicate predicate;
-    private final BlockPos offset;
+    final LocationPredicate predicate;
+    final BlockPos offset;
 
-    private LocationCheck(LocationPredicate locationPredicate, BlockPos offset) {
+    LocationCheck(LocationPredicate locationPredicate, BlockPos offset) {
         this.predicate = locationPredicate;
         this.offset = offset;
     }

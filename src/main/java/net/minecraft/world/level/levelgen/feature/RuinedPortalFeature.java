@@ -10,11 +10,12 @@ import java.util.stream.Collectors;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -29,7 +30,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureMana
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 public class RuinedPortalFeature extends StructureFeature<RuinedPortalConfiguration> {
-    private static final String[] STRUCTURE_LOCATION_PORTALS = new String[]{
+    static final String[] STRUCTURE_LOCATION_PORTALS = new String[]{
         "ruined_portal/portal_1",
         "ruined_portal/portal_2",
         "ruined_portal/portal_3",
@@ -41,9 +42,16 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalConfigurat
         "ruined_portal/portal_9",
         "ruined_portal/portal_10"
     };
-    private static final String[] STRUCTURE_LOCATION_GIANT_PORTALS = new String[]{
+    static final String[] STRUCTURE_LOCATION_GIANT_PORTALS = new String[]{
         "ruined_portal/giant_portal_1", "ruined_portal/giant_portal_2", "ruined_portal/giant_portal_3"
     };
+    private static final float PROBABILITY_OF_GIANT_PORTAL = 0.05F;
+    private static final float PROBABILITY_OF_AIR_POCKET = 0.5F;
+    private static final float PROBABILITY_OF_UNDERGROUND = 0.5F;
+    private static final float UNDERWATER_MOSSINESS = 0.8F;
+    private static final float JUNGLE_MOSSINESS = 0.8F;
+    private static final float SWAMP_MOSSINESS = 0.5F;
+    private static final int MIN_Y = 15;
 
     public RuinedPortalFeature(Codec<RuinedPortalConfiguration> codec) {
         super(codec);
@@ -54,21 +62,28 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalConfigurat
         return RuinedPortalFeature.FeatureStart::new;
     }
 
-    private static boolean isCold(BlockPos pos, Biome biome) {
+    static boolean isCold(BlockPos pos, Biome biome) {
         return biome.getTemperature(pos) < 0.15F;
     }
 
-    private static int findSuitableY(
-        Random random, ChunkGenerator chunkGenerator, RuinedPortalPiece.VerticalPlacement verticalPlacement, boolean bl, int i, int j, BoundingBox boundingBox
+    static int findSuitableY(
+        Random random,
+        ChunkGenerator chunkGenerator,
+        RuinedPortalPiece.VerticalPlacement verticalPlacement,
+        boolean bl,
+        int i,
+        int j,
+        BoundingBox boundingBox,
+        LevelHeightAccessor level
     ) {
         int k;
         if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.IN_NETHER) {
             if (bl) {
-                k = randomIntInclusive(random, 32, 100);
+                k = Mth.randomBetweenInclusive(random, 32, 100);
             } else if (random.nextFloat() < 0.5F) {
-                k = randomIntInclusive(random, 27, 29);
+                k = Mth.randomBetweenInclusive(random, 27, 29);
             } else {
-                k = randomIntInclusive(random, 29, 100);
+                k = Mth.randomBetweenInclusive(random, 29, 100);
             }
         } else if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.IN_MOUNTAIN) {
             int n = i - j;
@@ -77,18 +92,20 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalConfigurat
             int p = i - j;
             k = getRandomWithinInterval(random, 15, p);
         } else if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.PARTLY_BURIED) {
-            k = i - j + randomIntInclusive(random, 2, 8);
+            k = i - j + Mth.randomBetweenInclusive(random, 2, 8);
         } else {
             k = i;
         }
 
         List<BlockPos> list = ImmutableList.of(
-            new BlockPos(boundingBox.x0, 0, boundingBox.z0),
-            new BlockPos(boundingBox.x1, 0, boundingBox.z0),
-            new BlockPos(boundingBox.x0, 0, boundingBox.z1),
-            new BlockPos(boundingBox.x1, 0, boundingBox.z1)
+            new BlockPos(boundingBox.minX(), 0, boundingBox.minZ()),
+            new BlockPos(boundingBox.maxX(), 0, boundingBox.minZ()),
+            new BlockPos(boundingBox.minX(), 0, boundingBox.maxZ()),
+            new BlockPos(boundingBox.maxX(), 0, boundingBox.maxZ())
         );
-        List<BlockGetter> list2 = list.stream().map(blockPos -> chunkGenerator.getBaseColumn(blockPos.getX(), blockPos.getZ())).collect(Collectors.toList());
+        List<NoiseColumn> list2 = list.stream()
+            .map(blockPos -> chunkGenerator.getBaseColumn(blockPos.getX(), blockPos.getZ(), level))
+            .collect(Collectors.toList());
         Heightmap.Types types = verticalPlacement == RuinedPortalPiece.VerticalPlacement.ON_OCEAN_FLOOR
             ? Heightmap.Types.OCEAN_FLOOR_WG
             : Heightmap.Types.WORLD_SURFACE_WG;
@@ -99,9 +116,9 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalConfigurat
             int u = 0;
             mutableBlockPos.set(0, t, 0);
 
-            for (BlockGetter blockGetter : list2) {
-                BlockState blockState = blockGetter.getBlockState(mutableBlockPos);
-                if (blockState != null && types.isOpaque().test(blockState) && ++u == 3) {
+            for (NoiseColumn noiseColumn : list2) {
+                BlockState blockState = noiseColumn.getBlockState(mutableBlockPos);
+                if (types.isOpaque().test(blockState) && ++u == 3) {
                     return t;
                 }
             }
@@ -110,27 +127,23 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalConfigurat
         return t;
     }
 
-    private static int randomIntInclusive(Random random, int i, int j) {
-        return random.nextInt(j - i + 1) + i;
-    }
-
     private static int getRandomWithinInterval(Random random, int min, int max) {
-        return min < max ? randomIntInclusive(random, min, max) : max;
+        return min < max ? Mth.randomBetweenInclusive(random, min, max) : max;
     }
 
     public static class FeatureStart extends StructureStart<RuinedPortalConfiguration> {
-        protected FeatureStart(StructureFeature<RuinedPortalConfiguration> structureFeature, int i, int j, BoundingBox boundingBox, int k, long l) {
-            super(structureFeature, i, j, boundingBox, k, l);
+        protected FeatureStart(StructureFeature<RuinedPortalConfiguration> structureFeature, ChunkPos chunkPos, int i, long l) {
+            super(structureFeature, chunkPos, i, l);
         }
 
         public void generatePieces(
             RegistryAccess registryAccess,
             ChunkGenerator chunkGenerator,
             StructureManager structureManager,
-            int i,
-            int j,
+            ChunkPos chunkPos,
             Biome biome,
-            RuinedPortalConfiguration ruinedPortalConfiguration
+            RuinedPortalConfiguration ruinedPortalConfiguration,
+            LevelHeightAccessor levelHeightAccessor
         ) {
             RuinedPortalPiece.Properties properties = new RuinedPortalPiece.Properties();
             RuinedPortalPiece.VerticalPlacement verticalPlacement;
@@ -183,24 +196,27 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalConfigurat
             Rotation rotation = Util.getRandom(Rotation.values(), this.random);
             Mirror mirror = this.random.nextFloat() < 0.5F ? Mirror.NONE : Mirror.FRONT_BACK;
             BlockPos blockPos = new BlockPos(structureTemplate.getSize().getX() / 2, 0, structureTemplate.getSize().getZ() / 2);
-            BlockPos blockPos2 = new ChunkPos(i, j).getWorldPosition();
+            BlockPos blockPos2 = chunkPos.getWorldPosition();
             BoundingBox boundingBox = structureTemplate.getBoundingBox(blockPos2, rotation, blockPos, mirror);
-            Vec3i vec3i = boundingBox.getCenter();
-            int k = vec3i.getX();
-            int l = vec3i.getZ();
-            int m = chunkGenerator.getBaseHeight(k, l, RuinedPortalPiece.getHeightMapType(verticalPlacement)) - 1;
-            int n = RuinedPortalFeature.findSuitableY(
-                this.random, chunkGenerator, verticalPlacement, properties.airPocket, m, boundingBox.getYSpan(), boundingBox
+            BlockPos blockPos3 = boundingBox.getCenter();
+            int i = blockPos3.getX();
+            int j = blockPos3.getZ();
+            int k = chunkGenerator.getBaseHeight(i, j, RuinedPortalPiece.getHeightMapType(verticalPlacement), levelHeightAccessor) - 1;
+            int l = RuinedPortalFeature.findSuitableY(
+                this.random, chunkGenerator, verticalPlacement, properties.airPocket, k, boundingBox.getYSpan(), boundingBox, levelHeightAccessor
             );
-            BlockPos blockPos3 = new BlockPos(blockPos2.getX(), n, blockPos2.getZ());
+            BlockPos blockPos4 = new BlockPos(blockPos2.getX(), l, blockPos2.getZ());
             if (ruinedPortalConfiguration.portalType == RuinedPortalFeature.Type.MOUNTAIN
                 || ruinedPortalConfiguration.portalType == RuinedPortalFeature.Type.OCEAN
                 || ruinedPortalConfiguration.portalType == RuinedPortalFeature.Type.STANDARD) {
-                properties.cold = RuinedPortalFeature.isCold(blockPos3, biome);
+                properties.cold = RuinedPortalFeature.isCold(blockPos4, biome);
             }
 
-            this.pieces.add(new RuinedPortalPiece(blockPos3, verticalPlacement, properties, resourceLocation, structureTemplate, rotation, mirror, blockPos));
-            this.calculateBoundingBox();
+            this.addPiece(
+                new RuinedPortalPiece(
+                    structureManager, blockPos4, verticalPlacement, properties, resourceLocation, structureTemplate, rotation, mirror, blockPos
+                )
+            );
         }
     }
 

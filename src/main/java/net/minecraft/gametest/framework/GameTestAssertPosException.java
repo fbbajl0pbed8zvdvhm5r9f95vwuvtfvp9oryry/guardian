@@ -8,10 +8,16 @@ public class GameTestAssertPosException extends GameTestAssertException {
     private final BlockPos relativePos;
     private final long tick;
 
+    public GameTestAssertPosException(String exceptionMessage, BlockPos absolutePos, BlockPos relativePos, long tick) {
+        super(exceptionMessage);
+        this.absolutePos = absolutePos;
+        this.relativePos = relativePos;
+        this.tick = tick;
+    }
+
     @Override
     public String getMessage() {
-        String string = ""
-            + this.absolutePos.getX()
+        String string = this.absolutePos.getX()
             + ","
             + this.absolutePos.getY()
             + ","
@@ -28,7 +34,12 @@ public class GameTestAssertPosException extends GameTestAssertException {
 
     @Nullable
     public String getMessageToShowAtBlock() {
-        return super.getMessage() + " here";
+        return super.getMessage();
+    }
+
+    @Nullable
+    public BlockPos getRelativePos() {
+        return this.relativePos;
     }
 
     @Nullable

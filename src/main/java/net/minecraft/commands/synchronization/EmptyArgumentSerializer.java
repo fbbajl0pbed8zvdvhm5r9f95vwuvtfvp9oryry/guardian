@@ -8,8 +8,8 @@ import net.minecraft.network.FriendlyByteBuf;
 public class EmptyArgumentSerializer<T extends ArgumentType<?>> implements ArgumentSerializer<T> {
     private final Supplier<T> constructor;
 
-    public EmptyArgumentSerializer(Supplier<T> constructor) {
-        this.constructor = constructor;
+    public EmptyArgumentSerializer(Supplier<T> supplier) {
+        this.constructor = supplier;
     }
 
     @Override
@@ -22,7 +22,7 @@ public class EmptyArgumentSerializer<T extends ArgumentType<?>> implements Argum
     }
 
     @Override
-    public void serializeToJson(T argument, JsonObject json) {
+    public void serializeToJson(T argumentType, JsonObject jsonObject) {
     }
 }
 

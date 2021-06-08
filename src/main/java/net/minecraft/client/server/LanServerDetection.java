@@ -18,8 +18,8 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class LanServerDetection {
-    private static final AtomicInteger UNIQUE_THREAD_ID = new AtomicInteger(0);
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final AtomicInteger UNIQUE_THREAD_ID = new AtomicInteger(0);
+    static final Logger LOGGER = LogManager.getLogger();
 
     @Environment(EnvType.CLIENT)
     public static class LanServerDetector extends Thread {
@@ -27,9 +27,9 @@ public class LanServerDetection {
         private final InetAddress pingGroup;
         private final MulticastSocket socket;
 
-        public LanServerDetector(LanServerDetection.LanServerList serverList) throws IOException {
+        public LanServerDetector(LanServerDetection.LanServerList lanServerList) throws IOException {
             super("LanServerDetector #" + LanServerDetection.UNIQUE_THREAD_ID.incrementAndGet());
-            this.serverList = serverList;
+            this.serverList = lanServerList;
             this.setDaemon(true);
             this.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LanServerDetection.LOGGER));
             this.socket = new MulticastSocket(4445);

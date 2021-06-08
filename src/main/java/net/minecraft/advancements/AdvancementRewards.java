@@ -31,11 +31,17 @@ public class AdvancementRewards {
     private final ResourceLocation[] recipes;
     private final CommandFunction.CacheableFunction function;
 
-    public AdvancementRewards(int experience, ResourceLocation[] loot, ResourceLocation[] recipes, CommandFunction.CacheableFunction function) {
-        this.experience = experience;
-        this.loot = loot;
-        this.recipes = recipes;
-        this.function = function;
+    public AdvancementRewards(
+        int i, ResourceLocation[] resourceLocations, ResourceLocation[] resourceLocations2, CommandFunction.CacheableFunction cacheableFunction
+    ) {
+        this.experience = i;
+        this.loot = resourceLocations;
+        this.recipes = resourceLocations2;
+        this.function = cacheableFunction;
+    }
+
+    public ResourceLocation[] getRecipes() {
+        return this.recipes;
     }
 
     public void grant(ServerPlayer player) {
@@ -73,7 +79,7 @@ public class AdvancementRewards {
         }
 
         if (bl) {
-            player.inventoryMenu.broadcastChanges();
+            player.containerMenu.broadcastChanges();
         }
 
         if (this.recipes.length > 0) {
@@ -99,7 +105,7 @@ public class AdvancementRewards {
             + Arrays.toString(this.recipes)
             + ", function="
             + this.function
-            + '}';
+            + "}";
     }
 
     public JsonElement serializeToJson() {
@@ -187,6 +193,15 @@ public class AdvancementRewards {
             return this;
         }
 
+        public static AdvancementRewards.Builder loot(ResourceLocation resourceLocation) {
+            return new AdvancementRewards.Builder().addLootTable(resourceLocation);
+        }
+
+        public AdvancementRewards.Builder addLootTable(ResourceLocation resourceLocation) {
+            this.loot.add(resourceLocation);
+            return this;
+        }
+
         /**
          * Creates a new builder with the given recipe as a reward.
          */
@@ -199,6 +214,15 @@ public class AdvancementRewards {
          */
         public AdvancementRewards.Builder addRecipe(ResourceLocation recipe) {
             this.recipes.add(recipe);
+            return this;
+        }
+
+        public static AdvancementRewards.Builder function(ResourceLocation resourceLocation) {
+            return new AdvancementRewards.Builder().runs(resourceLocation);
+        }
+
+        public AdvancementRewards.Builder runs(ResourceLocation resourceLocation) {
+            this.function = resourceLocation;
             return this;
         }
 

@@ -10,10 +10,12 @@ import javax.annotation.Nullable;
 import org.apache.commons.lang3.StringEscapeUtils;
 
 public class CsvOutput {
+    private static final String LINE_SEPARATOR = "\r\n";
+    private static final String FIELD_SEPARATOR = ",";
     private final Writer output;
     private final int columnCount;
 
-    private CsvOutput(Writer writer, List<String> list) throws IOException {
+    CsvOutput(Writer writer, List<String> list) throws IOException {
         this.output = writer;
         this.columnCount = list.size();
         this.writeLine(list.stream());

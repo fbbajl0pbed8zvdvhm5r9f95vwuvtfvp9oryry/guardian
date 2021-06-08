@@ -1,11 +1,16 @@
 package net.minecraft.client.renderer.texture;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import it.unimi.dsi.fastutil.ints.IntSet;
 import java.util.Arrays;
+import java.util.Iterator;
 import java.util.List;
+import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,81 +18,40 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.client.renderer.SpriteCoordinateExpander;
-import net.minecraft.client.resources.metadata.animation.AnimationFrame;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.resources.ResourceLocation;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class TextureAtlasSprite implements AutoCloseable {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final TextureAtlas atlas;
-    private final TextureAtlasSprite.Info info;
-    private final AnimationMetadataSection metadata;
+    private final ResourceLocation name;
+    final int width;
+    final int height;
     protected final NativeImage[] mainImage;
-    private final int[] framesX;
-    private final int[] framesY;
     @Nullable
-    private final TextureAtlasSprite.InterpolationData interpolationData;
+    private final TextureAtlasSprite.AnimatedTexture animatedTexture;
     private final int x;
     private final int y;
     private final float u0;
     private final float u1;
     private final float v0;
     private final float v1;
-    private int frame;
-    private int subFrame;
 
-    protected TextureAtlasSprite(TextureAtlas atlas, TextureAtlasSprite.Info info, int i, int j, int k, int x, int y, NativeImage nativeImage) {
-        this.atlas = atlas;
-        AnimationMetadataSection animationMetadataSection = info.metadata;
-        int l = info.width;
-        int m = info.height;
-        this.x = x;
-        this.y = y;
-        this.u0 = (float)x / j;
-        this.u1 = (float)(x + l) / j;
-        this.v0 = (float)y / k;
-        this.v1 = (float)(y + m) / k;
-        int n = nativeImage.getWidth() / animationMetadataSection.getFrameWidth(l);
-        int o = nativeImage.getHeight() / animationMetadataSection.getFrameHeight(m);
-        if (animationMetadataSection.getFrameCount() > 0) {
-            int p = animationMetadataSection.getUniqueFrameIndices().stream().max(Integer::compareTo).get() + 1;
-            this.framesX = new int[p];
-            this.framesY = new int[p];
-            Arrays.fill(this.framesX, -1);
-            Arrays.fill(this.framesY, -1);
-
-            for (int q : animationMetadataSection.getUniqueFrameIndices()) {
-                if (q >= n * o) {
-                    throw new RuntimeException("invalid frameindex " + q);
-                }
-
-                int r = q / n;
-                int s = q % n;
-                this.framesX[q] = s;
-                this.framesY[q] = r;
-            }
-        } else {
-            List<AnimationFrame> list = Lists.newArrayList();
-            int t = n * o;
-            this.framesX = new int[t];
-            this.framesY = new int[t];
-
-            for (int u = 0; u < o; u++) {
-                for (int v = 0; v < n; v++) {
-                    int w = u * n + v;
-                    this.framesX[w] = v;
-                    this.framesY[w] = u;
-                    list.add(new AnimationFrame(w, -1));
-                }
-            }
-
-            animationMetadataSection = new AnimationMetadataSection(
-                list, l, m, animationMetadataSection.getDefaultFrameTime(), animationMetadataSection.isInterpolatedFrames()
-            );
-        }
-
-        this.info = new TextureAtlasSprite.Info(info.name, l, m, animationMetadataSection);
-        this.metadata = animationMetadataSection;
+    protected TextureAtlasSprite(TextureAtlas textureAtlas, TextureAtlasSprite.Info info, int i, int j, int k, int l, int m, NativeImage nativeImage) {
+        this.atlas = textureAtlas;
+        this.width = info.width;
+        this.height = info.height;
+        this.name = info.name;
+        this.x = l;
+        this.y = m;
+        this.u0 = (float)l / j;
+        this.u1 = (float)(l + this.width) / j;
+        this.v0 = (float)m / k;
+        this.v1 = (float)(m + this.height) / k;
+        this.animatedTexture = this.createTicker(info, nativeImage.getWidth(), nativeImage.getHeight(), i);
 
         try {
             try {
@@ -109,45 +73,96 @@ public class TextureAtlasSprite implements AutoCloseable {
         } catch (Throwable throwable2) {
             CrashReport crashReport2 = CrashReport.forThrowable(throwable2, "Applying mipmap");
             CrashReportCategory crashReportCategory2 = crashReport2.addCategory("Sprite being mipmapped");
-            crashReportCategory2.setDetail("Sprite name", () -> this.getName().toString());
-            crashReportCategory2.setDetail("Sprite size", () -> this.getWidth() + " x " + this.getHeight());
+            crashReportCategory2.setDetail("Sprite name", this.name::toString);
+            crashReportCategory2.setDetail("Sprite size", () -> this.width + " x " + this.height);
             crashReportCategory2.setDetail("Sprite frames", () -> this.getFrameCount() + " frames");
             crashReportCategory2.setDetail("Mipmap levels", i);
             throw new ReportedException(crashReport2);
         }
+    }
 
-        if (animationMetadataSection.isInterpolatedFrames()) {
-            this.interpolationData = new TextureAtlasSprite.InterpolationData(info, i);
+    private int getFrameCount() {
+        return this.animatedTexture != null ? this.animatedTexture.frames.size() : 1;
+    }
+
+    @Nullable
+    private TextureAtlasSprite.AnimatedTexture createTicker(TextureAtlasSprite.Info info, int i, int j, int k) {
+        AnimationMetadataSection animationMetadataSection = info.metadata;
+        int l = i / animationMetadataSection.getFrameWidth(info.width);
+        int m = j / animationMetadataSection.getFrameHeight(info.height);
+        int n = l * m;
+        List<TextureAtlasSprite.FrameInfo> list = Lists.newArrayList();
+        animationMetadataSection.forEachFrame((ix, jx) -> list.add(new TextureAtlasSprite.FrameInfo(ix, jx)));
+        if (list.isEmpty()) {
+            for (int o = 0; o < n; o++) {
+                list.add(new TextureAtlasSprite.FrameInfo(o, animationMetadataSection.getDefaultFrameTime()));
+            }
         } else {
-            this.interpolationData = null;
+            int p = 0;
+            IntSet intSet = new IntOpenHashSet();
+
+            for (Iterator<TextureAtlasSprite.FrameInfo> iterator = list.iterator(); iterator.hasNext(); p++) {
+                TextureAtlasSprite.FrameInfo frameInfo = iterator.next();
+                boolean bl = true;
+                if (frameInfo.time <= 0) {
+                    LOGGER.warn("Invalid frame duration on sprite {} frame {}: {}", this.name, p, frameInfo.time);
+                    bl = false;
+                }
+
+                if (frameInfo.index < 0 || frameInfo.index >= n) {
+                    LOGGER.warn("Invalid frame index on sprite {} frame {}: {}", this.name, p, frameInfo.index);
+                    bl = false;
+                }
+
+                if (bl) {
+                    intSet.add(frameInfo.index);
+                } else {
+                    iterator.remove();
+                }
+            }
+
+            int[] is = IntStream.range(0, n).filter(ix -> !intSet.contains(ix)).toArray();
+            if (is.length > 0) {
+                LOGGER.warn("Unused frames in sprite {}: {}", this.name, Arrays.toString(is));
+            }
         }
+
+        if (list.size() <= 1) {
+            return null;
+        }
+
+        TextureAtlasSprite.InterpolationData interpolationData = animationMetadataSection.isInterpolatedFrames()
+            ? new TextureAtlasSprite.InterpolationData(info, k)
+            : null;
+        return new TextureAtlasSprite.AnimatedTexture(ImmutableList.copyOf(list), l, interpolationData);
     }
 
-    private void upload(int i) {
-        int j = this.framesX[i] * this.info.width;
-        int k = this.framesY[i] * this.info.height;
-        this.upload(j, k, this.mainImage);
-    }
-
-    private void upload(int xOffset, int yOffset, NativeImage[] frames) {
+    void upload(int xOffset, int yOffset, NativeImage[] frames) {
         for (int i = 0; i < this.mainImage.length; i++) {
-            frames[i]
-                .upload(i, this.x >> i, this.y >> i, xOffset >> i, yOffset >> i, this.info.width >> i, this.info.height >> i, this.mainImage.length > 1, false);
+            frames[i].upload(i, this.x >> i, this.y >> i, xOffset >> i, yOffset >> i, this.width >> i, this.height >> i, this.mainImage.length > 1, false);
         }
+    }
+
+    public int getX() {
+        return this.x;
+    }
+
+    public int getY() {
+        return this.y;
     }
 
     /**
      * Returns the width of the icon, in pixels.
      */
     public int getWidth() {
-        return this.info.width;
+        return this.width;
     }
 
     /**
      * Returns the height of the icon, in pixels.
      */
     public int getHeight() {
-        return this.info.height;
+        return this.height;
     }
 
     /**
@@ -172,6 +187,11 @@ public class TextureAtlasSprite implements AutoCloseable {
         return this.u0 + f * (float)u / 16.0F;
     }
 
+    public float getUOffset(float f) {
+        float g = this.u1 - this.u0;
+        return (f - this.u0) / g * 16.0F;
+    }
+
     /**
      * Returns the minimum V coordinate to use when rendering with this icon.
      */
@@ -194,16 +214,21 @@ public class TextureAtlasSprite implements AutoCloseable {
         return this.v0 + f * (float)v / 16.0F;
     }
 
+    public float getVOffset(float f) {
+        float g = this.v1 - this.v0;
+        return (f - this.v0) / g * 16.0F;
+    }
+
     public ResourceLocation getName() {
-        return this.info.name;
+        return this.name;
     }
 
     public TextureAtlas atlas() {
         return this.atlas;
     }
 
-    public int getFrameCount() {
-        return this.framesX.length;
+    public IntStream getUniqueFrames() {
+        return this.animatedTexture != null ? this.animatedTexture.getUniqueFrames() : IntStream.of(1);
     }
 
     @Override
@@ -214,27 +239,25 @@ public class TextureAtlasSprite implements AutoCloseable {
             }
         }
 
-        if (this.interpolationData != null) {
-            this.interpolationData.close();
+        if (this.animatedTexture != null) {
+            this.animatedTexture.close();
         }
     }
 
     @Override
     public String toString() {
-        int i = this.framesX.length;
         return "TextureAtlasSprite{name='"
-            + this.info.name
-            + '\''
-            + ", frameCount="
-            + i
+            + this.name
+            + "', frameCount="
+            + this.getFrameCount()
             + ", x="
             + this.x
             + ", y="
             + this.y
             + ", height="
-            + this.info.height
+            + this.height
             + ", width="
-            + this.info.width
+            + this.width
             + ", u0="
             + this.u0
             + ", u1="
@@ -243,24 +266,31 @@ public class TextureAtlasSprite implements AutoCloseable {
             + this.v0
             + ", v1="
             + this.v1
-            + '}';
+            + "}";
     }
 
     public boolean isTransparent(int frameIndex, int pixelX, int pixelY) {
-        return (
-                this.mainImage[0].getPixelRGBA(pixelX + this.framesX[frameIndex] * this.info.width, pixelY + this.framesY[frameIndex] * this.info.height) >> 24
-                    & 0xFF
-            )
-            == 0;
+        int i = pixelX;
+        int j = pixelY;
+        if (this.animatedTexture != null) {
+            i += this.animatedTexture.getFrameX(frameIndex) * this.width;
+            j += this.animatedTexture.getFrameY(frameIndex) * this.height;
+        }
+
+        return (this.mainImage[0].getPixelRGBA(i, j) >> 24 & 0xFF) == 0;
     }
 
     public void uploadFirstFrame() {
-        this.upload(0);
+        if (this.animatedTexture != null) {
+            this.animatedTexture.uploadFirstFrame();
+        } else {
+            this.upload(0, 0, this.mainImage);
+        }
     }
 
     private float atlasSize() {
-        float f = this.info.width / (this.u1 - this.u0);
-        float g = this.info.height / (this.v1 - this.v0);
+        float f = this.width / (this.u1 - this.u0);
+        float g = this.height / (this.v1 - this.v0);
         return Math.max(g, f);
     }
 
@@ -268,28 +298,9 @@ public class TextureAtlasSprite implements AutoCloseable {
         return 4.0F / this.atlasSize();
     }
 
-    public void cycleFrames() {
-        this.subFrame++;
-        if (this.subFrame >= this.metadata.getFrameTime(this.frame)) {
-            int i = this.metadata.getFrameIndex(this.frame);
-            int j = this.metadata.getFrameCount() == 0 ? this.getFrameCount() : this.metadata.getFrameCount();
-            this.frame = (this.frame + 1) % j;
-            this.subFrame = 0;
-            int k = this.metadata.getFrameIndex(this.frame);
-            if (i != k && k >= 0 && k < this.getFrameCount()) {
-                this.upload(k);
-            }
-        } else if (this.interpolationData != null) {
-            if (!RenderSystem.isOnRenderThread()) {
-                RenderSystem.recordRenderCall(() -> interpolationData.uploadInterpolatedFrame());
-            } else {
-                this.interpolationData.uploadInterpolatedFrame();
-            }
-        }
-    }
-
-    public boolean isAnimation() {
-        return this.metadata.getFrameCount() > 1;
+    @Nullable
+    public Tickable getAnimationTicker() {
+        return this.animatedTexture;
     }
 
     public VertexConsumer wrap(VertexConsumer buffer) {
@@ -297,17 +308,94 @@ public class TextureAtlasSprite implements AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
-    public static final class Info {
-        private final ResourceLocation name;
-        private final int width;
-        private final int height;
-        private final AnimationMetadataSection metadata;
+    class AnimatedTexture implements Tickable, AutoCloseable {
+        int frame;
+        int subFrame;
+        final List<TextureAtlasSprite.FrameInfo> frames;
+        private final int frameRowSize;
+        @Nullable
+        private final TextureAtlasSprite.InterpolationData interpolationData;
 
-        public Info(ResourceLocation name, int width, int height, AnimationMetadataSection metadata) {
-            this.name = name;
-            this.width = width;
-            this.height = height;
-            this.metadata = metadata;
+        AnimatedTexture(List<TextureAtlasSprite.FrameInfo> list, int i, @Nullable TextureAtlasSprite.InterpolationData interpolationData) {
+            this.frames = list;
+            this.frameRowSize = i;
+            this.interpolationData = interpolationData;
+        }
+
+        int getFrameX(int i) {
+            return i % this.frameRowSize;
+        }
+
+        int getFrameY(int i) {
+            return i / this.frameRowSize;
+        }
+
+        private void uploadFrame(int i) {
+            int j = this.getFrameX(i) * TextureAtlasSprite.this.width;
+            int k = this.getFrameY(i) * TextureAtlasSprite.this.height;
+            TextureAtlasSprite.this.upload(j, k, TextureAtlasSprite.this.mainImage);
+        }
+
+        @Override
+        public void close() {
+            if (this.interpolationData != null) {
+                this.interpolationData.close();
+            }
+        }
+
+        @Override
+        public void tick() {
+            this.subFrame++;
+            TextureAtlasSprite.FrameInfo frameInfo = this.frames.get(this.frame);
+            if (this.subFrame >= frameInfo.time) {
+                int i = frameInfo.index;
+                this.frame = (this.frame + 1) % this.frames.size();
+                this.subFrame = 0;
+                int j = this.frames.get(this.frame).index;
+                if (i != j) {
+                    this.uploadFrame(j);
+                }
+            } else if (this.interpolationData != null) {
+                if (!RenderSystem.isOnRenderThread()) {
+                    RenderSystem.recordRenderCall(() -> this.interpolationData.uploadInterpolatedFrame(this));
+                } else {
+                    this.interpolationData.uploadInterpolatedFrame(this);
+                }
+            }
+        }
+
+        public void uploadFirstFrame() {
+            this.uploadFrame(this.frames.get(0).index);
+        }
+
+        public IntStream getUniqueFrames() {
+            return this.frames.stream().mapToInt(frameInfo -> frameInfo.index).distinct();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class FrameInfo {
+        final int index;
+        final int time;
+
+        FrameInfo(int i, int j) {
+            this.index = i;
+            this.time = j;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static final class Info {
+        final ResourceLocation name;
+        final int width;
+        final int height;
+        final AnimationMetadataSection metadata;
+
+        public Info(ResourceLocation resourceLocation, int i, int j, AnimationMetadataSection animationMetadataSection) {
+            this.name = resourceLocation;
+            this.width = i;
+            this.height = j;
+            this.metadata = animationMetadataSection;
         }
 
         public ResourceLocation name() {
@@ -327,7 +415,7 @@ public class TextureAtlasSprite implements AutoCloseable {
     final class InterpolationData implements AutoCloseable {
         private final NativeImage[] activeFrame;
 
-        private InterpolationData(TextureAtlasSprite.Info info, int i) {
+        InterpolationData(TextureAtlasSprite.Info info, int i) {
             this.activeFrame = new NativeImage[i + 1];
 
             for (int j = 0; j < this.activeFrame.length; j++) {
@@ -339,26 +427,24 @@ public class TextureAtlasSprite implements AutoCloseable {
             }
         }
 
-        private void uploadInterpolatedFrame() {
-            double d = 1.0 - (double)TextureAtlasSprite.this.subFrame / TextureAtlasSprite.this.metadata.getFrameTime(TextureAtlasSprite.this.frame);
-            int i = TextureAtlasSprite.this.metadata.getFrameIndex(TextureAtlasSprite.this.frame);
-            int j = TextureAtlasSprite.this.metadata.getFrameCount() == 0
-                ? TextureAtlasSprite.this.getFrameCount()
-                : TextureAtlasSprite.this.metadata.getFrameCount();
-            int k = TextureAtlasSprite.this.metadata.getFrameIndex((TextureAtlasSprite.this.frame + 1) % j);
-            if (i != k && k >= 0 && k < TextureAtlasSprite.this.getFrameCount()) {
-                for (int l = 0; l < this.activeFrame.length; l++) {
-                    int m = TextureAtlasSprite.this.info.width >> l;
-                    int n = TextureAtlasSprite.this.info.height >> l;
+        void uploadInterpolatedFrame(TextureAtlasSprite.AnimatedTexture animatedTexture) {
+            TextureAtlasSprite.FrameInfo frameInfo = animatedTexture.frames.get(animatedTexture.frame);
+            double d = 1.0 - (double)animatedTexture.subFrame / frameInfo.time;
+            int i = frameInfo.index;
+            int j = animatedTexture.frames.get((animatedTexture.frame + 1) % animatedTexture.frames.size()).index;
+            if (i != j) {
+                for (int k = 0; k < this.activeFrame.length; k++) {
+                    int l = TextureAtlasSprite.this.width >> k;
+                    int m = TextureAtlasSprite.this.height >> k;
 
-                    for (int o = 0; o < n; o++) {
-                        for (int p = 0; p < m; p++) {
-                            int q = this.getPixel(i, l, p, o);
-                            int r = this.getPixel(k, l, p, o);
-                            int s = this.mix(d, q >> 16 & 0xFF, r >> 16 & 0xFF);
-                            int t = this.mix(d, q >> 8 & 0xFF, r >> 8 & 0xFF);
-                            int u = this.mix(d, q & 0xFF, r & 0xFF);
-                            this.activeFrame[l].setPixelRGBA(p, o, q & 0xFF000000 | s << 16 | t << 8 | u);
+                    for (int n = 0; n < m; n++) {
+                        for (int o = 0; o < l; o++) {
+                            int p = this.getPixel(animatedTexture, i, k, o, n);
+                            int q = this.getPixel(animatedTexture, j, k, o, n);
+                            int r = this.mix(d, p >> 16 & 0xFF, q >> 16 & 0xFF);
+                            int s = this.mix(d, p >> 8 & 0xFF, q >> 8 & 0xFF);
+                            int t = this.mix(d, p & 0xFF, q & 0xFF);
+                            this.activeFrame[k].setPixelRGBA(o, n, p & 0xFF000000 | r << 16 | s << 8 | t);
                         }
                     }
                 }
@@ -367,11 +453,11 @@ public class TextureAtlasSprite implements AutoCloseable {
             }
         }
 
-        private int getPixel(int i, int j, int k, int l) {
+        private int getPixel(TextureAtlasSprite.AnimatedTexture animatedTexture, int i, int j, int k, int l) {
             return TextureAtlasSprite.this.mainImage[j]
                 .getPixelRGBA(
-                    k + (TextureAtlasSprite.this.framesX[i] * TextureAtlasSprite.this.info.width >> j),
-                    l + (TextureAtlasSprite.this.framesY[i] * TextureAtlasSprite.this.info.height >> j)
+                    k + (animatedTexture.getFrameX(i) * TextureAtlasSprite.this.width >> j),
+                    l + (animatedTexture.getFrameY(i) * TextureAtlasSprite.this.height >> j)
                 );
         }
 

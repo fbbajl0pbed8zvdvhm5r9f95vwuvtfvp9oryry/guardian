@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screens;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -7,10 +8,12 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.IntSupplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
 import net.minecraft.resources.ResourceLocation;
@@ -23,9 +26,20 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class LoadingOverlay extends Overlay {
-    private static final ResourceLocation MOJANG_STUDIOS_LOGO_LOCATION = new ResourceLocation("textures/gui/title/mojangstudios.png");
-    private static final int BRAND_BACKGROUND = FastColor.ARGB32.color(255, 239, 50, 61);
-    private static final int BRAND_BACKGROUND_NO_ALPHA = BRAND_BACKGROUND & 16777215;
+    static final ResourceLocation MOJANG_STUDIOS_LOGO_LOCATION = new ResourceLocation("textures/gui/title/mojangstudios.png");
+    private static final int LOGO_BACKGROUND_COLOR = FastColor.ARGB32.color(255, 239, 50, 61);
+    private static final int LOGO_BACKGROUND_COLOR_DARK = FastColor.ARGB32.color(255, 0, 0, 0);
+    private static final IntSupplier BRAND_BACKGROUND = () -> Minecraft.getInstance().options.darkMojangStudiosBackground
+        ? LOGO_BACKGROUND_COLOR_DARK
+        : LOGO_BACKGROUND_COLOR;
+    private static final int LOGO_SCALE = 240;
+    private static final float LOGO_QUARTER_FLOAT = 60.0F;
+    private static final int LOGO_QUARTER = 60;
+    private static final int LOGO_HALF = 120;
+    private static final float LOGO_OVERLAP = 0.0625F;
+    private static final float SMOOTHING = 0.95F;
+    public static final long FADE_OUT_TIME = 1000L;
+    public static final long FADE_IN_TIME = 500L;
     private final Minecraft minecraft;
     private final ReloadInstance reload;
     private final Consumer<Optional<Throwable>> onFinish;
@@ -34,15 +48,19 @@ public class LoadingOverlay extends Overlay {
     private long fadeOutStart = -1L;
     private long fadeInStart = -1L;
 
-    public LoadingOverlay(Minecraft minecraft, ReloadInstance reload, Consumer<Optional<Throwable>> onFinish, boolean fadeIn) {
+    public LoadingOverlay(Minecraft minecraft, ReloadInstance reloadInstance, Consumer<Optional<Throwable>> consumer, boolean bl) {
         this.minecraft = minecraft;
-        this.reload = reload;
-        this.onFinish = onFinish;
-        this.fadeIn = fadeIn;
+        this.reload = reloadInstance;
+        this.onFinish = consumer;
+        this.fadeIn = bl;
     }
 
     public static void registerTextures(Minecraft mc) {
         mc.getTextureManager().register(MOJANG_STUDIOS_LOGO_LOCATION, new LoadingOverlay.LogoTexture());
+    }
+
+    private static int replaceAlpha(int i, int j) {
+        return i & 16777215 | j << 24;
     }
 
     @Override
@@ -50,7 +68,7 @@ public class LoadingOverlay extends Overlay {
         int i = this.minecraft.getWindow().getGuiScaledWidth();
         int j = this.minecraft.getWindow().getGuiScaledHeight();
         long l = Util.getMillis();
-        if (this.fadeIn && (this.reload.isApplying() || this.minecraft.screen != null) && this.fadeInStart == -1L) {
+        if (this.fadeIn && this.fadeInStart == -1L) {
             this.fadeInStart = l;
         }
 
@@ -63,7 +81,7 @@ public class LoadingOverlay extends Overlay {
             }
 
             int k = Mth.ceil((1.0F - Mth.clamp(f - 1.0F, 0.0F, 1.0F)) * 255.0F);
-            fill(matrixStack, 0, 0, i, j, BRAND_BACKGROUND_NO_ALPHA | k << 24);
+            fill(matrixStack, 0, 0, i, j, replaceAlpha(BRAND_BACKGROUND.getAsInt(), k));
             h = 1.0F - Mth.clamp(f - 1.0F, 0.0F, 1.0F);
         } else if (this.fadeIn) {
             if (this.minecraft.screen != null && g < 1.0F) {
@@ -71,35 +89,39 @@ public class LoadingOverlay extends Overlay {
             }
 
             int m = Mth.ceil(Mth.clamp(g, 0.15, 1.0) * 255.0);
-            fill(matrixStack, 0, 0, i, j, BRAND_BACKGROUND_NO_ALPHA | m << 24);
+            fill(matrixStack, 0, 0, i, j, replaceAlpha(BRAND_BACKGROUND.getAsInt(), m));
             h = Mth.clamp(g, 0.0F, 1.0F);
         } else {
-            fill(matrixStack, 0, 0, i, j, BRAND_BACKGROUND);
+            int o = BRAND_BACKGROUND.getAsInt();
+            float p = (o >> 16 & 0xFF) / 255.0F;
+            float q = (o >> 8 & 0xFF) / 255.0F;
+            float r = (o & 0xFF) / 255.0F;
+            GlStateManager._clearColor(p, q, r, 1.0F);
+            GlStateManager._clear(16384, Minecraft.ON_OSX);
             h = 1.0F;
         }
 
-        int p = (int)(this.minecraft.getWindow().getGuiScaledWidth() * 0.5);
-        int q = (int)(this.minecraft.getWindow().getGuiScaledHeight() * 0.5);
+        int t = (int)(this.minecraft.getWindow().getGuiScaledWidth() * 0.5);
+        int u = (int)(this.minecraft.getWindow().getGuiScaledHeight() * 0.5);
         double d = Math.min(this.minecraft.getWindow().getGuiScaledWidth() * 0.75, this.minecraft.getWindow().getGuiScaledHeight()) * 0.25;
-        int r = (int)(d * 0.5);
+        int v = (int)(d * 0.5);
         double e = d * 4.0;
-        int s = (int)(e * 0.5);
-        this.minecraft.getTextureManager().bind(MOJANG_STUDIOS_LOGO_LOCATION);
+        int w = (int)(e * 0.5);
+        RenderSystem.setShaderTexture(0, MOJANG_STUDIOS_LOGO_LOCATION);
         RenderSystem.enableBlend();
         RenderSystem.blendEquation(32774);
         RenderSystem.blendFunc(770, 1);
-        RenderSystem.alphaFunc(516, 0.0F);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, h);
-        blit(matrixStack, p - s, q - r, s, (int)d, -0.0625F, 0.0F, 120, 60, 120, 120);
-        blit(matrixStack, p, q - r, s, (int)d, 0.0625F, 60.0F, 120, 60, 120, 120);
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, h);
+        blit(matrixStack, t - w, u - v, w, (int)d, -0.0625F, 0.0F, 120, 60, 120, 120);
+        blit(matrixStack, t, u - v, w, (int)d, 0.0625F, 60.0F, 120, 60, 120, 120);
         RenderSystem.defaultBlendFunc();
-        RenderSystem.defaultAlphaFunc();
         RenderSystem.disableBlend();
-        int t = (int)(this.minecraft.getWindow().getGuiScaledHeight() * 0.8325);
-        float u = this.reload.getActualProgress();
-        this.currentProgress = Mth.clamp(this.currentProgress * 0.95F + u * 0.050000012F, 0.0F, 1.0F);
+        int x = (int)(this.minecraft.getWindow().getGuiScaledHeight() * 0.8325);
+        float y = this.reload.getActualProgress();
+        this.currentProgress = Mth.clamp(this.currentProgress * 0.95F + y * 0.050000012F, 0.0F, 1.0F);
         if (f < 1.0F) {
-            this.drawProgressBar(matrixStack, i / 2 - s, t - 5, i / 2 + s, t + 5, 1.0F - Mth.clamp(f, 0.0F, 1.0F));
+            this.drawProgressBar(matrixStack, i / 2 - w, x - 5, i / 2 + w, x + 5, 1.0F - Mth.clamp(f, 0.0F, 1.0F));
         }
 
         if (f >= 2.0F) {
@@ -121,15 +143,15 @@ public class LoadingOverlay extends Overlay {
         }
     }
 
-    private void drawProgressBar(PoseStack poseStack, int i, int j, int k, int l, float partialTicks) {
+    private void drawProgressBar(PoseStack poseStack, int i, int j, int k, int l, float f) {
         int m = Mth.ceil((k - i - 2) * this.currentProgress);
-        int n = Math.round(partialTicks * 255.0F);
+        int n = Math.round(f * 255.0F);
         int o = FastColor.ARGB32.color(n, 255, 255, 255);
+        fill(poseStack, i + 2, j + 2, i + m, l - 2, o);
         fill(poseStack, i + 1, j, k - 1, j + 1, o);
         fill(poseStack, i + 1, l, k - 1, l - 1, o);
         fill(poseStack, i, j, i + 1, l, o);
         fill(poseStack, k, j, k - 1, l, o);
-        fill(poseStack, i + 2, j + 2, i + m, l - 2, o);
     }
 
     @Override

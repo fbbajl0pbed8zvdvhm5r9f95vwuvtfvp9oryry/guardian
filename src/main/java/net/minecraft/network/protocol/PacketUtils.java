@@ -30,7 +30,7 @@ public class PacketUtils {
                 if (processor.getConnection().isConnected()) {
                     packet.handle(processor);
                 } else {
-                    LOGGER.debug("Ignoring packet due to disconnection: " + packet);
+                    LOGGER.debug("Ignoring packet due to disconnection: {}", packet);
                 }
             });
             throw RunningOnDifferentThreadException.RUNNING_ON_DIFFERENT_THREAD;

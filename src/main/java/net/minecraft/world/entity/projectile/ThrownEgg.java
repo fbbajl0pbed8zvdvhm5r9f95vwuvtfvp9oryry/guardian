@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.projectile;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.damagesource.DamageSource;
@@ -19,18 +17,17 @@ public class ThrownEgg extends ThrowableItemProjectile {
         super(entityType, level);
     }
 
-    public ThrownEgg(Level level, LivingEntity shooter) {
-        super(EntityType.EGG, shooter, level);
+    public ThrownEgg(Level level, LivingEntity livingEntity) {
+        super(EntityType.EGG, livingEntity, level);
     }
 
-    public ThrownEgg(Level level, double x, double y, double z) {
-        super(EntityType.EGG, x, y, z, level);
+    public ThrownEgg(Level level, double d, double e, double f) {
+        super(EntityType.EGG, d, e, f, level);
     }
 
     /**
-     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
+     * Handler for {@link World#setEntityState}
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 3) {
@@ -76,13 +73,13 @@ public class ThrownEgg extends ThrowableItemProjectile {
                 for (int j = 0; j < i; j++) {
                     Chicken chicken = EntityType.CHICKEN.create(this.level);
                     chicken.setAge(-24000);
-                    chicken.moveTo(this.getX(), this.getY(), this.getZ(), this.yRot, 0.0F);
+                    chicken.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
                     this.level.addFreshEntity(chicken);
                 }
             }
 
             this.level.broadcastEntityEvent(this, (byte)3);
-            this.remove();
+            this.discard();
         }
     }
 

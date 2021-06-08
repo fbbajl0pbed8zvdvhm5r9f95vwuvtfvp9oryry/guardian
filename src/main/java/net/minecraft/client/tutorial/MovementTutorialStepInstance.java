@@ -6,10 +6,14 @@ import net.minecraft.client.gui.components.toasts.TutorialToast;
 import net.minecraft.client.player.Input;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.world.level.GameType;
 
 @Environment(EnvType.CLIENT)
 public class MovementTutorialStepInstance implements TutorialStepInstance {
+    private static final int MINIMUM_TIME_MOVED = 40;
+    private static final int MINIMUM_TIME_LOOKED = 40;
+    private static final int MOVE_HINT_DELAY = 100;
+    private static final int LOOK_HINT_DELAY = 20;
+    private static final int INCOMPLETE = -1;
     private static final Component MOVE_TITLE = new TranslatableComponent(
         "tutorial.move.title", Tutorial.key("forward"), Tutorial.key("left"), Tutorial.key("back"), Tutorial.key("right")
     );
@@ -63,7 +67,7 @@ public class MovementTutorialStepInstance implements TutorialStepInstance {
         }
 
         if (this.moveCompleted != -1 && this.lookCompleted != -1) {
-            if (this.tutorial.getGameMode() == GameType.SURVIVAL) {
+            if (this.tutorial.isSurvival()) {
                 this.tutorial.setStep(TutorialSteps.FIND_TREE);
             } else {
                 this.tutorial.setStep(TutorialSteps.NONE);

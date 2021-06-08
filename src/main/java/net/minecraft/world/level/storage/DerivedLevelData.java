@@ -7,6 +7,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.timers.TimerQueue;
 
@@ -272,13 +273,18 @@ public class DerivedLevelData implements ServerLevelData {
     }
 
     @Override
+    public UUID getWanderingTraderId() {
+        return null;
+    }
+
+    @Override
     public void setWanderingTraderId(UUID id) {
     }
 
     @Override
-    public void fillCrashReportCategory(CrashReportCategory crashReportCategory) {
+    public void fillCrashReportCategory(CrashReportCategory crashReportCategory, LevelHeightAccessor level) {
         crashReportCategory.setDetail("Derived", true);
-        this.wrapped.fillCrashReportCategory(crashReportCategory);
+        this.wrapped.fillCrashReportCategory(crashReportCategory, level);
     }
 }
 

@@ -15,7 +15,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
  * @see LootContextParams#LAST_DAMAGE_PLAYER
  */
 public class LootItemKilledByPlayerCondition implements LootItemCondition {
-    private static final LootItemKilledByPlayerCondition INSTANCE = new LootItemKilledByPlayerCondition();
+    static final LootItemKilledByPlayerCondition INSTANCE = new LootItemKilledByPlayerCondition();
 
     private LootItemKilledByPlayerCondition() {
     }
@@ -25,9 +25,6 @@ public class LootItemKilledByPlayerCondition implements LootItemCondition {
         return LootItemConditions.KILLED_BY_PLAYER;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return ImmutableSet.of(LootContextParams.LAST_DAMAGE_PLAYER);

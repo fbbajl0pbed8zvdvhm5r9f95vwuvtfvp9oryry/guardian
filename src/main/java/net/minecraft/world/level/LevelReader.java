@@ -2,10 +2,10 @@ package net.minecraft.world.level;
 
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.QuartPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
@@ -44,7 +44,6 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
         return this.hasChunksAt(i, k, m, j, l, n) ? this.getBlockStates(aabb) : Stream.empty();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     default int getBlockTint(BlockPos blockPos, ColorResolver colorResolver) {
         return colorResolver.getColor(this.getBiome(blockPos), blockPos.getX(), blockPos.getZ());
@@ -52,7 +51,7 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
 
     @Override
     default Biome getNoiseBiome(int x, int y, int z) {
-        ChunkAccess chunkAccess = this.getChunk(x >> 2, z >> 2, ChunkStatus.BIOMES, false);
+        ChunkAccess chunkAccess = this.getChunk(QuartPos.toSection(x), QuartPos.toSection(z), ChunkStatus.BIOMES, false);
         return chunkAccess != null && chunkAccess.getBiomes() != null ? chunkAccess.getBiomes().getNoiseBiome(x, y, z) : this.getUncachedNoiseBiome(x, y, z);
     }
 
@@ -64,6 +63,16 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
     int getSeaLevel();
 
     DimensionType dimensionType();
+
+    @Override
+    default int getMinBuildHeight() {
+        return this.dimensionType().minY();
+    }
+
+    @Override
+    default int getHeight() {
+        return this.dimensionType().height();
+    }
 
     default BlockPos getHeightmapPos(Heightmap.Types heightmapType, BlockPos pos) {
         return new BlockPos(pos.getX(), this.getHeight(heightmapType, pos.getX(), pos.getZ()), pos.getZ());
@@ -106,7 +115,7 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
     }
 
     default ChunkAccess getChunk(BlockPos pos) {
-        return this.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
+        return this.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
     }
 
     default ChunkAccess getChunk(int chunkX, int chunkZ) {
@@ -162,8 +171,13 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
     }
 
     @Deprecated
+    default boolean hasChunkAt(int x, int z) {
+        return this.hasChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z));
+    }
+
+    @Deprecated
     default boolean hasChunkAt(BlockPos pos) {
-        return this.hasChunk(pos.getX() >> 4, pos.getZ() >> 4);
+        return this.hasChunkAt(pos.getX(), pos.getZ());
     }
 
     @Deprecated
@@ -173,24 +187,25 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
 
     @Deprecated
     default boolean hasChunksAt(int fromX, int fromY, int fromZ, int toX, int toY, int toZ) {
-        if (toY >= 0 && fromY < 256) {
-            fromX >>= 4;
-            fromZ >>= 4;
-            toX >>= 4;
-            toZ >>= 4;
+        return toY >= this.getMinBuildHeight() && fromY < this.getMaxBuildHeight() ? this.hasChunksAt(fromX, fromZ, toX, toZ) : false;
+    }
 
-            for (int i = fromX; i <= toX; i++) {
-                for (int j = fromZ; j <= toZ; j++) {
-                    if (!this.hasChunk(i, j)) {
-                        return false;
-                    }
+    @Deprecated
+    default boolean hasChunksAt(int fromX, int fromZ, int toX, int toZ) {
+        int i = SectionPos.blockToSectionCoord(fromX);
+        int j = SectionPos.blockToSectionCoord(toX);
+        int k = SectionPos.blockToSectionCoord(fromZ);
+        int l = SectionPos.blockToSectionCoord(toZ);
+
+        for (int m = i; m <= j; m++) {
+            for (int n = k; n <= l; n++) {
+                if (!this.hasChunk(m, n)) {
+                    return false;
                 }
             }
-
-            return true;
-        } else {
-            return false;
         }
+
+        return true;
     }
 }
 

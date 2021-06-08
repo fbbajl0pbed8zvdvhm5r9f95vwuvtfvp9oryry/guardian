@@ -5,8 +5,6 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -16,12 +14,12 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.IntRange;
 import net.minecraft.util.Mth;
 import net.minecraft.util.TimeUtil;
+import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
@@ -55,10 +53,11 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class PolarBear extends Animal implements NeutralMob {
     private static final EntityDataAccessor<Boolean> DATA_STANDING_ID = SynchedEntityData.defineId(PolarBear.class, EntityDataSerializers.BOOLEAN);
+    private static final float STAND_ANIMATION_TICKS = 6.0F;
     private float clientSideStandAnimationO;
     private float clientSideStandAnimation;
     private int warningSoundTicks;
-    private static final IntRange PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
+    private static final UniformInt PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
     private int remainingPersistentAngerTime;
     private UUID persistentAngerTarget;
 
@@ -67,7 +66,7 @@ public class PolarBear extends Animal implements NeutralMob {
     }
 
     @Override
-    public AgableMob getBreedOffspring(ServerLevel serverLevel, AgableMob mate) {
+    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         return EntityType.POLAR_BEAR.create(serverLevel);
     }
 
@@ -104,11 +103,13 @@ public class PolarBear extends Animal implements NeutralMob {
             .add(Attributes.ATTACK_DAMAGE, 6.0);
     }
 
-    public static boolean checkPolarBearSpawnRules(EntityType<PolarBear> polarBear, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
-        Optional<ResourceKey<Biome>> optional = level.getBiomeName(pos);
+    public static boolean checkPolarBearSpawnRules(
+        EntityType<PolarBear> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
+    ) {
+        Optional<ResourceKey<Biome>> optional = levelAccessor.getBiomeName(blockPos);
         return !Objects.equals(optional, Optional.of(Biomes.FROZEN_OCEAN)) && !Objects.equals(optional, Optional.of(Biomes.DEEP_FROZEN_OCEAN))
-            ? checkAnimalSpawnRules(polarBear, level, spawnType, pos, random)
-            : level.getRawBrightness(pos, 0) > 8 && level.getBlockState(pos.below()).is(Blocks.ICE);
+            ? checkAnimalSpawnRules(entityType, levelAccessor, mobSpawnType, blockPos, random)
+            : levelAccessor.getRawBrightness(blockPos, 0) > 8 && levelAccessor.getBlockState(blockPos.below()).is(Blocks.ICE);
     }
 
     /**
@@ -117,7 +118,7 @@ public class PolarBear extends Animal implements NeutralMob {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.readPersistentAngerSaveData((ServerLevel)this.level, compound);
+        this.readPersistentAngerSaveData(this.level, compound);
     }
 
     @Override
@@ -128,7 +129,7 @@ public class PolarBear extends Animal implements NeutralMob {
 
     @Override
     public void startPersistentAngerTimer() {
-        this.setRemainingPersistentAngerTime(PERSISTENT_ANGER_TIME.randomValue(this.random));
+        this.setRemainingPersistentAngerTime(PERSISTENT_ANGER_TIME.sample(this.random));
     }
 
     @Override
@@ -241,9 +242,8 @@ public class PolarBear extends Animal implements NeutralMob {
         this.entityData.set(DATA_STANDING_ID, standing);
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getStandingAnimationScale(float partialTick) {
-        return Mth.lerp(partialTick, this.clientSideStandAnimationO, this.clientSideStandAnimation) / 6.0F;
+    public float getStandingAnimationScale(float f) {
+        return Mth.lerp(f, this.clientSideStandAnimationO, this.clientSideStandAnimation) / 6.0F;
     }
 
     @Override
@@ -256,7 +256,7 @@ public class PolarBear extends Animal implements NeutralMob {
         ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
     ) {
         if (spawnData == null) {
-            spawnData = new AgableMob.AgableMobGroupData(1.0F);
+            spawnData = new AgeableMob.AgeableMobGroupData(1.0F);
         }
 
         return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);

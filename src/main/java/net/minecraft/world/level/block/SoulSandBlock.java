@@ -16,6 +16,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class SoulSandBlock extends Block {
     protected static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 14.0, 16.0);
+    private static final int BUBBLE_COLUMN_CHECK_DELAY = 20;
 
     public SoulSandBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -37,8 +38,8 @@ public class SoulSandBlock extends Block {
     }
 
     @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
-        BubbleColumnBlock.growColumn(level, pos.above(), false);
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random rand) {
+        BubbleColumnBlock.updateColumn(level, pos.above(), state);
     }
 
     /**

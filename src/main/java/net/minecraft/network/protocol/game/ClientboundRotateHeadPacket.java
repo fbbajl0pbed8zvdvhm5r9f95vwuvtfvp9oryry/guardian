@@ -1,36 +1,29 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 
 public class ClientboundRotateHeadPacket implements Packet<ClientGamePacketListener> {
-    private int entityId;
-    private byte yHeadRot;
-
-    public ClientboundRotateHeadPacket() {
-    }
+    private final int entityId;
+    private final byte yHeadRot;
 
     public ClientboundRotateHeadPacket(Entity entity, byte yHeadRot) {
         this.entityId = entity.getId();
         this.yHeadRot = yHeadRot;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.entityId = friendlyByteBuf.readVarInt();
-        this.yHeadRot = friendlyByteBuf.readByte();
+    public ClientboundRotateHeadPacket(FriendlyByteBuf buffer) {
+        this.entityId = buffer.readVarInt();
+        this.yHeadRot = buffer.readByte();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.entityId);
         buffer.writeByte(this.yHeadRot);
     }
@@ -42,12 +35,10 @@ public class ClientboundRotateHeadPacket implements Packet<ClientGamePacketListe
         handler.handleRotateMob(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public Entity getEntity(Level level) {
         return level.getEntity(this.entityId);
     }
 
-    @Environment(EnvType.CLIENT)
     public byte getYHeadRot() {
         return this.yHeadRot;
     }

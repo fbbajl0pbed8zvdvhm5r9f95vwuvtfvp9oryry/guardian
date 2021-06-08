@@ -1,16 +1,14 @@
 package net.minecraft.world.level.block.entity;
 
 import com.google.common.collect.Lists;
+import com.mojang.datafixers.util.Pair;
 import java.util.Arrays;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
-import org.apache.commons.lang3.tuple.Pair;
 
 public enum BannerPattern {
     BASE("base", "b", false),
@@ -57,29 +55,27 @@ public enum BannerPattern {
 
     private static final BannerPattern[] VALUES = values();
     public static final int COUNT = VALUES.length;
-    public static final int PATTERN_ITEM_COUNT = (int)Arrays.stream(VALUES).filter(pattern -> pattern.hasPatternItem).count();
+    public static final int PATTERN_ITEM_COUNT = (int)Arrays.stream(VALUES).filter(bannerPattern -> bannerPattern.hasPatternItem).count();
     public static final int AVAILABLE_PATTERNS = COUNT - PATTERN_ITEM_COUNT - 1;
     private final boolean hasPatternItem;
     private final String filename;
-    private final String hashname;
+    final String hashname;
 
-    BannerPattern(String filename, String hashname) {
-        this(filename, hashname, false);
+    BannerPattern(String string, String string2) {
+        this(string, string2, false);
     }
 
-    BannerPattern(String filename, String hashname, boolean hasPatternItem) {
-        this.filename = filename;
-        this.hashname = hashname;
-        this.hasPatternItem = hasPatternItem;
+    BannerPattern(String string, String string2, boolean bl) {
+        this.filename = string;
+        this.hashname = string2;
+        this.hasPatternItem = bl;
     }
 
-    @Environment(EnvType.CLIENT)
     public ResourceLocation location(boolean isBanner) {
         String string = isBanner ? "banner" : "shield";
         return new ResourceLocation("entity/" + string + "/" + this.getFilename());
     }
 
-    @Environment(EnvType.CLIENT)
     public String getFilename() {
         return this.filename;
     }
@@ -89,10 +85,20 @@ public enum BannerPattern {
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public static BannerPattern byHash(String hash) {
         for (BannerPattern bannerPattern : values()) {
             if (bannerPattern.hashname.equals(hash)) {
+                return bannerPattern;
+            }
+        }
+
+        return null;
+    }
+
+    @Nullable
+    public static BannerPattern byFilename(String string) {
+        for (BannerPattern bannerPattern : values()) {
+            if (bannerPattern.filename.equals(string)) {
                 return bannerPattern;
             }
         }
@@ -104,20 +110,24 @@ public enum BannerPattern {
         private final List<Pair<BannerPattern, DyeColor>> patterns = Lists.newArrayList();
 
         public BannerPattern.Builder addPattern(BannerPattern pattern, DyeColor color) {
-            this.patterns.add(Pair.of(pattern, color));
+            return this.addPattern(Pair.of(pattern, color));
+        }
+
+        public BannerPattern.Builder addPattern(Pair<BannerPattern, DyeColor> pair) {
+            this.patterns.add(pair);
             return this;
         }
 
         /**
-         * Creates the NBT data for the patterns.
+         * Builds the pattern data as an NBT List.
          */
         public ListTag toListTag() {
             ListTag listTag = new ListTag();
 
             for (Pair<BannerPattern, DyeColor> pair : this.patterns) {
                 CompoundTag compoundTag = new CompoundTag();
-                compoundTag.putString("Pattern", pair.getLeft().hashname);
-                compoundTag.putInt("Color", pair.getRight().getId());
+                compoundTag.putString("Pattern", pair.getFirst().hashname);
+                compoundTag.putInt("Color", pair.getSecond().getId());
                 listTag.add(compoundTag);
             }
 

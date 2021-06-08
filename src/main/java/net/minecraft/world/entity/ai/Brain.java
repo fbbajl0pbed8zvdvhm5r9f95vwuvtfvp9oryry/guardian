@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.ai;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
@@ -26,6 +27,7 @@ import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.memory.ExpirableValue;
@@ -40,8 +42,9 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class Brain<E extends LivingEntity> {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private final Supplier<Codec<Brain<E>>> codec;
+    private static final int SCHEDULE_UPDATE_DELAY = 20;
     private final Map<MemoryModuleType<?>, Optional<? extends ExpirableValue<?>>> memories = Maps.newHashMap();
     private final Map<SensorType<? extends Sensor<? super E>>, Sensor<? super E>> sensors = Maps.newLinkedHashMap();
     private final Map<Integer, Map<Activity, Set<Behavior<? super E>>>> availableBehaviorsByPriority = Maps.newTreeMap();
@@ -148,7 +151,7 @@ public class Brain<E extends LivingEntity> {
         return this.codec.get().encodeStart(ops, this);
     }
 
-    private Stream<Brain.MemoryValue<?>> memories() {
+    Stream<Brain.MemoryValue<?>> memories() {
         return this.memories.entrySet().stream().map(entry -> Brain.MemoryValue.createUnchecked(entry.getKey(), entry.getValue()));
     }
 
@@ -172,7 +175,7 @@ public class Brain<E extends LivingEntity> {
         this.setMemoryInternal(memoryType, memory.map(ExpirableValue::of));
     }
 
-    private <U> void setMemoryInternal(MemoryModuleType<U> memoryType, Optional<? extends ExpirableValue<?>> memory) {
+    <U> void setMemoryInternal(MemoryModuleType<U> memoryType, Optional<? extends ExpirableValue<?>> memory) {
         if (this.memories.containsKey(memoryType)) {
             if (memory.isPresent() && this.isEmptyCollection(memory.get().getValue())) {
                 this.eraseMemory(memoryType);
@@ -184,6 +187,17 @@ public class Brain<E extends LivingEntity> {
 
     public <U> Optional<U> getMemory(MemoryModuleType<U> type) {
         return this.memories.get(type).map(ExpirableValue::getValue);
+    }
+
+    public <U> long getTimeUntilExpiry(MemoryModuleType<U> memoryModuleType) {
+        Optional<? extends ExpirableValue<?>> optional = this.memories.get(memoryModuleType);
+        return optional.map(ExpirableValue::getTimeToLive).orElse(0L);
+    }
+
+    @Deprecated
+    @VisibleForDebug
+    public Map<MemoryModuleType<?>, Optional<? extends ExpirableValue<?>>> getMemories() {
+        return this.memories;
     }
 
     public <U> boolean isMemoryValue(MemoryModuleType<U> memoryType, U memory) {
@@ -212,6 +226,13 @@ public class Brain<E extends LivingEntity> {
     }
 
     @Deprecated
+    @VisibleForDebug
+    public Set<Activity> getActiveActivities() {
+        return this.activeActivities;
+    }
+
+    @Deprecated
+    @VisibleForDebug
     public List<Behavior<? super E>> getRunningBehaviors() {
         List<Behavior<? super E>> list = new ObjectArrayList<>();
 
@@ -319,7 +340,7 @@ public class Brain<E extends LivingEntity> {
         this.addActivityAndRemoveMemoriesWhenStopped(activity, tasks, memoryStatuses, Sets.newHashSet());
     }
 
-    private void addActivityAndRemoveMemoriesWhenStopped(
+    public void addActivityAndRemoveMemoriesWhenStopped(
         Activity activity,
         ImmutableList<? extends Pair<Integer, ? extends Behavior<? super E>>> tasks,
         Set<Pair<MemoryModuleType<?>, MemoryStatus>> memorieStatuses,
@@ -336,6 +357,11 @@ public class Brain<E extends LivingEntity> {
                 .computeIfAbsent(activity, activityx -> Sets.newLinkedHashSet())
                 .add((Behavior<? super E>)pair.getSecond());
         }
+    }
+
+    @VisibleForTesting
+    public void removeAllBehaviors() {
+        this.availableBehaviorsByPriority.clear();
     }
 
     public boolean isActive(Activity activity) {
@@ -450,16 +476,16 @@ public class Brain<E extends LivingEntity> {
         private final MemoryModuleType<U> type;
         private final Optional<? extends ExpirableValue<U>> value;
 
-        private static <U> Brain.MemoryValue<U> createUnchecked(MemoryModuleType<U> memoryType, Optional<? extends ExpirableValue<?>> memory) {
+        static <U> Brain.MemoryValue<U> createUnchecked(MemoryModuleType<U> memoryType, Optional<? extends ExpirableValue<?>> memory) {
             return new Brain.MemoryValue<>(memoryType, (Optional<? extends ExpirableValue<U>>)memory);
         }
 
-        private MemoryValue(MemoryModuleType<U> memoryModuleType, Optional<? extends ExpirableValue<U>> optional) {
+        MemoryValue(MemoryModuleType<U> memoryModuleType, Optional<? extends ExpirableValue<U>> optional) {
             this.type = memoryModuleType;
             this.value = optional;
         }
 
-        private void setMemoryInternal(Brain<?> brain) {
+        void setMemoryInternal(Brain<?> brain) {
             brain.setMemoryInternal(this.type, this.value);
         }
 
@@ -482,7 +508,7 @@ public class Brain<E extends LivingEntity> {
         private final Collection<? extends SensorType<? extends Sensor<? super E>>> sensorTypes;
         private final Codec<Brain<E>> codec;
 
-        private Provider(Collection<? extends MemoryModuleType<?>> collection, Collection<? extends SensorType<? extends Sensor<? super E>>> collection2) {
+        Provider(Collection<? extends MemoryModuleType<?>> collection, Collection<? extends SensorType<? extends Sensor<? super E>>> collection2) {
             this.memoryTypes = collection;
             this.sensorTypes = collection2;
             this.codec = Brain.codec(collection, collection2);

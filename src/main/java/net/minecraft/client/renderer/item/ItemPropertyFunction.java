@@ -7,8 +7,9 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
+@Deprecated
 @Environment(EnvType.CLIENT)
 public interface ItemPropertyFunction {
-    float call(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity);
+    float call(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i);
 }
 

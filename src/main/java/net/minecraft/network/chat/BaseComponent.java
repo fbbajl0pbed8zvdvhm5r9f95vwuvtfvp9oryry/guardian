@@ -4,8 +4,6 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Objects;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.locale.Language;
 import net.minecraft.util.FormattedCharSequence;
 
@@ -16,15 +14,9 @@ public abstract class BaseComponent implements MutableComponent {
     protected final List<Component> siblings = Lists.newArrayList();
     private FormattedCharSequence visualOrderText = FormattedCharSequence.EMPTY;
     @Nullable
-    @Environment(EnvType.CLIENT)
     private Language decomposedWith;
     private Style style = Style.EMPTY;
 
-    /**
-     * Add the given component to this component's siblings.
-     * 
-     * Note: If this component turns the text bold, that will apply to all the siblings until a later sibling turns the text something else.
-     */
     @Override
     public MutableComponent append(Component sibling) {
         this.siblings.add(sibling);
@@ -47,9 +39,6 @@ public abstract class BaseComponent implements MutableComponent {
         return this.siblings;
     }
 
-    /**
-     * Sets the style for this component and returns the component itself.
-     */
     @Override
     public MutableComponent setStyle(Style style) {
         this.style = style;
@@ -68,14 +57,8 @@ public abstract class BaseComponent implements MutableComponent {
         return this.style;
     }
 
-    /**
-     * Creates a copy of this component, losing any style or siblings.
-     */
     public abstract BaseComponent plainCopy();
 
-    /**
-     * Creates a copy of this component and also copies the style and siblings. Note that the siblings are copied shallowly, meaning the siblings themselves are not copied.
-     */
     @Override
     public final MutableComponent copy() {
         BaseComponent baseComponent = this.plainCopy();
@@ -84,7 +67,6 @@ public abstract class BaseComponent implements MutableComponent {
         return baseComponent;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public FormattedCharSequence getVisualOrderText() {
         Language language = Language.getInstance();
@@ -100,14 +82,11 @@ public abstract class BaseComponent implements MutableComponent {
     public boolean equals(Object object) {
         if (this == object) {
             return true;
+        } else {
+            return !(object instanceof BaseComponent baseComponent)
+                ? false
+                : this.siblings.equals(baseComponent.siblings) && Objects.equals(this.getStyle(), baseComponent.getStyle());
         }
-
-        if (!(object instanceof BaseComponent)) {
-            return false;
-        }
-
-        BaseComponent baseComponent = (BaseComponent)object;
-        return this.siblings.equals(baseComponent.siblings) && Objects.equals(this.getStyle(), baseComponent.getStyle());
     }
 
     @Override
@@ -117,7 +96,7 @@ public abstract class BaseComponent implements MutableComponent {
 
     @Override
     public String toString() {
-        return "BaseComponent{style=" + this.style + ", siblings=" + this.siblings + '}';
+        return "BaseComponent{style=" + this.style + ", siblings=" + this.siblings + "}";
     }
 }
 

@@ -17,10 +17,10 @@ public class FlyingPathNavigation extends PathNavigation {
     }
 
     @Override
-    protected PathFinder createPathFinder(int maxVisitedNodes) {
+    protected PathFinder createPathFinder(int i) {
         this.nodeEvaluator = new FlyNodeEvaluator();
         this.nodeEvaluator.setCanPassDoors(true);
-        return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
+        return new PathFinder(this.nodeEvaluator, i);
     }
 
     /**
@@ -56,9 +56,7 @@ public class FlyingPathNavigation extends PathNavigation {
                 this.followThePath();
             } else if (this.path != null && !this.path.isDone()) {
                 Vec3 vec3 = this.path.getNextEntityPos(this.mob);
-                if (Mth.floor(this.mob.getX()) == Mth.floor(vec3.x)
-                    && Mth.floor(this.mob.getY()) == Mth.floor(vec3.y)
-                    && Mth.floor(this.mob.getZ()) == Mth.floor(vec3.z)) {
+                if (this.mob.getBlockX() == Mth.floor(vec3.x) && this.mob.getBlockY() == Mth.floor(vec3.y) && this.mob.getBlockZ() == Mth.floor(vec3.z)) {
                     this.path.advance();
                 }
             }
@@ -145,8 +143,16 @@ public class FlyingPathNavigation extends PathNavigation {
         this.nodeEvaluator.setCanOpenDoors(canOpenDoors);
     }
 
+    public boolean canPassDoors() {
+        return this.nodeEvaluator.canPassDoors();
+    }
+
     public void setCanPassDoors(boolean canEnterDoors) {
         this.nodeEvaluator.setCanPassDoors(canEnterDoors);
+    }
+
+    public boolean canOpenDoors() {
+        return this.nodeEvaluator.canPassDoors();
     }
 
     @Override

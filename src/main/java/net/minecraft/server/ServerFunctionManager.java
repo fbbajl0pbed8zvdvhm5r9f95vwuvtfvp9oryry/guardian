@@ -1,25 +1,31 @@
 package net.minecraft.server;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Queues;
 import com.mojang.brigadier.CommandDispatcher;
-import java.util.ArrayDeque;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Collection;
+import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.commands.CommandFunction;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.Tag;
 import net.minecraft.world.level.GameRules;
 
 public class ServerFunctionManager {
+    private static final Component NO_RECURSIVE_TRACES = new TranslatableComponent("commands.debug.function.noRecursion");
     private static final ResourceLocation TICK_FUNCTION_TAG = new ResourceLocation("tick");
     private static final ResourceLocation LOAD_FUNCTION_TAG = new ResourceLocation("load");
-    private final MinecraftServer server;
-    private boolean isInFunction;
-    private final ArrayDeque<ServerFunctionManager.QueuedCommand> commandQueue = new ArrayDeque<>();
-    private final List<ServerFunctionManager.QueuedCommand> nestedCalls = Lists.newArrayList();
-    private final List<CommandFunction> ticking = Lists.newArrayList();
+    final MinecraftServer server;
+    @Nullable
+    private ServerFunctionManager.ExecutionContext context;
+    private List<CommandFunction> ticking = ImmutableList.of();
     private boolean postReload;
     private ServerFunctionLibrary library;
 
@@ -57,46 +63,24 @@ public class ServerFunctionManager {
     }
 
     public int execute(CommandFunction functionObject, CommandSourceStack source) {
-        int i = this.getCommandLimit();
-        if (this.isInFunction) {
-            if (this.commandQueue.size() + this.nestedCalls.size() < i) {
-                this.nestedCalls.add(new ServerFunctionManager.QueuedCommand(this, source, new CommandFunction.FunctionEntry(functionObject)));
-            }
+        return this.execute(functionObject, source, null);
+    }
 
-            return 0;
+    public int execute(CommandFunction commandFunction, CommandSourceStack commandSourceStack, @Nullable ServerFunctionManager.TraceCallbacks traceCallbacks) {
+        if (this.context != null) {
+            if (traceCallbacks != null) {
+                this.context.reportError(NO_RECURSIVE_TRACES.getString());
+                return 0;
+            } else {
+                this.context.delayFunctionCall(commandFunction, commandSourceStack);
+                return 0;
+            }
         } else {
             try {
-                this.isInFunction = true;
-                int j = 0;
-                CommandFunction.Entry[] entrys = functionObject.getEntries();
-
-                for (int k = entrys.length - 1; k >= 0; k--) {
-                    this.commandQueue.push(new ServerFunctionManager.QueuedCommand(this, source, entrys[k]));
-                }
-
-                while (!this.commandQueue.isEmpty()) {
-                    try {
-                        ServerFunctionManager.QueuedCommand queuedCommand = this.commandQueue.removeFirst();
-                        this.server.getProfiler().push(queuedCommand::toString);
-                        queuedCommand.execute(this.commandQueue, i);
-                        if (!this.nestedCalls.isEmpty()) {
-                            Lists.reverse(this.nestedCalls).forEach(this.commandQueue::addFirst);
-                            this.nestedCalls.clear();
-                        }
-                    } finally {
-                        this.server.getProfiler().pop();
-                    }
-
-                    if (++j >= i) {
-                        return j;
-                    }
-                }
-
-                return j;
+                this.context = new ServerFunctionManager.ExecutionContext(traceCallbacks);
+                return this.context.runTopCommand(commandFunction, commandSourceStack);
             } finally {
-                this.commandQueue.clear();
-                this.nestedCalls.clear();
-                this.isInFunction = false;
+                this.context = null;
             }
         }
     }
@@ -107,8 +91,7 @@ public class ServerFunctionManager {
     }
 
     private void postReload(ServerFunctionLibrary reloader) {
-        this.ticking.clear();
-        this.ticking.addAll(reloader.getTags().getTagOrEmpty(TICK_FUNCTION_TAG).getValues());
+        this.ticking = ImmutableList.copyOf(reloader.getTags().getTagOrEmpty(TICK_FUNCTION_TAG).getValues());
         this.postReload = true;
     }
 
@@ -132,21 +115,90 @@ public class ServerFunctionManager {
         return this.library.getTags().getAvailableTags();
     }
 
+    class ExecutionContext {
+        private int depth;
+        @Nullable
+        private final ServerFunctionManager.TraceCallbacks tracer;
+        private final Deque<ServerFunctionManager.QueuedCommand> commandQueue = Queues.newArrayDeque();
+        private final List<ServerFunctionManager.QueuedCommand> nestedCalls = Lists.newArrayList();
+
+        ExecutionContext(@Nullable ServerFunctionManager.TraceCallbacks traceCallbacks) {
+            this.tracer = traceCallbacks;
+        }
+
+        void delayFunctionCall(CommandFunction commandFunction, CommandSourceStack commandSourceStack) {
+            int i = ServerFunctionManager.this.getCommandLimit();
+            if (this.commandQueue.size() + this.nestedCalls.size() < i) {
+                this.nestedCalls
+                    .add(new ServerFunctionManager.QueuedCommand(commandSourceStack, this.depth, new CommandFunction.FunctionEntry(commandFunction)));
+            }
+        }
+
+        int runTopCommand(CommandFunction commandFunction, CommandSourceStack commandSourceStack) {
+            int i = ServerFunctionManager.this.getCommandLimit();
+            int j = 0;
+            CommandFunction.Entry[] entrys = commandFunction.getEntries();
+
+            for (int k = entrys.length - 1; k >= 0; k--) {
+                this.commandQueue.push(new ServerFunctionManager.QueuedCommand(commandSourceStack, 0, entrys[k]));
+            }
+
+            while (!this.commandQueue.isEmpty()) {
+                try {
+                    ServerFunctionManager.QueuedCommand queuedCommand = this.commandQueue.removeFirst();
+                    ServerFunctionManager.this.server.getProfiler().push(queuedCommand::toString);
+                    this.depth = queuedCommand.depth;
+                    queuedCommand.execute(ServerFunctionManager.this, this.commandQueue, i, this.tracer);
+                    if (!this.nestedCalls.isEmpty()) {
+                        Lists.reverse(this.nestedCalls).forEach(this.commandQueue::addFirst);
+                        this.nestedCalls.clear();
+                    }
+                } finally {
+                    ServerFunctionManager.this.server.getProfiler().pop();
+                }
+
+                if (++j >= i) {
+                    return j;
+                }
+            }
+
+            return j;
+        }
+
+        public void reportError(String string) {
+            if (this.tracer != null) {
+                this.tracer.onError(this.depth, string);
+            }
+        }
+    }
+
     public static class QueuedCommand {
-        private final ServerFunctionManager manager;
         private final CommandSourceStack sender;
+        final int depth;
         private final CommandFunction.Entry entry;
 
-        public QueuedCommand(ServerFunctionManager serverFunctionManager, CommandSourceStack commandSourceStack, CommandFunction.Entry entry) {
-            this.manager = serverFunctionManager;
+        public QueuedCommand(CommandSourceStack commandSourceStack, int i, CommandFunction.Entry entry) {
             this.sender = commandSourceStack;
+            this.depth = i;
             this.entry = entry;
         }
 
-        public void execute(ArrayDeque<ServerFunctionManager.QueuedCommand> arrayDeque, int i) {
+        public void execute(
+            ServerFunctionManager serverFunctionManager,
+            Deque<ServerFunctionManager.QueuedCommand> deque,
+            int i,
+            @Nullable ServerFunctionManager.TraceCallbacks traceCallbacks
+        ) {
             try {
-                this.entry.execute(this.manager, this.sender, arrayDeque, i);
-            } catch (Throwable var4) {
+                this.entry.execute(serverFunctionManager, this.sender, deque, i, this.depth, traceCallbacks);
+            } catch (CommandSyntaxException commandSyntaxException) {
+                if (traceCallbacks != null) {
+                    traceCallbacks.onError(this.depth, commandSyntaxException.getRawMessage().getString());
+                }
+            } catch (Exception exception) {
+                if (traceCallbacks != null) {
+                    traceCallbacks.onError(this.depth, exception.getMessage());
+                }
             }
         }
 
@@ -154,6 +206,16 @@ public class ServerFunctionManager {
         public String toString() {
             return this.entry.toString();
         }
+    }
+
+    public interface TraceCallbacks {
+        void onCommand(int i, String string);
+
+        void onReturn(int i, String string, int j);
+
+        void onError(int i, String string);
+
+        void onCall(int i, ResourceLocation resourceLocation, int j);
     }
 }
 

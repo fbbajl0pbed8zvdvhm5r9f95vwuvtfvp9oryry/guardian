@@ -507,8 +507,8 @@ public class AdvancementCommands {
         UNTIL(true, false),
         EVERYTHING(true, true);
 
-        private final boolean parents;
-        private final boolean children;
+        final boolean parents;
+        final boolean children;
 
         Mode(boolean bl, boolean bl2) {
             this.parents = bl;

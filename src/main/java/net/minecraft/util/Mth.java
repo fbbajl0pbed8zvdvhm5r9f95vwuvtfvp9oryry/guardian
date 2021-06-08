@@ -3,14 +3,27 @@ package net.minecraft.util;
 import java.util.Random;
 import java.util.UUID;
 import java.util.function.IntPredicate;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.core.Vec3i;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.math.NumberUtils;
 
 public class Mth {
+    private static final int BIG_ENOUGH_INT = 1024;
+    private static final float BIG_ENOUGH_FLOAT = 1024.0F;
+    private static final long UUID_VERSION = 61440L;
+    private static final long UUID_VERSION_TYPE_4 = 16384L;
+    private static final long UUID_VARIANT = -4611686018427387904L;
+    private static final long UUID_VARIANT_2 = Long.MIN_VALUE;
+    public static final float PI = (float) Math.PI;
+    public static final float HALF_PI = (float) (Math.PI / 2);
+    public static final float TWO_PI = (float) (Math.PI * 2);
+    public static final float DEG_TO_RAD = (float) (Math.PI / 180.0);
+    public static final float RAD_TO_DEG = 180.0F / (float)Math.PI;
+    public static final float EPSILON = 1.0E-5F;
     public static final float SQRT_OF_TWO = sqrt(2.0F);
+    private static final float SIN_SCALE = 10430.378F;
     private static final float[] SIN = Util.make(new float[65536], fs -> {
         for (int ix = 0; ix < fs.length; ix++) {
             fs[ix] = (float)Math.sin(ix * Math.PI * 2.0 / 65536.0);
@@ -23,6 +36,9 @@ public class Mth {
     private static final int[] MULTIPLY_DE_BRUIJN_BIT_POSITION = new int[]{
         0, 1, 28, 2, 29, 14, 24, 3, 30, 22, 20, 15, 25, 17, 4, 8, 31, 27, 13, 23, 21, 19, 16, 7, 26, 12, 18, 6, 11, 5, 10, 9
     };
+    private static final double ONE_SIXTH = 0.16666666666666666;
+    private static final int FRAC_EXP = 8;
+    private static final int LUT_SIZE = 257;
     private static final double FRAC_BIAS = Double.longBitsToDouble(4805340802404319232L);
     private static final double[] ASIN_TAB = new double[257];
     private static final double[] COS_TAB = new double[257];
@@ -45,10 +61,6 @@ public class Mth {
         return (float)Math.sqrt(value);
     }
 
-    public static float sqrt(double d) {
-        return (float)Math.sqrt(d);
-    }
-
     /**
      * Returns the greatest integer less than or equal to the float argument
      */
@@ -60,7 +72,6 @@ public class Mth {
     /**
      * returns par0 cast as an int, and no greater than Integer.MAX_VALUE-1024
      */
-    @Environment(EnvType.CLIENT)
     public static int fastFloor(double value) {
         return (int)(value + 1024.0) - 1024;
     }
@@ -79,6 +90,10 @@ public class Mth {
     public static long lfloor(double value) {
         long l = (long)value;
         return value < l ? l - 1L : l;
+    }
+
+    public static int absFloor(double d) {
+        return (int)(d >= 0.0 ? d : -d + 1.0);
     }
 
     public static float abs(float value) {
@@ -109,6 +124,21 @@ public class Mth {
      * @param min The lower bound for the clamp.
      * @param max The upper bound for the clamp.
      */
+    public static byte clamp(byte value, byte min, byte max) {
+        if (value < min) {
+            return min;
+        } else {
+            return value > max ? max : value;
+        }
+    }
+
+    /**
+     * Returns the given value if between the lower and the upper bound. If the value is less than the lower bound, returns the lower bound. If the value is greater than the upper bound, returns the upper bound.
+     * 
+     * @param value The value that is clamped.
+     * @param min The lower bound for the clamp.
+     * @param max The upper bound for the clamp.
+     */
     public static int clamp(int value, int min, int max) {
         if (value < min) {
             return min;
@@ -124,7 +154,7 @@ public class Mth {
      * @param min The lower bound for the clamp.
      * @param max The upper bound for the clamp.
      */
-    public static float clamp(float value, float min, float max) {
+    public static long clamp(long value, long min, long max) {
         if (value < min) {
             return min;
         } else {
@@ -139,8 +169,7 @@ public class Mth {
      * @param min The lower bound for the clamp.
      * @param max The upper bound for the clamp.
      */
-    @Environment(EnvType.CLIENT)
-    public static long clamp(long value, long min, long max) {
+    public static float clamp(float value, float min, float max) {
         if (value < min) {
             return min;
         } else {
@@ -175,6 +204,21 @@ public class Mth {
             return start;
         } else {
             return delta > 1.0 ? end : lerp(delta, start, end);
+        }
+    }
+
+    /**
+     * Method for linear interpolation of floats.
+     * 
+     * @param start Start value for the lerp.
+     * @param end End value for the lerp.
+     * @param delta A value between 0 and 1 that indicates the percentage of the lerp. (0 will give the start value and 1 will give the end value) If the value is not between 0 and 1, it is clamped.
+     */
+    public static float clampedLerp(float start, float end, float delta) {
+        if (delta < 0.0F) {
+            return start;
+        } else {
+            return delta > 1.0F ? end : lerp(delta, start, end);
         }
     }
 
@@ -222,7 +266,6 @@ public class Mth {
         return (double)l / values.length;
     }
 
-    @Environment(EnvType.CLIENT)
     public static boolean equal(float x, float y) {
         return Math.abs(y - x) < 1.0E-5F;
     }
@@ -235,12 +278,10 @@ public class Mth {
         return Math.floorMod(x, y);
     }
 
-    @Environment(EnvType.CLIENT)
     public static float positiveModulo(float numerator, float denominator) {
         return (numerator % denominator + denominator) % denominator;
     }
 
-    @Environment(EnvType.CLIENT)
     public static double positiveModulo(double numerator, double denominator) {
         return (numerator % denominator + denominator) % denominator;
     }
@@ -248,7 +289,6 @@ public class Mth {
     /**
      * Adjust the angle so that his value is in range [-180180[
      */
-    @Environment(EnvType.CLIENT)
     public static int wrapDegrees(int angle) {
         int i = angle % 360;
         if (i >= 180) {
@@ -319,6 +359,32 @@ public class Mth {
     }
 
     /**
+     * parses the string as integer or returns the second parameter if it fails
+     */
+    public static int getInt(String value, int defaultValue) {
+        return NumberUtils.toInt(value, defaultValue);
+    }
+
+    /**
+     * parses the string as integer or returns the second parameter if it fails. this value is capped to par2
+     */
+    public static int getInt(String value, int defaultValue, int max) {
+        return Math.max(max, getInt(value, defaultValue));
+    }
+
+    public static double getDouble(String value, double defaultValue) {
+        try {
+            return Double.parseDouble(value);
+        } catch (Throwable throwable) {
+            return defaultValue;
+        }
+    }
+
+    public static double getDouble(String value, double defaultValue, double max) {
+        return Math.max(max, getDouble(value, defaultValue));
+    }
+
+    /**
      * Returns the input value rounded up to the next highest power of two.
      */
     public static int smallestEncompassingPowerOfTwo(int value) {
@@ -329,14 +395,6 @@ public class Mth {
         i |= i >> 8;
         i |= i >> 16;
         return i + 1;
-    }
-
-    /**
-     * parses the string as integer or returns the second parameter if it fails
-     */
-    @Environment(EnvType.CLIENT)
-    public static int getInt(String value, int defaultValue) {
-        return NumberUtils.toInt(value, defaultValue);
     }
 
     /**
@@ -361,27 +419,9 @@ public class Mth {
         return ceillog2(value) - (isPowerOfTwo(value) ? 0 : 1);
     }
 
-    public static int roundUp(int i, int j) {
-        if (j == 0) {
-            return 0;
-        }
-
-        if (i == 0) {
-            return j;
-        }
-
-        if (i < 0) {
-            j *= -1;
-        }
-
-        int k = i % j;
-        return k == 0 ? i : i + j - k;
-    }
-
     /**
      * Makes an integer color from the given red, green, and blue float values
      */
-    @Environment(EnvType.CLIENT)
     public static int color(float r, float g, float b) {
         return color(floor(r * 255.0F), floor(g * 255.0F), floor(b * 255.0F));
     }
@@ -389,11 +429,33 @@ public class Mth {
     /**
      * Makes a single int color with the given red, green, and blue values.
      */
-    @Environment(EnvType.CLIENT)
     public static int color(int r, int g, int b) {
         int i = r;
         i = (i << 8) + g;
         return (i << 8) + b;
+    }
+
+    public static int colorMultiply(int i, int j) {
+        int k = (i & 0xFF0000) >> 16;
+        int l = (j & 0xFF0000) >> 16;
+        int m = (i & 0xFF00) >> 8;
+        int n = (j & 0xFF00) >> 8;
+        int o = (i & 0xFF) >> 0;
+        int p = (j & 0xFF) >> 0;
+        int q = (int)((float)k * l / 255.0F);
+        int r = (int)((float)m * n / 255.0F);
+        int s = (int)((float)o * p / 255.0F);
+        return i & 0xFF000000 | q << 16 | r << 8 | s;
+    }
+
+    public static int colorMultiply(int i, float f, float g, float h) {
+        int j = (i & 0xFF0000) >> 16;
+        int k = (i & 0xFF00) >> 8;
+        int l = (i & 0xFF) >> 0;
+        int m = (int)(j * f);
+        int n = (int)(k * g);
+        int o = (int)(l * h);
+        return i & 0xFF000000 | m << 16 | n << 8 | o;
     }
 
     public static float frac(float number) {
@@ -405,6 +467,18 @@ public class Mth {
      */
     public static double frac(double number) {
         return number - lfloor(number);
+    }
+
+    public static Vec3 catmullRomSplinePos(Vec3 vec3, Vec3 vec32, Vec3 vec33, Vec3 vec34, double d) {
+        double e = ((-d + 2.0) * d - 1.0) * d * 0.5;
+        double f = ((3.0 * d - 5.0) * d * d + 2.0) * 0.5;
+        double g = ((-3.0 * d + 4.0) * d + 1.0) * d * 0.5;
+        double h = (d - 1.0) * d * d * 0.5;
+        return new Vec3(
+            vec3.x * e + vec32.x * f + vec33.x * g + vec34.x * h,
+            vec3.y * e + vec32.y * f + vec33.y * g + vec34.y * h,
+            vec3.z * e + vec32.z * f + vec33.z * g + vec34.z * h
+        );
     }
 
     public static long getSeed(Vec3i pos) {
@@ -432,6 +506,45 @@ public class Mth {
 
     public static double inverseLerp(double d, double e, double f) {
         return (d - e) / (f - e);
+    }
+
+    public static boolean rayIntersectsAABB(Vec3 vec3, Vec3 vec32, AABB aABB) {
+        double d = (aABB.minX + aABB.maxX) * 0.5;
+        double e = (aABB.maxX - aABB.minX) * 0.5;
+        double f = vec3.x - d;
+        if (Math.abs(f) > e && f * vec32.x >= 0.0) {
+            return false;
+        }
+
+        double g = (aABB.minY + aABB.maxY) * 0.5;
+        double h = (aABB.maxY - aABB.minY) * 0.5;
+        double i = vec3.y - g;
+        if (Math.abs(i) > h && i * vec32.y >= 0.0) {
+            return false;
+        }
+
+        double j = (aABB.minZ + aABB.maxZ) * 0.5;
+        double k = (aABB.maxZ - aABB.minZ) * 0.5;
+        double l = vec3.z - j;
+        if (Math.abs(l) > k && l * vec32.z >= 0.0) {
+            return false;
+        }
+
+        double m = Math.abs(vec32.x);
+        double n = Math.abs(vec32.y);
+        double o = Math.abs(vec32.z);
+        double p = vec32.y * l - vec32.z * i;
+        if (Math.abs(p) > h * o + k * n) {
+            return false;
+        }
+
+        p = vec32.z * f - vec32.x * l;
+        if (Math.abs(p) > e * o + k * m) {
+            return false;
+        }
+
+        p = vec32.x * i - vec32.y * f;
+        return Math.abs(p) < e * n + h * m;
     }
 
     public static double atan2(double d, double e) {
@@ -483,7 +596,6 @@ public class Mth {
         return p;
     }
 
-    @Environment(EnvType.CLIENT)
     public static float fastInvSqrt(float number) {
         float f = 0.5F * number;
         int i = Float.floatToIntBits(number);
@@ -501,6 +613,14 @@ public class Mth {
         l = 6910469410427058090L - (l >> 1);
         number = Double.longBitsToDouble(l);
         return number * (1.5 - d * number * number);
+    }
+
+    public static float fastInvCubeRoot(float number) {
+        int i = Float.floatToIntBits(number);
+        i = 1419967116 - i / 3;
+        float f = Float.intBitsToFloat(i);
+        f = 0.6666667F * f + 1.0F / (3.0F * f * f * number);
+        return 0.6666667F * f + 1.0F / (3.0F * f * f * number);
     }
 
     public static int hsvToRgb(float hue, float saturation, float value) {
@@ -553,21 +673,86 @@ public class Mth {
         return fb << 16 | gb << 8 | hb;
     }
 
-    @Environment(EnvType.CLIENT)
-    public static float fastInvCubeRoot(float number) {
-        int i = Float.floatToIntBits(number);
-        i = 1419967116 - i / 3;
-        float f = Float.intBitsToFloat(i);
-        f = 0.6666667F * f + 1.0F / (3.0F * f * f * number);
-        return 0.6666667F * f + 1.0F / (3.0F * f * f * number);
-    }
-
     public static int murmurHash3Mixer(int i) {
         i ^= i >>> 16;
         i *= -2048144789;
         i ^= i >>> 13;
         i *= -1028477387;
         return i ^ i >>> 16;
+    }
+
+    public static long murmurHash3Mixer(long l) {
+        l ^= l >>> 33;
+        l *= -49064778989728563L;
+        l ^= l >>> 33;
+        l *= -4265267296055464877L;
+        return l ^ l >>> 33;
+    }
+
+    public static double[] cumulativeSum(double... ds) {
+        float f = 0.0F;
+
+        for (double d : ds) {
+            f = (float)(f + d);
+        }
+
+        for (int i = 0; i < ds.length; i++) {
+            ds[i] /= f;
+        }
+
+        for (int j = 0; j < ds.length; j++) {
+            ds[j] += j == 0 ? 0.0 : ds[j - 1];
+        }
+
+        return ds;
+    }
+
+    public static int getRandomForDistributionIntegral(Random random, double[] ds) {
+        double d = random.nextDouble();
+
+        for (int i = 0; i < ds.length; i++) {
+            if (d < ds[i]) {
+                return i;
+            }
+        }
+
+        return ds.length;
+    }
+
+    public static double[] binNormalDistribution(double d, double e, double f, int i, int j) {
+        double[] ds = new double[j - i + 1];
+        int k = 0;
+
+        for (int l = i; l <= j; l++) {
+            ds[k] = Math.max(0.0, d * StrictMath.exp(-(l - f) * (l - f) / (2.0 * e * e)));
+            k++;
+        }
+
+        return ds;
+    }
+
+    public static double[] binBiModalNormalDistribution(double d, double e, double f, double g, double h, double i, int j, int k) {
+        double[] ds = new double[k - j + 1];
+        int l = 0;
+
+        for (int m = j; m <= k; m++) {
+            ds[l] = Math.max(0.0, d * StrictMath.exp(-(m - f) * (m - f) / (2.0 * e * e)) + g * StrictMath.exp(-(m - i) * (m - i) / (2.0 * h * h)));
+            l++;
+        }
+
+        return ds;
+    }
+
+    public static double[] binLogDistribution(double d, double e, int i, int j) {
+        double[] ds = new double[j - i + 1];
+        int k = 0;
+
+        for (int l = i; l <= j; l++) {
+            ds[k] = Math.max(d * StrictMath.log(l) + e, 0.0);
+            k++;
+        }
+
+        return ds;
     }
 
     public static int binarySearch(int min, int max, IntPredicate isTargetBeforeOrAt) {
@@ -621,6 +806,10 @@ public class Mth {
         return d * d * d * (d * (d * 6.0 - 15.0) + 10.0);
     }
 
+    public static double smoothstepDerivative(double d) {
+        return 30.0 * d * d * (d - 1.0) * (d - 1.0);
+    }
+
     public static int sign(double x) {
         if (x == 0.0) {
             return 0;
@@ -629,9 +818,12 @@ public class Mth {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public static float rotLerp(float f, float g, float h) {
         return g + f * wrapDegrees(h - g);
+    }
+
+    public static float diffuseLight(float f, float g, float h) {
+        return Math.min(f * f * 0.6F + g * g * ((3.0F + g) / 4.0F) + h * h * 0.8F, 1.0F);
     }
 
     @Deprecated
@@ -649,12 +841,7 @@ public class Mth {
         return f + h * i;
     }
 
-    public static float square(float value) {
-        return value * value;
-    }
-
     @Deprecated
-    @Environment(EnvType.CLIENT)
     public static float rotWrap(double d) {
         while (d >= 180.0) {
             d -= 360.0;
@@ -667,9 +854,52 @@ public class Mth {
         return (float)d;
     }
 
-    @Environment(EnvType.CLIENT)
     public static float triangleWave(float f, float g) {
         return (Math.abs(f % g - g * 0.5F) - g * 0.25F) / (g * 0.25F);
+    }
+
+    public static float square(float value) {
+        return value * value;
+    }
+
+    public static double square(double d) {
+        return d * d;
+    }
+
+    public static int square(int i) {
+        return i * i;
+    }
+
+    public static double clampedMap(double d, double e, double f, double g, double h) {
+        return clampedLerp(g, h, inverseLerp(d, e, f));
+    }
+
+    public static double map(double d, double e, double f, double g, double h) {
+        return lerp(inverseLerp(d, e, f), g, h);
+    }
+
+    public static double wobble(double d) {
+        return d + (2.0 * new Random(floor(d * 3000.0)).nextDouble() - 1.0) * 1.0E-7 / 2.0;
+    }
+
+    public static int roundToward(int i, int j) {
+        return (i + j - 1) / j * j;
+    }
+
+    public static int randomBetweenInclusive(Random random, int i, int j) {
+        return random.nextInt(j - i + 1) + i;
+    }
+
+    public static float randomBetween(Random random, float f, float g) {
+        return random.nextFloat() * (g - f) + f;
+    }
+
+    public static float normal(Random random, float f, float g) {
+        return f + (float)random.nextGaussian() * g;
+    }
+
+    public static double length(int i, double d, int j) {
+        return Math.sqrt(i * i + d * d + j * j);
     }
 
     static {

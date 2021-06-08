@@ -5,59 +5,57 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder.Instance;
 import com.mojang.serialization.codecs.RecordCodecBuilder.Mu;
 import java.util.Random;
-import java.util.Set;
+import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
-import net.minecraft.util.UniformInt;
-import net.minecraft.world.level.LevelSimulatedRW;
+import net.minecraft.util.valueproviders.IntProvider;
+import net.minecraft.world.level.LevelSimulatedReader;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.TreeFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public abstract class FoliagePlacer {
     public static final Codec<FoliagePlacer> CODEC = Registry.FOLIAGE_PLACER_TYPES.dispatch(FoliagePlacer::type, FoliagePlacerType::codec);
-    protected final UniformInt radius;
-    protected final UniformInt offset;
+    protected final IntProvider radius;
+    protected final IntProvider offset;
 
-    protected static <P extends FoliagePlacer> P2<Mu<P>, UniformInt, UniformInt> foliagePlacerParts(Instance<P> instance) {
+    protected static <P extends FoliagePlacer> P2<Mu<P>, IntProvider, IntProvider> foliagePlacerParts(Instance<P> instance) {
         return instance.group(
-            UniformInt.codec(0, 8, 8).fieldOf("radius").forGetter(foliagePlacer -> foliagePlacer.radius),
-            UniformInt.codec(0, 8, 8).fieldOf("offset").forGetter(foliagePlacer -> foliagePlacer.offset)
+            IntProvider.codec(0, 16).fieldOf("radius").forGetter(foliagePlacer -> foliagePlacer.radius),
+            IntProvider.codec(0, 16).fieldOf("offset").forGetter(foliagePlacer -> foliagePlacer.offset)
         );
     }
 
-    public FoliagePlacer(UniformInt uniformInt, UniformInt uniformInt2) {
-        this.radius = uniformInt;
-        this.offset = uniformInt2;
+    public FoliagePlacer(IntProvider radius, IntProvider offset) {
+        this.radius = radius;
+        this.offset = offset;
     }
 
     protected abstract FoliagePlacerType<?> type();
 
     public void createFoliage(
-        LevelSimulatedRW levelSimulatedRW,
+        LevelSimulatedReader levelSimulatedReader,
+        BiConsumer<BlockPos, BlockState> biConsumer,
         Random random,
         TreeConfiguration treeConfiguration,
         int i,
         FoliagePlacer.FoliageAttachment foliageAttachment,
         int j,
-        int k,
-        Set<BlockPos> set,
-        BoundingBox boundingBox
+        int k
     ) {
-        this.createFoliage(levelSimulatedRW, random, treeConfiguration, i, foliageAttachment, j, k, set, this.offset(random), boundingBox);
+        this.createFoliage(levelSimulatedReader, biConsumer, random, treeConfiguration, i, foliageAttachment, j, k, this.offset(random));
     }
 
     protected abstract void createFoliage(
-        LevelSimulatedRW levelSimulatedRW,
+        LevelSimulatedReader level,
+        BiConsumer<BlockPos, BlockState> biConsumer,
         Random random,
-        TreeConfiguration treeConfiguration,
+        TreeConfiguration config,
         int i,
         FoliagePlacer.FoliageAttachment foliageAttachment,
         int j,
         int k,
-        Set<BlockPos> set,
-        int l,
-        BoundingBox boundingBox
+        int l
     );
 
     public abstract int foliageHeight(Random random, int height, TreeConfiguration config);
@@ -87,15 +85,14 @@ public abstract class FoliagePlacer {
     }
 
     protected void placeLeavesRow(
-        LevelSimulatedRW levelSimulatedRW,
+        LevelSimulatedReader level,
+        BiConsumer<BlockPos, BlockState> biConsumer,
         Random random,
-        TreeConfiguration treeConfiguration,
-        BlockPos blockPos,
+        TreeConfiguration config,
+        BlockPos pos,
         int i,
-        Set<BlockPos> set,
         int j,
-        boolean bl,
-        BoundingBox boundingBox
+        boolean bl
     ) {
         int k = bl ? 1 : 0;
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
@@ -103,30 +100,34 @@ public abstract class FoliagePlacer {
         for (int l = -i; l <= i + k; l++) {
             for (int m = -i; m <= i + k; m++) {
                 if (!this.shouldSkipLocationSigned(random, l, j, m, i, bl)) {
-                    mutableBlockPos.setWithOffset(blockPos, l, j, m);
-                    if (TreeFeature.validTreePos(levelSimulatedRW, mutableBlockPos)) {
-                        levelSimulatedRW.setBlock(mutableBlockPos, treeConfiguration.leavesProvider.getState(random, mutableBlockPos), 19);
-                        boundingBox.expand(new BoundingBox(mutableBlockPos, mutableBlockPos));
-                        set.add(mutableBlockPos.immutable());
-                    }
+                    mutableBlockPos.setWithOffset(pos, l, j, m);
+                    tryPlaceLeaf(level, biConsumer, random, config, mutableBlockPos);
                 }
             }
         }
     }
 
+    protected static void tryPlaceLeaf(
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, Random random, TreeConfiguration config, BlockPos pos
+    ) {
+        if (TreeFeature.validTreePos(level, pos)) {
+            biConsumer.accept(pos, config.foliageProvider.getState(random, pos));
+        }
+    }
+
     public static final class FoliageAttachment {
-        private final BlockPos foliagePos;
+        private final BlockPos pos;
         private final int radiusOffset;
         private final boolean doubleTrunk;
 
         public FoliageAttachment(BlockPos pos, int radiusOffset, boolean doubleTrunk) {
-            this.foliagePos = pos;
+            this.pos = pos;
             this.radiusOffset = radiusOffset;
             this.doubleTrunk = doubleTrunk;
         }
 
-        public BlockPos foliagePos() {
-            return this.foliagePos;
+        public BlockPos pos() {
+            return this.pos;
         }
 
         public int radiusOffset() {

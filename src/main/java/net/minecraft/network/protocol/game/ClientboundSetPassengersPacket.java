@@ -1,19 +1,13 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import java.util.List;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.entity.Entity;
 
 public class ClientboundSetPassengersPacket implements Packet<ClientGamePacketListener> {
-    private int vehicle;
-    private int[] passengers;
-
-    public ClientboundSetPassengersPacket() {
-    }
+    private final int vehicle;
+    private final int[] passengers;
 
     public ClientboundSetPassengersPacket(Entity vehicle) {
         this.vehicle = vehicle.getId();
@@ -25,17 +19,16 @@ public class ClientboundSetPassengersPacket implements Packet<ClientGamePacketLi
         }
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.vehicle = friendlyByteBuf.readVarInt();
-        this.passengers = friendlyByteBuf.readVarIntArray();
+    public ClientboundSetPassengersPacket(FriendlyByteBuf buffer) {
+        this.vehicle = buffer.readVarInt();
+        this.passengers = buffer.readVarIntArray();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.vehicle);
         buffer.writeVarIntArray(this.passengers);
     }
@@ -47,12 +40,10 @@ public class ClientboundSetPassengersPacket implements Packet<ClientGamePacketLi
         handler.handleSetEntityPassengersPacket(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public int[] getPassengers() {
         return this.passengers;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getVehicle() {
         return this.vehicle;
     }

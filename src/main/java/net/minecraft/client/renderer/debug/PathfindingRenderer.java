@@ -6,11 +6,13 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.Locale;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -23,6 +25,14 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
     private final Map<Integer, Path> pathMap = Maps.newHashMap();
     private final Map<Integer, Float> pathMaxDist = Maps.newHashMap();
     private final Map<Integer, Long> creationMap = Maps.newHashMap();
+    private static final long TIMEOUT = 5000L;
+    private static final float MAX_RENDER_DIST = 80.0F;
+    private static final boolean SHOW_OPEN_CLOSED = true;
+    private static final boolean SHOW_OPEN_CLOSED_COST_MALUS = false;
+    private static final boolean SHOW_OPEN_CLOSED_NODE_TYPE_WITH_TEXT = false;
+    private static final boolean SHOW_OPEN_CLOSED_NODE_TYPE_WITH_BOX = true;
+    private static final boolean SHOW_GROUND_LABELS = true;
+    private static final float TEXT_SCALE = 0.02F;
 
     public void addPath(int eid, Path path, float distance) {
         this.pathMap.put(eid, path);
@@ -51,16 +61,14 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     public static void renderPath(Path path, float f, boolean bl, boolean bl2, double d, double e, double g) {
-        RenderSystem.pushMatrix();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        RenderSystem.color4f(0.0F, 1.0F, 0.0F, 0.75F);
+        RenderSystem.setShaderColor(0.0F, 1.0F, 0.0F, 0.75F);
         RenderSystem.disableTexture();
         RenderSystem.lineWidth(6.0F);
         doRenderPath(path, f, bl, bl2, d, e, g);
         RenderSystem.enableTexture();
         RenderSystem.disableBlend();
-        RenderSystem.popMatrix();
     }
 
     private static void doRenderPath(Path path, float f, boolean bl, boolean bl2, double d, double e, double g) {
@@ -158,7 +166,8 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
     public static void renderPathLine(Path path, double d, double e, double f) {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
-        bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        bufferBuilder.begin(VertexFormat.Mode.LINE_STRIP, DefaultVertexFormat.POSITION_COLOR);
 
         for (int i = 0; i < path.getNodeCount(); i++) {
             Node node = path.getNode(i);

@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block.state.pattern;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.MoreObjects;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
@@ -17,13 +18,13 @@ public class BlockPattern {
     private final int height;
     private final int width;
 
-    public BlockPattern(Predicate<BlockInWorld>[][][] pattern) {
-        this.pattern = pattern;
-        this.depth = pattern.length;
+    public BlockPattern(Predicate<BlockInWorld>[][][] predicates) {
+        this.pattern = predicates;
+        this.depth = predicates.length;
         if (this.depth > 0) {
-            this.height = pattern[0].length;
+            this.height = predicates[0].length;
             if (this.height > 0) {
-                this.width = pattern[0][0].length;
+                this.width = predicates[0][0].length;
             } else {
                 this.width = 0;
             }
@@ -45,27 +46,38 @@ public class BlockPattern {
         return this.width;
     }
 
+    @VisibleForTesting
+    public Predicate<BlockInWorld>[][][] getPattern() {
+        return this.pattern;
+    }
+
+    @Nullable
+    @VisibleForTesting
+    public BlockPattern.BlockPatternMatch matches(LevelReader levelReader, BlockPos blockPos, Direction direction, Direction direction2) {
+        LoadingCache<BlockPos, BlockInWorld> loadingCache = createLevelCache(levelReader, false);
+        return this.matches(blockPos, direction, direction2, loadingCache);
+    }
+
     /**
-     * Checks that the given pattern & rotation is at the block coordinates.
+     * checks that the given pattern & rotation is at the block co-ordinates.
      */
     @Nullable
-    private BlockPattern.BlockPatternMatch matches(BlockPos pos, Direction finger, Direction thumb, LoadingCache<BlockPos, BlockInWorld> cache) {
+    private BlockPattern.BlockPatternMatch matches(BlockPos pos, Direction finger, Direction thumb, LoadingCache<BlockPos, BlockInWorld> lcache) {
         for (int i = 0; i < this.width; i++) {
             for (int j = 0; j < this.height; j++) {
                 for (int k = 0; k < this.depth; k++) {
-                    if (!this.pattern[k][j][i].test(cache.getUnchecked(translateAndRotate(pos, finger, thumb, i, j, k)))) {
+                    if (!this.pattern[k][j][i].test(lcache.getUnchecked(translateAndRotate(pos, finger, thumb, i, j, k)))) {
                         return null;
                     }
                 }
             }
         }
 
-        return new BlockPattern.BlockPatternMatch(pos, finger, thumb, cache, this.width, this.height, this.depth);
+        return new BlockPattern.BlockPatternMatch(pos, finger, thumb, lcache, this.width, this.height, this.depth);
     }
 
     /**
-     * Calculates whether the given world position matches the pattern. Warning, fairly heavy function.
-     * @return a BlockPatternMatch if found, null otherwise.
+     * Calculates whether the given world position matches the pattern. Warning, fairly heavy function. @return a BlockPattern.PatternHelper if found, null otherwise.
      */
     @Nullable
     public BlockPattern.BlockPatternMatch find(LevelReader level, BlockPos pos) {
@@ -93,9 +105,7 @@ public class BlockPattern {
     }
 
     /**
-     * Offsets the position of pos in the direction of finger and thumb facing by offset amounts, follows the right-hand rule for cross products (finger, thumb, palm)
-     * 
-     * @return a new BlockPos offset in the facing directions
+     * Offsets the position of pos in the direction of finger and thumb facing by offset amounts, follows the right-hand rule for cross products (finger, thumb, palm) @return A new BlockPos offset in the facing directions
      */
     protected static BlockPos translateAndRotate(BlockPos pos, Direction finger, Direction thumb, int palmOffset, int thumbOffset, int fingerOffset) {
         if (finger != thumb && finger != thumb.getOpposite()) {
@@ -116,12 +126,12 @@ public class BlockPattern {
         private final LevelReader level;
         private final boolean loadChunks;
 
-        public BlockCacheLoader(LevelReader level, boolean loadChunks) {
-            this.level = level;
-            this.loadChunks = loadChunks;
+        public BlockCacheLoader(LevelReader levelReader, boolean bl) {
+            this.level = levelReader;
+            this.loadChunks = bl;
         }
 
-        public BlockInWorld load(BlockPos blockPos) throws Exception {
+        public BlockInWorld load(BlockPos blockPos) {
             return new BlockInWorld(this.level, blockPos, this.loadChunks);
         }
     }
@@ -136,15 +146,15 @@ public class BlockPattern {
         private final int depth;
 
         public BlockPatternMatch(
-            BlockPos frontTopLeft, Direction forwards, Direction up, LoadingCache<BlockPos, BlockInWorld> cache, int width, int height, int depth
+            BlockPos blockPos, Direction direction, Direction direction2, LoadingCache<BlockPos, BlockInWorld> loadingCache, int i, int j, int k
         ) {
-            this.frontTopLeft = frontTopLeft;
-            this.forwards = forwards;
-            this.up = up;
-            this.cache = cache;
-            this.width = width;
-            this.height = height;
-            this.depth = depth;
+            this.frontTopLeft = blockPos;
+            this.forwards = direction;
+            this.up = direction2;
+            this.cache = loadingCache;
+            this.width = i;
+            this.height = j;
+            this.depth = k;
         }
 
         /**
@@ -160,6 +170,18 @@ public class BlockPattern {
 
         public Direction getUp() {
             return this.up;
+        }
+
+        public int getWidth() {
+            return this.width;
+        }
+
+        public int getHeight() {
+            return this.height;
+        }
+
+        public int getDepth() {
+            return this.depth;
         }
 
         public BlockInWorld getBlock(int palmOffset, int thumbOffset, int fingerOffset) {

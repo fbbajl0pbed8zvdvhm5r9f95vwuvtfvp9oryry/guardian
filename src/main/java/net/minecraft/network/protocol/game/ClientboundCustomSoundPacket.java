@@ -1,8 +1,5 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceLocation;
@@ -10,16 +7,14 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 
 public class ClientboundCustomSoundPacket implements Packet<ClientGamePacketListener> {
-    private ResourceLocation name;
-    private SoundSource source;
-    private int x;
-    private int y = Integer.MAX_VALUE;
-    private int z;
-    private float volume;
-    private float pitch;
-
-    public ClientboundCustomSoundPacket() {
-    }
+    public static final float LOCATION_ACCURACY = 8.0F;
+    private final ResourceLocation name;
+    private final SoundSource source;
+    private final int x;
+    private final int y;
+    private final int z;
+    private final float volume;
+    private final float pitch;
 
     public ClientboundCustomSoundPacket(ResourceLocation name, SoundSource source, Vec3 position, float volume, float pitch) {
         this.name = name;
@@ -31,22 +26,21 @@ public class ClientboundCustomSoundPacket implements Packet<ClientGamePacketList
         this.pitch = pitch;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.name = friendlyByteBuf.readResourceLocation();
-        this.source = friendlyByteBuf.readEnum(SoundSource.class);
-        this.x = friendlyByteBuf.readInt();
-        this.y = friendlyByteBuf.readInt();
-        this.z = friendlyByteBuf.readInt();
-        this.volume = friendlyByteBuf.readFloat();
-        this.pitch = friendlyByteBuf.readFloat();
+    public ClientboundCustomSoundPacket(FriendlyByteBuf buffer) {
+        this.name = buffer.readResourceLocation();
+        this.source = buffer.readEnum(SoundSource.class);
+        this.x = buffer.readInt();
+        this.y = buffer.readInt();
+        this.z = buffer.readInt();
+        this.volume = buffer.readFloat();
+        this.pitch = buffer.readFloat();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeResourceLocation(this.name);
         buffer.writeEnum(this.source);
         buffer.writeInt(this.x);
@@ -56,37 +50,30 @@ public class ClientboundCustomSoundPacket implements Packet<ClientGamePacketList
         buffer.writeFloat(this.pitch);
     }
 
-    @Environment(EnvType.CLIENT)
     public ResourceLocation getName() {
         return this.name;
     }
 
-    @Environment(EnvType.CLIENT)
     public SoundSource getSource() {
         return this.source;
     }
 
-    @Environment(EnvType.CLIENT)
     public double getX() {
         return this.x / 8.0F;
     }
 
-    @Environment(EnvType.CLIENT)
     public double getY() {
         return this.y / 8.0F;
     }
 
-    @Environment(EnvType.CLIENT)
     public double getZ() {
         return this.z / 8.0F;
     }
 
-    @Environment(EnvType.CLIENT)
     public float getVolume() {
         return this.volume;
     }
 
-    @Environment(EnvType.CLIENT)
     public float getPitch() {
         return this.pitch;
     }

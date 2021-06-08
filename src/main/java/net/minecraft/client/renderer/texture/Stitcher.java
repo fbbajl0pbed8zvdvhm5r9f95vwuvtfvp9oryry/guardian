@@ -24,10 +24,10 @@ public class Stitcher {
     private final int maxWidth;
     private final int maxHeight;
 
-    public Stitcher(int maxWidth, int maxHeight, int mipLevel) {
-        this.mipLevel = mipLevel;
-        this.maxWidth = maxWidth;
-        this.maxHeight = maxHeight;
+    public Stitcher(int i, int j, int k) {
+        this.mipLevel = k;
+        this.maxWidth = i;
+        this.maxHeight = j;
     }
 
     public int getWidth() {
@@ -67,7 +67,7 @@ public class Stitcher {
         }
     }
 
-    private static int smallestFittingMinTexel(int dimension, int mipmapLevel) {
+    static int smallestFittingMinTexel(int dimension, int mipmapLevel) {
         return (dimension >> mipmapLevel) + ((dimension & (1 << mipmapLevel) - 1) == 0 ? 0 : 1) << mipmapLevel;
     }
 
@@ -131,15 +131,15 @@ public class Stitcher {
         public final int width;
         public final int height;
 
-        public Holder(TextureAtlasSprite.Info spriteInfo, int i) {
-            this.spriteInfo = spriteInfo;
-            this.width = Stitcher.smallestFittingMinTexel(spriteInfo.width(), i);
-            this.height = Stitcher.smallestFittingMinTexel(spriteInfo.height(), i);
+        public Holder(TextureAtlasSprite.Info info, int i) {
+            this.spriteInfo = info;
+            this.width = Stitcher.smallestFittingMinTexel(info.width(), i);
+            this.height = Stitcher.smallestFittingMinTexel(info.height(), i);
         }
 
         @Override
         public String toString() {
-            return "Holder{width=" + this.width + ", height=" + this.height + '}';
+            return "Holder{width=" + this.width + ", height=" + this.height + "}";
         }
     }
 
@@ -152,11 +152,11 @@ public class Stitcher {
         private List<Stitcher.Region> subSlots;
         private Stitcher.Holder holder;
 
-        public Region(int originX, int originY, int width, int height) {
-            this.originX = originX;
-            this.originY = originY;
-            this.width = width;
-            this.height = height;
+        public Region(int i, int j, int k, int l) {
+            this.originX = i;
+            this.originY = j;
+            this.width = k;
+            this.height = l;
         }
 
         public Stitcher.Holder getHolder() {
@@ -242,7 +242,7 @@ public class Stitcher {
                 + this.holder
                 + ", subSlots="
                 + this.subSlots
-                + '}';
+                + "}";
         }
     }
 

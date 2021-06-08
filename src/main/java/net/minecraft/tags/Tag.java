@@ -5,14 +5,17 @@ import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.resources.ResourceLocation;
@@ -64,28 +67,41 @@ public interface Tag<T> {
             return this.add(new Tag.ElementEntry(registryName), identifier);
         }
 
+        public Tag.Builder addOptionalElement(ResourceLocation resourceLocation, String string) {
+            return this.add(new Tag.OptionalElementEntry(resourceLocation), string);
+        }
+
         public Tag.Builder addTag(ResourceLocation tag, String identifier) {
             return this.add(new Tag.TagEntry(tag), identifier);
         }
 
-        public <T> Optional<Tag<T>> build(Function<ResourceLocation, Tag<T>> function, Function<ResourceLocation, T> function2) {
+        public Tag.Builder addOptionalTag(ResourceLocation resourceLocation, String string) {
+            return this.add(new Tag.OptionalTagEntry(resourceLocation), string);
+        }
+
+        public <T> Either<Collection<Tag.BuilderEntry>, Tag<T>> build(Function<ResourceLocation, Tag<T>> function, Function<ResourceLocation, T> function2) {
             ImmutableSet.Builder<T> builder = ImmutableSet.builder();
+            List<Tag.BuilderEntry> list = Lists.newArrayList();
 
             for (Tag.BuilderEntry builderEntry : this.entries) {
                 if (!builderEntry.getEntry().build(function, function2, builder::add)) {
-                    return Optional.empty();
+                    list.add(builderEntry);
                 }
             }
 
-            return Optional.of(Tag.fromSet(builder.build()));
+            return list.isEmpty() ? Either.right(Tag.fromSet(builder.build())) : Either.left(list);
         }
 
         public Stream<Tag.BuilderEntry> getEntries() {
             return this.entries.stream();
         }
 
-        public <T> Stream<Tag.BuilderEntry> getUnresolvedEntries(Function<ResourceLocation, Tag<T>> function, Function<ResourceLocation, T> function2) {
-            return this.getEntries().filter(builderEntry -> !builderEntry.getEntry().build(function, function2, object -> {}));
+        public void visitRequiredDependencies(Consumer<ResourceLocation> consumer) {
+            this.entries.forEach(builderEntry -> builderEntry.entry.visitRequiredDependencies(consumer));
+        }
+
+        public void visitOptionalDependencies(Consumer<ResourceLocation> consumer) {
+            this.entries.forEach(builderEntry -> builderEntry.entry.visitOptionalDependencies(consumer));
         }
 
         public Tag.Builder addFromJson(JsonObject json, String identifier) {
@@ -140,10 +156,10 @@ public interface Tag<T> {
     }
 
     class BuilderEntry {
-        private final Tag.Entry entry;
+        final Tag.Entry entry;
         private final String source;
 
-        private BuilderEntry(Tag.Entry entry, String string) {
+        BuilderEntry(Tag.Entry entry, String string) {
             this.entry = entry;
             this.source = string;
         }
@@ -152,9 +168,13 @@ public interface Tag<T> {
             return this.entry;
         }
 
+        public String getSource() {
+            return this.source;
+        }
+
         @Override
         public String toString() {
-            return this.entry.toString() + " (from " + this.source + ")";
+            return this.entry + " (from " + this.source + ")";
         }
     }
 
@@ -184,6 +204,11 @@ public interface Tag<T> {
         }
 
         @Override
+        public boolean verifyIfPresent(Predicate<ResourceLocation> predicate, Predicate<ResourceLocation> predicate2) {
+            return predicate.test(this.id);
+        }
+
+        @Override
         public String toString() {
             return this.id.toString();
         }
@@ -195,6 +220,14 @@ public interface Tag<T> {
         );
 
         void serializeTo(JsonArray jsonArray);
+
+        default void visitRequiredDependencies(Consumer<ResourceLocation> consumer) {
+        }
+
+        default void visitOptionalDependencies(Consumer<ResourceLocation> consumer) {
+        }
+
+        boolean verifyIfPresent(Predicate<ResourceLocation> predicate, Predicate<ResourceLocation> predicate2);
     }
 
     interface Named<T> extends Tag<T> {
@@ -229,8 +262,13 @@ public interface Tag<T> {
         }
 
         @Override
+        public boolean verifyIfPresent(Predicate<ResourceLocation> predicate, Predicate<ResourceLocation> predicate2) {
+            return true;
+        }
+
+        @Override
         public String toString() {
-            return this.id.toString() + "?";
+            return this.id + "?";
         }
     }
 
@@ -265,6 +303,16 @@ public interface Tag<T> {
         public String toString() {
             return "#" + this.id + "?";
         }
+
+        @Override
+        public void visitOptionalDependencies(Consumer<ResourceLocation> consumer) {
+            consumer.accept(this.id);
+        }
+
+        @Override
+        public boolean verifyIfPresent(Predicate<ResourceLocation> predicate, Predicate<ResourceLocation> predicate2) {
+            return true;
+        }
     }
 
     class TagEntry implements Tag.Entry {
@@ -295,6 +343,16 @@ public interface Tag<T> {
         @Override
         public String toString() {
             return "#" + this.id;
+        }
+
+        @Override
+        public boolean verifyIfPresent(Predicate<ResourceLocation> predicate, Predicate<ResourceLocation> predicate2) {
+            return predicate2.test(this.id);
+        }
+
+        @Override
+        public void visitRequiredDependencies(Consumer<ResourceLocation> consumer) {
+            consumer.accept(this.id);
         }
     }
 }

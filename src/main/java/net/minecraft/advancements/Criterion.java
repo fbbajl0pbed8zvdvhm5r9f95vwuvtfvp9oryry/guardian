@@ -16,8 +16,8 @@ import net.minecraft.util.GsonHelper;
 public class Criterion {
     private final CriterionTriggerInstance trigger;
 
-    public Criterion(CriterionTriggerInstance trigger) {
-        this.trigger = trigger;
+    public Criterion(CriterionTriggerInstance criterionTriggerInstance) {
+        this.trigger = criterionTriggerInstance;
     }
 
     public Criterion() {
@@ -64,14 +64,7 @@ public class Criterion {
      * @see #serializeToNetwork(Map, PacketBuffer)
      */
     public static Map<String, Criterion> criteriaFromNetwork(FriendlyByteBuf bus) {
-        Map<String, Criterion> map = Maps.newHashMap();
-        int i = bus.readVarInt();
-
-        for (int j = 0; j < i; j++) {
-            map.put(bus.readUtf(32767), criterionFromNetwork(bus));
-        }
-
-        return map;
+        return bus.readMap(FriendlyByteBuf::readUtf, Criterion::criterionFromNetwork);
     }
 
     /**
@@ -80,12 +73,7 @@ public class Criterion {
      * @see #criteriaFromNetwork(PacketBuffer)
      */
     public static void serializeToNetwork(Map<String, Criterion> criteria, FriendlyByteBuf buf) {
-        buf.writeVarInt(criteria.size());
-
-        for (Entry<String, Criterion> entry : criteria.entrySet()) {
-            buf.writeUtf(entry.getKey());
-            entry.getValue().serializeToNetwork(buf);
-        }
+        buf.writeMap(criteria, FriendlyByteBuf::writeUtf, (friendlyByteBuf, criterion) -> criterion.serializeToNetwork(friendlyByteBuf));
     }
 
     @Nullable

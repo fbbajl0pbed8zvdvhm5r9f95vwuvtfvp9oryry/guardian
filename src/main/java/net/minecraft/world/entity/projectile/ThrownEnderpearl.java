@@ -1,8 +1,6 @@
 package net.minecraft.world.entity.projectile;
 
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,13 +22,8 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
         super(entityType, level);
     }
 
-    public ThrownEnderpearl(Level level, LivingEntity shooter) {
-        super(EntityType.ENDER_PEARL, shooter, level);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public ThrownEnderpearl(Level level, double x, double y, double z) {
-        super(EntityType.ENDER_PEARL, x, y, z, level);
+    public ThrownEnderpearl(Level level, LivingEntity livingEntity) {
+        super(EntityType.ENDER_PEARL, livingEntity, level);
     }
 
     @Override
@@ -53,7 +46,6 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
     @Override
     protected void onHit(HitResult result) {
         super.onHit(result);
-        Entity entity = this.getOwner();
 
         for (int i = 0; i < 32; i++) {
             this.level
@@ -68,22 +60,22 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
                 );
         }
 
-        if (!this.level.isClientSide && !this.removed) {
-            if (entity instanceof ServerPlayer) {
-                ServerPlayer serverPlayer = (ServerPlayer)entity;
+        if (!this.level.isClientSide && !this.isRemoved()) {
+            Entity entity = this.getOwner();
+            if (entity instanceof ServerPlayer serverPlayer) {
                 if (serverPlayer.connection.getConnection().isConnected() && serverPlayer.level == this.level && !serverPlayer.isSleeping()) {
                     if (this.random.nextFloat() < 0.05F && this.level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
                         Endermite endermite = EntityType.ENDERMITE.create(this.level);
-                        endermite.setPlayerSpawned(true);
-                        endermite.moveTo(entity.getX(), entity.getY(), entity.getZ(), entity.yRot, entity.xRot);
+                        endermite.moveTo(entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), entity.getXRot());
                         this.level.addFreshEntity(endermite);
                     }
 
                     if (entity.isPassenger()) {
-                        entity.stopRiding();
+                        serverPlayer.dismountTo(this.getX(), this.getY(), this.getZ());
+                    } else {
+                        entity.teleportTo(this.getX(), this.getY(), this.getZ());
                     }
 
-                    entity.teleportTo(this.getX(), this.getY(), this.getZ());
                     entity.fallDistance = 0.0F;
                     entity.hurt(DamageSource.FALL, 5.0F);
                 }
@@ -92,7 +84,7 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
                 entity.fallDistance = 0.0F;
             }
 
-            this.remove();
+            this.discard();
         }
     }
 
@@ -103,7 +95,7 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
     public void tick() {
         Entity entity = this.getOwner();
         if (entity instanceof Player && !entity.isAlive()) {
-            this.remove();
+            this.discard();
         } else {
             super.tick();
         }

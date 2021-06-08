@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -12,22 +13,20 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class BuriedTreasurePieces {
     public static class BuriedTreasurePiece extends StructurePiece {
         public BuriedTreasurePiece(BlockPos pos) {
-            super(StructurePieceType.BURIED_TREASURE_PIECE, 0);
-            this.boundingBox = new BoundingBox(pos.getX(), pos.getY(), pos.getZ(), pos.getX(), pos.getY(), pos.getZ());
+            super(StructurePieceType.BURIED_TREASURE_PIECE, 0, new BoundingBox(pos));
         }
 
-        public BuriedTreasurePiece(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.BURIED_TREASURE_PIECE, compoundTag);
+        public BuriedTreasurePiece(ServerLevel level, CompoundTag tag) {
+            super(StructurePieceType.BURIED_TREASURE_PIECE, tag);
         }
 
         @Override
-        protected void addAdditionalSaveData(CompoundTag compoundTag) {
+        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
         }
 
         @Override
@@ -40,10 +39,10 @@ public class BuriedTreasurePieces {
             ChunkPos chunkPos,
             BlockPos pos
         ) {
-            int i = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, this.boundingBox.x0, this.boundingBox.z0);
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(this.boundingBox.x0, i, this.boundingBox.z0);
+            int i = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, this.boundingBox.minX(), this.boundingBox.minZ());
+            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(this.boundingBox.minX(), i, this.boundingBox.minZ());
 
-            while (mutableBlockPos.getY() > 0) {
+            while (mutableBlockPos.getY() > level.getMinBuildHeight()) {
                 BlockState blockState = level.getBlockState(mutableBlockPos);
                 BlockState blockState2 = level.getBlockState(mutableBlockPos.below());
                 if (blockState2 == Blocks.SANDSTONE.defaultBlockState()
@@ -67,14 +66,7 @@ public class BuriedTreasurePieces {
                         }
                     }
 
-                    this.boundingBox = new BoundingBox(
-                        mutableBlockPos.getX(),
-                        mutableBlockPos.getY(),
-                        mutableBlockPos.getZ(),
-                        mutableBlockPos.getX(),
-                        mutableBlockPos.getY(),
-                        mutableBlockPos.getZ()
-                    );
+                    this.boundingBox = new BoundingBox(mutableBlockPos);
                     return this.createChest(level, box, random, mutableBlockPos, BuiltInLootTables.BURIED_TREASURE, null);
                 }
 

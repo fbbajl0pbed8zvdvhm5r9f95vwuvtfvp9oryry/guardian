@@ -2,6 +2,7 @@ package net.minecraft.world.damagesource;
 
 import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
 public class CombatEntry {
@@ -9,16 +10,17 @@ public class CombatEntry {
     private final int time;
     private final float damage;
     private final float health;
+    @Nullable
     private final String location;
     private final float fallDistance;
 
-    public CombatEntry(DamageSource source, int time, float health, float damage, String location, float fallDistance) {
-        this.source = source;
-        this.time = time;
-        this.damage = damage;
-        this.health = health;
-        this.location = location;
-        this.fallDistance = fallDistance;
+    public CombatEntry(DamageSource damageSource, int i, float f, float g, @Nullable String string, float h) {
+        this.source = damageSource;
+        this.time = i;
+        this.damage = g;
+        this.health = f;
+        this.location = string;
+        this.fallDistance = h;
     }
 
     /**
@@ -28,8 +30,20 @@ public class CombatEntry {
         return this.source;
     }
 
+    public int getTime() {
+        return this.time;
+    }
+
     public float getDamage() {
         return this.damage;
+    }
+
+    public float getHealthBeforeDamage() {
+        return this.health;
+    }
+
+    public float getHealthAfterDamage() {
+        return this.health - this.damage;
     }
 
     /**
@@ -47,6 +61,11 @@ public class CombatEntry {
     @Nullable
     public Component getAttackerName() {
         return this.getSource().getEntity() == null ? null : this.getSource().getEntity().getDisplayName();
+    }
+
+    @Nullable
+    public Entity getAttacker() {
+        return this.getSource().getEntity();
     }
 
     public float getFallDistance() {

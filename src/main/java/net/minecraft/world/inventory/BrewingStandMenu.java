@@ -1,14 +1,11 @@
 package net.minecraft.world.inventory;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
@@ -16,35 +13,45 @@ import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.item.alchemy.PotionUtils;
 
 public class BrewingStandMenu extends AbstractContainerMenu {
+    private static final int BOTTLE_SLOT_START = 0;
+    private static final int BOTTLE_SLOT_END = 2;
+    private static final int INGREDIENT_SLOT = 3;
+    private static final int FUEL_SLOT = 4;
+    private static final int SLOT_COUNT = 5;
+    private static final int DATA_COUNT = 2;
+    private static final int INV_SLOT_START = 5;
+    private static final int INV_SLOT_END = 32;
+    private static final int USE_ROW_SLOT_START = 32;
+    private static final int USE_ROW_SLOT_END = 41;
     private final Container brewingStand;
     private final ContainerData brewingStandData;
     private final Slot ingredientSlot;
 
-    public BrewingStandMenu(int containerId, Inventory playerInventory) {
-        this(containerId, playerInventory, new SimpleContainer(5), new SimpleContainerData(2));
+    public BrewingStandMenu(int i, Inventory inventory) {
+        this(i, inventory, new SimpleContainer(5), new SimpleContainerData(2));
     }
 
-    public BrewingStandMenu(int containerId, Inventory playerInventory, Container brewingStandContainer, ContainerData brewingStandData) {
-        super(MenuType.BREWING_STAND, containerId);
-        checkContainerSize(brewingStandContainer, 5);
-        checkContainerDataCount(brewingStandData, 2);
-        this.brewingStand = brewingStandContainer;
-        this.brewingStandData = brewingStandData;
-        this.addSlot(new BrewingStandMenu.PotionSlot(brewingStandContainer, 0, 56, 51));
-        this.addSlot(new BrewingStandMenu.PotionSlot(brewingStandContainer, 1, 79, 58));
-        this.addSlot(new BrewingStandMenu.PotionSlot(brewingStandContainer, 2, 102, 51));
-        this.ingredientSlot = this.addSlot(new BrewingStandMenu.IngredientsSlot(brewingStandContainer, 3, 79, 17));
-        this.addSlot(new BrewingStandMenu.FuelSlot(brewingStandContainer, 4, 17, 17));
-        this.addDataSlots(brewingStandData);
+    public BrewingStandMenu(int i, Inventory inventory, Container container, ContainerData containerData) {
+        super(MenuType.BREWING_STAND, i);
+        checkContainerSize(container, 5);
+        checkContainerDataCount(containerData, 2);
+        this.brewingStand = container;
+        this.brewingStandData = containerData;
+        this.addSlot(new BrewingStandMenu.PotionSlot(container, 0, 56, 51));
+        this.addSlot(new BrewingStandMenu.PotionSlot(container, 1, 79, 58));
+        this.addSlot(new BrewingStandMenu.PotionSlot(container, 2, 102, 51));
+        this.ingredientSlot = this.addSlot(new BrewingStandMenu.IngredientsSlot(container, 3, 79, 17));
+        this.addSlot(new BrewingStandMenu.FuelSlot(container, 4, 17, 17));
+        this.addDataSlots(containerData);
 
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 9; j++) {
-                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+        for (int j = 0; j < 3; j++) {
+            for (int k = 0; k < 9; k++) {
+                this.addSlot(new Slot(inventory, k + j * 9 + 9, 8 + k * 18, 84 + j * 18));
             }
         }
 
-        for (int k = 0; k < 9; k++) {
-            this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142));
+        for (int l = 0; l < 9; l++) {
+            this.addSlot(new Slot(inventory, l, 8 + l * 18, 142));
         }
     }
 
@@ -115,12 +122,10 @@ public class BrewingStandMenu extends AbstractContainerMenu {
         return itemStack;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getFuel() {
         return this.brewingStandData.get(1);
     }
 
-    @Environment(EnvType.CLIENT)
     public int getBrewingTicks() {
         return this.brewingStandData.get(0);
     }
@@ -142,7 +147,7 @@ public class BrewingStandMenu extends AbstractContainerMenu {
          * Returns true if the given ItemStack is usable as a fuel in the brewing stand.
          */
         public static boolean mayPlaceItem(ItemStack itemStack) {
-            return itemStack.getItem() == Items.BLAZE_POWDER;
+            return itemStack.is(Items.BLAZE_POWDER);
         }
 
         /**
@@ -198,22 +203,20 @@ public class BrewingStandMenu extends AbstractContainerMenu {
         }
 
         @Override
-        public ItemStack onTake(Player player, ItemStack stack) {
+        public void onTake(Player player, ItemStack stack) {
             Potion potion = PotionUtils.getPotion(stack);
             if (player instanceof ServerPlayer) {
                 CriteriaTriggers.BREWED_POTION.trigger((ServerPlayer)player, potion);
             }
 
             super.onTake(player, stack);
-            return stack;
         }
 
         /**
          * Returns true if this itemstack can be filled with a potion
          */
         public static boolean mayPlaceItem(ItemStack stack) {
-            Item item = stack.getItem();
-            return item == Items.POTION || item == Items.SPLASH_POTION || item == Items.LINGERING_POTION || item == Items.GLASS_BOTTLE;
+            return stack.is(Items.POTION) || stack.is(Items.SPLASH_POTION) || stack.is(Items.LINGERING_POTION) || stack.is(Items.GLASS_BOTTLE);
         }
     }
 }

@@ -9,13 +9,13 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.network.protocol.game.DebugPackets;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.PathNavigationRegion;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.NodeEvaluator;
@@ -25,6 +25,7 @@ import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.Vec3;
 
 public abstract class PathNavigation {
+    private static final int MAX_TIME_RECOMPUTE = 20;
     protected final Mob mob;
     protected final Level level;
     @Nullable
@@ -69,7 +70,7 @@ public abstract class PathNavigation {
         return this.targetPos;
     }
 
-    protected abstract PathFinder createPathFinder(int maxVisitedNodes);
+    protected abstract PathFinder createPathFinder(int i);
 
     /**
      * Sets the speed
@@ -127,6 +128,11 @@ public abstract class PathNavigation {
         return this.createPath(ImmutableSet.of(pos), 8, false, accuracy);
     }
 
+    @Nullable
+    public Path createPath(BlockPos blockPos, int i, int j) {
+        return this.createPath(ImmutableSet.of(blockPos), 8, false, i, j);
+    }
+
     /**
      * Returns a path to the given entity or null
      */
@@ -140,11 +146,16 @@ public abstract class PathNavigation {
      */
     @Nullable
     protected Path createPath(Set<BlockPos> targets, int regionOffset, boolean offsetUpward, int accuracy) {
-        if (targets.isEmpty()) {
+        return this.createPath(targets, regionOffset, offsetUpward, accuracy, (float)this.mob.getAttributeValue(Attributes.FOLLOW_RANGE));
+    }
+
+    @Nullable
+    protected Path createPath(Set<BlockPos> set, int i, boolean bl, int j, float f) {
+        if (set.isEmpty()) {
             return null;
         }
 
-        if (this.mob.getY() < 0.0) {
+        if (this.mob.getY() < this.level.getMinBuildHeight()) {
             return null;
         }
 
@@ -152,20 +163,19 @@ public abstract class PathNavigation {
             return null;
         }
 
-        if (this.path != null && !this.path.isDone() && targets.contains(this.targetPos)) {
+        if (this.path != null && !this.path.isDone() && set.contains(this.targetPos)) {
             return this.path;
         }
 
         this.level.getProfiler().push("pathfind");
-        float f = (float)this.mob.getAttributeValue(Attributes.FOLLOW_RANGE);
-        BlockPos blockPos = offsetUpward ? this.mob.blockPosition().above() : this.mob.blockPosition();
-        int i = (int)(f + regionOffset);
-        PathNavigationRegion pathNavigationRegion = new PathNavigationRegion(this.level, blockPos.offset(-i, -i, -i), blockPos.offset(i, i, i));
-        Path path = this.pathFinder.findPath(pathNavigationRegion, this.mob, targets, f, accuracy, this.maxVisitedNodesMultiplier);
+        BlockPos blockPos = bl ? this.mob.blockPosition().above() : this.mob.blockPosition();
+        int k = (int)(f + i);
+        PathNavigationRegion pathNavigationRegion = new PathNavigationRegion(this.level, blockPos.offset(-k, -k, -k), blockPos.offset(k, k, k));
+        Path path = this.pathFinder.findPath(pathNavigationRegion, this.mob, set, f, j, this.maxVisitedNodesMultiplier);
         this.level.getProfiler().pop();
         if (path != null && path.getTarget() != null) {
             this.targetPos = path.getTarget();
-            this.reachRange = accuracy;
+            this.reachRange = j;
             this.resetStuckTimeout();
         }
 
@@ -375,7 +385,7 @@ public abstract class PathNavigation {
                 Node node = this.path.getNode(i);
                 Node node2 = i + 1 < this.path.getNodeCount() ? this.path.getNode(i + 1) : null;
                 BlockState blockState = this.level.getBlockState(new BlockPos(node.x, node.y, node.z));
-                if (blockState.is(Blocks.CAULDRON)) {
+                if (blockState.is(BlockTags.CAULDRONS)) {
                     this.path.replaceNode(i, node.cloneAndMove(node.x, node.y + 1, node.z));
                     if (node2 != null && node.y >= node2.y) {
                         this.path.replaceNode(i + 1, node.cloneAndMove(node2.x, node.y + 1, node2.z));
@@ -415,6 +425,10 @@ public abstract class PathNavigation {
                 this.recomputePath();
             }
         }
+    }
+
+    public float getMaxDistanceToWaypoint() {
+        return this.maxDistanceToWaypoint;
     }
 
     public boolean isStuck() {

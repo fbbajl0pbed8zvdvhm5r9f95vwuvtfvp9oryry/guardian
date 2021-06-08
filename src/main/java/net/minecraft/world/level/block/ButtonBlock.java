@@ -22,12 +22,17 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock {
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+    private static final int PRESSED_DEPTH = 1;
+    private static final int UNPRESSED_DEPTH = 2;
+    protected static final int HALF_AABB_HEIGHT = 2;
+    protected static final int HALF_AABB_WIDTH = 3;
     protected static final VoxelShape CEILING_AABB_X = Block.box(6.0, 14.0, 5.0, 10.0, 16.0, 11.0);
     protected static final VoxelShape CEILING_AABB_Z = Block.box(5.0, 14.0, 6.0, 11.0, 16.0, 10.0);
     protected static final VoxelShape FLOOR_AABB_X = Block.box(6.0, 0.0, 5.0, 10.0, 2.0, 11.0);
@@ -46,10 +51,10 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
     protected static final VoxelShape PRESSED_EAST_AABB = Block.box(0.0, 6.0, 5.0, 1.0, 10.0, 11.0);
     private final boolean sensitive;
 
-    protected ButtonBlock(boolean sensitive, BlockBehaviour.Properties properties) {
+    protected ButtonBlock(boolean bl, BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(POWERED, false).setValue(FACE, AttachFace.WALL));
-        this.sensitive = sensitive;
+        this.sensitive = bl;
     }
 
     private int getPressDuration() {
@@ -97,6 +102,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
 
         this.press(state, level, pos);
         this.playSound(player, level, pos, true);
+        level.gameEvent(player, GameEvent.BLOCK_PRESS, pos);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
@@ -157,6 +163,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
                 level.setBlock(pos, state.setValue(POWERED, false), 3);
                 this.updateNeighbours(state, level, pos);
                 this.playSound(null, level, pos, false);
+                level.gameEvent(GameEvent.BLOCK_UNPRESS, pos);
             }
         }
     }
@@ -176,6 +183,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
             level.setBlock(pos, state.setValue(POWERED, bl), 3);
             this.updateNeighbours(state, level, pos);
             this.playSound(null, level, pos, bl);
+            level.gameEvent(list.stream().findFirst().orElse(null), bl ? GameEvent.BLOCK_PRESS : GameEvent.BLOCK_UNPRESS, pos);
         }
 
         if (bl) {

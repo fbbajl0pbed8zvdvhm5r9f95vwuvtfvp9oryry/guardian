@@ -14,6 +14,9 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 
 public class BowItem extends ProjectileWeaponItem implements Vanishable {
+    public static final int MAX_DRAW_DURATION = 20;
+    public static final int DEFAULT_RANGE = 15;
+
     public BowItem(Item.Properties properties) {
         super(properties);
     }
@@ -23,9 +26,8 @@ public class BowItem extends ProjectileWeaponItem implements Vanishable {
      */
     @Override
     public void releaseUsing(ItemStack stack, Level level, LivingEntity entityLiving, int timeLeft) {
-        if (entityLiving instanceof Player) {
-            Player player = (Player)entityLiving;
-            boolean bl = player.abilities.instabuild || EnchantmentHelper.getItemEnchantmentLevel(Enchantments.INFINITY_ARROWS, stack) > 0;
+        if (entityLiving instanceof Player player) {
+            boolean bl = player.getAbilities().instabuild || EnchantmentHelper.getItemEnchantmentLevel(Enchantments.INFINITY_ARROWS, stack) > 0;
             ItemStack itemStack = player.getProjectile(stack);
             if (!itemStack.isEmpty() || bl) {
                 if (itemStack.isEmpty()) {
@@ -35,11 +37,11 @@ public class BowItem extends ProjectileWeaponItem implements Vanishable {
                 int i = this.getUseDuration(stack) - timeLeft;
                 float f = getPowerForTime(i);
                 if (!(f < 0.1)) {
-                    boolean bl2 = bl && itemStack.getItem() == Items.ARROW;
+                    boolean bl2 = bl && itemStack.is(Items.ARROW);
                     if (!level.isClientSide) {
                         ArrowItem arrowItem = (ArrowItem)(itemStack.getItem() instanceof ArrowItem ? itemStack.getItem() : Items.ARROW);
                         AbstractArrow abstractArrow = arrowItem.createArrow(level, itemStack, player);
-                        abstractArrow.shootFromRotation(player, player.xRot, player.yRot, 0.0F, f * 3.0F, 1.0F);
+                        abstractArrow.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, f * 3.0F, 1.0F);
                         if (f == 1.0F) {
                             abstractArrow.setCritArrow(true);
                         }
@@ -58,8 +60,8 @@ public class BowItem extends ProjectileWeaponItem implements Vanishable {
                             abstractArrow.setSecondsOnFire(100);
                         }
 
-                        stack.hurtAndBreak(1, player, contextPlayer -> contextPlayer.broadcastBreakEvent(player.getUsedItemHand()));
-                        if (bl2 || player.abilities.instabuild && (itemStack.getItem() == Items.SPECTRAL_ARROW || itemStack.getItem() == Items.TIPPED_ARROW)) {
+                        stack.hurtAndBreak(1, player, player2 -> player2.broadcastBreakEvent(player.getUsedItemHand()));
+                        if (bl2 || player.getAbilities().instabuild && (itemStack.is(Items.SPECTRAL_ARROW) || itemStack.is(Items.TIPPED_ARROW))) {
                             abstractArrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
                         }
 
@@ -74,12 +76,12 @@ public class BowItem extends ProjectileWeaponItem implements Vanishable {
                         SoundEvents.ARROW_SHOOT,
                         SoundSource.PLAYERS,
                         1.0F,
-                        1.0F / (random.nextFloat() * 0.4F + 1.2F) + f * 0.5F
+                        1.0F / (level.getRandom().nextFloat() * 0.4F + 1.2F) + f * 0.5F
                     );
-                    if (!bl2 && !player.abilities.instabuild) {
+                    if (!bl2 && !player.getAbilities().instabuild) {
                         itemStack.shrink(1);
                         if (itemStack.isEmpty()) {
-                            player.inventory.removeItem(itemStack);
+                            player.getInventory().removeItem(itemStack);
                         }
                     }
 
@@ -125,7 +127,7 @@ public class BowItem extends ProjectileWeaponItem implements Vanishable {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
         boolean bl = !player.getProjectile(itemStack).isEmpty();
-        if (!player.abilities.instabuild && !bl) {
+        if (!player.getAbilities().instabuild && !bl) {
             return InteractionResultHolder.fail(itemStack);
         }
 

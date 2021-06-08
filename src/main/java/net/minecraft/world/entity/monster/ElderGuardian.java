@@ -61,7 +61,8 @@ public class ElderGuardian extends Guardian {
         int i = 1200;
         if ((this.tickCount + this.getId()) % 1200 == 0) {
             MobEffect mobEffect = MobEffects.DIG_SLOWDOWN;
-            List<ServerPlayer> list = ((ServerLevel)this.level).getPlayers(player -> this.distanceToSqr(player) < 2500.0 && player.gameMode.isSurvival());
+            List<ServerPlayer> list = ((ServerLevel)this.level)
+                .getPlayers(serverPlayerx -> this.distanceToSqr(serverPlayerx) < 2500.0 && serverPlayerx.gameMode.isSurvival());
             int j = 2;
             int k = 6000;
             int l = 1200;
@@ -72,7 +73,7 @@ public class ElderGuardian extends Guardian {
                     || serverPlayer.getEffect(mobEffect).getDuration() < 1200) {
                     serverPlayer.connection
                         .send(new ClientboundGameEventPacket(ClientboundGameEventPacket.GUARDIAN_ELDER_EFFECT, this.isSilent() ? 0.0F : 1.0F));
-                    serverPlayer.addEffect(new MobEffectInstance(mobEffect, 6000, 2));
+                    serverPlayer.addEffect(new MobEffectInstance(mobEffect, 6000, 2), this);
                 }
             }
         }

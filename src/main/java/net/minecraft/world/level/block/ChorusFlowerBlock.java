@@ -18,12 +18,13 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 public class ChorusFlowerBlock extends Block {
+    public static final int DEAD_AGE = 5;
     public static final IntegerProperty AGE = BlockStateProperties.AGE_5;
     private final ChorusPlantBlock plant;
 
-    protected ChorusFlowerBlock(ChorusPlantBlock plant, BlockBehaviour.Properties properties) {
+    protected ChorusFlowerBlock(ChorusPlantBlock chorusPlantBlock, BlockBehaviour.Properties properties) {
         super(properties);
-        this.plant = plant;
+        this.plant = chorusPlantBlock;
         this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0));
     }
 
@@ -48,22 +49,21 @@ public class ChorusFlowerBlock extends Block {
     @Override
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
         BlockPos blockPos = pos.above();
-        if (level.isEmptyBlock(blockPos) && blockPos.getY() < 256) {
+        if (level.isEmptyBlock(blockPos) && blockPos.getY() < level.getMaxBuildHeight()) {
             int i = state.getValue(AGE);
             if (i < 5) {
                 boolean bl = false;
                 boolean bl2 = false;
                 BlockState blockState = level.getBlockState(pos.below());
-                Block block = blockState.getBlock();
-                if (block == Blocks.END_STONE) {
+                if (blockState.is(Blocks.END_STONE)) {
                     bl = true;
-                } else if (block == this.plant) {
+                } else if (blockState.is(this.plant)) {
                     int j = 1;
 
                     for (int k = 0; k < 4; k++) {
-                        Block block2 = level.getBlockState(pos.below(j + 1)).getBlock();
-                        if (block2 != this.plant) {
-                            if (block2 == Blocks.END_STONE) {
+                        BlockState blockState2 = level.getBlockState(pos.below(j + 1));
+                        if (!blockState2.is(this.plant)) {
+                            if (blockState2.is(Blocks.END_STONE)) {
                                 bl2 = true;
                             }
                             break;
@@ -150,7 +150,7 @@ public class ChorusFlowerBlock extends Block {
     @Override
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockState blockState = level.getBlockState(pos.below());
-        if (blockState.getBlock() != this.plant && !blockState.is(Blocks.END_STONE)) {
+        if (!blockState.is(this.plant) && !blockState.is(Blocks.END_STONE)) {
             if (!blockState.isAir()) {
                 return false;
             }
@@ -239,8 +239,8 @@ public class ChorusFlowerBlock extends Block {
 
     @Override
     public void onProjectileHit(Level level, BlockState state, BlockHitResult hit, Projectile projectile) {
-        if (projectile.getType().is(EntityTypeTags.IMPACT_PROJECTILES)) {
-            BlockPos blockPos = hit.getBlockPos();
+        BlockPos blockPos = hit.getBlockPos();
+        if (!level.isClientSide && projectile.mayInteract(level, blockPos) && projectile.getType().is(EntityTypeTags.IMPACT_PROJECTILES)) {
             level.destroyBlock(blockPos, true, projectile);
         }
     }

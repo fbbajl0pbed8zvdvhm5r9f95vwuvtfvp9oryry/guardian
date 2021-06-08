@@ -3,7 +3,7 @@ package net.minecraft.client.gui.screens.inventory;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.game.ServerboundSetCommandBlockPacket;
@@ -13,9 +13,9 @@ import net.minecraft.world.level.block.entity.CommandBlockEntity;
 @Environment(EnvType.CLIENT)
 public class CommandBlockEditScreen extends AbstractCommandBlockEditScreen {
     private final CommandBlockEntity autoCommandBlock;
-    private Button modeButton;
-    private Button conditionalButton;
-    private Button autoexecButton;
+    private CycleButton<CommandBlockEntity.Mode> modeButton;
+    private CycleButton<Boolean> conditionalButton;
+    private CycleButton<Boolean> autoexecButton;
     private CommandBlockEntity.Mode mode = CommandBlockEntity.Mode.REDSTONE;
     private boolean conditional;
     private boolean autoexec;
@@ -37,61 +37,67 @@ public class CommandBlockEditScreen extends AbstractCommandBlockEditScreen {
     @Override
     protected void init() {
         super.init();
-        this.modeButton = this.addButton(
-            new Button(this.width / 2 - 50 - 100 - 4, 165, 100, 20, new TranslatableComponent("advMode.mode.sequence"), button -> {
-                this.nextMode();
-                this.updateMode();
-            })
+        this.modeButton = this.addRenderableWidget(
+            CycleButton.<CommandBlockEntity.Mode>builder(mode -> {
+                    switch (mode) {
+                        case SEQUENCE:
+                            return new TranslatableComponent("advMode.mode.sequence");
+                        case AUTO:
+                            return new TranslatableComponent("advMode.mode.auto");
+                        case REDSTONE:
+                        default:
+                            return new TranslatableComponent("advMode.mode.redstone");
+                    }
+                })
+                .withValues(CommandBlockEntity.Mode.values())
+                .displayOnlyValue()
+                .withInitialValue(this.mode)
+                .create(this.width / 2 - 50 - 100 - 4, 165, 100, 20, new TranslatableComponent("advMode.mode"), (cycleButton, mode) -> this.mode = mode)
         );
-        this.conditionalButton = this.addButton(
-            new Button(this.width / 2 - 50, 165, 100, 20, new TranslatableComponent("advMode.mode.unconditional"), button -> {
-                this.conditional = !this.conditional;
-                this.updateConditional();
-            })
+        this.conditionalButton = this.addRenderableWidget(
+            CycleButton.booleanBuilder(new TranslatableComponent("advMode.mode.conditional"), new TranslatableComponent("advMode.mode.unconditional"))
+                .displayOnlyValue()
+                .withInitialValue(this.conditional)
+                .create(this.width / 2 - 50, 165, 100, 20, new TranslatableComponent("advMode.type"), (cycleButton, boolean_) -> this.conditional = boolean_)
         );
-        this.autoexecButton = this.addButton(
-            new Button(this.width / 2 + 50 + 4, 165, 100, 20, new TranslatableComponent("advMode.mode.redstoneTriggered"), button -> {
-                this.autoexec = !this.autoexec;
-                this.updateAutoexec();
-            })
+        this.autoexecButton = this.addRenderableWidget(
+            CycleButton.booleanBuilder(new TranslatableComponent("advMode.mode.autoexec.bat"), new TranslatableComponent("advMode.mode.redstoneTriggered"))
+                .displayOnlyValue()
+                .withInitialValue(this.autoexec)
+                .create(
+                    this.width / 2 + 50 + 4, 165, 100, 20, new TranslatableComponent("advMode.triggering"), (cycleButton, boolean_) -> this.autoexec = boolean_
+                )
         );
-        this.doneButton.active = false;
-        this.outputButton.active = false;
-        this.modeButton.active = false;
-        this.conditionalButton.active = false;
-        this.autoexecButton.active = false;
+        this.enableControls(false);
+    }
+
+    private void enableControls(boolean isEnabled) {
+        this.doneButton.active = isEnabled;
+        this.outputButton.active = isEnabled;
+        this.modeButton.active = isEnabled;
+        this.conditionalButton.active = isEnabled;
+        this.autoexecButton.active = isEnabled;
     }
 
     public void updateGui() {
         BaseCommandBlock baseCommandBlock = this.autoCommandBlock.getCommandBlock();
         this.commandEdit.setValue(baseCommandBlock.getCommand());
-        this.trackOutput = baseCommandBlock.isTrackOutput();
+        boolean bl = baseCommandBlock.isTrackOutput();
         this.mode = this.autoCommandBlock.getMode();
         this.conditional = this.autoCommandBlock.isConditional();
         this.autoexec = this.autoCommandBlock.isAutomatic();
-        this.updateCommandOutput();
-        this.updateMode();
-        this.updateConditional();
-        this.updateAutoexec();
-        this.doneButton.active = true;
-        this.outputButton.active = true;
-        this.modeButton.active = true;
-        this.conditionalButton.active = true;
-        this.autoexecButton.active = true;
+        this.outputButton.setValue(bl);
+        this.modeButton.setValue(this.mode);
+        this.conditionalButton.setValue(this.conditional);
+        this.autoexecButton.setValue(this.autoexec);
+        this.updatePreviousOutput(bl);
+        this.enableControls(true);
     }
 
     @Override
     public void resize(Minecraft minecraft, int width, int height) {
         super.resize(minecraft, width, height);
-        this.updateCommandOutput();
-        this.updateMode();
-        this.updateConditional();
-        this.updateAutoexec();
-        this.doneButton.active = true;
-        this.outputButton.active = true;
-        this.modeButton.active = true;
-        this.conditionalButton.active = true;
-        this.autoexecButton.active = true;
+        this.enableControls(true);
     }
 
     @Override
@@ -108,48 +114,6 @@ public class CommandBlockEditScreen extends AbstractCommandBlockEditScreen {
                     this.autoexec
                 )
             );
-    }
-
-    private void updateMode() {
-        switch (this.mode) {
-            case SEQUENCE:
-                this.modeButton.setMessage(new TranslatableComponent("advMode.mode.sequence"));
-                break;
-            case AUTO:
-                this.modeButton.setMessage(new TranslatableComponent("advMode.mode.auto"));
-                break;
-            case REDSTONE:
-                this.modeButton.setMessage(new TranslatableComponent("advMode.mode.redstone"));
-        }
-    }
-
-    private void nextMode() {
-        switch (this.mode) {
-            case SEQUENCE:
-                this.mode = CommandBlockEntity.Mode.AUTO;
-                break;
-            case AUTO:
-                this.mode = CommandBlockEntity.Mode.REDSTONE;
-                break;
-            case REDSTONE:
-                this.mode = CommandBlockEntity.Mode.SEQUENCE;
-        }
-    }
-
-    private void updateConditional() {
-        if (this.conditional) {
-            this.conditionalButton.setMessage(new TranslatableComponent("advMode.mode.conditional"));
-        } else {
-            this.conditionalButton.setMessage(new TranslatableComponent("advMode.mode.unconditional"));
-        }
-    }
-
-    private void updateAutoexec() {
-        if (this.autoexec) {
-            this.autoexecButton.setMessage(new TranslatableComponent("advMode.mode.autoexec.bat"));
-        } else {
-            this.autoexecButton.setMessage(new TranslatableComponent("advMode.mode.redstoneTriggered"));
-        }
     }
 }
 

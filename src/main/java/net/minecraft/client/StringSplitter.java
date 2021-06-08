@@ -20,7 +20,7 @@ import org.apache.commons.lang3.mutable.MutableObject;
 
 @Environment(EnvType.CLIENT)
 public class StringSplitter {
-    private final StringSplitter.WidthProvider widthProvider;
+    final StringSplitter.WidthProvider widthProvider;
 
     public StringSplitter(StringSplitter.WidthProvider widthProvider) {
         this.widthProvider = widthProvider;
@@ -82,6 +82,12 @@ public class StringSplitter {
         return string.substring(mutableInt.intValue());
     }
 
+    public int formattedIndexByWidth(String string, int i, Style style) {
+        StringSplitter.WidthLimitedCharSink widthLimitedCharSink = new StringSplitter.WidthLimitedCharSink(i);
+        StringDecomposer.iterateFormatted(string, style, widthLimitedCharSink);
+        return widthLimitedCharSink.getPosition();
+    }
+
     @Nullable
     public Style componentStyleAtWidth(FormattedText formattedText, int i) {
         StringSplitter.WidthLimitedCharSink widthLimitedCharSink = new StringSplitter.WidthLimitedCharSink(i);
@@ -104,6 +110,10 @@ public class StringSplitter {
             }
         });
         return mutableObject.getValue();
+    }
+
+    public String formattedHeadByWidth(String string, int i, Style style) {
+        return string.substring(0, this.formattedIndexByWidth(string, i, style));
     }
 
     public FormattedText headByWidth(FormattedText formattedText, int i, Style style) {
@@ -130,6 +140,12 @@ public class StringSplitter {
                 }
             }
         }, style).orElse(formattedText);
+    }
+
+    public int findLineBreak(String string, int i, Style style) {
+        StringSplitter.LineBreakFinder lineBreakFinder = new StringSplitter.LineBreakFinder(i);
+        StringDecomposer.iterateFormatted(string, style, lineBreakFinder);
+        return lineBreakFinder.getSplitPosition();
     }
 
     public static int getWordPosition(String string, int i, int j, boolean bl) {
@@ -207,6 +223,17 @@ public class StringSplitter {
         return list;
     }
 
+    public List<FormattedText> splitLines(FormattedText formattedText, int i, Style style, FormattedText formattedText2) {
+        List<FormattedText> list = Lists.newArrayList();
+        this.splitLines(
+            formattedText,
+            i,
+            style,
+            (formattedText2x, boolean_) -> list.add(boolean_ ? FormattedText.composite(formattedText2, formattedText2x) : formattedText2x)
+        );
+        return list;
+    }
+
     public void splitLines(FormattedText formattedText, int i, Style style, BiConsumer<FormattedText, Boolean> biConsumer) {
         List<StringSplitter.LineComponent> list = Lists.newArrayList();
         formattedText.visit((stylex, string) -> {
@@ -255,7 +282,7 @@ public class StringSplitter {
 
     @Environment(EnvType.CLIENT)
     static class FlatComponents {
-        private final List<StringSplitter.LineComponent> parts;
+        final List<StringSplitter.LineComponent> parts;
         private String flatParts;
 
         public FlatComponents(List<StringSplitter.LineComponent> list) {
@@ -385,8 +412,8 @@ public class StringSplitter {
 
     @Environment(EnvType.CLIENT)
     static class LineComponent implements FormattedText {
-        private final String contents;
-        private final Style style;
+        final String contents;
+        final Style style;
 
         public LineComponent(String string, Style style) {
             this.contents = string;

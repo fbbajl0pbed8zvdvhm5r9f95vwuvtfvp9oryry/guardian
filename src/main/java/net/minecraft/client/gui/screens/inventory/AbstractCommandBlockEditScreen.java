@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CommandSuggestions;
+import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
@@ -25,9 +26,8 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
     protected EditBox previousEdit;
     protected Button doneButton;
     protected Button cancelButton;
-    protected Button outputButton;
-    protected boolean trackOutput;
-    private CommandSuggestions commandSuggestions;
+    protected CycleButton<Boolean> outputButton;
+    CommandSuggestions commandSuggestions;
 
     public AbstractCommandBlockEditScreen() {
         super(NarratorChatListener.NO_TITLE);
@@ -45,17 +45,23 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.doneButton = this.addButton(
+        this.doneButton = this.addRenderableWidget(
             new Button(this.width / 2 - 4 - 150, this.height / 4 + 120 + 12, 150, 20, CommonComponents.GUI_DONE, button -> this.onDone())
         );
-        this.cancelButton = this.addButton(
+        this.cancelButton = this.addRenderableWidget(
             new Button(this.width / 2 + 4, this.height / 4 + 120 + 12, 150, 20, CommonComponents.GUI_CANCEL, button -> this.onClose())
         );
-        this.outputButton = this.addButton(new Button(this.width / 2 + 150 - 20, this.getPreviousY(), 20, 20, new TextComponent("O"), button -> {
-            BaseCommandBlock baseCommandBlock = this.getCommandBlock();
-            baseCommandBlock.setTrackOutput(!baseCommandBlock.isTrackOutput());
-            this.updateCommandOutput();
-        }));
+        boolean bl = this.getCommandBlock().isTrackOutput();
+        this.outputButton = this.addRenderableWidget(
+            CycleButton.booleanBuilder(new TextComponent("O"), new TextComponent("X"))
+                .withInitialValue(bl)
+                .displayOnlyValue()
+                .create(this.width / 2 + 150 - 20, this.getPreviousY(), 20, 20, new TranslatableComponent("advMode.trackOutput"), (cycleButton, boolean_) -> {
+                    BaseCommandBlock baseCommandBlock = this.getCommandBlock();
+                    baseCommandBlock.setTrackOutput(boolean_);
+                    this.updatePreviousOutput(boolean_);
+                })
+        );
         this.commandEdit = new EditBox(this.font, this.width / 2 - 150, 50, 300, 20, new TranslatableComponent("advMode.command")) {
             @Override
             protected MutableComponent createNarrationMessage() {
@@ -64,17 +70,18 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
         };
         this.commandEdit.setMaxLength(32500);
         this.commandEdit.setResponder(this::onEdited);
-        this.children.add(this.commandEdit);
+        this.addWidget(this.commandEdit);
         this.previousEdit = new EditBox(this.font, this.width / 2 - 150, this.getPreviousY(), 276, 20, new TranslatableComponent("advMode.previousOutput"));
         this.previousEdit.setMaxLength(32500);
         this.previousEdit.setEditable(false);
         this.previousEdit.setValue("-");
-        this.children.add(this.previousEdit);
+        this.addWidget(this.previousEdit);
         this.setInitialFocus(this.commandEdit);
         this.commandEdit.setFocus(true);
         this.commandSuggestions = new CommandSuggestions(this.minecraft, this, this.commandEdit, this.font, true, true, 0, 7, false, Integer.MIN_VALUE);
         this.commandSuggestions.setAllowSuggestions(true);
         this.commandSuggestions.updateCommandInfo();
+        this.updatePreviousOutput(bl);
     }
 
     @Override
@@ -85,14 +92,8 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
         this.commandSuggestions.updateCommandInfo();
     }
 
-    protected void updateCommandOutput() {
-        if (this.getCommandBlock().isTrackOutput()) {
-            this.outputButton.setMessage(new TextComponent("O"));
-            this.previousEdit.setValue(this.getCommandBlock().getLastOutput().getString());
-        } else {
-            this.outputButton.setMessage(new TextComponent("X"));
-            this.previousEdit.setValue("-");
-        }
+    protected void updatePreviousOutput(boolean trackOutput) {
+        this.previousEdit.setValue(trackOutput ? this.getCommandBlock().getLastOutput().getString() : "-");
     }
 
     protected void onDone() {
@@ -111,12 +112,6 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
     }
 
     protected abstract void populateAndSendPacket(BaseCommandBlock commandBlock);
-
-    @Override
-    public void onClose() {
-        this.getCommandBlock().setTrackOutput(this.trackOutput);
-        this.minecraft.setScreen(null);
-    }
 
     private void onEdited(String command) {
         this.commandSuggestions.updateCommandInfo();

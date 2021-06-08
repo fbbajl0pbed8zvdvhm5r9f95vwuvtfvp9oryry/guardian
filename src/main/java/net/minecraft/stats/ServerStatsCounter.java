@@ -38,14 +38,13 @@ public class ServerStatsCounter extends StatsCounter {
     private final MinecraftServer server;
     private final File file;
     private final Set<Stat<?>> dirty = Sets.newHashSet();
-    private int lastStatRequest = -300;
 
-    public ServerStatsCounter(MinecraftServer server, File file) {
-        this.server = server;
+    public ServerStatsCounter(MinecraftServer minecraftServer, File file) {
+        this.server = minecraftServer;
         this.file = file;
         if (file.isFile()) {
             try {
-                this.parseLocal(server.getFixerUpper(), FileUtils.readFileToString(file));
+                this.parseLocal(minecraftServer.getFixerUpper(), FileUtils.readFileToString(file));
             } catch (IOException iOException) {
                 LOGGER.error("Couldn't read statistics file {}", file, iOException);
             } catch (JsonParseException jsonParseException) {
@@ -66,8 +65,8 @@ public class ServerStatsCounter extends StatsCounter {
      * Triggers the logging of an achievement and attempts to announce to server
      */
     @Override
-    public void setValue(Player player, Stat<?> stat, int value) {
-        super.setValue(player, stat, value);
+    public void setValue(Player player, Stat<?> stat, int i) {
+        super.setValue(player, stat, i);
         this.dirty.add(stat);
     }
 
@@ -77,8 +76,8 @@ public class ServerStatsCounter extends StatsCounter {
         return set;
     }
 
-    public void parseLocal(DataFixer dataFixer, String fileData) {
-        try (JsonReader jsonReader = new JsonReader(new StringReader(fileData))) {
+    public void parseLocal(DataFixer dataFixer, String string) {
+        try (JsonReader jsonReader = new JsonReader(new StringReader(string))) {
             jsonReader.setLenient(false);
             JsonElement jsonElement = Streams.parse(jsonReader);
             if (!jsonElement.isJsonNull()) {
@@ -91,31 +90,31 @@ public class ServerStatsCounter extends StatsCounter {
                 if (compoundTag.contains("stats", 10)) {
                     CompoundTag compoundTag2 = compoundTag.getCompound("stats");
 
-                    for (String string : compoundTag2.getAllKeys()) {
-                        if (compoundTag2.contains(string, 10)) {
+                    for (String string2 : compoundTag2.getAllKeys()) {
+                        if (compoundTag2.contains(string2, 10)) {
                             Util.ifElse(
-                                Registry.STAT_TYPE.getOptional(new ResourceLocation(string)),
+                                Registry.STAT_TYPE.getOptional(new ResourceLocation(string2)),
                                 statType -> {
-                                    CompoundTag compoundTag2x = compoundTag2.getCompound(string);
+                                    CompoundTag compoundTag2x = compoundTag2.getCompound(string2);
 
-                                    for (String string2 : compoundTag2x.getAllKeys()) {
-                                        if (compoundTag2x.contains(string2, 99)) {
+                                    for (String string2x : compoundTag2x.getAllKeys()) {
+                                        if (compoundTag2x.contains(string2x, 99)) {
                                             Util.ifElse(
-                                                this.getStat(statType, string2),
-                                                stat -> this.stats.put(stat, compoundTag2x.getInt(string2)),
-                                                () -> LOGGER.warn("Invalid statistic in {}: Don't know what {} is", this.file, string2)
+                                                this.getStat(statType, string2x),
+                                                stat -> this.stats.put(stat, compoundTag2x.getInt(string2x)),
+                                                () -> LOGGER.warn("Invalid statistic in {}: Don't know what {} is", this.file, string2x)
                                             );
                                         } else {
                                             LOGGER.warn(
                                                 "Invalid statistic value in {}: Don't know what {} is for key {}",
                                                 this.file,
-                                                compoundTag2x.get(string2),
-                                                string2
+                                                compoundTag2x.get(string2x),
+                                                string2x
                                             );
                                         }
                                     }
                                 },
-                                () -> LOGGER.warn("Invalid statistic type in {}: Don't know what {} is", this.file, string)
+                                () -> LOGGER.warn("Invalid statistic type in {}: Don't know what {} is", this.file, string2)
                             );
                         }
                     }
@@ -128,14 +127,14 @@ public class ServerStatsCounter extends StatsCounter {
         }
     }
 
-    private <T> Optional<Stat<T>> getStat(StatType<T> type, String id) {
-        return Optional.ofNullable(ResourceLocation.tryParse(id)).flatMap(type.getRegistry()::getOptional).map(type::get);
+    private <T> Optional<Stat<T>> getStat(StatType<T> statType, String string) {
+        return Optional.ofNullable(ResourceLocation.tryParse(string)).flatMap(statType.getRegistry()::getOptional).map(statType::get);
     }
 
-    private static CompoundTag fromJson(JsonObject tagObject) {
+    private static CompoundTag fromJson(JsonObject jsonObject) {
         CompoundTag compoundTag = new CompoundTag();
 
-        for (Entry<String, JsonElement> entry : tagObject.entrySet()) {
+        for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
             JsonElement jsonElement = entry.getValue();
             if (jsonElement.isJsonObject()) {
                 compoundTag.put(entry.getKey(), fromJson(jsonElement.getAsJsonObject()));
@@ -155,7 +154,7 @@ public class ServerStatsCounter extends StatsCounter {
 
         for (it.unimi.dsi.fastutil.objects.Object2IntMap.Entry<Stat<?>> entry : this.stats.object2IntEntrySet()) {
             Stat<?> stat = entry.getKey();
-            map.computeIfAbsent(stat.getType(), type -> new JsonObject()).addProperty(getKey(stat).toString(), entry.getIntValue());
+            map.computeIfAbsent(stat.getType(), statType -> new JsonObject()).addProperty(getKey(stat).toString(), entry.getIntValue());
         }
 
         JsonObject jsonObject = new JsonObject();
@@ -179,14 +178,10 @@ public class ServerStatsCounter extends StatsCounter {
     }
 
     public void sendStats(ServerPlayer player) {
-        int i = this.server.getTickCount();
         Object2IntMap<Stat<?>> object2IntMap = new Object2IntOpenHashMap<>();
-        if (i - this.lastStatRequest > 300) {
-            this.lastStatRequest = i;
 
-            for (Stat<?> stat : this.getDirty()) {
-                object2IntMap.put(stat, this.getValue(stat));
-            }
+        for (Stat<?> stat : this.getDirty()) {
+            object2IntMap.put(stat, this.getValue(stat));
         }
 
         player.connection.send(new ClientboundAwardStatsPacket(object2IntMap));

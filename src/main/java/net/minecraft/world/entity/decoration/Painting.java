@@ -4,8 +4,6 @@ import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -17,6 +15,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
@@ -28,14 +27,14 @@ public class Painting extends HangingEntity {
         super(entityType, level);
     }
 
-    public Painting(Level level, BlockPos pos, Direction facingDirection) {
-        super(EntityType.PAINTING, level, pos);
+    public Painting(Level level, BlockPos blockPos, Direction direction) {
+        super(EntityType.PAINTING, level, blockPos);
         List<Motive> list = Lists.newArrayList();
         int i = 0;
 
         for (Motive motive : Registry.MOTIVE) {
             this.motive = motive;
-            this.setDirection(facingDirection);
+            this.setDirection(direction);
             if (this.survives()) {
                 list.add(motive);
                 int j = motive.getWidth() * motive.getHeight();
@@ -58,14 +57,13 @@ public class Painting extends HangingEntity {
             this.motive = list.get(this.random.nextInt(list.size()));
         }
 
-        this.setDirection(facingDirection);
+        this.setDirection(direction);
     }
 
-    @Environment(EnvType.CLIENT)
-    public Painting(Level level, BlockPos pos, Direction facingDirection, Motive motive) {
-        this(level, pos, facingDirection);
+    public Painting(Level level, BlockPos blockPos, Direction direction, Motive motive) {
+        this(level, blockPos, direction);
         this.motive = motive;
-        this.setDirection(facingDirection);
+        this.setDirection(direction);
     }
 
     @Override
@@ -103,14 +101,9 @@ public class Painting extends HangingEntity {
     public void dropItem(@Nullable Entity brokenEntity) {
         if (this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
             this.playSound(SoundEvents.PAINTING_BREAK, 1.0F, 1.0F);
-            if (brokenEntity instanceof Player) {
-                Player player = (Player)brokenEntity;
-                if (player.abilities.instabuild) {
-                    return;
-                }
+            if (!(brokenEntity instanceof Player player && player.getAbilities().instabuild)) {
+                this.spawnAtLocation(Items.PAINTING);
             }
-
-            this.spawnAtLocation(Items.PAINTING);
         }
     }
 
@@ -120,11 +113,20 @@ public class Painting extends HangingEntity {
     }
 
     /**
-     * Sets the location and rotation of the entity in the world.
+     * Sets the location and Yaw/Pitch of an entity in the world
      */
     @Override
     public void moveTo(double x, double y, double z, float yaw, float pitch) {
         this.setPos(x, y, z);
+    }
+
+    /**
+     * Sets a target for the client to interpolate towards over the next few ticks
+     */
+    @Override
+    public void lerpTo(double x, double y, double z, float yaw, float pitch, int posRotationIncrements, boolean teleport) {
+        BlockPos blockPos = this.pos.offset(x - this.getX(), y - this.getY(), z - this.getZ());
+        this.setPos(blockPos.getX(), blockPos.getY(), blockPos.getZ());
     }
 
     @Override
@@ -132,14 +134,9 @@ public class Painting extends HangingEntity {
         return new ClientboundAddPaintingPacket(this);
     }
 
-    /**
-     * Sets a target for the client to interpolate towards over the next few ticks
-     */
-    @Environment(EnvType.CLIENT)
     @Override
-    public void lerpTo(double x, double y, double z, float yaw, float pitch, int posRotationIncrements, boolean teleport) {
-        BlockPos blockPos = this.pos.offset(x - this.getX(), y - this.getY(), z - this.getZ());
-        this.setPos(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+    public ItemStack getPickResult() {
+        return new ItemStack(Items.PAINTING);
     }
 }
 

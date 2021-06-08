@@ -10,7 +10,7 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.Level;
 
 public class ChangeDimensionTrigger extends SimpleCriterionTrigger<ChangeDimensionTrigger.TriggerInstance> {
-    private static final ResourceLocation ID = new ResourceLocation("changed_dimension");
+    static final ResourceLocation ID = new ResourceLocation("changed_dimension");
 
     @Override
     public ResourceLocation getId() {
@@ -45,8 +45,20 @@ public class ChangeDimensionTrigger extends SimpleCriterionTrigger<ChangeDimensi
             this.to = resourceKey2;
         }
 
+        public static ChangeDimensionTrigger.TriggerInstance changedDimension() {
+            return new ChangeDimensionTrigger.TriggerInstance(EntityPredicate.Composite.ANY, null, null);
+        }
+
+        public static ChangeDimensionTrigger.TriggerInstance changedDimension(ResourceKey<Level> resourceKey, ResourceKey<Level> resourceKey2) {
+            return new ChangeDimensionTrigger.TriggerInstance(EntityPredicate.Composite.ANY, resourceKey, resourceKey2);
+        }
+
         public static ChangeDimensionTrigger.TriggerInstance changedDimensionTo(ResourceKey<Level> toLevel) {
             return new ChangeDimensionTrigger.TriggerInstance(EntityPredicate.Composite.ANY, null, toLevel);
+        }
+
+        public static ChangeDimensionTrigger.TriggerInstance changedDimensionFrom(ResourceKey<Level> resourceKey) {
+            return new ChangeDimensionTrigger.TriggerInstance(EntityPredicate.Composite.ANY, resourceKey, null);
         }
 
         public boolean matches(ResourceKey<Level> fromLevel, ResourceKey<Level> toLevel) {

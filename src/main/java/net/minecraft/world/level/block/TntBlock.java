@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -21,6 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 
 public class TntBlock extends Block {
@@ -68,13 +70,14 @@ public class TntBlock extends Block {
     public void wasExploded(Level level, BlockPos pos, Explosion explosion) {
         if (!level.isClientSide) {
             PrimedTnt primedTnt = new PrimedTnt(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, explosion.getSourceMob());
-            primedTnt.setFuse((short)(level.random.nextInt(primedTnt.getLife() / 4) + primedTnt.getLife() / 8));
+            int i = primedTnt.getFuse();
+            primedTnt.setFuse((short)(level.random.nextInt(i / 4) + i / 8));
             level.addFreshEntity(primedTnt);
         }
     }
 
-    public static void explode(Level level, BlockPos pos) {
-        explode(level, pos, null);
+    public static void explode(Level level, BlockPos levelConflicting) {
+        explode(level, levelConflicting, null);
     }
 
     private static void explode(Level level, BlockPos pos, @Nullable LivingEntity entity) {
@@ -82,36 +85,38 @@ public class TntBlock extends Block {
             PrimedTnt primedTnt = new PrimedTnt(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, entity);
             level.addFreshEntity(primedTnt);
             level.playSound(null, primedTnt.getX(), primedTnt.getY(), primedTnt.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.gameEvent(entity, GameEvent.PRIME_FUSE, pos);
         }
     }
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         ItemStack itemStack = player.getItemInHand(hand);
-        Item item = itemStack.getItem();
-        if (item != Items.FLINT_AND_STEEL && item != Items.FIRE_CHARGE) {
+        if (!itemStack.is(Items.FLINT_AND_STEEL) && !itemStack.is(Items.FIRE_CHARGE)) {
             return super.use(state, level, pos, player, hand, hit);
         }
 
         explode(level, pos, player);
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 11);
+        Item item = itemStack.getItem();
         if (!player.isCreative()) {
-            if (item == Items.FLINT_AND_STEEL) {
+            if (itemStack.is(Items.FLINT_AND_STEEL)) {
                 itemStack.hurtAndBreak(1, player, playerx -> playerx.broadcastBreakEvent(hand));
             } else {
                 itemStack.shrink(1);
             }
         }
 
+        player.awardStat(Stats.ITEM_USED.get(item));
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
     public void onProjectileHit(Level level, BlockState state, BlockHitResult hit, Projectile projectile) {
         if (!level.isClientSide) {
+            BlockPos blockPos = hit.getBlockPos();
             Entity entity = projectile.getOwner();
-            if (projectile.isOnFire()) {
-                BlockPos blockPos = hit.getBlockPos();
+            if (projectile.isOnFire() && projectile.mayInteract(level, blockPos)) {
                 explode(level, blockPos, entity instanceof LivingEntity ? (LivingEntity)entity : null);
                 level.removeBlock(blockPos, false);
             }

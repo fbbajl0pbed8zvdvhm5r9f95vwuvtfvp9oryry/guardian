@@ -2,8 +2,6 @@ package net.minecraft.world.entity.monster;
 
 import java.util.EnumSet;
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -50,16 +48,17 @@ public class Ghast extends FlyingMob implements Enemy {
         this.goalSelector.addGoal(7, new Ghast.GhastLookGoal(this));
         this.goalSelector.addGoal(7, new Ghast.GhastShootFireballGoal(this));
         this.targetSelector
-            .addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, entity -> Math.abs(entity.getY() - this.getY()) <= 4.0));
+            .addGoal(
+                1, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, livingEntity -> Math.abs(livingEntity.getY() - this.getY()) <= 4.0)
+            );
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isCharging() {
         return this.entityData.get(DATA_IS_CHARGING);
     }
 
-    public void setCharging(boolean charging) {
-        this.entityData.set(DATA_IS_CHARGING, charging);
+    public void setCharging(boolean attacking) {
+        this.entityData.set(DATA_IS_CHARGING, attacking);
     }
 
     public int getExplosionPower() {
@@ -124,8 +123,12 @@ public class Ghast extends FlyingMob implements Enemy {
         return 5.0F;
     }
 
-    public static boolean checkGhastSpawnRules(EntityType<Ghast> ghast, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
-        return level.getDifficulty() != Difficulty.PEACEFUL && random.nextInt(20) == 0 && checkMobSpawnRules(ghast, level, spawnType, pos, random);
+    public static boolean checkGhastSpawnRules(
+        EntityType<Ghast> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
+    ) {
+        return levelAccessor.getDifficulty() != Difficulty.PEACEFUL
+            && random.nextInt(20) == 0
+            && checkMobSpawnRules(entityType, levelAccessor, mobSpawnType, blockPos, random);
     }
 
     /**
@@ -139,7 +142,7 @@ public class Ghast extends FlyingMob implements Enemy {
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        compound.putInt("ExplosionPower", this.explosionPower);
+        compound.putByte("ExplosionPower", (byte)this.explosionPower);
     }
 
     /**
@@ -149,7 +152,7 @@ public class Ghast extends FlyingMob implements Enemy {
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         if (compound.contains("ExplosionPower", 99)) {
-            this.explosionPower = compound.getInt("ExplosionPower");
+            this.explosionPower = compound.getByte("ExplosionPower");
         }
     }
 
@@ -181,16 +184,16 @@ public class Ghast extends FlyingMob implements Enemy {
         public void tick() {
             if (this.ghast.getTarget() == null) {
                 Vec3 vec3 = this.ghast.getDeltaMovement();
-                this.ghast.yRot = -((float)Mth.atan2(vec3.x, vec3.z)) * (180.0F / (float)Math.PI);
-                this.ghast.yBodyRot = this.ghast.yRot;
+                this.ghast.setYRot(-((float)Mth.atan2(vec3.x, vec3.z)) * (180.0F / (float)Math.PI));
+                this.ghast.yBodyRot = this.ghast.getYRot();
             } else {
                 LivingEntity livingEntity = this.ghast.getTarget();
                 double d = 64.0;
                 if (livingEntity.distanceToSqr(this.ghast) < 4096.0) {
                     double e = livingEntity.getX() - this.ghast.getX();
                     double f = livingEntity.getZ() - this.ghast.getZ();
-                    this.ghast.yRot = -((float)Mth.atan2(e, f)) * (180.0F / (float)Math.PI);
-                    this.ghast.yBodyRot = this.ghast.yRot;
+                    this.ghast.setYRot(-((float)Mth.atan2(e, f)) * (180.0F / (float)Math.PI));
+                    this.ghast.yBodyRot = this.ghast.getYRot();
                 }
             }
         }
@@ -222,11 +225,11 @@ public class Ghast extends FlyingMob implements Enemy {
             }
         }
 
-        private boolean canReach(Vec3 pos, int length) {
+        private boolean canReach(Vec3 vec3, int i) {
             AABB aABB = this.ghast.getBoundingBox();
 
-            for (int i = 1; i < length; i++) {
-                aABB = aABB.move(pos);
+            for (int j = 1; j < i; j++) {
+                aABB = aABB.move(vec3);
                 if (!this.ghast.level.noCollision(this.ghast, aABB)) {
                     return false;
                 }
@@ -275,7 +278,7 @@ public class Ghast extends FlyingMob implements Enemy {
         public void tick() {
             LivingEntity livingEntity = this.ghast.getTarget();
             double d = 64.0;
-            if (livingEntity.distanceToSqr(this.ghast) < 4096.0 && this.ghast.canSee(livingEntity)) {
+            if (livingEntity.distanceToSqr(this.ghast) < 4096.0 && this.ghast.hasLineOfSight(livingEntity)) {
                 Level level = this.ghast.level;
                 this.chargeTime++;
                 if (this.chargeTime == 10 && !this.ghast.isSilent()) {
@@ -292,8 +295,7 @@ public class Ghast extends FlyingMob implements Enemy {
                         level.levelEvent(null, 1016, this.ghast.blockPosition(), 0);
                     }
 
-                    LargeFireball largeFireball = new LargeFireball(level, this.ghast, f, g, h);
-                    largeFireball.explosionPower = this.ghast.getExplosionPower();
+                    LargeFireball largeFireball = new LargeFireball(level, this.ghast, f, g, h, this.ghast.getExplosionPower());
                     largeFireball.setPos(this.ghast.getX() + vec3.x * 4.0, this.ghast.getY(0.5) + 0.5, largeFireball.getZ() + vec3.z * 4.0);
                     level.addFreshEntity(largeFireball);
                     this.chargeTime = -40;

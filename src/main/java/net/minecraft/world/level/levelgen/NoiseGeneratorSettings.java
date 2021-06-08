@@ -24,10 +24,16 @@ public final class NoiseGeneratorSettings {
                 NoiseSettings.CODEC.fieldOf("noise").forGetter(NoiseGeneratorSettings::noiseSettings),
                 BlockState.CODEC.fieldOf("default_block").forGetter(NoiseGeneratorSettings::getDefaultBlock),
                 BlockState.CODEC.fieldOf("default_fluid").forGetter(NoiseGeneratorSettings::getDefaultFluid),
-                Codec.intRange(-20, 276).fieldOf("bedrock_roof_position").forGetter(NoiseGeneratorSettings::getBedrockRoofPosition),
-                Codec.intRange(-20, 276).fieldOf("bedrock_floor_position").forGetter(NoiseGeneratorSettings::getBedrockFloorPosition),
-                Codec.intRange(0, 255).fieldOf("sea_level").forGetter(NoiseGeneratorSettings::seaLevel),
-                Codec.BOOL.fieldOf("disable_mob_generation").forGetter(NoiseGeneratorSettings::disableMobGeneration)
+                Codec.INT.fieldOf("bedrock_roof_position").forGetter(NoiseGeneratorSettings::getBedrockRoofPosition),
+                Codec.INT.fieldOf("bedrock_floor_position").forGetter(NoiseGeneratorSettings::getBedrockFloorPosition),
+                Codec.INT.fieldOf("sea_level").forGetter(NoiseGeneratorSettings::seaLevel),
+                Codec.INT.fieldOf("min_surface_level").forGetter(NoiseGeneratorSettings::getMinSurfaceLevel),
+                Codec.BOOL.fieldOf("disable_mob_generation").forGetter(NoiseGeneratorSettings::disableMobGeneration),
+                Codec.BOOL.fieldOf("aquifers_enabled").forGetter(NoiseGeneratorSettings::isAquifersEnabled),
+                Codec.BOOL.fieldOf("noise_caves_enabled").forGetter(NoiseGeneratorSettings::isNoiseCavesEnabled),
+                Codec.BOOL.fieldOf("deepslate_enabled").forGetter(NoiseGeneratorSettings::isDeepslateEnabled),
+                Codec.BOOL.fieldOf("ore_veins_enabled").forGetter(NoiseGeneratorSettings::isOreVeinsEnabled),
+                Codec.BOOL.fieldOf("noodle_caves_enabled").forGetter(NoiseGeneratorSettings::isOreVeinsEnabled)
             )
             .apply(instance, NoiseGeneratorSettings::new)
     );
@@ -39,7 +45,13 @@ public final class NoiseGeneratorSettings {
     private final int bedrockRoofPosition;
     private final int bedrockFloorPosition;
     private final int seaLevel;
+    private final int minSurfaceLevel;
     private final boolean disableMobGeneration;
+    private final boolean aquifersEnabled;
+    private final boolean noiseCavesEnabled;
+    private final boolean deepslateEnabled;
+    private final boolean oreVeinsEnabled;
+    private final boolean noodleCavesEnabled;
     public static final ResourceKey<NoiseGeneratorSettings> OVERWORLD = ResourceKey.create(
         Registry.NOISE_GENERATOR_SETTINGS_REGISTRY, new ResourceLocation("overworld")
     );
@@ -56,19 +68,38 @@ public final class NoiseGeneratorSettings {
     public static final ResourceKey<NoiseGeneratorSettings> FLOATING_ISLANDS = ResourceKey.create(
         Registry.NOISE_GENERATOR_SETTINGS_REGISTRY, new ResourceLocation("floating_islands")
     );
-    private static final NoiseGeneratorSettings BUILTIN_OVERWORLD = register(OVERWORLD, overworld(new StructureSettings(true), false, OVERWORLD.location()));
+    private static final NoiseGeneratorSettings BUILTIN_OVERWORLD = register(OVERWORLD, overworld(new StructureSettings(true), false));
 
     private NoiseGeneratorSettings(
-        StructureSettings structureSettings, NoiseSettings noiseSettings, BlockState blockState, BlockState blockState2, int i, int j, int k, boolean bl
+        StructureSettings structureSettings,
+        NoiseSettings noiseSettings,
+        BlockState defaultBlock,
+        BlockState defaultFluid,
+        int bedrockRoofPosition,
+        int bedrockFloorPosition,
+        int seaLevel,
+        int minSurfaceLevel,
+        boolean disableMobGeneration,
+        boolean aquifersEnabled,
+        boolean noiseCavesEnabled,
+        boolean deepslateEnabled,
+        boolean oreVeinsEnabled,
+        boolean noodleCavesEnabled
     ) {
         this.structureSettings = structureSettings;
         this.noiseSettings = noiseSettings;
-        this.defaultBlock = blockState;
-        this.defaultFluid = blockState2;
-        this.bedrockRoofPosition = i;
-        this.bedrockFloorPosition = j;
-        this.seaLevel = k;
-        this.disableMobGeneration = bl;
+        this.defaultBlock = defaultBlock;
+        this.defaultFluid = defaultFluid;
+        this.bedrockRoofPosition = bedrockRoofPosition;
+        this.bedrockFloorPosition = bedrockFloorPosition;
+        this.seaLevel = seaLevel;
+        this.minSurfaceLevel = minSurfaceLevel;
+        this.disableMobGeneration = disableMobGeneration;
+        this.aquifersEnabled = aquifersEnabled;
+        this.noiseCavesEnabled = noiseCavesEnabled;
+        this.deepslateEnabled = deepslateEnabled;
+        this.oreVeinsEnabled = oreVeinsEnabled;
+        this.noodleCavesEnabled = noodleCavesEnabled;
     }
 
     public StructureSettings structureSettings() {
@@ -99,9 +130,33 @@ public final class NoiseGeneratorSettings {
         return this.seaLevel;
     }
 
+    public int getMinSurfaceLevel() {
+        return this.minSurfaceLevel;
+    }
+
     @Deprecated
     protected boolean disableMobGeneration() {
         return this.disableMobGeneration;
+    }
+
+    protected boolean isAquifersEnabled() {
+        return this.aquifersEnabled;
+    }
+
+    protected boolean isNoiseCavesEnabled() {
+        return this.noiseCavesEnabled;
+    }
+
+    protected boolean isDeepslateEnabled() {
+        return this.deepslateEnabled;
+    }
+
+    protected boolean isOreVeinsEnabled() {
+        return this.oreVeinsEnabled;
+    }
+
+    protected boolean isNoodleCavesEnabled() {
+        return this.noodleCavesEnabled;
     }
 
     public boolean stable(ResourceKey<NoiseGeneratorSettings> settings) {
@@ -117,12 +172,13 @@ public final class NoiseGeneratorSettings {
         return BUILTIN_OVERWORLD;
     }
 
-    private static NoiseGeneratorSettings end(
-        StructureSettings structureSettings, BlockState blockState, BlockState blockState2, ResourceLocation resourceLocation, boolean bl, boolean bl2
+    private static NoiseGeneratorSettings endLikePreset(
+        StructureSettings structureSettings, BlockState defaultBlock, BlockState defaultFluid, boolean disableMobGeneration, boolean islandNoiseOverride
     ) {
         return new NoiseGeneratorSettings(
             structureSettings,
-            new NoiseSettings(
+            NoiseSettings.create(
+                0,
                 128,
                 new NoiseSamplingSettings(2.0, 1.0, 80.0, 160.0),
                 new NoiseSlideSettings(-3000, 64, -46),
@@ -133,26 +189,31 @@ public final class NoiseGeneratorSettings {
                 0.0,
                 true,
                 false,
-                bl2,
+                islandNoiseOverride,
                 false
             ),
-            blockState,
-            blockState2,
-            -10,
-            -10,
+            defaultBlock,
+            defaultFluid,
+            Integer.MIN_VALUE,
+            Integer.MIN_VALUE,
             0,
-            bl
+            0,
+            disableMobGeneration,
+            false,
+            false,
+            false,
+            false,
+            false
         );
     }
 
-    private static NoiseGeneratorSettings nether(
-        StructureSettings structureSettings, BlockState blockState, BlockState blockState2, ResourceLocation resourceLocation
-    ) {
+    private static NoiseGeneratorSettings netherLikePreset(StructureSettings structureSettings, BlockState defaultBlock, BlockState defaultFluid) {
         Map<StructureFeature<?>, StructureFeatureConfiguration> map = Maps.newHashMap(StructureSettings.DEFAULTS);
         map.put(StructureFeature.RUINED_PORTAL, new StructureFeatureConfiguration(25, 10, 34222645));
         return new NoiseGeneratorSettings(
             new StructureSettings(Optional.ofNullable(structureSettings.stronghold()), map),
-            new NoiseSettings(
+            NoiseSettings.create(
+                0,
                 128,
                 new NoiseSamplingSettings(1.0, 3.0, 80.0, 60.0),
                 new NoiseSlideSettings(120, 3, 0),
@@ -166,24 +227,31 @@ public final class NoiseGeneratorSettings {
                 false,
                 false
             ),
-            blockState,
-            blockState2,
+            defaultBlock,
+            defaultFluid,
             0,
             0,
             32,
+            0,
+            false,
+            false,
+            false,
+            false,
+            false,
             false
         );
     }
 
-    private static NoiseGeneratorSettings overworld(StructureSettings structureSettings, boolean bl, ResourceLocation resourceLocation) {
+    private static NoiseGeneratorSettings overworld(StructureSettings structureSettings, boolean isAmplified) {
         double d = 0.9999999814507745;
         return new NoiseGeneratorSettings(
             structureSettings,
-            new NoiseSettings(
+            NoiseSettings.create(
+                0,
                 256,
                 new NoiseSamplingSettings(0.9999999814507745, 0.9999999814507745, 80.0, 160.0),
                 new NoiseSlideSettings(-10, 3, 0),
-                new NoiseSlideSettings(-30, 0, 0),
+                new NoiseSlideSettings(15, 3, 0),
                 1,
                 2,
                 1.0,
@@ -191,26 +259,29 @@ public final class NoiseGeneratorSettings {
                 true,
                 true,
                 false,
-                bl
+                isAmplified
             ),
             Blocks.STONE.defaultBlockState(),
             Blocks.WATER.defaultBlockState(),
-            -10,
+            Integer.MIN_VALUE,
             0,
             63,
+            0,
+            false,
+            false,
+            false,
+            false,
+            false,
             false
         );
     }
 
     static {
-        register(AMPLIFIED, overworld(new StructureSettings(true), true, AMPLIFIED.location()));
-        register(NETHER, nether(new StructureSettings(false), Blocks.NETHERRACK.defaultBlockState(), Blocks.LAVA.defaultBlockState(), NETHER.location()));
-        register(END, end(new StructureSettings(false), Blocks.END_STONE.defaultBlockState(), Blocks.AIR.defaultBlockState(), END.location(), true, true));
-        register(CAVES, nether(new StructureSettings(true), Blocks.STONE.defaultBlockState(), Blocks.WATER.defaultBlockState(), CAVES.location()));
-        register(
-            FLOATING_ISLANDS,
-            end(new StructureSettings(true), Blocks.STONE.defaultBlockState(), Blocks.WATER.defaultBlockState(), FLOATING_ISLANDS.location(), false, false)
-        );
+        register(AMPLIFIED, overworld(new StructureSettings(true), true));
+        register(NETHER, netherLikePreset(new StructureSettings(false), Blocks.NETHERRACK.defaultBlockState(), Blocks.LAVA.defaultBlockState()));
+        register(END, endLikePreset(new StructureSettings(false), Blocks.END_STONE.defaultBlockState(), Blocks.AIR.defaultBlockState(), true, true));
+        register(CAVES, netherLikePreset(new StructureSettings(true), Blocks.STONE.defaultBlockState(), Blocks.WATER.defaultBlockState()));
+        register(FLOATING_ISLANDS, endLikePreset(new StructureSettings(true), Blocks.STONE.defaultBlockState(), Blocks.WATER.defaultBlockState(), false, false));
     }
 }
 

@@ -2,6 +2,7 @@ package net.minecraft.core;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import net.minecraft.Util;
 import net.minecraft.util.StringRepresentable;
 
 public enum FrontAndTop implements StringRepresentable {
@@ -18,13 +19,17 @@ public enum FrontAndTop implements StringRepresentable {
     NORTH_UP("north_up", Direction.NORTH, Direction.UP),
     SOUTH_UP("south_up", Direction.SOUTH, Direction.UP);
 
-    private static final Int2ObjectMap<FrontAndTop> LOOKUP_TOP_FRONT = new Int2ObjectOpenHashMap<>(values().length);
+    private static final Int2ObjectMap<FrontAndTop> LOOKUP_TOP_FRONT = Util.make(new Int2ObjectOpenHashMap<>(values().length), map -> {
+        for (FrontAndTop frontAndTop : values()) {
+            map.put(lookupKey(frontAndTop.front, frontAndTop.top), frontAndTop);
+        }
+    });
     private final String name;
     private final Direction top;
     private final Direction front;
 
     private static int lookupKey(Direction front, Direction top) {
-        return front.ordinal() << 3 | top.ordinal();
+        return top.ordinal() << 3 | front.ordinal();
     }
 
     FrontAndTop(String name, Direction front, Direction top) {
@@ -39,7 +44,7 @@ public enum FrontAndTop implements StringRepresentable {
     }
 
     public static FrontAndTop fromFrontAndTop(Direction front, Direction top) {
-        int i = lookupKey(top, front);
+        int i = lookupKey(front, top);
         return LOOKUP_TOP_FRONT.get(i);
     }
 
@@ -49,12 +54,6 @@ public enum FrontAndTop implements StringRepresentable {
 
     public Direction top() {
         return this.top;
-    }
-
-    static {
-        for (FrontAndTop frontAndTop : values()) {
-            LOOKUP_TOP_FRONT.put(lookupKey(frontAndTop.top, frontAndTop.front), frontAndTop);
-        }
     }
 }
 

@@ -15,19 +15,20 @@ import net.minecraft.world.entity.projectile.ItemSupplier;
 
 @Environment(EnvType.CLIENT)
 public class ThrownItemRenderer<T extends Entity & ItemSupplier> extends EntityRenderer<T> {
+    private static final float MIN_CAMERA_DISTANCE_SQUARED = 12.25F;
     private final ItemRenderer itemRenderer;
     private final float scale;
     private final boolean fullBright;
 
-    public ThrownItemRenderer(EntityRenderDispatcher entityRenderDispatcher, ItemRenderer itemRenderer, float f, boolean bl) {
-        super(entityRenderDispatcher);
-        this.itemRenderer = itemRenderer;
+    public ThrownItemRenderer(EntityRendererProvider.Context context, float f, boolean bl) {
+        super(context);
+        this.itemRenderer = context.getItemRenderer();
         this.scale = f;
         this.fullBright = bl;
     }
 
-    public ThrownItemRenderer(EntityRenderDispatcher entityRenderDispatcher, ItemRenderer itemRenderer) {
-        this(entityRenderDispatcher, itemRenderer, 1.0F, false);
+    public ThrownItemRenderer(EntityRendererProvider.Context context) {
+        this(context, 1.0F, false);
     }
 
     @Override
@@ -42,7 +43,10 @@ public class ThrownItemRenderer<T extends Entity & ItemSupplier> extends EntityR
             matrixStack.scale(this.scale, this.scale, this.scale);
             matrixStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
             matrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F));
-            this.itemRenderer.renderStatic(entity.getItem(), ItemTransforms.TransformType.GROUND, packedLight, OverlayTexture.NO_OVERLAY, matrixStack, buffer);
+            this.itemRenderer
+                .renderStatic(
+                    entity.getItem(), ItemTransforms.TransformType.GROUND, packedLight, OverlayTexture.NO_OVERLAY, matrixStack, buffer, entity.getId()
+                );
             matrixStack.popPose();
             super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
         }

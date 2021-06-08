@@ -19,12 +19,10 @@ import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.realms.NarrationHelper;
-import net.minecraft.realms.RealmsLabel;
 import net.minecraft.realms.RealmsObjectSelectionList;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
@@ -33,23 +31,23 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsPendingInvitesScreen extends RealmsScreen {
-    private static final Logger LOGGER = LogManager.getLogger();
-    private static final ResourceLocation ACCEPT_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/accept_icon.png");
-    private static final ResourceLocation REJECT_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/reject_icon.png");
+    static final Logger LOGGER = LogManager.getLogger();
+    static final ResourceLocation ACCEPT_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/accept_icon.png");
+    static final ResourceLocation REJECT_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/reject_icon.png");
     private static final Component NO_PENDING_INVITES_TEXT = new TranslatableComponent("mco.invites.nopending");
-    private static final Component ACCEPT_INVITE_TOOLTIP = new TranslatableComponent("mco.invites.button.accept");
-    private static final Component REJECT_INVITE_TOOLTIP = new TranslatableComponent("mco.invites.button.reject");
+    static final Component ACCEPT_INVITE_TOOLTIP = new TranslatableComponent("mco.invites.button.accept");
+    static final Component REJECT_INVITE_TOOLTIP = new TranslatableComponent("mco.invites.button.reject");
     private final Screen lastScreen;
     @Nullable
-    private Component toolTip;
-    private boolean loaded;
-    private RealmsPendingInvitesScreen.PendingInvitationSelectionList pendingInvitationSelectionList;
-    private RealmsLabel titleLabel;
-    private int selectedInvite = -1;
+    Component toolTip;
+    boolean loaded;
+    RealmsPendingInvitesScreen.PendingInvitationSelectionList pendingInvitationSelectionList;
+    int selectedInvite = -1;
     private Button acceptButton;
     private Button rejectButton;
 
     public RealmsPendingInvitesScreen(Screen screen) {
+        super(new TranslatableComponent("mco.invites.title"));
         this.lastScreen = screen;
     }
 
@@ -78,14 +76,14 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             })
             .start();
         this.addWidget(this.pendingInvitationSelectionList);
-        this.acceptButton = this.addButton(
+        this.acceptButton = this.addRenderableWidget(
             new Button(this.width / 2 - 174, this.height - 32, 100, 20, new TranslatableComponent("mco.invites.button.accept"), button -> {
                 this.accept(this.selectedInvite);
                 this.selectedInvite = -1;
                 this.updateButtonStates();
             })
         );
-        this.addButton(
+        this.addRenderableWidget(
             new Button(
                 this.width / 2 - 50,
                 this.height - 32,
@@ -95,16 +93,13 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
                 button -> this.minecraft.setScreen(new RealmsMainScreen(this.lastScreen))
             )
         );
-        this.rejectButton = this.addButton(
+        this.rejectButton = this.addRenderableWidget(
             new Button(this.width / 2 + 74, this.height - 32, 100, 20, new TranslatableComponent("mco.invites.button.reject"), button -> {
                 this.reject(this.selectedInvite);
                 this.selectedInvite = -1;
                 this.updateButtonStates();
             })
         );
-        this.titleLabel = new RealmsLabel(new TranslatableComponent("mco.invites.title"), this.width / 2, 12, 16777215);
-        this.addWidget(this.titleLabel);
-        this.narrateLabels();
         this.updateButtonStates();
     }
 
@@ -118,11 +113,11 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         }
     }
 
-    private void updateList(int i) {
+    void updateList(int i) {
         this.pendingInvitationSelectionList.removeAtIndex(i);
     }
 
-    private void reject(final int i) {
+    void reject(final int i) {
         if (i < this.pendingInvitationSelectionList.getItemCount()) {
             (new Thread("Realms-reject-invitation") {
                     @Override
@@ -142,7 +137,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         }
     }
 
-    private void accept(final int i) {
+    void accept(final int i) {
         if (i < this.pendingInvitationSelectionList.getItemCount()) {
             (new Thread("Realms-accept-invitation") {
                     @Override
@@ -167,7 +162,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         this.toolTip = null;
         this.renderBackground(matrixStack);
         this.pendingInvitationSelectionList.render(matrixStack, mouseX, mouseY, partialTicks);
-        this.titleLabel.render(this, matrixStack);
+        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 12, 16777215);
         if (this.toolTip != null) {
             this.renderMousehoverTooltip(matrixStack, this.toolTip, mouseX, mouseY);
         }
@@ -189,7 +184,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         }
     }
 
-    private void updateButtonStates() {
+    void updateButtonStates() {
         this.acceptButton.visible = this.shouldAcceptAndRejectButtonBeVisible(this.selectedInvite);
         this.rejectButton.visible = this.shouldAcceptAndRejectButtonBeVisible(this.selectedInvite);
     }
@@ -200,7 +195,8 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
 
     @Environment(EnvType.CLIENT)
     class Entry extends ObjectSelectionList.Entry<RealmsPendingInvitesScreen.Entry> {
-        private final PendingInvite pendingInvite;
+        private static final int TEXT_LEFT = 38;
+        final PendingInvite pendingInvite;
         private final List<RowButton> rowButtons;
 
         Entry(PendingInvite pendingInvite) {
@@ -227,10 +223,20 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             RealmsPendingInvitesScreen.this.font.draw(poseStack, RealmsUtil.convertToAgePresentationFromInstant(pendingInvite.date), i + 38, j + 24, 7105644);
             RowButton.drawButtonsInRow(poseStack, this.rowButtons, RealmsPendingInvitesScreen.this.pendingInvitationSelectionList, i, j, k, l);
             RealmsTextureManager.withBoundFace(pendingInvite.worldOwnerUuid, () -> {
-                RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 GuiComponent.blit(poseStack, i, j, 32, 32, 8.0F, 8.0F, 8, 8, 64, 64);
                 GuiComponent.blit(poseStack, i, j, 32, 32, 40.0F, 8.0F, 8, 8, 64, 64);
             });
+        }
+
+        @Override
+        public Component getNarration() {
+            Component component = CommonComponents.joinLines(
+                new TextComponent(this.pendingInvite.worldName),
+                new TextComponent(this.pendingInvite.worldOwnerName),
+                new TextComponent(RealmsUtil.convertToAgePresentationFromInstant(this.pendingInvite.date))
+            );
+            return new TranslatableComponent("narrator.select", component);
         }
 
         @Environment(EnvType.CLIENT)
@@ -241,8 +247,8 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
 
             @Override
             protected void draw(PoseStack poseStack, int i, int j, boolean bl) {
-                RealmsPendingInvitesScreen.this.minecraft.getTextureManager().bind(RealmsPendingInvitesScreen.ACCEPT_ICON_LOCATION);
-                RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+                RenderSystem.setShaderTexture(0, RealmsPendingInvitesScreen.ACCEPT_ICON_LOCATION);
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 float f = bl ? 19.0F : 0.0F;
                 GuiComponent.blit(poseStack, i, j, f, 0.0F, 18, 18, 37, 18);
                 if (bl) {
@@ -264,8 +270,8 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
 
             @Override
             protected void draw(PoseStack poseStack, int i, int j, boolean bl) {
-                RealmsPendingInvitesScreen.this.minecraft.getTextureManager().bind(RealmsPendingInvitesScreen.REJECT_ICON_LOCATION);
-                RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+                RenderSystem.setShaderTexture(0, RealmsPendingInvitesScreen.REJECT_ICON_LOCATION);
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 float f = bl ? 19.0F : 0.0F;
                 GuiComponent.blit(poseStack, i, j, f, 0.0F, 18, 18, 37, 18);
                 if (bl) {
@@ -312,19 +318,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
 
         @Override
         public void selectItem(int index) {
-            this.setSelectedItem(index);
-            if (index != -1) {
-                List<RealmsPendingInvitesScreen.Entry> list = RealmsPendingInvitesScreen.this.pendingInvitationSelectionList.children();
-                PendingInvite pendingInvite = list.get(index).pendingInvite;
-                String string = I18n.get("narrator.select.list.position", index + 1, list.size());
-                String string2 = NarrationHelper.join(
-                    Arrays.asList(
-                        pendingInvite.worldName, pendingInvite.worldOwnerName, RealmsUtil.convertToAgePresentationFromInstant(pendingInvite.date), string
-                    )
-                );
-                NarrationHelper.now(I18n.get("narrator.select", string2));
-            }
-
+            super.selectItem(index);
             this.selectInviteListItem(index);
         }
 

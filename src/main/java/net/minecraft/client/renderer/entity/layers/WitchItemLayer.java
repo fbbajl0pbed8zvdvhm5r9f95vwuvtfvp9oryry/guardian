@@ -32,7 +32,7 @@ public class WitchItemLayer<T extends LivingEntity> extends CrossedArmsItemLayer
     ) {
         ItemStack itemStack = livingEntity.getMainHandItem();
         matrixStack.pushPose();
-        if (itemStack.getItem() == Items.POTION) {
+        if (itemStack.is(Items.POTION)) {
             this.getParentModel().getHead().translateAndRotate(matrixStack);
             this.getParentModel().getNose().translateAndRotate(matrixStack);
             matrixStack.translate(0.0625, 0.25, 0.0);

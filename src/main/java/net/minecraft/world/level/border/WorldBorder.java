@@ -3,8 +3,6 @@ package net.minecraft.world.level.border;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.DynamicLike;
 import java.util.List;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -17,6 +15,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class WorldBorder {
+    public static final double MAX_SIZE = 5.999997E7F;
     private final List<BorderChangeListener> listeners = Lists.newArrayList();
     private double damagePerBlock = 0.2;
     private double damageSafeZone = 5.0;
@@ -24,9 +23,9 @@ public class WorldBorder {
     private int warningBlocks = 5;
     private double centerX;
     private double centerZ;
-    private int absoluteMaxSize = 29999984;
-    private WorldBorder.BorderExtent extent = new WorldBorder.StaticBorderExtent(6.0E7);
-    public static final WorldBorder.Settings DEFAULT_SETTINGS = new WorldBorder.Settings(0.0, 0.0, 0.2, 5.0, 5, 15, 6.0E7, 0L, 0.0);
+    int absoluteMaxSize = 29999984;
+    private WorldBorder.BorderExtent extent = new WorldBorder.StaticBorderExtent(5.999997E7F);
+    public static final WorldBorder.Settings DEFAULT_SETTINGS = new WorldBorder.Settings(0.0, 0.0, 0.2, 5.0, 5, 15, 5.999997E7F, 0L, 0.0);
 
     public boolean isWithinBounds(BlockPos pos) {
         return pos.getX() + 1 > this.getMinX() && pos.getX() < this.getMaxX() && pos.getZ() + 1 > this.getMinZ() && pos.getZ() < this.getMaxZ();
@@ -37,6 +36,10 @@ public class WorldBorder {
             && range.getMinBlockX() < this.getMaxX()
             && range.getMaxBlockZ() > this.getMinZ()
             && range.getMinBlockZ() < this.getMaxZ();
+    }
+
+    public boolean isWithinBounds(double x, double z) {
+        return x > this.getMinX() && x < this.getMaxX() && z > this.getMinZ() && z < this.getMaxZ();
     }
 
     public boolean isWithinBounds(AABB bb) {
@@ -61,7 +64,6 @@ public class WorldBorder {
         return Math.min(h, e);
     }
 
-    @Environment(EnvType.CLIENT)
     public BorderStatus getStatus() {
         return this.extent.getStatus();
     }
@@ -136,6 +138,10 @@ public class WorldBorder {
         this.listeners.add(listener);
     }
 
+    public void removeListener(BorderChangeListener listener) {
+        this.listeners.remove(listener);
+    }
+
     public void setAbsoluteMaxSize(int size) {
         this.absoluteMaxSize = size;
         this.extent.onAbsoluteMaxSizeChange();
@@ -169,7 +175,6 @@ public class WorldBorder {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public double getLerpSpeed() {
         return this.extent.getLerpSpeed();
     }
@@ -230,14 +235,12 @@ public class WorldBorder {
 
         double getSize();
 
-        @Environment(EnvType.CLIENT)
         double getLerpSpeed();
 
         long getLerpRemainingTime();
 
         double getLerpTarget();
 
-        @Environment(EnvType.CLIENT)
         BorderStatus getStatus();
 
         void onAbsoluteMaxSizeChange();
@@ -256,7 +259,7 @@ public class WorldBorder {
         private final long lerpBegin;
         private final double lerpDuration;
 
-        private MovingBorderExtent(double from, double to, long lerpDuration) {
+        MovingBorderExtent(double from, double to, long lerpDuration) {
             this.from = from;
             this.to = to;
             this.lerpDuration = lerpDuration;
@@ -266,22 +269,22 @@ public class WorldBorder {
 
         @Override
         public double getMinX() {
-            return Math.max(WorldBorder.this.getCenterX() - this.getSize() / 2.0, -WorldBorder.this.absoluteMaxSize);
+            return Mth.clamp(WorldBorder.this.getCenterX() - this.getSize() / 2.0, -WorldBorder.this.absoluteMaxSize, WorldBorder.this.absoluteMaxSize);
         }
 
         @Override
         public double getMinZ() {
-            return Math.max(WorldBorder.this.getCenterZ() - this.getSize() / 2.0, -WorldBorder.this.absoluteMaxSize);
+            return Mth.clamp(WorldBorder.this.getCenterZ() - this.getSize() / 2.0, -WorldBorder.this.absoluteMaxSize, WorldBorder.this.absoluteMaxSize);
         }
 
         @Override
         public double getMaxX() {
-            return Math.min(WorldBorder.this.getCenterX() + this.getSize() / 2.0, WorldBorder.this.absoluteMaxSize);
+            return Mth.clamp(WorldBorder.this.getCenterX() + this.getSize() / 2.0, -WorldBorder.this.absoluteMaxSize, WorldBorder.this.absoluteMaxSize);
         }
 
         @Override
         public double getMaxZ() {
-            return Math.min(WorldBorder.this.getCenterZ() + this.getSize() / 2.0, WorldBorder.this.absoluteMaxSize);
+            return Mth.clamp(WorldBorder.this.getCenterZ() + this.getSize() / 2.0, -WorldBorder.this.absoluteMaxSize, WorldBorder.this.absoluteMaxSize);
         }
 
         @Override
@@ -290,7 +293,6 @@ public class WorldBorder {
             return d < 1.0 ? Mth.lerp(d, this.from, this.to) : this.to;
         }
 
-        @Environment(EnvType.CLIENT)
         @Override
         public double getLerpSpeed() {
             return Math.abs(this.from - this.to) / (this.lerpEnd - this.lerpBegin);
@@ -306,7 +308,6 @@ public class WorldBorder {
             return this.to;
         }
 
-        @Environment(EnvType.CLIENT)
         @Override
         public BorderStatus getStatus() {
             return this.to < this.from ? BorderStatus.SHRINKING : BorderStatus.GROWING;
@@ -353,7 +354,7 @@ public class WorldBorder {
         private final long sizeLerpTime;
         private final double sizeLerpTarget;
 
-        private Settings(
+        Settings(
             double centerX,
             double centerZ,
             double damagePerBlock,
@@ -375,7 +376,7 @@ public class WorldBorder {
             this.sizeLerpTarget = sizeLerpTarget;
         }
 
-        private Settings(WorldBorder border) {
+        Settings(WorldBorder border) {
             this.centerX = border.getCenterX();
             this.centerZ = border.getCenterZ();
             this.damagePerBlock = border.getDamagePerBlock();
@@ -487,13 +488,11 @@ public class WorldBorder {
             return this.size;
         }
 
-        @Environment(EnvType.CLIENT)
         @Override
         public BorderStatus getStatus() {
             return BorderStatus.STATIONARY;
         }
 
-        @Environment(EnvType.CLIENT)
         @Override
         public double getLerpSpeed() {
             return 0.0;
@@ -510,10 +509,10 @@ public class WorldBorder {
         }
 
         private void updateBox() {
-            this.minX = Math.max(WorldBorder.this.getCenterX() - this.size / 2.0, -WorldBorder.this.absoluteMaxSize);
-            this.minZ = Math.max(WorldBorder.this.getCenterZ() - this.size / 2.0, -WorldBorder.this.absoluteMaxSize);
-            this.maxX = Math.min(WorldBorder.this.getCenterX() + this.size / 2.0, WorldBorder.this.absoluteMaxSize);
-            this.maxZ = Math.min(WorldBorder.this.getCenterZ() + this.size / 2.0, WorldBorder.this.absoluteMaxSize);
+            this.minX = Mth.clamp(WorldBorder.this.getCenterX() - this.size / 2.0, -WorldBorder.this.absoluteMaxSize, WorldBorder.this.absoluteMaxSize);
+            this.minZ = Mth.clamp(WorldBorder.this.getCenterZ() - this.size / 2.0, -WorldBorder.this.absoluteMaxSize, WorldBorder.this.absoluteMaxSize);
+            this.maxX = Mth.clamp(WorldBorder.this.getCenterX() + this.size / 2.0, -WorldBorder.this.absoluteMaxSize, WorldBorder.this.absoluteMaxSize);
+            this.maxZ = Mth.clamp(WorldBorder.this.getCenterZ() + this.size / 2.0, -WorldBorder.this.absoluteMaxSize, WorldBorder.this.absoluteMaxSize);
             this.shape = Shapes.join(
                 Shapes.INFINITY,
                 Shapes.box(

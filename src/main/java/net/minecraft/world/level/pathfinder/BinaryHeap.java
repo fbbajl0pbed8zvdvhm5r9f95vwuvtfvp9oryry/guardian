@@ -31,6 +31,10 @@ public class BinaryHeap {
         this.size = 0;
     }
 
+    public Node peek() {
+        return this.heap[0];
+    }
+
     /**
      * Returns and removes the first point in the path
      */
@@ -46,6 +50,20 @@ public class BinaryHeap {
         return node;
     }
 
+    public void remove(Node node) {
+        this.heap[node.heapIdx] = this.heap[--this.size];
+        this.heap[this.size] = null;
+        if (this.size > node.heapIdx) {
+            if (this.heap[node.heapIdx].f < node.f) {
+                this.upHeap(node.heapIdx);
+            } else {
+                this.downHeap(node.heapIdx);
+            }
+        }
+
+        node.heapIdx = -1;
+    }
+
     /**
      * Changes the provided point's total cost if costIn is smaller
      */
@@ -57,6 +75,10 @@ public class BinaryHeap {
         } else {
             this.downHeap(point.heapIdx);
         }
+    }
+
+    public int size() {
+        return this.size;
     }
 
     /**
@@ -136,6 +158,12 @@ public class BinaryHeap {
      */
     public boolean isEmpty() {
         return this.size == 0;
+    }
+
+    public Node[] getHeap() {
+        Node[] nodes = new Node[this.size()];
+        System.arraycopy(this.heap, 0, nodes, 0, this.size());
+        return nodes;
     }
 }
 

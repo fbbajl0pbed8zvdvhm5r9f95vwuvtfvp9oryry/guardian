@@ -20,7 +20,7 @@ public class TimeArgument implements ArgumentType<Integer> {
     private static final Collection<String> EXAMPLES = Arrays.asList("0d", "0s", "0t", "0");
     private static final SimpleCommandExceptionType ERROR_INVALID_UNIT = new SimpleCommandExceptionType(new TranslatableComponent("argument.time.invalid_unit"));
     private static final DynamicCommandExceptionType ERROR_INVALID_TICK_COUNT = new DynamicCommandExceptionType(
-        tickCount -> new TranslatableComponent("argument.time.invalid_tick_count", tickCount)
+        object -> new TranslatableComponent("argument.time.invalid_tick_count", object)
     );
     private static final Object2IntMap<String> UNITS = new Object2IntOpenHashMap<>();
 
@@ -28,9 +28,9 @@ public class TimeArgument implements ArgumentType<Integer> {
         return new TimeArgument();
     }
 
-    public Integer parse(StringReader reader) throws CommandSyntaxException {
-        float f = reader.readFloat();
-        String string = reader.readUnquotedString();
+    public Integer parse(StringReader stringReader) throws CommandSyntaxException {
+        float f = stringReader.readFloat();
+        String string = stringReader.readUnquotedString();
         int i = UNITS.getOrDefault(string, 0);
         if (i == 0) {
             throw ERROR_INVALID_UNIT.create();
@@ -45,16 +45,16 @@ public class TimeArgument implements ArgumentType<Integer> {
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        StringReader stringReader = new StringReader(builder.getRemaining());
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
+        StringReader stringReader = new StringReader(suggestionsBuilder.getRemaining());
 
         try {
             stringReader.readFloat();
         } catch (CommandSyntaxException commandSyntaxException) {
-            return builder.buildFuture();
+            return suggestionsBuilder.buildFuture();
         }
 
-        return SharedSuggestionProvider.suggest(UNITS.keySet(), builder.createOffset(builder.getStart() + stringReader.getCursor()));
+        return SharedSuggestionProvider.suggest(UNITS.keySet(), suggestionsBuilder.createOffset(suggestionsBuilder.getStart() + stringReader.getCursor()));
     }
 
     @Override

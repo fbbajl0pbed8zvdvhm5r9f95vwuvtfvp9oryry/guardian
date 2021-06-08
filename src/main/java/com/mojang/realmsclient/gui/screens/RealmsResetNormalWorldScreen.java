@@ -1,34 +1,31 @@
 package com.mojang.realmsclient.gui.screens;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.realmsclient.util.LevelType;
+import com.mojang.realmsclient.util.WorldGenerationInfo;
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.realms.RealmsLabel;
 import net.minecraft.realms.RealmsScreen;
 
 @Environment(EnvType.CLIENT)
 public class RealmsResetNormalWorldScreen extends RealmsScreen {
     private static final Component SEED_LABEL = new TranslatableComponent("mco.reset.world.seed");
-    private static final Component[] LEVEL_TYPES = new Component[]{
-        new TranslatableComponent("generator.default"),
-        new TranslatableComponent("generator.flat"),
-        new TranslatableComponent("generator.large_biomes"),
-        new TranslatableComponent("generator.amplified")
-    };
-    private final RealmsResetWorldScreen lastScreen;
-    private RealmsLabel titleLabel;
+    private final Consumer<WorldGenerationInfo> callback;
     private EditBox seedEdit;
-    private Boolean generateStructures = true;
-    private Integer levelTypeIndex = 0;
-    private Component buttonTitle;
+    private LevelType levelType = LevelType.DEFAULT;
+    private boolean generateStructures = true;
+    private final Component buttonTitle;
 
-    public RealmsResetNormalWorldScreen(RealmsResetWorldScreen realmsResetWorldScreen, Component component) {
-        this.lastScreen = realmsResetWorldScreen;
+    public RealmsResetNormalWorldScreen(Consumer<WorldGenerationInfo> consumer, Component component) {
+        super(new TranslatableComponent("mco.reset.world.generate"));
+        this.callback = consumer;
         this.buttonTitle = component;
     }
 
@@ -41,33 +38,45 @@ public class RealmsResetNormalWorldScreen extends RealmsScreen {
     @Override
     public void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.titleLabel = new RealmsLabel(new TranslatableComponent("mco.reset.world.generate"), this.width / 2, 17, 16777215);
-        this.addWidget(this.titleLabel);
         this.seedEdit = new EditBox(this.minecraft.font, this.width / 2 - 100, row(2), 200, 20, null, new TranslatableComponent("mco.reset.world.seed"));
         this.seedEdit.setMaxLength(32);
         this.addWidget(this.seedEdit);
         this.setInitialFocus(this.seedEdit);
-        this.addButton(new Button(this.width / 2 - 102, row(4), 205, 20, this.levelTypeTitle(), button -> {
-            this.levelTypeIndex = (this.levelTypeIndex + 1) % LEVEL_TYPES.length;
-            button.setMessage(this.levelTypeTitle());
-        }));
-        this.addButton(new Button(this.width / 2 - 102, row(6) - 2, 205, 20, this.generateStructuresTitle(), button -> {
-            this.generateStructures = !this.generateStructures;
-            button.setMessage(this.generateStructuresTitle());
-        }));
-        this.addButton(
+        this.addRenderableWidget(
+            CycleButton.builder(LevelType::getName)
+                .withValues(LevelType.values())
+                .withInitialValue(this.levelType)
+                .create(
+                    this.width / 2 - 102,
+                    row(4),
+                    205,
+                    20,
+                    new TranslatableComponent("selectWorld.mapType"),
+                    (cycleButton, levelType) -> this.levelType = levelType
+                )
+        );
+        this.addRenderableWidget(
+            CycleButton.onOffBuilder(this.generateStructures)
+                .create(
+                    this.width / 2 - 102,
+                    row(6) - 2,
+                    205,
+                    20,
+                    new TranslatableComponent("selectWorld.mapFeatures"),
+                    (cycleButton, boolean_) -> this.generateStructures = boolean_
+                )
+        );
+        this.addRenderableWidget(
             new Button(
                 this.width / 2 - 102,
                 row(12),
                 97,
                 20,
                 this.buttonTitle,
-                button -> this.lastScreen
-                    .resetWorld(new RealmsResetWorldScreen.ResetWorldInfo(this.seedEdit.getValue(), this.levelTypeIndex, this.generateStructures))
+                button -> this.callback.accept(new WorldGenerationInfo(this.seedEdit.getValue(), this.levelType, this.generateStructures))
             )
         );
-        this.addButton(new Button(this.width / 2 + 8, row(12), 97, 20, CommonComponents.GUI_BACK, button -> this.minecraft.setScreen(this.lastScreen)));
-        this.narrateLabels();
+        this.addRenderableWidget(new Button(this.width / 2 + 8, row(12), 97, 20, CommonComponents.GUI_BACK, button -> this.onClose()));
     }
 
     @Override
@@ -76,30 +85,17 @@ public class RealmsResetNormalWorldScreen extends RealmsScreen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 256) {
-            this.minecraft.setScreen(this.lastScreen);
-            return true;
-        } else {
-            return super.keyPressed(keyCode, scanCode, modifiers);
-        }
+    public void onClose() {
+        this.callback.accept(null);
     }
 
     @Override
     public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
         this.renderBackground(matrixStack);
-        this.titleLabel.render(this, matrixStack);
+        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 17, 16777215);
         this.font.draw(matrixStack, SEED_LABEL, this.width / 2 - 100, row(1), 10526880);
         this.seedEdit.render(matrixStack, mouseX, mouseY, partialTicks);
         super.render(matrixStack, mouseX, mouseY, partialTicks);
-    }
-
-    private Component levelTypeTitle() {
-        return new TranslatableComponent("selectWorld.mapType").append(" ").append(LEVEL_TYPES[this.levelTypeIndex]);
-    }
-
-    private Component generateStructuresTitle() {
-        return CommonComponents.optionStatus(new TranslatableComponent("selectWorld.mapFeatures"), this.generateStructures);
     }
 }
 

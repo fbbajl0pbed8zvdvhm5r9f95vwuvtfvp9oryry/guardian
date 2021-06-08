@@ -18,23 +18,23 @@ public class UuidArgument implements ArgumentType<UUID> {
     private static final Collection<String> EXAMPLES = Arrays.asList("dd12be42-52a9-4a91-a8a1-11c01849e498");
     private static final Pattern ALLOWED_CHARACTERS = Pattern.compile("^([-A-Fa-f0-9]+)");
 
-    public static UUID getUuid(CommandContext<CommandSourceStack> context, String name) {
-        return context.getArgument(name, UUID.class);
+    public static UUID getUuid(CommandContext<CommandSourceStack> commandContext, String string) {
+        return commandContext.getArgument(string, UUID.class);
     }
 
     public static UuidArgument uuid() {
         return new UuidArgument();
     }
 
-    public UUID parse(StringReader reader) throws CommandSyntaxException {
-        String string = reader.getRemaining();
+    public UUID parse(StringReader stringReader) throws CommandSyntaxException {
+        String string = stringReader.getRemaining();
         Matcher matcher = ALLOWED_CHARACTERS.matcher(string);
         if (matcher.find()) {
             String string2 = matcher.group(1);
 
             try {
                 UUID uUID = UUID.fromString(string2);
-                reader.setCursor(reader.getCursor() + string2.length());
+                stringReader.setCursor(stringReader.getCursor() + string2.length());
                 return uUID;
             } catch (IllegalArgumentException var6) {
             }

@@ -1,17 +1,25 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
 public class ClientboundContainerClosePacket implements Packet<ClientGamePacketListener> {
-    private int containerId;
-
-    public ClientboundContainerClosePacket() {
-    }
+    private final int containerId;
 
     public ClientboundContainerClosePacket(int containerId) {
         this.containerId = containerId;
+    }
+
+    public ClientboundContainerClosePacket(FriendlyByteBuf buffer) {
+        this.containerId = buffer.readUnsignedByte();
+    }
+
+    /**
+     * Writes the raw packet data to the data stream.
+     */
+    @Override
+    public void write(FriendlyByteBuf buffer) {
+        buffer.writeByte(this.containerId);
     }
 
     /**
@@ -21,17 +29,8 @@ public class ClientboundContainerClosePacket implements Packet<ClientGamePacketL
         handler.handleContainerClose(this);
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.containerId = friendlyByteBuf.readUnsignedByte();
-    }
-
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
-        buffer.writeByte(this.containerId);
+    public int getContainerId() {
+        return this.containerId;
     }
 }
 

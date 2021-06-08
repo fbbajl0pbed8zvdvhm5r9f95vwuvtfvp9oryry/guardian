@@ -1,13 +1,13 @@
 package net.minecraft.world.level.material;
 
+import java.util.Optional;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
@@ -40,7 +40,6 @@ public abstract class WaterFluid extends FlowingFluid {
         return Items.WATER_BUCKET;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void animateTick(Level level, BlockPos pos, FluidState state, Random random) {
         if (!state.isSource() && !state.getValue(FALLING)) {
@@ -64,7 +63,6 @@ public abstract class WaterFluid extends FlowingFluid {
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     @Override
     public ParticleOptions getDripParticle() {
         return ParticleTypes.DRIPPING_WATER;
@@ -77,7 +75,7 @@ public abstract class WaterFluid extends FlowingFluid {
 
     @Override
     protected void beforeDestroyingBlock(LevelAccessor level, BlockPos pos, BlockState state) {
-        BlockEntity blockEntity = state.getBlock().isEntityBlock() ? level.getBlockEntity(pos) : null;
+        BlockEntity blockEntity = state.hasBlockEntity() ? level.getBlockEntity(pos) : null;
         Block.dropResources(state, level, pos, blockEntity);
     }
 
@@ -114,6 +112,11 @@ public abstract class WaterFluid extends FlowingFluid {
     @Override
     protected float getExplosionResistance() {
         return 100.0F;
+    }
+
+    @Override
+    public Optional<SoundEvent> getPickupSound() {
+        return Optional.of(SoundEvents.BUCKET_FILL);
     }
 
     public static class Flowing extends WaterFluid {

@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Transformation;
 import java.util.Optional;
@@ -15,6 +16,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
@@ -32,7 +34,6 @@ public class DebugRenderer {
     public final DebugRenderer.SimpleDebugRenderer heightMapRenderer;
     public final DebugRenderer.SimpleDebugRenderer collisionBoxRenderer;
     public final DebugRenderer.SimpleDebugRenderer neighborsUpdateRenderer;
-    public final CaveDebugRenderer caveRenderer;
     public final StructureRenderer structureRenderer;
     public final DebugRenderer.SimpleDebugRenderer lightDebugRenderer;
     public final DebugRenderer.SimpleDebugRenderer worldGenAttemptRenderer;
@@ -44,6 +45,7 @@ public class DebugRenderer {
     public final RaidDebugRenderer raidDebugRenderer;
     public final GoalSelectorDebugRenderer goalSelectorRenderer;
     public final GameTestDebugRenderer gameTestDebugRenderer;
+    public final GameEventListenerRenderer gameEventListenerRenderer;
     private boolean renderChunkborder;
 
     public DebugRenderer(Minecraft minecraft) {
@@ -52,7 +54,6 @@ public class DebugRenderer {
         this.heightMapRenderer = new HeightMapRenderer(minecraft);
         this.collisionBoxRenderer = new CollisionBoxRenderer(minecraft);
         this.neighborsUpdateRenderer = new NeighborsUpdateRenderer(minecraft);
-        this.caveRenderer = new CaveDebugRenderer();
         this.structureRenderer = new StructureRenderer(minecraft);
         this.lightDebugRenderer = new LightDebugRenderer(minecraft);
         this.worldGenAttemptRenderer = new WorldGenAttemptRenderer();
@@ -64,6 +65,7 @@ public class DebugRenderer {
         this.raidDebugRenderer = new RaidDebugRenderer(minecraft);
         this.goalSelectorRenderer = new GoalSelectorDebugRenderer(minecraft);
         this.gameTestDebugRenderer = new GameTestDebugRenderer();
+        this.gameEventListenerRenderer = new GameEventListenerRenderer(minecraft);
     }
 
     public void clear() {
@@ -73,7 +75,6 @@ public class DebugRenderer {
         this.heightMapRenderer.clear();
         this.collisionBoxRenderer.clear();
         this.neighborsUpdateRenderer.clear();
-        this.caveRenderer.clear();
         this.structureRenderer.clear();
         this.lightDebugRenderer.clear();
         this.worldGenAttemptRenderer.clear();
@@ -85,6 +86,7 @@ public class DebugRenderer {
         this.raidDebugRenderer.clear();
         this.goalSelectorRenderer.clear();
         this.gameTestDebugRenderer.clear();
+        this.gameEventListenerRenderer.clear();
     }
 
     /**
@@ -107,7 +109,7 @@ public class DebugRenderer {
         if (entity == null) {
             return Optional.empty();
         } else {
-            Vec3 vec3 = entity.getEyePosition(1.0F);
+            Vec3 vec3 = entity.getEyePosition();
             Vec3 vec32 = entity.getViewVector(1.0F).scale(distance);
             Vec3 vec33 = vec3.add(vec32);
             AABB aABB = entity.getBoundingBox().expandTowards(vec32).inflate(1.0);
@@ -147,7 +149,8 @@ public class DebugRenderer {
     public static void renderFilledBox(double d, double e, double f, double g, double h, double i, float j, float k, float l, float m) {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
-        bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        bufferBuilder.begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
         LevelRenderer.addChainedFilledBoxVertices(bufferBuilder, d, e, f, g, h, i, j, k, l, m);
         tesselator.end();
     }
@@ -172,11 +175,11 @@ public class DebugRenderer {
             double i = camera.getPosition().x;
             double j = camera.getPosition().y;
             double k = camera.getPosition().z;
-            RenderSystem.pushMatrix();
-            RenderSystem.translatef((float)(d - i), (float)(e - j) + 0.07F, (float)(f - k));
-            RenderSystem.normal3f(0.0F, 1.0F, 0.0F);
-            RenderSystem.multMatrix(new Matrix4f(camera.rotation()));
-            RenderSystem.scalef(g, -g, g);
+            PoseStack poseStack = RenderSystem.getModelViewStack();
+            poseStack.pushPose();
+            poseStack.translate((float)(d - i), (float)(e - j) + 0.07F, (float)(f - k));
+            poseStack.mulPoseMatrix(new Matrix4f(camera.rotation()));
+            poseStack.scale(g, -g, g);
             RenderSystem.enableTexture();
             if (bl2) {
                 RenderSystem.disableDepthTest();
@@ -185,16 +188,17 @@ public class DebugRenderer {
             }
 
             RenderSystem.depthMask(true);
-            RenderSystem.scalef(-1.0F, 1.0F, 1.0F);
+            poseStack.scale(-1.0F, 1.0F, 1.0F);
+            RenderSystem.applyModelViewMatrix();
             float l = bl ? -font.width(text) / 2.0F : 0.0F;
             l -= h / g;
-            RenderSystem.enableAlphaTest();
             MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
             font.drawInBatch(text, l, 0.0F, color, false, Transformation.identity().getMatrix(), bufferSource, bl2, 0, 15728880);
             bufferSource.endBatch();
-            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.enableDepthTest();
-            RenderSystem.popMatrix();
+            poseStack.popPose();
+            RenderSystem.applyModelViewMatrix();
         }
     }
 

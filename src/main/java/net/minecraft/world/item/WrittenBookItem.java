@@ -2,8 +2,6 @@ package net.minecraft.world.item;
 
 import java.util.List;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -27,45 +25,53 @@ import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class WrittenBookItem extends Item {
+    public static final int TITLE_LENGTH = 16;
+    public static final int TITLE_MAX_LENGTH = 32;
+    public static final int PAGE_EDIT_LENGTH = 1024;
+    public static final int PAGE_LENGTH = 32767;
+    public static final int MAX_PAGES = 100;
+    public static final int MAX_GENERATION = 2;
+    public static final String TAG_TITLE = "title";
+    public static final String TAG_FILTERED_TITLE = "filtered_title";
+    public static final String TAG_AUTHOR = "author";
+    public static final String TAG_PAGES = "pages";
+    public static final String TAG_FILTERED_PAGES = "filtered_pages";
+    public static final String TAG_GENERATION = "generation";
+    public static final String TAG_RESOLVED = "resolved";
+
     public WrittenBookItem(Item.Properties properties) {
         super(properties);
     }
 
-    public static boolean makeSureTagIsValid(@Nullable CompoundTag compoundTag) {
-        if (!WritableBookItem.makeSureTagIsValid(compoundTag)) {
+    public static boolean makeSureTagIsValid(@Nullable CompoundTag nbt) {
+        if (!WritableBookItem.makeSureTagIsValid(nbt)) {
             return false;
         }
 
-        if (!compoundTag.contains("title", 8)) {
+        if (!nbt.contains("title", 8)) {
             return false;
         }
 
-        String string = compoundTag.getString("title");
-        return string.length() > 32 ? false : compoundTag.contains("author", 8);
+        String string = nbt.getString("title");
+        return string.length() > 32 ? false : nbt.contains("author", 8);
     }
 
     /**
      * Gets the generation of the book (how many times it has been cloned)
      */
-    public static int getGeneration(ItemStack bookStack) {
-        return bookStack.getTag().getInt("generation");
+    public static int getGeneration(ItemStack book) {
+        return book.getTag().getInt("generation");
     }
 
-    /**
-     * Gets the page count of the book
-     */
-    public static int getPageCount(ItemStack bookSTack) {
-        CompoundTag compoundTag = bookSTack.getTag();
+    public static int getPageCount(ItemStack stack) {
+        CompoundTag compoundTag = stack.getTag();
         return compoundTag != null ? compoundTag.getList("pages", 8).size() : 0;
     }
 
-    /**
-     * Gets the title name of the book
-     */
     @Override
     public Component getName(ItemStack stack) {
-        if (stack.hasTag()) {
-            CompoundTag compoundTag = stack.getTag();
+        CompoundTag compoundTag = stack.getTag();
+        if (compoundTag != null) {
             String string = compoundTag.getString("title");
             if (!StringUtil.isNullOrEmpty(string)) {
                 return new TextComponent(string);
@@ -78,7 +84,6 @@ public class WrittenBookItem extends Item {
     /**
      * allows items to add custom lines of information to the mouseover description
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         if (stack.hasTag()) {
@@ -101,7 +106,7 @@ public class WrittenBookItem extends Item {
         BlockPos blockPos = context.getClickedPos();
         BlockState blockState = level.getBlockState(blockPos);
         if (blockState.is(Blocks.LECTERN)) {
-            return LecternBlock.tryPlaceBook(level, blockPos, blockState, context.getItemInHand())
+            return LecternBlock.tryPlaceBook(context.getPlayer(), level, blockPos, blockState, context.getItemInHand())
                 ? InteractionResult.sidedSuccess(level.isClientSide)
                 : InteractionResult.PASS;
         } else {
@@ -120,8 +125,8 @@ public class WrittenBookItem extends Item {
         return InteractionResultHolder.sidedSuccess(itemStack, level.isClientSide());
     }
 
-    public static boolean resolveBookComponents(ItemStack bookStack, @Nullable CommandSourceStack resolvingSource, @Nullable Player resolvingPlayer) {
-        CompoundTag compoundTag = bookStack.getTag();
+    public static boolean resolveBookComponents(ItemStack stack, @Nullable CommandSourceStack resolvingSource, @Nullable Player resolvingPlayer) {
+        CompoundTag compoundTag = stack.getTag();
         if (compoundTag != null && !compoundTag.getBoolean("resolved")) {
             compoundTag.putBoolean("resolved", true);
             if (!makeSureTagIsValid(compoundTag)) {
@@ -131,24 +136,33 @@ public class WrittenBookItem extends Item {
             ListTag listTag = compoundTag.getList("pages", 8);
 
             for (int i = 0; i < listTag.size(); i++) {
-                String string = listTag.getString(i);
-
-                Component component2;
-                try {
-                    component2 = Component.Serializer.fromJsonLenient(string);
-                    component2 = ComponentUtils.updateForEntity(resolvingSource, component2, resolvingPlayer, 0);
-                } catch (Exception exception) {
-                    component2 = new TextComponent(string);
-                }
-
-                listTag.set(i, StringTag.valueOf(Component.Serializer.toJson(component2)));
+                listTag.set(i, StringTag.valueOf(resolvePage(resolvingSource, resolvingPlayer, listTag.getString(i))));
             }
 
-            compoundTag.put("pages", listTag);
+            if (compoundTag.contains("filtered_pages", 10)) {
+                CompoundTag compoundTag2 = compoundTag.getCompound("filtered_pages");
+
+                for (String string : compoundTag2.getAllKeys()) {
+                    compoundTag2.putString(string, resolvePage(resolvingSource, resolvingPlayer, compoundTag2.getString(string)));
+                }
+            }
+
             return true;
         } else {
             return false;
         }
+    }
+
+    private static String resolvePage(@Nullable CommandSourceStack commandSourceStack, @Nullable Player player, String string) {
+        Component component2;
+        try {
+            component2 = Component.Serializer.fromJsonLenient(string);
+            component2 = ComponentUtils.updateForEntity(commandSourceStack, component2, player, 0);
+        } catch (Exception exception) {
+            component2 = new TextComponent(string);
+        }
+
+        return Component.Serializer.toJson(component2);
     }
 
     /**

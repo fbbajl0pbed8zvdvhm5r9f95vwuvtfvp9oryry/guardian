@@ -5,11 +5,8 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import org.apache.commons.lang3.StringUtils;
 
-@Environment(EnvType.CLIENT)
 public class ChainedJsonException extends IOException {
     private final List<ChainedJsonException.Entry> entries = Lists.newArrayList();
     private final String message;
@@ -52,17 +49,21 @@ public class ChainedJsonException extends IOException {
         return new ChainedJsonException(string, exception);
     }
 
-    @Environment(EnvType.CLIENT)
     public static class Entry {
         @Nullable
-        private String filename;
+        String filename;
         private final List<String> jsonKeys = Lists.newArrayList();
 
-        private Entry() {
+        Entry() {
         }
 
-        private void addJsonKey(String key) {
+        void addJsonKey(String key) {
             this.jsonKeys.add(0, key);
+        }
+
+        @Nullable
+        public String getFilename() {
+            return this.filename;
         }
 
         public String getJsonKeys() {

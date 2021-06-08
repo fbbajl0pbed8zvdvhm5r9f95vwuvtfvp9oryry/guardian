@@ -5,19 +5,26 @@ import it.unimi.dsi.fastutil.doubles.DoubleList;
 public class IdenticalMerger implements IndexMerger {
     private final DoubleList coords;
 
-    public IdenticalMerger(DoubleList coords) {
-        this.coords = coords;
+    public IdenticalMerger(DoubleList doubleList) {
+        this.coords = doubleList;
     }
 
     @Override
     public boolean forMergedIndexes(IndexMerger.IndexConsumer consumer) {
-        for (int i = 0; i <= this.coords.size(); i++) {
-            if (!consumer.merge(i, i, i)) {
+        int i = this.coords.size() - 1;
+
+        for (int j = 0; j < i; j++) {
+            if (!consumer.merge(j, j, j)) {
                 return false;
             }
         }
 
         return true;
+    }
+
+    @Override
+    public int size() {
+        return this.coords.size();
     }
 
     @Override

@@ -7,24 +7,28 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class Checkbox extends AbstractButton {
     private static final ResourceLocation TEXTURE = new ResourceLocation("textures/gui/checkbox.png");
+    private static final int TEXT_COLOR = 14737632;
     private boolean selected;
     private final boolean showLabel;
 
-    public Checkbox(int x, int y, int width, int height, Component message, boolean selected) {
-        this(x, y, width, height, message, selected, true);
+    public Checkbox(int i, int j, int k, int l, Component component, boolean bl) {
+        this(i, j, k, l, component, bl, true);
     }
 
-    public Checkbox(int x, int y, int width, int height, Component message, boolean selected, boolean showLabel) {
-        super(x, y, width, height, message);
-        this.selected = selected;
-        this.showLabel = showLabel;
+    public Checkbox(int i, int j, int k, int l, Component component, boolean bl, boolean bl2) {
+        super(i, j, k, l, component);
+        this.selected = bl;
+        this.showLabel = bl2;
     }
 
     @Override
@@ -37,12 +41,24 @@ public class Checkbox extends AbstractButton {
     }
 
     @Override
+    public void updateNarration(NarrationElementOutput narrationElementOutput) {
+        narrationElementOutput.add(NarratedElementType.TITLE, this.createNarrationMessage());
+        if (this.active) {
+            if (this.isFocused()) {
+                narrationElementOutput.add(NarratedElementType.USAGE, new TranslatableComponent("narration.checkbox.usage.focused"));
+            } else {
+                narrationElementOutput.add(NarratedElementType.USAGE, new TranslatableComponent("narration.checkbox.usage.hovered"));
+            }
+        }
+    }
+
+    @Override
     public void renderButton(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
         Minecraft minecraft = Minecraft.getInstance();
-        minecraft.getTextureManager().bind(TEXTURE);
+        RenderSystem.setShaderTexture(0, TEXTURE);
         RenderSystem.enableDepthTest();
         Font font = minecraft.font;
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, this.alpha);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, this.alpha);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);

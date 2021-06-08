@@ -26,8 +26,6 @@ import java.util.Random;
 import java.util.Set;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.resources.RegistryDataPackCodec;
 import net.minecraft.resources.ResourceKey;
@@ -127,9 +125,6 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         return this.registerMapping(i, registryKey, value, lifecycle, false);
     }
 
-    /**
-     * Gets the name we use to identify the given object.
-     */
     @Nullable
     @Override
     public ResourceLocation getKey(T value) {
@@ -141,9 +136,6 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         return Optional.ofNullable(this.keyStorage.inverse().get(value));
     }
 
-    /**
-     * Gets the integer ID we use to identify the given object.
-     */
     @Override
     public int getId(@Nullable T value) {
         return this.toId.getInt(value);
@@ -182,9 +174,6 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         return this.storage.get(name);
     }
 
-    /**
-     * Gets all the keys recognized by this registry.
-     */
     @Override
     public Set<ResourceLocation> keySet() {
         return Collections.unmodifiableSet(this.storage.keySet());
@@ -195,7 +184,13 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         return Collections.unmodifiableMap(this.keyStorage).entrySet();
     }
 
+    @Override
+    public boolean isEmpty() {
+        return this.storage.isEmpty();
+    }
+
     @Nullable
+    @Override
     public T getRandom(Random random) {
         if (this.randomCache == null) {
             Collection<?> collection = this.storage.values();
@@ -209,10 +204,14 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         return Util.getRandom((T[])this.randomCache, random);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean containsKey(ResourceLocation name) {
         return this.storage.containsKey(name);
+    }
+
+    @Override
+    public boolean containsKey(ResourceKey<T> key) {
+        return this.keyStorage.containsKey(key);
     }
 
     public static <T> Codec<MappedRegistry<T>> networkCodec(ResourceKey<? extends Registry<T>> registryKey, Lifecycle lifecycle, Codec<T> codec) {

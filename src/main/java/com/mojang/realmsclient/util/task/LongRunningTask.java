@@ -12,13 +12,15 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public abstract class LongRunningTask implements ErrorCallback, Runnable {
+    protected static final int NUMBER_OF_RETRIES = 25;
     public static final Logger LOGGER = LogManager.getLogger();
     protected RealmsLongRunningMcoTaskScreen longRunningMcoTaskScreen;
 
-    protected static void pause(int i) {
+    protected static void pause(long l) {
         try {
-            Thread.sleep(i * 1000);
+            Thread.sleep(l * 1000L);
         } catch (InterruptedException interruptedException) {
+            Thread.currentThread().interrupt();
             LOGGER.error("", interruptedException);
         }
     }

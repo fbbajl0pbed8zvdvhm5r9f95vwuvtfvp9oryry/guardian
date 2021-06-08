@@ -17,8 +17,11 @@ import net.minecraft.world.BossEvent;
 @Environment(EnvType.CLIENT)
 public class BossHealthOverlay extends GuiComponent {
     private static final ResourceLocation GUI_BARS_LOCATION = new ResourceLocation("textures/gui/bars.png");
+    private static final int BAR_WIDTH = 182;
+    private static final int BAR_HEIGHT = 5;
+    private static final int OVERLAY_OFFSET = 80;
     private final Minecraft minecraft;
-    private final Map<UUID, LerpingBossEvent> events = Maps.newLinkedHashMap();
+    final Map<UUID, LerpingBossEvent> events = Maps.newLinkedHashMap();
 
     public BossHealthOverlay(Minecraft minecraft) {
         this.minecraft = minecraft;
@@ -32,8 +35,8 @@ public class BossHealthOverlay extends GuiComponent {
             for (LerpingBossEvent lerpingBossEvent : this.events.values()) {
                 int k = i / 2 - 91;
                 int l = j;
-                RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-                this.minecraft.getTextureManager().bind(GUI_BARS_LOCATION);
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+                RenderSystem.setShaderTexture(0, GUI_BARS_LOCATION);
                 this.drawBar(poseStack, k, l, lerpingBossEvent);
                 Component component = lerpingBossEvent.getName();
                 int m = this.minecraft.font.width(component);
@@ -48,29 +51,69 @@ public class BossHealthOverlay extends GuiComponent {
         }
     }
 
-    private void drawBar(PoseStack poseStack, int x, int y, BossEvent bossEvent) {
-        this.blit(poseStack, x, y, 0, bossEvent.getColor().ordinal() * 5 * 2, 182, 5);
+    private void drawBar(PoseStack poseStack, int i, int j, BossEvent bossEvent) {
+        this.blit(poseStack, i, j, 0, bossEvent.getColor().ordinal() * 5 * 2, 182, 5);
         if (bossEvent.getOverlay() != BossEvent.BossBarOverlay.PROGRESS) {
-            this.blit(poseStack, x, y, 0, 80 + (bossEvent.getOverlay().ordinal() - 1) * 5 * 2, 182, 5);
+            this.blit(poseStack, i, j, 0, 80 + (bossEvent.getOverlay().ordinal() - 1) * 5 * 2, 182, 5);
         }
 
-        int i = (int)(bossEvent.getPercent() * 183.0F);
-        if (i > 0) {
-            this.blit(poseStack, x, y, 0, bossEvent.getColor().ordinal() * 5 * 2 + 5, i, 5);
+        int k = (int)(bossEvent.getProgress() * 183.0F);
+        if (k > 0) {
+            this.blit(poseStack, i, j, 0, bossEvent.getColor().ordinal() * 5 * 2 + 5, k, 5);
             if (bossEvent.getOverlay() != BossEvent.BossBarOverlay.PROGRESS) {
-                this.blit(poseStack, x, y, 0, 80 + (bossEvent.getOverlay().ordinal() - 1) * 5 * 2 + 5, i, 5);
+                this.blit(poseStack, i, j, 0, 80 + (bossEvent.getOverlay().ordinal() - 1) * 5 * 2 + 5, k, 5);
             }
         }
     }
 
     public void update(ClientboundBossEventPacket packet) {
-        if (packet.getOperation() == ClientboundBossEventPacket.Operation.ADD) {
-            this.events.put(packet.getId(), new LerpingBossEvent(packet));
-        } else if (packet.getOperation() == ClientboundBossEventPacket.Operation.REMOVE) {
-            this.events.remove(packet.getId());
-        } else {
-            this.events.get(packet.getId()).update(packet);
-        }
+        packet.dispatch(
+            new ClientboundBossEventPacket.Handler() {
+                @Override
+                public void add(
+                    UUID id,
+                    Component name,
+                    float progress,
+                    BossEvent.BossBarColor color,
+                    BossEvent.BossBarOverlay overlay,
+                    boolean darkenScreen,
+                    boolean playMusic,
+                    boolean createWorldFog
+                ) {
+                    BossHealthOverlay.this.events.put(id, new LerpingBossEvent(id, name, progress, color, overlay, darkenScreen, playMusic, createWorldFog));
+                }
+
+                @Override
+                public void remove(UUID id) {
+                    BossHealthOverlay.this.events.remove(id);
+                }
+
+                @Override
+                public void updateProgress(UUID id, float progress) {
+                    BossHealthOverlay.this.events.get(id).setProgress(progress);
+                }
+
+                @Override
+                public void updateName(UUID id, Component name) {
+                    BossHealthOverlay.this.events.get(id).setName(name);
+                }
+
+                @Override
+                public void updateStyle(UUID id, BossEvent.BossBarColor color, BossEvent.BossBarOverlay overlay) {
+                    LerpingBossEvent lerpingBossEvent = BossHealthOverlay.this.events.get(id);
+                    lerpingBossEvent.setColor(color);
+                    lerpingBossEvent.setOverlay(overlay);
+                }
+
+                @Override
+                public void updateProperties(UUID id, boolean darkenScreen, boolean playMusic, boolean createWorldFog) {
+                    LerpingBossEvent lerpingBossEvent = BossHealthOverlay.this.events.get(id);
+                    lerpingBossEvent.setDarkenScreen(darkenScreen);
+                    lerpingBossEvent.setPlayBossMusic(playMusic);
+                    lerpingBossEvent.setCreateWorldFog(createWorldFog);
+                }
+            }
+        );
     }
 
     public void reset() {

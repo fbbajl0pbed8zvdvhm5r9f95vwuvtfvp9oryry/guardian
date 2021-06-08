@@ -5,19 +5,21 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.decoration.GlowItemFrame;
 import net.minecraft.world.entity.decoration.HangingEntity;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.decoration.Painting;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
 
 public class HangingEntityItem extends Item {
     private final EntityType<? extends HangingEntity> type;
 
-    public HangingEntityItem(EntityType<? extends HangingEntity> type, Item.Properties properties) {
+    public HangingEntityItem(EntityType<? extends HangingEntity> entityType, Item.Properties properties) {
         super(properties);
-        this.type = type;
+        this.type = entityType;
     }
 
     /**
@@ -38,12 +40,14 @@ public class HangingEntityItem extends Item {
         HangingEntity hangingEntity;
         if (this.type == EntityType.PAINTING) {
             hangingEntity = new Painting(level, blockPos2, direction);
+        } else if (this.type == EntityType.ITEM_FRAME) {
+            hangingEntity = new ItemFrame(level, blockPos2, direction);
         } else {
-            if (this.type != EntityType.ITEM_FRAME) {
+            if (this.type != EntityType.GLOW_ITEM_FRAME) {
                 return InteractionResult.sidedSuccess(level.isClientSide);
             }
 
-            hangingEntity = new ItemFrame(level, blockPos2, direction);
+            hangingEntity = new GlowItemFrame(level, blockPos2, direction);
         }
 
         CompoundTag compoundTag = itemStack.getTag();
@@ -54,6 +58,7 @@ public class HangingEntityItem extends Item {
         if (hangingEntity.survives()) {
             if (!level.isClientSide) {
                 hangingEntity.playPlacementSound();
+                level.gameEvent(player, GameEvent.ENTITY_PLACE, blockPos);
                 level.addFreshEntity(hangingEntity);
             }
 
@@ -64,8 +69,8 @@ public class HangingEntityItem extends Item {
         }
     }
 
-    protected boolean mayPlace(Player player, Direction direction, ItemStack hangingEntityStack, BlockPos pos) {
-        return !direction.getAxis().isVertical() && player.mayUseItemAt(pos, direction, hangingEntityStack);
+    protected boolean mayPlace(Player player, Direction direction, ItemStack itemStack, BlockPos pos) {
+        return !direction.getAxis().isVertical() && player.mayUseItemAt(pos, direction, itemStack);
     }
 }
 

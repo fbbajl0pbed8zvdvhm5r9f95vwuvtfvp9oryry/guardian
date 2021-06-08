@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.animal.Cat;
@@ -18,27 +19,26 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 
 public class SwamplandHutPiece extends ScatteredFeaturePiece {
     private boolean spawnedWitch;
     private boolean spawnedCat;
 
     public SwamplandHutPiece(Random random, int x, int z) {
-        super(StructurePieceType.SWAMPLAND_HUT, random, x, 64, z, 7, 7, 9);
+        super(StructurePieceType.SWAMPLAND_HUT, x, 64, z, 7, 7, 9, getRandomHorizontalDirection(random));
     }
 
-    public SwamplandHutPiece(StructureManager structureManager, CompoundTag compoundTag) {
-        super(StructurePieceType.SWAMPLAND_HUT, compoundTag);
-        this.spawnedWitch = compoundTag.getBoolean("Witch");
-        this.spawnedCat = compoundTag.getBoolean("Cat");
+    public SwamplandHutPiece(ServerLevel level, CompoundTag tag) {
+        super(StructurePieceType.SWAMPLAND_HUT, tag);
+        this.spawnedWitch = tag.getBoolean("Witch");
+        this.spawnedCat = tag.getBoolean("Cat");
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.putBoolean("Witch", this.spawnedWitch);
-        compoundTag.putBoolean("Cat", this.spawnedCat);
+    protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
+        super.addAdditionalSaveData(level, tag);
+        tag.putBoolean("Witch", this.spawnedWitch);
+        tag.putBoolean("Cat", this.spawnedCat);
     }
 
     @Override
@@ -96,15 +96,13 @@ public class SwamplandHutPiece extends ScatteredFeaturePiece {
         }
 
         if (!this.spawnedWitch) {
-            int k = this.getWorldX(2, 5);
-            int l = this.getWorldY(2);
-            int m = this.getWorldZ(2, 5);
-            if (box.isInside(new BlockPos(k, l, m))) {
+            BlockPos blockPos = this.getWorldPos(2, 2, 5);
+            if (box.isInside(blockPos)) {
                 this.spawnedWitch = true;
                 Witch witch = EntityType.WITCH.create(level.getLevel());
                 witch.setPersistenceRequired();
-                witch.moveTo(k + 0.5, l, m + 0.5, 0.0F, 0.0F);
-                witch.finalizeSpawn(level, level.getCurrentDifficultyAt(new BlockPos(k, l, m)), MobSpawnType.STRUCTURE, null, null);
+                witch.moveTo(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, 0.0F, 0.0F);
+                witch.finalizeSpawn(level, level.getCurrentDifficultyAt(blockPos), MobSpawnType.STRUCTURE, null, null);
                 level.addFreshEntityWithPassengers(witch);
             }
         }
@@ -115,15 +113,13 @@ public class SwamplandHutPiece extends ScatteredFeaturePiece {
 
     private void spawnCat(ServerLevelAccessor level, BoundingBox box) {
         if (!this.spawnedCat) {
-            int i = this.getWorldX(2, 5);
-            int j = this.getWorldY(2);
-            int k = this.getWorldZ(2, 5);
-            if (box.isInside(new BlockPos(i, j, k))) {
+            BlockPos blockPos = this.getWorldPos(2, 2, 5);
+            if (box.isInside(blockPos)) {
                 this.spawnedCat = true;
                 Cat cat = EntityType.CAT.create(level.getLevel());
                 cat.setPersistenceRequired();
-                cat.moveTo(i + 0.5, j, k + 0.5, 0.0F, 0.0F);
-                cat.finalizeSpawn(level, level.getCurrentDifficultyAt(new BlockPos(i, j, k)), MobSpawnType.STRUCTURE, null, null);
+                cat.moveTo(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, 0.0F, 0.0F);
+                cat.finalizeSpawn(level, level.getCurrentDifficultyAt(blockPos), MobSpawnType.STRUCTURE, null, null);
                 level.addFreshEntityWithPassengers(cat);
             }
         }

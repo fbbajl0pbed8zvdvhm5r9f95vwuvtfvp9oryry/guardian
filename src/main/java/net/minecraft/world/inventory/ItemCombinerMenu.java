@@ -9,6 +9,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
 public abstract class ItemCombinerMenu extends AbstractContainerMenu {
+    public static final int INPUT_SLOT = 0;
+    public static final int ADDITIONAL_SLOT = 1;
+    public static final int RESULT_SLOT = 2;
+    private static final int INV_SLOT_START = 3;
+    private static final int INV_SLOT_END = 30;
+    private static final int USE_ROW_SLOT_START = 30;
+    private static final int USE_ROW_SLOT_END = 39;
     protected final ResultContainer resultSlots = new ResultContainer();
     protected final Container inputSlots = new SimpleContainer(2) {
         /**
@@ -23,16 +30,16 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
     protected final ContainerLevelAccess access;
     protected final Player player;
 
-    protected abstract boolean mayPickup(Player player, boolean hasStack);
+    protected abstract boolean mayPickup(Player player, boolean bl);
 
-    protected abstract ItemStack onTake(Player player, ItemStack inputItem);
+    protected abstract void onTake(Player player, ItemStack itemStack);
 
-    protected abstract boolean isValidBlock(BlockState state);
+    protected abstract boolean isValidBlock(BlockState blockState);
 
-    public ItemCombinerMenu(@Nullable MenuType<?> type, int containerId, Inventory playerInventory, ContainerLevelAccess access) {
-        super(type, containerId);
-        this.access = access;
-        this.player = playerInventory.player;
+    public ItemCombinerMenu(@Nullable MenuType<?> menuType, int i, Inventory inventory, ContainerLevelAccess containerLevelAccess) {
+        super(menuType, i);
+        this.access = containerLevelAccess;
+        this.player = inventory.player;
         this.addSlot(new Slot(this.inputSlots, 0, 27, 47));
         this.addSlot(new Slot(this.inputSlots, 1, 76, 47));
         this.addSlot(new Slot(this.resultSlots, 2, 134, 47) {
@@ -53,19 +60,19 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
             }
 
             @Override
-            public ItemStack onTake(Player player, ItemStack stack) {
-                return ItemCombinerMenu.this.onTake(player, stack);
+            public void onTake(Player player, ItemStack stack) {
+                ItemCombinerMenu.this.onTake(player, stack);
             }
         });
 
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 9; j++) {
-                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+        for (int j = 0; j < 3; j++) {
+            for (int k = 0; k < 9; k++) {
+                this.addSlot(new Slot(inventory, k + j * 9 + 9, 8 + k * 18, 84 + j * 18));
             }
         }
 
-        for (int k = 0; k < 9; k++) {
-            this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142));
+        for (int l = 0; l < 9; l++) {
+            this.addSlot(new Slot(inventory, l, 8 + l * 18, 142));
         }
     }
 
@@ -91,7 +98,7 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
     @Override
     public void removed(Player player) {
         super.removed(player);
-        this.access.execute((level, blockPos) -> this.clearContainer(player, level, this.inputSlots));
+        this.access.execute((level, blockPos) -> this.clearContainer(player, this.inputSlots));
     }
 
     /**
@@ -108,7 +115,7 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
             );
     }
 
-    protected boolean shouldQuickMoveToAdditionalSlot(ItemStack stack) {
+    protected boolean shouldQuickMoveToAdditionalSlot(ItemStack itemStack) {
         return false;
     }
 

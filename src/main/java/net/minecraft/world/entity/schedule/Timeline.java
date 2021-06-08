@@ -1,13 +1,19 @@
 package net.minecraft.world.entity.schedule;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.ints.Int2ObjectAVLTreeMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectSortedMap;
+import java.util.Collection;
 import java.util.List;
 
 public class Timeline {
     private final List<Keyframe> keyframes = Lists.newArrayList();
     private int previousIndex;
+
+    public ImmutableList<Keyframe> getKeyframes() {
+        return ImmutableList.copyOf(this.keyframes);
+    }
 
     public Timeline addKeyframe(int duration, float active) {
         this.keyframes.add(new Keyframe(duration, active));
@@ -15,11 +21,15 @@ public class Timeline {
         return this;
     }
 
+    public Timeline addKeyframes(Collection<Keyframe> collection) {
+        this.keyframes.addAll(collection);
+        this.sortAndDeduplicateKeyframes();
+        return this;
+    }
+
     private void sortAndDeduplicateKeyframes() {
         Int2ObjectSortedMap<Keyframe> int2ObjectSortedMap = new Int2ObjectAVLTreeMap<>();
-        this.keyframes.forEach(keyframe2 -> {
-            Keyframe var10000 = int2ObjectSortedMap.put(keyframe2.getTimeStamp(), keyframe2);
-        });
+        this.keyframes.forEach(keyframe -> int2ObjectSortedMap.put(keyframe.getTimeStamp(), keyframe));
         this.keyframes.clear();
         this.keyframes.addAll(int2ObjectSortedMap.values());
         this.previousIndex = 0;

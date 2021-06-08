@@ -25,32 +25,28 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunctions;
 import net.minecraft.world.level.storage.loot.predicates.ConditionUserBuilder;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditions;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.mutable.MutableInt;
 
 public class LootPool {
-    private final LootPoolEntryContainer[] entries;
-    private final LootItemCondition[] conditions;
+    final LootPoolEntryContainer[] entries;
+    final LootItemCondition[] conditions;
     private final Predicate<LootContext> compositeCondition;
-    private final LootItemFunction[] functions;
+    final LootItemFunction[] functions;
     private final BiFunction<ItemStack, LootContext, ItemStack> compositeFunction;
-    private final RandomIntGenerator rolls;
-    private final RandomValueBounds bonusRolls;
+    final NumberProvider rolls;
+    final NumberProvider bonusRolls;
 
-    private LootPool(
-        LootPoolEntryContainer[] lootPoolEntryContainers,
-        LootItemCondition[] lootItemConditions,
-        LootItemFunction[] lootItemFunctions,
-        RandomIntGenerator randomIntGenerator,
-        RandomValueBounds randomValueBounds
-    ) {
-        this.entries = lootPoolEntryContainers;
-        this.conditions = lootItemConditions;
-        this.compositeCondition = LootItemConditions.andConditions(lootItemConditions);
-        this.functions = lootItemFunctions;
-        this.compositeFunction = LootItemFunctions.compose(lootItemFunctions);
-        this.rolls = randomIntGenerator;
-        this.bonusRolls = randomValueBounds;
+    LootPool(LootPoolEntryContainer[] entries, LootItemCondition[] conditions, LootItemFunction[] functions, NumberProvider rolls, NumberProvider bonusRolls) {
+        this.entries = entries;
+        this.conditions = conditions;
+        this.compositeCondition = LootItemConditions.andConditions(conditions);
+        this.functions = functions;
+        this.compositeFunction = LootItemFunctions.compose(functions);
+        this.rolls = rolls;
+        this.bonusRolls = bonusRolls;
     }
 
     private void addRandomItem(Consumer<ItemStack> consumer, LootContext lootContext) {
@@ -94,8 +90,7 @@ public class LootPool {
     public void addRandomItems(Consumer<ItemStack> stackConsumer, LootContext lootContext) {
         if (this.compositeCondition.test(lootContext)) {
             Consumer<ItemStack> consumer = LootItemFunction.decorate(this.compositeFunction, stackConsumer, lootContext);
-            Random random = lootContext.getRandom();
-            int i = this.rolls.getInt(random) + Mth.floor(this.bonusRolls.getFloat(random) * lootContext.getLuck());
+            int i = this.rolls.getInt(lootContext) + Mth.floor(this.bonusRolls.getFloat(lootContext) * lootContext.getLuck());
 
             for (int j = 0; j < i; j++) {
                 this.addRandomItem(consumer, lootContext);
@@ -118,6 +113,9 @@ public class LootPool {
         for (int k = 0; k < this.entries.length; k++) {
             this.entries[k].validate(context.forChild(".entries[" + k + "]"));
         }
+
+        this.rolls.validate(context.forChild(".rolls"));
+        this.bonusRolls.validate(context.forChild(".bonusRolls"));
     }
 
     public static LootPool.Builder lootPool() {
@@ -128,15 +126,20 @@ public class LootPool {
         private final List<LootPoolEntryContainer> entries = Lists.newArrayList();
         private final List<LootItemCondition> conditions = Lists.newArrayList();
         private final List<LootItemFunction> functions = Lists.newArrayList();
-        private RandomIntGenerator rolls = new RandomValueBounds(1.0F);
-        private RandomValueBounds bonusRolls = new RandomValueBounds(0.0F, 0.0F);
+        private NumberProvider rolls = ConstantValue.exactly(1.0F);
+        private NumberProvider bonusRolls = ConstantValue.exactly(0.0F);
 
-        public LootPool.Builder setRolls(RandomIntGenerator randomIntGenerator) {
-            this.rolls = randomIntGenerator;
+        public LootPool.Builder setRolls(NumberProvider rolls) {
+            this.rolls = rolls;
             return this;
         }
 
         public LootPool.Builder unwrap() {
+            return this;
+        }
+
+        public LootPool.Builder setBonusRolls(NumberProvider bonusRolls) {
+            this.bonusRolls = bonusRolls;
             return this;
         }
 
@@ -182,21 +185,18 @@ public class LootPool {
             LootItemFunction[] lootItemFunctions = GsonHelper.getAsObject(
                 jsonObject, "functions", new LootItemFunction[0], jsonDeserializationContext, LootItemFunction[].class
             );
-            RandomIntGenerator randomIntGenerator = RandomIntGenerators.deserialize(jsonObject.get("rolls"), jsonDeserializationContext);
-            RandomValueBounds randomValueBounds = GsonHelper.getAsObject(
-                jsonObject, "bonus_rolls", new RandomValueBounds(0.0F, 0.0F), jsonDeserializationContext, RandomValueBounds.class
+            NumberProvider numberProvider = GsonHelper.getAsObject(jsonObject, "rolls", jsonDeserializationContext, NumberProvider.class);
+            NumberProvider numberProvider2 = GsonHelper.getAsObject(
+                jsonObject, "bonus_rolls", ConstantValue.exactly(0.0F), jsonDeserializationContext, NumberProvider.class
             );
-            return new LootPool(lootPoolEntryContainers, lootItemConditions, lootItemFunctions, randomIntGenerator, randomValueBounds);
+            return new LootPool(lootPoolEntryContainers, lootItemConditions, lootItemFunctions, numberProvider, numberProvider2);
         }
 
         public JsonElement serialize(LootPool lootPool, Type type, JsonSerializationContext jsonSerializationContext) {
             JsonObject jsonObject = new JsonObject();
-            jsonObject.add("rolls", RandomIntGenerators.serialize(lootPool.rolls, jsonSerializationContext));
+            jsonObject.add("rolls", jsonSerializationContext.serialize(lootPool.rolls));
+            jsonObject.add("bonus_rolls", jsonSerializationContext.serialize(lootPool.bonusRolls));
             jsonObject.add("entries", jsonSerializationContext.serialize(lootPool.entries));
-            if (lootPool.bonusRolls.getMin() != 0.0F && lootPool.bonusRolls.getMax() != 0.0F) {
-                jsonObject.add("bonus_rolls", jsonSerializationContext.serialize(lootPool.bonusRolls));
-            }
-
             if (!ArrayUtils.isEmpty(lootPool.conditions)) {
                 jsonObject.add("conditions", jsonSerializationContext.serialize(lootPool.conditions));
             }

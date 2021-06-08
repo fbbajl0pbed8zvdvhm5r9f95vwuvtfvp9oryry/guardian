@@ -2,7 +2,6 @@ package net.minecraft.util;
 
 import com.google.common.base.Charsets;
 import java.io.IOException;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.channels.FileLock;
@@ -11,10 +10,9 @@ import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 public class DirectoryLock implements AutoCloseable {
+    public static final String LOCK_FILE = "session.lock";
     private final FileChannel lockFile;
     private final FileLock lock;
     private static final ByteBuffer DUMMY;
@@ -69,7 +67,6 @@ public class DirectoryLock implements AutoCloseable {
         return this.lock.isValid();
     }
 
-    @Environment(EnvType.CLIENT)
     public static boolean isLocked(Path path) throws IOException {
         Path path2 = path.resolve("session.lock");
 
@@ -89,7 +86,7 @@ public class DirectoryLock implements AutoCloseable {
         byte[] bs = "☃".getBytes(Charsets.UTF_8);
         DUMMY = ByteBuffer.allocateDirect(bs.length);
         DUMMY.put(bs);
-        ((Buffer)DUMMY).flip();
+        DUMMY.flip();
     }
 
     public static class LockException extends IOException {

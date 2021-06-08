@@ -17,10 +17,10 @@ import net.minecraft.world.phys.Vec3;
  * A LootItemCondition that checks a given {@link EntityPredicate} against a given {@link LootContext.EntityTarget}.
  */
 public class LootItemEntityPropertyCondition implements LootItemCondition {
-    private final EntityPredicate predicate;
-    private final LootContext.EntityTarget entityTarget;
+    final EntityPredicate predicate;
+    final LootContext.EntityTarget entityTarget;
 
-    private LootItemEntityPropertyCondition(EntityPredicate entityPredicate, LootContext.EntityTarget entityTarget) {
+    LootItemEntityPropertyCondition(EntityPredicate entityPredicate, LootContext.EntityTarget entityTarget) {
         this.predicate = entityPredicate;
         this.entityTarget = entityTarget;
     }
@@ -30,9 +30,6 @@ public class LootItemEntityPropertyCondition implements LootItemCondition {
         return LootItemConditions.ENTITY_PROPERTIES;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return ImmutableSet.of(LootContextParams.ORIGIN, this.entityTarget.getParam());

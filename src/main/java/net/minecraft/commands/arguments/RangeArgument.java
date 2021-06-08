@@ -21,11 +21,15 @@ public interface RangeArgument<T extends MinMaxBounds<?>> extends ArgumentType<T
         return new RangeArgument.Floats();
     }
 
-    class Floats implements RangeArgument<MinMaxBounds.Floats> {
+    class Floats implements RangeArgument<MinMaxBounds.Doubles> {
         private static final Collection<String> EXAMPLES = Arrays.asList("0..5.2", "0", "-5.4", "-100.76..", "..100");
 
-        public MinMaxBounds.Floats parse(StringReader stringReader) throws CommandSyntaxException {
-            return MinMaxBounds.Floats.fromReader(stringReader);
+        public static MinMaxBounds.Doubles getRange(CommandContext<CommandSourceStack> commandContext, String string) {
+            return commandContext.getArgument(string, MinMaxBounds.Doubles.class);
+        }
+
+        public MinMaxBounds.Doubles parse(StringReader stringReader) throws CommandSyntaxException {
+            return MinMaxBounds.Doubles.fromReader(stringReader);
         }
 
         @Override
@@ -41,8 +45,8 @@ public interface RangeArgument<T extends MinMaxBounds<?>> extends ArgumentType<T
             return context.getArgument(name, MinMaxBounds.Ints.class);
         }
 
-        public MinMaxBounds.Ints parse(StringReader reader) throws CommandSyntaxException {
-            return MinMaxBounds.Ints.fromReader(reader);
+        public MinMaxBounds.Ints parse(StringReader stringReader) throws CommandSyntaxException {
+            return MinMaxBounds.Ints.fromReader(stringReader);
         }
 
         @Override

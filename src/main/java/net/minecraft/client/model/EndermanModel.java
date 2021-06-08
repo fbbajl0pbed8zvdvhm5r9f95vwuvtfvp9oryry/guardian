@@ -3,6 +3,12 @@ package net.minecraft.client.model;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.world.entity.LivingEntity;
 
 @Environment(EnvType.CLIENT)
@@ -10,29 +16,35 @@ public class EndermanModel<T extends LivingEntity> extends HumanoidModel<T> {
     public boolean carrying;
     public boolean creepy;
 
-    public EndermanModel(float f) {
-        super(0.0F, -14.0F, 64, 32);
-        float g = -14.0F;
-        this.hat = new ModelPart(this, 0, 16);
-        this.hat.addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, f - 0.5F);
-        this.hat.setPos(0.0F, -14.0F, 0.0F);
-        this.body = new ModelPart(this, 32, 16);
-        this.body.addBox(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F, f);
-        this.body.setPos(0.0F, -14.0F, 0.0F);
-        this.rightArm = new ModelPart(this, 56, 0);
-        this.rightArm.addBox(-1.0F, -2.0F, -1.0F, 2.0F, 30.0F, 2.0F, f);
-        this.rightArm.setPos(-3.0F, -12.0F, 0.0F);
-        this.leftArm = new ModelPart(this, 56, 0);
-        this.leftArm.mirror = true;
-        this.leftArm.addBox(-1.0F, -2.0F, -1.0F, 2.0F, 30.0F, 2.0F, f);
-        this.leftArm.setPos(5.0F, -12.0F, 0.0F);
-        this.rightLeg = new ModelPart(this, 56, 0);
-        this.rightLeg.addBox(-1.0F, 0.0F, -1.0F, 2.0F, 30.0F, 2.0F, f);
-        this.rightLeg.setPos(-2.0F, -2.0F, 0.0F);
-        this.leftLeg = new ModelPart(this, 56, 0);
-        this.leftLeg.mirror = true;
-        this.leftLeg.addBox(-1.0F, 0.0F, -1.0F, 2.0F, 30.0F, 2.0F, f);
-        this.leftLeg.setPos(2.0F, -2.0F, 0.0F);
+    public EndermanModel(ModelPart modelPart) {
+        super(modelPart);
+    }
+
+    public static LayerDefinition createBodyLayer() {
+        float f = -14.0F;
+        MeshDefinition meshDefinition = HumanoidModel.createMesh(CubeDeformation.NONE, -14.0F);
+        PartDefinition partDefinition = meshDefinition.getRoot();
+        PartPose partPose = PartPose.offset(0.0F, -13.0F, 0.0F);
+        partDefinition.addOrReplaceChild(
+            "hat", CubeListBuilder.create().texOffs(0, 16).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(-0.5F)), partPose
+        );
+        partDefinition.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F), partPose);
+        partDefinition.addOrReplaceChild(
+            "body", CubeListBuilder.create().texOffs(32, 16).addBox(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F), PartPose.offset(0.0F, -14.0F, 0.0F)
+        );
+        partDefinition.addOrReplaceChild(
+            "right_arm", CubeListBuilder.create().texOffs(56, 0).addBox(-1.0F, -2.0F, -1.0F, 2.0F, 30.0F, 2.0F), PartPose.offset(-5.0F, -12.0F, 0.0F)
+        );
+        partDefinition.addOrReplaceChild(
+            "left_arm", CubeListBuilder.create().texOffs(56, 0).mirror().addBox(-1.0F, -2.0F, -1.0F, 2.0F, 30.0F, 2.0F), PartPose.offset(5.0F, -12.0F, 0.0F)
+        );
+        partDefinition.addOrReplaceChild(
+            "right_leg", CubeListBuilder.create().texOffs(56, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 30.0F, 2.0F), PartPose.offset(-2.0F, -5.0F, 0.0F)
+        );
+        partDefinition.addOrReplaceChild(
+            "left_leg", CubeListBuilder.create().texOffs(56, 0).mirror().addBox(-1.0F, 0.0F, -1.0F, 2.0F, 30.0F, 2.0F), PartPose.offset(2.0F, -5.0F, 0.0F)
+        );
+        return LayerDefinition.create(meshDefinition, 64, 32);
     }
 
     /**
@@ -42,7 +54,7 @@ public class EndermanModel<T extends LivingEntity> extends HumanoidModel<T> {
     public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
         this.head.visible = true;
-        float f = -14.0F;
+        int i = -14;
         this.body.xRot = 0.0F;
         this.body.y = -14.0F;
         this.body.z = -0.0F;
@@ -52,7 +64,7 @@ public class EndermanModel<T extends LivingEntity> extends HumanoidModel<T> {
         this.leftArm.xRot = (float)(this.leftArm.xRot * 0.5);
         this.rightLeg.xRot = (float)(this.rightLeg.xRot * 0.5);
         this.leftLeg.xRot = (float)(this.leftLeg.xRot * 0.5);
-        float g = 0.4F;
+        float f = 0.4F;
         if (this.rightArm.xRot > 0.4F) {
             this.rightArm.xRot = 0.4F;
         }
@@ -92,8 +104,6 @@ public class EndermanModel<T extends LivingEntity> extends HumanoidModel<T> {
             this.leftArm.zRot = -0.05F;
         }
 
-        this.rightArm.z = 0.0F;
-        this.leftArm.z = 0.0F;
         this.rightLeg.z = 0.0F;
         this.leftLeg.z = 0.0F;
         this.rightLeg.y = -5.0F;
@@ -107,11 +117,11 @@ public class EndermanModel<T extends LivingEntity> extends HumanoidModel<T> {
         this.hat.yRot = this.head.yRot;
         this.hat.zRot = this.head.zRot;
         if (this.creepy) {
-            float h = 1.0F;
+            float g = 1.0F;
             this.head.y -= 5.0F;
         }
 
-        float i = -14.0F;
+        int j = -14;
         this.rightArm.setPos(-5.0F, -12.0F, 0.0F);
         this.leftArm.setPos(5.0F, -12.0F, 0.0F);
     }

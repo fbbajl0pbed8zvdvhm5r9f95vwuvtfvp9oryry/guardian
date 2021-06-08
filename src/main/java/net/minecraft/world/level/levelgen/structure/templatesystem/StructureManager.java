@@ -12,7 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.Map;
-import javax.annotation.Nullable;
+import java.util.Optional;
 import net.minecraft.FileUtil;
 import net.minecraft.ResourceLocationException;
 import net.minecraft.nbt.CompoundTag;
@@ -29,7 +29,10 @@ import org.apache.logging.log4j.Logger;
 
 public class StructureManager {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final Map<ResourceLocation, StructureTemplate> structureRepository = Maps.newHashMap();
+    private static final String STRUCTURE_DIRECTORY_NAME = "structures";
+    private static final String STRUCTURE_FILE_EXTENSION = ".nbt";
+    private static final String STRUCTURE_TEXT_FILE_EXTENSION = ".snbt";
+    private final Map<ResourceLocation, Optional<StructureTemplate>> structureRepository = Maps.newConcurrentMap();
     private final DataFixer fixerUpper;
     private ResourceManager resourceManager;
     private final Path generatedDir;
@@ -41,20 +44,20 @@ public class StructureManager {
     }
 
     public StructureTemplate getOrCreate(ResourceLocation structureTemplate) {
-        StructureTemplate structureTemplate2 = this.get(structureTemplate);
-        if (structureTemplate2 == null) {
-            structureTemplate2 = new StructureTemplate();
-            this.structureRepository.put(structureTemplate, structureTemplate2);
+        Optional<StructureTemplate> optional = this.get(structureTemplate);
+        if (optional.isPresent()) {
+            return optional.get();
         }
 
+        StructureTemplate structureTemplate2 = new StructureTemplate();
+        this.structureRepository.put(structureTemplate, Optional.of(structureTemplate2));
         return structureTemplate2;
     }
 
-    @Nullable
-    public StructureTemplate get(ResourceLocation resourceLocation) {
-        return this.structureRepository.computeIfAbsent(resourceLocation, resourceLocationx -> {
-            StructureTemplate structureTemplate = this.loadFromGenerated(resourceLocationx);
-            return structureTemplate != null ? structureTemplate : this.loadFromResource(resourceLocationx);
+    public Optional<StructureTemplate> get(ResourceLocation structureTemplate) {
+        return this.structureRepository.computeIfAbsent(structureTemplate, resourceLocation -> {
+            Optional<StructureTemplate> optional = this.loadFromGenerated(resourceLocation);
+            return optional.isPresent() ? optional : this.loadFromResource(resourceLocation);
         });
     }
 
@@ -63,35 +66,33 @@ public class StructureManager {
         this.structureRepository.clear();
     }
 
-    @Nullable
-    private StructureTemplate loadFromResource(ResourceLocation resourceLocation) {
-        ResourceLocation resourceLocation2 = new ResourceLocation(resourceLocation.getNamespace(), "structures/" + resourceLocation.getPath() + ".nbt");
+    private Optional<StructureTemplate> loadFromResource(ResourceLocation structureTemplate) {
+        ResourceLocation resourceLocation = new ResourceLocation(structureTemplate.getNamespace(), "structures/" + structureTemplate.getPath() + ".nbt");
 
-        try (Resource resource = this.resourceManager.getResource(resourceLocation2)) {
-            return this.readStructure(resource.getInputStream());
+        try (Resource resource = this.resourceManager.getResource(resourceLocation)) {
+            return Optional.of(this.readStructure(resource.getInputStream()));
         } catch (FileNotFoundException fileNotFoundException) {
-            return null;
+            return Optional.empty();
         } catch (Throwable throwable) {
-            LOGGER.error("Couldn't load structure {}: {}", resourceLocation, throwable.toString());
-            return null;
+            LOGGER.error("Couldn't load structure {}: {}", structureTemplate, throwable.toString());
+            return Optional.empty();
         }
     }
 
-    @Nullable
-    private StructureTemplate loadFromGenerated(ResourceLocation resourceLocation) {
+    private Optional<StructureTemplate> loadFromGenerated(ResourceLocation structureTemplate) {
         if (!this.generatedDir.toFile().isDirectory()) {
-            return null;
+            return Optional.empty();
         }
 
-        Path path = this.createAndValidatePathToStructure(resourceLocation, ".nbt");
+        Path path = this.createAndValidatePathToStructure(structureTemplate, ".nbt");
 
         try (InputStream inputStream = new FileInputStream(path.toFile())) {
-            return this.readStructure(inputStream);
+            return Optional.of(this.readStructure(inputStream));
         } catch (FileNotFoundException fileNotFoundException) {
-            return null;
+            return Optional.empty();
         } catch (IOException iOException) {
             LOGGER.error("Couldn't load structure from {}", path, iOException);
-            return null;
+            return Optional.empty();
         }
     }
 
@@ -111,11 +112,12 @@ public class StructureManager {
     }
 
     public boolean save(ResourceLocation structureTemplate) {
-        StructureTemplate structureTemplate2 = this.structureRepository.get(structureTemplate);
-        if (structureTemplate2 == null) {
+        Optional<StructureTemplate> optional = this.structureRepository.get(structureTemplate);
+        if (!optional.isPresent()) {
             return false;
         }
 
+        StructureTemplate structureTemplate2 = optional.get();
         Path path = this.createAndValidatePathToStructure(structureTemplate, ".nbt");
         Path path2 = path.getParent();
         if (path2 == null) {

@@ -9,7 +9,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Queue;
 import java.util.Set;
-import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -21,15 +20,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class ServerTickList<T> implements TickList<T> {
+    public static final int MAX_TICK_BLOCKS_PER_TICK = 65536;
     protected final Predicate<T> ignore;
     private final Function<T, ResourceLocation> toId;
     private final Set<TickNextTickData<T>> tickNextTickSet = Sets.newHashSet();
-    private final TreeSet<TickNextTickData<T>> tickNextTickList = Sets.newTreeSet(TickNextTickData.createTimeComparator());
+    private final Set<TickNextTickData<T>> tickNextTickList = Sets.newTreeSet(TickNextTickData.createTimeComparator());
     private final ServerLevel level;
     private final Queue<TickNextTickData<T>> currentlyTicking = Queues.newArrayDeque();
     /**
@@ -55,7 +54,6 @@ public class ServerTickList<T> implements TickList<T> {
             i = 65536;
         }
 
-        ServerChunkCache serverChunkCache = this.level.getChunkSource();
         Iterator<TickNextTickData<T>> iterator = this.tickNextTickList.iterator();
         this.level.getProfiler().push("cleaning");
 
@@ -65,7 +63,7 @@ public class ServerTickList<T> implements TickList<T> {
                 break;
             }
 
-            if (serverChunkCache.isTickingChunk(tickNextTickData.pos)) {
+            if (this.level.isPositionTickingWithEntitiesLoaded(tickNextTickData.pos)) {
                 iterator.remove();
                 this.tickNextTickSet.remove(tickNextTickData);
                 this.currentlyTicking.add(tickNextTickData);
@@ -77,14 +75,14 @@ public class ServerTickList<T> implements TickList<T> {
 
         TickNextTickData<T> tickNextTickData2;
         while ((tickNextTickData2 = this.currentlyTicking.poll()) != null) {
-            if (serverChunkCache.isTickingChunk(tickNextTickData2.pos)) {
+            if (this.level.isPositionTickingWithEntitiesLoaded(tickNextTickData2.pos)) {
                 try {
                     this.alreadyTicked.add(tickNextTickData2);
                     this.ticker.accept(tickNextTickData2);
                 } catch (Throwable throwable) {
                     CrashReport crashReport = CrashReport.forThrowable(throwable, "Exception while ticking");
                     CrashReportCategory crashReportCategory = crashReport.addCategory("Block being ticked");
-                    CrashReportCategory.populateBlockDetails(crashReportCategory, tickNextTickData2.pos, null);
+                    CrashReportCategory.populateBlockDetails(crashReportCategory, this.level, tickNextTickData2.pos, null);
                     throw new ReportedException(crashReport);
                 }
             } else {
@@ -106,11 +104,11 @@ public class ServerTickList<T> implements TickList<T> {
     }
 
     public List<TickNextTickData<T>> fetchTicksInChunk(ChunkPos pos, boolean remove, boolean skipCompleted) {
-        int i = (pos.x << 4) - 2;
+        int i = pos.getMinBlockX() - 2;
         int j = i + 16 + 2;
-        int k = (pos.z << 4) - 2;
+        int k = pos.getMinBlockZ() - 2;
         int l = k + 16 + 2;
-        return this.fetchTicksInArea(new BoundingBox(i, 0, k, j, 256, l), remove, skipCompleted);
+        return this.fetchTicksInArea(new BoundingBox(i, this.level.getMinBuildHeight(), k, j, this.level.getMaxBuildHeight(), l), remove, skipCompleted);
     }
 
     public List<TickNextTickData<T>> fetchTicksInArea(BoundingBox area, boolean remove, boolean skipCompleted) {
@@ -136,7 +134,7 @@ public class ServerTickList<T> implements TickList<T> {
         while (iterator.hasNext()) {
             TickNextTickData<T> tickNextTickData = iterator.next();
             BlockPos blockPos = tickNextTickData.pos;
-            if (blockPos.getX() >= bb.x0 && blockPos.getX() < bb.x1 && blockPos.getZ() >= bb.z0 && blockPos.getZ() < bb.z1) {
+            if (blockPos.getX() >= bb.minX() && blockPos.getX() < bb.maxX() && blockPos.getZ() >= bb.minZ() && blockPos.getZ() < bb.maxZ()) {
                 if (remove) {
                     iterator.remove();
                 }
@@ -203,6 +201,7 @@ public class ServerTickList<T> implements TickList<T> {
         }
     }
 
+    @Override
     public int size() {
         return this.tickNextTickSet.size();
     }

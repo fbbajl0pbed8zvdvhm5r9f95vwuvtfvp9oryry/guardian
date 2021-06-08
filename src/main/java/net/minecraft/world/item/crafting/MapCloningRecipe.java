@@ -1,7 +1,5 @@
 package net.minecraft.world.item.crafting;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
@@ -23,14 +21,14 @@ public class MapCloningRecipe extends CustomRecipe {
         for (int j = 0; j < inv.getContainerSize(); j++) {
             ItemStack itemStack2 = inv.getItem(j);
             if (!itemStack2.isEmpty()) {
-                if (itemStack2.getItem() == Items.FILLED_MAP) {
+                if (itemStack2.is(Items.FILLED_MAP)) {
                     if (!itemStack.isEmpty()) {
                         return false;
                     }
 
                     itemStack = itemStack2;
                 } else {
-                    if (itemStack2.getItem() != Items.MAP) {
+                    if (!itemStack2.is(Items.MAP)) {
                         return false;
                     }
 
@@ -52,14 +50,14 @@ public class MapCloningRecipe extends CustomRecipe {
         for (int j = 0; j < inv.getContainerSize(); j++) {
             ItemStack itemStack2 = inv.getItem(j);
             if (!itemStack2.isEmpty()) {
-                if (itemStack2.getItem() == Items.FILLED_MAP) {
+                if (itemStack2.is(Items.FILLED_MAP)) {
                     if (!itemStack.isEmpty()) {
                         return ItemStack.EMPTY;
                     }
 
                     itemStack = itemStack2;
                 } else {
-                    if (itemStack2.getItem() != Items.MAP) {
+                    if (!itemStack2.is(Items.MAP)) {
                         return ItemStack.EMPTY;
                     }
 
@@ -80,7 +78,6 @@ public class MapCloningRecipe extends CustomRecipe {
     /**
      * Used to determine if this recipe can fit in a grid of the given width/height
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean canCraftInDimensions(int width, int height) {
         return width >= 3 && height >= 3;

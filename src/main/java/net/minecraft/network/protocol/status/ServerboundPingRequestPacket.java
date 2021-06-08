@@ -1,32 +1,24 @@
 package net.minecraft.network.protocol.status;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
 public class ServerboundPingRequestPacket implements Packet<ServerStatusPacketListener> {
-    private long time;
+    private final long time;
 
-    public ServerboundPingRequestPacket() {
-    }
-
-    @Environment(EnvType.CLIENT)
     public ServerboundPingRequestPacket(long time) {
         this.time = time;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.time = friendlyByteBuf.readLong();
+    public ServerboundPingRequestPacket(FriendlyByteBuf buffer) {
+        this.time = buffer.readLong();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeLong(this.time);
     }
 

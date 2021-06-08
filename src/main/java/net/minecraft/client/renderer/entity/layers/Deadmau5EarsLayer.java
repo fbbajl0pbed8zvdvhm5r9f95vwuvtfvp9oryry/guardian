@@ -36,8 +36,9 @@ public class Deadmau5EarsLayer extends RenderLayer<AbstractClientPlayer, PlayerM
             int i = LivingEntityRenderer.getOverlayCoords(livingEntity, 0.0F);
 
             for (int j = 0; j < 2; j++) {
-                float f = Mth.lerp(partialTicks, livingEntity.yRotO, livingEntity.yRot) - Mth.lerp(partialTicks, livingEntity.yBodyRotO, livingEntity.yBodyRot);
-                float g = Mth.lerp(partialTicks, livingEntity.xRotO, livingEntity.xRot);
+                float f = Mth.lerp(partialTicks, livingEntity.yRotO, livingEntity.getYRot())
+                    - Mth.lerp(partialTicks, livingEntity.yBodyRotO, livingEntity.yBodyRot);
+                float g = Mth.lerp(partialTicks, livingEntity.xRotO, livingEntity.getXRot());
                 matrixStack.pushPose();
                 matrixStack.mulPose(Vector3f.YP.rotationDegrees(f));
                 matrixStack.mulPose(Vector3f.XP.rotationDegrees(g));

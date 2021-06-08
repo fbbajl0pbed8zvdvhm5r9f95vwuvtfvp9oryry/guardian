@@ -1,8 +1,6 @@
 package net.minecraft.world.item;
 
 import java.util.function.Supplier;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.LazyLoadedValue;
@@ -28,24 +26,15 @@ public enum ArmorMaterials implements ArmorMaterial {
     private final float knockbackResistance;
     private final LazyLoadedValue<Ingredient> repairIngredient;
 
-    ArmorMaterials(
-        String name,
-        int durabilityMultiplier,
-        int[] slotProtections,
-        int enchantmentValue,
-        SoundEvent sound,
-        float toughness,
-        float knockbackResistance,
-        Supplier<Ingredient> repairIngredient
-    ) {
-        this.name = name;
-        this.durabilityMultiplier = durabilityMultiplier;
-        this.slotProtections = slotProtections;
-        this.enchantmentValue = enchantmentValue;
-        this.sound = sound;
-        this.toughness = toughness;
-        this.knockbackResistance = knockbackResistance;
-        this.repairIngredient = new LazyLoadedValue<>(repairIngredient);
+    ArmorMaterials(String string, int i, int[] is, int j, SoundEvent soundEvent, float f, float g, Supplier<Ingredient> supplier) {
+        this.name = string;
+        this.durabilityMultiplier = i;
+        this.slotProtections = is;
+        this.enchantmentValue = j;
+        this.sound = soundEvent;
+        this.toughness = f;
+        this.knockbackResistance = g;
+        this.repairIngredient = new LazyLoadedValue<>(supplier);
     }
 
     @Override
@@ -73,7 +62,6 @@ public enum ArmorMaterials implements ArmorMaterial {
         return this.repairIngredient.get();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public String getName() {
         return this.name;

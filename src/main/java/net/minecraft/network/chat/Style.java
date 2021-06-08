@@ -11,8 +11,6 @@ import com.google.gson.JsonSyntaxException;
 import java.lang.reflect.Type;
 import java.util.Objects;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.ResourceLocationException;
 import net.minecraft.resources.ResourceLocation;
@@ -26,27 +24,27 @@ public class Style {
     public static final Style EMPTY = new Style(null, null, null, null, null, null, null, null, null, null);
     public static final ResourceLocation DEFAULT_FONT = new ResourceLocation("minecraft", "default");
     @Nullable
-    private final TextColor color;
+    final TextColor color;
     @Nullable
-    private final Boolean bold;
+    final Boolean bold;
     @Nullable
-    private final Boolean italic;
+    final Boolean italic;
     @Nullable
-    private final Boolean underlined;
+    final Boolean underlined;
     @Nullable
-    private final Boolean strikethrough;
+    final Boolean strikethrough;
     @Nullable
-    private final Boolean obfuscated;
+    final Boolean obfuscated;
     @Nullable
-    private final ClickEvent clickEvent;
+    final ClickEvent clickEvent;
     @Nullable
-    private final HoverEvent hoverEvent;
+    final HoverEvent hoverEvent;
     @Nullable
-    private final String insertion;
+    final String insertion;
     @Nullable
-    private final ResourceLocation font;
+    final ResourceLocation font;
 
-    private Style(
+    Style(
         @Nullable TextColor color,
         @Nullable Boolean bold,
         @Nullable Boolean italic,
@@ -158,6 +156,10 @@ public class Style {
         return this.withColor(formatting != null ? TextColor.fromLegacyFormat(formatting) : null);
     }
 
+    public Style withColor(int rgb) {
+        return this.withColor(TextColor.fromRgb(rgb));
+    }
+
     public Style withBold(@Nullable Boolean bold) {
         return new Style(
             this.color, bold, this.italic, this.underlined, this.strikethrough, this.obfuscated, this.clickEvent, this.hoverEvent, this.insertion, this.font
@@ -170,10 +172,21 @@ public class Style {
         );
     }
 
-    @Environment(EnvType.CLIENT)
     public Style withUnderlined(@Nullable Boolean underlined) {
         return new Style(
             this.color, this.bold, this.italic, underlined, this.strikethrough, this.obfuscated, this.clickEvent, this.hoverEvent, this.insertion, this.font
+        );
+    }
+
+    public Style withStrikethrough(@Nullable Boolean strikethrough) {
+        return new Style(
+            this.color, this.bold, this.italic, this.underlined, strikethrough, this.obfuscated, this.clickEvent, this.hoverEvent, this.insertion, this.font
+        );
+    }
+
+    public Style withObfuscated(@Nullable Boolean obfuscated) {
+        return new Style(
+            this.color, this.bold, this.italic, this.underlined, this.strikethrough, obfuscated, this.clickEvent, this.hoverEvent, this.insertion, this.font
         );
     }
 
@@ -192,6 +205,12 @@ public class Style {
     public Style withInsertion(@Nullable String insertion) {
         return new Style(
             this.color, this.bold, this.italic, this.underlined, this.strikethrough, this.obfuscated, this.clickEvent, this.hoverEvent, insertion, this.font
+        );
+    }
+
+    public Style withFont(@Nullable ResourceLocation fontId) {
+        return new Style(
+            this.color, this.bold, this.italic, this.underlined, this.strikethrough, this.obfuscated, this.clickEvent, this.hoverEvent, this.insertion, fontId
         );
     }
 
@@ -227,14 +246,6 @@ public class Style {
         return new Style(textColor, boolean_, boolean_2, boolean_4, boolean_3, boolean_5, this.clickEvent, this.hoverEvent, this.insertion, this.font);
     }
 
-    @Environment(EnvType.CLIENT)
-    public Style withFont(@Nullable ResourceLocation fontId) {
-        return new Style(
-            this.color, this.bold, this.italic, this.underlined, this.strikethrough, this.obfuscated, this.clickEvent, this.hoverEvent, this.insertion, fontId
-        );
-    }
-
-    @Environment(EnvType.CLIENT)
     public Style applyLegacyFormat(ChatFormatting formatting) {
         TextColor textColor = this.color;
         Boolean boolean_ = this.bold;
@@ -353,30 +364,27 @@ public class Style {
             + this.getInsertion()
             + ", font="
             + this.getFont()
-            + '}';
+            + "}";
     }
 
     @Override
     public boolean equals(Object object) {
         if (this == object) {
             return true;
+        } else {
+            return !(object instanceof Style style)
+                ? false
+                : this.isBold() == style.isBold()
+                    && Objects.equals(this.getColor(), style.getColor())
+                    && this.isItalic() == style.isItalic()
+                    && this.isObfuscated() == style.isObfuscated()
+                    && this.isStrikethrough() == style.isStrikethrough()
+                    && this.isUnderlined() == style.isUnderlined()
+                    && Objects.equals(this.getClickEvent(), style.getClickEvent())
+                    && Objects.equals(this.getHoverEvent(), style.getHoverEvent())
+                    && Objects.equals(this.getInsertion(), style.getInsertion())
+                    && Objects.equals(this.getFont(), style.getFont());
         }
-
-        if (!(object instanceof Style)) {
-            return false;
-        }
-
-        Style style = (Style)object;
-        return this.isBold() == style.isBold()
-            && Objects.equals(this.getColor(), style.getColor())
-            && this.isItalic() == style.isItalic()
-            && this.isObfuscated() == style.isObfuscated()
-            && this.isStrikethrough() == style.isStrikethrough()
-            && this.isUnderlined() == style.isUnderlined()
-            && Objects.equals(this.getClickEvent(), style.getClickEvent())
-            && Objects.equals(this.getHoverEvent(), style.getHoverEvent())
-            && Objects.equals(this.getInsertion(), style.getInsertion())
-            && Objects.equals(this.getFont(), style.getFont());
     }
 
     @Override

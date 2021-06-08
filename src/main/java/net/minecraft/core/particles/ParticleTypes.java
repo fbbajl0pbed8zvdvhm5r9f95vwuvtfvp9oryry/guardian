@@ -8,6 +8,7 @@ public class ParticleTypes {
     public static final SimpleParticleType AMBIENT_ENTITY_EFFECT = register("ambient_entity_effect", false);
     public static final SimpleParticleType ANGRY_VILLAGER = register("angry_villager", false);
     public static final SimpleParticleType BARRIER = register("barrier", false);
+    public static final SimpleParticleType LIGHT = register("light", false);
     public static final ParticleType<BlockParticleOption> BLOCK = register("block", BlockParticleOption.DESERIALIZER, BlockParticleOption::codec);
     public static final SimpleParticleType BUBBLE = register("bubble", false);
     public static final SimpleParticleType CLOUD = register("cloud", false);
@@ -20,6 +21,9 @@ public class ParticleTypes {
     public static final SimpleParticleType DRIPPING_WATER = register("dripping_water", false);
     public static final SimpleParticleType FALLING_WATER = register("falling_water", false);
     public static final ParticleType<DustParticleOptions> DUST = register("dust", DustParticleOptions.DESERIALIZER, particleType -> DustParticleOptions.CODEC);
+    public static final ParticleType<DustColorTransitionOptions> DUST_COLOR_TRANSITION = register(
+        "dust_color_transition", DustColorTransitionOptions.DESERIALIZER, particleType -> DustColorTransitionOptions.CODEC
+    );
     public static final SimpleParticleType EFFECT = register("effect", false);
     public static final SimpleParticleType ELDER_GUARDIAN = register("elder_guardian", true);
     public static final SimpleParticleType ENCHANTED_HIT = register("enchanted_hit", false);
@@ -40,6 +44,9 @@ public class ParticleTypes {
     public static final SimpleParticleType HEART = register("heart", false);
     public static final SimpleParticleType INSTANT_EFFECT = register("instant_effect", false);
     public static final ParticleType<ItemParticleOption> ITEM = register("item", ItemParticleOption.DESERIALIZER, ItemParticleOption::codec);
+    public static final ParticleType<VibrationParticleOption> VIBRATION = register(
+        "vibration", VibrationParticleOption.DESERIALIZER, particleType -> VibrationParticleOption.CODEC
+    );
     public static final SimpleParticleType ITEM_SLIME = register("item_slime", false);
     public static final SimpleParticleType ITEM_SNOWBALL = register("item_snowball", false);
     public static final SimpleParticleType LARGE_SMOKE = register("large_smoke", false);
@@ -69,14 +76,28 @@ public class ParticleTypes {
     public static final SimpleParticleType FALLING_HONEY = register("falling_honey", false);
     public static final SimpleParticleType LANDING_HONEY = register("landing_honey", false);
     public static final SimpleParticleType FALLING_NECTAR = register("falling_nectar", false);
+    public static final SimpleParticleType FALLING_SPORE_BLOSSOM = register("falling_spore_blossom", false);
     public static final SimpleParticleType ASH = register("ash", false);
     public static final SimpleParticleType CRIMSON_SPORE = register("crimson_spore", false);
     public static final SimpleParticleType WARPED_SPORE = register("warped_spore", false);
+    public static final SimpleParticleType SPORE_BLOSSOM_AIR = register("spore_blossom_air", false);
     public static final SimpleParticleType DRIPPING_OBSIDIAN_TEAR = register("dripping_obsidian_tear", false);
     public static final SimpleParticleType FALLING_OBSIDIAN_TEAR = register("falling_obsidian_tear", false);
     public static final SimpleParticleType LANDING_OBSIDIAN_TEAR = register("landing_obsidian_tear", false);
     public static final SimpleParticleType REVERSE_PORTAL = register("reverse_portal", false);
     public static final SimpleParticleType WHITE_ASH = register("white_ash", false);
+    public static final SimpleParticleType SMALL_FLAME = register("small_flame", false);
+    public static final SimpleParticleType SNOWFLAKE = register("snowflake", false);
+    public static final SimpleParticleType DRIPPING_DRIPSTONE_LAVA = register("dripping_dripstone_lava", false);
+    public static final SimpleParticleType FALLING_DRIPSTONE_LAVA = register("falling_dripstone_lava", false);
+    public static final SimpleParticleType DRIPPING_DRIPSTONE_WATER = register("dripping_dripstone_water", false);
+    public static final SimpleParticleType FALLING_DRIPSTONE_WATER = register("falling_dripstone_water", false);
+    public static final SimpleParticleType GLOW_SQUID_INK = register("glow_squid_ink", true);
+    public static final SimpleParticleType GLOW = register("glow", true);
+    public static final SimpleParticleType WAX_ON = register("wax_on", true);
+    public static final SimpleParticleType WAX_OFF = register("wax_off", true);
+    public static final SimpleParticleType ELECTRIC_SPARK = register("electric_spark", true);
+    public static final SimpleParticleType SCRAPE = register("scrape", true);
     public static final Codec<ParticleOptions> CODEC = Registry.PARTICLE_TYPE.dispatch("type", ParticleOptions::getType, ParticleType::codec);
 
     private static SimpleParticleType register(String key, boolean alwaysShow) {

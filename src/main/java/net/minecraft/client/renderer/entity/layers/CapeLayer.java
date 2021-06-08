@@ -40,7 +40,7 @@ public class CapeLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
             && livingEntity.isModelPartShown(PlayerModelPart.CAPE)
             && livingEntity.getCloakTextureLocation() != null) {
             ItemStack itemStack = livingEntity.getItemBySlot(EquipmentSlot.CHEST);
-            if (itemStack.getItem() != Items.ELYTRA) {
+            if (!itemStack.is(Items.ELYTRA)) {
                 matrixStack.pushPose();
                 matrixStack.translate(0.0, 0.0, 0.125);
                 double d = Mth.lerp(partialTicks, livingEntity.xCloakO, livingEntity.xCloak) - Mth.lerp(partialTicks, livingEntity.xo, livingEntity.getX());

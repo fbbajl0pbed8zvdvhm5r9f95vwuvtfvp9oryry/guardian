@@ -21,10 +21,10 @@ public interface CriterionTrigger<T extends CriterionTriggerInstance> {
         private final Advancement advancement;
         private final String criterion;
 
-        public Listener(T trigger, Advancement advancement, String criterion) {
-            this.trigger = trigger;
+        public Listener(T criterionTriggerInstance, Advancement advancement, String string) {
+            this.trigger = criterionTriggerInstance;
             this.advancement = advancement;
-            this.criterion = criterion;
+            this.criterion = string;
         }
 
         public T getTriggerInstance() {
@@ -36,13 +36,13 @@ public interface CriterionTrigger<T extends CriterionTriggerInstance> {
         }
 
         @Override
-        public boolean equals(Object other) {
-            if (this == other) {
+        public boolean equals(Object object) {
+            if (this == object) {
                 return true;
             }
 
-            if (other != null && this.getClass() == other.getClass()) {
-                CriterionTrigger.Listener<?> listener = (CriterionTrigger.Listener<?>)other;
+            if (object != null && this.getClass() == object.getClass()) {
+                CriterionTrigger.Listener<?> listener = (CriterionTrigger.Listener<?>)object;
                 if (!this.trigger.equals(listener.trigger)) {
                     return false;
                 } else {

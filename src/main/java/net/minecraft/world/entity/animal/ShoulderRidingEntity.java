@@ -7,18 +7,19 @@ import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.level.Level;
 
 public abstract class ShoulderRidingEntity extends TamableAnimal {
+    private static final int RIDE_COOLDOWN = 100;
     private int rideCooldownCounter;
 
     protected ShoulderRidingEntity(EntityType<? extends ShoulderRidingEntity> entityType, Level level) {
         super(entityType, level);
     }
 
-    public boolean setEntityOnShoulder(ServerPlayer player) {
+    public boolean setEntityOnShoulder(ServerPlayer serverPlayer) {
         CompoundTag compoundTag = new CompoundTag();
         compoundTag.putString("id", this.getEncodeId());
         this.saveWithoutId(compoundTag);
-        if (player.setEntityOnShoulder(compoundTag)) {
-            this.remove();
+        if (serverPlayer.setEntityOnShoulder(compoundTag)) {
+            this.discard();
             return true;
         } else {
             return false;

@@ -14,8 +14,6 @@ import java.util.Random;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.ReportedException;
 import net.minecraft.Util;
@@ -88,8 +86,9 @@ public final class Biome {
         .stream()
         .collect(Collectors.groupingBy(structureFeature -> structureFeature.step().ordinal()));
     private static final PerlinSimplexNoise TEMPERATURE_NOISE = new PerlinSimplexNoise(new WorldgenRandom(1234L), ImmutableList.of(0));
-    private static final PerlinSimplexNoise FROZEN_TEMPERATURE_NOISE = new PerlinSimplexNoise(new WorldgenRandom(3456L), ImmutableList.of(-2, -1, 0));
+    static final PerlinSimplexNoise FROZEN_TEMPERATURE_NOISE = new PerlinSimplexNoise(new WorldgenRandom(3456L), ImmutableList.of(-2, -1, 0));
     public static final PerlinSimplexNoise BIOME_INFO_NOISE = new PerlinSimplexNoise(new WorldgenRandom(2345L), ImmutableList.of(0));
+    private static final int TEMPERATURE_CACHE_SIZE = 1024;
     private final Biome.ClimateSettings climateSettings;
     private final BiomeGenerationSettings generationSettings;
     private final MobSpawnSettings mobSettings;
@@ -107,7 +106,7 @@ public final class Biome {
         return long2FloatLinkedOpenHashMap;
     }));
 
-    private Biome(
+    Biome(
         Biome.ClimateSettings climateSettings,
         Biome.BiomeCategory biomeCategory,
         float depth,
@@ -125,7 +124,6 @@ public final class Biome {
         this.specialEffects = specialEffects;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getSkyColor() {
         return this.specialEffects.getSkyColor();
     }
@@ -181,7 +179,7 @@ public final class Biome {
             return false;
         }
 
-        if (water.getY() >= 0 && water.getY() < 256 && level.getBrightness(LightLayer.BLOCK, water) < 10) {
+        if (water.getY() >= level.getMinBuildHeight() && water.getY() < level.getMaxBuildHeight() && level.getBrightness(LightLayer.BLOCK, water) < 10) {
             BlockState blockState = level.getBlockState(water);
             FluidState fluidState = level.getFluidState(water);
             if (fluidState.getType() == Fluids.WATER && blockState.getBlock() instanceof LiquidBlock) {
@@ -199,12 +197,16 @@ public final class Biome {
         return false;
     }
 
+    public boolean isColdEnoughToSnow(BlockPos pos) {
+        return this.getTemperature(pos) < 0.15F;
+    }
+
     public boolean shouldSnow(LevelReader level, BlockPos pos) {
-        if (this.getTemperature(pos) >= 0.15F) {
+        if (!this.isColdEnoughToSnow(pos)) {
             return false;
         }
 
-        if (pos.getY() >= 0 && pos.getY() < 256 && level.getBrightness(LightLayer.BLOCK, pos) < 10) {
+        if (pos.getY() >= level.getMinBuildHeight() && pos.getY() < level.getMaxBuildHeight() && level.getBrightness(LightLayer.BLOCK, pos) < 10) {
             BlockState blockState = level.getBlockState(pos);
             if (blockState.isAir() && Blocks.SNOW.defaultBlockState().canSurvive(level, pos)) {
                 return true;
@@ -222,6 +224,8 @@ public final class Biome {
         StructureFeatureManager structureManager, ChunkGenerator chunkGenerator, WorldGenRegion levelGenRegion, long seed, WorldgenRandom random, BlockPos pos
     ) {
         List<List<Supplier<ConfiguredFeature<?, ?>>>> list = this.generationSettings.features();
+        Registry<ConfiguredFeature<?, ?>> registry = levelGenRegion.registryAccess().registryOrThrow(Registry.CONFIGURED_FEATURE_REGISTRY);
+        Registry<StructureFeature<?>> registry2 = levelGenRegion.registryAccess().registryOrThrow(Registry.STRUCTURE_FEATURE_REGISTRY);
         int i = GenerationStep.Decoration.values().length;
 
         for (int j = 0; j < i; j++) {
@@ -229,23 +233,25 @@ public final class Biome {
             if (structureManager.shouldGenerateFeatures()) {
                 for (StructureFeature<?> structureFeature : this.structuresByStep.getOrDefault(j, Collections.emptyList())) {
                     random.setFeatureSeed(seed, k, j);
-                    int l = pos.getX() >> 4;
-                    int m = pos.getZ() >> 4;
-                    int n = l << 4;
-                    int o = m << 4;
+                    int l = SectionPos.blockToSectionCoord(pos.getX());
+                    int m = SectionPos.blockToSectionCoord(pos.getZ());
+                    int n = SectionPos.sectionToBlockCoord(l);
+                    int o = SectionPos.sectionToBlockCoord(m);
+                    Supplier<String> supplier = () -> registry2.getResourceKey(structureFeature).map(Object::toString).orElseGet(structureFeature::toString);
 
                     try {
+                        int p = levelGenRegion.getMinBuildHeight() + 1;
+                        int q = levelGenRegion.getMaxBuildHeight() - 1;
+                        levelGenRegion.setCurrentlyGenerating(supplier);
                         structureManager.startsForFeature(SectionPos.of(pos), structureFeature)
                             .forEach(
                                 structureStart -> structureStart.placeInChunk(
-                                    levelGenRegion, structureManager, chunkGenerator, random, new BoundingBox(n, o, n + 15, o + 15), new ChunkPos(l, m)
+                                    levelGenRegion, structureManager, chunkGenerator, random, new BoundingBox(n, p, o, n + 15, q, o + 15), new ChunkPos(l, m)
                                 )
                             );
                     } catch (Exception exception) {
                         CrashReport crashReport = CrashReport.forThrowable(exception, "Feature placement");
-                        crashReport.addCategory("Feature")
-                            .setDetail("Id", Registry.STRUCTURE_FEATURE.getKey(structureFeature))
-                            .setDetail("Description", () -> structureFeature.toString());
+                        crashReport.addCategory("Feature").setDetail("Description", supplier::get);
                         throw new ReportedException(crashReport);
                     }
 
@@ -254,18 +260,17 @@ public final class Biome {
             }
 
             if (list.size() > j) {
-                for (Supplier<ConfiguredFeature<?, ?>> supplier : list.get(j)) {
-                    ConfiguredFeature<?, ?> configuredFeature = supplier.get();
+                for (Supplier<ConfiguredFeature<?, ?>> supplier2 : list.get(j)) {
+                    ConfiguredFeature<?, ?> configuredFeature = supplier2.get();
+                    Supplier<String> supplier3 = () -> registry.getResourceKey(configuredFeature).map(Object::toString).orElseGet(configuredFeature::toString);
                     random.setFeatureSeed(seed, k, j);
 
                     try {
+                        levelGenRegion.setCurrentlyGenerating(supplier3);
                         configuredFeature.place(levelGenRegion, chunkGenerator, random, pos);
                     } catch (Exception exception2) {
                         CrashReport crashReport2 = CrashReport.forThrowable(exception2, "Feature placement");
-                        crashReport2.addCategory("Feature")
-                            .setDetail("Id", Registry.FEATURE.getKey(configuredFeature.feature))
-                            .setDetail("Config", configuredFeature.config)
-                            .setDetail("Description", () -> configuredFeature.feature.toString());
+                        crashReport2.addCategory("Feature").setDetail("Description", supplier3::get);
                         throw new ReportedException(crashReport2);
                     }
 
@@ -273,32 +278,29 @@ public final class Biome {
                 }
             }
         }
+
+        levelGenRegion.setCurrentlyGenerating(null);
     }
 
-    @Environment(EnvType.CLIENT)
     public int getFogColor() {
         return this.specialEffects.getFogColor();
     }
 
-    @Environment(EnvType.CLIENT)
     public int getGrassColor(double posX, double posZ) {
         int i = this.specialEffects.getGrassColorOverride().orElseGet(this::getGrassColorFromTexture);
         return this.specialEffects.getGrassColorModifier().modifyColor(posX, posZ, i);
     }
 
-    @Environment(EnvType.CLIENT)
     private int getGrassColorFromTexture() {
         double d = Mth.clamp(this.climateSettings.temperature, 0.0F, 1.0F);
         double e = Mth.clamp(this.climateSettings.downfall, 0.0F, 1.0F);
         return GrassColor.get(d, e);
     }
 
-    @Environment(EnvType.CLIENT)
     public int getFoliageColor() {
         return this.specialEffects.getFoliageColorOverride().orElseGet(this::getFoliageColorFromTexture);
     }
 
-    @Environment(EnvType.CLIENT)
     private int getFoliageColorFromTexture() {
         double d = Mth.clamp(this.climateSettings.temperature, 0.0F, 1.0F);
         double e = Mth.clamp(this.climateSettings.downfall, 0.0F, 1.0F);
@@ -306,11 +308,21 @@ public final class Biome {
     }
 
     public void buildSurfaceAt(
-        Random random, ChunkAccess chunkAccess, int i, int j, int k, double d, BlockState blockState, BlockState blockState2, int l, long m
+        Random random,
+        ChunkAccess chunk,
+        int x,
+        int z,
+        int height,
+        double noise,
+        BlockState defaultBlock,
+        BlockState defaultFluid,
+        int seaLevel,
+        int minSurfaceLevel,
+        long seed
     ) {
         ConfiguredSurfaceBuilder<?> configuredSurfaceBuilder = this.generationSettings.getSurfaceBuilder().get();
-        configuredSurfaceBuilder.initNoise(m);
-        configuredSurfaceBuilder.apply(random, chunkAccess, this, i, j, k, d, blockState, blockState2, l, m);
+        configuredSurfaceBuilder.initNoise(seed);
+        configuredSurfaceBuilder.apply(random, chunk, this, x, z, height, noise, defaultBlock, defaultFluid, seaLevel, minSurfaceLevel, seed);
     }
 
     public final float getDepth() {
@@ -336,37 +348,30 @@ public final class Biome {
         return this.specialEffects;
     }
 
-    @Environment(EnvType.CLIENT)
     public final int getWaterColor() {
         return this.specialEffects.getWaterColor();
     }
 
-    @Environment(EnvType.CLIENT)
     public final int getWaterFogColor() {
         return this.specialEffects.getWaterFogColor();
     }
 
-    @Environment(EnvType.CLIENT)
     public Optional<AmbientParticleSettings> getAmbientParticle() {
         return this.specialEffects.getAmbientParticleSettings();
     }
 
-    @Environment(EnvType.CLIENT)
     public Optional<SoundEvent> getAmbientLoop() {
         return this.specialEffects.getAmbientLoopSoundEvent();
     }
 
-    @Environment(EnvType.CLIENT)
     public Optional<AmbientMoodSettings> getAmbientMood() {
         return this.specialEffects.getAmbientMoodSettings();
     }
 
-    @Environment(EnvType.CLIENT)
     public Optional<AmbientAdditionsSettings> getAmbientAdditions() {
         return this.specialEffects.getAmbientAdditionsSettings();
     }
 
-    @Environment(EnvType.CLIENT)
     public Optional<Music> getBackgroundMusic() {
         return this.specialEffects.getBackgroundMusic();
     }
@@ -498,8 +503,7 @@ public final class Biome {
                 + this.mobSpawnSettings
                 + ",\ngenerationSettings="
                 + this.generationSettings
-                + ",\n"
-                + '}';
+                + ",\n}";
         }
     }
 
@@ -520,7 +524,8 @@ public final class Biome {
         RIVER("river"),
         SWAMP("swamp"),
         MUSHROOM("mushroom"),
-        NETHER("nether");
+        NETHER("nether"),
+        UNDERGROUND("underground");
 
         public static final Codec<Biome.BiomeCategory> CODEC = StringRepresentable.fromEnum(Biome.BiomeCategory::values, Biome.BiomeCategory::byName);
         private static final Map<String, Biome.BiomeCategory> BY_NAME = Arrays.stream(values())
@@ -568,6 +573,20 @@ public final class Biome {
             this.altitude = altitude;
             this.weirdness = weirdness;
             this.offset = offset;
+        }
+
+        @Override
+        public String toString() {
+            return "temp: "
+                + this.temperature
+                + ", hum: "
+                + this.humidity
+                + ", alt: "
+                + this.altitude
+                + ", weird: "
+                + this.weirdness
+                + ", offset: "
+                + this.offset;
         }
 
         @Override
@@ -621,12 +640,12 @@ public final class Biome {
                 )
                 .apply(instance, Biome.ClimateSettings::new)
         );
-        private final Biome.Precipitation precipitation;
-        private final float temperature;
-        private final Biome.TemperatureModifier temperatureModifier;
-        private final float downfall;
+        final Biome.Precipitation precipitation;
+        final float temperature;
+        final Biome.TemperatureModifier temperatureModifier;
+        final float downfall;
 
-        private ClimateSettings(Biome.Precipitation precipitation, float temperature, Biome.TemperatureModifier temperatureModifier, float downfall) {
+        ClimateSettings(Biome.Precipitation precipitation, float temperature, Biome.TemperatureModifier temperatureModifier, float downfall) {
             this.precipitation = precipitation;
             this.temperature = temperature;
             this.temperatureModifier = temperatureModifier;

@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 
 @Environment(EnvType.CLIENT)
 public class GoalSelectorDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
+    private static final int MAX_RENDER_DIST = 160;
     private final Minecraft minecraft;
     private final Map<Integer, List<GoalSelectorDebugRenderer.DebugGoal>> goalSelectors = Maps.newHashMap();
 
@@ -26,6 +27,10 @@ public class GoalSelectorDebugRenderer implements DebugRenderer.SimpleDebugRende
         this.goalSelectors.put(i, list);
     }
 
+    public void removeGoalSelector(int i) {
+        this.goalSelectors.remove(i);
+    }
+
     public GoalSelectorDebugRenderer(Minecraft minecraft) {
         this.minecraft = minecraft;
     }
@@ -33,7 +38,6 @@ public class GoalSelectorDebugRenderer implements DebugRenderer.SimpleDebugRende
     @Override
     public void render(PoseStack matrixStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
         Camera camera = this.minecraft.gameRenderer.getMainCamera();
-        RenderSystem.pushMatrix();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableTexture();
@@ -52,7 +56,6 @@ public class GoalSelectorDebugRenderer implements DebugRenderer.SimpleDebugRende
         });
         RenderSystem.enableDepthTest();
         RenderSystem.enableTexture();
-        RenderSystem.popMatrix();
     }
 
     @Environment(EnvType.CLIENT)

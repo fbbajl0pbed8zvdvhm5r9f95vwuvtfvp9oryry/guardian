@@ -13,12 +13,13 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
@@ -27,6 +28,7 @@ import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.ClientRecipeBook;
@@ -73,18 +75,18 @@ import net.minecraft.client.searchtree.MutableSearchTree;
 import net.minecraft.client.searchtree.SearchRegistry;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.core.PositionImpl;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.VibrationParticleOption;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketUtils;
@@ -94,6 +96,7 @@ import net.minecraft.network.protocol.game.ClientboundAddExperienceOrbPacket;
 import net.minecraft.network.protocol.game.ClientboundAddMobPacket;
 import net.minecraft.network.protocol.game.ClientboundAddPaintingPacket;
 import net.minecraft.network.protocol.game.ClientboundAddPlayerPacket;
+import net.minecraft.network.protocol.game.ClientboundAddVibrationSignalPacket;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
 import net.minecraft.network.protocol.game.ClientboundAwardStatsPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockBreakAckPacket;
@@ -104,9 +107,9 @@ import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundBossEventPacket;
 import net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket;
 import net.minecraft.network.protocol.game.ClientboundChatPacket;
+import net.minecraft.network.protocol.game.ClientboundClearTitlesPacket;
 import net.minecraft.network.protocol.game.ClientboundCommandSuggestionsPacket;
 import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
-import net.minecraft.network.protocol.game.ClientboundContainerAckPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetDataPacket;
@@ -120,6 +123,7 @@ import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.protocol.game.ClientboundHorseScreenOpenPacket;
+import net.minecraft.network.protocol.game.ClientboundInitializeBorderPacket;
 import net.minecraft.network.protocol.game.ClientboundKeepAlivePacket;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
@@ -133,21 +137,29 @@ import net.minecraft.network.protocol.game.ClientboundMoveVehiclePacket;
 import net.minecraft.network.protocol.game.ClientboundOpenBookPacket;
 import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
 import net.minecraft.network.protocol.game.ClientboundOpenSignEditorPacket;
+import net.minecraft.network.protocol.game.ClientboundPingPacket;
 import net.minecraft.network.protocol.game.ClientboundPlaceGhostRecipePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
-import net.minecraft.network.protocol.game.ClientboundPlayerCombatPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerCombatEndPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerCombatEnterPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerCombatKillPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerLookAtPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundRecipePacket;
-import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
+import net.minecraft.network.protocol.game.ClientboundRemoveEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveMobEffectPacket;
 import net.minecraft.network.protocol.game.ClientboundResourcePackPacket;
 import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
 import net.minecraft.network.protocol.game.ClientboundRotateHeadPacket;
 import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundSelectAdvancementsTabPacket;
-import net.minecraft.network.protocol.game.ClientboundSetBorderPacket;
+import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetBorderCenterPacket;
+import net.minecraft.network.protocol.game.ClientboundSetBorderLerpSizePacket;
+import net.minecraft.network.protocol.game.ClientboundSetBorderSizePacket;
+import net.minecraft.network.protocol.game.ClientboundSetBorderWarningDelayPacket;
+import net.minecraft.network.protocol.game.ClientboundSetBorderWarningDistancePacket;
 import net.minecraft.network.protocol.game.ClientboundSetCameraPacket;
 import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
 import net.minecraft.network.protocol.game.ClientboundSetChunkCacheCenterPacket;
@@ -164,8 +176,10 @@ import net.minecraft.network.protocol.game.ClientboundSetObjectivePacket;
 import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket;
 import net.minecraft.network.protocol.game.ClientboundSetScorePacket;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitlesPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
@@ -180,11 +194,11 @@ import net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateTagsPacket;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
-import net.minecraft.network.protocol.game.ServerboundContainerAckPacket;
 import net.minecraft.network.protocol.game.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ServerboundKeepAlivePacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundMoveVehiclePacket;
+import net.minecraft.network.protocol.game.ServerboundPongPacket;
 import net.minecraft.network.protocol.game.ServerboundResourcePackPacket;
 import net.minecraft.realms.DisconnectedRealmsScreen;
 import net.minecraft.realms.RealmsScreen;
@@ -203,11 +217,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
-import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -215,49 +227,15 @@ import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.animal.Bee;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
-import net.minecraft.world.entity.boss.EnderDragonPart;
-import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
-import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
-import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.decoration.ItemFrame;
-import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.entity.decoration.Painting;
-import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.Arrow;
-import net.minecraft.world.entity.projectile.DragonFireball;
-import net.minecraft.world.entity.projectile.EvokerFangs;
-import net.minecraft.world.entity.projectile.EyeOfEnder;
-import net.minecraft.world.entity.projectile.FireworkRocketEntity;
-import net.minecraft.world.entity.projectile.FishingHook;
-import net.minecraft.world.entity.projectile.LargeFireball;
-import net.minecraft.world.entity.projectile.LlamaSpit;
-import net.minecraft.world.entity.projectile.ShulkerBullet;
-import net.minecraft.world.entity.projectile.SmallFireball;
-import net.minecraft.world.entity.projectile.Snowball;
-import net.minecraft.world.entity.projectile.SpectralArrow;
-import net.minecraft.world.entity.projectile.ThrownEgg;
-import net.minecraft.world.entity.projectile.ThrownEnderpearl;
-import net.minecraft.world.entity.projectile.ThrownExperienceBottle;
-import net.minecraft.world.entity.projectile.ThrownPotion;
-import net.minecraft.world.entity.projectile.ThrownTrident;
-import net.minecraft.world.entity.projectile.WitherSkull;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
-import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.entity.vehicle.Minecart;
-import net.minecraft.world.entity.vehicle.MinecartChest;
-import net.minecraft.world.entity.vehicle.MinecartCommandBlock;
-import net.minecraft.world.entity.vehicle.MinecartFurnace;
-import net.minecraft.world.entity.vehicle.MinecartHopper;
-import net.minecraft.world.entity.vehicle.MinecartSpawner;
-import net.minecraft.world.entity.vehicle.MinecartTNT;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.HorseInventoryMenu;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
@@ -271,7 +249,6 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
 import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 import net.minecraft.world.level.block.entity.BedBlockEntity;
@@ -286,10 +263,15 @@ import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.entity.StructureBlockEntity;
 import net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.chunk.ChunkBiomeContainer;
 import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gameevent.PositionSource;
+import net.minecraft.world.level.gameevent.vibrations.VibrationPath;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.pathfinder.Path;
@@ -320,7 +302,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
     /**
      * Reference to the Minecraft instance, which many handler methods operate on
      */
-    private Minecraft minecraft;
+    private final Minecraft minecraft;
     /**
      * Reference to the current ClientWorld instance, which many handler methods operate on
      */
@@ -384,9 +366,9 @@ public class ClientPacketListener implements ClientGamePacketListener {
             StaticTags.resetAllToEmpty();
         }
 
-        ArrayList<ResourceKey<Level>> arrayList = Lists.newArrayList(packet.levels());
-        Collections.shuffle(arrayList);
-        this.levels = Sets.newLinkedHashSet(arrayList);
+        List<ResourceKey<Level>> list = Lists.newArrayList(packet.levels());
+        Collections.shuffle(list);
+        this.levels = Sets.newLinkedHashSet(list);
         this.registryAccess = packet.registryAccess();
         ResourceKey<Level> resourceKey = packet.getDimension();
         DimensionType dimensionType = packet.getDimensionType();
@@ -409,7 +391,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
         this.minecraft.setLevel(this.level);
         if (this.minecraft.player == null) {
             this.minecraft.player = this.minecraft.gameMode.createPlayer(this.level, new StatsCounter(), new ClientRecipeBook());
-            this.minecraft.player.yRot = -180.0F;
+            this.minecraft.player.setYRot(-180.0F);
             if (this.minecraft.getSingleplayerServer() != null) {
                 this.minecraft.getSingleplayerServer().setUUID(this.minecraft.player.getUUID());
             }
@@ -418,16 +400,15 @@ public class ClientPacketListener implements ClientGamePacketListener {
         this.minecraft.debugRenderer.clear();
         this.minecraft.player.resetPos();
         int i = packet.getPlayerId();
+        this.minecraft.player.setId(i);
         this.level.addPlayer(i, this.minecraft.player);
         this.minecraft.player.input = new KeyboardInput(this.minecraft.options);
         this.minecraft.gameMode.adjustPlayer(this.minecraft.player);
         this.minecraft.cameraEntity = this.minecraft.player;
         this.minecraft.setScreen(new ReceivingLevelScreen());
-        this.minecraft.player.setId(i);
         this.minecraft.player.setReducedDebugInfo(packet.isReducedDebugInfo());
         this.minecraft.player.setShowDeathScreen(packet.shouldShowDeathScreen());
-        this.minecraft.gameMode.setLocalMode(packet.getGameType());
-        this.minecraft.gameMode.setPreviousLocalMode(packet.getPreviousGameType());
+        this.minecraft.gameMode.setLocalMode(packet.getGameType(), packet.getPreviousGameType());
         this.minecraft.options.broadcastOptions();
         this.connection
             .send(
@@ -444,110 +425,11 @@ public class ClientPacketListener implements ClientGamePacketListener {
     @Override
     public void handleAddEntity(ClientboundAddEntityPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
-        double d = packet.getX();
-        double e = packet.getY();
-        double f = packet.getZ();
         EntityType<?> entityType = packet.getType();
-        Entity entity;
-        if (entityType == EntityType.CHEST_MINECART) {
-            entity = new MinecartChest(this.level, d, e, f);
-        } else if (entityType == EntityType.FURNACE_MINECART) {
-            entity = new MinecartFurnace(this.level, d, e, f);
-        } else if (entityType == EntityType.TNT_MINECART) {
-            entity = new MinecartTNT(this.level, d, e, f);
-        } else if (entityType == EntityType.SPAWNER_MINECART) {
-            entity = new MinecartSpawner(this.level, d, e, f);
-        } else if (entityType == EntityType.HOPPER_MINECART) {
-            entity = new MinecartHopper(this.level, d, e, f);
-        } else if (entityType == EntityType.COMMAND_BLOCK_MINECART) {
-            entity = new MinecartCommandBlock(this.level, d, e, f);
-        } else if (entityType == EntityType.MINECART) {
-            entity = new Minecart(this.level, d, e, f);
-        } else if (entityType == EntityType.FISHING_BOBBER) {
-            Entity entity8 = this.level.getEntity(packet.getData());
-            if (entity8 instanceof Player) {
-                entity = new FishingHook(this.level, (Player)entity8, d, e, f);
-            } else {
-                entity = null;
-            }
-        } else if (entityType == EntityType.ARROW) {
-            entity = new Arrow(this.level, d, e, f);
-            Entity entity12 = this.level.getEntity(packet.getData());
-            if (entity12 != null) {
-                ((AbstractArrow)entity).setOwner(entity12);
-            }
-        } else if (entityType == EntityType.SPECTRAL_ARROW) {
-            entity = new SpectralArrow(this.level, d, e, f);
-            Entity entity14 = this.level.getEntity(packet.getData());
-            if (entity14 != null) {
-                ((AbstractArrow)entity).setOwner(entity14);
-            }
-        } else if (entityType == EntityType.TRIDENT) {
-            entity = new ThrownTrident(this.level, d, e, f);
-            Entity entity16 = this.level.getEntity(packet.getData());
-            if (entity16 != null) {
-                ((AbstractArrow)entity).setOwner(entity16);
-            }
-        } else if (entityType == EntityType.SNOWBALL) {
-            entity = new Snowball(this.level, d, e, f);
-        } else if (entityType == EntityType.LLAMA_SPIT) {
-            entity = new LlamaSpit(this.level, d, e, f, packet.getXa(), packet.getYa(), packet.getZa());
-        } else if (entityType == EntityType.ITEM_FRAME) {
-            entity = new ItemFrame(this.level, new BlockPos(d, e, f), Direction.from3DDataValue(packet.getData()));
-        } else if (entityType == EntityType.LEASH_KNOT) {
-            entity = new LeashFenceKnotEntity(this.level, new BlockPos(d, e, f));
-        } else if (entityType == EntityType.ENDER_PEARL) {
-            entity = new ThrownEnderpearl(this.level, d, e, f);
-        } else if (entityType == EntityType.EYE_OF_ENDER) {
-            entity = new EyeOfEnder(this.level, d, e, f);
-        } else if (entityType == EntityType.FIREWORK_ROCKET) {
-            entity = new FireworkRocketEntity(this.level, d, e, f, ItemStack.EMPTY);
-        } else if (entityType == EntityType.FIREBALL) {
-            entity = new LargeFireball(this.level, d, e, f, packet.getXa(), packet.getYa(), packet.getZa());
-        } else if (entityType == EntityType.DRAGON_FIREBALL) {
-            entity = new DragonFireball(this.level, d, e, f, packet.getXa(), packet.getYa(), packet.getZa());
-        } else if (entityType == EntityType.SMALL_FIREBALL) {
-            entity = new SmallFireball(this.level, d, e, f, packet.getXa(), packet.getYa(), packet.getZa());
-        } else if (entityType == EntityType.WITHER_SKULL) {
-            entity = new WitherSkull(this.level, d, e, f, packet.getXa(), packet.getYa(), packet.getZa());
-        } else if (entityType == EntityType.SHULKER_BULLET) {
-            entity = new ShulkerBullet(this.level, d, e, f, packet.getXa(), packet.getYa(), packet.getZa());
-        } else if (entityType == EntityType.EGG) {
-            entity = new ThrownEgg(this.level, d, e, f);
-        } else if (entityType == EntityType.EVOKER_FANGS) {
-            entity = new EvokerFangs(this.level, d, e, f, 0.0F, 0, null);
-        } else if (entityType == EntityType.POTION) {
-            entity = new ThrownPotion(this.level, d, e, f);
-        } else if (entityType == EntityType.EXPERIENCE_BOTTLE) {
-            entity = new ThrownExperienceBottle(this.level, d, e, f);
-        } else if (entityType == EntityType.BOAT) {
-            entity = new Boat(this.level, d, e, f);
-        } else if (entityType == EntityType.TNT) {
-            entity = new PrimedTnt(this.level, d, e, f, null);
-        } else if (entityType == EntityType.ARMOR_STAND) {
-            entity = new ArmorStand(this.level, d, e, f);
-        } else if (entityType == EntityType.END_CRYSTAL) {
-            entity = new EndCrystal(this.level, d, e, f);
-        } else if (entityType == EntityType.ITEM) {
-            entity = new ItemEntity(this.level, d, e, f);
-        } else if (entityType == EntityType.FALLING_BLOCK) {
-            entity = new FallingBlockEntity(this.level, d, e, f, Block.stateById(packet.getData()));
-        } else if (entityType == EntityType.AREA_EFFECT_CLOUD) {
-            entity = new AreaEffectCloud(this.level, d, e, f);
-        } else if (entityType == EntityType.LIGHTNING_BOLT) {
-            entity = new LightningBolt(EntityType.LIGHTNING_BOLT, this.level);
-        } else {
-            entity = null;
-        }
-
+        Entity entity = entityType.create(this.level);
         if (entity != null) {
+            entity.recreateFromPacket(packet);
             int i = packet.getId();
-            entity.setPacketCoordinates(d, e, f);
-            entity.moveTo(d, e, f);
-            entity.xRot = packet.getxRot() * 360 / 256.0F;
-            entity.yRot = packet.getyRot() * 360 / 256.0F;
-            entity.setId(i);
-            entity.setUUID(packet.getUUID());
             this.level.putNonPlayerEntity(i, entity);
             if (entity instanceof AbstractMinecart) {
                 this.minecraft.getSoundManager().play(new MinecartSoundInstance((AbstractMinecart)entity));
@@ -566,10 +448,21 @@ public class ClientPacketListener implements ClientGamePacketListener {
         double f = packet.getZ();
         Entity entity = new ExperienceOrb(this.level, d, e, f, packet.getValue());
         entity.setPacketCoordinates(d, e, f);
-        entity.yRot = 0.0F;
-        entity.xRot = 0.0F;
+        entity.setYRot(0.0F);
+        entity.setXRot(0.0F);
         entity.setId(packet.getId());
         this.level.putNonPlayerEntity(packet.getId(), entity);
+    }
+
+    @Override
+    public void handleAddVibrationSignal(ClientboundAddVibrationSignalPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        VibrationPath vibrationPath = packet.getVibrationPath();
+        BlockPos blockPos = vibrationPath.getOrigin();
+        this.level
+            .addAlwaysVisibleParticle(
+                new VibrationParticleOption(vibrationPath), true, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 0.0, 0.0, 0.0
+            );
     }
 
     /**
@@ -622,9 +515,9 @@ public class ClientPacketListener implements ClientGamePacketListener {
         int i = packet.getEntityId();
         RemotePlayer remotePlayer = new RemotePlayer(this.minecraft.level, this.getPlayerInfo(packet.getPlayerId()).getProfile());
         remotePlayer.setId(i);
-        remotePlayer.setPosAndOldPos(d, e, f);
         remotePlayer.setPacketCoordinates(d, e, f);
         remotePlayer.absMoveTo(d, e, f, g, h);
+        remotePlayer.setOldPosAndRot();
         this.level.addPlayer(i, remotePlayer);
     }
 
@@ -656,7 +549,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
     public void handleSetCarriedItem(ClientboundSetCarriedItemPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
         if (Inventory.isHotbarSlot(packet.getSlot())) {
-            this.minecraft.player.inventory.selected = packet.getSlot();
+            this.minecraft.player.getInventory().selected = packet.getSlot();
         }
     }
 
@@ -672,8 +565,8 @@ public class ClientPacketListener implements ClientGamePacketListener {
                 if (packet.hasPosition()) {
                     Vec3 vec3 = packet.updateEntityPosition(entity.getPacketCoordinates());
                     entity.setPacketCoordinates(vec3);
-                    float f = packet.hasRotation() ? packet.getyRot() * 360 / 256.0F : entity.yRot;
-                    float g = packet.hasRotation() ? packet.getxRot() * 360 / 256.0F : entity.xRot;
+                    float f = packet.hasRotation() ? packet.getyRot() * 360 / 256.0F : entity.getYRot();
+                    float g = packet.hasRotation() ? packet.getxRot() * 360 / 256.0F : entity.getXRot();
                     entity.lerpTo(vec3.x(), vec3.y(), vec3.z(), f, g, 3, false);
                 } else if (packet.hasRotation()) {
                     float h = packet.getyRot() * 360 / 256.0F;
@@ -700,19 +593,20 @@ public class ClientPacketListener implements ClientGamePacketListener {
     }
 
     @Override
-    public void handleRemoveEntity(ClientboundRemoveEntitiesPacket clientboundRemoveEntitiesPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundRemoveEntitiesPacket, this, this.minecraft);
-
-        for (int i = 0; i < clientboundRemoveEntitiesPacket.getEntityIds().length; i++) {
-            int j = clientboundRemoveEntitiesPacket.getEntityIds()[i];
-            this.level.removeEntity(j);
-        }
+    public void handleRemoveEntity(ClientboundRemoveEntityPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        int i = packet.getEntityId();
+        this.level.removeEntity(i, Entity.RemovalReason.DISCARDED);
     }
 
     @Override
     public void handleMovePlayer(ClientboundPlayerPositionPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
         Player player = this.minecraft.player;
+        if (packet.requestDismountVehicle()) {
+            player.removeVehicle();
+        }
+
         Vec3 vec3 = player.getDeltaMovement();
         boolean bl = packet.getRelativeArguments().contains(ClientboundPlayerPositionPacket.RelativeArgument.X);
         boolean bl2 = packet.getRelativeArguments().contains(ClientboundPlayerPositionPacket.RelativeArgument.Y);
@@ -753,10 +647,6 @@ public class ClientPacketListener implements ClientGamePacketListener {
             player.zOld = m;
         }
 
-        if (player.tickCount > 0 && player.getVehicle() != null) {
-            player.removeVehicle();
-        }
-
         player.setPosRaw(e, i, m);
         player.xo = e;
         player.yo = i;
@@ -765,16 +655,16 @@ public class ClientPacketListener implements ClientGamePacketListener {
         float p = packet.getYRot();
         float q = packet.getXRot();
         if (packet.getRelativeArguments().contains(ClientboundPlayerPositionPacket.RelativeArgument.X_ROT)) {
-            q += player.xRot;
+            q += player.getXRot();
         }
 
         if (packet.getRelativeArguments().contains(ClientboundPlayerPositionPacket.RelativeArgument.Y_ROT)) {
-            p += player.yRot;
+            p += player.getYRot();
         }
 
         player.absMoveTo(e, i, m, p, q);
         this.connection.send(new ServerboundAcceptTeleportationPacket(packet.getId()));
-        this.connection.send(new ServerboundMovePlayerPacket.PosRot(player.getX(), player.getY(), player.getZ(), player.yRot, player.xRot, false));
+        this.connection.send(new ServerboundMovePlayerPacket.PosRot(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot(), false));
         if (!this.started) {
             this.started = true;
             this.minecraft.setScreen(null);
@@ -799,27 +689,24 @@ public class ClientPacketListener implements ClientGamePacketListener {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
         int i = packet.getX();
         int j = packet.getZ();
-        ChunkBiomeContainer chunkBiomeContainer = packet.getBiomes() == null
-            ? null
-            : new ChunkBiomeContainer(this.registryAccess.registryOrThrow(Registry.BIOME_REGISTRY), packet.getBiomes());
+        ChunkBiomeContainer chunkBiomeContainer = new ChunkBiomeContainer(
+            this.registryAccess.registryOrThrow(Registry.BIOME_REGISTRY), this.level, packet.getBiomes()
+        );
         LevelChunk levelChunk = this.level
             .getChunkSource()
-            .replaceWithPacketData(
-                i, j, chunkBiomeContainer, packet.getReadBuffer(), packet.getHeightmaps(), packet.getAvailableSections(), packet.isFullChunk()
-            );
-        if (levelChunk != null && packet.isFullChunk()) {
-            this.level.reAddEntitiesToChunk(levelChunk);
-        }
+            .replaceWithPacketData(i, j, chunkBiomeContainer, packet.getReadBuffer(), packet.getHeightmaps(), packet.getAvailableSections());
 
-        for (int k = 0; k < 16; k++) {
+        for (int k = this.level.getMinSection(); k < this.level.getMaxSection(); k++) {
             this.level.setSectionDirtyWithNeighbors(i, k, j);
         }
 
-        for (CompoundTag compoundTag : packet.getBlockEntitiesTags()) {
-            BlockPos blockPos = new BlockPos(compoundTag.getInt("x"), compoundTag.getInt("y"), compoundTag.getInt("z"));
-            BlockEntity blockEntity = this.level.getBlockEntity(blockPos);
-            if (blockEntity != null) {
-                blockEntity.load(this.level.getBlockState(blockPos), compoundTag);
+        if (levelChunk != null) {
+            for (CompoundTag compoundTag : packet.getBlockEntitiesTags()) {
+                BlockPos blockPos = new BlockPos(compoundTag.getInt("x"), compoundTag.getInt("y"), compoundTag.getInt("z"));
+                BlockEntity blockEntity = levelChunk.getBlockEntity(blockPos, LevelChunk.EntityCreationType.IMMEDIATE);
+                if (blockEntity != null) {
+                    blockEntity.load(compoundTag);
+                }
             }
         }
     }
@@ -833,7 +720,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
         clientChunkCache.drop(i, j);
         LevelLightEngine levelLightEngine = clientChunkCache.getLightEngine();
 
-        for (int k = 0; k < 16; k++) {
+        for (int k = this.level.getMinSection(); k < this.level.getMaxSection(); k++) {
             this.level.setSectionDirtyWithNeighbors(i, k, j);
             levelLightEngine.updateSectionStatus(SectionPos.of(i, k, j), true);
         }
@@ -918,15 +805,14 @@ public class ClientPacketListener implements ClientGamePacketListener {
             this.minecraft
                 .particleEngine
                 .add(new ItemPickupParticle(this.minecraft.getEntityRenderDispatcher(), this.minecraft.renderBuffers(), this.level, entity, livingEntity));
-            if (entity instanceof ItemEntity) {
-                ItemEntity itemEntity = (ItemEntity)entity;
+            if (entity instanceof ItemEntity itemEntity) {
                 ItemStack itemStack = itemEntity.getItem();
                 itemStack.shrink(packet.getAmount());
                 if (itemStack.isEmpty()) {
-                    this.level.removeEntity(packet.getItemId());
+                    this.level.removeEntity(packet.getItemId(), Entity.RemovalReason.DISCARDED);
                 }
-            } else {
-                this.level.removeEntity(packet.getItemId());
+            } else if (!(entity instanceof ExperienceOrb)) {
+                this.level.removeEntity(packet.getItemId(), Entity.RemovalReason.DISCARDED);
             }
         }
     }
@@ -973,28 +859,9 @@ public class ClientPacketListener implements ClientGamePacketListener {
     @Override
     public void handleAddMob(ClientboundAddMobPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
-        double d = packet.getX();
-        double e = packet.getY();
-        double f = packet.getZ();
-        float g = packet.getyRot() * 360 / 256.0F;
-        float h = packet.getxRot() * 360 / 256.0F;
-        LivingEntity livingEntity = (LivingEntity)EntityType.create(packet.getType(), this.minecraft.level);
+        LivingEntity livingEntity = (LivingEntity)EntityType.create(packet.getType(), this.level);
         if (livingEntity != null) {
-            livingEntity.setPacketCoordinates(d, e, f);
-            livingEntity.yBodyRot = packet.getyHeadRot() * 360 / 256.0F;
-            livingEntity.yHeadRot = packet.getyHeadRot() * 360 / 256.0F;
-            if (livingEntity instanceof EnderDragon) {
-                EnderDragonPart[] enderDragonParts = ((EnderDragon)livingEntity).getSubEntities();
-
-                for (int i = 0; i < enderDragonParts.length; i++) {
-                    enderDragonParts[i].setId(i + packet.getId());
-                }
-            }
-
-            livingEntity.setId(packet.getId());
-            livingEntity.setUUID(packet.getUUID());
-            livingEntity.absMoveTo(d, e, f, g, h);
-            livingEntity.setDeltaMovement(packet.getXd() / 8000.0F, packet.getYd() / 8000.0F, packet.getZd() / 8000.0F);
+            livingEntity.recreateFromPacket(packet);
             this.level.putNonPlayerEntity(packet.getId(), livingEntity);
             if (livingEntity instanceof Bee) {
                 boolean bl = ((Bee)livingEntity).isAngry();
@@ -1061,7 +928,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
     private static ItemStack findTotem(Player player) {
         for (InteractionHand interactionHand : InteractionHand.values()) {
             ItemStack itemStack = player.getItemInHand(interactionHand);
-            if (itemStack.getItem() == Items.TOTEM_OF_UNDYING) {
+            if (itemStack.is(Items.TOTEM_OF_UNDYING)) {
                 return itemStack;
             }
         }
@@ -1116,6 +983,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
         this.started = false;
         if (resourceKey != localPlayer.level.dimension()) {
             Scoreboard scoreboard = this.level.getScoreboard();
+            Map<String, MapItemSavedData> map = this.level.getAllMapData();
             boolean bl = packet.isDebug();
             boolean bl2 = packet.isFlat();
             ClientLevel.ClientLevelData clientLevelData = new ClientLevel.ClientLevelData(this.levelData.getDifficulty(), this.levelData.isHardcore(), bl2);
@@ -1132,11 +1000,11 @@ public class ClientPacketListener implements ClientGamePacketListener {
                 packet.getSeed()
             );
             this.level.setScoreboard(scoreboard);
+            this.level.addMapData(map);
             this.minecraft.setLevel(this.level);
             this.minecraft.setScreen(new ReceivingLevelScreen());
         }
 
-        this.level.removeAllPendingEntityRemovals();
         String string = localPlayer.getServerBrand();
         this.minecraft.cameraEntity = null;
         LocalPlayer localPlayer2 = this.minecraft
@@ -1157,7 +1025,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
         localPlayer2.resetPos();
         localPlayer2.setServerBrand(string);
         this.level.addPlayer(i, localPlayer2);
-        localPlayer2.yRot = -180.0F;
+        localPlayer2.setYRot(-180.0F);
         localPlayer2.input = new KeyboardInput(this.minecraft.options);
         this.minecraft.gameMode.adjustPlayer(localPlayer2);
         localPlayer2.setReducedDebugInfo(localPlayer.isReducedDebugInfo());
@@ -1166,8 +1034,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
             this.minecraft.setScreen(null);
         }
 
-        this.minecraft.gameMode.setLocalMode(packet.getPlayerGameType());
-        this.minecraft.gameMode.setPreviousLocalMode(packet.getPreviousPlayerGameType());
+        this.minecraft.gameMode.setLocalMode(packet.getPlayerGameType(), packet.getPreviousPlayerGameType());
     }
 
     /**
@@ -1191,9 +1058,9 @@ public class ClientPacketListener implements ClientGamePacketListener {
             LocalPlayer localPlayer = this.minecraft.player;
             AbstractHorse abstractHorse = (AbstractHorse)entity;
             SimpleContainer simpleContainer = new SimpleContainer(packet.getSize());
-            HorseInventoryMenu horseInventoryMenu = new HorseInventoryMenu(packet.getContainerId(), localPlayer.inventory, simpleContainer, abstractHorse);
+            HorseInventoryMenu horseInventoryMenu = new HorseInventoryMenu(packet.getContainerId(), localPlayer.getInventory(), simpleContainer, abstractHorse);
             localPlayer.containerMenu = horseInventoryMenu;
-            this.minecraft.setScreen(new HorseInventoryScreen(horseInventoryMenu, localPlayer.inventory, abstractHorse));
+            this.minecraft.setScreen(new HorseInventoryScreen(horseInventoryMenu, localPlayer.getInventory(), abstractHorse));
         }
     }
 
@@ -1215,18 +1082,17 @@ public class ClientPacketListener implements ClientGamePacketListener {
         this.minecraft.getTutorial().onGetItem(itemStack);
         if (packet.getContainerId() == -1) {
             if (!(this.minecraft.screen instanceof CreativeModeInventoryScreen)) {
-                player.inventory.setCarried(itemStack);
+                player.containerMenu.setCarried(itemStack);
             }
         } else if (packet.getContainerId() == -2) {
-            player.inventory.setItem(i, itemStack);
+            player.getInventory().setItem(i, itemStack);
         } else {
             boolean bl = false;
-            if (this.minecraft.screen instanceof CreativeModeInventoryScreen) {
-                CreativeModeInventoryScreen creativeModeInventoryScreen = (CreativeModeInventoryScreen)this.minecraft.screen;
+            if (this.minecraft.screen instanceof CreativeModeInventoryScreen creativeModeInventoryScreen) {
                 bl = creativeModeInventoryScreen.getSelectedTab() != CreativeModeTab.TAB_INVENTORY.getId();
             }
 
-            if (packet.getContainerId() == 0 && packet.getSlot() >= 36 && i < 45) {
+            if (packet.getContainerId() == 0 && InventoryMenu.isHotbarSlot(i)) {
                 if (!itemStack.isEmpty()) {
                     ItemStack itemStack2 = player.inventoryMenu.getSlot(i).getItem();
                     if (itemStack2.isEmpty() || itemStack2.getCount() < itemStack.getCount()) {
@@ -1238,22 +1104,6 @@ public class ClientPacketListener implements ClientGamePacketListener {
             } else if (packet.getContainerId() == player.containerMenu.containerId && (packet.getContainerId() != 0 || !bl)) {
                 player.containerMenu.setItem(i, itemStack);
             }
-        }
-    }
-
-    @Override
-    public void handleContainerAck(ClientboundContainerAckPacket clientboundContainerAckPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundContainerAckPacket, this, this.minecraft);
-        AbstractContainerMenu abstractContainerMenu = null;
-        Player player = this.minecraft.player;
-        if (clientboundContainerAckPacket.getContainerId() == 0) {
-            abstractContainerMenu = player.inventoryMenu;
-        } else if (clientboundContainerAckPacket.getContainerId() == player.containerMenu.containerId) {
-            abstractContainerMenu = player.containerMenu;
-        }
-
-        if (abstractContainerMenu != null && !clientboundContainerAckPacket.isAccepted()) {
-            this.send(new ServerboundContainerAckPacket(clientboundContainerAckPacket.getContainerId(), clientboundContainerAckPacket.getUid(), true));
         }
     }
 
@@ -1277,10 +1127,12 @@ public class ClientPacketListener implements ClientGamePacketListener {
     @Override
     public void handleOpenSignEditor(ClientboundOpenSignEditorPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
-        BlockEntity blockEntity = this.level.getBlockEntity(packet.getPos());
+        BlockPos blockPos = packet.getPos();
+        BlockEntity blockEntity = this.level.getBlockEntity(blockPos);
         if (!(blockEntity instanceof SignBlockEntity)) {
-            blockEntity = new SignBlockEntity();
-            blockEntity.setLevelAndPosition(this.level, packet.getPos());
+            BlockState blockState = this.level.getBlockState(blockPos);
+            blockEntity = new SignBlockEntity(blockPos, blockState);
+            blockEntity.setLevel(this.level);
         }
 
         this.minecraft.player.openTextEdit((SignBlockEntity)blockEntity);
@@ -1309,7 +1161,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
             || i == 12 && blockEntity instanceof JigsawBlockEntity
             || i == 13 && blockEntity instanceof CampfireBlockEntity
             || i == 14 && blockEntity instanceof BeehiveBlockEntity) {
-            blockEntity.load(this.minecraft.level.getBlockState(blockPos), packet.getTag());
+            blockEntity.load(packet.getTag());
         }
 
         if (bl && this.minecraft.screen instanceof CommandBlockEditScreen) {
@@ -1447,22 +1299,16 @@ public class ClientPacketListener implements ClientGamePacketListener {
     public void handleMapItemData(ClientboundMapItemDataPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
         MapRenderer mapRenderer = this.minecraft.gameRenderer.getMapRenderer();
-        String string = MapItem.makeKey(packet.getMapId());
+        int i = packet.getMapId();
+        String string = MapItem.makeKey(i);
         MapItemSavedData mapItemSavedData = this.minecraft.level.getMapData(string);
         if (mapItemSavedData == null) {
-            mapItemSavedData = new MapItemSavedData(string);
-            if (mapRenderer.getMapInstanceIfExists(string) != null) {
-                MapItemSavedData mapItemSavedData2 = mapRenderer.getData(mapRenderer.getMapInstanceIfExists(string));
-                if (mapItemSavedData2 != null) {
-                    mapItemSavedData = mapItemSavedData2;
-                }
-            }
-
-            this.minecraft.level.setMapData(mapItemSavedData);
+            mapItemSavedData = MapItemSavedData.createForClient(packet.getScale(), packet.isLocked(), this.minecraft.level.dimension());
+            this.minecraft.level.setMapData(string, mapItemSavedData);
         }
 
         packet.applyToMap(mapItemSavedData);
-        mapRenderer.update(mapItemSavedData);
+        mapRenderer.update(i, mapItemSavedData);
     }
 
     @Override
@@ -1614,7 +1460,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
                     packet.effectShowsIcon()
                 );
                 mobEffectInstance.setNoCounter(packet.isSuperLongDuration());
-                ((LivingEntity)entity).forceAddEffect(mobEffectInstance);
+                ((LivingEntity)entity).forceAddEffect(mobEffectInstance, null);
             }
         }
     }
@@ -1622,8 +1468,8 @@ public class ClientPacketListener implements ClientGamePacketListener {
     @Override
     public void handleUpdateTags(ClientboundUpdateTagsPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
-        TagContainer tagContainer = packet.getTags();
-        Multimap<ResourceLocation, ResourceLocation> multimap = StaticTags.getAllMissingTags(tagContainer);
+        TagContainer tagContainer = TagContainer.deserializeFromNetwork(this.registryAccess, packet.getTags());
+        Multimap<ResourceKey<? extends Registry<?>>, ResourceLocation> multimap = StaticTags.getAllMissingTags(tagContainer);
         if (!multimap.isEmpty()) {
             LOGGER.warn("Incomplete server tags, disconnecting. Missing: {}", multimap);
             this.connection.disconnect(new TranslatableComponent("multiplayer.disconnect.missing_tags"));
@@ -1638,16 +1484,22 @@ public class ClientPacketListener implements ClientGamePacketListener {
     }
 
     @Override
-    public void handlePlayerCombat(ClientboundPlayerCombatPacket clientboundPlayerCombatPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundPlayerCombatPacket, this, this.minecraft);
-        if (clientboundPlayerCombatPacket.event == ClientboundPlayerCombatPacket.Event.ENTITY_DIED) {
-            Entity entity = this.level.getEntity(clientboundPlayerCombatPacket.playerId);
-            if (entity == this.minecraft.player) {
-                if (this.minecraft.player.shouldShowDeathScreen()) {
-                    this.minecraft.setScreen(new DeathScreen(clientboundPlayerCombatPacket.message, this.level.getLevelData().isHardcore()));
-                } else {
-                    this.minecraft.player.respawn();
-                }
+    public void handlePlayerCombatEnd(ClientboundPlayerCombatEndPacket packet) {
+    }
+
+    @Override
+    public void handlePlayerCombatEnter(ClientboundPlayerCombatEnterPacket packet) {
+    }
+
+    @Override
+    public void handlePlayerCombatKill(ClientboundPlayerCombatKillPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        Entity entity = this.level.getEntity(packet.getPlayerId());
+        if (entity == this.minecraft.player) {
+            if (this.minecraft.player.shouldShowDeathScreen()) {
+                this.minecraft.setScreen(new DeathScreen(packet.getMessage(), this.level.getLevelData().isHardcore()));
+            } else {
+                this.minecraft.player.respawn();
             }
         }
     }
@@ -1669,47 +1521,88 @@ public class ClientPacketListener implements ClientGamePacketListener {
     }
 
     @Override
-    public void handleSetBorder(ClientboundSetBorderPacket clientboundSetBorderPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetBorderPacket, this, this.minecraft);
-        clientboundSetBorderPacket.applyChanges(this.level.getWorldBorder());
+    public void handleInitializeBorder(ClientboundInitializeBorderPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        WorldBorder worldBorder = this.level.getWorldBorder();
+        worldBorder.setCenter(packet.getNewCenterX(), packet.getNewCenterZ());
+        long l = packet.getLerpTime();
+        if (l > 0L) {
+            worldBorder.lerpSizeBetween(packet.getOldSize(), packet.getNewSize(), l);
+        } else {
+            worldBorder.setSize(packet.getNewSize());
+        }
+
+        worldBorder.setAbsoluteMaxSize(packet.getNewAbsoluteMaxSize());
+        worldBorder.setWarningBlocks(packet.getWarningBlocks());
+        worldBorder.setWarningTime(packet.getWarningTime());
     }
 
     @Override
-    public void handleSetTitles(ClientboundSetTitlesPacket clientboundSetTitlesPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetTitlesPacket, this, this.minecraft);
-        ClientboundSetTitlesPacket.Type type = clientboundSetTitlesPacket.getType();
-        Component component = null;
-        Component component2 = null;
-        Component component3 = clientboundSetTitlesPacket.getText() != null ? clientboundSetTitlesPacket.getText() : TextComponent.EMPTY;
-        switch (type) {
-            case TITLE:
-                component = component3;
-                break;
-            case SUBTITLE:
-                component2 = component3;
-                break;
-            case ACTIONBAR:
-                this.minecraft.gui.setOverlayMessage(component3, false);
-                return;
-            case RESET:
-                this.minecraft.gui.setTitles(null, null, -1, -1, -1);
-                this.minecraft.gui.resetTitleTimes();
-                return;
-        }
+    public void handleSetBorderCenter(ClientboundSetBorderCenterPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        this.level.getWorldBorder().setCenter(packet.getNewCenterX(), packet.getNewCenterZ());
+    }
 
-        this.minecraft
-            .gui
-            .setTitles(
-                component,
-                component2,
-                clientboundSetTitlesPacket.getFadeInTime(),
-                clientboundSetTitlesPacket.getStayTime(),
-                clientboundSetTitlesPacket.getFadeOutTime()
-            );
+    @Override
+    public void handleSetBorderLerpSize(ClientboundSetBorderLerpSizePacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        this.level.getWorldBorder().lerpSizeBetween(packet.getOldSize(), packet.getNewSize(), packet.getLerpTime());
+    }
+
+    @Override
+    public void handleSetBorderSize(ClientboundSetBorderSizePacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        this.level.getWorldBorder().setSize(packet.getSize());
+    }
+
+    @Override
+    public void handleSetBorderWarningDistance(ClientboundSetBorderWarningDistancePacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        this.level.getWorldBorder().setWarningBlocks(packet.getWarningBlocks());
+    }
+
+    @Override
+    public void handleSetBorderWarningDelay(ClientboundSetBorderWarningDelayPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        this.level.getWorldBorder().setWarningTime(packet.getWarningDelay());
+    }
+
+    @Override
+    public void handleTitlesClear(ClientboundClearTitlesPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        this.minecraft.gui.clear();
+        if (packet.shouldResetTimes()) {
+            this.minecraft.gui.resetTitleTimes();
+        }
+    }
+
+    @Override
+    public void setActionBarText(ClientboundSetActionBarTextPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        this.minecraft.gui.setOverlayMessage(packet.getText(), false);
+    }
+
+    @Override
+    public void setTitleText(ClientboundSetTitleTextPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        this.minecraft.gui.setTitle(packet.getText());
+    }
+
+    @Override
+    public void setSubtitleText(ClientboundSetSubtitleTextPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        this.minecraft.gui.setSubtitle(packet.getText());
+    }
+
+    @Override
+    public void setTitlesAnimation(ClientboundSetTitlesAnimationPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        this.minecraft.gui.setTimes(packet.getFadeIn(), packet.getStay(), packet.getFadeOut());
     }
 
     @Override
     public void handleTabListCustomisation(ClientboundTabListPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
         this.minecraft.gui.getTabList().setHeader(packet.getHeader().getString().isEmpty() ? null : packet.getHeader());
         this.minecraft.gui.getTabList().setFooter(packet.getFooter().getString().isEmpty() ? null : packet.getFooter());
     }
@@ -1769,12 +1662,12 @@ public class ClientPacketListener implements ClientGamePacketListener {
     public void handlePlayerAbilities(ClientboundPlayerAbilitiesPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
         Player player = this.minecraft.player;
-        player.abilities.flying = packet.isFlying();
-        player.abilities.instabuild = packet.canInstabuild();
-        player.abilities.invulnerable = packet.isInvulnerable();
-        player.abilities.mayfly = packet.canFly();
-        player.abilities.setFlyingSpeed(packet.getFlyingSpeed());
-        player.abilities.setWalkingSpeed(packet.getWalkingSpeed());
+        player.getAbilities().flying = packet.isFlying();
+        player.getAbilities().instabuild = packet.canInstabuild();
+        player.getAbilities().invulnerable = packet.isInvulnerable();
+        player.getAbilities().mayfly = packet.canFly();
+        player.getAbilities().setFlyingSpeed(packet.getFlyingSpeed());
+        player.getAbilities().setWalkingSpeed(packet.getWalkingSpeed());
     }
 
     @Override
@@ -1829,6 +1722,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
     public void handleResourcePack(ClientboundResourcePackPacket packet) {
         String string = packet.getUrl();
         String string2 = packet.getHash();
+        boolean bl = packet.isRequired();
         if (this.validateResourcePackUrl(string)) {
             if (string.startsWith("level://")) {
                 try {
@@ -1841,7 +1735,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
                         this.downloadCallback(completableFuture);
                         return;
                     }
-                } catch (UnsupportedEncodingException var8) {
+                } catch (UnsupportedEncodingException var9) {
                 }
 
                 this.send(ServerboundResourcePackPacket.Action.FAILED_DOWNLOAD);
@@ -1849,34 +1743,65 @@ public class ClientPacketListener implements ClientGamePacketListener {
                 ServerData serverData = this.minecraft.getCurrentServer();
                 if (serverData != null && serverData.getResourcePackStatus() == ServerData.ServerPackStatus.ENABLED) {
                     this.send(ServerboundResourcePackPacket.Action.ACCEPTED);
-                    this.downloadCallback(this.minecraft.getClientPackSource().downloadAndSelectResourcePack(string, string2));
-                } else if (serverData != null && serverData.getResourcePackStatus() != ServerData.ServerPackStatus.PROMPT) {
+                    this.downloadCallback(this.minecraft.getClientPackSource().downloadAndSelectResourcePack(string, string2, true));
+                } else if (serverData != null
+                    && serverData.getResourcePackStatus() != ServerData.ServerPackStatus.PROMPT
+                    && (!bl || serverData.getResourcePackStatus() != ServerData.ServerPackStatus.DISABLED)) {
                     this.send(ServerboundResourcePackPacket.Action.DECLINED);
+                    if (bl) {
+                        this.connection.disconnect(new TranslatableComponent("multiplayer.requiredTexturePrompt.disconnect"));
+                    }
                 } else {
-                    this.minecraft.execute(() -> this.minecraft.setScreen(new ConfirmScreen(bl -> {
-                        this.minecraft = Minecraft.getInstance();
-                        ServerData serverDatax = this.minecraft.getCurrentServer();
-                        if (bl) {
-                            if (serverDatax != null) {
-                                serverDatax.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
-                            }
+                    this.minecraft
+                        .execute(
+                            () -> this.minecraft
+                                .setScreen(
+                                    new ConfirmScreen(
+                                        bl2 -> {
+                                            this.minecraft.setScreen(null);
+                                            ServerData serverDatax = this.minecraft.getCurrentServer();
+                                            if (bl2) {
+                                                if (serverDatax != null) {
+                                                    serverDatax.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
+                                                }
 
-                            this.send(ServerboundResourcePackPacket.Action.ACCEPTED);
-                            this.downloadCallback(this.minecraft.getClientPackSource().downloadAndSelectResourcePack(string, string2));
-                        } else {
-                            if (serverDatax != null) {
-                                serverDatax.setResourcePackStatus(ServerData.ServerPackStatus.DISABLED);
-                            }
+                                                this.send(ServerboundResourcePackPacket.Action.ACCEPTED);
+                                                this.downloadCallback(this.minecraft.getClientPackSource().downloadAndSelectResourcePack(string, string2, true));
+                                            } else {
+                                                this.send(ServerboundResourcePackPacket.Action.DECLINED);
+                                                if (bl) {
+                                                    this.connection.disconnect(new TranslatableComponent("multiplayer.requiredTexturePrompt.disconnect"));
+                                                } else if (serverDatax != null) {
+                                                    serverDatax.setResourcePackStatus(ServerData.ServerPackStatus.DISABLED);
+                                                }
+                                            }
 
-                            this.send(ServerboundResourcePackPacket.Action.DECLINED);
-                        }
-
-                        ServerList.saveSingleServer(serverDatax);
-                        this.minecraft.setScreen(null);
-                    }, new TranslatableComponent("multiplayer.texturePrompt.line1"), new TranslatableComponent("multiplayer.texturePrompt.line2"))));
+                                            if (serverDatax != null) {
+                                                ServerList.saveSingleServer(serverDatax);
+                                            }
+                                        },
+                                        bl
+                                            ? new TranslatableComponent("multiplayer.requiredTexturePrompt.line1")
+                                            : new TranslatableComponent("multiplayer.texturePrompt.line1"),
+                                        preparePackPrompt(
+                                            bl
+                                                ? new TranslatableComponent("multiplayer.requiredTexturePrompt.line2")
+                                                    .withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD)
+                                                : new TranslatableComponent("multiplayer.texturePrompt.line2"),
+                                            packet.getPrompt()
+                                        ),
+                                        bl ? CommonComponents.GUI_PROCEED : CommonComponents.GUI_YES,
+                                        bl ? new TranslatableComponent("menu.disconnect") : CommonComponents.GUI_NO
+                                    )
+                                )
+                        );
                 }
             }
         }
+    }
+
+    private static Component preparePackPrompt(Component component, @Nullable Component component2) {
+        return component2 == null ? component : new TranslatableComponent("multiplayer.texturePrompt.serverPrompt", component, component2);
     }
 
     private boolean validateResourcePackUrl(String url) {
@@ -1938,7 +1863,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
     public void handleOpenBook(ClientboundOpenBookPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
         ItemStack itemStack = this.minecraft.player.getItemInHand(packet.getHand());
-        if (itemStack.getItem() == Items.WRITTEN_BOOK) {
+        if (itemStack.is(Items.WRITTEN_BOOK)) {
             this.minecraft.setScreen(new BookViewScreen(new BookViewScreen.WrittenBookAccess(itemStack)));
         }
     }
@@ -1955,7 +1880,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
         try {
             friendlyByteBuf = packet.getData();
             if (ClientboundCustomPayloadPacket.BRAND.equals(resourceLocation)) {
-                this.minecraft.player.setServerBrand(friendlyByteBuf.readUtf(32767));
+                this.minecraft.player.setServerBrand(friendlyByteBuf.readUtf());
             } else if (ClientboundCustomPayloadPacket.DEBUG_PATHFINDING_PACKET.equals(resourceLocation)) {
                 int i = friendlyByteBuf.readInt();
                 float f = friendlyByteBuf.readFloat();
@@ -1965,20 +1890,8 @@ public class ClientPacketListener implements ClientGamePacketListener {
                 long l = friendlyByteBuf.readVarLong();
                 BlockPos blockPos = friendlyByteBuf.readBlockPos();
                 ((NeighborsUpdateRenderer)this.minecraft.debugRenderer.neighborsUpdateRenderer).addUpdate(l, blockPos);
-            } else if (ClientboundCustomPayloadPacket.DEBUG_CAVES_PACKET.equals(resourceLocation)) {
-                BlockPos blockPos2 = friendlyByteBuf.readBlockPos();
-                int j = friendlyByteBuf.readInt();
-                List<BlockPos> list = Lists.newArrayList();
-                List<Float> list2 = Lists.newArrayList();
-
-                for (int k = 0; k < j; k++) {
-                    list.add(friendlyByteBuf.readBlockPos());
-                    list2.add(friendlyByteBuf.readFloat());
-                }
-
-                this.minecraft.debugRenderer.caveRenderer.addTunnel(blockPos2, list, list2);
             } else if (ClientboundCustomPayloadPacket.DEBUG_STRUCTURES_PACKET.equals(resourceLocation)) {
-                DimensionType dimensionType = this.registryAccess.dimensionTypes().get(friendlyByteBuf.readResourceLocation());
+                DimensionType dimensionType = this.registryAccess.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY).get(friendlyByteBuf.readResourceLocation());
                 BoundingBox boundingBox = new BoundingBox(
                     friendlyByteBuf.readInt(),
                     friendlyByteBuf.readInt(),
@@ -1987,12 +1900,12 @@ public class ClientPacketListener implements ClientGamePacketListener {
                     friendlyByteBuf.readInt(),
                     friendlyByteBuf.readInt()
                 );
-                int m = friendlyByteBuf.readInt();
-                List<BoundingBox> list3 = Lists.newArrayList();
-                List<Boolean> list4 = Lists.newArrayList();
+                int j = friendlyByteBuf.readInt();
+                List<BoundingBox> list = Lists.newArrayList();
+                List<Boolean> list2 = Lists.newArrayList();
 
-                for (int n = 0; n < m; n++) {
-                    list3.add(
+                for (int k = 0; k < j; k++) {
+                    list.add(
                         new BoundingBox(
                             friendlyByteBuf.readInt(),
                             friendlyByteBuf.readInt(),
@@ -2002,10 +1915,10 @@ public class ClientPacketListener implements ClientGamePacketListener {
                             friendlyByteBuf.readInt()
                         )
                     );
-                    list4.add(friendlyByteBuf.readBoolean());
+                    list2.add(friendlyByteBuf.readBoolean());
                 }
 
-                this.minecraft.debugRenderer.structureRenderer.addBoundingBox(boundingBox, list3, list4, dimensionType);
+                this.minecraft.debugRenderer.structureRenderer.addBoundingBox(boundingBox, list, list2, dimensionType);
             } else if (ClientboundCustomPayloadPacket.DEBUG_WORLDGENATTEMPT_PACKET.equals(resourceLocation)) {
                 ((WorldGenAttemptRenderer)this.minecraft.debugRenderer.worldGenAttemptRenderer)
                     .addPos(
@@ -2017,49 +1930,49 @@ public class ClientPacketListener implements ClientGamePacketListener {
                         friendlyByteBuf.readFloat()
                     );
             } else if (ClientboundCustomPayloadPacket.DEBUG_VILLAGE_SECTIONS.equals(resourceLocation)) {
-                int o = friendlyByteBuf.readInt();
+                int m = friendlyByteBuf.readInt();
 
-                for (int p = 0; p < o; p++) {
+                for (int n = 0; n < m; n++) {
                     this.minecraft.debugRenderer.villageSectionsDebugRenderer.setVillageSection(friendlyByteBuf.readSectionPos());
                 }
 
-                int q = friendlyByteBuf.readInt();
+                int o = friendlyByteBuf.readInt();
 
-                for (int r = 0; r < q; r++) {
+                for (int p = 0; p < o; p++) {
                     this.minecraft.debugRenderer.villageSectionsDebugRenderer.setNotVillageSection(friendlyByteBuf.readSectionPos());
                 }
             } else if (ClientboundCustomPayloadPacket.DEBUG_POI_ADDED_PACKET.equals(resourceLocation)) {
-                BlockPos blockPos3 = friendlyByteBuf.readBlockPos();
+                BlockPos blockPos2 = friendlyByteBuf.readBlockPos();
                 String string = friendlyByteBuf.readUtf();
-                int s = friendlyByteBuf.readInt();
-                BrainDebugRenderer.PoiInfo poiInfo = new BrainDebugRenderer.PoiInfo(blockPos3, string, s);
+                int q = friendlyByteBuf.readInt();
+                BrainDebugRenderer.PoiInfo poiInfo = new BrainDebugRenderer.PoiInfo(blockPos2, string, q);
                 this.minecraft.debugRenderer.brainDebugRenderer.addPoi(poiInfo);
             } else if (ClientboundCustomPayloadPacket.DEBUG_POI_REMOVED_PACKET.equals(resourceLocation)) {
-                BlockPos blockPos4 = friendlyByteBuf.readBlockPos();
-                this.minecraft.debugRenderer.brainDebugRenderer.removePoi(blockPos4);
+                BlockPos blockPos3 = friendlyByteBuf.readBlockPos();
+                this.minecraft.debugRenderer.brainDebugRenderer.removePoi(blockPos3);
             } else if (ClientboundCustomPayloadPacket.DEBUG_POI_TICKET_COUNT_PACKET.equals(resourceLocation)) {
-                BlockPos blockPos5 = friendlyByteBuf.readBlockPos();
-                int t = friendlyByteBuf.readInt();
-                this.minecraft.debugRenderer.brainDebugRenderer.setFreeTicketCount(blockPos5, t);
+                BlockPos blockPos4 = friendlyByteBuf.readBlockPos();
+                int r = friendlyByteBuf.readInt();
+                this.minecraft.debugRenderer.brainDebugRenderer.setFreeTicketCount(blockPos4, r);
             } else if (ClientboundCustomPayloadPacket.DEBUG_GOAL_SELECTOR.equals(resourceLocation)) {
-                BlockPos blockPos6 = friendlyByteBuf.readBlockPos();
-                int u = friendlyByteBuf.readInt();
-                int v = friendlyByteBuf.readInt();
-                List<GoalSelectorDebugRenderer.DebugGoal> list5 = Lists.newArrayList();
+                BlockPos blockPos5 = friendlyByteBuf.readBlockPos();
+                int s = friendlyByteBuf.readInt();
+                int t = friendlyByteBuf.readInt();
+                List<GoalSelectorDebugRenderer.DebugGoal> list3 = Lists.newArrayList();
 
-                for (int w = 0; w < v; w++) {
-                    int x = friendlyByteBuf.readInt();
+                for (int u = 0; u < t; u++) {
+                    int v = friendlyByteBuf.readInt();
                     boolean bl = friendlyByteBuf.readBoolean();
                     String string2 = friendlyByteBuf.readUtf(255);
-                    list5.add(new GoalSelectorDebugRenderer.DebugGoal(blockPos6, x, string2, bl));
+                    list3.add(new GoalSelectorDebugRenderer.DebugGoal(blockPos5, v, string2, bl));
                 }
 
-                this.minecraft.debugRenderer.goalSelectorRenderer.addGoalSelector(u, list5);
+                this.minecraft.debugRenderer.goalSelectorRenderer.addGoalSelector(s, list3);
             } else if (ClientboundCustomPayloadPacket.DEBUG_RAIDS.equals(resourceLocation)) {
-                int y = friendlyByteBuf.readInt();
+                int w = friendlyByteBuf.readInt();
                 Collection<BlockPos> collection = Lists.newArrayList();
 
-                for (int z = 0; z < y; z++) {
+                for (int x = 0; x < w; x++) {
                     collection.add(friendlyByteBuf.readBlockPos());
                 }
 
@@ -2070,12 +1983,12 @@ public class ClientPacketListener implements ClientGamePacketListener {
                 double g = friendlyByteBuf.readDouble();
                 Position position = new PositionImpl(d, e, g);
                 UUID uUID = friendlyByteBuf.readUUID();
-                int ab = friendlyByteBuf.readInt();
+                int y = friendlyByteBuf.readInt();
                 String string3 = friendlyByteBuf.readUtf();
                 String string4 = friendlyByteBuf.readUtf();
-                int bb = friendlyByteBuf.readInt();
+                int z = friendlyByteBuf.readInt();
                 float h = friendlyByteBuf.readFloat();
-                float cb = friendlyByteBuf.readFloat();
+                float ab = friendlyByteBuf.readFloat();
                 String string5 = friendlyByteBuf.readUtf();
                 boolean bl2 = friendlyByteBuf.readBoolean();
                 Path path2;
@@ -2086,108 +1999,120 @@ public class ClientPacketListener implements ClientGamePacketListener {
                 }
 
                 boolean bl3 = friendlyByteBuf.readBoolean();
-                BrainDebugRenderer.BrainDump brainDump = new BrainDebugRenderer.BrainDump(uUID, ab, string3, string4, bb, h, cb, position, string5, path2, bl3);
-                int db = friendlyByteBuf.readInt();
+                BrainDebugRenderer.BrainDump brainDump = new BrainDebugRenderer.BrainDump(uUID, y, string3, string4, z, h, ab, position, string5, path2, bl3);
+                int bb = friendlyByteBuf.readVarInt();
 
-                for (int eb = 0; eb < db; eb++) {
+                for (int cb = 0; cb < bb; cb++) {
                     String string6 = friendlyByteBuf.readUtf();
                     brainDump.activities.add(string6);
                 }
 
-                int fb = friendlyByteBuf.readInt();
+                int db = friendlyByteBuf.readVarInt();
 
-                for (int gb = 0; gb < fb; gb++) {
+                for (int eb = 0; eb < db; eb++) {
                     String string7 = friendlyByteBuf.readUtf();
                     brainDump.behaviors.add(string7);
                 }
 
-                int hb = friendlyByteBuf.readInt();
+                int fb = friendlyByteBuf.readVarInt();
 
-                for (int ib = 0; ib < hb; ib++) {
+                for (int gb = 0; gb < fb; gb++) {
                     String string8 = friendlyByteBuf.readUtf();
                     brainDump.memories.add(string8);
                 }
 
-                int jb = friendlyByteBuf.readInt();
+                int hb = friendlyByteBuf.readVarInt();
+
+                for (int ib = 0; ib < hb; ib++) {
+                    BlockPos blockPos6 = friendlyByteBuf.readBlockPos();
+                    brainDump.pois.add(blockPos6);
+                }
+
+                int jb = friendlyByteBuf.readVarInt();
 
                 for (int kb = 0; kb < jb; kb++) {
                     BlockPos blockPos7 = friendlyByteBuf.readBlockPos();
-                    brainDump.pois.add(blockPos7);
+                    brainDump.potentialPois.add(blockPos7);
                 }
 
-                int lb = friendlyByteBuf.readInt();
+                int lb = friendlyByteBuf.readVarInt();
 
                 for (int mb = 0; mb < lb; mb++) {
-                    BlockPos blockPos8 = friendlyByteBuf.readBlockPos();
-                    brainDump.potentialPois.add(blockPos8);
-                }
-
-                int nb = friendlyByteBuf.readInt();
-
-                for (int ob = 0; ob < nb; ob++) {
                     String string9 = friendlyByteBuf.readUtf();
                     brainDump.gossips.add(string9);
                 }
 
                 this.minecraft.debugRenderer.brainDebugRenderer.addOrUpdateBrainDump(brainDump);
             } else if (ClientboundCustomPayloadPacket.DEBUG_BEE.equals(resourceLocation)) {
+                double nb = friendlyByteBuf.readDouble();
+                double ob = friendlyByteBuf.readDouble();
                 double pb = friendlyByteBuf.readDouble();
-                double qb = friendlyByteBuf.readDouble();
-                double rb = friendlyByteBuf.readDouble();
-                Position position2 = new PositionImpl(pb, qb, rb);
+                Position position2 = new PositionImpl(nb, ob, pb);
                 UUID uUID2 = friendlyByteBuf.readUUID();
-                int sb = friendlyByteBuf.readInt();
+                int qb = friendlyByteBuf.readInt();
                 boolean bl4 = friendlyByteBuf.readBoolean();
-                BlockPos blockPos9 = null;
+                BlockPos blockPos8 = null;
                 if (bl4) {
-                    blockPos9 = friendlyByteBuf.readBlockPos();
+                    blockPos8 = friendlyByteBuf.readBlockPos();
                 }
 
                 boolean bl5 = friendlyByteBuf.readBoolean();
-                BlockPos blockPos10 = null;
+                BlockPos blockPos9 = null;
                 if (bl5) {
-                    blockPos10 = friendlyByteBuf.readBlockPos();
+                    blockPos9 = friendlyByteBuf.readBlockPos();
                 }
 
-                int tb = friendlyByteBuf.readInt();
+                int rb = friendlyByteBuf.readInt();
                 boolean bl6 = friendlyByteBuf.readBoolean();
                 Path path4 = null;
                 if (bl6) {
                     path4 = Path.createFromStream(friendlyByteBuf);
                 }
 
-                BeeDebugRenderer.BeeInfo beeInfo = new BeeDebugRenderer.BeeInfo(uUID2, sb, position2, path4, blockPos9, blockPos10, tb);
-                int ub = friendlyByteBuf.readInt();
+                BeeDebugRenderer.BeeInfo beeInfo = new BeeDebugRenderer.BeeInfo(uUID2, qb, position2, path4, blockPos8, blockPos9, rb);
+                int sb = friendlyByteBuf.readVarInt();
 
-                for (int vb = 0; vb < ub; vb++) {
+                for (int tb = 0; tb < sb; tb++) {
                     String string10 = friendlyByteBuf.readUtf();
                     beeInfo.goals.add(string10);
                 }
 
-                int wb = friendlyByteBuf.readInt();
+                int ub = friendlyByteBuf.readVarInt();
 
-                for (int xb = 0; xb < wb; xb++) {
-                    BlockPos blockPos11 = friendlyByteBuf.readBlockPos();
-                    beeInfo.blacklistedHives.add(blockPos11);
+                for (int vb = 0; vb < ub; vb++) {
+                    BlockPos blockPos10 = friendlyByteBuf.readBlockPos();
+                    beeInfo.blacklistedHives.add(blockPos10);
                 }
 
                 this.minecraft.debugRenderer.beeDebugRenderer.addOrUpdateBeeInfo(beeInfo);
             } else if (ClientboundCustomPayloadPacket.DEBUG_HIVE.equals(resourceLocation)) {
-                BlockPos blockPos12 = friendlyByteBuf.readBlockPos();
+                BlockPos blockPos11 = friendlyByteBuf.readBlockPos();
                 String string11 = friendlyByteBuf.readUtf();
-                int yb = friendlyByteBuf.readInt();
-                int zb = friendlyByteBuf.readInt();
+                int wb = friendlyByteBuf.readInt();
+                int xb = friendlyByteBuf.readInt();
                 boolean bl7 = friendlyByteBuf.readBoolean();
-                BeeDebugRenderer.HiveInfo hiveInfo = new BeeDebugRenderer.HiveInfo(blockPos12, string11, yb, zb, bl7, this.level.getGameTime());
+                BeeDebugRenderer.HiveInfo hiveInfo = new BeeDebugRenderer.HiveInfo(blockPos11, string11, wb, xb, bl7, this.level.getGameTime());
                 this.minecraft.debugRenderer.beeDebugRenderer.addOrUpdateHiveInfo(hiveInfo);
             } else if (ClientboundCustomPayloadPacket.DEBUG_GAME_TEST_CLEAR.equals(resourceLocation)) {
                 this.minecraft.debugRenderer.gameTestDebugRenderer.clear();
             } else if (ClientboundCustomPayloadPacket.DEBUG_GAME_TEST_ADD_MARKER.equals(resourceLocation)) {
-                BlockPos blockPos13 = friendlyByteBuf.readBlockPos();
-                int ac = friendlyByteBuf.readInt();
+                BlockPos blockPos12 = friendlyByteBuf.readBlockPos();
+                int yb = friendlyByteBuf.readInt();
                 String string12 = friendlyByteBuf.readUtf();
-                int bc = friendlyByteBuf.readInt();
-                this.minecraft.debugRenderer.gameTestDebugRenderer.addMarker(blockPos13, ac, string12, bc);
+                int zb = friendlyByteBuf.readInt();
+                this.minecraft.debugRenderer.gameTestDebugRenderer.addMarker(blockPos12, yb, string12, zb);
+            } else if (ClientboundCustomPayloadPacket.DEBUG_GAME_EVENT.equals(resourceLocation)) {
+                GameEvent gameEvent = Registry.GAME_EVENT.get(new ResourceLocation(friendlyByteBuf.readUtf()));
+                BlockPos blockPos13 = friendlyByteBuf.readBlockPos();
+                this.minecraft.debugRenderer.gameEventListenerRenderer.trackGameEvent(gameEvent, blockPos13);
+            } else if (ClientboundCustomPayloadPacket.DEBUG_GAME_EVENT_LISTENER.equals(resourceLocation)) {
+                ResourceLocation resourceLocation2 = friendlyByteBuf.readResourceLocation();
+                PositionSource positionSource = Registry.POSITION_SOURCE_TYPE
+                    .getOptional(resourceLocation2)
+                    .orElseThrow(() -> new IllegalArgumentException("Unknown position source type " + resourceLocation2))
+                    .read(friendlyByteBuf);
+                int ac = friendlyByteBuf.readVarInt();
+                this.minecraft.debugRenderer.gameEventListenerRenderer.trackListener(positionSource, ac);
             } else {
                 LOGGER.warn("Unknown custom packed identifier: {}", resourceLocation);
             }
@@ -2257,44 +2182,44 @@ public class ClientPacketListener implements ClientGamePacketListener {
     public void handleSetPlayerTeamPacket(ClientboundSetPlayerTeamPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
         Scoreboard scoreboard = this.level.getScoreboard();
+        ClientboundSetPlayerTeamPacket.Action action = packet.getTeamAction();
         PlayerTeam playerTeam;
-        if (packet.getMethod() == 0) {
+        if (action == ClientboundSetPlayerTeamPacket.Action.ADD) {
             playerTeam = scoreboard.addPlayerTeam(packet.getName());
         } else {
             playerTeam = scoreboard.getPlayerTeam(packet.getName());
         }
 
-        if (packet.getMethod() == 0 || packet.getMethod() == 2) {
-            playerTeam.setDisplayName(packet.getDisplayName());
-            playerTeam.setColor(packet.getColor());
-            playerTeam.unpackOptions(packet.getOptions());
-            Team.Visibility visibility = Team.Visibility.byName(packet.getNametagVisibility());
+        Optional<ClientboundSetPlayerTeamPacket.Parameters> optional = packet.getParameters();
+        optional.ifPresent(parameters -> {
+            playerTeam.setDisplayName(parameters.getDisplayName());
+            playerTeam.setColor(parameters.getColor());
+            playerTeam.unpackOptions(parameters.getOptions());
+            Team.Visibility visibility = Team.Visibility.byName(parameters.getNametagVisibility());
             if (visibility != null) {
                 playerTeam.setNameTagVisibility(visibility);
             }
 
-            Team.CollisionRule collisionRule = Team.CollisionRule.byName(packet.getCollisionRule());
+            Team.CollisionRule collisionRule = Team.CollisionRule.byName(parameters.getCollisionRule());
             if (collisionRule != null) {
                 playerTeam.setCollisionRule(collisionRule);
             }
 
-            playerTeam.setPlayerPrefix(packet.getPlayerPrefix());
-            playerTeam.setPlayerSuffix(packet.getPlayerSuffix());
-        }
-
-        if (packet.getMethod() == 0 || packet.getMethod() == 3) {
+            playerTeam.setPlayerPrefix(parameters.getPlayerPrefix());
+            playerTeam.setPlayerSuffix(parameters.getPlayerSuffix());
+        });
+        ClientboundSetPlayerTeamPacket.Action action2 = packet.getPlayerAction();
+        if (action2 == ClientboundSetPlayerTeamPacket.Action.ADD) {
             for (String string : packet.getPlayers()) {
                 scoreboard.addPlayerToTeam(string, playerTeam);
             }
-        }
-
-        if (packet.getMethod() == 4) {
+        } else if (action2 == ClientboundSetPlayerTeamPacket.Action.REMOVE) {
             for (String string2 : packet.getPlayers()) {
                 scoreboard.removePlayerFromTeam(string2, playerTeam);
             }
         }
 
-        if (packet.getMethod() == 1) {
+        if (action == ClientboundSetPlayerTeamPacket.Action.REMOVE) {
             scoreboard.removePlayerTeam(playerTeam);
         }
     }
@@ -2334,6 +2259,12 @@ public class ClientPacketListener implements ClientGamePacketListener {
         }
     }
 
+    @Override
+    public void handlePing(ClientboundPingPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        this.send(new ServerboundPongPacket(packet.getId()));
+    }
+
     /**
      * Updates en entity's attributes and their respective modifiers, which are used for speed bonusses (player sprinting, animals fleeing, baby speed), weapon/tool attackDamage, hostiles followRange randomization, zombie maxHealth and knockback resistance as well as reinforcement spawning chance.
      */
@@ -2368,7 +2299,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
     public void handlePlaceRecipe(ClientboundPlaceGhostRecipePacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
         AbstractContainerMenu abstractContainerMenu = this.minecraft.player.containerMenu;
-        if (abstractContainerMenu.containerId == packet.getContainerId() && abstractContainerMenu.isSynched(this.minecraft.player)) {
+        if (abstractContainerMenu.containerId == packet.getContainerId()) {
             this.recipeManager.byKey(packet.getRecipe()).ifPresent(recipe -> {
                 if (this.minecraft.screen instanceof RecipeUpdateListener) {
                     RecipeBookComponent recipeBookComponent = ((RecipeUpdateListener)this.minecraft.screen).getRecipeBookComponent();
@@ -2384,26 +2315,26 @@ public class ClientPacketListener implements ClientGamePacketListener {
         int i = packet.getX();
         int j = packet.getZ();
         LevelLightEngine levelLightEngine = this.level.getChunkSource().getLightEngine();
-        int k = packet.getSkyYMask();
-        int l = packet.getEmptySkyYMask();
+        BitSet bitSet = packet.getSkyYMask();
+        BitSet bitSet2 = packet.getEmptySkyYMask();
         Iterator<byte[]> iterator = packet.getSkyUpdates().iterator();
-        this.readSectionList(i, j, levelLightEngine, LightLayer.SKY, k, l, iterator, packet.getTrustEdges());
-        int m = packet.getBlockYMask();
-        int n = packet.getEmptyBlockYMask();
+        this.readSectionList(i, j, levelLightEngine, LightLayer.SKY, bitSet, bitSet2, iterator, packet.getTrustEdges());
+        BitSet bitSet3 = packet.getBlockYMask();
+        BitSet bitSet4 = packet.getEmptyBlockYMask();
         Iterator<byte[]> iterator2 = packet.getBlockUpdates().iterator();
-        this.readSectionList(i, j, levelLightEngine, LightLayer.BLOCK, m, n, iterator2, packet.getTrustEdges());
+        this.readSectionList(i, j, levelLightEngine, LightLayer.BLOCK, bitSet3, bitSet4, iterator2, packet.getTrustEdges());
     }
 
     @Override
     public void handleMerchantOffers(ClientboundMerchantOffersPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
         AbstractContainerMenu abstractContainerMenu = this.minecraft.player.containerMenu;
-        if (packet.getContainerId() == abstractContainerMenu.containerId && abstractContainerMenu instanceof MerchantMenu) {
-            ((MerchantMenu)abstractContainerMenu).setOffers(new MerchantOffers(packet.getOffers().createTag()));
-            ((MerchantMenu)abstractContainerMenu).setXp(packet.getVillagerXp());
-            ((MerchantMenu)abstractContainerMenu).setMerchantLevel(packet.getVillagerLevel());
-            ((MerchantMenu)abstractContainerMenu).setShowProgressBar(packet.showProgress());
-            ((MerchantMenu)abstractContainerMenu).setCanRestock(packet.canRestock());
+        if (packet.getContainerId() == abstractContainerMenu.containerId && abstractContainerMenu instanceof MerchantMenu merchantMenu) {
+            merchantMenu.setOffers(new MerchantOffers(packet.getOffers().createTag()));
+            merchantMenu.setXp(packet.getVillagerXp());
+            merchantMenu.setMerchantLevel(packet.getVillagerLevel());
+            merchantMenu.setShowProgressBar(packet.showProgress());
+            merchantMenu.setCanRestock(packet.canRestock());
         }
     }
 
@@ -2426,16 +2357,18 @@ public class ClientPacketListener implements ClientGamePacketListener {
         this.minecraft.gameMode.handleBlockBreakAck(this.level, packet.getPos(), packet.getState(), packet.action(), packet.allGood());
     }
 
-    private void readSectionList(int i, int j, LevelLightEngine levelLightEngine, LightLayer lightLayer, int k, int l, Iterator<byte[]> iterator, boolean bl) {
-        for (int m = 0; m < 18; m++) {
-            int n = -1 + m;
-            boolean bl2 = (k & 1 << m) != 0;
-            boolean bl3 = (l & 1 << m) != 0;
+    private void readSectionList(
+        int i, int j, LevelLightEngine levelLightEngine, LightLayer lightLayer, BitSet bitSet, BitSet bitSet2, Iterator<byte[]> iterator, boolean bl
+    ) {
+        for (int k = 0; k < levelLightEngine.getLightSectionCount(); k++) {
+            int l = levelLightEngine.getMinLightSection() + k;
+            boolean bl2 = bitSet.get(k);
+            boolean bl3 = bitSet2.get(k);
             if (bl2 || bl3) {
                 levelLightEngine.queueSectionData(
-                    lightLayer, SectionPos.of(i, n, j), bl2 ? new DataLayer((byte[])iterator.next().clone()) : new DataLayer(), bl
+                    lightLayer, SectionPos.of(i, l, j), bl2 ? new DataLayer((byte[])iterator.next().clone()) : new DataLayer(), bl
                 );
-                this.level.setSectionDirtyWithNeighbors(i, n, j);
+                this.level.setSectionDirtyWithNeighbors(i, l, j);
             }
         }
     }

@@ -4,13 +4,16 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.chunk.ChunkSource;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.storage.LevelData;
 
@@ -30,6 +33,9 @@ public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess {
     LevelData getLevelData();
 
     DifficultyInstance getCurrentDifficultyAt(BlockPos pos);
+
+    @Nullable
+    MinecraftServer getServer();
 
     default Difficulty getDifficulty() {
         return this.getLevelData().getDifficulty();
@@ -59,12 +65,26 @@ public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess {
 
     void levelEvent(@Nullable Player player, int type, BlockPos pos, int data);
 
-    default int getHeight() {
+    default int getLogicalHeight() {
         return this.dimensionType().logicalHeight();
     }
 
     default void levelEvent(int type, BlockPos pos, int data) {
         this.levelEvent(null, type, pos, data);
+    }
+
+    void gameEvent(@Nullable Entity entity, GameEvent gameEvent, BlockPos blockPos);
+
+    default void gameEvent(GameEvent gameEvent, BlockPos pos) {
+        this.gameEvent(null, gameEvent, pos);
+    }
+
+    default void gameEvent(GameEvent gameEvent, Entity entity) {
+        this.gameEvent(null, gameEvent, entity.blockPosition());
+    }
+
+    default void gameEvent(@Nullable Entity entity, GameEvent gameEvent, Entity entity2) {
+        this.gameEvent(entity, gameEvent, entity2.blockPosition());
     }
 }
 

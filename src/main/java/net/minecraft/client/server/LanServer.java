@@ -10,9 +10,9 @@ public class LanServer {
     private final String address;
     private long pingTime;
 
-    public LanServer(String motd, String address) {
-        this.motd = motd;
-        this.address = address;
+    public LanServer(String string, String string2) {
+        this.motd = string;
+        this.address = string2;
         this.pingTime = Util.getMillis();
     }
 

@@ -12,6 +12,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
@@ -19,6 +20,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Queue;
 import java.util.Random;
 import java.util.concurrent.CompletableFuture;
@@ -32,6 +34,7 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
@@ -41,6 +44,7 @@ import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
+import net.minecraft.core.particles.ParticleGroup;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.ParticleTypes;
@@ -59,6 +63,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 @Environment(EnvType.CLIENT)
 public class ParticleEngine implements PreparableReloadListener {
+    private static final int MAX_PARTICLES_PER_LAYER = 16384;
     private static final List<ParticleRenderType> RENDER_ORDER = ImmutableList.of(
         ParticleRenderType.TERRAIN_SHEET,
         ParticleRenderType.PARTICLE_SHEET_OPAQUE,
@@ -74,11 +79,13 @@ public class ParticleEngine implements PreparableReloadListener {
     private final Int2ObjectMap<ParticleProvider<?>> providers = new Int2ObjectOpenHashMap<>();
     private final Queue<Particle> particlesToAdd = Queues.newArrayDeque();
     private final Map<ResourceLocation, ParticleEngine.MutableSpriteSet> spriteSets = Maps.newHashMap();
-    private final TextureAtlas textureAtlas = new TextureAtlas(TextureAtlas.LOCATION_PARTICLES);
+    private final TextureAtlas textureAtlas;
+    private final Object2IntOpenHashMap<ParticleGroup> trackedParticleCounts = new Object2IntOpenHashMap<>();
 
-    public ParticleEngine(ClientLevel level, TextureManager textureManager) {
+    public ParticleEngine(ClientLevel clientLevel, TextureManager textureManager) {
+        this.textureAtlas = new TextureAtlas(TextureAtlas.LOCATION_PARTICLES);
         textureManager.register(this.textureAtlas.location(), this.textureAtlas);
-        this.level = level;
+        this.level = clientLevel;
         this.textureManager = textureManager;
         this.registerProviders();
     }
@@ -86,7 +93,8 @@ public class ParticleEngine implements PreparableReloadListener {
     private void registerProviders() {
         this.register(ParticleTypes.AMBIENT_ENTITY_EFFECT, SpellParticle.AmbientMobProvider::new);
         this.register(ParticleTypes.ANGRY_VILLAGER, HeartParticle.AngryVillagerProvider::new);
-        this.register(ParticleTypes.BARRIER, new BarrierParticle.Provider());
+        this.register(ParticleTypes.BARRIER, new StationaryItemParticle.BarrierProvider());
+        this.register(ParticleTypes.LIGHT, new StationaryItemParticle.LightProvider());
         this.register(ParticleTypes.BLOCK, new TerrainParticle.Provider());
         this.register(ParticleTypes.BUBBLE, BubbleParticle.Provider::new);
         this.register(ParticleTypes.BUBBLE_COLUMN_UP, BubbleColumnUpParticle.Provider::new);
@@ -106,6 +114,7 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.DRIPPING_WATER, DripParticle.WaterHangProvider::new);
         this.register(ParticleTypes.FALLING_WATER, DripParticle.WaterFallProvider::new);
         this.register(ParticleTypes.DUST, DustParticle.Provider::new);
+        this.register(ParticleTypes.DUST_COLOR_TRANSITION, DustColorTransitionParticle.Provider::new);
         this.register(ParticleTypes.EFFECT, SpellParticle.Provider::new);
         this.register(ParticleTypes.ELDER_GUARDIAN, new MobAppearanceParticle.Provider());
         this.register(ParticleTypes.ENCHANTED_HIT, CritParticle.MagicProvider::new);
@@ -137,6 +146,7 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.RAIN, WaterDropParticle.Provider::new);
         this.register(ParticleTypes.SMOKE, SmokeParticle.Provider::new);
         this.register(ParticleTypes.SNEEZE, PlayerCloudParticle.SneezeProvider::new);
+        this.register(ParticleTypes.SNOWFLAKE, SnowflakeParticle.Provider::new);
         this.register(ParticleTypes.SPIT, SpitParticle.Provider::new);
         this.register(ParticleTypes.SWEEP_ATTACK, AttackSweepParticle.Provider::new);
         this.register(ParticleTypes.TOTEM_OF_UNDYING, TotemParticle.Provider::new);
@@ -148,6 +158,8 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.FALLING_HONEY, DripParticle.HoneyFallProvider::new);
         this.register(ParticleTypes.LANDING_HONEY, DripParticle.HoneyLandProvider::new);
         this.register(ParticleTypes.FALLING_NECTAR, DripParticle.NectarFallProvider::new);
+        this.register(ParticleTypes.FALLING_SPORE_BLOSSOM, DripParticle.SporeBlossomFallProvider::new);
+        this.register(ParticleTypes.SPORE_BLOSSOM_AIR, SuspendedParticle.SporeBlossomAirProvider::new);
         this.register(ParticleTypes.ASH, AshParticle.Provider::new);
         this.register(ParticleTypes.CRIMSON_SPORE, SuspendedParticle.CrimsonSporeProvider::new);
         this.register(ParticleTypes.WARPED_SPORE, SuspendedParticle.WarpedSporeProvider::new);
@@ -156,6 +168,18 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.LANDING_OBSIDIAN_TEAR, DripParticle.ObsidianTearLandProvider::new);
         this.register(ParticleTypes.REVERSE_PORTAL, ReversePortalParticle.ReversePortalProvider::new);
         this.register(ParticleTypes.WHITE_ASH, WhiteAshParticle.Provider::new);
+        this.register(ParticleTypes.SMALL_FLAME, FlameParticle.SmallFlameProvider::new);
+        this.register(ParticleTypes.DRIPPING_DRIPSTONE_WATER, DripParticle.DripstoneWaterHangProvider::new);
+        this.register(ParticleTypes.FALLING_DRIPSTONE_WATER, DripParticle.DripstoneWaterFallProvider::new);
+        this.register(ParticleTypes.DRIPPING_DRIPSTONE_LAVA, DripParticle.DripstoneLavaHangProvider::new);
+        this.register(ParticleTypes.FALLING_DRIPSTONE_LAVA, DripParticle.DripstoneLavaFallProvider::new);
+        this.register(ParticleTypes.VIBRATION, VibrationSignalParticle.Provider::new);
+        this.register(ParticleTypes.GLOW_SQUID_INK, SquidInkParticle.GlowInkProvider::new);
+        this.register(ParticleTypes.GLOW, GlowParticle.GlowSquidProvider::new);
+        this.register(ParticleTypes.WAX_ON, GlowParticle.WaxOnProvider::new);
+        this.register(ParticleTypes.WAX_OFF, GlowParticle.WaxOffProvider::new);
+        this.register(ParticleTypes.ELECTRIC_SPARK, GlowParticle.ElectricSparkProvider::new);
+        this.register(ParticleTypes.SCRAPE, GlowParticle.ScrapeProvider::new);
     }
 
     private <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleProvider<T> particleFactory) {
@@ -181,11 +205,11 @@ public class ParticleEngine implements PreparableReloadListener {
         CompletableFuture<?>[] completableFutures = Registry.PARTICLE_TYPE
             .keySet()
             .stream()
-            .map(registryName -> CompletableFuture.runAsync(() -> this.loadParticleDescription(resourceManager, registryName, map), backgroundExecutor))
+            .map(resourceLocation -> CompletableFuture.runAsync(() -> this.loadParticleDescription(resourceManager, resourceLocation, map), backgroundExecutor))
             .toArray(CompletableFuture[]::new);
         return CompletableFuture.allOf(completableFutures)
             .thenApplyAsync(
-                v -> {
+                void_ -> {
                     preparationsProfiler.startTick();
                     preparationsProfiler.push("stitching");
                     TextureAtlas.Preparations preparations = this.textureAtlas
@@ -224,8 +248,8 @@ public class ParticleEngine implements PreparableReloadListener {
         this.textureAtlas.clearTextureData();
     }
 
-    private void loadParticleDescription(ResourceManager manager, ResourceLocation registryName, Map<ResourceLocation, List<ResourceLocation>> textures) {
-        ResourceLocation resourceLocation = new ResourceLocation(registryName.getNamespace(), "particles/" + registryName.getPath() + ".json");
+    private void loadParticleDescription(ResourceManager manager, ResourceLocation particleId, Map<ResourceLocation, List<ResourceLocation>> textures) {
+        ResourceLocation resourceLocation = new ResourceLocation(particleId.getNamespace(), "particles/" + particleId.getPath() + ".json");
 
         try (
             Resource resource = manager.getResource(resourceLocation);
@@ -233,25 +257,25 @@ public class ParticleEngine implements PreparableReloadListener {
         ) {
             ParticleDescription particleDescription = ParticleDescription.fromJson(GsonHelper.parse(reader));
             List<ResourceLocation> list = particleDescription.getTextures();
-            boolean bl = this.spriteSets.containsKey(registryName);
+            boolean bl = this.spriteSets.containsKey(particleId);
             if (list == null) {
                 if (bl) {
-                    throw new IllegalStateException("Missing texture list for particle " + registryName);
+                    throw new IllegalStateException("Missing texture list for particle " + particleId);
                 }
             } else {
                 if (!bl) {
-                    throw new IllegalStateException("Redundant texture list for particle " + registryName);
+                    throw new IllegalStateException("Redundant texture list for particle " + particleId);
                 }
 
                 textures.put(
-                    registryName,
+                    particleId,
                     list.stream()
                         .map(resourceLocationx -> new ResourceLocation(resourceLocationx.getNamespace(), "particle/" + resourceLocationx.getPath()))
                         .collect(Collectors.toList())
                 );
             }
         } catch (IOException iOException) {
-            throw new IllegalStateException("Failed to load description for particle " + registryName, iOException);
+            throw new IllegalStateException("Failed to load description for particle " + particleId, iOException);
         }
     }
 
@@ -281,12 +305,20 @@ public class ParticleEngine implements PreparableReloadListener {
     }
 
     public void add(Particle effect) {
-        this.particlesToAdd.add(effect);
+        Optional<ParticleGroup> optional = effect.getParticleGroup();
+        if (optional.isPresent()) {
+            if (this.hasSpaceInParticleLimit(optional.get())) {
+                this.particlesToAdd.add(effect);
+                this.updateCount(optional.get(), 1);
+            }
+        } else {
+            this.particlesToAdd.add(effect);
+        }
     }
 
     public void tick() {
-        this.particles.forEach((renderType, queue) -> {
-            this.level.getProfiler().push(renderType.toString());
+        this.particles.forEach((particleRenderType, queue) -> {
+            this.level.getProfiler().push(particleRenderType.toString());
             this.tickParticleList(queue);
             this.level.getProfiler().pop();
         });
@@ -306,7 +338,7 @@ public class ParticleEngine implements PreparableReloadListener {
         Particle particle;
         if (!this.particlesToAdd.isEmpty()) {
             while ((particle = this.particlesToAdd.poll()) != null) {
-                this.particles.computeIfAbsent(particle.getRenderType(), renderType -> EvictingQueue.create(16384)).add(particle);
+                this.particles.computeIfAbsent(particle.getRenderType(), particleRenderType -> EvictingQueue.create(16384)).add(particle);
             }
         }
     }
@@ -319,10 +351,15 @@ public class ParticleEngine implements PreparableReloadListener {
                 Particle particle = iterator.next();
                 this.tickParticle(particle);
                 if (!particle.isAlive()) {
+                    particle.getParticleGroup().ifPresent(particleGroup -> this.updateCount(particleGroup, -1));
                     iterator.remove();
                 }
             }
         }
+    }
+
+    private void updateCount(ParticleGroup particleGroup, int i) {
+        this.trackedParticleCounts.addTo(particleGroup, i);
     }
 
     private void tickParticle(Particle particle) {
@@ -339,17 +376,17 @@ public class ParticleEngine implements PreparableReloadListener {
 
     public void render(PoseStack matrixStack, MultiBufferSource.BufferSource buffer, LightTexture lightTexture, Camera activeRenderInfo, float partialTicks) {
         lightTexture.turnOnLightLayer();
-        RenderSystem.enableAlphaTest();
-        RenderSystem.defaultAlphaFunc();
         RenderSystem.enableDepthTest();
-        RenderSystem.enableFog();
-        RenderSystem.pushMatrix();
-        RenderSystem.multMatrix(matrixStack.last().pose());
+        PoseStack poseStack = RenderSystem.getModelViewStack();
+        poseStack.pushPose();
+        poseStack.mulPoseMatrix(matrixStack.last().pose());
+        RenderSystem.applyModelViewMatrix();
 
         for (ParticleRenderType particleRenderType : RENDER_ORDER) {
             Iterable<Particle> iterable = this.particles.get(particleRenderType);
             if (iterable != null) {
-                RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+                RenderSystem.setShader(GameRenderer::getParticleShader);
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 Tesselator tesselator = Tesselator.getInstance();
                 BufferBuilder bufferBuilder = tesselator.getBuilder();
                 particleRenderType.begin(bufferBuilder, this.textureManager);
@@ -370,51 +407,46 @@ public class ParticleEngine implements PreparableReloadListener {
             }
         }
 
-        RenderSystem.popMatrix();
+        poseStack.popPose();
+        RenderSystem.applyModelViewMatrix();
         RenderSystem.depthMask(true);
-        RenderSystem.depthFunc(515);
         RenderSystem.disableBlend();
-        RenderSystem.defaultAlphaFunc();
         lightTexture.turnOffLightLayer();
-        RenderSystem.disableFog();
     }
 
     public void setLevel(@Nullable ClientLevel level) {
         this.level = level;
         this.particles.clear();
         this.trackingEmitters.clear();
+        this.trackedParticleCounts.clear();
     }
 
     public void destroy(BlockPos pos, BlockState state) {
         if (!state.isAir()) {
             VoxelShape voxelShape = state.getShape(this.level, pos);
             double d = 0.25;
-            voxelShape.forAllBoxes(
-                (dx, e, f, g, h, i) -> {
-                    double j = Math.min(1.0, g - dx);
-                    double k = Math.min(1.0, h - e);
-                    double l = Math.min(1.0, i - f);
-                    int m = Math.max(2, Mth.ceil(j / 0.25));
-                    int n = Math.max(2, Mth.ceil(k / 0.25));
-                    int o = Math.max(2, Mth.ceil(l / 0.25));
+            voxelShape.forAllBoxes((dx, e, f, g, h, i) -> {
+                double j = Math.min(1.0, g - dx);
+                double k = Math.min(1.0, h - e);
+                double l = Math.min(1.0, i - f);
+                int m = Math.max(2, Mth.ceil(j / 0.25));
+                int n = Math.max(2, Mth.ceil(k / 0.25));
+                int o = Math.max(2, Mth.ceil(l / 0.25));
 
-                    for (int p = 0; p < m; p++) {
-                        for (int q = 0; q < n; q++) {
-                            for (int r = 0; r < o; r++) {
-                                double s = (p + 0.5) / m;
-                                double t = (q + 0.5) / n;
-                                double u = (r + 0.5) / o;
-                                double v = s * j + dx;
-                                double w = t * k + e;
-                                double x = u * l + f;
-                                this.add(
-                                    new TerrainParticle(this.level, pos.getX() + v, pos.getY() + w, pos.getZ() + x, s - 0.5, t - 0.5, u - 0.5, state).init(pos)
-                                );
-                            }
+                for (int p = 0; p < m; p++) {
+                    for (int q = 0; q < n; q++) {
+                        for (int r = 0; r < o; r++) {
+                            double s = (p + 0.5) / m;
+                            double t = (q + 0.5) / n;
+                            double u = (r + 0.5) / o;
+                            double v = s * j + dx;
+                            double w = t * k + e;
+                            double x = u * l + f;
+                            this.add(new TerrainParticle(this.level, pos.getX() + v, pos.getY() + w, pos.getZ() + x, s - 0.5, t - 0.5, u - 0.5, state, pos));
                         }
                     }
                 }
-            );
+            });
         }
     }
 
@@ -456,7 +488,7 @@ public class ParticleEngine implements PreparableReloadListener {
                 d = i + aABB.maxX + 0.1F;
             }
 
-            this.add(new TerrainParticle(this.level, d, e, g, 0.0, 0.0, 0.0, blockState).init(pos).setPower(0.2F).scale(0.6F));
+            this.add(new TerrainParticle(this.level, d, e, g, 0.0, 0.0, 0.0, blockState, pos).setPower(0.2F).scale(0.6F));
         }
     }
 
@@ -464,12 +496,13 @@ public class ParticleEngine implements PreparableReloadListener {
         return String.valueOf(this.particles.values().stream().mapToInt(Collection::size).sum());
     }
 
+    private boolean hasSpaceInParticleLimit(ParticleGroup particleGroup) {
+        return this.trackedParticleCounts.getInt(particleGroup) < particleGroup.getLimit();
+    }
+
     @Environment(EnvType.CLIENT)
     class MutableSpriteSet implements SpriteSet {
         private List<TextureAtlasSprite> sprites;
-
-        private MutableSpriteSet() {
-        }
 
         @Override
         public TextureAtlasSprite get(int particleAge, int particleMaxAge) {
@@ -489,7 +522,7 @@ public class ParticleEngine implements PreparableReloadListener {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     interface SpriteParticleRegistration<T extends ParticleOptions> {
-        ParticleProvider<T> create(SpriteSet sprites);
+        ParticleProvider<T> create(SpriteSet spriteSet);
     }
 }
 

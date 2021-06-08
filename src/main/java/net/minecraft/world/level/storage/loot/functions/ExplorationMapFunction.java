@@ -28,16 +28,20 @@ import org.apache.logging.log4j.Logger;
  * Convert any empty maps into explorer maps that lead to a structure that is nearest to the current {@linkplain LootContextParams.ORIGIN}, if present.
  */
 public class ExplorationMapFunction extends LootItemConditionalFunction {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     public static final StructureFeature<?> DEFAULT_FEATURE = StructureFeature.BURIED_TREASURE;
+    public static final String DEFAULT_DECORATION_NAME = "mansion";
     public static final MapDecoration.Type DEFAULT_DECORATION = MapDecoration.Type.MANSION;
-    private final StructureFeature<?> destination;
-    private final MapDecoration.Type mapDecoration;
-    private final byte zoom;
-    private final int searchRadius;
-    private final boolean skipKnownStructures;
+    public static final byte DEFAULT_ZOOM = 2;
+    public static final int DEFAULT_SEARCH_RADIUS = 50;
+    public static final boolean DEFAULT_SKIP_EXISTING = true;
+    final StructureFeature<?> destination;
+    final MapDecoration.Type mapDecoration;
+    final byte zoom;
+    final int searchRadius;
+    final boolean skipKnownStructures;
 
-    private ExplorationMapFunction(
+    ExplorationMapFunction(
         LootItemCondition[] conditions,
         StructureFeature<?> destination,
         MapDecoration.Type mapDecoration,
@@ -58,20 +62,14 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
         return LootItemFunctions.EXPLORATION_MAP;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return ImmutableSet.of(LootContextParams.ORIGIN);
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
-        if (stack.getItem() != Items.MAP) {
+        if (!stack.is(Items.MAP)) {
             return stack;
         }
 
@@ -121,6 +119,11 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
             return this;
         }
 
+        public ExplorationMapFunction.Builder setSearchRadius(int i) {
+            this.searchRadius = i;
+            return this;
+        }
+
         public ExplorationMapFunction.Builder setSkipKnownStructures(boolean bl) {
             this.skipKnownStructures = bl;
             return this;
@@ -135,29 +138,26 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<ExplorationMapFunction> {
-        /**
-         * Serialize the value by putting its data into the JsonObject.
-         */
-        public void serialize(JsonObject json, ExplorationMapFunction value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            if (!value.destination.equals(ExplorationMapFunction.DEFAULT_FEATURE)) {
-                json.add("destination", serializationContext.serialize(value.destination.getFeatureName()));
+        public void serialize(JsonObject jsonObject, ExplorationMapFunction explorationMapFunction, JsonSerializationContext jsonSerializationContext) {
+            super.serialize(jsonObject, explorationMapFunction, jsonSerializationContext);
+            if (!explorationMapFunction.destination.equals(ExplorationMapFunction.DEFAULT_FEATURE)) {
+                jsonObject.add("destination", jsonSerializationContext.serialize(explorationMapFunction.destination.getFeatureName()));
             }
 
-            if (value.mapDecoration != ExplorationMapFunction.DEFAULT_DECORATION) {
-                json.add("decoration", serializationContext.serialize(value.mapDecoration.toString().toLowerCase(Locale.ROOT)));
+            if (explorationMapFunction.mapDecoration != ExplorationMapFunction.DEFAULT_DECORATION) {
+                jsonObject.add("decoration", jsonSerializationContext.serialize(explorationMapFunction.mapDecoration.toString().toLowerCase(Locale.ROOT)));
             }
 
-            if (value.zoom != 2) {
-                json.addProperty("zoom", value.zoom);
+            if (explorationMapFunction.zoom != 2) {
+                jsonObject.addProperty("zoom", explorationMapFunction.zoom);
             }
 
-            if (value.searchRadius != 50) {
-                json.addProperty("search_radius", value.searchRadius);
+            if (explorationMapFunction.searchRadius != 50) {
+                jsonObject.addProperty("search_radius", explorationMapFunction.searchRadius);
             }
 
-            if (!value.skipKnownStructures) {
-                json.addProperty("skip_existing_chunks", value.skipKnownStructures);
+            if (!explorationMapFunction.skipKnownStructures) {
+                jsonObject.addProperty("skip_existing_chunks", explorationMapFunction.skipKnownStructures);
             }
         }
 
@@ -170,7 +170,7 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
                 type = MapDecoration.Type.valueOf(string.toUpperCase(Locale.ROOT));
             } catch (IllegalArgumentException illegalArgumentException) {
                 ExplorationMapFunction.LOGGER
-                    .error("Error while parsing loot table decoration entry. Found {}. Defaulting to " + ExplorationMapFunction.DEFAULT_DECORATION, string);
+                    .error("Error while parsing loot table decoration entry. Found {}. Defaulting to {}", string, ExplorationMapFunction.DEFAULT_DECORATION);
             }
 
             byte b = GsonHelper.getAsByte(object, "zoom", (byte)2);

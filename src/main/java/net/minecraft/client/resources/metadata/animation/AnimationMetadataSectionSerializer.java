@@ -1,11 +1,12 @@
 package net.minecraft.client.resources.metadata.animation;
 
-import com.google.common.collect.Lists;
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableList.Builder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
@@ -15,7 +16,7 @@ import org.apache.commons.lang3.Validate;
 @Environment(EnvType.CLIENT)
 public class AnimationMetadataSectionSerializer implements MetadataSectionSerializer<AnimationMetadataSection> {
     public AnimationMetadataSection fromJson(JsonObject json) {
-        List<AnimationFrame> list = Lists.newArrayList();
+        Builder<AnimationFrame> builder = ImmutableList.builder();
         int i = GsonHelper.getAsInt(json, "frametime", 1);
         if (i != 1) {
             Validate.inclusiveBetween(1L, 2147483647L, i, "Invalid default frame time");
@@ -29,7 +30,7 @@ public class AnimationMetadataSectionSerializer implements MetadataSectionSerial
                     JsonElement jsonElement = jsonArray.get(j);
                     AnimationFrame animationFrame = this.getFrame(j, jsonElement);
                     if (animationFrame != null) {
-                        list.add(animationFrame);
+                        builder.add(animationFrame);
                     }
                 }
             } catch (ClassCastException classCastException) {
@@ -48,9 +49,10 @@ public class AnimationMetadataSectionSerializer implements MetadataSectionSerial
         }
 
         boolean bl = GsonHelper.getAsBoolean(json, "interpolate", false);
-        return new AnimationMetadataSection(list, k, l, i, bl);
+        return new AnimationMetadataSection(builder.build(), k, l, i, bl);
     }
 
+    @Nullable
     private AnimationFrame getFrame(int frame, JsonElement element) {
         if (element.isJsonPrimitive()) {
             return new AnimationFrame(GsonHelper.convertToInt(element, "frames[" + frame + "]"));

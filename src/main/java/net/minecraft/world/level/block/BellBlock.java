@@ -18,6 +18,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BellBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -26,6 +28,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
@@ -49,6 +52,7 @@ public class BellBlock extends BaseEntityBlock {
     private static final VoxelShape TO_NORTH = Shapes.or(BELL_SHAPE, Block.box(7.0, 13.0, 0.0, 9.0, 15.0, 13.0));
     private static final VoxelShape TO_SOUTH = Shapes.or(BELL_SHAPE, Block.box(7.0, 13.0, 3.0, 9.0, 15.0, 16.0));
     private static final VoxelShape CEILING_SHAPE = Shapes.or(BELL_SHAPE, Block.box(7.0, 13.0, 7.0, 9.0, 16.0, 9.0));
+    public static final int EVENT_BELL_RING = 1;
 
     public BellBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -86,7 +90,7 @@ public class BellBlock extends BaseEntityBlock {
         BlockPos blockPos = result.getBlockPos();
         boolean bl = !canRingBell || this.isProperHit(state, direction, result.getLocation().y - blockPos.getY());
         if (bl) {
-            boolean bl2 = this.attemptToRing(level, blockPos, direction);
+            boolean bl2 = this.attemptToRing(player, level, blockPos, direction);
             if (bl2 && player != null) {
                 player.awardStat(Stats.BELL_RING);
             }
@@ -98,7 +102,7 @@ public class BellBlock extends BaseEntityBlock {
     }
 
     /**
-     * @return true if the bell can be rung from the given side and vertical position. For example, bells attached to their northern neighbor cannot be rung from the south face, since it can't swing north-south.
+     * Returns true if the bell can be rung from the given side and vertical position. For example, bells attached to their northern neighbor cannot be rung from the south face, since it can't swing north-south.
      */
     private boolean isProperHit(BlockState pos, Direction direction, double distanceY) {
         if (direction.getAxis() != Direction.Axis.Y && !(distanceY > 0.8124F)) {
@@ -121,14 +125,19 @@ public class BellBlock extends BaseEntityBlock {
     }
 
     public boolean attemptToRing(Level level, BlockPos pos, @Nullable Direction direction) {
-        BlockEntity blockEntity = level.getBlockEntity(pos);
+        return this.attemptToRing(null, level, pos, direction);
+    }
+
+    public boolean attemptToRing(@Nullable Entity entity, Level level, BlockPos blockPos, @Nullable Direction direction) {
+        BlockEntity blockEntity = level.getBlockEntity(blockPos);
         if (!level.isClientSide && blockEntity instanceof BellBlockEntity) {
             if (direction == null) {
-                direction = level.getBlockState(pos).getValue(FACING);
+                direction = level.getBlockState(blockPos).getValue(FACING);
             }
 
             ((BellBlockEntity)blockEntity).onHit(direction);
-            level.playSound(null, pos, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0F, 1.0F);
+            level.playSound(null, blockPos, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0F, 1.0F);
+            level.gameEvent(entity, GameEvent.RING_BELL, blockPos);
             return true;
         } else {
             return false;
@@ -272,8 +281,14 @@ public class BellBlock extends BaseEntityBlock {
 
     @Nullable
     @Override
-    public BlockEntity newBlockEntity(BlockGetter blockGetter) {
-        return new BellBlockEntity();
+    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
+        return new BellBlockEntity(blockPos, blockState);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
+        return createTickerHelper(blockEntityType, BlockEntityType.BELL, level.isClientSide ? BellBlockEntity::clientTick : BellBlockEntity::serverTick);
     }
 
     @Override

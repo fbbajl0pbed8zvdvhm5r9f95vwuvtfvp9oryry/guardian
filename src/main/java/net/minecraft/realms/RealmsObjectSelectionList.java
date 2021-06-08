@@ -53,8 +53,8 @@ public abstract class RealmsObjectSelectionList<E extends ObjectSelectionList.En
     }
 
     @Override
-    public int getRowTop(int index) {
-        return super.getRowTop(index);
+    public int getRowTop(int i) {
+        return super.getRowTop(i);
     }
 
     @Override

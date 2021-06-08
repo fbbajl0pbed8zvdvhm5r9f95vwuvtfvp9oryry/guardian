@@ -3,8 +3,6 @@ package net.minecraft.world.entity;
 import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.particles.ParticleOptions;
@@ -22,7 +20,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.scores.Team;
 
-public abstract class TamableAnimal extends Animal {
+public abstract class TamableAnimal extends Animal implements OwnableEntity {
     protected static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(TamableAnimal.class, EntityDataSerializers.BYTE);
     protected static final EntityDataAccessor<Optional<UUID>> DATA_OWNERUUID_ID = SynchedEntityData.defineId(
         TamableAnimal.class, EntityDataSerializers.OPTIONAL_UUID
@@ -86,10 +84,9 @@ public abstract class TamableAnimal extends Animal {
     /**
      * Play the taming effect, will either be hearts or smoke depending on status
      */
-    @Environment(EnvType.CLIENT)
-    protected void spawnTamingParticles(boolean tamed) {
+    protected void spawnTamingParticles(boolean play) {
         ParticleOptions particleOptions = ParticleTypes.HEART;
-        if (!tamed) {
+        if (!play) {
             particleOptions = ParticleTypes.SMOKE;
         }
 
@@ -102,9 +99,8 @@ public abstract class TamableAnimal extends Animal {
     }
 
     /**
-     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
+     * Handler for {@link World#setEntityState}
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 7) {
@@ -138,9 +134,9 @@ public abstract class TamableAnimal extends Animal {
         return (this.entityData.get(DATA_FLAGS_ID) & 1) != 0;
     }
 
-    public void setInSittingPose(boolean sitting) {
+    public void setInSittingPose(boolean bl) {
         byte b = this.entityData.get(DATA_FLAGS_ID);
-        if (sitting) {
+        if (bl) {
             this.entityData.set(DATA_FLAGS_ID, (byte)(b | 1));
         } else {
             this.entityData.set(DATA_FLAGS_ID, (byte)(b & -2));
@@ -148,12 +144,13 @@ public abstract class TamableAnimal extends Animal {
     }
 
     @Nullable
+    @Override
     public UUID getOwnerUUID() {
         return this.entityData.get(DATA_OWNERUUID_ID).orElse(null);
     }
 
-    public void setOwnerUUID(@Nullable UUID uuid) {
-        this.entityData.set(DATA_OWNERUUID_ID, Optional.ofNullable(uuid));
+    public void setOwnerUUID(@Nullable UUID uUID) {
+        this.entityData.set(DATA_OWNERUUID_ID, Optional.ofNullable(uUID));
     }
 
     public void tame(Player player) {
@@ -234,8 +231,8 @@ public abstract class TamableAnimal extends Animal {
         return this.orderedToSit;
     }
 
-    public void setOrderedToSit(boolean orderedToSit) {
-        this.orderedToSit = orderedToSit;
+    public void setOrderedToSit(boolean bl) {
+        this.orderedToSit = bl;
     }
 }
 

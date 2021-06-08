@@ -9,8 +9,6 @@ import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 public enum ChatFormatting {
     BLACK("BLACK", '0', 0, 0),
@@ -36,6 +34,7 @@ public enum ChatFormatting {
     ITALIC("ITALIC", 'o', true),
     RESET("RESET", 'r', -1, null);
 
+    public static final char PREFIX_CODE = '§';
     private static final Map<String, ChatFormatting> FORMATTING_BY_NAME = Arrays.stream(values())
         .collect(Collectors.toMap(formatting -> cleanName(formatting.name), chatFormatter -> (ChatFormatting)chatFormatter));
     private static final Pattern STRIP_FORMATTING_PATTERN = Pattern.compile("(?i)§[0-9A-FK-OR]");
@@ -57,7 +56,7 @@ public enum ChatFormatting {
         return string.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
     }
 
-    ChatFormatting(String name, char code, int id, Integer color) {
+    ChatFormatting(String name, char code, int id, @Nullable Integer color) {
         this(name, code, false, id, color);
     }
 
@@ -65,13 +64,17 @@ public enum ChatFormatting {
         this(name, code, isFormat, -1, null);
     }
 
-    ChatFormatting(String name, char code, boolean isFormat, int id, Integer color) {
+    ChatFormatting(String name, char code, boolean isFormat, int id, @Nullable Integer color) {
         this.name = name;
         this.code = code;
         this.isFormat = isFormat;
         this.id = id;
         this.color = color;
         this.toString = "§" + code;
+    }
+
+    public char getChar() {
+        return this.code;
     }
 
     /**
@@ -147,7 +150,6 @@ public enum ChatFormatting {
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public static ChatFormatting getByCode(char formattingCode) {
         char c = Character.toString(formattingCode).toLowerCase(Locale.ROOT).charAt(0);
 

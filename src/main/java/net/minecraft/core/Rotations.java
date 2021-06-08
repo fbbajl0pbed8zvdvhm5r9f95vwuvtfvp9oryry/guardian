@@ -2,6 +2,7 @@ package net.minecraft.core;
 
 import net.minecraft.nbt.FloatTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.util.Mth;
 
 public class Rotations {
     /**
@@ -37,12 +38,7 @@ public class Rotations {
 
     @Override
     public boolean equals(Object other) {
-        if (!(other instanceof Rotations)) {
-            return false;
-        }
-
-        Rotations rotations = (Rotations)other;
-        return this.x == rotations.x && this.y == rotations.y && this.z == rotations.z;
+        return !(other instanceof Rotations rotations) ? false : this.x == rotations.x && this.y == rotations.y && this.z == rotations.z;
     }
 
     /**
@@ -64,6 +60,18 @@ public class Rotations {
      */
     public float getZ() {
         return this.z;
+    }
+
+    public float getWrappedX() {
+        return Mth.wrapDegrees(this.x);
+    }
+
+    public float getWrappedY() {
+        return Mth.wrapDegrees(this.y);
+    }
+
+    public float getWrappedZ() {
+        return Mth.wrapDegrees(this.z);
     }
 }
 

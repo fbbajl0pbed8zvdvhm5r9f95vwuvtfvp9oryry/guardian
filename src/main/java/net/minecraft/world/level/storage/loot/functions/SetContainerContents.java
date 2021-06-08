@@ -23,9 +23,9 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * The contents are based on a list of loot pools.
  */
 public class SetContainerContents extends LootItemConditionalFunction {
-    private final List<LootPoolEntryContainer> entries;
+    final List<LootPoolEntryContainer> entries;
 
-    private SetContainerContents(LootItemCondition[] conditions, List<LootPoolEntryContainer> list) {
+    SetContainerContents(LootItemCondition[] conditions, List<LootPoolEntryContainer> list) {
         super(conditions);
         this.entries = ImmutableList.copyOf(list);
     }
@@ -35,9 +35,6 @@ public class SetContainerContents extends LootItemConditionalFunction {
         return LootItemFunctions.SET_CONTENTS;
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         if (stack.isEmpty()) {
@@ -58,9 +55,6 @@ public class SetContainerContents extends LootItemConditionalFunction {
         return stack;
     }
 
-    /**
-     * Validate that this object is used correctly according to the given ValidationContext.
-     */
     @Override
     public void validate(ValidationContext context) {
         super.validate(context);
@@ -93,12 +87,9 @@ public class SetContainerContents extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetContainerContents> {
-        /**
-         * Serialize the value by putting its data into the JsonObject.
-         */
-        public void serialize(JsonObject json, SetContainerContents value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            json.add("entries", serializationContext.serialize(value.entries));
+        public void serialize(JsonObject jsonObject, SetContainerContents setContainerContents, JsonSerializationContext jsonSerializationContext) {
+            super.serialize(jsonObject, setContainerContents, jsonSerializationContext);
+            jsonObject.add("entries", jsonSerializationContext.serialize(setContainerContents.entries));
         }
 
         public SetContainerContents deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {

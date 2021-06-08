@@ -1,26 +1,27 @@
 package net.minecraft.world.entity;
 
 import com.google.common.collect.ImmutableSet;
+import java.util.List;
 import java.util.Optional;
+import java.util.Spliterator;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.entity.ambient.Bat;
@@ -47,6 +48,8 @@ import net.minecraft.world.entity.animal.Squid;
 import net.minecraft.world.entity.animal.TropicalFish;
 import net.minecraft.world.entity.animal.Turtle;
 import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.axolotl.Axolotl;
+import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.animal.horse.Donkey;
 import net.minecraft.world.entity.animal.horse.Horse;
 import net.minecraft.world.entity.animal.horse.Llama;
@@ -58,6 +61,7 @@ import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.GlowItemFrame;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.entity.decoration.Painting;
@@ -133,16 +137,19 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class EntityType<T extends Entity> {
+public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     private static final Logger LOGGER = LogManager.getLogger();
+    public static final String ENTITY_TAG = "EntityTag";
+    private static final float MAGIC_HORSE_WIDTH = 1.3964844F;
     public static final EntityType<AreaEffectCloud> AREA_EFFECT_CLOUD = register(
         "area_effect_cloud",
         EntityType.Builder.<AreaEffectCloud>of(AreaEffectCloud::new, MobCategory.MISC)
@@ -156,6 +163,9 @@ public class EntityType<T extends Entity> {
     );
     public static final EntityType<Arrow> ARROW = register(
         "arrow", EntityType.Builder.<Arrow>of(Arrow::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(20)
+    );
+    public static final EntityType<Axolotl> AXOLOTL = register(
+        "axolotl", EntityType.Builder.of(Axolotl::new, MobCategory.UNDERGROUND_WATER_CREATURE).sized(0.75F, 0.42F).clientTrackingRange(10)
     );
     public static final EntityType<Bat> BAT = register("bat", EntityType.Builder.of(Bat::new, MobCategory.AMBIENT).sized(0.5F, 0.9F).clientTrackingRange(5));
     public static final EntityType<Bee> BEE = register("bee", EntityType.Builder.of(Bee::new, MobCategory.CREATURE).sized(0.7F, 0.6F).clientTrackingRange(8));
@@ -236,6 +246,16 @@ public class EntityType<T extends Entity> {
     public static final EntityType<Giant> GIANT = register(
         "giant", EntityType.Builder.of(Giant::new, MobCategory.MONSTER).sized(3.6F, 12.0F).clientTrackingRange(10)
     );
+    public static final EntityType<GlowItemFrame> GLOW_ITEM_FRAME = register(
+        "glow_item_frame",
+        EntityType.Builder.<GlowItemFrame>of(GlowItemFrame::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(10).updateInterval(Integer.MAX_VALUE)
+    );
+    public static final EntityType<GlowSquid> GLOW_SQUID = register(
+        "glow_squid", EntityType.Builder.of(GlowSquid::new, MobCategory.UNDERGROUND_WATER_CREATURE).sized(0.8F, 0.8F).clientTrackingRange(10)
+    );
+    public static final EntityType<Goat> GOAT = register(
+        "goat", EntityType.Builder.of(Goat::new, MobCategory.CREATURE).sized(0.9F, 1.3F).clientTrackingRange(10)
+    );
     public static final EntityType<Guardian> GUARDIAN = register(
         "guardian", EntityType.Builder.of(Guardian::new, MobCategory.MONSTER).sized(0.85F, 0.85F).clientTrackingRange(8)
     );
@@ -268,7 +288,7 @@ public class EntityType<T extends Entity> {
         "leash_knot",
         EntityType.Builder.<LeashFenceKnotEntity>of(LeashFenceKnotEntity::new, MobCategory.MISC)
             .noSave()
-            .sized(0.5F, 0.5F)
+            .sized(0.375F, 0.5F)
             .clientTrackingRange(10)
             .updateInterval(Integer.MAX_VALUE)
     );
@@ -284,6 +304,9 @@ public class EntityType<T extends Entity> {
     );
     public static final EntityType<MagmaCube> MAGMA_CUBE = register(
         "magma_cube", EntityType.Builder.of(MagmaCube::new, MobCategory.MONSTER).fireImmune().sized(2.04F, 2.04F).clientTrackingRange(8)
+    );
+    public static final EntityType<Marker> MARKER = register(
+        "marker", EntityType.Builder.of(Marker::new, MobCategory.MISC).sized(0.0F, 0.0F).clientTrackingRange(0)
     );
     public static final EntityType<Minecart> MINECART = register(
         "minecart", EntityType.Builder.<Minecart>of(Minecart::new, MobCategory.MISC).sized(0.98F, 0.7F).clientTrackingRange(8)
@@ -340,7 +363,7 @@ public class EntityType<T extends Entity> {
         "pillager", EntityType.Builder.of(Pillager::new, MobCategory.MONSTER).canSpawnFarFromPlayer().sized(0.6F, 1.95F).clientTrackingRange(8)
     );
     public static final EntityType<PolarBear> POLAR_BEAR = register(
-        "polar_bear", EntityType.Builder.of(PolarBear::new, MobCategory.CREATURE).sized(1.4F, 1.4F).clientTrackingRange(10)
+        "polar_bear", EntityType.Builder.of(PolarBear::new, MobCategory.CREATURE).immuneTo(Blocks.POWDER_SNOW).sized(1.4F, 1.4F).clientTrackingRange(10)
     );
     public static final EntityType<PrimedTnt> TNT = register(
         "tnt", EntityType.Builder.<PrimedTnt>of(PrimedTnt::new, MobCategory.MISC).fireImmune().sized(0.98F, 0.98F).clientTrackingRange(10).updateInterval(10)
@@ -383,7 +406,7 @@ public class EntityType<T extends Entity> {
         EntityType.Builder.<SmallFireball>of(SmallFireball::new, MobCategory.MISC).sized(0.3125F, 0.3125F).clientTrackingRange(4).updateInterval(10)
     );
     public static final EntityType<SnowGolem> SNOW_GOLEM = register(
-        "snow_golem", EntityType.Builder.of(SnowGolem::new, MobCategory.MISC).sized(0.7F, 1.9F).clientTrackingRange(8)
+        "snow_golem", EntityType.Builder.of(SnowGolem::new, MobCategory.MISC).immuneTo(Blocks.POWDER_SNOW).sized(0.7F, 1.9F).clientTrackingRange(8)
     );
     public static final EntityType<Snowball> SNOWBALL = register(
         "snowball", EntityType.Builder.<Snowball>of(Snowball::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10)
@@ -399,7 +422,7 @@ public class EntityType<T extends Entity> {
         "squid", EntityType.Builder.of(Squid::new, MobCategory.WATER_CREATURE).sized(0.8F, 0.8F).clientTrackingRange(8)
     );
     public static final EntityType<Stray> STRAY = register(
-        "stray", EntityType.Builder.of(Stray::new, MobCategory.MONSTER).sized(0.6F, 1.99F).clientTrackingRange(8)
+        "stray", EntityType.Builder.of(Stray::new, MobCategory.MONSTER).sized(0.6F, 1.99F).immuneTo(Blocks.POWDER_SNOW).clientTrackingRange(8)
     );
     public static final EntityType<Strider> STRIDER = register(
         "strider", EntityType.Builder.of(Strider::new, MobCategory.CREATURE).fireImmune().sized(0.9F, 1.7F).clientTrackingRange(10)
@@ -483,7 +506,7 @@ public class EntityType<T extends Entity> {
     );
     public static final EntityType<FishingHook> FISHING_BOBBER = register(
         "fishing_bobber",
-        EntityType.Builder.<FishingHook>createNothing(MobCategory.MISC).noSave().noSummon().sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(5)
+        EntityType.Builder.<FishingHook>of(FishingHook::new, MobCategory.MISC).noSave().noSummon().sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(5)
     );
     private final EntityType.EntityFactory<T> factory;
     private final MobCategory category;
@@ -518,48 +541,40 @@ public class EntityType<T extends Entity> {
     }
 
     public EntityType(
-        EntityType.EntityFactory<T> factory,
-        MobCategory category,
-        boolean serialize,
-        boolean summon,
-        boolean fireImmune,
-        boolean canSpawnFarFromPlayer,
-        ImmutableSet<Block> immuneTo,
-        EntityDimensions dimensions,
-        int clientTrackingRange,
-        int updateInterval
+        EntityType.EntityFactory<T> entityFactory,
+        MobCategory mobCategory,
+        boolean bl,
+        boolean bl2,
+        boolean bl3,
+        boolean bl4,
+        ImmutableSet<Block> immutableSet,
+        EntityDimensions entityDimensions,
+        int i,
+        int j
     ) {
-        this.factory = factory;
-        this.category = category;
-        this.canSpawnFarFromPlayer = canSpawnFarFromPlayer;
-        this.serialize = serialize;
-        this.summon = summon;
-        this.fireImmune = fireImmune;
-        this.immuneTo = immuneTo;
-        this.dimensions = dimensions;
-        this.clientTrackingRange = clientTrackingRange;
-        this.updateInterval = updateInterval;
+        this.factory = entityFactory;
+        this.category = mobCategory;
+        this.canSpawnFarFromPlayer = bl4;
+        this.serialize = bl;
+        this.summon = bl2;
+        this.fireImmune = bl3;
+        this.immuneTo = immutableSet;
+        this.dimensions = entityDimensions;
+        this.clientTrackingRange = i;
+        this.updateInterval = j;
     }
 
     @Nullable
-    public Entity spawn(
-        ServerLevel serverLevel,
-        @Nullable ItemStack stack,
-        @Nullable Player player,
-        BlockPos pos,
-        MobSpawnType spawnType,
-        boolean shouldOffsetY,
-        boolean shouldOffsetYMore
-    ) {
+    public Entity spawn(ServerLevel level, @Nullable ItemStack stack, @Nullable Player player, BlockPos pos, MobSpawnType reason, boolean bl, boolean bl2) {
         return this.spawn(
-            serverLevel,
+            level,
             stack == null ? null : stack.getTag(),
             stack != null && stack.hasCustomHoverName() ? stack.getHoverName() : null,
             player,
             pos,
-            spawnType,
-            shouldOffsetY,
-            shouldOffsetYMore
+            reason,
+            bl,
+            bl2
         );
     }
 
@@ -570,11 +585,11 @@ public class EntityType<T extends Entity> {
         @Nullable Component customName,
         @Nullable Player player,
         BlockPos pos,
-        MobSpawnType spawnType,
-        boolean shouldOffsetY,
-        boolean shouldOffsetYMore
+        MobSpawnType reason,
+        boolean bl,
+        boolean bl2
     ) {
-        T entity = this.create(level, compound, customName, player, pos, spawnType, shouldOffsetY, shouldOffsetYMore);
+        T entity = this.create(level, compound, customName, player, pos, reason, bl, bl2);
         if (entity != null) {
             level.addFreshEntityWithPassengers(entity);
         }
@@ -589,9 +604,9 @@ public class EntityType<T extends Entity> {
         @Nullable Component customName,
         @Nullable Player player,
         BlockPos pos,
-        MobSpawnType spawnType,
-        boolean shouldOffsetY,
-        boolean shouldOffsetYMore
+        MobSpawnType reason,
+        boolean bl,
+        boolean bl2
     ) {
         T entity = this.create(level);
         if (entity == null) {
@@ -599,19 +614,18 @@ public class EntityType<T extends Entity> {
         }
 
         double d;
-        if (shouldOffsetY) {
+        if (bl) {
             entity.setPos(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5);
-            d = getYOffset(level, pos, shouldOffsetYMore, entity.getBoundingBox());
+            d = getYOffset(level, pos, bl2, entity.getBoundingBox());
         } else {
             d = 0.0;
         }
 
         entity.moveTo(pos.getX() + 0.5, pos.getY() + d, pos.getZ() + 0.5, Mth.wrapDegrees(level.random.nextFloat() * 360.0F), 0.0F);
-        if (entity instanceof Mob) {
-            Mob mob = (Mob)entity;
-            mob.yHeadRot = mob.yRot;
-            mob.yBodyRot = mob.yRot;
-            mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), spawnType, null, compound);
+        if (entity instanceof Mob mob) {
+            mob.yHeadRot = mob.getYRot();
+            mob.yBodyRot = mob.getYRot();
+            mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), reason, null, compound);
             mob.playAmbientSound();
         }
 
@@ -623,14 +637,14 @@ public class EntityType<T extends Entity> {
         return entity;
     }
 
-    protected static double getYOffset(LevelReader level, BlockPos pos, boolean shouldOffsetYMore, AABB box) {
-        AABB aABB = new AABB(pos);
-        if (shouldOffsetYMore) {
-            aABB = aABB.expandTowards(0.0, -1.0, 0.0);
+    protected static double getYOffset(LevelReader levelReader, BlockPos blockPos, boolean bl, AABB aABB) {
+        AABB aABB2 = new AABB(blockPos);
+        if (bl) {
+            aABB2 = aABB2.expandTowards(0.0, -1.0, 0.0);
         }
 
-        Stream<VoxelShape> stream = level.getCollisions(null, aABB, entity -> true);
-        return 1.0 + Shapes.collide(Direction.Axis.Y, box, stream, shouldOffsetYMore ? -2.0 : -1.0);
+        Stream<VoxelShape> stream = levelReader.getCollisions(null, aABB2, entity -> true);
+        return 1.0 + Shapes.collide(Direction.Axis.Y, aABB, stream, bl ? -2.0 : -1.0);
     }
 
     public static void updateCustomEntityTag(Level level, @Nullable Player player, @Nullable Entity spawnedEntity, @Nullable CompoundTag itemNBT) {
@@ -689,6 +703,11 @@ public class EntityType<T extends Entity> {
         return this.getDescriptionId();
     }
 
+    public String toShortString() {
+        int i = this.getDescriptionId().lastIndexOf(46);
+        return i == -1 ? this.getDescriptionId() : this.getDescriptionId().substring(i + 1);
+    }
+
     public ResourceLocation getDefaultLootTable() {
         if (this.lootTable == null) {
             ResourceLocation resourceLocation = Registry.ENTITY_TYPE.getKey(this);
@@ -712,7 +731,6 @@ public class EntityType<T extends Entity> {
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public static Entity create(int id, Level level) {
         return create(level, Registry.ENTITY_TYPE.byId(id));
     }
@@ -725,25 +743,26 @@ public class EntityType<T extends Entity> {
         );
     }
 
-    public AABB getAABB(double x, double y, double z) {
-        float f = this.getWidth() / 2.0F;
-        return new AABB(x - f, y, z - f, x + f, y + this.getHeight(), z + f);
-    }
-
     @Nullable
-    @Environment(EnvType.CLIENT)
     private static Entity create(Level level, @Nullable EntityType<?> type) {
         return type == null ? null : type.create(level);
     }
 
-    public boolean isBlockDangerous(BlockState state) {
-        if (this.immuneTo.contains(state.getBlock())) {
+    public AABB getAABB(double d, double e, double f) {
+        float g = this.getWidth() / 2.0F;
+        return new AABB(d - g, e, f - g, d + g, e + this.getHeight(), f + g);
+    }
+
+    public boolean isBlockDangerous(BlockState blockState) {
+        if (this.immuneTo.contains(blockState.getBlock())) {
             return false;
         } else {
-            return this.fireImmune
-                    || !state.is(BlockTags.FIRE) && !state.is(Blocks.MAGMA_BLOCK) && !CampfireBlock.isLitCampfire(state) && !state.is(Blocks.LAVA)
-                ? state.is(Blocks.WITHER_ROSE) || state.is(Blocks.SWEET_BERRY_BUSH) || state.is(Blocks.CACTUS)
-                : true;
+            return !this.fireImmune && WalkNodeEvaluator.isBurningBlock(blockState)
+                ? true
+                : blockState.is(Blocks.WITHER_ROSE)
+                    || blockState.is(Blocks.SWEET_BERRY_BUSH)
+                    || blockState.is(Blocks.CACTUS)
+                    || blockState.is(Blocks.POWDER_SNOW);
         }
     }
 
@@ -756,21 +775,49 @@ public class EntityType<T extends Entity> {
     }
 
     @Nullable
-    public static Entity loadEntityRecursive(CompoundTag compound, Level level, Function<Entity, Entity> entityFunction) {
-        return loadStaticEntity(compound, level).map(entityFunction).map(vehicle -> {
+    public static Entity loadEntityRecursive(CompoundTag compound, Level level, Function<Entity, Entity> function) {
+        return loadStaticEntity(compound, level).map(function).map(entity -> {
             if (compound.contains("Passengers", 9)) {
                 ListTag listTag = compound.getList("Passengers", 10);
 
                 for (int i = 0; i < listTag.size(); i++) {
-                    Entity entity = loadEntityRecursive(listTag.getCompound(i), level, entityFunction);
-                    if (entity != null) {
-                        entity.startRiding(vehicle, true);
+                    Entity entity2 = loadEntityRecursive(listTag.getCompound(i), level, function);
+                    if (entity2 != null) {
+                        entity2.startRiding(entity, true);
                     }
                 }
             }
 
-            return (Entity)vehicle;
+            return (Entity)entity;
         }).orElse(null);
+    }
+
+    public static Stream<Entity> loadEntitiesRecursive(final List<? extends Tag> list, final Level level) {
+        final Spliterator<? extends Tag> spliterator = list.spliterator();
+        return StreamSupport.stream(new Spliterator<Entity>() {
+            @Override
+            public boolean tryAdvance(Consumer<? super Entity> consumer) {
+                return spliterator.tryAdvance(tag -> EntityType.loadEntityRecursive((CompoundTag)tag, level, entity -> {
+                    consumer.accept(entity);
+                    return entity;
+                }));
+            }
+
+            @Override
+            public Spliterator<Entity> trySplit() {
+                return null;
+            }
+
+            @Override
+            public long estimateSize() {
+                return list.size();
+            }
+
+            @Override
+            public int characteristics() {
+                return 1297;
+            }
+        }, false);
     }
 
     private static Optional<Entity> loadStaticEntity(CompoundTag compound, Level level) {
@@ -796,6 +843,7 @@ public class EntityType<T extends Entity> {
             && this != WITHER
             && this != BAT
             && this != ITEM_FRAME
+            && this != GLOW_ITEM_FRAME
             && this != LEASH_KNOT
             && this != PAINTING
             && this != END_CRYSTAL
@@ -805,8 +853,18 @@ public class EntityType<T extends Entity> {
     /**
      * Checks if this entity type is contained in the tag
      */
-    public boolean is(Tag<EntityType<?>> tag) {
+    public boolean is(net.minecraft.tags.Tag<EntityType<?>> tag) {
         return tag.contains(this);
+    }
+
+    @Nullable
+    public T tryCast(Entity entity) {
+        return (T)(entity.getType() == this ? entity : null);
+    }
+
+    @Override
+    public Class<? extends Entity> getBaseClass() {
+        return Entity.class;
     }
 
     public static class Builder<T extends Entity> {
@@ -821,18 +879,18 @@ public class EntityType<T extends Entity> {
         private int updateInterval = 3;
         private EntityDimensions dimensions = EntityDimensions.scalable(0.6F, 1.8F);
 
-        private Builder(EntityType.EntityFactory<T> factory, MobCategory category) {
-            this.factory = factory;
-            this.category = category;
-            this.canSpawnFarFromPlayer = category == MobCategory.CREATURE || category == MobCategory.MISC;
+        private Builder(EntityType.EntityFactory<T> entityFactory, MobCategory mobCategory) {
+            this.factory = entityFactory;
+            this.category = mobCategory;
+            this.canSpawnFarFromPlayer = mobCategory == MobCategory.CREATURE || mobCategory == MobCategory.MISC;
         }
 
-        public static <T extends Entity> EntityType.Builder<T> of(EntityType.EntityFactory<T> factory, MobCategory category) {
-            return new EntityType.Builder<>(factory, category);
+        public static <T extends Entity> EntityType.Builder<T> of(EntityType.EntityFactory<T> factory, MobCategory classification) {
+            return new EntityType.Builder<>(factory, classification);
         }
 
-        public static <T extends Entity> EntityType.Builder<T> createNothing(MobCategory category) {
-            return new EntityType.Builder<>((entityType, level) -> null, category);
+        public static <T extends Entity> EntityType.Builder<T> createNothing(MobCategory classification) {
+            return new EntityType.Builder<>((entityType, level) -> null, classification);
         }
 
         public EntityType.Builder<T> sized(float width, float height) {
@@ -865,19 +923,19 @@ public class EntityType<T extends Entity> {
             return this;
         }
 
-        public EntityType.Builder<T> clientTrackingRange(int clientTrackingRange) {
-            this.clientTrackingRange = clientTrackingRange;
+        public EntityType.Builder<T> clientTrackingRange(int range) {
+            this.clientTrackingRange = range;
             return this;
         }
 
-        public EntityType.Builder<T> updateInterval(int updateInterval) {
-            this.updateInterval = updateInterval;
+        public EntityType.Builder<T> updateInterval(int i) {
+            this.updateInterval = i;
             return this;
         }
 
-        public EntityType<T> build(String key) {
+        public EntityType<T> build(String id) {
             if (this.serialize) {
-                Util.fetchChoiceType(References.ENTITY_TREE, key);
+                Util.fetchChoiceType(References.ENTITY_TREE, id);
             }
 
             return new EntityType<>(

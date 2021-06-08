@@ -5,8 +5,6 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -14,6 +12,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -24,6 +23,17 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public class FireworkRocketItem extends Item {
+    public static final String TAG_FIREWORKS = "Fireworks";
+    public static final String TAG_EXPLOSION = "Explosion";
+    public static final String TAG_EXPLOSIONS = "Explosions";
+    public static final String TAG_FLIGHT = "Flight";
+    public static final String TAG_EXPLOSION_TYPE = "Type";
+    public static final String TAG_EXPLOSION_TRAIL = "Trail";
+    public static final String TAG_EXPLOSION_FLICKER = "Flicker";
+    public static final String TAG_EXPLOSION_COLORS = "Colors";
+    public static final String TAG_EXPLOSION_FADECOLORS = "FadeColors";
+    public static final double ROCKET_PLACEMENT_OFFSET = 0.15;
+
     public FireworkRocketItem(Item.Properties properties) {
         super(properties);
     }
@@ -61,10 +71,13 @@ public class FireworkRocketItem extends Item {
         if (player.isFallFlying()) {
             ItemStack itemStack = player.getItemInHand(hand);
             if (!level.isClientSide) {
-                level.addFreshEntity(new FireworkRocketEntity(level, itemStack, player));
-                if (!player.abilities.instabuild) {
+                FireworkRocketEntity fireworkRocketEntity = new FireworkRocketEntity(level, itemStack, player);
+                level.addFreshEntity(fireworkRocketEntity);
+                if (!player.getAbilities().instabuild) {
                     itemStack.shrink(1);
                 }
+
+                player.awardStat(Stats.ITEM_USED.get(this));
             }
 
             return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide());
@@ -76,7 +89,6 @@ public class FireworkRocketItem extends Item {
     /**
      * allows items to add custom lines of information to the mouseover description
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         CompoundTag compoundTag = stack.getTagElement("Fireworks");
@@ -108,6 +120,13 @@ public class FireworkRocketItem extends Item {
         }
     }
 
+    @Override
+    public ItemStack getDefaultInstance() {
+        ItemStack itemStack = new ItemStack(this);
+        itemStack.getOrCreateTag().putByte("Flight", (byte)1);
+        return itemStack;
+    }
+
     public enum Shape {
         SMALL_BALL(0, "small_ball"),
         LARGE_BALL(1, "large_ball"),
@@ -121,21 +140,19 @@ public class FireworkRocketItem extends Item {
         private final int id;
         private final String name;
 
-        Shape(int id, String name) {
-            this.id = id;
-            this.name = name;
+        Shape(int i, String string) {
+            this.id = i;
+            this.name = string;
         }
 
         public int getId() {
             return this.id;
         }
 
-        @Environment(EnvType.CLIENT)
         public String getName() {
             return this.name;
         }
 
-        @Environment(EnvType.CLIENT)
         public static FireworkRocketItem.Shape byId(int index) {
             return index >= 0 && index < BY_ID.length ? BY_ID[index] : SMALL_BALL;
         }

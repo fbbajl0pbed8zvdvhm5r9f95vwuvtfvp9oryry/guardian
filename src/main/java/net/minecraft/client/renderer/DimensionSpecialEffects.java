@@ -126,6 +126,8 @@ public abstract class DimensionSpecialEffects {
 
     @Environment(EnvType.CLIENT)
     public static class OverworldEffects extends DimensionSpecialEffects {
+        public static final int CLOUD_LEVEL = 128;
+
         public OverworldEffects() {
             super(128.0F, true, DimensionSpecialEffects.SkyType.NORMAL, false, false);
         }

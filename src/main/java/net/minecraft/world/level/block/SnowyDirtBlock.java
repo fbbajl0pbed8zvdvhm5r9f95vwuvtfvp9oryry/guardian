@@ -2,6 +2,7 @@ package net.minecraft.world.level.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -25,15 +26,19 @@ public class SnowyDirtBlock extends Block {
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
-        return facing != Direction.UP
-            ? super.updateShape(state, facing, facingState, level, currentPos, facingPos)
-            : state.setValue(SNOWY, facingState.is(Blocks.SNOW_BLOCK) || facingState.is(Blocks.SNOW));
+        return facing == Direction.UP
+            ? state.setValue(SNOWY, isSnowySetting(facingState))
+            : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState blockState = context.getLevel().getBlockState(context.getClickedPos().above());
-        return this.defaultBlockState().setValue(SNOWY, blockState.is(Blocks.SNOW_BLOCK) || blockState.is(Blocks.SNOW));
+        return this.defaultBlockState().setValue(SNOWY, isSnowySetting(blockState));
+    }
+
+    private static boolean isSnowySetting(BlockState blockState) {
+        return blockState.is(BlockTags.SNOW);
     }
 
     @Override

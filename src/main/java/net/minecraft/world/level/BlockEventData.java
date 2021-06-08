@@ -40,15 +40,12 @@ public class BlockEventData {
 
     @Override
     public boolean equals(Object other) {
-        if (!(other instanceof BlockEventData)) {
-            return false;
-        }
-
-        BlockEventData blockEventData = (BlockEventData)other;
-        return this.pos.equals(blockEventData.pos)
-            && this.paramA == blockEventData.paramA
-            && this.paramB == blockEventData.paramB
-            && this.block == blockEventData.block;
+        return !(other instanceof BlockEventData blockEventData)
+            ? false
+            : this.pos.equals(blockEventData.pos)
+                && this.paramA == blockEventData.paramA
+                && this.paramB == blockEventData.paramB
+                && this.block == blockEventData.block;
     }
 
     @Override

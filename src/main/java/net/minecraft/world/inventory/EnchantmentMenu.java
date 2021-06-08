@@ -2,8 +2,6 @@ package net.minecraft.world.inventory;
 
 import java.util.List;
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
@@ -40,13 +38,13 @@ public class EnchantmentMenu extends AbstractContainerMenu {
     public final int[] enchantClue = new int[]{-1, -1, -1};
     public final int[] levelClue = new int[]{-1, -1, -1};
 
-    public EnchantmentMenu(int containerId, Inventory playerInventory) {
-        this(containerId, playerInventory, ContainerLevelAccess.NULL);
+    public EnchantmentMenu(int i, Inventory inventory) {
+        this(i, inventory, ContainerLevelAccess.NULL);
     }
 
-    public EnchantmentMenu(int containerId, Inventory playerInventory, ContainerLevelAccess access) {
-        super(MenuType.ENCHANTMENT, containerId);
-        this.access = access;
+    public EnchantmentMenu(int i, Inventory inventory, ContainerLevelAccess containerLevelAccess) {
+        super(MenuType.ENCHANTMENT, i);
+        this.access = containerLevelAccess;
         this.addSlot(new Slot(this.enchantSlots, 0, 15, 47) {
             /**
              * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
@@ -70,24 +68,24 @@ public class EnchantmentMenu extends AbstractContainerMenu {
              */
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return stack.getItem() == Items.LAPIS_LAZULI;
+                return stack.is(Items.LAPIS_LAZULI);
             }
         });
 
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 9; j++) {
-                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+        for (int j = 0; j < 3; j++) {
+            for (int k = 0; k < 9; k++) {
+                this.addSlot(new Slot(inventory, k + j * 9 + 9, 8 + k * 18, 84 + j * 18));
             }
         }
 
-        for (int k = 0; k < 9; k++) {
-            this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142));
+        for (int l = 0; l < 9; l++) {
+            this.addSlot(new Slot(inventory, l, 8 + l * 18, 142));
         }
 
         this.addDataSlot(DataSlot.shared(this.costs, 0));
         this.addDataSlot(DataSlot.shared(this.costs, 1));
         this.addDataSlot(DataSlot.shared(this.costs, 2));
-        this.addDataSlot(this.enchantmentSeed).set(playerInventory.player.getEnchantmentSeed());
+        this.addDataSlot(this.enchantmentSeed).set(inventory.player.getEnchantmentSeed());
         this.addDataSlot(DataSlot.shared(this.enchantClue, 0));
         this.addDataSlot(DataSlot.shared(this.enchantClue, 1));
         this.addDataSlot(DataSlot.shared(this.enchantClue, 2));
@@ -181,13 +179,13 @@ public class EnchantmentMenu extends AbstractContainerMenu {
         ItemStack itemStack = this.enchantSlots.getItem(0);
         ItemStack itemStack2 = this.enchantSlots.getItem(1);
         int i = id + 1;
-        if ((itemStack2.isEmpty() || itemStack2.getCount() < i) && !player.abilities.instabuild) {
+        if ((itemStack2.isEmpty() || itemStack2.getCount() < i) && !player.getAbilities().instabuild) {
             return false;
         }
 
         if (this.costs[id] <= 0
             || itemStack.isEmpty()
-            || (player.experienceLevel < i || player.experienceLevel < this.costs[id]) && !player.abilities.instabuild) {
+            || (player.experienceLevel < i || player.experienceLevel < this.costs[id]) && !player.getAbilities().instabuild) {
             return false;
         }
 
@@ -196,7 +194,7 @@ public class EnchantmentMenu extends AbstractContainerMenu {
             List<EnchantmentInstance> list = this.getEnchantmentList(itemStack3, id, this.costs[id]);
             if (!list.isEmpty()) {
                 player.onEnchantmentPerformed(itemStack3, i);
-                boolean bl = itemStack3.getItem() == Items.BOOK;
+                boolean bl = itemStack3.is(Items.BOOK);
                 if (bl) {
                     itemStack3 = new ItemStack(Items.ENCHANTED_BOOK);
                     CompoundTag compoundTag = itemStack.getTag();
@@ -216,7 +214,7 @@ public class EnchantmentMenu extends AbstractContainerMenu {
                     }
                 }
 
-                if (!player.abilities.instabuild) {
+                if (!player.getAbilities().instabuild) {
                     itemStack2.shrink(i);
                     if (itemStack2.isEmpty()) {
                         this.enchantSlots.setItem(1, ItemStack.EMPTY);
@@ -240,20 +238,18 @@ public class EnchantmentMenu extends AbstractContainerMenu {
     private List<EnchantmentInstance> getEnchantmentList(ItemStack stack, int enchantSlot, int level) {
         this.random.setSeed(this.enchantmentSeed.get() + enchantSlot);
         List<EnchantmentInstance> list = EnchantmentHelper.selectEnchantment(this.random, stack, level, false);
-        if (stack.getItem() == Items.BOOK && list.size() > 1) {
+        if (stack.is(Items.BOOK) && list.size() > 1) {
             list.remove(this.random.nextInt(list.size()));
         }
 
         return list;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getGoldCount() {
         ItemStack itemStack = this.enchantSlots.getItem(1);
         return itemStack.isEmpty() ? 0 : itemStack.getCount();
     }
 
-    @Environment(EnvType.CLIENT)
     public int getEnchantmentSeed() {
         return this.enchantmentSeed.get();
     }
@@ -264,7 +260,7 @@ public class EnchantmentMenu extends AbstractContainerMenu {
     @Override
     public void removed(Player player) {
         super.removed(player);
-        this.access.execute((level, blockPos) -> this.clearContainer(player, player.level, this.enchantSlots));
+        this.access.execute((level, blockPos) -> this.clearContainer(player, this.enchantSlots));
     }
 
     /**
@@ -293,7 +289,7 @@ public class EnchantmentMenu extends AbstractContainerMenu {
                 if (!this.moveItemStackTo(itemStack2, 2, 38, true)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (itemStack2.getItem() == Items.LAPIS_LAZULI) {
+            } else if (itemStack2.is(Items.LAPIS_LAZULI)) {
                 if (!this.moveItemStackTo(itemStack2, 1, 2, true)) {
                     return ItemStack.EMPTY;
                 }

@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.ai.goal.target;
 
 import java.util.List;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
@@ -10,6 +11,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.phys.AABB;
 
 public class ResetUniversalAngerTargetGoal<T extends Mob & NeutralMob> extends Goal {
+    private static final int ALERT_RANGE_Y = 10;
     private final T mob;
     private final boolean alertOthersOfSameType;
     private int lastHurtByPlayerTimestamp;
@@ -51,10 +53,10 @@ public class ResetUniversalAngerTargetGoal<T extends Mob & NeutralMob> extends G
         super.start();
     }
 
-    private List<Mob> getNearbyMobsOfSameType() {
+    private List<? extends Mob> getNearbyMobsOfSameType() {
         double d = this.mob.getAttributeValue(Attributes.FOLLOW_RANGE);
         AABB aABB = AABB.unitCubeFromLowerCorner(this.mob.position()).inflate(d, 10.0, d);
-        return this.mob.level.getLoadedEntitiesOfClass((Class<? extends Mob>)this.mob.getClass(), aABB);
+        return this.mob.level.getEntitiesOfClass((Class<? extends Mob>)this.mob.getClass(), aABB, EntitySelector.NO_SPECTATORS);
     }
 }
 

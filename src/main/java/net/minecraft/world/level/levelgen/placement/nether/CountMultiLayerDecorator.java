@@ -48,7 +48,7 @@ public class CountMultiLayerDecorator extends FeatureDecorator<CountConfiguratio
         int j = 0;
         BlockState blockState = context.getBlockState(mutableBlockPos);
 
-        for (int k = y; k >= 1; k--) {
+        for (int k = y; k >= context.getMinBuildHeight() + 1; k--) {
             mutableBlockPos.setY(k - 1);
             BlockState blockState2 = context.getBlockState(mutableBlockPos);
             if (!isEmpty(blockState2) && isEmpty(blockState) && !blockState2.is(Blocks.BEDROCK)) {

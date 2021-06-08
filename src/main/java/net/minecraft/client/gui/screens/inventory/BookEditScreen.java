@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.Arrays;
@@ -25,6 +26,7 @@ import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -45,6 +47,11 @@ import org.apache.commons.lang3.mutable.MutableInt;
 
 @Environment(EnvType.CLIENT)
 public class BookEditScreen extends Screen {
+    private static final int TEXT_WIDTH = 114;
+    private static final int TEXT_HEIGHT = 128;
+    private static final int DOUBLECLICK_SPEED = 250;
+    private static final int IMAGE_WIDTH = 192;
+    private static final int IMAGE_HEIGHT = 192;
     private static final Component EDIT_TITLE_LABEL = new TranslatableComponent("book.editTitle");
     private static final Component FINALIZE_WARNING_LABEL = new TranslatableComponent("book.finalizeWarning");
     private static final FormattedCharSequence BLACK_CURSOR = FormattedCharSequence.forward("_", Style.EMPTY.withColor(ChatFormatting.BLACK));
@@ -100,11 +107,7 @@ public class BookEditScreen extends Screen {
         this.hand = hand;
         CompoundTag compoundTag = book.getTag();
         if (compoundTag != null) {
-            ListTag listTag = compoundTag.getList("pages", 8).copy();
-
-            for (int i = 0; i < listTag.size(); i++) {
-                this.pages.add(listTag.getString(i));
-            }
+            BookViewScreen.loadPages(compoundTag, this.pages::add);
         }
 
         if (this.pages.isEmpty()) {
@@ -141,21 +144,23 @@ public class BookEditScreen extends Screen {
     protected void init() {
         this.clearDisplayCache();
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.signButton = this.addButton(new Button(this.width / 2 - 100, 196, 98, 20, new TranslatableComponent("book.signButton"), button -> {
+        this.signButton = this.addRenderableWidget(new Button(this.width / 2 - 100, 196, 98, 20, new TranslatableComponent("book.signButton"), button -> {
             this.isSigning = true;
             this.updateButtonVisibility();
         }));
-        this.doneButton = this.addButton(new Button(this.width / 2 + 2, 196, 98, 20, CommonComponents.GUI_DONE, button -> {
+        this.doneButton = this.addRenderableWidget(new Button(this.width / 2 + 2, 196, 98, 20, CommonComponents.GUI_DONE, button -> {
             this.minecraft.setScreen(null);
             this.saveChanges(false);
         }));
-        this.finalizeButton = this.addButton(new Button(this.width / 2 - 100, 196, 98, 20, new TranslatableComponent("book.finalizeButton"), button -> {
-            if (this.isSigning) {
-                this.saveChanges(true);
-                this.minecraft.setScreen(null);
-            }
-        }));
-        this.cancelButton = this.addButton(new Button(this.width / 2 + 2, 196, 98, 20, CommonComponents.GUI_CANCEL, button -> {
+        this.finalizeButton = this.addRenderableWidget(
+            new Button(this.width / 2 - 100, 196, 98, 20, new TranslatableComponent("book.finalizeButton"), button -> {
+                if (this.isSigning) {
+                    this.saveChanges(true);
+                    this.minecraft.setScreen(null);
+                }
+            })
+        );
+        this.cancelButton = this.addRenderableWidget(new Button(this.width / 2 + 2, 196, 98, 20, CommonComponents.GUI_CANCEL, button -> {
             if (this.isSigning) {
                 this.isSigning = false;
             }
@@ -164,8 +169,8 @@ public class BookEditScreen extends Screen {
         }));
         int i = (this.width - 192) / 2;
         int j = 2;
-        this.forwardButton = this.addButton(new PageButton(i + 116, 159, true, button -> this.pageForward(), true));
-        this.backButton = this.addButton(new PageButton(i + 43, 159, false, button -> this.pageBack(), true));
+        this.forwardButton = this.addRenderableWidget(new PageButton(i + 116, 159, true, button -> this.pageForward(), true));
+        this.backButton = this.addRenderableWidget(new PageButton(i + 43, 159, false, button -> this.pageBack(), true));
         this.updateButtonVisibility();
     }
 
@@ -238,7 +243,7 @@ public class BookEditScreen extends Screen {
                 this.book.addTagElement("title", StringTag.valueOf(this.title.trim()));
             }
 
-            int i = this.hand == InteractionHand.MAIN_HAND ? this.owner.inventory.selected : 40;
+            int i = this.hand == InteractionHand.MAIN_HAND ? this.owner.getInventory().selected : 40;
             this.minecraft.getConnection().send(new ServerboundEditBookPacket(this.book, publish, i));
         }
     }
@@ -427,8 +432,9 @@ public class BookEditScreen extends Screen {
     public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
         this.renderBackground(matrixStack);
         this.setFocused(null);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bind(BookViewScreen.BOOK_LOCATION);
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, BookViewScreen.BOOK_LOCATION);
         int i = (this.width - 192) / 2;
         int j = 2;
         this.blit(matrixStack, i, 2, 0, 0, 192, 192);
@@ -474,11 +480,12 @@ public class BookEditScreen extends Screen {
     private void renderHighlight(Rect2i[] selected) {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
-        RenderSystem.color4f(0.0F, 0.0F, 255.0F, 255.0F);
+        RenderSystem.setShader(GameRenderer::getPositionShader);
+        RenderSystem.setShaderColor(0.0F, 0.0F, 255.0F, 255.0F);
         RenderSystem.disableTexture();
         RenderSystem.enableColorLogicOp();
         RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
+        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
 
         for (Rect2i rect2i : selected) {
             int i = rect2i.getX();
@@ -634,7 +641,7 @@ public class BookEditScreen extends Screen {
         return new BookEditScreen.DisplayCache(string, pos2i, bl, is, list.toArray(new BookEditScreen.LineInfo[0]), list2.toArray(new Rect2i[0]));
     }
 
-    private static int findLineFromPos(int[] is, int i) {
+    static int findLineFromPos(int[] is, int i) {
         int j = Arrays.binarySearch(is, i);
         return j < 0 ? -(j + 2) : j;
     }
@@ -659,7 +666,7 @@ public class BookEditScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     static class DisplayCache {
-        private static final BookEditScreen.DisplayCache EMPTY = new BookEditScreen.DisplayCache(
+        static final BookEditScreen.DisplayCache EMPTY = new BookEditScreen.DisplayCache(
             "",
             new BookEditScreen.Pos2i(0, 0),
             true,
@@ -668,11 +675,11 @@ public class BookEditScreen extends Screen {
             new Rect2i[0]
         );
         private final String fullText;
-        private final BookEditScreen.Pos2i cursor;
-        private final boolean cursorAtEnd;
+        final BookEditScreen.Pos2i cursor;
+        final boolean cursorAtEnd;
         private final int[] lineStarts;
-        private final BookEditScreen.LineInfo[] lines;
-        private final Rect2i[] selection;
+        final BookEditScreen.LineInfo[] lines;
+        final Rect2i[] selection;
 
         public DisplayCache(
             String fullText, BookEditScreen.Pos2i cursor, boolean isCursorAtEnd, int[] lineStarts, BookEditScreen.LineInfo[] lines, Rect2i[] selection
@@ -727,11 +734,11 @@ public class BookEditScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     static class LineInfo {
-        private final Style style;
-        private final String contents;
-        private final Component asComponent;
-        private final int x;
-        private final int y;
+        final Style style;
+        final String contents;
+        final Component asComponent;
+        final int x;
+        final int y;
 
         public LineInfo(Style style, String contents, int x, int y) {
             this.style = style;

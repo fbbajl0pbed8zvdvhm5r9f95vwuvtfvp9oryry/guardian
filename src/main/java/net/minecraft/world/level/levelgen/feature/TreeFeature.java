@@ -1,5 +1,6 @@
 package net.minecraft.world.level.levelgen.feature;
 
+import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.serialization.Codec;
@@ -8,21 +9,18 @@ import java.util.List;
 import java.util.OptionalInt;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.LevelSimulatedRW;
 import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.LevelWriter;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -32,97 +30,65 @@ import net.minecraft.world.phys.shapes.BitSetDiscreteVoxelShape;
 import net.minecraft.world.phys.shapes.DiscreteVoxelShape;
 
 public class TreeFeature extends Feature<TreeConfiguration> {
+    private static final int BLOCK_UPDATE_FLAGS = 19;
+
     public TreeFeature(Codec<TreeConfiguration> codec) {
         super(codec);
     }
 
-    public static boolean isFree(LevelSimulatedReader level, BlockPos pos) {
-        return validTreePos(level, pos) || level.isStateAtPosition(pos, state -> state.is(BlockTags.LOGS));
+    public static boolean isFree(LevelSimulatedReader reader, BlockPos pos) {
+        return validTreePos(reader, pos) || reader.isStateAtPosition(pos, blockState -> blockState.is(BlockTags.LOGS));
     }
 
-    private static boolean isVine(LevelSimulatedReader level, BlockPos pos) {
-        return level.isStateAtPosition(pos, state -> state.is(Blocks.VINE));
+    private static boolean isVine(LevelSimulatedReader reader, BlockPos pos) {
+        return reader.isStateAtPosition(pos, blockState -> blockState.is(Blocks.VINE));
     }
 
-    private static boolean isBlockWater(LevelSimulatedReader level, BlockPos pos) {
-        return level.isStateAtPosition(pos, state -> state.is(Blocks.WATER));
+    private static boolean isBlockWater(LevelSimulatedReader reader, BlockPos pos) {
+        return reader.isStateAtPosition(pos, blockState -> blockState.is(Blocks.WATER));
     }
 
-    public static boolean isAirOrLeaves(LevelSimulatedReader level, BlockPos pos) {
-        return level.isStateAtPosition(pos, state -> state.isAir() || state.is(BlockTags.LEAVES));
+    public static boolean isAirOrLeaves(LevelSimulatedReader reader, BlockPos pos) {
+        return reader.isStateAtPosition(pos, blockState -> blockState.isAir() || blockState.is(BlockTags.LEAVES));
     }
 
-    private static boolean isGrassOrDirtOrFarmland(LevelSimulatedReader levelSimulatedReader, BlockPos blockPos) {
-        return levelSimulatedReader.isStateAtPosition(blockPos, blockState -> {
-            Block block = blockState.getBlock();
-            return isDirt(block) || block == Blocks.FARMLAND;
-        });
-    }
-
-    private static boolean isReplaceablePlant(LevelSimulatedReader level, BlockPos pos) {
-        return level.isStateAtPosition(pos, blockState -> {
+    private static boolean isReplaceablePlant(LevelSimulatedReader reader, BlockPos pos) {
+        return reader.isStateAtPosition(pos, blockState -> {
             Material material = blockState.getMaterial();
             return material == Material.REPLACEABLE_PLANT;
         });
     }
 
-    public static void setBlockKnownShape(LevelWriter level, BlockPos pos, BlockState state) {
-        level.setBlock(pos, state, 19);
+    private static void setBlockKnownShape(LevelWriter writer, BlockPos pos, BlockState state) {
+        writer.setBlock(pos, state, 19);
     }
 
-    public static boolean validTreePos(LevelSimulatedReader level, BlockPos pos) {
-        return isAirOrLeaves(level, pos) || isReplaceablePlant(level, pos) || isBlockWater(level, pos);
+    public static boolean validTreePos(LevelSimulatedReader reader, BlockPos pos) {
+        return isAirOrLeaves(reader, pos) || isReplaceablePlant(reader, pos) || isBlockWater(reader, pos);
     }
 
     private boolean doPlace(
-        LevelSimulatedRW levelSimulatedRW,
+        WorldGenLevel level,
         Random random,
-        BlockPos blockPos,
-        Set<BlockPos> set,
-        Set<BlockPos> set2,
-        BoundingBox boundingBox,
-        TreeConfiguration treeConfiguration
+        BlockPos pos,
+        BiConsumer<BlockPos, BlockState> biConsumer,
+        BiConsumer<BlockPos, BlockState> biConsumer2,
+        TreeConfiguration config
     ) {
-        int i = treeConfiguration.trunkPlacer.getTreeHeight(random);
-        int j = treeConfiguration.foliagePlacer.foliageHeight(random, i, treeConfiguration);
+        int i = config.trunkPlacer.getTreeHeight(random);
+        int j = config.foliagePlacer.foliageHeight(random, i, config);
         int k = i - j;
-        int l = treeConfiguration.foliagePlacer.foliageRadius(random, k);
-        BlockPos blockPos2;
-        if (!treeConfiguration.fromSapling) {
-            int m = levelSimulatedRW.getHeightmapPos(Heightmap.Types.OCEAN_FLOOR, blockPos).getY();
-            int n = levelSimulatedRW.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, blockPos).getY();
-            if (n - m > treeConfiguration.maxWaterDepth) {
-                return false;
-            }
-
-            int o;
-            if (treeConfiguration.heightmap == Heightmap.Types.OCEAN_FLOOR) {
-                o = m;
-            } else if (treeConfiguration.heightmap == Heightmap.Types.WORLD_SURFACE) {
-                o = n;
-            } else {
-                o = levelSimulatedRW.getHeightmapPos(treeConfiguration.heightmap, blockPos).getY();
-            }
-
-            blockPos2 = new BlockPos(blockPos.getX(), o, blockPos.getZ());
-        } else {
-            blockPos2 = blockPos;
-        }
-
-        if (blockPos2.getY() < 1 || blockPos2.getY() + i + 1 > 256) {
+        int l = config.foliagePlacer.foliageRadius(random, k);
+        if (pos.getY() < level.getMinBuildHeight() + 1 || pos.getY() + i + 1 > level.getMaxBuildHeight()) {
             return false;
-        } else if (!isGrassOrDirtOrFarmland(levelSimulatedRW, blockPos2.below())) {
+        } else if (!config.saplingProvider.getState(random, pos).canSurvive(level, pos)) {
             return false;
         } else {
-            OptionalInt optionalInt = treeConfiguration.minimumSize.minClippedHeight();
-            int r = this.getMaxFreeTreeHeight(levelSimulatedRW, i, blockPos2, treeConfiguration);
-            if (r >= i || optionalInt.isPresent() && r >= optionalInt.getAsInt()) {
-                List<FoliagePlacer.FoliageAttachment> list = treeConfiguration.trunkPlacer
-                    .placeTrunk(levelSimulatedRW, random, r, blockPos2, set, boundingBox, treeConfiguration);
-                list.forEach(
-                    foliageAttachment -> treeConfiguration.foliagePlacer
-                        .createFoliage(levelSimulatedRW, random, treeConfiguration, r, foliageAttachment, j, l, set2, boundingBox)
-                );
+            OptionalInt optionalInt = config.minimumSize.minClippedHeight();
+            int m = this.getMaxFreeTreeHeight(level, i, pos, config);
+            if (m >= i || optionalInt.isPresent() && m >= optionalInt.getAsInt()) {
+                List<FoliagePlacer.FoliageAttachment> list = config.trunkPlacer.placeTrunk(level, biConsumer, random, m, pos, config);
+                list.forEach(foliageAttachment -> config.foliagePlacer.createFoliage(level, biConsumer2, random, config, m, foliageAttachment, j, l));
                 return true;
             } else {
                 return false;
@@ -130,7 +96,7 @@ public class TreeFeature extends Feature<TreeConfiguration> {
         }
     }
 
-    private int getMaxFreeTreeHeight(LevelSimulatedReader level, int trunkHeight, BlockPos topPosition, TreeConfiguration config) {
+    private int getMaxFreeTreeHeight(LevelSimulatedReader reader, int trunkHeight, BlockPos topPosition, TreeConfiguration config) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for (int i = 0; i <= trunkHeight + 1; i++) {
@@ -139,7 +105,7 @@ public class TreeFeature extends Feature<TreeConfiguration> {
             for (int k = -j; k <= j; k++) {
                 for (int l = -j; l <= j; l++) {
                     mutableBlockPos.setWithOffset(topPosition, k, i, l);
-                    if (!isFree(level, mutableBlockPos) || !config.ignoreVines && isVine(level, mutableBlockPos)) {
+                    if (!isFree(reader, mutableBlockPos) || !config.ignoreVines && isVine(reader, mutableBlockPos)) {
                         return i - 2;
                     }
                 }
@@ -154,32 +120,48 @@ public class TreeFeature extends Feature<TreeConfiguration> {
         setBlockKnownShape(level, pos, state);
     }
 
-    public final boolean place(
-        WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, TreeConfiguration treeConfiguration
-    ) {
+    @Override
+    public final boolean place(FeaturePlaceContext<TreeConfiguration> featurePlaceContext) {
+        WorldGenLevel worldGenLevel = featurePlaceContext.level();
+        Random random = featurePlaceContext.random();
+        BlockPos blockPos = featurePlaceContext.origin();
+        TreeConfiguration treeConfiguration = featurePlaceContext.config();
         Set<BlockPos> set = Sets.newHashSet();
         Set<BlockPos> set2 = Sets.newHashSet();
         Set<BlockPos> set3 = Sets.newHashSet();
-        BoundingBox boundingBox = BoundingBox.getUnknownBox();
-        boolean bl = this.doPlace(worldGenLevel, random, blockPos, set, set2, boundingBox, treeConfiguration);
-        if (boundingBox.x0 <= boundingBox.x1 && bl && !set.isEmpty()) {
+        BiConsumer<BlockPos, BlockState> biConsumer = (blockPosx, blockState) -> {
+            set.add(blockPosx.immutable());
+            worldGenLevel.setBlock(blockPosx, blockState, 19);
+        };
+        BiConsumer<BlockPos, BlockState> biConsumer2 = (blockPosx, blockState) -> {
+            set2.add(blockPosx.immutable());
+            worldGenLevel.setBlock(blockPosx, blockState, 19);
+        };
+        BiConsumer<BlockPos, BlockState> biConsumer3 = (blockPosx, blockState) -> {
+            set3.add(blockPosx.immutable());
+            worldGenLevel.setBlock(blockPosx, blockState, 19);
+        };
+        boolean bl = this.doPlace(worldGenLevel, random, blockPos, biConsumer, biConsumer2, treeConfiguration);
+        if (bl && (!set.isEmpty() || !set2.isEmpty())) {
             if (!treeConfiguration.decorators.isEmpty()) {
                 List<BlockPos> list = Lists.newArrayList(set);
                 List<BlockPos> list2 = Lists.newArrayList(set2);
                 list.sort(Comparator.comparingInt(Vec3i::getY));
                 list2.sort(Comparator.comparingInt(Vec3i::getY));
-                treeConfiguration.decorators.forEach(treeDecorator -> treeDecorator.place(worldGenLevel, random, list, list2, set3, boundingBox));
+                treeConfiguration.decorators.forEach(treeDecorator -> treeDecorator.place(worldGenLevel, biConsumer3, random, list, list2));
             }
 
-            DiscreteVoxelShape discreteVoxelShape = this.updateLeaves(worldGenLevel, boundingBox, set, set3);
-            StructureTemplate.updateShapeAtEdge(worldGenLevel, 3, discreteVoxelShape, boundingBox.x0, boundingBox.y0, boundingBox.z0);
-            return true;
+            return BoundingBox.encapsulatingPositions(Iterables.concat(set, set2, set3)).map(boundingBox -> {
+                DiscreteVoxelShape discreteVoxelShape = updateLeaves(worldGenLevel, boundingBox, set, set3);
+                StructureTemplate.updateShapeAtEdge(worldGenLevel, 3, discreteVoxelShape, boundingBox.minX(), boundingBox.minY(), boundingBox.minZ());
+                return true;
+            }).orElse(false);
         } else {
             return false;
         }
     }
 
-    private DiscreteVoxelShape updateLeaves(LevelAccessor level, BoundingBox boundingBox, Set<BlockPos> logPositions, Set<BlockPos> foliagePositions) {
+    private static DiscreteVoxelShape updateLeaves(LevelAccessor level, BoundingBox boundingBox, Set<BlockPos> logPositions, Set<BlockPos> foliagePositions) {
         List<Set<BlockPos>> list = Lists.newArrayList();
         DiscreteVoxelShape discreteVoxelShape = new BitSetDiscreteVoxelShape(boundingBox.getXSpan(), boundingBox.getYSpan(), boundingBox.getZSpan());
         int i = 6;
@@ -192,13 +174,13 @@ public class TreeFeature extends Feature<TreeConfiguration> {
 
         for (BlockPos blockPos : Lists.newArrayList(foliagePositions)) {
             if (boundingBox.isInside(blockPos)) {
-                discreteVoxelShape.setFull(blockPos.getX() - boundingBox.x0, blockPos.getY() - boundingBox.y0, blockPos.getZ() - boundingBox.z0, true, true);
+                discreteVoxelShape.fill(blockPos.getX() - boundingBox.minX(), blockPos.getY() - boundingBox.minY(), blockPos.getZ() - boundingBox.minZ());
             }
         }
 
         for (BlockPos blockPos2 : Lists.newArrayList(logPositions)) {
             if (boundingBox.isInside(blockPos2)) {
-                discreteVoxelShape.setFull(blockPos2.getX() - boundingBox.x0, blockPos2.getY() - boundingBox.y0, blockPos2.getZ() - boundingBox.z0, true, true);
+                discreteVoxelShape.fill(blockPos2.getX() - boundingBox.minX(), blockPos2.getY() - boundingBox.minY(), blockPos2.getZ() - boundingBox.minZ());
             }
 
             for (Direction direction : Direction.values()) {
@@ -209,12 +191,10 @@ public class TreeFeature extends Feature<TreeConfiguration> {
                         list.get(0).add(mutableBlockPos.immutable());
                         setBlockKnownShape(level, mutableBlockPos, blockState.setValue(BlockStateProperties.DISTANCE, 1));
                         if (boundingBox.isInside(mutableBlockPos)) {
-                            discreteVoxelShape.setFull(
-                                mutableBlockPos.getX() - boundingBox.x0,
-                                mutableBlockPos.getY() - boundingBox.y0,
-                                mutableBlockPos.getZ() - boundingBox.z0,
-                                true,
-                                true
+                            discreteVoxelShape.fill(
+                                mutableBlockPos.getX() - boundingBox.minX(),
+                                mutableBlockPos.getY() - boundingBox.minY(),
+                                mutableBlockPos.getZ() - boundingBox.minZ()
                             );
                         }
                     }
@@ -228,9 +208,7 @@ public class TreeFeature extends Feature<TreeConfiguration> {
 
             for (BlockPos blockPos3 : set) {
                 if (boundingBox.isInside(blockPos3)) {
-                    discreteVoxelShape.setFull(
-                        blockPos3.getX() - boundingBox.x0, blockPos3.getY() - boundingBox.y0, blockPos3.getZ() - boundingBox.z0, true, true
-                    );
+                    discreteVoxelShape.fill(blockPos3.getX() - boundingBox.minX(), blockPos3.getY() - boundingBox.minY(), blockPos3.getZ() - boundingBox.minZ());
                 }
 
                 for (Direction direction2 : Direction.values()) {
@@ -243,12 +221,10 @@ public class TreeFeature extends Feature<TreeConfiguration> {
                                 BlockState blockState3 = blockState2.setValue(BlockStateProperties.DISTANCE, k + 1);
                                 setBlockKnownShape(level, mutableBlockPos, blockState3);
                                 if (boundingBox.isInside(mutableBlockPos)) {
-                                    discreteVoxelShape.setFull(
-                                        mutableBlockPos.getX() - boundingBox.x0,
-                                        mutableBlockPos.getY() - boundingBox.y0,
-                                        mutableBlockPos.getZ() - boundingBox.z0,
-                                        true,
-                                        true
+                                    discreteVoxelShape.fill(
+                                        mutableBlockPos.getX() - boundingBox.minX(),
+                                        mutableBlockPos.getY() - boundingBox.minY(),
+                                        mutableBlockPos.getZ() - boundingBox.minZ()
                                     );
                                 }
 

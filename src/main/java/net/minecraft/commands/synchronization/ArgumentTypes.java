@@ -65,18 +65,18 @@ public class ArgumentTypes {
     private static final Map<Class<?>, ArgumentTypes.Entry<?>> BY_CLASS = Maps.newHashMap();
     private static final Map<ResourceLocation, ArgumentTypes.Entry<?>> BY_NAME = Maps.newHashMap();
 
-    public static <T extends ArgumentType<?>> void register(String name, Class<T> clazz, ArgumentSerializer<T> serializer) {
-        ResourceLocation resourceLocation = new ResourceLocation(name);
-        if (BY_CLASS.containsKey(clazz)) {
-            throw new IllegalArgumentException("Class " + clazz.getName() + " already has a serializer!");
+    public static <T extends ArgumentType<?>> void register(String string, Class<T> class_, ArgumentSerializer<T> argumentSerializer) {
+        ResourceLocation resourceLocation = new ResourceLocation(string);
+        if (BY_CLASS.containsKey(class_)) {
+            throw new IllegalArgumentException("Class " + class_.getName() + " already has a serializer!");
         }
 
         if (BY_NAME.containsKey(resourceLocation)) {
             throw new IllegalArgumentException("'" + resourceLocation + "' is already a registered serializer!");
         }
 
-        ArgumentTypes.Entry<T> entry = new ArgumentTypes.Entry<>(clazz, serializer, resourceLocation);
-        BY_CLASS.put(clazz, entry);
+        ArgumentTypes.Entry<T> entry = new ArgumentTypes.Entry<>(class_, argumentSerializer, resourceLocation);
+        BY_CLASS.put(class_, entry);
         BY_NAME.put(resourceLocation, entry);
     }
 
@@ -127,8 +127,8 @@ public class ArgumentTypes {
     }
 
     @Nullable
-    private static ArgumentTypes.Entry<?> get(ResourceLocation name) {
-        return BY_NAME.get(name);
+    private static ArgumentTypes.Entry<?> get(ResourceLocation id) {
+        return BY_NAME.get(id);
     }
 
     @Nullable
@@ -218,27 +218,27 @@ public class ArgumentTypes {
         return jsonObject;
     }
 
-    public static boolean isTypeRegistered(ArgumentType<?> type) {
-        return get(type) != null;
+    public static boolean isTypeRegistered(ArgumentType<?> argumentType) {
+        return get(argumentType) != null;
     }
 
-    public static <T> Set<ArgumentType<?>> findUsedArgumentTypes(CommandNode<T> node) {
+    public static <T> Set<ArgumentType<?>> findUsedArgumentTypes(CommandNode<T> commandNode) {
         Set<CommandNode<T>> set = Sets.newIdentityHashSet();
         Set<ArgumentType<?>> set2 = Sets.newHashSet();
-        findUsedArgumentTypes(node, set2, set);
+        findUsedArgumentTypes(commandNode, set2, set);
         return set2;
     }
 
-    private static <T> void findUsedArgumentTypes(CommandNode<T> node, Set<ArgumentType<?>> types, Set<CommandNode<T>> nodes) {
-        if (nodes.add(node)) {
-            if (node instanceof ArgumentCommandNode) {
-                types.add(((ArgumentCommandNode)node).getType());
+    private static <T> void findUsedArgumentTypes(CommandNode<T> commandNode, Set<ArgumentType<?>> set, Set<CommandNode<T>> set2) {
+        if (set2.add(commandNode)) {
+            if (commandNode instanceof ArgumentCommandNode) {
+                set.add(((ArgumentCommandNode)commandNode).getType());
             }
 
-            node.getChildren().forEach(childNode -> findUsedArgumentTypes((CommandNode<T>)childNode, types, nodes));
-            CommandNode<T> commandNode = node.getRedirect();
-            if (commandNode != null) {
-                findUsedArgumentTypes(commandNode, types, nodes);
+            commandNode.getChildren().forEach(commandNodex -> findUsedArgumentTypes(commandNodex, set, set2));
+            CommandNode<T> commandNode2 = commandNode.getRedirect();
+            if (commandNode2 != null) {
+                findUsedArgumentTypes(commandNode2, set, set2);
             }
         }
     }
@@ -248,10 +248,10 @@ public class ArgumentTypes {
         public final ArgumentSerializer<T> serializer;
         public final ResourceLocation name;
 
-        private Entry(Class<T> clazz, ArgumentSerializer<T> serializer, ResourceLocation name) {
-            this.clazz = clazz;
-            this.serializer = serializer;
-            this.name = name;
+        Entry(Class<T> class_, ArgumentSerializer<T> argumentSerializer, ResourceLocation resourceLocation) {
+            this.clazz = class_;
+            this.serializer = argumentSerializer;
+            this.name = resourceLocation;
         }
     }
 }

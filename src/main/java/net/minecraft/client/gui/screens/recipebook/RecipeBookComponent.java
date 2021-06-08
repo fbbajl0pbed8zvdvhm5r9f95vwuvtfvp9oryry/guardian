@@ -20,7 +20,10 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StateSwitchingButton;
 import net.minecraft.client.gui.components.Widget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.client.searchtree.SearchRegistry;
@@ -38,11 +41,14 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 
 @Environment(EnvType.CLIENT)
-public class RecipeBookComponent extends GuiComponent implements Widget, GuiEventListener, RecipeShownListener, PlaceRecipe<Ingredient> {
+public class RecipeBookComponent extends GuiComponent implements Widget, GuiEventListener, NarratableEntry, RecipeShownListener, PlaceRecipe<Ingredient> {
     protected static final ResourceLocation RECIPE_BOOK_LOCATION = new ResourceLocation("textures/gui/recipe_book.png");
     private static final Component SEARCH_HINT = new TranslatableComponent("gui.recipebook.search_hint")
         .withStyle(ChatFormatting.ITALIC)
         .withStyle(ChatFormatting.GRAY);
+    public static final int IMAGE_WIDTH = 147;
+    public static final int IMAGE_HEIGHT = 166;
+    private static final int OFFSET_X_POSITION = 86;
     private static final Component ONLY_CRAFTABLES_TOOLTIP = new TranslatableComponent("gui.recipebook.toggleRecipes.craftable");
     private static final Component ALL_RECIPES_TOOLTIP = new TranslatableComponent("gui.recipebook.toggleRecipes.all");
     private int xOffset;
@@ -50,10 +56,12 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
     private int height;
     protected final GhostRecipe ghostRecipe = new GhostRecipe();
     private final List<RecipeBookTabButton> tabButtons = Lists.newArrayList();
+    @Nullable
     private RecipeBookTabButton selectedTab;
     protected StateSwitchingButton filterButton;
     protected RecipeBookMenu<?> menu;
     protected Minecraft minecraft;
+    @Nullable
     private EditBox searchBox;
     private String lastSearch = "";
     private ClientRecipeBook book;
@@ -61,28 +69,32 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
     private final StackedContents stackedContents = new StackedContents();
     private int timesInventoryChanged;
     private boolean ignoreTextInput;
+    private boolean visible;
+    private boolean widthTooNarrow;
 
     public void init(int width, int height, Minecraft minecraft, boolean widthTooNarrow, RecipeBookMenu<?> container) {
         this.minecraft = minecraft;
         this.width = width;
         this.height = height;
         this.menu = container;
+        this.widthTooNarrow = widthTooNarrow;
         minecraft.player.containerMenu = container;
         this.book = minecraft.player.getRecipeBook();
-        this.timesInventoryChanged = minecraft.player.inventory.getTimesChanged();
-        if (this.isVisible()) {
-            this.initVisuals(widthTooNarrow);
+        this.timesInventoryChanged = minecraft.player.getInventory().getTimesChanged();
+        this.visible = this.isVisibleAccordingToBookData();
+        if (this.visible) {
+            this.initVisuals();
         }
 
         minecraft.keyboardHandler.setSendRepeatsToGui(true);
     }
 
-    public void initVisuals(boolean bl) {
-        this.xOffset = bl ? 0 : 86;
+    public void initVisuals() {
+        this.xOffset = this.widthTooNarrow ? 0 : 86;
         int i = (this.width - 147) / 2 - this.xOffset;
         int j = (this.height - 166) / 2;
         this.stackedContents.clear();
-        this.minecraft.player.inventory.fillStackedContents(this.stackedContents);
+        this.minecraft.player.getInventory().fillStackedContents(this.stackedContents);
         this.menu.fillCraftSlotsStackedContents(this.stackedContents);
         String string = this.searchBox != null ? this.searchBox.getValue() : "";
         this.searchBox = new EditBox(this.minecraft.font, i + 25, j + 14, 80, 9 + 5, new TranslatableComponent("itemGroup.search"));
@@ -133,9 +145,9 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
         this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
-    public int updateScreenPosition(boolean bl, int i, int j) {
+    public int updateScreenPosition(int i, int j) {
         int k;
-        if (this.isVisible() && !bl) {
+        if (this.isVisible() && !this.widthTooNarrow) {
             k = 177 + (i - j - 200) / 2;
         } else {
             k = (i - j) / 2;
@@ -149,10 +161,19 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
     }
 
     public boolean isVisible() {
+        return this.visible;
+    }
+
+    private boolean isVisibleAccordingToBookData() {
         return this.book.isOpen(this.menu.getRecipeBookType());
     }
 
     protected void setVisible(boolean bl) {
+        if (bl) {
+            this.initVisuals();
+        }
+
+        this.visible = bl;
         this.book.setOpen(this.menu.getRecipeBookType(), bl);
         if (!bl) {
             this.recipeBookPage.setInvisible();
@@ -210,10 +231,15 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
     }
 
     public void tick() {
+        boolean bl = this.isVisibleAccordingToBookData();
+        if (this.isVisible() != bl) {
+            this.setVisible(bl);
+        }
+
         if (this.isVisible()) {
-            if (this.timesInventoryChanged != this.minecraft.player.inventory.getTimesChanged()) {
+            if (this.timesInventoryChanged != this.minecraft.player.getInventory().getTimesChanged()) {
                 this.updateStackedContents();
-                this.timesInventoryChanged = this.minecraft.player.inventory.getTimesChanged();
+                this.timesInventoryChanged = this.minecraft.player.getInventory().getTimesChanged();
             }
 
             this.searchBox.tick();
@@ -222,7 +248,7 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
 
     private void updateStackedContents() {
         this.stackedContents.clear();
-        this.minecraft.player.inventory.fillStackedContents(this.stackedContents);
+        this.minecraft.player.getInventory().fillStackedContents(this.stackedContents);
         this.menu.fillCraftSlotsStackedContents(this.stackedContents);
         this.updateCollections(false);
     }
@@ -230,10 +256,11 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
     @Override
     public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
         if (this.isVisible()) {
-            RenderSystem.pushMatrix();
-            RenderSystem.translatef(0.0F, 0.0F, 100.0F);
-            this.minecraft.getTextureManager().bind(RECIPE_BOOK_LOCATION);
-            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            matrixStack.pushPose();
+            matrixStack.translate(0.0, 0.0, 100.0);
+            RenderSystem.setShader(GameRenderer::getPositionTexShader);
+            RenderSystem.setShaderTexture(0, RECIPE_BOOK_LOCATION);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             int i = (this.width - 147) / 2 - this.xOffset;
             int j = (this.height - 166) / 2;
             this.blit(matrixStack, i, j, 1, 1, 147, 166);
@@ -249,7 +276,7 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
 
             this.filterButton.render(matrixStack, mouseX, mouseY, partialTicks);
             this.recipeBookPage.render(matrixStack, i, j, mouseX, mouseY, partialTicks);
-            RenderSystem.popMatrix();
+            matrixStack.popPose();
         }
     }
 
@@ -331,7 +358,10 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
                 for (RecipeBookTabButton recipeBookTabButton : this.tabButtons) {
                     if (recipeBookTabButton.mouseClicked(mouseX, mouseY, button)) {
                         if (this.selectedTab != recipeBookTabButton) {
-                            this.selectedTab.setStateTriggered(false);
+                            if (this.selectedTab != null) {
+                                this.selectedTab.setStateTriggered(false);
+                            }
+
                             this.selectedTab = recipeBookTabButton;
                             this.selectedTab.setStateTriggered(true);
                             this.updateCollections(true);
@@ -479,6 +509,28 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
             boolean bl = this.book.getBookSettings().isOpen(recipeBookType);
             boolean bl2 = this.book.getBookSettings().isFiltering(recipeBookType);
             this.minecraft.getConnection().send(new ServerboundRecipeBookChangeSettingsPacket(recipeBookType, bl, bl2));
+        }
+    }
+
+    @Override
+    public NarratableEntry.NarrationPriority narrationPriority() {
+        return this.visible ? NarratableEntry.NarrationPriority.HOVERED : NarratableEntry.NarrationPriority.NONE;
+    }
+
+    @Override
+    public void updateNarration(NarrationElementOutput narrationElementOutput) {
+        List<NarratableEntry> list = Lists.newArrayList();
+        this.recipeBookPage.listButtons(abstractWidget -> {
+            if (abstractWidget.isActive()) {
+                list.add(abstractWidget);
+            }
+        });
+        list.add(this.searchBox);
+        list.add(this.filterButton);
+        list.addAll(this.tabButtons);
+        Screen.NarratableSearchResult narratableSearchResult = Screen.findNarratableWidget(list, null);
+        if (narratableSearchResult != null) {
+            narratableSearchResult.entry.updateNarration(narrationElementOutput.nest());
         }
     }
 }

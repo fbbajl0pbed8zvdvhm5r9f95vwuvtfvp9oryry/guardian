@@ -51,6 +51,16 @@ public class SpriteCoordinateExpander implements VertexConsumer {
     }
 
     @Override
+    public void defaultColor(int red, int green, int blue, int alpha) {
+        this.delegate.defaultColor(red, green, blue, alpha);
+    }
+
+    @Override
+    public void unsetDefaultColor() {
+        this.delegate.unsetDefaultColor();
+    }
+
+    @Override
     public void vertex(
         float x,
         float y,

@@ -13,6 +13,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.NbtPathArgument;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -37,9 +38,7 @@ public class EntityDataAccessor implements DataAccessor {
         public ArgumentBuilder<CommandSourceStack, ?> wrap(
             ArgumentBuilder<CommandSourceStack, ?> builder, Function<ArgumentBuilder<CommandSourceStack, ?>, ArgumentBuilder<CommandSourceStack, ?>> action
         ) {
-            return builder.then(
-                Commands.literal("entity").then((ArgumentBuilder<CommandSourceStack, ?>)action.apply(Commands.argument(string, EntityArgument.entity())))
-            );
+            return builder.then(Commands.literal("entity").then(action.apply(Commands.argument(string, EntityArgument.entity()))));
         }
     };
     private final Entity entity;
@@ -74,7 +73,7 @@ public class EntityDataAccessor implements DataAccessor {
      */
     @Override
     public Component getPrintSuccess(Tag nbt) {
-        return new TranslatableComponent("commands.data.entity.query", this.entity.getDisplayName(), nbt.getPrettyDisplay());
+        return new TranslatableComponent("commands.data.entity.query", this.entity.getDisplayName(), NbtUtils.toPrettyComponent(nbt));
     }
 
     /**

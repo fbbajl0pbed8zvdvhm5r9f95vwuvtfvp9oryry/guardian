@@ -25,11 +25,11 @@ public class SoulFireBlock extends BaseFireBlock {
 
     @Override
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-        return canSurviveOnBlock(level.getBlockState(pos.below()).getBlock());
+        return canSurviveOnBlock(level.getBlockState(pos.below()));
     }
 
-    public static boolean canSurviveOnBlock(Block block) {
-        return block.is(BlockTags.SOUL_FIRE_BASE_BLOCKS);
+    public static boolean canSurviveOnBlock(BlockState blockState) {
+        return blockState.is(BlockTags.SOUL_FIRE_BASE_BLOCKS);
     }
 
     @Override

@@ -16,15 +16,18 @@ import org.apache.logging.log4j.Logger;
 public class LanServerPinger extends Thread {
     private static final AtomicInteger UNIQUE_THREAD_ID = new AtomicInteger(0);
     private static final Logger LOGGER = LogManager.getLogger();
+    public static final String MULTICAST_GROUP = "224.0.2.60";
+    public static final int PING_PORT = 4445;
+    private static final long PING_INTERVAL = 1500L;
     private final String motd;
     private final DatagramSocket socket;
     private boolean isRunning = true;
     private final String serverAddress;
 
-    public LanServerPinger(String motd, String serverAddress) throws IOException {
+    public LanServerPinger(String string, String string2) throws IOException {
         super("LanServerPinger #" + UNIQUE_THREAD_ID.incrementAndGet());
-        this.motd = motd;
-        this.serverAddress = serverAddress;
+        this.motd = string;
+        this.serverAddress = string2;
         this.setDaemon(true);
         this.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER));
         this.socket = new DatagramSocket();

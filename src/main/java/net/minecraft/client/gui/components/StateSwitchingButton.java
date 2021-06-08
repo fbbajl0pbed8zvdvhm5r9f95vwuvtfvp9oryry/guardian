@@ -4,7 +4,8 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.resources.ResourceLocation;
 
@@ -17,9 +18,9 @@ public class StateSwitchingButton extends AbstractWidget {
     protected int xDiffTex;
     protected int yDiffTex;
 
-    public StateSwitchingButton(int x, int y, int width, int height, boolean initialState) {
-        super(x, y, width, height, TextComponent.EMPTY);
-        this.isStateTriggered = initialState;
+    public StateSwitchingButton(int i, int j, int k, int l, boolean bl) {
+        super(i, j, k, l, TextComponent.EMPTY);
+        this.isStateTriggered = bl;
     }
 
     public void initTextureValues(int xTexStart, int yTexStart, int xDiffTex, int yDiffTex, ResourceLocation resourceLocation) {
@@ -44,9 +45,14 @@ public class StateSwitchingButton extends AbstractWidget {
     }
 
     @Override
+    public void updateNarration(NarrationElementOutput narrationElementOutput) {
+        this.defaultButtonNarrationText(narrationElementOutput);
+    }
+
+    @Override
     public void renderButton(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        Minecraft minecraft = Minecraft.getInstance();
-        minecraft.getTextureManager().bind(this.resourceLocation);
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderTexture(0, this.resourceLocation);
         RenderSystem.disableDepthTest();
         int i = this.xTexStart;
         int j = this.yTexStart;

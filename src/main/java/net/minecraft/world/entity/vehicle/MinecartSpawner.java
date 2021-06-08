@@ -1,9 +1,8 @@
 package net.minecraft.world.entity.vehicle;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.Level;
@@ -13,27 +12,26 @@ import net.minecraft.world.level.block.state.BlockState;
 public class MinecartSpawner extends AbstractMinecart {
     private final BaseSpawner spawner = new BaseSpawner() {
         @Override
-        public void broadcastEvent(int id) {
-            MinecartSpawner.this.level.broadcastEntityEvent(MinecartSpawner.this, (byte)id);
-        }
-
-        @Override
-        public Level getLevel() {
-            return MinecartSpawner.this.level;
-        }
-
-        @Override
-        public BlockPos getPos() {
-            return MinecartSpawner.this.blockPosition();
+        public void broadcastEvent(Level level, BlockPos pos, int i) {
+            level.broadcastEntityEvent(MinecartSpawner.this, (byte)i);
         }
     };
+    private final Runnable ticker;
 
     public MinecartSpawner(EntityType<? extends MinecartSpawner> entityType, Level level) {
         super(entityType, level);
+        this.ticker = this.createTicker(level);
     }
 
-    public MinecartSpawner(Level level, double x, double y, double z) {
-        super(EntityType.SPAWNER_MINECART, level, x, y, z);
+    public MinecartSpawner(Level level, double d, double e, double f) {
+        super(EntityType.SPAWNER_MINECART, level, d, e, f);
+        this.ticker = this.createTicker(level);
+    }
+
+    private Runnable createTicker(Level level) {
+        return level instanceof ServerLevel
+            ? () -> this.spawner.serverTick((ServerLevel)level, this.blockPosition())
+            : () -> this.spawner.clientTick(level, this.blockPosition());
     }
 
     @Override
@@ -52,22 +50,21 @@ public class MinecartSpawner extends AbstractMinecart {
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.spawner.load(compound);
+        this.spawner.load(this.level, this.blockPosition(), compound);
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        this.spawner.save(compound);
+        this.spawner.save(this.level, this.blockPosition(), compound);
     }
 
     /**
-     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
+     * Handler for {@link World#setEntityState}
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void handleEntityEvent(byte id) {
-        this.spawner.onEventTriggered(id);
+        this.spawner.onEventTriggered(this.level, id);
     }
 
     /**
@@ -76,7 +73,11 @@ public class MinecartSpawner extends AbstractMinecart {
     @Override
     public void tick() {
         super.tick();
-        this.spawner.tick();
+        this.ticker.run();
+    }
+
+    public BaseSpawner getSpawner() {
+        return this.spawner;
     }
 
     /**

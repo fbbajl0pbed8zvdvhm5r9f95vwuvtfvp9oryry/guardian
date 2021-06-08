@@ -16,6 +16,8 @@ import net.minecraft.core.Direction;
 @Environment(EnvType.CLIENT)
 public class ItemModelGenerator {
     public static final List<String> LAYERS = Lists.newArrayList("layer0", "layer1", "layer2", "layer3", "layer4");
+    private static final float MIN_Z = 7.5F;
+    private static final float MAX_Z = 8.5F;
 
     public BlockModel generateBlockModel(Function<Material, TextureAtlasSprite> textureGetter, BlockModel blockModel) {
         Map<String, Either<Material, String>> map = Maps.newHashMap();
@@ -141,8 +143,7 @@ public class ItemModelGenerator {
         int i = sprite.getWidth();
         int j = sprite.getHeight();
         List<ItemModelGenerator.Span> list = Lists.newArrayList();
-
-        for (int k = 0; k < sprite.getFrameCount(); k++) {
+        sprite.getUniqueFrames().forEach(k -> {
             for (int l = 0; l < j; l++) {
                 for (int m = 0; m < i; m++) {
                     boolean bl = !this.isTransparent(sprite, k, m, l, i, j);
@@ -152,8 +153,7 @@ public class ItemModelGenerator {
                     this.checkTransition(ItemModelGenerator.SpanFacing.RIGHT, list, sprite, k, m, l, i, j, bl);
                 }
             }
-        }
-
+        });
         return list;
     }
 
@@ -272,7 +272,7 @@ public class ItemModelGenerator {
             return this.yOffset;
         }
 
-        private boolean isHorizontal() {
+        boolean isHorizontal() {
             return this == DOWN || this == UP;
         }
     }

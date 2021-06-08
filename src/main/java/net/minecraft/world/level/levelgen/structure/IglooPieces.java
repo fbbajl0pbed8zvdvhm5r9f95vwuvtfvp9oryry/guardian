@@ -1,12 +1,12 @@
 package net.minecraft.world.level.levelgen.structure;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.StructureFeatureManager;
@@ -27,64 +27,63 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class IglooPieces {
-    private static final ResourceLocation STRUCTURE_LOCATION_IGLOO = new ResourceLocation("igloo/top");
+    public static final int GENERATION_HEIGHT = 90;
+    static final ResourceLocation STRUCTURE_LOCATION_IGLOO = new ResourceLocation("igloo/top");
     private static final ResourceLocation STRUCTURE_LOCATION_LADDER = new ResourceLocation("igloo/middle");
     private static final ResourceLocation STRUCTURE_LOCATION_LABORATORY = new ResourceLocation("igloo/bottom");
-    private static final Map<ResourceLocation, BlockPos> PIVOTS = ImmutableMap.of(
+    static final Map<ResourceLocation, BlockPos> PIVOTS = ImmutableMap.of(
         STRUCTURE_LOCATION_IGLOO, new BlockPos(3, 5, 5), STRUCTURE_LOCATION_LADDER, new BlockPos(1, 3, 1), STRUCTURE_LOCATION_LABORATORY, new BlockPos(3, 6, 7)
     );
-    private static final Map<ResourceLocation, BlockPos> OFFSETS = ImmutableMap.of(
+    static final Map<ResourceLocation, BlockPos> OFFSETS = ImmutableMap.of(
         STRUCTURE_LOCATION_IGLOO, BlockPos.ZERO, STRUCTURE_LOCATION_LADDER, new BlockPos(2, -3, 4), STRUCTURE_LOCATION_LABORATORY, new BlockPos(0, -3, -2)
     );
 
-    public static void addPieces(StructureManager structureManager, BlockPos blockPos, Rotation rotation, List<StructurePiece> list, Random random) {
+    public static void addPieces(StructureManager structureManager, BlockPos pos, Rotation rotation, StructurePieceAccessor pieces, Random random) {
         if (random.nextDouble() < 0.5) {
             int i = random.nextInt(8) + 4;
-            list.add(new IglooPieces.IglooPiece(structureManager, STRUCTURE_LOCATION_LABORATORY, blockPos, rotation, i * 3));
+            pieces.addPiece(new IglooPieces.IglooPiece(structureManager, STRUCTURE_LOCATION_LABORATORY, pos, rotation, i * 3));
 
             for (int j = 0; j < i - 1; j++) {
-                list.add(new IglooPieces.IglooPiece(structureManager, STRUCTURE_LOCATION_LADDER, blockPos, rotation, j * 3));
+                pieces.addPiece(new IglooPieces.IglooPiece(structureManager, STRUCTURE_LOCATION_LADDER, pos, rotation, j * 3));
             }
         }
 
-        list.add(new IglooPieces.IglooPiece(structureManager, STRUCTURE_LOCATION_IGLOO, blockPos, rotation, 0));
+        pieces.addPiece(new IglooPieces.IglooPiece(structureManager, STRUCTURE_LOCATION_IGLOO, pos, rotation, 0));
     }
 
     public static class IglooPiece extends TemplateStructurePiece {
-        private final ResourceLocation templateLocation;
-        private final Rotation rotation;
-
         public IglooPiece(StructureManager structureManager, ResourceLocation location, BlockPos pos, Rotation rotation, int down) {
-            super(StructurePieceType.IGLOO, 0);
-            this.templateLocation = location;
-            BlockPos blockPos = IglooPieces.OFFSETS.get(location);
-            this.templatePosition = pos.offset(blockPos.getX(), blockPos.getY() - down, blockPos.getZ());
-            this.rotation = rotation;
-            this.loadTemplate(structureManager);
+            super(
+                StructurePieceType.IGLOO,
+                0,
+                structureManager,
+                location,
+                location.toString(),
+                makeSettings(rotation, location),
+                makePosition(location, pos, down)
+            );
         }
 
-        public IglooPiece(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.IGLOO, compoundTag);
-            this.templateLocation = new ResourceLocation(compoundTag.getString("Template"));
-            this.rotation = Rotation.valueOf(compoundTag.getString("Rot"));
-            this.loadTemplate(structureManager);
+        public IglooPiece(ServerLevel level, CompoundTag tag) {
+            super(StructurePieceType.IGLOO, tag, level, resourceLocation -> makeSettings(Rotation.valueOf(tag.getString("Rot")), resourceLocation));
         }
 
-        private void loadTemplate(StructureManager structureManager) {
-            StructureTemplate structureTemplate = structureManager.getOrCreate(this.templateLocation);
-            StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings()
-                .setRotation(this.rotation)
+        private static StructurePlaceSettings makeSettings(Rotation rotation, ResourceLocation location) {
+            return new StructurePlaceSettings()
+                .setRotation(rotation)
                 .setMirror(Mirror.NONE)
-                .setRotationPivot(IglooPieces.PIVOTS.get(this.templateLocation))
+                .setRotationPivot(IglooPieces.PIVOTS.get(location))
                 .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
-            this.setup(structureTemplate, this.templatePosition, structurePlaceSettings);
+        }
+
+        private static BlockPos makePosition(ResourceLocation location, BlockPos pos, int down) {
+            return pos.offset(IglooPieces.OFFSETS.get(location)).below(down);
         }
 
         @Override
-        protected void addAdditionalSaveData(CompoundTag compoundTag) {
-            super.addAdditionalSaveData(compoundTag);
-            compoundTag.putString("Template", this.templateLocation.toString());
-            compoundTag.putString("Rot", this.rotation.name());
+        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
+            super.addAdditionalSaveData(level, tag);
+            tag.putString("Rot", this.placeSettings.getRotation().name());
         }
 
         @Override
@@ -108,19 +107,16 @@ public class IglooPieces {
             ChunkPos chunkPos,
             BlockPos pos
         ) {
-            StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings()
-                .setRotation(this.rotation)
-                .setMirror(Mirror.NONE)
-                .setRotationPivot(IglooPieces.PIVOTS.get(this.templateLocation))
-                .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
-            BlockPos blockPos = IglooPieces.OFFSETS.get(this.templateLocation);
+            ResourceLocation resourceLocation = new ResourceLocation(this.templateName);
+            StructurePlaceSettings structurePlaceSettings = makeSettings(this.placeSettings.getRotation(), resourceLocation);
+            BlockPos blockPos = IglooPieces.OFFSETS.get(resourceLocation);
             BlockPos blockPos2 = this.templatePosition
-                .offset(StructureTemplate.calculateRelativePosition(structurePlaceSettings, new BlockPos(3 - blockPos.getX(), 0, 0 - blockPos.getZ())));
+                .offset(StructureTemplate.calculateRelativePosition(structurePlaceSettings, new BlockPos(3 - blockPos.getX(), 0, -blockPos.getZ())));
             int i = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, blockPos2.getX(), blockPos2.getZ());
             BlockPos blockPos3 = this.templatePosition;
             this.templatePosition = this.templatePosition.offset(0, i - 90 - 1, 0);
             boolean bl = super.postProcess(level, structureManager, chunkGenerator, random, box, chunkPos, pos);
-            if (this.templateLocation.equals(IglooPieces.STRUCTURE_LOCATION_IGLOO)) {
+            if (resourceLocation.equals(IglooPieces.STRUCTURE_LOCATION_IGLOO)) {
                 BlockPos blockPos4 = this.templatePosition.offset(StructureTemplate.calculateRelativePosition(structurePlaceSettings, new BlockPos(3, 0, 5)));
                 BlockState blockState = level.getBlockState(blockPos4.below());
                 if (!blockState.isAir() && !blockState.is(Blocks.LADDER)) {

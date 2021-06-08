@@ -63,23 +63,20 @@ public class BlendMode {
     public boolean equals(Object other) {
         if (this == other) {
             return true;
-        } else if (!(other instanceof BlendMode)) {
+        } else if (!(other instanceof BlendMode blendMode)) {
+            return false;
+        } else if (this.blendFunc != blendMode.blendFunc) {
+            return false;
+        } else if (this.dstAlphaFactor != blendMode.dstAlphaFactor) {
+            return false;
+        } else if (this.dstColorFactor != blendMode.dstColorFactor) {
+            return false;
+        } else if (this.opaque != blendMode.opaque) {
+            return false;
+        } else if (this.separateBlend != blendMode.separateBlend) {
             return false;
         } else {
-            BlendMode blendMode = (BlendMode)other;
-            if (this.blendFunc != blendMode.blendFunc) {
-                return false;
-            } else if (this.dstAlphaFactor != blendMode.dstAlphaFactor) {
-                return false;
-            } else if (this.dstColorFactor != blendMode.dstColorFactor) {
-                return false;
-            } else if (this.opaque != blendMode.opaque) {
-                return false;
-            } else if (this.separateBlend != blendMode.separateBlend) {
-                return false;
-            } else {
-                return this.srcAlphaFactor != blendMode.srcAlphaFactor ? false : this.srcColorFactor == blendMode.srcColorFactor;
-            }
+            return this.srcAlphaFactor != blendMode.srcAlphaFactor ? false : this.srcColorFactor == blendMode.srcColorFactor;
         }
     }
 

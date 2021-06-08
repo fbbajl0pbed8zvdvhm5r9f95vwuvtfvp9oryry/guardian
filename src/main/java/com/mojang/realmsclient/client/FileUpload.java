@@ -34,6 +34,8 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class FileUpload {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int MAX_RETRIES = 5;
+    private static final String UPLOAD_PATH = "/upload";
     private final File file;
     private final long worldId;
     private final int slotId;
@@ -130,7 +132,7 @@ public class FileUpload {
     private void handleResponse(HttpResponse httpResponse, UploadResult.Builder builder) throws IOException {
         int i = httpResponse.getStatusLine().getStatusCode();
         if (i == 401) {
-            LOGGER.debug("Realms server returned 401: " + httpResponse.getFirstHeader("WWW-Authenticate"));
+            LOGGER.debug("Realms server returned 401: {}", httpResponse.getFirstHeader("WWW-Authenticate"));
         }
 
         builder.withStatusCode(i);

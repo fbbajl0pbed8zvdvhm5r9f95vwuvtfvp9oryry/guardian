@@ -3,6 +3,7 @@ package net.minecraft.world.level.block.entity;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
@@ -17,7 +18,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.LecternMenu;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.WrittenBookItem;
@@ -27,6 +27,10 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
 public class LecternBlockEntity extends BlockEntity implements Clearable, MenuProvider {
+    public static final int DATA_PAGE = 0;
+    public static final int NUM_DATA = 1;
+    public static final int SLOT_BOOK = 0;
+    public static final int NUM_SLOTS = 1;
     private final Container bookAccess = new Container() {
         /**
          * Returns the number of slots in the inventory.
@@ -153,12 +157,12 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
             return 1;
         }
     };
-    private ItemStack book = ItemStack.EMPTY;
-    private int page;
+    ItemStack book = ItemStack.EMPTY;
+    int page;
     private int pageCount;
 
-    public LecternBlockEntity() {
-        super(BlockEntityType.LECTERN);
+    public LecternBlockEntity(BlockPos blockPos, BlockState blockState) {
+        super(BlockEntityType.LECTERN, blockPos, blockState);
     }
 
     public ItemStack getBook() {
@@ -166,30 +170,27 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     }
 
     /**
-     * @return whether the ItemStack in this lectern is a book or written book
+     * True if the item in this lectern is a book or written book. False if it is another item (i.e. an empty stack)
      */
     public boolean hasBook() {
-        Item item = this.book.getItem();
-        return item == Items.WRITABLE_BOOK || item == Items.WRITTEN_BOOK;
+        return this.book.is(Items.WRITABLE_BOOK) || this.book.is(Items.WRITTEN_BOOK);
     }
 
     /**
-     * Sets the ItemStack in this lectern. Note that this does not update the block state, use {@link net.minecraft.world.level.block.LecternBlock#tryPlaceBook} for that.
+     * Sets the item stack in this lectern. Note that this does not update the block state use {@link LecternBlock#tryPlaceBook} for that.
      */
     public void setBook(ItemStack stack) {
         this.setBook(stack, null);
     }
 
-    private void onBookItemRemove() {
+    void onBookItemRemove() {
         this.page = 0;
         this.pageCount = 0;
         LecternBlock.resetBookState(this.getLevel(), this.getBlockPos(), this.getBlockState(), false);
     }
 
     /**
-     * Sets the ItemStack in this lectern. Note that this does not update the block state, use {@link net.minecraft.world.level.block.LecternBlock#tryPlaceBook} for that.
-     * 
-     * @param player the player used for resolving the components within the book
+     * Sets the item stack in this lectern. Note that this does not update the block state use {@link LecternBlock#tryPlaceBook} for that.
      */
     public void setBook(ItemStack stack, @Nullable Player player) {
         this.book = this.resolveBook(stack, player);
@@ -198,7 +199,7 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
         this.setChanged();
     }
 
-    private void setPage(int page) {
+    void setPage(int page) {
         int i = Mth.clamp(page, 0, this.pageCount - 1);
         if (i != this.page) {
             this.page = i;
@@ -217,10 +218,10 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     }
 
     /**
-     * Resolves the contents of the passed ItemStack, if it is a book
+     * Resolves the passed book, if it is a book and has not yet been resolved.
      */
     private ItemStack resolveBook(ItemStack stack, @Nullable Player player) {
-        if (this.level instanceof ServerLevel && stack.getItem() == Items.WRITTEN_BOOK) {
+        if (this.level instanceof ServerLevel && stack.is(Items.WRITTEN_BOOK)) {
             WrittenBookItem.resolveBookComponents(stack, this.createCommandSourceStack(player), player);
         }
 
@@ -228,7 +229,7 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     }
 
     /**
-     * Creates a CommandSourceStack for resolving the contents of a book. If the player is null, a CommandSourceStack with the generic name {@code "Lectern"} is used.
+     * Creates a CommandSource for resolving the contents of a book. If the player is null, a fake commandsource for this lectern is used.
      */
     private CommandSourceStack createCommandSourceStack(@Nullable Player player) {
         String string;
@@ -254,8 +255,8 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     }
 
     @Override
-    public void load(BlockState blockState, CompoundTag compoundTag) {
-        super.load(blockState, compoundTag);
+    public void load(CompoundTag compoundTag) {
+        super.load(compoundTag);
         if (compoundTag.contains("Book", 10)) {
             this.book = this.resolveBook(ItemStack.of(compoundTag.getCompound("Book")), null);
         } else {

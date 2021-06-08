@@ -170,7 +170,7 @@
         {pos: [5, 5, 6], state: "minecraft:air"},
         {pos: [1, 2, 5], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:blackstone", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:empty", pool: "minecraft:bastion/mobs/piglin_melee", target: "minecraft:melee_connector"}},
         {pos: [6, 2, 2], state: "minecraft:jigsaw{orientation:east_up}", nbt: {final_state: "minecraft:polished_blackstone_bricks", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:treasure", pool: "minecraft:empty", target: "minecraft:empty"}},
-        {pos: [4, 3, 6], state: "minecraft:chest{waterlogged:false,facing:north,type:single}", nbt: {LootTable: "minecraft:chests/bastion_treasure", LootTableSeed: 2420858874000487920L, id: "minecraft:chest"}}
+        {pos: [4, 3, 6], state: "minecraft:chest{waterlogged:false,facing:north,type:single}", nbt: {LootTable: "minecraft:chests/bastion_treasure", id: "minecraft:chest"}}
     ],
     entities: [],
     palette: [

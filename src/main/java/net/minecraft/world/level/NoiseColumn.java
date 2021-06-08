@@ -1,34 +1,21 @@
 package net.minecraft.world.level;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FluidState;
 
-public final class NoiseColumn implements BlockGetter {
+public final class NoiseColumn {
+    private final int minY;
     private final BlockState[] column;
 
-    public NoiseColumn(BlockState[] blockStates) {
-        this.column = blockStates;
+    public NoiseColumn(int minY, BlockState[] column) {
+        this.minY = minY;
+        this.column = column;
     }
 
-    @Nullable
-    @Override
-    public BlockEntity getBlockEntity(BlockPos pos) {
-        return null;
-    }
-
-    @Override
     public BlockState getBlockState(BlockPos pos) {
-        int i = pos.getY();
+        int i = pos.getY() - this.minY;
         return i >= 0 && i < this.column.length ? this.column[i] : Blocks.AIR.defaultBlockState();
-    }
-
-    @Override
-    public FluidState getFluidState(BlockPos pos) {
-        return this.getBlockState(pos).getFluidState();
     }
 }
 

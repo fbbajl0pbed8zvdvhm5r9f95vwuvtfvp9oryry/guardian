@@ -8,17 +8,19 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
 public class StaticTagHelper<T> {
+    private final ResourceKey<? extends Registry<T>> key;
+    private final String directory;
     private TagCollection<T> source = TagCollection.empty();
     private final List<StaticTagHelper.Wrapper<T>> wrappers = Lists.newArrayList();
-    private final Function<TagContainer, TagCollection<T>> collectionGetter;
 
-    public StaticTagHelper(Function<TagContainer, TagCollection<T>> function) {
-        this.collectionGetter = function;
+    public StaticTagHelper(ResourceKey<? extends Registry<T>> key, String directory) {
+        this.key = key;
+        this.directory = directory;
     }
 
     public Tag.Named<T> bind(String id) {
@@ -27,7 +29,6 @@ public class StaticTagHelper<T> {
         return wrapper;
     }
 
-    @Environment(EnvType.CLIENT)
     public void resetToEmpty() {
         this.source = TagCollection.empty();
         Tag<T> tag = SetTag.empty();
@@ -35,7 +36,7 @@ public class StaticTagHelper<T> {
     }
 
     public void reset(TagContainer supplier) {
-        TagCollection<T> tagCollection = this.collectionGetter.apply(supplier);
+        TagCollection<T> tagCollection = supplier.getOrEmpty(this.key);
         this.source = tagCollection;
         this.wrappers.forEach(wrapper -> wrapper.rebind(tagCollection::getTag));
     }
@@ -44,15 +45,23 @@ public class StaticTagHelper<T> {
         return this.source;
     }
 
-    public List<? extends Tag.Named<T>> getWrappers() {
-        return this.wrappers;
-    }
-
     public Set<ResourceLocation> getMissingTags(TagContainer supplier) {
-        TagCollection<T> tagCollection = this.collectionGetter.apply(supplier);
+        TagCollection<T> tagCollection = supplier.getOrEmpty(this.key);
         Set<ResourceLocation> set = this.wrappers.stream().map(StaticTagHelper.Wrapper::getName).collect(Collectors.toSet());
         ImmutableSet<ResourceLocation> immutableSet = ImmutableSet.copyOf(tagCollection.getAvailableTags());
         return Sets.difference(set, immutableSet);
+    }
+
+    public ResourceKey<? extends Registry<T>> getKey() {
+        return this.key;
+    }
+
+    public String getDirectory() {
+        return this.directory;
+    }
+
+    protected void addToCollection(TagContainer.Builder builder) {
+        builder.add(this.key, TagCollection.of(this.wrappers.stream().collect(Collectors.toMap(Tag.Named::getName, wrapper -> (Tag<T>)wrapper))));
     }
 
     static class Wrapper<T> implements Tag.Named<T> {
@@ -60,7 +69,7 @@ public class StaticTagHelper<T> {
         private Tag<T> tag;
         protected final ResourceLocation name;
 
-        private Wrapper(ResourceLocation name) {
+        Wrapper(ResourceLocation name) {
             this.name = name;
         }
 

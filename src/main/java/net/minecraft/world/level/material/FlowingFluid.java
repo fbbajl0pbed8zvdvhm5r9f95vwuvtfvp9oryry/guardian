@@ -32,6 +32,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public abstract class FlowingFluid extends Fluid {
     public static final BooleanProperty FALLING = BlockStateProperties.FALLING;
     public static final IntegerProperty LEVEL = BlockStateProperties.LEVEL_FLOWING;
+    private static final int CACHE_SIZE = 200;
     private static final ThreadLocal<Object2ByteLinkedOpenHashMap<Block.BlockStatePairKey>> OCCLUSION_CACHE = ThreadLocal.withInitial(() -> {
         Object2ByteLinkedOpenHashMap<Block.BlockStatePairKey> object2ByteLinkedOpenHashMap = new Object2ByteLinkedOpenHashMap<Block.BlockStatePairKey>(200) {
             @Override
@@ -400,10 +401,10 @@ public abstract class FlowingFluid extends Fluid {
         if (block instanceof LiquidBlockContainer) {
             return ((LiquidBlockContainer)block).canPlaceLiquid(level, pos, state, fluid);
         } else if (!(block instanceof DoorBlock)
-            && !block.is(BlockTags.SIGNS)
-            && block != Blocks.LADDER
-            && block != Blocks.SUGAR_CANE
-            && block != Blocks.BUBBLE_COLUMN) {
+            && !state.is(BlockTags.SIGNS)
+            && !state.is(Blocks.LADDER)
+            && !state.is(Blocks.SUGAR_CANE)
+            && !state.is(Blocks.BUBBLE_COLUMN)) {
             Material material = state.getMaterial();
             return material != Material.PORTAL
                     && material != Material.STRUCTURAL_AIR
@@ -474,6 +475,9 @@ public abstract class FlowingFluid extends Fluid {
     public float getOwnHeight(FluidState fluidState) {
         return fluidState.getAmount() / 9.0F;
     }
+
+    @Override
+    public abstract int getAmount(FluidState state);
 
     @Override
     public VoxelShape getShape(FluidState fluidState, BlockGetter blockGetter, BlockPos blockPos) {

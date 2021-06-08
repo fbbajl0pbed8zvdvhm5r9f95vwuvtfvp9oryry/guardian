@@ -41,6 +41,10 @@ public class LoggerChunkProgressListener implements ChunkProgressListener {
     }
 
     @Override
+    public void start() {
+    }
+
+    @Override
     public void stop() {
         LOGGER.info("Time elapsed: {} ms", Util.getMillis() - this.startTime);
         this.nextTickTime = Long.MAX_VALUE;

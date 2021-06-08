@@ -29,27 +29,40 @@ public class NarratorChatListener implements ChatListener {
     @Override
     public void handle(ChatType chatType, Component message, UUID sender) {
         NarratorStatus narratorStatus = getStatus();
-        if (narratorStatus != NarratorStatus.OFF && this.narrator.active()) {
-            if (narratorStatus == NarratorStatus.ALL
-                || narratorStatus == NarratorStatus.CHAT && chatType == ChatType.CHAT
-                || narratorStatus == NarratorStatus.SYSTEM && chatType == ChatType.SYSTEM) {
-                Component component;
-                if (message instanceof TranslatableComponent && "chat.type.text".equals(((TranslatableComponent)message).getKey())) {
-                    component = new TranslatableComponent("chat.type.text.narrate", ((TranslatableComponent)message).getArgs());
-                } else {
-                    component = message;
-                }
+        if (narratorStatus != NarratorStatus.OFF) {
+            if (!this.narrator.active()) {
+                this.logNarratedMessage(message.getString());
+            } else {
+                if (narratorStatus == NarratorStatus.ALL
+                    || narratorStatus == NarratorStatus.CHAT && chatType == ChatType.CHAT
+                    || narratorStatus == NarratorStatus.SYSTEM && chatType == ChatType.SYSTEM) {
+                    Component component;
+                    if (message instanceof TranslatableComponent && "chat.type.text".equals(((TranslatableComponent)message).getKey())) {
+                        component = new TranslatableComponent("chat.type.text.narrate", ((TranslatableComponent)message).getArgs());
+                    } else {
+                        component = message;
+                    }
 
-                this.doSay(chatType.shouldInterrupt(), component.getString());
+                    String string = component.getString();
+                    this.logNarratedMessage(string);
+                    this.narrator.say(string, chatType.shouldInterrupt());
+                }
             }
         }
     }
 
+    public void sayNow(Component component) {
+        this.sayNow(component.getString());
+    }
+
     public void sayNow(String msg) {
         NarratorStatus narratorStatus = getStatus();
-        if (this.narrator.active() && narratorStatus != NarratorStatus.OFF && narratorStatus != NarratorStatus.CHAT && !msg.isEmpty()) {
-            this.narrator.clear();
-            this.doSay(true, msg);
+        if (narratorStatus != NarratorStatus.OFF && narratorStatus != NarratorStatus.CHAT && !msg.isEmpty()) {
+            this.logNarratedMessage(msg);
+            if (this.narrator.active()) {
+                this.narrator.clear();
+                this.narrator.say(msg, true);
+            }
         }
     }
 
@@ -57,12 +70,10 @@ public class NarratorChatListener implements ChatListener {
         return Minecraft.getInstance().options.narratorStatus;
     }
 
-    private void doSay(boolean bl, String string) {
+    private void logNarratedMessage(String string) {
         if (SharedConstants.IS_RUNNING_IN_IDE) {
             LOGGER.debug("Narrating: {}", string.replaceAll("\n", "\\\\n"));
         }
-
-        this.narrator.say(string, bl);
     }
 
     public void updateNarratorStatus(NarratorStatus status) {

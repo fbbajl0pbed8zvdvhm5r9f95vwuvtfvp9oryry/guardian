@@ -55,7 +55,7 @@ public abstract class EffectRenderingInventoryScreen<T extends AbstractContainer
         int i = this.leftPos - 124;
         Collection<MobEffectInstance> collection = this.minecraft.player.getActiveEffects();
         if (!collection.isEmpty()) {
-            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             int j = 33;
             if (collection.size() > 5) {
                 j = 132 / (collection.size() - 1);
@@ -69,11 +69,11 @@ public abstract class EffectRenderingInventoryScreen<T extends AbstractContainer
     }
 
     private void renderBackgrounds(PoseStack poseStack, int renderX, int yOffset, Iterable<MobEffectInstance> effects) {
-        this.minecraft.getTextureManager().bind(INVENTORY_LOCATION);
+        RenderSystem.setShaderTexture(0, INVENTORY_LOCATION);
         int i = this.topPos;
 
         for (MobEffectInstance mobEffectInstance : effects) {
-            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             this.blit(poseStack, renderX, i, 0, 166, 140, 32);
             i += yOffset;
         }
@@ -86,7 +86,7 @@ public abstract class EffectRenderingInventoryScreen<T extends AbstractContainer
         for (MobEffectInstance mobEffectInstance : effects) {
             MobEffect mobEffect = mobEffectInstance.getEffect();
             TextureAtlasSprite textureAtlasSprite = mobEffectTextureManager.get(mobEffect);
-            this.minecraft.getTextureManager().bind(textureAtlasSprite.atlas().location());
+            RenderSystem.setShaderTexture(0, textureAtlasSprite.atlas().location());
             blit(poseStack, renderX + 6, i + 7, this.getBlitOffset(), 18, 18, textureAtlasSprite);
             i += yOffset;
         }
@@ -98,7 +98,7 @@ public abstract class EffectRenderingInventoryScreen<T extends AbstractContainer
         for (MobEffectInstance mobEffectInstance : effects) {
             String string = I18n.get(mobEffectInstance.getEffect().getDescriptionId());
             if (mobEffectInstance.getAmplifier() >= 1 && mobEffectInstance.getAmplifier() <= 9) {
-                string = string + ' ' + I18n.get("enchantment.level." + (mobEffectInstance.getAmplifier() + 1));
+                string = string + " " + I18n.get("enchantment.level." + (mobEffectInstance.getAmplifier() + 1));
             }
 
             this.font.drawShadow(poseStack, string, renderX + 10 + 18, i + 6, 16777215);

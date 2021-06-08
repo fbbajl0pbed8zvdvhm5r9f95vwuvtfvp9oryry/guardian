@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.Objects;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -19,7 +20,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -29,6 +33,15 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class EditBox extends AbstractWidget implements Widget, GuiEventListener {
+    public static final int BACKWARDS = -1;
+    public static final int FORWARDS = 1;
+    private static final int CURSOR_INSERT_WIDTH = 1;
+    private static final int CURSOR_INSERT_COLOR = -3092272;
+    private static final String CURSOR_APPEND_CHARACTER = "_";
+    public static final int DEFAULT_TEXT_COLOR = 14737632;
+    private static final int BORDER_COLOR_FOCUSED = -1;
+    private static final int BORDER_COLOR = -6250336;
+    private static final int BACKGROUND_COLOR = -16777216;
     private final Font font;
     /**
      * Has the current text being edited on the textbox.
@@ -57,7 +70,9 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
     private int highlightPos;
     private int textColor = 14737632;
     private int textColorUneditable = 7368816;
+    @Nullable
     private String suggestion;
+    @Nullable
     private Consumer<String> responder;
     /**
      * Called to check if the text is valid
@@ -65,20 +80,20 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
     private Predicate<String> filter = Objects::nonNull;
     private BiFunction<String, Integer, FormattedCharSequence> formatter = (string, integer) -> FormattedCharSequence.forward(string, Style.EMPTY);
 
-    public EditBox(Font font, int x, int y, int width, int height, Component message) {
-        this(font, x, y, width, height, null, message);
+    public EditBox(Font font, int i, int j, int k, int l, Component component) {
+        this(font, i, j, k, l, null, component);
     }
 
-    public EditBox(Font font, int x, int y, int width, int height, @Nullable EditBox editBox, Component message) {
-        super(x, y, width, height, message);
+    public EditBox(Font font, int i, int j, int k, int l, @Nullable EditBox editBox, Component component) {
+        super(i, j, k, l, component);
         this.font = font;
         if (editBox != null) {
             this.setValue(editBox.getValue());
         }
     }
 
-    public void setResponder(Consumer<String> responder) {
-        this.responder = responder;
+    public void setResponder(Consumer<String> rssponder) {
+        this.responder = rssponder;
     }
 
     public void setFormatter(BiFunction<String, Integer, FormattedCharSequence> textFormatter) {
@@ -126,8 +141,8 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
      * returns the text between the cursor and selectionEnd
      */
     public String getHighlighted() {
-        int i = this.cursorPos < this.highlightPos ? this.cursorPos : this.highlightPos;
-        int j = this.cursorPos < this.highlightPos ? this.highlightPos : this.cursorPos;
+        int i = Math.min(this.cursorPos, this.highlightPos);
+        int j = Math.max(this.cursorPos, this.highlightPos);
         return this.value.substring(i, j);
     }
 
@@ -139,8 +154,8 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
      * Adds the given text after the cursor, or replaces the currently selected text if there is a selection.
      */
     public void insertText(String textToWrite) {
-        int i = this.cursorPos < this.highlightPos ? this.cursorPos : this.highlightPos;
-        int j = this.cursorPos < this.highlightPos ? this.highlightPos : this.cursorPos;
+        int i = Math.min(this.cursorPos, this.highlightPos);
+        int j = Math.max(this.cursorPos, this.highlightPos);
         int k = this.maxLength - this.value.length() - (i - j);
         String string = SharedConstants.filterText(textToWrite);
         int l = string.length();
@@ -162,8 +177,6 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
         if (this.responder != null) {
             this.responder.accept(newText);
         }
-
-        this.nextNarration = Util.getMillis() + 500L;
     }
 
     private void deleteText(int i) {
@@ -259,12 +272,12 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
     /**
      * Moves the text cursor by a specified number of characters and clears the selection
      */
-    public void moveCursor(int delta) {
-        this.moveCursorTo(this.getCursorPos(delta));
+    public void moveCursor(int num) {
+        this.moveCursorTo(this.getCursorPos(num));
     }
 
-    private int getCursorPos(int delta) {
-        return Util.offsetByCodepoints(this.value, this.cursorPos, delta);
+    private int getCursorPos(int i) {
+        return Util.offsetByCodepoints(this.value, this.cursorPos, i);
     }
 
     /**
@@ -429,7 +442,7 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
      * Sets focus to this gui element
      */
     public void setFocus(boolean isFocused) {
-        super.setFocused(isFocused);
+        this.setFocused(isFocused);
     }
 
     @Override
@@ -517,16 +530,18 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
 
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
-        RenderSystem.color4f(0.0F, 0.0F, 255.0F, 255.0F);
+        RenderSystem.setShader(GameRenderer::getPositionShader);
+        RenderSystem.setShaderColor(0.0F, 0.0F, 1.0F, 1.0F);
         RenderSystem.disableTexture();
         RenderSystem.enableColorLogicOp();
         RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
+        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
         bufferBuilder.vertex(startX, endY, 0.0).endVertex();
         bufferBuilder.vertex(endX, endY, 0.0).endVertex();
         bufferBuilder.vertex(endX, startY, 0.0).endVertex();
         bufferBuilder.vertex(startX, startY, 0.0).endVertex();
         tesselator.end();
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.disableColorLogicOp();
         RenderSystem.enableTexture();
     }
@@ -668,8 +683,8 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
         this.visible = isVisible;
     }
 
-    public void setSuggestion(@Nullable String suggestion) {
-        this.suggestion = suggestion;
+    public void setSuggestion(@Nullable String string) {
+        this.suggestion = string;
     }
 
     public int getScreenX(int i) {
@@ -678,6 +693,11 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
 
     public void setX(int x) {
         this.x = x;
+    }
+
+    @Override
+    public void updateNarration(NarrationElementOutput narrationElementOutput) {
+        narrationElementOutput.add(NarratedElementType.TITLE, new TranslatableComponent("narration.edit_box", this.getValue()));
     }
 }
 

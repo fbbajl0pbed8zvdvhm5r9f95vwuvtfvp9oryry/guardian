@@ -1,8 +1,6 @@
 package net.minecraft.world.level.block;
 
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.DyeColor;
@@ -17,9 +15,9 @@ import net.minecraft.world.level.block.state.BlockState;
 public abstract class AbstractBannerBlock extends BaseEntityBlock {
     private final DyeColor color;
 
-    protected AbstractBannerBlock(DyeColor color, BlockBehaviour.Properties properties) {
+    protected AbstractBannerBlock(DyeColor dyeColor, BlockBehaviour.Properties properties) {
         super(properties);
-        this.color = color;
+        this.color = dyeColor;
     }
 
     /**
@@ -31,8 +29,8 @@ public abstract class AbstractBannerBlock extends BaseEntityBlock {
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockGetter blockGetter) {
-        return new BannerBlockEntity(this.color);
+    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
+        return new BannerBlockEntity(blockPos, blockState, this.color);
     }
 
     /**
@@ -48,11 +46,10 @@ public abstract class AbstractBannerBlock extends BaseEntityBlock {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
-        return blockEntity instanceof BannerBlockEntity ? ((BannerBlockEntity)blockEntity).getItem(state) : super.getCloneItemStack(level, pos, state);
+        return blockEntity instanceof BannerBlockEntity ? ((BannerBlockEntity)blockEntity).getItem() : super.getCloneItemStack(level, pos, state);
     }
 
     public DyeColor getColor() {

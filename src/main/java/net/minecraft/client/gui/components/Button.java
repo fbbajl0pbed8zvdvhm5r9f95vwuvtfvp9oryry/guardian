@@ -1,22 +1,25 @@
 package net.minecraft.client.gui.components;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
 public class Button extends AbstractButton {
-    public static final Button.OnTooltip NO_TOOLTIP = (button, poseStack, mouseX, mouseY) -> {};
+    public static final Button.OnTooltip NO_TOOLTIP = (button, poseStack, i, j) -> {};
     protected final Button.OnPress onPress;
     protected final Button.OnTooltip onTooltip;
 
-    public Button(int x, int y, int width, int height, Component message, Button.OnPress onPress) {
-        this(x, y, width, height, message, onPress, NO_TOOLTIP);
+    public Button(int i, int j, int k, int l, Component component, Button.OnPress onPress) {
+        this(i, j, k, l, component, onPress, NO_TOOLTIP);
     }
 
-    public Button(int x, int y, int width, int height, Component message, Button.OnPress onPress, Button.OnTooltip onTooltip) {
-        super(x, y, width, height, message);
+    public Button(int i, int j, int k, int l, Component component, Button.OnPress onPress, Button.OnTooltip onTooltip) {
+        super(i, j, k, l, component);
         this.onPress = onPress;
         this.onTooltip = onTooltip;
     }
@@ -39,6 +42,12 @@ public class Button extends AbstractButton {
         this.onTooltip.onTooltip(this, matrixStack, mouseX, mouseY);
     }
 
+    @Override
+    public void updateNarration(NarrationElementOutput narrationElementOutput) {
+        this.defaultButtonNarrationText(narrationElementOutput);
+        this.onTooltip.narrateTooltip(component -> narrationElementOutput.add(NarratedElementType.HINT, component));
+    }
+
     @Environment(EnvType.CLIENT)
     public interface OnPress {
         void onPress(Button button);
@@ -46,7 +55,10 @@ public class Button extends AbstractButton {
 
     @Environment(EnvType.CLIENT)
     public interface OnTooltip {
-        void onTooltip(Button button, PoseStack poseStack, int mouseX, int mouseY);
+        void onTooltip(Button button, PoseStack poseStack, int i, int j);
+
+        default void narrateTooltip(Consumer<Component> consumer) {
+        }
     }
 }
 

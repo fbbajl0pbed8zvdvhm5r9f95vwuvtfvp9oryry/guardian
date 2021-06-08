@@ -66,8 +66,8 @@ public class Enchantments {
         "vanishing_curse", new VanishingCurseEnchantment(Enchantment.Rarity.VERY_RARE, EquipmentSlot.values())
     );
 
-    private static Enchantment register(String identifier, Enchantment enchantment) {
-        return Registry.register(Registry.ENCHANTMENT, identifier, enchantment);
+    private static Enchantment register(String key, Enchantment enchantment) {
+        return Registry.register(Registry.ENCHANTMENT, key, enchantment);
     }
 }
 

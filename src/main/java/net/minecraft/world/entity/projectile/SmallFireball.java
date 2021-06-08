@@ -18,12 +18,12 @@ public class SmallFireball extends Fireball {
         super(entityType, level);
     }
 
-    public SmallFireball(Level level, LivingEntity shooter, double offsetX, double offsetY, double offsetZ) {
-        super(EntityType.SMALL_FIREBALL, shooter, offsetX, offsetY, offsetZ, level);
+    public SmallFireball(Level level, LivingEntity livingEntity, double d, double e, double f) {
+        super(EntityType.SMALL_FIREBALL, livingEntity, d, e, f, level);
     }
 
-    public SmallFireball(Level level, double x, double y, double z, double offsetX, double offsetY, double offsetZ) {
-        super(EntityType.SMALL_FIREBALL, x, y, z, offsetX, offsetY, offsetZ, level);
+    public SmallFireball(Level level, double d, double e, double f, double g, double h, double i) {
+        super(EntityType.SMALL_FIREBALL, d, e, f, g, h, i, level);
     }
 
     /**
@@ -49,12 +49,11 @@ public class SmallFireball extends Fireball {
     }
 
     @Override
-    protected void onHitBlock(BlockHitResult result) {
-        super.onHitBlock(result);
+    protected void onHitBlock(BlockHitResult blockHitResult) {
+        super.onHitBlock(blockHitResult);
         if (!this.level.isClientSide) {
             Entity entity = this.getOwner();
-            if (entity == null || !(entity instanceof Mob) || this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
-                BlockHitResult blockHitResult = result;
+            if (!(entity instanceof Mob) || this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
                 BlockPos blockPos = blockHitResult.getBlockPos().relative(blockHitResult.getDirection());
                 if (this.level.isEmptyBlock(blockPos)) {
                     this.level.setBlockAndUpdate(blockPos, BaseFireBlock.getState(this.level, blockPos));
@@ -70,7 +69,7 @@ public class SmallFireball extends Fireball {
     protected void onHit(HitResult result) {
         super.onHit(result);
         if (!this.level.isClientSide) {
-            this.remove();
+            this.discard();
         }
     }
 

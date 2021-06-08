@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 public class EntityAnchorArgument implements ArgumentType<EntityAnchorArgument.Anchor> {
     private static final Collection<String> EXAMPLES = Arrays.asList("eyes", "feet");
     private static final DynamicCommandExceptionType ERROR_INVALID = new DynamicCommandExceptionType(
-        anchor -> new TranslatableComponent("argument.anchor.invalid", anchor)
+        object -> new TranslatableComponent("argument.anchor.invalid", object)
     );
 
     public static EntityAnchorArgument.Anchor getAnchor(CommandContext<CommandSourceStack> context, String name) {
@@ -48,8 +48,8 @@ public class EntityAnchorArgument implements ArgumentType<EntityAnchorArgument.A
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(EntityAnchorArgument.Anchor.BY_NAME.keySet(), builder);
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
+        return SharedSuggestionProvider.suggest(EntityAnchorArgument.Anchor.BY_NAME.keySet(), suggestionsBuilder);
     }
 
     @Override
@@ -58,20 +58,20 @@ public class EntityAnchorArgument implements ArgumentType<EntityAnchorArgument.A
     }
 
     public enum Anchor {
-        FEET("feet", (pos, entity) -> pos),
-        EYES("eyes", (pos, entity) -> new Vec3(pos.x, pos.y + entity.getEyeHeight(), pos.z));
+        FEET("feet", (vec3, entity) -> vec3),
+        EYES("eyes", (vec3, entity) -> new Vec3(vec3.x, vec3.y + entity.getEyeHeight(), vec3.z));
 
-        private static final Map<String, EntityAnchorArgument.Anchor> BY_NAME = Util.make(Maps.newHashMap(), map -> {
+        static final Map<String, EntityAnchorArgument.Anchor> BY_NAME = Util.make(Maps.newHashMap(), hashMap -> {
             for (EntityAnchorArgument.Anchor anchor : values()) {
-                map.put(anchor.name, anchor);
+                hashMap.put(anchor.name, anchor);
             }
         });
         private final String name;
         private final BiFunction<Vec3, Entity, Vec3> transform;
 
-        Anchor(String name, BiFunction<Vec3, Entity, Vec3> transform) {
-            this.name = name;
-            this.transform = transform;
+        Anchor(String string, BiFunction<Vec3, Entity, Vec3> biFunction) {
+            this.name = string;
+            this.transform = biFunction;
         }
 
         @Nullable

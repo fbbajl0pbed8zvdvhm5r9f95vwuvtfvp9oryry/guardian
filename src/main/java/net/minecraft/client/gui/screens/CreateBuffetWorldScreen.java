@@ -8,12 +8,10 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.WritableRegistry;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -27,9 +25,9 @@ public class CreateBuffetWorldScreen extends Screen {
     private static final Component BIOME_SELECT_INFO = new TranslatableComponent("createWorld.customize.buffet.biome");
     private final Screen parent;
     private final Consumer<Biome> applySettings;
-    private final WritableRegistry<Biome> biomes;
+    final Registry<Biome> biomes;
     private CreateBuffetWorldScreen.BiomeList list;
-    private Biome biome;
+    Biome biome;
     private Button doneButton;
 
     public CreateBuffetWorldScreen(Screen screen, RegistryAccess registryAccess, Consumer<Biome> consumer, Biome biome) {
@@ -49,16 +47,18 @@ public class CreateBuffetWorldScreen extends Screen {
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.list = new CreateBuffetWorldScreen.BiomeList();
-        this.children.add(this.list);
-        this.doneButton = this.addButton(new Button(this.width / 2 - 155, this.height - 28, 150, 20, CommonComponents.GUI_DONE, button -> {
+        this.addWidget(this.list);
+        this.doneButton = this.addRenderableWidget(new Button(this.width / 2 - 155, this.height - 28, 150, 20, CommonComponents.GUI_DONE, button -> {
             this.applySettings.accept(this.biome);
             this.minecraft.setScreen(this.parent);
         }));
-        this.addButton(new Button(this.width / 2 + 5, this.height - 28, 150, 20, CommonComponents.GUI_CANCEL, button -> this.minecraft.setScreen(this.parent)));
+        this.addRenderableWidget(
+            new Button(this.width / 2 + 5, this.height - 28, 150, 20, CommonComponents.GUI_CANCEL, button -> this.minecraft.setScreen(this.parent))
+        );
         this.list.setSelected(this.list.children().stream().filter(entry -> Objects.equals(entry.biome, this.biome)).findFirst().orElse(null));
     }
 
-    private void updateButtonValidity() {
+    void updateButtonValidity() {
         this.doneButton.active = this.list.getSelected() != null;
     }
 
@@ -73,7 +73,7 @@ public class CreateBuffetWorldScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     class BiomeList extends ObjectSelectionList<CreateBuffetWorldScreen.BiomeList.Entry> {
-        private BiomeList() {
+        BiomeList() {
             super(
                 CreateBuffetWorldScreen.this.minecraft,
                 CreateBuffetWorldScreen.this.width,
@@ -98,8 +98,6 @@ public class CreateBuffetWorldScreen extends Screen {
             super.setSelected(entry);
             if (entry != null) {
                 CreateBuffetWorldScreen.this.biome = entry.biome;
-                NarratorChatListener.INSTANCE
-                    .sayNow(new TranslatableComponent("narrator.select", CreateBuffetWorldScreen.this.biomes.getKey(entry.biome)).getString());
             }
 
             CreateBuffetWorldScreen.this.updateButtonValidity();
@@ -107,7 +105,7 @@ public class CreateBuffetWorldScreen extends Screen {
 
         @Environment(EnvType.CLIENT)
         class Entry extends ObjectSelectionList.Entry<CreateBuffetWorldScreen.BiomeList.Entry> {
-            private final Biome biome;
+            final Biome biome;
             private final Component name;
 
             public Entry(Biome biome) {
@@ -119,6 +117,11 @@ public class CreateBuffetWorldScreen extends Screen {
                 } else {
                     this.name = new TextComponent(resourceLocation.toString());
                 }
+            }
+
+            @Override
+            public Component getNarration() {
+                return new TranslatableComponent("narrator.select", this.name);
             }
 
             @Override

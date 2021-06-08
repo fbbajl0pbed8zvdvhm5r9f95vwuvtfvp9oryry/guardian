@@ -13,7 +13,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.TickableWidget;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
@@ -22,7 +21,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public class RealmsWorldSlotButton extends Button implements TickableWidget {
+public class RealmsWorldSlotButton extends Button {
     public static final ResourceLocation SLOT_FRAME_LOCATION = new ResourceLocation("realms", "textures/gui/realms/slot_frame.png");
     public static final ResourceLocation EMPTY_SLOT_LOCATION = new ResourceLocation("realms", "textures/gui/realms/empty_frame.png");
     public static final ResourceLocation DEFAULT_WORLD_SLOT_1 = new ResourceLocation("minecraft", "textures/gui/title/background/panorama_0.png");
@@ -50,7 +49,6 @@ public class RealmsWorldSlotButton extends Button implements TickableWidget {
         return this.state;
     }
 
-    @Override
     public void tick() {
         this.animTick++;
         RealmsServer realmsServer = this.serverDataProvider.get();
@@ -178,33 +176,33 @@ public class RealmsWorldSlotButton extends Button implements TickableWidget {
         if (bl3) {
             RealmsTextureManager.bindWorldTemplate(String.valueOf(n), string2);
         } else if (bl2) {
-            textureManager.bind(EMPTY_SLOT_LOCATION);
+            RenderSystem.setShaderTexture(0, EMPTY_SLOT_LOCATION);
         } else if (string2 != null && n != -1L) {
             RealmsTextureManager.bindWorldTemplate(String.valueOf(n), string2);
         } else if (m == 1) {
-            textureManager.bind(DEFAULT_WORLD_SLOT_1);
+            RenderSystem.setShaderTexture(0, DEFAULT_WORLD_SLOT_1);
         } else if (m == 2) {
-            textureManager.bind(DEFAULT_WORLD_SLOT_2);
+            RenderSystem.setShaderTexture(0, DEFAULT_WORLD_SLOT_2);
         } else if (m == 3) {
-            textureManager.bind(DEFAULT_WORLD_SLOT_3);
+            RenderSystem.setShaderTexture(0, DEFAULT_WORLD_SLOT_3);
         }
 
         if (bl) {
             float f = 0.85F + 0.15F * Mth.cos(this.animTick * 0.2F);
-            RenderSystem.color4f(f, f, f, 1.0F);
+            RenderSystem.setShaderColor(f, f, f, 1.0F);
         } else {
-            RenderSystem.color4f(0.56F, 0.56F, 0.56F, 1.0F);
+            RenderSystem.setShaderColor(0.56F, 0.56F, 0.56F, 1.0F);
         }
 
         blit(poseStack, i + 3, j + 3, 0.0F, 0.0F, 74, 74, 74, 74);
-        textureManager.bind(SLOT_FRAME_LOCATION);
+        RenderSystem.setShaderTexture(0, SLOT_FRAME_LOCATION);
         boolean bl5 = bl4 && action != RealmsWorldSlotButton.Action.NOTHING;
         if (bl5) {
-            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         } else if (bl) {
-            RenderSystem.color4f(0.8F, 0.8F, 0.8F, 1.0F);
+            RenderSystem.setShaderColor(0.8F, 0.8F, 0.8F, 1.0F);
         } else {
-            RenderSystem.color4f(0.56F, 0.56F, 0.56F, 1.0F);
+            RenderSystem.setShaderColor(0.56F, 0.56F, 0.56F, 1.0F);
         }
 
         blit(poseStack, i, j, 0.0F, 0.0F, 80, 80, 80, 80);
@@ -220,15 +218,15 @@ public class RealmsWorldSlotButton extends Button implements TickableWidget {
 
     @Environment(EnvType.CLIENT)
     public static class State {
-        private final boolean isCurrentlyActiveSlot;
-        private final String slotName;
-        private final long imageId;
-        private final String image;
+        final boolean isCurrentlyActiveSlot;
+        final String slotName;
+        final long imageId;
+        final String image;
         public final boolean empty;
         public final boolean minigame;
         public final RealmsWorldSlotButton.Action action;
         @Nullable
-        private final Component actionPrompt;
+        final Component actionPrompt;
 
         State(
             boolean bl,

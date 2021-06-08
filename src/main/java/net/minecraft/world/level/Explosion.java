@@ -12,8 +12,6 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -34,6 +32,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -43,6 +42,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class Explosion {
     private static final ExplosionDamageCalculator EXPLOSION_DAMAGE_CALCULATOR = new ExplosionDamageCalculator();
+    private static final int MAX_DROPS_PER_COMBINED_STACK = 16;
     private final boolean fire;
     private final Explosion.BlockInteraction blockInteraction;
     private final Random random = new Random();
@@ -58,12 +58,14 @@ public class Explosion {
     private final List<BlockPos> toBlow = Lists.newArrayList();
     private final Map<Player, Vec3> hitPlayers = Maps.newHashMap();
 
-    @Environment(EnvType.CLIENT)
+    public Explosion(Level level, @Nullable Entity source, double toBlowX, double toBlowY, double toBlowZ, float radius) {
+        this(level, source, toBlowX, toBlowY, toBlowZ, radius, false, Explosion.BlockInteraction.DESTROY);
+    }
+
     public Explosion(Level level, @Nullable Entity source, double toBlowX, double toBlowY, double toBlowZ, float radius, List<BlockPos> positions) {
         this(level, source, toBlowX, toBlowY, toBlowZ, radius, false, Explosion.BlockInteraction.DESTROY, positions);
     }
 
-    @Environment(EnvType.CLIENT)
     public Explosion(
         Level level,
         @Nullable Entity source,
@@ -79,7 +81,6 @@ public class Explosion {
         this.toBlow.addAll(positions);
     }
 
-    @Environment(EnvType.CLIENT)
     public Explosion(
         Level level,
         @Nullable Entity source,
@@ -159,6 +160,7 @@ public class Explosion {
      * Does the first part of the explosion (destroy blocks)
      */
     public void explode() {
+        this.level.gameEvent(this.source, GameEvent.EXPLODE, new BlockPos(this.x, this.y, this.z));
         Set<BlockPos> set = Sets.newHashSet();
         int i = 16;
 
@@ -183,6 +185,10 @@ public class Explosion {
                             BlockPos blockPos = new BlockPos(m, n, o);
                             BlockState blockState = this.level.getBlockState(blockPos);
                             FluidState fluidState = this.level.getFluidState(blockPos);
+                            if (!this.level.isInWorldBounds(blockPos)) {
+                                break;
+                            }
+
                             Optional<Float> optional = this.damageCalculator.getBlockExplosionResistance(this, this.level, blockPos, blockState, fluidState);
                             if (optional.isPresent()) {
                                 h -= (optional.get() + 0.3F) * 0.3F;
@@ -216,12 +222,12 @@ public class Explosion {
         for (int x = 0; x < list.size(); x++) {
             Entity entity = list.get(x);
             if (!entity.ignoreExplosion()) {
-                double y = Mth.sqrt(entity.distanceToSqr(vec3)) / q;
+                double y = Math.sqrt(entity.distanceToSqr(vec3)) / q;
                 if (y <= 1.0) {
                     double z = entity.getX() - this.x;
                     double ab = (entity instanceof PrimedTnt ? entity.getY() : entity.getEyeY()) - this.y;
                     double bb = entity.getZ() - this.z;
-                    double cb = Mth.sqrt(z * z + ab * ab + bb * bb);
+                    double cb = Math.sqrt(z * z + ab * ab + bb * bb);
                     if (cb != 0.0) {
                         z /= cb;
                         ab /= cb;
@@ -235,11 +241,8 @@ public class Explosion {
                         }
 
                         entity.setDeltaMovement(entity.getDeltaMovement().add(z * fb, ab * fb, bb * fb));
-                        if (entity instanceof Player) {
-                            Player player = (Player)entity;
-                            if (!player.isSpectator() && (!player.isCreative() || !player.abilities.flying)) {
-                                this.hitPlayers.put(player, new Vec3(z * eb, ab * eb, bb * eb));
-                            }
+                        if (entity instanceof Player player && !player.isSpectator() && (!player.isCreative() || !player.getAbilities().flying)) {
+                            this.hitPlayers.put(player, new Vec3(z * eb, ab * eb, bb * eb));
                         }
                     }
                 }
@@ -285,7 +288,7 @@ public class Explosion {
                     BlockPos blockPos2 = blockPos.immutable();
                     this.level.getProfiler().push("explosion_blocks");
                     if (block.dropFromExplosion(this) && this.level instanceof ServerLevel) {
-                        BlockEntity blockEntity = block.isEntityBlock() ? this.level.getBlockEntity(blockPos) : null;
+                        BlockEntity blockEntity = blockState.hasBlockEntity() ? this.level.getBlockEntity(blockPos) : null;
                         LootContext.Builder builder = new LootContext.Builder((ServerLevel)this.level)
                             .withRandom(this.level.random)
                             .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(blockPos))

@@ -19,8 +19,6 @@ import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
@@ -54,7 +52,7 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
 
             try {
                 Recipe<?> recipe = fromJson(resourceLocation, GsonHelper.convertToJsonObject(entry.getValue(), "top element"));
-                map.computeIfAbsent(recipe.getType(), type -> ImmutableMap.builder()).put(resourceLocation, recipe);
+                map.computeIfAbsent(recipe.getType(), recipeType -> ImmutableMap.builder()).put(resourceLocation, recipe);
             } catch (JsonParseException | IllegalArgumentException runtimeException) {
                 LOGGER.error("Parsing error loading recipe {}", resourceLocation, runtimeException);
             }
@@ -62,6 +60,10 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
 
         this.recipes = map.entrySet().stream().collect(ImmutableMap.toImmutableMap(Entry::getKey, entryx -> ((Builder)entryx.getValue()).build()));
         LOGGER.info("Loaded {} recipes", map.size());
+    }
+
+    public boolean hadErrorsLoading() {
+        return this.hasErrors;
     }
 
     public <C extends Container, T extends Recipe<C>> Optional<T> getRecipeFor(RecipeType<T> recipeType, C inventory, Level level) {
@@ -77,7 +79,7 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
             .values()
             .stream()
             .flatMap(recipe -> Util.toStream(recipeType.tryMatch((Recipe<C>)recipe, level, inventory)))
-            .sorted(Comparator.comparing(recipeToSort -> recipeToSort.getResultItem().getDescriptionId()))
+            .sorted(Comparator.comparing(recipe -> recipe.getResultItem().getDescriptionId()))
             .collect(Collectors.toList());
     }
 
@@ -101,15 +103,15 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
     }
 
     public Optional<? extends Recipe<?>> byKey(ResourceLocation recipeId) {
-        return this.recipes.values().stream().map(recipe -> recipe.get(recipeId)).filter(Objects::nonNull).findFirst();
+        return this.recipes.values().stream().map(map -> map.get(recipeId)).filter(Objects::nonNull).findFirst();
     }
 
     public Collection<Recipe<?>> getRecipes() {
-        return this.recipes.values().stream().flatMap(recipe -> recipe.values().stream()).collect(Collectors.toSet());
+        return this.recipes.values().stream().flatMap(map -> map.values().stream()).collect(Collectors.toSet());
     }
 
     public Stream<ResourceLocation> getRecipeIds() {
-        return this.recipes.values().stream().flatMap(recipe -> recipe.keySet().stream());
+        return this.recipes.values().stream().flatMap(map -> map.keySet().stream());
     }
 
     /**
@@ -123,7 +125,6 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
             .fromJson(recipeId, json);
     }
 
-    @Environment(EnvType.CLIENT)
     public void replaceRecipes(Iterable<Recipe<?>> recipes) {
         this.hasErrors = false;
         Map<RecipeType<?>, Map<ResourceLocation, Recipe<?>>> map = Maps.newHashMap();

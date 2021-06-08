@@ -2,8 +2,6 @@ package net.minecraft.world.item;
 
 import java.util.List;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
@@ -19,8 +17,11 @@ import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
 
 public class PotionItem extends Item {
+    private static final int DRINK_DURATION = 32;
+
     public PotionItem(Item.Properties properties) {
         super(properties);
     }
@@ -52,21 +53,22 @@ public class PotionItem extends Item {
 
         if (player != null) {
             player.awardStat(Stats.ITEM_USED.get(this));
-            if (!player.abilities.instabuild) {
+            if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
             }
         }
 
-        if (player == null || !player.abilities.instabuild) {
+        if (player == null || !player.getAbilities().instabuild) {
             if (stack.isEmpty()) {
                 return new ItemStack(Items.GLASS_BOTTLE);
             }
 
             if (player != null) {
-                player.inventory.add(new ItemStack(Items.GLASS_BOTTLE));
+                player.getInventory().add(new ItemStack(Items.GLASS_BOTTLE));
             }
         }
 
+        level.gameEvent(entityLiving, GameEvent.DRINKING_FINISH, entityLiving.eyeBlockPosition());
         return stack;
     }
 
@@ -91,7 +93,7 @@ public class PotionItem extends Item {
      */
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        return ItemUtils.useDrink(level, player, hand);
+        return ItemUtils.startUsingInstantly(level, player, hand);
     }
 
     /**
@@ -105,7 +107,6 @@ public class PotionItem extends Item {
     /**
      * allows items to add custom lines of information to the mouseover description
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         PotionUtils.addPotionTooltip(stack, tooltip, 1.0F);

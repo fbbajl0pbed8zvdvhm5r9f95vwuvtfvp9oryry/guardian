@@ -13,6 +13,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 public class HoneyBottleItem extends Item {
+    private static final int DRINK_DURATION = 40;
+
     public HoneyBottleItem(Item.Properties properties) {
         super(properties);
     }
@@ -23,8 +25,7 @@ public class HoneyBottleItem extends Item {
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entityLiving) {
         super.finishUsingItem(stack, level, entityLiving);
-        if (entityLiving instanceof ServerPlayer) {
-            ServerPlayer serverPlayer = (ServerPlayer)entityLiving;
+        if (entityLiving instanceof ServerPlayer serverPlayer) {
             CriteriaTriggers.CONSUME_ITEM.trigger(serverPlayer, stack);
             serverPlayer.awardStat(Stats.ITEM_USED.get(this));
         }
@@ -37,10 +38,10 @@ public class HoneyBottleItem extends Item {
             return new ItemStack(Items.GLASS_BOTTLE);
         }
 
-        if (entityLiving instanceof Player && !((Player)entityLiving).abilities.instabuild) {
+        if (entityLiving instanceof Player && !((Player)entityLiving).getAbilities().instabuild) {
             ItemStack itemStack = new ItemStack(Items.GLASS_BOTTLE);
             Player player = (Player)entityLiving;
-            if (!player.inventory.add(itemStack)) {
+            if (!player.getInventory().add(itemStack)) {
                 player.drop(itemStack, false);
             }
         }
@@ -79,7 +80,7 @@ public class HoneyBottleItem extends Item {
      */
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        return ItemUtils.useDrink(level, player, hand);
+        return ItemUtils.startUsingInstantly(level, player, hand);
     }
 }
 

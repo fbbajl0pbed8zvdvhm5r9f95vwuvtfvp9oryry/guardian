@@ -34,44 +34,36 @@ public class DismountHelper {
         };
     }
 
-    public static boolean isBlockFloorValid(double distance) {
-        return !Double.isInfinite(distance) && distance < 1.0;
+    public static boolean isBlockFloorValid(double d) {
+        return !Double.isInfinite(d) && d < 1.0;
     }
 
-    public static boolean canDismountTo(CollisionGetter level, LivingEntity passenger, AABB boundingBox) {
-        return level.getBlockCollisions(passenger, boundingBox).allMatch(VoxelShape::isEmpty);
+    public static boolean canDismountTo(CollisionGetter collisionGetter, LivingEntity livingEntity, AABB aABB) {
+        return collisionGetter.getBlockCollisions(livingEntity, aABB).allMatch(VoxelShape::isEmpty);
     }
 
-    @Nullable
-    public static Vec3 findDismountLocation(CollisionGetter level, double x, double y, double z, LivingEntity passenger, Pose pos) {
-        if (isBlockFloorValid(y)) {
-            Vec3 vec3 = new Vec3(x, y, z);
-            if (canDismountTo(level, passenger, passenger.getLocalBoundsForPose(pos).move(vec3))) {
-                return vec3;
-            }
-        }
-
-        return null;
+    public static boolean canDismountTo(CollisionGetter collisionGetter, Vec3 vec3, LivingEntity livingEntity, Pose pose) {
+        return canDismountTo(collisionGetter, livingEntity, livingEntity.getLocalBoundsForPose(pose).move(vec3));
     }
 
-    public static VoxelShape nonClimbableShape(BlockGetter level, BlockPos pos) {
-        BlockState blockState = level.getBlockState(pos);
+    public static VoxelShape nonClimbableShape(BlockGetter blockGetter, BlockPos blockPos) {
+        BlockState blockState = blockGetter.getBlockState(blockPos);
         return !blockState.is(BlockTags.CLIMBABLE) && (!(blockState.getBlock() instanceof TrapDoorBlock) || !blockState.getValue(TrapDoorBlock.OPEN))
-            ? blockState.getCollisionShape(level, pos)
+            ? blockState.getCollisionShape(blockGetter, blockPos)
             : Shapes.empty();
     }
 
-    public static double findCeilingFrom(BlockPos pos, int ceiling, Function<BlockPos, VoxelShape> shapeForPos) {
-        BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
-        int i = 0;
+    public static double findCeilingFrom(BlockPos blockPos, int i, Function<BlockPos, VoxelShape> function) {
+        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+        int j = 0;
 
-        while (i < ceiling) {
-            VoxelShape voxelShape = shapeForPos.apply(mutableBlockPos);
+        while (j < i) {
+            VoxelShape voxelShape = function.apply(mutableBlockPos);
             if (!voxelShape.isEmpty()) {
-                return pos.getY() + i + voxelShape.min(Direction.Axis.Y);
+                return blockPos.getY() + j + voxelShape.min(Direction.Axis.Y);
             }
 
-            i++;
+            j++;
             mutableBlockPos.move(Direction.UP);
         }
 
@@ -79,22 +71,22 @@ public class DismountHelper {
     }
 
     @Nullable
-    public static Vec3 findSafeDismountLocation(EntityType<?> entityType, CollisionGetter level, BlockPos pos, boolean onlySafePositions) {
-        if (onlySafePositions && entityType.isBlockDangerous(level.getBlockState(pos))) {
+    public static Vec3 findSafeDismountLocation(EntityType<?> entityType, CollisionGetter collisionGetter, BlockPos blockPos, boolean bl) {
+        if (bl && entityType.isBlockDangerous(collisionGetter.getBlockState(blockPos))) {
             return null;
         }
 
-        double d = level.getBlockFloorHeight(nonClimbableShape(level, pos), () -> nonClimbableShape(level, pos.below()));
+        double d = collisionGetter.getBlockFloorHeight(nonClimbableShape(collisionGetter, blockPos), () -> nonClimbableShape(collisionGetter, blockPos.below()));
         if (!isBlockFloorValid(d)) {
             return null;
         }
 
-        if (onlySafePositions && d <= 0.0 && entityType.isBlockDangerous(level.getBlockState(pos.below()))) {
+        if (bl && d <= 0.0 && entityType.isBlockDangerous(collisionGetter.getBlockState(blockPos.below()))) {
             return null;
         }
 
-        Vec3 vec3 = Vec3.upFromBottomCenterOf(pos, d);
-        return level.getBlockCollisions(null, entityType.getDimensions().makeBoundingBox(vec3)).allMatch(VoxelShape::isEmpty) ? vec3 : null;
+        Vec3 vec3 = Vec3.upFromBottomCenterOf(blockPos, d);
+        return collisionGetter.getBlockCollisions(null, entityType.getDimensions().makeBoundingBox(vec3)).allMatch(VoxelShape::isEmpty) ? vec3 : null;
     }
 }
 

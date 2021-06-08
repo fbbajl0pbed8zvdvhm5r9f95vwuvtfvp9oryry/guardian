@@ -3,8 +3,6 @@ package net.minecraft.world.item.crafting;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -16,15 +14,15 @@ import net.minecraft.world.level.Level;
 
 public class ShapelessRecipe implements CraftingRecipe {
     private final ResourceLocation id;
-    private final String group;
-    private final ItemStack result;
-    private final NonNullList<Ingredient> ingredients;
+    final String group;
+    final ItemStack result;
+    final NonNullList<Ingredient> ingredients;
 
-    public ShapelessRecipe(ResourceLocation id, String group, ItemStack result, NonNullList<Ingredient> ingredients) {
-        this.id = id;
-        this.group = group;
-        this.result = result;
-        this.ingredients = ingredients;
+    public ShapelessRecipe(ResourceLocation resourceLocation, String string, ItemStack itemStack, NonNullList<Ingredient> nonNullList) {
+        this.id = resourceLocation;
+        this.group = string;
+        this.result = itemStack;
+        this.ingredients = nonNullList;
     }
 
     @Override
@@ -40,7 +38,6 @@ public class ShapelessRecipe implements CraftingRecipe {
     /**
      * Recipes with equal group are combined into one button in the recipe book
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public String getGroup() {
         return this.group;
@@ -87,7 +84,6 @@ public class ShapelessRecipe implements CraftingRecipe {
     /**
      * Used to determine if this recipe can fit in a grid of the given width/height
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean canCraftInDimensions(int width, int height) {
         return width * height >= this.ingredients.size();
@@ -105,7 +101,7 @@ public class ShapelessRecipe implements CraftingRecipe {
                 throw new JsonParseException("Too many ingredients for shapeless recipe");
             }
 
-            ItemStack itemStack = ShapedRecipe.itemFromJson(GsonHelper.getAsJsonObject(json, "result"));
+            ItemStack itemStack = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
             return new ShapelessRecipe(recipeId, string, itemStack, nonNullList);
         }
 
@@ -123,7 +119,7 @@ public class ShapelessRecipe implements CraftingRecipe {
         }
 
         public ShapelessRecipe fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
-            String string = buffer.readUtf(32767);
+            String string = buffer.readUtf();
             int i = buffer.readVarInt();
             NonNullList<Ingredient> nonNullList = NonNullList.withSize(i, Ingredient.EMPTY);
 

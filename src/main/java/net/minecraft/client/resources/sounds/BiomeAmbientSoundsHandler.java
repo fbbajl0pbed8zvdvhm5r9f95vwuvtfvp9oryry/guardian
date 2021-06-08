@@ -20,11 +20,13 @@ import net.minecraft.world.level.biome.BiomeManager;
 
 @Environment(EnvType.CLIENT)
 public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
+    private static final int LOOP_SOUND_CROSS_FADE_TIME = 40;
+    private static final float SKY_MOOD_RECOVERY_RATE = 0.001F;
     private final LocalPlayer player;
     private final SoundManager soundManager;
     private final BiomeManager biomeManager;
     private final Random random;
-    private Object2ObjectArrayMap<Biome, BiomeAmbientSoundsHandler.LoopSoundInstance> loopSounds = new Object2ObjectArrayMap<>();
+    private final Object2ObjectArrayMap<Biome, BiomeAmbientSoundsHandler.LoopSoundInstance> loopSounds = new Object2ObjectArrayMap<>();
     private Optional<AmbientMoodSettings> moodSettings = Optional.empty();
     private Optional<AmbientAdditionsSettings> additionsSettings = Optional.empty();
     private float moodiness;
@@ -50,17 +52,15 @@ public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
             this.moodSettings = biome.getAmbientMood();
             this.additionsSettings = biome.getAmbientAdditions();
             this.loopSounds.values().forEach(BiomeAmbientSoundsHandler.LoopSoundInstance::fadeOut);
-            biome.getAmbientLoop().ifPresent(soundEvent -> {
-                BiomeAmbientSoundsHandler.LoopSoundInstance var10000 = this.loopSounds.compute(biome, (biomexx, loopSoundInstance) -> {
-                    if (loopSoundInstance == null) {
-                        loopSoundInstance = new BiomeAmbientSoundsHandler.LoopSoundInstance(soundEvent);
-                        this.soundManager.play(loopSoundInstance);
-                    }
+            biome.getAmbientLoop().ifPresent(soundEvent -> this.loopSounds.compute(biome, (biomexx, loopSoundInstance) -> {
+                if (loopSoundInstance == null) {
+                    loopSoundInstance = new BiomeAmbientSoundsHandler.LoopSoundInstance(soundEvent);
+                    this.soundManager.play(loopSoundInstance);
+                }
 
-                    loopSoundInstance.fadeIn();
-                    return (BiomeAmbientSoundsHandler.LoopSoundInstance)loopSoundInstance;
-                });
-            });
+                loopSoundInstance.fadeIn();
+                return (BiomeAmbientSoundsHandler.LoopSoundInstance)loopSoundInstance;
+            }));
         }
 
         this.additionsSettings.ifPresent(ambientAdditionsSettings -> {
@@ -92,7 +92,7 @@ public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
                         double g = d - this.player.getX();
                         double h = e - this.player.getEyeY();
                         double k = f - this.player.getZ();
-                        double l = Mth.sqrt(g * g + h * h + k * k);
+                        double l = Math.sqrt(g * g + h * h + k * k);
                         double m = l + ambientMoodSettings.getSoundPositionOffset();
                         SimpleSoundInstance simpleSoundInstance = SimpleSoundInstance.forAmbientMood(
                             ambientMoodSettings.getSoundEvent(),

@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -35,7 +36,7 @@ public class DirectJoinServerScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (this.getFocused() != this.ipEdit || keyCode != 257 && keyCode != 335) {
+        if (!this.selectButton.active || this.getFocused() != this.ipEdit || keyCode != 257 && keyCode != 335) {
             return super.keyPressed(keyCode, scanCode, modifiers);
         }
 
@@ -46,10 +47,10 @@ public class DirectJoinServerScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.selectButton = this.addButton(
+        this.selectButton = this.addRenderableWidget(
             new Button(this.width / 2 - 100, this.height / 4 + 96 + 12, 200, 20, new TranslatableComponent("selectServer.select"), button -> this.onSelect())
         );
-        this.addButton(
+        this.addRenderableWidget(
             new Button(this.width / 2 - 100, this.height / 4 + 120 + 12, 200, 20, CommonComponents.GUI_CANCEL, button -> this.callback.accept(false))
         );
         this.ipEdit = new EditBox(this.font, this.width / 2 - 100, 116, 200, 20, new TranslatableComponent("addServer.enterIp"));
@@ -57,7 +58,7 @@ public class DirectJoinServerScreen extends Screen {
         this.ipEdit.setFocus(true);
         this.ipEdit.setValue(this.minecraft.options.lastMpIp);
         this.ipEdit.setResponder(string -> this.updateSelectButtonStatus());
-        this.children.add(this.ipEdit);
+        this.addWidget(this.ipEdit);
         this.setInitialFocus(this.ipEdit);
         this.updateSelectButtonStatus();
     }
@@ -87,8 +88,7 @@ public class DirectJoinServerScreen extends Screen {
     }
 
     private void updateSelectButtonStatus() {
-        String string = this.ipEdit.getValue();
-        this.selectButton.active = !string.isEmpty() && string.split(":").length > 0 && string.indexOf(32) == -1;
+        this.selectButton.active = ServerAddress.isValidAddress(this.ipEdit.getValue());
     }
 
     @Override

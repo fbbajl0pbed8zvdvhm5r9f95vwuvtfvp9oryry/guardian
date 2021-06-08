@@ -9,8 +9,8 @@ import net.minecraft.network.chat.TextComponent;
 public abstract class AbstractOptionSliderButton extends AbstractSliderButton {
     protected final Options options;
 
-    protected AbstractOptionSliderButton(Options options, int x, int y, int width, int height, double value) {
-        super(x, y, width, height, TextComponent.EMPTY, value);
+    protected AbstractOptionSliderButton(Options options, int i, int j, int k, int l, double d) {
+        super(i, j, k, l, TextComponent.EMPTY, d);
         this.options = options;
     }
 }

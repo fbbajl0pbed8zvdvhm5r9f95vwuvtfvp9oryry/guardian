@@ -2,6 +2,8 @@ package net.minecraft.world.item;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,19 +25,17 @@ public class DyeItem extends Item {
      */
     @Override
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
-        if (target instanceof Sheep) {
-            Sheep sheep = (Sheep)target;
-            if (sheep.isAlive() && !sheep.isSheared() && sheep.getColor() != this.dyeColor) {
-                if (!player.level.isClientSide) {
-                    sheep.setColor(this.dyeColor);
-                    stack.shrink(1);
-                }
-
-                return InteractionResult.sidedSuccess(player.level.isClientSide);
+        if (target instanceof Sheep sheep && sheep.isAlive() && !sheep.isSheared() && sheep.getColor() != this.dyeColor) {
+            sheep.level.playSound(player, sheep, SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
+            if (!player.level.isClientSide) {
+                sheep.setColor(this.dyeColor);
+                stack.shrink(1);
             }
-        }
 
-        return InteractionResult.PASS;
+            return InteractionResult.sidedSuccess(player.level.isClientSide);
+        } else {
+            return InteractionResult.PASS;
+        }
     }
 
     public DyeColor getDyeColor() {

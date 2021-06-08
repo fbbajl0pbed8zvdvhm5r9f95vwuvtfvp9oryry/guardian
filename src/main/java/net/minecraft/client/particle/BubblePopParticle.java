@@ -9,15 +9,15 @@ import net.minecraft.core.particles.SimpleParticleType;
 public class BubblePopParticle extends TextureSheetParticle {
     private final SpriteSet sprites;
 
-    private BubblePopParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, SpriteSet sprites) {
-        super(level, x, y, z);
-        this.sprites = sprites;
+    BubblePopParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, SpriteSet spriteSet) {
+        super(clientLevel, d, e, f);
+        this.sprites = spriteSet;
         this.lifetime = 4;
         this.gravity = 0.008F;
-        this.xd = xSpeed;
-        this.yd = ySpeed;
-        this.zd = zSpeed;
-        this.setSpriteFromAge(sprites);
+        this.xd = g;
+        this.yd = h;
+        this.zd = i;
+        this.setSpriteFromAge(spriteSet);
     }
 
     @Override
@@ -43,8 +43,8 @@ public class BubblePopParticle extends TextureSheetParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public Provider(SpriteSet sprites) {
-            this.sprites = sprites;
+        public Provider(SpriteSet spriteSet) {
+            this.sprites = spriteSet;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {

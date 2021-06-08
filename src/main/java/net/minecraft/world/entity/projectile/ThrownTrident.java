@@ -1,8 +1,6 @@
 package net.minecraft.world.entity.projectile;
 
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -36,16 +34,11 @@ public class ThrownTrident extends AbstractArrow {
         super(entityType, level);
     }
 
-    public ThrownTrident(Level level, LivingEntity shooter, ItemStack stack) {
-        super(EntityType.TRIDENT, shooter, level);
-        this.tridentItem = stack.copy();
-        this.entityData.set(ID_LOYALTY, (byte)EnchantmentHelper.getLoyalty(stack));
-        this.entityData.set(ID_FOIL, stack.hasFoil());
-    }
-
-    @Environment(EnvType.CLIENT)
-    public ThrownTrident(Level level, double x, double y, double z) {
-        super(EntityType.TRIDENT, x, y, z, level);
+    public ThrownTrident(Level level, LivingEntity livingEntity, ItemStack itemStack) {
+        super(EntityType.TRIDENT, livingEntity, level);
+        this.tridentItem = itemStack.copy();
+        this.entityData.set(ID_LOYALTY, (byte)EnchantmentHelper.getLoyalty(itemStack));
+        this.entityData.set(ID_FOIL, itemStack.hasFoil());
     }
 
     @Override
@@ -65,17 +58,17 @@ public class ThrownTrident extends AbstractArrow {
         }
 
         Entity entity = this.getOwner();
-        if ((this.dealtDamage || this.isNoPhysics()) && entity != null) {
-            int i = this.entityData.get(ID_LOYALTY);
-            if (i > 0 && !this.isAcceptibleReturnOwner()) {
+        int i = this.entityData.get(ID_LOYALTY);
+        if (i > 0 && (this.dealtDamage || this.isNoPhysics()) && entity != null) {
+            if (!this.isAcceptibleReturnOwner()) {
                 if (!this.level.isClientSide && this.pickup == AbstractArrow.Pickup.ALLOWED) {
                     this.spawnAtLocation(this.getPickupItem(), 0.1F);
                 }
 
-                this.remove();
-            } else if (i > 0) {
+                this.discard();
+            } else {
                 this.setNoPhysics(true);
-                Vec3 vec3 = new Vec3(entity.getX() - this.getX(), entity.getEyeY() - this.getY(), entity.getZ() - this.getZ());
+                Vec3 vec3 = entity.getEyePosition().subtract(this.position());
                 this.setPosRaw(this.getX(), this.getY() + vec3.y * 0.015 * i, this.getZ());
                 if (this.level.isClientSide) {
                     this.yOld = this.getY();
@@ -104,13 +97,12 @@ public class ThrownTrident extends AbstractArrow {
         return this.tridentItem.copy();
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isFoil() {
         return this.entityData.get(ID_FOIL);
     }
 
     /**
-     * Gets the EntityHitResult representing the entity hit
+     * Gets the EntityRayTraceResult representing the entity hit
      */
     @Nullable
     @Override
@@ -125,8 +117,7 @@ public class ThrownTrident extends AbstractArrow {
     protected void onHitEntity(EntityHitResult result) {
         Entity entity = result.getEntity();
         float f = 8.0F;
-        if (entity instanceof LivingEntity) {
-            LivingEntity livingEntity = (LivingEntity)entity;
+        if (entity instanceof LivingEntity livingEntity) {
             f += EnchantmentHelper.getDamageBonus(this.tridentItem, livingEntity.getMobType());
         }
 
@@ -139,8 +130,7 @@ public class ThrownTrident extends AbstractArrow {
                 return;
             }
 
-            if (entity instanceof LivingEntity) {
-                LivingEntity livingEntity2 = (LivingEntity)entity;
+            if (entity instanceof LivingEntity livingEntity2) {
                 if (entity2 instanceof LivingEntity) {
                     EnchantmentHelper.doPostHurtEffects(livingEntity2, entity2);
                     EnchantmentHelper.doPostDamageEffects((LivingEntity)entity2, livingEntity2);
@@ -152,7 +142,7 @@ public class ThrownTrident extends AbstractArrow {
 
         this.setDeltaMovement(this.getDeltaMovement().multiply(-0.01, -0.1, -0.01));
         float g = 1.0F;
-        if (this.level instanceof ServerLevel && this.level.isThundering() && EnchantmentHelper.hasChanneling(this.tridentItem)) {
+        if (this.level instanceof ServerLevel && this.level.isThundering() && this.isChanneling()) {
             BlockPos blockPos = entity.blockPosition();
             if (this.level.canSeeSky(blockPos)) {
                 LightningBolt lightningBolt = EntityType.LIGHTNING_BOLT.create(this.level);
@@ -165,6 +155,15 @@ public class ThrownTrident extends AbstractArrow {
         }
 
         this.playSound(soundEvent, g, 1.0F);
+    }
+
+    public boolean isChanneling() {
+        return EnchantmentHelper.hasChanneling(this.tridentItem);
+    }
+
+    @Override
+    protected boolean tryPickup(Player player) {
+        return super.tryPickup(player) || this.isNoPhysics() && this.ownedBy(player) && player.getInventory().add(this.getPickupItem());
     }
 
     /**
@@ -180,8 +179,7 @@ public class ThrownTrident extends AbstractArrow {
      */
     @Override
     public void playerTouch(Player entity) {
-        Entity entity2 = this.getOwner();
-        if (entity2 == null || entity2.getUUID() == entity.getUUID()) {
+        if (this.ownedBy(entity) || this.getOwner() == null) {
             super.playerTouch(entity);
         }
     }
@@ -220,7 +218,6 @@ public class ThrownTrident extends AbstractArrow {
         return 0.99F;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRender(double x, double y, double z) {
         return true;

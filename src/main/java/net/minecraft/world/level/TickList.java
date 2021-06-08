@@ -15,5 +15,7 @@ public interface TickList<T> {
      * Checks if this position/item is scheduled to be updated this tick
      */
     boolean willTickThisTick(BlockPos pos, T obj);
+
+    int size();
 }
 

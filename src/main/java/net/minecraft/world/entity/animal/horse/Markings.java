@@ -13,16 +13,16 @@ public enum Markings {
     private static final Markings[] BY_ID = Arrays.stream(values()).sorted(Comparator.comparingInt(Markings::getId)).toArray(Markings[]::new);
     private final int id;
 
-    Markings(int id) {
-        this.id = id;
+    Markings(int i) {
+        this.id = i;
     }
 
     public int getId() {
         return this.id;
     }
 
-    public static Markings byId(int id) {
-        return BY_ID[id % BY_ID.length];
+    public static Markings byId(int i) {
+        return BY_ID[i % BY_ID.length];
     }
 }
 

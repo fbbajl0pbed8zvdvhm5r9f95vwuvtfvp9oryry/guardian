@@ -7,7 +7,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Supplier;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.network.protocol.Packet;
@@ -18,6 +18,7 @@ import net.minecraft.network.protocol.game.ClientboundAddExperienceOrbPacket;
 import net.minecraft.network.protocol.game.ClientboundAddMobPacket;
 import net.minecraft.network.protocol.game.ClientboundAddPaintingPacket;
 import net.minecraft.network.protocol.game.ClientboundAddPlayerPacket;
+import net.minecraft.network.protocol.game.ClientboundAddVibrationSignalPacket;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
 import net.minecraft.network.protocol.game.ClientboundAwardStatsPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockBreakAckPacket;
@@ -28,9 +29,9 @@ import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundBossEventPacket;
 import net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket;
 import net.minecraft.network.protocol.game.ClientboundChatPacket;
+import net.minecraft.network.protocol.game.ClientboundClearTitlesPacket;
 import net.minecraft.network.protocol.game.ClientboundCommandSuggestionsPacket;
 import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
-import net.minecraft.network.protocol.game.ClientboundContainerAckPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetDataPacket;
@@ -44,6 +45,7 @@ import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.protocol.game.ClientboundHorseScreenOpenPacket;
+import net.minecraft.network.protocol.game.ClientboundInitializeBorderPacket;
 import net.minecraft.network.protocol.game.ClientboundKeepAlivePacket;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
@@ -57,21 +59,29 @@ import net.minecraft.network.protocol.game.ClientboundMoveVehiclePacket;
 import net.minecraft.network.protocol.game.ClientboundOpenBookPacket;
 import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
 import net.minecraft.network.protocol.game.ClientboundOpenSignEditorPacket;
+import net.minecraft.network.protocol.game.ClientboundPingPacket;
 import net.minecraft.network.protocol.game.ClientboundPlaceGhostRecipePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
-import net.minecraft.network.protocol.game.ClientboundPlayerCombatPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerCombatEndPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerCombatEnterPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerCombatKillPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerLookAtPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundRecipePacket;
-import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
+import net.minecraft.network.protocol.game.ClientboundRemoveEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveMobEffectPacket;
 import net.minecraft.network.protocol.game.ClientboundResourcePackPacket;
 import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
 import net.minecraft.network.protocol.game.ClientboundRotateHeadPacket;
 import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundSelectAdvancementsTabPacket;
-import net.minecraft.network.protocol.game.ClientboundSetBorderPacket;
+import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetBorderCenterPacket;
+import net.minecraft.network.protocol.game.ClientboundSetBorderLerpSizePacket;
+import net.minecraft.network.protocol.game.ClientboundSetBorderSizePacket;
+import net.minecraft.network.protocol.game.ClientboundSetBorderWarningDelayPacket;
+import net.minecraft.network.protocol.game.ClientboundSetBorderWarningDistancePacket;
 import net.minecraft.network.protocol.game.ClientboundSetCameraPacket;
 import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
 import net.minecraft.network.protocol.game.ClientboundSetChunkCacheCenterPacket;
@@ -88,8 +98,10 @@ import net.minecraft.network.protocol.game.ClientboundSetObjectivePacket;
 import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket;
 import net.minecraft.network.protocol.game.ClientboundSetScorePacket;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitlesPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
@@ -110,7 +122,6 @@ import net.minecraft.network.protocol.game.ServerboundChatPacket;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundClientInformationPacket;
 import net.minecraft.network.protocol.game.ServerboundCommandSuggestionPacket;
-import net.minecraft.network.protocol.game.ServerboundContainerAckPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
@@ -130,6 +141,7 @@ import net.minecraft.network.protocol.game.ServerboundPlayerAbilitiesPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
+import net.minecraft.network.protocol.game.ServerboundPongPacket;
 import net.minecraft.network.protocol.game.ServerboundRecipeBookChangeSettingsPacket;
 import net.minecraft.network.protocol.game.ServerboundRecipeBookSeenRecipePacket;
 import net.minecraft.network.protocol.game.ServerboundRenameItemPacket;
@@ -203,6 +215,7 @@ public enum ConnectionProtocol {
                     .addPacket(ClientboundAddMobPacket.class, ClientboundAddMobPacket::new)
                     .addPacket(ClientboundAddPaintingPacket.class, ClientboundAddPaintingPacket::new)
                     .addPacket(ClientboundAddPlayerPacket.class, ClientboundAddPlayerPacket::new)
+                    .addPacket(ClientboundAddVibrationSignalPacket.class, ClientboundAddVibrationSignalPacket::new)
                     .addPacket(ClientboundAnimatePacket.class, ClientboundAnimatePacket::new)
                     .addPacket(ClientboundAwardStatsPacket.class, ClientboundAwardStatsPacket::new)
                     .addPacket(ClientboundBlockBreakAckPacket.class, ClientboundBlockBreakAckPacket::new)
@@ -213,9 +226,9 @@ public enum ConnectionProtocol {
                     .addPacket(ClientboundBossEventPacket.class, ClientboundBossEventPacket::new)
                     .addPacket(ClientboundChangeDifficultyPacket.class, ClientboundChangeDifficultyPacket::new)
                     .addPacket(ClientboundChatPacket.class, ClientboundChatPacket::new)
+                    .addPacket(ClientboundClearTitlesPacket.class, ClientboundClearTitlesPacket::new)
                     .addPacket(ClientboundCommandSuggestionsPacket.class, ClientboundCommandSuggestionsPacket::new)
                     .addPacket(ClientboundCommandsPacket.class, ClientboundCommandsPacket::new)
-                    .addPacket(ClientboundContainerAckPacket.class, ClientboundContainerAckPacket::new)
                     .addPacket(ClientboundContainerClosePacket.class, ClientboundContainerClosePacket::new)
                     .addPacket(ClientboundContainerSetContentPacket.class, ClientboundContainerSetContentPacket::new)
                     .addPacket(ClientboundContainerSetDataPacket.class, ClientboundContainerSetDataPacket::new)
@@ -229,6 +242,7 @@ public enum ConnectionProtocol {
                     .addPacket(ClientboundForgetLevelChunkPacket.class, ClientboundForgetLevelChunkPacket::new)
                     .addPacket(ClientboundGameEventPacket.class, ClientboundGameEventPacket::new)
                     .addPacket(ClientboundHorseScreenOpenPacket.class, ClientboundHorseScreenOpenPacket::new)
+                    .addPacket(ClientboundInitializeBorderPacket.class, ClientboundInitializeBorderPacket::new)
                     .addPacket(ClientboundKeepAlivePacket.class, ClientboundKeepAlivePacket::new)
                     .addPacket(ClientboundLevelChunkPacket.class, ClientboundLevelChunkPacket::new)
                     .addPacket(ClientboundLevelEventPacket.class, ClientboundLevelEventPacket::new)
@@ -237,29 +251,36 @@ public enum ConnectionProtocol {
                     .addPacket(ClientboundLoginPacket.class, ClientboundLoginPacket::new)
                     .addPacket(ClientboundMapItemDataPacket.class, ClientboundMapItemDataPacket::new)
                     .addPacket(ClientboundMerchantOffersPacket.class, ClientboundMerchantOffersPacket::new)
-                    .addPacket(ClientboundMoveEntityPacket.Pos.class, ClientboundMoveEntityPacket.Pos::new)
-                    .addPacket(ClientboundMoveEntityPacket.PosRot.class, ClientboundMoveEntityPacket.PosRot::new)
-                    .addPacket(ClientboundMoveEntityPacket.Rot.class, ClientboundMoveEntityPacket.Rot::new)
-                    .addPacket(ClientboundMoveEntityPacket.class, ClientboundMoveEntityPacket::new)
+                    .addPacket(ClientboundMoveEntityPacket.Pos.class, ClientboundMoveEntityPacket.Pos::read)
+                    .addPacket(ClientboundMoveEntityPacket.PosRot.class, ClientboundMoveEntityPacket.PosRot::read)
+                    .addPacket(ClientboundMoveEntityPacket.Rot.class, ClientboundMoveEntityPacket.Rot::read)
                     .addPacket(ClientboundMoveVehiclePacket.class, ClientboundMoveVehiclePacket::new)
                     .addPacket(ClientboundOpenBookPacket.class, ClientboundOpenBookPacket::new)
                     .addPacket(ClientboundOpenScreenPacket.class, ClientboundOpenScreenPacket::new)
                     .addPacket(ClientboundOpenSignEditorPacket.class, ClientboundOpenSignEditorPacket::new)
+                    .addPacket(ClientboundPingPacket.class, ClientboundPingPacket::new)
                     .addPacket(ClientboundPlaceGhostRecipePacket.class, ClientboundPlaceGhostRecipePacket::new)
                     .addPacket(ClientboundPlayerAbilitiesPacket.class, ClientboundPlayerAbilitiesPacket::new)
-                    .addPacket(ClientboundPlayerCombatPacket.class, ClientboundPlayerCombatPacket::new)
+                    .addPacket(ClientboundPlayerCombatEndPacket.class, ClientboundPlayerCombatEndPacket::new)
+                    .addPacket(ClientboundPlayerCombatEnterPacket.class, ClientboundPlayerCombatEnterPacket::new)
+                    .addPacket(ClientboundPlayerCombatKillPacket.class, ClientboundPlayerCombatKillPacket::new)
                     .addPacket(ClientboundPlayerInfoPacket.class, ClientboundPlayerInfoPacket::new)
                     .addPacket(ClientboundPlayerLookAtPacket.class, ClientboundPlayerLookAtPacket::new)
                     .addPacket(ClientboundPlayerPositionPacket.class, ClientboundPlayerPositionPacket::new)
                     .addPacket(ClientboundRecipePacket.class, ClientboundRecipePacket::new)
-                    .addPacket(ClientboundRemoveEntitiesPacket.class, ClientboundRemoveEntitiesPacket::new)
+                    .addPacket(ClientboundRemoveEntityPacket.class, ClientboundRemoveEntityPacket::new)
                     .addPacket(ClientboundRemoveMobEffectPacket.class, ClientboundRemoveMobEffectPacket::new)
                     .addPacket(ClientboundResourcePackPacket.class, ClientboundResourcePackPacket::new)
                     .addPacket(ClientboundRespawnPacket.class, ClientboundRespawnPacket::new)
                     .addPacket(ClientboundRotateHeadPacket.class, ClientboundRotateHeadPacket::new)
                     .addPacket(ClientboundSectionBlocksUpdatePacket.class, ClientboundSectionBlocksUpdatePacket::new)
                     .addPacket(ClientboundSelectAdvancementsTabPacket.class, ClientboundSelectAdvancementsTabPacket::new)
-                    .addPacket(ClientboundSetBorderPacket.class, ClientboundSetBorderPacket::new)
+                    .addPacket(ClientboundSetActionBarTextPacket.class, ClientboundSetActionBarTextPacket::new)
+                    .addPacket(ClientboundSetBorderCenterPacket.class, ClientboundSetBorderCenterPacket::new)
+                    .addPacket(ClientboundSetBorderLerpSizePacket.class, ClientboundSetBorderLerpSizePacket::new)
+                    .addPacket(ClientboundSetBorderSizePacket.class, ClientboundSetBorderSizePacket::new)
+                    .addPacket(ClientboundSetBorderWarningDelayPacket.class, ClientboundSetBorderWarningDelayPacket::new)
+                    .addPacket(ClientboundSetBorderWarningDistancePacket.class, ClientboundSetBorderWarningDistancePacket::new)
                     .addPacket(ClientboundSetCameraPacket.class, ClientboundSetCameraPacket::new)
                     .addPacket(ClientboundSetCarriedItemPacket.class, ClientboundSetCarriedItemPacket::new)
                     .addPacket(ClientboundSetChunkCacheCenterPacket.class, ClientboundSetChunkCacheCenterPacket::new)
@@ -276,8 +297,10 @@ public enum ConnectionProtocol {
                     .addPacket(ClientboundSetPassengersPacket.class, ClientboundSetPassengersPacket::new)
                     .addPacket(ClientboundSetPlayerTeamPacket.class, ClientboundSetPlayerTeamPacket::new)
                     .addPacket(ClientboundSetScorePacket.class, ClientboundSetScorePacket::new)
+                    .addPacket(ClientboundSetSubtitleTextPacket.class, ClientboundSetSubtitleTextPacket::new)
                     .addPacket(ClientboundSetTimePacket.class, ClientboundSetTimePacket::new)
-                    .addPacket(ClientboundSetTitlesPacket.class, ClientboundSetTitlesPacket::new)
+                    .addPacket(ClientboundSetTitleTextPacket.class, ClientboundSetTitleTextPacket::new)
+                    .addPacket(ClientboundSetTitlesAnimationPacket.class, ClientboundSetTitlesAnimationPacket::new)
                     .addPacket(ClientboundSoundEntityPacket.class, ClientboundSoundEntityPacket::new)
                     .addPacket(ClientboundSoundPacket.class, ClientboundSoundPacket::new)
                     .addPacket(ClientboundStopSoundPacket.class, ClientboundStopSoundPacket::new)
@@ -301,7 +324,6 @@ public enum ConnectionProtocol {
                     .addPacket(ServerboundClientCommandPacket.class, ServerboundClientCommandPacket::new)
                     .addPacket(ServerboundClientInformationPacket.class, ServerboundClientInformationPacket::new)
                     .addPacket(ServerboundCommandSuggestionPacket.class, ServerboundCommandSuggestionPacket::new)
-                    .addPacket(ServerboundContainerAckPacket.class, ServerboundContainerAckPacket::new)
                     .addPacket(ServerboundContainerButtonClickPacket.class, ServerboundContainerButtonClickPacket::new)
                     .addPacket(ServerboundContainerClickPacket.class, ServerboundContainerClickPacket::new)
                     .addPacket(ServerboundContainerClosePacket.class, ServerboundContainerClosePacket::new)
@@ -312,10 +334,10 @@ public enum ConnectionProtocol {
                     .addPacket(ServerboundJigsawGeneratePacket.class, ServerboundJigsawGeneratePacket::new)
                     .addPacket(ServerboundKeepAlivePacket.class, ServerboundKeepAlivePacket::new)
                     .addPacket(ServerboundLockDifficultyPacket.class, ServerboundLockDifficultyPacket::new)
-                    .addPacket(ServerboundMovePlayerPacket.Pos.class, ServerboundMovePlayerPacket.Pos::new)
-                    .addPacket(ServerboundMovePlayerPacket.PosRot.class, ServerboundMovePlayerPacket.PosRot::new)
-                    .addPacket(ServerboundMovePlayerPacket.Rot.class, ServerboundMovePlayerPacket.Rot::new)
-                    .addPacket(ServerboundMovePlayerPacket.class, ServerboundMovePlayerPacket::new)
+                    .addPacket(ServerboundMovePlayerPacket.Pos.class, ServerboundMovePlayerPacket.Pos::read)
+                    .addPacket(ServerboundMovePlayerPacket.PosRot.class, ServerboundMovePlayerPacket.PosRot::read)
+                    .addPacket(ServerboundMovePlayerPacket.Rot.class, ServerboundMovePlayerPacket.Rot::read)
+                    .addPacket(ServerboundMovePlayerPacket.StatusOnly.class, ServerboundMovePlayerPacket.StatusOnly::read)
                     .addPacket(ServerboundMoveVehiclePacket.class, ServerboundMoveVehiclePacket::new)
                     .addPacket(ServerboundPaddleBoatPacket.class, ServerboundPaddleBoatPacket::new)
                     .addPacket(ServerboundPickItemPacket.class, ServerboundPickItemPacket::new)
@@ -324,6 +346,7 @@ public enum ConnectionProtocol {
                     .addPacket(ServerboundPlayerActionPacket.class, ServerboundPlayerActionPacket::new)
                     .addPacket(ServerboundPlayerCommandPacket.class, ServerboundPlayerCommandPacket::new)
                     .addPacket(ServerboundPlayerInputPacket.class, ServerboundPlayerInputPacket::new)
+                    .addPacket(ServerboundPongPacket.class, ServerboundPongPacket::new)
                     .addPacket(ServerboundRecipeBookChangeSettingsPacket.class, ServerboundRecipeBookChangeSettingsPacket::new)
                     .addPacket(ServerboundRecipeBookSeenRecipePacket.class, ServerboundRecipeBookSeenRecipePacket::new)
                     .addPacket(ServerboundRenameItemPacket.class, ServerboundRenameItemPacket::new)
@@ -387,6 +410,8 @@ public enum ConnectionProtocol {
             )
     );
 
+    private static final int MIN_PROTOCOL_ID = -1;
+    private static final int MAX_PROTOCOL_ID = 2;
     private static final ConnectionProtocol[] LOOKUP = new ConnectionProtocol[4];
     private static final Map<Class<? extends Packet<?>>, ConnectionProtocol> PROTOCOL_BY_PACKET = Maps.newHashMap();
     private final int id;
@@ -410,9 +435,13 @@ public enum ConnectionProtocol {
         return this.flows.get(direction).getId(packet.getClass());
     }
 
+    /**
+     * Create a packet for this protocol using the given direction, packetId and data.
+     * Returns null if the packetId is not valid for this protocol/direction.
+     */
     @Nullable
-    public Packet<?> createPacket(PacketFlow packetFlow, int i) {
-        return this.flows.get(packetFlow).createPacket(i);
+    public Packet<?> createPacket(PacketFlow direction, int packetId, FriendlyByteBuf buffer) {
+        return this.flows.get(direction).createPacket(packetId, buffer);
     }
 
     /**
@@ -441,7 +470,7 @@ public enum ConnectionProtocol {
         for (ConnectionProtocol connectionProtocol : values()) {
             int i = connectionProtocol.getId();
             if (i < -1 || i > 2) {
-                throw new Error("Invalid protocol ID " + Integer.toString(i));
+                throw new Error("Invalid protocol ID " + i);
             }
 
             LOOKUP[i - -1] = connectionProtocol;
@@ -472,20 +501,17 @@ public enum ConnectionProtocol {
         private final Object2IntMap<Class<? extends Packet<T>>> classToId = Util.make(
             new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> object2IntOpenHashMap.defaultReturnValue(-1)
         );
-        private final List<Supplier<? extends Packet<T>>> idToConstructor = Lists.newArrayList();
+        private final List<Function<FriendlyByteBuf, ? extends Packet<T>>> idToDeserializer = Lists.newArrayList();
 
-        private PacketSet() {
-        }
-
-        public <P extends Packet<T>> ConnectionProtocol.PacketSet<T> addPacket(Class<P> class_, Supplier<P> supplier) {
-            int i = this.idToConstructor.size();
-            int j = this.classToId.put(class_, i);
+        public <P extends Packet<T>> ConnectionProtocol.PacketSet<T> addPacket(Class<P> packetClass, Function<FriendlyByteBuf, P> deserializer) {
+            int i = this.idToDeserializer.size();
+            int j = this.classToId.put(packetClass, i);
             if (j != -1) {
-                String string = "Packet " + class_ + " is already registered to ID " + j;
+                String string = "Packet " + packetClass + " is already registered to ID " + j;
                 LogManager.getLogger().fatal(string);
                 throw new IllegalArgumentException(string);
             } else {
-                this.idToConstructor.add(supplier);
+                this.idToDeserializer.add(deserializer);
                 return this;
             }
         }
@@ -497,9 +523,9 @@ public enum ConnectionProtocol {
         }
 
         @Nullable
-        public Packet<?> createPacket(int i) {
-            Supplier<? extends Packet<T>> supplier = this.idToConstructor.get(i);
-            return (Packet<?>)(supplier != null ? supplier.get() : null);
+        public Packet<?> createPacket(int packetId, FriendlyByteBuf buffer) {
+            Function<FriendlyByteBuf, ? extends Packet<T>> function = this.idToDeserializer.get(packetId);
+            return (Packet<?>)(function != null ? function.apply(buffer) : null);
         }
 
         public Iterable<Class<? extends Packet<?>>> getAllPackets() {
@@ -508,10 +534,7 @@ public enum ConnectionProtocol {
     }
 
     static class ProtocolBuilder {
-        private final Map<PacketFlow, ConnectionProtocol.PacketSet<?>> flows = Maps.newEnumMap(PacketFlow.class);
-
-        private ProtocolBuilder() {
-        }
+        final Map<PacketFlow, ConnectionProtocol.PacketSet<?>> flows = Maps.newEnumMap(PacketFlow.class);
 
         public <T extends PacketListener> ConnectionProtocol.ProtocolBuilder addFlow(PacketFlow packetFlow, ConnectionProtocol.PacketSet<T> packetSet) {
             this.flows.put(packetFlow, packetSet);

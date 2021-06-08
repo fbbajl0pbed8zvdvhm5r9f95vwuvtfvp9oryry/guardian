@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
 import javax.annotation.Nullable;
@@ -27,12 +28,11 @@ public class ScreenEffectRenderer {
     private static final ResourceLocation UNDERWATER_LOCATION = new ResourceLocation("textures/misc/underwater.png");
 
     public static void renderScreenEffect(Minecraft minecraft, PoseStack matrixStack) {
-        RenderSystem.disableAlphaTest();
         Player player = minecraft.player;
         if (!player.noPhysics) {
             BlockState blockState = getViewBlockingState(player);
             if (blockState != null) {
-                renderTex(minecraft, minecraft.getBlockRenderer().getBlockModelShaper().getParticleIcon(blockState), matrixStack);
+                renderTex(minecraft.getBlockRenderer().getBlockModelShaper().getParticleIcon(blockState), matrixStack);
             }
         }
 
@@ -45,8 +45,6 @@ public class ScreenEffectRenderer {
                 renderFire(minecraft, matrixStack);
             }
         }
-
-        RenderSystem.enableAlphaTest();
     }
 
     @Nullable
@@ -67,8 +65,9 @@ public class ScreenEffectRenderer {
         return null;
     }
 
-    private static void renderTex(Minecraft minecraft, TextureAtlasSprite textureAtlasSprite, PoseStack poseStack) {
-        minecraft.getTextureManager().bind(textureAtlasSprite.atlas().location());
+    private static void renderTex(TextureAtlasSprite textureAtlasSprite, PoseStack poseStack) {
+        RenderSystem.setShaderTexture(0, textureAtlasSprite.atlas().location());
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
         BufferBuilder bufferBuilder = Tesselator.getInstance().getBuilder();
         float f = 0.1F;
         float g = -1.0F;
@@ -81,7 +80,7 @@ public class ScreenEffectRenderer {
         float n = textureAtlasSprite.getV0();
         float o = textureAtlasSprite.getV1();
         Matrix4f matrix4f = poseStack.last().pose();
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR_TEX);
+        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
         bufferBuilder.vertex(matrix4f, -1.0F, -1.0F, -0.5F).color(0.1F, 0.1F, 0.1F, 1.0F).uv(m, o).endVertex();
         bufferBuilder.vertex(matrix4f, 1.0F, -1.0F, -0.5F).color(0.1F, 0.1F, 0.1F, 1.0F).uv(l, o).endVertex();
         bufferBuilder.vertex(matrix4f, 1.0F, 1.0F, -0.5F).color(0.1F, 0.1F, 0.1F, 1.0F).uv(l, n).endVertex();
@@ -91,26 +90,28 @@ public class ScreenEffectRenderer {
     }
 
     private static void renderWater(Minecraft minecraft, PoseStack matrixStack) {
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.enableTexture();
-        minecraft.getTextureManager().bind(UNDERWATER_LOCATION);
+        RenderSystem.setShaderTexture(0, UNDERWATER_LOCATION);
         BufferBuilder bufferBuilder = Tesselator.getInstance().getBuilder();
         float f = minecraft.player.getBrightness();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
+        RenderSystem.setShaderColor(f, f, f, 0.1F);
         float g = 4.0F;
         float h = -1.0F;
         float i = 1.0F;
         float j = -1.0F;
         float k = 1.0F;
         float l = -0.5F;
-        float m = -minecraft.player.yRot / 64.0F;
-        float n = minecraft.player.xRot / 64.0F;
+        float m = -minecraft.player.getYRot() / 64.0F;
+        float n = minecraft.player.getXRot() / 64.0F;
         Matrix4f matrix4f = matrixStack.last().pose();
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR_TEX);
-        bufferBuilder.vertex(matrix4f, -1.0F, -1.0F, -0.5F).color(f, f, f, 0.1F).uv(4.0F + m, 4.0F + n).endVertex();
-        bufferBuilder.vertex(matrix4f, 1.0F, -1.0F, -0.5F).color(f, f, f, 0.1F).uv(0.0F + m, 4.0F + n).endVertex();
-        bufferBuilder.vertex(matrix4f, 1.0F, 1.0F, -0.5F).color(f, f, f, 0.1F).uv(0.0F + m, 0.0F + n).endVertex();
-        bufferBuilder.vertex(matrix4f, -1.0F, 1.0F, -0.5F).color(f, f, f, 0.1F).uv(4.0F + m, 0.0F + n).endVertex();
+        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        bufferBuilder.vertex(matrix4f, -1.0F, -1.0F, -0.5F).uv(4.0F + m, 4.0F + n).endVertex();
+        bufferBuilder.vertex(matrix4f, 1.0F, -1.0F, -0.5F).uv(0.0F + m, 4.0F + n).endVertex();
+        bufferBuilder.vertex(matrix4f, 1.0F, 1.0F, -0.5F).uv(0.0F + m, 0.0F + n).endVertex();
+        bufferBuilder.vertex(matrix4f, -1.0F, 1.0F, -0.5F).uv(4.0F + m, 0.0F + n).endVertex();
         bufferBuilder.end();
         BufferUploader.end(bufferBuilder);
         RenderSystem.disableBlend();
@@ -118,13 +119,14 @@ public class ScreenEffectRenderer {
 
     private static void renderFire(Minecraft minecraft, PoseStack matrixStack) {
         BufferBuilder bufferBuilder = Tesselator.getInstance().getBuilder();
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
         RenderSystem.depthFunc(519);
         RenderSystem.depthMask(false);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.enableTexture();
         TextureAtlasSprite textureAtlasSprite = ModelBakery.FIRE_1.sprite();
-        minecraft.getTextureManager().bind(textureAtlasSprite.atlas().location());
+        RenderSystem.setShaderTexture(0, textureAtlasSprite.atlas().location());
         float f = textureAtlasSprite.getU0();
         float g = textureAtlasSprite.getU1();
         float h = (f + g) / 2.0F;
@@ -148,7 +150,7 @@ public class ScreenEffectRenderer {
             matrixStack.translate(-(r * 2 - 1) * 0.24F, -0.3F, 0.0);
             matrixStack.mulPose(Vector3f.YP.rotationDegrees((r * 2 - 1) * 10.0F));
             Matrix4f matrix4f = matrixStack.last().pose();
-            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR_TEX);
+            bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
             bufferBuilder.vertex(matrix4f, -0.5F, -0.5F, -0.5F).color(1.0F, 1.0F, 1.0F, 0.9F).uv(n, p).endVertex();
             bufferBuilder.vertex(matrix4f, 0.5F, -0.5F, -0.5F).color(1.0F, 1.0F, 1.0F, 0.9F).uv(m, p).endVertex();
             bufferBuilder.vertex(matrix4f, 0.5F, 0.5F, -0.5F).color(1.0F, 1.0F, 1.0F, 0.9F).uv(m, o).endVertex();

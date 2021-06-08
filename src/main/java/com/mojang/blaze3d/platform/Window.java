@@ -80,9 +80,10 @@ public final class Window implements AutoCloseable {
         GLFW.glfwDefaultWindowHints();
         GLFW.glfwWindowHint(139265, 196609);
         GLFW.glfwWindowHint(139275, 221185);
-        GLFW.glfwWindowHint(139266, 2);
-        GLFW.glfwWindowHint(139267, 0);
-        GLFW.glfwWindowHint(139272, 0);
+        GLFW.glfwWindowHint(139266, 3);
+        GLFW.glfwWindowHint(139267, 2);
+        GLFW.glfwWindowHint(139272, 204801);
+        GLFW.glfwWindowHint(139270, 1);
         this.window = GLFW.glfwCreateWindow(this.width, this.height, title, this.fullscreen && monitor != null ? monitor.getMonitor() : 0L, 0L);
         if (monitor != null) {
             VideoMode videoMode = monitor.getPreferredVidMode(this.fullscreen ? this.preferredFullscreenVideoMode : Optional.empty());
@@ -180,7 +181,7 @@ public final class Window implements AutoCloseable {
 
         try {
             byteBuffer = TextureUtil.readResource(textureStream);
-            ((java.nio.Buffer)byteBuffer).rewind();
+            byteBuffer.rewind();
             return STBImage.stbi_load_from_memory(byteBuffer, x, y, channelInFile, 0);
         } finally {
             if (byteBuffer != null) {
@@ -261,8 +262,8 @@ public final class Window implements AutoCloseable {
         int[] is = new int[1];
         int[] js = new int[1];
         GLFW.glfwGetFramebufferSize(this.window, is, js);
-        this.framebufferWidth = is[0];
-        this.framebufferHeight = js[0];
+        this.framebufferWidth = is[0] > 0 ? is[0] : 1;
+        this.framebufferHeight = js[0] > 0 ? js[0] : 1;
     }
 
     private void onResize(long window, int width, int height) {
@@ -357,6 +358,13 @@ public final class Window implements AutoCloseable {
         this.fullscreen = !this.fullscreen;
     }
 
+    public void setWindowed(int windowedWidth, int windowedHeight) {
+        this.windowedWidth = windowedWidth;
+        this.windowedHeight = windowedHeight;
+        this.fullscreen = false;
+        this.setMode();
+    }
+
     private void updateFullscreen(boolean vsyncEnabled) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThread);
 
@@ -421,6 +429,14 @@ public final class Window implements AutoCloseable {
         return this.framebufferHeight;
     }
 
+    public void setWidth(int framebufferWidth) {
+        this.framebufferWidth = framebufferWidth;
+    }
+
+    public void setHeight(int framebufferHeight) {
+        this.framebufferHeight = framebufferHeight;
+    }
+
     public int getScreenWidth() {
         return this.width;
     }
@@ -460,7 +476,7 @@ public final class Window implements AutoCloseable {
 
     @Environment(EnvType.CLIENT)
     public static class WindowInitFailed extends SilentInitException {
-        private WindowInitFailed(String string) {
+        WindowInitFailed(String string) {
             super(string);
         }
     }

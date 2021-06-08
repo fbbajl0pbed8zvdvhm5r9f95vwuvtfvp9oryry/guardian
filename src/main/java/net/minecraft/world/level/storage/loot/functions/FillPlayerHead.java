@@ -22,7 +22,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * If the given target does not resolve to a player, nothing happens.
  */
 public class FillPlayerHead extends LootItemConditionalFunction {
-    private final LootContext.EntityTarget entityTarget;
+    final LootContext.EntityTarget entityTarget;
 
     public FillPlayerHead(LootItemCondition[] conditions, LootContext.EntityTarget entityTarget) {
         super(conditions);
@@ -34,20 +34,14 @@ public class FillPlayerHead extends LootItemConditionalFunction {
         return LootItemFunctions.FILL_PLAYER_HEAD;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return ImmutableSet.of(this.entityTarget.getParam());
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
-        if (stack.getItem() == Items.PLAYER_HEAD) {
+        if (stack.is(Items.PLAYER_HEAD)) {
             Entity entity = context.getParamOrNull(this.entityTarget.getParam());
             if (entity instanceof Player) {
                 GameProfile gameProfile = ((Player)entity).getGameProfile();
@@ -58,13 +52,14 @@ public class FillPlayerHead extends LootItemConditionalFunction {
         return stack;
     }
 
+    public static LootItemConditionalFunction.Builder<?> fillPlayerHead(LootContext.EntityTarget entityTarget) {
+        return simpleBuilder(lootItemConditions -> new FillPlayerHead(lootItemConditions, entityTarget));
+    }
+
     public static class Serializer extends LootItemConditionalFunction.Serializer<FillPlayerHead> {
-        /**
-         * Serialize the value by putting its data into the JsonObject.
-         */
-        public void serialize(JsonObject json, FillPlayerHead value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            json.add("entity", serializationContext.serialize(value.entityTarget));
+        public void serialize(JsonObject jsonObject, FillPlayerHead fillPlayerHead, JsonSerializationContext jsonSerializationContext) {
+            super.serialize(jsonObject, fillPlayerHead, jsonSerializationContext);
+            jsonObject.add("entity", jsonSerializationContext.serialize(fillPlayerHead.entityTarget));
         }
 
         public FillPlayerHead deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {

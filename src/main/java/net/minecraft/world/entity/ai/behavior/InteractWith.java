@@ -29,7 +29,7 @@ public class InteractWith<E extends LivingEntity, T extends LivingEntity> extend
                 MemoryStatus.REGISTERED,
                 MemoryModuleType.WALK_TARGET,
                 MemoryStatus.VALUE_ABSENT,
-                MemoryModuleType.VISIBLE_LIVING_ENTITIES,
+                MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
                 MemoryStatus.VALUE_PRESENT
             )
         );
@@ -48,13 +48,19 @@ public class InteractWith<E extends LivingEntity, T extends LivingEntity> extend
         return new InteractWith<>(entityType, i, livingEntity -> true, livingEntity -> true, memoryModuleType, f, j);
     }
 
+    public static <T extends LivingEntity> InteractWith<LivingEntity, T> of(
+        EntityType<? extends T> entityType, int i, Predicate<T> predicate, MemoryModuleType<T> memoryModuleType, float f, int j
+    ) {
+        return new InteractWith<>(entityType, i, livingEntity -> true, predicate, memoryModuleType, f, j);
+    }
+
     @Override
     protected boolean checkExtraStartConditions(ServerLevel level, E owner) {
         return this.selfFilter.test(owner) && this.seesAtLeastOneValidTarget(owner);
     }
 
     private boolean seesAtLeastOneValidTarget(E livingEntity) {
-        List<LivingEntity> list = livingEntity.getBrain().getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES).get();
+        List<LivingEntity> list = livingEntity.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).get();
         return list.stream().anyMatch(this::isTargetValid);
     }
 
@@ -65,7 +71,7 @@ public class InteractWith<E extends LivingEntity, T extends LivingEntity> extend
     @Override
     protected void start(ServerLevel level, E entity, long gameTime) {
         Brain<?> brain = entity.getBrain();
-        brain.getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES)
+        brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
             .ifPresent(
                 list -> list.stream()
                     .filter(livingEntity -> this.type.equals(livingEntity.getType()))

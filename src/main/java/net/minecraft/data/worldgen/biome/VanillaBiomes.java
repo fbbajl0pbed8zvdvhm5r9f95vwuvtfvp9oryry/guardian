@@ -40,7 +40,7 @@ public class VanillaBiomes {
         if (isSpruceVariant) {
             BiomeDefaultFeatures.commonSpawns(builder);
         } else {
-            BiomeDefaultFeatures.ambientSpawns(builder);
+            BiomeDefaultFeatures.caveSpawns(builder);
             BiomeDefaultFeatures.monsters(builder, 100, 25, 100);
         }
 
@@ -49,6 +49,7 @@ public class VanillaBiomes {
         builder2.addStructureStart(StructureFeatures.RUINED_PORTAL_STANDARD);
         BiomeDefaultFeatures.addDefaultCarvers(builder2);
         BiomeDefaultFeatures.addDefaultLakes(builder2);
+        BiomeDefaultFeatures.addDefaultCrystalFormations(builder2);
         BiomeDefaultFeatures.addDefaultMonsterRoom(builder2);
         BiomeDefaultFeatures.addMossyStoneBlock(builder2);
         BiomeDefaultFeatures.addFerns(builder2);
@@ -93,6 +94,7 @@ public class VanillaBiomes {
         builder2.addStructureStart(StructureFeatures.RUINED_PORTAL_STANDARD);
         BiomeDefaultFeatures.addDefaultCarvers(builder2);
         BiomeDefaultFeatures.addDefaultLakes(builder2);
+        BiomeDefaultFeatures.addDefaultCrystalFormations(builder2);
         BiomeDefaultFeatures.addDefaultMonsterRoom(builder2);
         BiomeDefaultFeatures.addForestFlowers(builder2);
         BiomeDefaultFeatures.addDefaultUndergroundVariety(builder2);
@@ -204,6 +206,7 @@ public class VanillaBiomes {
         builder.addStructureStart(StructureFeatures.RUINED_PORTAL_JUNGLE);
         BiomeDefaultFeatures.addDefaultCarvers(builder);
         BiomeDefaultFeatures.addDefaultLakes(builder);
+        BiomeDefaultFeatures.addDefaultCrystalFormations(builder);
         BiomeDefaultFeatures.addDefaultMonsterRoom(builder);
         BiomeDefaultFeatures.addDefaultUndergroundVariety(builder);
         BiomeDefaultFeatures.addDefaultOres(builder);
@@ -254,12 +257,14 @@ public class VanillaBiomes {
         MobSpawnSettings.Builder builder = new MobSpawnSettings.Builder();
         BiomeDefaultFeatures.farmAnimals(builder);
         builder.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(EntityType.LLAMA, 5, 4, 6));
+        builder.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(EntityType.GOAT, 10, 4, 6));
         BiomeDefaultFeatures.commonSpawns(builder);
         BiomeGenerationSettings.Builder builder2 = new BiomeGenerationSettings.Builder().surfaceBuilder(surfaceBuilder);
         BiomeDefaultFeatures.addDefaultOverworldLandStructures(builder2);
         builder2.addStructureStart(StructureFeatures.RUINED_PORTAL_MOUNTAIN);
         BiomeDefaultFeatures.addDefaultCarvers(builder2);
         BiomeDefaultFeatures.addDefaultLakes(builder2);
+        BiomeDefaultFeatures.addDefaultCrystalFormations(builder2);
         BiomeDefaultFeatures.addDefaultMonsterRoom(builder2);
         BiomeDefaultFeatures.addDefaultUndergroundVariety(builder2);
         BiomeDefaultFeatures.addDefaultOres(builder2);
@@ -320,6 +325,7 @@ public class VanillaBiomes {
         builder2.addStructureStart(StructureFeatures.RUINED_PORTAL_DESERT);
         BiomeDefaultFeatures.addDefaultCarvers(builder2);
         BiomeDefaultFeatures.addDesertLakes(builder2);
+        BiomeDefaultFeatures.addDefaultCrystalFormations(builder2);
         BiomeDefaultFeatures.addDefaultMonsterRoom(builder2);
         BiomeDefaultFeatures.addDefaultUndergroundVariety(builder2);
         BiomeDefaultFeatures.addDefaultOres(builder2);
@@ -369,6 +375,7 @@ public class VanillaBiomes {
         builder2.addStructureStart(StructureFeatures.RUINED_PORTAL_STANDARD);
         BiomeDefaultFeatures.addDefaultCarvers(builder2);
         BiomeDefaultFeatures.addDefaultLakes(builder2);
+        BiomeDefaultFeatures.addDefaultCrystalFormations(builder2);
         BiomeDefaultFeatures.addDefaultMonsterRoom(builder2);
         BiomeDefaultFeatures.addPlainGrass(builder2);
         if (isSunflowerVariant) {
@@ -480,6 +487,7 @@ public class VanillaBiomes {
         builder2.addStructureStart(StructureFeatures.RUINED_PORTAL_STANDARD);
         BiomeDefaultFeatures.addDefaultCarvers(builder2);
         BiomeDefaultFeatures.addDefaultLakes(builder2);
+        BiomeDefaultFeatures.addDefaultCrystalFormations(builder2);
         BiomeDefaultFeatures.addDefaultMonsterRoom(builder2);
         BiomeDefaultFeatures.addDefaultUndergroundVariety(builder2);
         BiomeDefaultFeatures.addDefaultOres(builder2);
@@ -523,6 +531,7 @@ public class VanillaBiomes {
         builder.addStructureStart(isHighland ? StructureFeatures.RUINED_PORTAL_MOUNTAIN : StructureFeatures.RUINED_PORTAL_STANDARD);
         BiomeDefaultFeatures.addDefaultCarvers(builder);
         BiomeDefaultFeatures.addDefaultLakes(builder);
+        BiomeDefaultFeatures.addDefaultCrystalFormations(builder);
         BiomeDefaultFeatures.addDefaultMonsterRoom(builder);
         if (!isShatteredSavanna) {
             BiomeDefaultFeatures.addSavannaGrass(builder);
@@ -596,6 +605,7 @@ public class VanillaBiomes {
         builder2.addStructureStart(isHighland ? StructureFeatures.RUINED_PORTAL_MOUNTAIN : StructureFeatures.RUINED_PORTAL_STANDARD);
         BiomeDefaultFeatures.addDefaultCarvers(builder2);
         BiomeDefaultFeatures.addDefaultLakes(builder2);
+        BiomeDefaultFeatures.addDefaultCrystalFormations(builder2);
         BiomeDefaultFeatures.addDefaultMonsterRoom(builder2);
         BiomeDefaultFeatures.addDefaultUndergroundVariety(builder2);
         BiomeDefaultFeatures.addDefaultOres(builder2);
@@ -697,8 +707,9 @@ public class VanillaBiomes {
         builder.addStructureStart(StructureFeatures.RUINED_PORTAL_OCEAN);
         BiomeDefaultFeatures.addOceanCarvers(builder);
         BiomeDefaultFeatures.addDefaultLakes(builder);
+        BiomeDefaultFeatures.addDefaultCrystalFormations(builder);
         BiomeDefaultFeatures.addDefaultMonsterRoom(builder);
-        BiomeDefaultFeatures.addDefaultUndergroundVariety(builder);
+        BiomeDefaultFeatures.addDefaultUndergroundVariety(builder, true);
         BiomeDefaultFeatures.addDefaultOres(builder);
         BiomeDefaultFeatures.addDefaultSoftDisks(builder);
         BiomeDefaultFeatures.addWaterTrees(builder);
@@ -799,9 +810,10 @@ public class VanillaBiomes {
         BiomeDefaultFeatures.addOceanCarvers(builder2);
         BiomeDefaultFeatures.addDefaultLakes(builder2);
         BiomeDefaultFeatures.addIcebergs(builder2);
+        BiomeDefaultFeatures.addDefaultCrystalFormations(builder2);
         BiomeDefaultFeatures.addDefaultMonsterRoom(builder2);
         BiomeDefaultFeatures.addBlueIce(builder2);
-        BiomeDefaultFeatures.addDefaultUndergroundVariety(builder2);
+        BiomeDefaultFeatures.addDefaultUndergroundVariety(builder2, true);
         BiomeDefaultFeatures.addDefaultOres(builder2);
         BiomeDefaultFeatures.addDefaultSoftDisks(builder2);
         BiomeDefaultFeatures.addWaterTrees(builder2);
@@ -839,6 +851,7 @@ public class VanillaBiomes {
         builder.addStructureStart(StructureFeatures.RUINED_PORTAL_STANDARD);
         BiomeDefaultFeatures.addDefaultCarvers(builder);
         BiomeDefaultFeatures.addDefaultLakes(builder);
+        BiomeDefaultFeatures.addDefaultCrystalFormations(builder);
         BiomeDefaultFeatures.addDefaultMonsterRoom(builder);
         if (isFlowerForestVariant) {
             builder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, Features.FOREST_FLOWER_VEGETATION_COMMON);
@@ -929,6 +942,7 @@ public class VanillaBiomes {
         builder2.addStructureStart(isMountainVariant ? StructureFeatures.RUINED_PORTAL_MOUNTAIN : StructureFeatures.RUINED_PORTAL_STANDARD);
         BiomeDefaultFeatures.addDefaultCarvers(builder2);
         BiomeDefaultFeatures.addDefaultLakes(builder2);
+        BiomeDefaultFeatures.addDefaultCrystalFormations(builder2);
         BiomeDefaultFeatures.addDefaultMonsterRoom(builder2);
         BiomeDefaultFeatures.addFerns(builder2);
         BiomeDefaultFeatures.addDefaultUndergroundVariety(builder2);
@@ -978,6 +992,7 @@ public class VanillaBiomes {
         builder2.addStructureStart(StructureFeatures.RUINED_PORTAL_STANDARD);
         BiomeDefaultFeatures.addDefaultCarvers(builder2);
         BiomeDefaultFeatures.addDefaultLakes(builder2);
+        BiomeDefaultFeatures.addDefaultCrystalFormations(builder2);
         BiomeDefaultFeatures.addDefaultMonsterRoom(builder2);
         builder2.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION, isHillsVariant ? Features.DARK_FOREST_VEGETATION_RED : Features.DARK_FOREST_VEGETATION_BROWN
@@ -1032,6 +1047,7 @@ public class VanillaBiomes {
         }
 
         BiomeDefaultFeatures.addDefaultLakes(builder2);
+        BiomeDefaultFeatures.addDefaultCrystalFormations(builder2);
         BiomeDefaultFeatures.addDefaultMonsterRoom(builder2);
         BiomeDefaultFeatures.addDefaultUndergroundVariety(builder2);
         BiomeDefaultFeatures.addDefaultOres(builder2);
@@ -1087,6 +1103,7 @@ public class VanillaBiomes {
         builder2.addStructureStart(isMountainVariant ? StructureFeatures.RUINED_PORTAL_MOUNTAIN : StructureFeatures.RUINED_PORTAL_STANDARD);
         BiomeDefaultFeatures.addDefaultCarvers(builder2);
         BiomeDefaultFeatures.addDefaultLakes(builder2);
+        BiomeDefaultFeatures.addDefaultCrystalFormations(builder2);
         BiomeDefaultFeatures.addDefaultMonsterRoom(builder2);
         if (isIceSpikesBiome) {
             builder2.addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, Features.ICE_SPIKE);
@@ -1135,6 +1152,7 @@ public class VanillaBiomes {
         builder2.addStructureStart(StructureFeatures.RUINED_PORTAL_STANDARD);
         BiomeDefaultFeatures.addDefaultCarvers(builder2);
         BiomeDefaultFeatures.addDefaultLakes(builder2);
+        BiomeDefaultFeatures.addDefaultCrystalFormations(builder2);
         BiomeDefaultFeatures.addDefaultMonsterRoom(builder2);
         BiomeDefaultFeatures.addDefaultUndergroundVariety(builder2);
         BiomeDefaultFeatures.addDefaultOres(builder2);
@@ -1191,6 +1209,7 @@ public class VanillaBiomes {
         builder2.addStructureStart(isStoneVariant ? StructureFeatures.RUINED_PORTAL_MOUNTAIN : StructureFeatures.RUINED_PORTAL_STANDARD);
         BiomeDefaultFeatures.addDefaultCarvers(builder2);
         BiomeDefaultFeatures.addDefaultLakes(builder2);
+        BiomeDefaultFeatures.addDefaultCrystalFormations(builder2);
         BiomeDefaultFeatures.addDefaultMonsterRoom(builder2);
         BiomeDefaultFeatures.addDefaultUndergroundVariety(builder2);
         BiomeDefaultFeatures.addDefaultOres(builder2);
@@ -1506,6 +1525,78 @@ public class VanillaBiomes {
             )
             .mobSpawnSettings(mobSpawnSettings)
             .generationSettings(builder.build())
+            .build();
+    }
+
+    public static Biome lushCaves() {
+        MobSpawnSettings.Builder builder = new MobSpawnSettings.Builder();
+        BiomeDefaultFeatures.commonSpawns(builder);
+        BiomeGenerationSettings.Builder builder2 = new BiomeGenerationSettings.Builder().surfaceBuilder(SurfaceBuilders.GRASS);
+        BiomeDefaultFeatures.addDefaultOverworldLandStructures(builder2);
+        builder2.addStructureStart(StructureFeatures.RUINED_PORTAL_STANDARD);
+        BiomeDefaultFeatures.addDefaultCarvers(builder2);
+        BiomeDefaultFeatures.addDefaultLakes(builder2);
+        BiomeDefaultFeatures.addDefaultCrystalFormations(builder2);
+        BiomeDefaultFeatures.addDefaultMonsterRoom(builder2);
+        BiomeDefaultFeatures.addPlainGrass(builder2);
+        BiomeDefaultFeatures.addDefaultUndergroundVariety(builder2);
+        BiomeDefaultFeatures.addDefaultOres(builder2);
+        BiomeDefaultFeatures.addLushCavesSpecialOres(builder2);
+        BiomeDefaultFeatures.addDefaultSoftDisks(builder2);
+        BiomeDefaultFeatures.addLushCavesVegetationFeatures(builder2);
+        return new Biome.BiomeBuilder()
+            .precipitation(Biome.Precipitation.RAIN)
+            .biomeCategory(Biome.BiomeCategory.UNDERGROUND)
+            .depth(0.1F)
+            .scale(0.2F)
+            .temperature(0.5F)
+            .downfall(0.5F)
+            .specialEffects(
+                new BiomeSpecialEffects.Builder().waterColor(4159204).waterFogColor(329011).fogColor(12638463).skyColor(calculateSkyColor(0.5F)).build()
+            )
+            .mobSpawnSettings(builder.build())
+            .generationSettings(builder2.build())
+            .build();
+    }
+
+    public static Biome dripstoneCaves() {
+        MobSpawnSettings.Builder builder = new MobSpawnSettings.Builder();
+        BiomeDefaultFeatures.commonSpawns(builder);
+        BiomeGenerationSettings.Builder builder2 = new BiomeGenerationSettings.Builder().surfaceBuilder(SurfaceBuilders.GRASS);
+        BiomeDefaultFeatures.addDefaultOverworldLandStructures(builder2);
+        builder2.addStructureStart(StructureFeatures.RUINED_PORTAL_STANDARD);
+        BiomeDefaultFeatures.addDefaultCarvers(builder2);
+        BiomeDefaultFeatures.addDefaultLakes(builder2);
+        BiomeDefaultFeatures.addDefaultCrystalFormations(builder2);
+        BiomeDefaultFeatures.addDefaultMonsterRoom(builder2);
+        BiomeDefaultFeatures.addPlainGrass(builder2);
+        BiomeDefaultFeatures.addDefaultUndergroundVariety(builder2);
+        BiomeDefaultFeatures.addDefaultOres(builder2);
+        BiomeDefaultFeatures.addDefaultSoftDisks(builder2);
+        BiomeDefaultFeatures.addPlainVegetation(builder2);
+        BiomeDefaultFeatures.addDefaultMushrooms(builder2);
+        BiomeDefaultFeatures.addDefaultExtraVegetation(builder2);
+        BiomeDefaultFeatures.addDefaultSprings(builder2);
+        BiomeDefaultFeatures.addSurfaceFreezing(builder2);
+        BiomeDefaultFeatures.addDripstone(builder2);
+        return new Biome.BiomeBuilder()
+            .precipitation(Biome.Precipitation.RAIN)
+            .biomeCategory(Biome.BiomeCategory.UNDERGROUND)
+            .depth(0.125F)
+            .scale(0.05F)
+            .temperature(0.8F)
+            .downfall(0.4F)
+            .specialEffects(
+                new BiomeSpecialEffects.Builder()
+                    .waterColor(4159204)
+                    .waterFogColor(329011)
+                    .fogColor(12638463)
+                    .skyColor(calculateSkyColor(0.8F))
+                    .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
+                    .build()
+            )
+            .mobSpawnSettings(builder.build())
+            .generationSettings(builder2.build())
             .build();
     }
 }

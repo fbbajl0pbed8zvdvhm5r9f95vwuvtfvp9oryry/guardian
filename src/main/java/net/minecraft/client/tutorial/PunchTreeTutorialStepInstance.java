@@ -11,11 +11,11 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
 public class PunchTreeTutorialStepInstance implements TutorialStepInstance {
+    private static final int HINT_DELAY = 600;
     private static final Component TITLE = new TranslatableComponent("tutorial.punch_tree.title");
     private static final Component DESCRIPTION = new TranslatableComponent("tutorial.punch_tree.description", Tutorial.key("attack"));
     private final Tutorial tutorial;
@@ -30,13 +30,13 @@ public class PunchTreeTutorialStepInstance implements TutorialStepInstance {
     @Override
     public void tick() {
         this.timeWaiting++;
-        if (this.tutorial.getGameMode() != GameType.SURVIVAL) {
+        if (!this.tutorial.isSurvival()) {
             this.tutorial.setStep(TutorialSteps.NONE);
         } else {
             if (this.timeWaiting == 1) {
                 LocalPlayer localPlayer = this.tutorial.getMinecraft().player;
                 if (localPlayer != null) {
-                    if (localPlayer.inventory.contains(ItemTags.LOGS)) {
+                    if (localPlayer.getInventory().contains(ItemTags.LOGS)) {
                         this.tutorial.setStep(TutorialSteps.CRAFT_PLANKS);
                         return;
                     }
@@ -89,7 +89,7 @@ public class PunchTreeTutorialStepInstance implements TutorialStepInstance {
      */
     @Override
     public void onGetItem(ItemStack stack) {
-        if (ItemTags.LOGS.contains(stack.getItem())) {
+        if (stack.is(ItemTags.LOGS)) {
             this.tutorial.setStep(TutorialSteps.CRAFT_PLANKS);
         }
     }

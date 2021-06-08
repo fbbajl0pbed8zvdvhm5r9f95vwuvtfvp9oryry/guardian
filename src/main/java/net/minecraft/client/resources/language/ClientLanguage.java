@@ -24,23 +24,23 @@ public class ClientLanguage extends Language {
     private final Map<String, String> storage;
     private final boolean defaultRightToLeft;
 
-    private ClientLanguage(Map<String, String> storage, boolean defaultRightToLeft) {
-        this.storage = storage;
-        this.defaultRightToLeft = defaultRightToLeft;
+    private ClientLanguage(Map<String, String> map, boolean bl) {
+        this.storage = map;
+        this.defaultRightToLeft = bl;
     }
 
-    public static ClientLanguage loadFrom(ResourceManager manager, List<LanguageInfo> languageInfos) {
+    public static ClientLanguage loadFrom(ResourceManager resourceManager, List<LanguageInfo> list) {
         Map<String, String> map = Maps.newHashMap();
         boolean bl = false;
 
-        for (LanguageInfo languageInfo : languageInfos) {
+        for (LanguageInfo languageInfo : list) {
             bl |= languageInfo.isBidirectional();
             String string = String.format("lang/%s.json", languageInfo.getCode());
 
-            for (String string2 : manager.getNamespaces()) {
+            for (String string2 : resourceManager.getNamespaces()) {
                 try {
                     ResourceLocation resourceLocation = new ResourceLocation(string2, string);
-                    appendFrom(manager.getResources(resourceLocation), map);
+                    appendFrom(resourceManager.getResources(resourceLocation), map);
                 } catch (FileNotFoundException var10) {
                 } catch (Exception exception) {
                     LOGGER.warn("Skipped language file: {}:{} ({})", string2, string, exception.toString());
@@ -51,10 +51,10 @@ public class ClientLanguage extends Language {
         return new ClientLanguage(ImmutableMap.copyOf(map), bl);
     }
 
-    private static void appendFrom(List<Resource> resources, Map<String, String> storage) {
-        for (Resource resource : resources) {
+    private static void appendFrom(List<Resource> list, Map<String, String> map) {
+        for (Resource resource : list) {
             try (InputStream inputStream = resource.getInputStream()) {
-                Language.loadFromJson(inputStream, storage::put);
+                Language.loadFromJson(inputStream, map::put);
             } catch (IOException iOException) {
                 LOGGER.warn("Failed to load translations from {}", resource, iOException);
             }
@@ -62,13 +62,13 @@ public class ClientLanguage extends Language {
     }
 
     @Override
-    public String getOrDefault(String id) {
-        return this.storage.getOrDefault(id, id);
+    public String getOrDefault(String string) {
+        return this.storage.getOrDefault(string, string);
     }
 
     @Override
-    public boolean has(String id) {
-        return this.storage.containsKey(id);
+    public boolean has(String string) {
+        return this.storage.containsKey(string);
     }
 
     @Override
@@ -77,8 +77,8 @@ public class ClientLanguage extends Language {
     }
 
     @Override
-    public FormattedCharSequence getVisualOrder(FormattedText text) {
-        return FormattedBidiReorder.reorder(text, this.defaultRightToLeft);
+    public FormattedCharSequence getVisualOrder(FormattedText formattedText) {
+        return FormattedBidiReorder.reorder(formattedText, this.defaultRightToLeft);
     }
 }
 

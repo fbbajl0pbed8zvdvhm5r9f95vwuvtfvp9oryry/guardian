@@ -23,9 +23,9 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.entity.Entity;
 
 public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Result> {
-    public static final SuggestionProvider<CommandSourceStack> SUGGEST_SCORE_HOLDERS = (context, builder) -> {
-        StringReader stringReader = new StringReader(builder.getInput());
-        stringReader.setCursor(builder.getStart());
+    public static final SuggestionProvider<CommandSourceStack> SUGGEST_SCORE_HOLDERS = (commandContext, suggestionsBuilder) -> {
+        StringReader stringReader = new StringReader(suggestionsBuilder.getInput());
+        stringReader.setCursor(suggestionsBuilder.getStart());
         EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader);
 
         try {
@@ -33,14 +33,17 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
         } catch (CommandSyntaxException var5) {
         }
 
-        return entitySelectorParser.fillSuggestions(builder, consumer -> SharedSuggestionProvider.suggest(context.getSource().getOnlinePlayerNames(), consumer));
+        return entitySelectorParser.fillSuggestions(
+            suggestionsBuilder, suggestionsBuilderx -> SharedSuggestionProvider.suggest(commandContext.getSource().getOnlinePlayerNames(), suggestionsBuilderx)
+        );
     };
     private static final Collection<String> EXAMPLES = Arrays.asList("Player", "0123", "*", "@e");
     private static final SimpleCommandExceptionType ERROR_NO_RESULTS = new SimpleCommandExceptionType(new TranslatableComponent("argument.scoreHolder.empty"));
-    private final boolean multiple;
+    private static final byte FLAG_MULTIPLE = 1;
+    final boolean multiple;
 
-    public ScoreHolderArgument(boolean multiple) {
-        this.multiple = multiple;
+    public ScoreHolderArgument(boolean bl) {
+        this.multiple = bl;
     }
 
     /**
@@ -84,9 +87,9 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
         return new ScoreHolderArgument(true);
     }
 
-    public ScoreHolderArgument.Result parse(StringReader reader) throws CommandSyntaxException {
-        if (reader.canRead() && reader.peek() == '@') {
-            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(reader);
+    public ScoreHolderArgument.Result parse(StringReader stringReader) throws CommandSyntaxException {
+        if (stringReader.canRead() && stringReader.peek() == '@') {
+            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader);
             EntitySelector entitySelector = entitySelectorParser.parse();
             if (!this.multiple && entitySelector.getMaxResults() > 1) {
                 throw EntityArgument.ERROR_NOT_SINGLE_ENTITY.create();
@@ -94,16 +97,16 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
                 return new ScoreHolderArgument.SelectorResult(entitySelector);
             }
         } else {
-            int i = reader.getCursor();
+            int i = stringReader.getCursor();
 
-            while (reader.canRead() && reader.peek() != ' ') {
-                reader.skip();
+            while (stringReader.canRead() && stringReader.peek() != ' ') {
+                stringReader.skip();
             }
 
-            String string = reader.getString().substring(i, reader.getCursor());
+            String string = stringReader.getString().substring(i, stringReader.getCursor());
             if (string.equals("*")) {
-                return (source, objectives) -> {
-                    Collection<String> collectionx = objectives.get();
+                return (commandSourceStack, supplier) -> {
+                    Collection<String> collectionx = supplier.get();
                     if (collectionx.isEmpty()) {
                         throw ERROR_NO_RESULTS.create();
                     } else {
@@ -113,7 +116,7 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
             }
 
             Collection<String> collection = Collections.singleton(string);
-            return (source, objectives) -> collection;
+            return (commandSourceStack, supplier) -> collection;
         }
     }
 
@@ -124,19 +127,19 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
 
     @FunctionalInterface
     public interface Result {
-        Collection<String> getNames(CommandSourceStack source, Supplier<Collection<String>> objectives) throws CommandSyntaxException;
+        Collection<String> getNames(CommandSourceStack commandSourceStack, Supplier<Collection<String>> supplier) throws CommandSyntaxException;
     }
 
     public static class SelectorResult implements ScoreHolderArgument.Result {
         private final EntitySelector selector;
 
-        public SelectorResult(EntitySelector selector) {
-            this.selector = selector;
+        public SelectorResult(EntitySelector entitySelector) {
+            this.selector = entitySelector;
         }
 
         @Override
-        public Collection<String> getNames(CommandSourceStack source, Supplier<Collection<String>> objectives) throws CommandSyntaxException {
-            List<? extends Entity> list = this.selector.findEntities(source);
+        public Collection<String> getNames(CommandSourceStack commandSourceStack, Supplier<Collection<String>> supplier) throws CommandSyntaxException {
+            List<? extends Entity> list = this.selector.findEntities(commandSourceStack);
             if (list.isEmpty()) {
                 throw EntityArgument.NO_ENTITIES_FOUND.create();
             }
@@ -167,8 +170,8 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
             return new ScoreHolderArgument(bl);
         }
 
-        public void serializeToJson(ScoreHolderArgument argument, JsonObject json) {
-            json.addProperty("amount", argument.multiple ? "multiple" : "single");
+        public void serializeToJson(ScoreHolderArgument scoreHolderArgument, JsonObject jsonObject) {
+            jsonObject.addProperty("amount", scoreHolderArgument.multiple ? "multiple" : "single");
         }
     }
 }

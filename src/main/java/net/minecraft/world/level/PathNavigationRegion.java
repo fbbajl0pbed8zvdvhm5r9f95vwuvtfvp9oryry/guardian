@@ -4,6 +4,8 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -26,10 +28,10 @@ public class PathNavigationRegion implements BlockGetter, CollisionGetter {
 
     public PathNavigationRegion(Level level, BlockPos centerPos, BlockPos offsetPos) {
         this.level = level;
-        this.centerX = centerPos.getX() >> 4;
-        this.centerZ = centerPos.getZ() >> 4;
-        int i = offsetPos.getX() >> 4;
-        int j = offsetPos.getZ() >> 4;
+        this.centerX = SectionPos.blockToSectionCoord(centerPos.getX());
+        this.centerZ = SectionPos.blockToSectionCoord(centerPos.getZ());
+        int i = SectionPos.blockToSectionCoord(offsetPos.getX());
+        int j = SectionPos.blockToSectionCoord(offsetPos.getZ());
         this.chunks = new ChunkAccess[i - this.centerX + 1][j - this.centerZ + 1];
         ChunkSource chunkSource = level.getChunkSource();
         this.allEmpty = true;
@@ -40,8 +42,8 @@ public class PathNavigationRegion implements BlockGetter, CollisionGetter {
             }
         }
 
-        for (int m = centerPos.getX() >> 4; m <= offsetPos.getX() >> 4; m++) {
-            for (int n = centerPos.getZ() >> 4; n <= offsetPos.getZ() >> 4; n++) {
+        for (int m = SectionPos.blockToSectionCoord(centerPos.getX()); m <= SectionPos.blockToSectionCoord(offsetPos.getX()); m++) {
+            for (int n = SectionPos.blockToSectionCoord(centerPos.getZ()); n <= SectionPos.blockToSectionCoord(offsetPos.getZ()); n++) {
                 ChunkAccess chunkAccess = this.chunks[m - this.centerX][n - this.centerZ];
                 if (chunkAccess != null && !chunkAccess.isYSpaceEmpty(centerPos.getY(), offsetPos.getY())) {
                     this.allEmpty = false;
@@ -52,7 +54,7 @@ public class PathNavigationRegion implements BlockGetter, CollisionGetter {
     }
 
     private ChunkAccess getChunk(BlockPos pos) {
-        return this.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
+        return this.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
     }
 
     private ChunkAccess getChunk(int x, int z) {
@@ -85,7 +87,7 @@ public class PathNavigationRegion implements BlockGetter, CollisionGetter {
 
     @Override
     public BlockState getBlockState(BlockPos pos) {
-        if (Level.isOutsideBuildHeight(pos)) {
+        if (this.isOutsideBuildHeight(pos)) {
             return Blocks.AIR.defaultBlockState();
         }
 
@@ -105,12 +107,26 @@ public class PathNavigationRegion implements BlockGetter, CollisionGetter {
 
     @Override
     public FluidState getFluidState(BlockPos pos) {
-        if (Level.isOutsideBuildHeight(pos)) {
+        if (this.isOutsideBuildHeight(pos)) {
             return Fluids.EMPTY.defaultFluidState();
         }
 
         ChunkAccess chunkAccess = this.getChunk(pos);
         return chunkAccess.getFluidState(pos);
+    }
+
+    @Override
+    public int getMinBuildHeight() {
+        return this.level.getMinBuildHeight();
+    }
+
+    @Override
+    public int getHeight() {
+        return this.level.getHeight();
+    }
+
+    public ProfilerFiller getProfiler() {
+        return this.level.getProfiler();
     }
 }
 

@@ -6,11 +6,11 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.nio.channels.Channels;
 import java.nio.channels.WritableByteChannel;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -35,6 +35,10 @@ import org.lwjgl.system.MemoryUtil;
 @Environment(EnvType.CLIENT)
 public final class NativeImage implements AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int OFFSET_A = 24;
+    private static final int OFFSET_B = 16;
+    private static final int OFFSET_G = 8;
+    private static final int OFFSET_R = 0;
     private static final Set<StandardOpenOption> OPEN_OPTIONS = EnumSet.of(
         StandardOpenOption.WRITE, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING
     );
@@ -50,30 +54,42 @@ public final class NativeImage implements AutoCloseable {
     }
 
     public NativeImage(NativeImage.Format format, int width, int height, boolean bl) {
-        this.format = format;
-        this.width = width;
-        this.height = height;
-        this.size = (long)width * height * format.components();
-        this.useStbFree = false;
-        if (bl) {
-            this.pixels = MemoryUtil.nmemCalloc(1L, this.size);
+        if (width > 0 && height > 0) {
+            this.format = format;
+            this.width = width;
+            this.height = height;
+            this.size = (long)width * height * format.components();
+            this.useStbFree = false;
+            if (bl) {
+                this.pixels = MemoryUtil.nmemCalloc(1L, this.size);
+            } else {
+                this.pixels = MemoryUtil.nmemAlloc(this.size);
+            }
         } else {
-            this.pixels = MemoryUtil.nmemAlloc(this.size);
+            throw new IllegalArgumentException("Invalid texture size: " + width + "x" + height);
         }
     }
 
     private NativeImage(NativeImage.Format format, int width, int height, boolean useStbFree, long pixels) {
-        this.format = format;
-        this.width = width;
-        this.height = height;
-        this.useStbFree = useStbFree;
-        this.pixels = pixels;
-        this.size = width * height * format.components();
+        if (width > 0 && height > 0) {
+            this.format = format;
+            this.width = width;
+            this.height = height;
+            this.useStbFree = useStbFree;
+            this.pixels = pixels;
+            this.size = (long)width * height * format.components();
+        } else {
+            throw new IllegalArgumentException("Invalid texture size: " + width + "x" + height);
+        }
     }
 
     @Override
     public String toString() {
         return "NativeImage[" + this.format + " " + this.width + "x" + this.height + "@" + this.pixels + (this.useStbFree ? "S" : "N") + "]";
+    }
+
+    private boolean isOutsideBounds(int x, int y) {
+        return x < 0 || x >= this.width || y < 0 || y >= this.height;
     }
 
     public static NativeImage read(InputStream textureStream) throws IOException {
@@ -85,7 +101,7 @@ public final class NativeImage implements AutoCloseable {
 
         try {
             byteBuffer = TextureUtil.readResource(textureStream);
-            ((Buffer)byteBuffer).rewind();
+            byteBuffer.rewind();
             return read(format, byteBuffer);
         } finally {
             MemoryUtil.memFree(byteBuffer);
@@ -122,17 +138,6 @@ public final class NativeImage implements AutoCloseable {
                     MemoryUtil.memAddress(byteBuffer)
                 );
             }
-        }
-    }
-
-    private static void setClamp(boolean bl) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
-        if (bl) {
-            GlStateManager._texParameter(3553, 10242, 10496);
-            GlStateManager._texParameter(3553, 10243, 10496);
-        } else {
-            GlStateManager._texParameter(3553, 10242, 10497);
-            GlStateManager._texParameter(3553, 10243, 10497);
         }
     }
 
@@ -181,13 +186,15 @@ public final class NativeImage implements AutoCloseable {
     public int getPixelRGBA(int x, int y) {
         if (this.format != NativeImage.Format.RGBA) {
             throw new IllegalArgumentException(String.format("getPixelRGBA only works on RGBA images; have %s", this.format));
-        } else if (x <= this.width && y <= this.height) {
-            this.checkAllocated();
-            long l = (x + y * this.width) * 4;
-            return MemoryUtil.memGetInt(this.pixels + l);
-        } else {
+        }
+
+        if (this.isOutsideBounds(x, y)) {
             throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
         }
+
+        this.checkAllocated();
+        long l = (x + (long)y * this.width) * 4L;
+        return MemoryUtil.memGetInt(this.pixels + l);
     }
 
     public void setPixelRGBA(int x, int y, int abgrColor) {
@@ -195,24 +202,126 @@ public final class NativeImage implements AutoCloseable {
             throw new IllegalArgumentException(String.format("getPixelRGBA only works on RGBA images; have %s", this.format));
         }
 
-        if (x <= this.width && y <= this.height) {
-            this.checkAllocated();
-            long l = (x + y * this.width) * 4;
-            MemoryUtil.memPutInt(this.pixels + l, abgrColor);
-        } else {
+        if (this.isOutsideBounds(x, y)) {
             throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
         }
+
+        this.checkAllocated();
+        long l = (x + (long)y * this.width) * 4L;
+        MemoryUtil.memPutInt(this.pixels + l, abgrColor);
+    }
+
+    public void setPixelLuminance(int x, int y, byte luminance) {
+        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        if (!this.format.hasLuminance()) {
+            throw new IllegalArgumentException(String.format("setPixelLuminance only works on image with luminance; have %s", this.format));
+        }
+
+        if (this.isOutsideBounds(x, y)) {
+            throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
+        }
+
+        this.checkAllocated();
+        long l = (x + (long)y * this.width) * this.format.components() + this.format.luminanceOffset() / 8;
+        MemoryUtil.memPutByte(this.pixels + l, luminance);
+    }
+
+    public byte getRedOrLuminance(int x, int y) {
+        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        if (!this.format.hasLuminanceOrRed()) {
+            throw new IllegalArgumentException(String.format("no red or luminance in %s", this.format));
+        }
+
+        if (this.isOutsideBounds(x, y)) {
+            throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
+        }
+
+        int i = (x + y * this.width) * this.format.components() + this.format.luminanceOrRedOffset() / 8;
+        return MemoryUtil.memGetByte(this.pixels + i);
+    }
+
+    public byte getGreenOrLuminance(int x, int y) {
+        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        if (!this.format.hasLuminanceOrGreen()) {
+            throw new IllegalArgumentException(String.format("no green or luminance in %s", this.format));
+        }
+
+        if (this.isOutsideBounds(x, y)) {
+            throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
+        }
+
+        int i = (x + y * this.width) * this.format.components() + this.format.luminanceOrGreenOffset() / 8;
+        return MemoryUtil.memGetByte(this.pixels + i);
+    }
+
+    public byte getBlueOrLuminance(int x, int y) {
+        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        if (!this.format.hasLuminanceOrBlue()) {
+            throw new IllegalArgumentException(String.format("no blue or luminance in %s", this.format));
+        }
+
+        if (this.isOutsideBounds(x, y)) {
+            throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
+        }
+
+        int i = (x + y * this.width) * this.format.components() + this.format.luminanceOrBlueOffset() / 8;
+        return MemoryUtil.memGetByte(this.pixels + i);
     }
 
     public byte getLuminanceOrAlpha(int x, int y) {
         if (!this.format.hasLuminanceOrAlpha()) {
             throw new IllegalArgumentException(String.format("no luminance or alpha in %s", this.format));
-        } else if (x <= this.width && y <= this.height) {
-            int i = (x + y * this.width) * this.format.components() + this.format.luminanceOrAlphaOffset() / 8;
-            return MemoryUtil.memGetByte(this.pixels + i);
-        } else {
+        }
+
+        if (this.isOutsideBounds(x, y)) {
             throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
         }
+
+        int i = (x + y * this.width) * this.format.components() + this.format.luminanceOrAlphaOffset() / 8;
+        return MemoryUtil.memGetByte(this.pixels + i);
+    }
+
+    public void blendPixel(int x, int y, int abgrColor) {
+        if (this.format != NativeImage.Format.RGBA) {
+            throw new UnsupportedOperationException("Can only call blendPixel with RGBA format");
+        }
+
+        int i = this.getPixelRGBA(x, y);
+        float f = getA(abgrColor) / 255.0F;
+        float g = getB(abgrColor) / 255.0F;
+        float h = getG(abgrColor) / 255.0F;
+        float j = getR(abgrColor) / 255.0F;
+        float k = getA(i) / 255.0F;
+        float l = getB(i) / 255.0F;
+        float m = getG(i) / 255.0F;
+        float n = getR(i) / 255.0F;
+        float o = f;
+        float p = 1.0F - f;
+        float q = f * o + k * p;
+        float r = g * o + l * p;
+        float s = h * o + m * p;
+        float t = j * o + n * p;
+        if (q > 1.0F) {
+            q = 1.0F;
+        }
+
+        if (r > 1.0F) {
+            r = 1.0F;
+        }
+
+        if (s > 1.0F) {
+            s = 1.0F;
+        }
+
+        if (t > 1.0F) {
+            t = 1.0F;
+        }
+
+        int u = (int)(q * 255.0F);
+        int v = (int)(r * 255.0F);
+        int w = (int)(s * 255.0F);
+        int z = (int)(t * 255.0F);
+        this.setPixelRGBA(x, y, combine(u, v, w, z));
     }
 
     @Deprecated
@@ -285,7 +394,6 @@ public final class NativeImage implements AutoCloseable {
         RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
         this.checkAllocated();
         setFilter(blur, mipmap);
-        setClamp(clamp);
         if (width == this.getWidth()) {
             GlStateManager._pixelStore(3314, 0);
         } else {
@@ -296,6 +404,11 @@ public final class NativeImage implements AutoCloseable {
         GlStateManager._pixelStore(3315, unpackSkipRows);
         this.format.setUnpackPixelStoreState();
         GlStateManager._texSubImage2D(3553, level, xOffset, yOffset, width, height, this.format.glFormat(), 5121, this.pixels);
+        if (clamp) {
+            GlStateManager._texParameter(3553, 10242, 33071);
+            GlStateManager._texParameter(3553, 10243, 33071);
+        }
+
         if (autoClose) {
             this.close();
         }
@@ -313,6 +426,27 @@ public final class NativeImage implements AutoCloseable {
                 }
             }
         }
+    }
+
+    public void downloadDepthBuffer(float f) {
+        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        if (this.format.components() != 1) {
+            throw new IllegalStateException("Depth buffer must be stored in NativeImage with 1 component.");
+        }
+
+        this.checkAllocated();
+        this.format.setPackPixelStoreState();
+        GlStateManager._readPixels(0, 0, this.width, this.height, 6402, 5121, this.pixels);
+    }
+
+    public void drawPixels() {
+        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        this.format.setUnpackPixelStoreState();
+        GlStateManager._glDrawPixels(this.width, this.height, this.format.glFormat(), 5121, this.pixels);
+    }
+
+    public void writeToFile(String filePath) throws IOException {
+        this.writeToFile(FileSystems.getDefault().getPath(filePath));
     }
 
     public void writeToFile(File file) throws IOException {
@@ -466,7 +600,7 @@ public final class NativeImage implements AutoCloseable {
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
             ByteBuffer byteBuffer = memoryStack.malloc(bs.length);
             byteBuffer.put(bs);
-            ((Buffer)byteBuffer).rewind();
+            byteBuffer.rewind();
             return read(byteBuffer);
         }
     }
@@ -495,10 +629,10 @@ public final class NativeImage implements AutoCloseable {
     public enum Format {
         RGBA(4, 6408, true, true, true, false, true, 0, 8, 16, 255, 24, true),
         RGB(3, 6407, true, true, true, false, false, 0, 8, 16, 255, 255, true),
-        LUMINANCE_ALPHA(2, 6410, false, false, false, true, true, 255, 255, 255, 0, 8, true),
-        LUMINANCE(1, 6409, false, false, false, true, false, 0, 0, 0, 0, 255, true);
+        LUMINANCE_ALPHA(2, 33319, false, false, false, true, true, 255, 255, 255, 0, 8, true),
+        LUMINANCE(1, 6403, false, false, false, true, false, 0, 0, 0, 0, 255, true);
 
-        private final int components;
+        final int components;
         private final int glFormat;
         private final boolean hasRed;
         private final boolean hasGreen;
@@ -560,16 +694,72 @@ public final class NativeImage implements AutoCloseable {
             return this.glFormat;
         }
 
+        public boolean hasRed() {
+            return this.hasRed;
+        }
+
+        public boolean hasGreen() {
+            return this.hasGreen;
+        }
+
+        public boolean hasBlue() {
+            return this.hasBlue;
+        }
+
+        public boolean hasLuminance() {
+            return this.hasLuminance;
+        }
+
         public boolean hasAlpha() {
             return this.hasAlpha;
+        }
+
+        public int redOffset() {
+            return this.redOffset;
+        }
+
+        public int greenOffset() {
+            return this.greenOffset;
+        }
+
+        public int blueOffset() {
+            return this.blueOffset;
+        }
+
+        public int luminanceOffset() {
+            return this.luminanceOffset;
         }
 
         public int alphaOffset() {
             return this.alphaOffset;
         }
 
+        public boolean hasLuminanceOrRed() {
+            return this.hasLuminance || this.hasRed;
+        }
+
+        public boolean hasLuminanceOrGreen() {
+            return this.hasLuminance || this.hasGreen;
+        }
+
+        public boolean hasLuminanceOrBlue() {
+            return this.hasLuminance || this.hasBlue;
+        }
+
         public boolean hasLuminanceOrAlpha() {
             return this.hasLuminance || this.hasAlpha;
+        }
+
+        public int luminanceOrRedOffset() {
+            return this.hasLuminance ? this.luminanceOffset : this.redOffset;
+        }
+
+        public int luminanceOrGreenOffset() {
+            return this.hasLuminance ? this.luminanceOffset : this.greenOffset;
+        }
+
+        public int luminanceOrBlueOffset() {
+            return this.hasLuminance ? this.luminanceOffset : this.blueOffset;
         }
 
         public int luminanceOrAlphaOffset() {
@@ -580,7 +770,7 @@ public final class NativeImage implements AutoCloseable {
             return this.supportedByStb;
         }
 
-        private static NativeImage.Format getStbFormat(int channels) {
+        static NativeImage.Format getStbFormat(int channels) {
             switch (channels) {
                 case 1:
                     return LUMINANCE;
@@ -599,9 +789,8 @@ public final class NativeImage implements AutoCloseable {
     public enum InternalGlFormat {
         RGBA(6408),
         RGB(6407),
-        LUMINANCE_ALPHA(6410),
-        LUMINANCE(6409),
-        INTENSITY(32841);
+        RG(33319),
+        RED(6403);
 
         private final int glFormat;
 
@@ -609,7 +798,7 @@ public final class NativeImage implements AutoCloseable {
             this.glFormat = glFormat;
         }
 
-        int glFormat() {
+        public int glFormat() {
             return this.glFormat;
         }
     }
@@ -620,7 +809,7 @@ public final class NativeImage implements AutoCloseable {
         @Nullable
         private IOException exception;
 
-        private WriteCallback(WritableByteChannel output) {
+        WriteCallback(WritableByteChannel output) {
             this.output = output;
         }
 

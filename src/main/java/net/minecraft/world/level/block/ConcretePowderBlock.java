@@ -1,7 +1,5 @@
 package net.minecraft.world.level.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
@@ -16,9 +14,9 @@ import net.minecraft.world.level.block.state.BlockState;
 public class ConcretePowderBlock extends FallingBlock {
     private final BlockState concrete;
 
-    public ConcretePowderBlock(Block concrete, BlockBehaviour.Properties properties) {
+    public ConcretePowderBlock(Block block, BlockBehaviour.Properties properties) {
         super(properties);
-        this.concrete = concrete.defaultBlockState();
+        this.concrete = block.defaultBlockState();
     }
 
     @Override
@@ -36,20 +34,20 @@ public class ConcretePowderBlock extends FallingBlock {
         return shouldSolidify(blockGetter, blockPos, blockState) ? this.concrete : super.getStateForPlacement(context);
     }
 
-    private static boolean shouldSolidify(BlockGetter level, BlockPos pos, BlockState state) {
-        return canSolidify(state) || touchesLiquid(level, pos);
+    private static boolean shouldSolidify(BlockGetter reader, BlockPos pos, BlockState state) {
+        return canSolidify(state) || touchesLiquid(reader, pos);
     }
 
-    private static boolean touchesLiquid(BlockGetter level, BlockPos pos) {
+    private static boolean touchesLiquid(BlockGetter reader, BlockPos pos) {
         boolean bl = false;
         BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
 
         for (Direction direction : Direction.values()) {
-            BlockState blockState = level.getBlockState(mutableBlockPos);
+            BlockState blockState = reader.getBlockState(mutableBlockPos);
             if (direction != Direction.DOWN || canSolidify(blockState)) {
                 mutableBlockPos.setWithOffset(pos, direction);
-                blockState = level.getBlockState(mutableBlockPos);
-                if (canSolidify(blockState) && !blockState.isFaceSturdy(level, pos, direction.getOpposite())) {
+                blockState = reader.getBlockState(mutableBlockPos);
+                if (canSolidify(blockState) && !blockState.isFaceSturdy(reader, pos, direction.getOpposite())) {
                     bl = true;
                     break;
                 }
@@ -73,7 +71,6 @@ public class ConcretePowderBlock extends FallingBlock {
         return touchesLiquid(level, currentPos) ? this.concrete : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getDustColor(BlockState state, BlockGetter reader, BlockPos pos) {
         return state.getMapColor(reader, pos).col;

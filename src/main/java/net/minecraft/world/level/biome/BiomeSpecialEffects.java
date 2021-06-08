@@ -7,8 +7,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.stream.Collectors;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.StringRepresentable;
@@ -48,7 +46,7 @@ public class BiomeSpecialEffects {
     private final Optional<AmbientAdditionsSettings> ambientAdditionsSettings;
     private final Optional<Music> backgroundMusic;
 
-    private BiomeSpecialEffects(
+    BiomeSpecialEffects(
         int fogColor,
         int waterColor,
         int waterFogColor,
@@ -76,62 +74,50 @@ public class BiomeSpecialEffects {
         this.backgroundMusic = backgroundMusic;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getFogColor() {
         return this.fogColor;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getWaterColor() {
         return this.waterColor;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getWaterFogColor() {
         return this.waterFogColor;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getSkyColor() {
         return this.skyColor;
     }
 
-    @Environment(EnvType.CLIENT)
     public Optional<Integer> getFoliageColorOverride() {
         return this.foliageColorOverride;
     }
 
-    @Environment(EnvType.CLIENT)
     public Optional<Integer> getGrassColorOverride() {
         return this.grassColorOverride;
     }
 
-    @Environment(EnvType.CLIENT)
     public BiomeSpecialEffects.GrassColorModifier getGrassColorModifier() {
         return this.grassColorModifier;
     }
 
-    @Environment(EnvType.CLIENT)
     public Optional<AmbientParticleSettings> getAmbientParticleSettings() {
         return this.ambientParticleSettings;
     }
 
-    @Environment(EnvType.CLIENT)
     public Optional<SoundEvent> getAmbientLoopSoundEvent() {
         return this.ambientLoopSoundEvent;
     }
 
-    @Environment(EnvType.CLIENT)
     public Optional<AmbientMoodSettings> getAmbientMoodSettings() {
         return this.ambientMoodSettings;
     }
 
-    @Environment(EnvType.CLIENT)
     public Optional<AmbientAdditionsSettings> getAmbientAdditionsSettings() {
         return this.ambientAdditionsSettings;
     }
 
-    @Environment(EnvType.CLIENT)
     public Optional<Music> getBackgroundMusic() {
         return this.backgroundMusic;
     }
@@ -230,21 +216,18 @@ public class BiomeSpecialEffects {
 
     public enum GrassColorModifier implements StringRepresentable {
         NONE("none") {
-            @Environment(EnvType.CLIENT)
             @Override
             public int modifyColor(double x, double z, int grassColor) {
                 return grassColor;
             }
         },
         DARK_FOREST("dark_forest") {
-            @Environment(EnvType.CLIENT)
             @Override
             public int modifyColor(double x, double z, int grassColor) {
                 return (grassColor & 16711422) + 2634762 >> 1;
             }
         },
         SWAMP("swamp") {
-            @Environment(EnvType.CLIENT)
             @Override
             public int modifyColor(double x, double z, int grassColor) {
                 double d = Biome.BIOME_INFO_NOISE.getValue(x * 0.0225, z * 0.0225, false);
@@ -263,7 +246,6 @@ public class BiomeSpecialEffects {
                 )
             );
 
-        @Environment(EnvType.CLIENT)
         public abstract int modifyColor(double x, double z, int grassColor);
 
         GrassColorModifier(String name) {

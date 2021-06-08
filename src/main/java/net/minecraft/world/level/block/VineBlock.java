@@ -33,6 +33,7 @@ public class VineBlock extends Block {
         .stream()
         .filter(entry -> entry.getKey() != Direction.DOWN)
         .collect(Util.toMap());
+    protected static final float AABB_OFFSET = 1.0F;
     private static final VoxelShape UP_AABB = Block.box(0.0, 15.0, 0.0, 16.0, 16.0, 16.0);
     private static final VoxelShape WEST_AABB = Block.box(0.0, 0.0, 0.0, 1.0, 16.0, 16.0);
     private static final VoxelShape EAST_AABB = Block.box(15.0, 0.0, 0.0, 16.0, 16.0, 16.0);
@@ -72,12 +73,17 @@ public class VineBlock extends Block {
             voxelShape = Shapes.or(voxelShape, WEST_AABB);
         }
 
-        return voxelShape;
+        return voxelShape.isEmpty() ? Shapes.block() : voxelShape;
     }
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return this.shapesCache.get(state);
+    }
+
+    @Override
+    public boolean propagatesSkylightDown(BlockState state, BlockGetter reader, BlockPos pos) {
+        return true;
     }
 
     @Override
@@ -101,13 +107,13 @@ public class VineBlock extends Block {
         return i;
     }
 
-    private boolean canSupportAtFace(BlockGetter level, BlockPos pos, Direction direction) {
+    private boolean canSupportAtFace(BlockGetter blockReader, BlockPos pos, Direction direction) {
         if (direction == Direction.DOWN) {
             return false;
         }
 
         BlockPos blockPos = pos.relative(direction);
-        if (isAcceptableNeighbour(level, blockPos, direction)) {
+        if (isAcceptableNeighbour(blockReader, blockPos, direction)) {
             return true;
         }
 
@@ -116,7 +122,7 @@ public class VineBlock extends Block {
         }
 
         BooleanProperty booleanProperty = PROPERTY_BY_DIRECTION.get(direction);
-        BlockState blockState = level.getBlockState(pos.above());
+        BlockState blockState = blockReader.getBlockState(pos.above());
         return blockState.is(this) && blockState.getValue(booleanProperty);
     }
 
@@ -172,7 +178,7 @@ public class VineBlock extends Block {
      */
     @Override
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
-        if (level.random.nextInt(4) == 0) {
+        if (random.nextInt(4) == 0) {
             Direction direction = Direction.getRandom(random);
             BlockPos blockPos = pos.above();
             if (direction.getAxis().isHorizontal() && !state.getValue(getPropertyForFace(direction))) {
@@ -196,7 +202,7 @@ public class VineBlock extends Block {
                                 level.setBlock(blockPos3, this.defaultBlockState().setValue(getPropertyForFace(direction4), true), 2);
                             } else if (bl2 && level.isEmptyBlock(blockPos4) && isAcceptableNeighbour(level, pos.relative(direction3), direction4)) {
                                 level.setBlock(blockPos4, this.defaultBlockState().setValue(getPropertyForFace(direction4), true), 2);
-                            } else if (level.random.nextFloat() < 0.05 && isAcceptableNeighbour(level, blockPos2.above(), Direction.UP)) {
+                            } else if (random.nextFloat() < 0.05 && isAcceptableNeighbour(level, blockPos2.above(), Direction.UP)) {
                                 level.setBlock(blockPos2, this.defaultBlockState().setValue(UP, true), 2);
                             }
                         }
@@ -205,7 +211,7 @@ public class VineBlock extends Block {
                     }
                 }
             } else {
-                if (direction == Direction.UP && pos.getY() < 255) {
+                if (direction == Direction.UP && pos.getY() < level.getMaxBuildHeight() - 1) {
                     if (this.canSupportAtFace(level, pos, direction)) {
                         level.setBlock(pos, state.setValue(UP, true), 2);
                         return;
@@ -219,7 +225,7 @@ public class VineBlock extends Block {
                         BlockState blockState2 = state;
 
                         for (Direction direction5 : Direction.Plane.HORIZONTAL) {
-                            if (random.nextBoolean() || !isAcceptableNeighbour(level, blockPos.relative(direction5), Direction.UP)) {
+                            if (random.nextBoolean() || !isAcceptableNeighbour(level, blockPos.relative(direction5), direction5)) {
                                 blockState2 = blockState2.setValue(getPropertyForFace(direction5), false);
                             }
                         }
@@ -232,7 +238,7 @@ public class VineBlock extends Block {
                     }
                 }
 
-                if (pos.getY() > 0) {
+                if (pos.getY() > level.getMinBuildHeight()) {
                     BlockPos blockPos5 = pos.below();
                     BlockState blockState3 = level.getBlockState(blockPos5);
                     if (blockState3.isAir() || blockState3.is(this)) {
@@ -314,8 +320,8 @@ public class VineBlock extends Block {
      * @deprecated call via {@link IBlockState#withRotation(Rotation)} whenever possible. Implementing/overriding is fine.
      */
     @Override
-    public BlockState rotate(BlockState state, Rotation rotate) {
-        switch (rotate) {
+    public BlockState rotate(BlockState state, Rotation rot) {
+        switch (rot) {
             case CLOCKWISE_180:
                 return state.setValue(NORTH, state.getValue(SOUTH))
                     .setValue(EAST, state.getValue(WEST))
@@ -352,8 +358,8 @@ public class VineBlock extends Block {
         }
     }
 
-    public static BooleanProperty getPropertyForFace(Direction face) {
-        return PROPERTY_BY_DIRECTION.get(face);
+    public static BooleanProperty getPropertyForFace(Direction side) {
+        return PROPERTY_BY_DIRECTION.get(side);
     }
 }
 

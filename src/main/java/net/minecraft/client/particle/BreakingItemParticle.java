@@ -14,14 +14,14 @@ public class BreakingItemParticle extends TextureSheetParticle {
     private final float uo;
     private final float vo;
 
-    private BreakingItemParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, ItemStack stack) {
-        this(level, x, y, z, stack);
+    BreakingItemParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, ItemStack itemStack) {
+        this(clientLevel, d, e, f, itemStack);
         this.xd *= 0.1F;
         this.yd *= 0.1F;
         this.zd *= 0.1F;
-        this.xd += xSpeed;
-        this.yd += ySpeed;
-        this.zd += zSpeed;
+        this.xd += g;
+        this.yd += h;
+        this.zd += i;
     }
 
     @Override
@@ -29,9 +29,9 @@ public class BreakingItemParticle extends TextureSheetParticle {
         return ParticleRenderType.TERRAIN_SHEET;
     }
 
-    protected BreakingItemParticle(ClientLevel level, double x, double y, double z, ItemStack stack) {
-        super(level, x, y, z, 0.0, 0.0, 0.0);
-        this.setSprite(Minecraft.getInstance().getItemRenderer().getModel(stack, level, null).getParticleIcon());
+    protected BreakingItemParticle(ClientLevel clientLevel, double d, double e, double f, ItemStack itemStack) {
+        super(clientLevel, d, e, f, 0.0, 0.0, 0.0);
+        this.setSprite(Minecraft.getInstance().getItemRenderer().getModel(itemStack, clientLevel, null, 0).getParticleIcon());
         this.gravity = 1.0F;
         this.quadSize /= 2.0F;
         this.uo = this.random.nextFloat() * 3.0F;

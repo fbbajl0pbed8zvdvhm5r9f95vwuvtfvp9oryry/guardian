@@ -23,7 +23,7 @@ public class SetLookAndInteract extends Behavior<LivingEntity> {
                 MemoryStatus.REGISTERED,
                 MemoryModuleType.INTERACTION_TARGET,
                 MemoryStatus.VALUE_ABSENT,
-                MemoryModuleType.VISIBLE_LIVING_ENTITIES,
+                MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
                 MemoryStatus.VALUE_PRESENT
             )
         );
@@ -46,7 +46,7 @@ public class SetLookAndInteract extends Behavior<LivingEntity> {
     public void start(ServerLevel level, LivingEntity entity, long gameTime) {
         super.start(level, entity, gameTime);
         Brain<?> brain = entity.getBrain();
-        brain.getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES)
+        brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
             .ifPresent(
                 list -> list.stream()
                     .filter(livingEntity2 -> livingEntity2.distanceToSqr(entity) <= this.interactionRangeSqr)
@@ -64,7 +64,7 @@ public class SetLookAndInteract extends Behavior<LivingEntity> {
     }
 
     private List<LivingEntity> getVisibleEntities(LivingEntity livingEntity) {
-        return livingEntity.getBrain().getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES).get();
+        return livingEntity.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).get();
     }
 }
 

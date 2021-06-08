@@ -6,6 +6,7 @@ import com.mojang.math.Vector3f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ShulkerBulletModel;
+import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -18,10 +19,11 @@ import net.minecraft.world.entity.projectile.ShulkerBullet;
 public class ShulkerBulletRenderer extends EntityRenderer<ShulkerBullet> {
     private static final ResourceLocation TEXTURE_LOCATION = new ResourceLocation("textures/entity/shulker/spark.png");
     private static final RenderType RENDER_TYPE = RenderType.entityTranslucent(TEXTURE_LOCATION);
-    private final ShulkerBulletModel<ShulkerBullet> model = new ShulkerBulletModel<>();
+    private final ShulkerBulletModel<ShulkerBullet> model;
 
-    public ShulkerBulletRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher);
+    public ShulkerBulletRenderer(EntityRendererProvider.Context context) {
+        super(context);
+        this.model = new ShulkerBulletModel<>(context.bakeLayer(ModelLayers.SHULKER_BULLET));
     }
 
     protected int getBlockLightLevel(ShulkerBullet entity, BlockPos pos) {
@@ -30,8 +32,8 @@ public class ShulkerBulletRenderer extends EntityRenderer<ShulkerBullet> {
 
     public void render(ShulkerBullet entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
         matrixStack.pushPose();
-        float f = Mth.rotlerp(entity.yRotO, entity.yRot, partialTicks);
-        float g = Mth.lerp(partialTicks, entity.xRotO, entity.xRot);
+        float f = Mth.rotlerp(entity.yRotO, entity.getYRot(), partialTicks);
+        float g = Mth.lerp(partialTicks, entity.xRotO, entity.getXRot());
         float h = entity.tickCount + partialTicks;
         matrixStack.translate(0.0, 0.15F, 0.0);
         matrixStack.mulPose(Vector3f.YP.rotationDegrees(Mth.sin(h * 0.1F) * 180.0F));

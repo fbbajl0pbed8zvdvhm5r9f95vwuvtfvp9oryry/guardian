@@ -13,11 +13,11 @@ public class CraftingContainer implements Container, StackedContentsCompatible {
     private final int height;
     private final AbstractContainerMenu menu;
 
-    public CraftingContainer(AbstractContainerMenu menu, int width, int height) {
-        this.items = NonNullList.withSize(width * height, ItemStack.EMPTY);
-        this.menu = menu;
-        this.width = width;
-        this.height = height;
+    public CraftingContainer(AbstractContainerMenu abstractContainerMenu, int i, int j) {
+        this.items = NonNullList.withSize(i * j, ItemStack.EMPTY);
+        this.menu = abstractContainerMenu;
+        this.width = i;
+        this.height = j;
     }
 
     /**

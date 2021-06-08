@@ -8,7 +8,9 @@ import com.mojang.realmsclient.gui.RealmsDataFetcher;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
@@ -18,12 +20,16 @@ public class RealmsNotificationsScreen extends RealmsScreen {
     private static final ResourceLocation INVITE_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/invite_icon.png");
     private static final ResourceLocation TRIAL_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/trial_icon.png");
     private static final ResourceLocation NEWS_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/news_notification_mainscreen.png");
-    private static final RealmsDataFetcher REALMS_DATA_FETCHER = new RealmsDataFetcher();
+    private static final RealmsDataFetcher REALMS_DATA_FETCHER = new RealmsDataFetcher(Minecraft.getInstance(), RealmsClient.create());
     private volatile int numberOfPendingInvites;
-    private static boolean checkedMcoAvailability;
+    static boolean checkedMcoAvailability;
     private static boolean trialAvailable;
-    private static boolean validClient;
+    static boolean validClient;
     private static boolean hasUnreadNews;
+
+    public RealmsNotificationsScreen() {
+        super(NarratorChatListener.NO_TITLE);
+    }
 
     @Override
     public void init() {
@@ -105,25 +111,25 @@ public class RealmsNotificationsScreen extends RealmsScreen {
         int o = m + 48 + 2;
         int p = 0;
         if (hasUnreadNews) {
-            this.minecraft.getTextureManager().bind(NEWS_ICON_LOCATION);
-            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.pushMatrix();
-            RenderSystem.scalef(0.4F, 0.4F, 0.4F);
+            RenderSystem.setShaderTexture(0, NEWS_ICON_LOCATION);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            poseStack.pushPose();
+            poseStack.scale(0.4F, 0.4F, 0.4F);
             GuiComponent.blit(poseStack, (int)((n + 2 - p) * 2.5), (int)(o * 2.5), 0.0F, 0.0F, 40, 40, 40, 40);
-            RenderSystem.popMatrix();
+            poseStack.popPose();
             p += 14;
         }
 
         if (k != 0) {
-            this.minecraft.getTextureManager().bind(INVITE_ICON_LOCATION);
-            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShaderTexture(0, INVITE_ICON_LOCATION);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             GuiComponent.blit(poseStack, n - p, o - 6, 0.0F, 0.0F, 15, 25, 31, 25);
             p += 16;
         }
 
         if (trialAvailable) {
-            this.minecraft.getTextureManager().bind(TRIAL_ICON_LOCATION);
-            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShaderTexture(0, TRIAL_ICON_LOCATION);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             int q = 0;
             if ((Util.getMillis() / 800L & 1L) == 1L) {
                 q = 8;

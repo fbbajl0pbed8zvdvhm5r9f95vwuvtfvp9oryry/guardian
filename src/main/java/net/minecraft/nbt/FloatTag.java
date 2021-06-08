@@ -3,11 +3,10 @@ package net.minecraft.nbt;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
 import net.minecraft.util.Mth;
 
 public class FloatTag extends NumericTag {
+    private static final int SELF_SIZE_IN_BITS = 96;
     public static final FloatTag ZERO = new FloatTag(0.0F);
     public static final TagType<FloatTag> TYPE = new TagType<FloatTag>() {
         public FloatTag load(DataInput input, int depth, NbtAccounter accounter) throws IOException {
@@ -40,17 +39,11 @@ public class FloatTag extends NumericTag {
         return data == 0.0F ? ZERO : new FloatTag(data);
     }
 
-    /**
-     * Write the actual data contents of the tag, implemented in NBT extension classes
-     */
     @Override
     public void write(DataOutput output) throws IOException {
         output.writeFloat(this.data);
     }
 
-    /**
-     * Gets the type byte for the tag.
-     */
     @Override
     public byte getId() {
         return 5;
@@ -61,14 +54,6 @@ public class FloatTag extends NumericTag {
         return TYPE;
     }
 
-    @Override
-    public String toString() {
-        return this.data + "f";
-    }
-
-    /**
-     * Creates a clone of the tag.
-     */
     public FloatTag copy() {
         return this;
     }
@@ -84,9 +69,8 @@ public class FloatTag extends NumericTag {
     }
 
     @Override
-    public Component getPrettyDisplay(String string, int i) {
-        Component component = new TextComponent("f").withStyle(SYNTAX_HIGHLIGHTING_NUMBER_TYPE);
-        return new TextComponent(String.valueOf(this.data)).append(component).withStyle(SYNTAX_HIGHLIGHTING_NUMBER);
+    public void accept(TagVisitor visitor) {
+        visitor.visitFloat(this);
     }
 
     @Override

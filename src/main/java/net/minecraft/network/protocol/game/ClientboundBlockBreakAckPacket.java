@@ -1,8 +1,5 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
@@ -16,13 +13,10 @@ public class ClientboundBlockBreakAckPacket implements Packet<ClientGamePacketLi
      * Unused (probably related to the unused parameter in the constructor)
      */
     private static final Logger LOGGER = LogManager.getLogger();
-    private BlockPos pos;
-    private BlockState state;
-    ServerboundPlayerActionPacket.Action action;
-    private boolean allGood;
-
-    public ClientboundBlockBreakAckPacket() {
-    }
+    private final BlockPos pos;
+    private final BlockState state;
+    private final ServerboundPlayerActionPacket.Action action;
+    private final boolean allGood;
 
     public ClientboundBlockBreakAckPacket(BlockPos pos, BlockState state, ServerboundPlayerActionPacket.Action action, boolean allGood, String reason) {
         this.pos = pos.immutable();
@@ -31,19 +25,18 @@ public class ClientboundBlockBreakAckPacket implements Packet<ClientGamePacketLi
         this.allGood = allGood;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.pos = friendlyByteBuf.readBlockPos();
-        this.state = Block.BLOCK_STATE_REGISTRY.byId(friendlyByteBuf.readVarInt());
-        this.action = friendlyByteBuf.readEnum(ServerboundPlayerActionPacket.Action.class);
-        this.allGood = friendlyByteBuf.readBoolean();
+    public ClientboundBlockBreakAckPacket(FriendlyByteBuf buffer) {
+        this.pos = buffer.readBlockPos();
+        this.state = Block.BLOCK_STATE_REGISTRY.byId(buffer.readVarInt());
+        this.action = buffer.readEnum(ServerboundPlayerActionPacket.Action.class);
+        this.allGood = buffer.readBoolean();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeBlockPos(this.pos);
         buffer.writeVarInt(Block.getId(this.state));
         buffer.writeEnum(this.action);
@@ -57,22 +50,18 @@ public class ClientboundBlockBreakAckPacket implements Packet<ClientGamePacketLi
         handler.handleBlockBreakAck(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public BlockState getState() {
         return this.state;
     }
 
-    @Environment(EnvType.CLIENT)
     public BlockPos getPos() {
         return this.pos;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean allGood() {
         return this.allGood;
     }
 
-    @Environment(EnvType.CLIENT)
     public ServerboundPlayerActionPacket.Action action() {
         return this.action;
     }

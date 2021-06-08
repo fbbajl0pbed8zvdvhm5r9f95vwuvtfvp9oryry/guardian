@@ -14,8 +14,8 @@ import net.minecraft.world.entity.LightningBolt;
 
 @Environment(EnvType.CLIENT)
 public class LightningBoltRenderer extends EntityRenderer<LightningBolt> {
-    public LightningBoltRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher);
+    public LightningBoltRenderer(EntityRendererProvider.Context context) {
+        super(context);
     }
 
     public void render(LightningBolt entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {

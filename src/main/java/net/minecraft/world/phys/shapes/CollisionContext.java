@@ -17,10 +17,12 @@ public interface CollisionContext {
 
     boolean isDescending();
 
-    boolean isAbove(VoxelShape shape, BlockPos pos, boolean canAscend);
+    boolean isAbove(VoxelShape voxelShape, BlockPos blockPos, boolean bl);
+
+    boolean hasItemOnFeet(Item item);
 
     boolean isHoldingItem(Item item);
 
-    boolean canStandOnFluid(FluidState state, FlowingFluid flowing);
+    boolean canStandOnFluid(FluidState fluidState, FlowingFluid flowingFluid);
 }
 

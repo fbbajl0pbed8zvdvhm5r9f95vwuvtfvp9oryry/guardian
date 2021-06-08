@@ -15,22 +15,27 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.level.storage.loot.ItemModifierManager;
 import net.minecraft.world.level.storage.loot.PredicateManager;
+import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class ResourceLocationArgument implements ArgumentType<ResourceLocation> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "012");
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_ADVANCEMENT = new DynamicCommandExceptionType(
-        advancement -> new TranslatableComponent("advancement.advancementNotFound", advancement)
+        object -> new TranslatableComponent("advancement.advancementNotFound", object)
     );
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_RECIPE = new DynamicCommandExceptionType(
-        recipe -> new TranslatableComponent("recipe.notFound", recipe)
+        object -> new TranslatableComponent("recipe.notFound", object)
     );
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_PREDICATE = new DynamicCommandExceptionType(
-        predicate -> new TranslatableComponent("predicate.unknown", predicate)
+        object -> new TranslatableComponent("predicate.unknown", object)
     );
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_ATTRIBUTE = new DynamicCommandExceptionType(
-        attribute -> new TranslatableComponent("attribute.unknown", attribute)
+        object -> new TranslatableComponent("attribute.unknown", object)
+    );
+    private static final DynamicCommandExceptionType ERROR_UNKNOWN_ITEM_MODIFIER = new DynamicCommandExceptionType(
+        object -> new TranslatableComponent("item_modifier.unknown", object)
     );
 
     public static ResourceLocationArgument id() {
@@ -53,9 +58,9 @@ public class ResourceLocationArgument implements ArgumentType<ResourceLocation> 
         return (Recipe<?>)recipeManager.byKey(resourceLocation).orElseThrow(() -> ERROR_UNKNOWN_RECIPE.create(resourceLocation));
     }
 
-    public static LootItemCondition getPredicate(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
-        ResourceLocation resourceLocation = context.getArgument(name, ResourceLocation.class);
-        PredicateManager predicateManager = context.getSource().getServer().getPredicateManager();
+    public static LootItemCondition getPredicate(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+        ResourceLocation resourceLocation = commandContext.getArgument(string, ResourceLocation.class);
+        PredicateManager predicateManager = commandContext.getSource().getServer().getPredicateManager();
         LootItemCondition lootItemCondition = predicateManager.get(resourceLocation);
         if (lootItemCondition == null) {
             throw ERROR_UNKNOWN_PREDICATE.create(resourceLocation);
@@ -64,8 +69,19 @@ public class ResourceLocationArgument implements ArgumentType<ResourceLocation> 
         }
     }
 
-    public static Attribute getAttribute(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
-        ResourceLocation resourceLocation = context.getArgument(name, ResourceLocation.class);
+    public static LootItemFunction getItemModifier(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+        ResourceLocation resourceLocation = commandContext.getArgument(string, ResourceLocation.class);
+        ItemModifierManager itemModifierManager = commandContext.getSource().getServer().getItemModifierManager();
+        LootItemFunction lootItemFunction = itemModifierManager.get(resourceLocation);
+        if (lootItemFunction == null) {
+            throw ERROR_UNKNOWN_ITEM_MODIFIER.create(resourceLocation);
+        } else {
+            return lootItemFunction;
+        }
+    }
+
+    public static Attribute getAttribute(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+        ResourceLocation resourceLocation = commandContext.getArgument(string, ResourceLocation.class);
         return Registry.ATTRIBUTE.getOptional(resourceLocation).orElseThrow(() -> ERROR_UNKNOWN_ATTRIBUTE.create(resourceLocation));
     }
 
@@ -73,8 +89,8 @@ public class ResourceLocationArgument implements ArgumentType<ResourceLocation> 
         return context.getArgument(name, ResourceLocation.class);
     }
 
-    public ResourceLocation parse(StringReader reader) throws CommandSyntaxException {
-        return ResourceLocation.read(reader);
+    public ResourceLocation parse(StringReader stringReader) throws CommandSyntaxException {
+        return ResourceLocation.read(stringReader);
     }
 
     @Override

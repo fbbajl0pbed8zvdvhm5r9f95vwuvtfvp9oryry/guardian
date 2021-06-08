@@ -3,10 +3,9 @@ package net.minecraft.nbt;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
 
 public class LongTag extends NumericTag {
+    private static final int SELF_SIZE_IN_BITS = 128;
     public static final TagType<LongTag> TYPE = new TagType<LongTag>() {
         public LongTag load(DataInput input, int depth, NbtAccounter accounter) throws IOException {
             accounter.accountBits(128L);
@@ -30,25 +29,19 @@ public class LongTag extends NumericTag {
     };
     private final long data;
 
-    private LongTag(long data) {
+    LongTag(long data) {
         this.data = data;
     }
 
     public static LongTag valueOf(long data) {
-        return data >= -128L && data <= 1024L ? LongTag.Cache.cache[(int)data + 128] : new LongTag(data);
+        return data >= -128L && data <= 1024L ? LongTag.Cache.cache[(int)data - -128] : new LongTag(data);
     }
 
-    /**
-     * Write the actual data contents of the tag, implemented in NBT extension classes
-     */
     @Override
     public void write(DataOutput output) throws IOException {
         output.writeLong(this.data);
     }
 
-    /**
-     * Gets the type byte for the tag.
-     */
     @Override
     public byte getId() {
         return 4;
@@ -59,14 +52,6 @@ public class LongTag extends NumericTag {
         return TYPE;
     }
 
-    @Override
-    public String toString() {
-        return this.data + "L";
-    }
-
-    /**
-     * Creates a clone of the tag.
-     */
     public LongTag copy() {
         return this;
     }
@@ -82,9 +67,8 @@ public class LongTag extends NumericTag {
     }
 
     @Override
-    public Component getPrettyDisplay(String string, int i) {
-        Component component = new TextComponent("L").withStyle(SYNTAX_HIGHLIGHTING_NUMBER_TYPE);
-        return new TextComponent(String.valueOf(this.data)).append(component).withStyle(SYNTAX_HIGHLIGHTING_NUMBER);
+    public void accept(TagVisitor visitor) {
+        visitor.visitLong(this);
     }
 
     @Override
@@ -123,7 +107,12 @@ public class LongTag extends NumericTag {
     }
 
     static class Cache {
+        private static final int HIGH = 1024;
+        private static final int LOW = -128;
         static final LongTag[] cache = new LongTag[1153];
+
+        private Cache() {
+        }
 
         static {
             for (int i = 0; i < cache.length; i++) {

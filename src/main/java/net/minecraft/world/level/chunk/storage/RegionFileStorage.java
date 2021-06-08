@@ -15,6 +15,8 @@ import net.minecraft.world.level.ChunkPos;
  * Handles reading and writing the {@link net.minecraft.world.level.chunk.storage.RegionFile region files} for a {@link net.minecraft.world.level.Level}.
  */
 public final class RegionFileStorage implements AutoCloseable {
+    public static final String ANVIL_EXTENSION = ".mca";
+    private static final int MAX_CACHE_SIZE = 256;
     private final Long2ObjectLinkedOpenHashMap<RegionFile> regionCache = new Long2ObjectLinkedOpenHashMap<>();
     private final File folder;
     private final boolean sync;
@@ -54,11 +56,14 @@ public final class RegionFileStorage implements AutoCloseable {
         }
     }
 
-    protected void write(ChunkPos chunkPos, CompoundTag chunkData) throws IOException {
+    protected void write(ChunkPos chunkPos, @Nullable CompoundTag chunkData) throws IOException {
         RegionFile regionFile = this.getRegionFile(chunkPos);
-
-        try (DataOutputStream dataOutputStream = regionFile.getChunkDataOutputStream(chunkPos)) {
-            NbtIo.write(chunkData, dataOutputStream);
+        if (chunkData == null) {
+            regionFile.clear(chunkPos);
+        } else {
+            try (DataOutputStream dataOutputStream = regionFile.getChunkDataOutputStream(chunkPos)) {
+                NbtIo.write(chunkData, dataOutputStream);
+            }
         }
     }
 

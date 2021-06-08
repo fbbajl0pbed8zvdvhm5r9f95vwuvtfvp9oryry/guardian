@@ -48,13 +48,17 @@ public class VillagerProfession {
     private final SoundEvent workSound;
 
     private VillagerProfession(
-        String name, PoiType jobPoiType, ImmutableSet<Item> requestedItems, ImmutableSet<Block> secondaryPoi, @Nullable SoundEvent workSound
+        String string, PoiType poiType, ImmutableSet<Item> immutableSet, ImmutableSet<Block> immutableSet2, @Nullable SoundEvent soundEvent
     ) {
-        this.name = name;
-        this.jobPoiType = jobPoiType;
-        this.requestedItems = requestedItems;
-        this.secondaryPoi = secondaryPoi;
-        this.workSound = workSound;
+        this.name = string;
+        this.jobPoiType = poiType;
+        this.requestedItems = immutableSet;
+        this.secondaryPoi = immutableSet2;
+        this.workSound = soundEvent;
+    }
+
+    public String getName() {
+        return this.name;
     }
 
     public PoiType getJobPoiType() {
@@ -85,15 +89,15 @@ public class VillagerProfession {
         return this.name;
     }
 
-    static VillagerProfession register(String name, PoiType jobPoiType, @Nullable SoundEvent workSound) {
-        return register(name, jobPoiType, ImmutableSet.of(), ImmutableSet.of(), workSound);
+    static VillagerProfession register(String name, PoiType pointOfInterest, @Nullable SoundEvent sound) {
+        return register(name, pointOfInterest, ImmutableSet.of(), ImmutableSet.of(), sound);
     }
 
     static VillagerProfession register(
-        String name, PoiType jobPoiType, ImmutableSet<Item> requestedItems, ImmutableSet<Block> secondaryPoi, @Nullable SoundEvent workSound
+        String name, PoiType pointOfInterest, ImmutableSet<Item> specificItems, ImmutableSet<Block> relatedLevelBlocks, @Nullable SoundEvent sound
     ) {
         return Registry.register(
-            Registry.VILLAGER_PROFESSION, new ResourceLocation(name), new VillagerProfession(name, jobPoiType, requestedItems, secondaryPoi, workSound)
+            Registry.VILLAGER_PROFESSION, new ResourceLocation(name), new VillagerProfession(name, pointOfInterest, specificItems, relatedLevelBlocks, sound)
         );
     }
 }

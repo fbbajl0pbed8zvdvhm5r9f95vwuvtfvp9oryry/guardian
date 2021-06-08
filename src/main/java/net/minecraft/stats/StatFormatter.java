@@ -4,27 +4,25 @@ import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.NumberFormat;
 import java.util.Locale;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 
 public interface StatFormatter {
     DecimalFormat DECIMAL_FORMAT = Util.make(
-        new DecimalFormat("########0.00"), format -> format.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT))
+        new DecimalFormat("########0.00"), decimalFormat -> decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT))
     );
     StatFormatter DEFAULT = NumberFormat.getIntegerInstance(Locale.US)::format;
-    StatFormatter DIVIDE_BY_TEN = decimal -> DECIMAL_FORMAT.format(decimal * 0.1);
-    StatFormatter DISTANCE = distance -> {
-        double d = distance / 100.0;
+    StatFormatter DIVIDE_BY_TEN = i -> DECIMAL_FORMAT.format(i * 0.1);
+    StatFormatter DISTANCE = i -> {
+        double d = i / 100.0;
         double e = d / 1000.0;
         if (e > 0.5) {
             return DECIMAL_FORMAT.format(e) + " km";
         } else {
-            return d > 0.5 ? DECIMAL_FORMAT.format(d) + " m" : distance + " cm";
+            return d > 0.5 ? DECIMAL_FORMAT.format(d) + " m" : i + " cm";
         }
     };
-    StatFormatter TIME = time -> {
-        double d = time / 20.0;
+    StatFormatter TIME = i -> {
+        double d = i / 20.0;
         double e = d / 60.0;
         double f = e / 60.0;
         double g = f / 24.0;
@@ -40,7 +38,6 @@ public interface StatFormatter {
         }
     };
 
-    @Environment(EnvType.CLIENT)
-    String format(int number);
+    String format(int i);
 }
 

@@ -10,8 +10,10 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 
 public class ThornsEnchantment extends Enchantment {
-    public ThornsEnchantment(Enchantment.Rarity rarity, EquipmentSlot... applicableSlots) {
-        super(rarity, EnchantmentCategory.ARMOR_CHEST, applicableSlots);
+    private static final float CHANCE_PER_LEVEL = 0.15F;
+
+    public ThornsEnchantment(Enchantment.Rarity rarity, EquipmentSlot... slots) {
+        super(rarity, EnchantmentCategory.ARMOR_CHEST, slots);
     }
 
     /**
@@ -37,8 +39,6 @@ public class ThornsEnchantment extends Enchantment {
 
     /**
      * Determines if this enchantment can be applied to a specific ItemStack.
-     * 
-     * @param stack The ItemStack to test.
      */
     @Override
     public boolean canEnchant(ItemStack stack) {
@@ -47,10 +47,6 @@ public class ThornsEnchantment extends Enchantment {
 
     /**
      * Whenever an entity that has this enchantment on one of its associated items is damaged this method will be called.
-     * 
-     * @param user The user of the enchantment.
-     * @param attacker The entity that attacked the user.
-     * @param level The level of the enchantment.
      */
     @Override
     public void doPostHurt(LivingEntity user, Entity attacker, int level) {

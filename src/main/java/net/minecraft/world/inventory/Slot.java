@@ -1,9 +1,8 @@
 package net.minecraft.world.inventory;
 
 import com.mojang.datafixers.util.Pair;
+import java.util.Optional;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
@@ -48,9 +47,8 @@ public class Slot {
     protected void checkTakeAchievements(ItemStack stack) {
     }
 
-    public ItemStack onTake(Player player, ItemStack stack) {
+    public void onTake(Player player, ItemStack stack) {
         this.setChanged();
-        return stack;
     }
 
     /**
@@ -97,11 +95,10 @@ public class Slot {
     }
 
     public int getMaxStackSize(ItemStack stack) {
-        return this.getMaxStackSize();
+        return Math.min(this.getMaxStackSize(), stack.getMaxStackSize());
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
         return null;
     }
@@ -123,9 +120,62 @@ public class Slot {
     /**
      * Actualy only call when we want to render the white square effect over the slots. Return always True, except for the armor slot of the Donkey/Mule (we can't interact with the Undead and Skeleton horses)
      */
-    @Environment(EnvType.CLIENT)
     public boolean isActive() {
         return true;
+    }
+
+    public Optional<ItemStack> tryRemove(int i, int j, Player player) {
+        if (!this.mayPickup(player)) {
+            return Optional.empty();
+        }
+
+        if (!this.allowModification(player) && j < this.getItem().getCount()) {
+            return Optional.empty();
+        }
+
+        i = Math.min(i, j);
+        ItemStack itemStack = this.remove(i);
+        if (this.getItem().isEmpty()) {
+            this.set(ItemStack.EMPTY);
+        }
+
+        return Optional.of(itemStack);
+    }
+
+    public ItemStack safeTake(int i, int j, Player player) {
+        Optional<ItemStack> optional = this.tryRemove(i, j, player);
+        optional.ifPresent(itemStack -> this.onTake(player, itemStack));
+        return optional.orElse(ItemStack.EMPTY);
+    }
+
+    public ItemStack safeInsert(ItemStack itemStack) {
+        return this.safeInsert(itemStack, itemStack.getCount());
+    }
+
+    public ItemStack safeInsert(ItemStack itemStack, int i) {
+        if (!itemStack.isEmpty() && this.mayPlace(itemStack)) {
+            ItemStack itemStack2 = this.getItem();
+            int j = Math.min(Math.min(i, itemStack.getCount()), this.getMaxStackSize(itemStack) - itemStack2.getCount());
+            if (itemStack2.isEmpty()) {
+                this.set(itemStack.split(j));
+            } else if (ItemStack.isSameItemSameTags(itemStack2, itemStack)) {
+                itemStack.shrink(j);
+                itemStack2.grow(j);
+                this.set(itemStack2);
+            }
+
+            return itemStack;
+        } else {
+            return itemStack;
+        }
+    }
+
+    public boolean allowModification(Player player) {
+        return this.mayPickup(player) && this.mayPlace(this.getItem());
+    }
+
+    public int getContainerSlot() {
+        return this.slot;
     }
 }
 

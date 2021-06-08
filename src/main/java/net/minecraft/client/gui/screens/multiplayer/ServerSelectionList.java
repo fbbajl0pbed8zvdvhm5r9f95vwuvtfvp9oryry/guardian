@@ -21,13 +21,15 @@ import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.server.LanServer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
@@ -40,8 +42,8 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList.Entry> {
-    private static final Logger LOGGER = LogManager.getLogger();
-    private static final ThreadPoolExecutor THREAD_POOL = new ScheduledThreadPoolExecutor(
+    static final Logger LOGGER = LogManager.getLogger();
+    static final ThreadPoolExecutor THREAD_POOL = new ScheduledThreadPoolExecutor(
         5,
         new ThreadFactoryBuilder()
             .setNameFormat("Server Pinger #%d")
@@ -49,14 +51,14 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             .setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER))
             .build()
     );
-    private static final ResourceLocation ICON_MISSING = new ResourceLocation("textures/misc/unknown_server.png");
-    private static final ResourceLocation ICON_OVERLAY_LOCATION = new ResourceLocation("textures/gui/server_selection.png");
-    private static final Component SCANNING_LABEL = new TranslatableComponent("lanServer.scanning");
-    private static final Component CANT_RESOLVE_TEXT = new TranslatableComponent("multiplayer.status.cannot_resolve").withStyle(ChatFormatting.DARK_RED);
-    private static final Component CANT_CONNECT_TEXT = new TranslatableComponent("multiplayer.status.cannot_connect").withStyle(ChatFormatting.DARK_RED);
-    private static final Component INCOMPATIBLE_TOOLTIP = new TranslatableComponent("multiplayer.status.incompatible");
-    private static final Component NO_CONNECTION_TOOLTIP = new TranslatableComponent("multiplayer.status.no_connection");
-    private static final Component PINGING_TOOLTIP = new TranslatableComponent("multiplayer.status.pinging");
+    static final ResourceLocation ICON_MISSING = new ResourceLocation("textures/misc/unknown_server.png");
+    static final ResourceLocation ICON_OVERLAY_LOCATION = new ResourceLocation("textures/gui/server_selection.png");
+    static final Component SCANNING_LABEL = new TranslatableComponent("lanServer.scanning");
+    static final Component CANT_RESOLVE_TEXT = new TranslatableComponent("multiplayer.status.cannot_resolve").withStyle(ChatFormatting.DARK_RED);
+    static final Component CANT_CONNECT_TEXT = new TranslatableComponent("multiplayer.status.cannot_connect").withStyle(ChatFormatting.DARK_RED);
+    static final Component INCOMPATIBLE_TOOLTIP = new TranslatableComponent("multiplayer.status.incompatible");
+    static final Component NO_CONNECTION_TOOLTIP = new TranslatableComponent("multiplayer.status.no_connection");
+    static final Component PINGING_TOOLTIP = new TranslatableComponent("multiplayer.status.pinging");
     private final JoinMultiplayerScreen screen;
     private final List<ServerSelectionList.OnlineServerEntry> onlineServers = Lists.newArrayList();
     private final ServerSelectionList.Entry lanHeader = new ServerSelectionList.LANHeader();
@@ -69,25 +71,20 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
 
     private void refreshEntries() {
         this.clearEntries();
-        this.onlineServers.forEach(this::addEntry);
+        this.onlineServers.forEach(entry -> this.addEntry(entry));
         this.addEntry(this.lanHeader);
-        this.networkServers.forEach(this::addEntry);
+        this.networkServers.forEach(entry -> this.addEntry(entry));
     }
 
     public void setSelected(@Nullable ServerSelectionList.Entry entry) {
         super.setSelected(entry);
-        if (this.getSelected() instanceof ServerSelectionList.OnlineServerEntry) {
-            NarratorChatListener.INSTANCE
-                .sayNow(new TranslatableComponent("narrator.select", ((ServerSelectionList.OnlineServerEntry)this.getSelected()).serverData.name).getString());
-        }
-
         this.screen.onSelectedChange();
     }
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         ServerSelectionList.Entry entry = this.getSelected();
-        return entry != null && entry.keyPressed(keyCode, scanCode, modifiers) || super.keyPressed(keyCode, scanCode, modifiers);
+        return entry != null ? entry.keyPressed(keyCode, scanCode, modifiers) : super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override
@@ -152,26 +149,24 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                     i,
                     16777215
                 );
-            String string;
-            switch ((int)(Util.getMillis() / 300L % 4L)) {
-                case 0:
-                default:
-                    string = "O o o";
-                    break;
-                case 1:
-                case 3:
-                    string = "o O o";
-                    break;
-                case 2:
-                    string = "o o O";
-            }
 
-            this.minecraft.font.draw(matrixStack, string, this.minecraft.screen.width / 2 - this.minecraft.font.width(string) / 2, i + 9, 8421504);
+            String string3 = switch ((int)(Util.getMillis() / 300L % 4L)) {
+                default -> "O o o";
+                case 1, 3 -> "o O o";
+                case 2 -> "o o O";
+            };
+            this.minecraft.font.draw(matrixStack, string3, this.minecraft.screen.width / 2 - this.minecraft.font.width(string3) / 2, i + 9, 8421504);
+        }
+
+        @Override
+        public Component getNarration() {
+            return TextComponent.EMPTY;
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static class NetworkServerEntry extends ServerSelectionList.Entry {
+        private static final int ICON_WIDTH = 32;
         private static final Component LAN_SERVER_HEADER = new TranslatableComponent("lanServer.title");
         private static final Component HIDDEN_ADDRESS_TEXT = new TranslatableComponent("selectServer.hiddenAddress");
         private final JoinMultiplayerScreen screen;
@@ -212,15 +207,29 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         public LanServer getServerData() {
             return this.serverData;
         }
+
+        @Override
+        public Component getNarration() {
+            return new TranslatableComponent("narrator.select", new TextComponent("").append(LAN_SERVER_HEADER).append(" ").append(this.serverData.getMotd()));
+        }
     }
 
     @Environment(EnvType.CLIENT)
     public class OnlineServerEntry extends ServerSelectionList.Entry {
+        private static final int ICON_WIDTH = 32;
+        private static final int ICON_HEIGHT = 32;
+        private static final int ICON_OVERLAY_X_MOVE_RIGHT = 0;
+        private static final int ICON_OVERLAY_X_MOVE_LEFT = 32;
+        private static final int ICON_OVERLAY_X_MOVE_DOWN = 64;
+        private static final int ICON_OVERLAY_X_MOVE_UP = 96;
+        private static final int ICON_OVERLAY_Y_UNSELECTED = 0;
+        private static final int ICON_OVERLAY_Y_SELECTED = 32;
         private final JoinMultiplayerScreen screen;
         private final Minecraft minecraft;
         private final ServerData serverData;
         private final ResourceLocation iconLocation;
         private String lastIconB64;
+        @Nullable
         private DynamicTexture icon;
         private long lastClickTime;
 
@@ -229,7 +238,10 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             this.serverData = serverData;
             this.minecraft = Minecraft.getInstance();
             this.iconLocation = new ResourceLocation("servers/" + Hashing.sha1().hashUnencodedChars(serverData.ip) + "/icon");
-            this.icon = (DynamicTexture)this.minecraft.getTextureManager().getTexture(this.iconLocation);
+            AbstractTexture abstractTexture = this.minecraft.getTextureManager().getTexture(this.iconLocation, MissingTextureAtlasSprite.getTexture());
+            if (abstractTexture != MissingTextureAtlasSprite.getTexture() && abstractTexture instanceof DynamicTexture) {
+                this.icon = (DynamicTexture)abstractTexture;
+            }
         }
 
         @Override
@@ -306,8 +318,9 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                 list2 = Collections.emptyList();
             }
 
-            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.minecraft.getTextureManager().bind(GuiComponent.GUI_ICONS_LOCATION);
+            RenderSystem.setShader(GameRenderer::getPositionTexShader);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShaderTexture(0, GuiComponent.GUI_ICONS_LOCATION);
             GuiComponent.blit(matrixStack, left + width - 15, top, k * 10, 176 + l * 8, 10, 8, 256, 256);
             String string = this.serverData.getIconB64();
             if (!Objects.equals(string, this.lastIconB64)) {
@@ -319,10 +332,10 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                 }
             }
 
-            if (this.icon != null) {
-                this.drawIcon(matrixStack, left, top, this.iconLocation);
-            } else {
+            if (this.icon == null) {
                 this.drawIcon(matrixStack, left, top, ServerSelectionList.ICON_MISSING);
+            } else {
+                this.drawIcon(matrixStack, left, top, this.iconLocation);
             }
 
             int t = mouseX - left;
@@ -334,9 +347,10 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             }
 
             if (this.minecraft.options.touchscreen || isMouseOver) {
-                this.minecraft.getTextureManager().bind(ServerSelectionList.ICON_OVERLAY_LOCATION);
+                RenderSystem.setShaderTexture(0, ServerSelectionList.ICON_OVERLAY_LOCATION);
                 GuiComponent.fill(matrixStack, left, top, left + 32, top + 32, -1601138544);
-                RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+                RenderSystem.setShader(GameRenderer::getPositionTexShader);
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 int v = mouseX - left;
                 int w = mouseY - top;
                 if (this.canJoin()) {
@@ -370,7 +384,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         }
 
         protected void drawIcon(PoseStack poseStack, int i, int j, ResourceLocation resourceLocation) {
-            this.minecraft.getTextureManager().bind(resourceLocation);
+            RenderSystem.setShaderTexture(0, resourceLocation);
             RenderSystem.enableBlend();
             GuiComponent.blit(poseStack, i, j, 0.0F, 0.0F, 32, 32, 32, 32);
             RenderSystem.disableBlend();
@@ -466,6 +480,11 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
 
         public ServerData getServerData() {
             return this.serverData;
+        }
+
+        @Override
+        public Component getNarration() {
+            return new TranslatableComponent("narrator.select", this.serverData.name);
         }
     }
 }

@@ -5,12 +5,12 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.crafting.RecipeType;
 
 public class SmokerMenu extends AbstractFurnaceMenu {
-    public SmokerMenu(int containerId, Inventory playerInventory) {
-        super(MenuType.SMOKER, RecipeType.SMOKING, RecipeBookType.SMOKER, containerId, playerInventory);
+    public SmokerMenu(int i, Inventory inventory) {
+        super(MenuType.SMOKER, RecipeType.SMOKING, RecipeBookType.SMOKER, i, inventory);
     }
 
-    public SmokerMenu(int containerId, Inventory playerInventory, Container smokerContainer, ContainerData smokerData) {
-        super(MenuType.SMOKER, RecipeType.SMOKING, RecipeBookType.SMOKER, containerId, playerInventory, smokerContainer, smokerData);
+    public SmokerMenu(int i, Inventory inventory, Container container, ContainerData containerData) {
+        super(MenuType.SMOKER, RecipeType.SMOKING, RecipeBookType.SMOKER, i, inventory, container, containerData);
     }
 }
 

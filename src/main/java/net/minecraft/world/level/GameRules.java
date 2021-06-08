@@ -15,8 +15,6 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.nbt.CompoundTag;
@@ -28,7 +26,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class GameRules {
-    private static final Logger LOGGER = LogManager.getLogger();
+    public static final int DEFAULT_RANDOM_TICK_SPEED = 3;
+    static final Logger LOGGER = LogManager.getLogger();
     private static final Map<GameRules.Key<?>, GameRules.Type<?>> GAME_RULE_TYPES = Maps.newTreeMap(Comparator.comparing(key -> key.id));
     public static final GameRules.Key<GameRules.BooleanValue> RULE_DOFIRETICK = register(
         "doFireTick", GameRules.Category.UPDATES, GameRules.BooleanValue.create(true)
@@ -127,6 +126,9 @@ public class GameRules {
     public static final GameRules.Key<GameRules.BooleanValue> RULE_FIRE_DAMAGE = register(
         "fireDamage", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true)
     );
+    public static final GameRules.Key<GameRules.BooleanValue> RULE_FREEZE_DAMAGE = register(
+        "freezeDamage", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true)
+    );
     public static final GameRules.Key<GameRules.BooleanValue> RULE_DO_PATROL_SPAWNING = register(
         "doPatrolSpawning", GameRules.Category.SPAWNING, GameRules.BooleanValue.create(true)
     );
@@ -138,6 +140,9 @@ public class GameRules {
     );
     public static final GameRules.Key<GameRules.BooleanValue> RULE_UNIVERSAL_ANGER = register(
         "universalAnger", GameRules.Category.MOBS, GameRules.BooleanValue.create(false)
+    );
+    public static final GameRules.Key<GameRules.IntegerValue> RULE_PLAYERS_SLEEPING_PERCENTAGE = register(
+        "playersSleepingPercentage", GameRules.Category.PLAYER, GameRules.IntegerValue.create(100)
     );
     private final Map<GameRules.Key<?>, GameRules.Value<?>> rules;
 
@@ -196,12 +201,10 @@ public class GameRules {
         type2.callVisitor(visitor, key2);
     }
 
-    @Environment(EnvType.CLIENT)
     public void assignFrom(GameRules rules, @Nullable MinecraftServer server) {
         rules.rules.keySet().forEach(key -> this.assignCap((GameRules.Key<?>)key, rules, server));
     }
 
-    @Environment(EnvType.CLIENT)
     private <T extends GameRules.Value<T>> void assignCap(GameRules.Key<T> key, GameRules rules, @Nullable MinecraftServer server) {
         T value = rules.getRule(key);
         this.<T>getRule(key).setFrom(value, server);
@@ -218,13 +221,13 @@ public class GameRules {
     public static class BooleanValue extends GameRules.Value<GameRules.BooleanValue> {
         private boolean value;
 
-        private static GameRules.Type<GameRules.BooleanValue> create(boolean defaultValue, BiConsumer<MinecraftServer, GameRules.BooleanValue> changeListener) {
+        static GameRules.Type<GameRules.BooleanValue> create(boolean defaultValue, BiConsumer<MinecraftServer, GameRules.BooleanValue> changeListener) {
             return new GameRules.Type<>(
                 BoolArgumentType::bool, type -> new GameRules.BooleanValue(type, defaultValue), changeListener, GameRules.GameRuleTypeVisitor::visitBoolean
             );
         }
 
-        private static GameRules.Type<GameRules.BooleanValue> create(boolean defaultValue) {
+        static GameRules.Type<GameRules.BooleanValue> create(boolean defaultValue) {
             return create(defaultValue, (minecraftServer, booleanValue) -> {});
         }
 
@@ -270,7 +273,6 @@ public class GameRules {
             return new GameRules.BooleanValue(this.type, this.value);
         }
 
-        @Environment(EnvType.CLIENT)
         public void setFrom(GameRules.BooleanValue value, @Nullable MinecraftServer server) {
             this.value = value.value;
             this.onChanged(server);
@@ -292,7 +294,6 @@ public class GameRules {
             this.descriptionId = descriptionId;
         }
 
-        @Environment(EnvType.CLIENT)
         public String getDescriptionId() {
             return this.descriptionId;
         }
@@ -321,7 +322,7 @@ public class GameRules {
             );
         }
 
-        private static GameRules.Type<GameRules.IntegerValue> create(int defaultValue) {
+        static GameRules.Type<GameRules.IntegerValue> create(int defaultValue) {
             return create(defaultValue, (minecraftServer, integerValue) -> {});
         }
 
@@ -339,6 +340,11 @@ public class GameRules {
             return this.value;
         }
 
+        public void set(int value, @Nullable MinecraftServer server) {
+            this.value = value;
+            this.onChanged(server);
+        }
+
         @Override
         public String serialize() {
             return Integer.toString(this.value);
@@ -349,7 +355,6 @@ public class GameRules {
             this.value = safeParse(value);
         }
 
-        @Environment(EnvType.CLIENT)
         public boolean tryDeserialize(String name) {
             try {
                 this.value = Integer.parseInt(name);
@@ -384,7 +389,6 @@ public class GameRules {
             return new GameRules.IntegerValue(this.type, this.value);
         }
 
-        @Environment(EnvType.CLIENT)
         public void setFrom(GameRules.IntegerValue value, @Nullable MinecraftServer server) {
             this.value = value.value;
             this.onChanged(server);
@@ -392,7 +396,7 @@ public class GameRules {
     }
 
     public static final class Key<T extends GameRules.Value<T>> {
-        private final String id;
+        final String id;
         private final GameRules.Category category;
 
         public Key(String id, GameRules.Category category) {
@@ -423,7 +427,6 @@ public class GameRules {
             return "gamerule." + this.id;
         }
 
-        @Environment(EnvType.CLIENT)
         public GameRules.Category getCategory() {
             return this.category;
         }
@@ -432,10 +435,10 @@ public class GameRules {
     public static class Type<T extends GameRules.Value<T>> {
         private final Supplier<ArgumentType<?>> argument;
         private final Function<GameRules.Type<T>, T> constructor;
-        private final BiConsumer<MinecraftServer, T> callback;
+        final BiConsumer<MinecraftServer, T> callback;
         private final GameRules.VisitorCaller<T> visitorCaller;
 
-        private Type(
+        Type(
             Supplier<ArgumentType<?>> argument,
             Function<GameRules.Type<T>, T> constructor,
             BiConsumer<MinecraftServer, T> callback,
@@ -495,7 +498,6 @@ public class GameRules {
 
         protected abstract T copy();
 
-        @Environment(EnvType.CLIENT)
         public abstract void setFrom(T value, @Nullable MinecraftServer server);
     }
 

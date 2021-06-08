@@ -16,12 +16,13 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 
 public class BlockPosArgument implements ArgumentType<Coordinates> {
     private static final Collection<String> EXAMPLES = Arrays.asList("0 0 0", "~ ~ ~", "^ ^ ^", "^1 ^ ^-5", "~0.5 ~1 ~-5");
     public static final SimpleCommandExceptionType ERROR_NOT_LOADED = new SimpleCommandExceptionType(new TranslatableComponent("argument.pos.unloaded"));
     public static final SimpleCommandExceptionType ERROR_OUT_OF_WORLD = new SimpleCommandExceptionType(new TranslatableComponent("argument.pos.outofworld"));
+    public static final SimpleCommandExceptionType ERROR_OUT_OF_BOUNDS = new SimpleCommandExceptionType(new TranslatableComponent("argument.pos.outofbounds"));
 
     public static BlockPosArgument blockPos() {
         return new BlockPosArgument();
@@ -31,39 +32,41 @@ public class BlockPosArgument implements ArgumentType<Coordinates> {
         BlockPos blockPos = context.getArgument(name, Coordinates.class).getBlockPos(context.getSource());
         if (!context.getSource().getLevel().hasChunkAt(blockPos)) {
             throw ERROR_NOT_LOADED.create();
+        } else if (!context.getSource().getLevel().isInWorldBounds(blockPos)) {
+            throw ERROR_OUT_OF_WORLD.create();
         } else {
-            context.getSource().getLevel();
-            if (!ServerLevel.isInWorldBounds(blockPos)) {
-                throw ERROR_OUT_OF_WORLD.create();
-            } else {
-                return blockPos;
-            }
+            return blockPos;
         }
     }
 
-    public static BlockPos getOrLoadBlockPos(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
-        return context.getArgument(name, Coordinates.class).getBlockPos(context.getSource());
+    public static BlockPos getSpawnablePos(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+        BlockPos blockPos = commandContext.getArgument(string, Coordinates.class).getBlockPos(commandContext.getSource());
+        if (!Level.isInSpawnableBounds(blockPos)) {
+            throw ERROR_OUT_OF_BOUNDS.create();
+        } else {
+            return blockPos;
+        }
     }
 
-    public Coordinates parse(StringReader reader) throws CommandSyntaxException {
-        return reader.canRead() && reader.peek() == '^' ? LocalCoordinates.parse(reader) : WorldCoordinates.parseInt(reader);
+    public Coordinates parse(StringReader stringReader) throws CommandSyntaxException {
+        return stringReader.canRead() && stringReader.peek() == '^' ? LocalCoordinates.parse(stringReader) : WorldCoordinates.parseInt(stringReader);
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        if (!(context.getSource() instanceof SharedSuggestionProvider)) {
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
+        if (!(commandContext.getSource() instanceof SharedSuggestionProvider)) {
             return Suggestions.empty();
         }
 
-        String string = builder.getRemaining();
+        String string = suggestionsBuilder.getRemaining();
         Collection<SharedSuggestionProvider.TextCoordinates> collection;
         if (!string.isEmpty() && string.charAt(0) == '^') {
             collection = Collections.singleton(SharedSuggestionProvider.TextCoordinates.DEFAULT_LOCAL);
         } else {
-            collection = ((SharedSuggestionProvider)context.getSource()).getRelevantCoordinates();
+            collection = ((SharedSuggestionProvider)commandContext.getSource()).getRelevantCoordinates();
         }
 
-        return SharedSuggestionProvider.suggestCoordinates(string, collection, builder, Commands.createValidator(this::parse));
+        return SharedSuggestionProvider.suggestCoordinates(string, collection, suggestionsBuilder, Commands.createValidator(this::parse));
     }
 
     @Override

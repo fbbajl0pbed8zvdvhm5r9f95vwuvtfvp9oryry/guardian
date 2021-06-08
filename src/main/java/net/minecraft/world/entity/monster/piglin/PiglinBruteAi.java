@@ -5,7 +5,6 @@ import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import java.util.Optional;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
@@ -27,9 +26,21 @@ import net.minecraft.world.entity.ai.behavior.StopBeingAngryIfTargetDead;
 import net.minecraft.world.entity.ai.behavior.StrollAroundPoi;
 import net.minecraft.world.entity.ai.behavior.StrollToPoi;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.schedule.Activity;
 
 public class PiglinBruteAi {
+    private static final int ANGER_DURATION = 600;
+    private static final int MELEE_ATTACK_COOLDOWN = 20;
+    private static final double ACTIVITY_SOUND_LIKELIHOOD_PER_TICK = 0.0125;
+    private static final int MAX_LOOK_DIST = 8;
+    private static final int INTERACTION_RANGE = 8;
+    private static final double TARGETING_RANGE = 12.0;
+    private static final float SPEED_MULTIPLIER_WHEN_IDLING = 0.6F;
+    private static final int HOME_CLOSE_ENOUGH_DISTANCE = 2;
+    private static final int HOME_TOO_FAR_DISTANCE = 100;
+    private static final int HOME_STROLL_AROUND_DISTANCE = 5;
+
     protected static Brain<?> makeBrain(PiglinBrute piglinBrute, Brain<PiglinBrute> brain) {
         initCoreActivity(piglinBrute, brain);
         initIdleActivity(piglinBrute, brain);
@@ -116,32 +127,35 @@ public class PiglinBruteAi {
         piglinBrute.setAggressive(brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET));
     }
 
-    private static boolean isNearestValidAttackTarget(AbstractPiglin piglinBrute, LivingEntity target) {
-        return findNearestValidAttackTarget(piglinBrute).filter(entity -> entity == target).isPresent();
+    private static boolean isNearestValidAttackTarget(AbstractPiglin abstractPiglin, LivingEntity livingEntity) {
+        return findNearestValidAttackTarget(abstractPiglin).filter(livingEntity2 -> livingEntity2 == livingEntity).isPresent();
     }
 
-    private static Optional<? extends LivingEntity> findNearestValidAttackTarget(AbstractPiglin piglinBrute) {
-        Optional<LivingEntity> optional = BehaviorUtils.getLivingEntityFromUUIDMemory(piglinBrute, MemoryModuleType.ANGRY_AT);
-        if (optional.isPresent() && isAttackAllowed(optional.get())) {
+    private static Optional<? extends LivingEntity> findNearestValidAttackTarget(AbstractPiglin abstractPiglin) {
+        Optional<LivingEntity> optional = BehaviorUtils.getLivingEntityFromUUIDMemory(abstractPiglin, MemoryModuleType.ANGRY_AT);
+        if (optional.isPresent() && Sensor.isEntityAttackable(abstractPiglin, optional.get())) {
             return optional;
         }
 
-        Optional<? extends LivingEntity> optional2 = getTargetIfWithinRange(piglinBrute, MemoryModuleType.NEAREST_VISIBLE_TARGETABLE_PLAYER);
-        return optional2.isPresent() ? optional2 : piglinBrute.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_NEMESIS);
+        Optional<? extends LivingEntity> optional2 = getTargetIfWithinRange(abstractPiglin, MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER);
+        return optional2.isPresent() ? optional2 : abstractPiglin.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_NEMESIS);
     }
 
-    private static boolean isAttackAllowed(LivingEntity target) {
-        return EntitySelector.ATTACK_ALLOWED.test(target);
+    private static Optional<? extends LivingEntity> getTargetIfWithinRange(
+        AbstractPiglin abstractPiglin, MemoryModuleType<? extends LivingEntity> memoryModuleType
+    ) {
+        return abstractPiglin.getBrain().getMemory(memoryModuleType).filter(livingEntity -> livingEntity.closerThan(abstractPiglin, 12.0));
     }
 
-    private static Optional<? extends LivingEntity> getTargetIfWithinRange(AbstractPiglin piglinBrute, MemoryModuleType<? extends LivingEntity> memoryType) {
-        return piglinBrute.getBrain().getMemory(memoryType).filter(entity -> entity.closerThan(piglinBrute, 12.0));
-    }
-
-    protected static void wasHurtBy(PiglinBrute piglinBrute, LivingEntity target) {
-        if (!(target instanceof AbstractPiglin)) {
-            PiglinAi.maybeRetaliate(piglinBrute, target);
+    protected static void wasHurtBy(PiglinBrute piglinBrute, LivingEntity livingEntity) {
+        if (!(livingEntity instanceof AbstractPiglin)) {
+            PiglinAi.maybeRetaliate(piglinBrute, livingEntity);
         }
+    }
+
+    protected static void setAngerTarget(PiglinBrute piglinBrute, LivingEntity livingEntity) {
+        piglinBrute.getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
+        piglinBrute.getBrain().setMemoryWithExpiry(MemoryModuleType.ANGRY_AT, livingEntity.getUUID(), 600L);
     }
 
     protected static void maybePlayActivitySound(PiglinBrute piglinBrute) {

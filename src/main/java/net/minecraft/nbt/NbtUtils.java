@@ -1,18 +1,31 @@
 package net.minecraft.nbt;
 
 import com.google.common.annotations.VisibleForTesting;
+import com.google.common.base.Splitter;
+import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.serialization.Dynamic;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.Map.Entry;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.SerializableUUID;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringUtil;
 import net.minecraft.util.datafix.DataFixTypes;
@@ -22,15 +35,31 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.StateHolder;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.material.FluidState;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public final class NbtUtils {
+    private static final Comparator<ListTag> YXZ_LISTTAG_INT_COMPARATOR = Comparator.<ListTag>comparingInt(listTag -> listTag.getInt(1))
+        .thenComparingInt(listTag -> listTag.getInt(0))
+        .thenComparingInt(listTag -> listTag.getInt(2));
+    private static final Comparator<ListTag> YXZ_LISTTAG_DOUBLE_COMPARATOR = Comparator.<ListTag>comparingDouble(listTag -> listTag.getDouble(1))
+        .thenComparingDouble(listTag -> listTag.getDouble(0))
+        .thenComparingDouble(listTag -> listTag.getDouble(2));
+    public static final String SNBT_DATA_TAG = "data";
+    private static final char PROPERTIES_START = '{';
+    private static final char PROPERTIES_END = '}';
+    private static final String ELEMENT_SEPARATOR = ",";
+    private static final char KEY_VALUE_SEPARATOR = ':';
+    private static final Splitter COMMA_SPLITTER = Splitter.on(",");
+    private static final Splitter COLON_SPLITTER = Splitter.on(':').limit(2);
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int INDENT = 2;
+    private static final int NOT_FOUND = -1;
 
-    /**
-     * Reads and returns a GameProfile that has been saved to the passed in NBTTagCompound
-     */
+    private NbtUtils() {
+    }
+
     @Nullable
     public static GameProfile readGameProfile(CompoundTag tag) {
         String string = null;
@@ -125,8 +154,7 @@ public final class NbtUtils {
             return false;
         }
 
-        if (tag instanceof CompoundTag) {
-            CompoundTag compoundTag = (CompoundTag)tag;
+        if (tag instanceof CompoundTag compoundTag) {
             CompoundTag compoundTag2 = (CompoundTag)other;
 
             for (String string : compoundTag.getAllKeys()) {
@@ -170,9 +198,6 @@ public final class NbtUtils {
         return new IntArrayTag(SerializableUUID.uuidToIntArray(uuid));
     }
 
-    /**
-     * Reads a UUID from the passed NBTTagCompound.
-     */
     public static UUID loadUUID(Tag tag) {
         if (tag.getType() != IntArrayTag.TYPE) {
             throw new IllegalArgumentException("Expected UUID-Tag to be of type " + IntArrayTag.TYPE.getName() + ", but found " + tag.getType().getName() + ".");
@@ -186,16 +211,10 @@ public final class NbtUtils {
         }
     }
 
-    /**
-     * Creates a BlockPos object from the data stored in the passed NBTTagCompound.
-     */
     public static BlockPos readBlockPos(CompoundTag tag) {
         return new BlockPos(tag.getInt("X"), tag.getInt("Y"), tag.getInt("Z"));
     }
 
-    /**
-     * Creates a new NBTTagCompound from a BlockPos.
-     */
     public static CompoundTag writeBlockPos(BlockPos pos) {
         CompoundTag compoundTag = new CompoundTag();
         compoundTag.putInt("X", pos.getX());
@@ -204,9 +223,6 @@ public final class NbtUtils {
         return compoundTag;
     }
 
-    /**
-     * Reads a blockstate from the given tag.
-     */
     public static BlockState readBlockState(CompoundTag tag) {
         if (!tag.contains("Name", 8)) {
             return Blocks.AIR.defaultBlockState();
@@ -243,12 +259,27 @@ public final class NbtUtils {
         return stateHolder;
     }
 
-    /**
-     * Writes the given blockstate to the given tag.
-     */
     public static CompoundTag writeBlockState(BlockState state) {
         CompoundTag compoundTag = new CompoundTag();
         compoundTag.putString("Name", Registry.BLOCK.getKey(state.getBlock()).toString());
+        ImmutableMap<Property<?>, Comparable<?>> immutableMap = state.getValues();
+        if (!immutableMap.isEmpty()) {
+            CompoundTag compoundTag2 = new CompoundTag();
+
+            for (Entry<Property<?>, Comparable<?>> entry : immutableMap.entrySet()) {
+                Property<?> property = entry.getKey();
+                compoundTag2.putString(property.getName(), getName(property, entry.getValue()));
+            }
+
+            compoundTag.put("Properties", compoundTag2);
+        }
+
+        return compoundTag;
+    }
+
+    public static CompoundTag writeFluidState(FluidState state) {
+        CompoundTag compoundTag = new CompoundTag();
+        compoundTag.putString("Name", Registry.FLUID.getKey(state.getType()).toString());
         ImmutableMap<Property<?>, Comparable<?>> immutableMap = state.getValues();
         if (!immutableMap.isEmpty()) {
             CompoundTag compoundTag2 = new CompoundTag();
@@ -268,12 +299,377 @@ public final class NbtUtils {
         return property.getName((T)value);
     }
 
+    public static String prettyPrint(Tag tag) {
+        return prettyPrint(tag, false);
+    }
+
+    public static String prettyPrint(Tag tag, boolean prettyPrintArray) {
+        return prettyPrint(new StringBuilder(), tag, 0, prettyPrintArray).toString();
+    }
+
+    public static StringBuilder prettyPrint(StringBuilder stringBuilder, Tag tag, int indentLevel, boolean prettyPrintArray) {
+        switch (tag.getId()) {
+            case 0:
+                break;
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 8:
+                stringBuilder.append(tag);
+                break;
+            case 7:
+                ByteArrayTag byteArrayTag = (ByteArrayTag)tag;
+                byte[] bs = byteArrayTag.getAsByteArray();
+                int i = bs.length;
+                indent(indentLevel, stringBuilder).append("byte[").append(i).append("] {\n");
+                if (prettyPrintArray) {
+                    indent(indentLevel + 1, stringBuilder);
+
+                    for (int j = 0; j < bs.length; j++) {
+                        if (j != 0) {
+                            stringBuilder.append(',');
+                        }
+
+                        if (j % 16 == 0 && j / 16 > 0) {
+                            stringBuilder.append('\n');
+                            if (j < bs.length) {
+                                indent(indentLevel + 1, stringBuilder);
+                            }
+                        } else if (j != 0) {
+                            stringBuilder.append(' ');
+                        }
+
+                        stringBuilder.append(String.format("0x%02X", bs[j] & 255));
+                    }
+                } else {
+                    indent(indentLevel + 1, stringBuilder).append(" // Skipped, supply withBinaryBlobs true");
+                }
+
+                stringBuilder.append('\n');
+                indent(indentLevel, stringBuilder).append('}');
+                break;
+            case 9:
+                ListTag listTag = (ListTag)tag;
+                int k = listTag.size();
+                int l = listTag.getElementType();
+                String string = l == 0 ? "undefined" : TagTypes.getType(l).getPrettyName();
+                indent(indentLevel, stringBuilder).append("list<").append(string).append(">[").append(k).append("] [");
+                if (k != 0) {
+                    stringBuilder.append('\n');
+                }
+
+                for (int m = 0; m < k; m++) {
+                    if (m != 0) {
+                        stringBuilder.append(",\n");
+                    }
+
+                    indent(indentLevel + 1, stringBuilder);
+                    prettyPrint(stringBuilder, listTag.get(m), indentLevel + 1, prettyPrintArray);
+                }
+
+                if (k != 0) {
+                    stringBuilder.append('\n');
+                }
+
+                indent(indentLevel, stringBuilder).append(']');
+                break;
+            case 10:
+                CompoundTag compoundTag = (CompoundTag)tag;
+                List<String> list = Lists.newArrayList(compoundTag.getAllKeys());
+                Collections.sort(list);
+                indent(indentLevel, stringBuilder).append('{');
+                if (stringBuilder.length() - stringBuilder.lastIndexOf("\n") > 2 * (indentLevel + 1)) {
+                    stringBuilder.append('\n');
+                    indent(indentLevel + 1, stringBuilder);
+                }
+
+                int r = list.stream().mapToInt(String::length).max().orElse(0);
+                String string2 = Strings.repeat(" ", r);
+
+                for (int s = 0; s < list.size(); s++) {
+                    if (s != 0) {
+                        stringBuilder.append(",\n");
+                    }
+
+                    String string3 = list.get(s);
+                    indent(indentLevel + 1, stringBuilder)
+                        .append('"')
+                        .append(string3)
+                        .append('"')
+                        .append(string2, 0, string2.length() - string3.length())
+                        .append(": ");
+                    prettyPrint(stringBuilder, compoundTag.get(string3), indentLevel + 1, prettyPrintArray);
+                }
+
+                if (!list.isEmpty()) {
+                    stringBuilder.append('\n');
+                }
+
+                indent(indentLevel, stringBuilder).append('}');
+                break;
+            case 11:
+                IntArrayTag intArrayTag = (IntArrayTag)tag;
+                int[] is = intArrayTag.getAsIntArray();
+                int n = 0;
+
+                for (int o : is) {
+                    n = Math.max(n, String.format("%X", o).length());
+                }
+
+                int p = is.length;
+                indent(indentLevel, stringBuilder).append("int[").append(p).append("] {\n");
+                if (prettyPrintArray) {
+                    indent(indentLevel + 1, stringBuilder);
+
+                    for (int q = 0; q < is.length; q++) {
+                        if (q != 0) {
+                            stringBuilder.append(',');
+                        }
+
+                        if (q % 16 == 0 && q / 16 > 0) {
+                            stringBuilder.append('\n');
+                            if (q < is.length) {
+                                indent(indentLevel + 1, stringBuilder);
+                            }
+                        } else if (q != 0) {
+                            stringBuilder.append(' ');
+                        }
+
+                        stringBuilder.append(String.format("0x%0" + n + "X", is[q]));
+                    }
+                } else {
+                    indent(indentLevel + 1, stringBuilder).append(" // Skipped, supply withBinaryBlobs true");
+                }
+
+                stringBuilder.append('\n');
+                indent(indentLevel, stringBuilder).append('}');
+                break;
+            case 12:
+                LongArrayTag longArrayTag = (LongArrayTag)tag;
+                long[] ls = longArrayTag.getAsLongArray();
+                long t = 0L;
+
+                for (long u : ls) {
+                    t = Math.max(t, String.format("%X", u).length());
+                }
+
+                long v = ls.length;
+                indent(indentLevel, stringBuilder).append("long[").append(v).append("] {\n");
+                if (prettyPrintArray) {
+                    indent(indentLevel + 1, stringBuilder);
+
+                    for (int w = 0; w < ls.length; w++) {
+                        if (w != 0) {
+                            stringBuilder.append(',');
+                        }
+
+                        if (w % 16 == 0 && w / 16 > 0) {
+                            stringBuilder.append('\n');
+                            if (w < ls.length) {
+                                indent(indentLevel + 1, stringBuilder);
+                            }
+                        } else if (w != 0) {
+                            stringBuilder.append(' ');
+                        }
+
+                        stringBuilder.append(String.format("0x%0" + t + "X", ls[w]));
+                    }
+                } else {
+                    indent(indentLevel + 1, stringBuilder).append(" // Skipped, supply withBinaryBlobs true");
+                }
+
+                stringBuilder.append('\n');
+                indent(indentLevel, stringBuilder).append('}');
+                break;
+            default:
+                stringBuilder.append("<UNKNOWN :(>");
+        }
+
+        return stringBuilder;
+    }
+
+    private static StringBuilder indent(int indentLevel, StringBuilder stringBuilder) {
+        int i = stringBuilder.lastIndexOf("\n") + 1;
+        int j = stringBuilder.length() - i;
+
+        for (int k = 0; k < 2 * indentLevel - j; k++) {
+            stringBuilder.append(' ');
+        }
+
+        return stringBuilder;
+    }
+
     public static CompoundTag update(DataFixer dataFixer, DataFixTypes type, CompoundTag compoundTag, int version) {
         return update(dataFixer, type, compoundTag, version, SharedConstants.getCurrentVersion().getWorldVersion());
     }
 
     public static CompoundTag update(DataFixer dataFixer, DataFixTypes type, CompoundTag compoundTag, int version, int newVersion) {
         return (CompoundTag)dataFixer.update(type.getType(), new Dynamic<>(NbtOps.INSTANCE, compoundTag), version, newVersion).getValue();
+    }
+
+    public static Component toPrettyComponent(Tag tag) {
+        return new TextComponentTagVisitor("", 0).visit(tag);
+    }
+
+    public static String structureToSnbt(CompoundTag tag) {
+        return new SnbtPrinterTagVisitor().visit(packStructureTemplate(tag));
+    }
+
+    public static CompoundTag snbtToStructure(String text) throws CommandSyntaxException {
+        return unpackStructureTemplate(TagParser.parseTag(text));
+    }
+
+    @VisibleForTesting
+    static CompoundTag packStructureTemplate(CompoundTag tag) {
+        boolean bl = tag.contains("palettes", 9);
+        ListTag listTag;
+        if (bl) {
+            listTag = tag.getList("palettes", 9).getList(0);
+        } else {
+            listTag = tag.getList("palette", 10);
+        }
+
+        ListTag listTag3 = listTag.stream()
+            .map(CompoundTag.class::cast)
+            .map(NbtUtils::packBlockState)
+            .map(StringTag::valueOf)
+            .collect(Collectors.toCollection(ListTag::new));
+        tag.put("palette", listTag3);
+        if (bl) {
+            ListTag listTag4 = new ListTag();
+            ListTag listTag5 = tag.getList("palettes", 9);
+            listTag5.stream().map(ListTag.class::cast).forEach(paletteTag -> {
+                CompoundTag compoundTag = new CompoundTag();
+
+                for (int i = 0; i < paletteTag.size(); i++) {
+                    compoundTag.putString(listTag3.getString(i), packBlockState(paletteTag.getCompound(i)));
+                }
+
+                listTag4.add(compoundTag);
+            });
+            tag.put("palettes", listTag4);
+        }
+
+        if (tag.contains("entities", 10)) {
+            ListTag listTag6 = tag.getList("entities", 10);
+            ListTag listTag7 = listTag6.stream()
+                .map(CompoundTag.class::cast)
+                .sorted(Comparator.comparing(entityTag -> entityTag.getList("pos", 6), YXZ_LISTTAG_DOUBLE_COMPARATOR))
+                .collect(Collectors.toCollection(ListTag::new));
+            tag.put("entities", listTag7);
+        }
+
+        ListTag listTag8 = tag.getList("blocks", 10)
+            .stream()
+            .map(CompoundTag.class::cast)
+            .sorted(Comparator.comparing(blockTag -> blockTag.getList("pos", 3), YXZ_LISTTAG_INT_COMPARATOR))
+            .peek(blockTag -> blockTag.putString("state", listTag3.getString(blockTag.getInt("state"))))
+            .collect(Collectors.toCollection(ListTag::new));
+        tag.put("data", listTag8);
+        tag.remove("blocks");
+        return tag;
+    }
+
+    @VisibleForTesting
+    static CompoundTag unpackStructureTemplate(CompoundTag tag) {
+        ListTag listTag = tag.getList("palette", 8);
+        Map<String, Tag> map = listTag.stream()
+            .map(StringTag.class::cast)
+            .map(StringTag::getAsString)
+            .collect(ImmutableMap.toImmutableMap(Function.identity(), NbtUtils::unpackBlockState));
+        if (tag.contains("palettes", 9)) {
+            tag.put(
+                "palettes",
+                tag.getList("palettes", 10)
+                    .stream()
+                    .map(CompoundTag.class::cast)
+                    .map(
+                        paletteTag -> map.keySet()
+                            .stream()
+                            .map(paletteTag::getString)
+                            .map(NbtUtils::unpackBlockState)
+                            .collect(Collectors.toCollection(ListTag::new))
+                    )
+                    .collect(Collectors.toCollection(ListTag::new))
+            );
+            tag.remove("palette");
+        } else {
+            tag.put("palette", map.values().stream().collect(Collectors.toCollection(ListTag::new)));
+        }
+
+        if (tag.contains("data", 9)) {
+            Object2IntMap<String> object2IntMap = new Object2IntOpenHashMap<>();
+            object2IntMap.defaultReturnValue(-1);
+
+            for (int i = 0; i < listTag.size(); i++) {
+                object2IntMap.put(listTag.getString(i), i);
+            }
+
+            ListTag listTag2 = tag.getList("data", 10);
+
+            for (int j = 0; j < listTag2.size(); j++) {
+                CompoundTag compoundTag = listTag2.getCompound(j);
+                String string = compoundTag.getString("state");
+                int k = object2IntMap.getInt(string);
+                if (k == -1) {
+                    throw new IllegalStateException("Entry " + string + " missing from palette");
+                }
+
+                compoundTag.putInt("state", k);
+            }
+
+            tag.put("blocks", listTag2);
+            tag.remove("data");
+        }
+
+        return tag;
+    }
+
+    @VisibleForTesting
+    static String packBlockState(CompoundTag tag) {
+        StringBuilder stringBuilder = new StringBuilder(tag.getString("Name"));
+        if (tag.contains("Properties", 10)) {
+            CompoundTag compoundTag = tag.getCompound("Properties");
+            String string = compoundTag.getAllKeys()
+                .stream()
+                .sorted()
+                .map(propertyKey -> propertyKey + ":" + compoundTag.get(propertyKey).getAsString())
+                .collect(Collectors.joining(","));
+            stringBuilder.append('{').append(string).append('}');
+        }
+
+        return stringBuilder.toString();
+    }
+
+    @VisibleForTesting
+    static CompoundTag unpackBlockState(String blockStateText) {
+        CompoundTag compoundTag = new CompoundTag();
+        int i = blockStateText.indexOf(123);
+        String string;
+        if (i >= 0) {
+            string = blockStateText.substring(0, i);
+            CompoundTag compoundTag2 = new CompoundTag();
+            if (i + 2 <= blockStateText.length()) {
+                String string2 = blockStateText.substring(i + 1, blockStateText.indexOf(125, i));
+                COMMA_SPLITTER.split(string2).forEach(stateMetadata -> {
+                    List<String> list = COLON_SPLITTER.splitToList(stateMetadata);
+                    if (list.size() == 2) {
+                        compoundTag2.putString(list.get(0), list.get(1));
+                    } else {
+                        LOGGER.error("Something went wrong parsing: '{}' -- incorrect gamedata!", blockStateText);
+                    }
+                });
+                compoundTag.put("Properties", compoundTag2);
+            }
+        } else {
+            string = blockStateText;
+        }
+
+        compoundTag.putString("Name", string);
+        return compoundTag;
     }
 }
 

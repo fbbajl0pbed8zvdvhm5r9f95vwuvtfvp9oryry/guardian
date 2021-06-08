@@ -1,18 +1,18 @@
 package net.minecraft.util;
 
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import org.apache.commons.lang3.StringUtils;
 
 public class StringUtil {
     private static final Pattern STRIP_COLOR_PATTERN = Pattern.compile("(?i)\\u00A7[0-9A-FK-OR]");
+    private static final Pattern LINE_PATTERN = Pattern.compile("\\r\\n|\\v");
+    private static final Pattern LINE_END_PATTERN = Pattern.compile("(?:\\r\\n|\\v)$");
 
     /**
      * Returns the time elapsed for the given number of ticks, in "mm:ss" format.
      */
-    @Environment(EnvType.CLIENT)
     public static String formatTickDuration(int ticks) {
         int i = ticks / 20;
         int j = i / 60;
@@ -20,7 +20,6 @@ public class StringUtil {
         return i < 10 ? j + ":0" + i : j + ":" + i;
     }
 
-    @Environment(EnvType.CLIENT)
     public static String stripColor(String text) {
         return STRIP_COLOR_PATTERN.matcher(text).replaceAll("");
     }
@@ -30,6 +29,33 @@ public class StringUtil {
      */
     public static boolean isNullOrEmpty(@Nullable String string) {
         return StringUtils.isEmpty(string);
+    }
+
+    public static String truncateStringIfNecessary(String string, int i, boolean bl) {
+        if (string.length() <= i) {
+            return string;
+        } else {
+            return bl && i > 3 ? string.substring(0, i - 3) + "..." : string.substring(0, i);
+        }
+    }
+
+    public static int lineCount(String string) {
+        if (string.isEmpty()) {
+            return 0;
+        }
+
+        Matcher matcher = LINE_PATTERN.matcher(string);
+        int i = 1;
+
+        while (matcher.find()) {
+            i++;
+        }
+
+        return i;
+    }
+
+    public static boolean endsWithNewLine(String string) {
+        return LINE_END_PATTERN.matcher(string).find();
     }
 }
 

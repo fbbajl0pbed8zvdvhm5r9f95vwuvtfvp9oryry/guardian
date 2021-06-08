@@ -6,6 +6,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 public interface Container extends Clearable {
+    int LARGE_MAX_STACK_SIZE = 64;
+
     /**
      * Returns the number of slots in the inventory.
      */
@@ -16,22 +18,22 @@ public interface Container extends Clearable {
     /**
      * Returns the stack in the given slot.
      */
-    ItemStack getItem(int slot);
+    ItemStack getItem(int index);
 
     /**
      * Removes up to a specified number of items from an inventory slot and returns them in a new stack.
      */
-    ItemStack removeItem(int slot, int amount);
+    ItemStack removeItem(int index, int count);
 
     /**
      * Removes a stack from the given slot and returns it.
      */
-    ItemStack removeItemNoUpdate(int slot);
+    ItemStack removeItemNoUpdate(int index);
 
     /**
      * Sets the given item stack to the specified slot in the inventory (can be crafting or armor sections).
      */
-    void setItem(int slot, ItemStack stack);
+    void setItem(int index, ItemStack stack);
 
     /**
      * Returns the maximum stack size for a inventory slot. Seems to always be 64, possibly will be extended.

@@ -4,14 +4,13 @@ import com.google.common.base.Predicates;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.world.Container;
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.scores.Team;
 
 public final class EntitySelector {
     public static final Predicate<Entity> ENTITY_STILL_ALIVE = Entity::isAlive;
-    public static final Predicate<LivingEntity> LIVING_ENTITY_STILL_ALIVE = LivingEntity::isAlive;
+    public static final Predicate<Entity> LIVING_ENTITY_STILL_ALIVE = entity -> entity.isAlive() && entity instanceof LivingEntity;
     /**
      * Selects only entities which are neither ridden by anything nor ride on anything
      */
@@ -19,12 +18,13 @@ public final class EntitySelector {
     public static final Predicate<Entity> CONTAINER_ENTITY_SELECTOR = entity -> entity instanceof Container && entity.isAlive();
     public static final Predicate<Entity> NO_CREATIVE_OR_SPECTATOR = entity -> !(entity instanceof Player)
         || !entity.isSpectator() && !((Player)entity).isCreative();
-    public static final Predicate<Entity> ATTACK_ALLOWED = entity -> !(entity instanceof Player)
-        || !entity.isSpectator() && !((Player)entity).isCreative() && entity.level.getDifficulty() != Difficulty.PEACEFUL;
     /**
      * Selects entities which are either not players or players that are not spectating
      */
     public static final Predicate<Entity> NO_SPECTATORS = entity -> !entity.isSpectator();
+
+    private EntitySelector() {
+    }
 
     public static Predicate<Entity> withinDistance(double x, double y, double z, double range) {
         double d = range * range;
@@ -37,13 +37,13 @@ public final class EntitySelector {
         return collisionRule == Team.CollisionRule.NEVER
             ? Predicates.alwaysFalse()
             : NO_SPECTATORS.and(
-                pushedEntity -> {
-                    if (!pushedEntity.isPushable()) {
+                entity2 -> {
+                    if (!entity2.isPushable()) {
                         return false;
                     }
 
-                    if (!entity.level.isClientSide || pushedEntity instanceof Player && ((Player)pushedEntity).isLocalPlayer()) {
-                        Team team2 = pushedEntity.getTeam();
+                    if (!entity.level.isClientSide || entity2 instanceof Player && ((Player)entity2).isLocalPlayer()) {
+                        Team team2 = entity2.getTeam();
                         Team.CollisionRule collisionRule2 = team2 == null ? Team.CollisionRule.ALWAYS : team2.getCollisionRule();
                         if (collisionRule2 == Team.CollisionRule.NEVER) {
                             return false;
@@ -61,10 +61,10 @@ public final class EntitySelector {
     }
 
     public static Predicate<Entity> notRiding(Entity entity) {
-        return passenger -> {
-            while (passenger.isPassenger()) {
-                passenger = passenger.getVehicle();
-                if (passenger == entity) {
+        return entity2 -> {
+            while (entity2.isPassenger()) {
+                entity2 = entity2.getVehicle();
+                if (entity2 == entity) {
                     return false;
                 }
             }
@@ -76,21 +76,16 @@ public final class EntitySelector {
     public static class MobCanWearArmorEntitySelector implements Predicate<Entity> {
         private final ItemStack itemStack;
 
-        public MobCanWearArmorEntitySelector(ItemStack stack) {
-            this.itemStack = stack;
+        public MobCanWearArmorEntitySelector(ItemStack itemStack) {
+            this.itemStack = itemStack;
         }
 
         public boolean test(@Nullable Entity entity) {
             if (!entity.isAlive()) {
                 return false;
+            } else {
+                return !(entity instanceof LivingEntity livingEntity) ? false : livingEntity.canTakeItem(this.itemStack);
             }
-
-            if (!(entity instanceof LivingEntity)) {
-                return false;
-            }
-
-            LivingEntity livingEntity = (LivingEntity)entity;
-            return livingEntity.canTakeItem(this.itemStack);
         }
     }
 }

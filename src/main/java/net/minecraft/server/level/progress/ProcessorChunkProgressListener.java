@@ -2,20 +2,23 @@ package net.minecraft.server.level.progress;
 
 import java.util.concurrent.Executor;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.thread.ProcessorMailbox;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkStatus;
 
-@Environment(EnvType.CLIENT)
 public class ProcessorChunkProgressListener implements ChunkProgressListener {
     private final ChunkProgressListener delegate;
     private final ProcessorMailbox<Runnable> mailbox;
 
-    public ProcessorChunkProgressListener(ChunkProgressListener chunkProgressListener, Executor executor) {
+    private ProcessorChunkProgressListener(ChunkProgressListener chunkProgressListener, Executor executor) {
         this.delegate = chunkProgressListener;
         this.mailbox = ProcessorMailbox.create(executor, "progressListener");
+    }
+
+    public static ProcessorChunkProgressListener createStarted(ChunkProgressListener chunkProgressListener, Executor executor) {
+        ProcessorChunkProgressListener processorChunkProgressListener = new ProcessorChunkProgressListener(chunkProgressListener, executor);
+        processorChunkProgressListener.start();
+        return processorChunkProgressListener;
     }
 
     @Override
@@ -26,6 +29,11 @@ public class ProcessorChunkProgressListener implements ChunkProgressListener {
     @Override
     public void onStatusChange(ChunkPos chunkPosition, @Nullable ChunkStatus newStatus) {
         this.mailbox.tell(() -> this.delegate.onStatusChange(chunkPosition, newStatus));
+    }
+
+    @Override
+    public void start() {
+        this.mailbox.tell(this.delegate::start);
     }
 
     @Override

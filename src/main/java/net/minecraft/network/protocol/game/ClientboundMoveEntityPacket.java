@@ -1,9 +1,6 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.util.Mth;
@@ -11,27 +8,26 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-public class ClientboundMoveEntityPacket implements Packet<ClientGamePacketListener> {
-    protected int entityId;
-    protected short xa;
-    protected short ya;
-    protected short za;
-    protected byte yRot;
-    protected byte xRot;
-    protected boolean onGround;
-    protected boolean hasRot;
-    protected boolean hasPos;
+public abstract class ClientboundMoveEntityPacket implements Packet<ClientGamePacketListener> {
+    private static final double TRUNCATION_STEPS = 4096.0;
+    protected final int entityId;
+    protected final short xa;
+    protected final short ya;
+    protected final short za;
+    protected final byte yRot;
+    protected final byte xRot;
+    protected final boolean onGround;
+    protected final boolean hasRot;
+    protected final boolean hasPos;
 
     public static long entityToPacket(double entityPosition) {
         return Mth.lfloor(entityPosition * 4096.0);
     }
 
-    @Environment(EnvType.CLIENT)
     public static double packetToEntity(long packetPosition) {
         return packetPosition / 4096.0;
     }
 
-    @Environment(EnvType.CLIENT)
     public Vec3 updateEntityPosition(Vec3 entityPosition) {
         double d = this.xa == 0 ? entityPosition.x : packetToEntity(entityToPacket(entityPosition.x) + this.xa);
         double e = this.ya == 0 ? entityPosition.y : packetToEntity(entityToPacket(entityPosition.y) + this.ya);
@@ -43,24 +39,16 @@ public class ClientboundMoveEntityPacket implements Packet<ClientGamePacketListe
         return new Vec3(x, y, z).scale(2.4414062E-4F);
     }
 
-    public ClientboundMoveEntityPacket() {
-    }
-
-    public ClientboundMoveEntityPacket(int i) {
-        this.entityId = i;
-    }
-
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.entityId = friendlyByteBuf.readVarInt();
-    }
-
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
-        buffer.writeVarInt(this.entityId);
+    protected ClientboundMoveEntityPacket(int entityId, short xa, short ya, short za, byte yRot, byte xRot, boolean onGround, boolean hasRot, boolean hasPos) {
+        this.entityId = entityId;
+        this.xa = xa;
+        this.ya = ya;
+        this.za = za;
+        this.yRot = yRot;
+        this.xRot = xRot;
+        this.onGround = onGround;
+        this.hasRot = hasRot;
+        this.hasPos = hasPos;
     }
 
     /**
@@ -76,65 +64,62 @@ public class ClientboundMoveEntityPacket implements Packet<ClientGamePacketListe
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public Entity getEntity(Level level) {
         return level.getEntity(this.entityId);
     }
 
-    @Environment(EnvType.CLIENT)
+    public short getXa() {
+        return this.xa;
+    }
+
+    public short getYa() {
+        return this.ya;
+    }
+
+    public short getZa() {
+        return this.za;
+    }
+
     public byte getyRot() {
         return this.yRot;
     }
 
-    @Environment(EnvType.CLIENT)
     public byte getxRot() {
         return this.xRot;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean hasRotation() {
         return this.hasRot;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean hasPosition() {
         return this.hasPos;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isOnGround() {
         return this.onGround;
     }
 
     public static class Pos extends ClientboundMoveEntityPacket {
-        public Pos() {
-            this.hasPos = true;
-        }
-
         public Pos(int entityId, short xa, short ya, short za, boolean onGround) {
-            super(entityId);
-            this.xa = xa;
-            this.ya = ya;
-            this.za = za;
-            this.onGround = onGround;
-            this.hasPos = true;
+            super(entityId, xa, ya, za, (byte)0, (byte)0, onGround, false, true);
         }
 
-        @Override
-        public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-            super.read(friendlyByteBuf);
-            this.xa = friendlyByteBuf.readShort();
-            this.ya = friendlyByteBuf.readShort();
-            this.za = friendlyByteBuf.readShort();
-            this.onGround = friendlyByteBuf.readBoolean();
+        public static ClientboundMoveEntityPacket.Pos read(FriendlyByteBuf buffer) {
+            int i = buffer.readVarInt();
+            short s = buffer.readShort();
+            short t = buffer.readShort();
+            short u = buffer.readShort();
+            boolean bl = buffer.readBoolean();
+            return new ClientboundMoveEntityPacket.Pos(i, s, t, u, bl);
         }
 
         /**
          * Writes the raw packet data to the data stream.
          */
         @Override
-        public void write(FriendlyByteBuf buffer) throws IOException {
-            super.write(buffer);
+        public void write(FriendlyByteBuf buffer) {
+            buffer.writeVarInt(this.entityId);
             buffer.writeShort(this.xa);
             buffer.writeShort(this.ya);
             buffer.writeShort(this.za);
@@ -143,40 +128,27 @@ public class ClientboundMoveEntityPacket implements Packet<ClientGamePacketListe
     }
 
     public static class PosRot extends ClientboundMoveEntityPacket {
-        public PosRot() {
-            this.hasRot = true;
-            this.hasPos = true;
-        }
-
         public PosRot(int entityId, short xa, short ya, short za, byte yRot, byte xRot, boolean onGround) {
-            super(entityId);
-            this.xa = xa;
-            this.ya = ya;
-            this.za = za;
-            this.yRot = yRot;
-            this.xRot = xRot;
-            this.onGround = onGround;
-            this.hasRot = true;
-            this.hasPos = true;
+            super(entityId, xa, ya, za, yRot, xRot, onGround, true, true);
         }
 
-        @Override
-        public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-            super.read(friendlyByteBuf);
-            this.xa = friendlyByteBuf.readShort();
-            this.ya = friendlyByteBuf.readShort();
-            this.za = friendlyByteBuf.readShort();
-            this.yRot = friendlyByteBuf.readByte();
-            this.xRot = friendlyByteBuf.readByte();
-            this.onGround = friendlyByteBuf.readBoolean();
+        public static ClientboundMoveEntityPacket.PosRot read(FriendlyByteBuf buffer) {
+            int i = buffer.readVarInt();
+            short s = buffer.readShort();
+            short t = buffer.readShort();
+            short u = buffer.readShort();
+            byte b = buffer.readByte();
+            byte c = buffer.readByte();
+            boolean bl = buffer.readBoolean();
+            return new ClientboundMoveEntityPacket.PosRot(i, s, t, u, b, c, bl);
         }
 
         /**
          * Writes the raw packet data to the data stream.
          */
         @Override
-        public void write(FriendlyByteBuf buffer) throws IOException {
-            super.write(buffer);
+        public void write(FriendlyByteBuf buffer) {
+            buffer.writeVarInt(this.entityId);
             buffer.writeShort(this.xa);
             buffer.writeShort(this.ya);
             buffer.writeShort(this.za);
@@ -187,32 +159,24 @@ public class ClientboundMoveEntityPacket implements Packet<ClientGamePacketListe
     }
 
     public static class Rot extends ClientboundMoveEntityPacket {
-        public Rot() {
-            this.hasRot = true;
-        }
-
         public Rot(int entityId, byte yRot, byte xRot, boolean onGround) {
-            super(entityId);
-            this.yRot = yRot;
-            this.xRot = xRot;
-            this.hasRot = true;
-            this.onGround = onGround;
+            super(entityId, (short)0, (short)0, (short)0, yRot, xRot, onGround, true, false);
         }
 
-        @Override
-        public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-            super.read(friendlyByteBuf);
-            this.yRot = friendlyByteBuf.readByte();
-            this.xRot = friendlyByteBuf.readByte();
-            this.onGround = friendlyByteBuf.readBoolean();
+        public static ClientboundMoveEntityPacket.Rot read(FriendlyByteBuf buffer) {
+            int i = buffer.readVarInt();
+            byte b = buffer.readByte();
+            byte c = buffer.readByte();
+            boolean bl = buffer.readBoolean();
+            return new ClientboundMoveEntityPacket.Rot(i, b, c, bl);
         }
 
         /**
          * Writes the raw packet data to the data stream.
          */
         @Override
-        public void write(FriendlyByteBuf buffer) throws IOException {
-            super.write(buffer);
+        public void write(FriendlyByteBuf buffer) {
+            buffer.writeVarInt(this.entityId);
             buffer.writeByte(this.yRot);
             buffer.writeByte(this.xRot);
             buffer.writeBoolean(this.onGround);

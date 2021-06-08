@@ -1,7 +1,5 @@
 package net.minecraft.world.inventory;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.recipebook.ServerPlaceRecipe;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -13,8 +11,8 @@ public abstract class RecipeBookMenu<C extends Container> extends AbstractContai
         super(menuType, i);
     }
 
-    public void handlePlacement(boolean placeAll, Recipe<?> recipe, ServerPlayer player) {
-        new ServerPlaceRecipe<>(this).recipeClicked(player, (Recipe<C>)recipe, placeAll);
+    public void handlePlacement(boolean bl, Recipe<?> recipe, ServerPlayer serverPlayer) {
+        new ServerPlaceRecipe<>(this).recipeClicked(serverPlayer, (Recipe<C>)recipe, bl);
     }
 
     public abstract void fillCraftSlotsStackedContents(StackedContents itemHelper);
@@ -29,10 +27,10 @@ public abstract class RecipeBookMenu<C extends Container> extends AbstractContai
 
     public abstract int getGridHeight();
 
-    @Environment(EnvType.CLIENT)
     public abstract int getSize();
 
-    @Environment(EnvType.CLIENT)
     public abstract RecipeBookType getRecipeBookType();
+
+    public abstract boolean shouldMoveToInventory(int i);
 }
 

@@ -1,29 +1,24 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
 public class ServerboundResourcePackPacket implements Packet<ServerGamePacketListener> {
-    private ServerboundResourcePackPacket.Action action;
-
-    public ServerboundResourcePackPacket() {
-    }
+    private final ServerboundResourcePackPacket.Action action;
 
     public ServerboundResourcePackPacket(ServerboundResourcePackPacket.Action action) {
         this.action = action;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.action = friendlyByteBuf.readEnum(ServerboundResourcePackPacket.Action.class);
+    public ServerboundResourcePackPacket(FriendlyByteBuf buffer) {
+        this.action = buffer.readEnum(ServerboundResourcePackPacket.Action.class);
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeEnum(this.action);
     }
 
@@ -32,6 +27,10 @@ public class ServerboundResourcePackPacket implements Packet<ServerGamePacketLis
      */
     public void handle(ServerGamePacketListener handler) {
         handler.handleResourcePackResponse(this);
+    }
+
+    public ServerboundResourcePackPacket.Action getAction() {
+        return this.action;
     }
 
     public enum Action {

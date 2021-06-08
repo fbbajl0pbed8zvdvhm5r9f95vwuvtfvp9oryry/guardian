@@ -3,6 +3,7 @@ package net.minecraft.world.entity.ai.behavior;
 import com.google.common.collect.ImmutableMap;
 import java.util.function.Predicate;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.Tag;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
@@ -13,6 +14,10 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 public class SetEntityLookTarget extends Behavior<LivingEntity> {
     private final Predicate<LivingEntity> predicate;
     private final float maxDistSqr;
+
+    public SetEntityLookTarget(Tag<EntityType<?>> tag, float f) {
+        this(livingEntity -> livingEntity.getType().is(tag), f);
+    }
 
     public SetEntityLookTarget(MobCategory mobCategory, float f) {
         this(livingEntity -> mobCategory.equals(livingEntity.getType().getCategory()), f);
@@ -27,20 +32,24 @@ public class SetEntityLookTarget extends Behavior<LivingEntity> {
     }
 
     public SetEntityLookTarget(Predicate<LivingEntity> predicate, float f) {
-        super(ImmutableMap.of(MemoryModuleType.LOOK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.VISIBLE_LIVING_ENTITIES, MemoryStatus.VALUE_PRESENT));
+        super(
+            ImmutableMap.of(
+                MemoryModuleType.LOOK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryStatus.VALUE_PRESENT
+            )
+        );
         this.predicate = predicate;
         this.maxDistSqr = f * f;
     }
 
     @Override
     protected boolean checkExtraStartConditions(ServerLevel level, LivingEntity owner) {
-        return owner.getBrain().getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES).get().stream().anyMatch(this.predicate);
+        return owner.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).get().stream().anyMatch(this.predicate);
     }
 
     @Override
     protected void start(ServerLevel level, LivingEntity entity, long gameTime) {
         Brain<?> brain = entity.getBrain();
-        brain.getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES)
+        brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
             .ifPresent(
                 list -> list.stream()
                     .filter(this.predicate)

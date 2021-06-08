@@ -9,7 +9,6 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.Brain;
@@ -30,8 +29,8 @@ public class PiglinSpecificSensor extends Sensor<LivingEntity> {
     @Override
     public Set<MemoryModuleType<?>> requires() {
         return ImmutableSet.of(
-            MemoryModuleType.VISIBLE_LIVING_ENTITIES,
-            MemoryModuleType.LIVING_ENTITIES,
+            MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
+            MemoryModuleType.NEAREST_LIVING_ENTITIES,
             MemoryModuleType.NEAREST_VISIBLE_NEMESIS,
             MemoryModuleType.NEAREST_TARGETABLE_PLAYER_NOT_WEARING_GOLD,
             MemoryModuleType.NEAREST_PLAYER_HOLDING_WANTED_ITEM,
@@ -60,9 +59,8 @@ public class PiglinSpecificSensor extends Sensor<LivingEntity> {
         List<AbstractPiglin> list = Lists.newArrayList();
         List<AbstractPiglin> list2 = Lists.newArrayList();
 
-        for (LivingEntity livingEntity : brain.getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES).orElse(ImmutableList.of())) {
-            if (livingEntity instanceof Hoglin) {
-                Hoglin hoglin = (Hoglin)livingEntity;
+        for (LivingEntity livingEntity : brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).orElse(ImmutableList.of())) {
+            if (livingEntity instanceof Hoglin hoglin) {
                 if (hoglin.isBaby() && !optional3.isPresent()) {
                     optional3 = Optional.of(hoglin);
                 } else if (hoglin.isAdult()) {
@@ -73,16 +71,14 @@ public class PiglinSpecificSensor extends Sensor<LivingEntity> {
                 }
             } else if (livingEntity instanceof PiglinBrute) {
                 list.add((PiglinBrute)livingEntity);
-            } else if (livingEntity instanceof Piglin) {
-                Piglin piglin = (Piglin)livingEntity;
+            } else if (livingEntity instanceof Piglin piglin) {
                 if (piglin.isBaby() && !optional4.isPresent()) {
                     optional4 = Optional.of(piglin);
                 } else if (piglin.isAdult()) {
                     list.add(piglin);
                 }
-            } else if (livingEntity instanceof Player) {
-                Player player = (Player)livingEntity;
-                if (!optional6.isPresent() && EntitySelector.ATTACK_ALLOWED.test(livingEntity) && !PiglinAi.isWearingGold(player)) {
+            } else if (livingEntity instanceof Player player) {
+                if (!optional6.isPresent() && entity.canAttack(livingEntity) && !PiglinAi.isWearingGold(player)) {
                     optional6 = Optional.of(player);
                 }
 
@@ -98,7 +94,7 @@ public class PiglinSpecificSensor extends Sensor<LivingEntity> {
             }
         }
 
-        for (LivingEntity livingEntity2 : brain.getMemory(MemoryModuleType.LIVING_ENTITIES).orElse(ImmutableList.of())) {
+        for (LivingEntity livingEntity2 : brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).orElse(ImmutableList.of())) {
             if (livingEntity2 instanceof AbstractPiglin && ((AbstractPiglin)livingEntity2).isAdult()) {
                 list2.add((AbstractPiglin)livingEntity2);
             }

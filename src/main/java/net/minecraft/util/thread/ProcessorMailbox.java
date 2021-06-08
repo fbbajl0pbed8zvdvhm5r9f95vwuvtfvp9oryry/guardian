@@ -1,18 +1,26 @@
 package net.minecraft.util.thread;
 
+import com.google.common.collect.ImmutableList;
 import it.unimi.dsi.fastutil.ints.Int2BooleanFunction;
+import java.util.List;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicInteger;
-import net.minecraft.SharedConstants;
+import net.minecraft.Util;
+import net.minecraft.util.profiling.metrics.MetricCategory;
+import net.minecraft.util.profiling.metrics.MetricSampler;
+import net.minecraft.util.profiling.metrics.MetricsRegistry;
+import net.minecraft.util.profiling.metrics.ProfilerMeasured;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class ProcessorMailbox<T> implements ProcessorHandle<T>, AutoCloseable, Runnable {
+public class ProcessorMailbox<T> implements ProfilerMeasured, ProcessorHandle<T>, AutoCloseable, Runnable {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int CLOSED_BIT = 1;
+    private static final int SCHEDULED_BIT = 2;
     private final AtomicInteger status = new AtomicInteger(0);
-    public final StrictQueue<? super T, ? extends Runnable> queue;
+    private final StrictQueue<? super T, ? extends Runnable> queue;
     private final Executor dispatcher;
     private final String name;
 
@@ -24,6 +32,7 @@ public class ProcessorMailbox<T> implements ProcessorHandle<T>, AutoCloseable, R
         this.dispatcher = executor;
         this.queue = strictQueue;
         this.name = string;
+        MetricsRegistry.INSTANCE.add(this);
     }
 
     private boolean setAsScheduled() {
@@ -71,22 +80,7 @@ public class ProcessorMailbox<T> implements ProcessorHandle<T>, AutoCloseable, R
             return false;
         }
 
-        String string;
-        Thread thread;
-        if (SharedConstants.IS_RUNNING_IN_IDE) {
-            thread = Thread.currentThread();
-            string = thread.getName();
-            thread.setName(this.name);
-        } else {
-            thread = null;
-            string = null;
-        }
-
-        runnable.run();
-        if (thread != null) {
-            thread.setName(string);
-        }
-
+        Util.wrapThreadWithTaskName(this.name, runnable).run();
         return true;
     }
 
@@ -130,6 +124,10 @@ public class ProcessorMailbox<T> implements ProcessorHandle<T>, AutoCloseable, R
         return i;
     }
 
+    public int size() {
+        return this.queue.size();
+    }
+
     @Override
     public String toString() {
         return this.name + " " + this.status.get() + " " + this.queue.isEmpty();
@@ -138,6 +136,11 @@ public class ProcessorMailbox<T> implements ProcessorHandle<T>, AutoCloseable, R
     @Override
     public String name() {
         return this.name;
+    }
+
+    @Override
+    public List<MetricSampler> profiledMetrics() {
+        return ImmutableList.of(MetricSampler.create(this.name + "-queue-size", MetricCategory.MAIL_BOXES, this::size));
     }
 }
 

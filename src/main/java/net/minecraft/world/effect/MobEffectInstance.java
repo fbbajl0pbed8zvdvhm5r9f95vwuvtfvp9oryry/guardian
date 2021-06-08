@@ -2,8 +2,6 @@ package net.minecraft.world.effect;
 
 import com.google.common.collect.ComparisonChain;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.LivingEntity;
 import org.apache.logging.log4j.LogManager;
@@ -14,12 +12,10 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
     private final MobEffect effect;
     private int duration;
     private int amplifier;
-    private boolean splash;
     private boolean ambient;
     /**
      * True if potion effect duration is at maximum, false otherwise.
      */
-    @Environment(EnvType.CLIENT)
     private boolean noCounter;
     private boolean visible;
     private boolean showIcon;
@@ -29,49 +25,47 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
     @Nullable
     private MobEffectInstance hiddenEffect;
 
-    public MobEffectInstance(MobEffect effect) {
-        this(effect, 0, 0);
+    public MobEffectInstance(MobEffect mobEffect) {
+        this(mobEffect, 0, 0);
     }
 
-    public MobEffectInstance(MobEffect effect, int duration) {
-        this(effect, duration, 0);
+    public MobEffectInstance(MobEffect mobEffect, int i) {
+        this(mobEffect, i, 0);
     }
 
-    public MobEffectInstance(MobEffect effect, int duration, int amplifier) {
-        this(effect, duration, amplifier, false, true);
+    public MobEffectInstance(MobEffect mobEffect, int i, int j) {
+        this(mobEffect, i, j, false, true);
     }
 
-    public MobEffectInstance(MobEffect effect, int duration, int amplifier, boolean ambient, boolean visible) {
-        this(effect, duration, amplifier, ambient, visible, visible);
+    public MobEffectInstance(MobEffect mobEffect, int i, int j, boolean bl, boolean bl2) {
+        this(mobEffect, i, j, bl, bl2, bl2);
     }
 
-    public MobEffectInstance(MobEffect effect, int duration, int amplifier, boolean ambient, boolean visible, boolean showIcon) {
-        this(effect, duration, amplifier, ambient, visible, showIcon, null);
+    public MobEffectInstance(MobEffect mobEffect, int i, int j, boolean bl, boolean bl2, boolean bl3) {
+        this(mobEffect, i, j, bl, bl2, bl3, null);
     }
 
-    public MobEffectInstance(
-        MobEffect effect, int duration, int amplifier, boolean ambient, boolean visible, boolean showIcon, @Nullable MobEffectInstance hiddenEffect
-    ) {
-        this.effect = effect;
-        this.duration = duration;
-        this.amplifier = amplifier;
-        this.ambient = ambient;
-        this.visible = visible;
-        this.showIcon = showIcon;
-        this.hiddenEffect = hiddenEffect;
+    public MobEffectInstance(MobEffect mobEffect, int i, int j, boolean bl, boolean bl2, boolean bl3, @Nullable MobEffectInstance mobEffectInstance) {
+        this.effect = mobEffect;
+        this.duration = i;
+        this.amplifier = j;
+        this.ambient = bl;
+        this.visible = bl2;
+        this.showIcon = bl3;
+        this.hiddenEffect = mobEffectInstance;
     }
 
-    public MobEffectInstance(MobEffectInstance effectInstance) {
-        this.effect = effectInstance.effect;
-        this.setDetailsFrom(effectInstance);
+    public MobEffectInstance(MobEffectInstance mobEffectInstance) {
+        this.effect = mobEffectInstance.effect;
+        this.setDetailsFrom(mobEffectInstance);
     }
 
-    void setDetailsFrom(MobEffectInstance effectInstance) {
-        this.duration = effectInstance.duration;
-        this.amplifier = effectInstance.amplifier;
-        this.ambient = effectInstance.ambient;
-        this.visible = effectInstance.visible;
-        this.showIcon = effectInstance.showIcon;
+    void setDetailsFrom(MobEffectInstance mobEffectInstance) {
+        this.duration = mobEffectInstance.duration;
+        this.amplifier = mobEffectInstance.amplifier;
+        this.ambient = mobEffectInstance.ambient;
+        this.visible = mobEffectInstance.visible;
+        this.showIcon = mobEffectInstance.showIcon;
     }
 
     public boolean update(MobEffectInstance other) {
@@ -149,7 +143,7 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
         return this.showIcon;
     }
 
-    public boolean tick(LivingEntity entity, Runnable onExpirationRunnable) {
+    public boolean tick(LivingEntity entity, Runnable runnable) {
         if (this.duration > 0) {
             if (this.effect.isDurationEffectTick(this.duration, this.amplifier)) {
                 this.applyEffect(entity);
@@ -159,7 +153,7 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
             if (this.duration == 0 && this.hiddenEffect != null) {
                 this.setDetailsFrom(this.hiddenEffect);
                 this.hiddenEffect = this.hiddenEffect.hiddenEffect;
-                onExpirationRunnable.run();
+                runnable.run();
             }
         }
 
@@ -193,10 +187,6 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
             string = this.getDescriptionId() + ", Duration: " + this.duration;
         }
 
-        if (this.splash) {
-            string = string + ", Splash: true";
-        }
-
         if (!this.visible) {
             string = string + ", Particles: false";
         }
@@ -209,21 +199,17 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
     }
 
     @Override
-    public boolean equals(Object other) {
-        if (this == other) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
+        } else {
+            return !(object instanceof MobEffectInstance mobEffectInstance)
+                ? false
+                : this.duration == mobEffectInstance.duration
+                    && this.amplifier == mobEffectInstance.amplifier
+                    && this.ambient == mobEffectInstance.ambient
+                    && this.effect.equals(mobEffectInstance.effect);
         }
-
-        if (!(other instanceof MobEffectInstance)) {
-            return false;
-        }
-
-        MobEffectInstance mobEffectInstance = (MobEffectInstance)other;
-        return this.duration == mobEffectInstance.duration
-            && this.amplifier == mobEffectInstance.amplifier
-            && this.splash == mobEffectInstance.splash
-            && this.ambient == mobEffectInstance.ambient
-            && this.effect.equals(mobEffectInstance.effect);
     }
 
     @Override
@@ -231,7 +217,6 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
         int i = this.effect.hashCode();
         i = 31 * i + this.duration;
         i = 31 * i + this.amplifier;
-        i = 31 * i + (this.splash ? 1 : 0);
         return 31 * i + (this.ambient ? 1 : 0);
     }
 
@@ -260,6 +245,7 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
     /**
      * Read a custom potion effect from a potion item's NBT data.
      */
+    @Nullable
     public static MobEffectInstance load(CompoundTag nbt) {
         int i = nbt.getByte("Id");
         MobEffect mobEffect = MobEffect.byId(i);
@@ -291,7 +277,6 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
     /**
      * Toggle the isPotionDurationMax field.
      */
-    @Environment(EnvType.CLIENT)
     public void setNoCounter(boolean maxDuration) {
         this.noCounter = maxDuration;
     }
@@ -299,7 +284,6 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
     /**
      * Get the value of the isPotionDurationMax field.
      */
-    @Environment(EnvType.CLIENT)
     public boolean isNoCounter() {
         return this.noCounter;
     }

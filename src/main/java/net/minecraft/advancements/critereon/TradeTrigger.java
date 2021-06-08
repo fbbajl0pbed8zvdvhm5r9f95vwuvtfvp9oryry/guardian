@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public class TradeTrigger extends SimpleCriterionTrigger<TradeTrigger.TriggerInstance> {
-    private static final ResourceLocation ID = new ResourceLocation("villager_trade");
+    static final ResourceLocation ID = new ResourceLocation("villager_trade");
 
     @Override
     public ResourceLocation getId() {
@@ -30,10 +30,10 @@ public class TradeTrigger extends SimpleCriterionTrigger<TradeTrigger.TriggerIns
         private final EntityPredicate.Composite villager;
         private final ItemPredicate item;
 
-        public TriggerInstance(EntityPredicate.Composite player, EntityPredicate.Composite villager, ItemPredicate item) {
-            super(TradeTrigger.ID, player);
-            this.villager = villager;
-            this.item = item;
+        public TriggerInstance(EntityPredicate.Composite composite, EntityPredicate.Composite composite2, ItemPredicate itemPredicate) {
+            super(TradeTrigger.ID, composite);
+            this.villager = composite2;
+            this.item = itemPredicate;
         }
 
         public static TradeTrigger.TriggerInstance tradedWithVillager() {

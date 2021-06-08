@@ -33,9 +33,20 @@ import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 @Environment(EnvType.CLIENT)
 public class PlayerTabOverlay extends GuiComponent {
     private static final Ordering<PlayerInfo> PLAYER_ORDERING = Ordering.from(new PlayerTabOverlay.PlayerInfoComparator());
+    public static final int MAX_ROWS_PER_COL = 20;
+    public static final int HEART_EMPTY_CONTAINER = 16;
+    public static final int HEART_EMPTY_CONTAINER_BLINKING = 25;
+    public static final int HEART_FULL = 52;
+    public static final int HEART_HALF_FULL = 61;
+    public static final int HEART_GOLDEN_FULL = 160;
+    public static final int HEART_GOLDEN_HALF_FULL = 169;
+    public static final int HEART_GHOST_FULL = 70;
+    public static final int HEART_GHOST_HALF_FULL = 79;
     private final Minecraft minecraft;
     private final Gui gui;
+    @Nullable
     private Component footer;
+    @Nullable
     private Component header;
     /**
      * The last time the playerlist was opened (went from not being renderd, to being rendered)
@@ -57,8 +68,8 @@ public class PlayerTabOverlay extends GuiComponent {
             : this.decorateName(playerInfo, PlayerTeam.formatNameForTeam(playerInfo.getTeam(), new TextComponent(playerInfo.getProfile().getName())));
     }
 
-    private Component decorateName(PlayerInfo playerInfo, MutableComponent name) {
-        return playerInfo.getGameMode() == GameType.SPECTATOR ? name.withStyle(ChatFormatting.ITALIC) : name;
+    private Component decorateName(PlayerInfo playerInfo, MutableComponent mutableComponent) {
+        return playerInfo.getGameMode() == GameType.SPECTATOR ? mutableComponent.withStyle(ChatFormatting.ITALIC) : mutableComponent;
     }
 
     /**
@@ -151,8 +162,7 @@ public class PlayerTabOverlay extends GuiComponent {
             int bb = t + z * s + z * 5;
             int cb = u + ab * 9;
             fill(poseStack, bb, cb, bb + s, cb + 8, x);
-            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.enableAlphaTest();
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             if (y < list.size()) {
@@ -163,7 +173,7 @@ public class PlayerTabOverlay extends GuiComponent {
                     boolean bl2 = player != null
                         && player.isModelPartShown(PlayerModelPart.CAPE)
                         && ("Dinnerbone".equals(gameProfile.getName()) || "Grumm".equals(gameProfile.getName()));
-                    this.minecraft.getTextureManager().bind(playerInfo2.getSkinLocation());
+                    RenderSystem.setShaderTexture(0, playerInfo2.getSkinLocation());
                     int db = 8 + (bl2 ? 8 : 0);
                     int eb = 8 * (bl2 ? -1 : 1);
                     GuiComponent.blit(poseStack, bb, cb, 8, 8, 8.0F, db, 8, eb, 64, 64);
@@ -204,8 +214,8 @@ public class PlayerTabOverlay extends GuiComponent {
     }
 
     protected void renderPingIcon(PoseStack poseStack, int i, int j, int k, PlayerInfo playerInfo) {
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bind(GUI_ICONS_LOCATION);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, GUI_ICONS_LOCATION);
         int l = 0;
         int m;
         if (playerInfo.getLatency() < 0) {
@@ -230,7 +240,7 @@ public class PlayerTabOverlay extends GuiComponent {
     private void renderTablistScore(Objective objective, int i, String string, int j, int k, PlayerInfo playerInfo, PoseStack poseStack) {
         int l = objective.getScoreboard().getOrCreatePlayerScore(string, objective).getScore();
         if (objective.getRenderType() == ObjectiveCriteria.RenderType.HEARTS) {
-            this.minecraft.getTextureManager().bind(GUI_ICONS_LOCATION);
+            RenderSystem.setShaderTexture(0, GUI_ICONS_LOCATION);
             long m = Util.getMillis();
             if (this.visibilityId == playerInfo.getRenderVisibilityId()) {
                 if (l < playerInfo.getLastHealth()) {
@@ -283,7 +293,7 @@ public class PlayerTabOverlay extends GuiComponent {
                 } else {
                     float f = Mth.clamp(l / 20.0F, 0.0F, 1.0F);
                     int s = (int)((1.0F - f) * 255.0F) << 16 | (int)(f * 255.0F) << 8;
-                    String string2 = "" + l / 2.0F;
+                    String string2 = l / 2.0F + "";
                     if (k - this.minecraft.font.width(string2 + "hp") >= j) {
                         string2 = string2 + "hp";
                     }
@@ -292,7 +302,7 @@ public class PlayerTabOverlay extends GuiComponent {
                 }
             }
         } else {
-            String string3 = ChatFormatting.YELLOW + "" + l;
+            String string3 = "" + ChatFormatting.YELLOW + l;
             this.minecraft.font.drawShadow(poseStack, string3, k - this.minecraft.font.width(string3), i, 16777215);
         }
     }
@@ -312,9 +322,6 @@ public class PlayerTabOverlay extends GuiComponent {
 
     @Environment(EnvType.CLIENT)
     static class PlayerInfoComparator implements Comparator<PlayerInfo> {
-        private PlayerInfoComparator() {
-        }
-
         public int compare(PlayerInfo playerInfo, PlayerInfo playerInfo2) {
             PlayerTeam playerTeam = playerInfo.getTeam();
             PlayerTeam playerTeam2 = playerInfo2.getTeam();

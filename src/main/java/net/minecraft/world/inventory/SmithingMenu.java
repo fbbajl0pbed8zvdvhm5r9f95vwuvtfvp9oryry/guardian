@@ -17,40 +17,39 @@ public class SmithingMenu extends ItemCombinerMenu {
     private UpgradeRecipe selectedRecipe;
     private final List<UpgradeRecipe> recipes;
 
-    public SmithingMenu(int containerId, Inventory playerInventory) {
-        this(containerId, playerInventory, ContainerLevelAccess.NULL);
+    public SmithingMenu(int i, Inventory inventory) {
+        this(i, inventory, ContainerLevelAccess.NULL);
     }
 
-    public SmithingMenu(int containerId, Inventory playerInventory, ContainerLevelAccess access) {
-        super(MenuType.SMITHING, containerId, playerInventory, access);
-        this.level = playerInventory.player.level;
+    public SmithingMenu(int i, Inventory inventory, ContainerLevelAccess containerLevelAccess) {
+        super(MenuType.SMITHING, i, inventory, containerLevelAccess);
+        this.level = inventory.player.level;
         this.recipes = this.level.getRecipeManager().getAllRecipesFor(RecipeType.SMITHING);
     }
 
     @Override
-    protected boolean isValidBlock(BlockState state) {
-        return state.is(Blocks.SMITHING_TABLE);
+    protected boolean isValidBlock(BlockState blockState) {
+        return blockState.is(Blocks.SMITHING_TABLE);
     }
 
     @Override
-    protected boolean mayPickup(Player player, boolean hasStack) {
+    protected boolean mayPickup(Player player, boolean bl) {
         return this.selectedRecipe != null && this.selectedRecipe.matches(this.inputSlots, this.level);
     }
 
     @Override
-    protected ItemStack onTake(Player player, ItemStack inputItem) {
-        inputItem.onCraftedBy(player.level, player, inputItem.getCount());
+    protected void onTake(Player player, ItemStack itemStack) {
+        itemStack.onCraftedBy(player.level, player, itemStack.getCount());
         this.resultSlots.awardUsedRecipes(player);
         this.shrinkStackInSlot(0);
         this.shrinkStackInSlot(1);
         this.access.execute((level, blockPos) -> level.levelEvent(1044, blockPos, 0));
-        return inputItem;
     }
 
-    private void shrinkStackInSlot(int index) {
-        ItemStack itemStack = this.inputSlots.getItem(index);
+    private void shrinkStackInSlot(int i) {
+        ItemStack itemStack = this.inputSlots.getItem(i);
         itemStack.shrink(1);
-        this.inputSlots.setItem(index, itemStack);
+        this.inputSlots.setItem(i, itemStack);
     }
 
     /**
@@ -70,8 +69,8 @@ public class SmithingMenu extends ItemCombinerMenu {
     }
 
     @Override
-    protected boolean shouldQuickMoveToAdditionalSlot(ItemStack stack) {
-        return this.recipes.stream().anyMatch(playerInventory -> playerInventory.isAdditionIngredient(stack));
+    protected boolean shouldQuickMoveToAdditionalSlot(ItemStack itemStack) {
+        return this.recipes.stream().anyMatch(upgradeRecipe -> upgradeRecipe.isAdditionIngredient(itemStack));
     }
 
     /**

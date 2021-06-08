@@ -15,6 +15,7 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -40,20 +41,19 @@ public class ArmorStandItem extends Item {
         Vec3 vec3 = Vec3.atBottomCenterOf(blockPos);
         AABB aABB = EntityType.ARMOR_STAND.getDimensions().makeBoundingBox(vec3.x(), vec3.y(), vec3.z());
         if (level.noCollision(null, aABB, entity -> true) && level.getEntities(null, aABB).isEmpty()) {
-            if (level instanceof ServerLevel) {
-                ServerLevel serverLevel = (ServerLevel)level;
+            if (level instanceof ServerLevel serverLevel) {
                 ArmorStand armorStand = EntityType.ARMOR_STAND
                     .create(serverLevel, itemStack.getTag(), null, context.getPlayer(), blockPos, MobSpawnType.SPAWN_EGG, true, true);
                 if (armorStand == null) {
                     return InteractionResult.FAIL;
                 }
 
-                serverLevel.addFreshEntityWithPassengers(armorStand);
                 float f = Mth.floor((Mth.wrapDegrees(context.getRotation() - 180.0F) + 22.5F) / 45.0F) * 45.0F;
                 armorStand.moveTo(armorStand.getX(), armorStand.getY(), armorStand.getZ(), f, 0.0F);
                 this.randomizePose(armorStand, level.random);
-                level.addFreshEntity(armorStand);
+                serverLevel.addFreshEntityWithPassengers(armorStand);
                 level.playSound(null, armorStand.getX(), armorStand.getY(), armorStand.getZ(), SoundEvents.ARMOR_STAND_PLACE, SoundSource.BLOCKS, 0.75F, 0.8F);
+                level.gameEvent(context.getPlayer(), GameEvent.ENTITY_PLACE, armorStand);
             }
 
             itemStack.shrink(1);
@@ -63,14 +63,14 @@ public class ArmorStandItem extends Item {
         }
     }
 
-    private void randomizePose(ArmorStand armorStand, Random random) {
+    private void randomizePose(ArmorStand armorStand, Random rand) {
         Rotations rotations = armorStand.getHeadPose();
-        float f = random.nextFloat() * 5.0F;
-        float g = random.nextFloat() * 20.0F - 10.0F;
+        float f = rand.nextFloat() * 5.0F;
+        float g = rand.nextFloat() * 20.0F - 10.0F;
         Rotations rotations2 = new Rotations(rotations.getX() + f, rotations.getY() + g, rotations.getZ());
         armorStand.setHeadPose(rotations2);
         rotations = armorStand.getBodyPose();
-        f = random.nextFloat() * 10.0F - 5.0F;
+        f = rand.nextFloat() * 10.0F - 5.0F;
         rotations2 = new Rotations(rotations.getX(), rotations.getY() + f, rotations.getZ());
         armorStand.setBodyPose(rotations2);
     }

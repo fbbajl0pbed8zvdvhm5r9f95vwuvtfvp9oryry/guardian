@@ -14,9 +14,10 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 
 @Environment(EnvType.CLIENT)
-public class CampfireRenderer extends BlockEntityRenderer<CampfireBlockEntity> {
-    public CampfireRenderer(BlockEntityRenderDispatcher blockEntityRenderDispatcher) {
-        super(blockEntityRenderDispatcher);
+public class CampfireRenderer implements BlockEntityRenderer<CampfireBlockEntity> {
+    private static final float SIZE = 0.375F;
+
+    public CampfireRenderer(BlockEntityRendererProvider.Context context) {
     }
 
     public void render(
@@ -24,13 +25,14 @@ public class CampfireRenderer extends BlockEntityRenderer<CampfireBlockEntity> {
     ) {
         Direction direction = blockEntity.getBlockState().getValue(CampfireBlock.FACING);
         NonNullList<ItemStack> nonNullList = blockEntity.getItems();
+        int i = (int)blockEntity.getBlockPos().asLong();
 
-        for (int i = 0; i < nonNullList.size(); i++) {
-            ItemStack itemStack = nonNullList.get(i);
+        for (int j = 0; j < nonNullList.size(); j++) {
+            ItemStack itemStack = nonNullList.get(j);
             if (itemStack != ItemStack.EMPTY) {
                 matrixStack.pushPose();
                 matrixStack.translate(0.5, 0.44921875, 0.5);
-                Direction direction2 = Direction.from2DDataValue((i + direction.get2DDataValue()) % 4);
+                Direction direction2 = Direction.from2DDataValue((j + direction.get2DDataValue()) % 4);
                 float f = -direction2.toYRot();
                 matrixStack.mulPose(Vector3f.YP.rotationDegrees(f));
                 matrixStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
@@ -38,7 +40,7 @@ public class CampfireRenderer extends BlockEntityRenderer<CampfireBlockEntity> {
                 matrixStack.scale(0.375F, 0.375F, 0.375F);
                 Minecraft.getInstance()
                     .getItemRenderer()
-                    .renderStatic(itemStack, ItemTransforms.TransformType.FIXED, combinedLight, combinedOverlay, matrixStack, buffer);
+                    .renderStatic(itemStack, ItemTransforms.TransformType.FIXED, combinedLight, combinedOverlay, matrixStack, buffer, i + j);
                 matrixStack.popPose();
             }
         }

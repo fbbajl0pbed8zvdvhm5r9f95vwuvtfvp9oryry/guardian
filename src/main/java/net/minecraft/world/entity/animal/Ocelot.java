@@ -2,8 +2,6 @@ package net.minecraft.world.entity.animal;
 
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -19,7 +17,7 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
@@ -52,6 +50,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public class Ocelot extends Animal {
+    public static final double CROUCH_SPEED_MOD = 0.6;
+    public static final double WALK_SPEED_MOD = 0.8;
+    public static final double SPRINT_SPEED_MOD = 1.33;
     private static final Ingredient TEMPT_INGREDIENT = Ingredient.of(Items.COD, Items.SALMON);
     private static final EntityDataAccessor<Boolean> DATA_TRUSTING = SynchedEntityData.defineId(Ocelot.class, EntityDataSerializers.BOOLEAN);
     private Ocelot.OcelotAvoidEntityGoal<Player> ocelotAvoidPlayersGoal;
@@ -62,7 +63,7 @@ public class Ocelot extends Animal {
         this.reassessTrustingGoals();
     }
 
-    private boolean isTrusting() {
+    boolean isTrusting() {
         return this.entityData.get(DATA_TRUSTING);
     }
 
@@ -136,7 +137,7 @@ public class Ocelot extends Animal {
     }
 
     @Override
-    public boolean causeFallDamage(float fallDistance, float damageMultiplier) {
+    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
         return false;
     }
 
@@ -173,19 +174,11 @@ public class Ocelot extends Animal {
         return entity.hurt(DamageSource.mobAttack(this), this.getAttackDamage());
     }
 
-    /**
-     * Called when the entity is attacked.
-     */
-    @Override
-    public boolean hurt(DamageSource source, float amount) {
-        return this.isInvulnerableTo(source) ? false : super.hurt(source, amount);
-    }
-
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
         if ((this.temptGoal == null || this.temptGoal.isRunning()) && !this.isTrusting() && this.isFood(itemStack) && player.distanceToSqr(this) < 9.0) {
-            this.usePlayerItem(player, itemStack);
+            this.usePlayerItem(player, hand, itemStack);
             if (!this.level.isClientSide) {
                 if (this.random.nextInt(3) == 0) {
                     this.setTrusting(true);
@@ -204,9 +197,8 @@ public class Ocelot extends Animal {
     }
 
     /**
-     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
+     * Handler for {@link World#setEntityState}
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 41) {
@@ -218,9 +210,9 @@ public class Ocelot extends Animal {
         }
     }
 
-    private void spawnTrustingParticles(boolean trusting) {
+    private void spawnTrustingParticles(boolean bl) {
         ParticleOptions particleOptions = ParticleTypes.HEART;
-        if (!trusting) {
+        if (!bl) {
             particleOptions = ParticleTypes.SMOKE;
         }
 
@@ -243,7 +235,7 @@ public class Ocelot extends Animal {
         }
     }
 
-    public Ocelot getBreedOffspring(ServerLevel serverLevel, AgableMob mate) {
+    public Ocelot getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         return EntityType.OCELOT.create(serverLevel);
     }
 
@@ -255,7 +247,9 @@ public class Ocelot extends Animal {
         return TEMPT_INGREDIENT.test(stack);
     }
 
-    public static boolean checkOcelotSpawnRules(EntityType<Ocelot> ocelot, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+    public static boolean checkOcelotSpawnRules(
+        EntityType<Ocelot> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
+    ) {
         return random.nextInt(3) != 0;
     }
 
@@ -282,23 +276,27 @@ public class Ocelot extends Animal {
         ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
     ) {
         if (spawnData == null) {
-            spawnData = new AgableMob.AgableMobGroupData(1.0F);
+            spawnData = new AgeableMob.AgeableMobGroupData(1.0F);
         }
 
         return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public Vec3 getLeashOffset() {
         return new Vec3(0.0, 0.5F * this.getEyeHeight(), this.getBbWidth() * 0.4F);
     }
 
+    @Override
+    public boolean isSteppingCarefully() {
+        return this.getPose() == Pose.CROUCHING || super.isSteppingCarefully();
+    }
+
     static class OcelotAvoidEntityGoal<T extends LivingEntity> extends AvoidEntityGoal<T> {
         private final Ocelot ocelot;
 
-        public OcelotAvoidEntityGoal(Ocelot ocelot, Class<T> entityClassToAvoid, float maxDist, double walkSpeedModifier, double sprintSpeedModifier) {
-            super(ocelot, entityClassToAvoid, maxDist, walkSpeedModifier, sprintSpeedModifier, EntitySelector.NO_CREATIVE_OR_SPECTATOR::test);
+        public OcelotAvoidEntityGoal(Ocelot ocelot, Class<T> class_, float f, double d, double e) {
+            super(ocelot, class_, f, d, e, EntitySelector.NO_CREATIVE_OR_SPECTATOR::test);
             this.ocelot = ocelot;
         }
 
@@ -322,8 +320,8 @@ public class Ocelot extends Animal {
     static class OcelotTemptGoal extends TemptGoal {
         private final Ocelot ocelot;
 
-        public OcelotTemptGoal(Ocelot ocelot, double speedModifier, Ingredient items, boolean canScare) {
-            super(ocelot, speedModifier, items, canScare);
+        public OcelotTemptGoal(Ocelot ocelot, double d, Ingredient ingredient, boolean bl) {
+            super(ocelot, d, ingredient, bl);
             this.ocelot = ocelot;
         }
 

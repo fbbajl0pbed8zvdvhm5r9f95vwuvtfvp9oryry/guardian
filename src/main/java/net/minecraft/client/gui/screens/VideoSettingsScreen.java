@@ -17,7 +17,6 @@ import net.minecraft.client.gui.components.OptionsList;
 import net.minecraft.client.renderer.GpuWarnlistManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.FormattedCharSequence;
@@ -53,9 +52,9 @@ public class VideoSettingsScreen extends OptionsSubScreen {
     private final GpuWarnlistManager gpuWarnlistManager;
     private final int oldMipmaps;
 
-    public VideoSettingsScreen(Screen lastScreen, Options options) {
-        super(lastScreen, options, new TranslatableComponent("options.videoTitle"));
-        this.gpuWarnlistManager = lastScreen.minecraft.getGpuWarnlistManager();
+    public VideoSettingsScreen(Screen screen, Options options) {
+        super(screen, options, new TranslatableComponent("options.videoTitle"));
+        this.gpuWarnlistManager = screen.minecraft.getGpuWarnlistManager();
         this.gpuWarnlistManager.resetWarnings();
         if (options.graphicsMode == GraphicsStatus.FABULOUS) {
             this.gpuWarnlistManager.dismissWarning();
@@ -70,8 +69,8 @@ public class VideoSettingsScreen extends OptionsSubScreen {
         this.list.addBig(new FullscreenResolutionProgressOption(this.minecraft.getWindow()));
         this.list.addBig(Option.BIOME_BLEND_RADIUS);
         this.list.addSmall(OPTIONS);
-        this.children.add(this.list);
-        this.addButton(new Button(this.width / 2 - 100, this.height - 27, 200, 20, CommonComponents.GUI_DONE, button -> {
+        this.addWidget(this.list);
+        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height - 27, 200, 20, CommonComponents.GUI_DONE, button -> {
             this.minecraft.options.save();
             this.minecraft.getWindow().changeFullscreenVideoMode();
             this.minecraft.setScreen(this.lastScreen);
@@ -97,7 +96,7 @@ public class VideoSettingsScreen extends OptionsSubScreen {
             }
 
             if (this.gpuWarnlistManager.isShowingWarning()) {
-                List<FormattedText> list = Lists.newArrayList(WARNING_MESSAGE, NEW_LINE);
+                List<Component> list = Lists.newArrayList(WARNING_MESSAGE, NEW_LINE);
                 String string = this.gpuWarnlistManager.getRendererWarnings();
                 if (string != null) {
                     list.add(NEW_LINE);
@@ -121,7 +120,7 @@ public class VideoSettingsScreen extends OptionsSubScreen {
                     Minecraft.getInstance().levelRenderer.allChanged();
                     this.gpuWarnlistManager.dismissWarning();
                     this.minecraft.setScreen(this);
-                }), new PopupScreen.ButtonOption(BUTTON_CANCEL, actionEvent -> {
+                }), new PopupScreen.ButtonOption(BUTTON_CANCEL, buttonx -> {
                     this.gpuWarnlistManager.dismissWarningAndSkipFabulous();
                     this.minecraft.setScreen(this);
                 }))));

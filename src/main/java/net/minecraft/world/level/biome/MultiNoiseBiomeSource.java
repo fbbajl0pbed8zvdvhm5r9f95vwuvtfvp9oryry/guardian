@@ -18,8 +18,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.RegistryLookupCodec;
 import net.minecraft.resources.ResourceLocation;
@@ -73,7 +71,11 @@ public class MultiNoiseBiomeSource extends BiomeSource {
     private final long seed;
     private final Optional<Pair<Registry<Biome>, MultiNoiseBiomeSource.Preset>> preset;
 
-    private MultiNoiseBiomeSource(
+    public MultiNoiseBiomeSource(long seed, List<Pair<Biome.ClimateParameters, Supplier<Biome>>> parameters) {
+        this(seed, parameters, Optional.empty());
+    }
+
+    MultiNoiseBiomeSource(
         long seed, List<Pair<Biome.ClimateParameters, Supplier<Biome>>> parameters, Optional<Pair<Registry<Biome>, MultiNoiseBiomeSource.Preset>> preset
     ) {
         this(seed, parameters, DEFAULT_NOISE_PARAMETERS, DEFAULT_NOISE_PARAMETERS, DEFAULT_NOISE_PARAMETERS, DEFAULT_NOISE_PARAMETERS, preset);
@@ -114,12 +116,20 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         this.useY = false;
     }
 
+    public static MultiNoiseBiomeSource overworld(Registry<Biome> biomes, long seed) {
+        ImmutableList<Pair<Biome.ClimateParameters, Supplier<Biome>>> immutableList = parameters(biomes);
+        MultiNoiseBiomeSource.NoiseParameters noiseParameters = new MultiNoiseBiomeSource.NoiseParameters(-9, 1.0, 0.0, 3.0, 3.0, 3.0, 3.0);
+        MultiNoiseBiomeSource.NoiseParameters noiseParameters2 = new MultiNoiseBiomeSource.NoiseParameters(-7, 1.0, 2.0, 4.0, 4.0);
+        MultiNoiseBiomeSource.NoiseParameters noiseParameters3 = new MultiNoiseBiomeSource.NoiseParameters(-9, 1.0, 0.0, 0.0, 1.0, 1.0, 0.0);
+        MultiNoiseBiomeSource.NoiseParameters noiseParameters4 = new MultiNoiseBiomeSource.NoiseParameters(-8, 1.2, 0.6, 0.0, 0.0, 1.0, 0.0);
+        return new MultiNoiseBiomeSource(seed, immutableList, noiseParameters, noiseParameters2, noiseParameters3, noiseParameters4, Optional.empty());
+    }
+
     @Override
     protected Codec<? extends BiomeSource> codec() {
         return CODEC;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BiomeSource withSeed(long seed) {
         return new MultiNoiseBiomeSource(
@@ -149,6 +159,10 @@ public class MultiNoiseBiomeSource extends BiomeSource {
             .orElse(net.minecraft.data.worldgen.biome.Biomes.THE_VOID);
     }
 
+    public static ImmutableList<Pair<Biome.ClimateParameters, Supplier<Biome>>> parameters(Registry<Biome> registry) {
+        return ImmutableList.of(Pair.of(new Biome.ClimateParameters(0.0F, 0.0F, 0.0F, 0.0F, 0.0F), () -> registry.getOrThrow(Biomes.PLAINS)));
+    }
+
     public boolean stable(long seed) {
         return this.seed == seed && this.preset.isPresent() && Objects.equals(this.preset.get().getSecond(), MultiNoiseBiomeSource.Preset.NETHER);
     }
@@ -169,6 +183,11 @@ public class MultiNoiseBiomeSource extends BiomeSource {
             this.amplitudes = new DoubleArrayList(amplitudes);
         }
 
+        public NoiseParameters(int firstOctave, double... amplitudes) {
+            this.firstOctave = firstOctave;
+            this.amplitudes = new DoubleArrayList(amplitudes);
+        }
+
         public int firstOctave() {
             return this.firstOctave;
         }
@@ -179,7 +198,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
     }
 
     public static class Preset {
-        private static final Map<ResourceLocation, MultiNoiseBiomeSource.Preset> BY_NAME = Maps.newHashMap();
+        static final Map<ResourceLocation, MultiNoiseBiomeSource.Preset> BY_NAME = Maps.newHashMap();
         public static final MultiNoiseBiomeSource.Preset NETHER = new MultiNoiseBiomeSource.Preset(
             new ResourceLocation("nether"),
             (preset, registry, long_) -> new MultiNoiseBiomeSource(
@@ -194,7 +213,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
                 Optional.of(Pair.of(registry, preset))
             )
         );
-        private final ResourceLocation name;
+        final ResourceLocation name;
         private final Function3<MultiNoiseBiomeSource.Preset, Registry<Biome>, Long, MultiNoiseBiomeSource> biomeSource;
 
         public Preset(ResourceLocation name, Function3<MultiNoiseBiomeSource.Preset, Registry<Biome>, Long, MultiNoiseBiomeSource> biomeSource) {
@@ -230,7 +249,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         private final Registry<Biome> biomes;
         private final long seed;
 
-        private PresetInstance(MultiNoiseBiomeSource.Preset preset, Registry<Biome> biomes, long seed) {
+        PresetInstance(MultiNoiseBiomeSource.Preset preset, Registry<Biome> biomes, long seed) {
             this.preset = preset;
             this.biomes = biomes;
             this.seed = seed;

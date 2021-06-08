@@ -70,7 +70,7 @@ public class EntityDataSerializers {
         }
 
         public String read(FriendlyByteBuf buffer) {
-            return buffer.readUtf(32767);
+            return buffer.readUtf();
         }
 
         public String copy(String value) {
@@ -312,6 +312,9 @@ public class EntityDataSerializers {
 
     public static int getSerializedId(EntityDataSerializer<?> serializer) {
         return SERIALIZERS.getId(serializer);
+    }
+
+    private EntityDataSerializers() {
     }
 
     static {

@@ -34,9 +34,9 @@ import org.apache.logging.log4j.Logger;
  */
 public class EnchantRandomlyFunction extends LootItemConditionalFunction {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final List<Enchantment> enchantments;
+    final List<Enchantment> enchantments;
 
-    private EnchantRandomlyFunction(LootItemCondition[] conditions, Collection<Enchantment> possibleEnchantments) {
+    EnchantRandomlyFunction(LootItemCondition[] conditions, Collection<Enchantment> possibleEnchantments) {
         super(conditions);
         this.enchantments = ImmutableList.copyOf(possibleEnchantments);
     }
@@ -46,15 +46,12 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
         return LootItemFunctions.ENCHANT_RANDOMLY;
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         Random random = context.getRandom();
         Enchantment enchantment;
         if (this.enchantments.isEmpty()) {
-            boolean bl = stack.getItem() == Items.BOOK;
+            boolean bl = stack.is(Items.BOOK);
             List<Enchantment> list = Registry.ENCHANTMENT
                 .stream()
                 .filter(Enchantment::isDiscoverable)
@@ -75,7 +72,7 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
 
     private static ItemStack enchantItem(ItemStack stack, Enchantment enchantment, Random random) {
         int i = Mth.nextInt(random, enchantment.getMinLevel(), enchantment.getMaxLevel());
-        if (stack.getItem() == Items.BOOK) {
+        if (stack.is(Items.BOOK)) {
             stack = new ItemStack(Items.ENCHANTED_BOOK);
             EnchantedBookItem.addEnchantment(stack, new EnchantmentInstance(enchantment, i));
         } else {
@@ -83,6 +80,10 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
         }
 
         return stack;
+    }
+
+    public static EnchantRandomlyFunction.Builder randomEnchantment() {
+        return new EnchantRandomlyFunction.Builder();
     }
 
     public static LootItemConditionalFunction.Builder<?> randomApplicableEnchantment() {
@@ -108,15 +109,12 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<EnchantRandomlyFunction> {
-        /**
-         * Serialize the value by putting its data into the JsonObject.
-         */
-        public void serialize(JsonObject json, EnchantRandomlyFunction value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            if (!value.enchantments.isEmpty()) {
+        public void serialize(JsonObject jsonObject, EnchantRandomlyFunction enchantRandomlyFunction, JsonSerializationContext jsonSerializationContext) {
+            super.serialize(jsonObject, enchantRandomlyFunction, jsonSerializationContext);
+            if (!enchantRandomlyFunction.enchantments.isEmpty()) {
                 JsonArray jsonArray = new JsonArray();
 
-                for (Enchantment enchantment : value.enchantments) {
+                for (Enchantment enchantment : enchantRandomlyFunction.enchantments) {
                     ResourceLocation resourceLocation = Registry.ENCHANTMENT.getKey(enchantment);
                     if (resourceLocation == null) {
                         throw new IllegalArgumentException("Don't know how to serialize enchantment " + enchantment);
@@ -125,7 +123,7 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
                     jsonArray.add(new JsonPrimitive(resourceLocation.toString()));
                 }
 
-                json.add("enchantments", jsonArray);
+                jsonObject.add("enchantments", jsonArray);
             }
         }
 

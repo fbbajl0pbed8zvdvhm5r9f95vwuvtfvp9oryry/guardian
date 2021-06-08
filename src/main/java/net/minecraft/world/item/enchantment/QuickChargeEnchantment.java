@@ -3,8 +3,8 @@ package net.minecraft.world.item.enchantment;
 import net.minecraft.world.entity.EquipmentSlot;
 
 public class QuickChargeEnchantment extends Enchantment {
-    public QuickChargeEnchantment(Enchantment.Rarity rarity, EquipmentSlot... applicableSlots) {
-        super(rarity, EnchantmentCategory.CROSSBOW, applicableSlots);
+    public QuickChargeEnchantment(Enchantment.Rarity rarity, EquipmentSlot... slots) {
+        super(rarity, EnchantmentCategory.CROSSBOW, slots);
     }
 
     /**

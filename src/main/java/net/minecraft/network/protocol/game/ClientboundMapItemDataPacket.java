@@ -1,73 +1,63 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
+import com.google.common.collect.Lists;
 import java.util.Collection;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 public class ClientboundMapItemDataPacket implements Packet<ClientGamePacketListener> {
-    private int mapId;
-    private byte scale;
-    private boolean trackingPosition;
-    private boolean locked;
-    private MapDecoration[] decorations;
-    private int startX;
-    private int startY;
-    private int width;
-    private int height;
-    private byte[] mapColors;
+    private final int mapId;
+    private final byte scale;
+    private final boolean locked;
+    @Nullable
+    private final List<MapDecoration> decorations;
+    @Nullable
+    private final MapItemSavedData.MapPatch colorPatch;
 
-    public ClientboundMapItemDataPacket() {
+    public ClientboundMapItemDataPacket(
+        int mapId, byte scale, boolean locked, @Nullable Collection<MapDecoration> decorations, @Nullable MapItemSavedData.MapPatch colorPatch
+    ) {
+        this.mapId = mapId;
+        this.scale = scale;
+        this.locked = locked;
+        this.decorations = decorations != null ? Lists.newArrayList(decorations) : null;
+        this.colorPatch = colorPatch;
     }
 
-    public ClientboundMapItemDataPacket(int i, byte b, boolean bl, boolean bl2, Collection<MapDecoration> collection, byte[] bs, int j, int k, int l, int m) {
-        this.mapId = i;
-        this.scale = b;
-        this.trackingPosition = bl;
-        this.locked = bl2;
-        this.decorations = collection.toArray(new MapDecoration[collection.size()]);
-        this.startX = j;
-        this.startY = k;
-        this.width = l;
-        this.height = m;
-        this.mapColors = new byte[l * m];
-
-        for (int n = 0; n < l; n++) {
-            for (int o = 0; o < m; o++) {
-                this.mapColors[n + o * l] = bs[j + n + (k + o) * 128];
-            }
-        }
-    }
-
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.mapId = friendlyByteBuf.readVarInt();
-        this.scale = friendlyByteBuf.readByte();
-        this.trackingPosition = friendlyByteBuf.readBoolean();
-        this.locked = friendlyByteBuf.readBoolean();
-        this.decorations = new MapDecoration[friendlyByteBuf.readVarInt()];
-
-        for (int i = 0; i < this.decorations.length; i++) {
-            MapDecoration.Type type = friendlyByteBuf.readEnum(MapDecoration.Type.class);
-            this.decorations[i] = new MapDecoration(
-                type,
-                friendlyByteBuf.readByte(),
-                friendlyByteBuf.readByte(),
-                (byte)(friendlyByteBuf.readByte() & 15),
-                friendlyByteBuf.readBoolean() ? friendlyByteBuf.readComponent() : null
+    public ClientboundMapItemDataPacket(FriendlyByteBuf buffer) {
+        this.mapId = buffer.readVarInt();
+        this.scale = buffer.readByte();
+        this.locked = buffer.readBoolean();
+        if (buffer.readBoolean()) {
+            this.decorations = buffer.readList(
+                friendlyByteBuf -> {
+                    MapDecoration.Type type = friendlyByteBuf.readEnum(MapDecoration.Type.class);
+                    return new MapDecoration(
+                        type,
+                        friendlyByteBuf.readByte(),
+                        friendlyByteBuf.readByte(),
+                        (byte)(friendlyByteBuf.readByte() & 15),
+                        friendlyByteBuf.readBoolean() ? friendlyByteBuf.readComponent() : null
+                    );
+                }
             );
+        } else {
+            this.decorations = null;
         }
 
-        this.width = friendlyByteBuf.readUnsignedByte();
-        if (this.width > 0) {
-            this.height = friendlyByteBuf.readUnsignedByte();
-            this.startX = friendlyByteBuf.readUnsignedByte();
-            this.startY = friendlyByteBuf.readUnsignedByte();
-            this.mapColors = friendlyByteBuf.readByteArray();
+        int i = buffer.readUnsignedByte();
+        if (i > 0) {
+            int j = buffer.readUnsignedByte();
+            int k = buffer.readUnsignedByte();
+            int l = buffer.readUnsignedByte();
+            byte[] bs = buffer.readByteArray();
+            this.colorPatch = new MapItemSavedData.MapPatch(k, l, i, j, bs);
+        } else {
+            this.colorPatch = null;
         }
     }
 
@@ -75,32 +65,36 @@ public class ClientboundMapItemDataPacket implements Packet<ClientGamePacketList
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.mapId);
         buffer.writeByte(this.scale);
-        buffer.writeBoolean(this.trackingPosition);
         buffer.writeBoolean(this.locked);
-        buffer.writeVarInt(this.decorations.length);
-
-        for (MapDecoration mapDecoration : this.decorations) {
-            buffer.writeEnum(mapDecoration.getType());
-            buffer.writeByte(mapDecoration.getX());
-            buffer.writeByte(mapDecoration.getY());
-            buffer.writeByte(mapDecoration.getRot() & 15);
-            if (mapDecoration.getName() != null) {
-                buffer.writeBoolean(true);
-                buffer.writeComponent(mapDecoration.getName());
-            } else {
-                buffer.writeBoolean(false);
-            }
+        if (this.decorations != null) {
+            buffer.writeBoolean(true);
+            buffer.writeCollection(this.decorations, (friendlyByteBuf, mapDecoration) -> {
+                friendlyByteBuf.writeEnum(mapDecoration.getType());
+                friendlyByteBuf.writeByte(mapDecoration.getX());
+                friendlyByteBuf.writeByte(mapDecoration.getY());
+                friendlyByteBuf.writeByte(mapDecoration.getRot() & 15);
+                if (mapDecoration.getName() != null) {
+                    friendlyByteBuf.writeBoolean(true);
+                    friendlyByteBuf.writeComponent(mapDecoration.getName());
+                } else {
+                    friendlyByteBuf.writeBoolean(false);
+                }
+            });
+        } else {
+            buffer.writeBoolean(false);
         }
 
-        buffer.writeByte(this.width);
-        if (this.width > 0) {
-            buffer.writeByte(this.height);
-            buffer.writeByte(this.startX);
-            buffer.writeByte(this.startY);
-            buffer.writeByteArray(this.mapColors);
+        if (this.colorPatch != null) {
+            buffer.writeByte(this.colorPatch.width);
+            buffer.writeByte(this.colorPatch.height);
+            buffer.writeByte(this.colorPatch.startX);
+            buffer.writeByte(this.colorPatch.startY);
+            buffer.writeByteArray(this.colorPatch.mapColors);
+        } else {
+            buffer.writeByte(0);
         }
     }
 
@@ -111,7 +105,6 @@ public class ClientboundMapItemDataPacket implements Packet<ClientGamePacketList
         handler.handleMapItemData(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public int getMapId() {
         return this.mapId;
     }
@@ -119,23 +112,22 @@ public class ClientboundMapItemDataPacket implements Packet<ClientGamePacketList
     /**
      * Sets new MapData from the packet to given MapData param
      */
-    @Environment(EnvType.CLIENT)
     public void applyToMap(MapItemSavedData mapdata) {
-        mapdata.scale = this.scale;
-        mapdata.trackingPosition = this.trackingPosition;
-        mapdata.locked = this.locked;
-        mapdata.decorations.clear();
-
-        for (int i = 0; i < this.decorations.length; i++) {
-            MapDecoration mapDecoration = this.decorations[i];
-            mapdata.decorations.put("icon-" + i, mapDecoration);
+        if (this.decorations != null) {
+            mapdata.addClientSideDecorations(this.decorations);
         }
 
-        for (int j = 0; j < this.width; j++) {
-            for (int k = 0; k < this.height; k++) {
-                mapdata.colors[this.startX + j + (this.startY + k) * 128] = this.mapColors[j + k * this.width];
-            }
+        if (this.colorPatch != null) {
+            this.colorPatch.applyToMap(mapdata);
         }
+    }
+
+    public byte getScale() {
+        return this.scale;
+    }
+
+    public boolean isLocked() {
+        return this.locked;
     }
 }
 

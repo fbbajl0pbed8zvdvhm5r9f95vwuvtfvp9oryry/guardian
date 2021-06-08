@@ -3,10 +3,9 @@ package net.minecraft.nbt;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
 
 public class ShortTag extends NumericTag {
+    private static final int SELF_SIZE_IN_BITS = 80;
     public static final TagType<ShortTag> TYPE = new TagType<ShortTag>() {
         public ShortTag load(DataInput input, int depth, NbtAccounter accounter) throws IOException {
             accounter.accountBits(80L);
@@ -30,25 +29,19 @@ public class ShortTag extends NumericTag {
     };
     private final short data;
 
-    private ShortTag(short data) {
+    ShortTag(short data) {
         this.data = data;
     }
 
     public static ShortTag valueOf(short data) {
-        return data >= -128 && data <= 1024 ? ShortTag.Cache.cache[data + 128] : new ShortTag(data);
+        return data >= -128 && data <= 1024 ? ShortTag.Cache.cache[data - -128] : new ShortTag(data);
     }
 
-    /**
-     * Write the actual data contents of the tag, implemented in NBT extension classes
-     */
     @Override
     public void write(DataOutput output) throws IOException {
         output.writeShort(this.data);
     }
 
-    /**
-     * Gets the type byte for the tag.
-     */
     @Override
     public byte getId() {
         return 2;
@@ -59,14 +52,6 @@ public class ShortTag extends NumericTag {
         return TYPE;
     }
 
-    @Override
-    public String toString() {
-        return this.data + "s";
-    }
-
-    /**
-     * Creates a clone of the tag.
-     */
     public ShortTag copy() {
         return this;
     }
@@ -82,9 +67,8 @@ public class ShortTag extends NumericTag {
     }
 
     @Override
-    public Component getPrettyDisplay(String string, int i) {
-        Component component = new TextComponent("s").withStyle(SYNTAX_HIGHLIGHTING_NUMBER_TYPE);
-        return new TextComponent(String.valueOf(this.data)).append(component).withStyle(SYNTAX_HIGHLIGHTING_NUMBER);
+    public void accept(TagVisitor visitor) {
+        visitor.visitShort(this);
     }
 
     @Override
@@ -123,7 +107,12 @@ public class ShortTag extends NumericTag {
     }
 
     static class Cache {
+        private static final int HIGH = 1024;
+        private static final int LOW = -128;
         static final ShortTag[] cache = new ShortTag[1153];
+
+        private Cache() {
+        }
 
         static {
             for (int i = 0; i < cache.length; i++) {

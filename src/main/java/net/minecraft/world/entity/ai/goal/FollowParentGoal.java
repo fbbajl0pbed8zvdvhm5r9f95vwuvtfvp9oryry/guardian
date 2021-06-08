@@ -4,6 +4,9 @@ import java.util.List;
 import net.minecraft.world.entity.animal.Animal;
 
 public class FollowParentGoal extends Goal {
+    public static final int HORIZONTAL_SCAN_RANGE = 8;
+    public static final int VERTICAL_SCAN_RANGE = 4;
+    public static final int DONT_FOLLOW_IF_CLOSER_THAN = 3;
     private final Animal animal;
     private Animal parent;
     private final double speedModifier;
@@ -23,7 +26,7 @@ public class FollowParentGoal extends Goal {
             return false;
         }
 
-        List<Animal> list = this.animal
+        List<? extends Animal> list = this.animal
             .level
             .getEntitiesOfClass((Class<? extends Animal>)this.animal.getClass(), this.animal.getBoundingBox().inflate(8.0, 4.0, 8.0));
         Animal animal = null;

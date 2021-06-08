@@ -1,7 +1,5 @@
 package net.minecraft.world.inventory;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.sounds.SoundEvents;
@@ -19,14 +17,18 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BannerPattern;
 
 public class LoomMenu extends AbstractContainerMenu {
+    private static final int INV_SLOT_START = 4;
+    private static final int INV_SLOT_END = 31;
+    private static final int USE_ROW_SLOT_START = 31;
+    private static final int USE_ROW_SLOT_END = 40;
     private final ContainerLevelAccess access;
-    private final DataSlot selectedBannerPatternIndex = DataSlot.standalone();
-    private Runnable slotUpdateListener = () -> {};
-    private final Slot bannerSlot;
-    private final Slot dyeSlot;
+    final DataSlot selectedBannerPatternIndex = DataSlot.standalone();
+    Runnable slotUpdateListener = () -> {};
+    final Slot bannerSlot;
+    final Slot dyeSlot;
     private final Slot patternSlot;
     private final Slot resultSlot;
-    private long lastSoundTime;
+    long lastSoundTime;
     private final Container inputContainer = new SimpleContainer(3) {
         /**
          * For tile entities, ensures the chunk containing the tile entity is saved to disk later - the game won't think it hasn't changed and skip it.
@@ -49,13 +51,13 @@ public class LoomMenu extends AbstractContainerMenu {
         }
     };
 
-    public LoomMenu(int containerId, Inventory playerInventory) {
-        this(containerId, playerInventory, ContainerLevelAccess.NULL);
+    public LoomMenu(int i, Inventory inventory) {
+        this(i, inventory, ContainerLevelAccess.NULL);
     }
 
-    public LoomMenu(int containerId, Inventory playerInventory, final ContainerLevelAccess access) {
-        super(MenuType.LOOM, containerId);
-        this.access = access;
+    public LoomMenu(int i, Inventory inventory, final ContainerLevelAccess containerLevelAccess) {
+        super(MenuType.LOOM, i);
+        this.access = containerLevelAccess;
         this.bannerSlot = this.addSlot(new Slot(this.inputContainer, 0, 13, 26) {
             /**
              * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
@@ -93,38 +95,37 @@ public class LoomMenu extends AbstractContainerMenu {
             }
 
             @Override
-            public ItemStack onTake(Player player, ItemStack stack) {
+            public void onTake(Player player, ItemStack stack) {
                 LoomMenu.this.bannerSlot.remove(1);
                 LoomMenu.this.dyeSlot.remove(1);
                 if (!LoomMenu.this.bannerSlot.hasItem() || !LoomMenu.this.dyeSlot.hasItem()) {
                     LoomMenu.this.selectedBannerPatternIndex.set(0);
                 }
 
-                access.execute((level, blockPos) -> {
+                containerLevelAccess.execute((level, blockPos) -> {
                     long l = level.getGameTime();
                     if (LoomMenu.this.lastSoundTime != l) {
                         level.playSound(null, blockPos, SoundEvents.UI_LOOM_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
                         LoomMenu.this.lastSoundTime = l;
                     }
                 });
-                return super.onTake(player, stack);
+                super.onTake(player, stack);
             }
         });
 
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 9; j++) {
-                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+        for (int j = 0; j < 3; j++) {
+            for (int k = 0; k < 9; k++) {
+                this.addSlot(new Slot(inventory, k + j * 9 + 9, 8 + k * 18, 84 + j * 18));
             }
         }
 
-        for (int k = 0; k < 9; k++) {
-            this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142));
+        for (int l = 0; l < 9; l++) {
+            this.addSlot(new Slot(inventory, l, 8 + l * 18, 142));
         }
 
         this.addDataSlot(this.selectedBannerPatternIndex);
     }
 
-    @Environment(EnvType.CLIENT)
     public int getSelectedBannerPatternIndex() {
         return this.selectedBannerPatternIndex.get();
     }
@@ -183,6 +184,10 @@ public class LoomMenu extends AbstractContainerMenu {
         this.broadcastChanges();
     }
 
+    public void registerUpdateListener(Runnable runnable) {
+        this.slotUpdateListener = runnable;
+    }
+
     /**
      * Handle when the stack in slot {@code index} is shift-clicked. Normally this moves the stack between the player inventory and the other inventory(s).
      */
@@ -239,18 +244,13 @@ public class LoomMenu extends AbstractContainerMenu {
         return itemStack;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void registerUpdateListener(Runnable listener) {
-        this.slotUpdateListener = listener;
-    }
-
     /**
      * Called when the container is closed.
      */
     @Override
     public void removed(Player player) {
         super.removed(player);
-        this.access.execute((level, blockPos) -> this.clearContainer(player, player.level, this.inputContainer));
+        this.access.execute((level, blockPos) -> this.clearContainer(player, this.inputContainer));
     }
 
     /**
@@ -287,22 +287,18 @@ public class LoomMenu extends AbstractContainerMenu {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public Slot getBannerSlot() {
         return this.bannerSlot;
     }
 
-    @Environment(EnvType.CLIENT)
     public Slot getDyeSlot() {
         return this.dyeSlot;
     }
 
-    @Environment(EnvType.CLIENT)
     public Slot getPatternSlot() {
         return this.patternSlot;
     }
 
-    @Environment(EnvType.CLIENT)
     public Slot getResultSlot() {
         return this.resultSlot;
     }

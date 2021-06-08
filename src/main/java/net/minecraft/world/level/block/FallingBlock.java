@@ -1,8 +1,6 @@
 package net.minecraft.world.level.block;
 
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -17,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Material;
 
-public class FallingBlock extends Block {
+public class FallingBlock extends Block implements Fallable {
     public FallingBlock(BlockBehaviour.Properties properties) {
         super(properties);
     }
@@ -40,14 +38,14 @@ public class FallingBlock extends Block {
 
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, Random rand) {
-        if (isFree(level.getBlockState(pos.below())) && pos.getY() >= 0) {
+        if (isFree(level.getBlockState(pos.below())) && pos.getY() >= level.getMinBuildHeight()) {
             FallingBlockEntity fallingBlockEntity = new FallingBlockEntity(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, level.getBlockState(pos));
             this.falling(fallingBlockEntity);
             level.addFreshEntity(fallingBlockEntity);
         }
     }
 
-    protected void falling(FallingBlockEntity entity) {
+    protected void falling(FallingBlockEntity fallingEntity) {
     }
 
     protected int getDelayAfterPlace() {
@@ -59,16 +57,9 @@ public class FallingBlock extends Block {
         return state.isAir() || state.is(BlockTags.FIRE) || material.isLiquid() || material.isReplaceable();
     }
 
-    public void onLand(Level level, BlockPos blockPos, BlockState blockState, BlockState blockState2, FallingBlockEntity fallingBlockEntity) {
-    }
-
-    public void onBroken(Level level, BlockPos blockPos, FallingBlockEntity fallingBlockEntity) {
-    }
-
     /**
      * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
         if (rand.nextInt(16) == 0) {
@@ -82,8 +73,7 @@ public class FallingBlock extends Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getDustColor(BlockState state, BlockGetter level, BlockPos pos) {
+    public int getDustColor(BlockState state, BlockGetter reader, BlockPos pos) {
         return -16777216;
     }
 }

@@ -9,7 +9,7 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
-import net.minecraft.world.entity.ai.util.RandomPos;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.phys.Vec3;
 
@@ -56,7 +56,7 @@ public class SetWalkTargetFromBlockMemory extends Behavior<Villager> {
                 int j = 1000;
 
                 while (i < 1000 && (vec3 == null || this.tooFar(entity, GlobalPos.of(level.dimension(), new BlockPos(vec3))))) {
-                    vec3 = RandomPos.getPosTowards(entity, 15, 7, Vec3.atBottomCenterOf(globalPos.pos()));
+                    vec3 = DefaultRandomPos.getPosTowards(entity, 15, 7, Vec3.atBottomCenterOf(globalPos.pos()), (float) (Math.PI / 2));
                     i++;
                 }
 

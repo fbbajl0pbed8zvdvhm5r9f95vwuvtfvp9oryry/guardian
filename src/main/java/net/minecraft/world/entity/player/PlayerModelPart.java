@@ -1,11 +1,8 @@
 package net.minecraft.world.entity.player;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 
-@Environment(EnvType.CLIENT)
 public enum PlayerModelPart {
     CAPE(0, "cape"),
     JACKET(1, "jacket"),
@@ -20,15 +17,19 @@ public enum PlayerModelPart {
     private final String id;
     private final Component name;
 
-    PlayerModelPart(int bit, String id) {
-        this.bit = bit;
-        this.mask = 1 << bit;
-        this.id = id;
-        this.name = new TranslatableComponent("options.modelPart." + id);
+    PlayerModelPart(int i, String string) {
+        this.bit = i;
+        this.mask = 1 << i;
+        this.id = string;
+        this.name = new TranslatableComponent("options.modelPart." + string);
     }
 
     public int getMask() {
         return this.mask;
+    }
+
+    public int getBit() {
+        return this.bit;
     }
 
     public String getId() {

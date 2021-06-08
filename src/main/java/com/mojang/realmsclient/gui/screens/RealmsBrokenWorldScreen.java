@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiComponent;
@@ -24,8 +25,9 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.realms.NarrationHelper;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.util.Mth;
 import org.apache.logging.log4j.LogManager;
@@ -34,11 +36,11 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class RealmsBrokenWorldScreen extends RealmsScreen {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int DEFAULT_BUTTON_WIDTH = 80;
     private final Screen lastScreen;
     private final RealmsMainScreen mainScreen;
     private RealmsServer serverData;
     private final long serverId;
-    private final Component header;
     private final Component[] message = new Component[]{
         new TranslatableComponent("mco.brokenworld.message.line1"), new TranslatableComponent("mco.brokenworld.message.line2")
     };
@@ -48,17 +50,17 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
     private int animTick;
 
     public RealmsBrokenWorldScreen(Screen screen, RealmsMainScreen realmsMainScreen, long l, boolean bl) {
+        super(bl ? new TranslatableComponent("mco.brokenworld.minigame.title") : new TranslatableComponent("mco.brokenworld.title"));
         this.lastScreen = screen;
         this.mainScreen = realmsMainScreen;
         this.serverId = l;
-        this.header = bl ? new TranslatableComponent("mco.brokenworld.minigame.title") : new TranslatableComponent("mco.brokenworld.title");
     }
 
     @Override
     public void init() {
         this.leftX = this.width / 2 - 150;
         this.rightX = this.width / 2 + 190;
-        this.addButton(new Button(this.rightX - 80 + 8, row(13) - 5, 70, 20, CommonComponents.GUI_BACK, button -> this.backButtonClicked()));
+        this.addRenderableWidget(new Button(this.rightX - 80 + 8, row(13) - 5, 70, 20, CommonComponents.GUI_BACK, button -> this.backButtonClicked()));
         if (this.serverData == null) {
             this.fetchServerData(this.serverId);
         } else {
@@ -66,7 +68,11 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
         }
 
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        NarrationHelper.now(Stream.concat(Stream.of(this.header), Stream.of(this.message)).map(Component::getString).collect(Collectors.joining(" ")));
+    }
+
+    @Override
+    public Component getNarrationMessage() {
+        return ComponentUtils.formatList(Stream.concat(Stream.of(this.title), Stream.of(this.message)).collect(Collectors.toList()), new TextComponent(" "));
     }
 
     private void addButtons() {
@@ -126,8 +132,8 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
                 button.setMessage(new TranslatableComponent("mco.brokenworld.downloaded"));
             }
 
-            this.addButton(button);
-            this.addButton(new Button(this.getFramePositionX(i), row(10), 80, 20, new TranslatableComponent("mco.brokenworld.reset"), buttonx -> {
+            this.addRenderableWidget(button);
+            this.addRenderableWidget(new Button(this.getFramePositionX(i), row(10), 80, 20, new TranslatableComponent("mco.brokenworld.reset"), buttonx -> {
                 RealmsResetWorldScreen realmsResetWorldScreen = new RealmsResetWorldScreen(this, this.serverData, this::doSwitchOrReset, () -> {
                     this.minecraft.setScreen(this);
                     this.doSwitchOrReset();
@@ -150,7 +156,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
     public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
         this.renderBackground(matrixStack);
         super.render(matrixStack, mouseX, mouseY, partialTicks);
-        drawCenteredString(matrixStack, this.font, this.header, this.width / 2, 17, 16777215);
+        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 17, 16777215);
 
         for (int i = 0; i < this.message.length; i++) {
             drawCenteredString(matrixStack, this.font, this.message[i], this.width / 2, row(-1) + 3 + i * 12, 10526880);
@@ -236,11 +242,16 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
                         this.minecraft
                             .execute(
                                 () -> this.minecraft
-                                    .setScreen(new RealmsLongRunningMcoTaskScreen(this, new OpenServerTask(this.serverData, this, this.mainScreen, true)))
+                                    .setScreen(
+                                        new RealmsLongRunningMcoTaskScreen(
+                                            this, new OpenServerTask(this.serverData, this, this.mainScreen, true, this.minecraft)
+                                        )
+                                    )
                             );
                     } else {
                         try {
-                            this.mainScreen.newScreen().play(realmsClient.getOwnWorld(this.serverId), this);
+                            RealmsServer realmsServer = realmsClient.getOwnWorld(this.serverId);
+                            this.minecraft.execute(() -> this.mainScreen.newScreen().play(realmsServer, this));
                         } catch (RealmsServiceException realmsServiceException) {
                             LOGGER.error("Couldn't get own world");
                             this.minecraft.execute(() -> this.minecraft.setScreen(this.lastScreen));
@@ -260,7 +271,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
                 this, worldDownload, this.serverData.getWorldName(i), bl -> {
                     if (bl) {
                         this.slotsThatHasBeenDownloaded.add(i);
-                        this.children.clear();
+                        this.clearWidgets();
                         this.addButtons();
                     } else {
                         this.minecraft.setScreen(this);
@@ -278,34 +289,34 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
         return this.serverData != null && this.serverData.worldType == RealmsServer.WorldType.MINIGAME;
     }
 
-    private void drawSlotFrame(PoseStack poseStack, int i, int j, int k, int l, boolean bl, String string, int m, long n, String string2, boolean bl2) {
+    private void drawSlotFrame(PoseStack poseStack, int i, int j, int k, int l, boolean bl, String string, int m, long n, @Nullable String string2, boolean bl2) {
         if (bl2) {
-            this.minecraft.getTextureManager().bind(RealmsWorldSlotButton.EMPTY_SLOT_LOCATION);
+            RenderSystem.setShaderTexture(0, RealmsWorldSlotButton.EMPTY_SLOT_LOCATION);
         } else if (string2 != null && n != -1L) {
             RealmsTextureManager.bindWorldTemplate(String.valueOf(n), string2);
         } else if (m == 1) {
-            this.minecraft.getTextureManager().bind(RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_1);
+            RenderSystem.setShaderTexture(0, RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_1);
         } else if (m == 2) {
-            this.minecraft.getTextureManager().bind(RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_2);
+            RenderSystem.setShaderTexture(0, RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_2);
         } else if (m == 3) {
-            this.minecraft.getTextureManager().bind(RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_3);
+            RenderSystem.setShaderTexture(0, RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_3);
         } else {
             RealmsTextureManager.bindWorldTemplate(String.valueOf(this.serverData.minigameId), this.serverData.minigameImage);
         }
 
         if (!bl) {
-            RenderSystem.color4f(0.56F, 0.56F, 0.56F, 1.0F);
+            RenderSystem.setShaderColor(0.56F, 0.56F, 0.56F, 1.0F);
         } else if (bl) {
             float f = 0.9F + 0.1F * Mth.cos(this.animTick * 0.2F);
-            RenderSystem.color4f(f, f, f, 1.0F);
+            RenderSystem.setShaderColor(f, f, f, 1.0F);
         }
 
         GuiComponent.blit(poseStack, i + 3, j + 3, 0.0F, 0.0F, 74, 74, 74, 74);
-        this.minecraft.getTextureManager().bind(RealmsWorldSlotButton.SLOT_FRAME_LOCATION);
+        RenderSystem.setShaderTexture(0, RealmsWorldSlotButton.SLOT_FRAME_LOCATION);
         if (bl) {
-            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         } else {
-            RenderSystem.color4f(0.56F, 0.56F, 0.56F, 1.0F);
+            RenderSystem.setShaderColor(0.56F, 0.56F, 0.56F, 1.0F);
         }
 
         GuiComponent.blit(poseStack, i, j, 0.0F, 0.0F, 80, 80, 80, 80);

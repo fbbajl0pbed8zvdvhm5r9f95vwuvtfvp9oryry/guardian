@@ -7,8 +7,6 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.util.GsonHelper;
@@ -19,9 +17,7 @@ public class SimpleResource implements Resource {
     private final ResourceLocation location;
     private final InputStream resourceStream;
     private final InputStream metadataStream;
-    @Environment(EnvType.CLIENT)
     private boolean triedMetadata;
-    @Environment(EnvType.CLIENT)
     private JsonObject metadata;
 
     public SimpleResource(String string, ResourceLocation resourceLocation, InputStream inputStream, @Nullable InputStream inputStream2) {
@@ -31,7 +27,6 @@ public class SimpleResource implements Resource {
         this.metadataStream = inputStream2;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public ResourceLocation getLocation() {
         return this.location;
@@ -43,17 +38,11 @@ public class SimpleResource implements Resource {
     }
 
     @Override
-    public String getSourceName() {
-        return this.sourceName;
-    }
-
-    @Environment(EnvType.CLIENT)
     public boolean hasMetadata() {
         return this.metadataStream != null;
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     @Override
     public <T> T getMetadata(MetadataSectionSerializer<T> serializer) {
         if (!this.hasMetadata()) {
@@ -81,18 +70,20 @@ public class SimpleResource implements Resource {
     }
 
     @Override
+    public String getSourceName() {
+        return this.sourceName;
+    }
+
+    @Override
     public boolean equals(Object object) {
         if (this == object) {
             return true;
-        } else if (!(object instanceof SimpleResource)) {
+        } else if (!(object instanceof SimpleResource simpleResource)) {
             return false;
+        } else if (this.location != null ? this.location.equals(simpleResource.location) : simpleResource.location == null) {
+            return this.sourceName != null ? this.sourceName.equals(simpleResource.sourceName) : simpleResource.sourceName == null;
         } else {
-            SimpleResource simpleResource = (SimpleResource)object;
-            if (this.location != null ? this.location.equals(simpleResource.location) : simpleResource.location == null) {
-                return this.sourceName != null ? this.sourceName.equals(simpleResource.sourceName) : simpleResource.sourceName == null;
-            } else {
-                return false;
-            }
+            return false;
         }
     }
 

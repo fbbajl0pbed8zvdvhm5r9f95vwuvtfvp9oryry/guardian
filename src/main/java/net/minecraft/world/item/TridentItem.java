@@ -26,6 +26,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public class TridentItem extends Item implements Vanishable {
+    public static final int THROW_THRESHOLD_TIME = 10;
+    public static final float BASE_DAMAGE = 8.0F;
+    public static final float SHOOT_POWER = 2.5F;
     private final Multimap<Attribute, AttributeModifier> defaultModifiers;
 
     public TridentItem(Item.Properties properties) {
@@ -62,33 +65,32 @@ public class TridentItem extends Item implements Vanishable {
      */
     @Override
     public void releaseUsing(ItemStack stack, Level level, LivingEntity entityLiving, int timeLeft) {
-        if (entityLiving instanceof Player) {
-            Player player = (Player)entityLiving;
+        if (entityLiving instanceof Player player) {
             int i = this.getUseDuration(stack) - timeLeft;
             if (i >= 10) {
                 int j = EnchantmentHelper.getRiptide(stack);
                 if (j <= 0 || player.isInWaterOrRain()) {
                     if (!level.isClientSide) {
-                        stack.hurtAndBreak(1, player, contextEntity -> contextEntity.broadcastBreakEvent(entityLiving.getUsedItemHand()));
+                        stack.hurtAndBreak(1, player, playerx -> playerx.broadcastBreakEvent(entityLiving.getUsedItemHand()));
                         if (j == 0) {
                             ThrownTrident thrownTrident = new ThrownTrident(level, player, stack);
-                            thrownTrident.shootFromRotation(player, player.xRot, player.yRot, 0.0F, 2.5F + j * 0.5F, 1.0F);
-                            if (player.abilities.instabuild) {
+                            thrownTrident.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.5F + j * 0.5F, 1.0F);
+                            if (player.getAbilities().instabuild) {
                                 thrownTrident.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
                             }
 
                             level.addFreshEntity(thrownTrident);
                             level.playSound(null, thrownTrident, SoundEvents.TRIDENT_THROW, SoundSource.PLAYERS, 1.0F, 1.0F);
-                            if (!player.abilities.instabuild) {
-                                player.inventory.removeItem(stack);
+                            if (!player.getAbilities().instabuild) {
+                                player.getInventory().removeItem(stack);
                             }
                         }
                     }
 
                     player.awardStat(Stats.ITEM_USED.get(this));
                     if (j > 0) {
-                        float f = player.yRot;
-                        float g = player.xRot;
+                        float f = player.getYRot();
+                        float g = player.getXRot();
                         float h = -Mth.sin(f * (float) (Math.PI / 180.0)) * Mth.cos(g * (float) (Math.PI / 180.0));
                         float k = -Mth.sin(g * (float) (Math.PI / 180.0));
                         float l = Mth.cos(f * (float) (Math.PI / 180.0)) * Mth.cos(g * (float) (Math.PI / 180.0));
@@ -143,7 +145,7 @@ public class TridentItem extends Item implements Vanishable {
      */
     @Override
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        stack.hurtAndBreak(1, attacker, contextEntity -> contextEntity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+        stack.hurtAndBreak(1, attacker, livingEntity -> livingEntity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
         return true;
     }
 
@@ -153,7 +155,7 @@ public class TridentItem extends Item implements Vanishable {
     @Override
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entityLiving) {
         if (state.getDestroySpeed(level, pos) != 0.0) {
-            stack.hurtAndBreak(2, entityLiving, contextEntity -> contextEntity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+            stack.hurtAndBreak(2, entityLiving, livingEntity -> livingEntity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
         }
 
         return true;

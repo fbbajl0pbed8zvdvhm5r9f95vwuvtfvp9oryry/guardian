@@ -8,6 +8,7 @@ import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -38,7 +39,7 @@ public class LootContext {
     private final Map<LootContextParam<?>, Object> params;
     private final Map<ResourceLocation, LootContext.DynamicDrop> dynamicDrops;
 
-    private LootContext(
+    LootContext(
         Random random,
         float luck,
         ServerLevel level,
@@ -61,6 +62,20 @@ public class LootContext {
      */
     public boolean hasParam(LootContextParam<?> parameter) {
         return this.params.containsKey(parameter);
+    }
+
+    /**
+     * Get the value of the given parameter.
+     * 
+     * @throws NoSuchElementException if the parameter is not present in this context
+     */
+    public <T> T getParam(LootContextParam<T> param) {
+        T object = (T)this.params.get(param);
+        if (object == null) {
+            throw new NoSuchElementException(param.getName().toString());
+        } else {
+            return object;
+        }
     }
 
     /**
@@ -266,7 +281,7 @@ public class LootContext {
          */
         KILLER_PLAYER("killer_player", LootContextParams.LAST_DAMAGE_PLAYER);
 
-        private final String name;
+        final String name;
         private final LootContextParam<? extends Entity> param;
 
         EntityTarget(String name, LootContextParam<? extends Entity> param) {

@@ -25,8 +25,8 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
         return new SimpleSoundInstance(sound.getLocation(), SoundSource.MUSIC, 1.0F, 1.0F, false, 0, SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true);
     }
 
-    public static SimpleSoundInstance forRecord(SoundEvent sound, double x, double y, double z) {
-        return new SimpleSoundInstance(sound, SoundSource.RECORDS, 4.0F, 1.0F, false, 0, SoundInstance.Attenuation.LINEAR, x, y, z);
+    public static SimpleSoundInstance forRecord(SoundEvent sound, double x, double z, double d) {
+        return new SimpleSoundInstance(sound, SoundSource.RECORDS, 4.0F, 1.0F, false, 0, SoundInstance.Attenuation.LINEAR, x, z, d);
     }
 
     public static SimpleSoundInstance forLocalAmbience(SoundEvent sound, float volume, float pitch) {

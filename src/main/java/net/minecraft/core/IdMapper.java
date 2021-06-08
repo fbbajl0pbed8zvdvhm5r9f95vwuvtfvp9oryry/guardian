@@ -9,6 +9,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 public class IdMapper<T> implements IdMap<T> {
+    public static final int DEFAULT = -1;
     private int nextId;
     private final IdentityHashMap<T, Integer> tToId;
     private final List<T> idToT;
@@ -39,9 +40,6 @@ public class IdMapper<T> implements IdMap<T> {
         this.addMapping(key, this.nextId);
     }
 
-    /**
-     * Gets the integer ID we use to identify the given object.
-     */
     @Override
     public int getId(T value) {
         Integer integer = this.tToId.get(value);
@@ -57,6 +55,10 @@ public class IdMapper<T> implements IdMap<T> {
     @Override
     public Iterator<T> iterator() {
         return Iterators.filter(this.idToT.iterator(), Predicates.notNull());
+    }
+
+    public boolean contains(int id) {
+        return this.byId(id) != null;
     }
 
     public int size() {

@@ -7,6 +7,7 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -112,99 +113,83 @@ public class OceanRuinPieces {
     }
 
     public static void addPieces(
-        StructureManager structureManager,
-        BlockPos blockPos,
-        Rotation rotation,
-        List<StructurePiece> list,
-        Random random,
-        OceanRuinConfiguration oceanRuinConfiguration
+        StructureManager structureManager, BlockPos pos, Rotation rotation, StructurePieceAccessor pieces, Random random, OceanRuinConfiguration config
     ) {
-        boolean bl = random.nextFloat() <= oceanRuinConfiguration.largeProbability;
+        boolean bl = random.nextFloat() <= config.largeProbability;
         float f = bl ? 0.9F : 0.8F;
-        addPiece(structureManager, blockPos, rotation, list, random, oceanRuinConfiguration, bl, f);
-        if (bl && random.nextFloat() <= oceanRuinConfiguration.clusterProbability) {
-            addClusterRuins(structureManager, random, rotation, blockPos, oceanRuinConfiguration, list);
+        addPiece(structureManager, pos, rotation, pieces, random, config, bl, f);
+        if (bl && random.nextFloat() <= config.clusterProbability) {
+            addClusterRuins(structureManager, random, rotation, pos, config, pieces);
         }
     }
 
     private static void addClusterRuins(
-        StructureManager structureManager,
-        Random random,
-        Rotation rotation,
-        BlockPos blockPos,
-        OceanRuinConfiguration oceanRuinConfiguration,
-        List<StructurePiece> list
+        StructureManager structureManager, Random random, Rotation rotation, BlockPos pos, OceanRuinConfiguration config, StructurePieceAccessor pieces
     ) {
-        int i = blockPos.getX();
-        int j = blockPos.getZ();
-        BlockPos blockPos2 = StructureTemplate.transform(new BlockPos(15, 0, 15), Mirror.NONE, rotation, BlockPos.ZERO).offset(i, 0, j);
-        BoundingBox boundingBox = BoundingBox.createProper(i, 0, j, blockPos2.getX(), 0, blockPos2.getZ());
-        BlockPos blockPos3 = new BlockPos(Math.min(i, blockPos2.getX()), 0, Math.min(j, blockPos2.getZ()));
-        List<BlockPos> list2 = allPositions(random, blockPos3.getX(), blockPos3.getZ());
-        int k = Mth.nextInt(random, 4, 8);
+        BlockPos blockPos = new BlockPos(pos.getX(), 90, pos.getZ());
+        BlockPos blockPos2 = StructureTemplate.transform(new BlockPos(15, 0, 15), Mirror.NONE, rotation, BlockPos.ZERO).offset(blockPos);
+        BoundingBox boundingBox = BoundingBox.fromCorners(blockPos, blockPos2);
+        BlockPos blockPos3 = new BlockPos(Math.min(blockPos.getX(), blockPos2.getX()), blockPos.getY(), Math.min(blockPos.getZ(), blockPos2.getZ()));
+        List<BlockPos> list = allPositions(random, blockPos3);
+        int i = Mth.nextInt(random, 4, 8);
 
-        for (int l = 0; l < k; l++) {
-            if (!list2.isEmpty()) {
-                int m = random.nextInt(list2.size());
-                BlockPos blockPos4 = list2.remove(m);
-                int n = blockPos4.getX();
-                int o = blockPos4.getZ();
+        for (int j = 0; j < i; j++) {
+            if (!list.isEmpty()) {
+                int k = random.nextInt(list.size());
+                BlockPos blockPos4 = list.remove(k);
                 Rotation rotation2 = Rotation.getRandom(random);
-                BlockPos blockPos5 = StructureTemplate.transform(new BlockPos(5, 0, 6), Mirror.NONE, rotation2, BlockPos.ZERO).offset(n, 0, o);
-                BoundingBox boundingBox2 = BoundingBox.createProper(n, 0, o, blockPos5.getX(), 0, blockPos5.getZ());
+                BlockPos blockPos5 = StructureTemplate.transform(new BlockPos(5, 0, 6), Mirror.NONE, rotation2, BlockPos.ZERO).offset(blockPos4);
+                BoundingBox boundingBox2 = BoundingBox.fromCorners(blockPos4, blockPos5);
                 if (!boundingBox2.intersects(boundingBox)) {
-                    addPiece(structureManager, blockPos4, rotation2, list, random, oceanRuinConfiguration, false, 0.8F);
+                    addPiece(structureManager, blockPos4, rotation2, pieces, random, config, false, 0.8F);
                 }
             }
         }
     }
 
-    private static List<BlockPos> allPositions(Random random, int i, int j) {
+    private static List<BlockPos> allPositions(Random random, BlockPos pos) {
         List<BlockPos> list = Lists.newArrayList();
-        list.add(new BlockPos(i - 16 + Mth.nextInt(random, 1, 8), 90, j + 16 + Mth.nextInt(random, 1, 7)));
-        list.add(new BlockPos(i - 16 + Mth.nextInt(random, 1, 8), 90, j + Mth.nextInt(random, 1, 7)));
-        list.add(new BlockPos(i - 16 + Mth.nextInt(random, 1, 8), 90, j - 16 + Mth.nextInt(random, 4, 8)));
-        list.add(new BlockPos(i + Mth.nextInt(random, 1, 7), 90, j + 16 + Mth.nextInt(random, 1, 7)));
-        list.add(new BlockPos(i + Mth.nextInt(random, 1, 7), 90, j - 16 + Mth.nextInt(random, 4, 6)));
-        list.add(new BlockPos(i + 16 + Mth.nextInt(random, 1, 7), 90, j + 16 + Mth.nextInt(random, 3, 8)));
-        list.add(new BlockPos(i + 16 + Mth.nextInt(random, 1, 7), 90, j + Mth.nextInt(random, 1, 7)));
-        list.add(new BlockPos(i + 16 + Mth.nextInt(random, 1, 7), 90, j - 16 + Mth.nextInt(random, 4, 8)));
+        list.add(pos.offset(-16 + Mth.nextInt(random, 1, 8), 0, 16 + Mth.nextInt(random, 1, 7)));
+        list.add(pos.offset(-16 + Mth.nextInt(random, 1, 8), 0, Mth.nextInt(random, 1, 7)));
+        list.add(pos.offset(-16 + Mth.nextInt(random, 1, 8), 0, -16 + Mth.nextInt(random, 4, 8)));
+        list.add(pos.offset(Mth.nextInt(random, 1, 7), 0, 16 + Mth.nextInt(random, 1, 7)));
+        list.add(pos.offset(Mth.nextInt(random, 1, 7), 0, -16 + Mth.nextInt(random, 4, 6)));
+        list.add(pos.offset(16 + Mth.nextInt(random, 1, 7), 0, 16 + Mth.nextInt(random, 3, 8)));
+        list.add(pos.offset(16 + Mth.nextInt(random, 1, 7), 0, Mth.nextInt(random, 1, 7)));
+        list.add(pos.offset(16 + Mth.nextInt(random, 1, 7), 0, -16 + Mth.nextInt(random, 4, 8)));
         return list;
     }
 
     private static void addPiece(
         StructureManager structureManager,
-        BlockPos blockPos,
+        BlockPos pos,
         Rotation rotation,
-        List<StructurePiece> list,
+        StructurePieceAccessor pieces,
         Random random,
-        OceanRuinConfiguration oceanRuinConfiguration,
-        boolean bl,
-        float f
+        OceanRuinConfiguration config,
+        boolean isLarge,
+        float integrity
     ) {
-        if (oceanRuinConfiguration.biomeTemp == OceanRuinFeature.Type.WARM) {
-            ResourceLocation resourceLocation = bl ? getBigWarmRuin(random) : getSmallWarmRuin(random);
-            list.add(new OceanRuinPieces.OceanRuinPiece(structureManager, resourceLocation, blockPos, rotation, f, oceanRuinConfiguration.biomeTemp, bl));
-        } else if (oceanRuinConfiguration.biomeTemp == OceanRuinFeature.Type.COLD) {
-            ResourceLocation[] resourceLocations = bl ? BIG_RUINS_BRICK : RUINS_BRICK;
-            ResourceLocation[] resourceLocations2 = bl ? BIG_RUINS_CRACKED : RUINS_CRACKED;
-            ResourceLocation[] resourceLocations3 = bl ? BIG_RUINS_MOSSY : RUINS_MOSSY;
-            int i = random.nextInt(resourceLocations.length);
-            list.add(new OceanRuinPieces.OceanRuinPiece(structureManager, resourceLocations[i], blockPos, rotation, f, oceanRuinConfiguration.biomeTemp, bl));
-            list.add(
-                new OceanRuinPieces.OceanRuinPiece(structureManager, resourceLocations2[i], blockPos, rotation, 0.7F, oceanRuinConfiguration.biomeTemp, bl)
-            );
-            list.add(
-                new OceanRuinPieces.OceanRuinPiece(structureManager, resourceLocations3[i], blockPos, rotation, 0.5F, oceanRuinConfiguration.biomeTemp, bl)
-            );
+        switch (config.biomeTemp) {
+            case WARM:
+            default:
+                ResourceLocation resourceLocation = isLarge ? getBigWarmRuin(random) : getSmallWarmRuin(random);
+                pieces.addPiece(new OceanRuinPieces.OceanRuinPiece(structureManager, resourceLocation, pos, rotation, integrity, config.biomeTemp, isLarge));
+                break;
+            case COLD:
+                ResourceLocation[] resourceLocations = isLarge ? BIG_RUINS_BRICK : RUINS_BRICK;
+                ResourceLocation[] resourceLocations2 = isLarge ? BIG_RUINS_CRACKED : RUINS_CRACKED;
+                ResourceLocation[] resourceLocations3 = isLarge ? BIG_RUINS_MOSSY : RUINS_MOSSY;
+                int i = random.nextInt(resourceLocations.length);
+                pieces.addPiece(new OceanRuinPieces.OceanRuinPiece(structureManager, resourceLocations[i], pos, rotation, integrity, config.biomeTemp, isLarge));
+                pieces.addPiece(new OceanRuinPieces.OceanRuinPiece(structureManager, resourceLocations2[i], pos, rotation, 0.7F, config.biomeTemp, isLarge));
+                pieces.addPiece(new OceanRuinPieces.OceanRuinPiece(structureManager, resourceLocations3[i], pos, rotation, 0.5F, config.biomeTemp, isLarge));
         }
     }
 
     public static class OceanRuinPiece extends TemplateStructurePiece {
         private final OceanRuinFeature.Type biomeType;
         private final float integrity;
-        private final ResourceLocation templateLocation;
-        private final Rotation rotation;
         private final boolean isLarge;
 
         public OceanRuinPiece(
@@ -216,43 +201,30 @@ public class OceanRuinPieces {
             OceanRuinFeature.Type biomeType,
             boolean isLarge
         ) {
-            super(StructurePieceType.OCEAN_RUIN, 0);
-            this.templateLocation = location;
-            this.templatePosition = pos;
-            this.rotation = rotation;
+            super(StructurePieceType.OCEAN_RUIN, 0, structureManager, location, location.toString(), makeSettings(rotation), pos);
             this.integrity = integrity;
             this.biomeType = biomeType;
             this.isLarge = isLarge;
-            this.loadTemplate(structureManager);
         }
 
-        public OceanRuinPiece(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.OCEAN_RUIN, compoundTag);
-            this.templateLocation = new ResourceLocation(compoundTag.getString("Template"));
-            this.rotation = Rotation.valueOf(compoundTag.getString("Rot"));
-            this.integrity = compoundTag.getFloat("Integrity");
-            this.biomeType = OceanRuinFeature.Type.valueOf(compoundTag.getString("BiomeType"));
-            this.isLarge = compoundTag.getBoolean("IsLarge");
-            this.loadTemplate(structureManager);
+        public OceanRuinPiece(ServerLevel level, CompoundTag tag) {
+            super(StructurePieceType.OCEAN_RUIN, tag, level, resourceLocation -> makeSettings(Rotation.valueOf(tag.getString("Rot"))));
+            this.integrity = tag.getFloat("Integrity");
+            this.biomeType = OceanRuinFeature.Type.valueOf(tag.getString("BiomeType"));
+            this.isLarge = tag.getBoolean("IsLarge");
         }
 
-        private void loadTemplate(StructureManager structureManager) {
-            StructureTemplate structureTemplate = structureManager.getOrCreate(this.templateLocation);
-            StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings()
-                .setRotation(this.rotation)
-                .setMirror(Mirror.NONE)
-                .addProcessor(BlockIgnoreProcessor.STRUCTURE_AND_AIR);
-            this.setup(structureTemplate, this.templatePosition, structurePlaceSettings);
+        private static StructurePlaceSettings makeSettings(Rotation rotation) {
+            return new StructurePlaceSettings().setRotation(rotation).setMirror(Mirror.NONE).addProcessor(BlockIgnoreProcessor.STRUCTURE_AND_AIR);
         }
 
         @Override
-        protected void addAdditionalSaveData(CompoundTag compoundTag) {
-            super.addAdditionalSaveData(compoundTag);
-            compoundTag.putString("Template", this.templateLocation.toString());
-            compoundTag.putString("Rot", this.rotation.name());
-            compoundTag.putFloat("Integrity", this.integrity);
-            compoundTag.putString("BiomeType", this.biomeType.toString());
-            compoundTag.putBoolean("IsLarge", this.isLarge);
+        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
+            super.addAdditionalSaveData(level, tag);
+            tag.putString("Rot", this.placeSettings.getRotation().name());
+            tag.putFloat("Integrity", this.integrity);
+            tag.putString("BiomeType", this.biomeType.toString());
+            tag.putBoolean("IsLarge", this.isLarge);
         }
 
         @Override
@@ -292,7 +264,10 @@ public class OceanRuinPieces {
             int i = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, this.templatePosition.getX(), this.templatePosition.getZ());
             this.templatePosition = new BlockPos(this.templatePosition.getX(), i, this.templatePosition.getZ());
             BlockPos blockPos = StructureTemplate.transform(
-                    new BlockPos(this.template.getSize().getX() - 1, 0, this.template.getSize().getZ() - 1), Mirror.NONE, this.rotation, BlockPos.ZERO
+                    new BlockPos(this.template.getSize().getX() - 1, 0, this.template.getSize().getZ() - 1),
+                    Mirror.NONE,
+                    this.placeSettings.getRotation(),
+                    BlockPos.ZERO
                 )
                 .offset(this.templatePosition);
             this.templatePosition = new BlockPos(
@@ -315,7 +290,7 @@ public class OceanRuinPieces {
                 BlockState blockState = level.getBlockState(mutableBlockPos);
 
                 for (FluidState fluidState = level.getFluidState(mutableBlockPos);
-                    (blockState.isAir() || fluidState.is(FluidTags.WATER) || blockState.getBlock().is(BlockTags.ICE)) && o > 1;
+                    (blockState.isAir() || fluidState.is(FluidTags.WATER) || blockState.is(BlockTags.ICE)) && o > level.getMinBuildHeight() + 1;
                     fluidState = level.getFluidState(mutableBlockPos)
                 ) {
                     mutableBlockPos.set(m, --o, n);

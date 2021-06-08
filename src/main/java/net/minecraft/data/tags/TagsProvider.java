@@ -11,7 +11,6 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.core.Registry;
@@ -19,7 +18,6 @@ import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.HashCache;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.SetTag;
 import net.minecraft.tags.Tag;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -45,13 +43,12 @@ public abstract class TagsProvider<T> implements DataProvider {
     public void run(HashCache cache) {
         this.builders.clear();
         this.addTags();
-        Tag<T> tag = SetTag.empty();
-        Function<ResourceLocation, Tag<T>> function = resourceLocation -> this.builders.containsKey(resourceLocation) ? tag : null;
-        Function<ResourceLocation, T> function2 = resourceLocation -> this.registry.getOptional(resourceLocation).orElse(null);
         this.builders
             .forEach(
                 (resourceLocation, builder) -> {
-                    List<Tag.BuilderEntry> list = builder.getUnresolvedEntries(function, function2).collect(Collectors.toList());
+                    List<Tag.BuilderEntry> list = builder.getEntries()
+                        .filter(builderEntry -> !builderEntry.getEntry().verifyIfPresent(this.registry::containsKey, this.builders::containsKey))
+                        .collect(Collectors.toList());
                     if (!list.isEmpty()) {
                         throw new IllegalArgumentException(
                             String.format(
@@ -98,12 +95,12 @@ public abstract class TagsProvider<T> implements DataProvider {
         return this.builders.computeIfAbsent(tag.getName(), resourceLocation -> new Tag.Builder());
     }
 
-    public static class TagAppender<T> {
+    protected static class TagAppender<T> {
         private final Tag.Builder builder;
         private final Registry<T> registry;
         private final String source;
 
-        private TagAppender(Tag.Builder builder, Registry<T> registry, String source) {
+        TagAppender(Tag.Builder builder, Registry<T> registry, String source) {
             this.builder = builder;
             this.registry = registry;
             this.source = source;
@@ -114,8 +111,18 @@ public abstract class TagsProvider<T> implements DataProvider {
             return this;
         }
 
+        public TagsProvider.TagAppender<T> addOptional(ResourceLocation location) {
+            this.builder.addOptionalElement(location, this.source);
+            return this;
+        }
+
         public TagsProvider.TagAppender<T> addTag(Tag.Named<T> tag) {
             this.builder.addTag(tag.getName(), this.source);
+            return this;
+        }
+
+        public TagsProvider.TagAppender<T> addOptionalTag(ResourceLocation location) {
+            this.builder.addOptionalTag(location, this.source);
             return this;
         }
 

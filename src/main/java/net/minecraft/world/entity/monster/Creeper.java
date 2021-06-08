@@ -1,10 +1,7 @@
 package net.minecraft.world.entity.monster;
 
 import java.util.Collection;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.api.EnvironmentInterface;
-import net.fabricmc.api.EnvironmentInterfaces;
+import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -21,6 +18,7 @@ import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PowerableMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -35,14 +33,15 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.entity.animal.Ocelot;
+import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
 
-@EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = PowerableMob.class))
 public class Creeper extends Monster implements PowerableMob {
     private static final EntityDataAccessor<Integer> DATA_SWELL_DIR = SynchedEntityData.defineId(Creeper.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_IS_POWERED = SynchedEntityData.defineId(Creeper.class, EntityDataSerializers.BOOLEAN);
@@ -84,9 +83,9 @@ public class Creeper extends Monster implements PowerableMob {
     }
 
     @Override
-    public boolean causeFallDamage(float fallDistance, float damageMultiplier) {
-        boolean bl = super.causeFallDamage(fallDistance, damageMultiplier);
-        this.swell = (int)(this.swell + fallDistance * 1.5F);
+    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
+        boolean bl = super.causeFallDamage(f, g, damageSource);
+        this.swell = (int)(this.swell + f * 1.5F);
         if (this.swell > this.maxSwell - 5) {
             this.swell = this.maxSwell - 5;
         }
@@ -148,6 +147,7 @@ public class Creeper extends Monster implements PowerableMob {
             int i = this.getSwellDir();
             if (i > 0 && this.swell == 0) {
                 this.playSound(SoundEvents.CREEPER_PRIMED, 1.0F, 0.5F);
+                this.gameEvent(GameEvent.PRIME_FUSE);
             }
 
             this.swell += i;
@@ -165,6 +165,13 @@ public class Creeper extends Monster implements PowerableMob {
     }
 
     @Override
+    public void setTarget(@Nullable LivingEntity livingEntity) {
+        if (!(livingEntity instanceof Goat)) {
+            super.setTarget(livingEntity);
+        }
+    }
+
+    @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.CREEPER_HURT;
     }
@@ -178,12 +185,9 @@ public class Creeper extends Monster implements PowerableMob {
     protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
         super.dropCustomDeathLoot(source, looting, recentlyHit);
         Entity entity = source.getEntity();
-        if (entity != this && entity instanceof Creeper) {
-            Creeper creeper = (Creeper)entity;
-            if (creeper.canDropMobsSkull()) {
-                creeper.increaseDroppedSkulls();
-                this.spawnAtLocation(Items.CREEPER_HEAD);
-            }
+        if (entity != this && entity instanceof Creeper creeper && creeper.canDropMobsSkull()) {
+            creeper.increaseDroppedSkulls();
+            this.spawnAtLocation(Items.CREEPER_HEAD);
         }
     }
 
@@ -200,7 +204,6 @@ public class Creeper extends Monster implements PowerableMob {
     /**
      * Params: (Float)Render tick. Returns the intensity of the creeper's flash when it is ignited.
      */
-    @Environment(EnvType.CLIENT)
     public float getSwelling(float partialTicks) {
         return Mth.lerp(partialTicks, this.oldSwell, this.swell) / (this.maxSwell - 2);
     }
@@ -228,7 +231,7 @@ public class Creeper extends Monster implements PowerableMob {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
-        if (itemStack.getItem() == Items.FLINT_AND_STEEL) {
+        if (itemStack.is(Items.FLINT_AND_STEEL)) {
             this.level
                 .playSound(
                     player,
@@ -242,7 +245,7 @@ public class Creeper extends Monster implements PowerableMob {
                 );
             if (!this.level.isClientSide) {
                 this.ignite();
-                itemStack.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(hand));
+                itemStack.hurtAndBreak(1, player, playerx -> playerx.broadcastBreakEvent(hand));
             }
 
             return InteractionResult.sidedSuccess(this.level.isClientSide);
@@ -262,7 +265,7 @@ public class Creeper extends Monster implements PowerableMob {
             float f = this.isPowered() ? 2.0F : 1.0F;
             this.dead = true;
             this.level.explode(this, this.getX(), this.getY(), this.getZ(), this.explosionRadius * f, blockInteraction);
-            this.remove();
+            this.discard();
             this.spawnLingeringCloud();
         }
     }

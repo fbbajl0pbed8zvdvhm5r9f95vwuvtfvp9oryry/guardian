@@ -20,6 +20,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -27,18 +28,22 @@ import net.minecraft.world.level.Level;
 
 public class Pufferfish extends AbstractFish {
     private static final EntityDataAccessor<Integer> PUFF_STATE = SynchedEntityData.defineId(Pufferfish.class, EntityDataSerializers.INT);
-    private int inflateCounter;
-    private int deflateTimer;
-    private static final Predicate<LivingEntity> NO_SPECTATORS_AND_NO_WATER_MOB = entity -> {
-        if (entity == null) {
-            return false;
-        } else {
-            return !(entity instanceof Player) || !entity.isSpectator() && !((Player)entity).isCreative() ? entity.getMobType() != MobType.WATER : false;
-        }
-    };
+    int inflateCounter;
+    int deflateTimer;
+    private static final Predicate<LivingEntity> SCARY_MOB = livingEntity -> livingEntity instanceof Player && ((Player)livingEntity).isCreative()
+        ? false
+        : livingEntity.getType() == EntityType.AXOLOTL || livingEntity.getMobType() != MobType.WATER;
+    static final TargetingConditions targetingConditions = TargetingConditions.forNonCombat()
+        .ignoreInvisibilityTesting()
+        .ignoreLineOfSight()
+        .selector(SCARY_MOB);
+    public static final int STATE_SMALL = 0;
+    public static final int STATE_MID = 1;
+    public static final int STATE_FULL = 2;
 
     public Pufferfish(EntityType<? extends Pufferfish> entityType, Level level) {
         super(entityType, level);
+        this.refreshDimensions();
     }
 
     @Override
@@ -51,8 +56,8 @@ public class Pufferfish extends AbstractFish {
         return this.entityData.get(PUFF_STATE);
     }
 
-    public void setPuffState(int puffState) {
-        this.entityData.set(PUFF_STATE, puffState);
+    public void setPuffState(int i) {
+        this.entityData.set(PUFF_STATE, i);
     }
 
     @Override
@@ -80,7 +85,7 @@ public class Pufferfish extends AbstractFish {
     }
 
     @Override
-    protected ItemStack getBucketItemStack() {
+    public ItemStack getBucketItemStack() {
         return new ItemStack(Items.PUFFERFISH_BUCKET);
     }
 
@@ -123,13 +128,13 @@ public class Pufferfish extends AbstractFish {
     }
 
     /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
         super.aiStep();
         if (this.isAlive() && this.getPuffState() > 0) {
-            for (Mob mob : this.level.getEntitiesOfClass(Mob.class, this.getBoundingBox().inflate(0.3), NO_SPECTATORS_AND_NO_WATER_MOB)) {
+            for (Mob mob : this.level.getEntitiesOfClass(Mob.class, this.getBoundingBox().inflate(0.3), mobx -> targetingConditions.test(this, mobx))) {
                 if (mob.isAlive()) {
                     this.touch(mob);
                 }
@@ -140,7 +145,7 @@ public class Pufferfish extends AbstractFish {
     private void touch(Mob mob) {
         int i = this.getPuffState();
         if (mob.hurt(DamageSource.mobAttack(this), 1 + i)) {
-            mob.addEffect(new MobEffectInstance(MobEffects.POISON, 60 * i, 0));
+            mob.addEffect(new MobEffectInstance(MobEffects.POISON, 60 * i, 0), this);
             this.playSound(SoundEvents.PUFFER_FISH_STING, 1.0F, 1.0F);
         }
     }
@@ -156,7 +161,7 @@ public class Pufferfish extends AbstractFish {
                 ((ServerPlayer)entity).connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.PUFFER_FISH_STING, 0.0F));
             }
 
-            entity.addEffect(new MobEffectInstance(MobEffects.POISON, 60 * i, 0));
+            entity.addEffect(new MobEffectInstance(MobEffects.POISON, 60 * i, 0), this);
         }
     }
 
@@ -185,8 +190,8 @@ public class Pufferfish extends AbstractFish {
         return super.getDimensions(pose).scale(getScale(this.getPuffState()));
     }
 
-    private static float getScale(int puffState) {
-        switch (puffState) {
+    private static float getScale(int i) {
+        switch (i) {
             case 0:
                 return 0.5F;
             case 1:
@@ -199,8 +204,8 @@ public class Pufferfish extends AbstractFish {
     static class PufferfishPuffGoal extends Goal {
         private final Pufferfish fish;
 
-        public PufferfishPuffGoal(Pufferfish fish) {
-            this.fish = fish;
+        public PufferfishPuffGoal(Pufferfish pufferfish) {
+            this.fish = pufferfish;
         }
 
         /**
@@ -210,7 +215,9 @@ public class Pufferfish extends AbstractFish {
         public boolean canUse() {
             List<LivingEntity> list = this.fish
                 .level
-                .getEntitiesOfClass(LivingEntity.class, this.fish.getBoundingBox().inflate(2.0), Pufferfish.NO_SPECTATORS_AND_NO_WATER_MOB);
+                .getEntitiesOfClass(
+                    LivingEntity.class, this.fish.getBoundingBox().inflate(2.0), livingEntity -> Pufferfish.targetingConditions.test(this.fish, livingEntity)
+                );
             return !list.isEmpty();
         }
 
@@ -229,17 +236,6 @@ public class Pufferfish extends AbstractFish {
         @Override
         public void stop() {
             this.fish.inflateCounter = 0;
-        }
-
-        /**
-         * Returns whether an in-progress EntityAIBase should continue executing
-         */
-        @Override
-        public boolean canContinueToUse() {
-            List<LivingEntity> list = this.fish
-                .level
-                .getEntitiesOfClass(LivingEntity.class, this.fish.getBoundingBox().inflate(2.0), Pufferfish.NO_SPECTATORS_AND_NO_WATER_MOB);
-            return !list.isEmpty();
         }
     }
 }

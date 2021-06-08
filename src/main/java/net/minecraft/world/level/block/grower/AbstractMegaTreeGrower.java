@@ -27,24 +27,23 @@ public abstract class AbstractMegaTreeGrower extends AbstractTreeGrower {
     }
 
     /**
-     * @return a {@link net.minecraft.world.level.levelgen.feature.ConfiguredFeature} of the huge variant of this tree
+     * Get a {@link net.minecraft.world.gen.feature.ConfiguredFeature} of the huge variant of this tree
      */
     @Nullable
-    protected abstract ConfiguredFeature<TreeConfiguration, ?> getConfiguredMegaFeature(Random random);
+    protected abstract ConfiguredFeature<TreeConfiguration, ?> getConfiguredMegaFeature(Random rand);
 
-    public boolean placeMega(ServerLevel level, ChunkGenerator chunkGenerator, BlockPos pos, BlockState state, Random random, int branchX, int branchY) {
-        ConfiguredFeature<TreeConfiguration, ?> configuredFeature = this.getConfiguredMegaFeature(random);
+    public boolean placeMega(ServerLevel level, ChunkGenerator chunkGenerator, BlockPos pos, BlockState state, Random rand, int branchX, int branchY) {
+        ConfiguredFeature<TreeConfiguration, ?> configuredFeature = this.getConfiguredMegaFeature(rand);
         if (configuredFeature == null) {
             return false;
         }
 
-        configuredFeature.config.setFromSapling();
         BlockState blockState = Blocks.AIR.defaultBlockState();
         level.setBlock(pos.offset(branchX, 0, branchY), blockState, 4);
         level.setBlock(pos.offset(branchX + 1, 0, branchY), blockState, 4);
         level.setBlock(pos.offset(branchX, 0, branchY + 1), blockState, 4);
         level.setBlock(pos.offset(branchX + 1, 0, branchY + 1), blockState, 4);
-        if (configuredFeature.place(level, chunkGenerator, random, pos.offset(branchX, 0, branchY))) {
+        if (configuredFeature.place(level, chunkGenerator, rand, pos.offset(branchX, 0, branchY))) {
             return true;
         }
 
@@ -57,10 +56,10 @@ public abstract class AbstractMegaTreeGrower extends AbstractTreeGrower {
 
     public static boolean isTwoByTwoSapling(BlockState blockUnder, BlockGetter level, BlockPos pos, int xOffset, int zOffset) {
         Block block = blockUnder.getBlock();
-        return block == level.getBlockState(pos.offset(xOffset, 0, zOffset)).getBlock()
-            && block == level.getBlockState(pos.offset(xOffset + 1, 0, zOffset)).getBlock()
-            && block == level.getBlockState(pos.offset(xOffset, 0, zOffset + 1)).getBlock()
-            && block == level.getBlockState(pos.offset(xOffset + 1, 0, zOffset + 1)).getBlock();
+        return level.getBlockState(pos.offset(xOffset, 0, zOffset)).is(block)
+            && level.getBlockState(pos.offset(xOffset + 1, 0, zOffset)).is(block)
+            && level.getBlockState(pos.offset(xOffset, 0, zOffset + 1)).is(block)
+            && level.getBlockState(pos.offset(xOffset + 1, 0, zOffset + 1)).is(block);
     }
 }
 

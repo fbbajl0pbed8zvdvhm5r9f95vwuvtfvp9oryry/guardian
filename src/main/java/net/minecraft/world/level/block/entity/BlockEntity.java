@@ -1,8 +1,6 @@
 package net.minecraft.world.level.block.entity;
 
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -10,8 +8,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -24,14 +20,14 @@ public abstract class BlockEntity {
      */
     @Nullable
     protected Level level;
-    protected BlockPos worldPosition = BlockPos.ZERO;
+    protected final BlockPos worldPosition;
     protected boolean remove;
-    @Nullable
     private BlockState blockState;
-    private boolean hasLoggedInvalidStateBefore;
 
-    public BlockEntity(BlockEntityType<?> blockEntityType) {
+    public BlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
         this.type = blockEntityType;
+        this.worldPosition = blockPos.immutable();
+        this.blockState = blockState;
     }
 
     @Nullable
@@ -39,61 +35,65 @@ public abstract class BlockEntity {
         return this.level;
     }
 
-    public void setLevelAndPosition(Level level, BlockPos blockPos) {
+    public void setLevel(Level level) {
         this.level = level;
-        this.worldPosition = blockPos.immutable();
     }
 
     /**
-     * @return whether this BlockEntity's level has been set
+     * Returns true if the worldObj isn't null.
      */
     public boolean hasLevel() {
         return this.level != null;
     }
 
-    public void load(BlockState blockState, CompoundTag compoundTag) {
-        this.worldPosition = new BlockPos(compoundTag.getInt("x"), compoundTag.getInt("y"), compoundTag.getInt("z"));
+    public void load(CompoundTag compoundTag) {
     }
 
-    public CompoundTag save(CompoundTag tag) {
-        return this.saveMetadata(tag);
+    public CompoundTag save(CompoundTag compound) {
+        return this.saveMetadata(compound);
     }
 
-    private CompoundTag saveMetadata(CompoundTag tag) {
+    private CompoundTag saveMetadata(CompoundTag compound) {
         ResourceLocation resourceLocation = BlockEntityType.getKey(this.getType());
         if (resourceLocation == null) {
             throw new RuntimeException(this.getClass() + " is missing a mapping! This is a bug!");
         }
 
-        tag.putString("id", resourceLocation.toString());
-        tag.putInt("x", this.worldPosition.getX());
-        tag.putInt("y", this.worldPosition.getY());
-        tag.putInt("z", this.worldPosition.getZ());
-        return tag;
+        compound.putString("id", resourceLocation.toString());
+        compound.putInt("x", this.worldPosition.getX());
+        compound.putInt("y", this.worldPosition.getY());
+        compound.putInt("z", this.worldPosition.getZ());
+        return compound;
     }
 
     @Nullable
-    public static BlockEntity loadStatic(BlockState blockState, CompoundTag compoundTag) {
+    public static BlockEntity loadStatic(BlockPos blockPos, BlockState blockState, CompoundTag compoundTag) {
         String string = compoundTag.getString("id");
-        return Registry.BLOCK_ENTITY_TYPE.getOptional(new ResourceLocation(string)).map(blockEntityType -> {
-            try {
-                return blockEntityType.create();
-            } catch (Throwable throwable) {
-                LOGGER.error("Failed to create block entity {}", string, throwable);
-                return null;
-            }
-        }).map(blockEntity -> {
-            try {
-                blockEntity.load(blockState, compoundTag);
-                return (BlockEntity)blockEntity;
-            } catch (Throwable throwable) {
-                LOGGER.error("Failed to load data for block entity {}", string, throwable);
-                return null;
-            }
-        }).orElseGet(() -> {
-            LOGGER.warn("Skipping BlockEntity with id {}", string);
+        ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
+        if (resourceLocation == null) {
+            LOGGER.error("Block entity has invalid type: {}", string);
             return null;
-        });
+        } else {
+            return Registry.BLOCK_ENTITY_TYPE.getOptional(resourceLocation).map(blockEntityType -> {
+                try {
+                    return blockEntityType.create(blockPos, blockState);
+                } catch (Throwable throwable) {
+                    LOGGER.error("Failed to create block entity {}", string, throwable);
+                    return null;
+                }
+            }).map(blockEntity -> {
+                try {
+                    blockEntity.load(compoundTag);
+                    return (BlockEntity)blockEntity;
+                } catch (Throwable throwable) {
+                    LOGGER.error("Failed to load data for block entity {}", string, throwable);
+                    return null;
+                }
+            }).orElseGet(() -> {
+                LOGGER.warn("Skipping BlockEntity with id {}", string);
+                return null;
+            });
+        }
     }
 
     /**
@@ -101,17 +101,15 @@ public abstract class BlockEntity {
      */
     public void setChanged() {
         if (this.level != null) {
-            this.blockState = this.level.getBlockState(this.worldPosition);
-            this.level.blockEntityChanged(this.worldPosition, this);
-            if (!this.blockState.isAir()) {
-                this.level.updateNeighbourForOutputSignal(this.worldPosition, this.blockState.getBlock());
-            }
+            setChanged(this.level, this.worldPosition, this.blockState);
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public double getViewDistance() {
-        return 64.0;
+    protected static void setChanged(Level level, BlockPos blockPos, BlockState blockState) {
+        level.blockEntityChanged(blockPos);
+        if (!blockState.isAir()) {
+            level.updateNeighbourForOutputSignal(blockPos, blockState.getBlock());
+        }
     }
 
     public BlockPos getBlockPos() {
@@ -119,10 +117,6 @@ public abstract class BlockEntity {
     }
 
     public BlockState getBlockState() {
-        if (this.blockState == null) {
-            this.blockState = this.level.getBlockState(this.worldPosition);
-        }
-
         return this.blockState;
     }
 
@@ -146,14 +140,14 @@ public abstract class BlockEntity {
     }
 
     /**
-     * Marks this {@code BlockEntity} as no longer valid (removed from the level).
+     * invalidates a tile entity
      */
     public void setRemoved() {
         this.remove = true;
     }
 
     /**
-     * Marks this {@code BlockEntity} as valid again (no longer removed from the level).
+     * validates a tile entity
      */
     public void clearRemoved() {
         this.remove = false;
@@ -166,20 +160,12 @@ public abstract class BlockEntity {
         return false;
     }
 
-    public void clearCache() {
-        this.blockState = null;
-    }
-
     public void fillCrashReportCategory(CrashReportCategory reportCategory) {
         reportCategory.setDetail("Name", () -> Registry.BLOCK_ENTITY_TYPE.getKey(this.getType()) + " // " + this.getClass().getCanonicalName());
         if (this.level != null) {
-            CrashReportCategory.populateBlockDetails(reportCategory, this.worldPosition, this.getBlockState());
-            CrashReportCategory.populateBlockDetails(reportCategory, this.worldPosition, this.level.getBlockState(this.worldPosition));
+            CrashReportCategory.populateBlockDetails(reportCategory, this.level, this.worldPosition, this.getBlockState());
+            CrashReportCategory.populateBlockDetails(reportCategory, this.level, this.worldPosition, this.level.getBlockState(this.worldPosition));
         }
-    }
-
-    public void setPosition(BlockPos blockPos) {
-        this.worldPosition = blockPos.immutable();
     }
 
     /**
@@ -189,21 +175,13 @@ public abstract class BlockEntity {
         return false;
     }
 
-    public void rotate(Rotation rotation) {
-    }
-
-    public void mirror(Mirror mirror) {
-    }
-
     public BlockEntityType<?> getType() {
         return this.type;
     }
 
-    public void logInvalidState() {
-        if (!this.hasLoggedInvalidStateBefore) {
-            this.hasLoggedInvalidStateBefore = true;
-            LOGGER.warn("Block entity invalid: {} @ {}", () -> Registry.BLOCK_ENTITY_TYPE.getKey(this.getType()), this::getBlockPos);
-        }
+    @Deprecated
+    public void setBlockState(BlockState blockState) {
+        this.blockState = blockState;
     }
 }
 

@@ -15,11 +15,12 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.ItemLike;
 
-public class SingleItemRecipeBuilder {
+public class SingleItemRecipeBuilder implements RecipeBuilder {
     private final Item result;
     private final Ingredient ingredient;
     private final int count;
     private final Advancement.Builder advancement = Advancement.Builder.advancement();
+    @Nullable
     private String group;
     private final RecipeSerializer<?> type;
 
@@ -38,39 +39,39 @@ public class SingleItemRecipeBuilder {
         return new SingleItemRecipeBuilder(RecipeSerializer.STONECUTTER, ingredient, result, count);
     }
 
-    public SingleItemRecipeBuilder unlocks(String string, CriterionTriggerInstance criterionTriggerInstance) {
+    public SingleItemRecipeBuilder unlockedBy(String string, CriterionTriggerInstance criterionTriggerInstance) {
         this.advancement.addCriterion(string, criterionTriggerInstance);
         return this;
     }
 
-    public void save(Consumer<FinishedRecipe> consumer, String string) {
-        ResourceLocation resourceLocation = Registry.ITEM.getKey(this.result);
-        if (new ResourceLocation(string).equals(resourceLocation)) {
-            throw new IllegalStateException("Single Item Recipe " + string + " should remove its 'save' argument");
-        }
-
-        this.save(consumer, new ResourceLocation(string));
+    public SingleItemRecipeBuilder group(@Nullable String string) {
+        this.group = string;
+        return this;
     }
 
-    public void save(Consumer<FinishedRecipe> consumer, ResourceLocation resourceLocation) {
-        this.ensureValid(resourceLocation);
+    @Override
+    public Item getResult() {
+        return this.result;
+    }
+
+    @Override
+    public void save(Consumer<FinishedRecipe> finishedRecipeConsumer, ResourceLocation recipeId) {
+        this.ensureValid(recipeId);
         this.advancement
             .parent(new ResourceLocation("recipes/root"))
-            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(resourceLocation))
-            .rewards(AdvancementRewards.Builder.recipe(resourceLocation))
+            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeId))
+            .rewards(AdvancementRewards.Builder.recipe(recipeId))
             .requirements(RequirementsStrategy.OR);
-        consumer.accept(
+        finishedRecipeConsumer.accept(
             new SingleItemRecipeBuilder.Result(
-                resourceLocation,
+                recipeId,
                 this.type,
                 this.group == null ? "" : this.group,
                 this.ingredient,
                 this.result,
                 this.count,
                 this.advancement,
-                new ResourceLocation(
-                    resourceLocation.getNamespace(), "recipes/" + this.result.getItemCategory().getRecipeFolderName() + "/" + resourceLocation.getPath()
-                )
+                new ResourceLocation(recipeId.getNamespace(), "recipes/" + this.result.getItemCategory().getRecipeFolderName() + "/" + recipeId.getPath())
             )
         );
     }

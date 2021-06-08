@@ -4,36 +4,33 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Locale;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class CrashReportCategory {
-    private final CrashReport report;
     private final String title;
     private final List<CrashReportCategory.Entry> entries = Lists.newArrayList();
     private StackTraceElement[] stackTrace = new StackTraceElement[0];
 
-    public CrashReportCategory(CrashReport crashReport, String string) {
-        this.report = crashReport;
-        this.title = string;
+    public CrashReportCategory(String title) {
+        this.title = title;
     }
 
-    @Environment(EnvType.CLIENT)
-    public static String formatLocation(double d, double e, double f) {
-        return String.format(Locale.ROOT, "%.2f,%.2f,%.2f - %s", d, e, f, formatLocation(new BlockPos(d, e, f)));
+    public static String formatLocation(LevelHeightAccessor levelHeightAccess, double x, double y, double z) {
+        return String.format(Locale.ROOT, "%.2f,%.2f,%.2f - %s", x, y, z, formatLocation(levelHeightAccess, new BlockPos(x, y, z)));
     }
 
-    public static String formatLocation(BlockPos blockPos) {
-        return formatLocation(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+    public static String formatLocation(LevelHeightAccessor levelHeightAccess, BlockPos pos) {
+        return formatLocation(levelHeightAccess, pos.getX(), pos.getY(), pos.getZ());
     }
 
-    public static String formatLocation(int i, int j, int k) {
+    public static String formatLocation(LevelHeightAccessor levelHeightAccess, int x, int y, int z) {
         StringBuilder stringBuilder = new StringBuilder();
 
         try {
-            stringBuilder.append(String.format("World: (%d,%d,%d)", i, j, k));
+            stringBuilder.append(String.format("World: (%d,%d,%d)", x, y, z));
         } catch (Throwable throwable) {
             stringBuilder.append("(Error finding world loc)");
         }
@@ -41,16 +38,21 @@ public class CrashReportCategory {
         stringBuilder.append(", ");
 
         try {
-            int l = i >> 4;
-            int m = k >> 4;
-            int n = i & 15;
-            int o = j >> 4;
-            int p = k & 15;
-            int q = l << 4;
-            int r = m << 4;
-            int s = (l + 1 << 4) - 1;
-            int t = (m + 1 << 4) - 1;
-            stringBuilder.append(String.format("Chunk: (at %d,%d,%d in %d,%d; contains blocks %d,0,%d to %d,255,%d)", n, o, p, l, m, q, r, s, t));
+            int i = SectionPos.blockToSectionCoord(x);
+            int j = SectionPos.blockToSectionCoord(y);
+            int k = SectionPos.blockToSectionCoord(z);
+            int l = x & 15;
+            int m = y & 15;
+            int n = z & 15;
+            int o = SectionPos.sectionToBlockCoord(i);
+            int p = levelHeightAccess.getMinBuildHeight();
+            int q = SectionPos.sectionToBlockCoord(k);
+            int r = SectionPos.sectionToBlockCoord(i + 1) - 1;
+            int s = levelHeightAccess.getMaxBuildHeight() - 1;
+            int t = SectionPos.sectionToBlockCoord(k + 1) - 1;
+            stringBuilder.append(
+                String.format("Section: (at %d,%d,%d in %d,%d,%d; chunk contains blocks %d,%d,%d to %d,%d,%d)", l, m, n, i, j, k, o, p, q, r, s, t)
+            );
         } catch (Throwable throwable2) {
             stringBuilder.append("(Error finding chunk loc)");
         }
@@ -58,18 +60,20 @@ public class CrashReportCategory {
         stringBuilder.append(", ");
 
         try {
-            int u = i >> 9;
-            int v = k >> 9;
+            int u = x >> 9;
+            int v = z >> 9;
             int w = u << 5;
-            int x = v << 5;
-            int y = (u + 1 << 5) - 1;
-            int z = (v + 1 << 5) - 1;
-            int ab = u << 9;
-            int bb = v << 9;
-            int cb = (u + 1 << 9) - 1;
-            int db = (v + 1 << 9) - 1;
+            int ab = v << 5;
+            int bb = (u + 1 << 5) - 1;
+            int cb = (v + 1 << 5) - 1;
+            int db = u << 9;
+            int eb = levelHeightAccess.getMinBuildHeight();
+            int fb = v << 9;
+            int gb = (u + 1 << 9) - 1;
+            int hb = levelHeightAccess.getMaxBuildHeight() - 1;
+            int ib = (v + 1 << 9) - 1;
             stringBuilder.append(
-                String.format("Region: (%d,%d; contains chunks %d,%d to %d,%d, blocks %d,0,%d to %d,255,%d)", u, v, w, x, y, z, ab, bb, cb, db)
+                String.format("Region: (%d,%d; contains chunks %d,%d to %d,%d, blocks %d,%d,%d to %d,%d,%d)", u, v, w, ab, bb, cb, db, eb, fb, gb, hb, ib)
             );
         } catch (Throwable throwable3) {
             stringBuilder.append("(Error finding world loc)");
@@ -184,12 +188,12 @@ public class CrashReportCategory {
         return this.stackTrace;
     }
 
-    public static void populateBlockDetails(CrashReportCategory crashReportCategory, BlockPos blockPos, @Nullable BlockState blockState) {
-        if (blockState != null) {
-            crashReportCategory.setDetail("Block", blockState::toString);
+    public static void populateBlockDetails(CrashReportCategory category, LevelHeightAccessor levelHeightAccessor, BlockPos pos, @Nullable BlockState state) {
+        if (state != null) {
+            category.setDetail("Block", state::toString);
         }
 
-        crashReportCategory.setDetail("Block location", () -> formatLocation(blockPos));
+        category.setDetail("Block location", () -> formatLocation(levelHeightAccessor, pos));
     }
 
     static class Entry {
@@ -200,8 +204,7 @@ public class CrashReportCategory {
             this.key = key;
             if (value == null) {
                 this.value = "~~NULL~~";
-            } else if (value instanceof Throwable) {
-                Throwable throwable = (Throwable)value;
+            } else if (value instanceof Throwable throwable) {
                 this.value = "~~ERROR~~ " + throwable.getClass().getSimpleName() + ": " + throwable.getMessage();
             } else {
                 this.value = value.toString();

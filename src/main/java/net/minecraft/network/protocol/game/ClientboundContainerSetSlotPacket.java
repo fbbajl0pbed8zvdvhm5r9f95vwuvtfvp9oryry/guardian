@@ -1,24 +1,36 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.item.ItemStack;
 
 public class ClientboundContainerSetSlotPacket implements Packet<ClientGamePacketListener> {
-    private int containerId;
-    private int slot;
-    private ItemStack itemStack = ItemStack.EMPTY;
+    public static final int CARRIED_ITEM = -1;
+    public static final int PLAYER_INVENTORY = -2;
+    private final int containerId;
+    private final int slot;
+    private final ItemStack itemStack;
 
-    public ClientboundContainerSetSlotPacket() {
+    public ClientboundContainerSetSlotPacket(int containerId, int slot, ItemStack itemStack) {
+        this.containerId = containerId;
+        this.slot = slot;
+        this.itemStack = itemStack.copy();
     }
 
-    public ClientboundContainerSetSlotPacket(int i, int j, ItemStack itemStack) {
-        this.containerId = i;
-        this.slot = j;
-        this.itemStack = itemStack.copy();
+    public ClientboundContainerSetSlotPacket(FriendlyByteBuf buffer) {
+        this.containerId = buffer.readByte();
+        this.slot = buffer.readShort();
+        this.itemStack = buffer.readItem();
+    }
+
+    /**
+     * Writes the raw packet data to the data stream.
+     */
+    @Override
+    public void write(FriendlyByteBuf buffer) {
+        buffer.writeByte(this.containerId);
+        buffer.writeShort(this.slot);
+        buffer.writeItem(this.itemStack);
     }
 
     /**
@@ -28,34 +40,14 @@ public class ClientboundContainerSetSlotPacket implements Packet<ClientGamePacke
         handler.handleContainerSetSlot(this);
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.containerId = friendlyByteBuf.readByte();
-        this.slot = friendlyByteBuf.readShort();
-        this.itemStack = friendlyByteBuf.readItem();
-    }
-
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
-        buffer.writeByte(this.containerId);
-        buffer.writeShort(this.slot);
-        buffer.writeItem(this.itemStack);
-    }
-
-    @Environment(EnvType.CLIENT)
     public int getContainerId() {
         return this.containerId;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getSlot() {
         return this.slot;
     }
 
-    @Environment(EnvType.CLIENT)
     public ItemStack getItem() {
         return this.itemStack;
     }

@@ -4,13 +4,15 @@ import java.util.function.ToIntFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
+import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.data.worldgen.Features;
+import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.level.block.grower.AcaciaTreeGrower;
@@ -26,6 +28,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.SculkSensorPhase;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.Material;
@@ -135,11 +138,25 @@ public class Blocks {
     public static final Block GOLD_ORE = register(
         "gold_ore", new OreBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F))
     );
+    public static final Block DEEPSLATE_GOLD_ORE = register(
+        "deepslate_gold_ore",
+        new OreBlock(BlockBehaviour.Properties.copy(GOLD_ORE).color(MaterialColor.DEEPSLATE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE))
+    );
     public static final Block IRON_ORE = register(
         "iron_ore", new OreBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F))
     );
+    public static final Block DEEPSLATE_IRON_ORE = register(
+        "deepslate_iron_ore",
+        new OreBlock(BlockBehaviour.Properties.copy(IRON_ORE).color(MaterialColor.DEEPSLATE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE))
+    );
     public static final Block COAL_ORE = register(
-        "coal_ore", new OreBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F))
+        "coal_ore", new OreBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F), UniformInt.of(0, 2))
+    );
+    public static final Block DEEPSLATE_COAL_ORE = register(
+        "deepslate_coal_ore",
+        new OreBlock(
+            BlockBehaviour.Properties.copy(COAL_ORE).color(MaterialColor.DEEPSLATE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE), UniformInt.of(0, 2)
+        )
     );
     public static final Block NETHER_GOLD_ORE = register(
         "nether_gold_ore",
@@ -147,7 +164,8 @@ public class Blocks {
             BlockBehaviour.Properties.of(Material.STONE, MaterialColor.NETHER)
                 .requiresCorrectToolForDrops()
                 .strength(3.0F, 3.0F)
-                .sound(SoundType.NETHER_GOLD_ORE)
+                .sound(SoundType.NETHER_GOLD_ORE),
+            UniformInt.of(0, 1)
         )
     );
     public static final Block OAK_LOG = register("oak_log", log(MaterialColor.WOOD, MaterialColor.PODZOL));
@@ -200,12 +218,14 @@ public class Blocks {
         "stripped_dark_oak_wood",
         new RotatedPillarBlock(BlockBehaviour.Properties.of(Material.WOOD, MaterialColor.COLOR_BROWN).strength(2.0F).sound(SoundType.WOOD))
     );
-    public static final Block OAK_LEAVES = register("oak_leaves", leaves());
-    public static final Block SPRUCE_LEAVES = register("spruce_leaves", leaves());
-    public static final Block BIRCH_LEAVES = register("birch_leaves", leaves());
-    public static final Block JUNGLE_LEAVES = register("jungle_leaves", leaves());
-    public static final Block ACACIA_LEAVES = register("acacia_leaves", leaves());
-    public static final Block DARK_OAK_LEAVES = register("dark_oak_leaves", leaves());
+    public static final Block OAK_LEAVES = register("oak_leaves", leaves(SoundType.GRASS));
+    public static final Block SPRUCE_LEAVES = register("spruce_leaves", leaves(SoundType.GRASS));
+    public static final Block BIRCH_LEAVES = register("birch_leaves", leaves(SoundType.GRASS));
+    public static final Block JUNGLE_LEAVES = register("jungle_leaves", leaves(SoundType.GRASS));
+    public static final Block ACACIA_LEAVES = register("acacia_leaves", leaves(SoundType.GRASS));
+    public static final Block DARK_OAK_LEAVES = register("dark_oak_leaves", leaves(SoundType.GRASS));
+    public static final Block AZALEA_LEAVES = register("azalea_leaves", leaves(SoundType.AZALEA_LEAVES));
+    public static final Block FLOWERING_AZALEA_LEAVES = register("flowering_azalea_leaves", leaves(SoundType.AZALEA_LEAVES));
     public static final Block SPONGE = register("sponge", new SpongeBlock(BlockBehaviour.Properties.of(Material.SPONGE).strength(0.6F).sound(SoundType.GRASS)));
     public static final Block WET_SPONGE = register(
         "wet_sponge", new WetSpongeBlock(BlockBehaviour.Properties.of(Material.SPONGE).strength(0.6F).sound(SoundType.GRASS))
@@ -224,7 +244,13 @@ public class Blocks {
         )
     );
     public static final Block LAPIS_ORE = register(
-        "lapis_ore", new OreBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F))
+        "lapis_ore", new OreBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F), UniformInt.of(2, 5))
+    );
+    public static final Block DEEPSLATE_LAPIS_ORE = register(
+        "deepslate_lapis_ore",
+        new OreBlock(
+            BlockBehaviour.Properties.copy(LAPIS_ORE).color(MaterialColor.DEEPSLATE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE), UniformInt.of(2, 5)
+        )
     );
     public static final Block LAPIS_BLOCK = register(
         "lapis_block", new Block(BlockBehaviour.Properties.of(Material.METAL, MaterialColor.LAPIS).requiresCorrectToolForDrops().strength(3.0F, 3.0F))
@@ -281,11 +307,11 @@ public class Blocks {
         new DeadBushBlock(BlockBehaviour.Properties.of(Material.REPLACEABLE_PLANT, MaterialColor.WOOD).noCollission().instabreak().sound(SoundType.GRASS))
     );
     public static final Block SEAGRASS = register(
-        "seagrass", new Seagrass(BlockBehaviour.Properties.of(Material.REPLACEABLE_WATER_PLANT).noCollission().instabreak().sound(SoundType.WET_GRASS))
+        "seagrass", new SeagrassBlock(BlockBehaviour.Properties.of(Material.REPLACEABLE_WATER_PLANT).noCollission().instabreak().sound(SoundType.WET_GRASS))
     );
     public static final Block TALL_SEAGRASS = register(
         "tall_seagrass",
-        new TallSeagrass(BlockBehaviour.Properties.of(Material.REPLACEABLE_WATER_PLANT).noCollission().instabreak().sound(SoundType.WET_GRASS))
+        new TallSeagrassBlock(BlockBehaviour.Properties.of(Material.REPLACEABLE_WATER_PLANT).noCollission().instabreak().sound(SoundType.WET_GRASS))
     );
     public static final Block PISTON = register("piston", pistonBase(false));
     public static final Block PISTON_HEAD = register("piston_head", new PistonHeadBlock(BlockBehaviour.Properties.of(Material.PISTON).strength(1.5F).noDrops()));
@@ -404,7 +430,8 @@ public class Blocks {
                 .instabreak()
                 .sound(SoundType.GRASS)
                 .lightLevel(blockStatex -> 1)
-                .hasPostProcess(Blocks::always)
+                .hasPostProcess(Blocks::always),
+            () -> Features.HUGE_BROWN_MUSHROOM
         )
     );
     public static final Block RED_MUSHROOM = register(
@@ -415,7 +442,8 @@ public class Blocks {
                 .randomTicks()
                 .instabreak()
                 .sound(SoundType.GRASS)
-                .hasPostProcess(Blocks::always)
+                .hasPostProcess(Blocks::always),
+            () -> Features.HUGE_RED_MUSHROOM
         )
     );
     public static final Block GOLD_BLOCK = register(
@@ -479,7 +507,13 @@ public class Blocks {
         "redstone_wire", new RedStoneWireBlock(BlockBehaviour.Properties.of(Material.DECORATION).noCollission().instabreak())
     );
     public static final Block DIAMOND_ORE = register(
-        "diamond_ore", new OreBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F))
+        "diamond_ore", new OreBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F), UniformInt.of(3, 7))
+    );
+    public static final Block DEEPSLATE_DIAMOND_ORE = register(
+        "deepslate_diamond_ore",
+        new OreBlock(
+            BlockBehaviour.Properties.copy(DIAMOND_ORE).color(MaterialColor.DEEPSLATE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE), UniformInt.of(3, 7)
+        )
     );
     public static final Block DIAMOND_BLOCK = register(
         "diamond_block",
@@ -665,6 +699,10 @@ public class Blocks {
         new RedStoneOreBlock(
             BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().randomTicks().lightLevel(litBlockEmission(9)).strength(3.0F, 3.0F)
         )
+    );
+    public static final Block DEEPSLATE_REDSTONE_ORE = register(
+        "deepslate_redstone_ore",
+        new RedStoneOreBlock(BlockBehaviour.Properties.copy(REDSTONE_ORE).color(MaterialColor.DEEPSLATE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE))
     );
     public static final Block REDSTONE_TORCH = register(
         "redstone_torch",
@@ -876,23 +914,21 @@ public class Blocks {
     public static final Block CHISELED_STONE_BRICKS = register(
         "chiseled_stone_bricks", new Block(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(1.5F, 6.0F))
     );
-    public static final Block INFESTED_STONE = register(
-        "infested_stone", new InfestedBlock(STONE, BlockBehaviour.Properties.of(Material.CLAY).strength(0.0F, 0.75F))
-    );
+    public static final Block INFESTED_STONE = register("infested_stone", new InfestedBlock(STONE, BlockBehaviour.Properties.of(Material.CLAY)));
     public static final Block INFESTED_COBBLESTONE = register(
-        "infested_cobblestone", new InfestedBlock(COBBLESTONE, BlockBehaviour.Properties.of(Material.CLAY).strength(0.0F, 0.75F))
+        "infested_cobblestone", new InfestedBlock(COBBLESTONE, BlockBehaviour.Properties.of(Material.CLAY))
     );
     public static final Block INFESTED_STONE_BRICKS = register(
-        "infested_stone_bricks", new InfestedBlock(STONE_BRICKS, BlockBehaviour.Properties.of(Material.CLAY).strength(0.0F, 0.75F))
+        "infested_stone_bricks", new InfestedBlock(STONE_BRICKS, BlockBehaviour.Properties.of(Material.CLAY))
     );
     public static final Block INFESTED_MOSSY_STONE_BRICKS = register(
-        "infested_mossy_stone_bricks", new InfestedBlock(MOSSY_STONE_BRICKS, BlockBehaviour.Properties.of(Material.CLAY).strength(0.0F, 0.75F))
+        "infested_mossy_stone_bricks", new InfestedBlock(MOSSY_STONE_BRICKS, BlockBehaviour.Properties.of(Material.CLAY))
     );
     public static final Block INFESTED_CRACKED_STONE_BRICKS = register(
-        "infested_cracked_stone_bricks", new InfestedBlock(CRACKED_STONE_BRICKS, BlockBehaviour.Properties.of(Material.CLAY).strength(0.0F, 0.75F))
+        "infested_cracked_stone_bricks", new InfestedBlock(CRACKED_STONE_BRICKS, BlockBehaviour.Properties.of(Material.CLAY))
     );
     public static final Block INFESTED_CHISELED_STONE_BRICKS = register(
-        "infested_chiseled_stone_bricks", new InfestedBlock(CHISELED_STONE_BRICKS, BlockBehaviour.Properties.of(Material.CLAY).strength(0.0F, 0.75F))
+        "infested_chiseled_stone_bricks", new InfestedBlock(CHISELED_STONE_BRICKS, BlockBehaviour.Properties.of(Material.CLAY))
     );
     public static final Block BROWN_MUSHROOM_BLOCK = register(
         "brown_mushroom_block", new HugeMushroomBlock(BlockBehaviour.Properties.of(Material.WOOD, MaterialColor.DIRT).strength(0.2F).sound(SoundType.WOOD))
@@ -931,24 +967,44 @@ public class Blocks {
     );
     public static final Block ATTACHED_PUMPKIN_STEM = register(
         "attached_pumpkin_stem",
-        new AttachedStemBlock((StemGrownBlock)PUMPKIN, BlockBehaviour.Properties.of(Material.PLANT).noCollission().instabreak().sound(SoundType.WOOD))
+        new AttachedStemBlock(
+            (StemGrownBlock)PUMPKIN, () -> Items.PUMPKIN_SEEDS, BlockBehaviour.Properties.of(Material.PLANT).noCollission().instabreak().sound(SoundType.WOOD)
+        )
     );
     public static final Block ATTACHED_MELON_STEM = register(
         "attached_melon_stem",
-        new AttachedStemBlock((StemGrownBlock)MELON, BlockBehaviour.Properties.of(Material.PLANT).noCollission().instabreak().sound(SoundType.WOOD))
+        new AttachedStemBlock(
+            (StemGrownBlock)MELON, () -> Items.MELON_SEEDS, BlockBehaviour.Properties.of(Material.PLANT).noCollission().instabreak().sound(SoundType.WOOD)
+        )
     );
     public static final Block PUMPKIN_STEM = register(
         "pumpkin_stem",
         new StemBlock(
-            (StemGrownBlock)PUMPKIN, BlockBehaviour.Properties.of(Material.PLANT).noCollission().randomTicks().instabreak().sound(SoundType.HARD_CROP)
+            (StemGrownBlock)PUMPKIN,
+            () -> Items.PUMPKIN_SEEDS,
+            BlockBehaviour.Properties.of(Material.PLANT).noCollission().randomTicks().instabreak().sound(SoundType.HARD_CROP)
         )
     );
     public static final Block MELON_STEM = register(
         "melon_stem",
-        new StemBlock((StemGrownBlock)MELON, BlockBehaviour.Properties.of(Material.PLANT).noCollission().randomTicks().instabreak().sound(SoundType.HARD_CROP))
+        new StemBlock(
+            (StemGrownBlock)MELON,
+            () -> Items.MELON_SEEDS,
+            BlockBehaviour.Properties.of(Material.PLANT).noCollission().randomTicks().instabreak().sound(SoundType.HARD_CROP)
+        )
     );
     public static final Block VINE = register(
         "vine", new VineBlock(BlockBehaviour.Properties.of(Material.REPLACEABLE_PLANT).noCollission().randomTicks().strength(0.2F).sound(SoundType.VINE))
+    );
+    public static final Block GLOW_LICHEN = register(
+        "glow_lichen",
+        new GlowLichenBlock(
+            BlockBehaviour.Properties.of(Material.REPLACEABLE_PLANT, MaterialColor.GLOW_LICHEN)
+                .noCollission()
+                .strength(0.2F)
+                .sound(SoundType.GLOW_LICHEN)
+                .lightLevel(GlowLichenBlock.emission(7))
+        )
     );
     public static final Block OAK_FENCE_GATE = register(
         "oak_fence_gate",
@@ -1004,6 +1060,16 @@ public class Blocks {
         "cauldron",
         new CauldronBlock(BlockBehaviour.Properties.of(Material.METAL, MaterialColor.STONE).requiresCorrectToolForDrops().strength(2.0F).noOcclusion())
     );
+    public static final Block WATER_CAULDRON = register(
+        "water_cauldron", new LayeredCauldronBlock(BlockBehaviour.Properties.copy(CAULDRON), LayeredCauldronBlock.RAIN, CauldronInteraction.WATER)
+    );
+    public static final Block LAVA_CAULDRON = register(
+        "lava_cauldron", new LavaCauldronBlock(BlockBehaviour.Properties.copy(CAULDRON).lightLevel(blockStatex -> 15))
+    );
+    public static final Block POWDER_SNOW_CAULDRON = register(
+        "powder_snow_cauldron",
+        new PowderSnowCauldronBlock(BlockBehaviour.Properties.copy(CAULDRON), LayeredCauldronBlock.SNOW, CauldronInteraction.POWDER_SNOW)
+    );
     public static final Block END_PORTAL = register(
         "end_portal",
         new EndPortalBlock(
@@ -1050,7 +1116,13 @@ public class Blocks {
         "sandstone_stairs", new StairBlock(SANDSTONE.defaultBlockState(), BlockBehaviour.Properties.copy(SANDSTONE))
     );
     public static final Block EMERALD_ORE = register(
-        "emerald_ore", new OreBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F))
+        "emerald_ore", new OreBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F), UniformInt.of(3, 7))
+    );
+    public static final Block DEEPSLATE_EMERALD_ORE = register(
+        "deepslate_emerald_ore",
+        new OreBlock(
+            BlockBehaviour.Properties.copy(EMERALD_ORE).color(MaterialColor.DEEPSLATE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE), UniformInt.of(3, 7)
+        )
     );
     public static final Block ENDER_CHEST = register(
         "ender_chest",
@@ -1076,7 +1148,7 @@ public class Blocks {
     public static final Block COMMAND_BLOCK = register(
         "command_block",
         new CommandBlock(
-            BlockBehaviour.Properties.of(Material.METAL, MaterialColor.COLOR_BROWN).requiresCorrectToolForDrops().strength(-1.0F, 3600000.0F).noDrops()
+            BlockBehaviour.Properties.of(Material.METAL, MaterialColor.COLOR_BROWN).requiresCorrectToolForDrops().strength(-1.0F, 3600000.0F).noDrops(), false
         )
     );
     public static final Block BEACON = register(
@@ -1291,7 +1363,8 @@ public class Blocks {
     public static final Block NETHER_QUARTZ_ORE = register(
         "nether_quartz_ore",
         new OreBlock(
-            BlockBehaviour.Properties.of(Material.STONE, MaterialColor.NETHER).requiresCorrectToolForDrops().strength(3.0F, 3.0F).sound(SoundType.NETHER_ORE)
+            BlockBehaviour.Properties.of(Material.STONE, MaterialColor.NETHER).requiresCorrectToolForDrops().strength(3.0F, 3.0F).sound(SoundType.NETHER_ORE),
+            UniformInt.of(2, 5)
         )
     );
     public static final Block HOPPER = register(
@@ -1464,6 +1537,10 @@ public class Blocks {
     public static final Block BARRIER = register(
         "barrier",
         new BarrierBlock(BlockBehaviour.Properties.of(Material.BARRIER).strength(-1.0F, 3600000.8F).noDrops().noOcclusion().isValidSpawn(Blocks::never))
+    );
+    public static final Block LIGHT = register(
+        "light",
+        new LightBlock(BlockBehaviour.Properties.of(Material.AIR).strength(-1.0F, 3600000.8F).noDrops().noOcclusion().lightLevel(LightBlock.LIGHT_EMISSION))
     );
     public static final Block IRON_TRAPDOOR = register(
         "iron_trapdoor",
@@ -1962,9 +2039,9 @@ public class Blocks {
     public static final Block BEETROOTS = register(
         "beetroots", new BeetrootBlock(BlockBehaviour.Properties.of(Material.PLANT).noCollission().randomTicks().instabreak().sound(SoundType.CROP))
     );
-    public static final Block GRASS_PATH = register(
-        "grass_path",
-        new GrassPathBlock(
+    public static final Block DIRT_PATH = register(
+        "dirt_path",
+        new DirtPathBlock(
             BlockBehaviour.Properties.of(Material.DIRT).strength(0.65F).sound(SoundType.GRASS).isViewBlocking(Blocks::always).isSuffocating(Blocks::always)
         )
     );
@@ -1981,13 +2058,13 @@ public class Blocks {
     public static final Block REPEATING_COMMAND_BLOCK = register(
         "repeating_command_block",
         new CommandBlock(
-            BlockBehaviour.Properties.of(Material.METAL, MaterialColor.COLOR_PURPLE).requiresCorrectToolForDrops().strength(-1.0F, 3600000.0F).noDrops()
+            BlockBehaviour.Properties.of(Material.METAL, MaterialColor.COLOR_PURPLE).requiresCorrectToolForDrops().strength(-1.0F, 3600000.0F).noDrops(), false
         )
     );
     public static final Block CHAIN_COMMAND_BLOCK = register(
         "chain_command_block",
         new CommandBlock(
-            BlockBehaviour.Properties.of(Material.METAL, MaterialColor.COLOR_GREEN).requiresCorrectToolForDrops().strength(-1.0F, 3600000.0F).noDrops()
+            BlockBehaviour.Properties.of(Material.METAL, MaterialColor.COLOR_GREEN).requiresCorrectToolForDrops().strength(-1.0F, 3600000.0F).noDrops(), true
         )
     );
     public static final Block FROSTED_ICE = register(
@@ -2597,7 +2674,13 @@ public class Blocks {
     public static final Block BAMBOO = register(
         "bamboo",
         new BambooBlock(
-            BlockBehaviour.Properties.of(Material.BAMBOO, MaterialColor.PLANT).randomTicks().instabreak().strength(1.0F).sound(SoundType.BAMBOO).noOcclusion()
+            BlockBehaviour.Properties.of(Material.BAMBOO, MaterialColor.PLANT)
+                .randomTicks()
+                .instabreak()
+                .strength(1.0F)
+                .sound(SoundType.BAMBOO)
+                .noOcclusion()
+                .dynamicShape()
         )
     );
     public static final Block POTTED_BAMBOO = register(
@@ -2709,7 +2792,7 @@ public class Blocks {
     );
     public static final Block LANTERN = register(
         "lantern",
-        new Lantern(
+        new LanternBlock(
             BlockBehaviour.Properties.of(Material.METAL)
                 .requiresCorrectToolForDrops()
                 .strength(3.5F)
@@ -2720,7 +2803,7 @@ public class Blocks {
     );
     public static final Block SOUL_LANTERN = register(
         "soul_lantern",
-        new Lantern(
+        new LanternBlock(
             BlockBehaviour.Properties.of(Material.METAL)
                 .requiresCorrectToolForDrops()
                 .strength(3.5F)
@@ -2838,23 +2921,25 @@ public class Blocks {
     );
     public static final Block WEEPING_VINES = register(
         "weeping_vines",
-        new WeepingVines(
+        new WeepingVinesBlock(
             BlockBehaviour.Properties.of(Material.PLANT, MaterialColor.NETHER).randomTicks().noCollission().instabreak().sound(SoundType.WEEPING_VINES)
         )
     );
     public static final Block WEEPING_VINES_PLANT = register(
         "weeping_vines_plant",
-        new WeepingVinesPlant(BlockBehaviour.Properties.of(Material.PLANT, MaterialColor.NETHER).noCollission().instabreak().sound(SoundType.WEEPING_VINES))
+        new WeepingVinesPlantBlock(
+            BlockBehaviour.Properties.of(Material.PLANT, MaterialColor.NETHER).noCollission().instabreak().sound(SoundType.WEEPING_VINES)
+        )
     );
     public static final Block TWISTING_VINES = register(
         "twisting_vines",
-        new TwistingVines(
+        new TwistingVinesBlock(
             BlockBehaviour.Properties.of(Material.PLANT, MaterialColor.COLOR_CYAN).randomTicks().noCollission().instabreak().sound(SoundType.WEEPING_VINES)
         )
     );
     public static final Block TWISTING_VINES_PLANT = register(
         "twisting_vines_plant",
-        new TwistingVinesPlant(
+        new TwistingVinesPlantBlock(
             BlockBehaviour.Properties.of(Material.PLANT, MaterialColor.COLOR_CYAN).noCollission().instabreak().sound(SoundType.WEEPING_VINES)
         )
     );
@@ -3143,20 +3228,564 @@ public class Blocks {
         )
     );
     public static final Block QUARTZ_BRICKS = register("quartz_bricks", new Block(BlockBehaviour.Properties.copy(QUARTZ_BLOCK)));
+    public static final Block CANDLE = register(
+        "candle",
+        new CandleBlock(
+            BlockBehaviour.Properties.of(Material.DECORATION, MaterialColor.SAND)
+                .noOcclusion()
+                .strength(0.1F)
+                .sound(SoundType.CANDLE)
+                .lightLevel(CandleBlock.LIGHT_EMISSION)
+        )
+    );
+    public static final Block WHITE_CANDLE = register(
+        "white_candle",
+        new CandleBlock(
+            BlockBehaviour.Properties.of(Material.DECORATION, MaterialColor.WOOL)
+                .noOcclusion()
+                .strength(0.1F)
+                .sound(SoundType.CANDLE)
+                .lightLevel(CandleBlock.LIGHT_EMISSION)
+        )
+    );
+    public static final Block ORANGE_CANDLE = register(
+        "orange_candle",
+        new CandleBlock(
+            BlockBehaviour.Properties.of(Material.DECORATION, MaterialColor.COLOR_ORANGE)
+                .noOcclusion()
+                .strength(0.1F)
+                .sound(SoundType.CANDLE)
+                .lightLevel(CandleBlock.LIGHT_EMISSION)
+        )
+    );
+    public static final Block MAGENTA_CANDLE = register(
+        "magenta_candle",
+        new CandleBlock(
+            BlockBehaviour.Properties.of(Material.DECORATION, MaterialColor.COLOR_MAGENTA)
+                .noOcclusion()
+                .strength(0.1F)
+                .sound(SoundType.CANDLE)
+                .lightLevel(CandleBlock.LIGHT_EMISSION)
+        )
+    );
+    public static final Block LIGHT_BLUE_CANDLE = register(
+        "light_blue_candle",
+        new CandleBlock(
+            BlockBehaviour.Properties.of(Material.DECORATION, MaterialColor.COLOR_LIGHT_BLUE)
+                .noOcclusion()
+                .strength(0.1F)
+                .sound(SoundType.CANDLE)
+                .lightLevel(CandleBlock.LIGHT_EMISSION)
+        )
+    );
+    public static final Block YELLOW_CANDLE = register(
+        "yellow_candle",
+        new CandleBlock(
+            BlockBehaviour.Properties.of(Material.DECORATION, MaterialColor.COLOR_YELLOW)
+                .noOcclusion()
+                .strength(0.1F)
+                .sound(SoundType.CANDLE)
+                .lightLevel(CandleBlock.LIGHT_EMISSION)
+        )
+    );
+    public static final Block LIME_CANDLE = register(
+        "lime_candle",
+        new CandleBlock(
+            BlockBehaviour.Properties.of(Material.DECORATION, MaterialColor.COLOR_LIGHT_GREEN)
+                .noOcclusion()
+                .strength(0.1F)
+                .sound(SoundType.CANDLE)
+                .lightLevel(CandleBlock.LIGHT_EMISSION)
+        )
+    );
+    public static final Block PINK_CANDLE = register(
+        "pink_candle",
+        new CandleBlock(
+            BlockBehaviour.Properties.of(Material.DECORATION, MaterialColor.COLOR_PINK)
+                .noOcclusion()
+                .strength(0.1F)
+                .sound(SoundType.CANDLE)
+                .lightLevel(CandleBlock.LIGHT_EMISSION)
+        )
+    );
+    public static final Block GRAY_CANDLE = register(
+        "gray_candle",
+        new CandleBlock(
+            BlockBehaviour.Properties.of(Material.DECORATION, MaterialColor.COLOR_GRAY)
+                .noOcclusion()
+                .strength(0.1F)
+                .sound(SoundType.CANDLE)
+                .lightLevel(CandleBlock.LIGHT_EMISSION)
+        )
+    );
+    public static final Block LIGHT_GRAY_CANDLE = register(
+        "light_gray_candle",
+        new CandleBlock(
+            BlockBehaviour.Properties.of(Material.DECORATION, MaterialColor.COLOR_LIGHT_GRAY)
+                .noOcclusion()
+                .strength(0.1F)
+                .sound(SoundType.CANDLE)
+                .lightLevel(CandleBlock.LIGHT_EMISSION)
+        )
+    );
+    public static final Block CYAN_CANDLE = register(
+        "cyan_candle",
+        new CandleBlock(
+            BlockBehaviour.Properties.of(Material.DECORATION, MaterialColor.COLOR_CYAN)
+                .noOcclusion()
+                .strength(0.1F)
+                .sound(SoundType.CANDLE)
+                .lightLevel(CandleBlock.LIGHT_EMISSION)
+        )
+    );
+    public static final Block PURPLE_CANDLE = register(
+        "purple_candle",
+        new CandleBlock(
+            BlockBehaviour.Properties.of(Material.DECORATION, MaterialColor.COLOR_PURPLE)
+                .noOcclusion()
+                .strength(0.1F)
+                .sound(SoundType.CANDLE)
+                .lightLevel(CandleBlock.LIGHT_EMISSION)
+        )
+    );
+    public static final Block BLUE_CANDLE = register(
+        "blue_candle",
+        new CandleBlock(
+            BlockBehaviour.Properties.of(Material.DECORATION, MaterialColor.COLOR_BLUE)
+                .noOcclusion()
+                .strength(0.1F)
+                .sound(SoundType.CANDLE)
+                .lightLevel(CandleBlock.LIGHT_EMISSION)
+        )
+    );
+    public static final Block BROWN_CANDLE = register(
+        "brown_candle",
+        new CandleBlock(
+            BlockBehaviour.Properties.of(Material.DECORATION, MaterialColor.COLOR_BROWN)
+                .noOcclusion()
+                .strength(0.1F)
+                .sound(SoundType.CANDLE)
+                .lightLevel(CandleBlock.LIGHT_EMISSION)
+        )
+    );
+    public static final Block GREEN_CANDLE = register(
+        "green_candle",
+        new CandleBlock(
+            BlockBehaviour.Properties.of(Material.DECORATION, MaterialColor.COLOR_GREEN)
+                .noOcclusion()
+                .strength(0.1F)
+                .sound(SoundType.CANDLE)
+                .lightLevel(CandleBlock.LIGHT_EMISSION)
+        )
+    );
+    public static final Block RED_CANDLE = register(
+        "red_candle",
+        new CandleBlock(
+            BlockBehaviour.Properties.of(Material.DECORATION, MaterialColor.COLOR_RED)
+                .noOcclusion()
+                .strength(0.1F)
+                .sound(SoundType.CANDLE)
+                .lightLevel(CandleBlock.LIGHT_EMISSION)
+        )
+    );
+    public static final Block BLACK_CANDLE = register(
+        "black_candle",
+        new CandleBlock(
+            BlockBehaviour.Properties.of(Material.DECORATION, MaterialColor.COLOR_BLACK)
+                .noOcclusion()
+                .strength(0.1F)
+                .sound(SoundType.CANDLE)
+                .lightLevel(CandleBlock.LIGHT_EMISSION)
+        )
+    );
+    public static final Block CANDLE_CAKE = register(
+        "candle_cake", new CandleCakeBlock(CANDLE, BlockBehaviour.Properties.copy(CAKE).lightLevel(litBlockEmission(3)))
+    );
+    public static final Block WHITE_CANDLE_CAKE = register("white_candle_cake", new CandleCakeBlock(WHITE_CANDLE, BlockBehaviour.Properties.copy(CANDLE_CAKE)));
+    public static final Block ORANGE_CANDLE_CAKE = register(
+        "orange_candle_cake", new CandleCakeBlock(ORANGE_CANDLE, BlockBehaviour.Properties.copy(CANDLE_CAKE))
+    );
+    public static final Block MAGENTA_CANDLE_CAKE = register(
+        "magenta_candle_cake", new CandleCakeBlock(MAGENTA_CANDLE, BlockBehaviour.Properties.copy(CANDLE_CAKE))
+    );
+    public static final Block LIGHT_BLUE_CANDLE_CAKE = register(
+        "light_blue_candle_cake", new CandleCakeBlock(LIGHT_BLUE_CANDLE, BlockBehaviour.Properties.copy(CANDLE_CAKE))
+    );
+    public static final Block YELLOW_CANDLE_CAKE = register(
+        "yellow_candle_cake", new CandleCakeBlock(YELLOW_CANDLE, BlockBehaviour.Properties.copy(CANDLE_CAKE))
+    );
+    public static final Block LIME_CANDLE_CAKE = register("lime_candle_cake", new CandleCakeBlock(LIME_CANDLE, BlockBehaviour.Properties.copy(CANDLE_CAKE)));
+    public static final Block PINK_CANDLE_CAKE = register("pink_candle_cake", new CandleCakeBlock(PINK_CANDLE, BlockBehaviour.Properties.copy(CANDLE_CAKE)));
+    public static final Block GRAY_CANDLE_CAKE = register("gray_candle_cake", new CandleCakeBlock(GRAY_CANDLE, BlockBehaviour.Properties.copy(CANDLE_CAKE)));
+    public static final Block LIGHT_GRAY_CANDLE_CAKE = register(
+        "light_gray_candle_cake", new CandleCakeBlock(LIGHT_GRAY_CANDLE, BlockBehaviour.Properties.copy(CANDLE_CAKE))
+    );
+    public static final Block CYAN_CANDLE_CAKE = register("cyan_candle_cake", new CandleCakeBlock(CYAN_CANDLE, BlockBehaviour.Properties.copy(CANDLE_CAKE)));
+    public static final Block PURPLE_CANDLE_CAKE = register(
+        "purple_candle_cake", new CandleCakeBlock(PURPLE_CANDLE, BlockBehaviour.Properties.copy(CANDLE_CAKE))
+    );
+    public static final Block BLUE_CANDLE_CAKE = register("blue_candle_cake", new CandleCakeBlock(BLUE_CANDLE, BlockBehaviour.Properties.copy(CANDLE_CAKE)));
+    public static final Block BROWN_CANDLE_CAKE = register("brown_candle_cake", new CandleCakeBlock(BROWN_CANDLE, BlockBehaviour.Properties.copy(CANDLE_CAKE)));
+    public static final Block GREEN_CANDLE_CAKE = register("green_candle_cake", new CandleCakeBlock(GREEN_CANDLE, BlockBehaviour.Properties.copy(CANDLE_CAKE)));
+    public static final Block RED_CANDLE_CAKE = register("red_candle_cake", new CandleCakeBlock(RED_CANDLE, BlockBehaviour.Properties.copy(CANDLE_CAKE)));
+    public static final Block BLACK_CANDLE_CAKE = register("black_candle_cake", new CandleCakeBlock(BLACK_CANDLE, BlockBehaviour.Properties.copy(CANDLE_CAKE)));
+    public static final Block AMETHYST_BLOCK = register(
+        "amethyst_block",
+        new AmethystBlock(
+            BlockBehaviour.Properties.of(Material.AMETHYST, MaterialColor.COLOR_PURPLE).strength(1.5F).sound(SoundType.AMETHYST).requiresCorrectToolForDrops()
+        )
+    );
+    public static final Block BUDDING_AMETHYST = register(
+        "budding_amethyst",
+        new BuddingAmethystBlock(
+            BlockBehaviour.Properties.of(Material.AMETHYST).randomTicks().strength(1.5F).sound(SoundType.AMETHYST).requiresCorrectToolForDrops()
+        )
+    );
+    public static final Block AMETHYST_CLUSTER = register(
+        "amethyst_cluster",
+        new AmethystClusterBlock(
+            7,
+            3,
+            BlockBehaviour.Properties.of(Material.AMETHYST)
+                .noOcclusion()
+                .randomTicks()
+                .sound(SoundType.AMETHYST_CLUSTER)
+                .strength(1.5F)
+                .lightLevel(blockStatex -> 5)
+        )
+    );
+    public static final Block LARGE_AMETHYST_BUD = register(
+        "large_amethyst_bud",
+        new AmethystClusterBlock(5, 3, BlockBehaviour.Properties.copy(AMETHYST_CLUSTER).sound(SoundType.MEDIUM_AMETHYST_BUD).lightLevel(blockStatex -> 4))
+    );
+    public static final Block MEDIUM_AMETHYST_BUD = register(
+        "medium_amethyst_bud",
+        new AmethystClusterBlock(4, 3, BlockBehaviour.Properties.copy(AMETHYST_CLUSTER).sound(SoundType.LARGE_AMETHYST_BUD).lightLevel(blockStatex -> 2))
+    );
+    public static final Block SMALL_AMETHYST_BUD = register(
+        "small_amethyst_bud",
+        new AmethystClusterBlock(3, 4, BlockBehaviour.Properties.copy(AMETHYST_CLUSTER).sound(SoundType.SMALL_AMETHYST_BUD).lightLevel(blockStatex -> 1))
+    );
+    public static final Block TUFF = register(
+        "tuff",
+        new Block(
+            BlockBehaviour.Properties.of(Material.STONE, MaterialColor.TERRACOTTA_GRAY)
+                .sound(SoundType.TUFF)
+                .requiresCorrectToolForDrops()
+                .strength(1.5F, 6.0F)
+        )
+    );
+    public static final Block CALCITE = register(
+        "calcite",
+        new Block(
+            BlockBehaviour.Properties.of(Material.STONE, MaterialColor.TERRACOTTA_WHITE).sound(SoundType.CALCITE).requiresCorrectToolForDrops().strength(0.75F)
+        )
+    );
+    public static final Block TINTED_GLASS = register(
+        "tinted_glass",
+        new TintedGlassBlock(
+            BlockBehaviour.Properties.copy(GLASS)
+                .color(MaterialColor.COLOR_GRAY)
+                .noOcclusion()
+                .isValidSpawn(Blocks::never)
+                .isRedstoneConductor(Blocks::never)
+                .isSuffocating(Blocks::never)
+                .isViewBlocking(Blocks::never)
+        )
+    );
+    public static final Block POWDER_SNOW = register(
+        "powder_snow", new PowderSnowBlock(BlockBehaviour.Properties.of(Material.POWDER_SNOW).strength(0.25F).sound(SoundType.POWDER_SNOW).dynamicShape())
+    );
+    public static final Block SCULK_SENSOR = register(
+        "sculk_sensor",
+        new SculkSensorBlock(
+            BlockBehaviour.Properties.of(Material.SCULK, MaterialColor.COLOR_CYAN)
+                .strength(1.5F)
+                .sound(SoundType.SCULK_SENSOR)
+                .lightLevel(blockStatex -> 1)
+                .emissiveRendering((blockStatex, blockGetter, blockPos) -> SculkSensorBlock.getPhase(blockStatex) == SculkSensorPhase.ACTIVE),
+            8
+        )
+    );
+    public static final Block OXIDIZED_COPPER = register(
+        "oxidized_copper",
+        new WeatheringCopperFullBlock(
+            WeatheringCopper.WeatherState.OXIDIZED,
+            BlockBehaviour.Properties.of(Material.METAL, MaterialColor.WARPED_NYLIUM)
+                .requiresCorrectToolForDrops()
+                .strength(3.0F, 6.0F)
+                .sound(SoundType.COPPER)
+        )
+    );
+    public static final Block WEATHERED_COPPER = register(
+        "weathered_copper",
+        new WeatheringCopperFullBlock(
+            WeatheringCopper.WeatherState.WEATHERED,
+            BlockBehaviour.Properties.of(Material.METAL, MaterialColor.WARPED_STEM).requiresCorrectToolForDrops().strength(3.0F, 6.0F).sound(SoundType.COPPER)
+        )
+    );
+    public static final Block EXPOSED_COPPER = register(
+        "exposed_copper",
+        new WeatheringCopperFullBlock(
+            WeatheringCopper.WeatherState.EXPOSED,
+            BlockBehaviour.Properties.of(Material.METAL, MaterialColor.TERRACOTTA_LIGHT_GRAY)
+                .requiresCorrectToolForDrops()
+                .strength(3.0F, 6.0F)
+                .sound(SoundType.COPPER)
+        )
+    );
+    public static final Block COPPER_BLOCK = register(
+        "copper_block",
+        new WeatheringCopperFullBlock(
+            WeatheringCopper.WeatherState.UNAFFECTED,
+            BlockBehaviour.Properties.of(Material.METAL, MaterialColor.COLOR_ORANGE).requiresCorrectToolForDrops().strength(3.0F, 6.0F).sound(SoundType.COPPER)
+        )
+    );
+    public static final Block COPPER_ORE = register("copper_ore", new OreBlock(BlockBehaviour.Properties.copy(IRON_ORE)));
+    public static final Block DEEPSLATE_COPPER_ORE = register(
+        "deepslate_copper_ore",
+        new OreBlock(BlockBehaviour.Properties.copy(COPPER_ORE).color(MaterialColor.DEEPSLATE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE))
+    );
+    public static final Block OXIDIZED_CUT_COPPER = register(
+        "oxidized_cut_copper", new WeatheringCopperFullBlock(WeatheringCopper.WeatherState.OXIDIZED, BlockBehaviour.Properties.copy(OXIDIZED_COPPER))
+    );
+    public static final Block WEATHERED_CUT_COPPER = register(
+        "weathered_cut_copper", new WeatheringCopperFullBlock(WeatheringCopper.WeatherState.WEATHERED, BlockBehaviour.Properties.copy(WEATHERED_COPPER))
+    );
+    public static final Block EXPOSED_CUT_COPPER = register(
+        "exposed_cut_copper", new WeatheringCopperFullBlock(WeatheringCopper.WeatherState.EXPOSED, BlockBehaviour.Properties.copy(EXPOSED_COPPER))
+    );
+    public static final Block CUT_COPPER = register(
+        "cut_copper", new WeatheringCopperFullBlock(WeatheringCopper.WeatherState.UNAFFECTED, BlockBehaviour.Properties.copy(COPPER_BLOCK))
+    );
+    public static final Block OXIDIZED_CUT_COPPER_STAIRS = register(
+        "oxidized_cut_copper_stairs",
+        new WeatheringCopperStairBlock(
+            WeatheringCopper.WeatherState.OXIDIZED, OXIDIZED_CUT_COPPER.defaultBlockState(), BlockBehaviour.Properties.copy(OXIDIZED_CUT_COPPER)
+        )
+    );
+    public static final Block WEATHERED_CUT_COPPER_STAIRS = register(
+        "weathered_cut_copper_stairs",
+        new WeatheringCopperStairBlock(
+            WeatheringCopper.WeatherState.WEATHERED, WEATHERED_CUT_COPPER.defaultBlockState(), BlockBehaviour.Properties.copy(WEATHERED_COPPER)
+        )
+    );
+    public static final Block EXPOSED_CUT_COPPER_STAIRS = register(
+        "exposed_cut_copper_stairs",
+        new WeatheringCopperStairBlock(
+            WeatheringCopper.WeatherState.EXPOSED, EXPOSED_CUT_COPPER.defaultBlockState(), BlockBehaviour.Properties.copy(EXPOSED_COPPER)
+        )
+    );
+    public static final Block CUT_COPPER_STAIRS = register(
+        "cut_copper_stairs",
+        new WeatheringCopperStairBlock(WeatheringCopper.WeatherState.UNAFFECTED, CUT_COPPER.defaultBlockState(), BlockBehaviour.Properties.copy(COPPER_BLOCK))
+    );
+    public static final Block OXIDIZED_CUT_COPPER_SLAB = register(
+        "oxidized_cut_copper_slab",
+        new WeatheringCopperSlabBlock(WeatheringCopper.WeatherState.OXIDIZED, BlockBehaviour.Properties.copy(OXIDIZED_CUT_COPPER).requiresCorrectToolForDrops())
+    );
+    public static final Block WEATHERED_CUT_COPPER_SLAB = register(
+        "weathered_cut_copper_slab",
+        new WeatheringCopperSlabBlock(
+            WeatheringCopper.WeatherState.WEATHERED, BlockBehaviour.Properties.copy(WEATHERED_CUT_COPPER).requiresCorrectToolForDrops()
+        )
+    );
+    public static final Block EXPOSED_CUT_COPPER_SLAB = register(
+        "exposed_cut_copper_slab",
+        new WeatheringCopperSlabBlock(WeatheringCopper.WeatherState.EXPOSED, BlockBehaviour.Properties.copy(EXPOSED_CUT_COPPER).requiresCorrectToolForDrops())
+    );
+    public static final Block CUT_COPPER_SLAB = register(
+        "cut_copper_slab",
+        new WeatheringCopperSlabBlock(WeatheringCopper.WeatherState.UNAFFECTED, BlockBehaviour.Properties.copy(CUT_COPPER).requiresCorrectToolForDrops())
+    );
+    public static final Block WAXED_COPPER_BLOCK = register("waxed_copper_block", new Block(BlockBehaviour.Properties.copy(COPPER_BLOCK)));
+    public static final Block WAXED_WEATHERED_COPPER = register("waxed_weathered_copper", new Block(BlockBehaviour.Properties.copy(WEATHERED_COPPER)));
+    public static final Block WAXED_EXPOSED_COPPER = register("waxed_exposed_copper", new Block(BlockBehaviour.Properties.copy(EXPOSED_COPPER)));
+    public static final Block WAXED_OXIDIZED_COPPER = register("waxed_oxidized_copper", new Block(BlockBehaviour.Properties.copy(OXIDIZED_COPPER)));
+    public static final Block WAXED_OXIDIZED_CUT_COPPER = register("waxed_oxidized_cut_copper", new Block(BlockBehaviour.Properties.copy(OXIDIZED_COPPER)));
+    public static final Block WAXED_WEATHERED_CUT_COPPER = register("waxed_weathered_cut_copper", new Block(BlockBehaviour.Properties.copy(WEATHERED_COPPER)));
+    public static final Block WAXED_EXPOSED_CUT_COPPER = register("waxed_exposed_cut_copper", new Block(BlockBehaviour.Properties.copy(EXPOSED_COPPER)));
+    public static final Block WAXED_CUT_COPPER = register("waxed_cut_copper", new Block(BlockBehaviour.Properties.copy(COPPER_BLOCK)));
+    public static final Block WAXED_OXIDIZED_CUT_COPPER_STAIRS = register(
+        "waxed_oxidized_cut_copper_stairs", new StairBlock(WAXED_OXIDIZED_CUT_COPPER.defaultBlockState(), BlockBehaviour.Properties.copy(OXIDIZED_COPPER))
+    );
+    public static final Block WAXED_WEATHERED_CUT_COPPER_STAIRS = register(
+        "waxed_weathered_cut_copper_stairs", new StairBlock(WAXED_WEATHERED_CUT_COPPER.defaultBlockState(), BlockBehaviour.Properties.copy(WEATHERED_COPPER))
+    );
+    public static final Block WAXED_EXPOSED_CUT_COPPER_STAIRS = register(
+        "waxed_exposed_cut_copper_stairs", new StairBlock(WAXED_EXPOSED_CUT_COPPER.defaultBlockState(), BlockBehaviour.Properties.copy(EXPOSED_COPPER))
+    );
+    public static final Block WAXED_CUT_COPPER_STAIRS = register(
+        "waxed_cut_copper_stairs", new StairBlock(WAXED_CUT_COPPER.defaultBlockState(), BlockBehaviour.Properties.copy(COPPER_BLOCK))
+    );
+    public static final Block WAXED_OXIDIZED_CUT_COPPER_SLAB = register(
+        "waxed_oxidized_cut_copper_slab", new SlabBlock(BlockBehaviour.Properties.copy(WAXED_OXIDIZED_CUT_COPPER).requiresCorrectToolForDrops())
+    );
+    public static final Block WAXED_WEATHERED_CUT_COPPER_SLAB = register(
+        "waxed_weathered_cut_copper_slab", new SlabBlock(BlockBehaviour.Properties.copy(WAXED_WEATHERED_CUT_COPPER).requiresCorrectToolForDrops())
+    );
+    public static final Block WAXED_EXPOSED_CUT_COPPER_SLAB = register(
+        "waxed_exposed_cut_copper_slab", new SlabBlock(BlockBehaviour.Properties.copy(WAXED_EXPOSED_CUT_COPPER).requiresCorrectToolForDrops())
+    );
+    public static final Block WAXED_CUT_COPPER_SLAB = register(
+        "waxed_cut_copper_slab", new SlabBlock(BlockBehaviour.Properties.copy(WAXED_CUT_COPPER).requiresCorrectToolForDrops())
+    );
+    public static final Block LIGHTNING_ROD = register(
+        "lightning_rod",
+        new LightningRodBlock(
+            BlockBehaviour.Properties.of(Material.METAL, MaterialColor.COLOR_ORANGE)
+                .requiresCorrectToolForDrops()
+                .strength(3.0F, 6.0F)
+                .sound(SoundType.COPPER)
+                .noOcclusion()
+        )
+    );
+    public static final Block POINTED_DRIPSTONE = register(
+        "pointed_dripstone",
+        new PointedDripstoneBlock(
+            BlockBehaviour.Properties.of(Material.STONE, MaterialColor.TERRACOTTA_BROWN)
+                .noOcclusion()
+                .sound(SoundType.POINTED_DRIPSTONE)
+                .randomTicks()
+                .strength(1.5F, 3.0F)
+                .dynamicShape()
+        )
+    );
+    public static final Block DRIPSTONE_BLOCK = register(
+        "dripstone_block",
+        new Block(
+            BlockBehaviour.Properties.of(Material.STONE, MaterialColor.TERRACOTTA_BROWN)
+                .sound(SoundType.DRIPSTONE_BLOCK)
+                .requiresCorrectToolForDrops()
+                .strength(1.5F, 1.0F)
+        )
+    );
+    public static final Block CAVE_VINES = register(
+        "cave_vines",
+        new CaveVinesBlock(
+            BlockBehaviour.Properties.of(Material.PLANT)
+                .randomTicks()
+                .noCollission()
+                .lightLevel(CaveVines.emission(14))
+                .instabreak()
+                .sound(SoundType.CAVE_VINES)
+        )
+    );
+    public static final Block CAVE_VINES_PLANT = register(
+        "cave_vines_plant",
+        new CaveVinesPlantBlock(
+            BlockBehaviour.Properties.of(Material.PLANT).noCollission().lightLevel(CaveVines.emission(14)).instabreak().sound(SoundType.CAVE_VINES)
+        )
+    );
+    public static final Block SPORE_BLOSSOM = register(
+        "spore_blossom", new SporeBlossomBlock(BlockBehaviour.Properties.of(Material.PLANT).instabreak().noCollission().sound(SoundType.SPORE_BLOSSOM))
+    );
+    public static final Block AZALEA = register(
+        "azalea", new AzaleaBlock(BlockBehaviour.Properties.of(Material.PLANT).instabreak().sound(SoundType.AZALEA).noOcclusion())
+    );
+    public static final Block FLOWERING_AZALEA = register(
+        "flowering_azalea", new AzaleaBlock(BlockBehaviour.Properties.of(Material.PLANT).instabreak().sound(SoundType.FLOWERING_AZALEA).noOcclusion())
+    );
+    public static final Block MOSS_CARPET = register(
+        "moss_carpet", new CarpetBlock(BlockBehaviour.Properties.of(Material.PLANT, MaterialColor.COLOR_GREEN).strength(0.1F).sound(SoundType.MOSS_CARPET))
+    );
+    public static final Block MOSS_BLOCK = register(
+        "moss_block", new MossBlock(BlockBehaviour.Properties.of(Material.MOSS, MaterialColor.COLOR_GREEN).strength(0.1F).sound(SoundType.MOSS))
+    );
+    public static final Block BIG_DRIPLEAF = register(
+        "big_dripleaf", new BigDripleafBlock(BlockBehaviour.Properties.of(Material.PLANT).strength(0.1F).sound(SoundType.BIG_DRIPLEAF))
+    );
+    public static final Block BIG_DRIPLEAF_STEM = register(
+        "big_dripleaf_stem", new BigDripleafStemBlock(BlockBehaviour.Properties.of(Material.PLANT).noCollission().strength(0.1F).sound(SoundType.BIG_DRIPLEAF))
+    );
+    public static final Block SMALL_DRIPLEAF = register(
+        "small_dripleaf", new SmallDripleafBlock(BlockBehaviour.Properties.of(Material.PLANT).noCollission().instabreak().sound(SoundType.SMALL_DRIPLEAF))
+    );
+    public static final Block HANGING_ROOTS = register(
+        "hanging_roots",
+        new HangingRootsBlock(
+            BlockBehaviour.Properties.of(Material.REPLACEABLE_PLANT, MaterialColor.DIRT).noCollission().instabreak().sound(SoundType.HANGING_ROOTS)
+        )
+    );
+    public static final Block ROOTED_DIRT = register(
+        "rooted_dirt", new RootedDirtBlock(BlockBehaviour.Properties.of(Material.DIRT, MaterialColor.DIRT).strength(0.5F).sound(SoundType.ROOTED_DIRT))
+    );
+    public static final Block DEEPSLATE = register(
+        "deepslate",
+        new RotatedPillarBlock(
+            BlockBehaviour.Properties.of(Material.STONE, MaterialColor.DEEPSLATE).requiresCorrectToolForDrops().strength(3.0F, 6.0F).sound(SoundType.DEEPSLATE)
+        )
+    );
+    public static final Block COBBLED_DEEPSLATE = register("cobbled_deepslate", new Block(BlockBehaviour.Properties.copy(DEEPSLATE).strength(3.5F, 6.0F)));
+    public static final Block COBBLED_DEEPSLATE_STAIRS = register(
+        "cobbled_deepslate_stairs", new StairBlock(COBBLED_DEEPSLATE.defaultBlockState(), BlockBehaviour.Properties.copy(COBBLED_DEEPSLATE))
+    );
+    public static final Block COBBLED_DEEPSLATE_SLAB = register("cobbled_deepslate_slab", new SlabBlock(BlockBehaviour.Properties.copy(COBBLED_DEEPSLATE)));
+    public static final Block COBBLED_DEEPSLATE_WALL = register("cobbled_deepslate_wall", new WallBlock(BlockBehaviour.Properties.copy(COBBLED_DEEPSLATE)));
+    public static final Block POLISHED_DEEPSLATE = register(
+        "polished_deepslate", new Block(BlockBehaviour.Properties.copy(COBBLED_DEEPSLATE).sound(SoundType.POLISHED_DEEPSLATE))
+    );
+    public static final Block POLISHED_DEEPSLATE_STAIRS = register(
+        "polished_deepslate_stairs", new StairBlock(POLISHED_DEEPSLATE.defaultBlockState(), BlockBehaviour.Properties.copy(POLISHED_DEEPSLATE))
+    );
+    public static final Block POLISHED_DEEPSLATE_SLAB = register("polished_deepslate_slab", new SlabBlock(BlockBehaviour.Properties.copy(POLISHED_DEEPSLATE)));
+    public static final Block POLISHED_DEEPSLATE_WALL = register("polished_deepslate_wall", new WallBlock(BlockBehaviour.Properties.copy(POLISHED_DEEPSLATE)));
+    public static final Block DEEPSLATE_TILES = register(
+        "deepslate_tiles", new Block(BlockBehaviour.Properties.copy(COBBLED_DEEPSLATE).sound(SoundType.DEEPSLATE_TILES))
+    );
+    public static final Block DEEPSLATE_TILE_STAIRS = register(
+        "deepslate_tile_stairs", new StairBlock(DEEPSLATE_TILES.defaultBlockState(), BlockBehaviour.Properties.copy(DEEPSLATE_TILES))
+    );
+    public static final Block DEEPSLATE_TILE_SLAB = register("deepslate_tile_slab", new SlabBlock(BlockBehaviour.Properties.copy(DEEPSLATE_TILES)));
+    public static final Block DEEPSLATE_TILE_WALL = register("deepslate_tile_wall", new WallBlock(BlockBehaviour.Properties.copy(DEEPSLATE_TILES)));
+    public static final Block DEEPSLATE_BRICKS = register(
+        "deepslate_bricks", new Block(BlockBehaviour.Properties.copy(COBBLED_DEEPSLATE).sound(SoundType.DEEPSLATE_BRICKS))
+    );
+    public static final Block DEEPSLATE_BRICK_STAIRS = register(
+        "deepslate_brick_stairs", new StairBlock(DEEPSLATE_BRICKS.defaultBlockState(), BlockBehaviour.Properties.copy(DEEPSLATE_BRICKS))
+    );
+    public static final Block DEEPSLATE_BRICK_SLAB = register("deepslate_brick_slab", new SlabBlock(BlockBehaviour.Properties.copy(DEEPSLATE_BRICKS)));
+    public static final Block DEEPSLATE_BRICK_WALL = register("deepslate_brick_wall", new WallBlock(BlockBehaviour.Properties.copy(DEEPSLATE_BRICKS)));
+    public static final Block CHISELED_DEEPSLATE = register(
+        "chiseled_deepslate", new Block(BlockBehaviour.Properties.copy(COBBLED_DEEPSLATE).sound(SoundType.DEEPSLATE_BRICKS))
+    );
+    public static final Block CRACKED_DEEPSLATE_BRICKS = register("cracked_deepslate_bricks", new Block(BlockBehaviour.Properties.copy(DEEPSLATE_BRICKS)));
+    public static final Block CRACKED_DEEPSLATE_TILES = register("cracked_deepslate_tiles", new Block(BlockBehaviour.Properties.copy(DEEPSLATE_TILES)));
+    public static final Block INFESTED_DEEPSLATE = register(
+        "infested_deepslate",
+        new InfestedRotatedPillarBlock(DEEPSLATE, BlockBehaviour.Properties.of(Material.CLAY, MaterialColor.DEEPSLATE).sound(SoundType.DEEPSLATE))
+    );
+    public static final Block SMOOTH_BASALT = register("smooth_basalt", new Block(BlockBehaviour.Properties.copy(BASALT)));
+    public static final Block RAW_IRON_BLOCK = register(
+        "raw_iron_block", new Block(BlockBehaviour.Properties.of(Material.STONE, MaterialColor.RAW_IRON).requiresCorrectToolForDrops().strength(5.0F, 6.0F))
+    );
+    public static final Block RAW_COPPER_BLOCK = register(
+        "raw_copper_block",
+        new Block(BlockBehaviour.Properties.of(Material.STONE, MaterialColor.COLOR_ORANGE).requiresCorrectToolForDrops().strength(5.0F, 6.0F))
+    );
+    public static final Block RAW_GOLD_BLOCK = register(
+        "raw_gold_block", new Block(BlockBehaviour.Properties.of(Material.STONE, MaterialColor.GOLD).requiresCorrectToolForDrops().strength(5.0F, 6.0F))
+    );
+    public static final Block POTTED_AZALEA = register(
+        "potted_azalea_bush", new FlowerPotBlock(AZALEA, BlockBehaviour.Properties.of(Material.DECORATION).instabreak().noOcclusion())
+    );
+    public static final Block POTTED_FLOWERING_AZALEA = register(
+        "potted_flowering_azalea_bush", new FlowerPotBlock(FLOWERING_AZALEA, BlockBehaviour.Properties.of(Material.DECORATION).instabreak().noOcclusion())
+    );
 
     private static ToIntFunction<BlockState> litBlockEmission(int lightValue) {
         return blockState -> blockState.getValue(BlockStateProperties.LIT) ? lightValue : 0;
     }
 
-    private static Boolean never(BlockState state, BlockGetter blockGetter, BlockPos pos, EntityType<?> entity) {
+    private static Boolean never(BlockState state, BlockGetter reader, BlockPos pos, EntityType<?> entity) {
         return false;
     }
 
-    private static Boolean always(BlockState state, BlockGetter blockGetter, BlockPos pos, EntityType<?> entity) {
+    private static Boolean always(BlockState state, BlockGetter reader, BlockPos pos, EntityType<?> entity) {
         return true;
     }
 
-    private static Boolean ocelotOrParrot(BlockState state, BlockGetter blockGetter, BlockPos pos, EntityType<?> entity) {
+    private static Boolean ocelotOrParrot(BlockState state, BlockGetter reader, BlockPos pos, EntityType<?> entity) {
         return entity == EntityType.OCELOT || entity == EntityType.PARROT;
     }
 
@@ -3184,11 +3813,11 @@ public class Blocks {
         return new RotatedPillarBlock(BlockBehaviour.Properties.of(Material.NETHER_WOOD, blockState -> materialColor).strength(2.0F).sound(SoundType.STEM));
     }
 
-    private static boolean always(BlockState state, BlockGetter blockGetter, BlockPos pos) {
+    private static boolean always(BlockState state, BlockGetter reader, BlockPos pos) {
         return true;
     }
 
-    private static boolean never(BlockState state, BlockGetter blockGetter, BlockPos pos) {
+    private static boolean never(BlockState state, BlockGetter reader, BlockPos pos) {
         return false;
     }
 
@@ -3206,12 +3835,12 @@ public class Blocks {
         );
     }
 
-    private static LeavesBlock leaves() {
+    private static LeavesBlock leaves(SoundType soundType) {
         return new LeavesBlock(
             BlockBehaviour.Properties.of(Material.LEAVES)
                 .strength(0.2F)
                 .randomTicks()
-                .sound(SoundType.GRASS)
+                .sound(soundType)
                 .noOcclusion()
                 .isValidSpawn(Blocks::ocelotOrParrot)
                 .isSuffocating(Blocks::never)
@@ -3220,15 +3849,11 @@ public class Blocks {
     }
 
     private static ShulkerBoxBlock shulkerBox(DyeColor color, BlockBehaviour.Properties properties) {
-        BlockBehaviour.StatePredicate statePredicate = (blockState, blockGetter, blockPos) -> {
-            BlockEntity blockEntity = blockGetter.getBlockEntity(blockPos);
-            if (!(blockEntity instanceof ShulkerBoxBlockEntity)) {
-                return true;
-            }
-
-            ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)blockEntity;
-            return shulkerBoxBlockEntity.isClosed();
-        };
+        BlockBehaviour.StatePredicate statePredicate = (blockState, blockGetter, blockPos) -> !(
+                blockGetter.getBlockEntity(blockPos) instanceof ShulkerBoxBlockEntity shulkerBoxBlockEntity
+            )
+            ? true
+            : shulkerBoxBlockEntity.isClosed();
         return new ShulkerBoxBlock(color, properties.strength(2.0F).dynamicShape().noOcclusion().isSuffocating(statePredicate).isViewBlocking(statePredicate));
     }
 

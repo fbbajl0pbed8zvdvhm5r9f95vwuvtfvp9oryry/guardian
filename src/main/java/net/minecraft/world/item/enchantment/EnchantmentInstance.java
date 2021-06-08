@@ -1,11 +1,11 @@
 package net.minecraft.world.item.enchantment;
 
-import net.minecraft.util.WeighedRandom;
+import net.minecraft.util.random.WeightedEntry;
 
 /**
  * Defines an immutable instance of an enchantment and its level.
  */
-public class EnchantmentInstance extends WeighedRandom.WeighedRandomItem {
+public class EnchantmentInstance extends WeightedEntry.IntrusiveBase {
     /**
      * The enchantment being represented.
      */

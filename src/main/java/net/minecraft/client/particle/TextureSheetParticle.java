@@ -46,7 +46,9 @@ public abstract class TextureSheetParticle extends SingleQuadParticle {
     }
 
     public void setSpriteFromAge(SpriteSet sprite) {
-        this.setSprite(sprite.get(this.age, this.lifetime));
+        if (!this.removed) {
+            this.setSprite(sprite.get(this.age, this.lifetime));
+        }
     }
 }
 

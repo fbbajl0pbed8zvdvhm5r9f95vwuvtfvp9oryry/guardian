@@ -1,19 +1,13 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceLocation;
 
 public class ClientboundSelectAdvancementsTabPacket implements Packet<ClientGamePacketListener> {
     @Nullable
-    private ResourceLocation tab;
-
-    public ClientboundSelectAdvancementsTabPacket() {
-    }
+    private final ResourceLocation tab;
 
     public ClientboundSelectAdvancementsTabPacket(@Nullable ResourceLocation tab) {
         this.tab = tab;
@@ -26,10 +20,11 @@ public class ClientboundSelectAdvancementsTabPacket implements Packet<ClientGame
         handler.handleSelectAdvancementsTab(this);
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        if (friendlyByteBuf.readBoolean()) {
-            this.tab = friendlyByteBuf.readResourceLocation();
+    public ClientboundSelectAdvancementsTabPacket(FriendlyByteBuf buffer) {
+        if (buffer.readBoolean()) {
+            this.tab = buffer.readResourceLocation();
+        } else {
+            this.tab = null;
         }
     }
 
@@ -37,7 +32,7 @@ public class ClientboundSelectAdvancementsTabPacket implements Packet<ClientGame
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeBoolean(this.tab != null);
         if (this.tab != null) {
             buffer.writeResourceLocation(this.tab);
@@ -45,7 +40,6 @@ public class ClientboundSelectAdvancementsTabPacket implements Packet<ClientGame
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public ResourceLocation getTab() {
         return this.tab;
     }

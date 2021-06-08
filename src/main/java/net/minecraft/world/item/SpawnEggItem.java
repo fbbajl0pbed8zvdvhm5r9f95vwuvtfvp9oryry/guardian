@@ -6,8 +6,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -16,7 +14,7 @@ import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
@@ -30,22 +28,23 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class SpawnEggItem extends Item {
-    private static final Map<EntityType<?>, SpawnEggItem> BY_ID = Maps.newIdentityHashMap();
-    private final int color1;
-    private final int color2;
+    private static final Map<EntityType<? extends Mob>, SpawnEggItem> BY_ID = Maps.newIdentityHashMap();
+    private final int backgroundColor;
+    private final int highlightColor;
     private final EntityType<?> defaultType;
 
-    public SpawnEggItem(EntityType<?> defaultType, int backgroundColor, int highlightColor, Item.Properties properties) {
+    public SpawnEggItem(EntityType<? extends Mob> entityType, int i, int j, Item.Properties properties) {
         super(properties);
-        this.defaultType = defaultType;
-        this.color1 = backgroundColor;
-        this.color2 = highlightColor;
-        BY_ID.put(defaultType, this);
+        this.defaultType = entityType;
+        this.backgroundColor = i;
+        this.highlightColor = j;
+        BY_ID.put(entityType, this);
     }
 
     /**
@@ -94,6 +93,7 @@ public class SpawnEggItem extends Item {
             )
             != null) {
             itemStack.shrink(1);
+            level.gameEvent(context.getPlayer(), GameEvent.ENTITY_PLACE, blockPos);
         }
 
         return InteractionResult.CONSUME;
@@ -126,11 +126,12 @@ public class SpawnEggItem extends Item {
                 return InteractionResultHolder.pass(itemStack);
             }
 
-            if (!player.abilities.instabuild) {
+            if (!player.getAbilities().instabuild) {
                 itemStack.shrink(1);
             }
 
             player.awardStat(Stats.ITEM_USED.get(this));
+            level.gameEvent(GameEvent.ENTITY_PLACE, player);
             return InteractionResultHolder.consume(itemStack);
         } else {
             return InteractionResultHolder.fail(itemStack);
@@ -141,13 +142,11 @@ public class SpawnEggItem extends Item {
         return Objects.equals(this.getType(nbt), type);
     }
 
-    @Environment(EnvType.CLIENT)
     public int getColor(int tintIndex) {
-        return tintIndex == 0 ? this.color1 : this.color2;
+        return tintIndex == 0 ? this.backgroundColor : this.highlightColor;
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public static SpawnEggItem byId(@Nullable EntityType<?> type) {
         return BY_ID.get(type);
     }
@@ -167,18 +166,16 @@ public class SpawnEggItem extends Item {
         return this.defaultType;
     }
 
-    public Optional<Mob> spawnOffspringFromSpawnEgg(
-        Player player, Mob mob, EntityType<? extends Mob> entityType, ServerLevel serverLevel, Vec3 pos, ItemStack stack
-    ) {
+    public Optional<Mob> spawnOffspringFromSpawnEgg(Player player, Mob mob, EntityType<? extends Mob> entityType, ServerLevel level, Vec3 pos, ItemStack stack) {
         if (!this.spawnsEntity(stack.getTag(), entityType)) {
             return Optional.empty();
         }
 
         Mob mob2;
-        if (mob instanceof AgableMob) {
-            mob2 = ((AgableMob)mob).getBreedOffspring(serverLevel, (AgableMob)mob);
+        if (mob instanceof AgeableMob) {
+            mob2 = ((AgeableMob)mob).getBreedOffspring(level, (AgeableMob)mob);
         } else {
-            mob2 = entityType.create(serverLevel);
+            mob2 = entityType.create(level);
         }
 
         if (mob2 == null) {
@@ -191,12 +188,12 @@ public class SpawnEggItem extends Item {
         }
 
         mob2.moveTo(pos.x(), pos.y(), pos.z(), 0.0F, 0.0F);
-        serverLevel.addFreshEntityWithPassengers(mob2);
+        level.addFreshEntityWithPassengers(mob2);
         if (stack.hasCustomHoverName()) {
             mob2.setCustomName(stack.getHoverName());
         }
 
-        if (!player.abilities.instabuild) {
+        if (!player.getAbilities().instabuild) {
             stack.shrink(1);
         }
 

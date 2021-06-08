@@ -19,7 +19,7 @@ import org.apache.logging.log4j.Logger;
 
 public abstract class Settings<T extends Settings<T>> {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final Properties properties;
+    protected final Properties properties;
 
     public Settings(Properties properties) {
         this.properties = properties;
@@ -31,7 +31,7 @@ public abstract class Settings<T extends Settings<T>> {
         try (InputStream inputStream = Files.newInputStream(path)) {
             properties.load(inputStream);
         } catch (IOException iOException) {
-            LOGGER.error("Failed to load properties from file: " + path);
+            LOGGER.error("Failed to load properties from file: {}", path);
         }
 
         return properties;
@@ -41,7 +41,7 @@ public abstract class Settings<T extends Settings<T>> {
         try (OutputStream outputStream = Files.newOutputStream(path)) {
             this.properties.store(outputStream, "Minecraft server properties");
         } catch (IOException iOException) {
-            LOGGER.error("Failed to store properties to file: " + path);
+            LOGGER.error("Failed to store properties to file: {}", path);
         }
     }
 
@@ -161,7 +161,7 @@ public abstract class Settings<T extends Settings<T>> {
         private final V value;
         private final Function<V, String> serializer;
 
-        private MutableValue(String string, V object, Function<V, String> function) {
+        MutableValue(String string, V object, Function<V, String> function) {
             this.key = string;
             this.value = object;
             this.serializer = function;

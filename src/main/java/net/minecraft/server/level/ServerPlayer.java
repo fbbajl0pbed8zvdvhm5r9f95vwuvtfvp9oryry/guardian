@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Either;
 import java.util.Collection;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -34,6 +33,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundAddPlayerPacket;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket;
 import net.minecraft.network.protocol.game.ClientboundChatPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerClosePacket;
@@ -50,9 +50,10 @@ import net.minecraft.network.protocol.game.ClientboundOpenBookPacket;
 import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
 import net.minecraft.network.protocol.game.ClientboundOpenSignEditorPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
-import net.minecraft.network.protocol.game.ClientboundPlayerCombatPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerCombatEndPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerCombatEnterPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerCombatKillPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerLookAtPacket;
-import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveMobEffectPacket;
 import net.minecraft.network.protocol.game.ClientboundResourcePackPacket;
 import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
@@ -85,6 +86,7 @@ import net.minecraft.world.damagesource.EntityDamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -97,10 +99,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerListener;
+import net.minecraft.world.inventory.ContainerSynchronizer;
 import net.minecraft.world.inventory.HorseInventoryMenu;
 import net.minecraft.world.inventory.ResultSlot;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ComplexItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemCooldowns;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -131,12 +134,13 @@ import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class ServerPlayer extends Player implements ContainerListener {
+public class ServerPlayer extends Player {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int NEUTRAL_MOB_DEATH_NOTIFICATION_RADII_XZ = 32;
+    private static final int NEUTRAL_MOB_DEATH_NOTIFICATION_RADII_Y = 10;
     public ServerGamePacketListenerImpl connection;
     public final MinecraftServer server;
     public final ServerPlayerGameMode gameMode;
-    private final List<Integer> entitiesToRemove = Lists.newLinkedList();
     private final PlayerAdvancements advancements;
     private final ServerStatsCounter stats;
     /**
@@ -153,7 +157,7 @@ public class ServerPlayer extends Player implements ContainerListener {
     private boolean lastFoodSaturationZero = true;
     private int lastSentExp = -99999999;
     private int spawnInvulnerableTime = 60;
-    private ChatVisiblity chatVisibility;
+    private ChatVisiblity chatVisibility = ChatVisiblity.FULL;
     private boolean canChatColor = true;
     private long lastActionTime = Util.getMillis();
     /**
@@ -177,23 +181,70 @@ public class ServerPlayer extends Player implements ContainerListener {
     private BlockPos respawnPosition;
     private boolean respawnForced;
     private float respawnAngle;
-    @Nullable
     private final TextFilter textFilter;
+    private boolean textFilteringEnabled;
+    private final ContainerSynchronizer containerSynchronizer = new ContainerSynchronizer() {
+        @Override
+        public void sendInitialData(AbstractContainerMenu abstractContainerMenu, NonNullList<ItemStack> nonNullList, ItemStack itemStack, int[] is) {
+            ServerPlayer.this.connection.send(new ClientboundContainerSetContentPacket(abstractContainerMenu.containerId, nonNullList));
+            this.broadcastCarriedItem(itemStack);
+
+            for (int i = 0; i < is.length; i++) {
+                this.broadcastDataValue(abstractContainerMenu, i, is[i]);
+            }
+        }
+
+        @Override
+        public void sendSlotChange(AbstractContainerMenu abstractContainerMenu, int i, ItemStack itemStack) {
+            ServerPlayer.this.connection.send(new ClientboundContainerSetSlotPacket(abstractContainerMenu.containerId, i, itemStack));
+        }
+
+        @Override
+        public void sendCarriedChange(AbstractContainerMenu abstractContainerMenu, ItemStack itemStack) {
+            this.broadcastCarriedItem(itemStack);
+        }
+
+        @Override
+        public void sendDataChange(AbstractContainerMenu abstractContainerMenu, int i, int j) {
+            this.broadcastDataValue(abstractContainerMenu, i, j);
+        }
+
+        private void broadcastDataValue(AbstractContainerMenu abstractContainerMenu, int i, int j) {
+            ServerPlayer.this.connection.send(new ClientboundContainerSetDataPacket(abstractContainerMenu.containerId, i, j));
+        }
+
+        private void broadcastCarriedItem(ItemStack itemStack) {
+            ServerPlayer.this.connection.send(new ClientboundContainerSetSlotPacket(-1, -1, itemStack));
+        }
+    };
+    private final ContainerListener containerListener = new ContainerListener() {
+        @Override
+        public void slotChanged(AbstractContainerMenu containerToSend, int slotInd, ItemStack stack) {
+            Slot slot = containerToSend.getSlot(slotInd);
+            if (!(slot instanceof ResultSlot)) {
+                if (slot.container == ServerPlayer.this.getInventory()) {
+                    CriteriaTriggers.INVENTORY_CHANGED.trigger(ServerPlayer.this, ServerPlayer.this.getInventory(), stack);
+                }
+            }
+        }
+
+        @Override
+        public void dataChanged(AbstractContainerMenu containerMenu, int dataSlotIndex, int value) {
+        }
+    };
     private int containerCounter;
-    public boolean ignoreSlotUpdateHack;
     public int latency;
     public boolean wonGame;
 
-    public ServerPlayer(MinecraftServer minecraftServer, ServerLevel serverLevel, GameProfile gameProfile, ServerPlayerGameMode serverPlayerGameMode) {
+    public ServerPlayer(MinecraftServer minecraftServer, ServerLevel serverLevel, GameProfile gameProfile) {
         super(serverLevel, serverLevel.getSharedSpawnPos(), serverLevel.getSharedSpawnAngle(), gameProfile);
-        serverPlayerGameMode.player = this;
-        this.gameMode = serverPlayerGameMode;
+        this.textFilter = minecraftServer.createTextFilterForPlayer(this);
+        this.gameMode = minecraftServer.createGameModeForPlayer(this);
         this.server = minecraftServer;
         this.stats = minecraftServer.getPlayerList().getPlayerStats(this);
         this.advancements = minecraftServer.getPlayerList().getPlayerAdvancements(this);
         this.maxUpStep = 1.0F;
         this.fudgeSpawnLocation(serverLevel);
-        this.textFilter = minecraftServer.createTextFilterForPlayer(this);
     }
 
     private void fudgeSpawnLocation(ServerLevel serverLevel) {
@@ -230,7 +281,7 @@ public class ServerPlayer extends Player implements ContainerListener {
         } else {
             this.moveTo(blockPos, 0.0F, 0.0F);
 
-            while (!serverLevel.noCollision(this) && this.getY() < 255.0) {
+            while (!serverLevel.noCollision(this) && this.getY() < serverLevel.getMaxBuildHeight() - 1) {
                 this.setPos(this.getX(), this.getY() + 1.0, this.getZ());
             }
         }
@@ -246,18 +297,6 @@ public class ServerPlayer extends Player implements ContainerListener {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.contains("playerGameType", 99)) {
-            if (this.getServer().getForceGameType()) {
-                this.gameMode.setGameModeForPlayer(this.getServer().getDefaultGameType(), GameType.NOT_SET);
-            } else {
-                this.gameMode
-                    .setGameModeForPlayer(
-                        GameType.byId(compound.getInt("playerGameType")),
-                        compound.contains("previousPlayerGameType", 3) ? GameType.byId(compound.getInt("previousPlayerGameType")) : GameType.NOT_SET
-                    );
-            }
-        }
-
         if (compound.contains("enteredNetherPosition", 10)) {
             CompoundTag compoundTag = compound.getCompound("enteredNetherPosition");
             this.enteredNetherPosition = new Vec3(compoundTag.getDouble("x"), compoundTag.getDouble("y"), compoundTag.getDouble("z"));
@@ -288,8 +327,7 @@ public class ServerPlayer extends Player implements ContainerListener {
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        compound.putInt("playerGameType", this.gameMode.getGameModeForPlayer().getId());
-        compound.putInt("previousPlayerGameType", this.gameMode.getPreviousGameModeForPlayer().getId());
+        this.storeGameTypes(compound);
         compound.putBoolean("seenCredits", this.seenCredits);
         if (this.enteredNetherPosition != null) {
             CompoundTag compoundTag = new CompoundTag();
@@ -301,7 +339,7 @@ public class ServerPlayer extends Player implements ContainerListener {
 
         Entity entity = this.getRootVehicle();
         Entity entity2 = this.getVehicle();
-        if (entity2 != null && entity != this && entity.hasOnePlayerPassenger()) {
+        if (entity2 != null && entity != this && entity.hasExactlyOnePlayerPassenger()) {
             CompoundTag compoundTag2 = new CompoundTag();
             CompoundTag compoundTag3 = new CompoundTag();
             entity.save(compoundTag3);
@@ -352,8 +390,13 @@ public class ServerPlayer extends Player implements ContainerListener {
         this.lastSentExp = -1;
     }
 
-    public void initMenu() {
-        this.containerMenu.addSlotListener(this);
+    private void initMenu(AbstractContainerMenu abstractContainerMenu) {
+        abstractContainerMenu.addSlotListener(this.containerListener);
+        abstractContainerMenu.setSynchronizer(this.containerSynchronizer);
+    }
+
+    public void initInventoryMenu() {
+        this.initMenu(this.inventoryMenu);
     }
 
     /**
@@ -362,7 +405,7 @@ public class ServerPlayer extends Player implements ContainerListener {
     @Override
     public void onEnterCombat() {
         super.onEnterCombat();
-        this.connection.send(new ClientboundPlayerCombatPacket(this.getCombatTracker(), ClientboundPlayerCombatPacket.Event.ENTER_COMBAT));
+        this.connection.send(new ClientboundPlayerCombatEnterPacket());
     }
 
     /**
@@ -371,7 +414,7 @@ public class ServerPlayer extends Player implements ContainerListener {
     @Override
     public void onLeaveCombat() {
         super.onLeaveCombat();
-        this.connection.send(new ClientboundPlayerCombatPacket(this.getCombatTracker(), ClientboundPlayerCombatPacket.Event.END_COMBAT));
+        this.connection.send(new ClientboundPlayerCombatEndPacket(this.getCombatTracker()));
     }
 
     @Override
@@ -401,24 +444,10 @@ public class ServerPlayer extends Player implements ContainerListener {
             this.containerMenu = this.inventoryMenu;
         }
 
-        while (!this.entitiesToRemove.isEmpty()) {
-            int i = Math.min(this.entitiesToRemove.size(), Integer.MAX_VALUE);
-            int[] is = new int[i];
-            Iterator<Integer> iterator = this.entitiesToRemove.iterator();
-            int j = 0;
-
-            while (iterator.hasNext() && j < i) {
-                is[j++] = iterator.next();
-                iterator.remove();
-            }
-
-            this.connection.send(new ClientboundRemoveEntitiesPacket(is));
-        }
-
         Entity entity = this.getCamera();
         if (entity != this) {
             if (entity.isAlive()) {
-                this.absMoveTo(entity.getX(), entity.getY(), entity.getZ(), entity.yRot, entity.xRot);
+                this.absMoveTo(entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), entity.getXRot());
                 this.getLevel().getChunkSource().move(this);
                 if (this.wantsToStopRiding()) {
                     this.setCamera(this);
@@ -438,12 +467,12 @@ public class ServerPlayer extends Player implements ContainerListener {
 
     public void doTick() {
         try {
-            if (!this.isSpectator() || this.level.hasChunkAt(this.blockPosition())) {
+            if (!this.isSpectator() || !this.touchingUnloadedChunk()) {
                 super.tick();
             }
 
-            for (int i = 0; i < this.inventory.getContainerSize(); i++) {
-                ItemStack itemStack = this.inventory.getItem(i);
+            for (int i = 0; i < this.getInventory().getContainerSize(); i++) {
+                ItemStack itemStack = this.getInventory().getItem(i);
                 if (itemStack.getItem().isComplex()) {
                     Packet<?> packet = ((ComplexItem)itemStack.getItem()).getUpdatePacket(itemStack, this.level, this);
                     if (packet != null) {
@@ -521,7 +550,7 @@ public class ServerPlayer extends Player implements ContainerListener {
             Component component = this.getCombatTracker().getDeathMessage();
             this.connection
                 .send(
-                    new ClientboundPlayerCombatPacket(this.getCombatTracker(), ClientboundPlayerCombatPacket.Event.ENTITY_DIED, component),
+                    new ClientboundPlayerCombatKillPacket(this.getCombatTracker(), component),
                     future -> {
                         if (!future.isSuccess()) {
                             int i = 256;
@@ -531,8 +560,7 @@ public class ServerPlayer extends Player implements ContainerListener {
                             );
                             Component component3 = new TranslatableComponent("death.attack.even_more_magic", this.getDisplayName())
                                 .withStyle(style -> style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, component2)));
-                            this.connection
-                                .send(new ClientboundPlayerCombatPacket(this.getCombatTracker(), ClientboundPlayerCombatPacket.Event.ENTITY_DIED, component3));
+                            this.connection.send(new ClientboundPlayerCombatKillPacket(this.getCombatTracker(), component3));
                         }
                     }
                 );
@@ -545,7 +573,7 @@ public class ServerPlayer extends Player implements ContainerListener {
                 this.server.getPlayerList().broadcastToAllExceptTeam(this, component);
             }
         } else {
-            this.connection.send(new ClientboundPlayerCombatPacket(this.getCombatTracker(), ClientboundPlayerCombatPacket.Event.ENTITY_DIED));
+            this.connection.send(new ClientboundPlayerCombatKillPacket(this.getCombatTracker(), TextComponent.EMPTY));
         }
 
         this.removeEntitiesOnShoulder();
@@ -570,14 +598,15 @@ public class ServerPlayer extends Player implements ContainerListener {
         this.resetStat(Stats.CUSTOM.get(Stats.TIME_SINCE_DEATH));
         this.resetStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
         this.clearFire();
-        this.setSharedFlag(0, false);
+        this.setTicksFrozen(0);
+        this.setSharedFlagOnFire(false);
         this.getCombatTracker().recheckStatus();
     }
 
     private void tellNeutralMobsThatIDied() {
         AABB aABB = new AABB(this.blockPosition()).inflate(32.0, 10.0, 32.0);
         this.level
-            .getLoadedEntitiesOfClass(Mob.class, aABB)
+            .getEntitiesOfClass(Mob.class, aABB, EntitySelector.NO_SPECTATORS)
             .stream()
             .filter(mob -> mob instanceof NeutralMob)
             .forEach(mob -> ((NeutralMob)mob).playerDied(this));
@@ -634,8 +663,7 @@ public class ServerPlayer extends Player implements ContainerListener {
                 return false;
             }
 
-            if (entity instanceof AbstractArrow) {
-                AbstractArrow abstractArrow = (AbstractArrow)entity;
+            if (entity instanceof AbstractArrow abstractArrow) {
                 Entity entity2 = abstractArrow.getOwner();
                 if (entity2 instanceof Player && !this.canHarmPlayer((Player)entity2)) {
                     return false;
@@ -660,9 +688,9 @@ public class ServerPlayer extends Player implements ContainerListener {
 
     @Nullable
     @Override
-    protected PortalInfo findDimensionEntryPoint(ServerLevel destination) {
-        PortalInfo portalInfo = super.findDimensionEntryPoint(destination);
-        if (portalInfo != null && this.level.dimension() == Level.OVERWORLD && destination.dimension() == Level.END) {
+    protected PortalInfo findDimensionEntryPoint(ServerLevel serverLevel) {
+        PortalInfo portalInfo = super.findDimensionEntryPoint(serverLevel);
+        if (portalInfo != null && this.level.dimension() == Level.OVERWORLD && serverLevel.dimension() == Level.END) {
             Vec3 vec3 = portalInfo.pos.add(0.0, -1.0, 0.0);
             return new PortalInfo(vec3, Vec3.ZERO, 90.0F, 0.0F);
         } else {
@@ -678,7 +706,7 @@ public class ServerPlayer extends Player implements ContainerListener {
         ResourceKey<Level> resourceKey = serverLevel.dimension();
         if (resourceKey == Level.END && server.dimension() == Level.OVERWORLD) {
             this.unRide();
-            this.getLevel().removePlayerImmediately(this);
+            this.getLevel().removePlayerImmediately(this, Entity.RemovalReason.CHANGED_DIMENSION);
             if (!this.wonGame) {
                 this.wonGame = true;
                 this.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.WIN_GAME, this.seenCredits ? 0.0F : 1.0F));
@@ -704,8 +732,8 @@ public class ServerPlayer extends Player implements ContainerListener {
             this.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
             PlayerList playerList = this.server.getPlayerList();
             playerList.sendPlayerPermissionLevel(this);
-            serverLevel.removePlayerImmediately(this);
-            this.removed = false;
+            serverLevel.removePlayerImmediately(this, Entity.RemovalReason.CHANGED_DIMENSION);
+            this.unsetRemoved();
             PortalInfo portalInfo = this.findDimensionEntryPoint(server);
             if (portalInfo != null) {
                 serverLevel.getProfiler().push("moving");
@@ -723,8 +751,7 @@ public class ServerPlayer extends Player implements ContainerListener {
                 this.moveTo(portalInfo.pos.x, portalInfo.pos.y, portalInfo.pos.z);
                 serverLevel.getProfiler().pop();
                 this.triggerDimensionChangeTriggers(serverLevel);
-                this.gameMode.setLevel(server);
-                this.connection.send(new ClientboundPlayerAbilitiesPacket(this.abilities));
+                this.connection.send(new ClientboundPlayerAbilitiesPacket(this.getAbilities()));
                 playerList.sendLevelInfo(this, server);
                 playerList.sendAllPlayerInfo(this);
 
@@ -755,18 +782,15 @@ public class ServerPlayer extends Player implements ContainerListener {
         }
     }
 
-    /**
-     * @param findFrom Position where searching starts from
-     */
     @Override
-    protected Optional<BlockUtil.FoundRectangle> getExitPortal(ServerLevel destination, BlockPos findFrom, boolean isToNether) {
-        Optional<BlockUtil.FoundRectangle> optional = super.getExitPortal(destination, findFrom, isToNether);
+    protected Optional<BlockUtil.FoundRectangle> getExitPortal(ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
+        Optional<BlockUtil.FoundRectangle> optional = super.getExitPortal(serverLevel, blockPos, bl);
         if (optional.isPresent()) {
             return optional;
         }
 
         Direction.Axis axis = this.level.getBlockState(this.portalEntrancePos).getOptionalValue(NetherPortalBlock.AXIS).orElse(Direction.Axis.X);
-        Optional<BlockUtil.FoundRectangle> optional2 = destination.getPortalForcer().createPortal(findFrom, axis);
+        Optional<BlockUtil.FoundRectangle> optional2 = serverLevel.getPortalForcer().createPortal(blockPos, axis);
         if (!optional2.isPresent()) {
             LOGGER.error("Unable to create a portal, likely target out of worldborder");
         }
@@ -833,7 +857,7 @@ public class ServerPlayer extends Player implements ContainerListener {
             return Either.left(Player.BedSleepingProblem.OBSTRUCTED);
         }
 
-        this.setRespawnPosition(this.level.dimension(), at, this.yRot, false, true);
+        this.setRespawnPosition(this.level.dimension(), at, this.getYRot(), false, true);
         if (this.level.isDay()) {
             return Either.left(Player.BedSleepingProblem.NOT_POSSIBLE_NOW);
         }
@@ -857,6 +881,10 @@ public class ServerPlayer extends Player implements ContainerListener {
             this.awardStat(Stats.SLEEP_IN_BED);
             CriteriaTriggers.SLEPT_IN_BED.trigger(this);
         });
+        if (!this.getLevel().canSleepThroughNights()) {
+            this.displayClientMessage(new TranslatableComponent("sleep.not_possible"), true);
+        }
+
         ((ServerLevel)this.level).updateSleepingPlayerList();
         return either;
     }
@@ -882,14 +910,14 @@ public class ServerPlayer extends Player implements ContainerListener {
     }
 
     @Override
-    public void stopSleepInBed(boolean wakeImmediatly, boolean updateLevelForSleepingPlayers) {
+    public void stopSleepInBed(boolean bl, boolean bl2) {
         if (this.isSleeping()) {
             this.getLevel().getChunkSource().broadcastAndSend(this, new ClientboundAnimatePacket(this, 2));
         }
 
-        super.stopSleepInBed(wakeImmediatly, updateLevelForSleepingPlayers);
+        super.stopSleepInBed(bl, bl2);
         if (this.connection != null) {
-            this.connection.teleport(this.getX(), this.getY(), this.getZ(), this.yRot, this.xRot);
+            this.connection.teleport(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
         }
     }
 
@@ -902,7 +930,7 @@ public class ServerPlayer extends Player implements ContainerListener {
 
         Entity entity3 = this.getVehicle();
         if (entity3 != entity2 && this.connection != null) {
-            this.connection.teleport(this.getX(), this.getY(), this.getZ(), this.yRot, this.xRot);
+            this.connection.teleport(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
         }
 
         return true;
@@ -917,7 +945,15 @@ public class ServerPlayer extends Player implements ContainerListener {
         super.stopRiding();
         Entity entity2 = this.getVehicle();
         if (entity2 != entity && this.connection != null) {
-            this.connection.teleport(this.getX(), this.getY(), this.getZ(), this.yRot, this.xRot);
+            this.connection.dismount(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
+        }
+    }
+
+    @Override
+    public void dismountTo(double d, double e, double f) {
+        this.removeVehicle();
+        if (this.connection != null) {
+            this.connection.dismount(d, e, f, this.getYRot(), this.getXRot());
         }
     }
 
@@ -926,7 +962,7 @@ public class ServerPlayer extends Player implements ContainerListener {
      */
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
-        return super.isInvulnerableTo(source) || this.isChangingDimension() || this.abilities.invulnerable && source == DamageSource.WITHER;
+        return super.isInvulnerableTo(source) || this.isChangingDimension() || this.getAbilities().invulnerable && source == DamageSource.WITHER;
     }
 
     @Override
@@ -944,15 +980,16 @@ public class ServerPlayer extends Player implements ContainerListener {
      * process player falling based on movement packet
      */
     public void doCheckFallDamage(double y, boolean onGround) {
-        BlockPos blockPos = this.getOnPos();
-        if (this.level.hasChunkAt(blockPos)) {
+        if (!this.touchingUnloadedChunk()) {
+            BlockPos blockPos = this.getOnPos();
             super.checkFallDamage(y, onGround, this.level.getBlockState(blockPos), blockPos);
         }
     }
 
     @Override
     public void openTextEdit(SignBlockEntity signTile) {
-        signTile.setAllowedPlayerEditor(this);
+        signTile.setAllowedPlayerEditor(this.getUUID());
+        this.connection.send(new ClientboundBlockUpdatePacket(this.level, signTile.getBlockPos()));
         this.connection.send(new ClientboundOpenSignEditorPacket(signTile.getBlockPos()));
     }
 
@@ -964,8 +1001,8 @@ public class ServerPlayer extends Player implements ContainerListener {
     }
 
     @Override
-    public OptionalInt openMenu(@Nullable MenuProvider menu) {
-        if (menu == null) {
+    public OptionalInt openMenu(@Nullable MenuProvider menuProvider) {
+        if (menuProvider == null) {
             return OptionalInt.empty();
         }
 
@@ -974,7 +1011,7 @@ public class ServerPlayer extends Player implements ContainerListener {
         }
 
         this.nextContainerCounter();
-        AbstractContainerMenu abstractContainerMenu = menu.createMenu(this.containerCounter, this.inventory, this);
+        AbstractContainerMenu abstractContainerMenu = menuProvider.createMenu(this.containerCounter, this.getInventory(), this);
         if (abstractContainerMenu == null) {
             if (this.isSpectator()) {
                 this.displayClientMessage(new TranslatableComponent("container.spectatorCantOpen").withStyle(ChatFormatting.RED), true);
@@ -982,16 +1019,17 @@ public class ServerPlayer extends Player implements ContainerListener {
 
             return OptionalInt.empty();
         } else {
-            this.connection.send(new ClientboundOpenScreenPacket(abstractContainerMenu.containerId, abstractContainerMenu.getType(), menu.getDisplayName()));
-            abstractContainerMenu.addSlotListener(this);
+            this.connection
+                .send(new ClientboundOpenScreenPacket(abstractContainerMenu.containerId, abstractContainerMenu.getType(), menuProvider.getDisplayName()));
+            this.initMenu(abstractContainerMenu);
             this.containerMenu = abstractContainerMenu;
             return OptionalInt.of(this.containerCounter);
         }
     }
 
     @Override
-    public void sendMerchantOffers(int containerId, MerchantOffers offers, int level, int xp, boolean showProgress, boolean canRestock) {
-        this.connection.send(new ClientboundMerchantOffersPacket(containerId, offers, level, xp, showProgress, canRestock));
+    public void sendMerchantOffers(int containerId, MerchantOffers offers, int level, int xp, boolean bl, boolean bl2) {
+        this.connection.send(new ClientboundMerchantOffersPacket(containerId, offers, level, xp, bl, bl2));
     }
 
     @Override
@@ -1002,14 +1040,13 @@ public class ServerPlayer extends Player implements ContainerListener {
 
         this.nextContainerCounter();
         this.connection.send(new ClientboundHorseScreenOpenPacket(this.containerCounter, inventory.getContainerSize(), horse.getId()));
-        this.containerMenu = new HorseInventoryMenu(this.containerCounter, this.inventory, inventory, horse);
-        this.containerMenu.addSlotListener(this);
+        this.containerMenu = new HorseInventoryMenu(this.containerCounter, this.getInventory(), inventory, horse);
+        this.initMenu(this.containerMenu);
     }
 
     @Override
     public void openItemGui(ItemStack stack, InteractionHand hand) {
-        Item item = stack.getItem();
-        if (item == Items.WRITTEN_BOOK) {
+        if (stack.is(Items.WRITTEN_BOOK)) {
             if (WrittenBookItem.resolveBookComponents(stack, this.createCommandSourceStack(), this)) {
                 this.containerMenu.broadcastChanges();
             }
@@ -1025,37 +1062,6 @@ public class ServerPlayer extends Player implements ContainerListener {
     }
 
     /**
-     * Sends the contents of an inventory slot to the client-side Container. This doesn't have to match the actual contents of that slot.
-     */
-    @Override
-    public void slotChanged(AbstractContainerMenu containerToSend, int slotInd, ItemStack stack) {
-        if (!(containerToSend.getSlot(slotInd) instanceof ResultSlot)) {
-            if (containerToSend == this.inventoryMenu) {
-                CriteriaTriggers.INVENTORY_CHANGED.trigger(this, this.inventory, stack);
-            }
-
-            if (!this.ignoreSlotUpdateHack) {
-                this.connection.send(new ClientboundContainerSetSlotPacket(containerToSend.containerId, slotInd, stack));
-            }
-        }
-    }
-
-    public void refreshContainer(AbstractContainerMenu abstractContainerMenu) {
-        this.refreshContainer(abstractContainerMenu, abstractContainerMenu.getItems());
-    }
-
-    @Override
-    public void refreshContainer(AbstractContainerMenu containerToSend, NonNullList<ItemStack> itemsList) {
-        this.connection.send(new ClientboundContainerSetContentPacket(containerToSend.containerId, itemsList));
-        this.connection.send(new ClientboundContainerSetSlotPacket(-1, -1, this.inventory.getCarried()));
-    }
-
-    @Override
-    public void setContainerData(AbstractContainerMenu container, int varToUpdate, int newValue) {
-        this.connection.send(new ClientboundContainerSetDataPacket(container.containerId, varToUpdate, newValue));
-    }
-
-    /**
      * set current crafting inventory back to the 2x2 square
      */
     @Override
@@ -1064,17 +1070,12 @@ public class ServerPlayer extends Player implements ContainerListener {
         this.doCloseContainer();
     }
 
-    public void broadcastCarriedItem() {
-        if (!this.ignoreSlotUpdateHack) {
-            this.connection.send(new ClientboundContainerSetSlotPacket(-1, -1, this.inventory.getCarried()));
-        }
-    }
-
     /**
      * Closes the container the player currently has open.
      */
     public void doCloseContainer() {
         this.containerMenu.removed(this);
+        this.inventoryMenu.transferState(this.containerMenu);
         this.containerMenu = this.inventoryMenu;
     }
 
@@ -1109,15 +1110,15 @@ public class ServerPlayer extends Player implements ContainerListener {
     }
 
     @Override
-    public int awardRecipes(Collection<Recipe<?>> recipes) {
-        return this.recipeBook.addRecipes(recipes, this);
+    public int awardRecipes(Collection<Recipe<?>> collection) {
+        return this.recipeBook.addRecipes(collection, this);
     }
 
     @Override
-    public void awardRecipesByKey(ResourceLocation[] recipesKeys) {
+    public void awardRecipesByKey(ResourceLocation[] resourceLocations) {
         List<Recipe<?>> list = Lists.newArrayList();
 
-        for (ResourceLocation resourceLocation : recipesKeys) {
+        for (ResourceLocation resourceLocation : resourceLocations) {
             this.server.getRecipeManager().byKey(resourceLocation).ifPresent(list::add);
         }
 
@@ -1125,13 +1126,13 @@ public class ServerPlayer extends Player implements ContainerListener {
     }
 
     @Override
-    public int resetRecipes(Collection<Recipe<?>> recipes) {
-        return this.recipeBook.removeRecipes(recipes, this);
+    public int resetRecipes(Collection<Recipe<?>> collection) {
+        return this.recipeBook.removeRecipes(collection, this);
     }
 
     @Override
-    public void giveExperiencePoints(int xpPoints) {
-        super.giveExperiencePoints(xpPoints);
+    public void giveExperiencePoints(int i) {
+        super.giveExperiencePoints(i);
         this.lastSentExp = -1;
     }
 
@@ -1156,7 +1157,7 @@ public class ServerPlayer extends Player implements ContainerListener {
 
     @Override
     public void displayClientMessage(Component chatComponent, boolean actionBar) {
-        this.connection.send(new ClientboundChatPacket(chatComponent, actionBar ? ChatType.GAME_INFO : ChatType.CHAT, Util.NIL_UUID));
+        this.sendMessage(chatComponent, actionBar ? ChatType.GAME_INFO : ChatType.CHAT, Util.NIL_UUID);
     }
 
     /**
@@ -1183,8 +1184,10 @@ public class ServerPlayer extends Player implements ContainerListener {
     }
 
     public void restoreFrom(ServerPlayer that, boolean keepEverything) {
+        this.textFilteringEnabled = that.textFilteringEnabled;
+        this.gameMode.setGameModeForPlayer(that.gameMode.getGameModeForPlayer(), that.gameMode.getPreviousGameModeForPlayer());
         if (keepEverything) {
-            this.inventory.replaceWith(that.inventory);
+            this.getInventory().replaceWith(that.getInventory());
             this.setHealth(that.getHealth());
             this.foodData = that.foodData;
             this.experienceLevel = that.experienceLevel;
@@ -1193,7 +1196,7 @@ public class ServerPlayer extends Player implements ContainerListener {
             this.setScore(that.getScore());
             this.portalEntrancePos = that.portalEntrancePos;
         } else if (this.level.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) || that.isSpectator()) {
-            this.inventory.replaceWith(that.inventory);
+            this.getInventory().replaceWith(that.getInventory());
             this.experienceLevel = that.experienceLevel;
             this.totalExperience = that.totalExperience;
             this.experienceProgress = that.experienceProgress;
@@ -1207,7 +1210,6 @@ public class ServerPlayer extends Player implements ContainerListener {
         this.lastSentHealth = -1.0F;
         this.lastSentFood = -1;
         this.recipeBook.copyOverData(that.recipeBook);
-        this.entitiesToRemove.addAll(that.entitiesToRemove);
         this.seenCredits = that.seenCredits;
         this.enteredNetherPosition = that.enteredNetherPosition;
         this.setShoulderEntityLeft(that.getShoulderEntityLeft());
@@ -1215,22 +1217,22 @@ public class ServerPlayer extends Player implements ContainerListener {
     }
 
     @Override
-    protected void onEffectAdded(MobEffectInstance effectInstancee) {
-        super.onEffectAdded(effectInstancee);
-        this.connection.send(new ClientboundUpdateMobEffectPacket(this.getId(), effectInstancee));
-        if (effectInstancee.getEffect() == MobEffects.LEVITATION) {
+    protected void onEffectAdded(MobEffectInstance mobEffectInstance, @Nullable Entity entity) {
+        super.onEffectAdded(mobEffectInstance, entity);
+        this.connection.send(new ClientboundUpdateMobEffectPacket(this.getId(), mobEffectInstance));
+        if (mobEffectInstance.getEffect() == MobEffects.LEVITATION) {
             this.levitationStartTime = this.tickCount;
             this.levitationStartPos = this.position();
         }
 
-        CriteriaTriggers.EFFECTS_CHANGED.trigger(this);
+        CriteriaTriggers.EFFECTS_CHANGED.trigger(this, entity);
     }
 
     @Override
-    protected void onEffectUpdated(MobEffectInstance effectInstance, boolean resetAttributes) {
-        super.onEffectUpdated(effectInstance, resetAttributes);
-        this.connection.send(new ClientboundUpdateMobEffectPacket(this.getId(), effectInstance));
-        CriteriaTriggers.EFFECTS_CHANGED.trigger(this);
+    protected void onEffectUpdated(MobEffectInstance mobEffectInstance, boolean bl, @Nullable Entity entity) {
+        super.onEffectUpdated(mobEffectInstance, bl, entity);
+        this.connection.send(new ClientboundUpdateMobEffectPacket(this.getId(), mobEffectInstance));
+        CriteriaTriggers.EFFECTS_CHANGED.trigger(this, entity);
     }
 
     @Override
@@ -1241,7 +1243,7 @@ public class ServerPlayer extends Player implements ContainerListener {
             this.levitationStartPos = null;
         }
 
-        CriteriaTriggers.EFFECTS_CHANGED.trigger(this);
+        CriteriaTriggers.EFFECTS_CHANGED.trigger(this, null);
     }
 
     /**
@@ -1249,7 +1251,7 @@ public class ServerPlayer extends Player implements ContainerListener {
      */
     @Override
     public void teleportTo(double x, double y, double z) {
-        this.connection.teleport(x, y, z, this.yRot, this.xRot);
+        this.connection.teleport(x, y, z, this.getYRot(), this.getXRot());
     }
 
     @Override
@@ -1277,7 +1279,7 @@ public class ServerPlayer extends Player implements ContainerListener {
     @Override
     public void onUpdateAbilities() {
         if (this.connection != null) {
-            this.connection.send(new ClientboundPlayerAbilitiesPacket(this.abilities));
+            this.connection.send(new ClientboundPlayerAbilitiesPacket(this.getAbilities()));
             this.updateInvisibilityStatus();
         }
     }
@@ -1286,9 +1288,11 @@ public class ServerPlayer extends Player implements ContainerListener {
         return (ServerLevel)this.level;
     }
 
-    @Override
-    public void setGameMode(GameType gameType) {
-        this.gameMode.setGameModeForPlayer(gameType);
+    public boolean setGameMode(GameType gameType) {
+        if (!this.gameMode.changeGameModeForPlayer(gameType)) {
+            return false;
+        }
+
         this.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.CHANGE_GAME_MODE, gameType.getId()));
         if (gameType == GameType.SPECTATOR) {
             this.removeEntitiesOnShoulder();
@@ -1299,6 +1303,7 @@ public class ServerPlayer extends Player implements ContainerListener {
 
         this.onUpdateAbilities();
         this.updateEffectVisibility();
+        return true;
     }
 
     /**
@@ -1323,25 +1328,27 @@ public class ServerPlayer extends Player implements ContainerListener {
     }
 
     public void sendMessage(Component component, ChatType chatType, UUID uUID) {
-        this.connection
-            .send(
-                new ClientboundChatPacket(component, chatType, uUID),
-                future -> {
-                    if (!future.isSuccess() && (chatType == ChatType.GAME_INFO || chatType == ChatType.SYSTEM)) {
-                        int i = 256;
-                        String string = component.getString(256);
-                        Component component2 = new TextComponent(string).withStyle(ChatFormatting.YELLOW);
-                        this.connection
-                            .send(
-                                new ClientboundChatPacket(
-                                    new TranslatableComponent("multiplayer.message_not_delivered", component2).withStyle(ChatFormatting.RED),
-                                    ChatType.SYSTEM,
-                                    uUID
-                                )
-                            );
+        if (this.acceptsChat(chatType)) {
+            this.connection
+                .send(
+                    new ClientboundChatPacket(component, chatType, uUID),
+                    future -> {
+                        if (!future.isSuccess() && (chatType == ChatType.GAME_INFO || chatType == ChatType.SYSTEM) && this.acceptsChat(ChatType.SYSTEM)) {
+                            int i = 256;
+                            String string = component.getString(256);
+                            Component component2 = new TextComponent(string).withStyle(ChatFormatting.YELLOW);
+                            this.connection
+                                .send(
+                                    new ClientboundChatPacket(
+                                        new TranslatableComponent("multiplayer.message_not_delivered", component2).withStyle(ChatFormatting.RED),
+                                        ChatType.SYSTEM,
+                                        uUID
+                                    )
+                                );
+                        }
                     }
-                }
-            );
+                );
+        }
     }
 
     /**
@@ -1356,16 +1363,33 @@ public class ServerPlayer extends Player implements ContainerListener {
     public void updateOptions(ServerboundClientInformationPacket packet) {
         this.chatVisibility = packet.getChatVisibility();
         this.canChatColor = packet.getChatColors();
+        this.textFilteringEnabled = packet.isTextFilteringEnabled();
         this.getEntityData().set(DATA_PLAYER_MODE_CUSTOMISATION, (byte)packet.getModelCustomisation());
         this.getEntityData().set(DATA_PLAYER_MAIN_HAND, (byte)(packet.getMainHand() == HumanoidArm.LEFT ? 0 : 1));
+    }
+
+    public boolean canChatInColor() {
+        return this.canChatColor;
     }
 
     public ChatVisiblity getChatVisibility() {
         return this.chatVisibility;
     }
 
-    public void sendTexturePack(String string, String string2) {
-        this.connection.send(new ClientboundResourcePackPacket(string, string2));
+    private boolean acceptsChat(ChatType chatType) {
+        switch (this.chatVisibility) {
+            case HIDDEN:
+                return chatType == ChatType.GAME_INFO;
+            case SYSTEM:
+                return chatType == ChatType.SYSTEM || chatType == ChatType.GAME_INFO;
+            case FULL:
+            default:
+                return true;
+        }
+    }
+
+    public void sendTexturePack(String string, String string2, boolean bl, @Nullable Component component) {
+        this.connection.send(new ClientboundResourcePackPacket(string, string2, bl, component));
     }
 
     @Override
@@ -1383,18 +1407,6 @@ public class ServerPlayer extends Player implements ContainerListener {
 
     public ServerRecipeBook getRecipeBook() {
         return this.recipeBook;
-    }
-
-    public void sendRemoveEntity(Entity entity) {
-        if (entity instanceof Player) {
-            this.connection.send(new ClientboundRemoveEntitiesPacket(entity.getId()));
-        } else {
-            this.entitiesToRemove.add(entity.getId());
-        }
-    }
-
-    public void cancelRemoveEntity(Entity entity) {
-        this.entitiesToRemove.remove(Integer.valueOf(entity.getId()));
     }
 
     /**
@@ -1498,14 +1510,13 @@ public class ServerPlayer extends Player implements ContainerListener {
                 );
             this.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
             this.server.getPlayerList().sendPlayerPermissionLevel(this);
-            serverLevel.removePlayerImmediately(this);
-            this.removed = false;
+            serverLevel.removePlayerImmediately(this, Entity.RemovalReason.CHANGED_DIMENSION);
+            this.unsetRemoved();
             this.moveTo(x, y, z, yaw, pitch);
             this.setLevel(newLevel);
             newLevel.addDuringCommandTeleport(this);
             this.triggerDimensionChangeTriggers(serverLevel);
             this.connection.teleport(x, y, z, yaw, pitch);
-            this.gameMode.setLevel(newLevel);
             this.server.getPlayerList().sendLevelInfo(this, newLevel);
             this.server.getPlayerList().sendAllPlayerInfo(this);
         }
@@ -1567,8 +1578,8 @@ public class ServerPlayer extends Player implements ContainerListener {
     }
 
     @Override
-    public void playNotifySound(SoundEvent sound, SoundSource source, float volume, float pitch) {
-        this.connection.send(new ClientboundSoundPacket(sound, source, this.getX(), this.getY(), this.getZ(), volume, pitch));
+    public void playNotifySound(SoundEvent soundEvent, SoundSource soundSource, float f, float g) {
+        this.connection.send(new ClientboundSoundPacket(soundEvent, soundSource, this.getX(), this.getY(), this.getZ(), f, g));
     }
 
     @Override
@@ -1599,9 +1610,61 @@ public class ServerPlayer extends Player implements ContainerListener {
         return itemEntity;
     }
 
-    @Nullable
     public TextFilter getTextFilter() {
         return this.textFilter;
+    }
+
+    public void setLevel(ServerLevel serverLevel) {
+        this.level = serverLevel;
+        this.gameMode.setLevel(serverLevel);
+    }
+
+    @Nullable
+    private static GameType readPlayerMode(@Nullable CompoundTag compoundTag, String string) {
+        return compoundTag != null && compoundTag.contains(string, 99) ? GameType.byId(compoundTag.getInt(string)) : null;
+    }
+
+    private GameType calculateGameModeForNewPlayer(@Nullable GameType gameType) {
+        GameType gameType2 = this.server.getForcedGameType();
+        if (gameType2 != null) {
+            return gameType2;
+        } else {
+            return gameType != null ? gameType : this.server.getDefaultGameType();
+        }
+    }
+
+    public void loadGameTypes(@Nullable CompoundTag compoundTag) {
+        this.gameMode
+            .setGameModeForPlayer(
+                this.calculateGameModeForNewPlayer(readPlayerMode(compoundTag, "playerGameType")), readPlayerMode(compoundTag, "previousPlayerGameType")
+            );
+    }
+
+    private void storeGameTypes(CompoundTag compoundTag) {
+        compoundTag.putInt("playerGameType", this.gameMode.getGameModeForPlayer().getId());
+        GameType gameType = this.gameMode.getPreviousGameModeForPlayer();
+        if (gameType != null) {
+            compoundTag.putInt("previousPlayerGameType", gameType.getId());
+        }
+    }
+
+    public boolean isTextFilteringEnabled() {
+        return this.textFilteringEnabled;
+    }
+
+    public boolean shouldFilterMessageTo(ServerPlayer serverPlayer) {
+        return serverPlayer == this ? false : this.textFilteringEnabled || serverPlayer.textFilteringEnabled;
+    }
+
+    @Override
+    public boolean mayInteract(Level level, BlockPos blockPos) {
+        return super.mayInteract(level, blockPos) && level.mayInteract(this, blockPos);
+    }
+
+    @Override
+    protected void updateUsingItem(ItemStack itemStack) {
+        CriteriaTriggers.USING_ITEM.trigger(this, itemStack);
+        super.updateUsingItem(itemStack);
     }
 }
 

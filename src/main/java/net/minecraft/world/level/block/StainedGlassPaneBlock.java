@@ -6,9 +6,9 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 public class StainedGlassPaneBlock extends IronBarsBlock implements BeaconBeamBlock {
     private final DyeColor color;
 
-    public StainedGlassPaneBlock(DyeColor color, BlockBehaviour.Properties properties) {
+    public StainedGlassPaneBlock(DyeColor dyeColor, BlockBehaviour.Properties properties) {
         super(properties);
-        this.color = color;
+        this.color = dyeColor;
         this.registerDefaultState(
             this.stateDefinition.any().setValue(NORTH, false).setValue(EAST, false).setValue(SOUTH, false).setValue(WEST, false).setValue(WATERLOGGED, false)
         );

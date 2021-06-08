@@ -17,7 +17,7 @@ public final class CubeVoxelShape extends VoxelShape {
     @Override
     protected int findIndex(Direction.Axis axis, double position) {
         int i = this.shape.getSize(axis);
-        return Mth.clamp(Mth.floor(position * i), -1, i);
+        return Mth.floor(Mth.clamp(position * i, -1.0, i));
     }
 }
 

@@ -22,8 +22,10 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.SectionTracker;
+import net.minecraft.util.VisibleForDebug;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkStatus;
@@ -31,20 +33,22 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.storage.SectionStorage;
 
 public class PoiManager extends SectionStorage<PoiSection> {
+    public static final int MAX_VILLAGE_DISTANCE = 6;
+    public static final int VILLAGE_SECTION_SIZE = 1;
     private final PoiManager.DistanceTracker distanceTracker;
     private final LongSet loadedChunks = new LongOpenHashSet();
 
-    public PoiManager(File file, DataFixer dataFixer, boolean bl) {
-        super(file, PoiSection::codec, PoiSection::new, dataFixer, DataFixTypes.POI_CHUNK, bl);
+    public PoiManager(File file, DataFixer dataFixer, boolean bl, LevelHeightAccessor levelHeightAccessor) {
+        super(file, PoiSection::codec, PoiSection::new, dataFixer, DataFixTypes.POI_CHUNK, bl, levelHeightAccessor);
         this.distanceTracker = new PoiManager.DistanceTracker();
     }
 
     public void add(BlockPos pos, PoiType poiType) {
-        this.getOrCreate(SectionPos.of(pos).asLong()).add(pos, poiType);
+        this.getOrCreate(SectionPos.asLong(pos)).add(pos, poiType);
     }
 
     public void remove(BlockPos pos) {
-        this.getOrCreate(SectionPos.of(pos).asLong()).remove(pos);
+        this.getOrLoad(SectionPos.asLong(pos)).ifPresent(poiSection -> poiSection.remove(pos));
     }
 
     public long getCountInRange(Predicate<PoiType> predicate, BlockPos pos, int distance, PoiManager.Occupancy status) {
@@ -52,8 +56,7 @@ public class PoiManager extends SectionStorage<PoiSection> {
     }
 
     public boolean existsAtPosition(PoiType type, BlockPos pos) {
-        Optional<PoiType> optional = this.getOrCreate(SectionPos.of(pos).asLong()).getType(pos);
-        return optional.isPresent() && optional.get().equals(type);
+        return this.exists(pos, type::equals);
     }
 
     public Stream<PoiRecord> getInSquare(Predicate<PoiType> typePredicate, BlockPos pos, int distance, PoiManager.Occupancy status) {
@@ -69,8 +72,9 @@ public class PoiManager extends SectionStorage<PoiSection> {
         return this.getInSquare(predicate, blockPos, i, occupancy).filter(poiRecord -> poiRecord.getPos().distSqr(blockPos) <= j);
     }
 
+    @VisibleForDebug
     public Stream<PoiRecord> getInChunk(Predicate<PoiType> predicate, ChunkPos posChunk, PoiManager.Occupancy status) {
-        return IntStream.range(0, 16)
+        return IntStream.range(this.levelHeightAccessor.getMinSection(), this.levelHeightAccessor.getMaxSection())
             .boxed()
             .map(integer -> this.getOrLoad(SectionPos.of(posChunk, integer).asLong()))
             .filter(Optional::isPresent)
@@ -97,6 +101,15 @@ public class PoiManager extends SectionStorage<PoiSection> {
             .min(Comparator.comparingDouble(blockPos2 -> blockPos2.distSqr(blockPos)));
     }
 
+    public Optional<BlockPos> findClosest(
+        Predicate<PoiType> predicate, Predicate<BlockPos> predicate2, BlockPos blockPos, int i, PoiManager.Occupancy occupancy
+    ) {
+        return this.getInRange(predicate, blockPos, i, occupancy)
+            .map(PoiRecord::getPos)
+            .filter(predicate2)
+            .min(Comparator.comparingDouble(blockPos2 -> blockPos2.distSqr(blockPos)));
+    }
+
     public Optional<BlockPos> take(Predicate<PoiType> typePredicate, Predicate<BlockPos> posPredicate, BlockPos pos, int distance) {
         return this.getInRange(typePredicate, pos, distance, PoiManager.Occupancy.HAS_SPACE)
             .filter(poiRecord -> posPredicate.test(poiRecord.getPos()))
@@ -116,16 +129,23 @@ public class PoiManager extends SectionStorage<PoiSection> {
     }
 
     public boolean release(BlockPos pos) {
-        return this.getOrCreate(SectionPos.of(pos).asLong()).release(pos);
+        return this.getOrLoad(SectionPos.asLong(pos))
+            .map(poiSection -> poiSection.release(pos))
+            .orElseThrow(() -> Util.pauseInIde(new IllegalStateException("POI never registered at " + pos)));
     }
 
     public boolean exists(BlockPos pos, Predicate<PoiType> predicate) {
-        return this.getOrLoad(SectionPos.of(pos).asLong()).map(poiSection -> poiSection.exists(pos, predicate)).orElse(false);
+        return this.getOrLoad(SectionPos.asLong(pos)).map(poiSection -> poiSection.exists(pos, predicate)).orElse(false);
     }
 
     public Optional<PoiType> getType(BlockPos pos) {
-        PoiSection poiSection = this.getOrCreate(SectionPos.of(pos).asLong());
-        return poiSection.getType(pos);
+        return this.getOrLoad(SectionPos.asLong(pos)).flatMap(poiSection -> poiSection.getType(pos));
+    }
+
+    @Deprecated
+    @VisibleForDebug
+    public int getFreeTickets(BlockPos blockPos) {
+        return this.getOrLoad(SectionPos.asLong(blockPos)).map(poiSection -> poiSection.getFreeTickets(blockPos)).orElse(0);
     }
 
     public int sectionsToVillage(SectionPos sectionPos) {
@@ -133,7 +153,7 @@ public class PoiManager extends SectionStorage<PoiSection> {
         return this.distanceTracker.getLevel(sectionPos.asLong());
     }
 
-    private boolean isVillageCenter(long l) {
+    boolean isVillageCenter(long l) {
         Optional<PoiSection> optional = this.get(l);
         return optional == null
             ? false
@@ -158,7 +178,7 @@ public class PoiManager extends SectionStorage<PoiSection> {
     }
 
     public void checkConsistencyWithBlocks(ChunkPos pos, LevelChunkSection section) {
-        SectionPos sectionPos = SectionPos.of(pos, section.bottomBlockY() >> 4);
+        SectionPos sectionPos = SectionPos.of(pos, SectionPos.blockToSectionCoord(section.bottomBlockY()));
         Util.ifElse(this.getOrLoad(sectionPos.asLong()), poiSection -> poiSection.refresh(biConsumer -> {
             if (mayHavePoi(section)) {
                 this.updateFromSection(section, sectionPos, biConsumer);
@@ -188,7 +208,9 @@ public class PoiManager extends SectionStorage<PoiSection> {
     }
 
     public void ensureLoadedAndValid(LevelReader levelReader, BlockPos pos, int coordinateOffset) {
-        SectionPos.aroundChunk(new ChunkPos(pos), Math.floorDiv(coordinateOffset, 16))
+        SectionPos.aroundChunk(
+                new ChunkPos(pos), Math.floorDiv(coordinateOffset, 16), this.levelHeightAccessor.getMinSection(), this.levelHeightAccessor.getMaxSection()
+            )
             .map(sectionPos -> Pair.of(sectionPos, this.getOrLoad(sectionPos.asLong())))
             .filter(pair -> !pair.getSecond().map(PoiSection::isValid).orElse(false))
             .map(pair -> pair.getFirst().chunk())

@@ -2,8 +2,6 @@ package net.minecraft.world.level.block.piston;
 
 import java.util.Iterator;
 import java.util.List;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -13,11 +11,11 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.entity.TickableBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.PistonType;
@@ -27,30 +25,33 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class PistonMovingBlockEntity extends BlockEntity implements TickableBlockEntity {
+public class PistonMovingBlockEntity extends BlockEntity {
+    private static final int TICKS_TO_EXTEND = 2;
+    private static final double PUSH_OFFSET = 0.01;
+    public static final double TICK_MOVEMENT = 0.51;
     private BlockState movedState;
     private Direction direction;
     /**
-     * Whether this piston is extending
+     * if this piston is extending or not
      */
     private boolean extending;
     private boolean isSourcePiston;
     private static final ThreadLocal<Direction> NOCLIP = ThreadLocal.withInitial(() -> null);
     private float progress;
     /**
-     * The extension / retraction progress
+     * the progress in (de)extending
      */
     private float progressO;
     private long lastTicked;
     private int deathTicks;
 
-    public PistonMovingBlockEntity() {
-        super(BlockEntityType.PISTON);
+    public PistonMovingBlockEntity(BlockPos blockPos, BlockState blockState) {
+        super(BlockEntityType.PISTON, blockPos, blockState);
     }
 
-    public PistonMovingBlockEntity(BlockState blockState, Direction direction, boolean bl, boolean bl2) {
-        this();
-        this.movedState = blockState;
+    public PistonMovingBlockEntity(BlockPos blockPos, BlockState blockState, BlockState blockState2, Direction direction, boolean bl, boolean bl2) {
+        this(blockPos, blockState);
+        this.movedState = blockState2;
         this.direction = direction;
         this.extending = bl;
         this.isSourcePiston = bl2;
@@ -65,7 +66,7 @@ public class PistonMovingBlockEntity extends BlockEntity implements TickableBloc
     }
 
     /**
-     * @return whether this piston is extending
+     * Returns true if a piston is extending
      */
     public boolean isExtending() {
         return this.extending;
@@ -80,29 +81,26 @@ public class PistonMovingBlockEntity extends BlockEntity implements TickableBloc
     }
 
     /**
-     * @return interpolated progress value (between lastProgress and progress) given the partialTicks
+     * Get interpolated progress value (between lastProgress and progress) given the fractional time between ticks as an argument
      */
-    public float getProgress(float partialTicks) {
-        if (partialTicks > 1.0F) {
-            partialTicks = 1.0F;
+    public float getProgress(float ticks) {
+        if (ticks > 1.0F) {
+            ticks = 1.0F;
         }
 
-        return Mth.lerp(partialTicks, this.progressO, this.progress);
+        return Mth.lerp(ticks, this.progressO, this.progress);
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getXOff(float partialTicks) {
-        return this.direction.getStepX() * this.getExtendedProgress(this.getProgress(partialTicks));
+    public float getXOff(float ticks) {
+        return this.direction.getStepX() * this.getExtendedProgress(this.getProgress(ticks));
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getYOff(float partialTicks) {
-        return this.direction.getStepY() * this.getExtendedProgress(this.getProgress(partialTicks));
+    public float getYOff(float ticks) {
+        return this.direction.getStepY() * this.getExtendedProgress(this.getProgress(ticks));
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getZOff(float partialTicks) {
-        return this.direction.getStepZ() * this.getExtendedProgress(this.getProgress(partialTicks));
+    public float getZOff(float ticks) {
+        return this.direction.getStepZ() * this.getExtendedProgress(this.getProgress(ticks));
     }
 
     private float getExtendedProgress(float progress) {
@@ -119,26 +117,26 @@ public class PistonMovingBlockEntity extends BlockEntity implements TickableBloc
             : this.movedState;
     }
 
-    private void moveCollidedEntities(float f) {
-        Direction direction = this.getMovementDirection();
-        double d = f - this.progress;
-        VoxelShape voxelShape = this.getCollisionRelatedBlockState().getCollisionShape(this.level, this.getBlockPos());
+    private static void moveCollidedEntities(Level level, BlockPos blockPos, float f, PistonMovingBlockEntity pistonMovingBlockEntity) {
+        Direction direction = pistonMovingBlockEntity.getMovementDirection();
+        double d = f - pistonMovingBlockEntity.progress;
+        VoxelShape voxelShape = pistonMovingBlockEntity.getCollisionRelatedBlockState().getCollisionShape(level, blockPos);
         if (!voxelShape.isEmpty()) {
-            AABB aABB = this.moveByPositionAndProgress(voxelShape.bounds());
-            List<Entity> list = this.level.getEntities(null, PistonMath.getMovementArea(aABB, direction, d).minmax(aABB));
+            AABB aABB = moveByPositionAndProgress(blockPos, voxelShape.bounds(), pistonMovingBlockEntity);
+            List<Entity> list = level.getEntities(null, PistonMath.getMovementArea(aABB, direction, d).minmax(aABB));
             if (!list.isEmpty()) {
                 List<AABB> list2 = voxelShape.toAabbs();
-                boolean bl = this.movedState.is(Blocks.SLIME_BLOCK);
-                Iterator var10 = list.iterator();
+                boolean bl = pistonMovingBlockEntity.movedState.is(Blocks.SLIME_BLOCK);
+                Iterator var12 = list.iterator();
 
                 while (true) {
                     Entity entity;
                     while (true) {
-                        if (!var10.hasNext()) {
+                        if (!var12.hasNext()) {
                             return;
                         }
 
-                        entity = (Entity)var10.next();
+                        entity = (Entity)var12.next();
                         if (entity.getPistonPushReaction() != PushReaction.IGNORE) {
                             if (!bl) {
                                 break;
@@ -169,7 +167,7 @@ public class PistonMovingBlockEntity extends BlockEntity implements TickableBloc
                     double i = 0.0;
 
                     for (AABB aABB2 : list2) {
-                        AABB aABB3 = PistonMath.getMovementArea(this.moveByPositionAndProgress(aABB2), direction, d);
+                        AABB aABB3 = PistonMath.getMovementArea(moveByPositionAndProgress(blockPos, aABB2, pistonMovingBlockEntity), direction, d);
                         AABB aABB4 = entity.getBoundingBox();
                         if (aABB3.intersects(aABB4)) {
                             i = Math.max(i, getMovement(aABB3, direction, aABB4));
@@ -182,8 +180,8 @@ public class PistonMovingBlockEntity extends BlockEntity implements TickableBloc
                     if (!(i <= 0.0)) {
                         i = Math.min(i, d) + 0.01;
                         moveEntityByPiston(direction, entity, i, direction);
-                        if (!this.extending && this.isSourcePiston) {
-                            this.fixEntityWithinPistonBase(entity, direction, d);
+                        if (!pistonMovingBlockEntity.extending && pistonMovingBlockEntity.isSourcePiston) {
+                            fixEntityWithinPistonBase(blockPos, entity, direction, d);
                         }
                     }
                 }
@@ -197,15 +195,15 @@ public class PistonMovingBlockEntity extends BlockEntity implements TickableBloc
         NOCLIP.set(null);
     }
 
-    private void moveStuckEntities(float f) {
-        if (this.isStickyForEntities()) {
-            Direction direction = this.getMovementDirection();
+    private static void moveStuckEntities(Level level, BlockPos blockPos, float f, PistonMovingBlockEntity pistonMovingBlockEntity) {
+        if (pistonMovingBlockEntity.isStickyForEntities()) {
+            Direction direction = pistonMovingBlockEntity.getMovementDirection();
             if (direction.getAxis().isHorizontal()) {
-                double d = this.movedState.getCollisionShape(this.level, this.worldPosition).max(Direction.Axis.Y);
-                AABB aABB = this.moveByPositionAndProgress(new AABB(0.0, d, 0.0, 1.0, 1.5000000999999998, 1.0));
-                double e = f - this.progress;
+                double d = pistonMovingBlockEntity.movedState.getCollisionShape(level, blockPos).max(Direction.Axis.Y);
+                AABB aABB = moveByPositionAndProgress(blockPos, new AABB(0.0, d, 0.0, 1.0, 1.5000000999999998, 1.0), pistonMovingBlockEntity);
+                double e = f - pistonMovingBlockEntity.progress;
 
-                for (Entity entity : this.level.getEntities((Entity)null, aABB, entityx -> matchesStickyCritera(aABB, entityx))) {
+                for (Entity entity : level.getEntities((Entity)null, aABB, entityx -> matchesStickyCritera(aABB, entityx))) {
                     moveEntityByPiston(direction, entity, e, direction);
                 }
             }
@@ -247,18 +245,18 @@ public class PistonMovingBlockEntity extends BlockEntity implements TickableBloc
         }
     }
 
-    private AABB moveByPositionAndProgress(AABB aABB) {
-        double d = this.getExtendedProgress(this.progress);
+    private static AABB moveByPositionAndProgress(BlockPos blockPos, AABB aABB, PistonMovingBlockEntity pistonMovingBlockEntity) {
+        double d = pistonMovingBlockEntity.getExtendedProgress(pistonMovingBlockEntity.progress);
         return aABB.move(
-            this.worldPosition.getX() + d * this.direction.getStepX(),
-            this.worldPosition.getY() + d * this.direction.getStepY(),
-            this.worldPosition.getZ() + d * this.direction.getStepZ()
+            blockPos.getX() + d * pistonMovingBlockEntity.direction.getStepX(),
+            blockPos.getY() + d * pistonMovingBlockEntity.direction.getStepY(),
+            blockPos.getZ() + d * pistonMovingBlockEntity.direction.getStepZ()
         );
     }
 
-    private void fixEntityWithinPistonBase(Entity entity, Direction direction, double d) {
+    private static void fixEntityWithinPistonBase(BlockPos blockPos, Entity entity, Direction direction, double d) {
         AABB aABB = entity.getBoundingBox();
-        AABB aABB2 = Shapes.block().bounds().move(this.worldPosition);
+        AABB aABB2 = Shapes.block().bounds().move(blockPos);
         if (aABB.intersects(aABB2)) {
             Direction direction2 = direction.getOpposite();
             double e = getMovement(aABB2, direction2, aABB) + 0.01;
@@ -275,7 +273,7 @@ public class PistonMovingBlockEntity extends BlockEntity implements TickableBloc
     }
 
     /**
-     * Removes the piston's BlockEntity and stops any movement
+     * removes a piston's tile entity (and if the piston is moving, stops it)
      */
     public void finalTick() {
         if (this.level != null && (this.progressO < 1.0F || this.level.isClientSide)) {
@@ -297,45 +295,44 @@ public class PistonMovingBlockEntity extends BlockEntity implements TickableBloc
         }
     }
 
-    @Override
-    public void tick() {
-        this.lastTicked = this.level.getGameTime();
-        this.progressO = this.progress;
-        if (this.progressO >= 1.0F) {
-            if (this.level.isClientSide && this.deathTicks < 5) {
-                this.deathTicks++;
+    public static void tick(Level level, BlockPos blockPos, BlockState blockState, PistonMovingBlockEntity pistonMovingBlockEntity) {
+        pistonMovingBlockEntity.lastTicked = level.getGameTime();
+        pistonMovingBlockEntity.progressO = pistonMovingBlockEntity.progress;
+        if (pistonMovingBlockEntity.progressO >= 1.0F) {
+            if (level.isClientSide && pistonMovingBlockEntity.deathTicks < 5) {
+                pistonMovingBlockEntity.deathTicks++;
             } else {
-                this.level.removeBlockEntity(this.worldPosition);
-                this.setRemoved();
-                if (this.movedState != null && this.level.getBlockState(this.worldPosition).is(Blocks.MOVING_PISTON)) {
-                    BlockState blockState = Block.updateFromNeighbourShapes(this.movedState, this.level, this.worldPosition);
-                    if (blockState.isAir()) {
-                        this.level.setBlock(this.worldPosition, this.movedState, 84);
-                        Block.updateOrDestroy(this.movedState, blockState, this.level, this.worldPosition, 3);
+                level.removeBlockEntity(blockPos);
+                pistonMovingBlockEntity.setRemoved();
+                if (pistonMovingBlockEntity.movedState != null && level.getBlockState(blockPos).is(Blocks.MOVING_PISTON)) {
+                    BlockState blockState2 = Block.updateFromNeighbourShapes(pistonMovingBlockEntity.movedState, level, blockPos);
+                    if (blockState2.isAir()) {
+                        level.setBlock(blockPos, pistonMovingBlockEntity.movedState, 84);
+                        Block.updateOrDestroy(pistonMovingBlockEntity.movedState, blockState2, level, blockPos, 3);
                     } else {
-                        if (blockState.hasProperty(BlockStateProperties.WATERLOGGED) && blockState.getValue(BlockStateProperties.WATERLOGGED)) {
-                            blockState = blockState.setValue(BlockStateProperties.WATERLOGGED, false);
+                        if (blockState2.hasProperty(BlockStateProperties.WATERLOGGED) && blockState2.getValue(BlockStateProperties.WATERLOGGED)) {
+                            blockState2 = blockState2.setValue(BlockStateProperties.WATERLOGGED, false);
                         }
 
-                        this.level.setBlock(this.worldPosition, blockState, 67);
-                        this.level.neighborChanged(this.worldPosition, blockState.getBlock(), this.worldPosition);
+                        level.setBlock(blockPos, blockState2, 67);
+                        level.neighborChanged(blockPos, blockState2.getBlock(), blockPos);
                     }
                 }
             }
         } else {
-            float f = this.progress + 0.5F;
-            this.moveCollidedEntities(f);
-            this.moveStuckEntities(f);
-            this.progress = f;
-            if (this.progress >= 1.0F) {
-                this.progress = 1.0F;
+            float f = pistonMovingBlockEntity.progress + 0.5F;
+            moveCollidedEntities(level, blockPos, f, pistonMovingBlockEntity);
+            moveStuckEntities(level, blockPos, f, pistonMovingBlockEntity);
+            pistonMovingBlockEntity.progress = f;
+            if (pistonMovingBlockEntity.progress >= 1.0F) {
+                pistonMovingBlockEntity.progress = 1.0F;
             }
         }
     }
 
     @Override
-    public void load(BlockState blockState, CompoundTag compoundTag) {
-        super.load(blockState, compoundTag);
+    public void load(CompoundTag compoundTag) {
+        super.load(compoundTag);
         this.movedState = NbtUtils.readBlockState(compoundTag.getCompound("blockState"));
         this.direction = Direction.from3DDataValue(compoundTag.getInt("facing"));
         this.progress = compoundTag.getFloat("progress");
@@ -355,10 +352,10 @@ public class PistonMovingBlockEntity extends BlockEntity implements TickableBloc
         return compound;
     }
 
-    public VoxelShape getCollisionShape(BlockGetter level, BlockPos pos) {
+    public VoxelShape getCollisionShape(BlockGetter reader, BlockPos pos) {
         VoxelShape voxelShape;
         if (!this.extending && this.isSourcePiston) {
-            voxelShape = this.movedState.setValue(PistonBaseBlock.EXTENDED, true).getCollisionShape(level, pos);
+            voxelShape = this.movedState.setValue(PistonBaseBlock.EXTENDED, true).getCollisionShape(reader, pos);
         } else {
             voxelShape = Shapes.empty();
         }
@@ -382,17 +379,11 @@ public class PistonMovingBlockEntity extends BlockEntity implements TickableBloc
         double d = this.direction.getStepX() * f;
         double e = this.direction.getStepY() * f;
         double g = this.direction.getStepZ() * f;
-        return Shapes.or(voxelShape, blockState.getCollisionShape(level, pos).move(d, e, g));
+        return Shapes.or(voxelShape, blockState.getCollisionShape(reader, pos).move(d, e, g));
     }
 
     public long getLastTicked() {
         return this.lastTicked;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public double getViewDistance() {
-        return 68.0;
     }
 }
 

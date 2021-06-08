@@ -35,8 +35,8 @@ public class DolphinCarryingItemLayer extends RenderLayer<Dolphin, DolphinModel<
         matrixStack.pushPose();
         float f = 1.0F;
         float g = -1.0F;
-        float h = Mth.abs(livingEntity.xRot) / 60.0F;
-        if (livingEntity.xRot < 0.0F) {
+        float h = Mth.abs(livingEntity.getXRot()) / 60.0F;
+        if (livingEntity.getXRot() < 0.0F) {
             matrixStack.translate(0.0, 1.0F - h * 0.5F, -1.0F + h * 0.5F);
         } else {
             matrixStack.translate(0.0, 1.0F + h * 0.8F, -1.0F + h * 0.2F);

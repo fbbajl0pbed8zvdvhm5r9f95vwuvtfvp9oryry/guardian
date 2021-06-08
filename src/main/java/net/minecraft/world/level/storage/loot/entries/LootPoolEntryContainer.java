@@ -63,29 +63,31 @@ public abstract class LootPoolEntryContainer implements ComposableEntryContainer
             return new AlternativesEntry.Builder(this, childBuilder);
         }
 
+        public EntryGroup.Builder append(LootPoolEntryContainer.Builder<?> childBuilder) {
+            return new EntryGroup.Builder(this, childBuilder);
+        }
+
+        public SequentialEntry.Builder then(LootPoolEntryContainer.Builder<?> childBuilder) {
+            return new SequentialEntry.Builder(this, childBuilder);
+        }
+
         public abstract LootPoolEntryContainer build();
     }
 
     public abstract static class Serializer<T extends LootPoolEntryContainer> implements net.minecraft.world.level.storage.loot.Serializer<T> {
-        /**
-         * Serialize the value by putting its data into the JsonObject.
-         */
-        public final void serialize(JsonObject json, T value, JsonSerializationContext serializationContext) {
-            if (!ArrayUtils.isEmpty(value.conditions)) {
-                json.add("conditions", serializationContext.serialize(value.conditions));
+        public final void serialize(JsonObject jsonObject, T lootPoolEntryContainer, JsonSerializationContext jsonSerializationContext) {
+            if (!ArrayUtils.isEmpty(lootPoolEntryContainer.conditions)) {
+                jsonObject.add("conditions", jsonSerializationContext.serialize(lootPoolEntryContainer.conditions));
             }
 
-            this.serializeCustom(json, value, serializationContext);
+            this.serializeCustom(jsonObject, lootPoolEntryContainer, jsonSerializationContext);
         }
 
-        /**
-         * Deserialize a value by reading it from the JsonObject.
-         */
-        public final T deserialize(JsonObject json, JsonDeserializationContext serializationContext) {
+        public final T deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
             LootItemCondition[] lootItemConditions = GsonHelper.getAsObject(
-                json, "conditions", new LootItemCondition[0], serializationContext, LootItemCondition[].class
+                jsonObject, "conditions", new LootItemCondition[0], jsonDeserializationContext, LootItemCondition[].class
             );
-            return this.deserializeCustom(json, serializationContext, lootItemConditions);
+            return this.deserializeCustom(jsonObject, jsonDeserializationContext, lootItemConditions);
         }
 
         public abstract void serializeCustom(JsonObject object, T context, JsonSerializationContext conditions);

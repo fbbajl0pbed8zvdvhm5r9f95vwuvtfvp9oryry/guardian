@@ -1,8 +1,10 @@
 package net.minecraft.client.gui.components;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -11,6 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Option;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
 
 @Environment(EnvType.CLIENT)
 public class OptionsList extends ContainerObjectSelectionList<OptionsList.Entry> {
@@ -46,10 +49,9 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Entry>
     @Nullable
     public AbstractWidget findOption(Option option) {
         for (OptionsList.Entry entry : this.children()) {
-            for (AbstractWidget abstractWidget : entry.children) {
-                if (abstractWidget instanceof OptionButton && ((OptionButton)abstractWidget).getOption() == option) {
-                    return abstractWidget;
-                }
+            AbstractWidget abstractWidget = entry.options.get(option);
+            if (abstractWidget != null) {
+                return abstractWidget;
             }
         }
 
@@ -69,18 +71,20 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Entry>
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Entry extends ContainerObjectSelectionList.Entry<OptionsList.Entry> {
-        private final List<AbstractWidget> children;
+    protected static class Entry extends ContainerObjectSelectionList.Entry<OptionsList.Entry> {
+        final Map<Option, AbstractWidget> options;
+        final List<AbstractWidget> children;
 
-        private Entry(List<AbstractWidget> list) {
-            this.children = list;
+        private Entry(Map<Option, AbstractWidget> map) {
+            this.options = map;
+            this.children = ImmutableList.copyOf(map.values());
         }
 
         /**
          * Creates an options row with button for the specified option
          */
         public static OptionsList.Entry big(Options settings, int guiWidth, Option option) {
-            return new OptionsList.Entry(ImmutableList.of(option.createButton(settings, guiWidth / 2 - 155, 0, 310)));
+            return new OptionsList.Entry(ImmutableMap.of(option, option.createButton(settings, guiWidth / 2 - 155, 0, 310)));
         }
 
         /**
@@ -89,22 +93,29 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Entry>
         public static OptionsList.Entry small(Options settings, int guiWidth, Option leftOption, @Nullable Option rightOption) {
             AbstractWidget abstractWidget = leftOption.createButton(settings, guiWidth / 2 - 155, 0, 150);
             return rightOption == null
-                ? new OptionsList.Entry(ImmutableList.of(abstractWidget))
-                : new OptionsList.Entry(ImmutableList.of(abstractWidget, rightOption.createButton(settings, guiWidth / 2 - 155 + 160, 0, 150)));
+                ? new OptionsList.Entry(ImmutableMap.of(leftOption, abstractWidget))
+                : new OptionsList.Entry(
+                    ImmutableMap.of(leftOption, abstractWidget, rightOption, rightOption.createButton(settings, guiWidth / 2 - 155 + 160, 0, 150))
+                );
         }
 
         @Override
         public void render(
             PoseStack matrixStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTicks
         ) {
-            this.children.forEach(widget -> {
-                widget.y = top;
-                widget.render(matrixStack, mouseX, mouseY, partialTicks);
+            this.children.forEach(abstractWidget -> {
+                abstractWidget.y = top;
+                abstractWidget.render(matrixStack, mouseX, mouseY, partialTicks);
             });
         }
 
         @Override
         public List<? extends GuiEventListener> children() {
+            return this.children;
+        }
+
+        @Override
+        public List<? extends NarratableEntry> narratables() {
             return this.children;
         }
     }

@@ -13,6 +13,7 @@ import net.minecraft.core.BlockPos;
 
 @Environment(EnvType.CLIENT)
 public class GameTestDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
+    private static final float PADDING = 0.02F;
     private final Map<BlockPos, GameTestDebugRenderer.Marker> markers = Maps.newHashMap();
 
     public void addMarker(BlockPos blockPos, int i, String string, int j) {
@@ -32,7 +33,6 @@ public class GameTestDebugRenderer implements DebugRenderer.SimpleDebugRenderer 
     }
 
     private void renderMarker(BlockPos blockPos, GameTestDebugRenderer.Marker marker) {
-        RenderSystem.pushMatrix();
         RenderSystem.enableBlend();
         RenderSystem.blendFuncSeparate(
             GlStateManager.SourceFactor.SRC_ALPHA,
@@ -40,7 +40,7 @@ public class GameTestDebugRenderer implements DebugRenderer.SimpleDebugRenderer 
             GlStateManager.SourceFactor.ONE,
             GlStateManager.DestFactor.ZERO
         );
-        RenderSystem.color4f(0.0F, 1.0F, 0.0F, 0.75F);
+        RenderSystem.setShaderColor(0.0F, 1.0F, 0.0F, 0.75F);
         RenderSystem.disableTexture();
         DebugRenderer.renderFilledBox(blockPos, 0.02F, marker.getR(), marker.getG(), marker.getB(), marker.getA());
         if (!marker.text.isEmpty()) {
@@ -52,7 +52,6 @@ public class GameTestDebugRenderer implements DebugRenderer.SimpleDebugRenderer 
 
         RenderSystem.enableTexture();
         RenderSystem.disableBlend();
-        RenderSystem.popMatrix();
     }
 
     @Environment(EnvType.CLIENT)

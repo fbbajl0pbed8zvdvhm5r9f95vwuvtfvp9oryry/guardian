@@ -264,7 +264,9 @@ public class V1460 extends NamespacedSchema {
                         "CanDestroy",
                         DSL.list(References.BLOCK_NAME.in(schema)),
                         "CanPlaceOn",
-                        DSL.list(References.BLOCK_NAME.in(schema))
+                        DSL.list(References.BLOCK_NAME.in(schema)),
+                        "Items",
+                        DSL.list(References.ITEM_STACK.in(schema))
                     )
                 ),
                 V705.ADD_NAMES,
@@ -352,7 +354,14 @@ public class V1460 extends NamespacedSchema {
                 )
             )
         );
-        schema.registerType(false, References.OBJECTIVE, DSL::remainder);
+        Map<String, Supplier<TypeTemplate>> map3 = V1451_6.createCriterionTypes(schema);
+        schema.registerType(
+            false,
+            References.OBJECTIVE,
+            () -> DSL.hook(
+                DSL.optionalFields("CriteriaType", DSL.taggedChoiceLazy("type", DSL.string(), map3)), V1451_6.UNPACK_OBJECTIVE_ID, V1451_6.REPACK_OBJECTIVE_ID
+            )
+        );
         schema.registerType(false, References.TEAM, DSL::remainder);
         schema.registerType(
             true,
@@ -379,6 +388,7 @@ public class V1460 extends NamespacedSchema {
         schema.registerType(false, References.ENTITY_NAME, () -> DSL.constType(namespacedString()));
         schema.registerType(false, References.POI_CHUNK, DSL::remainder);
         schema.registerType(true, References.WORLD_GEN_SETTINGS, DSL::remainder);
+        schema.registerType(false, References.ENTITY_CHUNK, () -> DSL.optionalFields("Entities", DSL.list(References.ENTITY_TREE.in(schema))));
     }
 }
 

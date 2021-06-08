@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityDimensions;
@@ -103,7 +102,7 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
     }
 
     /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -182,7 +181,7 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
             this.goalSelector.removeGoal(this.meleeGoal);
             this.goalSelector.removeGoal(this.bowGoal);
             ItemStack itemStack = this.getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, Items.BOW));
-            if (itemStack.getItem() == Items.BOW) {
+            if (itemStack.is(Items.BOW)) {
                 int i = 20;
                 if (this.level.getDifficulty() != Difficulty.HARD) {
                     i = 40;
@@ -206,7 +205,7 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
         double d = target.getX() - this.getX();
         double e = target.getY(0.3333333333333333) - abstractArrow.getY();
         double f = target.getZ() - this.getZ();
-        double g = Mth.sqrt(d * d + f * f);
+        double g = Math.sqrt(d * d + f * f);
         abstractArrow.shoot(d, e + g * 0.2F, f, 1.6F, 14 - this.level.getDifficulty().getId() * 4);
         this.playSound(SoundEvents.SKELETON_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
         this.level.addFreshEntity(abstractArrow);
@@ -215,13 +214,13 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
     /**
      * Fires an arrow
      */
-    protected AbstractArrow getArrow(ItemStack arrowStack, float velocity) {
-        return ProjectileUtil.getMobArrow(this, arrowStack, velocity);
+    protected AbstractArrow getArrow(ItemStack arrowStack, float distanceFactor) {
+        return ProjectileUtil.getMobArrow(this, arrowStack, distanceFactor);
     }
 
     @Override
-    public boolean canFireProjectileWeapon(ProjectileWeaponItem projectileWeapon) {
-        return projectileWeapon == Items.BOW;
+    public boolean canFireProjectileWeapon(ProjectileWeaponItem projectileWeaponItem) {
+        return projectileWeaponItem == Items.BOW;
     }
 
     /**
@@ -252,6 +251,10 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
     @Override
     public double getMyRidingOffset() {
         return -0.6;
+    }
+
+    public boolean isShaking() {
+        return this.isFullyFrozen();
     }
 }
 

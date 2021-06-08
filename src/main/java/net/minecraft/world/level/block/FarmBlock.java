@@ -27,6 +27,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class FarmBlock extends Block {
     public static final IntegerProperty MOISTURE = BlockStateProperties.MOISTURE;
     protected static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 15.0, 16.0);
+    public static final int MAX_MOISTURE = 7;
 
     protected FarmBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -95,16 +96,16 @@ public class FarmBlock extends Block {
     }
 
     @Override
-    public void fallOn(Level level, BlockPos blockPos, Entity entity, float f) {
+    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, float f) {
         if (!level.isClientSide
             && level.random.nextFloat() < f - 0.5F
             && entity instanceof LivingEntity
             && (entity instanceof Player || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING))
             && entity.getBbWidth() * entity.getBbWidth() * entity.getBbHeight() > 0.512F) {
-            turnToDirt(level.getBlockState(blockPos), level, blockPos);
+            turnToDirt(blockState, level, blockPos);
         }
 
-        super.fallOn(level, blockPos, entity, f);
+        super.fallOn(level, blockState, blockPos, entity, f);
     }
 
     public static void turnToDirt(BlockState state, Level level, BlockPos pos) {

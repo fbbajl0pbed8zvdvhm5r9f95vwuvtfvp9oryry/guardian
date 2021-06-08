@@ -2,8 +2,6 @@ package net.minecraft.world.item;
 
 import java.util.List;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
@@ -15,6 +13,8 @@ import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.level.Level;
 
 public class EnchantedBookItem extends Item {
+    public static final String TAG_STORED_ENCHANTMENTS = "StoredEnchantments";
+
     public EnchantedBookItem(Item.Properties properties) {
         super(properties);
     }
@@ -37,15 +37,14 @@ public class EnchantedBookItem extends Item {
         return false;
     }
 
-    public static ListTag getEnchantments(ItemStack enchantedBookStack) {
-        CompoundTag compoundTag = enchantedBookStack.getTag();
+    public static ListTag getEnchantments(ItemStack stack) {
+        CompoundTag compoundTag = stack.getTag();
         return compoundTag != null ? compoundTag.getList("StoredEnchantments", 10) : new ListTag();
     }
 
     /**
      * allows items to add custom lines of information to the mouseover description
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
@@ -55,17 +54,17 @@ public class EnchantedBookItem extends Item {
     /**
      * Adds an stored enchantment to an enchanted book ItemStack
      */
-    public static void addEnchantment(ItemStack stack, EnchantmentInstance instance) {
+    public static void addEnchantment(ItemStack stack, EnchantmentInstance enchantData) {
         ListTag listTag = getEnchantments(stack);
         boolean bl = true;
-        ResourceLocation resourceLocation = Registry.ENCHANTMENT.getKey(instance.enchantment);
+        ResourceLocation resourceLocation = Registry.ENCHANTMENT.getKey(enchantData.enchantment);
 
         for (int i = 0; i < listTag.size(); i++) {
             CompoundTag compoundTag = listTag.getCompound(i);
             ResourceLocation resourceLocation2 = ResourceLocation.tryParse(compoundTag.getString("id"));
             if (resourceLocation2 != null && resourceLocation2.equals(resourceLocation)) {
-                if (compoundTag.getInt("lvl") < instance.level) {
-                    compoundTag.putShort("lvl", (short)instance.level);
+                if (compoundTag.getInt("lvl") < enchantData.level) {
+                    compoundTag.putShort("lvl", (short)enchantData.level);
                 }
 
                 bl = false;
@@ -76,7 +75,7 @@ public class EnchantedBookItem extends Item {
         if (bl) {
             CompoundTag compoundTag2 = new CompoundTag();
             compoundTag2.putString("id", String.valueOf(resourceLocation));
-            compoundTag2.putShort("lvl", (short)instance.level);
+            compoundTag2.putShort("lvl", (short)enchantData.level);
             listTag.add(compoundTag2);
         }
 
@@ -86,9 +85,9 @@ public class EnchantedBookItem extends Item {
     /**
      * Returns the ItemStack of an enchanted version of this item.
      */
-    public static ItemStack createForEnchantment(EnchantmentInstance instance) {
+    public static ItemStack createForEnchantment(EnchantmentInstance enchantData) {
         ItemStack itemStack = new ItemStack(Items.ENCHANTED_BOOK);
-        addEnchantment(itemStack, instance);
+        addEnchantment(itemStack, enchantData);
         return itemStack;
     }
 

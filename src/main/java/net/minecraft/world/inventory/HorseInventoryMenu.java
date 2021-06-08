@@ -1,7 +1,5 @@
 package net.minecraft.world.inventory;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
@@ -14,13 +12,13 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
     private final Container horseContainer;
     private final AbstractHorse horse;
 
-    public HorseInventoryMenu(int containerId, Inventory playerInventory, Container container, final AbstractHorse horse) {
-        super(null, containerId);
+    public HorseInventoryMenu(int i, Inventory inventory, Container container, final AbstractHorse abstractHorse) {
+        super(null, i);
         this.horseContainer = container;
-        this.horse = horse;
-        int i = 3;
-        container.startOpen(playerInventory.player);
-        int j = -18;
+        this.horse = abstractHorse;
+        int j = 3;
+        container.startOpen(inventory.player);
+        int k = -18;
         this.addSlot(
             new Slot(container, 0, 8, 18) {
                 /**
@@ -28,16 +26,15 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
                  */
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return stack.getItem() == Items.SADDLE && !this.hasItem() && horse.isSaddleable();
+                    return stack.is(Items.SADDLE) && !this.hasItem() && abstractHorse.isSaddleable();
                 }
 
                 /**
                  * Actualy only call when we want to render the white square effect over the slots. Return always True, except for the armor slot of the Donkey/Mule (we can't interact with the Undead and Skeleton horses)
                  */
-                @Environment(EnvType.CLIENT)
                 @Override
                 public boolean isActive() {
-                    return horse.isSaddleable();
+                    return abstractHorse.isSaddleable();
                 }
             }
         );
@@ -48,16 +45,15 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
                  */
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return horse.isArmor(stack);
+                    return abstractHorse.isArmor(stack);
                 }
 
                 /**
                  * Actualy only call when we want to render the white square effect over the slots. Return always True, except for the armor slot of the Donkey/Mule (we can't interact with the Undead and Skeleton horses)
                  */
-                @Environment(EnvType.CLIENT)
                 @Override
                 public boolean isActive() {
-                    return horse.canWearArmor();
+                    return abstractHorse.canWearArmor();
                 }
 
                 /**
@@ -69,22 +65,22 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
                 }
             }
         );
-        if (horse instanceof AbstractChestedHorse && ((AbstractChestedHorse)horse).hasChest()) {
-            for (int k = 0; k < 3; k++) {
-                for (int l = 0; l < ((AbstractChestedHorse)horse).getInventoryColumns(); l++) {
-                    this.addSlot(new Slot(container, 2 + l + k * ((AbstractChestedHorse)horse).getInventoryColumns(), 80 + l * 18, 18 + k * 18));
+        if (this.hasChest(abstractHorse)) {
+            for (int l = 0; l < 3; l++) {
+                for (int m = 0; m < ((AbstractChestedHorse)abstractHorse).getInventoryColumns(); m++) {
+                    this.addSlot(new Slot(container, 2 + m + l * ((AbstractChestedHorse)abstractHorse).getInventoryColumns(), 80 + m * 18, 18 + l * 18));
                 }
             }
         }
 
-        for (int m = 0; m < 3; m++) {
-            for (int n = 0; n < 9; n++) {
-                this.addSlot(new Slot(playerInventory, n + m * 9 + 9, 8 + n * 18, 102 + m * 18 + -18));
+        for (int n = 0; n < 3; n++) {
+            for (int o = 0; o < 9; o++) {
+                this.addSlot(new Slot(inventory, o + n * 9 + 9, 8 + o * 18, 102 + n * 18 + -18));
             }
         }
 
-        for (int o = 0; o < 9; o++) {
-            this.addSlot(new Slot(playerInventory, o, 8 + o * 18, 142));
+        for (int p = 0; p < 9; p++) {
+            this.addSlot(new Slot(inventory, p, 8 + p * 18, 142));
         }
     }
 
@@ -93,7 +89,14 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
      */
     @Override
     public boolean stillValid(Player player) {
-        return this.horseContainer.stillValid(player) && this.horse.isAlive() && this.horse.distanceTo(player) < 8.0F;
+        return !this.horse.hasInventoryChanged(this.horseContainer)
+            && this.horseContainer.stillValid(player)
+            && this.horse.isAlive()
+            && this.horse.distanceTo(player) < 8.0F;
+    }
+
+    private boolean hasChest(AbstractHorse abstractHorse) {
+        return abstractHorse instanceof AbstractChestedHorse && ((AbstractChestedHorse)abstractHorse).hasChest();
     }
 
     /**

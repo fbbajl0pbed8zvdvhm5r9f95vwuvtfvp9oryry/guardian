@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -21,7 +22,6 @@ import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.RedstoneSide;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class JunglePyramidPiece extends ScatteredFeaturePiece {
@@ -32,24 +32,24 @@ public class JunglePyramidPiece extends ScatteredFeaturePiece {
     private static final JunglePyramidPiece.MossStoneSelector STONE_SELECTOR = new JunglePyramidPiece.MossStoneSelector();
 
     public JunglePyramidPiece(Random random, int x, int z) {
-        super(StructurePieceType.JUNGLE_PYRAMID_PIECE, random, x, 64, z, 12, 10, 15);
+        super(StructurePieceType.JUNGLE_PYRAMID_PIECE, x, 64, z, 12, 10, 15, getRandomHorizontalDirection(random));
     }
 
-    public JunglePyramidPiece(StructureManager structureManager, CompoundTag compoundTag) {
-        super(StructurePieceType.JUNGLE_PYRAMID_PIECE, compoundTag);
-        this.placedMainChest = compoundTag.getBoolean("placedMainChest");
-        this.placedHiddenChest = compoundTag.getBoolean("placedHiddenChest");
-        this.placedTrap1 = compoundTag.getBoolean("placedTrap1");
-        this.placedTrap2 = compoundTag.getBoolean("placedTrap2");
+    public JunglePyramidPiece(ServerLevel level, CompoundTag tag) {
+        super(StructurePieceType.JUNGLE_PYRAMID_PIECE, tag);
+        this.placedMainChest = tag.getBoolean("placedMainChest");
+        this.placedHiddenChest = tag.getBoolean("placedHiddenChest");
+        this.placedTrap1 = tag.getBoolean("placedTrap1");
+        this.placedTrap2 = tag.getBoolean("placedTrap2");
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.putBoolean("placedMainChest", this.placedMainChest);
-        compoundTag.putBoolean("placedHiddenChest", this.placedHiddenChest);
-        compoundTag.putBoolean("placedTrap1", this.placedTrap1);
-        compoundTag.putBoolean("placedTrap2", this.placedTrap2);
+    protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
+        super.addAdditionalSaveData(level, tag);
+        tag.putBoolean("placedMainChest", this.placedMainChest);
+        tag.putBoolean("placedHiddenChest", this.placedHiddenChest);
+        tag.putBoolean("placedTrap1", this.placedTrap1);
+        tag.putBoolean("placedTrap2", this.placedTrap2);
     }
 
     @Override
@@ -355,9 +355,6 @@ public class JunglePyramidPiece extends ScatteredFeaturePiece {
     }
 
     static class MossStoneSelector extends StructurePiece.BlockSelector {
-        private MossStoneSelector() {
-        }
-
         /**
          * picks Block Ids and Metadata (Silverfish)
          */

@@ -3,8 +3,6 @@ package net.minecraft.world.level.block.state.properties;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import java.util.Set;
 import java.util.stream.Stream;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 public class WoodType {
     private static final Set<WoodType> VALUES = new ObjectArraySet<>();
@@ -18,8 +16,8 @@ public class WoodType {
     public static final WoodType WARPED = register(new WoodType("warped"));
     private final String name;
 
-    protected WoodType(String name) {
-        this.name = name;
+    protected WoodType(String string) {
+        this.name = string;
     }
 
     private static WoodType register(WoodType woodType) {
@@ -27,12 +25,10 @@ public class WoodType {
         return woodType;
     }
 
-    @Environment(EnvType.CLIENT)
     public static Stream<WoodType> values() {
         return VALUES.stream();
     }
 
-    @Environment(EnvType.CLIENT)
     public String name() {
         return this.name;
     }

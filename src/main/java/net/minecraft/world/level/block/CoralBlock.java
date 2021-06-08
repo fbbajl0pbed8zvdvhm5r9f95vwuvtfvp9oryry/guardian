@@ -42,9 +42,9 @@ public class CoralBlock extends Block {
         return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
     }
 
-    protected boolean scanForWater(BlockGetter level, BlockPos pos) {
+    protected boolean scanForWater(BlockGetter reader, BlockPos pos) {
         for (Direction direction : Direction.values()) {
-            FluidState fluidState = level.getFluidState(pos.relative(direction));
+            FluidState fluidState = reader.getFluidState(pos.relative(direction));
             if (fluidState.is(FluidTags.WATER)) {
                 return true;
             }

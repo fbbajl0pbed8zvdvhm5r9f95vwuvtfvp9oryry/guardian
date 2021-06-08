@@ -17,12 +17,13 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SimpleCookingSerializer;
 import net.minecraft.world.level.ItemLike;
 
-public class SimpleCookingRecipeBuilder {
+public class SimpleCookingRecipeBuilder implements RecipeBuilder {
     private final Item result;
     private final Ingredient ingredient;
     private final float experience;
     private final int cookingTime;
     private final Advancement.Builder advancement = Advancement.Builder.advancement();
+    @Nullable
     private String group;
     private final SimpleCookingSerializer<?> serializer;
 
@@ -40,6 +41,10 @@ public class SimpleCookingRecipeBuilder {
         return new SimpleCookingRecipeBuilder(result, ingredient, experience, cookingTime, serializer);
     }
 
+    public static SimpleCookingRecipeBuilder campfireCooking(Ingredient ingredient, ItemLike result, float experience, int cookingTime) {
+        return cooking(ingredient, result, experience, cookingTime, RecipeSerializer.CAMPFIRE_COOKING_RECIPE);
+    }
+
     public static SimpleCookingRecipeBuilder blasting(Ingredient ingredient, ItemLike result, float experience, int cookingTime) {
         return cooking(ingredient, result, experience, cookingTime, RecipeSerializer.BLASTING_RECIPE);
     }
@@ -48,44 +53,43 @@ public class SimpleCookingRecipeBuilder {
         return cooking(ingredient, result, experience, cookingTime, RecipeSerializer.SMELTING_RECIPE);
     }
 
+    public static SimpleCookingRecipeBuilder smoking(Ingredient ingredient, ItemLike result, float experience, int cookingTime) {
+        return cooking(ingredient, result, experience, cookingTime, RecipeSerializer.SMOKING_RECIPE);
+    }
+
     public SimpleCookingRecipeBuilder unlockedBy(String string, CriterionTriggerInstance criterionTriggerInstance) {
         this.advancement.addCriterion(string, criterionTriggerInstance);
         return this;
     }
 
-    public void save(Consumer<FinishedRecipe> consumer) {
-        this.save(consumer, Registry.ITEM.getKey(this.result));
+    public SimpleCookingRecipeBuilder group(@Nullable String string) {
+        this.group = string;
+        return this;
     }
 
-    public void save(Consumer<FinishedRecipe> consumer, String string) {
-        ResourceLocation resourceLocation = Registry.ITEM.getKey(this.result);
-        ResourceLocation resourceLocation2 = new ResourceLocation(string);
-        if (resourceLocation2.equals(resourceLocation)) {
-            throw new IllegalStateException("Recipe " + resourceLocation2 + " should remove its 'save' argument");
-        }
-
-        this.save(consumer, resourceLocation2);
+    @Override
+    public Item getResult() {
+        return this.result;
     }
 
-    public void save(Consumer<FinishedRecipe> consumer, ResourceLocation resourceLocation) {
-        this.ensureValid(resourceLocation);
+    @Override
+    public void save(Consumer<FinishedRecipe> finishedRecipeConsumer, ResourceLocation recipeId) {
+        this.ensureValid(recipeId);
         this.advancement
             .parent(new ResourceLocation("recipes/root"))
-            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(resourceLocation))
-            .rewards(AdvancementRewards.Builder.recipe(resourceLocation))
+            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeId))
+            .rewards(AdvancementRewards.Builder.recipe(recipeId))
             .requirements(RequirementsStrategy.OR);
-        consumer.accept(
+        finishedRecipeConsumer.accept(
             new SimpleCookingRecipeBuilder.Result(
-                resourceLocation,
+                recipeId,
                 this.group == null ? "" : this.group,
                 this.ingredient,
                 this.result,
                 this.experience,
                 this.cookingTime,
                 this.advancement,
-                new ResourceLocation(
-                    resourceLocation.getNamespace(), "recipes/" + this.result.getItemCategory().getRecipeFolderName() + "/" + resourceLocation.getPath()
-                ),
+                new ResourceLocation(recipeId.getNamespace(), "recipes/" + this.result.getItemCategory().getRecipeFolderName() + "/" + recipeId.getPath()),
                 (RecipeSerializer<? extends AbstractCookingRecipe>)this.serializer
             )
         );

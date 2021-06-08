@@ -6,112 +6,144 @@ import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.levelgen.feature.configurations.ProbabilityFeatureConfiguration;
+import net.minecraft.world.level.levelgen.Aquifer;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * A carver responsible for creating ravines, or canyons.
  */
-public class CanyonWorldCarver extends WorldCarver<ProbabilityFeatureConfiguration> {
-    private final float[] rs = new float[1024];
+public class CanyonWorldCarver extends WorldCarver<CanyonCarverConfiguration> {
+    private static final Logger LOGGER = LogManager.getLogger();
 
-    public CanyonWorldCarver(Codec<ProbabilityFeatureConfiguration> codec) {
-        super(codec, 256);
+    public CanyonWorldCarver(Codec<CanyonCarverConfiguration> codec) {
+        super(codec);
     }
 
-    public boolean isStartChunk(Random random, int i, int j, ProbabilityFeatureConfiguration probabilityFeatureConfiguration) {
-        return random.nextFloat() <= probabilityFeatureConfiguration.probability;
+    public boolean isStartChunk(CanyonCarverConfiguration canyonCarverConfiguration, Random random) {
+        return random.nextFloat() <= canyonCarverConfiguration.probability;
     }
 
     public boolean carve(
+        CarvingContext carvingContext,
+        CanyonCarverConfiguration canyonCarverConfiguration,
         ChunkAccess chunkAccess,
         Function<BlockPos, Biome> function,
         Random random,
-        int i,
-        int j,
-        int k,
-        int l,
-        int m,
-        BitSet bitSet,
-        ProbabilityFeatureConfiguration probabilityFeatureConfiguration
+        Aquifer aquifer,
+        ChunkPos chunkPos,
+        BitSet bitSet
     ) {
-        int n = (this.getRange() * 2 - 1) * 16;
-        double d = j * 16 + random.nextInt(16);
-        double e = random.nextInt(random.nextInt(40) + 8) + 20;
-        double f = k * 16 + random.nextInt(16);
-        float g = random.nextFloat() * (float) (Math.PI * 2);
-        float h = (random.nextFloat() - 0.5F) * 2.0F / 8.0F;
-        double o = 3.0;
-        float p = (random.nextFloat() * 2.0F + random.nextFloat()) * 2.0F;
-        int q = n - random.nextInt(n / 4);
-        int r = 0;
-        this.genCanyon(chunkAccess, function, random.nextLong(), i, l, m, d, e, f, p, g, h, 0, q, 3.0, bitSet);
+        int i = (this.getRange() * 2 - 1) * 16;
+        double d = chunkPos.getBlockX(random.nextInt(16));
+        int j = canyonCarverConfiguration.y.sample(random, carvingContext);
+        double e = chunkPos.getBlockZ(random.nextInt(16));
+        float f = random.nextFloat() * (float) (Math.PI * 2);
+        float g = canyonCarverConfiguration.verticalRotation.sample(random);
+        double h = canyonCarverConfiguration.yScale.sample(random);
+        float k = canyonCarverConfiguration.shape.thickness.sample(random);
+        int l = (int)(i * canyonCarverConfiguration.shape.distanceFactor.sample(random));
+        int m = 0;
+        this.doCarve(carvingContext, canyonCarverConfiguration, chunkAccess, function, random.nextLong(), aquifer, d, j, e, k, f, g, 0, l, h, bitSet);
         return true;
     }
 
-    private void genCanyon(
-        ChunkAccess chunkAccess,
-        Function<BlockPos, Biome> function,
-        long l,
-        int i,
-        int j,
-        int k,
-        double d,
-        double e,
-        double f,
-        float g,
-        float h,
-        float m,
-        int n,
-        int o,
-        double p,
-        BitSet bitSet
+    private void doCarve(
+        CarvingContext context,
+        CanyonCarverConfiguration config,
+        ChunkAccess chunk,
+        Function<BlockPos, Biome> biomeAccessor,
+        long seed,
+        Aquifer aquifer,
+        double x,
+        double y,
+        double z,
+        float thickness,
+        float yaw,
+        float pitch,
+        int branchIndex,
+        int branchCount,
+        double horizontalVerticalRatio,
+        BitSet carvingMask
     ) {
-        Random random = new Random(l);
-        float q = 1.0F;
+        Random random = new Random(seed);
+        float[] fs = this.initWidthFactors(context, config, random);
+        float f = 0.0F;
+        float g = 0.0F;
 
-        for (int r = 0; r < 256; r++) {
-            if (r == 0 || random.nextInt(3) == 0) {
-                q = 1.0F + random.nextFloat() * random.nextFloat();
-            }
-
-            this.rs[r] = q * q;
-        }
-
-        float s = 0.0F;
-        float t = 0.0F;
-
-        for (int u = n; u < o; u++) {
-            double v = 1.5 + Mth.sin(u * (float) Math.PI / o) * g;
-            double w = v * p;
-            v *= random.nextFloat() * 0.25 + 0.75;
-            w *= random.nextFloat() * 0.25 + 0.75;
-            float x = Mth.cos(m);
-            float y = Mth.sin(m);
-            d += Mth.cos(h) * x;
-            e += y;
-            f += Mth.sin(h) * x;
-            m *= 0.7F;
-            m += t * 0.05F;
-            h += s * 0.05F;
-            t *= 0.8F;
-            s *= 0.5F;
-            t += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 2.0F;
-            s += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 4.0F;
+        for (int i = branchIndex; i < branchCount; i++) {
+            double d = 1.5 + Mth.sin(i * (float) Math.PI / branchCount) * thickness;
+            double e = d * horizontalVerticalRatio;
+            d *= config.shape.horizontalRadiusFactor.sample(random);
+            e = this.updateVerticalRadius(config, random, e, branchCount, i);
+            float h = Mth.cos(pitch);
+            float j = Mth.sin(pitch);
+            x += Mth.cos(yaw) * h;
+            y += j;
+            z += Mth.sin(yaw) * h;
+            pitch *= 0.7F;
+            pitch += g * 0.05F;
+            yaw += f * 0.05F;
+            g *= 0.8F;
+            f *= 0.5F;
+            g += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 2.0F;
+            f += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 4.0F;
             if (random.nextInt(4) != 0) {
-                if (!this.canReach(j, k, d, f, u, o, g)) {
+                if (!canReach(chunk.getPos(), x, z, i, branchCount, thickness)) {
                     return;
                 }
 
-                this.carveSphere(chunkAccess, function, l, i, j, k, d, e, f, v, w, bitSet);
+                this.carveEllipsoid(
+                    context,
+                    config,
+                    chunk,
+                    biomeAccessor,
+                    seed,
+                    aquifer,
+                    x,
+                    y,
+                    z,
+                    d,
+                    e,
+                    carvingMask,
+                    (skipContext, relativeX, relativeY, relativeZ, skipY) -> this.shouldSkip(skipContext, fs, relativeX, relativeY, relativeZ, skipY)
+                );
             }
         }
     }
 
-    @Override
-    protected boolean skip(double d, double e, double f, int i) {
-        return (d * d + f * f) * this.rs[i - 1] + e * e / 6.0 >= 1.0;
+    /**
+     * Generates a random array full of width factors which are used to create the uneven walls of a ravine.
+     * @return An array of length {@code context.getGenDepth()}, populated with values between 1.0 and 2.0 inclusive.
+     */
+    private float[] initWidthFactors(CarvingContext context, CanyonCarverConfiguration config, Random random) {
+        int i = context.getGenDepth();
+        float[] fs = new float[i];
+        float f = 1.0F;
+
+        for (int j = 0; j < i; j++) {
+            if (j == 0 || random.nextInt(config.shape.widthSmoothness) == 0) {
+                f = 1.0F + random.nextFloat() * random.nextFloat();
+            }
+
+            fs[j] = f * f;
+        }
+
+        return fs;
+    }
+
+    private double updateVerticalRadius(CanyonCarverConfiguration config, Random random, double d, float f, float g) {
+        float h = 1.0F - Mth.abs(0.5F - g / f) * 2.0F;
+        float i = config.shape.verticalRadiusDefaultFactor + config.shape.verticalRadiusCenterFactor * h;
+        return i * d * Mth.randomBetween(random, 0.75F, 1.0F);
+    }
+
+    private boolean shouldSkip(CarvingContext context, float[] widthFactors, double relativeX, double relativeY, double relativeZ, int y) {
+        int i = y - context.getMinGenY();
+        return (relativeX * relativeX + relativeZ * relativeZ) * widthFactors[i - 1] + relativeY * relativeY / 6.0 >= 1.0;
     }
 }
 

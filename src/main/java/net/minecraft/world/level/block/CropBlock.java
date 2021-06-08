@@ -1,8 +1,6 @@
 package net.minecraft.world.level.block;
 
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -24,6 +22,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class CropBlock extends BushBlock implements BonemealableBlock {
+    public static final int MAX_AGE = 7;
     public static final IntegerProperty AGE = BlockStateProperties.AGE_7;
     private static final VoxelShape[] SHAPE_BY_AGE = new VoxelShape[]{
         Block.box(0.0, 0.0, 0.0, 16.0, 2.0, 16.0),
@@ -136,15 +135,15 @@ public class CropBlock extends BushBlock implements BonemealableBlock {
         BlockPos blockPos3 = pos.south();
         BlockPos blockPos4 = pos.west();
         BlockPos blockPos5 = pos.east();
-        boolean bl = block == level.getBlockState(blockPos4).getBlock() || block == level.getBlockState(blockPos5).getBlock();
-        boolean bl2 = block == level.getBlockState(blockPos2).getBlock() || block == level.getBlockState(blockPos3).getBlock();
+        boolean bl = level.getBlockState(blockPos4).is(block) || level.getBlockState(blockPos5).is(block);
+        boolean bl2 = level.getBlockState(blockPos2).is(block) || level.getBlockState(blockPos3).is(block);
         if (bl && bl2) {
             f /= 2.0F;
         } else {
-            boolean bl3 = block == level.getBlockState(blockPos4.north()).getBlock()
-                || block == level.getBlockState(blockPos5.north()).getBlock()
-                || block == level.getBlockState(blockPos5.south()).getBlock()
-                || block == level.getBlockState(blockPos4.south()).getBlock();
+            boolean bl3 = level.getBlockState(blockPos4.north()).is(block)
+                || level.getBlockState(blockPos5.north()).is(block)
+                || level.getBlockState(blockPos5.south()).is(block)
+                || level.getBlockState(blockPos4.south()).is(block);
             if (bl3) {
                 f /= 2.0F;
             }
@@ -167,12 +166,10 @@ public class CropBlock extends BushBlock implements BonemealableBlock {
         super.entityInside(state, level, pos, entity);
     }
 
-    @Environment(EnvType.CLIENT)
     protected ItemLike getBaseSeedId() {
         return Items.WHEAT_SEEDS;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
         return new ItemStack(this.getBaseSeedId());

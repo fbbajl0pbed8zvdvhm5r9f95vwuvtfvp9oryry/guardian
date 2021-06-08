@@ -33,9 +33,9 @@ public class GameProfileArgument implements ArgumentType<GameProfileArgument.Res
         return new GameProfileArgument();
     }
 
-    public GameProfileArgument.Result parse(StringReader reader) throws CommandSyntaxException {
-        if (reader.canRead() && reader.peek() == '@') {
-            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(reader);
+    public GameProfileArgument.Result parse(StringReader stringReader) throws CommandSyntaxException {
+        if (stringReader.canRead() && stringReader.peek() == '@') {
+            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader);
             EntitySelector entitySelector = entitySelectorParser.parse();
             if (entitySelector.includesEntities()) {
                 throw EntityArgument.ERROR_ONLY_PLAYERS_ALLOWED.create();
@@ -43,15 +43,15 @@ public class GameProfileArgument implements ArgumentType<GameProfileArgument.Res
                 return new GameProfileArgument.SelectorResult(entitySelector);
             }
         } else {
-            int i = reader.getCursor();
+            int i = stringReader.getCursor();
 
-            while (reader.canRead() && reader.peek() != ' ') {
-                reader.skip();
+            while (stringReader.canRead() && stringReader.peek() != ' ') {
+                stringReader.skip();
             }
 
-            String string = reader.getString().substring(i, reader.getCursor());
-            return source -> {
-                GameProfile gameProfile = source.getServer().getProfileCache().get(string);
+            String string = stringReader.getString().substring(i, stringReader.getCursor());
+            return commandSourceStack -> {
+                GameProfile gameProfile = commandSourceStack.getServer().getProfileCache().get(string);
                 if (gameProfile == null) {
                     throw ERROR_UNKNOWN_PLAYER.create();
                 } else {
@@ -62,10 +62,10 @@ public class GameProfileArgument implements ArgumentType<GameProfileArgument.Res
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        if (context.getSource() instanceof SharedSuggestionProvider) {
-            StringReader stringReader = new StringReader(builder.getInput());
-            stringReader.setCursor(builder.getStart());
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
+        if (commandContext.getSource() instanceof SharedSuggestionProvider) {
+            StringReader stringReader = new StringReader(suggestionsBuilder.getInput());
+            stringReader.setCursor(suggestionsBuilder.getStart());
             EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader);
 
             try {
@@ -74,8 +74,10 @@ public class GameProfileArgument implements ArgumentType<GameProfileArgument.Res
             }
 
             return entitySelectorParser.fillSuggestions(
-                builder,
-                offsetBuilder -> SharedSuggestionProvider.suggest(((SharedSuggestionProvider)context.getSource()).getOnlinePlayerNames(), offsetBuilder)
+                suggestionsBuilder,
+                suggestionsBuilderx -> SharedSuggestionProvider.suggest(
+                    ((SharedSuggestionProvider)commandContext.getSource()).getOnlinePlayerNames(), suggestionsBuilderx
+                )
             );
         } else {
             return Suggestions.empty();
@@ -89,19 +91,19 @@ public class GameProfileArgument implements ArgumentType<GameProfileArgument.Res
 
     @FunctionalInterface
     public interface Result {
-        Collection<GameProfile> getNames(CommandSourceStack source) throws CommandSyntaxException;
+        Collection<GameProfile> getNames(CommandSourceStack commandSourceStack) throws CommandSyntaxException;
     }
 
     public static class SelectorResult implements GameProfileArgument.Result {
         private final EntitySelector selector;
 
-        public SelectorResult(EntitySelector selector) {
-            this.selector = selector;
+        public SelectorResult(EntitySelector entitySelector) {
+            this.selector = entitySelector;
         }
 
         @Override
-        public Collection<GameProfile> getNames(CommandSourceStack source) throws CommandSyntaxException {
-            List<ServerPlayer> list = this.selector.findPlayers(source);
+        public Collection<GameProfile> getNames(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
+            List<ServerPlayer> list = this.selector.findPlayers(commandSourceStack);
             if (list.isEmpty()) {
                 throw EntityArgument.NO_PLAYERS_FOUND.create();
             }

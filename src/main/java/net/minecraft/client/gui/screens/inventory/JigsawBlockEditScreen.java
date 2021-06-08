@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
@@ -22,6 +23,7 @@ import net.minecraft.world.level.block.entity.JigsawBlockEntity;
 
 @Environment(EnvType.CLIENT)
 public class JigsawBlockEditScreen extends Screen {
+    private static final int MAX_LEVELS = 7;
     private static final Component JOINT_LABEL = new TranslatableComponent("jigsaw_block.joint_label");
     private static final Component POOL_LABEL = new TranslatableComponent("jigsaw_block.pool");
     private static final Component NAME_LABEL = new TranslatableComponent("jigsaw_block.name");
@@ -32,10 +34,11 @@ public class JigsawBlockEditScreen extends Screen {
     private EditBox targetEdit;
     private EditBox poolEdit;
     private EditBox finalStateEdit;
-    private int levels;
+    int levels;
     private boolean keepJigsaws = true;
-    private Button jointButton;
+    private CycleButton<JigsawBlockEntity.JointType> jointButton;
     private Button doneButton;
+    private Button generateButton;
     private JigsawBlockEntity.JointType joint;
 
     public JigsawBlockEditScreen(JigsawBlockEntity jigsawBlockEntity) {
@@ -91,33 +94,34 @@ public class JigsawBlockEditScreen extends Screen {
         this.poolEdit.setMaxLength(128);
         this.poolEdit.setValue(this.jigsawEntity.getPool().toString());
         this.poolEdit.setResponder(string -> this.updateValidity());
-        this.children.add(this.poolEdit);
+        this.addWidget(this.poolEdit);
         this.nameEdit = new EditBox(this.font, this.width / 2 - 152, 55, 300, 20, new TranslatableComponent("jigsaw_block.name"));
         this.nameEdit.setMaxLength(128);
         this.nameEdit.setValue(this.jigsawEntity.getName().toString());
         this.nameEdit.setResponder(string -> this.updateValidity());
-        this.children.add(this.nameEdit);
+        this.addWidget(this.nameEdit);
         this.targetEdit = new EditBox(this.font, this.width / 2 - 152, 90, 300, 20, new TranslatableComponent("jigsaw_block.target"));
         this.targetEdit.setMaxLength(128);
         this.targetEdit.setValue(this.jigsawEntity.getTarget().toString());
         this.targetEdit.setResponder(string -> this.updateValidity());
-        this.children.add(this.targetEdit);
+        this.addWidget(this.targetEdit);
         this.finalStateEdit = new EditBox(this.font, this.width / 2 - 152, 125, 300, 20, new TranslatableComponent("jigsaw_block.final_state"));
         this.finalStateEdit.setMaxLength(256);
         this.finalStateEdit.setValue(this.jigsawEntity.getFinalState());
-        this.children.add(this.finalStateEdit);
+        this.addWidget(this.finalStateEdit);
         this.joint = this.jigsawEntity.getJoint();
         int i = this.font.width(JOINT_LABEL) + 10;
-        this.jointButton = this.addButton(new Button(this.width / 2 - 152 + i, 150, 300 - i, 20, this.getJointText(), button -> {
-            JigsawBlockEntity.JointType[] jointTypes = JigsawBlockEntity.JointType.values();
-            int ix = (this.joint.ordinal() + 1) % jointTypes.length;
-            this.joint = jointTypes[ix];
-            button.setMessage(this.getJointText());
-        }));
+        this.jointButton = this.addRenderableWidget(
+            CycleButton.builder(JigsawBlockEntity.JointType::getTranslatedName)
+                .withValues(JigsawBlockEntity.JointType.values())
+                .withInitialValue(this.joint)
+                .displayOnlyValue()
+                .create(this.width / 2 - 152 + i, 150, 300 - i, 20, JOINT_LABEL, (cycleButton, jointType) -> this.joint = jointType)
+        );
         boolean bl = JigsawBlock.getFrontFacing(this.jigsawEntity.getBlockState()).getAxis().isVertical();
         this.jointButton.active = bl;
         this.jointButton.visible = bl;
-        this.addButton(new AbstractSliderButton(this.width / 2 - 154, 180, 100, 20, TextComponent.EMPTY, 0.0) {
+        this.addRenderableWidget(new AbstractSliderButton(this.width / 2 - 154, 180, 100, 20, TextComponent.EMPTY, 0.0) {
             {
                 this.updateMessage();
             }
@@ -132,29 +136,35 @@ public class JigsawBlockEditScreen extends Screen {
                 JigsawBlockEditScreen.this.levels = Mth.floor(Mth.clampedLerp(0.0, 7.0, this.value));
             }
         });
-        this.addButton(new Button(this.width / 2 - 50, 180, 100, 20, new TranslatableComponent("jigsaw_block.keep_jigsaws"), button -> {
-            this.keepJigsaws = !this.keepJigsaws;
-            button.queueNarration(250);
-        }) {
-            @Override
-            public Component getMessage() {
-                return CommonComponents.optionStatus(super.getMessage(), JigsawBlockEditScreen.this.keepJigsaws);
-            }
-        });
-        this.addButton(new Button(this.width / 2 + 54, 180, 100, 20, new TranslatableComponent("jigsaw_block.generate"), button -> {
-            this.onDone();
-            this.sendGenerate();
-        }));
-        this.doneButton = this.addButton(new Button(this.width / 2 - 4 - 150, 210, 150, 20, CommonComponents.GUI_DONE, button -> this.onDone()));
-        this.addButton(new Button(this.width / 2 + 4, 210, 150, 20, CommonComponents.GUI_CANCEL, button -> this.onCancel()));
+        this.addRenderableWidget(
+            CycleButton.onOffBuilder(this.keepJigsaws)
+                .create(
+                    this.width / 2 - 50,
+                    180,
+                    100,
+                    20,
+                    new TranslatableComponent("jigsaw_block.keep_jigsaws"),
+                    (cycleButton, boolean_) -> this.keepJigsaws = boolean_
+                )
+        );
+        this.generateButton = this.addRenderableWidget(
+            new Button(this.width / 2 + 54, 180, 100, 20, new TranslatableComponent("jigsaw_block.generate"), button -> {
+                this.onDone();
+                this.sendGenerate();
+            })
+        );
+        this.doneButton = this.addRenderableWidget(new Button(this.width / 2 - 4 - 150, 210, 150, 20, CommonComponents.GUI_DONE, button -> this.onDone()));
+        this.addRenderableWidget(new Button(this.width / 2 + 4, 210, 150, 20, CommonComponents.GUI_CANCEL, button -> this.onCancel()));
         this.setInitialFocus(this.poolEdit);
         this.updateValidity();
     }
 
     private void updateValidity() {
-        this.doneButton.active = ResourceLocation.isValidResourceLocation(this.nameEdit.getValue())
+        boolean bl = ResourceLocation.isValidResourceLocation(this.nameEdit.getValue())
             && ResourceLocation.isValidResourceLocation(this.targetEdit.getValue())
             && ResourceLocation.isValidResourceLocation(this.poolEdit.getValue());
+        this.doneButton.active = bl;
+        this.generateButton.active = bl;
     }
 
     @Override
@@ -172,11 +182,7 @@ public class JigsawBlockEditScreen extends Screen {
         this.finalStateEdit.setValue(string4);
         this.levels = i;
         this.joint = jointType;
-        this.jointButton.setMessage(this.getJointText());
-    }
-
-    private Component getJointText() {
-        return new TranslatableComponent("jigsaw_block.joint." + this.joint.getSerializedName());
+        this.jointButton.setValue(jointType);
     }
 
     @Override

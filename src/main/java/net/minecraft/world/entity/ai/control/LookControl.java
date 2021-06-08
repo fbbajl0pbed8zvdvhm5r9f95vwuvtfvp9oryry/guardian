@@ -1,12 +1,13 @@
 package net.minecraft.world.entity.ai.control;
 
+import java.util.Optional;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
-public class LookControl {
+public class LookControl implements Control {
     protected final Mob mob;
     protected float yMaxRotSpeed;
     protected float xMaxRotAngle;
@@ -21,6 +22,10 @@ public class LookControl {
 
     public void setLookAt(Vec3 lookVector) {
         this.setLookAt(lookVector.x, lookVector.y, lookVector.z);
+    }
+
+    public void setLookAt(Entity entity) {
+        this.setLookAt(entity.getX(), getWantedY(entity), entity.getZ());
     }
 
     /**
@@ -51,17 +56,21 @@ public class LookControl {
      */
     public void tick() {
         if (this.resetXRotOnTick()) {
-            this.mob.xRot = 0.0F;
+            this.mob.setXRot(0.0F);
         }
 
         if (this.hasWanted) {
             this.hasWanted = false;
-            this.mob.yHeadRot = this.rotateTowards(this.mob.yHeadRot, this.getYRotD(), this.yMaxRotSpeed);
-            this.mob.xRot = this.rotateTowards(this.mob.xRot, this.getXRotD(), this.xMaxRotAngle);
+            this.getYRotD().ifPresent(float_ -> this.mob.yHeadRot = this.rotateTowards(this.mob.yHeadRot, float_, this.yMaxRotSpeed));
+            this.getXRotD().ifPresent(float_ -> this.mob.setXRot(this.rotateTowards(this.mob.getXRot(), float_, this.xMaxRotAngle)));
         } else {
             this.mob.yHeadRot = this.rotateTowards(this.mob.yHeadRot, this.mob.yBodyRot, 10.0F);
         }
 
+        this.clampHeadRotationToBody();
+    }
+
+    protected void clampHeadRotationToBody() {
         if (!this.mob.getNavigation().isDone()) {
             this.mob.yHeadRot = Mth.rotateIfNecessary(this.mob.yHeadRot, this.mob.yBodyRot, this.mob.getMaxHeadYRot());
         }
@@ -87,18 +96,20 @@ public class LookControl {
         return this.wantedZ;
     }
 
-    protected float getXRotD() {
+    protected Optional<Float> getXRotD() {
         double d = this.wantedX - this.mob.getX();
         double e = this.wantedY - this.mob.getEyeY();
         double f = this.wantedZ - this.mob.getZ();
-        double g = Mth.sqrt(d * d + f * f);
-        return (float)(-(Mth.atan2(e, g) * 180.0F / (float)Math.PI));
+        double g = Math.sqrt(d * d + f * f);
+        return !(Math.abs(e) > 1.0E-5F) && !(Math.abs(g) > 1.0E-5F) ? Optional.empty() : Optional.of((float)(-(Mth.atan2(e, g) * 180.0F / (float)Math.PI)));
     }
 
-    protected float getYRotD() {
+    protected Optional<Float> getYRotD() {
         double d = this.wantedX - this.mob.getX();
         double e = this.wantedZ - this.mob.getZ();
-        return (float)(Mth.atan2(e, d) * 180.0F / (float)Math.PI) - 90.0F;
+        return !(Math.abs(e) > 1.0E-5F) && !(Math.abs(d) > 1.0E-5F)
+            ? Optional.empty()
+            : Optional.of((float)(Mth.atan2(e, d) * 180.0F / (float)Math.PI) - 90.0F);
     }
 
     /**

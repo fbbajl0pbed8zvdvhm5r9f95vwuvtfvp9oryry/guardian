@@ -1,11 +1,12 @@
 package net.minecraft.world.level.levelgen.structure;
 
-import java.util.List;
 import java.util.Random;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.StructureFeatureManager;
@@ -20,11 +21,10 @@ import net.minecraft.world.level.levelgen.feature.configurations.ShipwreckConfig
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class ShipwreckPieces {
-    private static final BlockPos PIVOT = new BlockPos(4, 0, 15);
+    static final BlockPos PIVOT = new BlockPos(4, 0, 15);
     private static final ResourceLocation[] STRUCTURE_LOCATION_BEACHED = new ResourceLocation[]{
         new ResourceLocation("shipwreck/with_mast"),
         new ResourceLocation("shipwreck/sideways_full"),
@@ -62,55 +62,38 @@ public class ShipwreckPieces {
     };
 
     public static void addPieces(
-        StructureManager structureManager,
-        BlockPos blockPos,
-        Rotation rotation,
-        List<StructurePiece> list,
-        Random random,
-        ShipwreckConfiguration shipwreckConfiguration
+        StructureManager structureManager, BlockPos pos, Rotation rotation, StructurePieceAccessor pieces, Random random, ShipwreckConfiguration config
     ) {
-        ResourceLocation resourceLocation = Util.getRandom(shipwreckConfiguration.isBeached ? STRUCTURE_LOCATION_BEACHED : STRUCTURE_LOCATION_OCEAN, random);
-        list.add(new ShipwreckPieces.ShipwreckPiece(structureManager, resourceLocation, blockPos, rotation, shipwreckConfiguration.isBeached));
+        ResourceLocation resourceLocation = Util.getRandom(config.isBeached ? STRUCTURE_LOCATION_BEACHED : STRUCTURE_LOCATION_OCEAN, random);
+        pieces.addPiece(new ShipwreckPieces.ShipwreckPiece(structureManager, resourceLocation, pos, rotation, config.isBeached));
     }
 
     public static class ShipwreckPiece extends TemplateStructurePiece {
-        private final Rotation rotation;
-        private final ResourceLocation templateLocation;
         private final boolean isBeached;
 
         public ShipwreckPiece(StructureManager structureManager, ResourceLocation location, BlockPos pos, Rotation rotation, boolean isBeached) {
-            super(StructurePieceType.SHIPWRECK_PIECE, 0);
-            this.templatePosition = pos;
-            this.rotation = rotation;
-            this.templateLocation = location;
+            super(StructurePieceType.SHIPWRECK_PIECE, 0, structureManager, location, location.toString(), makeSettings(rotation), pos);
             this.isBeached = isBeached;
-            this.loadTemplate(structureManager);
         }
 
-        public ShipwreckPiece(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.SHIPWRECK_PIECE, compoundTag);
-            this.templateLocation = new ResourceLocation(compoundTag.getString("Template"));
-            this.isBeached = compoundTag.getBoolean("isBeached");
-            this.rotation = Rotation.valueOf(compoundTag.getString("Rot"));
-            this.loadTemplate(structureManager);
+        public ShipwreckPiece(ServerLevel level, CompoundTag tag) {
+            super(StructurePieceType.SHIPWRECK_PIECE, tag, level, resourceLocation -> makeSettings(Rotation.valueOf(tag.getString("Rot"))));
+            this.isBeached = tag.getBoolean("isBeached");
         }
 
         @Override
-        protected void addAdditionalSaveData(CompoundTag compoundTag) {
-            super.addAdditionalSaveData(compoundTag);
-            compoundTag.putString("Template", this.templateLocation.toString());
-            compoundTag.putBoolean("isBeached", this.isBeached);
-            compoundTag.putString("Rot", this.rotation.name());
+        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
+            super.addAdditionalSaveData(level, tag);
+            tag.putBoolean("isBeached", this.isBeached);
+            tag.putString("Rot", this.placeSettings.getRotation().name());
         }
 
-        private void loadTemplate(StructureManager structureManager) {
-            StructureTemplate structureTemplate = structureManager.getOrCreate(this.templateLocation);
-            StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings()
-                .setRotation(this.rotation)
+        private static StructurePlaceSettings makeSettings(Rotation rotation) {
+            return new StructurePlaceSettings()
+                .setRotation(rotation)
                 .setMirror(Mirror.NONE)
                 .setRotationPivot(ShipwreckPieces.PIVOT)
                 .addProcessor(BlockIgnoreProcessor.STRUCTURE_AND_AIR);
-            this.setup(structureTemplate, this.templatePosition, structurePlaceSettings);
         }
 
         @Override
@@ -134,18 +117,18 @@ public class ShipwreckPieces {
             ChunkPos chunkPos,
             BlockPos pos
         ) {
-            int i = 256;
+            int i = level.getMaxBuildHeight();
             int j = 0;
-            BlockPos blockPos = this.template.getSize();
+            Vec3i vec3i = this.template.getSize();
             Heightmap.Types types = this.isBeached ? Heightmap.Types.WORLD_SURFACE_WG : Heightmap.Types.OCEAN_FLOOR_WG;
-            int k = blockPos.getX() * blockPos.getZ();
+            int k = vec3i.getX() * vec3i.getZ();
             if (k == 0) {
                 j = level.getHeight(types, this.templatePosition.getX(), this.templatePosition.getZ());
             } else {
-                BlockPos blockPos2 = this.templatePosition.offset(blockPos.getX() - 1, 0, blockPos.getZ() - 1);
+                BlockPos blockPos = this.templatePosition.offset(vec3i.getX() - 1, 0, vec3i.getZ() - 1);
 
-                for (BlockPos blockPos3 : BlockPos.betweenClosed(this.templatePosition, blockPos2)) {
-                    int l = level.getHeight(types, blockPos3.getX(), blockPos3.getZ());
+                for (BlockPos blockPos2 : BlockPos.betweenClosed(this.templatePosition, blockPos)) {
+                    int l = level.getHeight(types, blockPos2.getX(), blockPos2.getZ());
                     j += l;
                     i = Math.min(i, l);
                 }
@@ -153,7 +136,7 @@ public class ShipwreckPieces {
                 j /= k;
             }
 
-            int m = this.isBeached ? i - blockPos.getY() / 2 - random.nextInt(3) : j;
+            int m = this.isBeached ? i - vec3i.getY() / 2 - random.nextInt(3) : j;
             this.templatePosition = new BlockPos(this.templatePosition.getX(), m, this.templatePosition.getZ());
             return super.postProcess(level, structureManager, chunkGenerator, random, box, chunkPos, pos);
         }

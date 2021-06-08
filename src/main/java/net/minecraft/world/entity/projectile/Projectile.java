@@ -1,44 +1,59 @@
 package net.minecraft.world.entity.projectile;
 
+import com.google.common.base.MoreObjects;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public abstract class Projectile extends Entity {
+    @Nullable
     private UUID ownerUUID;
-    private int ownerNetworkId;
+    @Nullable
+    private Entity cachedOwner;
     private boolean leftOwner;
+    private boolean hasBeenShot;
 
     Projectile(EntityType<? extends Projectile> entityType, Level level) {
         super(entityType, level);
     }
 
-    public void setOwner(@Nullable Entity owner) {
-        if (owner != null) {
-            this.ownerUUID = owner.getUUID();
-            this.ownerNetworkId = owner.getId();
+    public void setOwner(@Nullable Entity entity) {
+        if (entity != null) {
+            this.ownerUUID = entity.getUUID();
+            this.cachedOwner = entity;
         }
     }
 
     @Nullable
     public Entity getOwner() {
-        if (this.ownerUUID != null && this.level instanceof ServerLevel) {
-            return ((ServerLevel)this.level).getEntity(this.ownerUUID);
+        if (this.cachedOwner != null) {
+            return this.cachedOwner;
+        } else if (this.ownerUUID != null && this.level instanceof ServerLevel) {
+            this.cachedOwner = ((ServerLevel)this.level).getEntity(this.ownerUUID);
+            return this.cachedOwner;
         } else {
-            return this.ownerNetworkId != 0 ? this.level.getEntity(this.ownerNetworkId) : null;
+            return null;
         }
+    }
+
+    public Entity getEffectSource() {
+        return MoreObjects.firstNonNull(this.getOwner(), this);
     }
 
     @Override
@@ -50,6 +65,12 @@ public abstract class Projectile extends Entity {
         if (this.leftOwner) {
             compound.putBoolean("LeftOwner", true);
         }
+
+        compound.putBoolean("HasBeenShot", this.hasBeenShot);
+    }
+
+    protected boolean ownedBy(Entity entity) {
+        return entity.getUUID().equals(this.ownerUUID);
     }
 
     /**
@@ -62,6 +83,7 @@ public abstract class Projectile extends Entity {
         }
 
         this.leftOwner = compound.getBoolean("LeftOwner");
+        this.hasBeenShot = compound.getBoolean("HasBeenShot");
     }
 
     /**
@@ -69,6 +91,11 @@ public abstract class Projectile extends Entity {
      */
     @Override
     public void tick() {
+        if (!this.hasBeenShot) {
+            this.gameEvent(GameEvent.PROJECTILE_SHOOT, this.getOwner(), this.blockPosition());
+            this.hasBeenShot = true;
+        }
+
         if (!this.leftOwner) {
             this.leftOwner = this.checkLeftOwner();
         }
@@ -105,20 +132,20 @@ public abstract class Projectile extends Entity {
             )
             .scale(velocity);
         this.setDeltaMovement(vec3);
-        float f = Mth.sqrt(getHorizontalDistanceSqr(vec3));
-        this.yRot = (float)(Mth.atan2(vec3.x, vec3.z) * 180.0F / (float)Math.PI);
-        this.xRot = (float)(Mth.atan2(vec3.y, f) * 180.0F / (float)Math.PI);
-        this.yRotO = this.yRot;
-        this.xRotO = this.xRot;
+        double d = vec3.horizontalDistance();
+        this.setYRot((float)(Mth.atan2(vec3.x, vec3.z) * 180.0F / (float)Math.PI));
+        this.setXRot((float)(Mth.atan2(vec3.y, d) * 180.0F / (float)Math.PI));
+        this.yRotO = this.getYRot();
+        this.xRotO = this.getXRot();
     }
 
-    public void shootFromRotation(Entity shooter, float x, float y, float z, float velocity, float inaccuracy) {
+    public void shootFromRotation(Entity projectile, float x, float y, float z, float velocity, float inaccuracy) {
         float f = -Mth.sin(y * (float) (Math.PI / 180.0)) * Mth.cos(x * (float) (Math.PI / 180.0));
         float g = -Mth.sin((x + z) * (float) (Math.PI / 180.0));
         float h = Mth.cos(y * (float) (Math.PI / 180.0)) * Mth.cos(x * (float) (Math.PI / 180.0));
         this.shoot(f, g, h, velocity, inaccuracy);
-        Vec3 vec3 = shooter.getDeltaMovement();
-        this.setDeltaMovement(this.getDeltaMovement().add(vec3.x, shooter.isOnGround() ? 0.0 : vec3.y, vec3.z));
+        Vec3 vec3 = projectile.getDeltaMovement();
+        this.setDeltaMovement(this.getDeltaMovement().add(vec3.x, projectile.isOnGround() ? 0.0 : vec3.y, vec3.z));
     }
 
     /**
@@ -131,6 +158,10 @@ public abstract class Projectile extends Entity {
         } else if (type == HitResult.Type.BLOCK) {
             this.onHitBlock((BlockHitResult)result);
         }
+
+        if (type != HitResult.Type.MISS) {
+            this.gameEvent(GameEvent.PROJECTILE_LAND, this.getOwner());
+        }
     }
 
     /**
@@ -139,8 +170,7 @@ public abstract class Projectile extends Entity {
     protected void onHitEntity(EntityHitResult result) {
     }
 
-    protected void onHitBlock(BlockHitResult result) {
-        BlockHitResult blockHitResult = result;
+    protected void onHitBlock(BlockHitResult blockHitResult) {
         BlockState blockState = this.level.getBlockState(blockHitResult.getBlockPos());
         blockState.onProjectileHit(this.level, blockState, blockHitResult, this);
     }
@@ -148,24 +178,23 @@ public abstract class Projectile extends Entity {
     /**
      * Updates the entity motion clientside, called by packets from the server
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void lerpMotion(double x, double y, double z) {
         this.setDeltaMovement(x, y, z);
         if (this.xRotO == 0.0F && this.yRotO == 0.0F) {
-            float f = Mth.sqrt(x * x + z * z);
-            this.xRot = (float)(Mth.atan2(y, f) * 180.0F / (float)Math.PI);
-            this.yRot = (float)(Mth.atan2(x, z) * 180.0F / (float)Math.PI);
-            this.xRotO = this.xRot;
-            this.yRotO = this.yRot;
-            this.moveTo(this.getX(), this.getY(), this.getZ(), this.yRot, this.xRot);
+            double d = Math.sqrt(x * x + z * z);
+            this.setXRot((float)(Mth.atan2(y, d) * 180.0F / (float)Math.PI));
+            this.setYRot((float)(Mth.atan2(x, z) * 180.0F / (float)Math.PI));
+            this.xRotO = this.getXRot();
+            this.yRotO = this.getYRot();
+            this.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
         }
     }
 
-    protected boolean canHitEntity(Entity target) {
-        if (!target.isSpectator() && target.isAlive() && target.isPickable()) {
-            Entity entity = this.getOwner();
-            return entity == null || this.leftOwner || !entity.isPassengerOfSameVehicle(target);
+    protected boolean canHitEntity(Entity entity) {
+        if (!entity.isSpectator() && entity.isAlive() && entity.isPickable()) {
+            Entity entity2 = this.getOwner();
+            return entity2 == null || this.leftOwner || !entity2.isPassengerOfSameVehicle(entity);
         } else {
             return false;
         }
@@ -173,21 +202,42 @@ public abstract class Projectile extends Entity {
 
     protected void updateRotation() {
         Vec3 vec3 = this.getDeltaMovement();
-        float f = Mth.sqrt(getHorizontalDistanceSqr(vec3));
-        this.xRot = lerpRotation(this.xRotO, (float)(Mth.atan2(vec3.y, f) * 180.0F / (float)Math.PI));
-        this.yRot = lerpRotation(this.yRotO, (float)(Mth.atan2(vec3.x, vec3.z) * 180.0F / (float)Math.PI));
+        double d = vec3.horizontalDistance();
+        this.setXRot(lerpRotation(this.xRotO, (float)(Mth.atan2(vec3.y, d) * 180.0F / (float)Math.PI)));
+        this.setYRot(lerpRotation(this.yRotO, (float)(Mth.atan2(vec3.x, vec3.z) * 180.0F / (float)Math.PI)));
     }
 
-    protected static float lerpRotation(float currentRotation, float targetRotation) {
-        while (targetRotation - currentRotation < -180.0F) {
-            currentRotation -= 360.0F;
+    protected static float lerpRotation(float f, float g) {
+        while (g - f < -180.0F) {
+            f -= 360.0F;
         }
 
-        while (targetRotation - currentRotation >= 180.0F) {
-            currentRotation += 360.0F;
+        while (g - f >= 180.0F) {
+            f += 360.0F;
         }
 
-        return Mth.lerp(0.2F, currentRotation, targetRotation);
+        return Mth.lerp(0.2F, f, g);
+    }
+
+    @Override
+    public Packet<?> getAddEntityPacket() {
+        Entity entity = this.getOwner();
+        return new ClientboundAddEntityPacket(this, entity == null ? 0 : entity.getId());
+    }
+
+    @Override
+    public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
+        super.recreateFromPacket(clientboundAddEntityPacket);
+        Entity entity = this.level.getEntity(clientboundAddEntityPacket.getData());
+        if (entity != null) {
+            this.setOwner(entity);
+        }
+    }
+
+    @Override
+    public boolean mayInteract(Level level, BlockPos blockPos) {
+        Entity entity = this.getOwner();
+        return entity instanceof Player ? entity.mayInteract(level, blockPos) : entity == null || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
     }
 }
 

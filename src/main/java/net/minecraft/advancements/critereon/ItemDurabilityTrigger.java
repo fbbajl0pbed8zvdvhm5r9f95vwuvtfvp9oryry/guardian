@@ -6,7 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 public class ItemDurabilityTrigger extends SimpleCriterionTrigger<ItemDurabilityTrigger.TriggerInstance> {
-    private static final ResourceLocation ID = new ResourceLocation("item_durability_changed");
+    static final ResourceLocation ID = new ResourceLocation("item_durability_changed");
 
     @Override
     public ResourceLocation getId() {
@@ -31,11 +31,15 @@ public class ItemDurabilityTrigger extends SimpleCriterionTrigger<ItemDurability
         private final MinMaxBounds.Ints durability;
         private final MinMaxBounds.Ints delta;
 
-        public TriggerInstance(EntityPredicate.Composite player, ItemPredicate item, MinMaxBounds.Ints durability, MinMaxBounds.Ints delta) {
-            super(ItemDurabilityTrigger.ID, player);
-            this.item = item;
-            this.durability = durability;
-            this.delta = delta;
+        public TriggerInstance(EntityPredicate.Composite composite, ItemPredicate itemPredicate, MinMaxBounds.Ints ints, MinMaxBounds.Ints ints2) {
+            super(ItemDurabilityTrigger.ID, composite);
+            this.item = itemPredicate;
+            this.durability = ints;
+            this.delta = ints2;
+        }
+
+        public static ItemDurabilityTrigger.TriggerInstance changedDurability(ItemPredicate itemPredicate, MinMaxBounds.Ints ints) {
+            return changedDurability(EntityPredicate.Composite.ANY, itemPredicate, ints);
         }
 
         public static ItemDurabilityTrigger.TriggerInstance changedDurability(

@@ -12,6 +12,7 @@ import net.minecraft.commands.arguments.NbtPathArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -19,9 +20,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class BlockDataAccessor implements DataAccessor {
-    private static final SimpleCommandExceptionType ERROR_NOT_A_BLOCK_ENTITY = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.data.block.invalid")
-    );
+    static final SimpleCommandExceptionType ERROR_NOT_A_BLOCK_ENTITY = new SimpleCommandExceptionType(new TranslatableComponent("commands.data.block.invalid"));
     public static final Function<String, DataCommands.DataProvider> PROVIDER = string -> new DataCommands.DataProvider() {
         /**
          * Creates an accessor based on the command context. This should only refer to arguments registered in {@link createArgument}.
@@ -29,7 +28,7 @@ public class BlockDataAccessor implements DataAccessor {
         @Override
         public DataAccessor access(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
             BlockPos blockPos = BlockPosArgument.getLoadedBlockPos(context, string + "Pos");
-            BlockEntity blockEntity = ((CommandSourceStack)context.getSource()).getLevel().getBlockEntity(blockPos);
+            BlockEntity blockEntity = context.getSource().getLevel().getBlockEntity(blockPos);
             if (blockEntity == null) {
                 throw BlockDataAccessor.ERROR_NOT_A_BLOCK_ENTITY.create();
             } else {
@@ -44,10 +43,7 @@ public class BlockDataAccessor implements DataAccessor {
         public ArgumentBuilder<CommandSourceStack, ?> wrap(
             ArgumentBuilder<CommandSourceStack, ?> builder, Function<ArgumentBuilder<CommandSourceStack, ?>, ArgumentBuilder<CommandSourceStack, ?>> action
         ) {
-            return builder.then(
-                Commands.literal("block")
-                    .then((ArgumentBuilder<CommandSourceStack, ?>)action.apply(Commands.argument(string + "Pos", BlockPosArgument.blockPos())))
-            );
+            return builder.then(Commands.literal("block").then(action.apply(Commands.argument(string + "Pos", BlockPosArgument.blockPos()))));
         }
     };
     private final BlockEntity entity;
@@ -64,7 +60,7 @@ public class BlockDataAccessor implements DataAccessor {
         other.putInt("y", this.pos.getY());
         other.putInt("z", this.pos.getZ());
         BlockState blockState = this.entity.getLevel().getBlockState(this.pos);
-        this.entity.load(blockState, other);
+        this.entity.load(other);
         this.entity.setChanged();
         this.entity.getLevel().sendBlockUpdated(this.pos, blockState, blockState, 3);
     }
@@ -84,7 +80,7 @@ public class BlockDataAccessor implements DataAccessor {
      */
     @Override
     public Component getPrintSuccess(Tag nbt) {
-        return new TranslatableComponent("commands.data.block.query", this.pos.getX(), this.pos.getY(), this.pos.getZ(), nbt.getPrettyDisplay());
+        return new TranslatableComponent("commands.data.block.query", this.pos.getX(), this.pos.getY(), this.pos.getZ(), NbtUtils.toPrettyComponent(nbt));
     }
 
     /**

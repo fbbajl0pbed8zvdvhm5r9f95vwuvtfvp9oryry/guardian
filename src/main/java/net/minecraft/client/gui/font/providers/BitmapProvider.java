@@ -25,11 +25,11 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class BitmapProvider implements GlyphProvider {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private final NativeImage image;
     private final Int2ObjectMap<BitmapProvider.Glyph> glyphs;
 
-    private BitmapProvider(NativeImage nativeImage, Int2ObjectMap<BitmapProvider.Glyph> int2ObjectMap) {
+    BitmapProvider(NativeImage nativeImage, Int2ObjectMap<BitmapProvider.Glyph> int2ObjectMap) {
         this.image = nativeImage;
         this.glyphs = int2ObjectMap;
     }
@@ -159,7 +159,7 @@ public class BitmapProvider implements GlyphProvider {
         private final int advance;
         private final int ascent;
 
-        private Glyph(float f, NativeImage nativeImage, int i, int j, int k, int l, int m, int n) {
+        Glyph(float f, NativeImage nativeImage, int i, int j, int k, int l, int m, int n) {
             this.scale = f;
             this.image = nativeImage;
             this.offsetX = i;

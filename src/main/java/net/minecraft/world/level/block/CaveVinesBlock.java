@@ -1,0 +1,83 @@
+package net.minecraft.world.level.block;
+
+import java.util.Random;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.phys.BlockHitResult;
+
+public class CaveVinesBlock extends GrowingPlantHeadBlock implements BonemealableBlock, CaveVines {
+    private static final float CHANCE_OF_BERRIES_ON_GROWTH = 0.11F;
+
+    public CaveVinesBlock(BlockBehaviour.Properties properties) {
+        super(properties, Direction.DOWN, SHAPE, false, 0.1);
+        this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0).setValue(BERRIES, false));
+    }
+
+    @Override
+    protected int getBlocksToGrowWhenBonemealed(Random rand) {
+        return 1;
+    }
+
+    @Override
+    protected boolean canGrowInto(BlockState state) {
+        return state.isAir();
+    }
+
+    @Override
+    protected Block getBodyBlock() {
+        return Blocks.CAVE_VINES_PLANT;
+    }
+
+    @Override
+    protected BlockState updateBodyAfterConvertedFromHead(BlockState blockState, BlockState blockState2) {
+        return blockState2.setValue(BERRIES, blockState.getValue(BERRIES));
+    }
+
+    @Override
+    protected BlockState getGrowIntoState(BlockState blockState, Random random) {
+        return super.getGrowIntoState(blockState, random).setValue(BERRIES, random.nextFloat() < 0.11F);
+    }
+
+    @Override
+    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+        return new ItemStack(Items.GLOW_BERRIES);
+    }
+
+    @Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        return CaveVines.use(state, level, pos);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(BERRIES);
+    }
+
+    @Override
+    public boolean isValidBonemealTarget(BlockGetter level, BlockPos pos, BlockState state, boolean isClient) {
+        return !state.getValue(BERRIES);
+    }
+
+    @Override
+    public boolean isBonemealSuccess(Level level, Random rand, BlockPos pos, BlockState state) {
+        return true;
+    }
+
+    @Override
+    public void performBonemeal(ServerLevel level, Random rand, BlockPos pos, BlockState state) {
+        level.setBlock(pos, state.setValue(BERRIES, true), 2);
+    }
+}
+

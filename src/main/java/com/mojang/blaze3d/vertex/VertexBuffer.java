@@ -1,5 +1,6 @@
 package com.mojang.blaze3d.vertex;
 
+import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.math.Matrix4f;
@@ -7,20 +8,37 @@ import java.nio.ByteBuffer;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ShaderInstance;
 
 @Environment(EnvType.CLIENT)
 public class VertexBuffer implements AutoCloseable {
-    private int id;
-    private final VertexFormat format;
-    private int vertexCount;
+    private int vertextBufferId;
+    private int indexBufferId;
+    private VertexFormat.IndexType indexType;
+    private int arrayObjectId;
+    private int indexCount;
+    private VertexFormat.Mode mode;
+    private boolean sequentialIndices;
+    private VertexFormat format;
 
-    public VertexBuffer(VertexFormat vertexFormat) {
-        this.format = vertexFormat;
-        RenderSystem.glGenBuffers(vertexBufferId -> this.id = vertexBufferId);
+    public VertexBuffer() {
+        RenderSystem.glGenBuffers(vertexBufferId -> this.vertextBufferId = vertexBufferId);
+        RenderSystem.glGenVertexArrays(arrayObjectId -> this.arrayObjectId = arrayObjectId);
+        RenderSystem.glGenBuffers(indexBufferId -> this.indexBufferId = indexBufferId);
     }
 
     public void bind() {
-        RenderSystem.glBindBuffer(34962, () -> this.id);
+        RenderSystem.glBindBuffer(34962, () -> this.vertextBufferId);
+        if (this.sequentialIndices) {
+            RenderSystem.glBindBuffer(34963, () -> {
+                RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(this.mode, this.indexCount);
+                this.indexType = autoStorageIndexBuffer.type();
+                return autoStorageIndexBuffer.name();
+            });
+        } else {
+            RenderSystem.glBindBuffer(34963, () -> this.indexBufferId);
+        }
     }
 
     public void upload(BufferBuilder builder) {
@@ -33,7 +51,7 @@ public class VertexBuffer implements AutoCloseable {
 
     public CompletableFuture<Void> uploadLater(BufferBuilder builder) {
         if (!RenderSystem.isOnRenderThread()) {
-            return CompletableFuture.runAsync(() -> this.upload_(builder), runnable -> RenderSystem.recordRenderCall(runnable::run));
+            return CompletableFuture.runAsync(() -> this.upload_(builder), renderCallRunner -> RenderSystem.recordRenderCall(renderCallRunner::run));
         }
 
         this.upload_(builder);
@@ -42,33 +60,159 @@ public class VertexBuffer implements AutoCloseable {
 
     private void upload_(BufferBuilder builder) {
         Pair<BufferBuilder.DrawState, ByteBuffer> pair = builder.popNextBuffer();
-        if (this.id != -1) {
+        if (this.vertextBufferId != 0) {
+            BufferUploader.reset();
+            BufferBuilder.DrawState drawState = pair.getFirst();
             ByteBuffer byteBuffer = pair.getSecond();
-            this.vertexCount = byteBuffer.remaining() / this.format.getVertexSize();
+            int i = drawState.vertexBufferSize();
+            this.indexCount = drawState.indexCount();
+            this.indexType = drawState.indexType();
+            this.format = drawState.format();
+            this.mode = drawState.mode();
+            this.sequentialIndices = drawState.sequentialIndex();
+            this.bindVertexArray();
             this.bind();
-            RenderSystem.glBufferData(34962, byteBuffer, 35044);
+            if (!drawState.indexOnly()) {
+                byteBuffer.limit(i);
+                RenderSystem.glBufferData(34962, byteBuffer, 35044);
+                byteBuffer.position(i);
+            }
+
+            if (!this.sequentialIndices) {
+                byteBuffer.limit(drawState.bufferSize());
+                RenderSystem.glBufferData(34963, byteBuffer, 35044);
+                byteBuffer.position(0);
+            } else {
+                byteBuffer.limit(drawState.bufferSize());
+                byteBuffer.position(0);
+            }
+
             unbind();
+            unbindVertexArray();
         }
     }
 
-    public void draw(Matrix4f matrix4f, int i) {
-        RenderSystem.pushMatrix();
-        RenderSystem.loadIdentity();
-        RenderSystem.multMatrix(matrix4f);
-        RenderSystem.drawArrays(i, 0, this.vertexCount);
-        RenderSystem.popMatrix();
+    private void bindVertexArray() {
+        RenderSystem.glBindVertexArray(() -> this.arrayObjectId);
+    }
+
+    public static void unbindVertexArray() {
+        RenderSystem.glBindVertexArray(() -> 0);
+    }
+
+    public void draw() {
+        if (this.indexCount != 0) {
+            RenderSystem.drawElements(this.mode.asGLMode, this.indexCount, this.indexType.asGLType);
+        }
+    }
+
+    public void drawWithShader(Matrix4f modelViewMatrix, Matrix4f projectionMatrix, ShaderInstance shaderInstance) {
+        if (!RenderSystem.isOnRenderThread()) {
+            RenderSystem.recordRenderCall(() -> this._drawWithShader(modelViewMatrix.copy(), projectionMatrix.copy(), shaderInstance));
+        } else {
+            this._drawWithShader(modelViewMatrix, projectionMatrix, shaderInstance);
+        }
+    }
+
+    public void _drawWithShader(Matrix4f modelViewMatrix, Matrix4f projectionMatrix, ShaderInstance shaderInstance) {
+        if (this.indexCount != 0) {
+            RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+            BufferUploader.reset();
+
+            for (int i = 0; i < 12; i++) {
+                int j = RenderSystem.getShaderTexture(i);
+                shaderInstance.setSampler("Sampler" + i, j);
+            }
+
+            if (shaderInstance.MODEL_VIEW_MATRIX != null) {
+                shaderInstance.MODEL_VIEW_MATRIX.set(modelViewMatrix);
+            }
+
+            if (shaderInstance.PROJECTION_MATRIX != null) {
+                shaderInstance.PROJECTION_MATRIX.set(projectionMatrix);
+            }
+
+            if (shaderInstance.COLOR_MODULATOR != null) {
+                shaderInstance.COLOR_MODULATOR.set(RenderSystem.getShaderColor());
+            }
+
+            if (shaderInstance.FOG_START != null) {
+                shaderInstance.FOG_START.set(RenderSystem.getShaderFogStart());
+            }
+
+            if (shaderInstance.FOG_END != null) {
+                shaderInstance.FOG_END.set(RenderSystem.getShaderFogEnd());
+            }
+
+            if (shaderInstance.FOG_COLOR != null) {
+                shaderInstance.FOG_COLOR.set(RenderSystem.getShaderFogColor());
+            }
+
+            if (shaderInstance.TEXTURE_MATRIX != null) {
+                shaderInstance.TEXTURE_MATRIX.set(RenderSystem.getTextureMatrix());
+            }
+
+            if (shaderInstance.GAME_TIME != null) {
+                shaderInstance.GAME_TIME.set(RenderSystem.getShaderGameTime());
+            }
+
+            if (shaderInstance.SCREEN_SIZE != null) {
+                Window window = Minecraft.getInstance().getWindow();
+                shaderInstance.SCREEN_SIZE.set((float)window.getWidth(), (float)window.getHeight());
+            }
+
+            if (shaderInstance.LINE_WIDTH != null && (this.mode == VertexFormat.Mode.LINES || this.mode == VertexFormat.Mode.LINE_STRIP)) {
+                shaderInstance.LINE_WIDTH.set(RenderSystem.getShaderLineWidth());
+            }
+
+            RenderSystem.setupShaderLights(shaderInstance);
+            this.bindVertexArray();
+            this.bind();
+            this.getFormat().setupBufferState();
+            shaderInstance.apply();
+            RenderSystem.drawElements(this.mode.asGLMode, this.indexCount, this.indexType.asGLType);
+            shaderInstance.clear();
+            this.getFormat().clearBufferState();
+            unbind();
+            unbindVertexArray();
+        }
+    }
+
+    public void drawChunkLayer() {
+        if (this.indexCount != 0) {
+            RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+            this.bindVertexArray();
+            this.bind();
+            this.format.setupBufferState();
+            RenderSystem.drawElements(this.mode.asGLMode, this.indexCount, this.indexType.asGLType);
+        }
     }
 
     public static void unbind() {
         RenderSystem.glBindBuffer(34962, () -> 0);
+        RenderSystem.glBindBuffer(34963, () -> 0);
     }
 
     @Override
     public void close() {
-        if (this.id >= 0) {
-            RenderSystem.glDeleteBuffers(this.id);
-            this.id = -1;
+        if (this.indexBufferId >= 0) {
+            RenderSystem.glDeleteBuffers(this.indexBufferId);
+            this.indexBufferId = -1;
         }
+
+        if (this.vertextBufferId > 0) {
+            RenderSystem.glDeleteBuffers(this.vertextBufferId);
+            this.vertextBufferId = 0;
+        }
+
+        if (this.arrayObjectId > 0) {
+            RenderSystem.glDeleteVertexArrays(this.arrayObjectId);
+            this.arrayObjectId = 0;
+        }
+    }
+
+    public VertexFormat getFormat() {
+        return this.format;
     }
 }
 

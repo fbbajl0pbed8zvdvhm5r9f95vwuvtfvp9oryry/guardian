@@ -2,27 +2,25 @@ package net.minecraft.world.level.saveddata.maps;
 
 import java.util.Objects;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
 public class MapDecoration {
     private final MapDecoration.Type type;
-    private byte x;
-    private byte y;
-    private byte rot;
+    private final byte x;
+    private final byte y;
+    private final byte rot;
+    @Nullable
     private final Component name;
 
-    public MapDecoration(MapDecoration.Type type, byte x, byte y, byte rot, @Nullable Component name) {
+    public MapDecoration(MapDecoration.Type type, byte b, byte c, byte d, @Nullable Component component) {
         this.type = type;
-        this.x = x;
-        this.y = y;
-        this.rot = rot;
-        this.name = name;
+        this.x = b;
+        this.y = c;
+        this.rot = d;
+        this.name = component;
     }
 
-    @Environment(EnvType.CLIENT)
     public byte getImage() {
         return this.type.getIcon();
     }
@@ -43,7 +41,6 @@ public class MapDecoration {
         return this.rot;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean renderOnFrame() {
         return this.type.isRenderedOnFrame();
     }
@@ -57,19 +54,14 @@ public class MapDecoration {
     public boolean equals(Object object) {
         if (this == object) {
             return true;
-        } else if (!(object instanceof MapDecoration)) {
-            return false;
         } else {
-            MapDecoration mapDecoration = (MapDecoration)object;
-            if (this.type != mapDecoration.type) {
-                return false;
-            } else if (this.rot != mapDecoration.rot) {
-                return false;
-            } else if (this.x != mapDecoration.x) {
-                return false;
-            } else {
-                return this.y != mapDecoration.y ? false : Objects.equals(this.name, mapDecoration.name);
-            }
+            return !(object instanceof MapDecoration mapDecoration)
+                ? false
+                : this.type == mapDecoration.type
+                    && this.rot == mapDecoration.rot
+                    && this.x == mapDecoration.x
+                    && this.y == mapDecoration.y
+                    && Objects.equals(this.name, mapDecoration.name);
         }
     }
 
@@ -83,43 +75,46 @@ public class MapDecoration {
     }
 
     public enum Type {
-        PLAYER(false),
-        FRAME(true),
-        RED_MARKER(false),
-        BLUE_MARKER(false),
-        TARGET_X(true),
-        TARGET_POINT(true),
-        PLAYER_OFF_MAP(false),
-        PLAYER_OFF_LIMITS(false),
-        MANSION(true, 5393476),
-        MONUMENT(true, 3830373),
-        BANNER_WHITE(true),
-        BANNER_ORANGE(true),
-        BANNER_MAGENTA(true),
-        BANNER_LIGHT_BLUE(true),
-        BANNER_YELLOW(true),
-        BANNER_LIME(true),
-        BANNER_PINK(true),
-        BANNER_GRAY(true),
-        BANNER_LIGHT_GRAY(true),
-        BANNER_CYAN(true),
-        BANNER_PURPLE(true),
-        BANNER_BLUE(true),
-        BANNER_BROWN(true),
-        BANNER_GREEN(true),
-        BANNER_RED(true),
-        BANNER_BLACK(true),
-        RED_X(true);
+        PLAYER(false, true),
+        FRAME(true, true),
+        RED_MARKER(false, true),
+        BLUE_MARKER(false, true),
+        TARGET_X(true, false),
+        TARGET_POINT(true, false),
+        PLAYER_OFF_MAP(false, true),
+        PLAYER_OFF_LIMITS(false, true),
+        MANSION(true, 5393476, false),
+        MONUMENT(true, 3830373, false),
+        BANNER_WHITE(true, true),
+        BANNER_ORANGE(true, true),
+        BANNER_MAGENTA(true, true),
+        BANNER_LIGHT_BLUE(true, true),
+        BANNER_YELLOW(true, true),
+        BANNER_LIME(true, true),
+        BANNER_PINK(true, true),
+        BANNER_GRAY(true, true),
+        BANNER_LIGHT_GRAY(true, true),
+        BANNER_CYAN(true, true),
+        BANNER_PURPLE(true, true),
+        BANNER_BLUE(true, true),
+        BANNER_BROWN(true, true),
+        BANNER_GREEN(true, true),
+        BANNER_RED(true, true),
+        BANNER_BLACK(true, true),
+        RED_X(true, false);
 
-        private final byte icon = (byte)this.ordinal();
+        private final byte icon;
         private final boolean renderedOnFrame;
         private final int mapColor;
+        private final boolean trackCount;
 
-        Type(boolean bl) {
-            this(bl, -1);
+        Type(boolean bl, boolean bl2) {
+            this(bl, -1, bl2);
         }
 
-        Type(boolean bl, int i) {
+        Type(boolean bl, int i, boolean bl2) {
+            this.trackCount = bl2;
+            this.icon = (byte)this.ordinal();
             this.renderedOnFrame = bl;
             this.mapColor = i;
         }
@@ -128,7 +123,6 @@ public class MapDecoration {
             return this.icon;
         }
 
-        @Environment(EnvType.CLIENT)
         public boolean isRenderedOnFrame() {
             return this.renderedOnFrame;
         }
@@ -141,8 +135,12 @@ public class MapDecoration {
             return this.mapColor;
         }
 
-        public static MapDecoration.Type byIcon(byte iconId) {
-            return values()[Mth.clamp(iconId, 0, values().length - 1)];
+        public static MapDecoration.Type byIcon(byte iconByte) {
+            return values()[Mth.clamp(iconByte, 0, values().length - 1)];
+        }
+
+        public boolean shouldTrackCount() {
+            return this.trackCount;
         }
     }
 }

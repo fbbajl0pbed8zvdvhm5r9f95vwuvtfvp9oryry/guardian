@@ -1,22 +1,20 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.entity.player.Abilities;
 
 public class ClientboundPlayerAbilitiesPacket implements Packet<ClientGamePacketListener> {
-    private boolean invulnerable;
-    private boolean isFlying;
-    private boolean canFly;
-    private boolean instabuild;
-    private float flyingSpeed;
-    private float walkingSpeed;
-
-    public ClientboundPlayerAbilitiesPacket() {
-    }
+    private static final int FLAG_INVULNERABLE = 1;
+    private static final int FLAG_FLYING = 2;
+    private static final int FLAG_CAN_FLY = 4;
+    private static final int FLAG_INSTABUILD = 8;
+    private final boolean invulnerable;
+    private final boolean isFlying;
+    private final boolean canFly;
+    private final boolean instabuild;
+    private final float flyingSpeed;
+    private final float walkingSpeed;
 
     public ClientboundPlayerAbilitiesPacket(Abilities abilities) {
         this.invulnerable = abilities.invulnerable;
@@ -27,22 +25,21 @@ public class ClientboundPlayerAbilitiesPacket implements Packet<ClientGamePacket
         this.walkingSpeed = abilities.getWalkingSpeed();
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        byte b = friendlyByteBuf.readByte();
+    public ClientboundPlayerAbilitiesPacket(FriendlyByteBuf buffer) {
+        byte b = buffer.readByte();
         this.invulnerable = (b & 1) != 0;
         this.isFlying = (b & 2) != 0;
         this.canFly = (b & 4) != 0;
         this.instabuild = (b & 8) != 0;
-        this.flyingSpeed = friendlyByteBuf.readFloat();
-        this.walkingSpeed = friendlyByteBuf.readFloat();
+        this.flyingSpeed = buffer.readFloat();
+        this.walkingSpeed = buffer.readFloat();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         byte b = 0;
         if (this.invulnerable) {
             b = (byte)(b | 1);
@@ -72,32 +69,26 @@ public class ClientboundPlayerAbilitiesPacket implements Packet<ClientGamePacket
         handler.handlePlayerAbilities(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isInvulnerable() {
         return this.invulnerable;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isFlying() {
         return this.isFlying;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean canFly() {
         return this.canFly;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean canInstabuild() {
         return this.instabuild;
     }
 
-    @Environment(EnvType.CLIENT)
     public float getFlyingSpeed() {
         return this.flyingSpeed;
     }
 
-    @Environment(EnvType.CLIENT)
     public float getWalkingSpeed() {
         return this.walkingSpeed;
     }

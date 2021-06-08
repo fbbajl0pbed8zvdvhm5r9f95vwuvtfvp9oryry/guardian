@@ -4,7 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Collection;
-import java.util.Locale;
+import java.util.function.Function;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ComponentArgument;
@@ -12,7 +12,12 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.network.protocol.game.ClientboundSetTitlesPacket;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientboundClearTitlesPacket;
+import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.level.ServerPlayer;
 
 public class TitleCommand {
@@ -39,7 +44,8 @@ public class TitleCommand {
                                                 commandContext.getSource(),
                                                 EntityArgument.getPlayers(commandContext, "targets"),
                                                 ComponentArgument.getComponent(commandContext, "title"),
-                                                ClientboundSetTitlesPacket.Type.TITLE
+                                                "title",
+                                                ClientboundSetTitleTextPacket::new
                                             )
                                         )
                                 )
@@ -53,7 +59,8 @@ public class TitleCommand {
                                                 commandContext.getSource(),
                                                 EntityArgument.getPlayers(commandContext, "targets"),
                                                 ComponentArgument.getComponent(commandContext, "title"),
-                                                ClientboundSetTitlesPacket.Type.SUBTITLE
+                                                "subtitle",
+                                                ClientboundSetSubtitleTextPacket::new
                                             )
                                         )
                                 )
@@ -67,7 +74,8 @@ public class TitleCommand {
                                                 commandContext.getSource(),
                                                 EntityArgument.getPlayers(commandContext, "targets"),
                                                 ComponentArgument.getComponent(commandContext, "title"),
-                                                ClientboundSetTitlesPacket.Type.ACTIONBAR
+                                                "actionbar",
+                                                ClientboundSetActionBarTextPacket::new
                                             )
                                         )
                                 )
@@ -98,10 +106,10 @@ public class TitleCommand {
     }
 
     private static int clearTitle(CommandSourceStack source, Collection<ServerPlayer> targets) {
-        ClientboundSetTitlesPacket clientboundSetTitlesPacket = new ClientboundSetTitlesPacket(ClientboundSetTitlesPacket.Type.CLEAR, null);
+        ClientboundClearTitlesPacket clientboundClearTitlesPacket = new ClientboundClearTitlesPacket(false);
 
         for (ServerPlayer serverPlayer : targets) {
-            serverPlayer.connection.send(clientboundSetTitlesPacket);
+            serverPlayer.connection.send(clientboundClearTitlesPacket);
         }
 
         if (targets.size() == 1) {
@@ -114,10 +122,10 @@ public class TitleCommand {
     }
 
     private static int resetTitle(CommandSourceStack source, Collection<ServerPlayer> targets) {
-        ClientboundSetTitlesPacket clientboundSetTitlesPacket = new ClientboundSetTitlesPacket(ClientboundSetTitlesPacket.Type.RESET, null);
+        ClientboundClearTitlesPacket clientboundClearTitlesPacket = new ClientboundClearTitlesPacket(true);
 
         for (ServerPlayer serverPlayer : targets) {
-            serverPlayer.connection.send(clientboundSetTitlesPacket);
+            serverPlayer.connection.send(clientboundClearTitlesPacket);
         }
 
         if (targets.size() == 1) {
@@ -130,33 +138,28 @@ public class TitleCommand {
     }
 
     private static int showTitle(
-        CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, Component component, ClientboundSetTitlesPacket.Type type
+        CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, Component component, String string, Function<Component, Packet<?>> function
     ) throws CommandSyntaxException {
         for (ServerPlayer serverPlayer : collection) {
-            serverPlayer.connection.send(new ClientboundSetTitlesPacket(type, ComponentUtils.updateForEntity(commandSourceStack, component, serverPlayer, 0)));
+            serverPlayer.connection.send(function.apply(ComponentUtils.updateForEntity(commandSourceStack, component, serverPlayer, 0)));
         }
 
         if (collection.size() == 1) {
             commandSourceStack.sendSuccess(
-                new TranslatableComponent(
-                    "commands.title.show." + type.name().toLowerCase(Locale.ROOT) + ".single", collection.iterator().next().getDisplayName()
-                ),
-                true
+                new TranslatableComponent("commands.title.show." + string + ".single", collection.iterator().next().getDisplayName()), true
             );
         } else {
-            commandSourceStack.sendSuccess(
-                new TranslatableComponent("commands.title.show." + type.name().toLowerCase(Locale.ROOT) + ".multiple", collection.size()), true
-            );
+            commandSourceStack.sendSuccess(new TranslatableComponent("commands.title.show." + string + ".multiple", collection.size()), true);
         }
 
         return collection.size();
     }
 
     private static int setTimes(CommandSourceStack source, Collection<ServerPlayer> target, int fade, int stay, int fadeOut) {
-        ClientboundSetTitlesPacket clientboundSetTitlesPacket = new ClientboundSetTitlesPacket(fade, stay, fadeOut);
+        ClientboundSetTitlesAnimationPacket clientboundSetTitlesAnimationPacket = new ClientboundSetTitlesAnimationPacket(fade, stay, fadeOut);
 
         for (ServerPlayer serverPlayer : target) {
-            serverPlayer.connection.send(clientboundSetTitlesPacket);
+            serverPlayer.connection.send(clientboundSetTitlesAnimationPacket);
         }
 
         if (target.size() == 1) {

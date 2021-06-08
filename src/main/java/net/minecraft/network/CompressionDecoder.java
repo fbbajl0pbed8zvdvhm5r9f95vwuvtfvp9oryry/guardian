@@ -14,11 +14,12 @@ import java.util.zip.Inflater;
  * @see Connection#setupCompression
  */
 public class CompressionDecoder extends ByteToMessageDecoder {
+    public static final int MAXIMUM_DECOMPRESSED_LENGTH = 2097152;
     private final Inflater inflater;
     private int threshold;
 
-    public CompressionDecoder(int i) {
-        this.threshold = i;
+    public CompressionDecoder(int threshold) {
+        this.threshold = threshold;
         this.inflater = new Inflater();
     }
 
@@ -35,7 +36,7 @@ public class CompressionDecoder extends ByteToMessageDecoder {
                 }
 
                 if (i > 2097152) {
-                    throw new DecoderException("Badly compressed packet - size of " + i + " is larger than protocol maximum of " + 2097152);
+                    throw new DecoderException("Badly compressed packet - size of " + i + " is larger than protocol maximum of 2097152");
                 }
 
                 byte[] bs = new byte[friendlyByteBuf.readableBytes()];
@@ -47,6 +48,10 @@ public class CompressionDecoder extends ByteToMessageDecoder {
                 this.inflater.reset();
             }
         }
+    }
+
+    public int getThreshold() {
+        return this.threshold;
     }
 
     public void setThreshold(int threshold) {

@@ -2,8 +2,6 @@ package net.minecraft.world.level.block;
 
 import java.util.Optional;
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -22,12 +20,14 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public abstract class BaseFireBlock extends Block {
+    private static final int SECONDS_ON_FIRE = 8;
     private final float fireDamage;
+    protected static final float AABB_OFFSET = 1.0F;
     protected static final VoxelShape DOWN_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 1.0, 16.0);
 
-    public BaseFireBlock(BlockBehaviour.Properties properties, float fireDamage) {
+    public BaseFireBlock(BlockBehaviour.Properties properties, float f) {
         super(properties);
-        this.fireDamage = fireDamage;
+        this.fireDamage = f;
     }
 
     @Override
@@ -38,9 +38,7 @@ public abstract class BaseFireBlock extends Block {
     public static BlockState getState(BlockGetter reader, BlockPos pos) {
         BlockPos blockPos = pos.below();
         BlockState blockState = reader.getBlockState(blockPos);
-        return SoulFireBlock.canSurviveOnBlock(blockState.getBlock())
-            ? Blocks.SOUL_FIRE.defaultBlockState()
-            : ((FireBlock)Blocks.FIRE).getStateForPlacement(reader, pos);
+        return SoulFireBlock.canSurviveOnBlock(blockState) ? Blocks.SOUL_FIRE.defaultBlockState() : ((FireBlock)Blocks.FIRE).getStateForPlacement(reader, pos);
     }
 
     @Override
@@ -51,7 +49,6 @@ public abstract class BaseFireBlock extends Block {
     /**
      * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, Random random) {
         if (random.nextInt(24) == 0) {
@@ -161,6 +158,10 @@ public abstract class BaseFireBlock extends Block {
         return level.dimension() == Level.OVERWORLD || level.dimension() == Level.NETHER;
     }
 
+    @Override
+    protected void spawnDestroyParticles(Level level, Player player, BlockPos blockPos, BlockState blockState) {
+    }
+
     /**
      * Called before the Block is set to air in the world. Called regardless of if the player's tool can actually collect this block
      */
@@ -169,6 +170,8 @@ public abstract class BaseFireBlock extends Block {
         if (!level.isClientSide()) {
             level.levelEvent(null, 1009, pos, 0);
         }
+
+        super.playerWillDestroy(level, pos, state, player);
     }
 
     public static boolean canBePlacedAt(Level level, BlockPos pos, Direction direction) {

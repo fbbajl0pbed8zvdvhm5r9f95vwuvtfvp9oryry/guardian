@@ -72,7 +72,7 @@ public abstract class PropertyDispatch {
     public static class C1<T1 extends Comparable<T1>> extends PropertyDispatch {
         private final Property<T1> property1;
 
-        private C1(Property<T1> property1) {
+        C1(Property<T1> property1) {
             this.property1 = property1;
         }
 
@@ -95,13 +95,18 @@ public abstract class PropertyDispatch {
             this.property1.getPossibleValues().forEach(comparable -> this.select((T1)comparable, propertyValueToVariantMapper.apply((T1)comparable)));
             return this;
         }
+
+        public PropertyDispatch generateList(Function<T1, List<Variant>> propertyValueToVariantsMapper) {
+            this.property1.getPossibleValues().forEach(comparable -> this.select((T1)comparable, propertyValueToVariantsMapper.apply((T1)comparable)));
+            return this;
+        }
     }
 
     public static class C2<T1 extends Comparable<T1>, T2 extends Comparable<T2>> extends PropertyDispatch {
         private final Property<T1> property1;
         private final Property<T2> property2;
 
-        private C2(Property<T1> property1, Property<T2> property2) {
+        C2(Property<T1> property1, Property<T2> property2) {
             this.property1 = property1;
             this.property2 = property2;
         }
@@ -153,7 +158,7 @@ public abstract class PropertyDispatch {
         private final Property<T2> property2;
         private final Property<T3> property3;
 
-        private C3(Property<T1> property1, Property<T2> property2, Property<T3> property3) {
+        C3(Property<T1> property1, Property<T2> property2, Property<T3> property3) {
             this.property1 = property1;
             this.property2 = property2;
             this.property3 = property3;
@@ -195,6 +200,28 @@ public abstract class PropertyDispatch {
                 );
             return this;
         }
+
+        public PropertyDispatch generateList(PropertyDispatch.TriFunction<T1, T2, T3, List<Variant>> propertyValuesToVariantsMapper) {
+            this.property1
+                .getPossibleValues()
+                .forEach(
+                    comparable -> this.property2
+                        .getPossibleValues()
+                        .forEach(
+                            comparable2 -> this.property3
+                                .getPossibleValues()
+                                .forEach(
+                                    comparable3 -> this.select(
+                                        (T1)comparable,
+                                        (T2)comparable2,
+                                        (T3)comparable3,
+                                        propertyValuesToVariantsMapper.apply((T1)comparable, (T2)comparable2, (T3)comparable3)
+                                    )
+                                )
+                        )
+                );
+            return this;
+        }
     }
 
     public static class C4<T1 extends Comparable<T1>, T2 extends Comparable<T2>, T3 extends Comparable<T3>, T4 extends Comparable<T4>> extends PropertyDispatch {
@@ -203,7 +230,7 @@ public abstract class PropertyDispatch {
         private final Property<T3> property3;
         private final Property<T4> property4;
 
-        private C4(Property<T1> property1, Property<T2> property2, Property<T3> property3, Property<T4> property4) {
+        C4(Property<T1> property1, Property<T2> property2, Property<T3> property3, Property<T4> property4) {
             this.property1 = property1;
             this.property2 = property2;
             this.property3 = property3;
@@ -229,6 +256,60 @@ public abstract class PropertyDispatch {
         public PropertyDispatch.C4<T1, T2, T3, T4> select(T1 property1Value, T2 property2Value, T3 property3Value, T4 property4Value, Variant variant) {
             return this.select(property1Value, property2Value, property3Value, property4Value, Collections.singletonList(variant));
         }
+
+        public PropertyDispatch generate(PropertyDispatch.QuadFunction<T1, T2, T3, T4, Variant> propertyValuesToVariantMapper) {
+            this.property1
+                .getPossibleValues()
+                .forEach(
+                    comparable -> this.property2
+                        .getPossibleValues()
+                        .forEach(
+                            comparable2 -> this.property3
+                                .getPossibleValues()
+                                .forEach(
+                                    comparable3 -> this.property4
+                                        .getPossibleValues()
+                                        .forEach(
+                                            comparable4 -> this.select(
+                                                (T1)comparable,
+                                                (T2)comparable2,
+                                                (T3)comparable3,
+                                                (T4)comparable4,
+                                                propertyValuesToVariantMapper.apply((T1)comparable, (T2)comparable2, (T3)comparable3, (T4)comparable4)
+                                            )
+                                        )
+                                )
+                        )
+                );
+            return this;
+        }
+
+        public PropertyDispatch generateList(PropertyDispatch.QuadFunction<T1, T2, T3, T4, List<Variant>> propertyValuesToVariantsMapper) {
+            this.property1
+                .getPossibleValues()
+                .forEach(
+                    comparable -> this.property2
+                        .getPossibleValues()
+                        .forEach(
+                            comparable2 -> this.property3
+                                .getPossibleValues()
+                                .forEach(
+                                    comparable3 -> this.property4
+                                        .getPossibleValues()
+                                        .forEach(
+                                            comparable4 -> this.select(
+                                                (T1)comparable,
+                                                (T2)comparable2,
+                                                (T3)comparable3,
+                                                (T4)comparable4,
+                                                propertyValuesToVariantsMapper.apply((T1)comparable, (T2)comparable2, (T3)comparable3, (T4)comparable4)
+                                            )
+                                        )
+                                )
+                        )
+                );
+            return this;
+        }
     }
 
     public static class C5<T1 extends Comparable<T1>, T2 extends Comparable<T2>, T3 extends Comparable<T3>, T4 extends Comparable<T4>, T5 extends Comparable<T5>>
@@ -239,7 +320,7 @@ public abstract class PropertyDispatch {
         private final Property<T4> property4;
         private final Property<T5> property5;
 
-        private C5(Property<T1> property1, Property<T2> property2, Property<T3> property3, Property<T4> property4, Property<T5> property5) {
+        C5(Property<T1> property1, Property<T2> property2, Property<T3> property3, Property<T4> property4, Property<T5> property5) {
             this.property1 = property1;
             this.property2 = property2;
             this.property3 = property3;
@@ -271,6 +352,84 @@ public abstract class PropertyDispatch {
         ) {
             return this.select(property1Value, property2Value, property3Value, property4Value, property5Value, Collections.singletonList(variant));
         }
+
+        public PropertyDispatch generate(PropertyDispatch.PentaFunction<T1, T2, T3, T4, T5, Variant> propertyValuesToVariantMapper) {
+            this.property1
+                .getPossibleValues()
+                .forEach(
+                    comparable -> this.property2
+                        .getPossibleValues()
+                        .forEach(
+                            comparable2 -> this.property3
+                                .getPossibleValues()
+                                .forEach(
+                                    comparable3 -> this.property4
+                                        .getPossibleValues()
+                                        .forEach(
+                                            comparable4 -> this.property5
+                                                .getPossibleValues()
+                                                .forEach(
+                                                    comparable5 -> this.select(
+                                                        (T1)comparable,
+                                                        (T2)comparable2,
+                                                        (T3)comparable3,
+                                                        (T4)comparable4,
+                                                        (T5)comparable5,
+                                                        propertyValuesToVariantMapper.apply(
+                                                            (T1)comparable, (T2)comparable2, (T3)comparable3, (T4)comparable4, (T5)comparable5
+                                                        )
+                                                    )
+                                                )
+                                        )
+                                )
+                        )
+                );
+            return this;
+        }
+
+        public PropertyDispatch generateList(PropertyDispatch.PentaFunction<T1, T2, T3, T4, T5, List<Variant>> propertyValuesToVariantsMapper) {
+            this.property1
+                .getPossibleValues()
+                .forEach(
+                    comparable -> this.property2
+                        .getPossibleValues()
+                        .forEach(
+                            comparable2 -> this.property3
+                                .getPossibleValues()
+                                .forEach(
+                                    comparable3 -> this.property4
+                                        .getPossibleValues()
+                                        .forEach(
+                                            comparable4 -> this.property5
+                                                .getPossibleValues()
+                                                .forEach(
+                                                    comparable5 -> this.select(
+                                                        (T1)comparable,
+                                                        (T2)comparable2,
+                                                        (T3)comparable3,
+                                                        (T4)comparable4,
+                                                        (T5)comparable5,
+                                                        propertyValuesToVariantsMapper.apply(
+                                                            (T1)comparable, (T2)comparable2, (T3)comparable3, (T4)comparable4, (T5)comparable5
+                                                        )
+                                                    )
+                                                )
+                                        )
+                                )
+                        )
+                );
+            return this;
+        }
+    }
+
+    @FunctionalInterface
+    public interface PentaFunction<P1, P2, P3, P4, P5, R> {
+        R apply(P1 p1, P2 p2, P3 p3, P4 p4, P5 p5);
+    }
+
+    @FunctionalInterface
+    public interface QuadFunction<P1, P2, P3, P4, R> {
+        R apply(P1 p1, P2 p2, P3 p3, P4 p4);
     }
 
     @FunctionalInterface

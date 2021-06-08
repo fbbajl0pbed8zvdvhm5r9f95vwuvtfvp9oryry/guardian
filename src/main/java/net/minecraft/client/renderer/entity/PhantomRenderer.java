@@ -5,6 +5,7 @@ import com.mojang.math.Vector3f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.PhantomModel;
+import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.PhantomEyesLayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.monster.Phantom;
@@ -13,8 +14,8 @@ import net.minecraft.world.entity.monster.Phantom;
 public class PhantomRenderer extends MobRenderer<Phantom, PhantomModel<Phantom>> {
     private static final ResourceLocation PHANTOM_LOCATION = new ResourceLocation("textures/entity/phantom.png");
 
-    public PhantomRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new PhantomModel<>(), 0.75F);
+    public PhantomRenderer(EntityRendererProvider.Context context) {
+        super(context, new PhantomModel<>(context.bakeLayer(ModelLayers.PHANTOM)), 0.75F);
         this.addLayer(new PhantomEyesLayer<>(this));
     }
 
@@ -34,7 +35,7 @@ public class PhantomRenderer extends MobRenderer<Phantom, PhantomModel<Phantom>>
 
     protected void setupRotations(Phantom entityLiving, PoseStack matrixStack, float ageInTicks, float rotationYaw, float partialTicks) {
         super.setupRotations(entityLiving, matrixStack, ageInTicks, rotationYaw, partialTicks);
-        matrixStack.mulPose(Vector3f.XP.rotationDegrees(entityLiving.xRot));
+        matrixStack.mulPose(Vector3f.XP.rotationDegrees(entityLiving.getXRot()));
     }
 }
 

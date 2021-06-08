@@ -13,8 +13,8 @@ import net.minecraft.world.entity.decoration.Motive;
 public class PaintingTextureManager extends TextureAtlasHolder {
     private static final ResourceLocation BACK_SPRITE_LOCATION = new ResourceLocation("back");
 
-    public PaintingTextureManager(TextureManager manager) {
-        super(manager, new ResourceLocation("textures/atlas/paintings.png"), "painting");
+    public PaintingTextureManager(TextureManager textureManager) {
+        super(textureManager, new ResourceLocation("textures/atlas/paintings.png"), "painting");
     }
 
     @Override

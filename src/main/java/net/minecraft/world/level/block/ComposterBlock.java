@@ -4,8 +4,6 @@ import it.unimi.dsi.fastutil.objects.Object2FloatMap;
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,6 +11,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
@@ -39,15 +38,19 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class ComposterBlock extends Block implements WorldlyContainerHolder {
+    public static final int READY = 8;
+    public static final int MIN_LEVEL = 0;
+    public static final int MAX_LEVEL = 7;
     public static final IntegerProperty LEVEL = BlockStateProperties.LEVEL_COMPOSTER;
     public static final Object2FloatMap<ItemLike> COMPOSTABLES = new Object2FloatOpenHashMap<>();
+    private static final int AABB_SIDE_THICKNESS = 2;
     private static final VoxelShape OUTER_SHAPE = Shapes.block();
-    private static final VoxelShape[] SHAPES = Util.make(new VoxelShape[9], shapes -> {
+    private static final VoxelShape[] SHAPES = Util.make(new VoxelShape[9], voxelShapes -> {
         for (int i = 0; i < 8; i++) {
-            shapes[i] = Shapes.join(OUTER_SHAPE, Block.box(2.0, Math.max(2, 1 + i * 2), 2.0, 14.0, 16.0, 14.0), BooleanOp.ONLY_FIRST);
+            voxelShapes[i] = Shapes.join(OUTER_SHAPE, Block.box(2.0, Math.max(2, 1 + i * 2), 2.0, 14.0, 16.0, 14.0), BooleanOp.ONLY_FIRST);
         }
 
-        shapes[8] = shapes[7];
+        voxelShapes[8] = voxelShapes[7];
     });
 
     public static void bootStrap() {
@@ -63,6 +66,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         add(0.3F, Items.DARK_OAK_LEAVES);
         add(0.3F, Items.ACACIA_LEAVES);
         add(0.3F, Items.BIRCH_LEAVES);
+        add(0.3F, Items.AZALEA_LEAVES);
         add(0.3F, Items.OAK_SAPLING);
         add(0.3F, Items.SPRUCE_SAPLING);
         add(0.3F, Items.BIRCH_SAPLING);
@@ -77,9 +81,14 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         add(0.3F, Items.PUMPKIN_SEEDS);
         add(0.3F, Items.SEAGRASS);
         add(0.3F, Items.SWEET_BERRIES);
+        add(0.3F, Items.GLOW_BERRIES);
         add(0.3F, Items.WHEAT_SEEDS);
+        add(0.3F, Items.MOSS_CARPET);
+        add(0.3F, Items.SMALL_DRIPLEAF);
+        add(0.3F, Items.HANGING_ROOTS);
         add(0.5F, Items.DRIED_KELP_BLOCK);
         add(0.5F, Items.TALL_GRASS);
+        add(0.5F, Items.AZALEA_LEAVES_FLOWERS);
         add(0.5F, Items.CACTUS);
         add(0.5F, Items.SUGAR_CANE);
         add(0.5F, Items.VINE);
@@ -87,6 +96,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         add(0.5F, Items.WEEPING_VINES);
         add(0.5F, Items.TWISTING_VINES);
         add(0.5F, Items.MELON_SLICE);
+        add(0.5F, Items.GLOW_LICHEN);
         add(0.65F, Items.SEA_PICKLE);
         add(0.65F, Items.LILY_PAD);
         add(0.65F, Items.PUMPKIN);
@@ -126,11 +136,16 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         add(0.65F, Items.ROSE_BUSH);
         add(0.65F, Items.PEONY);
         add(0.65F, Items.LARGE_FERN);
+        add(0.65F, Items.SPORE_BLOSSOM);
+        add(0.65F, Items.AZALEA);
+        add(0.65F, Items.MOSS_BLOCK);
+        add(0.65F, Items.BIG_DRIPLEAF);
         add(0.85F, Items.HAY_BLOCK);
         add(0.85F, Items.BROWN_MUSHROOM_BLOCK);
         add(0.85F, Items.RED_MUSHROOM_BLOCK);
         add(0.85F, Items.NETHER_WART_BLOCK);
         add(0.85F, Items.WARPED_WART_BLOCK);
+        add(0.85F, Items.FLOWERING_AZALEA);
         add(0.85F, Items.BREAD);
         add(0.85F, Items.BAKED_POTATO);
         add(0.85F, Items.COOKIE);
@@ -147,7 +162,6 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         this.registerDefaultState(this.stateDefinition.any().setValue(LEVEL, 0));
     }
 
-    @Environment(EnvType.CLIENT)
     public static void handleFill(Level level, BlockPos pos, boolean success) {
         BlockState blockState = level.getBlockState(pos);
         level.playLocalSound(
@@ -211,7 +225,8 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
             if (i < 7 && !level.isClientSide) {
                 BlockState blockState = addItem(state, level, pos, itemStack);
                 level.levelEvent(1500, pos, state != blockState ? 1 : 0);
-                if (!player.abilities.instabuild) {
+                player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
+                if (!player.getAbilities().instabuild) {
                     itemStack.shrink(1);
                 }
             }
@@ -252,13 +267,13 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         return blockState;
     }
 
-    private static BlockState empty(BlockState state, LevelAccessor level, BlockPos pos) {
+    static BlockState empty(BlockState state, LevelAccessor level, BlockPos pos) {
         BlockState blockState = state.setValue(LEVEL, 0);
         level.setBlock(pos, blockState, 3);
         return blockState;
     }
 
-    private static BlockState addItem(BlockState state, LevelAccessor level, BlockPos pos, ItemStack stack) {
+    static BlockState addItem(BlockState state, LevelAccessor level, BlockPos pos, ItemStack stack) {
         int i = state.getValue(LEVEL);
         float f = COMPOSTABLES.getFloat(stack.getItem());
         if ((i != 0 || !(f > 0.0F)) && !(level.getRandom().nextDouble() < f)) {
@@ -352,11 +367,11 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         private final BlockPos pos;
         private boolean changed;
 
-        public InputContainer(BlockState state, LevelAccessor level, BlockPos pos) {
+        public InputContainer(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos) {
             super(1);
-            this.state = state;
-            this.level = level;
-            this.pos = pos;
+            this.state = blockState;
+            this.level = levelAccessor;
+            this.pos = blockPos;
         }
 
         /**
@@ -409,11 +424,11 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         private final BlockPos pos;
         private boolean changed;
 
-        public OutputContainer(BlockState state, LevelAccessor level, BlockPos pos, ItemStack itemStack) {
+        public OutputContainer(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, ItemStack itemStack) {
             super(itemStack);
-            this.state = state;
-            this.level = level;
-            this.pos = pos;
+            this.state = blockState;
+            this.level = levelAccessor;
+            this.pos = blockPos;
         }
 
         /**
@@ -442,7 +457,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
          */
         @Override
         public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
-            return !this.changed && direction == Direction.DOWN && stack.getItem() == Items.BONE_MEAL;
+            return !this.changed && direction == Direction.DOWN && stack.is(Items.BONE_MEAL);
         }
 
         /**

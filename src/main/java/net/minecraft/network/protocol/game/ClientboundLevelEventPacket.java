@@ -1,26 +1,20 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
 public class ClientboundLevelEventPacket implements Packet<ClientGamePacketListener> {
-    private int type;
-    private BlockPos pos;
+    private final int type;
+    private final BlockPos pos;
     /**
      * can be a block/item id or other depending on the soundtype
      */
-    private int data;
+    private final int data;
     /**
      * If true the sound is played across the server
      */
-    private boolean globalEvent;
-
-    public ClientboundLevelEventPacket() {
-    }
+    private final boolean globalEvent;
 
     public ClientboundLevelEventPacket(int type, BlockPos pos, int data, boolean globalEvent) {
         this.type = type;
@@ -29,19 +23,18 @@ public class ClientboundLevelEventPacket implements Packet<ClientGamePacketListe
         this.globalEvent = globalEvent;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.type = friendlyByteBuf.readInt();
-        this.pos = friendlyByteBuf.readBlockPos();
-        this.data = friendlyByteBuf.readInt();
-        this.globalEvent = friendlyByteBuf.readBoolean();
+    public ClientboundLevelEventPacket(FriendlyByteBuf buffer) {
+        this.type = buffer.readInt();
+        this.pos = buffer.readBlockPos();
+        this.data = buffer.readInt();
+        this.globalEvent = buffer.readBoolean();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeInt(this.type);
         buffer.writeBlockPos(this.pos);
         buffer.writeInt(this.data);
@@ -55,22 +48,18 @@ public class ClientboundLevelEventPacket implements Packet<ClientGamePacketListe
         handler.handleLevelEvent(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isGlobalEvent() {
         return this.globalEvent;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getType() {
         return this.type;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getData() {
         return this.data;
     }
 
-    @Environment(EnvType.CLIENT)
     public BlockPos getPos() {
         return this.pos;
     }

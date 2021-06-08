@@ -19,13 +19,13 @@ import org.lwjgl.system.MemoryUtil;
 @Environment(EnvType.CLIENT)
 public class TrueTypeGlyphProvider implements GlyphProvider {
     private final ByteBuffer fontMemory;
-    private final STBTTFontinfo font;
-    private final float oversample;
+    final STBTTFontinfo font;
+    final float oversample;
     private final IntSet skip = new IntArraySet();
-    private final float shiftX;
-    private final float shiftY;
-    private final float pointScale;
-    private final float ascent;
+    final float shiftX;
+    final float shiftY;
+    final float pointScale;
+    final float ascent;
 
     public TrueTypeGlyphProvider(ByteBuffer fontMemory, STBTTFontinfo font, float height, float oversample, float shiftX, float shiftY, String skip) {
         this.fontMemory = fontMemory;
@@ -65,7 +65,7 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
                 );
                 int j = intBuffer3.get(0) - intBuffer.get(0);
                 int k = intBuffer4.get(0) - intBuffer2.get(0);
-                if (j != 0 && k != 0) {
+                if (j > 0 && k > 0) {
                     IntBuffer intBuffer5 = memoryStack.mallocInt(1);
                     IntBuffer intBuffer6 = memoryStack.mallocInt(1);
                     STBTruetype.stbtt_GetGlyphHMetrics(this.font, i, intBuffer5, intBuffer6);
@@ -107,7 +107,7 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
         private final float advance;
         private final int index;
 
-        private Glyph(int minWidth, int maxWidth, int minHeight, int maxHeight, float advance, float bearingX, int index) {
+        Glyph(int minWidth, int maxWidth, int minHeight, int maxHeight, float advance, float bearingX, int index) {
             this.width = maxWidth - minWidth;
             this.height = minHeight - maxHeight;
             this.advance = advance / TrueTypeGlyphProvider.this.oversample;

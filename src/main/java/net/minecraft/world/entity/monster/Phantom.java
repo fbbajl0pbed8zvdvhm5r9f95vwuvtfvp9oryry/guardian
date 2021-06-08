@@ -4,8 +4,6 @@ import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -43,16 +41,23 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 public class Phantom extends FlyingMob implements Enemy {
+    public static final float FLAP_DEGREES_PER_TICK = 7.448451F;
+    public static final int TICKS_PER_FLAP = Mth.ceil(24.166098F);
     private static final EntityDataAccessor<Integer> ID_SIZE = SynchedEntityData.defineId(Phantom.class, EntityDataSerializers.INT);
-    private Vec3 moveTargetPoint = Vec3.ZERO;
-    private BlockPos anchorPoint = BlockPos.ZERO;
-    private Phantom.AttackPhase attackPhase = Phantom.AttackPhase.CIRCLE;
+    Vec3 moveTargetPoint = Vec3.ZERO;
+    BlockPos anchorPoint = BlockPos.ZERO;
+    Phantom.AttackPhase attackPhase = Phantom.AttackPhase.CIRCLE;
 
     public Phantom(EntityType<? extends Phantom> entityType, Level level) {
         super(entityType, level);
         this.xpReward = 5;
         this.moveControl = new Phantom.PhantomMoveControl(this);
         this.lookControl = new Phantom.PhantomLookControl(this);
+    }
+
+    @Override
+    public boolean isFlapping() {
+        return (this.getUniqueFlapTickOffset() + this.tickCount) % TICKS_PER_FLAP == 0;
     }
 
     @Override
@@ -74,8 +79,8 @@ public class Phantom extends FlyingMob implements Enemy {
         this.entityData.define(ID_SIZE, 0);
     }
 
-    public void setPhantomSize(int phantomSize) {
-        this.entityData.set(ID_SIZE, Mth.clamp(phantomSize, 0, 64));
+    public void setPhantomSize(int size) {
+        this.entityData.set(ID_SIZE, Mth.clamp(size, 0, 64));
     }
 
     private void updatePhantomSizeInfo() {
@@ -101,6 +106,10 @@ public class Phantom extends FlyingMob implements Enemy {
         super.onSyncedDataUpdated(key);
     }
 
+    public int getUniqueFlapTickOffset() {
+        return this.getId() * 3;
+    }
+
     @Override
     protected boolean shouldDespawnInPeaceful() {
         return true;
@@ -113,8 +122,8 @@ public class Phantom extends FlyingMob implements Enemy {
     public void tick() {
         super.tick();
         if (this.level.isClientSide) {
-            float f = Mth.cos((this.getId() * 3 + this.tickCount) * 0.13F + (float) Math.PI);
-            float g = Mth.cos((this.getId() * 3 + this.tickCount + 1) * 0.13F + (float) Math.PI);
+            float f = Mth.cos((this.getUniqueFlapTickOffset() + this.tickCount) * 7.448451F * (float) (Math.PI / 180.0) + (float) Math.PI);
+            float g = Mth.cos((this.getUniqueFlapTickOffset() + this.tickCount + 1) * 7.448451F * (float) (Math.PI / 180.0) + (float) Math.PI);
             if (f > 0.0F && g <= 0.0F) {
                 this.level
                     .playLocalSound(
@@ -130,8 +139,8 @@ public class Phantom extends FlyingMob implements Enemy {
             }
 
             int i = this.getPhantomSize();
-            float h = Mth.cos(this.yRot * (float) (Math.PI / 180.0)) * (1.3F + 0.21F * i);
-            float j = Mth.sin(this.yRot * (float) (Math.PI / 180.0)) * (1.3F + 0.21F * i);
+            float h = Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)) * (1.3F + 0.21F * i);
+            float j = Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)) * (1.3F + 0.21F * i);
             float k = (0.3F + f * 0.45F) * (i * 0.2F + 1.0F);
             this.level.addParticle(ParticleTypes.MYCELIUM, this.getX() + h, this.getY() + k, this.getZ() + j, 0.0, 0.0, 0.0);
             this.level.addParticle(ParticleTypes.MYCELIUM, this.getX() - h, this.getY() + k, this.getZ() - j, 0.0, 0.0, 0.0);
@@ -139,7 +148,7 @@ public class Phantom extends FlyingMob implements Enemy {
     }
 
     /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -189,7 +198,6 @@ public class Phantom extends FlyingMob implements Enemy {
     /**
      * Checks if the entity is in range to render.
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
         return true;
@@ -247,11 +255,8 @@ public class Phantom extends FlyingMob implements Enemy {
     }
 
     class PhantomAttackPlayerTargetGoal extends Goal {
-        private final TargetingConditions attackTargeting = new TargetingConditions().range(64.0);
+        private final TargetingConditions attackTargeting = TargetingConditions.forCombat().range(64.0);
         private int nextScanTick = 20;
-
-        private PhantomAttackPlayerTargetGoal() {
-        }
 
         /**
          * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.
@@ -292,9 +297,6 @@ public class Phantom extends FlyingMob implements Enemy {
 
     class PhantomAttackStrategyGoal extends Goal {
         private int nextSweepTick;
-
-        private PhantomAttackStrategyGoal() {
-        }
 
         /**
          * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.
@@ -360,7 +362,7 @@ public class Phantom extends FlyingMob implements Enemy {
         @Override
         public void clientTick() {
             Phantom.this.yHeadRot = Phantom.this.yBodyRot;
-            Phantom.this.yBodyRot = Phantom.this.yRot;
+            Phantom.this.yBodyRot = Phantom.this.getYRot();
         }
     }
 
@@ -369,9 +371,6 @@ public class Phantom extends FlyingMob implements Enemy {
         private float distance;
         private float height;
         private float clockwise;
-
-        private PhantomCircleAroundAnchorGoal() {
-        }
 
         /**
          * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.
@@ -463,7 +462,7 @@ public class Phantom extends FlyingMob implements Enemy {
         @Override
         public void tick() {
             if (Phantom.this.horizontalCollision) {
-                Phantom.this.yRot += 180.0F;
+                Phantom.this.setYRot(Phantom.this.getYRot() + 180.0F);
                 this.speed = 0.1F;
             }
 
@@ -471,31 +470,33 @@ public class Phantom extends FlyingMob implements Enemy {
             float g = (float)(Phantom.this.moveTargetPoint.y - Phantom.this.getY());
             float h = (float)(Phantom.this.moveTargetPoint.z - Phantom.this.getZ());
             double d = Mth.sqrt(f * f + h * h);
-            double e = 1.0 - Mth.abs(g * 0.7F) / d;
-            f = (float)(f * e);
-            h = (float)(h * e);
-            d = Mth.sqrt(f * f + h * h);
-            double i = Mth.sqrt(f * f + h * h + g * g);
-            float j = Phantom.this.yRot;
-            float k = (float)Mth.atan2(h, f);
-            float l = Mth.wrapDegrees(Phantom.this.yRot + 90.0F);
-            float m = Mth.wrapDegrees(k * (180.0F / (float)Math.PI));
-            Phantom.this.yRot = Mth.approachDegrees(l, m, 4.0F) - 90.0F;
-            Phantom.this.yBodyRot = Phantom.this.yRot;
-            if (Mth.degreesDifferenceAbs(j, Phantom.this.yRot) < 3.0F) {
-                this.speed = Mth.approach(this.speed, 1.8F, 0.005F * (1.8F / this.speed));
-            } else {
-                this.speed = Mth.approach(this.speed, 0.2F, 0.025F);
-            }
+            if (Math.abs(d) > 1.0E-5F) {
+                double e = 1.0 - Mth.abs(g * 0.7F) / d;
+                f = (float)(f * e);
+                h = (float)(h * e);
+                d = Mth.sqrt(f * f + h * h);
+                double i = Mth.sqrt(f * f + h * h + g * g);
+                float j = Phantom.this.getYRot();
+                float k = (float)Mth.atan2(h, f);
+                float l = Mth.wrapDegrees(Phantom.this.getYRot() + 90.0F);
+                float m = Mth.wrapDegrees(k * (180.0F / (float)Math.PI));
+                Phantom.this.setYRot(Mth.approachDegrees(l, m, 4.0F) - 90.0F);
+                Phantom.this.yBodyRot = Phantom.this.getYRot();
+                if (Mth.degreesDifferenceAbs(j, Phantom.this.getYRot()) < 3.0F) {
+                    this.speed = Mth.approach(this.speed, 1.8F, 0.005F * (1.8F / this.speed));
+                } else {
+                    this.speed = Mth.approach(this.speed, 0.2F, 0.025F);
+                }
 
-            float n = (float)(-(Mth.atan2(-g, d) * 180.0F / (float)Math.PI));
-            Phantom.this.xRot = n;
-            float o = Phantom.this.yRot + 90.0F;
-            double p = this.speed * Mth.cos(o * (float) (Math.PI / 180.0)) * Math.abs(f / i);
-            double q = this.speed * Mth.sin(o * (float) (Math.PI / 180.0)) * Math.abs(h / i);
-            double r = this.speed * Mth.sin(n * (float) (Math.PI / 180.0)) * Math.abs(g / i);
-            Vec3 vec3 = Phantom.this.getDeltaMovement();
-            Phantom.this.setDeltaMovement(vec3.add(new Vec3(p, r, q).subtract(vec3).scale(0.2)));
+                float n = (float)(-(Mth.atan2(-g, d) * 180.0F / (float)Math.PI));
+                Phantom.this.setXRot(n);
+                float o = Phantom.this.getYRot() + 90.0F;
+                double p = this.speed * Mth.cos(o * (float) (Math.PI / 180.0)) * Math.abs(f / i);
+                double q = this.speed * Mth.sin(o * (float) (Math.PI / 180.0)) * Math.abs(h / i);
+                double r = this.speed * Mth.sin(n * (float) (Math.PI / 180.0)) * Math.abs(g / i);
+                Vec3 vec3 = Phantom.this.getDeltaMovement();
+                Phantom.this.setDeltaMovement(vec3.add(new Vec3(p, r, q).subtract(vec3).scale(0.2)));
+            }
         }
     }
 
@@ -510,9 +511,6 @@ public class Phantom extends FlyingMob implements Enemy {
     }
 
     class PhantomSweepAttackGoal extends Phantom.PhantomMoveTargetGoal {
-        private PhantomSweepAttackGoal() {
-        }
-
         /**
          * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.
          */

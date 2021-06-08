@@ -3,11 +3,12 @@ package net.minecraft.world.level.levelgen.feature;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.IglooPieces;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
@@ -23,25 +24,22 @@ public class IglooFeature extends StructureFeature<NoneFeatureConfiguration> {
     }
 
     public static class FeatureStart extends StructureStart<NoneFeatureConfiguration> {
-        public FeatureStart(StructureFeature<NoneFeatureConfiguration> structureFeature, int i, int j, BoundingBox boundingBox, int k, long l) {
-            super(structureFeature, i, j, boundingBox, k, l);
+        public FeatureStart(StructureFeature<NoneFeatureConfiguration> structureFeature, ChunkPos chunkPos, int i, long l) {
+            super(structureFeature, chunkPos, i, l);
         }
 
         public void generatePieces(
             RegistryAccess registryAccess,
             ChunkGenerator chunkGenerator,
             StructureManager structureManager,
-            int i,
-            int j,
+            ChunkPos chunkPos,
             Biome biome,
-            NoneFeatureConfiguration noneFeatureConfiguration
+            NoneFeatureConfiguration noneFeatureConfiguration,
+            LevelHeightAccessor levelHeightAccessor
         ) {
-            int k = i * 16;
-            int l = j * 16;
-            BlockPos blockPos = new BlockPos(k, 90, l);
+            BlockPos blockPos = new BlockPos(chunkPos.getMinBlockX(), 90, chunkPos.getMinBlockZ());
             Rotation rotation = Rotation.getRandom(this.random);
-            IglooPieces.addPieces(structureManager, blockPos, rotation, this.pieces, this.random);
-            this.calculateBoundingBox();
+            IglooPieces.addPieces(structureManager, blockPos, rotation, this, this.random);
         }
     }
 }

@@ -15,8 +15,8 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 public class SkeletonTrapGoal extends Goal {
     private final SkeletonHorse horse;
 
-    public SkeletonTrapGoal(SkeletonHorse horse) {
-        this.horse = horse;
+    public SkeletonTrapGoal(SkeletonHorse skeletonHorse) {
+        this.horse = skeletonHorse;
     }
 
     /**
@@ -96,9 +96,9 @@ public class SkeletonTrapGoal extends Goal {
         return skeleton;
     }
 
-    private ItemStack disenchant(ItemStack stack) {
-        stack.removeTagKey("Enchantments");
-        return stack;
+    private ItemStack disenchant(ItemStack itemStack) {
+        itemStack.removeTagKey("Enchantments");
+        return itemStack;
     }
 }
 

@@ -21,12 +21,12 @@ public class ThrowablePotionItem extends PotionItem {
         if (!level.isClientSide) {
             ThrownPotion thrownPotion = new ThrownPotion(level, player);
             thrownPotion.setItem(itemStack);
-            thrownPotion.shootFromRotation(player, player.xRot, player.yRot, -20.0F, 0.5F, 1.0F);
+            thrownPotion.shootFromRotation(player, player.getXRot(), player.getYRot(), -20.0F, 0.5F, 1.0F);
             level.addFreshEntity(thrownPotion);
         }
 
         player.awardStat(Stats.ITEM_USED.get(this));
-        if (!player.abilities.instabuild) {
+        if (!player.getAbilities().instabuild) {
             itemStack.shrink(1);
         }
 

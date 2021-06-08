@@ -1,10 +1,9 @@
 package com.mojang.math;
 
 import java.nio.FloatBuffer;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 public final class Matrix4f {
+    private static final int ORDER = 4;
     protected float m00;
     protected float m01;
     protected float m02;
@@ -70,6 +69,29 @@ public final class Matrix4f {
         this.m12 = 2.0F * (n - p);
     }
 
+    public boolean isInteger() {
+        Matrix4f matrix4f = new Matrix4f();
+        matrix4f.m30 = 1.0F;
+        matrix4f.m31 = 1.0F;
+        matrix4f.m32 = 1.0F;
+        matrix4f.m33 = 0.0F;
+        Matrix4f matrix4f2 = this.copy();
+        matrix4f2.multiply(matrix4f);
+        return isInteger(matrix4f2.m00 / matrix4f2.m03)
+            && isInteger(matrix4f2.m10 / matrix4f2.m13)
+            && isInteger(matrix4f2.m20 / matrix4f2.m23)
+            && isInteger(matrix4f2.m01 / matrix4f2.m03)
+            && isInteger(matrix4f2.m11 / matrix4f2.m13)
+            && isInteger(matrix4f2.m21 / matrix4f2.m23)
+            && isInteger(matrix4f2.m02 / matrix4f2.m03)
+            && isInteger(matrix4f2.m12 / matrix4f2.m13)
+            && isInteger(matrix4f2.m22 / matrix4f2.m23);
+    }
+
+    private static boolean isInteger(float f) {
+        return Math.abs(f - Math.round(f)) <= 1.0E-5;
+    }
+
     @Override
     public boolean equals(Object other) {
         if (this == other) {
@@ -117,9 +139,73 @@ public final class Matrix4f {
         return 31 * i + (this.m33 != 0.0F ? Float.floatToIntBits(this.m33) : 0);
     }
 
-    @Environment(EnvType.CLIENT)
     private static int bufferIndex(int i, int j) {
         return j * 4 + i;
+    }
+
+    public void load(FloatBuffer buffer) {
+        this.m00 = buffer.get(bufferIndex(0, 0));
+        this.m01 = buffer.get(bufferIndex(0, 1));
+        this.m02 = buffer.get(bufferIndex(0, 2));
+        this.m03 = buffer.get(bufferIndex(0, 3));
+        this.m10 = buffer.get(bufferIndex(1, 0));
+        this.m11 = buffer.get(bufferIndex(1, 1));
+        this.m12 = buffer.get(bufferIndex(1, 2));
+        this.m13 = buffer.get(bufferIndex(1, 3));
+        this.m20 = buffer.get(bufferIndex(2, 0));
+        this.m21 = buffer.get(bufferIndex(2, 1));
+        this.m22 = buffer.get(bufferIndex(2, 2));
+        this.m23 = buffer.get(bufferIndex(2, 3));
+        this.m30 = buffer.get(bufferIndex(3, 0));
+        this.m31 = buffer.get(bufferIndex(3, 1));
+        this.m32 = buffer.get(bufferIndex(3, 2));
+        this.m33 = buffer.get(bufferIndex(3, 3));
+    }
+
+    public void loadTransposed(FloatBuffer buffer) {
+        this.m00 = buffer.get(bufferIndex(0, 0));
+        this.m01 = buffer.get(bufferIndex(1, 0));
+        this.m02 = buffer.get(bufferIndex(2, 0));
+        this.m03 = buffer.get(bufferIndex(3, 0));
+        this.m10 = buffer.get(bufferIndex(0, 1));
+        this.m11 = buffer.get(bufferIndex(1, 1));
+        this.m12 = buffer.get(bufferIndex(2, 1));
+        this.m13 = buffer.get(bufferIndex(3, 1));
+        this.m20 = buffer.get(bufferIndex(0, 2));
+        this.m21 = buffer.get(bufferIndex(1, 2));
+        this.m22 = buffer.get(bufferIndex(2, 2));
+        this.m23 = buffer.get(bufferIndex(3, 2));
+        this.m30 = buffer.get(bufferIndex(0, 3));
+        this.m31 = buffer.get(bufferIndex(1, 3));
+        this.m32 = buffer.get(bufferIndex(2, 3));
+        this.m33 = buffer.get(bufferIndex(3, 3));
+    }
+
+    public void load(FloatBuffer buffer, boolean transpose) {
+        if (transpose) {
+            this.loadTransposed(buffer);
+        } else {
+            this.load(buffer);
+        }
+    }
+
+    public void load(Matrix4f other) {
+        this.m00 = other.m00;
+        this.m01 = other.m01;
+        this.m02 = other.m02;
+        this.m03 = other.m03;
+        this.m10 = other.m10;
+        this.m11 = other.m11;
+        this.m12 = other.m12;
+        this.m13 = other.m13;
+        this.m20 = other.m20;
+        this.m21 = other.m21;
+        this.m22 = other.m22;
+        this.m23 = other.m23;
+        this.m30 = other.m30;
+        this.m31 = other.m31;
+        this.m32 = other.m32;
+        this.m33 = other.m33;
     }
 
     @Override
@@ -161,7 +247,6 @@ public final class Matrix4f {
         return stringBuilder.toString();
     }
 
-    @Environment(EnvType.CLIENT)
     public void store(FloatBuffer buffer) {
         buffer.put(bufferIndex(0, 0), this.m00);
         buffer.put(bufferIndex(0, 1), this.m01);
@@ -181,7 +266,33 @@ public final class Matrix4f {
         buffer.put(bufferIndex(3, 3), this.m33);
     }
 
-    @Environment(EnvType.CLIENT)
+    public void storeTransposed(FloatBuffer buffer) {
+        buffer.put(bufferIndex(0, 0), this.m00);
+        buffer.put(bufferIndex(1, 0), this.m01);
+        buffer.put(bufferIndex(2, 0), this.m02);
+        buffer.put(bufferIndex(3, 0), this.m03);
+        buffer.put(bufferIndex(0, 1), this.m10);
+        buffer.put(bufferIndex(1, 1), this.m11);
+        buffer.put(bufferIndex(2, 1), this.m12);
+        buffer.put(bufferIndex(3, 1), this.m13);
+        buffer.put(bufferIndex(0, 2), this.m20);
+        buffer.put(bufferIndex(1, 2), this.m21);
+        buffer.put(bufferIndex(2, 2), this.m22);
+        buffer.put(bufferIndex(3, 2), this.m23);
+        buffer.put(bufferIndex(0, 3), this.m30);
+        buffer.put(bufferIndex(1, 3), this.m31);
+        buffer.put(bufferIndex(2, 3), this.m32);
+        buffer.put(bufferIndex(3, 3), this.m33);
+    }
+
+    public void store(FloatBuffer buffer, boolean transpose) {
+        if (transpose) {
+            this.storeTransposed(buffer);
+        } else {
+            this.store(buffer);
+        }
+    }
+
     public void setIdentity() {
         this.m00 = 1.0F;
         this.m01 = 0.0F;
@@ -201,7 +312,6 @@ public final class Matrix4f {
         this.m33 = 1.0F;
     }
 
-    @Environment(EnvType.CLIENT)
     public float adjugateAndDet() {
         float f = this.m00 * this.m11 - this.m01 * this.m10;
         float g = this.m00 * this.m12 - this.m02 * this.m10;
@@ -250,7 +360,22 @@ public final class Matrix4f {
         return f * q - g * p + h * o + i * n - j * m + k * l;
     }
 
-    @Environment(EnvType.CLIENT)
+    public float determinant() {
+        float f = this.m00 * this.m11 - this.m01 * this.m10;
+        float g = this.m00 * this.m12 - this.m02 * this.m10;
+        float h = this.m00 * this.m13 - this.m03 * this.m10;
+        float i = this.m01 * this.m12 - this.m02 * this.m11;
+        float j = this.m01 * this.m13 - this.m03 * this.m11;
+        float k = this.m02 * this.m13 - this.m03 * this.m12;
+        float l = this.m20 * this.m31 - this.m21 * this.m30;
+        float m = this.m20 * this.m32 - this.m22 * this.m30;
+        float n = this.m20 * this.m33 - this.m23 * this.m30;
+        float o = this.m21 * this.m32 - this.m22 * this.m31;
+        float p = this.m21 * this.m33 - this.m23 * this.m31;
+        float q = this.m22 * this.m33 - this.m23 * this.m32;
+        return f * q - g * p + h * o + i * n - j * m + k * l;
+    }
+
     public void transpose() {
         float f = this.m10;
         this.m10 = this.m01;
@@ -272,7 +397,6 @@ public final class Matrix4f {
         this.m23 = f;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean invert() {
         float f = this.adjugateAndDet();
         if (Math.abs(f) > 1.0E-6F) {
@@ -283,10 +407,6 @@ public final class Matrix4f {
         }
     }
 
-    /**
-     * Multiply self on the right by the parameter
-     */
-    @Environment(EnvType.CLIENT)
     public void multiply(Matrix4f other) {
         float f = this.m00 * other.m00 + this.m01 * other.m10 + this.m02 * other.m20 + this.m03 * other.m30;
         float g = this.m00 * other.m01 + this.m01 * other.m11 + this.m02 * other.m21 + this.m03 * other.m31;
@@ -322,12 +442,10 @@ public final class Matrix4f {
         this.m33 = u;
     }
 
-    @Environment(EnvType.CLIENT)
     public void multiply(Quaternion quaternion) {
         this.multiply(new Matrix4f(quaternion));
     }
 
-    @Environment(EnvType.CLIENT)
     public void multiply(float multiplier) {
         this.m00 *= multiplier;
         this.m01 *= multiplier;
@@ -347,7 +465,48 @@ public final class Matrix4f {
         this.m33 *= multiplier;
     }
 
-    @Environment(EnvType.CLIENT)
+    public void add(Matrix4f other) {
+        this.m00 = this.m00 + other.m00;
+        this.m01 = this.m01 + other.m01;
+        this.m02 = this.m02 + other.m02;
+        this.m03 = this.m03 + other.m03;
+        this.m10 = this.m10 + other.m10;
+        this.m11 = this.m11 + other.m11;
+        this.m12 = this.m12 + other.m12;
+        this.m13 = this.m13 + other.m13;
+        this.m20 = this.m20 + other.m20;
+        this.m21 = this.m21 + other.m21;
+        this.m22 = this.m22 + other.m22;
+        this.m23 = this.m23 + other.m23;
+        this.m30 = this.m30 + other.m30;
+        this.m31 = this.m31 + other.m31;
+        this.m32 = this.m32 + other.m32;
+        this.m33 = this.m33 + other.m33;
+    }
+
+    public void subtract(Matrix4f other) {
+        this.m00 = this.m00 - other.m00;
+        this.m01 = this.m01 - other.m01;
+        this.m02 = this.m02 - other.m02;
+        this.m03 = this.m03 - other.m03;
+        this.m10 = this.m10 - other.m10;
+        this.m11 = this.m11 - other.m11;
+        this.m12 = this.m12 - other.m12;
+        this.m13 = this.m13 - other.m13;
+        this.m20 = this.m20 - other.m20;
+        this.m21 = this.m21 - other.m21;
+        this.m22 = this.m22 - other.m22;
+        this.m23 = this.m23 - other.m23;
+        this.m30 = this.m30 - other.m30;
+        this.m31 = this.m31 - other.m31;
+        this.m32 = this.m32 - other.m32;
+        this.m33 = this.m33 - other.m33;
+    }
+
+    public float trace() {
+        return this.m00 + this.m11 + this.m22 + this.m33;
+    }
+
     public static Matrix4f perspective(double fov, float aspectRatio, float nearPlane, float farPlane) {
         float f = (float)(1.0 / Math.tan(fov * (float) (Math.PI / 180.0) / 2.0));
         Matrix4f matrix4f = new Matrix4f();
@@ -359,7 +518,6 @@ public final class Matrix4f {
         return matrix4f;
     }
 
-    @Environment(EnvType.CLIENT)
     public static Matrix4f orthographic(float width, float height, float nearPlane, float farPlane) {
         Matrix4f matrix4f = new Matrix4f();
         matrix4f.m00 = 2.0F / width;
@@ -368,24 +526,43 @@ public final class Matrix4f {
         matrix4f.m22 = -2.0F / f;
         matrix4f.m33 = 1.0F;
         matrix4f.m03 = -1.0F;
-        matrix4f.m13 = -1.0F;
+        matrix4f.m13 = 1.0F;
         matrix4f.m23 = -(farPlane + nearPlane) / f;
         return matrix4f;
     }
 
-    @Environment(EnvType.CLIENT)
+    public static Matrix4f orthographic(float f, float g, float h, float i, float j, float k) {
+        Matrix4f matrix4f = new Matrix4f();
+        float l = g - f;
+        float m = h - i;
+        float n = k - j;
+        matrix4f.m00 = 2.0F / l;
+        matrix4f.m11 = 2.0F / m;
+        matrix4f.m22 = -2.0F / n;
+        matrix4f.m03 = -(g + f) / l;
+        matrix4f.m13 = -(h + i) / m;
+        matrix4f.m23 = -(k + j) / n;
+        matrix4f.m33 = 1.0F;
+        return matrix4f;
+    }
+
     public void translate(Vector3f vector) {
         this.m03 = this.m03 + vector.x();
         this.m13 = this.m13 + vector.y();
         this.m23 = this.m23 + vector.z();
     }
 
-    @Environment(EnvType.CLIENT)
     public Matrix4f copy() {
         return new Matrix4f(this);
     }
 
-    @Environment(EnvType.CLIENT)
+    public void multiplyWithTranslation(float f, float g, float h) {
+        this.m03 = this.m00 * f + this.m01 * g + this.m02 * h + this.m03;
+        this.m13 = this.m10 * f + this.m11 * g + this.m12 * h + this.m13;
+        this.m23 = this.m20 * f + this.m21 * g + this.m22 * h + this.m23;
+        this.m33 = this.m30 * f + this.m31 * g + this.m32 * h + this.m33;
+    }
+
     public static Matrix4f createScaleMatrix(float f, float g, float h) {
         Matrix4f matrix4f = new Matrix4f();
         matrix4f.m00 = f;
@@ -395,7 +572,6 @@ public final class Matrix4f {
         return matrix4f;
     }
 
-    @Environment(EnvType.CLIENT)
     public static Matrix4f createTranslateMatrix(float f, float g, float h) {
         Matrix4f matrix4f = new Matrix4f();
         matrix4f.m00 = 1.0F;

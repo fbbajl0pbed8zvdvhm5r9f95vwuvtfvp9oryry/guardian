@@ -15,6 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -22,39 +23,41 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 
 public abstract class RandomizableContainerBlockEntity extends BaseContainerBlockEntity {
+    public static final String LOOT_TABLE_TAG = "LootTable";
+    public static final String LOOT_TABLE_SEED_TAG = "LootTableSeed";
     @Nullable
     protected ResourceLocation lootTable;
     protected long lootTableSeed;
 
-    protected RandomizableContainerBlockEntity(BlockEntityType<?> blockEntityType) {
-        super(blockEntityType);
+    protected RandomizableContainerBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
+        super(blockEntityType, blockPos, blockState);
     }
 
-    public static void setLootTable(BlockGetter level, Random random, BlockPos pos, ResourceLocation lootTable) {
-        BlockEntity blockEntity = level.getBlockEntity(pos);
+    public static void setLootTable(BlockGetter reader, Random rand, BlockPos blockPos, ResourceLocation lootTable) {
+        BlockEntity blockEntity = reader.getBlockEntity(blockPos);
         if (blockEntity instanceof RandomizableContainerBlockEntity) {
-            ((RandomizableContainerBlockEntity)blockEntity).setLootTable(lootTable, random.nextLong());
+            ((RandomizableContainerBlockEntity)blockEntity).setLootTable(lootTable, rand.nextLong());
         }
     }
 
-    protected boolean tryLoadLootTable(CompoundTag tag) {
-        if (tag.contains("LootTable", 8)) {
-            this.lootTable = new ResourceLocation(tag.getString("LootTable"));
-            this.lootTableSeed = tag.getLong("LootTableSeed");
+    protected boolean tryLoadLootTable(CompoundTag compound) {
+        if (compound.contains("LootTable", 8)) {
+            this.lootTable = new ResourceLocation(compound.getString("LootTable"));
+            this.lootTableSeed = compound.getLong("LootTableSeed");
             return true;
         } else {
             return false;
         }
     }
 
-    protected boolean trySaveLootTable(CompoundTag tag) {
+    protected boolean trySaveLootTable(CompoundTag compound) {
         if (this.lootTable == null) {
             return false;
         }
 
-        tag.putString("LootTable", this.lootTable.toString());
+        compound.putString("LootTable", this.lootTable.toString());
         if (this.lootTableSeed != 0L) {
-            tag.putLong("LootTableSeed", this.lootTableSeed);
+            compound.putLong("LootTableSeed", this.lootTableSeed);
         }
 
         return true;
@@ -79,9 +82,9 @@ public abstract class RandomizableContainerBlockEntity extends BaseContainerBloc
         }
     }
 
-    public void setLootTable(ResourceLocation lootTable, long lootTableSeed) {
+    public void setLootTable(ResourceLocation lootTable, long seed) {
         this.lootTable = lootTable;
-        this.lootTableSeed = lootTableSeed;
+        this.lootTableSeed = seed;
     }
 
     @Override
@@ -153,7 +156,7 @@ public abstract class RandomizableContainerBlockEntity extends BaseContainerBloc
 
     protected abstract NonNullList<ItemStack> getItems();
 
-    protected abstract void setItems(NonNullList<ItemStack> itemStacks);
+    protected abstract void setItems(NonNullList<ItemStack> items);
 
     @Override
     public boolean canOpen(Player player) {

@@ -1,8 +1,5 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
@@ -11,19 +8,16 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
 public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketListener> {
-    private double x;
-    private double y;
-    private double z;
-    private float xDist;
-    private float yDist;
-    private float zDist;
-    private float maxSpeed;
-    private int count;
-    private boolean overrideLimiter;
-    private ParticleOptions particle;
-
-    public ClientboundLevelParticlesPacket() {
-    }
+    private final double x;
+    private final double y;
+    private final double z;
+    private final float xDist;
+    private final float yDist;
+    private final float zDist;
+    private final float maxSpeed;
+    private final int count;
+    private final boolean overrideLimiter;
+    private final ParticleOptions particle;
 
     public <T extends ParticleOptions> ClientboundLevelParticlesPacket(
         T particle, boolean overrideLimiter, double x, double y, double z, float xDist, float yDist, float zDist, float maxSpeed, int count
@@ -40,23 +34,22 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
         this.count = count;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        ParticleType<?> particleType = Registry.PARTICLE_TYPE.byId(friendlyByteBuf.readInt());
+    public ClientboundLevelParticlesPacket(FriendlyByteBuf buffer) {
+        ParticleType<?> particleType = Registry.PARTICLE_TYPE.byId(buffer.readInt());
         if (particleType == null) {
             particleType = ParticleTypes.BARRIER;
         }
 
-        this.overrideLimiter = friendlyByteBuf.readBoolean();
-        this.x = friendlyByteBuf.readDouble();
-        this.y = friendlyByteBuf.readDouble();
-        this.z = friendlyByteBuf.readDouble();
-        this.xDist = friendlyByteBuf.readFloat();
-        this.yDist = friendlyByteBuf.readFloat();
-        this.zDist = friendlyByteBuf.readFloat();
-        this.maxSpeed = friendlyByteBuf.readFloat();
-        this.count = friendlyByteBuf.readInt();
-        this.particle = this.readParticle(friendlyByteBuf, (ParticleType<ParticleOptions>)particleType);
+        this.overrideLimiter = buffer.readBoolean();
+        this.x = buffer.readDouble();
+        this.y = buffer.readDouble();
+        this.z = buffer.readDouble();
+        this.xDist = buffer.readFloat();
+        this.yDist = buffer.readFloat();
+        this.zDist = buffer.readFloat();
+        this.maxSpeed = buffer.readFloat();
+        this.count = buffer.readInt();
+        this.particle = this.readParticle(buffer, (ParticleType<ParticleOptions>)particleType);
     }
 
     private <T extends ParticleOptions> T readParticle(FriendlyByteBuf buffer, ParticleType<T> particleType) {
@@ -67,7 +60,7 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeInt(Registry.PARTICLE_TYPE.getId(this.particle.getType()));
         buffer.writeBoolean(this.overrideLimiter);
         buffer.writeDouble(this.x);
@@ -81,7 +74,6 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
         this.particle.writeToNetwork(buffer);
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isOverrideLimiter() {
         return this.overrideLimiter;
     }
@@ -89,7 +81,6 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
     /**
      * Gets the x coordinate to spawn the particle.
      */
-    @Environment(EnvType.CLIENT)
     public double getX() {
         return this.x;
     }
@@ -97,7 +88,6 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
     /**
      * Gets the y coordinate to spawn the particle.
      */
-    @Environment(EnvType.CLIENT)
     public double getY() {
         return this.y;
     }
@@ -105,7 +95,6 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
     /**
      * Gets the z coordinate to spawn the particle.
      */
-    @Environment(EnvType.CLIENT)
     public double getZ() {
         return this.z;
     }
@@ -113,7 +102,6 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
     /**
      * Gets the x coordinate offset for the particle. The particle may use the offset for particle spread.
      */
-    @Environment(EnvType.CLIENT)
     public float getXDist() {
         return this.xDist;
     }
@@ -121,7 +109,6 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
     /**
      * Gets the y coordinate offset for the particle. The particle may use the offset for particle spread.
      */
-    @Environment(EnvType.CLIENT)
     public float getYDist() {
         return this.yDist;
     }
@@ -129,7 +116,6 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
     /**
      * Gets the z coordinate offset for the particle. The particle may use the offset for particle spread.
      */
-    @Environment(EnvType.CLIENT)
     public float getZDist() {
         return this.zDist;
     }
@@ -137,7 +123,6 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
     /**
      * Gets the speed of the particle animation (used in client side rendering).
      */
-    @Environment(EnvType.CLIENT)
     public float getMaxSpeed() {
         return this.maxSpeed;
     }
@@ -145,12 +130,10 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
     /**
      * Gets the amount of particles to spawn
      */
-    @Environment(EnvType.CLIENT)
     public int getCount() {
         return this.count;
     }
 
-    @Environment(EnvType.CLIENT)
     public ParticleOptions getParticle() {
         return this.particle;
     }

@@ -1,6 +1,5 @@
 package net.minecraft.advancements;
 
-import com.google.common.base.Functions;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.util.Collection;
@@ -8,10 +7,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
-import java.util.function.Function;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -23,7 +19,6 @@ public class AdvancementList {
     private final Set<Advancement> tasks = Sets.newLinkedHashSet();
     private AdvancementList.Listener listener;
 
-    @Environment(EnvType.CLIENT)
     private void remove(Advancement advancement) {
         for (Advancement advancement2 : advancement.getChildren()) {
             this.remove(advancement2);
@@ -44,7 +39,6 @@ public class AdvancementList {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public void remove(Set<ResourceLocation> ids) {
         for (ResourceLocation resourceLocation : ids) {
             Advancement advancement = this.advancements.get(resourceLocation);
@@ -57,17 +51,17 @@ public class AdvancementList {
     }
 
     public void add(Map<ResourceLocation, Advancement.Builder> advancements) {
-        Function<ResourceLocation, Advancement> function = Functions.forMap(this.advancements, null);
+        Map<ResourceLocation, Advancement.Builder> map = Maps.newHashMap(advancements);
 
-        while (!advancements.isEmpty()) {
+        while (!map.isEmpty()) {
             boolean bl = false;
-            Iterator<Entry<ResourceLocation, Advancement.Builder>> iterator = advancements.entrySet().iterator();
+            Iterator<Entry<ResourceLocation, Advancement.Builder>> iterator = map.entrySet().iterator();
 
             while (iterator.hasNext()) {
                 Entry<ResourceLocation, Advancement.Builder> entry = iterator.next();
                 ResourceLocation resourceLocation = entry.getKey();
                 Advancement.Builder builder = entry.getValue();
-                if (builder.canBuild(function)) {
+                if (builder.canBuild(this.advancements::get)) {
                     Advancement advancement = builder.build(resourceLocation);
                     this.advancements.put(resourceLocation, advancement);
                     bl = true;
@@ -87,7 +81,7 @@ public class AdvancementList {
             }
 
             if (!bl) {
-                for (Entry<ResourceLocation, Advancement.Builder> entry2 : advancements.entrySet()) {
+                for (Entry<ResourceLocation, Advancement.Builder> entry2 : map.entrySet()) {
                     LOGGER.error("Couldn't load advancement {}: {}", entry2.getKey(), entry2.getValue());
                 }
                 break;
@@ -97,11 +91,6 @@ public class AdvancementList {
         LOGGER.info("Loaded {} advancements", this.advancements.size());
     }
 
-    public Iterable<Advancement> getRoots() {
-        return this.roots;
-    }
-
-    @Environment(EnvType.CLIENT)
     public void clear() {
         this.advancements.clear();
         this.roots.clear();
@@ -109,6 +98,10 @@ public class AdvancementList {
         if (this.listener != null) {
             this.listener.onAdvancementsCleared();
         }
+    }
+
+    public Iterable<Advancement> getRoots() {
+        return this.roots;
     }
 
     public Collection<Advancement> getAllAdvancements() {
@@ -120,7 +113,6 @@ public class AdvancementList {
         return this.advancements.get(id);
     }
 
-    @Environment(EnvType.CLIENT)
     public void setListener(@Nullable AdvancementList.Listener listener) {
         this.listener = listener;
         if (listener != null) {
@@ -137,15 +129,12 @@ public class AdvancementList {
     public interface Listener {
         void onAddAdvancementRoot(Advancement advancement);
 
-        @Environment(EnvType.CLIENT)
         void onRemoveAdvancementRoot(Advancement advancement);
 
         void onAddAdvancementTask(Advancement advancement);
 
-        @Environment(EnvType.CLIENT)
         void onRemoveAdvancementTask(Advancement advancement);
 
-        @Environment(EnvType.CLIENT)
         void onAdvancementsCleared();
     }
 }

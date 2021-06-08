@@ -3,8 +3,6 @@ package net.minecraft.stats;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMaps;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.world.entity.player.Player;
 
 public class StatsCounter {
@@ -22,11 +20,10 @@ public class StatsCounter {
     /**
      * Triggers the logging of an achievement and attempts to announce to server
      */
-    public void setValue(Player player, Stat<?> stat, int value) {
-        this.stats.put(stat, value);
+    public void setValue(Player player, Stat<?> stat, int i) {
+        this.stats.put(stat, i);
     }
 
-    @Environment(EnvType.CLIENT)
     public <T> int getValue(StatType<T> type, T object) {
         return type.contains(object) ? this.getValue(type.get(object)) : 0;
     }

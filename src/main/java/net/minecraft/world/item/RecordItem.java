@@ -4,8 +4,6 @@ import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -26,10 +24,10 @@ public class RecordItem extends Item {
     private final int analogOutput;
     private final SoundEvent sound;
 
-    protected RecordItem(int analogOutput, SoundEvent sound, Item.Properties properties) {
+    protected RecordItem(int i, SoundEvent soundEvent, Item.Properties properties) {
         super(properties);
-        this.analogOutput = analogOutput;
-        this.sound = sound;
+        this.analogOutput = i;
+        this.sound = soundEvent;
         BY_NAME.put(this.sound, this);
     }
 
@@ -66,24 +64,20 @@ public class RecordItem extends Item {
     /**
      * allows items to add custom lines of information to the mouseover description
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(this.getDisplayName().withStyle(ChatFormatting.GRAY));
     }
 
-    @Environment(EnvType.CLIENT)
     public MutableComponent getDisplayName() {
         return new TranslatableComponent(this.getDescriptionId() + ".desc");
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public static RecordItem getBySound(SoundEvent sound) {
         return BY_NAME.get(sound);
     }
 
-    @Environment(EnvType.CLIENT)
     public SoundEvent getSound() {
         return this.sound;
     }

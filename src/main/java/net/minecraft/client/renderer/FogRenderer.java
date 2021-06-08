@@ -1,6 +1,5 @@
 package net.minecraft.client.renderer;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Vector3f;
 import net.fabricmc.api.EnvType;
@@ -10,7 +9,6 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.CubicSampler;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
@@ -18,11 +16,13 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
-import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class FogRenderer {
+    private static final int WATER_FOG_DISTANCE = 192;
+    public static final float BIOME_FOG_TRANSITION_TIME = 5000.0F;
     private static float fogRed;
     private static float fogGreen;
     private static float fogBlue;
@@ -31,8 +31,9 @@ public class FogRenderer {
     private static long biomeChangedTime = -1L;
 
     public static void setupColor(Camera activeRenderInfo, float partialTicks, ClientLevel level, int renderDistanceChunks, float bossColorModifier) {
-        FluidState fluidState = activeRenderInfo.getFluidInCamera();
-        if (fluidState.is(FluidTags.WATER)) {
+        FogType fogType = activeRenderInfo.getFluidInCamera();
+        Entity entity = activeRenderInfo.getEntity();
+        if (fogType == FogType.WATER) {
             long l = Util.getMillis();
             int i = level.getBiome(new BlockPos(activeRenderInfo.getPosition())).getWaterFogColor();
             if (biomeChangedTime < 0L) {
@@ -59,15 +60,21 @@ public class FogRenderer {
                 previousBiomeFog = Mth.floor(g) << 16 | Mth.floor(h) << 8 | Mth.floor(q);
                 biomeChangedTime = l;
             }
-        } else if (fluidState.is(FluidTags.LAVA)) {
+        } else if (fogType == FogType.LAVA) {
             fogRed = 0.6F;
             fogGreen = 0.1F;
             fogBlue = 0.0F;
             biomeChangedTime = -1L;
+        } else if (fogType == FogType.POWDER_SNOW) {
+            fogRed = 0.623F;
+            fogGreen = 0.734F;
+            fogBlue = 0.785F;
+            biomeChangedTime = -1L;
+            RenderSystem.clearColor(fogRed, fogGreen, fogBlue, 0.0F);
         } else {
             float r = 0.25F + 0.75F * renderDistanceChunks / 32.0F;
             r = 1.0F - (float)Math.pow(r, 0.25);
-            Vec3 vec3 = level.getSkyColor(activeRenderInfo.getBlockPosition(), partialTicks);
+            Vec3 vec3 = level.getSkyColor(activeRenderInfo.getPosition(), partialTicks);
             float s = (float)vec3.x;
             float t = (float)vec3.y;
             float u = (float)vec3.z;
@@ -122,7 +129,7 @@ public class FogRenderer {
             biomeChangedTime = -1L;
         }
 
-        double d = activeRenderInfo.getPosition().y * level.getLevelData().getClearColorScale();
+        double d = (activeRenderInfo.getPosition().y - level.getMinBuildHeight()) * level.getLevelData().getClearColorScale();
         if (activeRenderInfo.getEntity() instanceof LivingEntity && ((LivingEntity)activeRenderInfo.getEntity()).hasEffect(MobEffects.BLINDNESS)) {
             int db = ((LivingEntity)activeRenderInfo.getEntity()).getEffect(MobEffects.BLINDNESS).getDuration();
             if (db < 20) {
@@ -132,7 +139,7 @@ public class FogRenderer {
             }
         }
 
-        if (d < 1.0 && !fluidState.is(FluidTags.LAVA)) {
+        if (d < 1.0 && fogType != FogType.LAVA) {
             if (d < 0.0) {
                 d = 0.0;
             }
@@ -149,55 +156,56 @@ public class FogRenderer {
             fogBlue = fogBlue * (1.0F - bossColorModifier) + fogBlue * 0.6F * bossColorModifier;
         }
 
-        if (fluidState.is(FluidTags.WATER)) {
-            float eb = 0.0F;
-            if (activeRenderInfo.getEntity() instanceof LocalPlayer) {
-                LocalPlayer localPlayer = (LocalPlayer)activeRenderInfo.getEntity();
-                eb = localPlayer.getWaterVision();
+        float eb;
+        if (fogType == FogType.WATER) {
+            if (entity instanceof LocalPlayer) {
+                eb = ((LocalPlayer)entity).getWaterVision();
+            } else {
+                eb = 1.0F;
             }
+        } else if (entity instanceof LivingEntity && ((LivingEntity)entity).hasEffect(MobEffects.NIGHT_VISION)) {
+            eb = GameRenderer.getNightVisionScale((LivingEntity)entity, partialTicks);
+        } else {
+            eb = 0.0F;
+        }
 
-            float fb = Math.min(1.0F / fogRed, Math.min(1.0F / fogGreen, 1.0F / fogBlue));
-            fogRed = fogRed * (1.0F - eb) + fogRed * fb * eb;
-            fogGreen = fogGreen * (1.0F - eb) + fogGreen * fb * eb;
-            fogBlue = fogBlue * (1.0F - eb) + fogBlue * fb * eb;
-        } else if (activeRenderInfo.getEntity() instanceof LivingEntity && ((LivingEntity)activeRenderInfo.getEntity()).hasEffect(MobEffects.NIGHT_VISION)) {
-            float gb = GameRenderer.getNightVisionScale((LivingEntity)activeRenderInfo.getEntity(), partialTicks);
-            float hb = Math.min(1.0F / fogRed, Math.min(1.0F / fogGreen, 1.0F / fogBlue));
-            fogRed = fogRed * (1.0F - gb) + fogRed * hb * gb;
-            fogGreen = fogGreen * (1.0F - gb) + fogGreen * hb * gb;
-            fogBlue = fogBlue * (1.0F - gb) + fogBlue * hb * gb;
+        if (fogRed != 0.0F && fogGreen != 0.0F && fogBlue != 0.0F) {
+            float ib = Math.min(1.0F / fogRed, Math.min(1.0F / fogGreen, 1.0F / fogBlue));
+            fogRed = fogRed * (1.0F - eb) + fogRed * ib * eb;
+            fogGreen = fogGreen * (1.0F - eb) + fogGreen * ib * eb;
+            fogBlue = fogBlue * (1.0F - eb) + fogBlue * ib * eb;
         }
 
         RenderSystem.clearColor(fogRed, fogGreen, fogBlue, 0.0F);
     }
 
     public static void setupNoFog() {
-        RenderSystem.fogDensity(0.0F);
-        RenderSystem.fogMode(GlStateManager.FogMode.EXP2);
+        RenderSystem.setShaderFogStart(Float.MAX_VALUE);
     }
 
     public static void setupFog(Camera activeRenderInfo, FogRenderer.FogMode fogType, float farPlaneDistance, boolean nearFog) {
-        FluidState fluidState = activeRenderInfo.getFluidInCamera();
+        FogType fogType2 = activeRenderInfo.getFluidInCamera();
         Entity entity = activeRenderInfo.getEntity();
-        if (fluidState.is(FluidTags.WATER)) {
-            float f = 1.0F;
-            f = 0.05F;
-            if (entity instanceof LocalPlayer) {
-                LocalPlayer localPlayer = (LocalPlayer)entity;
-                f -= localPlayer.getWaterVision() * localPlayer.getWaterVision() * 0.03F;
+        if (fogType2 == FogType.WATER) {
+            float f = 192.0F;
+            if (entity instanceof LocalPlayer localPlayer) {
+                f *= Math.max(0.25F, localPlayer.getWaterVision());
                 Biome biome = localPlayer.level.getBiome(localPlayer.blockPosition());
                 if (biome.getBiomeCategory() == Biome.BiomeCategory.SWAMP) {
-                    f += 0.005F;
+                    f *= 0.85F;
                 }
             }
 
-            RenderSystem.fogDensity(f);
-            RenderSystem.fogMode(GlStateManager.FogMode.EXP2);
+            RenderSystem.setShaderFogStart(-8.0F);
+            RenderSystem.setShaderFogEnd(f * 0.5F);
         } else {
             float g;
             float h;
-            if (fluidState.is(FluidTags.LAVA)) {
-                if (entity instanceof LivingEntity && ((LivingEntity)entity).hasEffect(MobEffects.FIRE_RESISTANCE)) {
+            if (fogType2 == FogType.LAVA) {
+                if (entity.isSpectator()) {
+                    g = -8.0F;
+                    h = farPlaneDistance * 0.5F;
+                } else if (entity instanceof LivingEntity && ((LivingEntity)entity).hasEffect(MobEffects.FIRE_RESISTANCE)) {
                     g = 0.0F;
                     h = 3.0F;
                 } else {
@@ -205,14 +213,22 @@ public class FogRenderer {
                     h = 1.0F;
                 }
             } else if (entity instanceof LivingEntity && ((LivingEntity)entity).hasEffect(MobEffects.BLINDNESS)) {
-                int k = ((LivingEntity)entity).getEffect(MobEffects.BLINDNESS).getDuration();
-                float l = Mth.lerp(Math.min(1.0F, k / 20.0F), farPlaneDistance, 5.0F);
+                int m = ((LivingEntity)entity).getEffect(MobEffects.BLINDNESS).getDuration();
+                float n = Mth.lerp(Math.min(1.0F, m / 20.0F), farPlaneDistance, 5.0F);
                 if (fogType == FogRenderer.FogMode.FOG_SKY) {
                     g = 0.0F;
-                    h = l * 0.8F;
+                    h = n * 0.8F;
                 } else {
-                    g = l * 0.25F;
-                    h = l;
+                    g = n * 0.25F;
+                    h = n;
+                }
+            } else if (fogType2 == FogType.POWDER_SNOW) {
+                if (entity.isSpectator()) {
+                    g = -8.0F;
+                    h = farPlaneDistance * 0.5F;
+                } else {
+                    g = 0.0F;
+                    h = 2.0F;
                 }
             } else if (nearFog) {
                 g = farPlaneDistance * 0.05F;
@@ -225,15 +241,13 @@ public class FogRenderer {
                 h = farPlaneDistance;
             }
 
-            RenderSystem.fogStart(g);
-            RenderSystem.fogEnd(h);
-            RenderSystem.fogMode(GlStateManager.FogMode.LINEAR);
-            RenderSystem.setupNvFogDistance();
+            RenderSystem.setShaderFogStart(g);
+            RenderSystem.setShaderFogEnd(h);
         }
     }
 
     public static void levelFogColor() {
-        RenderSystem.fog(2918, fogRed, fogGreen, fogBlue, 1.0F);
+        RenderSystem.setShaderFogColor(fogRed, fogGreen, fogBlue);
     }
 
     @Environment(EnvType.CLIENT)

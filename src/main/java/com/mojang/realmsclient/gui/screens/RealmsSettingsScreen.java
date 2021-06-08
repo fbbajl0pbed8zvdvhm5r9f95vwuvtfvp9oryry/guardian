@@ -9,11 +9,11 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.realms.RealmsLabel;
 import net.minecraft.realms.RealmsScreen;
 
 @Environment(EnvType.CLIENT)
 public class RealmsSettingsScreen extends RealmsScreen {
+    private static final int COMPONENT_WIDTH = 212;
     private static final Component NAME_LABEL = new TranslatableComponent("mco.configure.world.name");
     private static final Component DESCRIPTION_LABEL = new TranslatableComponent("mco.configure.world.description");
     private final RealmsConfigureWorldScreen configureWorldScreen;
@@ -21,9 +21,9 @@ public class RealmsSettingsScreen extends RealmsScreen {
     private Button doneButton;
     private EditBox descEdit;
     private EditBox nameEdit;
-    private RealmsLabel titleLabel;
 
     public RealmsSettingsScreen(RealmsConfigureWorldScreen realmsConfigureWorldScreen, RealmsServer realmsServer) {
+        super(new TranslatableComponent("mco.configure.world.settings.title"));
         this.configureWorldScreen = realmsConfigureWorldScreen;
         this.serverData = realmsServer;
     }
@@ -39,10 +39,10 @@ public class RealmsSettingsScreen extends RealmsScreen {
     public void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         int i = this.width / 2 - 106;
-        this.doneButton = this.addButton(
+        this.doneButton = this.addRenderableWidget(
             new Button(i - 2, row(12), 106, 20, new TranslatableComponent("mco.configure.world.buttons.done"), buttonx -> this.save())
         );
-        this.addButton(
+        this.addRenderableWidget(
             new Button(this.width / 2 + 2, row(12), 106, 20, CommonComponents.GUI_CANCEL, buttonx -> this.minecraft.setScreen(this.configureWorldScreen))
         );
         String string = this.serverData.state == RealmsServer.State.OPEN ? "mco.configure.world.buttons.close" : "mco.configure.world.buttons.open";
@@ -61,7 +61,7 @@ public class RealmsSettingsScreen extends RealmsScreen {
                 this.configureWorldScreen.openTheWorld(false, this);
             }
         });
-        this.addButton(button);
+        this.addRenderableWidget(button);
         this.nameEdit = new EditBox(this.minecraft.font, i, row(4), 212, 20, null, new TranslatableComponent("mco.configure.world.name"));
         this.nameEdit.setMaxLength(32);
         this.nameEdit.setValue(this.serverData.getName());
@@ -71,8 +71,6 @@ public class RealmsSettingsScreen extends RealmsScreen {
         this.descEdit.setMaxLength(32);
         this.descEdit.setValue(this.serverData.getDescription());
         this.addWidget(this.descEdit);
-        this.titleLabel = this.addWidget(new RealmsLabel(new TranslatableComponent("mco.configure.world.settings.title"), this.width / 2, 17, 16777215));
-        this.narrateLabels();
     }
 
     @Override
@@ -93,7 +91,7 @@ public class RealmsSettingsScreen extends RealmsScreen {
     @Override
     public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
         this.renderBackground(matrixStack);
-        this.titleLabel.render(this, matrixStack);
+        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 17, 16777215);
         this.font.draw(matrixStack, NAME_LABEL, this.width / 2 - 106, row(3), 10526880);
         this.font.draw(matrixStack, DESCRIPTION_LABEL, this.width / 2 - 106, row(7), 10526880);
         this.nameEdit.render(matrixStack, mouseX, mouseY, partialTicks);

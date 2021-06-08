@@ -4,8 +4,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.CraftingContainer;
@@ -32,10 +30,9 @@ public class RepairItemRecipe extends CustomRecipe {
                 list.add(itemStack);
                 if (list.size() > 1) {
                     ItemStack itemStack2 = list.get(0);
-                    if (itemStack.getItem() != itemStack2.getItem()
-                        || itemStack2.getCount() != 1
-                        || itemStack.getCount() != 1
-                        || !itemStack2.getItem().canBeDepleted()) {
+                    if (!itemStack.is(itemStack2.getItem()) || itemStack2.getCount() != 1 || itemStack.getCount() != 1 || !itemStack2.getItem().canBeDepleted()
+                        )
+                     {
                         return false;
                     }
                 }
@@ -57,10 +54,9 @@ public class RepairItemRecipe extends CustomRecipe {
                 list.add(itemStack);
                 if (list.size() > 1) {
                     ItemStack itemStack2 = list.get(0);
-                    if (itemStack.getItem() != itemStack2.getItem()
-                        || itemStack2.getCount() != 1
-                        || itemStack.getCount() != 1
-                        || !itemStack2.getItem().canBeDepleted()) {
+                    if (!itemStack.is(itemStack2.getItem()) || itemStack2.getCount() != 1 || itemStack.getCount() != 1 || !itemStack2.getItem().canBeDepleted()
+                        )
+                     {
                         return ItemStack.EMPTY;
                     }
                 }
@@ -70,10 +66,7 @@ public class RepairItemRecipe extends CustomRecipe {
         if (list.size() == 2) {
             ItemStack itemStack3 = list.get(0);
             ItemStack itemStack4 = list.get(1);
-            if (itemStack3.getItem() == itemStack4.getItem()
-                && itemStack3.getCount() == 1
-                && itemStack4.getCount() == 1
-                && itemStack3.getItem().canBeDepleted()) {
+            if (itemStack3.is(itemStack4.getItem()) && itemStack3.getCount() == 1 && itemStack4.getCount() == 1 && itemStack3.getItem().canBeDepleted()) {
                 Item item = itemStack3.getItem();
                 int j = item.getMaxDamage() - itemStack3.getDamageValue();
                 int k = item.getMaxDamage() - itemStack4.getDamageValue();
@@ -108,7 +101,6 @@ public class RepairItemRecipe extends CustomRecipe {
     /**
      * Used to determine if this recipe can fit in a grid of the given width/height
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean canCraftInDimensions(int width, int height) {
         return width * height >= 2;

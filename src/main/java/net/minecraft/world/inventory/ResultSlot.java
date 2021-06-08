@@ -11,10 +11,10 @@ public class ResultSlot extends Slot {
     private final Player player;
     private int removeCount;
 
-    public ResultSlot(Player player, CraftingContainer craftSlots, Container container, int slot, int xPosition, int yPosition) {
-        super(container, slot, xPosition, yPosition);
+    public ResultSlot(Player player, CraftingContainer craftingContainer, Container container, int i, int j, int k) {
+        super(container, i, j, k);
         this.player = player;
-        this.craftSlots = craftSlots;
+        this.craftSlots = craftingContainer;
     }
 
     /**
@@ -68,7 +68,7 @@ public class ResultSlot extends Slot {
     }
 
     @Override
-    public ItemStack onTake(Player player, ItemStack stack) {
+    public void onTake(Player player, ItemStack stack) {
         this.checkTakeAchievements(stack);
         NonNullList<ItemStack> nonNullList = player.level.getRecipeManager().getRemainingItemsFor(RecipeType.CRAFTING, this.craftSlots, player.level);
 
@@ -86,13 +86,11 @@ public class ResultSlot extends Slot {
                 } else if (ItemStack.isSame(itemStack, itemStack2) && ItemStack.tagMatches(itemStack, itemStack2)) {
                     itemStack2.grow(itemStack.getCount());
                     this.craftSlots.setItem(i, itemStack2);
-                } else if (!this.player.inventory.add(itemStack2)) {
+                } else if (!this.player.getInventory().add(itemStack2)) {
                     this.player.drop(itemStack2, false);
                 }
             }
         }
-
-        return stack;
     }
 }
 

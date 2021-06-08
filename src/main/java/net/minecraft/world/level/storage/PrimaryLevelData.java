@@ -5,13 +5,10 @@ import com.google.common.collect.Sets;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.Lifecycle;
-import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
@@ -31,6 +28,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.DataPackConfig;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
@@ -41,6 +39,7 @@ import org.apache.logging.log4j.Logger;
 
 public class PrimaryLevelData implements ServerLevelData, WorldData {
     private static final Logger LOGGER = LogManager.getLogger();
+    protected static final String WORLD_GEN_SETTINGS = "WorldGenSettings";
     private LevelSettings settings;
     private final WorldGenSettings worldGenSettings;
     private final Lifecycle worldGenSettingsLifecycle;
@@ -99,7 +98,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         int s,
         int t,
         @Nullable UUID uUID,
-        LinkedHashSet<String> linkedHashSet,
+        Set<String> set,
         TimerQueue<MinecraftServer> timerQueue,
         @Nullable CompoundTag compoundTag2,
         CompoundTag compoundTag3,
@@ -127,7 +126,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         this.wanderingTraderSpawnDelay = s;
         this.wanderingTraderSpawnChance = t;
         this.wanderingTraderId = uUID;
-        this.knownServerBrands = linkedHashSet;
+        this.knownServerBrands = set;
         this.loadedPlayerTag = compoundTag;
         this.playerDataVersion = i;
         this.scheduledEvents = timerQueue;
@@ -581,8 +580,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public void fillCrashReportCategory(CrashReportCategory crashReportCategory) {
-        ServerLevelData.super.fillCrashReportCategory(crashReportCategory);
+    public void fillCrashReportCategory(CrashReportCategory crashReportCategory, LevelHeightAccessor level) {
+        ServerLevelData.super.fillCrashReportCategory(crashReportCategory, level);
         WorldData.super.fillCrashReportCategory(crashReportCategory);
     }
 
@@ -591,7 +590,6 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         return this.worldGenSettings;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public Lifecycle worldGenSettingsLifecycle() {
         return this.worldGenSettingsLifecycle;
@@ -648,6 +646,12 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         this.wanderingTraderSpawnChance = chance;
     }
 
+    @Nullable
+    @Override
+    public UUID getWanderingTraderId() {
+        return this.wanderingTraderId;
+    }
+
     @Override
     public void setWanderingTraderId(UUID id) {
         this.wanderingTraderId = id;
@@ -674,7 +678,6 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         return this;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public LevelSettings getLevelSettings() {
         return this.settings.copy();

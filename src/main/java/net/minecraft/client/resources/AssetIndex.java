@@ -70,11 +70,11 @@ public class AssetIndex {
     }
 
     @Nullable
-    public File getRootFile(String child) {
-        return this.rootFiles.get(child);
+    public File getRootFile(String string) {
+        return this.rootFiles.get(string);
     }
 
-    public Collection<ResourceLocation> getFiles(String string, String string2, int i, Predicate<String> namePredicate) {
+    public Collection<ResourceLocation> getFiles(String string, String string2, int i, Predicate<String> predicate) {
         return this.namespacedFiles
             .keySet()
             .stream()
@@ -84,7 +84,7 @@ public class AssetIndex {
                     return resourceLocation.getNamespace().equals(string2)
                         && !string3.endsWith(".mcmeta")
                         && string3.startsWith(string + "/")
-                        && namePredicate.test(string3);
+                        && predicate.test(string3);
                 }
             )
             .collect(Collectors.toList());

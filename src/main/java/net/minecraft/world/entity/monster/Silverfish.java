@@ -8,6 +8,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.EntityDamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
@@ -66,8 +67,8 @@ public class Silverfish extends Monster {
     }
 
     @Override
-    protected boolean isMovementNoisy() {
-        return false;
+    protected Entity.MovementEmission getMovementEmission() {
+        return Entity.MovementEmission.EVENTS;
     }
 
     @Override
@@ -111,7 +112,7 @@ public class Silverfish extends Monster {
      */
     @Override
     public void tick() {
-        this.yBodyRot = this.yRot;
+        this.yBodyRot = this.getYRot();
         super.tick();
     }
 
@@ -120,7 +121,7 @@ public class Silverfish extends Monster {
      */
     @Override
     public void setYBodyRot(float offset) {
-        this.yRot = offset;
+        this.setYRot(offset);
         super.setYBodyRot(offset);
     }
 
@@ -129,9 +130,11 @@ public class Silverfish extends Monster {
         return InfestedBlock.isCompatibleHostBlock(level.getBlockState(pos.below())) ? 10.0F : super.getWalkTargetValue(pos, level);
     }
 
-    public static boolean checkSliverfishSpawnRules(EntityType<Silverfish> silverfish, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
-        if (checkAnyLightMonsterSpawnRules(silverfish, level, spawnType, pos, random)) {
-            Player player = level.getNearestPlayer(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 5.0, true);
+    public static boolean checkSliverfishSpawnRules(
+        EntityType<Silverfish> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
+    ) {
+        if (checkAnyLightMonsterSpawnRules(entityType, levelAccessor, mobSpawnType, blockPos, random)) {
+            Player player = levelAccessor.getNearestPlayer(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 5.0, true);
             return player == null;
         } else {
             return false;
@@ -200,9 +203,9 @@ public class Silverfish extends Monster {
                 BlockPos blockPos = new BlockPos(this.mob.getX(), this.mob.getY() + 0.5, this.mob.getZ()).relative(this.selectedDirection);
                 BlockState blockState = levelAccessor.getBlockState(blockPos);
                 if (InfestedBlock.isCompatibleHostBlock(blockState)) {
-                    levelAccessor.setBlock(blockPos, InfestedBlock.stateByHostBlock(blockState.getBlock()), 3);
+                    levelAccessor.setBlock(blockPos, InfestedBlock.infestedStateByHost(blockState), 3);
                     this.mob.spawnAnim();
-                    this.mob.remove();
+                    this.mob.discard();
                 }
             }
         }
@@ -251,7 +254,7 @@ public class Silverfish extends Monster {
                                 if (level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
                                     level.destroyBlock(blockPos2, true, this.silverfish);
                                 } else {
-                                    level.setBlock(blockPos2, ((InfestedBlock)block).getHostBlock().defaultBlockState(), 3);
+                                    level.setBlock(blockPos2, ((InfestedBlock)block).hostStateByInfested(level.getBlockState(blockPos2)), 3);
                                 }
 
                                 if (random.nextBoolean()) {

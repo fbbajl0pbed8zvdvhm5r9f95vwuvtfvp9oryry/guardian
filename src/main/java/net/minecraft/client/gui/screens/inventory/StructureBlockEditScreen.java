@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screens.inventory;
 
+import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -8,9 +9,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
@@ -33,6 +36,10 @@ public class StructureBlockEditScreen extends Screen {
     private static final Component DETECT_SIZE_LABEL = new TranslatableComponent("structure_block.detect_size");
     private static final Component SHOW_AIR_LABEL = new TranslatableComponent("structure_block.show_air");
     private static final Component SHOW_BOUNDING_BOX_LABEL = new TranslatableComponent("structure_block.show_boundingbox");
+    private static final ImmutableList<StructureMode> ALL_MODES = ImmutableList.copyOf(StructureMode.values());
+    private static final ImmutableList<StructureMode> DEFAULT_MODES = ALL_MODES.stream()
+        .filter(structureMode -> structureMode != StructureMode.DATA)
+        .collect(ImmutableList.toImmutableList());
     private final StructureBlockEntity structure;
     private Mirror initialMirror = Mirror.NONE;
     private Rotation initialRotation = Rotation.NONE;
@@ -50,20 +57,17 @@ public class StructureBlockEditScreen extends Screen {
     private EditBox integrityEdit;
     private EditBox seedEdit;
     private EditBox dataEdit;
-    private Button doneButton;
-    private Button cancelButton;
     private Button saveButton;
     private Button loadButton;
     private Button rot0Button;
     private Button rot90Button;
     private Button rot180Button;
     private Button rot270Button;
-    private Button modeButton;
     private Button detectButton;
-    private Button entitiesButton;
-    private Button mirrorButton;
-    private Button toggleAirButton;
-    private Button toggleBoundingBox;
+    private CycleButton<Boolean> includeEntitiesButton;
+    private CycleButton<Mirror> mirrorButton;
+    private CycleButton<Boolean> toggleAirButton;
+    private CycleButton<Boolean> toggleBoundingBox;
     private final DecimalFormat decimalFormat = new DecimalFormat("0.0###");
 
     public StructureBlockEditScreen(StructureBlockEntity structureBlockEntity) {
@@ -105,9 +109,15 @@ public class StructureBlockEditScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.doneButton = this.addButton(new Button(this.width / 2 - 4 - 150, 210, 150, 20, CommonComponents.GUI_DONE, button -> this.onDone()));
-        this.cancelButton = this.addButton(new Button(this.width / 2 + 4, 210, 150, 20, CommonComponents.GUI_CANCEL, button -> this.onCancel()));
-        this.saveButton = this.addButton(
+        this.addRenderableWidget(new Button(this.width / 2 - 4 - 150, 210, 150, 20, CommonComponents.GUI_DONE, button -> this.onDone()));
+        this.addRenderableWidget(new Button(this.width / 2 + 4, 210, 150, 20, CommonComponents.GUI_CANCEL, button -> this.onCancel()));
+        this.initialMirror = this.structure.getMirror();
+        this.initialRotation = this.structure.getRotation();
+        this.initialMode = this.structure.getMode();
+        this.initialEntityIgnoring = this.structure.isIgnoreEntities();
+        this.initialShowAir = this.structure.getShowAir();
+        this.initialShowBoundingBox = this.structure.getShowBoundingBox();
+        this.saveButton = this.addRenderableWidget(
             new Button(this.width / 2 + 4 + 100, 185, 50, 20, new TranslatableComponent("structure_block.button.save"), button -> {
                 if (this.structure.getMode() == StructureMode.SAVE) {
                     this.sendToServer(StructureBlockEntity.UpdateType.SAVE_AREA);
@@ -115,7 +125,7 @@ public class StructureBlockEditScreen extends Screen {
                 }
             })
         );
-        this.loadButton = this.addButton(
+        this.loadButton = this.addRenderableWidget(
             new Button(this.width / 2 + 4 + 100, 185, 50, 20, new TranslatableComponent("structure_block.button.load"), button -> {
                 if (this.structure.getMode() == StructureMode.LOAD) {
                     this.sendToServer(StructureBlockEntity.UpdateType.LOAD_AREA);
@@ -123,11 +133,17 @@ public class StructureBlockEditScreen extends Screen {
                 }
             })
         );
-        this.modeButton = this.addButton(new Button(this.width / 2 - 4 - 150, 185, 50, 20, new TextComponent("MODE"), button -> {
-            this.structure.nextMode();
-            this.updateMode();
-        }));
-        this.detectButton = this.addButton(
+        this.addRenderableWidget(
+            CycleButton.<StructureMode>builder(structureMode -> new TranslatableComponent("structure_block.mode." + structureMode.getSerializedName()))
+                .withValues(DEFAULT_MODES, ALL_MODES)
+                .displayOnlyValue()
+                .withInitialValue(this.initialMode)
+                .create(this.width / 2 - 4 - 150, 185, 50, 20, new TextComponent("MODE"), (cycleButton, structureMode) -> {
+                    this.structure.setMode(structureMode);
+                    this.updateMode(structureMode);
+                })
+        );
+        this.detectButton = this.addRenderableWidget(
             new Button(this.width / 2 + 4 + 100, 120, 50, 20, new TranslatableComponent("structure_block.button.detect_size"), button -> {
                 if (this.structure.getMode() == StructureMode.SAVE) {
                     this.sendToServer(StructureBlockEntity.UpdateType.SCAN_AREA);
@@ -135,45 +151,41 @@ public class StructureBlockEditScreen extends Screen {
                 }
             })
         );
-        this.entitiesButton = this.addButton(new Button(this.width / 2 + 4 + 100, 160, 50, 20, new TextComponent("ENTITIES"), button -> {
-            this.structure.setIgnoreEntities(!this.structure.isIgnoreEntities());
-            this.updateEntitiesButton();
-        }));
-        this.mirrorButton = this.addButton(new Button(this.width / 2 - 20, 185, 40, 20, new TextComponent("MIRROR"), button -> {
-            switch (this.structure.getMirror()) {
-                case NONE:
-                    this.structure.setMirror(Mirror.LEFT_RIGHT);
-                    break;
-                case LEFT_RIGHT:
-                    this.structure.setMirror(Mirror.FRONT_BACK);
-                    break;
-                case FRONT_BACK:
-                    this.structure.setMirror(Mirror.NONE);
-            }
-
-            this.updateMirrorButton();
-        }));
-        this.toggleAirButton = this.addButton(new Button(this.width / 2 + 4 + 100, 80, 50, 20, new TextComponent("SHOWAIR"), button -> {
-            this.structure.setShowAir(!this.structure.getShowAir());
-            this.updateToggleAirButton();
-        }));
-        this.toggleBoundingBox = this.addButton(new Button(this.width / 2 + 4 + 100, 80, 50, 20, new TextComponent("SHOWBB"), button -> {
-            this.structure.setShowBoundingBox(!this.structure.getShowBoundingBox());
-            this.updateToggleBoundingBox();
-        }));
-        this.rot0Button = this.addButton(new Button(this.width / 2 - 1 - 40 - 1 - 40 - 20, 185, 40, 20, new TextComponent("0"), button -> {
+        this.includeEntitiesButton = this.addRenderableWidget(
+            CycleButton.onOffBuilder(!this.structure.isIgnoreEntities())
+                .displayOnlyValue()
+                .create(this.width / 2 + 4 + 100, 160, 50, 20, INCLUDE_ENTITIES_LABEL, (cycleButton, boolean_) -> this.structure.setIgnoreEntities(!boolean_))
+        );
+        this.mirrorButton = this.addRenderableWidget(
+            CycleButton.builder(Mirror::symbol)
+                .withValues(Mirror.values())
+                .displayOnlyValue()
+                .withInitialValue(this.initialMirror)
+                .create(this.width / 2 - 20, 185, 40, 20, new TextComponent("MIRROR"), (cycleButton, mirror) -> this.structure.setMirror(mirror))
+        );
+        this.toggleAirButton = this.addRenderableWidget(
+            CycleButton.onOffBuilder(this.structure.getShowAir())
+                .displayOnlyValue()
+                .create(this.width / 2 + 4 + 100, 80, 50, 20, SHOW_AIR_LABEL, (cycleButton, boolean_) -> this.structure.setShowAir(boolean_))
+        );
+        this.toggleBoundingBox = this.addRenderableWidget(
+            CycleButton.onOffBuilder(this.structure.getShowBoundingBox())
+                .displayOnlyValue()
+                .create(this.width / 2 + 4 + 100, 80, 50, 20, SHOW_BOUNDING_BOX_LABEL, (cycleButton, boolean_) -> this.structure.setShowBoundingBox(boolean_))
+        );
+        this.rot0Button = this.addRenderableWidget(new Button(this.width / 2 - 1 - 40 - 1 - 40 - 20, 185, 40, 20, new TextComponent("0"), button -> {
             this.structure.setRotation(Rotation.NONE);
             this.updateDirectionButtons();
         }));
-        this.rot90Button = this.addButton(new Button(this.width / 2 - 1 - 40 - 20, 185, 40, 20, new TextComponent("90"), button -> {
+        this.rot90Button = this.addRenderableWidget(new Button(this.width / 2 - 1 - 40 - 20, 185, 40, 20, new TextComponent("90"), button -> {
             this.structure.setRotation(Rotation.CLOCKWISE_90);
             this.updateDirectionButtons();
         }));
-        this.rot180Button = this.addButton(new Button(this.width / 2 + 1 + 20, 185, 40, 20, new TextComponent("180"), button -> {
+        this.rot180Button = this.addRenderableWidget(new Button(this.width / 2 + 1 + 20, 185, 40, 20, new TextComponent("180"), button -> {
             this.structure.setRotation(Rotation.CLOCKWISE_180);
             this.updateDirectionButtons();
         }));
-        this.rot270Button = this.addButton(new Button(this.width / 2 + 1 + 40 + 1 + 20, 185, 40, 20, new TextComponent("270"), button -> {
+        this.rot270Button = this.addRenderableWidget(new Button(this.width / 2 + 1 + 40 + 1 + 20, 185, 40, 20, new TextComponent("270"), button -> {
             this.structure.setRotation(Rotation.COUNTERCLOCKWISE_90);
             this.updateDirectionButtons();
         }));
@@ -187,57 +199,47 @@ public class StructureBlockEditScreen extends Screen {
         };
         this.nameEdit.setMaxLength(64);
         this.nameEdit.setValue(this.structure.getStructureName());
-        this.children.add(this.nameEdit);
+        this.addWidget(this.nameEdit);
         BlockPos blockPos = this.structure.getStructurePos();
         this.posXEdit = new EditBox(this.font, this.width / 2 - 152, 80, 80, 20, new TranslatableComponent("structure_block.position.x"));
         this.posXEdit.setMaxLength(15);
         this.posXEdit.setValue(Integer.toString(blockPos.getX()));
-        this.children.add(this.posXEdit);
+        this.addWidget(this.posXEdit);
         this.posYEdit = new EditBox(this.font, this.width / 2 - 72, 80, 80, 20, new TranslatableComponent("structure_block.position.y"));
         this.posYEdit.setMaxLength(15);
         this.posYEdit.setValue(Integer.toString(blockPos.getY()));
-        this.children.add(this.posYEdit);
+        this.addWidget(this.posYEdit);
         this.posZEdit = new EditBox(this.font, this.width / 2 + 8, 80, 80, 20, new TranslatableComponent("structure_block.position.z"));
         this.posZEdit.setMaxLength(15);
         this.posZEdit.setValue(Integer.toString(blockPos.getZ()));
-        this.children.add(this.posZEdit);
-        BlockPos blockPos2 = this.structure.getStructureSize();
+        this.addWidget(this.posZEdit);
+        Vec3i vec3i = this.structure.getStructureSize();
         this.sizeXEdit = new EditBox(this.font, this.width / 2 - 152, 120, 80, 20, new TranslatableComponent("structure_block.size.x"));
         this.sizeXEdit.setMaxLength(15);
-        this.sizeXEdit.setValue(Integer.toString(blockPos2.getX()));
-        this.children.add(this.sizeXEdit);
+        this.sizeXEdit.setValue(Integer.toString(vec3i.getX()));
+        this.addWidget(this.sizeXEdit);
         this.sizeYEdit = new EditBox(this.font, this.width / 2 - 72, 120, 80, 20, new TranslatableComponent("structure_block.size.y"));
         this.sizeYEdit.setMaxLength(15);
-        this.sizeYEdit.setValue(Integer.toString(blockPos2.getY()));
-        this.children.add(this.sizeYEdit);
+        this.sizeYEdit.setValue(Integer.toString(vec3i.getY()));
+        this.addWidget(this.sizeYEdit);
         this.sizeZEdit = new EditBox(this.font, this.width / 2 + 8, 120, 80, 20, new TranslatableComponent("structure_block.size.z"));
         this.sizeZEdit.setMaxLength(15);
-        this.sizeZEdit.setValue(Integer.toString(blockPos2.getZ()));
-        this.children.add(this.sizeZEdit);
+        this.sizeZEdit.setValue(Integer.toString(vec3i.getZ()));
+        this.addWidget(this.sizeZEdit);
         this.integrityEdit = new EditBox(this.font, this.width / 2 - 152, 120, 80, 20, new TranslatableComponent("structure_block.integrity.integrity"));
         this.integrityEdit.setMaxLength(15);
         this.integrityEdit.setValue(this.decimalFormat.format(this.structure.getIntegrity()));
-        this.children.add(this.integrityEdit);
+        this.addWidget(this.integrityEdit);
         this.seedEdit = new EditBox(this.font, this.width / 2 - 72, 120, 80, 20, new TranslatableComponent("structure_block.integrity.seed"));
         this.seedEdit.setMaxLength(31);
         this.seedEdit.setValue(Long.toString(this.structure.getSeed()));
-        this.children.add(this.seedEdit);
+        this.addWidget(this.seedEdit);
         this.dataEdit = new EditBox(this.font, this.width / 2 - 152, 120, 240, 20, new TranslatableComponent("structure_block.custom_data"));
         this.dataEdit.setMaxLength(128);
         this.dataEdit.setValue(this.structure.getMetaData());
-        this.children.add(this.dataEdit);
-        this.initialMirror = this.structure.getMirror();
-        this.updateMirrorButton();
-        this.initialRotation = this.structure.getRotation();
+        this.addWidget(this.dataEdit);
         this.updateDirectionButtons();
-        this.initialMode = this.structure.getMode();
-        this.updateMode();
-        this.initialEntityIgnoring = this.structure.isIgnoreEntities();
-        this.updateEntitiesButton();
-        this.initialShowAir = this.structure.getShowAir();
-        this.updateToggleAirButton();
-        this.initialShowBoundingBox = this.structure.getShowBoundingBox();
-        this.updateToggleBoundingBox();
+        this.updateMode(this.initialMode);
         this.setInitialFocus(this.nameEdit);
     }
 
@@ -271,32 +273,6 @@ public class StructureBlockEditScreen extends Screen {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
-    private void updateEntitiesButton() {
-        this.entitiesButton.setMessage(CommonComponents.optionStatus(!this.structure.isIgnoreEntities()));
-    }
-
-    private void updateToggleAirButton() {
-        this.toggleAirButton.setMessage(CommonComponents.optionStatus(this.structure.getShowAir()));
-    }
-
-    private void updateToggleBoundingBox() {
-        this.toggleBoundingBox.setMessage(CommonComponents.optionStatus(this.structure.getShowBoundingBox()));
-    }
-
-    private void updateMirrorButton() {
-        Mirror mirror = this.structure.getMirror();
-        switch (mirror) {
-            case NONE:
-                this.mirrorButton.setMessage(new TextComponent("|"));
-                break;
-            case LEFT_RIGHT:
-                this.mirrorButton.setMessage(new TextComponent("< >"));
-                break;
-            case FRONT_BACK:
-                this.mirrorButton.setMessage(new TextComponent("^ v"));
-        }
-    }
-
     private void updateDirectionButtons() {
         this.rot0Button.active = true;
         this.rot90Button.active = true;
@@ -317,7 +293,7 @@ public class StructureBlockEditScreen extends Screen {
         }
     }
 
-    private void updateMode() {
+    private void updateMode(StructureMode structureMode) {
         this.nameEdit.setVisible(false);
         this.posXEdit.setVisible(false);
         this.posYEdit.setVisible(false);
@@ -331,7 +307,7 @@ public class StructureBlockEditScreen extends Screen {
         this.saveButton.visible = false;
         this.loadButton.visible = false;
         this.detectButton.visible = false;
-        this.entitiesButton.visible = false;
+        this.includeEntitiesButton.visible = false;
         this.mirrorButton.visible = false;
         this.rot0Button.visible = false;
         this.rot90Button.visible = false;
@@ -339,7 +315,7 @@ public class StructureBlockEditScreen extends Screen {
         this.rot270Button.visible = false;
         this.toggleAirButton.visible = false;
         this.toggleBoundingBox.visible = false;
-        switch (this.structure.getMode()) {
+        switch (structureMode) {
             case SAVE:
                 this.nameEdit.setVisible(true);
                 this.posXEdit.setVisible(true);
@@ -350,7 +326,7 @@ public class StructureBlockEditScreen extends Screen {
                 this.sizeZEdit.setVisible(true);
                 this.saveButton.visible = true;
                 this.detectButton.visible = true;
-                this.entitiesButton.visible = true;
+                this.includeEntitiesButton.visible = true;
                 this.toggleAirButton.visible = true;
                 break;
             case LOAD:
@@ -361,7 +337,7 @@ public class StructureBlockEditScreen extends Screen {
                 this.integrityEdit.setVisible(true);
                 this.seedEdit.setVisible(true);
                 this.loadButton.visible = true;
-                this.entitiesButton.visible = true;
+                this.includeEntitiesButton.visible = true;
                 this.mirrorButton.visible = true;
                 this.rot0Button.visible = true;
                 this.rot90Button.visible = true;
@@ -376,15 +352,13 @@ public class StructureBlockEditScreen extends Screen {
             case DATA:
                 this.dataEdit.setVisible(true);
         }
-
-        this.modeButton.setMessage(new TranslatableComponent("structure_block.mode." + this.structure.getMode().getSerializedName()));
     }
 
     private boolean sendToServer(StructureBlockEntity.UpdateType updateType) {
         BlockPos blockPos = new BlockPos(
             this.parseCoordinate(this.posXEdit.getValue()), this.parseCoordinate(this.posYEdit.getValue()), this.parseCoordinate(this.posZEdit.getValue())
         );
-        BlockPos blockPos2 = new BlockPos(
+        Vec3i vec3i = new Vec3i(
             this.parseCoordinate(this.sizeXEdit.getValue()), this.parseCoordinate(this.sizeYEdit.getValue()), this.parseCoordinate(this.sizeZEdit.getValue())
         );
         float f = this.parseIntegrity(this.integrityEdit.getValue());
@@ -398,7 +372,7 @@ public class StructureBlockEditScreen extends Screen {
                     this.structure.getMode(),
                     this.nameEdit.getValue(),
                     blockPos,
-                    blockPos2,
+                    vec3i,
                     this.structure.getMirror(),
                     this.structure.getRotation(),
                     this.dataEdit.getValue(),

@@ -1,9 +1,12 @@
 package net.minecraft.advancements.critereon;
 
+import com.google.common.collect.ImmutableSet;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -22,15 +25,15 @@ public class BlockPredicate {
     @Nullable
     private final Tag<Block> tag;
     @Nullable
-    private final Block block;
+    private final Set<Block> blocks;
     private final StatePropertiesPredicate properties;
     private final NbtPredicate nbt;
 
-    public BlockPredicate(@Nullable Tag<Block> tag, @Nullable Block block, StatePropertiesPredicate properties, NbtPredicate nbt) {
+    public BlockPredicate(@Nullable Tag<Block> tag, @Nullable Set<Block> set, StatePropertiesPredicate statePropertiesPredicate, NbtPredicate nbtPredicate) {
         this.tag = tag;
-        this.block = block;
-        this.properties = properties;
-        this.nbt = nbt;
+        this.blocks = set;
+        this.properties = statePropertiesPredicate;
+        this.nbt = nbtPredicate;
     }
 
     public boolean matches(ServerLevel level, BlockPos pos) {
@@ -43,12 +46,11 @@ public class BlockPredicate {
         }
 
         BlockState blockState = level.getBlockState(pos);
-        Block block = blockState.getBlock();
-        if (this.tag != null && !this.tag.contains(block)) {
+        if (this.tag != null && !blockState.is(this.tag)) {
             return false;
         }
 
-        if (this.block != null && block != this.block) {
+        if (this.blocks != null && !this.blocks.contains(blockState.getBlock())) {
             return false;
         }
 
@@ -70,23 +72,34 @@ public class BlockPredicate {
         if (json != null && !json.isJsonNull()) {
             JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "block");
             NbtPredicate nbtPredicate = NbtPredicate.fromJson(jsonObject.get("nbt"));
-            Block block = null;
-            if (jsonObject.has("block")) {
-                ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "block"));
-                block = Registry.BLOCK.get(resourceLocation);
+            Set<Block> set = null;
+            JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "blocks", null);
+            if (jsonArray != null) {
+                ImmutableSet.Builder<Block> builder = ImmutableSet.builder();
+
+                for (JsonElement jsonElement : jsonArray) {
+                    ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.convertToString(jsonElement, "block"));
+                    builder.add(
+                        Registry.BLOCK.getOptional(resourceLocation).orElseThrow(() -> new JsonSyntaxException("Unknown block id '" + resourceLocation + "'"))
+                    );
+                }
+
+                set = builder.build();
             }
 
             Tag<Block> tag = null;
             if (jsonObject.has("tag")) {
                 ResourceLocation resourceLocation2 = new ResourceLocation(GsonHelper.getAsString(jsonObject, "tag"));
-                tag = SerializationTags.getInstance().getBlocks().getTag(resourceLocation2);
-                if (tag == null) {
-                    throw new JsonSyntaxException("Unknown block tag '" + resourceLocation2 + "'");
-                }
+                tag = SerializationTags.getInstance()
+                    .getTagOrThrow(
+                        Registry.BLOCK_REGISTRY,
+                        resourceLocation2,
+                        resourceLocationx -> new JsonSyntaxException("Unknown block tag '" + resourceLocationx + "'")
+                    );
             }
 
             StatePropertiesPredicate statePropertiesPredicate = StatePropertiesPredicate.fromJson(jsonObject.get("state"));
-            return new BlockPredicate(tag, block, statePropertiesPredicate, nbtPredicate);
+            return new BlockPredicate(tag, set, statePropertiesPredicate, nbtPredicate);
         } else {
             return ANY;
         }
@@ -98,12 +111,23 @@ public class BlockPredicate {
         }
 
         JsonObject jsonObject = new JsonObject();
-        if (this.block != null) {
-            jsonObject.addProperty("block", Registry.BLOCK.getKey(this.block).toString());
+        if (this.blocks != null) {
+            JsonArray jsonArray = new JsonArray();
+
+            for (Block block : this.blocks) {
+                jsonArray.add(Registry.BLOCK.getKey(block).toString());
+            }
+
+            jsonObject.add("blocks", jsonArray);
         }
 
         if (this.tag != null) {
-            jsonObject.addProperty("tag", SerializationTags.getInstance().getBlocks().getIdOrThrow(this.tag).toString());
+            jsonObject.addProperty(
+                "tag",
+                SerializationTags.getInstance()
+                    .getIdOrThrow(Registry.BLOCK_REGISTRY, this.tag, () -> new IllegalStateException("Unknown block tag"))
+                    .toString()
+            );
         }
 
         jsonObject.add("nbt", this.nbt.serializeToJson());
@@ -113,9 +137,9 @@ public class BlockPredicate {
 
     public static class Builder {
         @Nullable
-        private Block block;
+        private Set<Block> blocks;
         @Nullable
-        private Tag<Block> blocks;
+        private Tag<Block> tag;
         private StatePropertiesPredicate properties = StatePropertiesPredicate.ANY;
         private NbtPredicate nbt = NbtPredicate.ANY;
 
@@ -126,13 +150,23 @@ public class BlockPredicate {
             return new BlockPredicate.Builder();
         }
 
-        public BlockPredicate.Builder of(Block block) {
-            this.block = block;
+        public BlockPredicate.Builder of(Block... blocks) {
+            this.blocks = ImmutableSet.copyOf(blocks);
+            return this;
+        }
+
+        public BlockPredicate.Builder of(Iterable<Block> iterable) {
+            this.blocks = ImmutableSet.copyOf(iterable);
             return this;
         }
 
         public BlockPredicate.Builder of(Tag<Block> tag) {
-            this.blocks = tag;
+            this.tag = tag;
+            return this;
+        }
+
+        public BlockPredicate.Builder hasNbt(CompoundTag compoundTag) {
+            this.nbt = new NbtPredicate(compoundTag);
             return this;
         }
 
@@ -142,7 +176,7 @@ public class BlockPredicate {
         }
 
         public BlockPredicate build() {
-            return new BlockPredicate(this.blocks, this.block, this.properties, this.nbt);
+            return new BlockPredicate(this.tag, this.blocks, this.properties, this.nbt);
         }
     }
 }

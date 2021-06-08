@@ -5,8 +5,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
@@ -23,10 +23,10 @@ public class GroundPathNavigation extends PathNavigation {
     }
 
     @Override
-    protected PathFinder createPathFinder(int maxVisitedNodes) {
+    protected PathFinder createPathFinder(int i) {
         this.nodeEvaluator = new WalkNodeEvaluator();
         this.nodeEvaluator.setCanPassDoors(true);
-        return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
+        return new PathFinder(this.nodeEvaluator, i);
     }
 
     /**
@@ -50,11 +50,11 @@ public class GroundPathNavigation extends PathNavigation {
         if (this.level.getBlockState(pos).isAir()) {
             BlockPos blockPos = pos.below();
 
-            while (blockPos.getY() > 0 && this.level.getBlockState(blockPos).isAir()) {
+            while (blockPos.getY() > this.level.getMinBuildHeight() && this.level.getBlockState(blockPos).isAir()) {
                 blockPos = blockPos.below();
             }
 
-            if (blockPos.getY() > 0) {
+            if (blockPos.getY() > this.level.getMinBuildHeight()) {
                 return super.createPath(blockPos.above(), accuracy);
             }
 
@@ -91,14 +91,14 @@ public class GroundPathNavigation extends PathNavigation {
      */
     private int getSurfaceY() {
         if (this.mob.isInWater() && this.canFloat()) {
-            int i = Mth.floor(this.mob.getY());
-            Block block = this.level.getBlockState(new BlockPos(this.mob.getX(), i, this.mob.getZ())).getBlock();
+            int i = this.mob.getBlockY();
+            BlockState blockState = this.level.getBlockState(new BlockPos(this.mob.getX(), i, this.mob.getZ()));
             int j = 0;
 
-            while (block == Blocks.WATER) {
-                block = this.level.getBlockState(new BlockPos(this.mob.getX(), ++i, this.mob.getZ())).getBlock();
+            while (blockState.is(Blocks.WATER)) {
+                blockState = this.level.getBlockState(new BlockPos(this.mob.getX(), ++i, this.mob.getZ()));
                 if (++j > 16) {
-                    return Mth.floor(this.mob.getY());
+                    return this.mob.getBlockY();
                 }
             }
 
@@ -232,11 +232,11 @@ public class GroundPathNavigation extends PathNavigation {
         return true;
     }
 
-    protected boolean hasValidPathType(BlockPathTypes pathType) {
-        if (pathType == BlockPathTypes.WATER) {
+    protected boolean hasValidPathType(BlockPathTypes blockPathTypes) {
+        if (blockPathTypes == BlockPathTypes.WATER) {
             return false;
         } else {
-            return pathType == BlockPathTypes.LAVA ? false : pathType != BlockPathTypes.OPEN;
+            return blockPathTypes == BlockPathTypes.LAVA ? false : blockPathTypes != BlockPathTypes.OPEN;
         }
     }
 
@@ -257,6 +257,14 @@ public class GroundPathNavigation extends PathNavigation {
 
     public void setCanOpenDoors(boolean canBreakDoors) {
         this.nodeEvaluator.setCanOpenDoors(canBreakDoors);
+    }
+
+    public boolean canPassDoors() {
+        return this.nodeEvaluator.canPassDoors();
+    }
+
+    public void setCanPassDoors(boolean bl) {
+        this.nodeEvaluator.setCanPassDoors(bl);
     }
 
     public boolean canOpenDoors() {

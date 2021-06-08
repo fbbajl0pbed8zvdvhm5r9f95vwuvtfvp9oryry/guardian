@@ -34,16 +34,14 @@ public class BlockPos extends Vec3i {
     public static final BlockPos ZERO = new BlockPos(0, 0, 0);
     private static final int PACKED_X_LENGTH = 1 + Mth.log2(Mth.smallestEncompassingPowerOfTwo(30000000));
     private static final int PACKED_Z_LENGTH = PACKED_X_LENGTH;
-    private static final int PACKED_Y_LENGTH = 64 - PACKED_X_LENGTH - PACKED_Z_LENGTH;
+    public static final int PACKED_Y_LENGTH = 64 - PACKED_X_LENGTH - PACKED_Z_LENGTH;
     private static final long PACKED_X_MASK = (1L << PACKED_X_LENGTH) - 1L;
     private static final long PACKED_Y_MASK = (1L << PACKED_Y_LENGTH) - 1L;
     private static final long PACKED_Z_MASK = (1L << PACKED_Z_LENGTH) - 1L;
+    private static final int Y_OFFSET = 0;
     private static final int Z_OFFSET = PACKED_Y_LENGTH;
     private static final int X_OFFSET = PACKED_Y_LENGTH + PACKED_Z_LENGTH;
 
-    /**
-     * Constructs a {@code BlockPos} using the provided X, Y, and Z coordinates.
-     */
     public BlockPos(int x, int y, int z) {
         super(x, y, z);
     }
@@ -115,8 +113,16 @@ public class BlockPos extends Vec3i {
         return this.offset(vec3i.getX(), vec3i.getY(), vec3i.getZ());
     }
 
-    public BlockPos subtract(Vec3i vec3i) {
-        return this.offset(-vec3i.getX(), -vec3i.getY(), -vec3i.getZ());
+    public BlockPos subtract(Vec3i vector) {
+        return this.offset(-vector.getX(), -vector.getY(), -vector.getZ());
+    }
+
+    public BlockPos multiply(int i) {
+        if (i == 1) {
+            return this;
+        } else {
+            return i == 0 ? ZERO : new BlockPos(this.getX() * i, this.getY() * i, this.getZ() * i);
+        }
     }
 
     /**
@@ -159,8 +165,8 @@ public class BlockPos extends Vec3i {
         return this.relative(Direction.SOUTH);
     }
 
-    public BlockPos south(int i) {
-        return this.relative(Direction.SOUTH, i);
+    public BlockPos south(int distance) {
+        return this.relative(Direction.SOUTH, distance);
     }
 
     public BlockPos west() {
@@ -215,15 +221,16 @@ public class BlockPos extends Vec3i {
         }
     }
 
-    /**
-     * Calculate the cross product of this and the given Vector
-     */
     public BlockPos cross(Vec3i vector) {
         return new BlockPos(
             this.getY() * vector.getZ() - this.getZ() * vector.getY(),
             this.getZ() * vector.getX() - this.getX() * vector.getZ(),
             this.getX() * vector.getY() - this.getY() * vector.getX()
         );
+    }
+
+    public BlockPos atY(int y) {
+        return new BlockPos(this.getX(), y, this.getZ());
     }
 
     /**
@@ -238,6 +245,12 @@ public class BlockPos extends Vec3i {
 
     public BlockPos.MutableBlockPos mutable() {
         return new BlockPos.MutableBlockPos(this.getX(), this.getY(), this.getZ());
+    }
+
+    public static Iterable<BlockPos> randomInCube(Random random, int amount, BlockPos blockPos, int i) {
+        return randomBetweenClosed(
+            random, amount, blockPos.getX() - i, blockPos.getY() - i, blockPos.getZ() - i, blockPos.getX() + i, blockPos.getY() + i, blockPos.getZ() + i
+        );
     }
 
     public static Iterable<BlockPos> randomBetweenClosed(Random random, int amount, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
@@ -260,9 +273,6 @@ public class BlockPos extends Vec3i {
         };
     }
 
-    /**
-     * Returns BlockPos#getProximitySortedBoxPositions as an Iterator.
-     */
     public static Iterable<BlockPos> withinManhattan(BlockPos pos, int xSize, int ySize, int zSize) {
         int i = xSize + ySize + zSize;
         int j = pos.getX();
@@ -344,12 +354,12 @@ public class BlockPos extends Vec3i {
 
     public static Stream<BlockPos> betweenClosedStream(BoundingBox box) {
         return betweenClosedStream(
-            Math.min(box.x0, box.x1),
-            Math.min(box.y0, box.y1),
-            Math.min(box.z0, box.z1),
-            Math.max(box.x0, box.x1),
-            Math.max(box.y0, box.y1),
-            Math.max(box.z0, box.z1)
+            Math.min(box.minX(), box.maxX()),
+            Math.min(box.minY(), box.maxY()),
+            Math.min(box.minZ(), box.maxZ()),
+            Math.max(box.minX(), box.maxX()),
+            Math.max(box.minY(), box.maxY()),
+            Math.max(box.minZ(), box.maxZ())
         );
     }
 
@@ -452,9 +462,11 @@ public class BlockPos extends Vec3i {
             return super.offset(i, j, k).immutable();
         }
 
-        /**
-         * Offsets this BlockPos n blocks in the given direction
-         */
+        @Override
+        public BlockPos multiply(int i) {
+            return super.multiply(i).immutable();
+        }
+
         @Override
         public BlockPos relative(Direction facing, int n) {
             return super.relative(facing, n).immutable();
@@ -470,9 +482,6 @@ public class BlockPos extends Vec3i {
             return super.rotate(rotation).immutable();
         }
 
-        /**
-         * Sets position
-         */
         public BlockPos.MutableBlockPos set(int x, int y, int z) {
             this.setX(x);
             this.setY(y);
@@ -504,6 +513,10 @@ public class BlockPos extends Vec3i {
             return this.set(vector.getX() + offsetX, vector.getY() + offsetY, vector.getZ() + offsetZ);
         }
 
+        public BlockPos.MutableBlockPos setWithOffset(Vec3i vec3i, Vec3i vec3i2) {
+            return this.set(vec3i.getX() + vec3i2.getX(), vec3i.getY() + vec3i2.getY(), vec3i.getZ() + vec3i2.getZ());
+        }
+
         public BlockPos.MutableBlockPos move(Direction direction) {
             return this.move(direction, 1);
         }
@@ -533,27 +546,21 @@ public class BlockPos extends Vec3i {
             }
         }
 
-        @Override
-        public void setX(int i) {
+        public BlockPos.MutableBlockPos setX(int i) {
             super.setX(i);
+            return this;
         }
 
-        @Override
-        public void setY(int i) {
+        public BlockPos.MutableBlockPos setY(int i) {
             super.setY(i);
+            return this;
         }
 
-        @Override
-        public void setZ(int i) {
+        public BlockPos.MutableBlockPos setZ(int i) {
             super.setZ(i);
+            return this;
         }
 
-        /**
-         * Returns a version of this BlockPos that is guaranteed to be immutable.
-         * 
-         * <p>When storing a BlockPos given to you for an extended period of time, make sure you
-         * use this in case the value is changed internally.</p>
-         */
         @Override
         public BlockPos immutable() {
             return new BlockPos(this);

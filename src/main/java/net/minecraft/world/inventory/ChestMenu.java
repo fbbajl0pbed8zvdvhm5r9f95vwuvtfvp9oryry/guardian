@@ -1,7 +1,5 @@
 package net.minecraft.world.inventory;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -9,11 +7,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 public class ChestMenu extends AbstractContainerMenu {
+    private static final int SLOTS_PER_ROW = 9;
     private final Container container;
     private final int containerRows;
 
-    private ChestMenu(MenuType<?> type, int containerId, Inventory playerInventory, int rows) {
-        this(type, containerId, playerInventory, new SimpleContainer(9 * rows), rows);
+    private ChestMenu(MenuType<?> menuType, int i, Inventory inventory, int j) {
+        this(menuType, i, inventory, new SimpleContainer(9 * j), j);
     }
 
     public static ChestMenu oneRow(int id, Inventory player) {
@@ -48,28 +47,28 @@ public class ChestMenu extends AbstractContainerMenu {
         return new ChestMenu(MenuType.GENERIC_9x6, id, player, blockEntity, 6);
     }
 
-    public ChestMenu(MenuType<?> type, int containerId, Inventory playerInventory, Container container, int rows) {
-        super(type, containerId);
-        checkContainerSize(container, rows * 9);
+    public ChestMenu(MenuType<?> menuType, int i, Inventory inventory, Container container, int j) {
+        super(menuType, i);
+        checkContainerSize(container, j * 9);
         this.container = container;
-        this.containerRows = rows;
-        container.startOpen(playerInventory.player);
-        int i = (this.containerRows - 4) * 18;
+        this.containerRows = j;
+        container.startOpen(inventory.player);
+        int k = (this.containerRows - 4) * 18;
 
-        for (int j = 0; j < this.containerRows; j++) {
-            for (int k = 0; k < 9; k++) {
-                this.addSlot(new Slot(container, k + j * 9, 8 + k * 18, 18 + j * 18));
-            }
-        }
-
-        for (int l = 0; l < 3; l++) {
+        for (int l = 0; l < this.containerRows; l++) {
             for (int m = 0; m < 9; m++) {
-                this.addSlot(new Slot(playerInventory, m + l * 9 + 9, 8 + m * 18, 103 + l * 18 + i));
+                this.addSlot(new Slot(container, m + l * 9, 8 + m * 18, 18 + l * 18));
             }
         }
 
-        for (int n = 0; n < 9; n++) {
-            this.addSlot(new Slot(playerInventory, n, 8 + n * 18, 161 + i));
+        for (int n = 0; n < 3; n++) {
+            for (int o = 0; o < 9; o++) {
+                this.addSlot(new Slot(inventory, o + n * 9 + 9, 8 + o * 18, 103 + n * 18 + k));
+            }
+        }
+
+        for (int p = 0; p < 9; p++) {
+            this.addSlot(new Slot(inventory, p, 8 + p * 18, 161 + k));
         }
     }
 
@@ -127,7 +126,6 @@ public class ChestMenu extends AbstractContainerMenu {
         return this.container;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getRowCount() {
         return this.containerRows;
     }

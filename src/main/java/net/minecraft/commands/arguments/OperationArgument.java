@@ -27,27 +27,27 @@ public class OperationArgument implements ArgumentType<OperationArgument.Operati
         return new OperationArgument();
     }
 
-    public static OperationArgument.Operation getOperation(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
+    public static OperationArgument.Operation getOperation(CommandContext<CommandSourceStack> context, String name) {
         return context.getArgument(name, OperationArgument.Operation.class);
     }
 
-    public OperationArgument.Operation parse(StringReader reader) throws CommandSyntaxException {
-        if (!reader.canRead()) {
+    public OperationArgument.Operation parse(StringReader stringReader) throws CommandSyntaxException {
+        if (!stringReader.canRead()) {
             throw ERROR_INVALID_OPERATION.create();
         }
 
-        int i = reader.getCursor();
+        int i = stringReader.getCursor();
 
-        while (reader.canRead() && reader.peek() != ' ') {
-            reader.skip();
+        while (stringReader.canRead() && stringReader.peek() != ' ') {
+            stringReader.skip();
         }
 
-        return getOperation(reader.getString().substring(i, reader.getCursor()));
+        return getOperation(stringReader.getString().substring(i, stringReader.getCursor()));
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(new String[]{"=", "+=", "-=", "*=", "/=", "%=", "<", ">", "><"}, builder);
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
+        return SharedSuggestionProvider.suggest(new String[]{"=", "+=", "-=", "*=", "/=", "%=", "<", ">", "><"}, suggestionsBuilder);
     }
 
     @Override
@@ -56,43 +56,43 @@ public class OperationArgument implements ArgumentType<OperationArgument.Operati
     }
 
     /**
-     * Makes an {@link net.minecraft.commands.arguments.OperationArgument.Operation} instance based on the given name. This method handles all operations.
+     * Makes an IOperation instance based on the given name. This method handles all operations.
      */
     private static OperationArgument.Operation getOperation(String name) throws CommandSyntaxException {
-        return name.equals("><") ? (targetScore, sourceScore) -> {
-            int i = targetScore.getScore();
-            targetScore.setScore(sourceScore.getScore());
-            sourceScore.setScore(i);
+        return name.equals("><") ? (score, score2) -> {
+            int i = score.getScore();
+            score.setScore(score2.getScore());
+            score2.setScore(i);
         } : getSimpleOperation(name);
     }
 
     /**
-     * Makes an {@link net.minecraft.commands.arguments.OperationArgument.Operation} instance based on the given name. This method actually returns {@link net.minecraft.commands.arguments.OperationArgument.SimpleOperation}, which is used as a functional interface target with 2 ints. It handles all operations other than swap (><).
+     * Makes an IOperation instance based on the given name. This method actually returns Operation, which is used as a functional interface target with 2 ints. It handles all operations other than swap (><).
      */
     private static OperationArgument.SimpleOperation getSimpleOperation(String name) throws CommandSyntaxException {
         switch (name) {
             case "=":
-                return (targetScore, sourceScore) -> sourceScore;
+                return (i, j) -> j;
             case "+=":
-                return (targetScore, sourceScore) -> targetScore + sourceScore;
+                return (i, j) -> i + j;
             case "-=":
-                return (targetScore, sourceScore) -> targetScore - sourceScore;
+                return (i, j) -> i - j;
             case "*=":
-                return (targetScore, sourceScore) -> targetScore * sourceScore;
+                return (i, j) -> i * j;
             case "/=":
-                return (targetScore, sourceScore) -> {
-                    if (sourceScore == 0) {
+                return (i, j) -> {
+                    if (j == 0) {
                         throw ERROR_DIVIDE_BY_ZERO.create();
                     } else {
-                        return Mth.intFloorDiv(targetScore, sourceScore);
+                        return Mth.intFloorDiv(i, j);
                     }
                 };
             case "%=":
-                return (targetScore, sourceScore) -> {
-                    if (sourceScore == 0) {
+                return (i, j) -> {
+                    if (j == 0) {
                         throw ERROR_DIVIDE_BY_ZERO.create();
                     } else {
-                        return Mth.positiveModulo(targetScore, sourceScore);
+                        return Mth.positiveModulo(i, j);
                     }
                 };
             case "<":
@@ -106,16 +106,16 @@ public class OperationArgument implements ArgumentType<OperationArgument.Operati
 
     @FunctionalInterface
     public interface Operation {
-        void apply(Score targetScore, Score sourceScore) throws CommandSyntaxException;
+        void apply(Score score, Score score2) throws CommandSyntaxException;
     }
 
     @FunctionalInterface
     interface SimpleOperation extends OperationArgument.Operation {
-        int apply(int targetScore, int sourceScore) throws CommandSyntaxException;
+        int apply(int i, int j) throws CommandSyntaxException;
 
         @Override
-        default void apply(Score targetScore, Score sourceScore) throws CommandSyntaxException {
-            targetScore.setScore(this.apply(targetScore.getScore(), sourceScore.getScore()));
+        default void apply(Score score, Score score2) throws CommandSyntaxException {
+            score.setScore(this.apply(score.getScore(), score2.getScore()));
         }
     }
 }

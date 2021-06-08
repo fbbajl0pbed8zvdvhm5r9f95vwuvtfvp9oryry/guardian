@@ -6,6 +6,6 @@ public interface RangedAttackMob {
     /**
      * Attack the specified entity using a ranged attack.
      */
-    void performRangedAttack(LivingEntity target, float velocity);
+    void performRangedAttack(LivingEntity target, float distanceFactor);
 }
 

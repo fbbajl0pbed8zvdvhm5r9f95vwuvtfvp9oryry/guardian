@@ -1,13 +1,10 @@
 package net.minecraft.world.item.crafting;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
@@ -27,9 +24,11 @@ public class BannerDuplicateRecipe extends CustomRecipe {
 
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack itemStack3 = inv.getItem(i);
-            Item item = itemStack3.getItem();
-            if (item instanceof BannerItem) {
-                BannerItem bannerItem = (BannerItem)item;
+            if (!itemStack3.isEmpty()) {
+                if (!(itemStack3.getItem() instanceof BannerItem bannerItem)) {
+                    return false;
+                }
+
                 if (dyeColor == null) {
                     dyeColor = bannerItem.getColor();
                 } else if (dyeColor != bannerItem.getColor()) {
@@ -106,7 +105,6 @@ public class BannerDuplicateRecipe extends CustomRecipe {
     /**
      * Used to determine if this recipe can fit in a grid of the given width/height
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean canCraftInDimensions(int width, int height) {
         return width * height >= 2;

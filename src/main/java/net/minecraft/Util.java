@@ -2,10 +2,12 @@ package net.minecraft;
 
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import com.google.common.util.concurrent.MoreExecutors;
 import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.DSL.TypeReference;
 import com.mojang.datafixers.types.Type;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.DataResult;
 import it.unimi.dsi.fastutil.Hash.Strategy;
 import java.io.File;
@@ -18,6 +20,7 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.spi.FileSystemProvider;
 import java.security.AccessController;
 import java.security.PrivilegedActionException;
 import java.time.Instant;
@@ -39,8 +42,10 @@ import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.ForkJoinWorkerThread;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 import java.util.stream.Collector;
@@ -48,8 +53,6 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.Mth;
@@ -66,7 +69,12 @@ public class Util {
     private static final ExecutorService IO_POOL = makeIoExecutor();
     public static LongSupplier timeSource = System::nanoTime;
     public static final UUID NIL_UUID = new UUID(0L, 0L);
-    private static final Logger LOGGER = LogManager.getLogger();
+    public static final FileSystemProvider ZIP_FILE_SYSTEM_PROVIDER = FileSystemProvider.installedProviders()
+        .stream()
+        .filter(systemProvider -> systemProvider.getScheme().equalsIgnoreCase("jar"))
+        .findFirst()
+        .orElseThrow(() -> new IllegalStateException("No jar file system provider found"));
+    static final Logger LOGGER = LogManager.getLogger();
 
     public static <K, V> Collector<Entry<? extends K, ? extends V>, ?, Map<K, V>> toMap() {
         return Collectors.toMap(Entry::getKey, Entry::getValue);
@@ -77,7 +85,7 @@ public class Util {
     }
 
     public static String makeDescriptionId(String type, @Nullable ResourceLocation id) {
-        return id == null ? type + ".unregistered_sadface" : type + '.' + id.getNamespace() + '.' + id.getPath().replace('/', '.');
+        return id == null ? type + ".unregistered_sadface" : type + "." + id.getNamespace() + "." + id.getPath().replace('/', '.');
     }
 
     public static long getMillis() {
@@ -98,8 +106,8 @@ public class Util {
         if (i <= 0) {
             executorService = MoreExecutors.newDirectExecutorService();
         } else {
-            executorService = new ForkJoinPool(i, forkJoinPool -> {
-                ForkJoinWorkerThread forkJoinWorkerThread = new ForkJoinWorkerThread(forkJoinPool) {
+            executorService = new ForkJoinPool(i, forkJoin -> {
+                ForkJoinWorkerThread forkJoinWorkerThread = new ForkJoinWorkerThread(forkJoin) {
                     @Override
                     protected void onTermination(Throwable throwOnTermination) {
                         if (throwOnTermination != null) {
@@ -152,22 +160,20 @@ public class Util {
     }
 
     private static ExecutorService makeIoExecutor() {
-        return Executors.newCachedThreadPool(runnable -> {
-            Thread thread = new Thread(runnable);
+        return Executors.newCachedThreadPool(executor -> {
+            Thread thread = new Thread(executor);
             thread.setName("IO-Worker-" + WORKER_COUNT.getAndIncrement());
             thread.setUncaughtExceptionHandler(Util::onThreadException);
             return thread;
         });
     }
 
-    @Environment(EnvType.CLIENT)
     public static <T> CompletableFuture<T> failedFuture(Throwable throwable) {
         CompletableFuture<T> completableFuture = new CompletableFuture<>();
         completableFuture.completeExceptionally(throwable);
         return completableFuture;
     }
 
-    @Environment(EnvType.CLIENT)
     public static void throwAsRuntime(Throwable throwable) {
         throw throwable instanceof RuntimeException ? (RuntimeException)throwable : new RuntimeException(throwable);
     }
@@ -209,6 +215,20 @@ public class Util {
         return type2;
     }
 
+    public static Runnable wrapThreadWithTaskName(String name, Runnable task) {
+        return SharedConstants.IS_RUNNING_IN_IDE ? () -> {
+            Thread thread = Thread.currentThread();
+            String string2 = thread.getName();
+            thread.setName(name);
+
+            try {
+                task.run();
+            } finally {
+                thread.setName(string2);
+            }
+        } : task;
+    }
+
     public static Util.OS getPlatform() {
         String string = System.getProperty("os.name").toLowerCase(Locale.ROOT);
         if (string.contains("win")) {
@@ -228,7 +248,7 @@ public class Util {
 
     public static Stream<String> getVmArguments() {
         RuntimeMXBean runtimeMXBean = ManagementFactory.getRuntimeMXBean();
-        return runtimeMXBean.getInputArguments().stream().filter(string -> string.startsWith("-X"));
+        return runtimeMXBean.getInputArguments().stream().filter(arguments -> arguments.startsWith("-X"));
     }
 
     public static <T> T lastOf(List<T> list) {
@@ -291,21 +311,36 @@ public class Util {
      * Takes a list of futures and returns a future of list that completes when all of them succeed or any of them error,
      */
     public static <V> CompletableFuture<List<V>> sequence(List<? extends CompletableFuture<? extends V>> futures) {
-        List<V> list = Lists.newArrayListWithCapacity(futures.size());
-        CompletableFuture<?>[] completableFutures = new CompletableFuture[futures.size()];
+        return futures.stream()
+            .reduce(CompletableFuture.completedFuture(Lists.newArrayList()), (future, future1) -> future1.thenCombine(future, (object, list) -> {
+                List<V> list2 = Lists.newArrayListWithCapacity(list.size() + 1);
+                list2.addAll(list);
+                list2.add((V)object);
+                return list2;
+            }), (future2, future3) -> future2.thenCombine(future3, (list, list2) -> {
+                List<V> list3 = Lists.newArrayListWithCapacity(list.size() + list2.size());
+                list3.addAll(list);
+                list3.addAll(list2);
+                return list3;
+            }));
+    }
+
+    public static <V> CompletableFuture<List<V>> sequenceFailFast(List<? extends CompletableFuture<? extends V>> completableFutures) {
+        List<V> list = Lists.newArrayListWithCapacity(completableFutures.size());
+        CompletableFuture<?>[] completableFutures2 = new CompletableFuture[completableFutures.size()];
         CompletableFuture<Void> completableFuture = new CompletableFuture<>();
-        futures.forEach(completableFuture2 -> {
+        completableFutures.forEach(future -> {
             int i = list.size();
             list.add(null);
-            completableFutures[i] = completableFuture2.whenComplete((object, throwable) -> {
-                if (throwable != null) {
-                    completableFuture.completeExceptionally(throwable);
+            completableFutures2[i] = future.whenComplete((completable, exception) -> {
+                if (exception != null) {
+                    completableFuture.completeExceptionally(exception);
                 } else {
-                    list.set(i, (V)object);
+                    list.set(i, (V)completable);
                 }
             });
         });
-        return CompletableFuture.allOf(completableFutures).applyToEither(completableFuture, void_ -> list);
+        return CompletableFuture.allOf(completableFutures2).applyToEither(completableFuture, undefined -> list);
     }
 
     public static <T> Stream<T> toStream(Optional<? extends T> optional) {
@@ -326,20 +361,30 @@ public class Util {
         return runnable;
     }
 
+    public static void logAndPauseIfInIde(String error) {
+        LOGGER.error(error);
+        if (SharedConstants.IS_RUNNING_IN_IDE) {
+            doPause();
+        }
+    }
+
     public static <T extends Throwable> T pauseInIde(T throwable) {
         if (SharedConstants.IS_RUNNING_IN_IDE) {
             LOGGER.error("Trying to throw a fatal exception, pausing in IDE", throwable);
+            doPause();
+        }
 
-            while (true) {
-                try {
-                    Thread.sleep(1000L);
-                    LOGGER.error("paused");
-                } catch (InterruptedException interruptedException) {
-                    return throwable;
-                }
+        return throwable;
+    }
+
+    private static void doPause() {
+        while (true) {
+            try {
+                Thread.sleep(1000L);
+                LOGGER.error("paused");
+            } catch (InterruptedException interruptedException) {
+                return;
             }
-        } else {
-            return throwable;
         }
     }
 
@@ -357,6 +402,10 @@ public class Util {
 
     public static int getRandom(int[] selections, Random rand) {
         return selections[rand.nextInt(selections.length)];
+    }
+
+    public static <T> T getRandom(List<T> selections, Random random) {
+        return selections.get(random.nextInt(selections.size()));
     }
 
     private static BooleanSupplier createRenamer(final Path filePath, final Path newName) {
@@ -469,11 +518,6 @@ public class Util {
         }
     }
 
-    public static Consumer<String> prefix(String prefix, Consumer<String> consumer) {
-        return string2 -> consumer.accept(prefix + string2);
-    }
-
-    @Environment(EnvType.CLIENT)
     public static int offsetByCodepoints(String text, int cursorPos, int direction) {
         int i = text.length();
         if (direction >= 0) {
@@ -493,6 +537,10 @@ public class Util {
         return cursorPos;
     }
 
+    public static Consumer<String> prefix(String prefix, Consumer<String> consumer) {
+        return text -> consumer.accept(prefix + text);
+    }
+
     public static DataResult<int[]> fixedSize(IntStream stream, int size) {
         int[] is = stream.limit(size + 1).toArray();
         if (is.length != size) {
@@ -500,6 +548,15 @@ public class Util {
             return is.length >= size ? DataResult.error(string, Arrays.copyOf(is, size)) : DataResult.error(string);
         } else {
             return DataResult.success(is);
+        }
+    }
+
+    public static <T> DataResult<List<T>> fixedSize(List<T> list, int expectedSize) {
+        if (list.size() != expectedSize) {
+            String string = "Input is not a list of " + expectedSize + " elements";
+            return list.size() >= expectedSize ? DataResult.error(string, list.subList(0, expectedSize)) : DataResult.error(string);
+        } else {
+            return DataResult.success(list);
         }
     }
 
@@ -522,19 +579,49 @@ public class Util {
         thread.start();
     }
 
-    @Environment(EnvType.CLIENT)
     public static void copyBetweenDirs(Path fromDirectory, Path toDirectory, Path filePath) throws IOException {
         Path path = fromDirectory.relativize(filePath);
         Path path2 = toDirectory.resolve(path);
         Files.copy(filePath, path2);
     }
 
-    @Environment(EnvType.CLIENT)
     public static String sanitizeName(String fileName, CharPredicate characterValidator) {
         return fileName.toLowerCase(Locale.ROOT)
             .chars()
-            .mapToObj(i -> characterValidator.test((char)i) ? Character.toString((char)i) : "_")
+            .mapToObj(charIndex -> characterValidator.test((char)charIndex) ? Character.toString((char)charIndex) : "_")
             .collect(Collectors.joining());
+    }
+
+    public static <T, R> Function<T, R> memoize(final Function<T, R> memoFunction) {
+        return new Function<T, R>() {
+            private final Map<T, R> cache = Maps.newHashMap();
+
+            @Override
+            public R apply(T object) {
+                return this.cache.computeIfAbsent(object, memoFunction);
+            }
+
+            @Override
+            public String toString() {
+                return "memoize/1[function=" + memoFunction + ", size=" + this.cache.size() + "]";
+            }
+        };
+    }
+
+    public static <T, U, R> BiFunction<T, U, R> memoize(final BiFunction<T, U, R> memoBiFunction) {
+        return new BiFunction<T, U, R>() {
+            private final Map<Pair<T, U>, R> cache = Maps.newHashMap();
+
+            @Override
+            public R apply(T object, U object2) {
+                return this.cache.computeIfAbsent(Pair.of(object, object2), pair -> memoBiFunction.apply(pair.getFirst(), pair.getSecond()));
+            }
+
+            @Override
+            public String toString() {
+                return "memoize/2[function=" + memoBiFunction + ", size=" + this.cache.size() + "]";
+            }
+        };
     }
 
     enum IdentityStrategy implements Strategy<Object> {
@@ -555,14 +642,12 @@ public class Util {
         LINUX,
         SOLARIS,
         WINDOWS {
-            @Environment(EnvType.CLIENT)
             @Override
             protected String[] getOpenUrlArguments(URL url) {
                 return new String[]{"rundll32", "url.dll,FileProtocolHandler", url.toString()};
             }
         },
         OSX {
-            @Environment(EnvType.CLIENT)
             @Override
             protected String[] getOpenUrlArguments(URL url) {
                 return new String[]{"open", url.toString()};
@@ -570,10 +655,6 @@ public class Util {
         },
         UNKNOWN;
 
-        OS() {
-        }
-
-        @Environment(EnvType.CLIENT)
         public void openUrl(URL url) {
             try {
                 Process process = AccessController.doPrivileged(() -> Runtime.getRuntime().exec(this.getOpenUrlArguments(url)));
@@ -590,7 +671,6 @@ public class Util {
             }
         }
 
-        @Environment(EnvType.CLIENT)
         public void openUri(URI uri) {
             try {
                 this.openUrl(uri.toURL());
@@ -599,7 +679,6 @@ public class Util {
             }
         }
 
-        @Environment(EnvType.CLIENT)
         public void openFile(File file) {
             try {
                 this.openUrl(file.toURI().toURL());
@@ -608,7 +687,6 @@ public class Util {
             }
         }
 
-        @Environment(EnvType.CLIENT)
         protected String[] getOpenUrlArguments(URL url) {
             String string = url.toString();
             if ("file".equals(url.getProtocol())) {
@@ -618,7 +696,6 @@ public class Util {
             return new String[]{"xdg-open", string};
         }
 
-        @Environment(EnvType.CLIENT)
         public void openUri(String uri) {
             try {
                 this.openUrl(new URI(uri).toURL());

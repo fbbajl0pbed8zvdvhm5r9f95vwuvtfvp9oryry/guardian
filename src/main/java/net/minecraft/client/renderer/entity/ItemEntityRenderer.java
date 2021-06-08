@@ -18,12 +18,20 @@ import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
+    private static final float ITEM_BUNDLE_OFFSET_SCALE = 0.15F;
+    private static final int ITEM_COUNT_FOR_5_BUNDLE = 48;
+    private static final int ITEM_COUNT_FOR_4_BUNDLE = 32;
+    private static final int ITEM_COUNT_FOR_3_BUNDLE = 16;
+    private static final int ITEM_COUNT_FOR_2_BUNDLE = 1;
+    private static final float FLAT_ITEM_BUNDLE_OFFSET_X = 0.0F;
+    private static final float FLAT_ITEM_BUNDLE_OFFSET_Y = 0.0F;
+    private static final float FLAT_ITEM_BUNDLE_OFFSET_Z = 0.09375F;
     private final ItemRenderer itemRenderer;
     private final Random random = new Random();
 
-    public ItemEntityRenderer(EntityRenderDispatcher entityRenderDispatcher, ItemRenderer itemRenderer) {
-        super(entityRenderDispatcher);
-        this.itemRenderer = itemRenderer;
+    public ItemEntityRenderer(EntityRendererProvider.Context context) {
+        super(context);
+        this.itemRenderer = context.getItemRenderer();
         this.shadowRadius = 0.15F;
         this.shadowStrength = 0.75F;
     }
@@ -48,7 +56,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
         ItemStack itemStack = entity.getItem();
         int i = itemStack.isEmpty() ? 187 : Item.getId(itemStack.getItem()) + itemStack.getDamageValue();
         this.random.setSeed(i);
-        BakedModel bakedModel = this.itemRenderer.getModel(itemStack, entity.level, null);
+        BakedModel bakedModel = this.itemRenderer.getModel(itemStack, entity.level, null, entity.getId());
         boolean bl = bakedModel.isGui3d();
         int j = this.getRenderAmount(itemStack);
         float f = 0.25F;

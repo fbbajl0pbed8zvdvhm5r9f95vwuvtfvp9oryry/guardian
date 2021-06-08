@@ -7,12 +7,12 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.realmsclient.RealmsMainScreen;
 import java.io.IOException;
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
@@ -41,11 +41,11 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
         this.resourceManager = resourceManager;
     }
 
-    public void bind(ResourceLocation resource) {
+    public void bindForSetup(ResourceLocation resourceLocation) {
         if (!RenderSystem.isOnRenderThread()) {
-            RenderSystem.recordRenderCall(() -> this._bind(resource));
+            RenderSystem.recordRenderCall(() -> this._bind(resourceLocation));
         } else {
-            this._bind(resource);
+            this._bind(resourceLocation);
         }
     }
 
@@ -105,9 +105,18 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
         }
     }
 
-    @Nullable
     public AbstractTexture getTexture(ResourceLocation textureLocation) {
-        return this.byPath.get(textureLocation);
+        AbstractTexture abstractTexture = this.byPath.get(textureLocation);
+        if (abstractTexture == null) {
+            abstractTexture = new SimpleTexture(textureLocation);
+            this.register(textureLocation, abstractTexture);
+        }
+
+        return abstractTexture;
+    }
+
+    public AbstractTexture getTexture(ResourceLocation resourceLocation, AbstractTexture abstractTexture) {
+        return this.byPath.getOrDefault(resourceLocation, abstractTexture);
     }
 
     public ResourceLocation register(String name, DynamicTexture texture) {
@@ -119,7 +128,7 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
         }
 
         this.prefixRegister.put(name, integer);
-        ResourceLocation resourceLocation = new ResourceLocation(String.format("dynamic/%s_%d", name, integer));
+        ResourceLocation resourceLocation = new ResourceLocation(String.format(Locale.ROOT, "dynamic/%s_%d", name, integer));
         this.register(resourceLocation, texture);
         return resourceLocation;
     }
@@ -146,8 +155,8 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
     }
 
     public void release(ResourceLocation textureLocation) {
-        AbstractTexture abstractTexture = this.getTexture(textureLocation);
-        if (abstractTexture != null) {
+        AbstractTexture abstractTexture = this.getTexture(textureLocation, MissingTextureAtlasSprite.getTexture());
+        if (abstractTexture != MissingTextureAtlasSprite.getTexture()) {
             TextureUtil.releaseTextureId(abstractTexture.getId());
         }
     }

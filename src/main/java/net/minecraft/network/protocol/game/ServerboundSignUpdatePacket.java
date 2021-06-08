@@ -1,32 +1,25 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
 public class ServerboundSignUpdatePacket implements Packet<ServerGamePacketListener> {
-    private BlockPos pos;
-    private String[] lines;
+    private static final int MAX_STRING_LENGTH = 384;
+    private final BlockPos pos;
+    private final String[] lines;
 
-    public ServerboundSignUpdatePacket() {
-    }
-
-    @Environment(EnvType.CLIENT)
     public ServerboundSignUpdatePacket(BlockPos pos, String line0, String line1, String line2, String line3) {
         this.pos = pos;
         this.lines = new String[]{line0, line1, line2, line3};
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.pos = friendlyByteBuf.readBlockPos();
+    public ServerboundSignUpdatePacket(FriendlyByteBuf buffer) {
+        this.pos = buffer.readBlockPos();
         this.lines = new String[4];
 
         for (int i = 0; i < 4; i++) {
-            this.lines[i] = friendlyByteBuf.readUtf(384);
+            this.lines[i] = buffer.readUtf(384);
         }
     }
 
@@ -34,7 +27,7 @@ public class ServerboundSignUpdatePacket implements Packet<ServerGamePacketListe
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeBlockPos(this.pos);
 
         for (int i = 0; i < 4; i++) {

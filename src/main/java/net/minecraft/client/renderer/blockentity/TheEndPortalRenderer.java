@@ -1,12 +1,8 @@
 package net.minecraft.client.renderer.blockentity;
 
-import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix4f;
-import java.util.List;
-import java.util.Random;
-import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -16,41 +12,27 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.TheEndPortalBlockEntity;
 
 @Environment(EnvType.CLIENT)
-public class TheEndPortalRenderer<T extends TheEndPortalBlockEntity> extends BlockEntityRenderer<T> {
+public class TheEndPortalRenderer<T extends TheEndPortalBlockEntity> implements BlockEntityRenderer<T> {
     public static final ResourceLocation END_SKY_LOCATION = new ResourceLocation("textures/environment/end_sky.png");
     public static final ResourceLocation END_PORTAL_LOCATION = new ResourceLocation("textures/entity/end_portal.png");
-    private static final Random RANDOM = new Random(31100L);
-    private static final List<RenderType> RENDER_TYPES = IntStream.range(0, 16)
-        .mapToObj(i -> RenderType.endPortal(i + 1))
-        .collect(ImmutableList.toImmutableList());
 
-    public TheEndPortalRenderer(BlockEntityRenderDispatcher blockEntityRenderDispatcher) {
-        super(blockEntityRenderDispatcher);
+    public TheEndPortalRenderer(BlockEntityRendererProvider.Context context) {
     }
 
     public void render(T blockEntity, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay) {
-        RANDOM.setSeed(31100L);
-        double d = blockEntity.getBlockPos().distSqr(this.renderer.camera.getPosition(), true);
-        int i = this.getPasses(d);
-        float f = this.getOffset();
         Matrix4f matrix4f = matrixStack.last().pose();
-        this.renderCube(blockEntity, f, 0.15F, matrix4f, buffer.getBuffer(RENDER_TYPES.get(0)));
-
-        for (int j = 1; j < i; j++) {
-            this.renderCube(blockEntity, f, 2.0F / (18 - j), matrix4f, buffer.getBuffer(RENDER_TYPES.get(j)));
-        }
+        this.renderCube(blockEntity, matrix4f, buffer.getBuffer(this.renderType()));
     }
 
-    private void renderCube(T theEndPortalBlockEntity, float f, float g, Matrix4f matrix4f, VertexConsumer vertexConsumer) {
-        float h = (RANDOM.nextFloat() * 0.5F + 0.1F) * g;
-        float i = (RANDOM.nextFloat() * 0.5F + 0.4F) * g;
-        float j = (RANDOM.nextFloat() * 0.5F + 0.5F) * g;
-        this.renderFace(theEndPortalBlockEntity, matrix4f, vertexConsumer, 0.0F, 1.0F, 0.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, h, i, j, Direction.SOUTH);
-        this.renderFace(theEndPortalBlockEntity, matrix4f, vertexConsumer, 0.0F, 1.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, h, i, j, Direction.NORTH);
-        this.renderFace(theEndPortalBlockEntity, matrix4f, vertexConsumer, 1.0F, 1.0F, 1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.0F, h, i, j, Direction.EAST);
-        this.renderFace(theEndPortalBlockEntity, matrix4f, vertexConsumer, 0.0F, 0.0F, 0.0F, 1.0F, 0.0F, 1.0F, 1.0F, 0.0F, h, i, j, Direction.WEST);
-        this.renderFace(theEndPortalBlockEntity, matrix4f, vertexConsumer, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, 1.0F, h, i, j, Direction.DOWN);
-        this.renderFace(theEndPortalBlockEntity, matrix4f, vertexConsumer, 0.0F, 1.0F, f, f, 1.0F, 1.0F, 0.0F, 0.0F, h, i, j, Direction.UP);
+    private void renderCube(T theEndPortalBlockEntity, Matrix4f matrix4f, VertexConsumer vertexConsumer) {
+        float f = this.getOffsetDown();
+        float g = this.getOffsetUp();
+        this.renderFace(theEndPortalBlockEntity, matrix4f, vertexConsumer, 0.0F, 1.0F, 0.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, Direction.SOUTH);
+        this.renderFace(theEndPortalBlockEntity, matrix4f, vertexConsumer, 0.0F, 1.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, Direction.NORTH);
+        this.renderFace(theEndPortalBlockEntity, matrix4f, vertexConsumer, 1.0F, 1.0F, 1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.0F, Direction.EAST);
+        this.renderFace(theEndPortalBlockEntity, matrix4f, vertexConsumer, 0.0F, 0.0F, 0.0F, 1.0F, 0.0F, 1.0F, 1.0F, 0.0F, Direction.WEST);
+        this.renderFace(theEndPortalBlockEntity, matrix4f, vertexConsumer, 0.0F, 1.0F, f, f, 0.0F, 0.0F, 1.0F, 1.0F, Direction.DOWN);
+        this.renderFace(theEndPortalBlockEntity, matrix4f, vertexConsumer, 0.0F, 1.0F, g, g, 1.0F, 1.0F, 0.0F, 0.0F, Direction.UP);
     }
 
     private void renderFace(
@@ -65,41 +47,26 @@ public class TheEndPortalRenderer<T extends TheEndPortalBlockEntity> extends Blo
         float k,
         float l,
         float m,
-        float n,
-        float o,
-        float p,
         Direction direction
     ) {
         if (theEndPortalBlockEntity.shouldRenderFace(direction)) {
-            vertexConsumer.vertex(matrix4f, f, h, j).color(n, o, p, 1.0F).endVertex();
-            vertexConsumer.vertex(matrix4f, g, h, k).color(n, o, p, 1.0F).endVertex();
-            vertexConsumer.vertex(matrix4f, g, i, l).color(n, o, p, 1.0F).endVertex();
-            vertexConsumer.vertex(matrix4f, f, i, m).color(n, o, p, 1.0F).endVertex();
+            vertexConsumer.vertex(matrix4f, f, h, j).endVertex();
+            vertexConsumer.vertex(matrix4f, g, h, k).endVertex();
+            vertexConsumer.vertex(matrix4f, g, i, l).endVertex();
+            vertexConsumer.vertex(matrix4f, f, i, m).endVertex();
         }
     }
 
-    protected int getPasses(double d) {
-        if (d > 36864.0) {
-            return 1;
-        } else if (d > 25600.0) {
-            return 3;
-        } else if (d > 16384.0) {
-            return 5;
-        } else if (d > 9216.0) {
-            return 7;
-        } else if (d > 4096.0) {
-            return 9;
-        } else if (d > 1024.0) {
-            return 11;
-        } else if (d > 576.0) {
-            return 13;
-        } else {
-            return d > 256.0 ? 14 : 15;
-        }
-    }
-
-    protected float getOffset() {
+    protected float getOffsetUp() {
         return 0.75F;
+    }
+
+    protected float getOffsetDown() {
+        return 0.375F;
+    }
+
+    protected RenderType renderType() {
+        return RenderType.endPortal();
     }
 }
 

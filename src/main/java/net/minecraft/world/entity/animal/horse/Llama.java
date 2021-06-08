@@ -1,8 +1,6 @@
 package net.minecraft.world.entity.animal.horse;
 
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -17,7 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -43,7 +41,6 @@ import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.LlamaSpit;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -53,14 +50,17 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WoolCarpetBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 
 public class Llama extends AbstractChestedHorse implements RangedAttackMob {
+    private static final int MAX_STRENGTH = 5;
+    private static final int VARIANTS = 4;
     private static final Ingredient FOOD_ITEMS = Ingredient.of(Items.WHEAT, Blocks.HAY_BLOCK.asItem());
     private static final EntityDataAccessor<Integer> DATA_STRENGTH_ID = SynchedEntityData.defineId(Llama.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_SWAG_ID = SynchedEntityData.defineId(Llama.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_VARIANT_ID = SynchedEntityData.defineId(Llama.class, EntityDataSerializers.INT);
-    private boolean didSpit;
+    boolean didSpit;
     @Nullable
     private Llama caravanHead;
     @Nullable
@@ -70,7 +70,6 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         super(entityType, level);
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isTraderLlama() {
         return false;
     }
@@ -194,12 +193,11 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         int j = 0;
         float f = 0.0F;
         boolean bl = false;
-        Item item = stack.getItem();
-        if (item == Items.WHEAT) {
+        if (stack.is(Items.WHEAT)) {
             i = 10;
             j = 3;
             f = 2.0F;
-        } else if (item == Blocks.HAY_BLOCK.asItem()) {
+        } else if (stack.is(Blocks.HAY_BLOCK.asItem())) {
             i = 90;
             j = 6;
             f = 10.0F;
@@ -230,20 +228,23 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
             }
         }
 
-        if (bl && !this.isSilent()) {
-            SoundEvent soundEvent = this.getEatingSound();
-            if (soundEvent != null) {
-                this.level
-                    .playSound(
-                        null,
-                        this.getX(),
-                        this.getY(),
-                        this.getZ(),
-                        this.getEatingSound(),
-                        this.getSoundSource(),
-                        1.0F,
-                        1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F
-                    );
+        if (bl) {
+            this.gameEvent(GameEvent.MOB_INTERACT, this.eyeBlockPosition());
+            if (!this.isSilent()) {
+                SoundEvent soundEvent = this.getEatingSound();
+                if (soundEvent != null) {
+                    this.level
+                        .playSound(
+                            null,
+                            this.getX(),
+                            this.getY(),
+                            this.getZ(),
+                            this.getEatingSound(),
+                            this.getSoundSource(),
+                            1.0F,
+                            1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F
+                        );
+                }
             }
         }
 
@@ -337,8 +338,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
 
     @Override
     public boolean isArmor(ItemStack stack) {
-        Item item = stack.getItem();
-        return ItemTags.CARPETS.contains(item);
+        return stack.is(ItemTags.CARPETS);
     }
 
     @Override
@@ -372,8 +372,8 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     }
 
     @Nullable
-    private static DyeColor getDyeColor(ItemStack stack) {
-        Block block = Block.byItem(stack.getItem());
+    private static DyeColor getDyeColor(ItemStack itemStack) {
+        Block block = Block.byItem(itemStack.getItem());
         return block instanceof WoolCarpetBlock ? ((WoolCarpetBlock)block).getColor() : null;
     }
 
@@ -396,10 +396,10 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         return otherAnimal != this && otherAnimal instanceof Llama && this.canParent() && ((Llama)otherAnimal).canParent();
     }
 
-    public Llama getBreedOffspring(ServerLevel serverLevel, AgableMob mate) {
+    public Llama getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         Llama llama = this.makeBabyLlama();
-        this.setOffspringAttributes(mate, llama);
-        Llama llama2 = (Llama)mate;
+        this.setOffspringAttributes(ageableMob, llama);
+        Llama llama2 = (Llama)ageableMob;
         int i = this.random.nextInt(Math.max(this.getStrength(), llama2.getStrength())) + 1;
         if (this.random.nextFloat() < 0.03F) {
             i++;
@@ -419,7 +419,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         double d = target.getX() - this.getX();
         double e = target.getY(0.3333333333333333) - llamaSpit.getY();
         double f = target.getZ() - this.getZ();
-        float g = Mth.sqrt(d * d + f * f) * 0.2F;
+        double g = Math.sqrt(d * d + f * f) * 0.2F;
         llamaSpit.shoot(d, e + g, f, 1.5F, 10.0F);
         if (!this.isSilent()) {
             this.level
@@ -439,22 +439,22 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         this.didSpit = true;
     }
 
-    private void setDidSpit(boolean didSpit) {
+    void setDidSpit(boolean didSpit) {
         this.didSpit = didSpit;
     }
 
     @Override
-    public boolean causeFallDamage(float fallDistance, float damageMultiplier) {
-        int i = this.calculateFallDamage(fallDistance, damageMultiplier);
+    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
+        int i = this.calculateFallDamage(f, g);
         if (i <= 0) {
             return false;
         }
 
-        if (fallDistance >= 6.0F) {
-            this.hurt(DamageSource.FALL, i);
+        if (f >= 6.0F) {
+            this.hurt(damageSource, i);
             if (this.isVehicle()) {
                 for (Entity entity : this.getIndirectPassengers()) {
-                    entity.hurt(DamageSource.FALL, i);
+                    entity.hurt(damageSource, i);
                 }
             }
         }
@@ -514,7 +514,6 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         this.spit(target);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public Vec3 getLeashOffset() {
         return new Vec3(0.0, 0.75 * this.getEyeHeight(), this.getBbWidth() * 0.5);
@@ -522,7 +521,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
 
     static class LlamaAttackWolfGoal extends NearestAttackableTargetGoal<Wolf> {
         public LlamaAttackWolfGoal(Llama llama) {
-            super(llama, Wolf.class, 16, false, true, entity -> !((Wolf)entity).isTame());
+            super(llama, Wolf.class, 16, false, true, livingEntity -> !((Wolf)livingEntity).isTame());
         }
 
         @Override
@@ -531,12 +530,12 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         }
     }
 
-    static class LlamaGroupData extends AgableMob.AgableMobGroupData {
+    static class LlamaGroupData extends AgeableMob.AgeableMobGroupData {
         public final int variant;
 
-        private LlamaGroupData(int variant) {
+        LlamaGroupData(int i) {
             super(true);
-            this.variant = variant;
+            this.variant = i;
         }
     }
 
@@ -550,15 +549,12 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
          */
         @Override
         public boolean canContinueToUse() {
-            if (this.mob instanceof Llama) {
-                Llama llama = (Llama)this.mob;
-                if (llama.didSpit) {
-                    llama.setDidSpit(false);
-                    return false;
-                }
+            if (this.mob instanceof Llama llama && llama.didSpit) {
+                llama.setDidSpit(false);
+                return false;
+            } else {
+                return super.canContinueToUse();
             }
-
-            return super.canContinueToUse();
         }
     }
 }

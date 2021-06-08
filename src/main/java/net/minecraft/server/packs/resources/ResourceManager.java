@@ -9,31 +9,23 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackResources;
 
-public interface ResourceManager {
-    @Environment(EnvType.CLIENT)
+public interface ResourceManager extends ResourceProvider {
     Set<String> getNamespaces();
 
-    Resource getResource(ResourceLocation resourceLocation) throws IOException;
+    boolean hasResource(ResourceLocation path);
 
     List<Resource> getResources(ResourceLocation resourceLocation) throws IOException;
 
-    @Environment(EnvType.CLIENT)
-    boolean hasResource(ResourceLocation path);
-
     Collection<ResourceLocation> listResources(String path, Predicate<String> filter);
 
-    @Environment(EnvType.CLIENT)
     Stream<PackResources> listPacks();
 
     enum Empty implements ResourceManager {
         INSTANCE;
 
-        @Environment(EnvType.CLIENT)
         @Override
         public Set<String> getNamespaces() {
             return ImmutableSet.of();
@@ -45,14 +37,13 @@ public interface ResourceManager {
         }
 
         @Override
-        public List<Resource> getResources(ResourceLocation resourceLocation) {
-            return ImmutableList.of();
-        }
-
-        @Environment(EnvType.CLIENT)
-        @Override
         public boolean hasResource(ResourceLocation path) {
             return false;
+        }
+
+        @Override
+        public List<Resource> getResources(ResourceLocation resourceLocation) {
+            return ImmutableList.of();
         }
 
         @Override
@@ -60,7 +51,6 @@ public interface ResourceManager {
             return ImmutableSet.of();
         }
 
-        @Environment(EnvType.CLIENT)
         @Override
         public Stream<PackResources> listPacks() {
             return Stream.of();

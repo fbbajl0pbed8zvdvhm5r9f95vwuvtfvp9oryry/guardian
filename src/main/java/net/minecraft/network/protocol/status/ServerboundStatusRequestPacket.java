@@ -1,19 +1,20 @@
 package net.minecraft.network.protocol.status;
 
-import java.io.IOException;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
 public class ServerboundStatusRequestPacket implements Packet<ServerStatusPacketListener> {
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
+    public ServerboundStatusRequestPacket() {
+    }
+
+    public ServerboundStatusRequestPacket(FriendlyByteBuf buffer) {
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
     }
 
     /**

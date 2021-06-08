@@ -18,6 +18,7 @@ import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.protocol.game.ClientboundDisconnectPacket;
 import net.minecraft.network.protocol.login.ClientboundGameProfilePacket;
 import net.minecraft.network.protocol.login.ClientboundHelloPacket;
 import net.minecraft.network.protocol.login.ClientboundLoginCompressionPacket;
@@ -37,19 +38,21 @@ import org.apache.logging.log4j.Logger;
 
 public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener {
     private static final AtomicInteger UNIQUE_THREAD_ID = new AtomicInteger(0);
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
+    private static final int MAX_TICKS_BEFORE_LOGIN = 600;
     private static final Random RANDOM = new Random();
     private final byte[] nonce = new byte[4];
-    private final MinecraftServer server;
+    final MinecraftServer server;
     public final Connection connection;
-    private ServerLoginPacketListenerImpl.State state = ServerLoginPacketListenerImpl.State.HELLO;
+    ServerLoginPacketListenerImpl.State state = ServerLoginPacketListenerImpl.State.HELLO;
     /**
      * How long has player been trying to login into the server.
      */
     private int tick;
-    private GameProfile gameProfile;
+    @Nullable
+    GameProfile gameProfile;
     private final String serverId = "";
-    private SecretKey secretKey;
+    @Nullable
     private ServerPlayer delayedAcceptPlayer;
 
     public ServerLoginPacketListenerImpl(MinecraftServer minecraftServer, Connection connection) {
@@ -65,7 +68,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
             ServerPlayer serverPlayer = this.server.getPlayerList().getPlayer(this.gameProfile.getId());
             if (serverPlayer == null) {
                 this.state = ServerLoginPacketListenerImpl.State.READY_TO_ACCEPT;
-                this.server.getPlayerList().placeNewPlayer(this.connection, this.delayedAcceptPlayer);
+                this.placeNewPlayer(this.delayedAcceptPlayer);
                 this.delayedAcceptPlayer = null;
             }
         }
@@ -113,13 +116,25 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
 
             this.connection.send(new ClientboundGameProfilePacket(this.gameProfile));
             ServerPlayer serverPlayer = this.server.getPlayerList().getPlayer(this.gameProfile.getId());
-            if (serverPlayer != null) {
-                this.state = ServerLoginPacketListenerImpl.State.DELAY_ACCEPT;
-                this.delayedAcceptPlayer = this.server.getPlayerList().getPlayerForLogin(this.gameProfile);
-            } else {
-                this.server.getPlayerList().placeNewPlayer(this.connection, this.server.getPlayerList().getPlayerForLogin(this.gameProfile));
+
+            try {
+                ServerPlayer serverPlayer2 = this.server.getPlayerList().getPlayerForLogin(this.gameProfile);
+                if (serverPlayer != null) {
+                    this.state = ServerLoginPacketListenerImpl.State.DELAY_ACCEPT;
+                    this.delayedAcceptPlayer = serverPlayer2;
+                } else {
+                    this.placeNewPlayer(serverPlayer2);
+                }
+            } catch (Exception exception) {
+                Component component2 = new TranslatableComponent("multiplayer.disconnect.invalid_player_data");
+                this.connection.send(new ClientboundDisconnectPacket(component2));
+                this.connection.disconnect(component2);
             }
         }
+    }
+
+    private void placeNewPlayer(ServerPlayer serverPlayer) {
+        this.server.getPlayerList().placeNewPlayer(this.connection, serverPlayer);
     }
 
     /**
@@ -159,10 +174,10 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
                 throw new IllegalStateException("Protocol error");
             }
 
-            this.secretKey = packet.getSecretKey(privateKey);
-            Cipher cipher = Crypt.getCipher(2, this.secretKey);
-            Cipher cipher2 = Crypt.getCipher(1, this.secretKey);
-            string = new BigInteger(Crypt.digestData("", this.server.getKeyPair().getPublic(), this.secretKey)).toString(16);
+            SecretKey secretKey = packet.getSecretKey(privateKey);
+            Cipher cipher = Crypt.getCipher(2, secretKey);
+            Cipher cipher2 = Crypt.getCipher(1, secretKey);
+            string = new BigInteger(Crypt.digestData("", this.server.getKeyPair().getPublic(), secretKey)).toString(16);
             this.state = ServerLoginPacketListenerImpl.State.AUTHENTICATING;
             this.connection.setEncryptionKey(cipher, cipher2);
         } catch (CryptException cryptException) {

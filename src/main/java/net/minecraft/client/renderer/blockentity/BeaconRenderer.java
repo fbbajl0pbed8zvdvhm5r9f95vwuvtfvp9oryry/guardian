@@ -14,13 +14,14 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BeaconBlockEntity;
+import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
-public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
+public class BeaconRenderer implements BlockEntityRenderer<BeaconBlockEntity> {
     public static final ResourceLocation BEAM_LOCATION = new ResourceLocation("textures/entity/beacon_beam.png");
+    public static final int MAX_RENDER_Y = 1024;
 
-    public BeaconRenderer(BlockEntityRenderDispatcher blockEntityRenderDispatcher) {
-        super(blockEntityRenderDispatcher);
+    public BeaconRenderer(BlockEntityRendererProvider.Context context) {
     }
 
     public void render(
@@ -59,7 +60,7 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
         int i = yOffset + height;
         matrixStack.pushPose();
         matrixStack.translate(0.5, 0.0, 0.5);
-        float f = (float)Math.floorMod(totalLevelTime, 40L) + partialTicks;
+        float f = Math.floorMod(totalLevelTime, 40) + partialTicks;
         float g = height < 0 ? f : -f;
         float h = Mth.frac(g * 0.2F - Mth.floor(g * 0.1F));
         float j = colors[0];
@@ -201,6 +202,15 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
 
     public boolean shouldRenderOffScreen(BeaconBlockEntity te) {
         return true;
+    }
+
+    @Override
+    public int getViewDistance() {
+        return 256;
+    }
+
+    public boolean shouldRender(BeaconBlockEntity beaconBlockEntity, Vec3 vec3) {
+        return Vec3.atCenterOf(beaconBlockEntity.getBlockPos()).multiply(1.0, 0.0, 1.0).closerThan(vec3.multiply(1.0, 0.0, 1.0), this.getViewDistance());
     }
 }
 

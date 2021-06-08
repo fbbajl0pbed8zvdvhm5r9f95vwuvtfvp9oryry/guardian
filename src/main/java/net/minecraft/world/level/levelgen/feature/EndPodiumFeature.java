@@ -1,15 +1,17 @@
 package net.minecraft.world.level.levelgen.feature;
 
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WallTorchBlock;
-import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public class EndPodiumFeature extends Feature<NoneFeatureConfiguration> {
+    public static final int PODIUM_RADIUS = 4;
+    public static final int PODIUM_PILLAR_HEIGHT = 4;
+    public static final int RIM_RADIUS = 1;
+    public static final float CORNER_ROUNDING = 0.5F;
     public static final BlockPos END_PODIUM_LOCATION = BlockPos.ZERO;
     private final boolean active;
 
@@ -18,9 +20,11 @@ public class EndPodiumFeature extends Feature<NoneFeatureConfiguration> {
         this.active = active;
     }
 
-    public boolean place(
-        WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration
-    ) {
+    @Override
+    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> featurePlaceContext) {
+        BlockPos blockPos = featurePlaceContext.origin();
+        WorldGenLevel worldGenLevel = featurePlaceContext.level();
+
         for (BlockPos blockPos2 : BlockPos.betweenClosed(
             new BlockPos(blockPos.getX() - 4, blockPos.getY() - 1, blockPos.getZ() - 4),
             new BlockPos(blockPos.getX() + 4, blockPos.getY() + 32, blockPos.getZ() + 4)

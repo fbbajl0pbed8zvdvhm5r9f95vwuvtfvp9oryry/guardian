@@ -1,16 +1,17 @@
 package net.minecraft.client.resources.metadata.animation;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Pair;
 import java.util.List;
-import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class AnimationMetadataSection {
     public static final AnimationMetadataSectionSerializer SERIALIZER = new AnimationMetadataSectionSerializer();
+    public static final String SECTION_NAME = "animation";
+    public static final int DEFAULT_FRAME_TIME = 1;
+    public static final int UNKNOWN_SIZE = -1;
     public static final AnimationMetadataSection EMPTY = new AnimationMetadataSection(Lists.newArrayList(), -1, -1, 1, false) {
         @Override
         public Pair<Integer, Integer> getFrameSize(int width, int height) {
@@ -23,12 +24,12 @@ public class AnimationMetadataSection {
     private final int defaultFrameTime;
     private final boolean interpolatedFrames;
 
-    public AnimationMetadataSection(List<AnimationFrame> frames, int frameWidth, int frameHeight, int defaultFrameTime, boolean interpolatedFrames) {
-        this.frames = frames;
-        this.frameWidth = frameWidth;
-        this.frameHeight = frameHeight;
-        this.defaultFrameTime = defaultFrameTime;
-        this.interpolatedFrames = interpolatedFrames;
+    public AnimationMetadataSection(List<AnimationFrame> list, int i, int j, int k, boolean bl) {
+        this.frames = list;
+        this.frameWidth = i;
+        this.frameHeight = j;
+        this.defaultFrameTime = k;
+        this.interpolatedFrames = bl;
     }
 
     private static boolean isDivisionInteger(int valMul, int val) {
@@ -67,10 +68,6 @@ public class AnimationMetadataSection {
         return this.frameWidth == -1 ? defWidth : this.frameWidth;
     }
 
-    public int getFrameCount() {
-        return this.frames.size();
-    }
-
     public int getDefaultFrameTime() {
         return this.defaultFrameTime;
     }
@@ -79,27 +76,16 @@ public class AnimationMetadataSection {
         return this.interpolatedFrames;
     }
 
-    private AnimationFrame getFrame(int animationIndex) {
-        return this.frames.get(animationIndex);
-    }
-
-    public int getFrameTime(int animationIndex) {
-        AnimationFrame animationFrame = this.getFrame(animationIndex);
-        return animationFrame.isTimeUnknown() ? this.defaultFrameTime : animationFrame.getTime();
-    }
-
-    public int getFrameIndex(int animationIndex) {
-        return this.frames.get(animationIndex).getIndex();
-    }
-
-    public Set<Integer> getUniqueFrameIndices() {
-        Set<Integer> set = Sets.newHashSet();
-
+    public void forEachFrame(AnimationMetadataSection.FrameOutput frameOutput) {
         for (AnimationFrame animationFrame : this.frames) {
-            set.add(animationFrame.getIndex());
+            frameOutput.accept(animationFrame.getIndex(), animationFrame.getTime(this.defaultFrameTime));
         }
+    }
 
-        return set;
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    public interface FrameOutput {
+        void accept(int i, int j);
     }
 }
 

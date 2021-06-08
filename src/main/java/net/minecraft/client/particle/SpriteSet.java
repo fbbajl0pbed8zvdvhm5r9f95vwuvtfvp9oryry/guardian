@@ -7,8 +7,8 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 
 @Environment(EnvType.CLIENT)
 public interface SpriteSet {
-    TextureAtlasSprite get(int age, int lifetime);
+    TextureAtlasSprite get(int particleAge, int particleMaxAge);
 
-    TextureAtlasSprite get(Random random);
+    TextureAtlasSprite get(Random rand);
 }
 

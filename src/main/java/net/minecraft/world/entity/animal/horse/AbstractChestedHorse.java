@@ -9,6 +9,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -19,6 +20,7 @@ import net.minecraft.world.level.block.Blocks;
 
 public abstract class AbstractChestedHorse extends AbstractHorse {
     private static final EntityDataAccessor<Boolean> DATA_ID_CHEST = SynchedEntityData.defineId(AbstractChestedHorse.class, EntityDataSerializers.BOOLEAN);
+    public static final int INV_CHEST_COUNT = 15;
 
     protected AbstractChestedHorse(EntityType<? extends AbstractChestedHorse> entityType, Level level) {
         super(entityType, level);
@@ -101,9 +103,9 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         this.setChest(compound.getBoolean("ChestedHorse"));
+        this.createInventory();
         if (this.hasChest()) {
             ListTag listTag = compound.getList("Items", 10);
-            this.createInventory();
 
             for (int i = 0; i < listTag.size(); i++) {
                 CompoundTag compoundTag = listTag.getCompound(i);
@@ -118,22 +120,34 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
     }
 
     @Override
-    public boolean setSlot(int slotIndex, ItemStack stack) {
-        if (slotIndex == 499) {
-            if (this.hasChest() && stack.isEmpty()) {
-                this.setChest(false);
-                this.createInventory();
-                return true;
+    public SlotAccess getSlot(int i) {
+        return i == 499 ? new SlotAccess() {
+            @Override
+            public ItemStack get() {
+                return AbstractChestedHorse.this.hasChest() ? new ItemStack(Items.CHEST) : ItemStack.EMPTY;
             }
 
-            if (!this.hasChest() && stack.getItem() == Blocks.CHEST.asItem()) {
-                this.setChest(true);
-                this.createInventory();
-                return true;
-            }
-        }
+            @Override
+            public boolean set(ItemStack itemStack) {
+                if (itemStack.isEmpty()) {
+                    if (AbstractChestedHorse.this.hasChest()) {
+                        AbstractChestedHorse.this.setChest(false);
+                        AbstractChestedHorse.this.createInventory();
+                    }
 
-        return super.setSlot(slotIndex, stack);
+                    return true;
+                } else if (itemStack.is(Items.CHEST)) {
+                    if (!AbstractChestedHorse.this.hasChest()) {
+                        AbstractChestedHorse.this.setChest(true);
+                        AbstractChestedHorse.this.createInventory();
+                    }
+
+                    return true;
+                } else {
+                    return false;
+                }
+            }
+        } : super.getSlot(i);
     }
 
     @Override
@@ -160,10 +174,10 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
                 return InteractionResult.sidedSuccess(this.level.isClientSide);
             }
 
-            if (!this.hasChest() && itemStack.getItem() == Blocks.CHEST.asItem()) {
+            if (!this.hasChest() && itemStack.is(Blocks.CHEST.asItem())) {
                 this.setChest(true);
                 this.playChestEquipsSound();
-                if (!player.abilities.instabuild) {
+                if (!player.getAbilities().instabuild) {
                     itemStack.shrink(1);
                 }
 
@@ -171,7 +185,7 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
                 return InteractionResult.sidedSuccess(this.level.isClientSide);
             }
 
-            if (!this.isBaby() && !this.isSaddled() && itemStack.getItem() == Items.SADDLE) {
+            if (!this.isBaby() && !this.isSaddled() && itemStack.is(Items.SADDLE)) {
                 this.openInventory(player);
                 return InteractionResult.sidedSuccess(this.level.isClientSide);
             }

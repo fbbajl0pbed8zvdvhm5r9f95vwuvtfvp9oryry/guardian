@@ -2,8 +2,6 @@ package net.minecraft.world.entity.boss.enderdragon;
 
 import java.util.Optional;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -16,6 +14,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
@@ -34,14 +34,14 @@ public class EndCrystal extends Entity {
         this.time = this.random.nextInt(100000);
     }
 
-    public EndCrystal(Level level, double x, double y, double z) {
+    public EndCrystal(Level level, double d, double e, double f) {
         this(EntityType.END_CRYSTAL, level);
-        this.setPos(x, y, z);
+        this.setPos(d, e, f);
     }
 
     @Override
-    protected boolean isMovementNoisy() {
-        return false;
+    protected Entity.MovementEmission getMovementEmission() {
+        return Entity.MovementEmission.NONE;
     }
 
     @Override
@@ -108,8 +108,8 @@ public class EndCrystal extends Entity {
             return false;
         }
 
-        if (!this.removed && !this.level.isClientSide) {
-            this.remove();
+        if (!this.isRemoved() && !this.level.isClientSide) {
+            this.remove(Entity.RemovalReason.KILLED);
             if (!source.isExplosion()) {
                 this.level.explode(null, this.getX(), this.getY(), this.getZ(), 6.0F, Explosion.BlockInteraction.DESTROY);
             }
@@ -158,10 +158,14 @@ public class EndCrystal extends Entity {
     /**
      * Checks if the entity is in range to render.
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
         return super.shouldRenderAtSqrDistance(distance) || this.getBeamTarget() != null;
+    }
+
+    @Override
+    public ItemStack getPickResult() {
+        return new ItemStack(Items.END_CRYSTAL);
     }
 
     @Override

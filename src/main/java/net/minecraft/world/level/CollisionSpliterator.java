@@ -7,6 +7,7 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Cursor3D;
+import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Blocks;
@@ -95,8 +96,8 @@ public class CollisionSpliterator extends AbstractSpliterator<VoxelShape> {
 
     @Nullable
     private BlockGetter getChunk(int x, int z) {
-        int i = x >> 4;
-        int j = z >> 4;
+        int i = SectionPos.blockToSectionCoord(x);
+        int j = SectionPos.blockToSectionCoord(z);
         return this.collisionGetter.getChunkForCollisions(i, j);
     }
 

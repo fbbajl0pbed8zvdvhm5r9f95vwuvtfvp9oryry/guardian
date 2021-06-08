@@ -12,8 +12,8 @@ import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 public class FrostWalkerEnchantment extends Enchantment {
-    public FrostWalkerEnchantment(Enchantment.Rarity rarity, EquipmentSlot... applicableSlots) {
-        super(rarity, EnchantmentCategory.ARMOR_FEET, applicableSlots);
+    public FrostWalkerEnchantment(Enchantment.Rarity rarity, EquipmentSlot... slots) {
+        super(rarity, EnchantmentCategory.ARMOR_FEET, slots);
     }
 
     /**
@@ -29,10 +29,6 @@ public class FrostWalkerEnchantment extends Enchantment {
         return this.getMinCost(enchantmentLevel) + 15;
     }
 
-    /**
-     * Checks if the enchantment should be considered a treasure enchantment. These enchantments can not be obtained using the enchantment table. The mending enchantment is an example of a treasure enchantment.
-     * @return Whether or not the enchantment is a treasure enchantment.
-     */
     @Override
     public boolean isTreasureOnly() {
         return true;
@@ -73,8 +69,6 @@ public class FrostWalkerEnchantment extends Enchantment {
 
     /**
      * Determines if the enchantment passed can be applyied together with this enchantment.
-     * 
-     * @param ench The other enchantment to test compatibility with.
      */
     @Override
     public boolean checkCompatibility(Enchantment ench) {

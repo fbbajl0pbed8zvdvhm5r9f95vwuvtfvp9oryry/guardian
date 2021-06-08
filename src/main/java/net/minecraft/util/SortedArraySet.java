@@ -6,11 +6,13 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
+import javax.annotation.Nullable;
 
 public class SortedArraySet<T> extends AbstractSet<T> {
+    private static final int DEFAULT_INITIAL_CAPACITY = 10;
     private final Comparator<T> comparator;
-    private T[] contents;
-    private int size;
+    T[] contents;
+    int size;
 
     private SortedArraySet(int i, Comparator<T> comparator) {
         this.comparator = comparator;
@@ -21,8 +23,20 @@ public class SortedArraySet<T> extends AbstractSet<T> {
         this.contents = (T[])castRawArray(new Object[i]);
     }
 
+    public static <T extends Comparable<T>> SortedArraySet<T> create() {
+        return create(10);
+    }
+
     public static <T extends Comparable<T>> SortedArraySet<T> create(int initialCapacity) {
         return new SortedArraySet<>(initialCapacity, Comparator.naturalOrder());
+    }
+
+    public static <T> SortedArraySet<T> create(Comparator<T> comparator) {
+        return create(comparator, 10);
+    }
+
+    public static <T> SortedArraySet<T> create(Comparator<T> comparator, int i) {
+        return new SortedArraySet<>(i, comparator);
     }
 
     private static <T> T[] castRawArray(Object[] array) {
@@ -73,7 +87,7 @@ public class SortedArraySet<T> extends AbstractSet<T> {
         this.size++;
     }
 
-    private void removeInternal(int i) {
+    void removeInternal(int i) {
         this.size--;
         if (i != this.size) {
             System.arraycopy(this.contents, i + 1, this.contents, i, this.size - i);
@@ -107,11 +121,21 @@ public class SortedArraySet<T> extends AbstractSet<T> {
         }
     }
 
+    @Nullable
+    public T get(T object) {
+        int i = this.findIndex(object);
+        return i >= 0 ? this.getInternal(i) : null;
+    }
+
     /**
      * Gets the smallest element in the set
      */
     public T first() {
         return this.getInternal(0);
+    }
+
+    public T last() {
+        return this.getInternal(this.size - 1);
     }
 
     @Override
@@ -159,24 +183,16 @@ public class SortedArraySet<T> extends AbstractSet<T> {
     public boolean equals(Object object) {
         if (this == object) {
             return true;
+        } else {
+            return object instanceof SortedArraySet<?> sortedArraySet && this.comparator.equals(sortedArraySet.comparator)
+                ? this.size == sortedArraySet.size && Arrays.equals(this.contents, sortedArraySet.contents)
+                : super.equals(object);
         }
-
-        if (object instanceof SortedArraySet) {
-            SortedArraySet<?> sortedArraySet = (SortedArraySet<?>)object;
-            if (this.comparator.equals(sortedArraySet.comparator)) {
-                return this.size == sortedArraySet.size && Arrays.equals(this.contents, sortedArraySet.contents);
-            }
-        }
-
-        return super.equals(object);
     }
 
     class ArrayIterator implements Iterator<T> {
         private int index;
         private int last = -1;
-
-        private ArrayIterator() {
-        }
 
         @Override
         public boolean hasNext() {

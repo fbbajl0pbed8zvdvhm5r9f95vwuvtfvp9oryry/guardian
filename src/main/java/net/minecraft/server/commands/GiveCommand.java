@@ -17,6 +17,8 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 
 public class GiveCommand {
+    public static final int MAX_ALLOWED_ITEMSTACKS = 100;
+
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("give")
@@ -50,14 +52,21 @@ public class GiveCommand {
     }
 
     private static int giveItem(CommandSourceStack source, ItemInput item, Collection<ServerPlayer> targets, int count) throws CommandSyntaxException {
-        for (ServerPlayer serverPlayer : targets) {
-            int i = count;
+        int i = item.getItem().getMaxStackSize();
+        int j = i * 100;
+        if (count > j) {
+            source.sendFailure(new TranslatableComponent("commands.give.failed.toomanyitems", j, item.createItemStack(count, false).getDisplayName()));
+            return 0;
+        }
 
-            while (i > 0) {
-                int j = Math.min(item.getItem().getMaxStackSize(), i);
-                i -= j;
-                ItemStack itemStack = item.createItemStack(j, false);
-                boolean bl = serverPlayer.inventory.add(itemStack);
+        for (ServerPlayer serverPlayer : targets) {
+            int k = count;
+
+            while (k > 0) {
+                int l = Math.min(i, k);
+                k -= l;
+                ItemStack itemStack = item.createItemStack(l, false);
+                boolean bl = serverPlayer.getInventory().add(itemStack);
                 if (bl && itemStack.isEmpty()) {
                     itemStack.setCount(1);
                     ItemEntity itemEntity2 = serverPlayer.drop(itemStack, false);
@@ -76,7 +85,7 @@ public class GiveCommand {
                             0.2F,
                             ((serverPlayer.getRandom().nextFloat() - serverPlayer.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F
                         );
-                    serverPlayer.inventoryMenu.broadcastChanges();
+                    serverPlayer.containerMenu.broadcastChanges();
                 } else {
                     ItemEntity itemEntity = serverPlayer.drop(itemStack, false);
                     if (itemEntity != null) {

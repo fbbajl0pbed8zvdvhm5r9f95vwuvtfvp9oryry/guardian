@@ -7,14 +7,14 @@ public class OffsetDoubleList extends AbstractDoubleList {
     private final DoubleList delegate;
     private final double offset;
 
-    public OffsetDoubleList(DoubleList delegate, double offset) {
-        this.delegate = delegate;
-        this.offset = offset;
+    public OffsetDoubleList(DoubleList doubleList, double d) {
+        this.delegate = doubleList;
+        this.offset = d;
     }
 
     @Override
-    public double getDouble(int value) {
-        return this.delegate.getDouble(value) + this.offset;
+    public double getDouble(int i) {
+        return this.delegate.getDouble(i) + this.offset;
     }
 
     @Override

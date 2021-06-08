@@ -17,10 +17,10 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
  * A LootItemCondition that does a random chance check with a bonus based on the {@linkplain EnchantmentHelper#getMobLooting looting enchantment}.
  */
 public class LootItemRandomChanceWithLootingCondition implements LootItemCondition {
-    private final float percent;
-    private final float lootingMultiplier;
+    final float percent;
+    final float lootingMultiplier;
 
-    private LootItemRandomChanceWithLootingCondition(float percent, float lootingMultiplier) {
+    LootItemRandomChanceWithLootingCondition(float percent, float lootingMultiplier) {
         this.percent = percent;
         this.lootingMultiplier = lootingMultiplier;
     }
@@ -30,9 +30,6 @@ public class LootItemRandomChanceWithLootingCondition implements LootItemConditi
         return LootItemConditions.RANDOM_CHANCE_WITH_LOOTING;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return ImmutableSet.of(LootContextParams.KILLER_ENTITY);

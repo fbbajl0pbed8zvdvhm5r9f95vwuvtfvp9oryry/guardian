@@ -1,8 +1,5 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.util.Mth;
@@ -10,13 +7,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 public class ClientboundSetEntityMotionPacket implements Packet<ClientGamePacketListener> {
-    private int id;
-    private int xa;
-    private int ya;
-    private int za;
-
-    public ClientboundSetEntityMotionPacket() {
-    }
+    private final int id;
+    private final int xa;
+    private final int ya;
+    private final int za;
 
     public ClientboundSetEntityMotionPacket(Entity entity) {
         this(entity.getId(), entity.getDeltaMovement());
@@ -33,19 +27,18 @@ public class ClientboundSetEntityMotionPacket implements Packet<ClientGamePacket
         this.za = (int)(g * 8000.0);
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.id = friendlyByteBuf.readVarInt();
-        this.xa = friendlyByteBuf.readShort();
-        this.ya = friendlyByteBuf.readShort();
-        this.za = friendlyByteBuf.readShort();
+    public ClientboundSetEntityMotionPacket(FriendlyByteBuf buffer) {
+        this.id = buffer.readVarInt();
+        this.xa = buffer.readShort();
+        this.ya = buffer.readShort();
+        this.za = buffer.readShort();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.id);
         buffer.writeShort(this.xa);
         buffer.writeShort(this.ya);
@@ -59,22 +52,18 @@ public class ClientboundSetEntityMotionPacket implements Packet<ClientGamePacket
         handler.handleSetEntityMotion(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public int getId() {
         return this.id;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getXa() {
         return this.xa;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getYa() {
         return this.ya;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getZa() {
         return this.za;
     }

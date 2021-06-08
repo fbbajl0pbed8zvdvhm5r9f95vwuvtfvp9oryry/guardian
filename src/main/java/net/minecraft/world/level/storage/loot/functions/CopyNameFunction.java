@@ -17,9 +17,9 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * LootItemFunction that sets the stack's name by copying it from somewhere else, such as the killing player.
  */
 public class CopyNameFunction extends LootItemConditionalFunction {
-    private final CopyNameFunction.NameSource source;
+    final CopyNameFunction.NameSource source;
 
-    private CopyNameFunction(LootItemCondition[] conditions, CopyNameFunction.NameSource nameSource) {
+    CopyNameFunction(LootItemCondition[] conditions, CopyNameFunction.NameSource nameSource) {
         super(conditions);
         this.source = nameSource;
     }
@@ -29,25 +29,15 @@ public class CopyNameFunction extends LootItemConditionalFunction {
         return LootItemFunctions.COPY_NAME;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return ImmutableSet.of(this.source.param);
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
-        Object object = context.getParamOrNull(this.source.param);
-        if (object instanceof Nameable) {
-            Nameable nameable = (Nameable)object;
-            if (nameable.hasCustomName()) {
-                stack.setHoverName(nameable.getDisplayName());
-            }
+        if (context.getParamOrNull(this.source.param) instanceof Nameable nameable && nameable.hasCustomName()) {
+            stack.setHoverName(nameable.getDisplayName());
         }
 
         return stack;
@@ -83,12 +73,9 @@ public class CopyNameFunction extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<CopyNameFunction> {
-        /**
-         * Serialize the value by putting its data into the JsonObject.
-         */
-        public void serialize(JsonObject json, CopyNameFunction value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            json.addProperty("source", value.source.name);
+        public void serialize(JsonObject jsonObject, CopyNameFunction copyNameFunction, JsonSerializationContext jsonSerializationContext) {
+            super.serialize(jsonObject, copyNameFunction, jsonSerializationContext);
+            jsonObject.addProperty("source", copyNameFunction.source.name);
         }
 
         public CopyNameFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {

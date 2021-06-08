@@ -1,8 +1,7 @@
 package net.minecraft.world.item.crafting;
 
 import com.google.gson.JsonObject;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import java.util.stream.Stream;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -13,16 +12,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 
 public class UpgradeRecipe implements Recipe<Container> {
-    private final Ingredient base;
-    private final Ingredient addition;
-    private final ItemStack result;
+    final Ingredient base;
+    final Ingredient addition;
+    final ItemStack result;
     private final ResourceLocation id;
 
-    public UpgradeRecipe(ResourceLocation id, Ingredient base, Ingredient addition, ItemStack result) {
-        this.id = id;
-        this.base = base;
-        this.addition = addition;
-        this.result = result;
+    public UpgradeRecipe(ResourceLocation resourceLocation, Ingredient ingredient, Ingredient ingredient2, ItemStack itemStack) {
+        this.id = resourceLocation;
+        this.base = ingredient;
+        this.addition = ingredient2;
+        this.result = itemStack;
     }
 
     /**
@@ -50,7 +49,6 @@ public class UpgradeRecipe implements Recipe<Container> {
     /**
      * Used to determine if this recipe can fit in a grid of the given width/height
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean canCraftInDimensions(int width, int height) {
         return width * height >= 2;
@@ -68,7 +66,6 @@ public class UpgradeRecipe implements Recipe<Container> {
         return this.addition.test(addition);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getToastSymbol() {
         return new ItemStack(Blocks.SMITHING_TABLE);
@@ -89,11 +86,16 @@ public class UpgradeRecipe implements Recipe<Container> {
         return RecipeType.SMITHING;
     }
 
+    @Override
+    public boolean isIncomplete() {
+        return Stream.of(this.base, this.addition).anyMatch(ingredient -> ingredient.getItems().length == 0);
+    }
+
     public static class Serializer implements RecipeSerializer<UpgradeRecipe> {
         public UpgradeRecipe fromJson(ResourceLocation recipeId, JsonObject json) {
             Ingredient ingredient = Ingredient.fromJson(GsonHelper.getAsJsonObject(json, "base"));
             Ingredient ingredient2 = Ingredient.fromJson(GsonHelper.getAsJsonObject(json, "addition"));
-            ItemStack itemStack = ShapedRecipe.itemFromJson(GsonHelper.getAsJsonObject(json, "result"));
+            ItemStack itemStack = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
             return new UpgradeRecipe(recipeId, ingredient, ingredient2, itemStack);
         }
 

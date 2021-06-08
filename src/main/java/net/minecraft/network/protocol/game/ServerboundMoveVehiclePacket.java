@@ -1,42 +1,37 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.entity.Entity;
 
 public class ServerboundMoveVehiclePacket implements Packet<ServerGamePacketListener> {
-    private double x;
-    private double y;
-    private double z;
-    private float yRot;
-    private float xRot;
-
-    public ServerboundMoveVehiclePacket() {
-    }
+    private final double x;
+    private final double y;
+    private final double z;
+    private final float yRot;
+    private final float xRot;
 
     public ServerboundMoveVehiclePacket(Entity vehicle) {
         this.x = vehicle.getX();
         this.y = vehicle.getY();
         this.z = vehicle.getZ();
-        this.yRot = vehicle.yRot;
-        this.xRot = vehicle.xRot;
+        this.yRot = vehicle.getYRot();
+        this.xRot = vehicle.getXRot();
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.x = friendlyByteBuf.readDouble();
-        this.y = friendlyByteBuf.readDouble();
-        this.z = friendlyByteBuf.readDouble();
-        this.yRot = friendlyByteBuf.readFloat();
-        this.xRot = friendlyByteBuf.readFloat();
+    public ServerboundMoveVehiclePacket(FriendlyByteBuf buffer) {
+        this.x = buffer.readDouble();
+        this.y = buffer.readDouble();
+        this.z = buffer.readDouble();
+        this.yRot = buffer.readFloat();
+        this.xRot = buffer.readFloat();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeDouble(this.x);
         buffer.writeDouble(this.y);
         buffer.writeDouble(this.z);

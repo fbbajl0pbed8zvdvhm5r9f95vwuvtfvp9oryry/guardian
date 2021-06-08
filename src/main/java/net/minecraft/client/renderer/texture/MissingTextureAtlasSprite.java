@@ -1,6 +1,6 @@
 package net.minecraft.client.renderer.texture;
 
-import com.google.common.collect.Lists;
+import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.platform.NativeImage;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -13,6 +13,9 @@ import net.minecraft.util.LazyLoadedValue;
 
 @Environment(EnvType.CLIENT)
 public final class MissingTextureAtlasSprite extends TextureAtlasSprite {
+    private static final int MISSING_IMAGE_WIDTH = 16;
+    private static final int MISSING_IMAGE_HEIGHT = 16;
+    private static final String MISSING_TEXTURE_NAME = "missingno";
     private static final ResourceLocation MISSING_TEXTURE_LOCATION = new ResourceLocation("missingno");
     @Nullable
     private static DynamicTexture missingTexture;
@@ -35,11 +38,11 @@ public final class MissingTextureAtlasSprite extends TextureAtlasSprite {
         return nativeImage;
     });
     private static final TextureAtlasSprite.Info INFO = new TextureAtlasSprite.Info(
-        MISSING_TEXTURE_LOCATION, 16, 16, new AnimationMetadataSection(Lists.newArrayList(new AnimationFrame(0, -1)), 16, 16, 1, false)
+        MISSING_TEXTURE_LOCATION, 16, 16, new AnimationMetadataSection(ImmutableList.of(new AnimationFrame(0, -1)), 16, 16, 1, false)
     );
 
-    private MissingTextureAtlasSprite(TextureAtlas atlas, int i, int j, int k, int x, int y) {
-        super(atlas, INFO, i, j, k, x, y, MISSING_IMAGE_DATA.get());
+    private MissingTextureAtlasSprite(TextureAtlas textureAtlas, int i, int j, int k, int l, int m) {
+        super(textureAtlas, INFO, i, j, k, l, m, MISSING_IMAGE_DATA.get());
     }
 
     public static MissingTextureAtlasSprite newInstance(TextureAtlas atlasTexture, int mipmapLevel, int atlasWidth, int atlasHeight, int x, int y) {

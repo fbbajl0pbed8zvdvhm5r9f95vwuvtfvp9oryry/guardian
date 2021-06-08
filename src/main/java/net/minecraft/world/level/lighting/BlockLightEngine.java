@@ -24,7 +24,7 @@ public final class BlockLightEngine extends LayerLightEngine<BlockLightSectionSt
         int i = BlockPos.getX(levelPos);
         int j = BlockPos.getY(levelPos);
         int k = BlockPos.getZ(levelPos);
-        BlockGetter blockGetter = this.chunkSource.getChunkForLighting(i >> 4, k >> 4);
+        BlockGetter blockGetter = this.chunkSource.getChunkForLighting(SectionPos.blockToSectionCoord(i), SectionPos.blockToSectionCoord(k));
         return blockGetter != null ? blockGetter.getLightEmission(this.pos.set(i, j, k)) : 0;
     }
 

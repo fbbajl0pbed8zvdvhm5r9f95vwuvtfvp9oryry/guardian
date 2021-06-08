@@ -1,5 +1,8 @@
 package net.minecraft.network;
 
+import com.google.common.annotations.VisibleForTesting;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import io.netty.buffer.ByteBuf;
@@ -9,6 +12,8 @@ import io.netty.buffer.ByteBufOutputStream;
 import io.netty.handler.codec.DecoderException;
 import io.netty.handler.codec.EncoderException;
 import io.netty.util.ByteProcessor;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntList;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -19,11 +24,17 @@ import java.nio.channels.GatheringByteChannel;
 import java.nio.channels.ScatteringByteChannel;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.util.BitSet;
+import java.util.Collection;
 import java.util.Date;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.IntFunction;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -36,11 +47,17 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class FriendlyByteBuf extends ByteBuf {
+    private static final int MAX_VARINT_SIZE = 5;
+    private static final int MAX_VARLONG_SIZE = 10;
+    private static final int DEFAULT_NBT_QUOTA = 2097152;
     private final ByteBuf source;
+    public static final short MAX_STRING_LENGTH = 32767;
+    public static final int MAX_COMPONENT_STRING_LENGTH = 262144;
 
     public FriendlyByteBuf(ByteBuf byteBuf) {
         this.source = byteBuf;
@@ -60,19 +77,31 @@ public class FriendlyByteBuf extends ByteBuf {
     }
 
     /**
+     * Calculates the number of bytes ({@code [1-10]} required to fit the supplied long if it were to be read/written using readVarLong / writeVarLong
+     */
+    public static int getVarLongSize(long l) {
+        for (int i = 1; i < 10; i++) {
+            if ((l & -1L << i * 7) == 0L) {
+                return i;
+            }
+        }
+
+        return 10;
+    }
+
+    /**
      * Read a value of type {@code T} from this buffer using the given Codec.
      * NBT is used under the hood to read the data.
      * 
      * @see #writeWithCodec
      */
-    public <T> T readWithCodec(Codec<T> codec) throws IOException {
+    public <T> T readWithCodec(Codec<T> codec) {
         CompoundTag compoundTag = this.readAnySizeNbt();
         DataResult<T> dataResult = codec.parse(NbtOps.INSTANCE, compoundTag);
-        if (dataResult.error().isPresent()) {
-            throw new IOException("Failed to decode: " + dataResult.error().get().message() + " " + compoundTag);
-        } else {
-            return dataResult.result().get();
-        }
+        dataResult.error().ifPresent(partialResult -> {
+            throw new EncoderException("Failed to decode: " + partialResult.message() + " " + compoundTag);
+        });
+        return dataResult.result().get();
     }
 
     /**
@@ -81,23 +110,142 @@ public class FriendlyByteBuf extends ByteBuf {
      * 
      * @see #readWithCodec
      */
-    public <T> void writeWithCodec(Codec<T> codec, T object) throws IOException {
+    public <T> void writeWithCodec(Codec<T> codec, T object) {
         DataResult<Tag> dataResult = codec.encodeStart(NbtOps.INSTANCE, object);
-        if (dataResult.error().isPresent()) {
-            throw new IOException("Failed to encode: " + dataResult.error().get().message() + " " + object);
+        dataResult.error().ifPresent(partialResult -> {
+            throw new EncoderException("Failed to encode: " + partialResult.message() + " " + object);
+        });
+        this.writeNbt((CompoundTag)dataResult.result().get());
+    }
+
+    /**
+     * Read a collection from this buffer. First a new collection is created given the number of elements using {@code collectionFactory}.
+     * Then every element is read using {@code elementReader}.
+     * 
+     * @see #writeCollection
+     */
+    public <T, C extends Collection<T>> C readCollection(IntFunction<C> collectionFactory, Function<FriendlyByteBuf, T> elementReader) {
+        int i = this.readVarInt();
+        C collection = (C)collectionFactory.apply(i);
+
+        for (int j = 0; j < i; j++) {
+            collection.add(elementReader.apply(this));
         }
 
-        this.writeNbt((CompoundTag)dataResult.result().get());
+        return collection;
+    }
+
+    /**
+     * Write a collection to this buffer. Every element is encoded in order using {@code elementWriter}.
+     * 
+     * @see #readCollection
+     */
+    public <T> void writeCollection(Collection<T> collection, BiConsumer<FriendlyByteBuf, T> elementWriter) {
+        this.writeVarInt(collection.size());
+
+        for (T object : collection) {
+            elementWriter.accept(this, object);
+        }
+    }
+
+    /**
+     * Read a List from this buffer. First a new list is created given the number of elements.
+     * Then every element is read using {@code elementReader}.
+     * 
+     * @see #writeCollection
+     */
+    public <T> List<T> readList(Function<FriendlyByteBuf, T> elementReader) {
+        return this.readCollection(Lists::newArrayListWithCapacity, elementReader);
+    }
+
+    /**
+     * Read an IntList of VarInts from this buffer.
+     * 
+     * @see #writeIntIdList
+     */
+    public IntList readIntIdList() {
+        int i = this.readVarInt();
+        IntList intList = new IntArrayList();
+
+        for (int j = 0; j < i; j++) {
+            intList.add(this.readVarInt());
+        }
+
+        return intList;
+    }
+
+    /**
+     * Write an IntList to this buffer. Every element is encoded as a VarInt.
+     * 
+     * @see #readIntIdList
+     */
+    public void writeIntIdList(IntList intList) {
+        this.writeVarInt(intList.size());
+        intList.forEach(this::writeVarInt);
+    }
+
+    /**
+     * Read a Map from this buffer. First a new Map is created given the number of elements using {@code mapFactory}.
+     * Then all keys and values are read using the given {@code keyReader} and {@code valueReader}.
+     * 
+     * @see #writeMap
+     */
+    public <K, V, M extends Map<K, V>> M readMap(IntFunction<M> mapFactory, Function<FriendlyByteBuf, K> keyReader, Function<FriendlyByteBuf, V> valueReader) {
+        int i = this.readVarInt();
+        M map = (M)mapFactory.apply(i);
+
+        for (int j = 0; j < i; j++) {
+            K object = keyReader.apply(this);
+            V object2 = valueReader.apply(this);
+            map.put(object, object2);
+        }
+
+        return map;
+    }
+
+    /**
+     * Read a Map from this buffer. First a new HashMap is created.
+     * Then all keys and values are read using the given {@code keyReader} and {@code valueReader}.
+     * 
+     * @see #writeMap
+     */
+    public <K, V> Map<K, V> readMap(Function<FriendlyByteBuf, K> keyReader, Function<FriendlyByteBuf, V> valueReader) {
+        return this.readMap(Maps::newHashMapWithExpectedSize, keyReader, valueReader);
+    }
+
+    /**
+     * Write a Map to this buffer. First the size of the map is written as a VarInt.
+     * Then all keys and values are written using the given {@code keyWriter} and {@code valueWriter}.
+     * 
+     * @see #readMap
+     */
+    public <K, V> void writeMap(Map<K, V> map, BiConsumer<FriendlyByteBuf, K> keyWriter, BiConsumer<FriendlyByteBuf, V> valueWriter) {
+        this.writeVarInt(map.size());
+        map.forEach((object, object2) -> {
+            keyWriter.accept(this, (K)object);
+            valueWriter.accept(this, (V)object2);
+        });
+    }
+
+    /**
+     * Read a VarInt N from this buffer, then reads N values by calling {@code reader}.
+     */
+    public void readWithCount(Consumer<FriendlyByteBuf> reader) {
+        int i = this.readVarInt();
+
+        for (int j = 0; j < i; j++) {
+            reader.accept(this);
+        }
+    }
+
+    public byte[] readByteArray() {
+        return this.readByteArray(this.readableBytes());
     }
 
     public FriendlyByteBuf writeByteArray(byte[] array) {
         this.writeVarInt(array.length);
         this.writeBytes(array);
         return this;
-    }
-
-    public byte[] readByteArray() {
-        return this.readByteArray(this.readableBytes());
     }
 
     public byte[] readByteArray(int maxLength) {
@@ -172,9 +320,15 @@ public class FriendlyByteBuf extends ByteBuf {
 
     /**
      * Reads a length-prefixed array of longs from the buffer.
+     */
+    public long[] readLongArray() {
+        return this.readLongArray(null);
+    }
+
+    /**
+     * Reads a length-prefixed array of longs from the buffer.
      * Will try to use the given long[] if possible. Note that if an array with the correct size is given, maxLength is ignored.
      */
-    @Environment(EnvType.CLIENT)
     public long[] readLongArray(@Nullable long[] array) {
         return this.readLongArray(array, this.readableBytes() / 8);
     }
@@ -183,7 +337,6 @@ public class FriendlyByteBuf extends ByteBuf {
      * Reads a length-prefixed array of longs with a maximum length from the buffer.
      * Will try to use the given long[] if possible. Note that if an array with the correct size is given, maxLength is ignored.
      */
-    @Environment(EnvType.CLIENT)
     public long[] readLongArray(@Nullable long[] array, int maxLength) {
         int i = this.readVarInt();
         if (array == null || array.length != i) {
@@ -199,6 +352,14 @@ public class FriendlyByteBuf extends ByteBuf {
         }
 
         return array;
+    }
+
+    @VisibleForTesting
+    public byte[] accessByteBufWithCorrectSize() {
+        int i = this.writerIndex();
+        byte[] bs = new byte[i];
+        this.getBytes(0, bs);
+        return bs;
     }
 
     /**
@@ -221,13 +382,41 @@ public class FriendlyByteBuf extends ByteBuf {
     }
 
     /**
+     * Reads a ChunkPos encoded as a long from the buffer.
+     * 
+     * @see #writeChunkPos
+     */
+    public ChunkPos readChunkPos() {
+        return new ChunkPos(this.readLong());
+    }
+
+    /**
+     * Writes a ChunkPos encoded as a long to the buffer.
+     * 
+     * @see #readChunkPos
+     */
+    public FriendlyByteBuf writeChunkPos(ChunkPos chunkPos) {
+        this.writeLong(chunkPos.toLong());
+        return this;
+    }
+
+    /**
      * Reads a SectionPos encoded as a long from the buffer.
      * 
      * @see #writeSectionPos
      */
-    @Environment(EnvType.CLIENT)
     public SectionPos readSectionPos() {
         return SectionPos.of(this.readLong());
+    }
+
+    /**
+     * Writes a SectionPos encoded as a long to the buffer.
+     * 
+     * @see #readSectionPos
+     */
+    public FriendlyByteBuf writeSectionPos(SectionPos sectionPos) {
+        this.writeLong(sectionPos.asLong());
+        return this;
     }
 
     /**
@@ -480,7 +669,6 @@ public class FriendlyByteBuf extends ByteBuf {
      * @see #readUtf(int)
      * @see #writeUtf
      */
-    @Environment(EnvType.CLIENT)
     public String readUtf() {
         return this.readUtf(32767);
     }
@@ -599,6 +787,24 @@ public class FriendlyByteBuf extends ByteBuf {
         this.writeFloat((float)(vec3.y - blockPos.getY()));
         this.writeFloat((float)(vec3.z - blockPos.getZ()));
         this.writeBoolean(result.isInside());
+    }
+
+    /**
+     * Read a BitSet as a long[].
+     * 
+     * @see #writeBitSet
+     */
+    public BitSet readBitSet() {
+        return BitSet.valueOf(this.readLongArray());
+    }
+
+    /**
+     * Write a BitSet as a long[].
+     * 
+     * @see #readBitSet
+     */
+    public void writeBitSet(BitSet bitSet) {
+        this.writeLongArray(bitSet.toLongArray());
     }
 
     @Override

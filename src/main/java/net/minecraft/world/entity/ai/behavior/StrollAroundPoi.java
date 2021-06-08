@@ -8,14 +8,17 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
-import net.minecraft.world.entity.ai.util.RandomPos;
+import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.phys.Vec3;
 
 public class StrollAroundPoi extends Behavior<PathfinderMob> {
+    private static final int MIN_TIME_BETWEEN_STROLLS = 180;
+    private static final int STROLL_MAX_XZ_DIST = 8;
+    private static final int STROLL_MAX_Y_DIST = 6;
     private final MemoryModuleType<GlobalPos> memoryType;
     private long nextOkStartTime;
     private final int maxDistanceFromPoi;
-    private float speedModifier;
+    private final float speedModifier;
 
     public StrollAroundPoi(MemoryModuleType<GlobalPos> memoryModuleType, float f, int i) {
         super(ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED, memoryModuleType, MemoryStatus.VALUE_PRESENT));
@@ -33,7 +36,7 @@ public class StrollAroundPoi extends Behavior<PathfinderMob> {
 
     protected void start(ServerLevel level, PathfinderMob entity, long gameTime) {
         if (gameTime > this.nextOkStartTime) {
-            Optional<Vec3> optional = Optional.ofNullable(RandomPos.getLandPos(entity, 8, 6));
+            Optional<Vec3> optional = Optional.ofNullable(LandRandomPos.getPos(entity, 8, 6));
             entity.getBrain().setMemory(MemoryModuleType.WALK_TARGET, optional.map(vec3 -> new WalkTarget(vec3, this.speedModifier, 1)));
             this.nextOkStartTime = gameTime + 180L;
         }

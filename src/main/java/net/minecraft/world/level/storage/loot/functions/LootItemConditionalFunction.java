@@ -37,9 +37,6 @@ public abstract class LootItemConditionalFunction implements LootItemFunction {
      */
     protected abstract ItemStack run(ItemStack stack, LootContext context);
 
-    /**
-     * Validate that this object is used correctly according to the given ValidationContext.
-     */
     @Override
     public void validate(ValidationContext context) {
         LootItemFunction.super.validate(context);
@@ -90,23 +87,17 @@ public abstract class LootItemConditionalFunction implements LootItemFunction {
     }
 
     public abstract static class Serializer<T extends LootItemConditionalFunction> implements net.minecraft.world.level.storage.loot.Serializer<T> {
-        /**
-         * Serialize the value by putting its data into the JsonObject.
-         */
-        public void serialize(JsonObject json, T value, JsonSerializationContext serializationContext) {
-            if (!ArrayUtils.isEmpty(value.predicates)) {
-                json.add("conditions", serializationContext.serialize(value.predicates));
+        public void serialize(JsonObject jsonObject, T lootItemConditionalFunction, JsonSerializationContext jsonSerializationContext) {
+            if (!ArrayUtils.isEmpty(lootItemConditionalFunction.predicates)) {
+                jsonObject.add("conditions", jsonSerializationContext.serialize(lootItemConditionalFunction.predicates));
             }
         }
 
-        /**
-         * Deserialize a value by reading it from the JsonObject.
-         */
-        public final T deserialize(JsonObject json, JsonDeserializationContext serializationContext) {
+        public final T deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
             LootItemCondition[] lootItemConditions = GsonHelper.getAsObject(
-                json, "conditions", new LootItemCondition[0], serializationContext, LootItemCondition[].class
+                jsonObject, "conditions", new LootItemCondition[0], jsonDeserializationContext, LootItemCondition[].class
             );
-            return this.deserialize(json, serializationContext, lootItemConditions);
+            return this.deserialize(jsonObject, jsonDeserializationContext, lootItemConditions);
         }
 
         public abstract T deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions);

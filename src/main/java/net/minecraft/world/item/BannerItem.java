@@ -2,8 +2,6 @@ package net.minecraft.world.item;
 
 import java.util.List;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -16,14 +14,15 @@ import net.minecraft.world.level.block.entity.BannerPattern;
 import org.apache.commons.lang3.Validate;
 
 public class BannerItem extends StandingAndWallBlockItem {
+    private static final String PATTERN_PREFIX = "block.minecraft.banner.";
+
     public BannerItem(Block block, Block block2, Item.Properties properties) {
         super(block, block2, properties);
         Validate.isInstanceOf(AbstractBannerBlock.class, block);
         Validate.isInstanceOf(AbstractBannerBlock.class, block2);
     }
 
-    @Environment(EnvType.CLIENT)
-    public static void appendHoverTextFromBannerBlockEntityTag(ItemStack stack, List<Component> tooltipComponents) {
+    public static void appendHoverTextFromBannerBlockEntityTag(ItemStack stack, List<Component> tooltip) {
         CompoundTag compoundTag = stack.getTagElement("BlockEntityTag");
         if (compoundTag != null && compoundTag.contains("Patterns")) {
             ListTag listTag = compoundTag.getList("Patterns", 10);
@@ -33,8 +32,8 @@ public class BannerItem extends StandingAndWallBlockItem {
                 DyeColor dyeColor = DyeColor.byId(compoundTag2.getInt("Color"));
                 BannerPattern bannerPattern = BannerPattern.byHash(compoundTag2.getString("Pattern"));
                 if (bannerPattern != null) {
-                    tooltipComponents.add(
-                        new TranslatableComponent("block.minecraft.banner." + bannerPattern.getFilename() + '.' + dyeColor.getName())
+                    tooltip.add(
+                        new TranslatableComponent("block.minecraft.banner." + bannerPattern.getFilename() + "." + dyeColor.getName())
                             .withStyle(ChatFormatting.GRAY)
                     );
                 }
@@ -49,7 +48,6 @@ public class BannerItem extends StandingAndWallBlockItem {
     /**
      * allows items to add custom lines of information to the mouseover description
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         appendHoverTextFromBannerBlockEntityTag(stack, tooltip);

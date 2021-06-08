@@ -1,8 +1,6 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import javax.annotation.Nullable;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
@@ -12,27 +10,25 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
 
 public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener> {
-    private DimensionType dimensionType;
-    private ResourceKey<Level> dimension;
+    private final DimensionType dimensionType;
+    private final ResourceKey<Level> dimension;
     /**
      * First 8 bytes of the SHA-256 hash of the world's seed
      */
-    private long seed;
-    private GameType playerGameType;
-    private GameType previousPlayerGameType;
-    private boolean isDebug;
-    private boolean isFlat;
-    private boolean keepAllPlayerData;
-
-    public ClientboundRespawnPacket() {
-    }
+    private final long seed;
+    private final GameType playerGameType;
+    @Nullable
+    private final GameType previousPlayerGameType;
+    private final boolean isDebug;
+    private final boolean isFlat;
+    private final boolean keepAllPlayerData;
 
     public ClientboundRespawnPacket(
         DimensionType dimensionType,
         ResourceKey<Level> dimension,
         long seed,
         GameType playerGameType,
-        GameType previousPlayerGameType,
+        @Nullable GameType previousPlayerGameType,
         boolean isDebug,
         boolean isFlat,
         boolean keepAllPlayerData
@@ -47,6 +43,32 @@ public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener
         this.keepAllPlayerData = keepAllPlayerData;
     }
 
+    public ClientboundRespawnPacket(FriendlyByteBuf buffer) {
+        this.dimensionType = buffer.readWithCodec(DimensionType.CODEC).get();
+        this.dimension = ResourceKey.create(Registry.DIMENSION_REGISTRY, buffer.readResourceLocation());
+        this.seed = buffer.readLong();
+        this.playerGameType = GameType.byId(buffer.readUnsignedByte());
+        this.previousPlayerGameType = GameType.byNullableId(buffer.readByte());
+        this.isDebug = buffer.readBoolean();
+        this.isFlat = buffer.readBoolean();
+        this.keepAllPlayerData = buffer.readBoolean();
+    }
+
+    /**
+     * Writes the raw packet data to the data stream.
+     */
+    @Override
+    public void write(FriendlyByteBuf buffer) {
+        buffer.writeWithCodec(DimensionType.CODEC, () -> this.dimensionType);
+        buffer.writeResourceLocation(this.dimension.location());
+        buffer.writeLong(this.seed);
+        buffer.writeByte(this.playerGameType.getId());
+        buffer.writeByte(GameType.getNullableId(this.previousPlayerGameType));
+        buffer.writeBoolean(this.isDebug);
+        buffer.writeBoolean(this.isFlat);
+        buffer.writeBoolean(this.keepAllPlayerData);
+    }
+
     /**
      * Passes this Packet on to the NetHandler for processing.
      */
@@ -54,39 +76,10 @@ public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener
         handler.handleRespawn(this);
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.dimensionType = friendlyByteBuf.readWithCodec(DimensionType.CODEC).get();
-        this.dimension = ResourceKey.create(Registry.DIMENSION_REGISTRY, friendlyByteBuf.readResourceLocation());
-        this.seed = friendlyByteBuf.readLong();
-        this.playerGameType = GameType.byId(friendlyByteBuf.readUnsignedByte());
-        this.previousPlayerGameType = GameType.byId(friendlyByteBuf.readUnsignedByte());
-        this.isDebug = friendlyByteBuf.readBoolean();
-        this.isFlat = friendlyByteBuf.readBoolean();
-        this.keepAllPlayerData = friendlyByteBuf.readBoolean();
-    }
-
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
-        buffer.writeWithCodec(DimensionType.CODEC, () -> this.dimensionType);
-        buffer.writeResourceLocation(this.dimension.location());
-        buffer.writeLong(this.seed);
-        buffer.writeByte(this.playerGameType.getId());
-        buffer.writeByte(this.previousPlayerGameType.getId());
-        buffer.writeBoolean(this.isDebug);
-        buffer.writeBoolean(this.isFlat);
-        buffer.writeBoolean(this.keepAllPlayerData);
-    }
-
-    @Environment(EnvType.CLIENT)
     public DimensionType getDimensionType() {
         return this.dimensionType;
     }
 
-    @Environment(EnvType.CLIENT)
     public ResourceKey<Level> getDimension() {
         return this.dimension;
     }
@@ -94,32 +87,27 @@ public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener
     /**
      * get value
      */
-    @Environment(EnvType.CLIENT)
     public long getSeed() {
         return this.seed;
     }
 
-    @Environment(EnvType.CLIENT)
     public GameType getPlayerGameType() {
         return this.playerGameType;
     }
 
-    @Environment(EnvType.CLIENT)
+    @Nullable
     public GameType getPreviousPlayerGameType() {
         return this.previousPlayerGameType;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isDebug() {
         return this.isDebug;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isFlat() {
         return this.isFlat;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean shouldKeepAllPlayerData() {
         return this.keepAllPlayerData;
     }

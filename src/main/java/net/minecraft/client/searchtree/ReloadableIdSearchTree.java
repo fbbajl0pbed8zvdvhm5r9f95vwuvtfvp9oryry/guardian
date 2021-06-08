@@ -24,8 +24,8 @@ public class ReloadableIdSearchTree<T> implements MutableSearchTree<T> {
     private final List<T> contents = Lists.newArrayList();
     private final Object2IntMap<T> orderT = new Object2IntOpenHashMap<>();
 
-    public ReloadableIdSearchTree(Function<T, Stream<ResourceLocation>> idGetter) {
-        this.idGetter = idGetter;
+    public ReloadableIdSearchTree(Function<T, Stream<ResourceLocation>> function) {
+        this.idGetter = function;
     }
 
     /**
@@ -45,10 +45,10 @@ public class ReloadableIdSearchTree<T> implements MutableSearchTree<T> {
     }
 
     @Override
-    public void add(T obj) {
-        this.orderT.put(obj, this.contents.size());
-        this.contents.add(obj);
-        this.index(obj);
+    public void add(T object) {
+        this.orderT.put(object, this.contents.size());
+        this.contents.add(object);
+        this.index(object);
     }
 
     @Override
@@ -94,15 +94,15 @@ public class ReloadableIdSearchTree<T> implements MutableSearchTree<T> {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class IntersectionIterator<T> extends AbstractIterator<T> {
+    protected static class IntersectionIterator<T> extends AbstractIterator<T> {
         private final PeekingIterator<T> firstIterator;
         private final PeekingIterator<T> secondIterator;
         private final Comparator<T> orderT;
 
-        public IntersectionIterator(Iterator<T> iterator, Iterator<T> iterator2, Comparator<T> orderT) {
+        public IntersectionIterator(Iterator<T> iterator, Iterator<T> iterator2, Comparator<T> comparator) {
             this.firstIterator = Iterators.peekingIterator(iterator);
             this.secondIterator = Iterators.peekingIterator(iterator2);
-            this.orderT = orderT;
+            this.orderT = comparator;
         }
 
         @Override

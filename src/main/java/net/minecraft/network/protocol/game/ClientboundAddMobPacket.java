@@ -1,9 +1,6 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import java.util.UUID;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
@@ -12,21 +9,18 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 public class ClientboundAddMobPacket implements Packet<ClientGamePacketListener> {
-    private int id;
-    private UUID uuid;
-    private int type;
-    private double x;
-    private double y;
-    private double z;
-    private int xd;
-    private int yd;
-    private int zd;
-    private byte yRot;
-    private byte xRot;
-    private byte yHeadRot;
-
-    public ClientboundAddMobPacket() {
-    }
+    private final int id;
+    private final UUID uuid;
+    private final int type;
+    private final double x;
+    private final double y;
+    private final double z;
+    private final int xd;
+    private final int yd;
+    private final int zd;
+    private final byte yRot;
+    private final byte xRot;
+    private final byte yHeadRot;
 
     public ClientboundAddMobPacket(LivingEntity entity) {
         this.id = entity.getId();
@@ -35,8 +29,8 @@ public class ClientboundAddMobPacket implements Packet<ClientGamePacketListener>
         this.x = entity.getX();
         this.y = entity.getY();
         this.z = entity.getZ();
-        this.yRot = (byte)(entity.yRot * 256.0F / 360.0F);
-        this.xRot = (byte)(entity.xRot * 256.0F / 360.0F);
+        this.yRot = (byte)(entity.getYRot() * 256.0F / 360.0F);
+        this.xRot = (byte)(entity.getXRot() * 256.0F / 360.0F);
         this.yHeadRot = (byte)(entity.yHeadRot * 256.0F / 360.0F);
         double d = 3.9;
         Vec3 vec3 = entity.getDeltaMovement();
@@ -48,27 +42,26 @@ public class ClientboundAddMobPacket implements Packet<ClientGamePacketListener>
         this.zd = (int)(g * 8000.0);
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.id = friendlyByteBuf.readVarInt();
-        this.uuid = friendlyByteBuf.readUUID();
-        this.type = friendlyByteBuf.readVarInt();
-        this.x = friendlyByteBuf.readDouble();
-        this.y = friendlyByteBuf.readDouble();
-        this.z = friendlyByteBuf.readDouble();
-        this.yRot = friendlyByteBuf.readByte();
-        this.xRot = friendlyByteBuf.readByte();
-        this.yHeadRot = friendlyByteBuf.readByte();
-        this.xd = friendlyByteBuf.readShort();
-        this.yd = friendlyByteBuf.readShort();
-        this.zd = friendlyByteBuf.readShort();
+    public ClientboundAddMobPacket(FriendlyByteBuf buffer) {
+        this.id = buffer.readVarInt();
+        this.uuid = buffer.readUUID();
+        this.type = buffer.readVarInt();
+        this.x = buffer.readDouble();
+        this.y = buffer.readDouble();
+        this.z = buffer.readDouble();
+        this.yRot = buffer.readByte();
+        this.xRot = buffer.readByte();
+        this.yHeadRot = buffer.readByte();
+        this.xd = buffer.readShort();
+        this.yd = buffer.readShort();
+        this.zd = buffer.readShort();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.id);
         buffer.writeUUID(this.uuid);
         buffer.writeVarInt(this.type);
@@ -90,62 +83,50 @@ public class ClientboundAddMobPacket implements Packet<ClientGamePacketListener>
         handler.handleAddMob(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public int getId() {
         return this.id;
     }
 
-    @Environment(EnvType.CLIENT)
     public UUID getUUID() {
         return this.uuid;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getType() {
         return this.type;
     }
 
-    @Environment(EnvType.CLIENT)
     public double getX() {
         return this.x;
     }
 
-    @Environment(EnvType.CLIENT)
     public double getY() {
         return this.y;
     }
 
-    @Environment(EnvType.CLIENT)
     public double getZ() {
         return this.z;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getXd() {
         return this.xd;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getYd() {
         return this.yd;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getZd() {
         return this.zd;
     }
 
-    @Environment(EnvType.CLIENT)
     public byte getyRot() {
         return this.yRot;
     }
 
-    @Environment(EnvType.CLIENT)
     public byte getxRot() {
         return this.xRot;
     }
 
-    @Environment(EnvType.CLIENT)
     public byte getyHeadRot() {
         return this.yHeadRot;
     }

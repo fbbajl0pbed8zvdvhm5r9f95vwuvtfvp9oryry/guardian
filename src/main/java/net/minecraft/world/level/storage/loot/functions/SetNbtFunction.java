@@ -16,9 +16,9 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * LootItemFunction that merges a given CompoundTag into the stack's NBT tag.
  */
 public class SetNbtFunction extends LootItemConditionalFunction {
-    private final CompoundTag tag;
+    final CompoundTag tag;
 
-    private SetNbtFunction(LootItemCondition[] conditions, CompoundTag tag) {
+    SetNbtFunction(LootItemCondition[] conditions, CompoundTag tag) {
         super(conditions);
         this.tag = tag;
     }
@@ -28,9 +28,6 @@ public class SetNbtFunction extends LootItemConditionalFunction {
         return LootItemFunctions.SET_NBT;
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         stack.getOrCreateTag().merge(this.tag);
@@ -42,12 +39,9 @@ public class SetNbtFunction extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetNbtFunction> {
-        /**
-         * Serialize the value by putting its data into the JsonObject.
-         */
-        public void serialize(JsonObject json, SetNbtFunction value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            json.addProperty("tag", value.tag.toString());
+        public void serialize(JsonObject jsonObject, SetNbtFunction setNbtFunction, JsonSerializationContext jsonSerializationContext) {
+            super.serialize(jsonObject, setNbtFunction, jsonSerializationContext);
+            jsonObject.addProperty("tag", setNbtFunction.tag.toString());
         }
 
         public SetNbtFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {

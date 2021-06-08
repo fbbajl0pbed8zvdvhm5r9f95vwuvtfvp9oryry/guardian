@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens.inventory;
 
 import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
 import java.util.List;
@@ -8,7 +9,9 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BannerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -33,8 +36,17 @@ import net.minecraft.world.level.block.entity.BannerPattern;
 @Environment(EnvType.CLIENT)
 public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
     private static final ResourceLocation BG_LOCATION = new ResourceLocation("textures/gui/container/loom.png");
+    private static final int BASE_PATTERN_INDEX = 1;
+    private static final int PATTERN_COLUMNS = 4;
+    private static final int PATTERN_ROWS = 4;
     private static final int TOTAL_PATTERN_ROWS = (BannerPattern.COUNT - BannerPattern.PATTERN_ITEM_COUNT - 1 + 4 - 1) / 4;
-    private final ModelPart flag;
+    private static final int SCROLLER_WIDTH = 12;
+    private static final int SCROLLER_HEIGHT = 15;
+    private static final int PATTERN_IMAGE_SIZE = 14;
+    private static final int SCROLLER_FULL_HEIGHT = 56;
+    private static final int PATTERNS_X = 60;
+    private static final int PATTERNS_Y = 13;
+    private ModelPart flag;
     @Nullable
     private List<Pair<BannerPattern, DyeColor>> resultBannerPatterns;
     private ItemStack bannerStack = ItemStack.EMPTY;
@@ -49,9 +61,14 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
 
     public LoomScreen(LoomMenu loomMenu, Inventory playerInventory, Component title) {
         super(loomMenu, playerInventory, title);
-        this.flag = BannerRenderer.makeFlag();
         loomMenu.registerUpdateListener(this::containerChanged);
         this.titleLabelY -= 2;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        this.flag = this.minecraft.getEntityModels().bakeLayer(ModelLayers.BANNER).getChild("flag");
     }
 
     @Override
@@ -63,7 +80,8 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
     @Override
     protected void renderBg(PoseStack matrixStack, float partialTicks, int x, int y) {
         this.renderBackground(matrixStack);
-        this.minecraft.getTextureManager().bind(BG_LOCATION);
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderTexture(0, BG_LOCATION);
         int i = this.leftPos;
         int j = this.topPos;
         this.blit(matrixStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
@@ -114,7 +132,7 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
                 int p = o - this.startIndex;
                 int q = l + p % 4 * 14;
                 int r = m + p / 4 * 14;
-                this.minecraft.getTextureManager().bind(BG_LOCATION);
+                RenderSystem.setShaderTexture(0, BG_LOCATION);
                 int s = this.imageHeight;
                 if (o == this.menu.getSelectedBannerPatternIndex()) {
                     s += 14;
@@ -128,7 +146,7 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         } else if (this.displaySpecialPattern) {
             int t = i + 60;
             int u = j + 13;
-            this.minecraft.getTextureManager().bind(BG_LOCATION);
+            RenderSystem.setShaderTexture(0, BG_LOCATION);
             this.blit(matrixStack, t, u, 0, this.imageHeight, 14, 14);
             int v = this.menu.getSelectedBannerPatternIndex();
             this.renderPattern(v, t, u);

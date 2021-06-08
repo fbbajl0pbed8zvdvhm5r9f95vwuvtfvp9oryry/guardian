@@ -3,6 +3,7 @@ package com.mojang.blaze3d.shaders;
 import com.google.common.collect.Maps;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.TextureUtil;
+import com.mojang.blaze3d.preprocessor.GlslPreprocessor;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.IOException;
 import java.io.InputStream;
@@ -10,31 +11,33 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class Program {
+    private static final Logger LOGGER = LogManager.getLogger();
+    private static final int MAX_LOG_LENGTH = 32768;
     private final Program.Type type;
     private final String name;
-    private final int id;
-    private int references;
+    private int id;
 
-    private Program(Program.Type type, int id, String name) {
+    protected Program(Program.Type type, int id, String name) {
         this.type = type;
         this.id = id;
         this.name = name;
     }
 
-    public void attachToEffect(Effect effect) {
+    public void attachToShader(Shader shader) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThread);
-        this.references++;
-        GlStateManager.glAttachShader(effect.getId(), this.id);
+        GlStateManager.glAttachShader(shader.getId(), this.getId());
     }
 
     public void close() {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
-        this.references--;
-        if (this.references <= 0) {
+        if (this.id != -1) {
+            RenderSystem.assertThread(RenderSystem::isOnRenderThread);
             GlStateManager.glDeleteShader(this.id);
+            this.id = -1;
             this.type.getPrograms().remove(this.name);
         }
     }
@@ -43,24 +46,37 @@ public class Program {
         return this.name;
     }
 
-    public static Program compileShader(Program.Type type, String string, InputStream inputStream, String string2) throws IOException {
+    public static Program compileShader(Program.Type type, String name, InputStream shaderData, String sourceName, GlslPreprocessor preprocessor) throws IOException {
         RenderSystem.assertThread(RenderSystem::isOnRenderThread);
-        String string3 = TextureUtil.readResourceAsString(inputStream);
-        if (string3 == null) {
+        int i = compileShaderInternal(type, name, shaderData, sourceName, preprocessor);
+        Program program = new Program(type, i, name);
+        type.getPrograms().put(name, program);
+        return program;
+    }
+
+    protected static int compileShaderInternal(Program.Type type, String name, InputStream shaderData, String sourceName, GlslPreprocessor preprocessor) throws IOException {
+        String string = TextureUtil.readResourceAsString(shaderData);
+        if (string == null) {
             throw new IOException("Could not load program " + type.getName());
         } else {
             int i = GlStateManager.glCreateShader(type.getGlType());
-            GlStateManager.glShaderSource(i, string3);
+            GlStateManager.glShaderSource(i, preprocessor.process(string));
             GlStateManager.glCompileShader(i);
             if (GlStateManager.glGetShaderi(i, 35713) == 0) {
-                String string4 = StringUtils.trim(GlStateManager.glGetShaderInfoLog(i, 32768));
-                throw new IOException("Couldn't compile " + type.getName() + " program (" + string2 + ", " + string + ") : " + string4);
+                String string2 = StringUtils.trim(GlStateManager.glGetShaderInfoLog(i, 32768));
+                throw new IOException("Couldn't compile " + type.getName() + " program (" + sourceName + ", " + name + ") : " + string2);
             } else {
-                Program program = new Program(type, i, string);
-                type.getPrograms().put(string, program);
-                return program;
+                return i;
             }
         }
+    }
+
+    private static Program createProgram(Program.Type type, String name, int id) {
+        return new Program(type, id, name);
+    }
+
+    protected int getId() {
+        return this.id;
     }
 
     @Environment(EnvType.CLIENT)
@@ -87,13 +103,10 @@ public class Program {
             return this.extension;
         }
 
-        private int getGlType() {
+        int getGlType() {
             return this.glType;
         }
 
-        /**
-         * gets a map of loaded shaders for the ShaderType.
-         */
         public Map<String, Program> getPrograms() {
             return this.programs;
         }

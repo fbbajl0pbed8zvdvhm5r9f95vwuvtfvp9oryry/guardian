@@ -9,8 +9,9 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.WorldGenerationContext;
 
-public class DecorationContext {
+public class DecorationContext implements WorldGenerationContext {
     private final WorldGenLevel level;
     private final ChunkGenerator generator;
 
@@ -23,12 +24,14 @@ public class DecorationContext {
         return this.level.getHeight(heightmap, x, z);
     }
 
-    public int getGenDepth() {
-        return this.generator.getGenDepth();
+    @Override
+    public int getMinGenY() {
+        return this.generator.getMinY();
     }
 
-    public int getSeaLevel() {
-        return this.generator.getSeaLevel();
+    @Override
+    public int getGenDepth() {
+        return this.generator.getGenDepth();
     }
 
     public BitSet getCarvingMask(ChunkPos chunkPos, GenerationStep.Carving carving) {
@@ -37,6 +40,14 @@ public class DecorationContext {
 
     public BlockState getBlockState(BlockPos pos) {
         return this.level.getBlockState(pos);
+    }
+
+    public int getMinBuildHeight() {
+        return this.level.getMinBuildHeight();
+    }
+
+    public WorldGenLevel getLevel() {
+        return this.level;
     }
 }
 

@@ -1,15 +1,17 @@
 package net.minecraft.world.level.block;
 
+import java.util.Optional;
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -19,7 +21,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -28,6 +29,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class BubbleColumnBlock extends Block implements BucketPickup {
     public static final BooleanProperty DRAG_DOWN = BlockStateProperties.DRAG;
+    private static final int CHECK_PERIOD = 5;
 
     public BubbleColumnBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -73,13 +75,8 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
     }
 
     @Override
-    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
-        growColumn(level, pos.above(), getDrag(level, pos.below()));
-    }
-
-    @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, Random rand) {
-        growColumn(level, pos.above(), getDrag(level, pos));
+        updateColumn(level, pos, state, level.getBlockState(pos.below()));
     }
 
     @Override
@@ -87,26 +84,44 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
         return Fluids.WATER.getSource(false);
     }
 
-    public static void growColumn(LevelAccessor levelAccessor, BlockPos blockPos, boolean bl) {
-        if (canExistIn(levelAccessor, blockPos)) {
-            levelAccessor.setBlock(blockPos, Blocks.BUBBLE_COLUMN.defaultBlockState().setValue(DRAG_DOWN, bl), 2);
+    public static void updateColumn(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
+        updateColumn(levelAccessor, blockPos, levelAccessor.getBlockState(blockPos), blockState);
+    }
+
+    public static void updateColumn(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState, BlockState blockState2) {
+        if (canExistIn(blockState)) {
+            BlockState blockState3 = getColumnState(blockState2);
+            levelAccessor.setBlock(blockPos, blockState3, 2);
+            BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable().move(Direction.UP);
+
+            while (canExistIn(levelAccessor.getBlockState(mutableBlockPos))) {
+                if (!levelAccessor.setBlock(mutableBlockPos, blockState3, 2)) {
+                    return;
+                }
+
+                mutableBlockPos.move(Direction.UP);
+            }
         }
     }
 
-    public static boolean canExistIn(LevelAccessor levelAccessor, BlockPos blockPos) {
-        FluidState fluidState = levelAccessor.getFluidState(blockPos);
-        return levelAccessor.getBlockState(blockPos).is(Blocks.WATER) && fluidState.getAmount() >= 8 && fluidState.isSource();
+    private static boolean canExistIn(BlockState blockState) {
+        return blockState.is(Blocks.BUBBLE_COLUMN)
+            || blockState.is(Blocks.WATER) && blockState.getFluidState().getAmount() >= 8 && blockState.getFluidState().isSource();
     }
 
-    private static boolean getDrag(BlockGetter blockGetter, BlockPos blockPos) {
-        BlockState blockState = blockGetter.getBlockState(blockPos);
-        return blockState.is(Blocks.BUBBLE_COLUMN) ? blockState.getValue(DRAG_DOWN) : !blockState.is(Blocks.SOUL_SAND);
+    private static BlockState getColumnState(BlockState blockState) {
+        if (blockState.is(Blocks.BUBBLE_COLUMN)) {
+            return blockState;
+        } else if (blockState.is(Blocks.SOUL_SAND)) {
+            return Blocks.BUBBLE_COLUMN.defaultBlockState().setValue(DRAG_DOWN, false);
+        } else {
+            return blockState.is(Blocks.MAGMA_BLOCK) ? Blocks.BUBBLE_COLUMN.defaultBlockState().setValue(DRAG_DOWN, true) : Blocks.WATER.defaultBlockState();
+        }
     }
 
     /**
      * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
         double d = pos.getX();
@@ -151,17 +166,13 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
-        if (!state.canSurvive(level, currentPos)) {
-            return Blocks.WATER.defaultBlockState();
-        }
-
-        if (facing == Direction.DOWN) {
-            level.setBlock(currentPos, Blocks.BUBBLE_COLUMN.defaultBlockState().setValue(DRAG_DOWN, getDrag(level, facingPos)), 2);
-        } else if (facing == Direction.UP && !facingState.is(Blocks.BUBBLE_COLUMN) && canExistIn(level, facingPos)) {
+        level.getLiquidTicks().scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        if (!state.canSurvive(level, currentPos)
+            || facing == Direction.DOWN
+            || facing == Direction.UP && !facingState.is(Blocks.BUBBLE_COLUMN) && canExistIn(facingState)) {
             level.getBlockTicks().scheduleTick(currentPos, this, 5);
         }
 
-        level.getLiquidTicks().scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
     }
 
@@ -191,9 +202,14 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
     }
 
     @Override
-    public Fluid takeLiquid(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
+    public ItemStack pickupBlock(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
         levelAccessor.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 11);
-        return Fluids.WATER;
+        return new ItemStack(Items.WATER_BUCKET);
+    }
+
+    @Override
+    public Optional<SoundEvent> getPickupSound() {
+        return Fluids.WATER.getPickupSound();
     }
 }
 

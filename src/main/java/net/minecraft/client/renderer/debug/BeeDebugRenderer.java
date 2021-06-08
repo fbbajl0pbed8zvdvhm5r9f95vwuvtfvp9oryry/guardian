@@ -21,12 +21,37 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Position;
 import net.minecraft.network.protocol.game.DebugEntityNameGenerator;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.pathfinder.Path;
 
 @Environment(EnvType.CLIENT)
 public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
+    private static final boolean SHOW_GOAL_FOR_ALL_BEES = true;
+    private static final boolean SHOW_NAME_FOR_ALL_BEES = true;
+    private static final boolean SHOW_HIVE_FOR_ALL_BEES = true;
+    private static final boolean SHOW_FLOWER_POS_FOR_ALL_BEES = true;
+    private static final boolean SHOW_TRAVEL_TICKS_FOR_ALL_BEES = true;
+    private static final boolean SHOW_PATH_FOR_ALL_BEES = false;
+    private static final boolean SHOW_GOAL_FOR_SELECTED_BEE = true;
+    private static final boolean SHOW_NAME_FOR_SELECTED_BEE = true;
+    private static final boolean SHOW_HIVE_FOR_SELECTED_BEE = true;
+    private static final boolean SHOW_FLOWER_POS_FOR_SELECTED_BEE = true;
+    private static final boolean SHOW_TRAVEL_TICKS_FOR_SELECTED_BEE = true;
+    private static final boolean SHOW_PATH_FOR_SELECTED_BEE = true;
+    private static final boolean SHOW_HIVE_MEMBERS = true;
+    private static final boolean SHOW_BLACKLISTS = true;
+    private static final int MAX_RENDER_DIST_FOR_HIVE_OVERLAY = 30;
+    private static final int MAX_RENDER_DIST_FOR_BEE_OVERLAY = 30;
+    private static final int MAX_TARGETING_DIST = 8;
+    private static final int HIVE_TIMEOUT = 20;
+    private static final float TEXT_SCALE = 0.02F;
+    private static final int WHITE = -1;
+    private static final int YELLOW = -256;
+    private static final int ORANGE = -23296;
+    private static final int GREEN = -16711936;
+    private static final int GRAY = -3355444;
+    private static final int PINK = -98404;
+    private static final int RED = -65536;
     private final Minecraft minecraft;
     private final Map<BlockPos, BeeDebugRenderer.HiveInfo> hives = Maps.newHashMap();
     private final Map<UUID, BeeDebugRenderer.BeeInfo> beeInfosPerEntity = Maps.newHashMap();
@@ -51,9 +76,12 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.beeInfosPerEntity.put(beeInfo.uuid, beeInfo);
     }
 
+    public void removeBeeInfo(int i) {
+        this.beeInfosPerEntity.values().removeIf(beeInfo -> beeInfo.id == i);
+    }
+
     @Override
     public void render(PoseStack matrixStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
-        RenderSystem.pushMatrix();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableTexture();
@@ -62,7 +90,6 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.doRender();
         RenderSystem.enableTexture();
         RenderSystem.disableBlend();
-        RenderSystem.popMatrix();
         if (!this.minecraft.player.isSpectator()) {
             this.updateLastLookedAtUuid();
         }
@@ -140,7 +167,7 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             return "-";
         } else {
             return collection.size() > 3
-                ? "" + collection.size() + " bees"
+                ? collection.size() + " bees"
                 : collection.stream().map(DebugEntityNameGenerator::getEntityName).collect(Collectors.toSet()).toString();
         }
     }
@@ -153,7 +180,7 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private void renderGhostHive(BlockPos blockPos, List<String> list) {
         float f = 0.05F;
         renderTransparentFilledBox(blockPos, 0.05F, 0.2F, 0.2F, 1.0F, 0.3F);
-        renderTextOverPos("" + list, blockPos, 0, -256);
+        renderTextOverPos(list + "", blockPos, 0, -256);
         renderTextOverPos("Ghost Hive", blockPos, 1, -65536);
     }
 
@@ -249,10 +276,14 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         return this.minecraft.gameRenderer.getMainCamera();
     }
 
+    private Set<String> getHiveMemberNames(BeeDebugRenderer.HiveInfo hiveInfo) {
+        return this.getHiveMembers(hiveInfo.pos).stream().map(DebugEntityNameGenerator::getEntityName).collect(Collectors.toSet());
+    }
+
     private String getPosDescription(BeeDebugRenderer.BeeInfo beeInfo, BlockPos blockPos) {
-        float f = Mth.sqrt(blockPos.distSqr(beeInfo.pos.x(), beeInfo.pos.y(), beeInfo.pos.z(), true));
-        double d = Math.round(f * 10.0F) / 10.0;
-        return blockPos.toShortString() + " (dist " + d + ")";
+        double d = Math.sqrt(blockPos.distSqr(beeInfo.pos.x(), beeInfo.pos.y(), beeInfo.pos.z(), true));
+        double e = Math.round(d * 10.0) / 10.0;
+        return blockPos.toShortString() + " (dist " + e + ")";
     }
 
     private boolean isBeeSelected(BeeDebugRenderer.BeeInfo beeInfo) {

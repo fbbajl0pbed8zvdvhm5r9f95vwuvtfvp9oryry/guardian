@@ -5,7 +5,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import java.util.Optional;
-import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
@@ -16,6 +16,8 @@ import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
 
 public class VillagerGoalPackages {
+    private static final float STROLL_SPEED_MODIFIER = 0.4F;
+
     public static ImmutableList<Pair<Integer, ? extends Behavior<? super Villager>>> getCorePackage(VillagerProfession profession, float f) {
         return ImmutableList.of(
             Pair.of(0, new Swim(0.8F)),
@@ -149,7 +151,7 @@ public class VillagerGoalPackages {
                 new RunOne<>(
                     ImmutableList.of(
                         Pair.of(InteractWith.of(EntityType.VILLAGER, 8, MemoryModuleType.INTERACTION_TARGET, f, 2), 2),
-                        Pair.of(new InteractWith<>(EntityType.VILLAGER, 8, AgableMob::canBreed, AgableMob::canBreed, MemoryModuleType.BREED_TARGET, f, 2), 1),
+                        Pair.of(new InteractWith<>(EntityType.VILLAGER, 8, AgeableMob::canBreed, AgeableMob::canBreed, MemoryModuleType.BREED_TARGET, f, 2), 1),
                         Pair.of(InteractWith.of(EntityType.CAT, 8, MemoryModuleType.INTERACTION_TARGET, f, 2), 1),
                         Pair.of(new VillageBoundRandomStroll(f), 1),
                         Pair.of(new SetWalkTargetFromLookTarget(f, 2), 1),
@@ -239,6 +241,7 @@ public class VillagerGoalPackages {
                     Pair.of(new SetEntityLookTarget(EntityType.PLAYER, 8.0F), 2),
                     Pair.of(new SetEntityLookTarget(MobCategory.CREATURE, 8.0F), 1),
                     Pair.of(new SetEntityLookTarget(MobCategory.WATER_CREATURE, 8.0F), 1),
+                    Pair.of(new SetEntityLookTarget(MobCategory.UNDERGROUND_WATER_CREATURE, 8.0F), 1),
                     Pair.of(new SetEntityLookTarget(MobCategory.WATER_AMBIENT, 8.0F), 1),
                     Pair.of(new SetEntityLookTarget(MobCategory.MONSTER, 8.0F), 1),
                     Pair.of(new DoNothing(30, 60), 2)

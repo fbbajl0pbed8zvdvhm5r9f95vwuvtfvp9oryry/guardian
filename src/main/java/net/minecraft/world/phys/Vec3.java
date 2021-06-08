@@ -2,8 +2,6 @@ package net.minecraft.world.phys;
 
 import com.mojang.math.Vector3f;
 import java.util.EnumSet;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.core.Vec3i;
@@ -15,7 +13,6 @@ public class Vec3 implements Position {
     public final double y;
     public final double z;
 
-    @Environment(EnvType.CLIENT)
     public static Vec3 fromRGB24(int packed) {
         double d = (packed >> 16 & 0xFF) / 255.0;
         double e = (packed >> 8 & 0xFF) / 255.0;
@@ -72,7 +69,7 @@ public class Vec3 implements Position {
      * Normalizes the vector to a length of 1 (except if it is the zero vector)
      */
     public Vec3 normalize() {
-        double d = Mth.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
+        double d = Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
         return d < 1.0E-4 ? ZERO : new Vec3(this.x / d, this.y / d, this.z / d);
     }
 
@@ -120,7 +117,7 @@ public class Vec3 implements Position {
         double d = vec.x - this.x;
         double e = vec.y - this.y;
         double f = vec.z - this.z;
-        return Mth.sqrt(d * d + e * e + f * f);
+        return Math.sqrt(d * d + e * e + f * f);
     }
 
     /**
@@ -144,13 +141,12 @@ public class Vec3 implements Position {
         return this.multiply(factor, factor, factor);
     }
 
-    public Vec3 multiply(Vec3 vec) {
-        return this.multiply(vec.x, vec.y, vec.z);
-    }
-
-    @Environment(EnvType.CLIENT)
     public Vec3 reverse() {
         return this.scale(-1.0);
+    }
+
+    public Vec3 multiply(Vec3 vec) {
+        return this.multiply(vec.x, vec.y, vec.z);
     }
 
     public Vec3 multiply(double factorX, double factorY, double factorZ) {
@@ -161,26 +157,31 @@ public class Vec3 implements Position {
      * Returns the length of the vector.
      */
     public double length() {
-        return Mth.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
+        return Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
     }
 
     public double lengthSqr() {
         return this.x * this.x + this.y * this.y + this.z * this.z;
     }
 
+    public double horizontalDistance() {
+        return Math.sqrt(this.x * this.x + this.z * this.z);
+    }
+
+    public double horizontalDistanceSqr() {
+        return this.x * this.x + this.z * this.z;
+    }
+
     @Override
     public boolean equals(Object object) {
         if (this == object) {
             return true;
-        } else if (!(object instanceof Vec3)) {
+        } else if (!(object instanceof Vec3 vec3)) {
+            return false;
+        } else if (Double.compare(vec3.x, this.x) != 0) {
             return false;
         } else {
-            Vec3 vec3 = (Vec3)object;
-            if (Double.compare(vec3.x, this.x) != 0) {
-                return false;
-            } else {
-                return Double.compare(vec3.y, this.y) != 0 ? false : Double.compare(vec3.z, this.z) == 0;
-            }
+            return Double.compare(vec3.y, this.y) != 0 ? false : Double.compare(vec3.z, this.z) == 0;
         }
     }
 
@@ -197,6 +198,14 @@ public class Vec3 implements Position {
     @Override
     public String toString() {
         return "(" + this.x + ", " + this.y + ", " + this.z + ")";
+    }
+
+    /**
+     * Lerps between this vector and the given vector.
+     * @see net.minecraft.util.Mth#lerp(double, double, double)
+     */
+    public Vec3 lerp(Vec3 to, double delta) {
+        return new Vec3(Mth.lerp(delta, this.x, to.x), Mth.lerp(delta, this.y, to.y), Mth.lerp(delta, this.z, to.z));
     }
 
     public Vec3 xRot(float pitch) {
@@ -217,7 +226,6 @@ public class Vec3 implements Position {
         return new Vec3(d, e, h);
     }
 
-    @Environment(EnvType.CLIENT)
     public Vec3 zRot(float roll) {
         float f = Mth.cos(roll);
         float g = Mth.sin(roll);
@@ -230,7 +238,6 @@ public class Vec3 implements Position {
     /**
      * returns a Vec3d from given pitch and yaw degrees as Vec2f
      */
-    @Environment(EnvType.CLIENT)
     public static Vec3 directionFromRotation(Vec2 vec) {
         return directionFromRotation(vec.x, vec.y);
     }
@@ -238,7 +245,6 @@ public class Vec3 implements Position {
     /**
      * returns a Vec3d from given pitch and yaw degrees
      */
-    @Environment(EnvType.CLIENT)
     public static Vec3 directionFromRotation(float pitch, float yaw) {
         float f = Mth.cos(-yaw * (float) (Math.PI / 180.0) - (float) Math.PI);
         float g = Mth.sin(-yaw * (float) (Math.PI / 180.0) - (float) Math.PI);

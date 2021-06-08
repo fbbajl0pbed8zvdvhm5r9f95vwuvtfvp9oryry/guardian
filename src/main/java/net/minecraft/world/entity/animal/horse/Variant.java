@@ -15,16 +15,16 @@ public enum Variant {
     private static final Variant[] BY_ID = Arrays.stream(values()).sorted(Comparator.comparingInt(Variant::getId)).toArray(Variant[]::new);
     private final int id;
 
-    Variant(int id) {
-        this.id = id;
+    Variant(int i) {
+        this.id = i;
     }
 
     public int getId() {
         return this.id;
     }
 
-    public static Variant byId(int id) {
-        return BY_ID[id % BY_ID.length];
+    public static Variant byId(int i) {
+        return BY_ID[i % BY_ID.length];
     }
 }
 

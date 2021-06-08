@@ -1,18 +1,12 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
 public class ClientboundSetExperiencePacket implements Packet<ClientGamePacketListener> {
-    private float experienceProgress;
-    private int totalExperience;
-    private int experienceLevel;
-
-    public ClientboundSetExperiencePacket() {
-    }
+    private final float experienceProgress;
+    private final int totalExperience;
+    private final int experienceLevel;
 
     public ClientboundSetExperiencePacket(float experienceProgress, int totalExperience, int experienceLevel) {
         this.experienceProgress = experienceProgress;
@@ -20,18 +14,17 @@ public class ClientboundSetExperiencePacket implements Packet<ClientGamePacketLi
         this.experienceLevel = experienceLevel;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.experienceProgress = friendlyByteBuf.readFloat();
-        this.experienceLevel = friendlyByteBuf.readVarInt();
-        this.totalExperience = friendlyByteBuf.readVarInt();
+    public ClientboundSetExperiencePacket(FriendlyByteBuf buffer) {
+        this.experienceProgress = buffer.readFloat();
+        this.experienceLevel = buffer.readVarInt();
+        this.totalExperience = buffer.readVarInt();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeFloat(this.experienceProgress);
         buffer.writeVarInt(this.experienceLevel);
         buffer.writeVarInt(this.totalExperience);
@@ -44,17 +37,14 @@ public class ClientboundSetExperiencePacket implements Packet<ClientGamePacketLi
         handler.handleSetExperience(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public float getExperienceProgress() {
         return this.experienceProgress;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getTotalExperience() {
         return this.totalExperience;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getExperienceLevel() {
         return this.experienceLevel;
     }

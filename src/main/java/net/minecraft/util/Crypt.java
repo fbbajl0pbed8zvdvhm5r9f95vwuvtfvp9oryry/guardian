@@ -14,14 +14,18 @@ import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 public class Crypt {
+    private static final String SYMMETRIC_ALGORITHM = "AES";
+    private static final int SYMMETRIC_BITS = 128;
+    private static final String ASYMMETRIC_ALGORITHM = "RSA";
+    private static final int ASYMMETRIC_BITS = 1024;
+    private static final String BYTE_ENCODING = "ISO_8859_1";
+    private static final String HASH_ALGORITHM = "SHA-1";
+
     /**
      * Generate a new shared secret AES key from a secure random source
      */
-    @Environment(EnvType.CLIENT)
     public static SecretKey generateSecretKey() throws CryptException {
         try {
             KeyGenerator keyGenerator = KeyGenerator.getInstance("AES");
@@ -67,6 +71,19 @@ public class Crypt {
     }
 
     /**
+     * Create a new PublicKey from encoded X.509 data
+     */
+    public static PublicKey byteToPublicKey(byte[] encodedKey) throws CryptException {
+        try {
+            EncodedKeySpec encodedKeySpec = new X509EncodedKeySpec(encodedKey);
+            KeyFactory keyFactory = KeyFactory.getInstance("RSA");
+            return keyFactory.generatePublic(encodedKeySpec);
+        } catch (Exception exception) {
+            throw new CryptException(exception);
+        }
+    }
+
+    /**
      * Decrypt shared secret AES key using RSA private key
      */
     public static SecretKey decryptByteToSecretKey(PrivateKey key, byte[] secretKeyEncrypted) throws CryptException {
@@ -80,23 +97,8 @@ public class Crypt {
     }
 
     /**
-     * Create a new PublicKey from encoded X.509 data
-     */
-    @Environment(EnvType.CLIENT)
-    public static PublicKey byteToPublicKey(byte[] encodedKey) throws CryptException {
-        try {
-            EncodedKeySpec encodedKeySpec = new X509EncodedKeySpec(encodedKey);
-            KeyFactory keyFactory = KeyFactory.getInstance("RSA");
-            return keyFactory.generatePublic(encodedKeySpec);
-        } catch (Exception exception) {
-            throw new CryptException(exception);
-        }
-    }
-
-    /**
      * Encrypt byte[] data with RSA public key
      */
-    @Environment(EnvType.CLIENT)
     public static byte[] encryptUsingKey(Key key, byte[] data) throws CryptException {
         return cipherData(1, key, data);
     }

@@ -4,7 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -18,66 +18,45 @@ public class ImageButton extends Button {
     private final int textureWidth;
     private final int textureHeight;
 
-    public ImageButton(
-        int x, int y, int width, int height, int xTexStart, int yTexStart, int yDiffTex, ResourceLocation resourceLocation, Button.OnPress onPress
-    ) {
-        this(x, y, width, height, xTexStart, yTexStart, yDiffTex, resourceLocation, 256, 256, onPress);
+    public ImageButton(int i, int j, int k, int l, int m, int n, ResourceLocation resourceLocation, Button.OnPress onPress) {
+        this(i, j, k, l, m, n, l, resourceLocation, 256, 256, onPress);
+    }
+
+    public ImageButton(int i, int j, int k, int l, int m, int n, int o, ResourceLocation resourceLocation, Button.OnPress onPress) {
+        this(i, j, k, l, m, n, o, resourceLocation, 256, 256, onPress);
+    }
+
+    public ImageButton(int i, int j, int k, int l, int m, int n, int o, ResourceLocation resourceLocation, int p, int q, Button.OnPress onPress) {
+        this(i, j, k, l, m, n, o, resourceLocation, p, q, onPress, TextComponent.EMPTY);
     }
 
     public ImageButton(
-        int x,
-        int y,
-        int width,
-        int height,
-        int xTexStart,
-        int yTexStart,
-        int yDiffTex,
-        ResourceLocation resourceLocation,
-        int textureWidth,
-        int textureHeight,
-        Button.OnPress onPress
+        int i, int j, int k, int l, int m, int n, int o, ResourceLocation resourceLocation, int p, int q, Button.OnPress onPress, Component component
     ) {
-        this(x, y, width, height, xTexStart, yTexStart, yDiffTex, resourceLocation, textureWidth, textureHeight, onPress, TextComponent.EMPTY);
+        this(i, j, k, l, m, n, o, resourceLocation, p, q, onPress, NO_TOOLTIP, component);
     }
 
     public ImageButton(
-        int x,
-        int y,
-        int width,
-        int height,
-        int xTexStart,
-        int yTexStart,
-        int yDiffTex,
+        int i,
+        int j,
+        int k,
+        int l,
+        int m,
+        int n,
+        int o,
         ResourceLocation resourceLocation,
-        int textureWidth,
-        int textureHeight,
-        Button.OnPress onPress,
-        Component message
-    ) {
-        this(x, y, width, height, xTexStart, yTexStart, yDiffTex, resourceLocation, textureWidth, textureHeight, onPress, NO_TOOLTIP, message);
-    }
-
-    public ImageButton(
-        int x,
-        int y,
-        int width,
-        int height,
-        int xTexStart,
-        int yTexStart,
-        int yDiffTex,
-        ResourceLocation resourceLocation,
-        int textureWidth,
-        int textureHeight,
+        int p,
+        int q,
         Button.OnPress onPress,
         Button.OnTooltip onTooltip,
-        Component message
+        Component component
     ) {
-        super(x, y, width, height, message, onPress, onTooltip);
-        this.textureWidth = textureWidth;
-        this.textureHeight = textureHeight;
-        this.xTexStart = xTexStart;
-        this.yTexStart = yTexStart;
-        this.yDiffTex = yDiffTex;
+        super(i, j, k, l, component, onPress, onTooltip);
+        this.textureWidth = p;
+        this.textureHeight = q;
+        this.xTexStart = m;
+        this.yTexStart = n;
+        this.yDiffTex = o;
         this.resourceLocation = resourceLocation;
     }
 
@@ -88,8 +67,8 @@ public class ImageButton extends Button {
 
     @Override
     public void renderButton(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        Minecraft minecraft = Minecraft.getInstance();
-        minecraft.getTextureManager().bind(this.resourceLocation);
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderTexture(0, this.resourceLocation);
         int i = this.yTexStart;
         if (this.isHovered()) {
             i += this.yDiffTex;

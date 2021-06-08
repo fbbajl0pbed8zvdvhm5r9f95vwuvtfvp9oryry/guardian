@@ -15,10 +15,10 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.util.VisibleForDebug;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -77,12 +77,7 @@ public class PoiSection {
                 return false;
             }
 
-            String string = "POI data mismatch: already registered at " + blockPos;
-            if (SharedConstants.IS_RUNNING_IN_IDE) {
-                throw (IllegalStateException)Util.pauseInIde(new IllegalStateException(string));
-            }
-
-            LOGGER.error(string);
+            Util.logAndPauseIfInIde("POI data mismatch: already registered at " + blockPos);
         }
 
         this.records.put(s, poiRecord);
@@ -93,12 +88,18 @@ public class PoiSection {
     public void remove(BlockPos pos) {
         PoiRecord poiRecord = this.records.remove(SectionPos.sectionRelativePos(pos));
         if (poiRecord == null) {
-            LOGGER.error("POI data mismatch: never registered at " + pos);
+            LOGGER.error("POI data mismatch: never registered at {}", pos);
         } else {
             this.byType.get(poiRecord.getPoiType()).remove(poiRecord);
             LOGGER.debug("Removed POI of type {} @ {}", poiRecord::getPoiType, poiRecord::getPos);
             this.setDirty.run();
         }
+    }
+
+    @Deprecated
+    @VisibleForDebug
+    public int getFreeTickets(BlockPos blockPos) {
+        return this.getPoiRecord(blockPos).map(PoiRecord::getFreeTickets).orElse(0);
     }
 
     public boolean release(BlockPos pos) {
@@ -113,15 +114,15 @@ public class PoiSection {
     }
 
     public boolean exists(BlockPos pos, Predicate<PoiType> typePredicate) {
-        short s = SectionPos.sectionRelativePos(pos);
-        PoiRecord poiRecord = this.records.get(s);
-        return poiRecord != null && typePredicate.test(poiRecord.getPoiType());
+        return this.getType(pos).filter(typePredicate).isPresent();
     }
 
     public Optional<PoiType> getType(BlockPos pos) {
-        short s = SectionPos.sectionRelativePos(pos);
-        PoiRecord poiRecord = this.records.get(s);
-        return poiRecord != null ? Optional.of(poiRecord.getPoiType()) : Optional.empty();
+        return this.getPoiRecord(pos).map(PoiRecord::getPoiType);
+    }
+
+    private Optional<PoiRecord> getPoiRecord(BlockPos blockPos) {
+        return Optional.ofNullable(this.records.get(SectionPos.sectionRelativePos(blockPos)));
     }
 
     public void refresh(Consumer<BiConsumer<BlockPos, PoiType>> posToTypeConsumer) {

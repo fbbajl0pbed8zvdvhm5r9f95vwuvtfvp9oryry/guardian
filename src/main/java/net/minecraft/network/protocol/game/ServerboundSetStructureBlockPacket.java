@@ -1,9 +1,7 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.util.Mth;
@@ -13,77 +11,71 @@ import net.minecraft.world.level.block.entity.StructureBlockEntity;
 import net.minecraft.world.level.block.state.properties.StructureMode;
 
 public class ServerboundSetStructureBlockPacket implements Packet<ServerGamePacketListener> {
-    private BlockPos pos;
-    private StructureBlockEntity.UpdateType updateType;
-    private StructureMode mode;
-    private String name;
-    private BlockPos offset;
-    private BlockPos size;
-    private Mirror mirror;
-    private Rotation rotation;
-    private String data;
-    private boolean ignoreEntities;
-    private boolean showAir;
-    private boolean showBoundingBox;
-    private float integrity;
-    private long seed;
+    private static final int FLAG_IGNORE_ENTITIES = 1;
+    private static final int FLAG_SHOW_AIR = 2;
+    private static final int FLAG_SHOW_BOUNDING_BOX = 4;
+    private final BlockPos pos;
+    private final StructureBlockEntity.UpdateType updateType;
+    private final StructureMode mode;
+    private final String name;
+    private final BlockPos offset;
+    private final Vec3i size;
+    private final Mirror mirror;
+    private final Rotation rotation;
+    private final String data;
+    private final boolean ignoreEntities;
+    private final boolean showAir;
+    private final boolean showBoundingBox;
+    private final float integrity;
+    private final long seed;
 
-    public ServerboundSetStructureBlockPacket() {
-    }
-
-    @Environment(EnvType.CLIENT)
     public ServerboundSetStructureBlockPacket(
-        BlockPos blockPos,
+        BlockPos pos,
         StructureBlockEntity.UpdateType updateType,
-        StructureMode structureMode,
-        String string,
-        BlockPos blockPos2,
-        BlockPos blockPos3,
+        StructureMode mode,
+        String name,
+        BlockPos offset,
+        Vec3i size,
         Mirror mirror,
         Rotation rotation,
-        String string2,
-        boolean bl,
-        boolean bl2,
-        boolean bl3,
-        float f,
-        long l
+        String data,
+        boolean ignoreEntities,
+        boolean showAir,
+        boolean showBoundingBox,
+        float integrity,
+        long seed
     ) {
-        this.pos = blockPos;
+        this.pos = pos;
         this.updateType = updateType;
-        this.mode = structureMode;
-        this.name = string;
-        this.offset = blockPos2;
-        this.size = blockPos3;
+        this.mode = mode;
+        this.name = name;
+        this.offset = offset;
+        this.size = size;
         this.mirror = mirror;
         this.rotation = rotation;
-        this.data = string2;
-        this.ignoreEntities = bl;
-        this.showAir = bl2;
-        this.showBoundingBox = bl3;
-        this.integrity = f;
-        this.seed = l;
+        this.data = data;
+        this.ignoreEntities = ignoreEntities;
+        this.showAir = showAir;
+        this.showBoundingBox = showBoundingBox;
+        this.integrity = integrity;
+        this.seed = seed;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.pos = friendlyByteBuf.readBlockPos();
-        this.updateType = friendlyByteBuf.readEnum(StructureBlockEntity.UpdateType.class);
-        this.mode = friendlyByteBuf.readEnum(StructureMode.class);
-        this.name = friendlyByteBuf.readUtf(32767);
+    public ServerboundSetStructureBlockPacket(FriendlyByteBuf buffer) {
+        this.pos = buffer.readBlockPos();
+        this.updateType = buffer.readEnum(StructureBlockEntity.UpdateType.class);
+        this.mode = buffer.readEnum(StructureMode.class);
+        this.name = buffer.readUtf();
         int i = 48;
-        this.offset = new BlockPos(
-            Mth.clamp(friendlyByteBuf.readByte(), -48, 48), Mth.clamp(friendlyByteBuf.readByte(), -48, 48), Mth.clamp(friendlyByteBuf.readByte(), -48, 48)
-        );
+        this.offset = new BlockPos(Mth.clamp(buffer.readByte(), -48, 48), Mth.clamp(buffer.readByte(), -48, 48), Mth.clamp(buffer.readByte(), -48, 48));
         int j = 48;
-        this.size = new BlockPos(
-            Mth.clamp(friendlyByteBuf.readByte(), 0, 48), Mth.clamp(friendlyByteBuf.readByte(), 0, 48), Mth.clamp(friendlyByteBuf.readByte(), 0, 48)
-        );
-        this.mirror = friendlyByteBuf.readEnum(Mirror.class);
-        this.rotation = friendlyByteBuf.readEnum(Rotation.class);
-        this.data = friendlyByteBuf.readUtf(12);
-        this.integrity = Mth.clamp(friendlyByteBuf.readFloat(), 0.0F, 1.0F);
-        this.seed = friendlyByteBuf.readVarLong();
-        int k = friendlyByteBuf.readByte();
+        this.size = new Vec3i(Mth.clamp(buffer.readByte(), 0, 48), Mth.clamp(buffer.readByte(), 0, 48), Mth.clamp(buffer.readByte(), 0, 48));
+        this.mirror = buffer.readEnum(Mirror.class);
+        this.rotation = buffer.readEnum(Rotation.class);
+        this.data = buffer.readUtf(128);
+        this.integrity = Mth.clamp(buffer.readFloat(), 0.0F, 1.0F);
+        this.seed = buffer.readVarLong();
+        int k = buffer.readByte();
         this.ignoreEntities = (k & 1) != 0;
         this.showAir = (k & 2) != 0;
         this.showBoundingBox = (k & 4) != 0;
@@ -93,7 +85,7 @@ public class ServerboundSetStructureBlockPacket implements Packet<ServerGamePack
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeBlockPos(this.pos);
         buffer.writeEnum(this.updateType);
         buffer.writeEnum(this.mode);
@@ -152,7 +144,7 @@ public class ServerboundSetStructureBlockPacket implements Packet<ServerGamePack
         return this.offset;
     }
 
-    public BlockPos getSize() {
+    public Vec3i getSize() {
         return this.size;
     }
 

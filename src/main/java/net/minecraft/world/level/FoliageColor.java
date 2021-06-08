@@ -1,9 +1,5 @@
 package net.minecraft.world.level;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
-@Environment(EnvType.CLIENT)
 public class FoliageColor {
     private static int[] pixels = new int[65536];
 
@@ -15,7 +11,8 @@ public class FoliageColor {
         humidity *= temperature;
         int i = (int)((1.0 - temperature) * 255.0);
         int j = (int)((1.0 - humidity) * 255.0);
-        return pixels[j << 8 | i];
+        int k = j << 8 | i;
+        return k >= pixels.length ? getDefaultColor() : pixels[k];
     }
 
     public static int getEvergreenColor() {

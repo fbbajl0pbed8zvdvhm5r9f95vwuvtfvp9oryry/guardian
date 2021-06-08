@@ -85,13 +85,18 @@ public class ChunkTickList<T> implements TickList<T> {
         this.ticks.forEach(scheduledTick -> tickList.scheduleTick(scheduledTick.pos, scheduledTick.type, scheduledTick.delay, scheduledTick.priority));
     }
 
+    @Override
+    public int size() {
+        return this.ticks.size();
+    }
+
     static class ScheduledTick<T> {
-        private final T type;
+        final T type;
         public final BlockPos pos;
         public final int delay;
         public final TickPriority priority;
 
-        private ScheduledTick(T type, BlockPos pos, int delay, TickPriority priority) {
+        ScheduledTick(T type, BlockPos pos, int delay, TickPriority priority) {
             this.type = type;
             this.pos = pos;
             this.delay = delay;

@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -111,7 +112,7 @@ public class FenceGateBlock extends HorizontalDirectionalBlock {
     }
 
     private boolean isWall(BlockState state) {
-        return state.getBlock().is(BlockTags.WALLS);
+        return state.is(BlockTags.WALLS);
     }
 
     @Override
@@ -129,7 +130,9 @@ public class FenceGateBlock extends HorizontalDirectionalBlock {
             level.setBlock(pos, state, 10);
         }
 
-        level.levelEvent(player, state.getValue(OPEN) ? 1008 : 1014, pos, 0);
+        boolean bl = state.getValue(OPEN);
+        level.levelEvent(player, bl ? 1008 : 1014, pos, 0);
+        level.gameEvent(player, bl ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
@@ -141,6 +144,7 @@ public class FenceGateBlock extends HorizontalDirectionalBlock {
                 level.setBlock(pos, state.setValue(POWERED, bl).setValue(OPEN, bl), 2);
                 if (state.getValue(OPEN) != bl) {
                     level.levelEvent(null, bl ? 1008 : 1014, pos, 0);
+                    level.gameEvent(bl ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
                 }
             }
         }

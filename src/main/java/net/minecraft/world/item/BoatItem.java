@@ -2,6 +2,7 @@ package net.minecraft.world.item;
 
 import java.util.List;
 import java.util.function.Predicate;
+import net.minecraft.core.BlockPos;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -11,6 +12,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -39,7 +41,7 @@ public class BoatItem extends Item {
         double d = 5.0;
         List<Entity> list = level.getEntities(player, player.getBoundingBox().expandTowards(vec3.scale(5.0)).inflate(1.0), ENTITY_PREDICATE);
         if (!list.isEmpty()) {
-            Vec3 vec32 = player.getEyePosition(1.0F);
+            Vec3 vec32 = player.getEyePosition();
 
             for (Entity entity : list) {
                 AABB aABB = entity.getBoundingBox().inflate(entity.getPickRadius());
@@ -52,14 +54,15 @@ public class BoatItem extends Item {
         if (hitResult.getType() == HitResult.Type.BLOCK) {
             Boat boat = new Boat(level, hitResult.getLocation().x, hitResult.getLocation().y, hitResult.getLocation().z);
             boat.setType(this.type);
-            boat.yRot = player.yRot;
+            boat.setYRot(player.getYRot());
             if (!level.noCollision(boat, boat.getBoundingBox().inflate(-0.1))) {
                 return InteractionResultHolder.fail(itemStack);
             }
 
             if (!level.isClientSide) {
                 level.addFreshEntity(boat);
-                if (!player.abilities.instabuild) {
+                level.gameEvent(player, GameEvent.ENTITY_PLACE, new BlockPos(hitResult.getLocation()));
+                if (!player.getAbilities().instabuild) {
                     itemStack.shrink(1);
                 }
             }

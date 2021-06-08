@@ -1,7 +1,5 @@
 package net.minecraft.world.item.crafting;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.CraftingContainer;
@@ -32,7 +30,7 @@ public class ShieldDecorationRecipe extends CustomRecipe {
 
                     itemStack2 = itemStack3;
                 } else {
-                    if (itemStack3.getItem() != Items.SHIELD) {
+                    if (!itemStack3.is(Items.SHIELD)) {
                         return false;
                     }
 
@@ -64,7 +62,7 @@ public class ShieldDecorationRecipe extends CustomRecipe {
             if (!itemStack3.isEmpty()) {
                 if (itemStack3.getItem() instanceof BannerItem) {
                     itemStack = itemStack3;
-                } else if (itemStack3.getItem() == Items.SHIELD) {
+                } else if (itemStack3.is(Items.SHIELD)) {
                     itemStack2 = itemStack3.copy();
                 }
             }
@@ -84,7 +82,6 @@ public class ShieldDecorationRecipe extends CustomRecipe {
     /**
      * Used to determine if this recipe can fit in a grid of the given width/height
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean canCraftInDimensions(int width, int height) {
         return width * height >= 2;

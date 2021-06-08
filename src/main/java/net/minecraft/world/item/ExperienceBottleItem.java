@@ -38,17 +38,17 @@ public class ExperienceBottleItem extends Item {
             SoundEvents.EXPERIENCE_BOTTLE_THROW,
             SoundSource.NEUTRAL,
             0.5F,
-            0.4F / (random.nextFloat() * 0.4F + 0.8F)
+            0.4F / (level.getRandom().nextFloat() * 0.4F + 0.8F)
         );
         if (!level.isClientSide) {
             ThrownExperienceBottle thrownExperienceBottle = new ThrownExperienceBottle(level, player);
             thrownExperienceBottle.setItem(itemStack);
-            thrownExperienceBottle.shootFromRotation(player, player.xRot, player.yRot, -20.0F, 0.7F, 1.0F);
+            thrownExperienceBottle.shootFromRotation(player, player.getXRot(), player.getYRot(), -20.0F, 0.7F, 1.0F);
             level.addFreshEntity(thrownExperienceBottle);
         }
 
         player.awardStat(Stats.ITEM_USED.get(this));
-        if (!player.abilities.instabuild) {
+        if (!player.getAbilities().instabuild) {
             itemStack.shrink(1);
         }
 

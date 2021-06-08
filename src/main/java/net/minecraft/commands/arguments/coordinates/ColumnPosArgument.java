@@ -31,38 +31,38 @@ public class ColumnPosArgument implements ArgumentType<Coordinates> {
         return new ColumnPos(blockPos.getX(), blockPos.getZ());
     }
 
-    public Coordinates parse(StringReader reader) throws CommandSyntaxException {
-        int i = reader.getCursor();
-        if (!reader.canRead()) {
-            throw ERROR_NOT_COMPLETE.createWithContext(reader);
+    public Coordinates parse(StringReader stringReader) throws CommandSyntaxException {
+        int i = stringReader.getCursor();
+        if (!stringReader.canRead()) {
+            throw ERROR_NOT_COMPLETE.createWithContext(stringReader);
         } else {
-            WorldCoordinate worldCoordinate = WorldCoordinate.parseInt(reader);
-            if (reader.canRead() && reader.peek() == ' ') {
-                reader.skip();
-                WorldCoordinate worldCoordinate2 = WorldCoordinate.parseInt(reader);
+            WorldCoordinate worldCoordinate = WorldCoordinate.parseInt(stringReader);
+            if (stringReader.canRead() && stringReader.peek() == ' ') {
+                stringReader.skip();
+                WorldCoordinate worldCoordinate2 = WorldCoordinate.parseInt(stringReader);
                 return new WorldCoordinates(worldCoordinate, new WorldCoordinate(true, 0.0), worldCoordinate2);
             } else {
-                reader.setCursor(i);
-                throw ERROR_NOT_COMPLETE.createWithContext(reader);
+                stringReader.setCursor(i);
+                throw ERROR_NOT_COMPLETE.createWithContext(stringReader);
             }
         }
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        if (!(context.getSource() instanceof SharedSuggestionProvider)) {
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
+        if (!(commandContext.getSource() instanceof SharedSuggestionProvider)) {
             return Suggestions.empty();
         }
 
-        String string = builder.getRemaining();
+        String string = suggestionsBuilder.getRemaining();
         Collection<SharedSuggestionProvider.TextCoordinates> collection;
         if (!string.isEmpty() && string.charAt(0) == '^') {
             collection = Collections.singleton(SharedSuggestionProvider.TextCoordinates.DEFAULT_LOCAL);
         } else {
-            collection = ((SharedSuggestionProvider)context.getSource()).getRelevantCoordinates();
+            collection = ((SharedSuggestionProvider)commandContext.getSource()).getRelevantCoordinates();
         }
 
-        return SharedSuggestionProvider.suggest2DCoordinates(string, collection, builder, Commands.createValidator(this::parse));
+        return SharedSuggestionProvider.suggest2DCoordinates(string, collection, suggestionsBuilder, Commands.createValidator(this::parse));
     }
 
     @Override

@@ -13,9 +13,9 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
  * A LootItemCondition that inverts the output of another one.
  */
 public class InvertedLootItemCondition implements LootItemCondition {
-    private final LootItemCondition term;
+    final LootItemCondition term;
 
-    private InvertedLootItemCondition(LootItemCondition lootItemCondition) {
+    InvertedLootItemCondition(LootItemCondition lootItemCondition) {
         this.term = lootItemCondition;
     }
 
@@ -28,17 +28,11 @@ public class InvertedLootItemCondition implements LootItemCondition {
         return !this.term.test(lootContext);
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return this.term.getReferencedContextParams();
     }
 
-    /**
-     * Validate that this object is used correctly according to the given ValidationContext.
-     */
     @Override
     public void validate(ValidationContext context) {
         LootItemCondition.super.validate(context);

@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.realmsclient.Unit;
 import com.mojang.realmsclient.client.FileDownload;
 import com.mojang.realmsclient.dto.WorldDownload;
@@ -15,17 +16,17 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
-import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.realms.NarrationHelper;
 import net.minecraft.realms.RealmsScreen;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -58,6 +59,7 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
     private final BooleanConsumer callback;
 
     public RealmsDownloadLatestWorldScreen(Screen screen, WorldDownload worldDownload, String string, BooleanConsumer booleanConsumer) {
+        super(NarratorChatListener.NO_TITLE);
         this.callback = booleanConsumer;
         this.lastScreen = screen;
         this.worldName = string;
@@ -70,7 +72,7 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
     @Override
     public void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.cancelButton = this.addButton(new Button(this.width / 2 - 100, this.height - 42, 200, 20, CommonComponents.GUI_CANCEL, button -> {
+        this.cancelButton = this.addRenderableWidget(new Button(this.width / 2 - 100, this.height - 42, 200, 20, CommonComponents.GUI_CANCEL, button -> {
             this.cancelled = true;
             this.backButtonClicked();
         }));
@@ -103,21 +105,25 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
         super.tick();
         this.animTick++;
         if (this.status != null && this.narrationRateLimiter.tryAcquire(1)) {
-            List<Component> list = Lists.newArrayList();
-            list.add(this.downloadTitle);
-            list.add(this.status);
-            if (this.progress != null) {
-                list.add(new TextComponent(this.progress + "%"));
-                list.add(new TextComponent(Unit.humanReadable(this.bytesPersSecond) + "/s"));
-            }
-
-            if (this.errorMessage != null) {
-                list.add(this.errorMessage);
-            }
-
-            String string = list.stream().map(Component::getString).collect(Collectors.joining("\n"));
-            NarrationHelper.now(string);
+            Component component = this.createProgressNarrationMessage();
+            NarratorChatListener.INSTANCE.sayNow(component);
         }
+    }
+
+    private Component createProgressNarrationMessage() {
+        List<Component> list = Lists.newArrayList();
+        list.add(this.downloadTitle);
+        list.add(this.status);
+        if (this.progress != null) {
+            list.add(new TextComponent(this.progress + "%"));
+            list.add(new TextComponent(Unit.humanReadable(this.bytesPersSecond) + "/s"));
+        }
+
+        if (this.errorMessage != null) {
+            list.add(this.errorMessage);
+        }
+
+        return CommonComponents.joinLines(list);
     }
 
     @Override
@@ -172,11 +178,12 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
     private void drawProgressBar(PoseStack poseStack) {
         double d = Math.min((double)this.downloadStatus.bytesWritten / this.downloadStatus.totalBytes, 1.0);
         this.progress = String.format(Locale.ROOT, "%.1f", d * 100.0);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.disableTexture();
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
+        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         double e = this.width / 2 - 100;
         double f = 0.5;
         bufferBuilder.vertex(e - 0.5, 95.5, 0.0).color(217, 210, 210, 255).endVertex();

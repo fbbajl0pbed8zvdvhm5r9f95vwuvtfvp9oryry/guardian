@@ -24,6 +24,8 @@ import net.minecraft.world.phys.Vec3;
 
 public class TargetBlock extends Block {
     private static final IntegerProperty OUTPUT_POWER = BlockStateProperties.POWER;
+    private static final int ACTIVATION_TICKS_ARROWS = 20;
+    private static final int ACTIVATION_TICKS_OTHER = 8;
 
     public TargetBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -33,29 +35,27 @@ public class TargetBlock extends Block {
     @Override
     public void onProjectileHit(Level level, BlockState state, BlockHitResult hit, Projectile projectile) {
         int i = updateRedstoneOutput(level, state, hit, projectile);
-        Entity entity = projectile.getOwner();
-        if (entity instanceof ServerPlayer) {
-            ServerPlayer serverPlayer = (ServerPlayer)entity;
+        if (projectile.getOwner() instanceof ServerPlayer serverPlayer) {
             serverPlayer.awardStat(Stats.TARGET_HIT);
             CriteriaTriggers.TARGET_BLOCK_HIT.trigger(serverPlayer, projectile, hit.getLocation(), i);
         }
     }
 
-    private static int updateRedstoneOutput(LevelAccessor level, BlockState state, BlockHitResult hit, Entity projectile) {
-        int i = getRedstoneStrength(hit, hit.getLocation());
-        int j = projectile instanceof AbstractArrow ? 20 : 8;
-        if (!level.getBlockTicks().hasScheduledTick(hit.getBlockPos(), state.getBlock())) {
-            setOutputPower(level, state, i, hit.getBlockPos(), j);
+    private static int updateRedstoneOutput(LevelAccessor level, BlockState state, BlockHitResult result, Entity entity) {
+        int i = getRedstoneStrength(result, result.getLocation());
+        int j = entity instanceof AbstractArrow ? 20 : 8;
+        if (!level.getBlockTicks().hasScheduledTick(result.getBlockPos(), state.getBlock())) {
+            setOutputPower(level, state, i, result.getBlockPos(), j);
         }
 
         return i;
     }
 
-    private static int getRedstoneStrength(BlockHitResult hit, Vec3 hitLocation) {
-        Direction direction = hit.getDirection();
-        double d = Math.abs(Mth.frac(hitLocation.x) - 0.5);
-        double e = Math.abs(Mth.frac(hitLocation.y) - 0.5);
-        double f = Math.abs(Mth.frac(hitLocation.z) - 0.5);
+    private static int getRedstoneStrength(BlockHitResult result, Vec3 vector) {
+        Direction direction = result.getDirection();
+        double d = Math.abs(Mth.frac(vector.x) - 0.5);
+        double e = Math.abs(Mth.frac(vector.y) - 0.5);
+        double f = Math.abs(Mth.frac(vector.z) - 0.5);
         Direction.Axis axis = direction.getAxis();
         double g;
         if (axis == Direction.Axis.Y) {

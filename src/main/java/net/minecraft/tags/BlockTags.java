@@ -1,11 +1,10 @@
 package net.minecraft.tags;
 
-import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.Registry;
 import net.minecraft.world.level.block.Block;
 
 public final class BlockTags {
-    protected static final StaticTagHelper<Block> HELPER = StaticTags.create(new ResourceLocation("block"), TagContainer::getBlocks);
+    protected static final StaticTagHelper<Block> HELPER = StaticTags.create(Registry.BLOCK_REGISTRY, "tags/blocks");
     public static final Tag.Named<Block> WOOL = bind("wool");
     public static final Tag.Named<Block> PLANKS = bind("planks");
     public static final Tag.Named<Block> STONE_BRICKS = bind("stone_bricks");
@@ -48,7 +47,16 @@ public final class BlockTags {
     public static final Tag.Named<Block> FLOWERS = bind("flowers");
     public static final Tag.Named<Block> PIGLIN_REPELLENTS = bind("piglin_repellents");
     public static final Tag.Named<Block> GOLD_ORES = bind("gold_ores");
+    public static final Tag.Named<Block> IRON_ORES = bind("iron_ores");
+    public static final Tag.Named<Block> DIAMOND_ORES = bind("diamond_ores");
+    public static final Tag.Named<Block> REDSTONE_ORES = bind("redstone_ores");
+    public static final Tag.Named<Block> LAPIS_ORES = bind("lapis_ores");
+    public static final Tag.Named<Block> COAL_ORES = bind("coal_ores");
+    public static final Tag.Named<Block> EMERALD_ORES = bind("emerald_ores");
+    public static final Tag.Named<Block> COPPER_ORES = bind("copper_ores");
     public static final Tag.Named<Block> NON_FLAMMABLE_WOOD = bind("non_flammable_wood");
+    public static final Tag.Named<Block> CANDLES = bind("candles");
+    public static final Tag.Named<Block> DIRT = bind("dirt");
     public static final Tag.Named<Block> FLOWER_POTS = bind("flower_pots");
     public static final Tag.Named<Block> ENDERMAN_HOLDABLE = bind("enderman_holdable");
     public static final Tag.Named<Block> ICE = bind("ice");
@@ -91,7 +99,33 @@ public final class BlockTags {
     public static final Tag.Named<Block> INFINIBURN_NETHER = bind("infiniburn_nether");
     public static final Tag.Named<Block> INFINIBURN_END = bind("infiniburn_end");
     public static final Tag.Named<Block> BASE_STONE_OVERWORLD = bind("base_stone_overworld");
+    public static final Tag.Named<Block> STONE_ORE_REPLACEABLES = bind("stone_ore_replaceables");
+    public static final Tag.Named<Block> DEEPSLATE_ORE_REPLACEABLES = bind("deepslate_ore_replaceables");
     public static final Tag.Named<Block> BASE_STONE_NETHER = bind("base_stone_nether");
+    public static final Tag.Named<Block> CANDLE_CAKES = bind("candle_cakes");
+    public static final Tag.Named<Block> CAULDRONS = bind("cauldrons");
+    public static final Tag.Named<Block> CRYSTAL_SOUND_BLOCKS = bind("crystal_sound_blocks");
+    public static final Tag.Named<Block> INSIDE_STEP_SOUND_BLOCKS = bind("inside_step_sound_blocks");
+    public static final Tag.Named<Block> OCCLUDES_VIBRATION_SIGNALS = bind("occludes_vibration_signals");
+    public static final Tag.Named<Block> DRIPSTONE_REPLACEABLE = bind("dripstone_replaceable_blocks");
+    public static final Tag.Named<Block> CAVE_VINES = bind("cave_vines");
+    public static final Tag.Named<Block> MOSS_REPLACEABLE = bind("moss_replaceable");
+    public static final Tag.Named<Block> LUSH_GROUND_REPLACEABLE = bind("lush_ground_replaceable");
+    public static final Tag.Named<Block> SMALL_DRIPLEAF_PLACEABLE = bind("small_dripleaf_placeable");
+    public static final Tag.Named<Block> SNOW = bind("snow");
+    public static final Tag.Named<Block> MINEABLE_WITH_AXE = bind("mineable/axe");
+    public static final Tag.Named<Block> MINEABLE_WITH_HOE = bind("mineable/hoe");
+    public static final Tag.Named<Block> MINEABLE_WITH_PICKAXE = bind("mineable/pickaxe");
+    public static final Tag.Named<Block> MINEABLE_WITH_SHOVEL = bind("mineable/shovel");
+    public static final Tag.Named<Block> NEEDS_DIAMOND_TOOL = bind("needs_diamond_tool");
+    public static final Tag.Named<Block> NEEDS_IRON_TOOL = bind("needs_iron_tool");
+    public static final Tag.Named<Block> NEEDS_STONE_TOOL = bind("needs_stone_tool");
+    public static final Tag.Named<Block> FEATURES_CANNOT_REPLACE = bind("features_cannot_replace");
+    public static final Tag.Named<Block> LAVA_POOL_STONE_CANNOT_REPLACE = bind("lava_pool_stone_replaceables");
+    public static final Tag.Named<Block> GEODE_INVALID_BLOCKS = bind("geode_invalid_blocks");
+
+    private BlockTags() {
+    }
 
     private static Tag.Named<Block> bind(String id) {
         return HELPER.bind(id);
@@ -99,10 +133,6 @@ public final class BlockTags {
 
     public static TagCollection<Block> getAllTags() {
         return HELPER.getAllTags();
-    }
-
-    public static List<? extends Tag.Named<Block>> getWrappers() {
-        return HELPER.getWrappers();
     }
 }
 

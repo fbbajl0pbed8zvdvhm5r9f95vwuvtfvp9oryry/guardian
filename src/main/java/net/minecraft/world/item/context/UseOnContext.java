@@ -18,14 +18,14 @@ public class UseOnContext {
     private final Level level;
     private final ItemStack itemStack;
 
-    public UseOnContext(Player player, InteractionHand hand, BlockHitResult hitResult) {
-        this(player.level, player, hand, player.getItemInHand(hand), hitResult);
+    public UseOnContext(Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
+        this(player.level, player, interactionHand, player.getItemInHand(interactionHand), blockHitResult);
     }
 
-    protected UseOnContext(Level level, @Nullable Player player, InteractionHand hand, ItemStack itemStack, BlockHitResult hitResult) {
+    protected UseOnContext(Level level, @Nullable Player player, InteractionHand interactionHand, ItemStack itemStack, BlockHitResult blockHitResult) {
         this.player = player;
-        this.hand = hand;
-        this.hitResult = hitResult;
+        this.hand = interactionHand;
+        this.hitResult = blockHitResult;
         this.itemStack = itemStack;
         this.level = level;
     }
@@ -76,7 +76,7 @@ public class UseOnContext {
     }
 
     public float getRotation() {
-        return this.player == null ? 0.0F : this.player.yRot;
+        return this.player == null ? 0.0F : this.player.getYRot();
     }
 }
 

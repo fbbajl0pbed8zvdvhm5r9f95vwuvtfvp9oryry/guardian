@@ -2,9 +2,6 @@ package net.minecraft.network.protocol.status;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -21,25 +18,21 @@ public class ClientboundStatusResponsePacket implements Packet<ClientStatusPacke
         .registerTypeHierarchyAdapter(Style.class, new Style.Serializer())
         .registerTypeAdapterFactory(new LowerCaseEnumTypeAdapterFactory())
         .create();
-    private ServerStatus status;
-
-    public ClientboundStatusResponsePacket() {
-    }
+    private final ServerStatus status;
 
     public ClientboundStatusResponsePacket(ServerStatus status) {
         this.status = status;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.status = GsonHelper.fromJson(GSON, friendlyByteBuf.readUtf(32767), ServerStatus.class);
+    public ClientboundStatusResponsePacket(FriendlyByteBuf buffer) {
+        this.status = GsonHelper.fromJson(GSON, buffer.readUtf(32767), ServerStatus.class);
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeUtf(GSON.toJson(this.status));
     }
 
@@ -50,7 +43,6 @@ public class ClientboundStatusResponsePacket implements Packet<ClientStatusPacke
         handler.handleStatusResponse(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public ServerStatus getStatus() {
         return this.status;
     }

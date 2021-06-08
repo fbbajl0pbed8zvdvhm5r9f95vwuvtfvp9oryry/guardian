@@ -1,7 +1,5 @@
 package net.minecraft.world.level.block.state.properties;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.StringRepresentable;
@@ -15,9 +13,9 @@ public enum StructureMode implements StringRepresentable {
     private final String name;
     private final Component displayName;
 
-    StructureMode(String name) {
-        this.name = name;
-        this.displayName = new TranslatableComponent("structure_block.mode_info." + name);
+    StructureMode(String string) {
+        this.name = string;
+        this.displayName = new TranslatableComponent("structure_block.mode_info." + string);
     }
 
     @Override
@@ -25,7 +23,6 @@ public enum StructureMode implements StringRepresentable {
         return this.name;
     }
 
-    @Environment(EnvType.CLIENT)
     public Component getDisplayName() {
         return this.displayName;
     }

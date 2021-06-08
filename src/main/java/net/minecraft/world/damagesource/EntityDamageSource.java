@@ -10,15 +10,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 public class EntityDamageSource extends DamageSource {
-    @Nullable
     protected final Entity entity;
     /**
      * Whether this EntityDamageSource is from an entity wearing Thorns-enchanted armor.
      */
     private boolean isThorns;
 
-    public EntityDamageSource(String damageTypeId, @Nullable Entity entity) {
-        super(damageTypeId);
+    public EntityDamageSource(String string, Entity entity) {
+        super(string);
         this.entity = entity;
     }
 
@@ -37,7 +36,6 @@ public class EntityDamageSource extends DamageSource {
     /**
      * Retrieves the true causer of the damage, e.g. the player who fired an arrow, the shulker who fired the bullet, etc.
      */
-    @Nullable
     @Override
     public Entity getEntity() {
         return this.entity;
@@ -60,7 +58,7 @@ public class EntityDamageSource extends DamageSource {
      */
     @Override
     public boolean scalesWithDifficulty() {
-        return this.entity != null && this.entity instanceof LivingEntity && !(this.entity instanceof Player);
+        return this.entity instanceof LivingEntity && !(this.entity instanceof Player);
     }
 
     /**
@@ -69,7 +67,7 @@ public class EntityDamageSource extends DamageSource {
     @Nullable
     @Override
     public Vec3 getSourcePosition() {
-        return this.entity != null ? this.entity.position() : null;
+        return this.entity.position();
     }
 
     @Override

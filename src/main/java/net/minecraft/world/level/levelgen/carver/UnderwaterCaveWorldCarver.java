@@ -7,16 +7,18 @@ import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.levelgen.feature.configurations.ProbabilityFeatureConfiguration;
+import net.minecraft.world.level.levelgen.Aquifer;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 
 public class UnderwaterCaveWorldCarver extends CaveWorldCarver {
-    public UnderwaterCaveWorldCarver(Codec<ProbabilityFeatureConfiguration> codec) {
-        super(codec, 256);
+    public UnderwaterCaveWorldCarver(Codec<CaveCarverConfiguration> codec) {
+        super(codec);
         this.replaceableBlocks = ImmutableSet.of(
             Blocks.STONE,
             Blocks.GRANITE,
@@ -52,106 +54,73 @@ public class UnderwaterCaveWorldCarver extends CaveWorldCarver {
             Blocks.WATER,
             Blocks.LAVA,
             Blocks.OBSIDIAN,
-            Blocks.AIR,
-            Blocks.CAVE_AIR,
             Blocks.PACKED_ICE
         );
     }
 
     @Override
-    protected boolean hasWater(ChunkAccess chunkAccess, int i, int j, int k, int l, int m, int n, int o, int p) {
+    protected boolean hasDisallowedLiquid(ChunkAccess chunk, int minX, int maxX, int minY, int maxY, int minZ, int maxZ) {
         return false;
     }
 
-    @Override
     protected boolean carveBlock(
+        CarvingContext carvingContext,
+        CaveCarverConfiguration caveCarverConfiguration,
         ChunkAccess chunkAccess,
         Function<BlockPos, Biome> function,
         BitSet bitSet,
         Random random,
         BlockPos.MutableBlockPos mutableBlockPos,
         BlockPos.MutableBlockPos mutableBlockPos2,
-        BlockPos.MutableBlockPos mutableBlockPos3,
-        int i,
-        int j,
-        int k,
-        int l,
-        int m,
-        int n,
-        int o,
-        int p,
+        Aquifer aquifer,
         MutableBoolean mutableBoolean
     ) {
-        return carveBlock(this, chunkAccess, bitSet, random, mutableBlockPos, i, j, k, l, m, n, o, p);
+        return carveBlock(this, chunkAccess, random, mutableBlockPos, mutableBlockPos2, aquifer);
     }
 
     protected static boolean carveBlock(
-        WorldCarver<?> worldCarver,
-        ChunkAccess chunkAccess,
-        BitSet bitSet,
-        Random random,
-        BlockPos.MutableBlockPos mutableBlockPos,
-        int i,
-        int j,
-        int k,
-        int l,
-        int m,
-        int n,
-        int o,
-        int p
+        WorldCarver<?> carver, ChunkAccess chunk, Random random, BlockPos.MutableBlockPos pos, BlockPos.MutableBlockPos mutablePos, Aquifer aquifer
     ) {
-        if (o >= i) {
+        if (aquifer.computeState(WorldCarver.STONE_SOURCE, pos.getX(), pos.getY(), pos.getZ(), Double.NEGATIVE_INFINITY).isAir()) {
             return false;
         }
 
-        int q = n | p << 4 | o << 8;
-        if (bitSet.get(q)) {
+        BlockState blockState = chunk.getBlockState(pos);
+        if (!carver.canReplaceBlock(blockState)) {
             return false;
         }
 
-        bitSet.set(q);
-        mutableBlockPos.set(l, o, m);
-        BlockState blockState = chunkAccess.getBlockState(mutableBlockPos);
-        if (!worldCarver.canReplaceBlock(blockState)) {
-            return false;
-        }
-
-        if (o == 10) {
+        if (pos.getY() == 10) {
             float f = random.nextFloat();
             if (f < 0.25) {
-                chunkAccess.setBlockState(mutableBlockPos, Blocks.MAGMA_BLOCK.defaultBlockState(), false);
-                chunkAccess.getBlockTicks().scheduleTick(mutableBlockPos, Blocks.MAGMA_BLOCK, 0);
+                chunk.setBlockState(pos, Blocks.MAGMA_BLOCK.defaultBlockState(), false);
+                chunk.getBlockTicks().scheduleTick(pos, Blocks.MAGMA_BLOCK, 0);
             } else {
-                chunkAccess.setBlockState(mutableBlockPos, Blocks.OBSIDIAN.defaultBlockState(), false);
+                chunk.setBlockState(pos, Blocks.OBSIDIAN.defaultBlockState(), false);
             }
 
             return true;
         } else {
-            if (o < 10) {
-                chunkAccess.setBlockState(mutableBlockPos, Blocks.LAVA.defaultBlockState(), false);
+            if (pos.getY() < 10) {
+                chunk.setBlockState(pos, Blocks.LAVA.defaultBlockState(), false);
                 return false;
             }
 
-            boolean bl = false;
+            chunk.setBlockState(pos, WATER.createLegacyBlock(), false);
+            int i = chunk.getPos().x;
+            int j = chunk.getPos().z;
 
-            for (Direction direction : Direction.Plane.HORIZONTAL) {
-                int r = l + direction.getStepX();
-                int s = m + direction.getStepZ();
-                if (r >> 4 != j || s >> 4 != k || chunkAccess.getBlockState(mutableBlockPos.set(r, o, s)).isAir()) {
-                    chunkAccess.setBlockState(mutableBlockPos, WATER.createLegacyBlock(), false);
-                    chunkAccess.getLiquidTicks().scheduleTick(mutableBlockPos, WATER.getType(), 0);
-                    bl = true;
+            for (Direction direction : LiquidBlock.POSSIBLE_FLOW_DIRECTIONS) {
+                mutablePos.setWithOffset(pos, direction);
+                if (SectionPos.blockToSectionCoord(mutablePos.getX()) != i
+                    || SectionPos.blockToSectionCoord(mutablePos.getZ()) != j
+                    || chunk.getBlockState(mutablePos).isAir()) {
+                    chunk.getLiquidTicks().scheduleTick(pos, WATER.getType(), 0);
                     break;
                 }
             }
 
-            mutableBlockPos.set(l, o, m);
-            if (!bl) {
-                chunkAccess.setBlockState(mutableBlockPos, WATER.createLegacyBlock(), false);
-                return true;
-            } else {
-                return true;
-            }
+            return true;
         }
     }
 }

@@ -1,5 +1,9 @@
 package net.minecraft.world.item;
 
+import javax.annotation.Nullable;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -14,8 +18,8 @@ public class ElytraItem extends Item implements Wearable {
         DispenserBlock.registerBehavior(this, ArmorItem.DISPENSE_ITEM_BEHAVIOR);
     }
 
-    public static boolean isFlyEnabled(ItemStack elytraStack) {
-        return elytraStack.getDamageValue() < elytraStack.getMaxDamage() - 1;
+    public static boolean isFlyEnabled(ItemStack stack) {
+        return stack.getDamageValue() < stack.getMaxDamage() - 1;
     }
 
     /**
@@ -23,7 +27,7 @@ public class ElytraItem extends Item implements Wearable {
      */
     @Override
     public boolean isValidRepairItem(ItemStack toRepair, ItemStack repair) {
-        return repair.getItem() == Items.PHANTOM_MEMBRANE;
+        return repair.is(Items.PHANTOM_MEMBRANE);
     }
 
     /**
@@ -36,11 +40,21 @@ public class ElytraItem extends Item implements Wearable {
         ItemStack itemStack2 = player.getItemBySlot(equipmentSlot);
         if (itemStack2.isEmpty()) {
             player.setItemSlot(equipmentSlot, itemStack.copy());
+            if (!level.isClientSide()) {
+                player.awardStat(Stats.ITEM_USED.get(this));
+            }
+
             itemStack.setCount(0);
             return InteractionResultHolder.sidedSuccess(itemStack, level.isClientSide());
         } else {
             return InteractionResultHolder.fail(itemStack);
         }
+    }
+
+    @Nullable
+    @Override
+    public SoundEvent getEquipSound() {
+        return SoundEvents.ARMOR_EQUIP_ELYTRA;
     }
 }
 

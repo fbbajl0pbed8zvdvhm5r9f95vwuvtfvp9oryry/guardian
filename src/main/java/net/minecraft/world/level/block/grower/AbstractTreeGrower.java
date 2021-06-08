@@ -14,20 +14,19 @@ import net.minecraft.world.level.levelgen.feature.configurations.TreeConfigurati
 
 public abstract class AbstractTreeGrower {
     /**
-     * @return a {@link net.minecraft.world.level.levelgen.feature.ConfiguredFeature} of this tree
+     * Get a {@link net.minecraft.world.gen.feature.ConfiguredFeature} of tree
      */
     @Nullable
     protected abstract ConfiguredFeature<TreeConfiguration, ?> getConfiguredFeature(Random random, boolean largeHive);
 
-    public boolean growTree(ServerLevel level, ChunkGenerator chunkGenerator, BlockPos pos, BlockState state, Random random) {
-        ConfiguredFeature<TreeConfiguration, ?> configuredFeature = this.getConfiguredFeature(random, this.hasFlowers(level, pos));
+    public boolean growTree(ServerLevel level, ChunkGenerator chunkGenerator, BlockPos pos, BlockState state, Random rand) {
+        ConfiguredFeature<TreeConfiguration, ?> configuredFeature = this.getConfiguredFeature(rand, this.hasFlowers(level, pos));
         if (configuredFeature == null) {
             return false;
         }
 
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 4);
-        configuredFeature.config.setFromSapling();
-        if (configuredFeature.place(level, chunkGenerator, random, pos)) {
+        if (configuredFeature.place(level, chunkGenerator, rand, pos)) {
             return true;
         }
 

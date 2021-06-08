@@ -7,6 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
@@ -27,8 +28,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class Endermite extends Monster {
+    private static final int MAX_LIFE = 2400;
     private int life;
-    private boolean playerSpawned;
 
     public Endermite(EntityType<? extends Endermite> entityType, Level level) {
         super(entityType, level);
@@ -56,8 +57,8 @@ public class Endermite extends Monster {
     }
 
     @Override
-    protected boolean isMovementNoisy() {
-        return false;
+    protected Entity.MovementEmission getMovementEmission() {
+        return Entity.MovementEmission.EVENTS;
     }
 
     @Override
@@ -87,14 +88,12 @@ public class Endermite extends Monster {
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         this.life = compound.getInt("Lifetime");
-        this.playerSpawned = compound.getBoolean("PlayerSpawned");
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("Lifetime", this.life);
-        compound.putBoolean("PlayerSpawned", this.playerSpawned);
     }
 
     /**
@@ -102,16 +101,16 @@ public class Endermite extends Monster {
      */
     @Override
     public void tick() {
-        this.yBodyRot = this.yRot;
+        this.yBodyRot = this.getYRot();
         super.tick();
     }
 
     /**
-     * Set the body Y rotation of the entity.
+     * Set the render yaw offset
      */
     @Override
     public void setYBodyRot(float offset) {
-        this.yRot = offset;
+        this.setYRot(offset);
         super.setYBodyRot(offset);
     }
 
@@ -123,16 +122,8 @@ public class Endermite extends Monster {
         return 0.1;
     }
 
-    public boolean isPlayerSpawned() {
-        return this.playerSpawned;
-    }
-
-    public void setPlayerSpawned(boolean playerSpawned) {
-        this.playerSpawned = playerSpawned;
-    }
-
     /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -156,14 +147,16 @@ public class Endermite extends Monster {
             }
 
             if (this.life >= 2400) {
-                this.remove();
+                this.discard();
             }
         }
     }
 
-    public static boolean checkEndermiteSpawnRules(EntityType<Endermite> endermite, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
-        if (checkAnyLightMonsterSpawnRules(endermite, level, spawnType, pos, random)) {
-            Player player = level.getNearestPlayer(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 5.0, true);
+    public static boolean checkEndermiteSpawnRules(
+        EntityType<Endermite> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
+    ) {
+        if (checkAnyLightMonsterSpawnRules(entityType, levelAccessor, mobSpawnType, blockPos, random)) {
+            Player player = levelAccessor.getNearestPlayer(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 5.0, true);
             return player == null;
         } else {
             return false;

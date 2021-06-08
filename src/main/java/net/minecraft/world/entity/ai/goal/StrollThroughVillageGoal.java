@@ -8,11 +8,12 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.entity.ai.util.RandomPos;
+import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 public class StrollThroughVillageGoal extends Goal {
+    private static final int DISTANCE_THRESHOLD = 10;
     private final PathfinderMob mob;
     private final int interval;
     @Nullable
@@ -47,7 +48,7 @@ public class StrollThroughVillageGoal extends Goal {
             return false;
         }
 
-        Vec3 vec3 = RandomPos.getLandPos(this.mob, 15, 7, blockPosx -> -serverLevel.sectionsToVillage(SectionPos.of(blockPosx)));
+        Vec3 vec3 = LandRandomPos.getPos(this.mob, 15, 7, blockPosx -> -serverLevel.sectionsToVillage(SectionPos.of(blockPosx)));
         this.wantedPos = vec3 == null ? null : new BlockPos(vec3);
         return this.wantedPos != null;
     }

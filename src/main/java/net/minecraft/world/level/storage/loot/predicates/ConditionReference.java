@@ -15,9 +15,9 @@ import org.apache.logging.log4j.Logger;
  */
 public class ConditionReference implements LootItemCondition {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final ResourceLocation name;
+    final ResourceLocation name;
 
-    private ConditionReference(ResourceLocation name) {
+    ConditionReference(ResourceLocation name) {
         this.name = name;
     }
 
@@ -26,9 +26,6 @@ public class ConditionReference implements LootItemCondition {
         return LootItemConditions.REFERENCE;
     }
 
-    /**
-     * Validate that this object is used correctly according to the given ValidationContext.
-     */
     @Override
     public void validate(ValidationContext context) {
         if (context.hasVisitedCondition(this.name)) {
@@ -56,6 +53,10 @@ public class ConditionReference implements LootItemCondition {
             LOGGER.warn("Detected infinite loop in loot tables");
             return false;
         }
+    }
+
+    public static LootItemCondition.Builder conditionReference(ResourceLocation referencedCondition) {
+        return () -> new ConditionReference(referencedCondition);
     }
 
     public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<ConditionReference> {

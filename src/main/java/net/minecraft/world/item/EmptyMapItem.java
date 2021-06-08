@@ -2,7 +2,6 @@ package net.minecraft.world.item;
 
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
@@ -18,23 +17,27 @@ public class EmptyMapItem extends ComplexItem {
      */
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        ItemStack itemStack = MapItem.create(level, Mth.floor(player.getX()), Mth.floor(player.getZ()), (byte)0, true, false);
-        ItemStack itemStack2 = player.getItemInHand(hand);
-        if (!player.abilities.instabuild) {
-            itemStack2.shrink(1);
+        ItemStack itemStack = player.getItemInHand(hand);
+        if (level.isClientSide) {
+            return InteractionResultHolder.success(itemStack);
+        }
+
+        if (!player.getAbilities().instabuild) {
+            itemStack.shrink(1);
         }
 
         player.awardStat(Stats.ITEM_USED.get(this));
-        player.playSound(SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 1.0F, 1.0F);
-        if (itemStack2.isEmpty()) {
-            return InteractionResultHolder.sidedSuccess(itemStack, level.isClientSide());
+        player.level.playSound(null, player, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, player.getSoundSource(), 1.0F, 1.0F);
+        ItemStack itemStack2 = MapItem.create(level, player.getBlockX(), player.getBlockZ(), (byte)0, true, false);
+        if (itemStack.isEmpty()) {
+            return InteractionResultHolder.consume(itemStack2);
         }
 
-        if (!player.inventory.add(itemStack.copy())) {
-            player.drop(itemStack, false);
+        if (!player.getInventory().add(itemStack2.copy())) {
+            player.drop(itemStack2, false);
         }
 
-        return InteractionResultHolder.sidedSuccess(itemStack2, level.isClientSide());
+        return InteractionResultHolder.consume(itemStack);
     }
 }
 

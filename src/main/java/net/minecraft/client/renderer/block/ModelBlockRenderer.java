@@ -29,8 +29,12 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class ModelBlockRenderer {
+    private static final int FACE_CUBIC = 0;
+    private static final int FACE_PARTIAL = 1;
+    static final Direction[] DIRECTIONS = Direction.values();
     private final BlockColors blockColors;
-    private static final ThreadLocal<ModelBlockRenderer.Cache> CACHE = ThreadLocal.withInitial(() -> new ModelBlockRenderer.Cache());
+    private static final int CACHE_SIZE = 100;
+    static final ThreadLocal<ModelBlockRenderer.Cache> CACHE = ThreadLocal.withInitial(ModelBlockRenderer.Cache::new);
 
     public ModelBlockRenderer(BlockColors blockColors) {
         this.blockColors = blockColors;
@@ -59,7 +63,7 @@ public class ModelBlockRenderer {
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Tesselating block model");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block model being tesselated");
-            CrashReportCategory.populateBlockDetails(crashReportCategory, pos, state);
+            CrashReportCategory.populateBlockDetails(crashReportCategory, level, pos, state);
             crashReportCategory.setDetail("Using AO", bl);
             throw new ReportedException(crashReport);
         }
@@ -78,16 +82,20 @@ public class ModelBlockRenderer {
         int combinedOverlay
     ) {
         boolean bl = false;
-        float[] fs = new float[Direction.values().length * 2];
+        float[] fs = new float[DIRECTIONS.length * 2];
         BitSet bitSet = new BitSet(3);
         ModelBlockRenderer.AmbientOcclusionFace ambientOcclusionFace = new ModelBlockRenderer.AmbientOcclusionFace();
+        BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
 
-        for (Direction direction : Direction.values()) {
+        for (Direction direction : DIRECTIONS) {
             random.setSeed(rand);
             List<BakedQuad> list = model.getQuads(state, direction, random);
-            if (!list.isEmpty() && (!checkSides || Block.shouldRenderFace(state, level, pos, direction))) {
-                this.renderModelFaceAO(level, state, pos, matrixStack, buffer, list, fs, bitSet, ambientOcclusionFace, combinedOverlay);
-                bl = true;
+            if (!list.isEmpty()) {
+                mutableBlockPos.setWithOffset(pos, direction);
+                if (!checkSides || Block.shouldRenderFace(state, level, pos, direction, mutableBlockPos)) {
+                    this.renderModelFaceAO(level, state, pos, matrixStack, buffer, list, fs, bitSet, ambientOcclusionFace, combinedOverlay);
+                    bl = true;
+                }
             }
         }
 
@@ -115,14 +123,18 @@ public class ModelBlockRenderer {
     ) {
         boolean bl = false;
         BitSet bitSet = new BitSet(3);
+        BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
 
-        for (Direction direction : Direction.values()) {
+        for (Direction direction : DIRECTIONS) {
             random.setSeed(rand);
             List<BakedQuad> list = model.getQuads(state, direction, random);
-            if (!list.isEmpty() && (!checkSides || Block.shouldRenderFace(state, level, pos, direction))) {
-                int i = LevelRenderer.getLightColor(level, state, pos.relative(direction));
-                this.renderModelFaceFlat(level, state, pos, i, combinedOverlay, false, matrixStack, buffer, list, bitSet);
-                bl = true;
+            if (!list.isEmpty()) {
+                mutableBlockPos.setWithOffset(pos, direction);
+                if (!checkSides || Block.shouldRenderFace(state, level, pos, direction, mutableBlockPos)) {
+                    int i = LevelRenderer.getLightColor(level, state, mutableBlockPos);
+                    this.renderModelFaceFlat(level, state, pos, i, combinedOverlay, false, matrixStack, buffer, list, bitSet);
+                    bl = true;
+                }
             }
         }
 
@@ -244,7 +256,7 @@ public class ModelBlockRenderer {
             quadBounds[Direction.UP.get3DDataValue()] = j;
             quadBounds[Direction.NORTH.get3DDataValue()] = h;
             quadBounds[Direction.SOUTH.get3DDataValue()] = k;
-            int p = Direction.values().length;
+            int p = DIRECTIONS.length;
             quadBounds[Direction.WEST.get3DDataValue() + p] = 1.0F - f;
             quadBounds[Direction.EAST.get3DDataValue() + p] = 1.0F - i;
             quadBounds[Direction.DOWN.get3DDataValue() + p] = 1.0F - g;
@@ -322,7 +334,7 @@ public class ModelBlockRenderer {
         Random random = new Random();
         long l = 42L;
 
-        for (Direction direction : Direction.values()) {
+        for (Direction direction : DIRECTIONS) {
             random.setSeed(42L);
             renderQuadList(matrixEntry, buffer, red, green, blue, model.getQuads(state, direction, random), combinedLight, combinedOverlay);
         }
@@ -368,7 +380,7 @@ public class ModelBlockRenderer {
     }
 
     @Environment(EnvType.CLIENT)
-    public enum AdjacencyInfo {
+    protected enum AdjacencyInfo {
         DOWN(
             new Direction[]{Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH},
             0.5F,
@@ -640,12 +652,12 @@ public class ModelBlockRenderer {
             }
         );
 
-        private final Direction[] corners;
-        private final boolean doNonCubicWeight;
-        private final ModelBlockRenderer.SizeInfo[] vert0Weights;
-        private final ModelBlockRenderer.SizeInfo[] vert1Weights;
-        private final ModelBlockRenderer.SizeInfo[] vert2Weights;
-        private final ModelBlockRenderer.SizeInfo[] vert3Weights;
+        final Direction[] corners;
+        final boolean doNonCubicWeight;
+        final ModelBlockRenderer.SizeInfo[] vert0Weights;
+        final ModelBlockRenderer.SizeInfo[] vert1Weights;
+        final ModelBlockRenderer.SizeInfo[] vert2Weights;
+        final ModelBlockRenderer.SizeInfo[] vert3Weights;
         private static final ModelBlockRenderer.AdjacencyInfo[] BY_FACING = Util.make(new ModelBlockRenderer.AdjacencyInfo[6], adjacencyInfos -> {
             adjacencyInfos[Direction.DOWN.get3DDataValue()] = DOWN;
             adjacencyInfos[Direction.UP.get3DDataValue()] = UP;
@@ -679,8 +691,8 @@ public class ModelBlockRenderer {
 
     @Environment(EnvType.CLIENT)
     class AmbientOcclusionFace {
-        private final float[] brightness = new float[4];
-        private final int[] lightmap = new int[4];
+        final float[] brightness = new float[4];
+        final int[] lightmap = new int[4];
 
         public AmbientOcclusionFace() {
         }
@@ -708,14 +720,14 @@ public class ModelBlockRenderer {
             BlockState blockState4 = reader.getBlockState(mutableBlockPos);
             int l = cache.getLightColor(blockState4, reader, mutableBlockPos);
             float m = cache.getShadeBrightness(blockState4, reader, mutableBlockPos);
-            mutableBlockPos.setWithOffset(blockPos, adjacencyInfo.corners[0]).move(direction);
-            boolean bl = reader.getBlockState(mutableBlockPos).getLightBlock(reader, mutableBlockPos) == 0;
-            mutableBlockPos.setWithOffset(blockPos, adjacencyInfo.corners[1]).move(direction);
-            boolean bl2 = reader.getBlockState(mutableBlockPos).getLightBlock(reader, mutableBlockPos) == 0;
-            mutableBlockPos.setWithOffset(blockPos, adjacencyInfo.corners[2]).move(direction);
-            boolean bl3 = reader.getBlockState(mutableBlockPos).getLightBlock(reader, mutableBlockPos) == 0;
-            mutableBlockPos.setWithOffset(blockPos, adjacencyInfo.corners[3]).move(direction);
-            boolean bl4 = reader.getBlockState(mutableBlockPos).getLightBlock(reader, mutableBlockPos) == 0;
+            BlockState blockState5 = reader.getBlockState(mutableBlockPos.setWithOffset(blockPos, adjacencyInfo.corners[0]).move(direction));
+            boolean bl = !blockState5.isViewBlocking(reader, mutableBlockPos) || blockState5.getLightBlock(reader, mutableBlockPos) == 0;
+            BlockState blockState6 = reader.getBlockState(mutableBlockPos.setWithOffset(blockPos, adjacencyInfo.corners[1]).move(direction));
+            boolean bl2 = !blockState6.isViewBlocking(reader, mutableBlockPos) || blockState6.getLightBlock(reader, mutableBlockPos) == 0;
+            BlockState blockState7 = reader.getBlockState(mutableBlockPos.setWithOffset(blockPos, adjacencyInfo.corners[2]).move(direction));
+            boolean bl3 = !blockState7.isViewBlocking(reader, mutableBlockPos) || blockState7.getLightBlock(reader, mutableBlockPos) == 0;
+            BlockState blockState8 = reader.getBlockState(mutableBlockPos.setWithOffset(blockPos, adjacencyInfo.corners[3]).move(direction));
+            boolean bl4 = !blockState8.isViewBlocking(reader, mutableBlockPos) || blockState8.getLightBlock(reader, mutableBlockPos) == 0;
             float p;
             int q;
             if (!bl3 && !bl) {
@@ -723,9 +735,9 @@ public class ModelBlockRenderer {
                 q = i;
             } else {
                 mutableBlockPos.setWithOffset(blockPos, adjacencyInfo.corners[0]).move(adjacencyInfo.corners[2]);
-                BlockState blockState5 = reader.getBlockState(mutableBlockPos);
-                p = cache.getShadeBrightness(blockState5, reader, mutableBlockPos);
-                q = cache.getLightColor(blockState5, reader, mutableBlockPos);
+                BlockState blockState9 = reader.getBlockState(mutableBlockPos);
+                p = cache.getShadeBrightness(blockState9, reader, mutableBlockPos);
+                q = cache.getLightColor(blockState9, reader, mutableBlockPos);
             }
 
             float t;
@@ -735,9 +747,9 @@ public class ModelBlockRenderer {
                 u = i;
             } else {
                 mutableBlockPos.setWithOffset(blockPos, adjacencyInfo.corners[0]).move(adjacencyInfo.corners[3]);
-                BlockState blockState6 = reader.getBlockState(mutableBlockPos);
-                t = cache.getShadeBrightness(blockState6, reader, mutableBlockPos);
-                u = cache.getLightColor(blockState6, reader, mutableBlockPos);
+                BlockState blockState10 = reader.getBlockState(mutableBlockPos);
+                t = cache.getShadeBrightness(blockState10, reader, mutableBlockPos);
+                u = cache.getLightColor(blockState10, reader, mutableBlockPos);
             }
 
             float x;
@@ -747,9 +759,9 @@ public class ModelBlockRenderer {
                 y = i;
             } else {
                 mutableBlockPos.setWithOffset(blockPos, adjacencyInfo.corners[1]).move(adjacencyInfo.corners[2]);
-                BlockState blockState7 = reader.getBlockState(mutableBlockPos);
-                x = cache.getShadeBrightness(blockState7, reader, mutableBlockPos);
-                y = cache.getLightColor(blockState7, reader, mutableBlockPos);
+                BlockState blockState11 = reader.getBlockState(mutableBlockPos);
+                x = cache.getShadeBrightness(blockState11, reader, mutableBlockPos);
+                y = cache.getLightColor(blockState11, reader, mutableBlockPos);
             }
 
             float bb;
@@ -759,16 +771,16 @@ public class ModelBlockRenderer {
                 cb = i;
             } else {
                 mutableBlockPos.setWithOffset(blockPos, adjacencyInfo.corners[1]).move(adjacencyInfo.corners[3]);
-                BlockState blockState8 = reader.getBlockState(mutableBlockPos);
-                bb = cache.getShadeBrightness(blockState8, reader, mutableBlockPos);
-                cb = cache.getLightColor(blockState8, reader, mutableBlockPos);
+                BlockState blockState12 = reader.getBlockState(mutableBlockPos);
+                bb = cache.getShadeBrightness(blockState12, reader, mutableBlockPos);
+                cb = cache.getLightColor(blockState12, reader, mutableBlockPos);
             }
 
             int db = cache.getLightColor(state, reader, pos);
             mutableBlockPos.setWithOffset(pos, direction);
-            BlockState blockState9 = reader.getBlockState(mutableBlockPos);
-            if (bitSet.get(0) || !blockState9.isSolidRender(reader, mutableBlockPos)) {
-                db = cache.getLightColor(blockState9, reader, mutableBlockPos);
+            BlockState blockState13 = reader.getBlockState(mutableBlockPos);
+            if (bitSet.get(0) || !blockState13.isSolidRender(reader, mutableBlockPos)) {
+                db = cache.getLightColor(blockState13, reader, mutableBlockPos);
             }
 
             float eb = bitSet.get(0)
@@ -865,10 +877,10 @@ public class ModelBlockRenderer {
         WEST(3, 0, 1, 2),
         EAST(1, 2, 3, 0);
 
-        private final int vert0;
-        private final int vert1;
-        private final int vert2;
-        private final int vert3;
+        final int vert0;
+        final int vert1;
+        final int vert2;
+        final int vert3;
         private static final ModelBlockRenderer.AmbientVertexRemap[] BY_FACING = Util.make(
             new ModelBlockRenderer.AmbientVertexRemap[6], ambientVertexRemaps -> {
                 ambientVertexRemaps[Direction.DOWN.get3DDataValue()] = DOWN;
@@ -971,7 +983,7 @@ public class ModelBlockRenderer {
     }
 
     @Environment(EnvType.CLIENT)
-    public enum SizeInfo {
+    protected enum SizeInfo {
         DOWN(Direction.DOWN, false),
         UP(Direction.UP, false),
         NORTH(Direction.NORTH, false),
@@ -985,10 +997,10 @@ public class ModelBlockRenderer {
         FLIP_WEST(Direction.WEST, true),
         FLIP_EAST(Direction.EAST, true);
 
-        private final int shape;
+        final int shape;
 
         SizeInfo(Direction direction, boolean bl) {
-            this.shape = direction.get3DDataValue() + (bl ? Direction.values().length : 0);
+            this.shape = direction.get3DDataValue() + (bl ? ModelBlockRenderer.DIRECTIONS.length : 0);
         }
     }
 }

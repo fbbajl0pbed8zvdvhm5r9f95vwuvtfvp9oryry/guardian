@@ -1,18 +1,19 @@
 package net.minecraft.world.entity.ai.goal.target;
 
 import javax.annotation.Nullable;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.scores.Team;
 
 public abstract class TargetGoal extends Goal {
+    private static final int EMPTY_REACH_CACHE = 0;
+    private static final int CAN_REACH_CACHE = 1;
+    private static final int CANT_REACH_CACHE = 2;
     /**
      * The entity that this goal belongs to
      */
@@ -49,7 +50,7 @@ public abstract class TargetGoal extends Goal {
             return false;
         }
 
-        if (!livingEntity.isAlive()) {
+        if (!this.mob.canAttack(livingEntity)) {
             return false;
         }
 
@@ -65,15 +66,11 @@ public abstract class TargetGoal extends Goal {
         }
 
         if (this.mustSee) {
-            if (this.mob.getSensing().canSee(livingEntity)) {
+            if (this.mob.getSensing().hasLineOfSight(livingEntity)) {
                 this.unseenTicks = 0;
             } else if (++this.unseenTicks > this.unseenMemoryTicks) {
                 return false;
             }
-        }
-
-        if (livingEntity instanceof Player && ((Player)livingEntity).abilities.invulnerable) {
-            return false;
         }
 
         this.mob.setTarget(livingEntity);
@@ -151,8 +148,8 @@ public abstract class TargetGoal extends Goal {
             return false;
         }
 
-        int i = node.x - Mth.floor(target.getX());
-        int j = node.z - Mth.floor(target.getZ());
+        int i = node.x - target.getBlockX();
+        int j = node.z - target.getBlockZ();
         return i * i + j * j <= 2.25;
     }
 

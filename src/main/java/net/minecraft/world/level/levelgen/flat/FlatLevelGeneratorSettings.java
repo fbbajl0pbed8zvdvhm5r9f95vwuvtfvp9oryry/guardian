@@ -4,15 +4,14 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Map.Entry;
+import java.util.function.Function;
 import java.util.function.Supplier;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.data.worldgen.Features;
@@ -23,6 +22,7 @@ import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.StructureSettings;
@@ -51,6 +51,7 @@ public class FlatLevelGeneratorSettings {
                 )
                 .apply(instance, FlatLevelGeneratorSettings::new)
         )
+        .comapFlatMap(FlatLevelGeneratorSettings::validateHeight, Function.identity())
         .stable();
     private static final Map<StructureFeature<?>, ConfiguredStructureFeature<?, ?>> STRUCTURE_FEATURES = Util.make(Maps.newHashMap(), hashMap -> {
         hashMap.put(StructureFeature.MINESHAFT, StructureFeatures.MINESHAFT);
@@ -74,12 +75,19 @@ public class FlatLevelGeneratorSettings {
     private final StructureSettings structureSettings;
     private final List<FlatLayerInfo> layersInfo = Lists.newArrayList();
     private Supplier<Biome> biome;
-    private final BlockState[] layers = new BlockState[256];
+    private final List<BlockState> layers;
     private boolean voidGen;
-    private boolean decoration = false;
-    private boolean addLakes = false;
+    private boolean decoration;
+    private boolean addLakes;
 
-    public FlatLevelGeneratorSettings(
+    private static DataResult<FlatLevelGeneratorSettings> validateHeight(FlatLevelGeneratorSettings flatLevelGeneratorSettings) {
+        int i = flatLevelGeneratorSettings.layersInfo.stream().mapToInt(FlatLayerInfo::getHeight).sum();
+        return i > DimensionType.Y_SIZE
+            ? DataResult.error("Sum of layer heights is > " + DimensionType.Y_SIZE, flatLevelGeneratorSettings)
+            : DataResult.success(flatLevelGeneratorSettings);
+    }
+
+    private FlatLevelGeneratorSettings(
         Registry<Biome> biomes,
         StructureSettings settings,
         List<FlatLayerInfo> layers,
@@ -110,14 +118,13 @@ public class FlatLevelGeneratorSettings {
         this.biomes = biomes;
         this.structureSettings = settings;
         this.biome = () -> biomes.getOrThrow(Biomes.PLAINS);
+        this.layers = Lists.newArrayList();
     }
 
-    @Environment(EnvType.CLIENT)
     public FlatLevelGeneratorSettings withStructureSettings(StructureSettings settings) {
         return this.withLayers(this.layersInfo, settings);
     }
 
-    @Environment(EnvType.CLIENT)
     public FlatLevelGeneratorSettings withLayers(List<FlatLayerInfo> flatLayers, StructureSettings settings) {
         FlatLevelGeneratorSettings flatLevelGeneratorSettings = new FlatLevelGeneratorSettings(settings, this.biomes);
 
@@ -172,12 +179,12 @@ public class FlatLevelGeneratorSettings {
             }
         }
 
-        BlockState[] blockStates = this.getLayers();
+        List<BlockState> list3 = this.getLayers();
 
-        for (int j = 0; j < blockStates.length; j++) {
-            BlockState blockState = blockStates[j];
-            if (blockState != null && !Heightmap.Types.MOTION_BLOCKING.isOpaque().test(blockState)) {
-                this.layers[j] = null;
+        for (int j = 0; j < list3.size(); j++) {
+            BlockState blockState = list3.get(j);
+            if (!Heightmap.Types.MOTION_BLOCKING.isOpaque().test(blockState)) {
+                list3.set(j, null);
                 builder.addFeature(GenerationStep.Decoration.TOP_LAYER_MODIFICATION, Feature.FILL_LAYER.configured(new LayerConfiguration(j, blockState)));
             }
         }
@@ -206,6 +213,10 @@ public class FlatLevelGeneratorSettings {
         return this.biome.get();
     }
 
+    public void setBiome(Supplier<Biome> biome) {
+        this.biome = biome;
+    }
+
     /**
      * Return the list of layers on this preset.
      */
@@ -213,35 +224,20 @@ public class FlatLevelGeneratorSettings {
         return this.layersInfo;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setBiome(Supplier<Biome> biome) {
-        this.biome = biome;
-    }
-
-    public BlockState[] getLayers() {
+    public List<BlockState> getLayers() {
         return this.layers;
     }
 
     public void updateLayers() {
-        Arrays.fill(this.layers, 0, this.layers.length, null);
-        int i = 0;
+        this.layers.clear();
 
         for (FlatLayerInfo flatLayerInfo : this.layersInfo) {
-            flatLayerInfo.setStart(i);
-            i += flatLayerInfo.getHeight();
-        }
-
-        this.voidGen = true;
-
-        for (FlatLayerInfo flatLayerInfo2 : this.layersInfo) {
-            for (int j = flatLayerInfo2.getStart(); j < flatLayerInfo2.getStart() + flatLayerInfo2.getHeight(); j++) {
-                BlockState blockState = flatLayerInfo2.getBlockState();
-                if (!blockState.is(Blocks.AIR)) {
-                    this.voidGen = false;
-                    this.layers[j] = blockState;
-                }
+            for (int i = 0; i < flatLayerInfo.getHeight(); i++) {
+                this.layers.add(flatLayerInfo.getBlockState());
             }
         }
+
+        this.voidGen = this.layers.stream().allMatch(blockState -> blockState.is(Blocks.AIR));
     }
 
     public static FlatLevelGeneratorSettings getDefault(Registry<Biome> biomes) {

@@ -23,16 +23,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.ItemLike;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
-public class ShapedRecipeBuilder {
-    private static final Logger LOGGER = LogManager.getLogger();
+public class ShapedRecipeBuilder implements RecipeBuilder {
     private final Item result;
     private final int count;
     private final List<String> rows = Lists.newArrayList();
     private final Map<Character, Ingredient> key = Maps.newLinkedHashMap();
     private final Advancement.Builder advancement = Advancement.Builder.advancement();
+    @Nullable
     private String group;
 
     public ShapedRecipeBuilder(ItemLike result, int count) {
@@ -101,43 +99,34 @@ public class ShapedRecipeBuilder {
         return this;
     }
 
-    public ShapedRecipeBuilder group(String string) {
+    public ShapedRecipeBuilder group(@Nullable String string) {
         this.group = string;
         return this;
     }
 
-    public void save(Consumer<FinishedRecipe> consumer) {
-        this.save(consumer, Registry.ITEM.getKey(this.result));
+    @Override
+    public Item getResult() {
+        return this.result;
     }
 
-    public void save(Consumer<FinishedRecipe> consumer, String string) {
-        ResourceLocation resourceLocation = Registry.ITEM.getKey(this.result);
-        if (new ResourceLocation(string).equals(resourceLocation)) {
-            throw new IllegalStateException("Shaped Recipe " + string + " should remove its 'save' argument");
-        }
-
-        this.save(consumer, new ResourceLocation(string));
-    }
-
-    public void save(Consumer<FinishedRecipe> consumer, ResourceLocation resourceLocation) {
-        this.ensureValid(resourceLocation);
+    @Override
+    public void save(Consumer<FinishedRecipe> finishedRecipeConsumer, ResourceLocation recipeId) {
+        this.ensureValid(recipeId);
         this.advancement
             .parent(new ResourceLocation("recipes/root"))
-            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(resourceLocation))
-            .rewards(AdvancementRewards.Builder.recipe(resourceLocation))
+            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeId))
+            .rewards(AdvancementRewards.Builder.recipe(recipeId))
             .requirements(RequirementsStrategy.OR);
-        consumer.accept(
+        finishedRecipeConsumer.accept(
             new ShapedRecipeBuilder.Result(
-                resourceLocation,
+                recipeId,
                 this.result,
                 this.count,
                 this.group == null ? "" : this.group,
                 this.rows,
                 this.key,
                 this.advancement,
-                new ResourceLocation(
-                    resourceLocation.getNamespace(), "recipes/" + this.result.getItemCategory().getRecipeFolderName() + "/" + resourceLocation.getPath()
-                )
+                new ResourceLocation(recipeId.getNamespace(), "recipes/" + this.result.getItemCategory().getRecipeFolderName() + "/" + recipeId.getPath())
             )
         );
     }
@@ -177,7 +166,7 @@ public class ShapedRecipeBuilder {
         }
     }
 
-    class Result implements FinishedRecipe {
+    static class Result implements FinishedRecipe {
         private final ResourceLocation id;
         private final Item result;
         private final int count;
@@ -188,23 +177,23 @@ public class ShapedRecipeBuilder {
         private final ResourceLocation advancementId;
 
         public Result(
-            ResourceLocation resourceLocation,
-            Item item,
-            int i,
-            String string,
-            List<String> list,
-            Map<Character, Ingredient> map,
-            Advancement.Builder builder,
-            ResourceLocation resourceLocation2
+            ResourceLocation id,
+            Item result,
+            int count,
+            String group,
+            List<String> pattern,
+            Map<Character, Ingredient> key,
+            Advancement.Builder advancement,
+            ResourceLocation advancementId
         ) {
-            this.id = resourceLocation;
-            this.result = item;
-            this.count = i;
-            this.group = string;
-            this.pattern = list;
-            this.key = map;
-            this.advancement = builder;
-            this.advancementId = resourceLocation2;
+            this.id = id;
+            this.result = result;
+            this.count = count;
+            this.group = group;
+            this.pattern = pattern;
+            this.key = key;
+            this.advancement = advancement;
+            this.advancementId = advancementId;
         }
 
         @Override

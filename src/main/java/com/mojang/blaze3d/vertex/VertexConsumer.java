@@ -4,7 +4,6 @@ import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
 import com.mojang.math.Vector4f;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import net.fabricmc.api.EnvType;
@@ -58,6 +57,10 @@ public interface VertexConsumer {
         this.endVertex();
     }
 
+    void defaultColor(int red, int green, int blue, int alpha);
+
+    void unsetDefaultColor();
+
     default VertexConsumer color(float red, float green, float blue, float alpha) {
         return this.color((int)(red * 255.0F), (int)(green * 255.0F), (int)(blue * 255.0F), (int)(alpha * 255.0F));
     }
@@ -95,21 +98,23 @@ public interface VertexConsumer {
         int combinedOverlay,
         boolean mulColor
     ) {
-        int[] is = quad.getVertices();
+        float[] fs = new float[]{colorMuls[0], colorMuls[1], colorMuls[2], colorMuls[3]};
+        int[] is = new int[]{combinedLights[0], combinedLights[1], combinedLights[2], combinedLights[3]};
+        int[] js = quad.getVertices();
         Vec3i vec3i = quad.getDirection().getNormal();
         Vector3f vector3f = new Vector3f(vec3i.getX(), vec3i.getY(), vec3i.getZ());
         Matrix4f matrix4f = poseEntry.pose();
         vector3f.transform(poseEntry.normal());
         int i = 8;
-        int j = is.length / 8;
+        int j = js.length / 8;
 
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
             ByteBuffer byteBuffer = memoryStack.malloc(DefaultVertexFormat.BLOCK.getVertexSize());
             IntBuffer intBuffer = byteBuffer.asIntBuffer();
 
             for (int k = 0; k < j; k++) {
-                ((Buffer)intBuffer).clear();
-                intBuffer.put(is, k * 8, 8);
+                intBuffer.clear();
+                intBuffer.put(js, k * 8, 8);
                 float f = byteBuffer.getFloat(0);
                 float g = byteBuffer.getFloat(4);
                 float h = byteBuffer.getFloat(8);
@@ -120,16 +125,16 @@ public interface VertexConsumer {
                     float l = (byteBuffer.get(12) & 0xFF) / 255.0F;
                     float m = (byteBuffer.get(13) & 0xFF) / 255.0F;
                     float n = (byteBuffer.get(14) & 0xFF) / 255.0F;
-                    o = l * colorMuls[k] * red;
-                    p = m * colorMuls[k] * green;
-                    q = n * colorMuls[k] * blue;
+                    o = l * fs[k] * red;
+                    p = m * fs[k] * green;
+                    q = n * fs[k] * blue;
                 } else {
-                    o = colorMuls[k] * red;
-                    p = colorMuls[k] * green;
-                    q = colorMuls[k] * blue;
+                    o = fs[k] * red;
+                    p = fs[k] * green;
+                    q = fs[k] * blue;
                 }
 
-                int u = combinedLights[k];
+                int u = is[k];
                 float v = byteBuffer.getFloat(16);
                 float w = byteBuffer.getFloat(20);
                 Vector4f vector4f = new Vector4f(f, g, h, 1.0F);

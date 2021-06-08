@@ -10,7 +10,6 @@ import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.nio.channels.FileChannel;
@@ -29,10 +28,19 @@ import org.apache.logging.log4j.Logger;
  */
 public class RegionFile implements AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int SECTOR_BYTES = 4096;
+    @VisibleForTesting
+    protected static final int SECTOR_INTS = 1024;
+    private static final int CHUNK_HEADER_SIZE = 5;
+    private static final int HEADER_OFFSET = 0;
     private static final ByteBuffer PADDING_BUFFER = ByteBuffer.allocateDirect(1);
+    private static final String EXTERNAL_FILE_EXTENSION = ".mcc";
+    private static final int EXTERNAL_STREAM_FLAG = 128;
+    private static final int EXTERNAL_CHUNK_THRESHOLD = 256;
+    private static final int CHUNK_NOT_PRESENT = 0;
     private final FileChannel file;
     private final Path externalFileDir;
-    private final RegionFileVersion version;
+    final RegionFileVersion version;
     private final ByteBuffer header = ByteBuffer.allocateDirect(8192);
     private final IntBuffer offsets;
     private final IntBuffer timestamps;
@@ -51,8 +59,8 @@ public class RegionFile implements AutoCloseable {
 
         this.externalFileDir = containingFolder;
         this.offsets = this.header.asIntBuffer();
-        ((Buffer)this.offsets).limit(1024);
-        ((Buffer)this.header).position(4096);
+        this.offsets.limit(1024);
+        this.header.position(4096);
         this.timestamps = this.header.asIntBuffer();
         if (sync) {
             this.file = FileChannel.open(regionFile, StandardOpenOption.CREATE, StandardOpenOption.READ, StandardOpenOption.WRITE, StandardOpenOption.DSYNC);
@@ -61,7 +69,7 @@ public class RegionFile implements AutoCloseable {
         }
 
         this.usedSectors.force(0, 2);
-        ((Buffer)this.header).position(0);
+        this.header.position(0);
         int i = this.file.read(this.header, 0L);
         if (i != -1) {
             if (i != 8192) {
@@ -112,7 +120,7 @@ public class RegionFile implements AutoCloseable {
         int l = k * 4096;
         ByteBuffer byteBuffer = ByteBuffer.allocate(l);
         this.file.read(byteBuffer, j * 4096);
-        ((Buffer)byteBuffer).flip();
+        byteBuffer.flip();
         if (byteBuffer.remaining() < 5) {
             LOGGER.error("Chunk {} header is truncated: expected {} but read {}", chunkPos, l, byteBuffer.remaining());
             return null;
@@ -141,6 +149,13 @@ public class RegionFile implements AutoCloseable {
         } else {
             return this.createChunkInputStream(chunkPos, b, createStream(byteBuffer, n));
         }
+    }
+
+    /**
+     * Gets a timestamp for the current time to be written to a region file.
+     */
+    private static int getTimestamp() {
+        return (int)(Util.getEpochMillis() / 1000L);
     }
 
     private static boolean isExternalStreamChunk(byte versionByte) {
@@ -217,7 +232,7 @@ public class RegionFile implements AutoCloseable {
 
         try {
             this.file.read(byteBuffer, j * 4096);
-            ((Buffer)byteBuffer).flip();
+            byteBuffer.flip();
             if (byteBuffer.remaining() != 5) {
                 return false;
             }
@@ -264,6 +279,18 @@ public class RegionFile implements AutoCloseable {
         this.file.force(true);
     }
 
+    public void clear(ChunkPos chunkPos) throws IOException {
+        int i = getOffsetIndex(chunkPos);
+        int j = this.offsets.get(i);
+        if (j != 0) {
+            this.offsets.put(i, 0);
+            this.timestamps.put(i, getTimestamp());
+            this.writeHeader();
+            Files.deleteIfExists(this.getExternalChunkPath(chunkPos));
+            this.usedSectors.free(getSectorNumber(j), getNumSectors(j));
+        }
+    }
+
     protected synchronized void write(ChunkPos chunkPos, ByteBuffer chunkData) throws IOException {
         int i = getOffsetIndex(chunkPos);
         int j = this.offsets.get(i);
@@ -287,9 +314,8 @@ public class RegionFile implements AutoCloseable {
             this.file.write(chunkData, o * 4096);
         }
 
-        int q = (int)(Util.getEpochMillis() / 1000L);
         this.offsets.put(i, this.packSectorOffset(o, n));
-        this.timestamps.put(i, q);
+        this.timestamps.put(i, getTimestamp());
         this.writeHeader();
         commitOp.run();
         if (k != 0) {
@@ -301,7 +327,7 @@ public class RegionFile implements AutoCloseable {
         ByteBuffer byteBuffer = ByteBuffer.allocate(5);
         byteBuffer.putInt(1);
         byteBuffer.put((byte)(this.version.getId() | 128));
-        ((Buffer)byteBuffer).flip();
+        byteBuffer.flip();
         return byteBuffer;
     }
 
@@ -312,7 +338,7 @@ public class RegionFile implements AutoCloseable {
         Path path = Files.createTempFile(this.externalFileDir, "tmp", null);
 
         try (FileChannel fileChannel = FileChannel.open(path, StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
-            ((Buffer)chunkData).position(5);
+            chunkData.position(5);
             fileChannel.write(chunkData);
         }
 
@@ -320,7 +346,7 @@ public class RegionFile implements AutoCloseable {
     }
 
     private void writeHeader() throws IOException {
-        ((Buffer)this.header).position(0);
+        this.header.position(0);
         this.file.write(this.header, 0L);
     }
 
@@ -357,7 +383,7 @@ public class RegionFile implements AutoCloseable {
         int j = sizeToSectors(i) * 4096;
         if (i != j) {
             ByteBuffer byteBuffer = PADDING_BUFFER.duplicate();
-            ((Buffer)byteBuffer).position(0);
+            byteBuffer.position(0);
             this.file.write(byteBuffer, j - 1);
         }
     }

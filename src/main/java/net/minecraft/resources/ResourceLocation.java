@@ -14,8 +14,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import java.lang.reflect.Type;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.ResourceLocationException;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.GsonHelper;
@@ -26,6 +24,9 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
         .<ResourceLocation>comapFlatMap(ResourceLocation::read, ResourceLocation::toString)
         .stable();
     private static final SimpleCommandExceptionType ERROR_INVALID = new SimpleCommandExceptionType(new TranslatableComponent("argument.id.invalid"));
+    public static final char NAMESPACE_SEPARATOR = ':';
+    public static final String DEFAULT_NAMESPACE = "minecraft";
+    public static final String REALMS_NAMESPACE = "realms";
     protected final String namespace;
     protected final String path;
 
@@ -33,11 +34,11 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
         this.namespace = StringUtils.isEmpty(strings[0]) ? "minecraft" : strings[0];
         this.path = strings[1];
         if (!isValidNamespace(this.namespace)) {
-            throw new ResourceLocationException("Non [a-z0-9_.-] character in namespace of location: " + this.namespace + ':' + this.path);
+            throw new ResourceLocationException("Non [a-z0-9_.-] character in namespace of location: " + this.namespace + ":" + this.path);
         }
 
         if (!isValidPath(this.path)) {
-            throw new ResourceLocationException("Non [a-z0-9/._-] character in path of location: " + this.namespace + ':' + this.path);
+            throw new ResourceLocationException("Non [a-z0-9/._-] character in path of location: " + this.namespace + ":" + this.path);
         }
     }
 
@@ -96,21 +97,18 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
 
     @Override
     public String toString() {
-        return this.namespace + ':' + this.path;
+        return this.namespace + ":" + this.path;
     }
 
     @Override
     public boolean equals(Object object) {
         if (this == object) {
             return true;
+        } else {
+            return !(object instanceof ResourceLocation resourceLocation)
+                ? false
+                : this.namespace.equals(resourceLocation.namespace) && this.path.equals(resourceLocation.path);
         }
-
-        if (!(object instanceof ResourceLocation)) {
-            return false;
-        }
-
-        ResourceLocation resourceLocation = (ResourceLocation)object;
-        return this.namespace.equals(resourceLocation.namespace) && this.path.equals(resourceLocation.path);
     }
 
     @Override
@@ -125,6 +123,10 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
         }
 
         return i;
+    }
+
+    public String toDebugFileName() {
+        return this.toString().replace('/', '_').replace(':', '_');
     }
 
     public static ResourceLocation read(StringReader reader) throws CommandSyntaxException {
@@ -196,7 +198,6 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
     /**
      * Checks if the specified resource name (namespace and path) contains invalid characters.
      */
-    @Environment(EnvType.CLIENT)
     public static boolean isValidResourceLocation(String resourceName) {
         String[] strings = decompose(resourceName, ':');
         return isValidNamespace(StringUtils.isEmpty(strings[0]) ? "minecraft" : strings[0]) && isValidPath(strings[1]);

@@ -1,18 +1,22 @@
 package net.minecraft.util.thread;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Queues;
+import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.locks.LockSupport;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraft.util.profiling.metrics.MetricCategory;
+import net.minecraft.util.profiling.metrics.MetricSampler;
+import net.minecraft.util.profiling.metrics.MetricsRegistry;
+import net.minecraft.util.profiling.metrics.ProfilerMeasured;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public abstract class BlockableEventLoop<R extends Runnable> implements ProcessorHandle<R>, Executor {
+public abstract class BlockableEventLoop<R extends Runnable> implements ProfilerMeasured, ProcessorHandle<R>, Executor {
     private final String name;
     private static final Logger LOGGER = LogManager.getLogger();
     private final Queue<R> pendingRunnables = Queues.newConcurrentLinkedQueue();
@@ -20,6 +24,7 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Processo
 
     protected BlockableEventLoop(String string) {
         this.name = string;
+        MetricsRegistry.INSTANCE.add(this);
     }
 
     protected abstract R wrapRunnable(Runnable runnable);
@@ -45,7 +50,6 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Processo
         return this.name;
     }
 
-    @Environment(EnvType.CLIENT)
     public <V> CompletableFuture<V> submit(Supplier<V> supplier) {
         return this.scheduleExecutables() ? CompletableFuture.supplyAsync(supplier, this) : CompletableFuture.completedFuture(supplier.get());
     }
@@ -88,17 +92,16 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Processo
         }
     }
 
+    protected void dropAllTasks() {
+        this.pendingRunnables.clear();
+    }
+
     protected void runAllTasks() {
         while (this.pollTask()) {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    protected void dropAllTasks() {
-        this.pendingRunnables.clear();
-    }
-
-    protected boolean pollTask() {
+    public boolean pollTask() {
         R runnable = this.pendingRunnables.peek();
         if (runnable == null) {
             return false;
@@ -140,6 +143,11 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Processo
         } catch (Exception exception) {
             LOGGER.fatal("Error executing task on {}", this.name(), exception);
         }
+    }
+
+    @Override
+    public List<MetricSampler> profiledMetrics() {
+        return ImmutableList.of(MetricSampler.create(this.name + "-pending-tasks", MetricCategory.EVENT_LOOPS, this::getPendingTasksCount));
     }
 }
 

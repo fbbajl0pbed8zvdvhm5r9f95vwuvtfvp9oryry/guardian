@@ -11,6 +11,7 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.Component;
@@ -59,12 +60,24 @@ public class AdvancementTab extends GuiComponent {
         this.addWidget(this.root, advancement);
     }
 
+    public AdvancementTabType getType() {
+        return this.type;
+    }
+
+    public int getIndex() {
+        return this.index;
+    }
+
     public Advancement getAdvancement() {
         return this.advancement;
     }
 
     public Component getTitle() {
         return this.title;
+    }
+
+    public DisplayInfo getDisplay() {
+        return this.display;
     }
 
     public void drawTab(PoseStack matrixStack, int offsetX, int offsetY, boolean isSelected) {
@@ -82,21 +95,22 @@ public class AdvancementTab extends GuiComponent {
             this.centered = true;
         }
 
-        RenderSystem.pushMatrix();
+        matrixStack.pushPose();
+        matrixStack.translate(0.0, 0.0, 950.0);
         RenderSystem.enableDepthTest();
-        RenderSystem.translatef(0.0F, 0.0F, 950.0F);
         RenderSystem.colorMask(false, false, false, false);
         fill(matrixStack, 4680, 2260, -4680, -2260, -16777216);
         RenderSystem.colorMask(true, true, true, true);
-        RenderSystem.translatef(0.0F, 0.0F, -950.0F);
+        matrixStack.translate(0.0, 0.0, -950.0);
         RenderSystem.depthFunc(518);
         fill(matrixStack, 234, 113, 0, 0, -16777216);
         RenderSystem.depthFunc(515);
         ResourceLocation resourceLocation = this.display.getBackground();
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         if (resourceLocation != null) {
-            this.minecraft.getTextureManager().bind(resourceLocation);
+            RenderSystem.setShaderTexture(0, resourceLocation);
         } else {
-            this.minecraft.getTextureManager().bind(TextureManager.INTENTIONAL_MISSING_TEXTURE);
+            RenderSystem.setShaderTexture(0, TextureManager.INTENTIONAL_MISSING_TEXTURE);
         }
 
         int i = Mth.floor(this.scrollX);
@@ -114,18 +128,17 @@ public class AdvancementTab extends GuiComponent {
         this.root.drawConnectivity(matrixStack, i, j, false);
         this.root.draw(matrixStack, i, j);
         RenderSystem.depthFunc(518);
-        RenderSystem.translatef(0.0F, 0.0F, -950.0F);
+        matrixStack.translate(0.0, 0.0, -950.0);
         RenderSystem.colorMask(false, false, false, false);
         fill(matrixStack, 4680, 2260, -4680, -2260, -16777216);
         RenderSystem.colorMask(true, true, true, true);
-        RenderSystem.translatef(0.0F, 0.0F, 950.0F);
         RenderSystem.depthFunc(515);
-        RenderSystem.popMatrix();
+        matrixStack.popPose();
     }
 
     public void drawTooltips(PoseStack matrixStack, int mouseX, int mouseY, int width, int height) {
-        RenderSystem.pushMatrix();
-        RenderSystem.translatef(0.0F, 0.0F, 200.0F);
+        matrixStack.pushPose();
+        matrixStack.translate(0.0, 0.0, -200.0);
         fill(matrixStack, 0, 0, 234, 113, Mth.floor(this.fade * 255.0F) << 24);
         boolean bl = false;
         int i = Mth.floor(this.scrollX);
@@ -140,7 +153,7 @@ public class AdvancementTab extends GuiComponent {
             }
         }
 
-        RenderSystem.popMatrix();
+        matrixStack.popPose();
         if (bl) {
             this.fade = Mth.clamp(this.fade + 0.02F, 0.0F, 0.3F);
         } else {

@@ -1,20 +1,14 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import java.util.Objects;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.scores.Objective;
 
 public class ClientboundSetDisplayObjectivePacket implements Packet<ClientGamePacketListener> {
-    private int slot;
-    private String objectiveName;
-
-    public ClientboundSetDisplayObjectivePacket() {
-    }
+    private final int slot;
+    private final String objectiveName;
 
     public ClientboundSetDisplayObjectivePacket(int slot, @Nullable Objective objective) {
         this.slot = slot;
@@ -25,17 +19,16 @@ public class ClientboundSetDisplayObjectivePacket implements Packet<ClientGamePa
         }
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.slot = friendlyByteBuf.readByte();
-        this.objectiveName = friendlyByteBuf.readUtf(16);
+    public ClientboundSetDisplayObjectivePacket(FriendlyByteBuf buffer) {
+        this.slot = buffer.readByte();
+        this.objectiveName = buffer.readUtf(16);
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeByte(this.slot);
         buffer.writeUtf(this.objectiveName);
     }
@@ -47,13 +40,11 @@ public class ClientboundSetDisplayObjectivePacket implements Packet<ClientGamePa
         handler.handleSetDisplayObjective(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public int getSlot() {
         return this.slot;
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public String getObjectiveName() {
         return Objects.equals(this.objectiveName, "") ? null : this.objectiveName;
     }

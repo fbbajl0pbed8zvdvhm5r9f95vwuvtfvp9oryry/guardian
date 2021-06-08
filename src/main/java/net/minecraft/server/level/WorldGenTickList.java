@@ -29,5 +29,10 @@ public class WorldGenTickList<T> implements TickList<T> {
     public boolean willTickThisTick(BlockPos pos, T obj) {
         return false;
     }
+
+    @Override
+    public int size() {
+        return 0;
+    }
 }
 

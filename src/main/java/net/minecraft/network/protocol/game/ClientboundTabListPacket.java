@@ -1,27 +1,28 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 
 public class ClientboundTabListPacket implements Packet<ClientGamePacketListener> {
-    private Component header;
-    private Component footer;
+    private final Component header;
+    private final Component footer;
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.header = friendlyByteBuf.readComponent();
-        this.footer = friendlyByteBuf.readComponent();
+    public ClientboundTabListPacket(Component header, Component footer) {
+        this.header = header;
+        this.footer = footer;
+    }
+
+    public ClientboundTabListPacket(FriendlyByteBuf buffer) {
+        this.header = buffer.readComponent();
+        this.footer = buffer.readComponent();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeComponent(this.header);
         buffer.writeComponent(this.footer);
     }
@@ -33,12 +34,10 @@ public class ClientboundTabListPacket implements Packet<ClientGamePacketListener
         handler.handleTabListCustomisation(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public Component getHeader() {
         return this.header;
     }
 
-    @Environment(EnvType.CLIENT)
     public Component getFooter() {
         return this.footer;
     }

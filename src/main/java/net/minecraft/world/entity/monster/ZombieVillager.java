@@ -4,8 +4,6 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -43,14 +41,19 @@ import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.BedBlock;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 
 public class ZombieVillager extends Zombie implements VillagerDataHolder {
     private static final EntityDataAccessor<Boolean> DATA_CONVERTING_ID = SynchedEntityData.defineId(ZombieVillager.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<VillagerData> DATA_VILLAGER_DATA = SynchedEntityData.defineId(
         ZombieVillager.class, EntityDataSerializers.VILLAGER_DATA
     );
+    private static final int VILLAGER_CONVERSION_WAIT_MIN = 3600;
+    private static final int VILLAGER_CONVERSION_WAIT_MAX = 6000;
+    private static final int MAX_SPECIAL_BLOCKS_COUNT = 14;
+    private static final int SPECIAL_BLOCK_RADIUS = 4;
     private int villagerConversionTime;
     private UUID conversionStarter;
     private Tag gossips;
@@ -139,9 +142,9 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
-        if (itemStack.getItem() == Items.GOLDEN_APPLE) {
+        if (itemStack.is(Items.GOLDEN_APPLE)) {
             if (this.hasEffect(MobEffects.WEAKNESS)) {
-                if (!player.abilities.instabuild) {
+                if (!player.getAbilities().instabuild) {
                     itemStack.shrink(1);
                 }
 
@@ -149,6 +152,7 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
                     this.startConverting(player.getUUID(), this.random.nextInt(2401) + 3600);
                 }
 
+                this.gameEvent(GameEvent.MOB_INTERACT, this.eyeBlockPosition());
                 return InteractionResult.SUCCESS;
             } else {
                 return InteractionResult.CONSUME;
@@ -178,19 +182,18 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
     /**
      * Starts conversion of this zombie villager to a villager
      */
-    private void startConverting(@Nullable UUID conversionStarter, int villagerConversionTime) {
+    private void startConverting(@Nullable UUID conversionStarter, int conversionTime) {
         this.conversionStarter = conversionStarter;
-        this.villagerConversionTime = villagerConversionTime;
+        this.villagerConversionTime = conversionTime;
         this.getEntityData().set(DATA_CONVERTING_ID, true);
         this.removeEffect(MobEffects.WEAKNESS);
-        this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, villagerConversionTime, Math.min(this.level.getDifficulty().getId() - 1, 0)));
+        this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, conversionTime, Math.min(this.level.getDifficulty().getId() - 1, 0)));
         this.level.broadcastEntityEvent(this, (byte)16);
     }
 
     /**
-     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
+     * Handler for {@link World#setEntityState}
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 16) {
@@ -219,7 +222,7 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
             ItemStack itemStack = this.getItemBySlot(equipmentSlot);
             if (!itemStack.isEmpty()) {
                 if (EnchantmentHelper.hasBindingCurse(itemStack)) {
-                    villager.setSlot(equipmentSlot.getIndex() + 300, itemStack);
+                    villager.getSlot(equipmentSlot.getIndex() + 300).set(itemStack);
                 } else {
                     double d = this.getEquipmentDropChance(equipmentSlot);
                     if (d > 1.0) {
@@ -263,8 +266,8 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
             for (int k = (int)this.getX() - 4; k < (int)this.getX() + 4 && j < 14; k++) {
                 for (int l = (int)this.getY() - 4; l < (int)this.getY() + 4 && j < 14; l++) {
                     for (int m = (int)this.getZ() - 4; m < (int)this.getZ() + 4 && j < 14; m++) {
-                        Block block = this.level.getBlockState(mutableBlockPos.set(k, l, m)).getBlock();
-                        if (block == Blocks.IRON_BARS || block instanceof BedBlock) {
+                        BlockState blockState = this.level.getBlockState(mutableBlockPos.set(k, l, m));
+                        if (blockState.is(Blocks.IRON_BARS) || blockState.getBlock() instanceof BedBlock) {
                             if (this.random.nextFloat() < 0.3F) {
                                 i++;
                             }
@@ -283,7 +286,7 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
      * Gets the pitch of living sounds in living entities.
      */
     @Override
-    protected float getVoicePitch() {
+    public float getVoicePitch() {
         return this.isBaby()
             ? (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 2.0F
             : (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F;
@@ -314,12 +317,12 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
         return ItemStack.EMPTY;
     }
 
-    public void setTradeOffers(CompoundTag tradeOffers) {
-        this.tradeOffers = tradeOffers;
+    public void setTradeOffers(CompoundTag compoundTag) {
+        this.tradeOffers = compoundTag;
     }
 
-    public void setGossips(Tag gossips) {
-        this.gossips = gossips;
+    public void setGossips(Tag tag) {
+        this.gossips = tag;
     }
 
     @Nullable
@@ -331,6 +334,7 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
         return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
     }
 
+    @Override
     public void setVillagerData(VillagerData villagerData) {
         VillagerData villagerData2 = this.getVillagerData();
         if (villagerData2.getProfession() != villagerData.getProfession()) {
@@ -345,8 +349,12 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
         return this.entityData.get(DATA_VILLAGER_DATA);
     }
 
-    public void setVillagerXp(int villagerXp) {
-        this.villagerXp = villagerXp;
+    public int getVillagerXp() {
+        return this.villagerXp;
+    }
+
+    public void setVillagerXp(int i) {
+        this.villagerXp = i;
     }
 }
 

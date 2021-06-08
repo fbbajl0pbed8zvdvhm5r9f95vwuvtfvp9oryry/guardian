@@ -11,7 +11,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.ColumnFeatureConfiguration;
 
 public class BasaltColumnsFeature extends Feature<ColumnFeatureConfiguration> {
@@ -27,15 +26,22 @@ public class BasaltColumnsFeature extends Feature<ColumnFeatureConfiguration> {
         Blocks.CHEST,
         Blocks.SPAWNER
     );
+    private static final int CLUSTERED_REACH = 5;
+    private static final int CLUSTERED_SIZE = 50;
+    private static final int UNCLUSTERED_REACH = 8;
+    private static final int UNCLUSTERED_SIZE = 15;
 
     public BasaltColumnsFeature(Codec<ColumnFeatureConfiguration> codec) {
         super(codec);
     }
 
-    public boolean place(
-        WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, ColumnFeatureConfiguration columnFeatureConfiguration
-    ) {
-        int i = chunkGenerator.getSeaLevel();
+    @Override
+    public boolean place(FeaturePlaceContext<ColumnFeatureConfiguration> featurePlaceContext) {
+        int i = featurePlaceContext.chunkGenerator().getSeaLevel();
+        BlockPos blockPos = featurePlaceContext.origin();
+        WorldGenLevel worldGenLevel = featurePlaceContext.level();
+        Random random = featurePlaceContext.random();
+        ColumnFeatureConfiguration columnFeatureConfiguration = featurePlaceContext.config();
         if (!canPlaceAt(worldGenLevel, i, blockPos.mutable())) {
             return false;
         }
@@ -58,20 +64,18 @@ public class BasaltColumnsFeature extends Feature<ColumnFeatureConfiguration> {
         return bl2;
     }
 
-    private boolean placeColumn(LevelAccessor level, int seaLevel, BlockPos pos, int distance, int reach) {
+    private boolean placeColumn(LevelAccessor level, int i, BlockPos pos, int j, int k) {
         boolean bl = false;
 
-        for (BlockPos blockPos : BlockPos.betweenClosed(pos.getX() - reach, pos.getY(), pos.getZ() - reach, pos.getX() + reach, pos.getY(), pos.getZ() + reach)) {
-            int i = blockPos.distManhattan(pos);
-            BlockPos blockPos2 = isAirOrLavaOcean(level, seaLevel, blockPos)
-                ? findSurface(level, seaLevel, blockPos.mutable(), i)
-                : findAir(level, blockPos.mutable(), i);
+        for (BlockPos blockPos : BlockPos.betweenClosed(pos.getX() - k, pos.getY(), pos.getZ() - k, pos.getX() + k, pos.getY(), pos.getZ() + k)) {
+            int l = blockPos.distManhattan(pos);
+            BlockPos blockPos2 = isAirOrLavaOcean(level, i, blockPos) ? findSurface(level, i, blockPos.mutable(), l) : findAir(level, blockPos.mutable(), l);
             if (blockPos2 != null) {
-                int j = distance - i / 2;
+                int m = j - l / 2;
                 BlockPos.MutableBlockPos mutableBlockPos = blockPos2.mutable();
 
-                while (j >= 0) {
-                    if (isAirOrLavaOcean(level, seaLevel, mutableBlockPos)) {
+                while (m >= 0) {
+                    if (isAirOrLavaOcean(level, i, mutableBlockPos)) {
                         this.setBlock(level, mutableBlockPos, Blocks.BASALT.defaultBlockState());
                         mutableBlockPos.move(Direction.UP);
                         bl = true;
@@ -83,7 +87,7 @@ public class BasaltColumnsFeature extends Feature<ColumnFeatureConfiguration> {
                         mutableBlockPos.move(Direction.UP);
                     }
 
-                    j--;
+                    m--;
                 }
             }
         }
@@ -92,10 +96,10 @@ public class BasaltColumnsFeature extends Feature<ColumnFeatureConfiguration> {
     }
 
     @Nullable
-    private static BlockPos findSurface(LevelAccessor level, int seaLevel, BlockPos.MutableBlockPos pos, int distance) {
-        while (pos.getY() > 1 && distance > 0) {
-            distance--;
-            if (canPlaceAt(level, seaLevel, pos)) {
+    private static BlockPos findSurface(LevelAccessor level, int height, BlockPos.MutableBlockPos pos, int posHeight) {
+        while (pos.getY() > level.getMinBuildHeight() + 1 && posHeight > 0) {
+            posHeight--;
+            if (canPlaceAt(level, height, pos)) {
                 return pos;
             }
 
@@ -105,8 +109,8 @@ public class BasaltColumnsFeature extends Feature<ColumnFeatureConfiguration> {
         return null;
     }
 
-    private static boolean canPlaceAt(LevelAccessor level, int seaLevel, BlockPos.MutableBlockPos pos) {
-        if (!isAirOrLavaOcean(level, seaLevel, pos)) {
+    private static boolean canPlaceAt(LevelAccessor level, int height, BlockPos.MutableBlockPos pos) {
+        if (!isAirOrLavaOcean(level, height, pos)) {
             return false;
         }
 
@@ -116,9 +120,9 @@ public class BasaltColumnsFeature extends Feature<ColumnFeatureConfiguration> {
     }
 
     @Nullable
-    private static BlockPos findAir(LevelAccessor level, BlockPos.MutableBlockPos pos, int distance) {
-        while (pos.getY() < level.getMaxBuildHeight() && distance > 0) {
-            distance--;
+    private static BlockPos findAir(LevelAccessor level, BlockPos.MutableBlockPos pos, int height) {
+        while (pos.getY() < level.getMaxBuildHeight() && height > 0) {
+            height--;
             BlockState blockState = level.getBlockState(pos);
             if (CANNOT_PLACE_ON.contains(blockState.getBlock())) {
                 return null;
@@ -134,9 +138,9 @@ public class BasaltColumnsFeature extends Feature<ColumnFeatureConfiguration> {
         return null;
     }
 
-    private static boolean isAirOrLavaOcean(LevelAccessor level, int seaLevel, BlockPos pos) {
+    private static boolean isAirOrLavaOcean(LevelAccessor level, int height, BlockPos pos) {
         BlockState blockState = level.getBlockState(pos);
-        return blockState.isAir() || blockState.is(Blocks.LAVA) && pos.getY() <= seaLevel;
+        return blockState.isAir() || blockState.is(Blocks.LAVA) && pos.getY() <= height;
     }
 }
 

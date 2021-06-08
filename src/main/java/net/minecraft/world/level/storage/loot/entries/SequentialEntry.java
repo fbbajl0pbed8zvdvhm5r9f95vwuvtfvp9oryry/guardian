@@ -1,5 +1,7 @@
 package net.minecraft.world.level.storage.loot.entries;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 /**
@@ -16,9 +18,6 @@ public class SequentialEntry extends CompositeEntryBase {
         return LootPoolEntries.SEQUENCE;
     }
 
-    /**
-     * Compose the given children into one container.
-     */
     @Override
     protected ComposableEntryContainer compose(ComposableEntryContainer[] entries) {
         switch (entries.length) {
@@ -38,6 +37,35 @@ public class SequentialEntry extends CompositeEntryBase {
 
                     return true;
                 };
+        }
+    }
+
+    public static SequentialEntry.Builder sequential(LootPoolEntryContainer.Builder<?>... children) {
+        return new SequentialEntry.Builder(children);
+    }
+
+    public static class Builder extends LootPoolEntryContainer.Builder<SequentialEntry.Builder> {
+        private final List<LootPoolEntryContainer> entries = Lists.newArrayList();
+
+        public Builder(LootPoolEntryContainer.Builder<?>... children) {
+            for (LootPoolEntryContainer.Builder<?> builder : children) {
+                this.entries.add(builder.build());
+            }
+        }
+
+        protected SequentialEntry.Builder getThis() {
+            return this;
+        }
+
+        @Override
+        public SequentialEntry.Builder then(LootPoolEntryContainer.Builder<?> childBuilder) {
+            this.entries.add(childBuilder.build());
+            return this;
+        }
+
+        @Override
+        public LootPoolEntryContainer build() {
+            return new SequentialEntry(this.entries.toArray(new LootPoolEntryContainer[0]), this.getConditions());
         }
     }
 }

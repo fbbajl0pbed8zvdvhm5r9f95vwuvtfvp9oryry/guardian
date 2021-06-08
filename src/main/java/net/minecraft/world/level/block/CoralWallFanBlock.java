@@ -13,9 +13,9 @@ import net.minecraft.world.level.material.Fluids;
 public class CoralWallFanBlock extends BaseCoralWallFanBlock {
     private final Block deadBlock;
 
-    protected CoralWallFanBlock(Block deadBlock, BlockBehaviour.Properties properties) {
+    protected CoralWallFanBlock(Block block, BlockBehaviour.Properties properties) {
         super(properties);
-        this.deadBlock = deadBlock;
+        this.deadBlock = block;
     }
 
     @Override

@@ -31,7 +31,7 @@ public class ControlsScreen extends OptionsSubScreen {
 
     @Override
     protected void init() {
-        this.addButton(
+        this.addRenderableWidget(
             new Button(
                 this.width / 2 - 155,
                 18,
@@ -41,10 +41,10 @@ public class ControlsScreen extends OptionsSubScreen {
                 button -> this.minecraft.setScreen(new MouseSettingsScreen(this, this.options))
             )
         );
-        this.addButton(Option.AUTO_JUMP.createButton(this.options, this.width / 2 - 155 + 160, 18, 150));
+        this.addRenderableWidget(Option.AUTO_JUMP.createButton(this.options, this.width / 2 - 155 + 160, 18, 150));
         this.controlList = new ControlList(this, this.minecraft);
-        this.children.add(this.controlList);
-        this.resetButton = this.addButton(
+        this.addWidget(this.controlList);
+        this.resetButton = this.addRenderableWidget(
             new Button(this.width / 2 - 155, this.height - 29, 150, 20, new TranslatableComponent("controls.resetAll"), button -> {
                 for (KeyMapping keyMapping : this.options.keyMappings) {
                     keyMapping.setKey(keyMapping.getDefaultKey());
@@ -53,7 +53,7 @@ public class ControlsScreen extends OptionsSubScreen {
                 KeyMapping.resetMapping();
             })
         );
-        this.addButton(
+        this.addRenderableWidget(
             new Button(this.width / 2 - 155 + 160, this.height - 29, 150, 20, CommonComponents.GUI_DONE, button -> this.minecraft.setScreen(this.lastScreen))
         );
     }

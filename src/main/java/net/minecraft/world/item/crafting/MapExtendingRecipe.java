@@ -7,13 +7,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 public class MapExtendingRecipe extends ShapedRecipe {
-    public MapExtendingRecipe(ResourceLocation id) {
+    public MapExtendingRecipe(ResourceLocation resourceLocation) {
         super(
-            id,
+            resourceLocation,
             "",
             3,
             3,
@@ -46,7 +45,7 @@ public class MapExtendingRecipe extends ShapedRecipe {
 
         for (int i = 0; i < inv.getContainerSize() && itemStack.isEmpty(); i++) {
             ItemStack itemStack2 = inv.getItem(i);
-            if (itemStack2.getItem() == Items.FILLED_MAP) {
+            if (itemStack2.is(Items.FILLED_MAP)) {
                 itemStack = itemStack2;
             }
         }
@@ -54,25 +53,13 @@ public class MapExtendingRecipe extends ShapedRecipe {
         if (itemStack.isEmpty()) {
             return false;
         } else {
-            MapItemSavedData mapItemSavedData = MapItem.getOrCreateSavedData(itemStack, level);
+            MapItemSavedData mapItemSavedData = MapItem.getSavedData(itemStack, level);
             if (mapItemSavedData == null) {
                 return false;
             } else {
-                return this.isExplorationMap(mapItemSavedData) ? false : mapItemSavedData.scale < 4;
+                return mapItemSavedData.isExplorationMap() ? false : mapItemSavedData.scale < 4;
             }
         }
-    }
-
-    private boolean isExplorationMap(MapItemSavedData mapItemSavedData) {
-        if (mapItemSavedData.decorations != null) {
-            for (MapDecoration mapDecoration : mapItemSavedData.decorations.values()) {
-                if (mapDecoration.getType() == MapDecoration.Type.MANSION || mapDecoration.getType() == MapDecoration.Type.MONUMENT) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 
     /**
@@ -84,7 +71,7 @@ public class MapExtendingRecipe extends ShapedRecipe {
 
         for (int i = 0; i < inv.getContainerSize() && itemStack.isEmpty(); i++) {
             ItemStack itemStack2 = inv.getItem(i);
-            if (itemStack2.getItem() == Items.FILLED_MAP) {
+            if (itemStack2.is(Items.FILLED_MAP)) {
                 itemStack = itemStack2;
             }
         }

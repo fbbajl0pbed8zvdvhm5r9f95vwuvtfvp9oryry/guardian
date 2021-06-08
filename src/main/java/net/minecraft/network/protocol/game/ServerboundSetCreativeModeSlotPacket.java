@@ -1,20 +1,13 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.item.ItemStack;
 
 public class ServerboundSetCreativeModeSlotPacket implements Packet<ServerGamePacketListener> {
-    private int slotNum;
-    private ItemStack itemStack = ItemStack.EMPTY;
+    private final int slotNum;
+    private final ItemStack itemStack;
 
-    public ServerboundSetCreativeModeSlotPacket() {
-    }
-
-    @Environment(EnvType.CLIENT)
     public ServerboundSetCreativeModeSlotPacket(int slotNum, ItemStack itemStack) {
         this.slotNum = slotNum;
         this.itemStack = itemStack.copy();
@@ -27,17 +20,16 @@ public class ServerboundSetCreativeModeSlotPacket implements Packet<ServerGamePa
         handler.handleSetCreativeModeSlot(this);
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.slotNum = friendlyByteBuf.readShort();
-        this.itemStack = friendlyByteBuf.readItem();
+    public ServerboundSetCreativeModeSlotPacket(FriendlyByteBuf buffer) {
+        this.slotNum = buffer.readShort();
+        this.itemStack = buffer.readItem();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeShort(this.slotNum);
         buffer.writeItem(this.itemStack);
     }

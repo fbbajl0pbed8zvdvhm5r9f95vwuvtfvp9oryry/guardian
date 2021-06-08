@@ -9,7 +9,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -21,6 +21,7 @@ import net.minecraft.world.level.Level;
 
 public class SkeletonHorse extends AbstractHorse {
     private final SkeletonTrapGoal skeletonTrapGoal = new SkeletonTrapGoal(this);
+    private static final int TRAP_MAX_LIFE = 18000;
     private boolean isTrap;
     private int trapTime;
 
@@ -111,13 +112,13 @@ public class SkeletonHorse extends AbstractHorse {
     }
 
     /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
         super.aiStep();
         if (this.isTrap() && this.trapTime++ >= 18000) {
-            this.remove();
+            this.discard();
         }
     }
 
@@ -152,10 +153,10 @@ public class SkeletonHorse extends AbstractHorse {
         return this.isTrap;
     }
 
-    public void setTrap(boolean isTrap) {
-        if (isTrap != this.isTrap) {
-            this.isTrap = isTrap;
-            if (isTrap) {
+    public void setTrap(boolean trap) {
+        if (trap != this.isTrap) {
+            this.isTrap = trap;
+            if (trap) {
                 this.goalSelector.addGoal(1, this.skeletonTrapGoal);
             } else {
                 this.goalSelector.removeGoal(this.skeletonTrapGoal);
@@ -165,7 +166,7 @@ public class SkeletonHorse extends AbstractHorse {
 
     @Nullable
     @Override
-    public AgableMob getBreedOffspring(ServerLevel serverLevel, AgableMob mate) {
+    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         return EntityType.SKELETON_HORSE.create(serverLevel);
     }
 
@@ -190,7 +191,7 @@ public class SkeletonHorse extends AbstractHorse {
         }
 
         if (!itemStack.isEmpty()) {
-            if (itemStack.getItem() == Items.SADDLE && !this.isSaddled()) {
+            if (itemStack.is(Items.SADDLE) && !this.isSaddled()) {
                 this.openInventory(player);
                 return InteractionResult.sidedSuccess(this.level.isClientSide);
             }

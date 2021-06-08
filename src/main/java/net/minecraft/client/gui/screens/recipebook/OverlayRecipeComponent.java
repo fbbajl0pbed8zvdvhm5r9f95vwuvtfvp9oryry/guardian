@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -13,6 +14,7 @@ import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Widget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.recipebook.PlaceRecipe;
 import net.minecraft.resources.ResourceLocation;
@@ -25,16 +27,20 @@ import net.minecraft.world.item.crafting.Recipe;
 
 @Environment(EnvType.CLIENT)
 public class OverlayRecipeComponent extends GuiComponent implements Widget, GuiEventListener {
-    private static final ResourceLocation RECIPE_BOOK_LOCATION = new ResourceLocation("textures/gui/recipe_book.png");
+    static final ResourceLocation RECIPE_BOOK_LOCATION = new ResourceLocation("textures/gui/recipe_book.png");
+    private static final int MAX_ROW = 4;
+    private static final int MAX_ROW_LARGE = 5;
+    private static final float ITEM_RENDER_SCALE = 0.375F;
     private final List<OverlayRecipeComponent.OverlayRecipeButton> recipeButtons = Lists.newArrayList();
     private boolean isVisible;
     private int x;
     private int y;
-    private Minecraft minecraft;
+    Minecraft minecraft;
     private RecipeCollection collection;
+    @Nullable
     private Recipe<?> lastRecipeClicked;
-    private float time;
-    private boolean isFurnaceMenu;
+    float time;
+    boolean isFurnaceMenu;
 
     public void init(Minecraft minecraft, RecipeCollection recipeCollection, int i, int j, int k, int l, float f) {
         this.minecraft = minecraft;
@@ -98,6 +104,7 @@ public class OverlayRecipeComponent extends GuiComponent implements Widget, GuiE
         return this.collection;
     }
 
+    @Nullable
     public Recipe<?> getLastRecipeClicked() {
         return this.lastRecipeClicked;
     }
@@ -128,10 +135,10 @@ public class OverlayRecipeComponent extends GuiComponent implements Widget, GuiE
         if (this.isVisible) {
             this.time += partialTicks;
             RenderSystem.enableBlend();
-            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.minecraft.getTextureManager().bind(RECIPE_BOOK_LOCATION);
-            RenderSystem.pushMatrix();
-            RenderSystem.translatef(0.0F, 0.0F, 170.0F);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShaderTexture(0, RECIPE_BOOK_LOCATION);
+            matrixStack.pushPose();
+            matrixStack.translate(0.0, 0.0, 170.0);
             int i = this.recipeButtons.size() <= 16 ? 4 : 5;
             int j = Math.min(this.recipeButtons.size(), i);
             int k = Mth.ceil((float)this.recipeButtons.size() / i);
@@ -146,7 +153,7 @@ public class OverlayRecipeComponent extends GuiComponent implements Widget, GuiE
                 overlayRecipeButton.render(matrixStack, mouseX, mouseY, partialTicks);
             }
 
-            RenderSystem.popMatrix();
+            matrixStack.popPose();
         }
     }
 
@@ -191,7 +198,7 @@ public class OverlayRecipeComponent extends GuiComponent implements Widget, GuiE
 
     @Environment(EnvType.CLIENT)
     class OverlayRecipeButton extends AbstractWidget implements PlaceRecipe<Ingredient> {
-        private final Recipe<?> recipe;
+        final Recipe<?> recipe;
         private final boolean isCraftable;
         protected final List<OverlayRecipeComponent.OverlayRecipeButton.Pos> ingredientPos = Lists.newArrayList();
 
@@ -209,6 +216,11 @@ public class OverlayRecipeComponent extends GuiComponent implements Widget, GuiE
         }
 
         @Override
+        public void updateNarration(NarrationElementOutput narrationElementOutput) {
+            this.defaultButtonNarrationText(narrationElementOutput);
+        }
+
+        @Override
         public void addItemToSlot(Iterator<Ingredient> ingredients, int slot, int maxAmount, int y, int x) {
             ItemStack[] itemStacks = ingredients.next().getItems();
             if (itemStacks.length != 0) {
@@ -218,8 +230,7 @@ public class OverlayRecipeComponent extends GuiComponent implements Widget, GuiE
 
         @Override
         public void renderButton(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-            RenderSystem.enableAlphaTest();
-            OverlayRecipeComponent.this.minecraft.getTextureManager().bind(OverlayRecipeComponent.RECIPE_BOOK_LOCATION);
+            RenderSystem.setShaderTexture(0, OverlayRecipeComponent.RECIPE_BOOK_LOCATION);
             int i = 152;
             if (!this.isCraftable) {
                 i += 26;
@@ -231,24 +242,28 @@ public class OverlayRecipeComponent extends GuiComponent implements Widget, GuiE
             }
 
             this.blit(matrixStack, this.x, this.y, i, j, this.width, this.height);
+            PoseStack poseStack = RenderSystem.getModelViewStack();
+            poseStack.pushPose();
+            poseStack.translate(this.x + 2, this.y + 2, 125.0);
 
             for (OverlayRecipeComponent.OverlayRecipeButton.Pos pos : this.ingredientPos) {
-                RenderSystem.pushMatrix();
-                float f = 0.42F;
-                int k = (int)((this.x + pos.x) / 0.42F - 3.0F);
-                int l = (int)((this.y + pos.y) / 0.42F - 3.0F);
-                RenderSystem.scalef(0.42F, 0.42F, 1.0F);
+                poseStack.pushPose();
+                poseStack.translate(pos.x, pos.y, 0.0);
+                poseStack.scale(0.375F, 0.375F, 1.0F);
+                poseStack.translate(-8.0, -8.0, 0.0);
+                RenderSystem.applyModelViewMatrix();
                 OverlayRecipeComponent.this.minecraft
                     .getItemRenderer()
-                    .renderAndDecorateItem(pos.ingredients[Mth.floor(OverlayRecipeComponent.this.time / 30.0F) % pos.ingredients.length], k, l);
-                RenderSystem.popMatrix();
+                    .renderAndDecorateItem(pos.ingredients[Mth.floor(OverlayRecipeComponent.this.time / 30.0F) % pos.ingredients.length], 0, 0);
+                poseStack.popPose();
             }
 
-            RenderSystem.disableAlphaTest();
+            poseStack.popPose();
+            RenderSystem.applyModelViewMatrix();
         }
 
         @Environment(EnvType.CLIENT)
-        public class Pos {
+        protected class Pos {
             public final ItemStack[] ingredients;
             public final int x;
             public final int y;

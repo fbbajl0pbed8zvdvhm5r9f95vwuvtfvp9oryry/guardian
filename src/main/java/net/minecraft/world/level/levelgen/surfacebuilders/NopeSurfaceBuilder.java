@@ -6,9 +6,6 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 
-/**
- * A no-op surface builder that does nothing.
- */
 public class NopeSurfaceBuilder extends SurfaceBuilder<SurfaceBuilderBaseConfiguration> {
     public NopeSurfaceBuilder(Codec<SurfaceBuilderBaseConfiguration> codec) {
         super(codec);
@@ -25,7 +22,8 @@ public class NopeSurfaceBuilder extends SurfaceBuilder<SurfaceBuilderBaseConfigu
         BlockState blockState,
         BlockState blockState2,
         int l,
-        long m,
+        int m,
+        long n,
         SurfaceBuilderBaseConfiguration surfaceBuilderBaseConfiguration
     ) {
     }

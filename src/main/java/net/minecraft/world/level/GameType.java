@@ -1,22 +1,28 @@
 package net.minecraft.world.level;
 
+import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.entity.player.Abilities;
 
 public enum GameType {
-    NOT_SET(-1, ""),
     SURVIVAL(0, "survival"),
     CREATIVE(1, "creative"),
     ADVENTURE(2, "adventure"),
     SPECTATOR(3, "spectator");
 
+    public static final GameType DEFAULT_MODE = SURVIVAL;
+    private static final int NOT_SET = -1;
     private final int id;
     private final String name;
+    private final Component shortName;
+    private final Component longName;
 
     GameType(int id, String name) {
         this.id = id;
         this.name = name;
+        this.shortName = new TranslatableComponent("selectWorld.gameMode." + name);
+        this.longName = new TranslatableComponent("gameMode." + name);
     }
 
     /**
@@ -33,8 +39,12 @@ public enum GameType {
         return this.name;
     }
 
-    public Component getDisplayName() {
-        return new TranslatableComponent("gameMode." + this.name);
+    public Component getLongDisplayName() {
+        return this.longName;
+    }
+
+    public Component getShortDisplayName() {
+        return this.shortName;
     }
 
     /**
@@ -85,7 +95,7 @@ public enum GameType {
      * Gets the game type by it's ID. Will be survival if none was found.
      */
     public static GameType byId(int id) {
-        return byId(id, SURVIVAL);
+        return byId(id, DEFAULT_MODE);
     }
 
     public static GameType byId(int targetId, GameType fallback) {
@@ -113,6 +123,15 @@ public enum GameType {
         }
 
         return fallback;
+    }
+
+    public static int getNullableId(@Nullable GameType gameType) {
+        return gameType != null ? gameType.id : -1;
+    }
+
+    @Nullable
+    public static GameType byNullableId(int id) {
+        return id == -1 ? null : byId(id);
     }
 }
 

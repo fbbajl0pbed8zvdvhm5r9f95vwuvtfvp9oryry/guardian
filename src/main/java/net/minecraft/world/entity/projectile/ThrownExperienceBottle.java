@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.projectile;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,12 +16,12 @@ public class ThrownExperienceBottle extends ThrowableItemProjectile {
         super(entityType, level);
     }
 
-    public ThrownExperienceBottle(Level level, LivingEntity shooter) {
-        super(EntityType.EXPERIENCE_BOTTLE, shooter, level);
+    public ThrownExperienceBottle(Level level, LivingEntity livingEntity) {
+        super(EntityType.EXPERIENCE_BOTTLE, livingEntity, level);
     }
 
-    public ThrownExperienceBottle(Level level, double x, double y, double z) {
-        super(EntityType.EXPERIENCE_BOTTLE, x, y, z, level);
+    public ThrownExperienceBottle(Level level, double d, double e, double f) {
+        super(EntityType.EXPERIENCE_BOTTLE, d, e, f, level);
     }
 
     @Override
@@ -42,17 +43,11 @@ public class ThrownExperienceBottle extends ThrowableItemProjectile {
     @Override
     protected void onHit(HitResult result) {
         super.onHit(result);
-        if (!this.level.isClientSide) {
+        if (this.level instanceof ServerLevel) {
             this.level.levelEvent(2002, this.blockPosition(), PotionUtils.getColor(Potions.WATER));
             int i = 3 + this.level.random.nextInt(5) + this.level.random.nextInt(5);
-
-            while (i > 0) {
-                int j = ExperienceOrb.getExperienceValue(i);
-                i -= j;
-                this.level.addFreshEntity(new ExperienceOrb(this.level, this.getX(), this.getY(), this.getZ(), j));
-            }
-
-            this.remove();
+            ExperienceOrb.award((ServerLevel)this.level, this.position(), i);
+            this.discard();
         }
     }
 }

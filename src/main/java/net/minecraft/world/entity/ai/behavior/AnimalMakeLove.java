@@ -10,6 +10,9 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.animal.Animal;
 
 public class AnimalMakeLove extends Behavior<Animal> {
+    private static final int BREED_RANGE = 3;
+    private static final int MIN_DURATION = 60;
+    private static final int MAX_DURATION = 110;
     private final EntityType<? extends Animal> partnerType;
     private final float speedModifier;
     private long spawnChildAtTime;
@@ -17,7 +20,7 @@ public class AnimalMakeLove extends Behavior<Animal> {
     public AnimalMakeLove(EntityType<? extends Animal> entityType, float f) {
         super(
             ImmutableMap.of(
-                MemoryModuleType.VISIBLE_LIVING_ENTITIES,
+                MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
                 MemoryStatus.VALUE_PRESENT,
                 MemoryModuleType.BREED_TARGET,
                 MemoryStatus.VALUE_ABSENT,
@@ -26,7 +29,7 @@ public class AnimalMakeLove extends Behavior<Animal> {
                 MemoryModuleType.LOOK_TARGET,
                 MemoryStatus.REGISTERED
             ),
-            325
+            110
         );
         this.partnerType = entityType;
         this.speedModifier = f;
@@ -41,7 +44,7 @@ public class AnimalMakeLove extends Behavior<Animal> {
         entity.getBrain().setMemory(MemoryModuleType.BREED_TARGET, animal);
         animal.getBrain().setMemory(MemoryModuleType.BREED_TARGET, entity);
         BehaviorUtils.lockGazeAndWalkToEachOther(entity, animal, this.speedModifier);
-        int i = 275 + entity.getRandom().nextInt(50);
+        int i = 60 + entity.getRandom().nextInt(50);
         this.spawnChildAtTime = gameTime + i;
     }
 
@@ -84,7 +87,7 @@ public class AnimalMakeLove extends Behavior<Animal> {
 
     private Optional<? extends Animal> findValidBreedPartner(Animal animal) {
         return animal.getBrain()
-            .getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES)
+            .getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
             .get()
             .stream()
             .filter(livingEntity -> livingEntity.getType() == this.partnerType)

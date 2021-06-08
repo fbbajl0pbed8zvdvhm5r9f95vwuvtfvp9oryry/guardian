@@ -2,16 +2,10 @@ package net.minecraft.world.entity.projectile;
 
 import java.util.OptionalInt;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.api.EnvironmentInterface;
-import net.fabricmc.api.EnvironmentInterfaces;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -26,12 +20,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-@EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = ItemSupplier.class))
 public class FireworkRocketEntity extends Projectile implements ItemSupplier {
     private static final EntityDataAccessor<ItemStack> DATA_ID_FIREWORKS_ITEM = SynchedEntityData.defineId(
         FireworkRocketEntity.class, EntityDataSerializers.ITEM_STACK
@@ -42,45 +36,46 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
     private static final EntityDataAccessor<Boolean> DATA_SHOT_AT_ANGLE = SynchedEntityData.defineId(FireworkRocketEntity.class, EntityDataSerializers.BOOLEAN);
     private int life;
     private int lifetime;
+    @Nullable
     private LivingEntity attachedToEntity;
 
     public FireworkRocketEntity(EntityType<? extends FireworkRocketEntity> entityType, Level level) {
         super(entityType, level);
     }
 
-    public FireworkRocketEntity(Level level, double x, double y, double z, ItemStack stack) {
+    public FireworkRocketEntity(Level level, double d, double e, double f, ItemStack itemStack) {
         super(EntityType.FIREWORK_ROCKET, level);
         this.life = 0;
-        this.setPos(x, y, z);
+        this.setPos(d, e, f);
         int i = 1;
-        if (!stack.isEmpty() && stack.hasTag()) {
-            this.entityData.set(DATA_ID_FIREWORKS_ITEM, stack.copy());
-            i += stack.getOrCreateTagElement("Fireworks").getByte("Flight");
+        if (!itemStack.isEmpty() && itemStack.hasTag()) {
+            this.entityData.set(DATA_ID_FIREWORKS_ITEM, itemStack.copy());
+            i += itemStack.getOrCreateTagElement("Fireworks").getByte("Flight");
         }
 
         this.setDeltaMovement(this.random.nextGaussian() * 0.001, 0.05, this.random.nextGaussian() * 0.001);
         this.lifetime = 10 * i + this.random.nextInt(6) + this.random.nextInt(7);
     }
 
-    public FireworkRocketEntity(Level level, @Nullable Entity shooter, double x, double y, double z, ItemStack stack) {
-        this(level, x, y, z, stack);
-        this.setOwner(shooter);
+    public FireworkRocketEntity(Level level, @Nullable Entity entity, double d, double e, double f, ItemStack itemStack) {
+        this(level, d, e, f, itemStack);
+        this.setOwner(entity);
     }
 
-    public FireworkRocketEntity(Level level, ItemStack stack, LivingEntity shooter) {
-        this(level, shooter, shooter.getX(), shooter.getY(), shooter.getZ(), stack);
-        this.entityData.set(DATA_ATTACHED_TO_TARGET, OptionalInt.of(shooter.getId()));
-        this.attachedToEntity = shooter;
+    public FireworkRocketEntity(Level level, ItemStack itemStack, LivingEntity livingEntity) {
+        this(level, livingEntity, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), itemStack);
+        this.entityData.set(DATA_ATTACHED_TO_TARGET, OptionalInt.of(livingEntity.getId()));
+        this.attachedToEntity = livingEntity;
     }
 
-    public FireworkRocketEntity(Level level, ItemStack stack, double x, double y, double z, boolean shotAtAngle) {
-        this(level, x, y, z, stack);
-        this.entityData.set(DATA_SHOT_AT_ANGLE, shotAtAngle);
+    public FireworkRocketEntity(Level level, ItemStack itemStack, double d, double e, double f, boolean bl) {
+        this(level, d, e, f, itemStack);
+        this.entityData.set(DATA_SHOT_AT_ANGLE, bl);
     }
 
-    public FireworkRocketEntity(Level level, ItemStack stack, Entity shooter, double x, double y, double z, boolean shotAtAngle) {
-        this(level, stack, x, y, z, shotAtAngle);
-        this.setOwner(shooter);
+    public FireworkRocketEntity(Level level, ItemStack itemStack, Entity entity, double d, double e, double f, boolean bl) {
+        this(level, itemStack, d, e, f, bl);
+        this.setOwner(entity);
     }
 
     @Override
@@ -93,13 +88,11 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
     /**
      * Checks if the entity is in range to render.
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
         return distance < 4096.0 && !this.isAttachedToEntity();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRender(double x, double y, double z) {
         return super.shouldRender(x, y, z) && !this.isAttachedToEntity();
@@ -113,8 +106,8 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
         super.tick();
         if (this.isAttachedToEntity()) {
             if (this.attachedToEntity == null) {
-                this.entityData.get(DATA_ATTACHED_TO_TARGET).ifPresent(target -> {
-                    Entity entity = this.level.getEntity(target);
+                this.entityData.get(DATA_ATTACHED_TO_TARGET).ifPresent(i -> {
+                    Entity entity = this.level.getEntity(i);
                     if (entity instanceof LivingEntity) {
                         this.attachedToEntity = (LivingEntity)entity;
                     }
@@ -183,8 +176,9 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
 
     private void explode() {
         this.level.broadcastEntityEvent(this, (byte)17);
+        this.gameEvent(GameEvent.EXPLODE, this.getOwner());
         this.dealExplosionDamage();
-        this.remove();
+        this.discard();
     }
 
     /**
@@ -199,14 +193,14 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
     }
 
     @Override
-    protected void onHitBlock(BlockHitResult result) {
-        BlockPos blockPos = new BlockPos(result.getBlockPos());
+    protected void onHitBlock(BlockHitResult blockHitResult) {
+        BlockPos blockPos = new BlockPos(blockHitResult.getBlockPos());
         this.level.getBlockState(blockPos).entityInside(this.level, blockPos, this);
         if (!this.level.isClientSide() && this.hasExplosion()) {
             this.explode();
         }
 
-        super.onHitBlock(result);
+        super.onHitBlock(blockHitResult);
     }
 
     private boolean hasExplosion() {
@@ -264,9 +258,8 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
     }
 
     /**
-     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
+     * Handler for {@link World#setEntityState}
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 17 && this.level.isClientSide) {
@@ -325,7 +318,6 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getItem() {
         ItemStack itemStack = this.entityData.get(DATA_ID_FIREWORKS_ITEM);
@@ -338,11 +330,6 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
     @Override
     public boolean isAttackable() {
         return false;
-    }
-
-    @Override
-    public Packet<?> getAddEntityPacket() {
-        return new ClientboundAddEntityPacket(this);
     }
 }
 

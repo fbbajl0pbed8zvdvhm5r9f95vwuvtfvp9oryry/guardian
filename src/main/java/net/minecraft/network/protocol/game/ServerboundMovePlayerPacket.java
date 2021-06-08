@@ -1,27 +1,27 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
-public class ServerboundMovePlayerPacket implements Packet<ServerGamePacketListener> {
-    protected double x;
-    protected double y;
-    protected double z;
-    protected float yRot;
-    protected float xRot;
-    protected boolean onGround;
-    protected boolean hasPos;
-    protected boolean hasRot;
+public abstract class ServerboundMovePlayerPacket implements Packet<ServerGamePacketListener> {
+    protected final double x;
+    protected final double y;
+    protected final double z;
+    protected final float yRot;
+    protected final float xRot;
+    protected final boolean onGround;
+    protected final boolean hasPos;
+    protected final boolean hasRot;
 
-    public ServerboundMovePlayerPacket() {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public ServerboundMovePlayerPacket(boolean bl) {
-        this.onGround = bl;
+    protected ServerboundMovePlayerPacket(double x, double y, double z, float yRot, float xRot, boolean onGround, boolean hasPos, boolean hasRot) {
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        this.yRot = yRot;
+        this.xRot = xRot;
+        this.onGround = onGround;
+        this.hasPos = hasPos;
+        this.hasRot = hasRot;
     }
 
     /**
@@ -29,19 +29,6 @@ public class ServerboundMovePlayerPacket implements Packet<ServerGamePacketListe
      */
     public void handle(ServerGamePacketListener handler) {
         handler.handleMovePlayer(this);
-    }
-
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.onGround = friendlyByteBuf.readUnsignedByte() != 0;
-    }
-
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
-        buffer.writeByte(this.onGround ? 1 : 0);
     }
 
     public double getX(double defaultValue) {
@@ -68,110 +55,104 @@ public class ServerboundMovePlayerPacket implements Packet<ServerGamePacketListe
         return this.onGround;
     }
 
+    public boolean hasPosition() {
+        return this.hasPos;
+    }
+
+    public boolean hasRotation() {
+        return this.hasRot;
+    }
+
     public static class Pos extends ServerboundMovePlayerPacket {
-        public Pos() {
-            this.hasPos = true;
-        }
-
-        @Environment(EnvType.CLIENT)
         public Pos(double x, double y, double z, boolean onGround) {
-            this.x = x;
-            this.y = y;
-            this.z = z;
-            this.onGround = onGround;
-            this.hasPos = true;
+            super(x, y, z, 0.0F, 0.0F, onGround, true, false);
         }
 
-        @Override
-        public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-            this.x = friendlyByteBuf.readDouble();
-            this.y = friendlyByteBuf.readDouble();
-            this.z = friendlyByteBuf.readDouble();
-            super.read(friendlyByteBuf);
+        public static ServerboundMovePlayerPacket.Pos read(FriendlyByteBuf buffer) {
+            double d = buffer.readDouble();
+            double e = buffer.readDouble();
+            double f = buffer.readDouble();
+            boolean bl = buffer.readUnsignedByte() != 0;
+            return new ServerboundMovePlayerPacket.Pos(d, e, f, bl);
         }
 
         /**
          * Writes the raw packet data to the data stream.
          */
         @Override
-        public void write(FriendlyByteBuf buffer) throws IOException {
+        public void write(FriendlyByteBuf buffer) {
             buffer.writeDouble(this.x);
             buffer.writeDouble(this.y);
             buffer.writeDouble(this.z);
-            super.write(buffer);
+            buffer.writeByte(this.onGround ? 1 : 0);
         }
     }
 
     public static class PosRot extends ServerboundMovePlayerPacket {
-        public PosRot() {
-            this.hasPos = true;
-            this.hasRot = true;
-        }
-
-        @Environment(EnvType.CLIENT)
         public PosRot(double x, double y, double z, float yRot, float xRot, boolean onGround) {
-            this.x = x;
-            this.y = y;
-            this.z = z;
-            this.yRot = yRot;
-            this.xRot = xRot;
-            this.onGround = onGround;
-            this.hasRot = true;
-            this.hasPos = true;
+            super(x, y, z, yRot, xRot, onGround, true, true);
         }
 
-        @Override
-        public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-            this.x = friendlyByteBuf.readDouble();
-            this.y = friendlyByteBuf.readDouble();
-            this.z = friendlyByteBuf.readDouble();
-            this.yRot = friendlyByteBuf.readFloat();
-            this.xRot = friendlyByteBuf.readFloat();
-            super.read(friendlyByteBuf);
+        public static ServerboundMovePlayerPacket.PosRot read(FriendlyByteBuf buffer) {
+            double d = buffer.readDouble();
+            double e = buffer.readDouble();
+            double f = buffer.readDouble();
+            float g = buffer.readFloat();
+            float h = buffer.readFloat();
+            boolean bl = buffer.readUnsignedByte() != 0;
+            return new ServerboundMovePlayerPacket.PosRot(d, e, f, g, h, bl);
         }
 
         /**
          * Writes the raw packet data to the data stream.
          */
         @Override
-        public void write(FriendlyByteBuf buffer) throws IOException {
+        public void write(FriendlyByteBuf buffer) {
             buffer.writeDouble(this.x);
             buffer.writeDouble(this.y);
             buffer.writeDouble(this.z);
             buffer.writeFloat(this.yRot);
             buffer.writeFloat(this.xRot);
-            super.write(buffer);
+            buffer.writeByte(this.onGround ? 1 : 0);
         }
     }
 
     public static class Rot extends ServerboundMovePlayerPacket {
-        public Rot() {
-            this.hasRot = true;
-        }
-
-        @Environment(EnvType.CLIENT)
         public Rot(float yRot, float xRot, boolean onGround) {
-            this.yRot = yRot;
-            this.xRot = xRot;
-            this.onGround = onGround;
-            this.hasRot = true;
+            super(0.0, 0.0, 0.0, yRot, xRot, onGround, false, true);
         }
 
-        @Override
-        public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-            this.yRot = friendlyByteBuf.readFloat();
-            this.xRot = friendlyByteBuf.readFloat();
-            super.read(friendlyByteBuf);
+        public static ServerboundMovePlayerPacket.Rot read(FriendlyByteBuf buffer) {
+            float f = buffer.readFloat();
+            float g = buffer.readFloat();
+            boolean bl = buffer.readUnsignedByte() != 0;
+            return new ServerboundMovePlayerPacket.Rot(f, g, bl);
         }
 
         /**
          * Writes the raw packet data to the data stream.
          */
         @Override
-        public void write(FriendlyByteBuf buffer) throws IOException {
+        public void write(FriendlyByteBuf buffer) {
             buffer.writeFloat(this.yRot);
             buffer.writeFloat(this.xRot);
-            super.write(buffer);
+            buffer.writeByte(this.onGround ? 1 : 0);
+        }
+    }
+
+    public static class StatusOnly extends ServerboundMovePlayerPacket {
+        public StatusOnly(boolean onGround) {
+            super(0.0, 0.0, 0.0, 0.0F, 0.0F, onGround, false, false);
+        }
+
+        public static ServerboundMovePlayerPacket.StatusOnly read(FriendlyByteBuf buffer) {
+            boolean bl = buffer.readUnsignedByte() != 0;
+            return new ServerboundMovePlayerPacket.StatusOnly(bl);
+        }
+
+        @Override
+        public void write(FriendlyByteBuf buffer) {
+            buffer.writeByte(this.onGround ? 1 : 0);
         }
     }
 }

@@ -19,18 +19,21 @@ import joptsimple.OptionSet;
 import joptsimple.OptionSpec;
 import net.minecraft.CrashReport;
 import net.minecraft.DefaultUncaughtExceptionHandler;
+import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.obfuscate.DontObfuscate;
 import net.minecraft.resources.RegistryReadOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.dedicated.DedicatedServerProperties;
 import net.minecraft.server.dedicated.DedicatedServerSettings;
 import net.minecraft.server.level.progress.LoggerChunkProgressListener;
+import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.FolderRepositorySource;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.PackSource;
@@ -46,6 +49,7 @@ import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
+import net.minecraft.world.level.storage.LevelSummary;
 import net.minecraft.world.level.storage.PrimaryLevelData;
 import net.minecraft.world.level.storage.WorldData;
 import org.apache.logging.log4j.LogManager;
@@ -54,7 +58,9 @@ import org.apache.logging.log4j.Logger;
 public class Main {
     private static final Logger LOGGER = LogManager.getLogger();
 
+    @DontObfuscate
     public static void main(String[] args) {
+        SharedConstants.tryDetectVersion();
         OptionParser optionParser = new OptionParser();
         OptionSpec<Void> optionSpec = optionParser.accepts("nogui");
         OptionSpec<Void> optionSpec2 = optionParser.accepts("initSettings", "Initializes 'server.properties' and 'eula.txt', then quits");
@@ -84,7 +90,7 @@ public class Main {
             Util.startTimerHackThread();
             RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
             Path path = Paths.get("server.properties");
-            DedicatedServerSettings dedicatedServerSettings = new DedicatedServerSettings(registryHolder, path);
+            DedicatedServerSettings dedicatedServerSettings = new DedicatedServerSettings(path);
             dedicatedServerSettings.forceSave();
             Path path2 = Paths.get("eula.txt");
             Eula eula = new Eula(path2);
@@ -107,6 +113,12 @@ public class Main {
             LevelStorageSource levelStorageSource = LevelStorageSource.createDefault(file.toPath());
             LevelStorageSource.LevelStorageAccess levelStorageAccess = levelStorageSource.createAccess(string);
             MinecraftServer.convertFromRegionFormatIfNeeded(levelStorageAccess);
+            LevelSummary levelSummary = levelStorageAccess.getSummary();
+            if (levelSummary != null && levelSummary.isIncompatibleWorldHeight()) {
+                LOGGER.info("Loading of worlds with extended height is disabled.");
+                return;
+            }
+
             DataPackConfig dataPackConfig = levelStorageAccess.getDataPacks();
             boolean bl = optionSet.has(optionSpec7);
             if (bl) {
@@ -114,13 +126,16 @@ public class Main {
             }
 
             PackRepository packRepository = new PackRepository(
-                new ServerPacksSource(), new FolderRepositorySource(levelStorageAccess.getLevelPath(LevelResource.DATAPACK_DIR).toFile(), PackSource.WORLD)
+                PackType.SERVER_DATA,
+                new ServerPacksSource(),
+                new FolderRepositorySource(levelStorageAccess.getLevelPath(LevelResource.DATAPACK_DIR).toFile(), PackSource.WORLD)
             );
             DataPackConfig dataPackConfig2 = MinecraftServer.configurePackRepository(
                 packRepository, dataPackConfig == null ? DataPackConfig.DEFAULT : dataPackConfig, bl
             );
             CompletableFuture<ServerResources> completableFuture = ServerResources.loadResources(
                 packRepository.openAllSelected(),
+                registryHolder,
                 Commands.CommandSelection.DEDICATED,
                 dedicatedServerSettings.getProperties().functionPermissionLevel,
                 Util.backgroundExecutor(),
@@ -140,7 +155,8 @@ public class Main {
             }
 
             serverResources.updateGlobals();
-            RegistryReadOps<Tag> registryReadOps = RegistryReadOps.create(NbtOps.INSTANCE, serverResources.getResourceManager(), registryHolder);
+            RegistryReadOps<Tag> registryReadOps = RegistryReadOps.createAndLoad(NbtOps.INSTANCE, serverResources.getResourceManager(), registryHolder);
+            dedicatedServerSettings.getProperties().getWorldGenSettings(registryHolder);
             WorldData worldData = levelStorageAccess.getDataTag(registryReadOps, dataPackConfig2);
             if (worldData == null) {
                 LevelSettings levelSettings;
@@ -160,8 +176,8 @@ public class Main {
                         dataPackConfig2
                     );
                     worldGenSettings = optionSet.has(optionSpec4)
-                        ? dedicatedServerProperties.worldGenSettings.withBonusChest()
-                        : dedicatedServerProperties.worldGenSettings;
+                        ? dedicatedServerProperties.getWorldGenSettings(registryHolder).withBonusChest()
+                        : dedicatedServerProperties.getWorldGenSettings(registryHolder);
                 }
 
                 worldData = new PrimaryLevelData(levelSettings, worldGenSettings, Lifecycle.stable());

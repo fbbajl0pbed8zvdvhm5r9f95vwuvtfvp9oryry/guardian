@@ -17,14 +17,20 @@ import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.GsonHelper;
 
 public class AdvancementProgress implements Comparable<AdvancementProgress> {
-    private final Map<String, CriterionProgress> criteria = Maps.newHashMap();
+    final Map<String, CriterionProgress> criteria;
     private String[][] requirements = new String[0][];
+
+    private AdvancementProgress(Map<String, CriterionProgress> map) {
+        this.criteria = map;
+    }
+
+    public AdvancementProgress() {
+        this.criteria = Maps.newHashMap();
+    }
 
     /**
      * Update this AdvancementProgress' criteria and requirements
@@ -98,27 +104,16 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
 
     @Override
     public String toString() {
-        return "AdvancementProgress{criteria=" + this.criteria + ", requirements=" + Arrays.deepToString(this.requirements) + '}';
+        return "AdvancementProgress{criteria=" + this.criteria + ", requirements=" + Arrays.deepToString(this.requirements) + "}";
     }
 
     public void serializeToNetwork(FriendlyByteBuf buffer) {
-        buffer.writeVarInt(this.criteria.size());
-
-        for (Entry<String, CriterionProgress> entry : this.criteria.entrySet()) {
-            buffer.writeUtf(entry.getKey());
-            entry.getValue().serializeToNetwork(buffer);
-        }
+        buffer.writeMap(this.criteria, FriendlyByteBuf::writeUtf, (friendlyByteBuf, criterionProgress) -> criterionProgress.serializeToNetwork(friendlyByteBuf));
     }
 
     public static AdvancementProgress fromNetwork(FriendlyByteBuf buffer) {
-        AdvancementProgress advancementProgress = new AdvancementProgress();
-        int i = buffer.readVarInt();
-
-        for (int j = 0; j < i; j++) {
-            advancementProgress.criteria.put(buffer.readUtf(32767), CriterionProgress.fromNetwork(buffer));
-        }
-
-        return advancementProgress;
+        Map<String, CriterionProgress> map = buffer.readMap(FriendlyByteBuf::readUtf, CriterionProgress::fromNetwork);
+        return new AdvancementProgress(map);
     }
 
     @Nullable
@@ -126,7 +121,6 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
         return this.criteria.get(criterion);
     }
 
-    @Environment(EnvType.CLIENT)
     public float getPercent() {
         if (this.criteria.isEmpty()) {
             return 0.0F;
@@ -138,7 +132,6 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public String getProgressText() {
         if (this.criteria.isEmpty()) {
             return null;
@@ -153,7 +146,6 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
         return j + "/" + i;
     }
 
-    @Environment(EnvType.CLIENT)
     private int countCompletedRequirements() {
         int i = 0;
 

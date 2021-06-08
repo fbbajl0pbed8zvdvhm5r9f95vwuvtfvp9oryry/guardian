@@ -1,8 +1,5 @@
 package net.minecraft.world.level.material;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
 public class MaterialColor {
     /**
      * Holds all the 16 colors used on maps, very similar of a pallete system.
@@ -67,6 +64,9 @@ public class MaterialColor {
     public static final MaterialColor WARPED_STEM = new MaterialColor(56, 3837580);
     public static final MaterialColor WARPED_HYPHAE = new MaterialColor(57, 5647422);
     public static final MaterialColor WARPED_WART_BLOCK = new MaterialColor(58, 1356933);
+    public static final MaterialColor DEEPSLATE = new MaterialColor(59, 6579300);
+    public static final MaterialColor RAW_IRON = new MaterialColor(60, 14200723);
+    public static final MaterialColor GLOW_LICHEN = new MaterialColor(61, 8365974);
     public final int col;
     public final int id;
 
@@ -80,7 +80,6 @@ public class MaterialColor {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public int calculateRGBColor(int index) {
         int i = 220;
         if (index == 3) {

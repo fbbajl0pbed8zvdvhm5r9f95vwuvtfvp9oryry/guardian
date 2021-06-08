@@ -15,7 +15,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
  * A LootItemCondition that checks the {@linkplain LootContextParams#TOOL tool} against an {@link ItemPredicate}.
  */
 public class MatchTool implements LootItemCondition {
-    private final ItemPredicate predicate;
+    final ItemPredicate predicate;
 
     public MatchTool(ItemPredicate toolPredicate) {
         this.predicate = toolPredicate;
@@ -26,9 +26,6 @@ public class MatchTool implements LootItemCondition {
         return LootItemConditions.MATCH_TOOL;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return ImmutableSet.of(LootContextParams.TOOL);

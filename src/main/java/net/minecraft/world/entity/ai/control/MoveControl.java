@@ -7,13 +7,15 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.NodeEvaluator;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class MoveControl {
+public class MoveControl implements Control {
+    public static final float MIN_SPEED = 5.0E-4F;
+    public static final float MIN_SPEED_SQR = 2.5000003E-7F;
+    protected static final int MAX_TURN = 90;
     protected final Mob mob;
     protected double wantedX;
     protected double wantedY;
@@ -69,8 +71,8 @@ public class MoveControl {
             j = g / j;
             h *= j;
             i *= j;
-            float k = Mth.sin(this.mob.yRot * (float) (Math.PI / 180.0));
-            float l = Mth.cos(this.mob.yRot * (float) (Math.PI / 180.0));
+            float k = Mth.sin(this.mob.getYRot() * (float) (Math.PI / 180.0));
+            float l = Mth.cos(this.mob.getYRot() * (float) (Math.PI / 180.0));
             float m = h * l - i * k;
             float n = i * l + h * k;
             if (!this.isWalkable(m, n)) {
@@ -94,17 +96,16 @@ public class MoveControl {
             }
 
             float q = (float)(Mth.atan2(e, d) * 180.0F / (float)Math.PI) - 90.0F;
-            this.mob.yRot = this.rotlerp(this.mob.yRot, q, 90.0F);
+            this.mob.setYRot(this.rotlerp(this.mob.getYRot(), q, 90.0F));
             this.mob.setSpeed((float)(this.speedModifier * this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED)));
             BlockPos blockPos = this.mob.blockPosition();
             BlockState blockState = this.mob.level.getBlockState(blockPos);
-            Block block = blockState.getBlock();
             VoxelShape voxelShape = blockState.getCollisionShape(this.mob.level, blockPos);
             if (o > this.mob.maxUpStep && d * d + e * e < Math.max(1.0F, this.mob.getBbWidth())
                 || !voxelShape.isEmpty()
                     && this.mob.getY() < voxelShape.max(Direction.Axis.Y) + blockPos.getY()
-                    && !block.is(BlockTags.DOORS)
-                    && !block.is(BlockTags.FENCES)) {
+                    && !blockState.is(BlockTags.DOORS)
+                    && !blockState.is(BlockTags.FENCES)) {
                 this.mob.getJumpControl().jump();
                 this.operation = MoveControl.Operation.JUMPING;
             }
@@ -123,7 +124,7 @@ public class MoveControl {
         if (pathNavigation != null) {
             NodeEvaluator nodeEvaluator = pathNavigation.getNodeEvaluator();
             if (nodeEvaluator != null
-                && nodeEvaluator.getBlockPathType(this.mob.level, Mth.floor(this.mob.getX() + f), Mth.floor(this.mob.getY()), Mth.floor(this.mob.getZ() + g))
+                && nodeEvaluator.getBlockPathType(this.mob.level, Mth.floor(this.mob.getX() + f), this.mob.getBlockY(), Mth.floor(this.mob.getZ() + g))
                     != BlockPathTypes.WALKABLE) {
                 return false;
             }
@@ -167,7 +168,7 @@ public class MoveControl {
         return this.wantedZ;
     }
 
-    public enum Operation {
+    protected enum Operation {
         WAIT,
         MOVE_TO,
         STRAFE,

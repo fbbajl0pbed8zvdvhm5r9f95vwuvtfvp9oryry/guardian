@@ -1,13 +1,10 @@
 package net.minecraft.world.entity.monster;
 
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -43,6 +40,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
+    private static final int NUM_ILLUSIONS = 4;
+    private static final int ILLUSION_TRANSITION_TICKS = 3;
+    private static final int ILLUSION_SPREAD = 3;
     private int clientSideIllusionTicks;
     private final Vec3[][] clientSideIllusionOffsets;
 
@@ -94,14 +94,13 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
     /**
      * Gets the bounding box of this Entity, adjusted to take auxiliary entities into account (e.g. the tile contained by a minecart, such as a command block).
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public AABB getBoundingBoxForCulling() {
         return this.getBoundingBox().inflate(3.0, 0.0, 3.0);
     }
 
     /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -145,13 +144,12 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
         return SoundEvents.ILLUSIONER_AMBIENT;
     }
 
-    @Environment(EnvType.CLIENT)
-    public Vec3[] getIllusionOffsets(float partialTick) {
+    public Vec3[] getIllusionOffsets(float f) {
         if (this.clientSideIllusionTicks <= 0) {
             return this.clientSideIllusionOffsets[1];
         }
 
-        double d = (this.clientSideIllusionTicks - partialTick) / 3.0F;
+        double d = (this.clientSideIllusionTicks - f) / 3.0F;
         d = Math.pow(d, 0.25);
         Vec3[] vec3s = new Vec3[4];
 
@@ -197,7 +195,7 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
     }
 
     @Override
-    public void applyRaidBuffs(int wave, boolean unusedFalse) {
+    public void applyRaidBuffs(int wave, boolean bl) {
     }
 
     /**
@@ -210,13 +208,12 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
         double d = target.getX() - this.getX();
         double e = target.getY(0.3333333333333333) - abstractArrow.getY();
         double f = target.getZ() - this.getZ();
-        double g = Mth.sqrt(d * d + f * f);
+        double g = Math.sqrt(d * d + f * f);
         abstractArrow.shoot(d, e + g * 0.2F, f, 1.6F, 14 - this.level.getDifficulty().getId() * 4);
         this.playSound(SoundEvents.SKELETON_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
         this.level.addFreshEntity(abstractArrow);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public AbstractIllager.IllagerArmPose getArmPose() {
         if (this.isCastingSpell()) {
@@ -228,9 +225,6 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
 
     class IllusionerBlindnessSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
         private int lastTargetId;
-
-        private IllusionerBlindnessSpellGoal() {
-        }
 
         /**
          * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.
@@ -269,7 +263,7 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
 
         @Override
         protected void performSpellCasting() {
-            Illusioner.this.getTarget().addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 400));
+            Illusioner.this.getTarget().addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 400), Illusioner.this);
         }
 
         @Override
@@ -284,9 +278,6 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
     }
 
     class IllusionerMirrorSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
-        private IllusionerMirrorSpellGoal() {
-        }
-
         /**
          * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.
          */

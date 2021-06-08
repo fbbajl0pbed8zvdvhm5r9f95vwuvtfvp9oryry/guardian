@@ -3,8 +3,9 @@ package net.minecraft.world.item;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.ImmutableMultimap.Builder;
-import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -18,14 +19,14 @@ public class DiggerItem extends TieredItem implements Vanishable {
     /**
      * Hardcoded set of blocks this tool can properly dig at full speed. Modders see instead.
      */
-    private final Set<Block> blocks;
+    private final Tag<Block> blocks;
     protected final float speed;
     private final float attackDamageBaseline;
     private final Multimap<Attribute, AttributeModifier> defaultModifiers;
 
-    protected DiggerItem(float f, float g, Tier tier, Set<Block> set, Item.Properties properties) {
+    protected DiggerItem(float f, float g, Tier tier, Tag<Block> tag, Item.Properties properties) {
         super(tier, properties);
-        this.blocks = set;
+        this.blocks = tag;
         this.speed = tier.getSpeed();
         this.attackDamageBaseline = f + tier.getAttackDamageBonus();
         Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
@@ -47,7 +48,7 @@ public class DiggerItem extends TieredItem implements Vanishable {
      */
     @Override
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        stack.hurtAndBreak(2, attacker, contextEntity -> contextEntity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+        stack.hurtAndBreak(2, attacker, livingEntity -> livingEntity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
         return true;
     }
 
@@ -57,7 +58,7 @@ public class DiggerItem extends TieredItem implements Vanishable {
     @Override
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entityLiving) {
         if (!level.isClientSide && state.getDestroySpeed(level, pos) != 0.0F) {
-            stack.hurtAndBreak(1, entityLiving, contextEntity -> contextEntity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+            stack.hurtAndBreak(1, entityLiving, livingEntity -> livingEntity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
         }
 
         return true;
@@ -73,6 +74,18 @@ public class DiggerItem extends TieredItem implements Vanishable {
 
     public float getAttackDamage() {
         return this.attackDamageBaseline;
+    }
+
+    @Override
+    public boolean isCorrectToolForDrops(BlockState block) {
+        int i = this.getTier().getLevel();
+        if (i < 3 && block.is(BlockTags.NEEDS_DIAMOND_TOOL)) {
+            return false;
+        } else if (i < 2 && block.is(BlockTags.NEEDS_IRON_TOOL)) {
+            return false;
+        } else {
+            return i < 1 && block.is(BlockTags.NEEDS_STONE_TOOL) ? false : block.is(this.blocks);
+        }
     }
 }
 

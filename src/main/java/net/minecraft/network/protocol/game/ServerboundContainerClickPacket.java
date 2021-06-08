@@ -1,8 +1,8 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.inventory.ClickType;
@@ -12,33 +12,55 @@ public class ServerboundContainerClickPacket implements Packet<ServerGamePacketL
     /**
      * The id of the window which was clicked. 0 for player inventory.
      */
-    private int containerId;
+    private final int containerId;
     /**
      * Id of the clicked slot
      */
-    private int slotNum;
+    private final int slotNum;
     /**
      * Button used
      */
-    private int buttonNum;
-    private short uid;
-    private ItemStack itemStack = ItemStack.EMPTY;
+    private final int buttonNum;
     /**
      * Inventory operation mode
      */
-    private ClickType clickType;
+    private final ClickType clickType;
+    private final ItemStack carriedItem;
+    private final Int2ObjectMap<ItemStack> changedSlots;
 
-    public ServerboundContainerClickPacket() {
+    public ServerboundContainerClickPacket(
+        int containerId, int slotNum, int buttonNum, ClickType clickType, ItemStack carriedItem, Int2ObjectMap<ItemStack> changedSlots
+    ) {
+        this.containerId = containerId;
+        this.slotNum = slotNum;
+        this.buttonNum = buttonNum;
+        this.clickType = clickType;
+        this.carriedItem = carriedItem;
+        this.changedSlots = Int2ObjectMaps.unmodifiable(changedSlots);
     }
 
-    @Environment(EnvType.CLIENT)
-    public ServerboundContainerClickPacket(int i, int j, int k, ClickType clickType, ItemStack itemStack, short s) {
-        this.containerId = i;
-        this.slotNum = j;
-        this.buttonNum = k;
-        this.itemStack = itemStack.copy();
-        this.uid = s;
-        this.clickType = clickType;
+    public ServerboundContainerClickPacket(FriendlyByteBuf buffer) {
+        this.containerId = buffer.readByte();
+        this.slotNum = buffer.readShort();
+        this.buttonNum = buffer.readByte();
+        this.clickType = buffer.readEnum(ClickType.class);
+        this.changedSlots = Int2ObjectMaps.unmodifiable(
+            buffer.readMap(Int2ObjectOpenHashMap::new, friendlyByteBuf -> Integer.valueOf(friendlyByteBuf.readShort()), FriendlyByteBuf::readItem)
+        );
+        this.carriedItem = buffer.readItem();
+    }
+
+    /**
+     * Writes the raw packet data to the data stream.
+     */
+    @Override
+    public void write(FriendlyByteBuf buffer) {
+        buffer.writeByte(this.containerId);
+        buffer.writeShort(this.slotNum);
+        buffer.writeByte(this.buttonNum);
+        buffer.writeEnum(this.clickType);
+        buffer.writeMap(this.changedSlots, FriendlyByteBuf::writeShort, FriendlyByteBuf::writeItem);
+        buffer.writeItem(this.carriedItem);
     }
 
     /**
@@ -46,29 +68,6 @@ public class ServerboundContainerClickPacket implements Packet<ServerGamePacketL
      */
     public void handle(ServerGamePacketListener handler) {
         handler.handleContainerClick(this);
-    }
-
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.containerId = friendlyByteBuf.readByte();
-        this.slotNum = friendlyByteBuf.readShort();
-        this.buttonNum = friendlyByteBuf.readByte();
-        this.uid = friendlyByteBuf.readShort();
-        this.clickType = friendlyByteBuf.readEnum(ClickType.class);
-        this.itemStack = friendlyByteBuf.readItem();
-    }
-
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
-        buffer.writeByte(this.containerId);
-        buffer.writeShort(this.slotNum);
-        buffer.writeByte(this.buttonNum);
-        buffer.writeShort(this.uid);
-        buffer.writeEnum(this.clickType);
-        buffer.writeItem(this.itemStack);
     }
 
     public int getContainerId() {
@@ -83,12 +82,12 @@ public class ServerboundContainerClickPacket implements Packet<ServerGamePacketL
         return this.buttonNum;
     }
 
-    public short getUid() {
-        return this.uid;
+    public ItemStack getCarriedItem() {
+        return this.carriedItem;
     }
 
-    public ItemStack getItem() {
-        return this.itemStack;
+    public Int2ObjectMap<ItemStack> getChangedSlots() {
+        return this.changedSlots;
     }
 
     public ClickType getClickType() {

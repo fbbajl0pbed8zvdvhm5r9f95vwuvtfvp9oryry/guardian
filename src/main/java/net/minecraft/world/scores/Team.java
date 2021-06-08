@@ -5,8 +5,6 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -25,12 +23,11 @@ public abstract class Team {
      */
     public abstract String getName();
 
-    public abstract MutableComponent getFormattedName(Component formattedName);
+    public abstract MutableComponent getFormattedName(Component component);
 
     /**
      * Checks whether members of this team can see other members that are invisible.
      */
-    @Environment(EnvType.CLIENT)
     public abstract boolean canSeeFriendlyInvisibles();
 
     /**
@@ -39,21 +36,19 @@ public abstract class Team {
     public abstract boolean isAllowFriendlyFire();
 
     /**
-     * Gets a collection of all members of this team.
-     */
-    public abstract Collection<String> getPlayers();
-
-    /**
      * Gets the visibility flags for player name tags.
      */
-    @Environment(EnvType.CLIENT)
     public abstract Team.Visibility getNameTagVisibility();
 
     /**
      * Gets the color for this team. The team color is used mainly for team kill objectives and team-specific setDisplay usage" it does _not_ affect all situations (for instance, the prefix is used for the glowing effect).
      */
-    @Environment(EnvType.CLIENT)
     public abstract ChatFormatting getColor();
+
+    /**
+     * Gets a collection of all members of this team.
+     */
+    public abstract Collection<String> getPlayers();
 
     /**
      * Gets the visibility flags for player death messages.
@@ -81,9 +76,9 @@ public abstract class Team {
             return BY_NAME.get(name);
         }
 
-        CollisionRule(String name, int id) {
-            this.name = name;
-            this.id = id;
+        CollisionRule(String string, int i) {
+            this.name = string;
+            this.id = i;
         }
 
         public Component getDisplayName() {
@@ -102,14 +97,18 @@ public abstract class Team {
         public final String name;
         public final int id;
 
+        public static String[] getAllNames() {
+            return BY_NAME.keySet().toArray(new String[BY_NAME.size()]);
+        }
+
         @Nullable
         public static Team.Visibility byName(String name) {
             return BY_NAME.get(name);
         }
 
-        Visibility(String name, int id) {
-            this.name = name;
-            this.id = id;
+        Visibility(String string, int i) {
+            this.name = string;
+            this.id = i;
         }
 
         public Component getDisplayName() {

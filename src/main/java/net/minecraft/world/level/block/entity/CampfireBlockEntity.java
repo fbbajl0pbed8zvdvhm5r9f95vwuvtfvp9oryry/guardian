@@ -22,96 +22,93 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class CampfireBlockEntity extends BlockEntity implements Clearable, TickableBlockEntity {
+public class CampfireBlockEntity extends BlockEntity implements Clearable {
+    private static final int BURN_COOL_SPEED = 2;
+    private static final int NUM_SLOTS = 4;
     private final NonNullList<ItemStack> items = NonNullList.withSize(4, ItemStack.EMPTY);
     private final int[] cookingProgress = new int[4];
     private final int[] cookingTime = new int[4];
 
-    public CampfireBlockEntity() {
-        super(BlockEntityType.CAMPFIRE);
+    public CampfireBlockEntity(BlockPos blockPos, BlockState blockState) {
+        super(BlockEntityType.CAMPFIRE, blockPos, blockState);
     }
 
-    @Override
-    public void tick() {
-        boolean bl = this.getBlockState().getValue(CampfireBlock.LIT);
-        boolean bl2 = this.level.isClientSide;
-        if (bl2) {
-            if (bl) {
-                this.makeParticles();
-            }
-        } else {
-            if (bl) {
-                this.cook();
-            } else {
-                for (int i = 0; i < this.items.size(); i++) {
-                    if (this.cookingProgress[i] > 0) {
-                        this.cookingProgress[i] = Mth.clamp(this.cookingProgress[i] - 2, 0, this.cookingTime[i]);
-                    }
-                }
-            }
-        }
-    }
+    public static void cookTick(Level level, BlockPos blockPos, BlockState blockState, CampfireBlockEntity campfireBlockEntity) {
+        boolean bl = false;
 
-    private void cook() {
-        for (int i = 0; i < this.items.size(); i++) {
-            ItemStack itemStack = this.items.get(i);
+        for (int i = 0; i < campfireBlockEntity.items.size(); i++) {
+            ItemStack itemStack = campfireBlockEntity.items.get(i);
             if (!itemStack.isEmpty()) {
-                this.cookingProgress[i]++;
-                if (this.cookingProgress[i] >= this.cookingTime[i]) {
+                bl = true;
+                campfireBlockEntity.cookingProgress[i]++;
+                if (campfireBlockEntity.cookingProgress[i] >= campfireBlockEntity.cookingTime[i]) {
                     Container container = new SimpleContainer(itemStack);
-                    ItemStack itemStack2 = this.level
-                        .getRecipeManager()
-                        .getRecipeFor(RecipeType.CAMPFIRE_COOKING, container, this.level)
+                    ItemStack itemStack2 = level.getRecipeManager()
+                        .getRecipeFor(RecipeType.CAMPFIRE_COOKING, container, level)
                         .map(campfireCookingRecipe -> campfireCookingRecipe.assemble(container))
                         .orElse(itemStack);
-                    BlockPos blockPos = this.getBlockPos();
-                    Containers.dropItemStack(this.level, blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack2);
-                    this.items.set(i, ItemStack.EMPTY);
-                    this.markUpdated();
+                    Containers.dropItemStack(level, blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack2);
+                    campfireBlockEntity.items.set(i, ItemStack.EMPTY);
+                    level.sendBlockUpdated(blockPos, blockState, blockState, 3);
                 }
             }
         }
+
+        if (bl) {
+            setChanged(level, blockPos, blockState);
+        }
     }
 
-    private void makeParticles() {
-        Level level = this.getLevel();
-        if (level != null) {
-            BlockPos blockPos = this.getBlockPos();
-            Random random = level.random;
-            if (random.nextFloat() < 0.11F) {
-                for (int i = 0; i < random.nextInt(2) + 2; i++) {
-                    CampfireBlock.makeParticles(level, blockPos, this.getBlockState().getValue(CampfireBlock.SIGNAL_FIRE), false);
-                }
+    public static void cooldownTick(Level level, BlockPos blockPos, BlockState blockState, CampfireBlockEntity campfireBlockEntity) {
+        boolean bl = false;
+
+        for (int i = 0; i < campfireBlockEntity.items.size(); i++) {
+            if (campfireBlockEntity.cookingProgress[i] > 0) {
+                bl = true;
+                campfireBlockEntity.cookingProgress[i] = Mth.clamp(campfireBlockEntity.cookingProgress[i] - 2, 0, campfireBlockEntity.cookingTime[i]);
             }
+        }
 
-            int j = this.getBlockState().getValue(CampfireBlock.FACING).get2DDataValue();
+        if (bl) {
+            setChanged(level, blockPos, blockState);
+        }
+    }
 
-            for (int k = 0; k < this.items.size(); k++) {
-                if (!this.items.get(k).isEmpty() && random.nextFloat() < 0.2F) {
-                    Direction direction = Direction.from2DDataValue(Math.floorMod(k + j, 4));
-                    float f = 0.3125F;
-                    double d = blockPos.getX() + 0.5 - direction.getStepX() * 0.3125F + direction.getClockWise().getStepX() * 0.3125F;
-                    double e = blockPos.getY() + 0.5;
-                    double g = blockPos.getZ() + 0.5 - direction.getStepZ() * 0.3125F + direction.getClockWise().getStepZ() * 0.3125F;
+    public static void particleTick(Level level, BlockPos blockPos, BlockState blockState, CampfireBlockEntity campfireBlockEntity) {
+        Random random = level.random;
+        if (random.nextFloat() < 0.11F) {
+            for (int i = 0; i < random.nextInt(2) + 2; i++) {
+                CampfireBlock.makeParticles(level, blockPos, blockState.getValue(CampfireBlock.SIGNAL_FIRE), false);
+            }
+        }
 
-                    for (int l = 0; l < 4; l++) {
-                        level.addParticle(ParticleTypes.SMOKE, d, e, g, 0.0, 5.0E-4, 0.0);
-                    }
+        int j = blockState.getValue(CampfireBlock.FACING).get2DDataValue();
+
+        for (int k = 0; k < campfireBlockEntity.items.size(); k++) {
+            if (!campfireBlockEntity.items.get(k).isEmpty() && random.nextFloat() < 0.2F) {
+                Direction direction = Direction.from2DDataValue(Math.floorMod(k + j, 4));
+                float f = 0.3125F;
+                double d = blockPos.getX() + 0.5 - direction.getStepX() * 0.3125F + direction.getClockWise().getStepX() * 0.3125F;
+                double e = blockPos.getY() + 0.5;
+                double g = blockPos.getZ() + 0.5 - direction.getStepZ() * 0.3125F + direction.getClockWise().getStepZ() * 0.3125F;
+
+                for (int l = 0; l < 4; l++) {
+                    level.addParticle(ParticleTypes.SMOKE, d, e, g, 0.0, 5.0E-4, 0.0);
                 }
             }
         }
     }
 
     /**
-     * @return the items currently held in this campfire
+     * Returns a NonNullList<ItemStack> of items currently held in the campfire.
      */
     public NonNullList<ItemStack> getItems() {
         return this.items;
     }
 
     @Override
-    public void load(BlockState blockState, CompoundTag compoundTag) {
-        super.load(blockState, compoundTag);
+    public void load(CompoundTag compoundTag) {
+        super.load(compoundTag);
         this.items.clear();
         ContainerHelper.loadAllItems(compoundTag, this.items);
         if (compoundTag.contains("CookingTimes", 11)) {
@@ -156,19 +153,19 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable, Ticka
         return this.saveMetadataAndItems(new CompoundTag());
     }
 
-    public Optional<CampfireCookingRecipe> getCookableRecipe(ItemStack stack) {
+    public Optional<CampfireCookingRecipe> getCookableRecipe(ItemStack itemStack) {
         return this.items.stream().noneMatch(ItemStack::isEmpty)
             ? Optional.empty()
-            : this.level.getRecipeManager().getRecipeFor(RecipeType.CAMPFIRE_COOKING, new SimpleContainer(stack), this.level);
+            : this.level.getRecipeManager().getRecipeFor(RecipeType.CAMPFIRE_COOKING, new SimpleContainer(itemStack), this.level);
     }
 
-    public boolean placeFood(ItemStack stack, int cookTime) {
+    public boolean placeFood(ItemStack itemStack, int cookTime) {
         for (int i = 0; i < this.items.size(); i++) {
-            ItemStack itemStack = this.items.get(i);
-            if (itemStack.isEmpty()) {
+            ItemStack itemStack2 = this.items.get(i);
+            if (itemStack2.isEmpty()) {
                 this.cookingTime[i] = cookTime;
                 this.cookingProgress[i] = 0;
-                this.items.set(i, stack.split(1));
+                this.items.set(i, itemStack.split(1));
                 this.markUpdated();
                 return true;
             }
@@ -189,10 +186,6 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable, Ticka
 
     public void dowse() {
         if (this.level != null) {
-            if (!this.level.isClientSide) {
-                Containers.dropContents(this.level, this.getBlockPos(), this.getItems());
-            }
-
             this.markUpdated();
         }
     }

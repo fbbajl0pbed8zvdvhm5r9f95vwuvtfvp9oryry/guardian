@@ -1,44 +1,35 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.entity.Entity;
 
 public class ServerboundPlayerCommandPacket implements Packet<ServerGamePacketListener> {
-    private int id;
-    private ServerboundPlayerCommandPacket.Action action;
-    private int data;
+    private final int id;
+    private final ServerboundPlayerCommandPacket.Action action;
+    private final int data;
 
-    public ServerboundPlayerCommandPacket() {
-    }
-
-    @Environment(EnvType.CLIENT)
     public ServerboundPlayerCommandPacket(Entity entity, ServerboundPlayerCommandPacket.Action action) {
         this(entity, action, 0);
     }
 
-    @Environment(EnvType.CLIENT)
     public ServerboundPlayerCommandPacket(Entity entity, ServerboundPlayerCommandPacket.Action action, int data) {
         this.id = entity.getId();
         this.action = action;
         this.data = data;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.id = friendlyByteBuf.readVarInt();
-        this.action = friendlyByteBuf.readEnum(ServerboundPlayerCommandPacket.Action.class);
-        this.data = friendlyByteBuf.readVarInt();
+    public ServerboundPlayerCommandPacket(FriendlyByteBuf buffer) {
+        this.id = buffer.readVarInt();
+        this.action = buffer.readEnum(ServerboundPlayerCommandPacket.Action.class);
+        this.data = buffer.readVarInt();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.id);
         buffer.writeEnum(this.action);
         buffer.writeVarInt(this.data);
@@ -49,6 +40,10 @@ public class ServerboundPlayerCommandPacket implements Packet<ServerGamePacketLi
      */
     public void handle(ServerGamePacketListener handler) {
         handler.handlePlayerCommand(this);
+    }
+
+    public int getId() {
+        return this.id;
     }
 
     public ServerboundPlayerCommandPacket.Action getAction() {

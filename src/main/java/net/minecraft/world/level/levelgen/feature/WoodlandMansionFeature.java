@@ -7,6 +7,7 @@ import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
@@ -18,7 +19,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.WoodlandMansionPieces;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
@@ -38,13 +38,13 @@ public class WoodlandMansionFeature extends StructureFeature<NoneFeatureConfigur
         BiomeSource biomeSource,
         long l,
         WorldgenRandom worldgenRandom,
-        int i,
-        int j,
-        Biome biome,
         ChunkPos chunkPos,
-        NoneFeatureConfiguration noneFeatureConfiguration
+        Biome biome,
+        ChunkPos chunkPos2,
+        NoneFeatureConfiguration noneFeatureConfiguration,
+        LevelHeightAccessor levelHeightAccessor
     ) {
-        for (Biome biome2 : biomeSource.getBiomesWithin(i * 16 + 9, chunkGenerator.getSeaLevel(), j * 16 + 9, 32)) {
+        for (Biome biome2 : biomeSource.getBiomesWithin(chunkPos.getBlockX(9), chunkGenerator.getSeaLevel(), chunkPos.getBlockZ(9), 32)) {
             if (!biome2.getGenerationSettings().isValidStart(this)) {
                 return false;
             }
@@ -59,44 +59,43 @@ public class WoodlandMansionFeature extends StructureFeature<NoneFeatureConfigur
     }
 
     public static class WoodlandMansionStart extends StructureStart<NoneFeatureConfiguration> {
-        public WoodlandMansionStart(StructureFeature<NoneFeatureConfiguration> structureFeature, int i, int j, BoundingBox boundingBox, int k, long l) {
-            super(structureFeature, i, j, boundingBox, k, l);
+        public WoodlandMansionStart(StructureFeature<NoneFeatureConfiguration> structureFeature, ChunkPos chunkPos, int i, long l) {
+            super(structureFeature, chunkPos, i, l);
         }
 
         public void generatePieces(
             RegistryAccess registryAccess,
             ChunkGenerator chunkGenerator,
             StructureManager structureManager,
-            int i,
-            int j,
+            ChunkPos chunkPos,
             Biome biome,
-            NoneFeatureConfiguration noneFeatureConfiguration
+            NoneFeatureConfiguration noneFeatureConfiguration,
+            LevelHeightAccessor levelHeightAccessor
         ) {
             Rotation rotation = Rotation.getRandom(this.random);
-            int k = 5;
-            int l = 5;
+            int i = 5;
+            int j = 5;
             if (rotation == Rotation.CLOCKWISE_90) {
-                k = -5;
+                i = -5;
             } else if (rotation == Rotation.CLOCKWISE_180) {
-                k = -5;
-                l = -5;
+                i = -5;
+                j = -5;
             } else if (rotation == Rotation.COUNTERCLOCKWISE_90) {
-                l = -5;
+                j = -5;
             }
 
-            int m = (i << 4) + 7;
-            int n = (j << 4) + 7;
-            int o = chunkGenerator.getFirstOccupiedHeight(m, n, Heightmap.Types.WORLD_SURFACE_WG);
-            int p = chunkGenerator.getFirstOccupiedHeight(m, n + l, Heightmap.Types.WORLD_SURFACE_WG);
-            int q = chunkGenerator.getFirstOccupiedHeight(m + k, n, Heightmap.Types.WORLD_SURFACE_WG);
-            int r = chunkGenerator.getFirstOccupiedHeight(m + k, n + l, Heightmap.Types.WORLD_SURFACE_WG);
-            int s = Math.min(Math.min(o, p), Math.min(q, r));
-            if (s >= 60) {
-                BlockPos blockPos = new BlockPos(i * 16 + 8, s + 1, j * 16 + 8);
+            int k = chunkPos.getBlockX(7);
+            int l = chunkPos.getBlockZ(7);
+            int m = chunkGenerator.getFirstOccupiedHeight(k, l, Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor);
+            int n = chunkGenerator.getFirstOccupiedHeight(k, l + j, Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor);
+            int o = chunkGenerator.getFirstOccupiedHeight(k + i, l, Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor);
+            int p = chunkGenerator.getFirstOccupiedHeight(k + i, l + j, Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor);
+            int q = Math.min(Math.min(m, n), Math.min(o, p));
+            if (q >= 60) {
+                BlockPos blockPos = new BlockPos(chunkPos.getBlockX(8), q + 1, chunkPos.getBlockZ(8));
                 List<WoodlandMansionPieces.WoodlandMansionPiece> list = Lists.newLinkedList();
                 WoodlandMansionPieces.generateMansion(structureManager, blockPos, rotation, list, this.random);
-                this.pieces.addAll(list);
-                this.calculateBoundingBox();
+                list.forEach(this::addPiece);
             }
         }
 
@@ -105,30 +104,20 @@ public class WoodlandMansionFeature extends StructureFeature<NoneFeatureConfigur
             WorldGenLevel level, StructureFeatureManager structureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox box, ChunkPos chunkPos
         ) {
             super.placeInChunk(level, structureManager, chunkGenerator, random, box, chunkPos);
-            int i = this.boundingBox.y0;
+            BoundingBox boundingBox = this.getBoundingBox();
+            int i = boundingBox.minY();
 
-            for (int j = box.x0; j <= box.x1; j++) {
-                for (int k = box.z0; k <= box.z1; k++) {
+            for (int j = box.minX(); j <= box.maxX(); j++) {
+                for (int k = box.minZ(); k <= box.maxZ(); k++) {
                     BlockPos blockPos = new BlockPos(j, i, k);
-                    if (!level.isEmptyBlock(blockPos) && this.boundingBox.isInside(blockPos)) {
-                        boolean bl = false;
-
-                        for (StructurePiece structurePiece : this.pieces) {
-                            if (structurePiece.getBoundingBox().isInside(blockPos)) {
-                                bl = true;
+                    if (!level.isEmptyBlock(blockPos) && boundingBox.isInside(blockPos) && this.isInsidePiece(blockPos)) {
+                        for (int l = i - 1; l > 1; l--) {
+                            BlockPos blockPos2 = new BlockPos(j, l, k);
+                            if (!level.isEmptyBlock(blockPos2) && !level.getBlockState(blockPos2).getMaterial().isLiquid()) {
                                 break;
                             }
-                        }
 
-                        if (bl) {
-                            for (int l = i - 1; l > 1; l--) {
-                                BlockPos blockPos2 = new BlockPos(j, l, k);
-                                if (!level.isEmptyBlock(blockPos2) && !level.getBlockState(blockPos2).getMaterial().isLiquid()) {
-                                    break;
-                                }
-
-                                level.setBlock(blockPos2, Blocks.COBBLESTONE.defaultBlockState(), 2);
-                            }
+                            level.setBlock(blockPos2, Blocks.COBBLESTONE.defaultBlockState(), 2);
                         }
                     }
                 }

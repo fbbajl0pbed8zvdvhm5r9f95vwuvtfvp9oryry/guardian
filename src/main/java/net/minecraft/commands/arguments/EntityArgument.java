@@ -43,12 +43,14 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
     public static final SimpleCommandExceptionType ERROR_SELECTORS_NOT_ALLOWED = new SimpleCommandExceptionType(
         new TranslatableComponent("argument.entity.selector.not_allowed")
     );
-    private final boolean single;
-    private final boolean playersOnly;
+    private static final byte FLAG_SINGLE = 1;
+    private static final byte FLAG_PLAYERS_ONLY = 2;
+    final boolean single;
+    final boolean playersOnly;
 
-    protected EntityArgument(boolean single, boolean playersOnly) {
-        this.single = single;
-        this.playersOnly = playersOnly;
+    protected EntityArgument(boolean bl, boolean bl2) {
+        this.single = bl;
+        this.playersOnly = bl2;
     }
 
     public static EntityArgument entity() {
@@ -101,32 +103,32 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
         }
     }
 
-    public EntitySelector parse(StringReader reader) throws CommandSyntaxException {
+    public EntitySelector parse(StringReader stringReader) throws CommandSyntaxException {
         int i = 0;
-        EntitySelectorParser entitySelectorParser = new EntitySelectorParser(reader);
+        EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader);
         EntitySelector entitySelector = entitySelectorParser.parse();
         if (entitySelector.getMaxResults() > 1 && this.single) {
             if (this.playersOnly) {
-                reader.setCursor(0);
-                throw ERROR_NOT_SINGLE_PLAYER.createWithContext(reader);
+                stringReader.setCursor(0);
+                throw ERROR_NOT_SINGLE_PLAYER.createWithContext(stringReader);
             } else {
-                reader.setCursor(0);
-                throw ERROR_NOT_SINGLE_ENTITY.createWithContext(reader);
+                stringReader.setCursor(0);
+                throw ERROR_NOT_SINGLE_ENTITY.createWithContext(stringReader);
             }
         } else if (entitySelector.includesEntities() && this.playersOnly && !entitySelector.isSelfSelector()) {
-            reader.setCursor(0);
-            throw ERROR_ONLY_PLAYERS_ALLOWED.createWithContext(reader);
+            stringReader.setCursor(0);
+            throw ERROR_ONLY_PLAYERS_ALLOWED.createWithContext(stringReader);
         } else {
             return entitySelector;
         }
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        if (context.getSource() instanceof SharedSuggestionProvider) {
-            StringReader stringReader = new StringReader(builder.getInput());
-            stringReader.setCursor(builder.getStart());
-            SharedSuggestionProvider sharedSuggestionProvider = (SharedSuggestionProvider)context.getSource();
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
+        if (commandContext.getSource() instanceof SharedSuggestionProvider) {
+            StringReader stringReader = new StringReader(suggestionsBuilder.getInput());
+            stringReader.setCursor(suggestionsBuilder.getStart());
+            SharedSuggestionProvider sharedSuggestionProvider = (SharedSuggestionProvider)commandContext.getSource();
             EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader, sharedSuggestionProvider.hasPermission(2));
 
             try {
@@ -134,10 +136,10 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
             } catch (CommandSyntaxException var7) {
             }
 
-            return entitySelectorParser.fillSuggestions(builder, offsetBuilder -> {
+            return entitySelectorParser.fillSuggestions(suggestionsBuilder, suggestionsBuilderx -> {
                 Collection<String> collection = sharedSuggestionProvider.getOnlinePlayerNames();
                 Iterable<String> iterable = this.playersOnly ? collection : Iterables.concat(collection, sharedSuggestionProvider.getSelectedEntities());
-                SharedSuggestionProvider.suggest(iterable, offsetBuilder);
+                SharedSuggestionProvider.suggest(iterable, suggestionsBuilderx);
             });
         } else {
             return Suggestions.empty();
@@ -168,9 +170,9 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
             return new EntityArgument((b & 1) != 0, (b & 2) != 0);
         }
 
-        public void serializeToJson(EntityArgument argument, JsonObject json) {
-            json.addProperty("amount", argument.single ? "single" : "multiple");
-            json.addProperty("type", argument.playersOnly ? "players" : "entities");
+        public void serializeToJson(EntityArgument entityArgument, JsonObject jsonObject) {
+            jsonObject.addProperty("amount", entityArgument.single ? "single" : "multiple");
+            jsonObject.addProperty("type", entityArgument.playersOnly ? "players" : "entities");
         }
     }
 }

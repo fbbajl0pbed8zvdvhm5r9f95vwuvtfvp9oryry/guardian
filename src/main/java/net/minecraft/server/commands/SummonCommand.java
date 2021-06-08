@@ -84,7 +84,7 @@ public class SummonCommand {
         compoundTag.putString("id", type.toString());
         ServerLevel serverLevel = source.getLevel();
         Entity entity = EntityType.loadEntityRecursive(compoundTag, serverLevel, entityx -> {
-            entityx.moveTo(pos.x, pos.y, pos.z, entityx.yRot, entityx.xRot);
+            entityx.moveTo(pos.x, pos.y, pos.z, entityx.getYRot(), entityx.getXRot());
             return entityx;
         });
         if (entity == null) {

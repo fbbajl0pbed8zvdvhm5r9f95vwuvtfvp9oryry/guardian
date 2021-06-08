@@ -1,43 +1,35 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
 public class ServerboundPlayerActionPacket implements Packet<ServerGamePacketListener> {
-    private BlockPos pos;
-    private Direction direction;
+    private final BlockPos pos;
+    private final Direction direction;
     /**
      * Status of the digging (started, ongoing, broken).
      */
-    private ServerboundPlayerActionPacket.Action action;
+    private final ServerboundPlayerActionPacket.Action action;
 
-    public ServerboundPlayerActionPacket() {
-    }
-
-    @Environment(EnvType.CLIENT)
     public ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action action, BlockPos pos, Direction direction) {
         this.action = action;
         this.pos = pos.immutable();
         this.direction = direction;
     }
 
-    @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.action = friendlyByteBuf.readEnum(ServerboundPlayerActionPacket.Action.class);
-        this.pos = friendlyByteBuf.readBlockPos();
-        this.direction = Direction.from3DDataValue(friendlyByteBuf.readUnsignedByte());
+    public ServerboundPlayerActionPacket(FriendlyByteBuf buffer) {
+        this.action = buffer.readEnum(ServerboundPlayerActionPacket.Action.class);
+        this.pos = buffer.readBlockPos();
+        this.direction = Direction.from3DDataValue(buffer.readUnsignedByte());
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
     @Override
-    public void write(FriendlyByteBuf buffer) throws IOException {
+    public void write(FriendlyByteBuf buffer) {
         buffer.writeEnum(this.action);
         buffer.writeBlockPos(this.pos);
         buffer.writeByte(this.direction.get3DDataValue());

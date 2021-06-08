@@ -19,51 +19,51 @@ public final class VillagerType {
     public static final VillagerType SWAMP = register("swamp");
     public static final VillagerType TAIGA = register("taiga");
     private final String name;
-    private static final Map<ResourceKey<Biome>, VillagerType> BY_BIOME = Util.make(Maps.newHashMap(), map -> {
-        map.put(Biomes.BADLANDS, DESERT);
-        map.put(Biomes.BADLANDS_PLATEAU, DESERT);
-        map.put(Biomes.DESERT, DESERT);
-        map.put(Biomes.DESERT_HILLS, DESERT);
-        map.put(Biomes.DESERT_LAKES, DESERT);
-        map.put(Biomes.ERODED_BADLANDS, DESERT);
-        map.put(Biomes.MODIFIED_BADLANDS_PLATEAU, DESERT);
-        map.put(Biomes.MODIFIED_WOODED_BADLANDS_PLATEAU, DESERT);
-        map.put(Biomes.WOODED_BADLANDS_PLATEAU, DESERT);
-        map.put(Biomes.BAMBOO_JUNGLE, JUNGLE);
-        map.put(Biomes.BAMBOO_JUNGLE_HILLS, JUNGLE);
-        map.put(Biomes.JUNGLE, JUNGLE);
-        map.put(Biomes.JUNGLE_EDGE, JUNGLE);
-        map.put(Biomes.JUNGLE_HILLS, JUNGLE);
-        map.put(Biomes.MODIFIED_JUNGLE, JUNGLE);
-        map.put(Biomes.MODIFIED_JUNGLE_EDGE, JUNGLE);
-        map.put(Biomes.SAVANNA_PLATEAU, SAVANNA);
-        map.put(Biomes.SAVANNA, SAVANNA);
-        map.put(Biomes.SHATTERED_SAVANNA, SAVANNA);
-        map.put(Biomes.SHATTERED_SAVANNA_PLATEAU, SAVANNA);
-        map.put(Biomes.DEEP_FROZEN_OCEAN, SNOW);
-        map.put(Biomes.FROZEN_OCEAN, SNOW);
-        map.put(Biomes.FROZEN_RIVER, SNOW);
-        map.put(Biomes.ICE_SPIKES, SNOW);
-        map.put(Biomes.SNOWY_BEACH, SNOW);
-        map.put(Biomes.SNOWY_MOUNTAINS, SNOW);
-        map.put(Biomes.SNOWY_TAIGA, SNOW);
-        map.put(Biomes.SNOWY_TAIGA_HILLS, SNOW);
-        map.put(Biomes.SNOWY_TAIGA_MOUNTAINS, SNOW);
-        map.put(Biomes.SNOWY_TUNDRA, SNOW);
-        map.put(Biomes.SWAMP, SWAMP);
-        map.put(Biomes.SWAMP_HILLS, SWAMP);
-        map.put(Biomes.GIANT_SPRUCE_TAIGA, TAIGA);
-        map.put(Biomes.GIANT_SPRUCE_TAIGA_HILLS, TAIGA);
-        map.put(Biomes.GIANT_TREE_TAIGA, TAIGA);
-        map.put(Biomes.GIANT_TREE_TAIGA_HILLS, TAIGA);
-        map.put(Biomes.GRAVELLY_MOUNTAINS, TAIGA);
-        map.put(Biomes.MODIFIED_GRAVELLY_MOUNTAINS, TAIGA);
-        map.put(Biomes.MOUNTAIN_EDGE, TAIGA);
-        map.put(Biomes.MOUNTAINS, TAIGA);
-        map.put(Biomes.TAIGA, TAIGA);
-        map.put(Biomes.TAIGA_HILLS, TAIGA);
-        map.put(Biomes.TAIGA_MOUNTAINS, TAIGA);
-        map.put(Biomes.WOODED_MOUNTAINS, TAIGA);
+    private static final Map<ResourceKey<Biome>, VillagerType> BY_BIOME = Util.make(Maps.newHashMap(), hashMap -> {
+        hashMap.put(Biomes.BADLANDS, DESERT);
+        hashMap.put(Biomes.BADLANDS_PLATEAU, DESERT);
+        hashMap.put(Biomes.DESERT, DESERT);
+        hashMap.put(Biomes.DESERT_HILLS, DESERT);
+        hashMap.put(Biomes.DESERT_LAKES, DESERT);
+        hashMap.put(Biomes.ERODED_BADLANDS, DESERT);
+        hashMap.put(Biomes.MODIFIED_BADLANDS_PLATEAU, DESERT);
+        hashMap.put(Biomes.MODIFIED_WOODED_BADLANDS_PLATEAU, DESERT);
+        hashMap.put(Biomes.WOODED_BADLANDS_PLATEAU, DESERT);
+        hashMap.put(Biomes.BAMBOO_JUNGLE, JUNGLE);
+        hashMap.put(Biomes.BAMBOO_JUNGLE_HILLS, JUNGLE);
+        hashMap.put(Biomes.JUNGLE, JUNGLE);
+        hashMap.put(Biomes.JUNGLE_EDGE, JUNGLE);
+        hashMap.put(Biomes.JUNGLE_HILLS, JUNGLE);
+        hashMap.put(Biomes.MODIFIED_JUNGLE, JUNGLE);
+        hashMap.put(Biomes.MODIFIED_JUNGLE_EDGE, JUNGLE);
+        hashMap.put(Biomes.SAVANNA_PLATEAU, SAVANNA);
+        hashMap.put(Biomes.SAVANNA, SAVANNA);
+        hashMap.put(Biomes.SHATTERED_SAVANNA, SAVANNA);
+        hashMap.put(Biomes.SHATTERED_SAVANNA_PLATEAU, SAVANNA);
+        hashMap.put(Biomes.DEEP_FROZEN_OCEAN, SNOW);
+        hashMap.put(Biomes.FROZEN_OCEAN, SNOW);
+        hashMap.put(Biomes.FROZEN_RIVER, SNOW);
+        hashMap.put(Biomes.ICE_SPIKES, SNOW);
+        hashMap.put(Biomes.SNOWY_BEACH, SNOW);
+        hashMap.put(Biomes.SNOWY_MOUNTAINS, SNOW);
+        hashMap.put(Biomes.SNOWY_TAIGA, SNOW);
+        hashMap.put(Biomes.SNOWY_TAIGA_HILLS, SNOW);
+        hashMap.put(Biomes.SNOWY_TAIGA_MOUNTAINS, SNOW);
+        hashMap.put(Biomes.SNOWY_TUNDRA, SNOW);
+        hashMap.put(Biomes.SWAMP, SWAMP);
+        hashMap.put(Biomes.SWAMP_HILLS, SWAMP);
+        hashMap.put(Biomes.GIANT_SPRUCE_TAIGA, TAIGA);
+        hashMap.put(Biomes.GIANT_SPRUCE_TAIGA_HILLS, TAIGA);
+        hashMap.put(Biomes.GIANT_TREE_TAIGA, TAIGA);
+        hashMap.put(Biomes.GIANT_TREE_TAIGA_HILLS, TAIGA);
+        hashMap.put(Biomes.GRAVELLY_MOUNTAINS, TAIGA);
+        hashMap.put(Biomes.MODIFIED_GRAVELLY_MOUNTAINS, TAIGA);
+        hashMap.put(Biomes.MOUNTAIN_EDGE, TAIGA);
+        hashMap.put(Biomes.MOUNTAINS, TAIGA);
+        hashMap.put(Biomes.TAIGA, TAIGA);
+        hashMap.put(Biomes.TAIGA_HILLS, TAIGA);
+        hashMap.put(Biomes.TAIGA_MOUNTAINS, TAIGA);
+        hashMap.put(Biomes.WOODED_MOUNTAINS, TAIGA);
     });
 
     private VillagerType(String name) {
@@ -79,8 +79,8 @@ public final class VillagerType {
         return Registry.register(Registry.VILLAGER_TYPE, new ResourceLocation(key), new VillagerType(key));
     }
 
-    public static VillagerType byBiome(Optional<ResourceKey<Biome>> biome) {
-        return biome.<VillagerType>flatMap(key -> Optional.ofNullable(BY_BIOME.get(key))).orElse(PLAINS);
+    public static VillagerType byBiome(Optional<ResourceKey<Biome>> optional) {
+        return optional.<VillagerType>flatMap(resourceKey -> Optional.ofNullable(BY_BIOME.get(resourceKey))).orElse(PLAINS);
     }
 }
 

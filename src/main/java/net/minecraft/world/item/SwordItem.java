@@ -23,18 +23,15 @@ public class SwordItem extends TieredItem implements Vanishable {
      */
     private final Multimap<Attribute, AttributeModifier> defaultModifiers;
 
-    public SwordItem(Tier tier, int attackDamageModifier, float attackSpeedModifier, Item.Properties properties) {
+    public SwordItem(Tier tier, int i, float f, Item.Properties properties) {
         super(tier, properties);
-        this.attackDamage = attackDamageModifier + tier.getAttackDamageBonus();
+        this.attackDamage = i + tier.getAttackDamageBonus();
         Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
         builder.put(
             Attributes.ATTACK_DAMAGE,
             new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Weapon modifier", this.attackDamage, AttributeModifier.Operation.ADDITION)
         );
-        builder.put(
-            Attributes.ATTACK_SPEED,
-            new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", attackSpeedModifier, AttributeModifier.Operation.ADDITION)
-        );
+        builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", f, AttributeModifier.Operation.ADDITION));
         this.defaultModifiers = builder.build();
     }
 
@@ -54,11 +51,7 @@ public class SwordItem extends TieredItem implements Vanishable {
         }
 
         Material material = state.getMaterial();
-        return material != Material.PLANT
-                && material != Material.REPLACEABLE_PLANT
-                && material != Material.CORAL
-                && !state.is(BlockTags.LEAVES)
-                && material != Material.VEGETABLE
+        return material != Material.PLANT && material != Material.REPLACEABLE_PLANT && !state.is(BlockTags.LEAVES) && material != Material.VEGETABLE
             ? 1.0F
             : 1.5F;
     }
@@ -68,7 +61,7 @@ public class SwordItem extends TieredItem implements Vanishable {
      */
     @Override
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        stack.hurtAndBreak(1, attacker, contextEntity -> contextEntity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+        stack.hurtAndBreak(1, attacker, livingEntity -> livingEntity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
         return true;
     }
 
@@ -78,7 +71,7 @@ public class SwordItem extends TieredItem implements Vanishable {
     @Override
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entityLiving) {
         if (state.getDestroySpeed(level, pos) != 0.0F) {
-            stack.hurtAndBreak(2, entityLiving, contextEntity -> contextEntity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+            stack.hurtAndBreak(2, entityLiving, livingEntity -> livingEntity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
         }
 
         return true;

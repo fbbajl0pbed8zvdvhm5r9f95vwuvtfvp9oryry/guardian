@@ -24,31 +24,23 @@ public class SwizzleArgument implements ArgumentType<EnumSet<Direction.Axis>> {
         return context.getArgument(name, EnumSet.class);
     }
 
-    public EnumSet<Direction.Axis> parse(StringReader reader) throws CommandSyntaxException {
+    public EnumSet<Direction.Axis> parse(StringReader stringReader) throws CommandSyntaxException {
         EnumSet<Direction.Axis> enumSet = EnumSet.noneOf(Direction.Axis.class);
 
-        while (reader.canRead() && reader.peek() != ' ') {
-            char c = reader.read();
-            Direction.Axis axis;
-            switch (c) {
-                case 'x':
-                    axis = Direction.Axis.X;
-                    break;
-                case 'y':
-                    axis = Direction.Axis.Y;
-                    break;
-                case 'z':
-                    axis = Direction.Axis.Z;
-                    break;
-                default:
-                    throw ERROR_INVALID.create();
-            }
+        while (stringReader.canRead() && stringReader.peek() != ' ') {
+            char c = stringReader.read();
 
-            if (enumSet.contains(axis)) {
+            Direction.Axis axis4 = switch (c) {
+                case 'x' -> Direction.Axis.X;
+                case 'y' -> Direction.Axis.Y;
+                case 'z' -> Direction.Axis.Z;
+                default -> throw ERROR_INVALID.create();
+            };
+            if (enumSet.contains(axis4)) {
                 throw ERROR_INVALID.create();
             }
 
-            enumSet.add(axis);
+            enumSet.add(axis4);
         }
 
         return enumSet;

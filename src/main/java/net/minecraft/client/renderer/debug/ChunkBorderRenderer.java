@@ -5,11 +5,14 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
 
 @Environment(EnvType.CLIENT)
 public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -22,20 +25,19 @@ public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
     @Override
     public void render(PoseStack matrixStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
         RenderSystem.enableDepthTest();
-        RenderSystem.shadeModel(7425);
-        RenderSystem.enableAlphaTest();
-        RenderSystem.defaultAlphaFunc();
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
         Entity entity = this.minecraft.gameRenderer.getMainCamera().getEntity();
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
-        double d = 0.0 - camY;
-        double e = 256.0 - camY;
+        double d = this.minecraft.level.getMinBuildHeight() - camY;
+        double e = this.minecraft.level.getMaxBuildHeight() - camY;
         RenderSystem.disableTexture();
         RenderSystem.disableBlend();
-        double f = (entity.xChunk << 4) - camX;
-        double g = (entity.zChunk << 4) - camZ;
+        ChunkPos chunkPos = entity.chunkPosition();
+        double f = chunkPos.getMinBlockX() - camX;
+        double g = chunkPos.getMinBlockZ() - camZ;
         RenderSystem.lineWidth(1.0F);
-        bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
+        bufferBuilder.begin(VertexFormat.Mode.DEBUG_LINE_STRIP, DefaultVertexFormat.POSITION_COLOR);
 
         for (int i = -16; i <= 32; i += 16) {
             for (int j = -16; j <= 32; j += 16) {
@@ -68,7 +70,7 @@ public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
             bufferBuilder.vertex(f + 16.0, e, g + l).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
         }
 
-        for (int m = 0; m <= 256; m += 2) {
+        for (int m = this.minecraft.level.getMinBuildHeight(); m <= this.minecraft.level.getMaxBuildHeight(); m += 2) {
             double h = m - camY;
             bufferBuilder.vertex(f, h, g).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
             bufferBuilder.vertex(f, h, g).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
@@ -81,7 +83,7 @@ public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
 
         tesselator.end();
         RenderSystem.lineWidth(2.0F);
-        bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
+        bufferBuilder.begin(VertexFormat.Mode.DEBUG_LINE_STRIP, DefaultVertexFormat.POSITION_COLOR);
 
         for (int n = 0; n <= 16; n += 16) {
             for (int o = 0; o <= 16; o += 16) {
@@ -92,7 +94,7 @@ public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
             }
         }
 
-        for (int p = 0; p <= 256; p += 16) {
+        for (int p = this.minecraft.level.getMinBuildHeight(); p <= this.minecraft.level.getMaxBuildHeight(); p += 16) {
             double q = p - camY;
             bufferBuilder.vertex(f, q, g).color(0.25F, 0.25F, 1.0F, 0.0F).endVertex();
             bufferBuilder.vertex(f, q, g).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
@@ -107,7 +109,6 @@ public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
         RenderSystem.lineWidth(1.0F);
         RenderSystem.enableBlend();
         RenderSystem.enableTexture();
-        RenderSystem.shadeModel(7424);
     }
 }
 

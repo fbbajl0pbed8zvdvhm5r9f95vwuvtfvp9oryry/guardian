@@ -3,8 +3,6 @@ package net.minecraft.world.entity.animal;
 import java.util.UUID;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -14,13 +12,13 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.IntRange;
 import net.minecraft.util.Mth;
 import net.minecraft.util.TimeUtil;
+import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
@@ -62,23 +60,26 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 
 public class Wolf extends TamableAnimal implements NeutralMob {
     private static final EntityDataAccessor<Boolean> DATA_INTERESTED_ID = SynchedEntityData.defineId(Wolf.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_COLLAR_COLOR = SynchedEntityData.defineId(Wolf.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_REMAINING_ANGER_TIME = SynchedEntityData.defineId(Wolf.class, EntityDataSerializers.INT);
-    public static final Predicate<LivingEntity> PREY_SELECTOR = entity -> {
-        EntityType<?> entityType = entity.getType();
+    public static final Predicate<LivingEntity> PREY_SELECTOR = livingEntity -> {
+        EntityType<?> entityType = livingEntity.getType();
         return entityType == EntityType.SHEEP || entityType == EntityType.RABBIT || entityType == EntityType.FOX;
     };
+    private static final float START_HEALTH = 8.0F;
+    private static final float TAME_HEALTH = 20.0F;
     private float interestedAngle;
     private float interestedAngleO;
     private boolean isWet;
     private boolean isShaking;
     private float shakeAnim;
     private float shakeAnimO;
-    private static final IntRange PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
+    private static final UniformInt PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
     private UUID persistentAngerTarget;
 
     public Wolf(EntityType<? extends Wolf> entityType, Level level) {
@@ -143,7 +144,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
             this.setCollarColor(DyeColor.byId(compound.getInt("CollarColor")));
         }
 
-        this.readPersistentAngerSaveData((ServerLevel)this.level, compound);
+        this.readPersistentAngerSaveData(this.level, compound);
     }
 
     @Override
@@ -176,7 +177,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
     }
 
     /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -216,6 +217,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
             } else if ((this.isWet || this.isShaking) && this.isShaking) {
                 if (this.shakeAnim == 0.0F) {
                     this.playSound(SoundEvents.WOLF_SHAKE, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+                    this.gameEvent(GameEvent.WOLF_SHAKING);
                 }
 
                 this.shakeAnimO = this.shakeAnim;
@@ -263,7 +265,6 @@ public class Wolf extends TamableAnimal implements NeutralMob {
     /**
      * True if the wolf is wet
      */
-    @Environment(EnvType.CLIENT)
     public boolean isWet() {
         return this.isWet;
     }
@@ -271,12 +272,10 @@ public class Wolf extends TamableAnimal implements NeutralMob {
     /**
      * Used when calculating the amount of shading to apply while the wolf is wet.
      */
-    @Environment(EnvType.CLIENT)
     public float getWetShade(float partialTicks) {
         return Math.min(0.5F + Mth.lerp(partialTicks, this.shakeAnimO, this.shakeAnim) / 2.0F * 0.5F, 1.0F);
     }
 
-    @Environment(EnvType.CLIENT)
     public float getBodyRollAngle(float partialTicks, float offset) {
         float f = (Mth.lerp(partialTicks, this.shakeAnimO, this.shakeAnim) + offset) / 1.8F;
         if (f < 0.0F) {
@@ -288,7 +287,6 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         return Mth.sin(f * (float) Math.PI) * Mth.sin(f * (float) Math.PI * 11.0F) * 0.15F * (float) Math.PI;
     }
 
-    @Environment(EnvType.CLIENT)
     public float getHeadRollAngle(float partialTicks) {
         return Mth.lerp(partialTicks, this.interestedAngleO, this.interestedAngle) * 0.15F * (float) Math.PI;
     }
@@ -352,17 +350,18 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         ItemStack itemStack = player.getItemInHand(hand);
         Item item = itemStack.getItem();
         if (this.level.isClientSide) {
-            boolean bl = this.isOwnedBy(player) || this.isTame() || item == Items.BONE && !this.isTame() && !this.isAngry();
+            boolean bl = this.isOwnedBy(player) || this.isTame() || itemStack.is(Items.BONE) && !this.isTame() && !this.isAngry();
             return bl ? InteractionResult.CONSUME : InteractionResult.PASS;
         }
 
         if (this.isTame()) {
             if (this.isFood(itemStack) && this.getHealth() < this.getMaxHealth()) {
-                if (!player.abilities.instabuild) {
+                if (!player.getAbilities().instabuild) {
                     itemStack.shrink(1);
                 }
 
                 this.heal(item.getFoodProperties().getNutrition());
+                this.gameEvent(GameEvent.MOB_INTERACT, this.eyeBlockPosition());
                 return InteractionResult.SUCCESS;
             }
 
@@ -382,14 +381,14 @@ public class Wolf extends TamableAnimal implements NeutralMob {
             DyeColor dyeColor = ((DyeItem)item).getDyeColor();
             if (dyeColor != this.getCollarColor()) {
                 this.setCollarColor(dyeColor);
-                if (!player.abilities.instabuild) {
+                if (!player.getAbilities().instabuild) {
                     itemStack.shrink(1);
                 }
 
                 return InteractionResult.SUCCESS;
             }
-        } else if (item == Items.BONE && !this.isAngry()) {
-            if (!player.abilities.instabuild) {
+        } else if (itemStack.is(Items.BONE) && !this.isAngry()) {
+            if (!player.getAbilities().instabuild) {
                 itemStack.shrink(1);
             }
 
@@ -410,9 +409,8 @@ public class Wolf extends TamableAnimal implements NeutralMob {
     }
 
     /**
-     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
+     * Handler for {@link World#setEntityState}
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 8) {
@@ -426,7 +424,6 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public float getTailAngle() {
         if (this.isAngry()) {
             return 1.5393804F;
@@ -464,7 +461,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
 
     @Override
     public void startPersistentAngerTimer() {
-        this.setRemainingPersistentAngerTime(PERSISTENT_ANGER_TIME.randomValue(this.random));
+        this.setRemainingPersistentAngerTime(PERSISTENT_ANGER_TIME.sample(this.random));
     }
 
     @Nullable
@@ -482,11 +479,11 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         return DyeColor.byId(this.entityData.get(DATA_COLLAR_COLOR));
     }
 
-    public void setCollarColor(DyeColor collarColor) {
-        this.entityData.set(DATA_COLLAR_COLOR, collarColor.getId());
+    public void setCollarColor(DyeColor collarcolor) {
+        this.entityData.set(DATA_COLLAR_COLOR, collarcolor.getId());
     }
 
-    public Wolf getBreedOffspring(ServerLevel serverLevel, AgableMob mate) {
+    public Wolf getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         Wolf wolf = EntityType.WOLF.create(serverLevel);
         UUID uUID = this.getOwnerUUID();
         if (uUID != null) {
@@ -497,8 +494,8 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         return wolf;
     }
 
-    public void setIsInterested(boolean isInterested) {
-        this.entityData.set(DATA_INTERESTED_ID, isInterested);
+    public void setIsInterested(boolean beg) {
+        this.entityData.set(DATA_INTERESTED_ID, beg);
     }
 
     /**
@@ -510,15 +507,12 @@ public class Wolf extends TamableAnimal implements NeutralMob {
             return false;
         } else if (!this.isTame()) {
             return false;
-        } else if (!(otherAnimal instanceof Wolf)) {
+        } else if (!(otherAnimal instanceof Wolf wolf)) {
+            return false;
+        } else if (!wolf.isTame()) {
             return false;
         } else {
-            Wolf wolf = (Wolf)otherAnimal;
-            if (!wolf.isTame()) {
-                return false;
-            } else {
-                return wolf.isInSittingPose() ? false : this.isInLove() && wolf.isInLove();
-            }
+            return wolf.isInSittingPose() ? false : this.isInLove() && wolf.isInLove();
         }
     }
 
@@ -530,8 +524,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
     public boolean wantsToAttack(LivingEntity target, LivingEntity owner) {
         if (target instanceof Creeper || target instanceof Ghast) {
             return false;
-        } else if (target instanceof Wolf) {
-            Wolf wolf = (Wolf)target;
+        } else if (target instanceof Wolf wolf) {
             return !wolf.isTame() || wolf.getOwner() != owner;
         } else if (target instanceof Player && owner instanceof Player && !((Player)owner).canHarmPlayer((Player)target)) {
             return false;
@@ -547,7 +540,6 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         return !this.isAngry() && super.canBeLeashed(player);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public Vec3 getLeashOffset() {
         return new Vec3(0.0, 0.6F * this.getEyeHeight(), this.getBbWidth() * 0.4F);
@@ -556,8 +548,8 @@ public class Wolf extends TamableAnimal implements NeutralMob {
     class WolfAvoidEntityGoal<T extends LivingEntity> extends AvoidEntityGoal<T> {
         private final Wolf wolf;
 
-        public WolfAvoidEntityGoal(Wolf wolf, Class<T> entityClassToAvoid, float maxDist, double walkSpeedModifier, double sprintSpeedModifier) {
-            super(wolf, entityClassToAvoid, maxDist, walkSpeedModifier, sprintSpeedModifier);
+        public WolfAvoidEntityGoal(Wolf wolf, Class<T> class_, float f, double d, double e) {
+            super(wolf, class_, f, d, e);
             this.wolf = wolf;
         }
 

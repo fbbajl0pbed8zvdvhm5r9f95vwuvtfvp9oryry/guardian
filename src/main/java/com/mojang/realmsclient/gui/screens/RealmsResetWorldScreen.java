@@ -7,7 +7,10 @@ import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.dto.WorldTemplate;
 import com.mojang.realmsclient.dto.WorldTemplatePaginatedList;
 import com.mojang.realmsclient.exception.RealmsServiceException;
-import com.mojang.realmsclient.util.task.ResettingWorldTask;
+import com.mojang.realmsclient.util.WorldGenerationInfo;
+import com.mojang.realmsclient.util.task.LongRunningTask;
+import com.mojang.realmsclient.util.task.ResettingGeneratedWorldTask;
+import com.mojang.realmsclient.util.task.ResettingTemplateWorldTask;
 import com.mojang.realmsclient.util.task.SwitchSlotTask;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -19,18 +22,16 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.realms.RealmsLabel;
+import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class RealmsResetWorldScreen extends RealmsScreenWithCallback {
-    private static final Logger LOGGER = LogManager.getLogger();
+public class RealmsResetWorldScreen extends RealmsScreen {
+    static final Logger LOGGER = LogManager.getLogger();
     private final Screen lastScreen;
     private final RealmsServer serverData;
-    private RealmsLabel titleLabel;
-    private RealmsLabel subtitleLabel;
-    private Component title = new TranslatableComponent("mco.reset.world.title");
     private Component subtitle = new TranslatableComponent("mco.reset.world.warning");
     private Component buttonTitle = CommonComponents.GUI_CANCEL;
     private int subtitleColor = 16711680;
@@ -41,31 +42,31 @@ public class RealmsResetWorldScreen extends RealmsScreenWithCallback {
     private static final ResourceLocation NEW_WORLD_LOCATION = new ResourceLocation("realms", "textures/gui/realms/new_world.png");
     private static final ResourceLocation EXPERIENCE_LOCATION = new ResourceLocation("realms", "textures/gui/realms/experience.png");
     private static final ResourceLocation INSPIRATION_LOCATION = new ResourceLocation("realms", "textures/gui/realms/inspiration.png");
-    private WorldTemplatePaginatedList templates;
-    private WorldTemplatePaginatedList adventuremaps;
-    private WorldTemplatePaginatedList experiences;
-    private WorldTemplatePaginatedList inspirations;
+    WorldTemplatePaginatedList templates;
+    WorldTemplatePaginatedList adventuremaps;
+    WorldTemplatePaginatedList experiences;
+    WorldTemplatePaginatedList inspirations;
     public int slot = -1;
-    private RealmsResetWorldScreen.ResetType typeToReset = RealmsResetWorldScreen.ResetType.NONE;
-    private RealmsResetWorldScreen.ResetWorldInfo worldInfoToReset;
-    private WorldTemplate worldTemplateToReset;
-    @Nullable
-    private Component resetTitle;
+    private Component resetTitle = new TranslatableComponent("mco.reset.world.resetting.screen.title");
     private final Runnable resetWorldRunnable;
     private final Runnable callback;
 
-    public RealmsResetWorldScreen(Screen screen, RealmsServer realmsServer, Runnable runnable, Runnable runnable2) {
+    public RealmsResetWorldScreen(Screen screen, RealmsServer realmsServer, Component component, Runnable runnable, Runnable runnable2) {
+        super(component);
         this.lastScreen = screen;
         this.serverData = realmsServer;
         this.resetWorldRunnable = runnable;
         this.callback = runnable2;
     }
 
+    public RealmsResetWorldScreen(Screen screen, RealmsServer realmsServer, Runnable runnable, Runnable runnable2) {
+        this(screen, realmsServer, new TranslatableComponent("mco.reset.world.title"), runnable, runnable2);
+    }
+
     public RealmsResetWorldScreen(
         Screen screen, RealmsServer realmsServer, Component component, Component component2, int i, Component component3, Runnable runnable, Runnable runnable2
     ) {
-        this(screen, realmsServer, runnable, runnable2);
-        this.title = component;
+        this(screen, realmsServer, component, runnable, runnable2);
         this.subtitle = component2;
         this.subtitleColor = i;
         this.buttonTitle = component3;
@@ -81,7 +82,7 @@ public class RealmsResetWorldScreen extends RealmsScreenWithCallback {
 
     @Override
     public void init() {
-        this.addButton(new Button(this.width / 2 - 40, row(14) - 10, 80, 20, this.buttonTitle, button -> this.minecraft.setScreen(this.lastScreen)));
+        this.addRenderableWidget(new Button(this.width / 2 - 40, row(14) - 10, 80, 20, this.buttonTitle, button -> this.minecraft.setScreen(this.lastScreen)));
         (new Thread("Realms-reset-world-fetcher") {
             @Override
             public void run() {
@@ -103,92 +104,101 @@ public class RealmsResetWorldScreen extends RealmsScreenWithCallback {
                 }
             }
         }).start();
-        this.titleLabel = this.addWidget(new RealmsLabel(this.title, this.width / 2, 7, 16777215));
-        this.subtitleLabel = this.addWidget(new RealmsLabel(this.subtitle, this.width / 2, 22, this.subtitleColor));
-        this.addButton(
+        this.addLabel(new RealmsLabel(this.subtitle, this.width / 2, 22, this.subtitleColor));
+        this.addRenderableWidget(
             new RealmsResetWorldScreen.FrameButton(
                 this.frame(1),
                 row(0) + 10,
                 new TranslatableComponent("mco.reset.world.generate"),
                 NEW_WORLD_LOCATION,
-                button -> this.minecraft.setScreen(new RealmsResetNormalWorldScreen(this, this.title))
+                button -> this.minecraft.setScreen(new RealmsResetNormalWorldScreen(this::generationSelectionCallback, this.title))
             )
         );
-        this.addButton(
+        this.addRenderableWidget(
             new RealmsResetWorldScreen.FrameButton(
                 this.frame(2),
                 row(0) + 10,
                 new TranslatableComponent("mco.reset.world.upload"),
                 UPLOAD_LOCATION,
-                button -> {
-                    Screen screen = new RealmsSelectFileToUploadScreen(
-                        this.serverData.id, this.slot != -1 ? this.slot : this.serverData.activeSlot, this, this.callback
-                    );
-                    this.minecraft.setScreen(screen);
-                }
+                button -> this.minecraft
+                    .setScreen(
+                        new RealmsSelectFileToUploadScreen(this.serverData.id, this.slot != -1 ? this.slot : this.serverData.activeSlot, this, this.callback)
+                    )
             )
         );
-        this.addButton(
+        this.addRenderableWidget(
             new RealmsResetWorldScreen.FrameButton(
                 this.frame(3),
                 row(0) + 10,
                 new TranslatableComponent("mco.reset.world.template"),
                 SURVIVAL_SPAWN_LOCATION,
-                button -> {
-                    RealmsSelectWorldTemplateScreen realmsSelectWorldTemplateScreen = new RealmsSelectWorldTemplateScreen(
-                        this, RealmsServer.WorldType.NORMAL, this.templates
-                    );
-                    realmsSelectWorldTemplateScreen.setTitle(new TranslatableComponent("mco.reset.world.template"));
-                    this.minecraft.setScreen(realmsSelectWorldTemplateScreen);
-                }
+                button -> this.minecraft
+                    .setScreen(
+                        new RealmsSelectWorldTemplateScreen(
+                            new TranslatableComponent("mco.reset.world.template"),
+                            this::templateSelectionCallback,
+                            RealmsServer.WorldType.NORMAL,
+                            this.templates
+                        )
+                    )
             )
         );
-        this.addButton(
+        this.addRenderableWidget(
             new RealmsResetWorldScreen.FrameButton(
                 this.frame(1),
                 row(6) + 20,
                 new TranslatableComponent("mco.reset.world.adventure"),
                 ADVENTURE_MAP_LOCATION,
-                button -> {
-                    RealmsSelectWorldTemplateScreen realmsSelectWorldTemplateScreen = new RealmsSelectWorldTemplateScreen(
-                        this, RealmsServer.WorldType.ADVENTUREMAP, this.adventuremaps
-                    );
-                    realmsSelectWorldTemplateScreen.setTitle(new TranslatableComponent("mco.reset.world.adventure"));
-                    this.minecraft.setScreen(realmsSelectWorldTemplateScreen);
-                }
+                button -> this.minecraft
+                    .setScreen(
+                        new RealmsSelectWorldTemplateScreen(
+                            new TranslatableComponent("mco.reset.world.adventure"),
+                            this::templateSelectionCallback,
+                            RealmsServer.WorldType.ADVENTUREMAP,
+                            this.adventuremaps
+                        )
+                    )
             )
         );
-        this.addButton(
+        this.addRenderableWidget(
             new RealmsResetWorldScreen.FrameButton(
                 this.frame(2),
                 row(6) + 20,
                 new TranslatableComponent("mco.reset.world.experience"),
                 EXPERIENCE_LOCATION,
-                button -> {
-                    RealmsSelectWorldTemplateScreen realmsSelectWorldTemplateScreen = new RealmsSelectWorldTemplateScreen(
-                        this, RealmsServer.WorldType.EXPERIENCE, this.experiences
-                    );
-                    realmsSelectWorldTemplateScreen.setTitle(new TranslatableComponent("mco.reset.world.experience"));
-                    this.minecraft.setScreen(realmsSelectWorldTemplateScreen);
-                }
+                button -> this.minecraft
+                    .setScreen(
+                        new RealmsSelectWorldTemplateScreen(
+                            new TranslatableComponent("mco.reset.world.experience"),
+                            this::templateSelectionCallback,
+                            RealmsServer.WorldType.EXPERIENCE,
+                            this.experiences
+                        )
+                    )
             )
         );
-        this.addButton(
+        this.addRenderableWidget(
             new RealmsResetWorldScreen.FrameButton(
                 this.frame(3),
                 row(6) + 20,
                 new TranslatableComponent("mco.reset.world.inspiration"),
                 INSPIRATION_LOCATION,
-                button -> {
-                    RealmsSelectWorldTemplateScreen realmsSelectWorldTemplateScreen = new RealmsSelectWorldTemplateScreen(
-                        this, RealmsServer.WorldType.INSPIRATION, this.inspirations
-                    );
-                    realmsSelectWorldTemplateScreen.setTitle(new TranslatableComponent("mco.reset.world.inspiration"));
-                    this.minecraft.setScreen(realmsSelectWorldTemplateScreen);
-                }
+                button -> this.minecraft
+                    .setScreen(
+                        new RealmsSelectWorldTemplateScreen(
+                            new TranslatableComponent("mco.reset.world.inspiration"),
+                            this::templateSelectionCallback,
+                            RealmsServer.WorldType.INSPIRATION,
+                            this.inspirations
+                        )
+                    )
             )
         );
-        this.narrateLabels();
+    }
+
+    @Override
+    public Component getNarrationMessage() {
+        return CommonComponents.joinForNarration(this.getTitle(), this.createLabelNarration());
     }
 
     @Override
@@ -213,25 +223,24 @@ public class RealmsResetWorldScreen extends RealmsScreenWithCallback {
     @Override
     public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
         this.renderBackground(matrixStack);
-        this.titleLabel.render(this, matrixStack);
-        this.subtitleLabel.render(this, matrixStack);
+        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 7, 16777215);
         super.render(matrixStack, mouseX, mouseY, partialTicks);
     }
 
-    private void drawFrame(PoseStack poseStack, int i, int j, Component component, ResourceLocation resourceLocation, boolean bl, boolean bl2) {
-        this.minecraft.getTextureManager().bind(resourceLocation);
+    void drawFrame(PoseStack poseStack, int i, int j, Component component, ResourceLocation resourceLocation, boolean bl, boolean bl2) {
+        RenderSystem.setShaderTexture(0, resourceLocation);
         if (bl) {
-            RenderSystem.color4f(0.56F, 0.56F, 0.56F, 1.0F);
+            RenderSystem.setShaderColor(0.56F, 0.56F, 0.56F, 1.0F);
         } else {
-            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
 
         GuiComponent.blit(poseStack, i + 2, j + 14, 0.0F, 0.0F, 56, 56, 56, 56);
-        this.minecraft.getTextureManager().bind(SLOT_FRAME_LOCATION);
+        RenderSystem.setShaderTexture(0, SLOT_FRAME_LOCATION);
         if (bl) {
-            RenderSystem.color4f(0.56F, 0.56F, 0.56F, 1.0F);
+            RenderSystem.setShaderColor(0.56F, 0.56F, 0.56F, 1.0F);
         } else {
-            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
 
         GuiComponent.blit(poseStack, i, j + 12, 0.0F, 0.0F, 60, 60, 60, 60);
@@ -239,79 +248,35 @@ public class RealmsResetWorldScreen extends RealmsScreenWithCallback {
         drawCenteredString(poseStack, this.font, component, i + 30, j, k);
     }
 
-    @Override
-    protected void callback(@Nullable WorldTemplate worldTemplate) {
-        if (worldTemplate != null) {
-            if (this.slot == -1) {
-                this.resetWorldWithTemplate(worldTemplate);
-            } else {
-                switch (worldTemplate.type) {
-                    case WORLD_TEMPLATE:
-                        this.typeToReset = RealmsResetWorldScreen.ResetType.SURVIVAL_SPAWN;
-                        break;
-                    case ADVENTUREMAP:
-                        this.typeToReset = RealmsResetWorldScreen.ResetType.ADVENTURE;
-                        break;
-                    case EXPERIENCE:
-                        this.typeToReset = RealmsResetWorldScreen.ResetType.EXPERIENCE;
-                        break;
-                    case INSPIRATION:
-                        this.typeToReset = RealmsResetWorldScreen.ResetType.INSPIRATION;
-                }
-
-                this.worldTemplateToReset = worldTemplate;
-                this.switchSlot();
-            }
-        }
-    }
-
-    private void switchSlot() {
-        this.switchSlot(() -> {
-            switch (this.typeToReset) {
-                case ADVENTURE:
-                case SURVIVAL_SPAWN:
-                case EXPERIENCE:
-                case INSPIRATION:
-                    if (this.worldTemplateToReset != null) {
-                        this.resetWorldWithTemplate(this.worldTemplateToReset);
-                    }
-                    break;
-                case GENERATE:
-                    if (this.worldInfoToReset != null) {
-                        this.triggerResetWorld(this.worldInfoToReset);
-                    }
-            }
-        });
+    private void startTask(LongRunningTask longRunningTask) {
+        this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, longRunningTask));
     }
 
     public void switchSlot(Runnable runnable) {
-        this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new SwitchSlotTask(this.serverData.id, this.slot, runnable)));
+        this.startTask(new SwitchSlotTask(this.serverData.id, this.slot, () -> this.minecraft.execute(runnable)));
     }
 
-    public void resetWorldWithTemplate(WorldTemplate worldTemplate) {
-        this.resetWorld(null, worldTemplate, -1, true);
+    private void templateSelectionCallback(@Nullable WorldTemplate worldTemplate) {
+        this.minecraft.setScreen(this);
+        if (worldTemplate != null) {
+            this.resetWorld(() -> this.startTask(new ResettingTemplateWorldTask(worldTemplate, this.serverData.id, this.resetTitle, this.resetWorldRunnable)));
+        }
     }
 
-    private void triggerResetWorld(RealmsResetWorldScreen.ResetWorldInfo resetWorldInfo) {
-        this.resetWorld(resetWorldInfo.seed, null, resetWorldInfo.levelType, resetWorldInfo.generateStructures);
-    }
-
-    private void resetWorld(@Nullable String string, @Nullable WorldTemplate worldTemplate, int i, boolean bl) {
-        this.minecraft
-            .setScreen(
-                new RealmsLongRunningMcoTaskScreen(
-                    this.lastScreen, new ResettingWorldTask(string, worldTemplate, i, bl, this.serverData.id, this.resetTitle, this.resetWorldRunnable)
-                )
+    private void generationSelectionCallback(@Nullable WorldGenerationInfo worldGenerationInfo) {
+        this.minecraft.setScreen(this);
+        if (worldGenerationInfo != null) {
+            this.resetWorld(
+                () -> this.startTask(new ResettingGeneratedWorldTask(worldGenerationInfo, this.serverData.id, this.resetTitle, this.resetWorldRunnable))
             );
+        }
     }
 
-    public void resetWorld(RealmsResetWorldScreen.ResetWorldInfo resetWorldInfo) {
+    private void resetWorld(Runnable runnable) {
         if (this.slot == -1) {
-            this.triggerResetWorld(resetWorldInfo);
+            runnable.run();
         } else {
-            this.typeToReset = RealmsResetWorldScreen.ResetType.GENERATE;
-            this.worldInfoToReset = resetWorldInfo;
-            this.switchSlot();
+            this.switchSlot(runnable);
         }
     }
 
@@ -329,30 +294,6 @@ public class RealmsResetWorldScreen extends RealmsScreenWithCallback {
             RealmsResetWorldScreen.this.drawFrame(
                 matrixStack, this.x, this.y, this.getMessage(), this.image, this.isHovered(), this.isMouseOver(mouseX, mouseY)
             );
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    enum ResetType {
-        NONE,
-        GENERATE,
-        UPLOAD,
-        ADVENTURE,
-        SURVIVAL_SPAWN,
-        EXPERIENCE,
-        INSPIRATION;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class ResetWorldInfo {
-        private final String seed;
-        private final int levelType;
-        private final boolean generateStructures;
-
-        public ResetWorldInfo(String string, int i, boolean bl) {
-            this.seed = string;
-            this.levelType = i;
-            this.generateStructures = bl;
         }
     }
 }

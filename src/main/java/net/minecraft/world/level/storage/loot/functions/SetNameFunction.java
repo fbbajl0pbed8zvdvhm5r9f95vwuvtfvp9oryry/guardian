@@ -26,11 +26,11 @@ import org.apache.logging.log4j.Logger;
  */
 public class SetNameFunction extends LootItemConditionalFunction {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final Component name;
+    final Component name;
     @Nullable
-    private final LootContext.EntityTarget resolutionContext;
+    final LootContext.EntityTarget resolutionContext;
 
-    private SetNameFunction(LootItemCondition[] conditions, @Nullable Component name, @Nullable LootContext.EntityTarget resolutionContext) {
+    SetNameFunction(LootItemCondition[] conditions, @Nullable Component name, @Nullable LootContext.EntityTarget resolutionContext) {
         super(conditions);
         this.name = name;
         this.resolutionContext = resolutionContext;
@@ -41,9 +41,6 @@ public class SetNameFunction extends LootItemConditionalFunction {
         return LootItemFunctions.SET_NAME;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return this.resolutionContext != null ? ImmutableSet.of(this.resolutionContext.getParam()) : ImmutableSet.of();
@@ -72,9 +69,6 @@ public class SetNameFunction extends LootItemConditionalFunction {
         return component -> component;
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         if (this.name != null) {
@@ -84,18 +78,23 @@ public class SetNameFunction extends LootItemConditionalFunction {
         return stack;
     }
 
+    public static LootItemConditionalFunction.Builder<?> setName(Component name) {
+        return simpleBuilder(lootItemConditions -> new SetNameFunction(lootItemConditions, name, null));
+    }
+
+    public static LootItemConditionalFunction.Builder<?> setName(Component name, LootContext.EntityTarget resolutionContext) {
+        return simpleBuilder(lootItemConditions -> new SetNameFunction(lootItemConditions, name, resolutionContext));
+    }
+
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetNameFunction> {
-        /**
-         * Serialize the value by putting its data into the JsonObject.
-         */
-        public void serialize(JsonObject json, SetNameFunction value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            if (value.name != null) {
-                json.add("name", Component.Serializer.toJsonTree(value.name));
+        public void serialize(JsonObject jsonObject, SetNameFunction setNameFunction, JsonSerializationContext jsonSerializationContext) {
+            super.serialize(jsonObject, setNameFunction, jsonSerializationContext);
+            if (setNameFunction.name != null) {
+                jsonObject.add("name", Component.Serializer.toJsonTree(setNameFunction.name));
             }
 
-            if (value.resolutionContext != null) {
-                json.add("entity", serializationContext.serialize(value.resolutionContext));
+            if (setNameFunction.resolutionContext != null) {
+                jsonObject.add("entity", jsonSerializationContext.serialize(setNameFunction.resolutionContext));
             }
         }
 

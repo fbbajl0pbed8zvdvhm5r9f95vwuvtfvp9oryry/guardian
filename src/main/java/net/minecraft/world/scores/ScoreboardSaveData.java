@@ -7,43 +7,30 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class ScoreboardSaveData extends SavedData {
-    private static final Logger LOGGER = LogManager.getLogger();
-    private Scoreboard scoreboard;
-    private CompoundTag delayLoad;
+    public static final String FILE_ID = "scoreboard";
+    private final Scoreboard scoreboard;
 
-    public ScoreboardSaveData() {
-        super("scoreboard");
-    }
-
-    public void setScoreboard(Scoreboard scoreboard) {
+    public ScoreboardSaveData(Scoreboard scoreboard) {
         this.scoreboard = scoreboard;
-        if (this.delayLoad != null) {
-            this.load(this.delayLoad);
-        }
     }
 
-    @Override
-    public void load(CompoundTag compoundTag) {
-        if (this.scoreboard == null) {
-            this.delayLoad = compoundTag;
-        } else {
-            this.loadObjectives(compoundTag.getList("Objectives", 10));
-            this.scoreboard.loadPlayerScores(compoundTag.getList("PlayerScores", 10));
-            if (compoundTag.contains("DisplaySlots", 10)) {
-                this.loadDisplaySlots(compoundTag.getCompound("DisplaySlots"));
-            }
-
-            if (compoundTag.contains("Teams", 9)) {
-                this.loadTeams(compoundTag.getList("Teams", 10));
-            }
+    public ScoreboardSaveData load(CompoundTag compoundTag) {
+        this.loadObjectives(compoundTag.getList("Objectives", 10));
+        this.scoreboard.loadPlayerScores(compoundTag.getList("PlayerScores", 10));
+        if (compoundTag.contains("DisplaySlots", 10)) {
+            this.loadDisplaySlots(compoundTag.getCompound("DisplaySlots"));
         }
+
+        if (compoundTag.contains("Teams", 9)) {
+            this.loadTeams(compoundTag.getList("Teams", 10));
+        }
+
+        return this;
     }
 
-    protected void loadTeams(ListTag tagList) {
+    private void loadTeams(ListTag tagList) {
         for (int i = 0; i < tagList.size(); i++) {
             CompoundTag compoundTag = tagList.getCompound(i);
             String string = compoundTag.getString("Name");
@@ -108,13 +95,13 @@ public class ScoreboardSaveData extends SavedData {
         }
     }
 
-    protected void loadTeamPlayers(PlayerTeam playerTeam, ListTag tagList) {
+    private void loadTeamPlayers(PlayerTeam playerTeam, ListTag tagList) {
         for (int i = 0; i < tagList.size(); i++) {
             this.scoreboard.addPlayerToTeam(tagList.getString(i), playerTeam);
         }
     }
 
-    protected void loadDisplaySlots(CompoundTag compound) {
+    private void loadDisplaySlots(CompoundTag compound) {
         for (int i = 0; i < 19; i++) {
             if (compound.contains("slot_" + i, 8)) {
                 String string = compound.getString("slot_" + i);
@@ -124,7 +111,7 @@ public class ScoreboardSaveData extends SavedData {
         }
     }
 
-    protected void loadObjectives(ListTag nbt) {
+    private void loadObjectives(ListTag nbt) {
         for (int i = 0; i < nbt.size(); i++) {
             CompoundTag compoundTag = nbt.getCompound(i);
             ObjectiveCriteria.byName(compoundTag.getString("CriteriaName")).ifPresent(objectiveCriteria -> {
@@ -140,26 +127,16 @@ public class ScoreboardSaveData extends SavedData {
         }
     }
 
-    /**
-     * Used to save the {@code SavedData} to a {@code CompoundTag}
-     * 
-     * @param compound the {@code CompoundTag} to save the {@code SavedData} to
-     */
     @Override
     public CompoundTag save(CompoundTag compound) {
-        if (this.scoreboard == null) {
-            LOGGER.warn("Tried to save scoreboard without having a scoreboard...");
-            return compound;
-        } else {
-            compound.put("Objectives", this.saveObjectives());
-            compound.put("PlayerScores", this.scoreboard.savePlayerScores());
-            compound.put("Teams", this.saveTeams());
-            this.saveDisplaySlots(compound);
-            return compound;
-        }
+        compound.put("Objectives", this.saveObjectives());
+        compound.put("PlayerScores", this.scoreboard.savePlayerScores());
+        compound.put("Teams", this.saveTeams());
+        this.saveDisplaySlots(compound);
+        return compound;
     }
 
-    protected ListTag saveTeams() {
+    private ListTag saveTeams() {
         ListTag listTag = new ListTag();
 
         for (PlayerTeam playerTeam : this.scoreboard.getPlayerTeams()) {
@@ -190,7 +167,7 @@ public class ScoreboardSaveData extends SavedData {
         return listTag;
     }
 
-    protected void saveDisplaySlots(CompoundTag compound) {
+    private void saveDisplaySlots(CompoundTag compound) {
         CompoundTag compoundTag = new CompoundTag();
         boolean bl = false;
 
@@ -207,7 +184,7 @@ public class ScoreboardSaveData extends SavedData {
         }
     }
 
-    protected ListTag saveObjectives() {
+    private ListTag saveObjectives() {
         ListTag listTag = new ListTag();
 
         for (Objective objective : this.scoreboard.getObjectives()) {

@@ -1,10 +1,9 @@
 package net.minecraft.world.level.pathfinder;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 
 public class Node {
     public final int x;
@@ -71,6 +70,13 @@ public class Node {
         return Mth.sqrt(f * f + g * g + h * h);
     }
 
+    public float distanceTo(BlockPos blockPos) {
+        float f = blockPos.getX() - this.x;
+        float g = blockPos.getY() - this.y;
+        float h = blockPos.getZ() - this.z;
+        return Mth.sqrt(f * f + g * g + h * h);
+    }
+
     /**
      * Returns the squared distance to another path point
      */
@@ -78,6 +84,13 @@ public class Node {
         float f = pathpoint.x - this.x;
         float g = pathpoint.y - this.y;
         float h = pathpoint.z - this.z;
+        return f * f + g * g + h * h;
+    }
+
+    public float distanceToSqr(BlockPos blockPos) {
+        float f = blockPos.getX() - this.x;
+        float g = blockPos.getY() - this.y;
+        float h = blockPos.getZ() - this.z;
         return f * f + g * g + h * h;
     }
 
@@ -99,14 +112,13 @@ public class Node {
         return new BlockPos(this.x, this.y, this.z);
     }
 
+    public Vec3 asVec3() {
+        return new Vec3(this.x, this.y, this.z);
+    }
+
     @Override
     public boolean equals(Object object) {
-        if (!(object instanceof Node)) {
-            return false;
-        }
-
-        Node node = (Node)object;
-        return this.hash == node.hash && this.x == node.x && this.y == node.y && this.z == node.z;
+        return !(object instanceof Node node) ? false : this.hash == node.hash && this.x == node.x && this.y == node.y && this.z == node.z;
     }
 
     @Override
@@ -123,10 +135,20 @@ public class Node {
 
     @Override
     public String toString() {
-        return "Node{x=" + this.x + ", y=" + this.y + ", z=" + this.z + '}';
+        return "Node{x=" + this.x + ", y=" + this.y + ", z=" + this.z + "}";
     }
 
-    @Environment(EnvType.CLIENT)
+    public void writeToStream(FriendlyByteBuf friendlyByteBuf) {
+        friendlyByteBuf.writeInt(this.x);
+        friendlyByteBuf.writeInt(this.y);
+        friendlyByteBuf.writeInt(this.z);
+        friendlyByteBuf.writeFloat(this.walkedDistance);
+        friendlyByteBuf.writeFloat(this.costMalus);
+        friendlyByteBuf.writeBoolean(this.closed);
+        friendlyByteBuf.writeInt(this.type.ordinal());
+        friendlyByteBuf.writeFloat(this.f);
+    }
+
     public static Node createFromStream(FriendlyByteBuf buf) {
         Node node = new Node(buf.readInt(), buf.readInt(), buf.readInt());
         node.walkedDistance = buf.readFloat();

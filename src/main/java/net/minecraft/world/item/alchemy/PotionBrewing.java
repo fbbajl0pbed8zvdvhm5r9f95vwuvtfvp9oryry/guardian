@@ -11,12 +11,13 @@ import net.minecraft.world.item.PotionItem;
 import net.minecraft.world.item.crafting.Ingredient;
 
 public class PotionBrewing {
+    public static final int BREWING_TIME_SECONDS = 20;
     private static final List<PotionBrewing.Mix<Potion>> POTION_MIXES = Lists.newArrayList();
     private static final List<PotionBrewing.Mix<Item>> CONTAINER_MIXES = Lists.newArrayList();
     private static final List<Ingredient> ALLOWED_CONTAINERS = Lists.newArrayList();
-    private static final Predicate<ItemStack> ALLOWED_CONTAINER = input -> {
+    private static final Predicate<ItemStack> ALLOWED_CONTAINER = itemStack -> {
         for (Ingredient ingredient : ALLOWED_CONTAINERS) {
-            if (ingredient.test(input)) {
+            if (ingredient.test(itemStack)) {
                 return true;
             }
         }
@@ -24,15 +25,15 @@ public class PotionBrewing {
         return false;
     };
 
-    public static boolean isIngredient(ItemStack input) {
-        return isContainerIngredient(input) || isPotionIngredient(input);
+    public static boolean isIngredient(ItemStack stack) {
+        return isContainerIngredient(stack) || isPotionIngredient(stack);
     }
 
-    protected static boolean isContainerIngredient(ItemStack input) {
+    protected static boolean isContainerIngredient(ItemStack stack) {
         int i = 0;
 
         for (int j = CONTAINER_MIXES.size(); i < j; i++) {
-            if (CONTAINER_MIXES.get(i).ingredient.test(input)) {
+            if (CONTAINER_MIXES.get(i).ingredient.test(stack)) {
                 return true;
             }
         }
@@ -40,11 +41,11 @@ public class PotionBrewing {
         return false;
     }
 
-    protected static boolean isPotionIngredient(ItemStack input) {
+    protected static boolean isPotionIngredient(ItemStack stack) {
         int i = 0;
 
         for (int j = POTION_MIXES.size(); i < j; i++) {
-            if (POTION_MIXES.get(i).ingredient.test(input)) {
+            if (POTION_MIXES.get(i).ingredient.test(stack)) {
                 return true;
             }
         }
@@ -185,24 +186,24 @@ public class PotionBrewing {
         addMix(Potions.SLOW_FALLING, Items.REDSTONE, Potions.LONG_SLOW_FALLING);
     }
 
-    private static void addContainerRecipe(Item from, Item ingredient, Item to) {
-        if (!(from instanceof PotionItem)) {
-            throw new IllegalArgumentException("Expected a potion, got: " + Registry.ITEM.getKey(from));
+    private static void addContainerRecipe(Item item, Item item2, Item item3) {
+        if (!(item instanceof PotionItem)) {
+            throw new IllegalArgumentException("Expected a potion, got: " + Registry.ITEM.getKey(item));
         }
 
-        if (!(to instanceof PotionItem)) {
-            throw new IllegalArgumentException("Expected a potion, got: " + Registry.ITEM.getKey(to));
+        if (!(item3 instanceof PotionItem)) {
+            throw new IllegalArgumentException("Expected a potion, got: " + Registry.ITEM.getKey(item3));
         }
 
-        CONTAINER_MIXES.add(new PotionBrewing.Mix<>(from, Ingredient.of(ingredient), to));
+        CONTAINER_MIXES.add(new PotionBrewing.Mix<>(item, Ingredient.of(item2), item3));
     }
 
-    private static void addContainer(Item container) {
-        if (!(container instanceof PotionItem)) {
-            throw new IllegalArgumentException("Expected a potion, got: " + Registry.ITEM.getKey(container));
+    private static void addContainer(Item item) {
+        if (!(item instanceof PotionItem)) {
+            throw new IllegalArgumentException("Expected a potion, got: " + Registry.ITEM.getKey(item));
         }
 
-        ALLOWED_CONTAINERS.add(Ingredient.of(container));
+        ALLOWED_CONTAINERS.add(Ingredient.of(item));
     }
 
     private static void addMix(Potion potionEntry, Item potionIngredient, Potion potionResult) {
@@ -210,14 +211,14 @@ public class PotionBrewing {
     }
 
     static class Mix<T> {
-        private final T from;
-        private final Ingredient ingredient;
-        private final T to;
+        final T from;
+        final Ingredient ingredient;
+        final T to;
 
-        public Mix(T from, Ingredient ingredient, T to) {
-            this.from = from;
+        public Mix(T object, Ingredient ingredient, T object2) {
+            this.from = object;
             this.ingredient = ingredient;
-            this.to = to;
+            this.to = object2;
         }
     }
 }

@@ -11,7 +11,8 @@ import net.minecraft.world.entity.projectile.FishingHook;
 
 public class FishingHookPredicate {
     public static final FishingHookPredicate ANY = new FishingHookPredicate(false);
-    private boolean inOpenWater;
+    private static final String IN_OPEN_WATER_KEY = "in_open_water";
+    private final boolean inOpenWater;
 
     private FishingHookPredicate(boolean bl) {
         this.inOpenWater = bl;
@@ -44,14 +45,9 @@ public class FishingHookPredicate {
     public boolean matches(Entity entity) {
         if (this == ANY) {
             return true;
+        } else {
+            return !(entity instanceof FishingHook fishingHook) ? false : this.inOpenWater == fishingHook.isOpenWaterFishing();
         }
-
-        if (!(entity instanceof FishingHook)) {
-            return false;
-        }
-
-        FishingHook fishingHook = (FishingHook)entity;
-        return this.inOpenWater == fishingHook.isOpenWaterFishing();
     }
 }
 

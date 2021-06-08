@@ -3,8 +3,6 @@ package net.minecraft.world.level.block;
 import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -48,7 +46,9 @@ import org.apache.commons.lang3.ArrayUtils;
 public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public static final EnumProperty<BedPart> PART = BlockStateProperties.BED_PART;
     public static final BooleanProperty OCCUPIED = BlockStateProperties.OCCUPIED;
+    protected static final int HEIGHT = 9;
     protected static final VoxelShape BASE = Block.box(0.0, 3.0, 0.0, 16.0, 9.0, 16.0);
+    private static final int LEG_WIDTH = 3;
     protected static final VoxelShape LEG_NORTH_WEST = Block.box(0.0, 0.0, 0.0, 3.0, 3.0, 3.0);
     protected static final VoxelShape LEG_SOUTH_WEST = Block.box(0.0, 0.0, 13.0, 3.0, 3.0, 16.0);
     protected static final VoxelShape LEG_NORTH_EAST = Block.box(13.0, 0.0, 0.0, 16.0, 3.0, 3.0);
@@ -59,16 +59,15 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     protected static final VoxelShape EAST_SHAPE = Shapes.or(BASE, LEG_NORTH_EAST, LEG_SOUTH_EAST);
     private final DyeColor color;
 
-    public BedBlock(DyeColor color, BlockBehaviour.Properties properties) {
+    public BedBlock(DyeColor dyeColor, BlockBehaviour.Properties properties) {
         super(properties);
-        this.color = color;
+        this.color = dyeColor;
         this.registerDefaultState(this.stateDefinition.any().setValue(PART, BedPart.FOOT).setValue(OCCUPIED, false));
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
-    public static Direction getBedOrientation(BlockGetter level, BlockPos pos) {
-        BlockState blockState = level.getBlockState(pos);
+    public static Direction getBedOrientation(BlockGetter reader, BlockPos pos) {
+        BlockState blockState = reader.getBlockState(pos);
         return blockState.getBlock() instanceof BedBlock ? blockState.getValue(FACING) : null;
     }
 
@@ -136,8 +135,8 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     }
 
     @Override
-    public void fallOn(Level level, BlockPos blockPos, Entity entity, float f) {
-        super.fallOn(level, blockPos, entity, f * 0.5F);
+    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, float f) {
+        super.fallOn(level, blockState, blockPos, entity, f * 0.5F);
     }
 
     /**
@@ -193,7 +192,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
             if (bedPart == BedPart.FOOT) {
                 BlockPos blockPos = pos.relative(getNeighbourDirection(bedPart, state.getValue(FACING)));
                 BlockState blockState = level.getBlockState(blockPos);
-                if (blockState.getBlock() == this && blockState.getValue(PART) == BedPart.HEAD) {
+                if (blockState.is(this) && blockState.getValue(PART) == BedPart.HEAD) {
                     level.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 35);
                     level.levelEvent(player, 2001, blockPos, Block.getId(blockState));
                 }
@@ -232,27 +231,26 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         return state.getValue(PART) == BedPart.HEAD ? direction.getOpposite() : direction;
     }
 
-    @Environment(EnvType.CLIENT)
     public static DoubleBlockCombiner.BlockType getBlockType(BlockState state) {
         BedPart bedPart = state.getValue(PART);
         return bedPart == BedPart.HEAD ? DoubleBlockCombiner.BlockType.FIRST : DoubleBlockCombiner.BlockType.SECOND;
     }
 
-    private static boolean isBunkBed(BlockGetter level, BlockPos pos) {
-        return level.getBlockState(pos.below()).getBlock() instanceof BedBlock;
+    private static boolean isBunkBed(BlockGetter blockReader, BlockPos pos) {
+        return blockReader.getBlockState(pos.below()).getBlock() instanceof BedBlock;
     }
 
-    public static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, CollisionGetter level, BlockPos pos, float f) {
-        Direction direction = level.getBlockState(pos).getValue(FACING);
+    public static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, CollisionGetter collisionGetter, BlockPos blockPos, float f) {
+        Direction direction = collisionGetter.getBlockState(blockPos).getValue(FACING);
         Direction direction2 = direction.getClockWise();
         Direction direction3 = direction2.isFacingAngle(f) ? direction2.getOpposite() : direction2;
-        if (isBunkBed(level, pos)) {
-            return findBunkBedStandUpPosition(entityType, level, pos, direction, direction3);
+        if (isBunkBed(collisionGetter, blockPos)) {
+            return findBunkBedStandUpPosition(entityType, collisionGetter, blockPos, direction, direction3);
         }
 
         int[][] is = bedStandUpOffsets(direction, direction3);
-        Optional<Vec3> optional = findStandUpPositionAtOffset(entityType, level, pos, is, true);
-        return optional.isPresent() ? optional : findStandUpPositionAtOffset(entityType, level, pos, is, false);
+        Optional<Vec3> optional = findStandUpPositionAtOffset(entityType, collisionGetter, blockPos, is, true);
+        return optional.isPresent() ? optional : findStandUpPositionAtOffset(entityType, collisionGetter, blockPos, is, false);
     }
 
     private static Optional<Vec3> findBunkBedStandUpPosition(
@@ -324,8 +322,8 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockGetter blockGetter) {
-        return new BedBlockEntity(this.color);
+    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
+        return new BedBlockEntity(blockPos, blockState, this.color);
     }
 
     /**
@@ -342,12 +340,6 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         }
     }
 
-    @Override
-    public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
-        return false;
-    }
-
-    @Environment(EnvType.CLIENT)
     public DyeColor getColor() {
         return this.color;
     }
@@ -355,11 +347,15 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     /**
      * Return a random long to be passed to {@link IBakedModel#getQuads}, used for random model rotations
      */
-    @Environment(EnvType.CLIENT)
     @Override
     public long getSeed(BlockState state, BlockPos pos) {
         BlockPos blockPos = pos.relative(state.getValue(FACING), state.getValue(PART) == BedPart.HEAD ? 0 : 1);
         return Mth.getSeed(blockPos.getX(), pos.getY(), blockPos.getZ());
+    }
+
+    @Override
+    public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
+        return false;
     }
 
     private static int[][] bedStandUpOffsets(Direction direction, Direction direction2) {

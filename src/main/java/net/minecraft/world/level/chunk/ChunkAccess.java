@@ -17,6 +17,7 @@ import net.minecraft.world.level.TickList;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEventDispatcher;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -24,10 +25,14 @@ import net.minecraft.world.level.material.Fluid;
 import org.apache.logging.log4j.LogManager;
 
 public interface ChunkAccess extends BlockGetter, FeatureAccess {
+    default GameEventDispatcher getEventDispatcher(int sectionY) {
+        return GameEventDispatcher.NOOP;
+    }
+
     @Nullable
     BlockState setBlockState(BlockPos pos, BlockState state, boolean isMoving);
 
-    void setBlockEntity(BlockPos blockPos, BlockEntity blockEntity);
+    void setBlockEntity(BlockEntity blockEntity);
 
     /**
      * Adds an entity to the chunk.
@@ -53,27 +58,38 @@ public interface ChunkAccess extends BlockGetter, FeatureAccess {
      */
     default int getHighestSectionPosition() {
         LevelChunkSection levelChunkSection = this.getHighestSection();
-        return levelChunkSection == null ? 0 : levelChunkSection.bottomBlockY();
+        return levelChunkSection == null ? this.getMinBuildHeight() : levelChunkSection.bottomBlockY();
     }
 
     Set<BlockPos> getBlockEntitiesPos();
 
     LevelChunkSection[] getSections();
 
+    default LevelChunkSection getOrCreateSection(int index) {
+        LevelChunkSection[] levelChunkSections = this.getSections();
+        if (levelChunkSections[index] == LevelChunk.EMPTY_SECTION) {
+            levelChunkSections[index] = new LevelChunkSection(this.getSectionYFromSectionIndex(index));
+        }
+
+        return levelChunkSections[index];
+    }
+
     Collection<Entry<Heightmap.Types, Heightmap>> getHeightmaps();
 
-    void setHeightmap(Heightmap.Types type, long[] data);
+    default void setHeightmap(Heightmap.Types type, long[] data) {
+        this.getOrCreateHeightmapUnprimed(type).setRawData(this, type, data);
+    }
 
     Heightmap getOrCreateHeightmapUnprimed(Heightmap.Types type);
 
     int getHeight(Heightmap.Types heightmapType, int x, int z);
 
+    BlockPos getHeighestPosition(Heightmap.Types types);
+
     /**
      * Gets a {@link ChunkPos} representing the x and z coordinates of this chunk.
      */
     ChunkPos getPos();
-
-    void setLastSaveTime(long l);
 
     Map<StructureFeature<?>, StructureStart<?>> getAllStarts();
 
@@ -83,16 +99,16 @@ public interface ChunkAccess extends BlockGetter, FeatureAccess {
      * Returns whether the ExtendedBlockStorages containing levels (in blocks) from arg 1 to arg 2 are fully empty (true) or not (false).
      */
     default boolean isYSpaceEmpty(int startY, int endY) {
-        if (startY < 0) {
-            startY = 0;
+        if (startY < this.getMinBuildHeight()) {
+            startY = this.getMinBuildHeight();
         }
 
-        if (endY >= 256) {
-            endY = 255;
+        if (endY >= this.getMaxBuildHeight()) {
+            endY = this.getMaxBuildHeight() - 1;
         }
 
         for (int i = startY; i <= endY; i += 16) {
-            if (!LevelChunkSection.isEmpty(this.getSections()[i >> 4])) {
+            if (!LevelChunkSection.isEmpty(this.getSections()[this.getSectionIndex(i)])) {
                 return false;
             }
         }

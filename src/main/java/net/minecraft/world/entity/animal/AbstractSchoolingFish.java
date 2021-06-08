@@ -47,10 +47,10 @@ public abstract class AbstractSchoolingFish extends AbstractFish {
         return this.leader != null && this.leader.isAlive();
     }
 
-    public AbstractSchoolingFish startFollowing(AbstractSchoolingFish leader) {
-        this.leader = leader;
-        leader.addFollower();
-        return leader;
+    public AbstractSchoolingFish startFollowing(AbstractSchoolingFish abstractSchoolingFish) {
+        this.leader = abstractSchoolingFish;
+        abstractSchoolingFish.addFollower();
+        return abstractSchoolingFish;
     }
 
     public void stopFollowing() {
@@ -77,7 +77,7 @@ public abstract class AbstractSchoolingFish extends AbstractFish {
     public void tick() {
         super.tick();
         if (this.hasFollowers() && this.level.random.nextInt(200) == 1) {
-            List<AbstractFish> list = this.level
+            List<? extends AbstractFish> list = this.level
                 .getEntitiesOfClass((Class<? extends AbstractFish>)this.getClass(), this.getBoundingBox().inflate(8.0, 8.0, 8.0));
             if (list.size() <= 1) {
                 this.schoolSize = 1;
@@ -99,8 +99,10 @@ public abstract class AbstractSchoolingFish extends AbstractFish {
         }
     }
 
-    public void addFollowers(Stream<AbstractSchoolingFish> followers) {
-        followers.limit(this.getMaxSchoolSize() - this.schoolSize).filter(fish -> fish != this).forEach(follower -> follower.startFollowing(this));
+    public void addFollowers(Stream<? extends AbstractSchoolingFish> stream) {
+        stream.limit(this.getMaxSchoolSize() - this.schoolSize)
+            .filter(abstractSchoolingFish -> abstractSchoolingFish != this)
+            .forEach(abstractSchoolingFish -> abstractSchoolingFish.startFollowing(this));
     }
 
     @Nullable
@@ -121,8 +123,8 @@ public abstract class AbstractSchoolingFish extends AbstractFish {
     public static class SchoolSpawnGroupData implements SpawnGroupData {
         public final AbstractSchoolingFish leader;
 
-        public SchoolSpawnGroupData(AbstractSchoolingFish leader) {
-            this.leader = leader;
+        public SchoolSpawnGroupData(AbstractSchoolingFish abstractSchoolingFish) {
+            this.leader = abstractSchoolingFish;
         }
     }
 }
