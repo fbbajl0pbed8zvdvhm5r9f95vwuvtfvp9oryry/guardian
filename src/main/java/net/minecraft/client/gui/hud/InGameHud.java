@@ -162,7 +162,7 @@ public class InGameHud extends DrawableHelper {
     public void render(MatrixStack matrices, float tickDelta) {
         this.scaledWidth = this.client.getWindow().getScaledWidth();
         this.scaledHeight = this.client.getWindow().getScaledHeight();
-        TextRenderer textRenderer = this.getFontRenderer();
+        TextRenderer textRenderer = this.getTextRenderer();
         RenderSystem.enableBlend();
         if (MinecraftClient.isFancyGraphicsOrBetter()) {
             this.renderVignetteOverlay(this.client.getCameraEntity());
@@ -594,13 +594,13 @@ public class InGameHud extends DrawableHelper {
         if (this.client.player.experienceLevel > 0) {
             this.client.getProfiler().push("expLevel");
             String string = this.client.player.experienceLevel + "";
-            int m = (this.scaledWidth - this.getFontRenderer().getWidth(string)) / 2;
+            int m = (this.scaledWidth - this.getTextRenderer().getWidth(string)) / 2;
             int n = this.scaledHeight - 31 - 4;
-            this.getFontRenderer().draw(matrices, string, m + 1, n, 0);
-            this.getFontRenderer().draw(matrices, string, m - 1, n, 0);
-            this.getFontRenderer().draw(matrices, string, m, n + 1, 0);
-            this.getFontRenderer().draw(matrices, string, m, n - 1, 0);
-            this.getFontRenderer().draw(matrices, string, m, n, 8453920);
+            this.getTextRenderer().draw(matrices, string, m + 1, n, 0);
+            this.getTextRenderer().draw(matrices, string, m - 1, n, 0);
+            this.getTextRenderer().draw(matrices, string, m, n + 1, 0);
+            this.getTextRenderer().draw(matrices, string, m, n - 1, 0);
+            this.getTextRenderer().draw(matrices, string, m, n, 8453920);
             this.client.getProfiler().pop();
         }
     }
@@ -613,7 +613,7 @@ public class InGameHud extends DrawableHelper {
                 mutableText.formatted(Formatting.ITALIC);
             }
 
-            int i = this.getFontRenderer().getWidth(mutableText);
+            int i = this.getTextRenderer().getWidth(mutableText);
             int j = (this.scaledWidth - i) / 2;
             int k = this.scaledHeight - 59;
             if (!this.client.interactionManager.hasStatusBars()) {
@@ -629,7 +629,7 @@ public class InGameHud extends DrawableHelper {
                 RenderSystem.enableBlend();
                 RenderSystem.defaultBlendFunc();
                 fill(matrices, j - 2, k - 2, j + i + 2, k + 9 + 2, this.client.options.getTextBackgroundColor(0));
-                this.getFontRenderer().drawWithShadow(matrices, mutableText, j, k, 16777215 + (l << 24));
+                this.getTextRenderer().drawWithShadow(matrices, mutableText, j, k, 16777215 + (l << 24));
                 RenderSystem.disableBlend();
             }
         }
@@ -646,8 +646,8 @@ public class InGameHud extends DrawableHelper {
             text = new TranslatableText("demo.remainingTime", ChatUtil.ticksToString((int)(120500L - this.client.world.getTime())));
         }
 
-        int i = this.getFontRenderer().getWidth(text);
-        this.getFontRenderer().drawWithShadow(matrices, text, this.scaledWidth - i - 10, 5.0F, 16777215);
+        int i = this.getTextRenderer().getWidth(text);
+        this.getTextRenderer().drawWithShadow(matrices, text, this.scaledWidth - i - 10, 5.0F, 16777215);
         this.client.getProfiler().pop();
     }
 
@@ -665,15 +665,15 @@ public class InGameHud extends DrawableHelper {
 
         List<Pair<ScoreboardPlayerScore, Text>> list2 = Lists.newArrayListWithCapacity(collection.size());
         Text text = objective.getDisplayName();
-        int i = this.getFontRenderer().getWidth(text);
+        int i = this.getTextRenderer().getWidth(text);
         int j = i;
-        int k = this.getFontRenderer().getWidth(": ");
+        int k = this.getTextRenderer().getWidth(": ");
 
         for (ScoreboardPlayerScore scoreboardPlayerScore : collection) {
             Team team = scoreboard.getPlayerTeam(scoreboardPlayerScore.getPlayerName());
             Text text2 = Team.decorateName(team, new LiteralText(scoreboardPlayerScore.getPlayerName()));
             list2.add(Pair.of(scoreboardPlayerScore, text2));
-            j = Math.max(j, this.getFontRenderer().getWidth(text2) + k + this.getFontRenderer().getWidth(Integer.toString(scoreboardPlayerScore.getScore())));
+            j = Math.max(j, this.getTextRenderer().getWidth(text2) + k + this.getTextRenderer().getWidth(Integer.toString(scoreboardPlayerScore.getScore())));
         }
 
         int l = collection.size() * 9;
@@ -693,12 +693,12 @@ public class InGameHud extends DrawableHelper {
             int t = m - p * 9;
             int u = this.scaledWidth - 3 + 2;
             fill(matrices, s - 2, t, u, t + 9, q);
-            this.getFontRenderer().draw(matrices, text3, s, t, -1);
-            this.getFontRenderer().draw(matrices, string, u - this.getFontRenderer().getWidth(string), t, -1);
+            this.getTextRenderer().draw(matrices, text3, s, t, -1);
+            this.getTextRenderer().draw(matrices, string, u - this.getTextRenderer().getWidth(string), t, -1);
             if (p == collection.size()) {
                 fill(matrices, s - 2, t - 9 - 1, u, t - 1, r);
                 fill(matrices, s - 2, t - 1, u, t, q);
-                this.getFontRenderer().draw(matrices, text, s + j / 2 - i / 2, t - 9, -1);
+                this.getTextRenderer().draw(matrices, text, s + j / 2 - i / 2, t - 9, -1);
             }
         }
     }
@@ -1230,7 +1230,7 @@ public class InGameHud extends DrawableHelper {
         return this.ticks;
     }
 
-    public TextRenderer getFontRenderer() {
+    public TextRenderer getTextRenderer() {
         return this.client.textRenderer;
     }
 

@@ -1255,7 +1255,7 @@ public class RealmsMainScreen extends RealmsScreen {
                 return super.keyPressed(keyCode, scanCode, modifiers);
             }
 
-            RealmsMainScreen.Entry entry = this.getSelected();
+            RealmsMainScreen.Entry entry = this.getSelectedOrNull();
             return entry == null ? super.keyPressed(keyCode, scanCode, modifiers) : entry.mouseClicked(0.0, 0.0, 0);
         }
 

@@ -64,7 +64,7 @@ public class CustomizeFlatLevelScreen extends Screen {
             new ButtonWidget(this.width / 2 - 155, this.height - 52, 150, 20, new TranslatableText("createWorld.customize.flat.removeLayer"), button -> {
                 if (this.hasLayerSelected()) {
                     List<FlatChunkGeneratorLayer> list = this.config.getLayers();
-                    int i = this.layers.children().indexOf(this.layers.getSelected());
+                    int i = this.layers.children().indexOf(this.layers.getSelectedOrNull());
                     int j = list.size() - i - 1;
                     list.remove(j);
                     this.layers.setSelected(list.isEmpty() ? null : this.layers.children().get(Math.min(i, list.size() - 1)));
@@ -99,7 +99,7 @@ public class CustomizeFlatLevelScreen extends Screen {
     }
 
     private boolean hasLayerSelected() {
-        return this.layers.getSelected() != null;
+        return this.layers.getSelectedOrNull() != null;
     }
 
     @Override
@@ -151,7 +151,7 @@ public class CustomizeFlatLevelScreen extends Screen {
         }
 
         public void updateLayers() {
-            int i = this.children().indexOf(this.getSelected());
+            int i = this.children().indexOf(this.getSelectedOrNull());
             this.clearEntries();
 
             for (int j = 0; j < CustomizeFlatLevelScreen.this.config.getLayers().size(); j++) {
