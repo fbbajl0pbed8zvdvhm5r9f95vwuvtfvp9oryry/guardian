@@ -91,7 +91,8 @@ public class ConnectScreen extends Screen {
                                 ConnectScreen.this.connection, minecraft, ConnectScreen.this.parent, ConnectScreen.this::updateStatus
                             )
                         );
-                    ConnectScreen.this.connection.send(new ClientIntentionPacket(serverAddress.getHost(), serverAddress.getPort(), ConnectionProtocol.LOGIN));
+                    ConnectScreen.this.connection
+                        .send(new ClientIntentionPacket(inetSocketAddress.getHostName(), inetSocketAddress.getPort(), ConnectionProtocol.LOGIN));
                     ConnectScreen.this.connection.send(new ServerboundHelloPacket(minecraft.getUser().getGameProfile()));
                 } catch (Exception exception) {
                     if (ConnectScreen.this.aborted) {

@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -55,7 +54,7 @@ public class FossilFeature extends Feature<FossilFeatureConfiguration> {
             }
         }
 
-        int o = Mth.clamp(blockPos.getY(), worldGenLevel.getMinBuildHeight(), l - 15);
+        int o = Math.max(l - 15 - random.nextInt(10), worldGenLevel.getMinBuildHeight() + 10);
         BlockPos blockPos2 = structureTemplate.getZeroPositionWithTransform(blockPos.offset(j, 0, k).atY(o), Mirror.NONE, rotation);
         if (countEmptyCorners(worldGenLevel, structureTemplate.getBoundingBox(structurePlaceSettings, blockPos2))
             > fossilFeatureConfiguration.maxEmptyCornersAllowed) {

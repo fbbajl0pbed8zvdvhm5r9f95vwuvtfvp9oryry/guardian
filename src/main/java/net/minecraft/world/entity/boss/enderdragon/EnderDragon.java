@@ -878,7 +878,7 @@ public class EnderDragon extends Mob implements Enemy {
     }
 
     @Override
-    public boolean addEffect(MobEffectInstance mobEffectInstance) {
+    public boolean addEffect(MobEffectInstance mobEffectInstance, @Nullable Entity entity) {
         return false;
     }
 
