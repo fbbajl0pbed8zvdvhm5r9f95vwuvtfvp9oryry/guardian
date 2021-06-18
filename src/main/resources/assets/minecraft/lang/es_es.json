@@ -2625,7 +2625,7 @@
   "death.attack.flyIntoWall": "%1$s ha experimentado la energía cinética",
   "death.attack.flyIntoWall.player": "%1$s ha experimentado la energía cinética mientras huía de %2$s",
   "death.attack.freeze": "%1$s ha muerto al congelarse",
-  "death.attack.freeze.player": "%1$s ha muerto al congelarse por %2$s",
+  "death.attack.freeze.player": "%1$s ha muerto al ser congelado por %2$s",
   "death.attack.generic": "%1$s ha muerto",
   "death.attack.generic.player": "%1$s ha muerto por %2$s",
   "death.attack.hotFloor": "%1$s ha descubierto que el suelo era lava",

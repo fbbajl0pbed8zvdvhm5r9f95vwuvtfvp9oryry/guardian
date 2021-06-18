@@ -226,7 +226,7 @@
   "argument.block.property.invalid": "%1$s的%3$s属性不能被设为'%2$s'",
   "argument.block.property.novalue": "%s上必须要有'%s'属性",
   "argument.block.property.unclosed": "方块属性应以]结束",
-  "argument.block.property.unknown": "方块%s没有属性”%s“",
+  "argument.block.property.unknown": "方块%s没有属性'%s'",
   "argument.block.tag.disallowed": "无法在此使用标签，只允许使用实际的方块",
   "argument.color.invalid": "未知的颜色'%s'",
   "argument.component.invalid": "无效的聊天组件： %s",
