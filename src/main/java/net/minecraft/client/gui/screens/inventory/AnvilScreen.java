@@ -32,8 +32,8 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
         this.titleLabelX = 60;
     }
 
-    public void tick() {
-        super.tick();
+    public void containerTick() {
+        super.containerTick();
         this.name.tick();
     }
 

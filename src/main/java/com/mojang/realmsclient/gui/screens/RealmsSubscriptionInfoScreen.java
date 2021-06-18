@@ -9,6 +9,7 @@ import java.text.DateFormat;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
 import java.util.TimeZone;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -37,16 +38,20 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
     private static final Component MONTHS_SUFFIX = new TranslatableComponent("mco.configure.world.subscription.months");
     private static final Component DAY_SUFFIX = new TranslatableComponent("mco.configure.world.subscription.day");
     private static final Component DAYS_SUFFIX = new TranslatableComponent("mco.configure.world.subscription.days");
+    private static final Component UNKNOWN = new TranslatableComponent("mco.configure.world.subscription.unknown");
     private final Screen lastScreen;
     final RealmsServer serverData;
     final Screen mainScreen;
     private Component daysLeft;
-    private String startDate;
+    private Component startDate;
+    @Nullable
     private Subscription.SubscriptionType type;
     private static final String PURCHASE_LINK = "https://aka.ms/ExtendJavaRealms";
 
     public RealmsSubscriptionInfoScreen(Screen screen, RealmsServer realmsServer, Screen screen2) {
         super(NarratorChatListener.NO_TITLE);
+        this.daysLeft = UNKNOWN;
+        this.startDate = UNKNOWN;
         this.lastScreen = screen;
         this.serverData = realmsServer;
         this.mainScreen = screen2;
@@ -75,7 +80,7 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
     }
 
     public Component getNarrationMessage() {
-        return CommonComponents.joinLines(SUBSCRIPTION_TITLE, SUBSCRIPTION_START_LABEL, new TextComponent(this.startDate), TIME_LEFT_LABEL, this.daysLeft);
+        return CommonComponents.joinLines(SUBSCRIPTION_TITLE, SUBSCRIPTION_START_LABEL, this.startDate, TIME_LEFT_LABEL, this.daysLeft);
     }
 
     private void deleteRealm(boolean bl) {
@@ -115,10 +120,10 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
 
     }
 
-    private static String localPresentation(long l) {
+    private static Component localPresentation(long l) {
         Calendar calendar = new GregorianCalendar(TimeZone.getDefault());
         calendar.setTimeInMillis(l);
-        return DateFormat.getDateTimeInstance().format(calendar.getTime());
+        return new TextComponent(DateFormat.getDateTimeInstance().format(calendar.getTime()));
     }
 
     public void removed() {

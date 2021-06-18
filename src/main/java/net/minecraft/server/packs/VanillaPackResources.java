@@ -53,18 +53,27 @@ public class VanillaPackResources implements PackResources, ResourceProvider {
 
                 try {
                     URI uRI = uRL.toURI();
-                    if ("jar".equals(uRI.getScheme())) {
-                        FileSystem fileSystem2;
+                    String string = uRI.getScheme();
+                    FileSystem fileSystem3;
+                    if ("jar".equals(string)) {
                         try {
-                            fileSystem2 = FileSystems.getFileSystem(uRI);
-                        } catch (Exception var11) {
-                            fileSystem2 = FileSystems.newFileSystem(uRI, Collections.emptyMap());
+                            fileSystem3 = FileSystems.getFileSystem(uRI);
+                        } catch (Throwable var12) {
+                            LOGGER.warn((String)"Unable to create a jar-filesystem for: {}: {}", (Object)uRI, (Object)var12.toString());
+                            fileSystem3 = FileSystems.newFileSystem(uRI, Collections.emptyMap());
+                        }
+                    } else {
+                        if ("file".equals(string)) {
+                            continue;
                         }
 
-                        hashMap.put(packType, fileSystem2);
+                        LOGGER.warn((String)"Creating empty filesystem for: {}", (Object)uRI);
+                        fileSystem3 = FileSystems.newFileSystem(uRI, Collections.emptyMap());
                     }
-                } catch (IOException | URISyntaxException var12) {
-                    LOGGER.error((String)"Couldn't get a list of all vanilla resources", (Throwable)var12);
+
+                    hashMap.put(packType, fileSystem3);
+                } catch (IOException | URISyntaxException var13) {
+                    LOGGER.error((String)"Couldn't get a list of all vanilla resources", (Throwable)var13);
                 }
             }
 

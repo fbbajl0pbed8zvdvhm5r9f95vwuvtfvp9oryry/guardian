@@ -169,6 +169,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
             long l = Util.getNanos();
             SkullBlockEntity.setProfileCache(this.getProfileCache());
             SkullBlockEntity.setSessionService(this.getSessionService());
+            SkullBlockEntity.setMainThreadExecutor(this);
             GameProfileCache.setUsesAuthentication(this.usesAuthentication());
             LOGGER.info((String)"Preparing level \"{}\"", (Object)this.getLevelIdName());
             this.loadLevel();

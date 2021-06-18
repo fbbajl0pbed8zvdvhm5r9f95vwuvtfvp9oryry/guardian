@@ -894,7 +894,7 @@ public class RenderSystem {
     }
 
     public static void setShaderGameTime(long l, float f) {
-        float g = ((float)l + f) / 24000.0F;
+        float g = ((float)(l % 24000L) + f) / 24000.0F;
         if (!isOnRenderThread()) {
             recordRenderCall(() -> {
                 shaderGameTime = g;
@@ -935,6 +935,7 @@ public class RenderSystem {
 
         void ensureStorage(int i) {
             if (i > this.indexCount) {
+                i = Mth.roundToward(i * 2, this.indexStride);
                 RenderSystem.LOGGER.debug((String)"Growing IndexBuffer: Old limit {}, new limit {}.", (Object)this.indexCount, (Object)i);
                 if (this.name == 0) {
                     this.name = GlStateManager._glGenBuffers();

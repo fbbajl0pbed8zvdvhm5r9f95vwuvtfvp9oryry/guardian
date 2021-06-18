@@ -11,6 +11,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
@@ -45,6 +46,7 @@ public abstract class AbstractContainerMenu {
     private final NonNullList<ItemStack> remoteSlots;
     private final IntList remoteDataSlots;
     private ItemStack remoteCarried;
+    private int stateId;
     @Nullable
     private final MenuType<?> menuType;
     public final int containerId;
@@ -182,15 +184,38 @@ public abstract class AbstractContainerMenu {
             DataSlot dataSlot = (DataSlot)this.dataSlots.get(j);
             int k = dataSlot.get();
             if (dataSlot.checkAndClearUpdateFlag()) {
-                Iterator var4 = this.containerListeners.iterator();
-
-                while(var4.hasNext()) {
-                    ContainerListener containerListener = (ContainerListener)var4.next();
-                    containerListener.dataChanged(this, j, k);
-                }
+                this.updateDataSlotListeners(j, k);
             }
 
             this.synchronizeDataSlotToRemote(j, k);
+        }
+
+    }
+
+    public void broadcastFullState() {
+        int j;
+        for(j = 0; j < this.slots.size(); ++j) {
+            ItemStack itemStack = ((Slot)this.slots.get(j)).getItem();
+            Objects.requireNonNull(itemStack);
+            this.triggerSlotListeners(j, itemStack, itemStack::copy);
+        }
+
+        for(j = 0; j < this.dataSlots.size(); ++j) {
+            DataSlot dataSlot = (DataSlot)this.dataSlots.get(j);
+            if (dataSlot.checkAndClearUpdateFlag()) {
+                this.updateDataSlotListeners(j, dataSlot.get());
+            }
+        }
+
+        this.sendAllDataToRemote();
+    }
+
+    private void updateDataSlotListeners(int i, int j) {
+        Iterator var3 = this.containerListeners.iterator();
+
+        while(var3.hasNext()) {
+            ContainerListener containerListener = (ContainerListener)var3.next();
+            containerListener.dataChanged(this, i, j);
         }
 
     }
@@ -536,9 +561,17 @@ public abstract class AbstractContainerMenu {
     }
 
     public void removed(Player player) {
-        if (!this.getCarried().isEmpty()) {
-            player.drop(this.getCarried(), false);
-            this.setCarried(ItemStack.EMPTY);
+        if (player instanceof ServerPlayer) {
+            ItemStack itemStack = this.getCarried();
+            if (!itemStack.isEmpty()) {
+                if (player.isAlive() && !((ServerPlayer)player).hasDisconnected()) {
+                    player.getInventory().placeItemBackInInventory(itemStack);
+                } else {
+                    player.drop(itemStack, false);
+                }
+
+                this.setCarried(ItemStack.EMPTY);
+            }
         }
 
     }
@@ -565,15 +598,18 @@ public abstract class AbstractContainerMenu {
         this.broadcastChanges();
     }
 
-    public void setItem(int i, ItemStack itemStack) {
+    public void setItem(int i, int j, ItemStack itemStack) {
         this.getSlot(i).set(itemStack);
+        this.stateId = j;
     }
 
-    public void setAll(List<ItemStack> list) {
-        for(int i = 0; i < list.size(); ++i) {
-            this.getSlot(i).set((ItemStack)list.get(i));
+    public void initializeContents(int i, List<ItemStack> list, ItemStack itemStack) {
+        for(int j = 0; j < list.size(); ++j) {
+            this.getSlot(j).set((ItemStack)list.get(j));
         }
 
+        this.carried = itemStack;
+        this.stateId = i;
     }
 
     public void setData(int i, int j) {
@@ -781,6 +817,26 @@ public abstract class AbstractContainerMenu {
             }
         }
 
+    }
+
+    public OptionalInt findSlot(Container container, int i) {
+        for(int j = 0; j < this.slots.size(); ++j) {
+            Slot slot = (Slot)this.slots.get(j);
+            if (slot.container == container && i == slot.getContainerSlot()) {
+                return OptionalInt.of(j);
+            }
+        }
+
+        return OptionalInt.empty();
+    }
+
+    public int getStateId() {
+        return this.stateId;
+    }
+
+    public int incrementStateId() {
+        this.stateId = this.stateId + 1 & 32767;
+        return this.stateId;
     }
 }
 

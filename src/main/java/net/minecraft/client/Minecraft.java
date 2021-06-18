@@ -208,6 +208,7 @@ import net.minecraft.sounds.Musics;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.FileZipper;
 import net.minecraft.util.FrameTimer;
+import net.minecraft.util.MemoryReserve;
 import net.minecraft.util.Mth;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.util.Unit;
@@ -332,7 +333,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final PlayerSocialManager playerSocialManager;
     private final EntityModelSet entityModels;
     private final BlockEntityRenderDispatcher blockEntityRenderDispatcher;
-    public static byte[] reserve;
     @Nullable
     public MultiPlayerGameMode gameMode;
     @Nullable
@@ -546,12 +546,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.window.updateRawMouseInput(this.options.rawMouseInput);
         this.window.setDefaultErrorCallback();
         this.resizeDisplay();
-        if (string2 != null) {
-            ConnectScreen.startConnecting(new TitleScreen(), this, new ServerAddress(string2, j), (ServerData)null);
-        } else {
-            this.setScreen(new TitleScreen(true));
-        }
-
         this.gameRenderer.preloadUiShader(this.getClientPackSource().getVanillaPack());
         LoadingOverlay.registerTextures(this);
         List<PackResources> list = this.resourcePackRepository.openAllSelected();
@@ -565,6 +559,12 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 this.reloadStateTracker.finishReload();
             });
         }, false));
+        if (string2 != null) {
+            ConnectScreen.startConnecting(new TitleScreen(), this, new ServerAddress(string2, j), (ServerData)null);
+        } else {
+            this.setScreen(new TitleScreen(true));
+        }
+
     }
 
     public void updateTitle() {
@@ -1119,24 +1119,31 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     private ProfilerFiller constructProfiler(boolean bl, @Nullable SingleTickProfiler singleTickProfiler) {
-        if (!bl && !this.metricsRecorder.isRecording()) {
-            return (ProfilerFiller)(singleTickProfiler == null ? InactiveProfiler.INSTANCE : singleTickProfiler.startTick());
-        } else if (bl) {
+        if (!bl) {
+            this.fpsPieProfiler.disable();
+            if (!this.metricsRecorder.isRecording() && singleTickProfiler == null) {
+                return InactiveProfiler.INSTANCE;
+            }
+        }
+
+        Object profilerFiller2;
+        if (bl) {
             if (!this.fpsPieProfiler.isEnabled()) {
                 this.fpsPieRenderTicks = 0;
                 this.fpsPieProfiler.enable();
             }
 
             ++this.fpsPieRenderTicks;
-            ProfilerFiller profilerFiller = this.metricsRecorder.isRecording() ? ProfilerFiller.tee(this.fpsPieProfiler.getFiller(), this.metricsRecorder.getProfiler()) : this.fpsPieProfiler.getFiller();
-            return SingleTickProfiler.decorateFiller(profilerFiller, singleTickProfiler);
+            profilerFiller2 = this.fpsPieProfiler.getFiller();
         } else {
-            if (this.fpsPieProfiler.isEnabled()) {
-                this.fpsPieProfiler.disable();
-            }
-
-            return SingleTickProfiler.decorateFiller(this.metricsRecorder.getProfiler(), singleTickProfiler);
+            profilerFiller2 = InactiveProfiler.INSTANCE;
         }
+
+        if (this.metricsRecorder.isRecording()) {
+            profilerFiller2 = ProfilerFiller.tee((ProfilerFiller)profilerFiller2, this.metricsRecorder.getProfiler());
+        }
+
+        return SingleTickProfiler.decorateFiller((ProfilerFiller)profilerFiller2, singleTickProfiler);
     }
 
     private void finishProfilers(boolean bl, @Nullable SingleTickProfiler singleTickProfiler) {
@@ -1176,7 +1183,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     public void emergencySave() {
         try {
-            reserve = new byte[0];
+            MemoryReserve.release();
             this.levelRenderer.clear();
         } catch (Throwable var3) {
         }
@@ -1952,6 +1959,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 gameProfileCache.setExecutor(this);
                 SkullBlockEntity.setProfileCache(gameProfileCache);
                 SkullBlockEntity.setSessionService(minecraftSessionService);
+                SkullBlockEntity.setMainThreadExecutor(this);
                 GameProfileCache.setUsesAuthentication(false);
                 this.singleplayerServer = (IntegratedServer)MinecraftServer.spin((thread) -> {
                     return new IntegratedServer(thread, this, registryHolder, levelStorageAccess2, serverStem2.packRepository(), serverStem2.serverResources(), worldData, minecraftSessionService, gameProfileRepository, gameProfileCache, (i) -> {
@@ -2106,6 +2114,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             gameProfileCache.setExecutor(this);
             SkullBlockEntity.setProfileCache(gameProfileCache);
             SkullBlockEntity.setSessionService(minecraftSessionService);
+            SkullBlockEntity.setMainThreadExecutor(this);
             GameProfileCache.setUsesAuthentication(false);
         }
 
@@ -2899,7 +2908,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         ALT_FONT = new ResourceLocation("alt");
         RESOURCE_RELOAD_INITIAL_TASK = CompletableFuture.completedFuture(Unit.INSTANCE);
         SOCIAL_INTERACTIONS_NOT_AVAILABLE = new TranslatableComponent("multiplayer.socialInteractions.not_available");
-        reserve = new byte[10485760];
     }
 
     @Environment(EnvType.CLIENT)

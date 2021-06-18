@@ -14,6 +14,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.ListIterator;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -219,22 +220,26 @@ public class BookEditScreen extends Screen {
     private void saveChanges(boolean bl) {
         if (this.isModified) {
             this.eraseEmptyTrailingPages();
-            ListTag listTag = new ListTag();
-            Stream var10000 = this.pages.stream().map(StringTag::valueOf);
-            Objects.requireNonNull(listTag);
-            var10000.forEach(listTag::add);
-            if (!this.pages.isEmpty()) {
-                this.book.addTagElement("pages", listTag);
-            }
-
-            if (bl) {
-                this.book.addTagElement("author", StringTag.valueOf(this.owner.getGameProfile().getName()));
-                this.book.addTagElement("title", StringTag.valueOf(this.title.trim()));
-            }
-
+            this.updateLocalCopy(bl);
             int i = this.hand == InteractionHand.MAIN_HAND ? this.owner.getInventory().selected : 40;
-            this.minecraft.getConnection().send((Packet)(new ServerboundEditBookPacket(this.book, bl, i)));
+            this.minecraft.getConnection().send((Packet)(new ServerboundEditBookPacket(i, this.pages, bl ? Optional.of(this.title.trim()) : Optional.empty())));
         }
+    }
+
+    private void updateLocalCopy(boolean bl) {
+        ListTag listTag = new ListTag();
+        Stream var10000 = this.pages.stream().map(StringTag::valueOf);
+        Objects.requireNonNull(listTag);
+        var10000.forEach(listTag::add);
+        if (!this.pages.isEmpty()) {
+            this.book.addTagElement("pages", listTag);
+        }
+
+        if (bl) {
+            this.book.addTagElement("author", StringTag.valueOf(this.owner.getGameProfile().getName()));
+            this.book.addTagElement("title", StringTag.valueOf(this.title.trim()));
+        }
+
     }
 
     private void appendPageToBook() {

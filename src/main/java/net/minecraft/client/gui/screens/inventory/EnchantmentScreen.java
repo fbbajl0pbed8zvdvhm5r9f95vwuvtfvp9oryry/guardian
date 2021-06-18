@@ -54,8 +54,8 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
         this.bookModel = new BookModel(this.minecraft.getEntityModels().bakeLayer(ModelLayers.BOOK));
     }
 
-    public void tick() {
-        super.tick();
+    public void containerTick() {
+        super.containerTick();
         this.tickBook();
     }
 

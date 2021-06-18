@@ -101,8 +101,8 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         this.addBeaconButton(beaconPowerButton3);
     }
 
-    public void tick() {
-        super.tick();
+    public void containerTick() {
+        super.containerTick();
         this.updateButtons();
     }
 

@@ -50,6 +50,8 @@ import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 
 public class Goat extends Animal {
     public static final EntityDimensions LONG_JUMPING_DIMENSIONS = EntityDimensions.scalable(0.9F, 1.3F).scale(0.7F);
+    private static final int ADULT_ATTACK_DAMAGE = 2;
+    private static final int BABY_ATTACK_DAMAGE = 1;
     protected static final ImmutableList<SensorType<? extends Sensor<? super Goat>>> SENSOR_TYPES;
     protected static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES;
     public static final int GOAT_FALL_DAMAGE_REDUCTION = 10;
@@ -72,7 +74,16 @@ public class Goat extends Animal {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 10.0).add(Attributes.MOVEMENT_SPEED, 0.20000000298023224).add(Attributes.ATTACK_DAMAGE, 1.0);
+        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 10.0).add(Attributes.MOVEMENT_SPEED, 0.20000000298023224).add(Attributes.ATTACK_DAMAGE, 2.0);
+    }
+
+    protected void ageBoundaryReached() {
+        if (this.isBaby()) {
+            this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(1.0);
+        } else {
+            this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(2.0);
+        }
+
     }
 
     protected int calculateFallDamage(float f, float g) {
@@ -100,13 +111,14 @@ public class Goat extends Animal {
     }
 
     public Goat getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        Goat goat = (Goat)ageableMob;
-        Goat goat2 = (Goat)EntityType.GOAT.create(serverLevel);
-        if (goat2 != null && goat.isScreamingGoat()) {
-            goat2.setScreamingGoat(true);
+        Goat goat = (Goat)EntityType.GOAT.create(serverLevel);
+        if (goat != null) {
+            GoatAi.initMemories(goat);
+            boolean bl = ageableMob instanceof Goat && ((Goat)ageableMob).isScreamingGoat();
+            goat.setScreamingGoat(bl || serverLevel.getRandom().nextDouble() < 0.02);
         }
 
-        return goat2;
+        return goat;
     }
 
     public Brain<Goat> getBrain() {

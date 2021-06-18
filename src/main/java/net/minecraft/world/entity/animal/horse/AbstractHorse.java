@@ -28,7 +28,6 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
@@ -699,21 +698,15 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
 
                 if (this.playerJumpPendingScale > 0.0F && !this.isJumping() && this.onGround) {
                     double d = this.getCustomJump() * (double)this.playerJumpPendingScale * (double)this.getBlockJumpFactor();
-                    double h;
-                    if (this.hasEffect(MobEffects.JUMP)) {
-                        h = d + (double)((float)(this.getEffect(MobEffects.JUMP).getAmplifier() + 1) * 0.1F);
-                    } else {
-                        h = d;
-                    }
-
+                    double e = d + this.getJumpBoostPower();
                     Vec3 vec32 = this.getDeltaMovement();
-                    this.setDeltaMovement(vec32.x, h, vec32.z);
+                    this.setDeltaMovement(vec32.x, e, vec32.z);
                     this.setIsJumping(true);
                     this.hasImpulse = true;
                     if (g > 0.0F) {
-                        float i = Mth.sin(this.getYRot() * 0.017453292F);
-                        float j = Mth.cos(this.getYRot() * 0.017453292F);
-                        this.setDeltaMovement(this.getDeltaMovement().add((double)(-0.4F * i * this.playerJumpPendingScale), 0.0, (double)(0.4F * j * this.playerJumpPendingScale)));
+                        float h = Mth.sin(this.getYRot() * 0.017453292F);
+                        float i = Mth.cos(this.getYRot() * 0.017453292F);
+                        this.setDeltaMovement(this.getDeltaMovement().add((double)(-0.4F * h * this.playerJumpPendingScale), 0.0, (double)(0.4F * i * this.playerJumpPendingScale)));
                     }
 
                     this.playerJumpPendingScale = 0.0F;

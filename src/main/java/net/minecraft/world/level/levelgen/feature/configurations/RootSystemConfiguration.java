@@ -33,7 +33,7 @@ public class RootSystemConfiguration implements FeatureConfiguration {
         }), Codec.intRange(1, 256).fieldOf("hanging_root_placement_attempts").forGetter((rootSystemConfiguration) -> {
             return rootSystemConfiguration.hangingRootPlacementAttempts;
         }), Codec.intRange(1, 64).fieldOf("allowed_vertical_water_for_tree").forGetter((rootSystemConfiguration) -> {
-            return rootSystemConfiguration.requiredVerticalSpaceForTree;
+            return rootSystemConfiguration.allowedVerticalWaterForTree;
         })).apply(instance, (Function12)(RootSystemConfiguration::new));
     });
     public final Supplier<ConfiguredFeature<?, ?>> treeFeature;

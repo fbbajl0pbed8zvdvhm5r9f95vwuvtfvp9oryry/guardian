@@ -462,15 +462,21 @@ public class ChunkSerializer {
 
         while(var4.hasNext()) {
             String string = (String)var4.next();
-            map.put((StructureFeature)StructureFeature.STRUCTURES_REGISTRY.get(string.toLowerCase(Locale.ROOT)), new LongOpenHashSet(Arrays.stream(compoundTag2.getLongArray(string)).filter((l) -> {
-                ChunkPos chunkPos2 = new ChunkPos(l);
-                if (chunkPos2.getChessboardDistance(chunkPos) > 8) {
-                    LOGGER.warn((String)"Found invalid structure reference [ {} @ {} ] for chunk {}.", (Object)string, chunkPos2, chunkPos);
-                    return false;
-                } else {
-                    return true;
-                }
-            }).toArray()));
+            String string2 = string.toLowerCase(Locale.ROOT);
+            StructureFeature<?> structureFeature = (StructureFeature)StructureFeature.STRUCTURES_REGISTRY.get(string2);
+            if (structureFeature == null) {
+                LOGGER.warn((String)"Found reference to unknown structure '{}' in chunk {}, discarding", (Object)string2, (Object)chunkPos);
+            } else {
+                map.put(structureFeature, new LongOpenHashSet(Arrays.stream(compoundTag2.getLongArray(string)).filter((l) -> {
+                    ChunkPos chunkPos2 = new ChunkPos(l);
+                    if (chunkPos2.getChessboardDistance(chunkPos) > 8) {
+                        LOGGER.warn((String)"Found invalid structure reference [ {} @ {} ] for chunk {}.", (Object)string2, chunkPos2, chunkPos);
+                        return false;
+                    } else {
+                        return true;
+                    }
+                }).toArray()));
+            }
         }
 
         return map;

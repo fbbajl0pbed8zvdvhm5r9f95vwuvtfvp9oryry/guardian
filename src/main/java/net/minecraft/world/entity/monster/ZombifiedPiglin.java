@@ -218,6 +218,10 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
         return this.isAngryAt(player);
     }
 
+    public boolean wantsToPickUp(ItemStack itemStack) {
+        return this.canHoldItem(itemStack);
+    }
+
     static {
         SPEED_MODIFIER_ATTACKING = new AttributeModifier(SPEED_MODIFIER_ATTACKING_UUID, "Attacking speed boost", 0.05, AttributeModifier.Operation.ADDITION);
         FIRST_ANGER_SOUND_DELAY = TimeUtil.rangeOfSeconds(0, 1);

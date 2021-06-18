@@ -1,6 +1,5 @@
 package net.minecraft.network.protocol.game;
 
-import java.util.Iterator;
 import java.util.List;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.FriendlyByteBuf;
@@ -9,39 +8,34 @@ import net.minecraft.world.item.ItemStack;
 
 public class ClientboundContainerSetContentPacket implements Packet<ClientGamePacketListener> {
     private final int containerId;
+    private final int stateId;
     private final List<ItemStack> items;
+    private final ItemStack carriedItem;
 
-    public ClientboundContainerSetContentPacket(int i, NonNullList<ItemStack> nonNullList) {
+    public ClientboundContainerSetContentPacket(int i, int j, NonNullList<ItemStack> nonNullList, ItemStack itemStack) {
         this.containerId = i;
+        this.stateId = j;
         this.items = NonNullList.withSize(nonNullList.size(), ItemStack.EMPTY);
 
-        for(int j = 0; j < this.items.size(); ++j) {
-            this.items.set(j, ((ItemStack)nonNullList.get(j)).copy());
+        for(int k = 0; k < nonNullList.size(); ++k) {
+            this.items.set(k, ((ItemStack)nonNullList.get(k)).copy());
         }
 
+        this.carriedItem = itemStack.copy();
     }
 
     public ClientboundContainerSetContentPacket(FriendlyByteBuf friendlyByteBuf) {
         this.containerId = friendlyByteBuf.readUnsignedByte();
-        int i = friendlyByteBuf.readShort();
-        this.items = NonNullList.withSize(i, ItemStack.EMPTY);
-
-        for(int j = 0; j < i; ++j) {
-            this.items.set(j, friendlyByteBuf.readItem());
-        }
-
+        this.stateId = friendlyByteBuf.readVarInt();
+        this.items = (List)friendlyByteBuf.readCollection(NonNullList::createWithCapacity, FriendlyByteBuf::readItem);
+        this.carriedItem = friendlyByteBuf.readItem();
     }
 
     public void write(FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeByte(this.containerId);
-        friendlyByteBuf.writeShort(this.items.size());
-        Iterator var2 = this.items.iterator();
-
-        while(var2.hasNext()) {
-            ItemStack itemStack = (ItemStack)var2.next();
-            friendlyByteBuf.writeItem(itemStack);
-        }
-
+        friendlyByteBuf.writeVarInt(this.stateId);
+        friendlyByteBuf.writeCollection(this.items, FriendlyByteBuf::writeItem);
+        friendlyByteBuf.writeItem(this.carriedItem);
     }
 
     public void handle(ClientGamePacketListener clientGamePacketListener) {
@@ -54,6 +48,14 @@ public class ClientboundContainerSetContentPacket implements Packet<ClientGamePa
 
     public List<ItemStack> getItems() {
         return this.items;
+    }
+
+    public ItemStack getCarriedItem() {
+        return this.carriedItem;
+    }
+
+    public int getStateId() {
+        return this.stateId;
     }
 }
 

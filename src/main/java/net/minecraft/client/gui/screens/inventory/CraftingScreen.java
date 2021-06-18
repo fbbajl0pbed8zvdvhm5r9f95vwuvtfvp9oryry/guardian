@@ -42,8 +42,8 @@ public class CraftingScreen extends AbstractContainerScreen<CraftingMenu> implem
         this.titleLabelX = 29;
     }
 
-    public void tick() {
-        super.tick();
+    public void containerTick() {
+        super.containerTick();
         this.recipeBookComponent.tick();
     }
 

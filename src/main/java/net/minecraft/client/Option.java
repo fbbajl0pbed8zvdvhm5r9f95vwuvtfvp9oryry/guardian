@@ -102,6 +102,7 @@ public abstract class Option {
         return options.fov;
     }, (options, double_) -> {
         options.fov = double_;
+        Minecraft.getInstance().levelRenderer.needsUpdate();
     }, (options, progressOption) -> {
         double d = progressOption.get(options);
         if (d == 70.0) {
