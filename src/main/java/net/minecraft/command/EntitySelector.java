@@ -126,12 +126,12 @@ public class EntitySelector {
         }
 
         if (this.playerName != null) {
-            ServerPlayerEntity serverPlayerEntity = serverCommandSource.getMinecraftServer().getPlayerManager().getPlayer(this.playerName);
+            ServerPlayerEntity serverPlayerEntity = serverCommandSource.getServer().getPlayerManager().getPlayer(this.playerName);
             return serverPlayerEntity == null ? Collections.emptyList() : Lists.newArrayList(serverPlayerEntity);
         }
 
         if (this.uuid != null) {
-            for (ServerWorld serverWorld : serverCommandSource.getMinecraftServer().getWorlds()) {
+            for (ServerWorld serverWorld : serverCommandSource.getServer().getWorlds()) {
                 Entity entity = serverWorld.getEntity(this.uuid);
                 if (entity != null) {
                     return Lists.newArrayList(entity);
@@ -152,7 +152,7 @@ public class EntitySelector {
             if (this.isLocalWorldOnly()) {
                 this.appendEntitiesFromWorld(list, serverCommandSource.getWorld(), vec3d, predicate);
             } else {
-                for (ServerWorld serverWorld2 : serverCommandSource.getMinecraftServer().getWorlds()) {
+                for (ServerWorld serverWorld2 : serverCommandSource.getServer().getWorlds()) {
                     this.appendEntitiesFromWorld(list, serverWorld2, vec3d, predicate);
                 }
             }
@@ -182,12 +182,12 @@ public class EntitySelector {
     public List<ServerPlayerEntity> getPlayers(ServerCommandSource serverCommandSource) throws CommandSyntaxException {
         this.checkSourcePermission(serverCommandSource);
         if (this.playerName != null) {
-            ServerPlayerEntity serverPlayerEntity = serverCommandSource.getMinecraftServer().getPlayerManager().getPlayer(this.playerName);
+            ServerPlayerEntity serverPlayerEntity = serverCommandSource.getServer().getPlayerManager().getPlayer(this.playerName);
             return serverPlayerEntity == null ? Collections.emptyList() : Lists.newArrayList(serverPlayerEntity);
         }
 
         if (this.uuid != null) {
-            ServerPlayerEntity serverPlayerEntity2 = serverCommandSource.getMinecraftServer().getPlayerManager().getPlayer(this.uuid);
+            ServerPlayerEntity serverPlayerEntity2 = serverCommandSource.getServer().getPlayerManager().getPlayer(this.uuid);
             return serverPlayerEntity2 == null ? Collections.emptyList() : Lists.newArrayList(serverPlayerEntity2);
         }
 
@@ -209,7 +209,7 @@ public class EntitySelector {
             } else {
                 list = Lists.newArrayList();
 
-                for (ServerPlayerEntity serverPlayerEntity4 : serverCommandSource.getMinecraftServer().getPlayerManager().getPlayerList()) {
+                for (ServerPlayerEntity serverPlayerEntity4 : serverCommandSource.getServer().getPlayerManager().getPlayerList()) {
                     if (predicate.test(serverPlayerEntity4)) {
                         list.add(serverPlayerEntity4);
                     }

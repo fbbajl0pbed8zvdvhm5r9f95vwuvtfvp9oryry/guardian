@@ -2759,7 +2759,7 @@
   "disconnect.loginFailedInfo": "Error al iniciar sesión: %s",
   "disconnect.loginFailedInfo.insufficientPrivileges": "El modo multijugador está desactivado. Por favor, comprueba la configuración de tu cuenta de Microsoft.",
   "disconnect.loginFailedInfo.invalidSession": "La sesión no es válida (reiniciá el juego y el launcher)",
-  "disconnect.loginFailedInfo.serversUnavailable": "Los servidores de autenticación no están funcionando. Intente de nuevo.",
+  "disconnect.loginFailedInfo.serversUnavailable": "Los servidores de autenticación no están funcionando, intente de nuevo.",
   "disconnect.lost": "Conexión perdida",
   "disconnect.overflow": "Búfer sobrecargado",
   "disconnect.quitting": "Desconectando",

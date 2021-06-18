@@ -21,10 +21,10 @@ import net.minecraft.world.dimension.DimensionType;
 @Environment(EnvType.CLIENT)
 public class StructureDebugRenderer implements DebugRenderer.Renderer {
     private final MinecraftClient client;
-    private final Map<DimensionType, Map<String, BlockBox>> field_4626 = Maps.newIdentityHashMap();
-    private final Map<DimensionType, Map<String, BlockBox>> field_4627 = Maps.newIdentityHashMap();
+    private final Map<DimensionType, Map<String, BlockBox>> structureBoundingBoxes = Maps.newIdentityHashMap();
+    private final Map<DimensionType, Map<String, BlockBox>> structurePiecesBoundingBoxes = Maps.newIdentityHashMap();
     private final Map<DimensionType, Map<String, Boolean>> field_4625 = Maps.newIdentityHashMap();
-    private static final int field_32916 = 500;
+    private static final int RANGE = 500;
 
     public StructureDebugRenderer(MinecraftClient client) {
         this.client = client;
@@ -37,8 +37,8 @@ public class StructureDebugRenderer implements DebugRenderer.Renderer {
         DimensionType dimensionType = worldAccess.getDimension();
         BlockPos blockPos = new BlockPos(camera.getPos().x, 0.0, camera.getPos().z);
         VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getLines());
-        if (this.field_4626.containsKey(dimensionType)) {
-            for (BlockBox blockBox : this.field_4626.get(dimensionType).values()) {
+        if (this.structureBoundingBoxes.containsKey(dimensionType)) {
+            for (BlockBox blockBox : this.structureBoundingBoxes.get(dimensionType).values()) {
                 if (blockPos.isWithinDistance(blockBox.getCenter(), 500.0)) {
                     WorldRenderer.drawBox(
                         matrices,
@@ -61,8 +61,8 @@ public class StructureDebugRenderer implements DebugRenderer.Renderer {
             }
         }
 
-        if (this.field_4627.containsKey(dimensionType)) {
-            for (Entry<String, BlockBox> entry : this.field_4627.get(dimensionType).entrySet()) {
+        if (this.structurePiecesBoundingBoxes.containsKey(dimensionType)) {
+            for (Entry<String, BlockBox> entry : this.structurePiecesBoundingBoxes.get(dimensionType).entrySet()) {
                 String string = entry.getKey();
                 BlockBox blockBox2 = entry.getValue();
                 Boolean boolean_ = this.field_4625.get(dimensionType).get(string);
@@ -109,30 +109,30 @@ public class StructureDebugRenderer implements DebugRenderer.Renderer {
         }
     }
 
-    public void method_3871(BlockBox blockBox, List<BlockBox> list, List<Boolean> list2, DimensionType dimensionType) {
-        if (!this.field_4626.containsKey(dimensionType)) {
-            this.field_4626.put(dimensionType, Maps.newHashMap());
+    public void addStructure(BlockBox boundingBox, List<BlockBox> piecesBoundingBoxes, List<Boolean> list, DimensionType dimension) {
+        if (!this.structureBoundingBoxes.containsKey(dimension)) {
+            this.structureBoundingBoxes.put(dimension, Maps.newHashMap());
         }
 
-        if (!this.field_4627.containsKey(dimensionType)) {
-            this.field_4627.put(dimensionType, Maps.newHashMap());
-            this.field_4625.put(dimensionType, Maps.newHashMap());
+        if (!this.structurePiecesBoundingBoxes.containsKey(dimension)) {
+            this.structurePiecesBoundingBoxes.put(dimension, Maps.newHashMap());
+            this.field_4625.put(dimension, Maps.newHashMap());
         }
 
-        this.field_4626.get(dimensionType).put(blockBox.toString(), blockBox);
+        this.structureBoundingBoxes.get(dimension).put(boundingBox.toString(), boundingBox);
 
-        for (int i = 0; i < list.size(); i++) {
-            BlockBox blockBox2 = list.get(i);
-            Boolean boolean_ = list2.get(i);
-            this.field_4627.get(dimensionType).put(blockBox2.toString(), blockBox2);
-            this.field_4625.get(dimensionType).put(blockBox2.toString(), boolean_);
+        for (int i = 0; i < piecesBoundingBoxes.size(); i++) {
+            BlockBox blockBox = piecesBoundingBoxes.get(i);
+            Boolean boolean_ = list.get(i);
+            this.structurePiecesBoundingBoxes.get(dimension).put(blockBox.toString(), blockBox);
+            this.field_4625.get(dimension).put(blockBox.toString(), boolean_);
         }
     }
 
     @Override
     public void clear() {
-        this.field_4626.clear();
-        this.field_4627.clear();
+        this.structureBoundingBoxes.clear();
+        this.structurePiecesBoundingBoxes.clear();
         this.field_4625.clear();
     }
 }

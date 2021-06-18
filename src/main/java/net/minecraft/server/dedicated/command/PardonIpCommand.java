@@ -25,7 +25,7 @@ public class PardonIpCommand {
                     CommandManager.argument("target", StringArgumentType.word())
                         .suggests(
                             (context, builder) -> CommandSource.suggestMatching(
-                                context.getSource().getMinecraftServer().getPlayerManager().getIpBanList().getNames(), builder
+                                context.getSource().getServer().getPlayerManager().getIpBanList().getNames(), builder
                             )
                         )
                         .executes(context -> pardonIp(context.getSource(), StringArgumentType.getString(context, "target")))
@@ -39,7 +39,7 @@ public class PardonIpCommand {
             throw INVALID_IP_EXCEPTION.create();
         }
 
-        BannedIpList bannedIpList = source.getMinecraftServer().getPlayerManager().getIpBanList();
+        BannedIpList bannedIpList = source.getServer().getPlayerManager().getIpBanList();
         if (!bannedIpList.isBanned(target)) {
             throw ALREADY_UNBANNED_EXCEPTION.create();
         }

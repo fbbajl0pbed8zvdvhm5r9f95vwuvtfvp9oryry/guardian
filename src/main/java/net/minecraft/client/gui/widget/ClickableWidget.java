@@ -180,7 +180,7 @@ public abstract class ClickableWidget extends DrawableHelper implements Drawable
         return this.active && this.visible && mouseX >= this.x && mouseY >= this.y && mouseX < this.x + this.width && mouseY < this.y + this.height;
     }
 
-    public void renderToolTip(MatrixStack matrices, int mouseX, int mouseY) {
+    public void renderTooltip(MatrixStack matrices, int mouseX, int mouseY) {
     }
 
     public void playDownSound(SoundManager soundManager) {

@@ -41,7 +41,7 @@ public class RealmsBackupScreen extends RealmsScreen {
     private final RealmsConfigureWorldScreen parent;
     List<Backup> backups = Collections.emptyList();
     @Nullable
-    Text toolTip;
+    Text tooltip;
     RealmsBackupScreen.BackupObjectSelectionList backupObjectSelectionList;
     int selectedBackup = -1;
     private final int slotId;
@@ -50,7 +50,7 @@ public class RealmsBackupScreen extends RealmsScreen {
     private ButtonWidget changesButton;
     Boolean noBackups = false;
     final RealmsServer serverData;
-    private static final String field_32119 = "Uploaded";
+    private static final String UPLOADED = "Uploaded";
 
     public RealmsBackupScreen(RealmsConfigureWorldScreen parent, RealmsServer serverData, int slotId) {
         super(new TranslatableText("mco.configure.world.backup"));
@@ -171,8 +171,8 @@ public class RealmsBackupScreen extends RealmsScreen {
             String string2 = RealmsUtil.convertToAgePresentation(date);
             Text text = new TranslatableText("mco.configure.world.restore.question.line1", string, string2);
             Text text2 = new TranslatableText("mco.configure.world.restore.question.line2");
-            this.client.openScreen(new RealmsLongConfirmationScreen(bl -> {
-                if (bl) {
+            this.client.openScreen(new RealmsLongConfirmationScreen(confirmed -> {
+                if (confirmed) {
                     this.restore();
                 } else {
                     this.selectedBackup = -1;
@@ -185,8 +185,8 @@ public class RealmsBackupScreen extends RealmsScreen {
     private void downloadClicked() {
         Text text = new TranslatableText("mco.configure.world.restore.download.question.line1");
         Text text2 = new TranslatableText("mco.configure.world.restore.download.question.line2");
-        this.client.openScreen(new RealmsLongConfirmationScreen(bl -> {
-            if (bl) {
+        this.client.openScreen(new RealmsLongConfirmationScreen(confirmed -> {
+            if (confirmed) {
                 this.downloadWorldData();
             } else {
                 this.client.openScreen(this);
@@ -217,7 +217,7 @@ public class RealmsBackupScreen extends RealmsScreen {
 
     @Override
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
-        this.toolTip = null;
+        this.tooltip = null;
         this.renderBackground(matrices);
         this.backupObjectSelectionList.render(matrices, mouseX, mouseY, delta);
         drawCenteredText(matrices, this.textRenderer, this.title, this.width / 2, 12, 16777215);
@@ -228,18 +228,18 @@ public class RealmsBackupScreen extends RealmsScreen {
 
         this.downloadButton.active = !this.noBackups;
         super.render(matrices, mouseX, mouseY, delta);
-        if (this.toolTip != null) {
-            this.renderMousehoverTooltip(matrices, this.toolTip, mouseX, mouseY);
+        if (this.tooltip != null) {
+            this.renderMousehoverTooltip(matrices, this.tooltip, mouseX, mouseY);
         }
     }
 
-    protected void renderMousehoverTooltip(MatrixStack matrices, @Nullable Text text, int i, int j) {
+    protected void renderMousehoverTooltip(MatrixStack matrices, @Nullable Text text, int mouseX, int mouseY) {
         if (text != null) {
-            int k = i + 12;
-            int l = j - 12;
-            int m = this.textRenderer.getWidth(text);
-            this.fillGradient(matrices, k - 3, l - 3, k + m + 3, l + 8 + 3, -1073741824, -1073741824);
-            this.textRenderer.drawWithShadow(matrices, text, k, l, 16777215);
+            int i = mouseX + 12;
+            int j = mouseY - 12;
+            int k = this.textRenderer.getWidth(text);
+            this.fillGradient(matrices, i - 3, j - 3, i + k + 3, j + 8 + 3, -1073741824, -1073741824);
+            this.textRenderer.drawWithShadow(matrices, text, i, j, 16777215);
         }
     }
 
@@ -351,21 +351,21 @@ public class RealmsBackupScreen extends RealmsScreen {
             this.renderBackupItem(matrices, this.mBackup, x - 40, y, mouseX, mouseY);
         }
 
-        private void renderBackupItem(MatrixStack matrices, Backup backup, int i, int j, int k, int l) {
-            int m = backup.isUploadedVersion() ? -8388737 : 16777215;
+        private void renderBackupItem(MatrixStack matrices, Backup backup, int x, int y, int mouseX, int mouseY) {
+            int i = backup.isUploadedVersion() ? -8388737 : 16777215;
             RealmsBackupScreen.this.textRenderer
-                .draw(matrices, "Backup (" + RealmsUtil.convertToAgePresentation(backup.lastModifiedDate) + ")", i + 40, j + 1, m);
-            RealmsBackupScreen.this.textRenderer.draw(matrices, this.getMediumDatePresentation(backup.lastModifiedDate), i + 40, j + 12, 5000268);
-            int n = RealmsBackupScreen.this.width - 175;
-            int o = -3;
-            int p = n - 10;
-            int q = 0;
+                .draw(matrices, "Backup (" + RealmsUtil.convertToAgePresentation(backup.lastModifiedDate) + ")", x + 40, y + 1, i);
+            RealmsBackupScreen.this.textRenderer.draw(matrices, this.getMediumDatePresentation(backup.lastModifiedDate), x + 40, y + 12, 5000268);
+            int j = RealmsBackupScreen.this.width - 175;
+            int k = -3;
+            int l = j - 10;
+            int m = 0;
             if (!RealmsBackupScreen.this.serverData.expired) {
-                this.drawRestore(matrices, n, j + -3, k, l);
+                this.drawRestore(matrices, j, y + -3, mouseX, mouseY);
             }
 
             if (!backup.changeList.isEmpty()) {
-                this.drawInfo(matrices, p, j + 0, k, l);
+                this.drawInfo(matrices, l, y + 0, mouseX, mouseY);
             }
         }
 
@@ -373,31 +373,31 @@ public class RealmsBackupScreen extends RealmsScreen {
             return DateFormat.getDateTimeInstance(3, 3).format(lastModifiedDate);
         }
 
-        private void drawRestore(MatrixStack matrices, int i, int j, int k, int l) {
-            boolean bl = k >= i && k <= i + 12 && l >= j && l <= j + 14 && l < RealmsBackupScreen.this.height - 15 && l > 32;
+        private void drawRestore(MatrixStack matrices, int x, int y, int mouseX, int mouseY) {
+            boolean bl = mouseX >= x && mouseX <= x + 12 && mouseY >= y && mouseY <= y + 14 && mouseY < RealmsBackupScreen.this.height - 15 && mouseY > 32;
             RenderSystem.setShaderTexture(0, RealmsBackupScreen.RESTORE_ICON);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             matrices.push();
             matrices.scale(0.5F, 0.5F, 0.5F);
             float f = bl ? 28.0F : 0.0F;
-            DrawableHelper.drawTexture(matrices, i * 2, j * 2, 0.0F, f, 23, 28, 23, 56);
+            DrawableHelper.drawTexture(matrices, x * 2, y * 2, 0.0F, f, 23, 28, 23, 56);
             matrices.pop();
             if (bl) {
-                RealmsBackupScreen.this.toolTip = RealmsBackupScreen.RESTORE_TEXT;
+                RealmsBackupScreen.this.tooltip = RealmsBackupScreen.RESTORE_TEXT;
             }
         }
 
-        private void drawInfo(MatrixStack matrices, int i, int j, int k, int l) {
-            boolean bl = k >= i && k <= i + 8 && l >= j && l <= j + 8 && l < RealmsBackupScreen.this.height - 15 && l > 32;
+        private void drawInfo(MatrixStack matrices, int x, int y, int mouseX, int mouseY) {
+            boolean bl = mouseX >= x && mouseX <= x + 8 && mouseY >= y && mouseY <= y + 8 && mouseY < RealmsBackupScreen.this.height - 15 && mouseY > 32;
             RenderSystem.setShaderTexture(0, RealmsBackupScreen.PLUS_ICON);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             matrices.push();
             matrices.scale(0.5F, 0.5F, 0.5F);
             float f = bl ? 15.0F : 0.0F;
-            DrawableHelper.drawTexture(matrices, i * 2, j * 2, 0.0F, f, 15, 15, 15, 30);
+            DrawableHelper.drawTexture(matrices, x * 2, y * 2, 0.0F, f, 15, 15, 15, 30);
             matrices.pop();
             if (bl) {
-                RealmsBackupScreen.this.toolTip = RealmsBackupScreen.CHANGES_TOOLTIP;
+                RealmsBackupScreen.this.tooltip = RealmsBackupScreen.CHANGES_TOOLTIP;
             }
         }
 

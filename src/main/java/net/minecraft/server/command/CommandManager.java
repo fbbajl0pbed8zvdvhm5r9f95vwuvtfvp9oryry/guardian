@@ -154,7 +154,7 @@ public class CommandManager {
             stringReader.skip();
         }
 
-        commandSource.getMinecraftServer().getProfiler().push(command);
+        commandSource.getServer().getProfiler().push(command);
 
         try {
             return this.dispatcher.execute(stringReader, commandSource);
@@ -209,7 +209,7 @@ public class CommandManager {
 
             return 0;
         } finally {
-            commandSource.getMinecraftServer().getProfiler().pop();
+            commandSource.getServer().getProfiler().pop();
         }
     }
 

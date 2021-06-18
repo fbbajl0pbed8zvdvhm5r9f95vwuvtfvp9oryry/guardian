@@ -91,8 +91,8 @@ public final class NativeImage implements AutoCloseable {
         return "NativeImage[" + this.format + " " + this.width + "x" + this.height + "@" + this.pointer + (this.isStbImage ? "S" : "N") + "]";
     }
 
-    private boolean method_36559(int i, int j) {
-        return i < 0 || i >= this.width || j < 0 || j >= this.height;
+    private boolean isOutOfBounds(int x, int y) {
+        return x < 0 || x >= this.width || y < 0 || y >= this.height;
     }
 
     public static NativeImage read(InputStream inputStream) throws IOException {
@@ -197,7 +197,7 @@ public final class NativeImage implements AutoCloseable {
             throw new IllegalArgumentException(String.format("getPixelRGBA only works on RGBA images; have %s", this.format));
         }
 
-        if (this.method_36559(x, y)) {
+        if (this.isOutOfBounds(x, y)) {
             throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
         }
 
@@ -217,7 +217,7 @@ public final class NativeImage implements AutoCloseable {
             throw new IllegalArgumentException(String.format("getPixelRGBA only works on RGBA images; have %s", this.format));
         }
 
-        if (this.method_36559(x, y)) {
+        if (this.isOutOfBounds(x, y)) {
             throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
         }
 
@@ -226,61 +226,61 @@ public final class NativeImage implements AutoCloseable {
         MemoryUtil.memPutInt(this.pointer + l, color);
     }
 
-    public void method_35621(int i, int j, byte b) {
+    public void setPixelLuminance(int x, int y, byte luminance) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThread);
         if (!this.format.hasLuminance()) {
             throw new IllegalArgumentException(String.format("setPixelLuminance only works on image with luminance; have %s", this.format));
         }
 
-        if (this.method_36559(i, j)) {
-            throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", i, j, this.width, this.height));
+        if (this.isOutOfBounds(x, y)) {
+            throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
         }
 
         this.checkAllocated();
-        long l = (i + (long)j * this.width) * this.format.getChannelCount() + this.format.getLuminanceChannelOffset() / 8;
-        MemoryUtil.memPutByte(this.pointer + l, b);
+        long l = (x + (long)y * this.width) * this.format.getChannelCount() + this.format.getLuminanceChannelOffset() / 8;
+        MemoryUtil.memPutByte(this.pointer + l, luminance);
     }
 
-    public byte method_35623(int i, int j) {
+    public byte getRed(int x, int y) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThread);
         if (!this.format.hasRedChannel()) {
             throw new IllegalArgumentException(String.format("no red or luminance in %s", this.format));
         }
 
-        if (this.method_36559(i, j)) {
-            throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", i, j, this.width, this.height));
+        if (this.isOutOfBounds(x, y)) {
+            throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
         }
 
-        int k = (i + j * this.width) * this.format.getChannelCount() + this.format.getRedOrLuminanceOffset() / 8;
-        return MemoryUtil.memGetByte(this.pointer + k);
+        int i = (x + y * this.width) * this.format.getChannelCount() + this.format.getRedOrLuminanceOffset() / 8;
+        return MemoryUtil.memGetByte(this.pointer + i);
     }
 
-    public byte method_35625(int i, int j) {
+    public byte getGreen(int x, int y) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThread);
         if (!this.format.hasGreenChannel()) {
             throw new IllegalArgumentException(String.format("no green or luminance in %s", this.format));
         }
 
-        if (this.method_36559(i, j)) {
-            throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", i, j, this.width, this.height));
+        if (this.isOutOfBounds(x, y)) {
+            throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
         }
 
-        int k = (i + j * this.width) * this.format.getChannelCount() + this.format.getGreenOrLuminanceOffset() / 8;
-        return MemoryUtil.memGetByte(this.pointer + k);
+        int i = (x + y * this.width) * this.format.getChannelCount() + this.format.getGreenOrLuminanceOffset() / 8;
+        return MemoryUtil.memGetByte(this.pointer + i);
     }
 
-    public byte method_35626(int i, int j) {
+    public byte getBlue(int x, int y) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThread);
         if (!this.format.hasBlueChannel()) {
             throw new IllegalArgumentException(String.format("no blue or luminance in %s", this.format));
         }
 
-        if (this.method_36559(i, j)) {
-            throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", i, j, this.width, this.height));
+        if (this.isOutOfBounds(x, y)) {
+            throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
         }
 
-        int k = (i + j * this.width) * this.format.getChannelCount() + this.format.getBlueOrLuminanceOffset() / 8;
-        return MemoryUtil.memGetByte(this.pointer + k);
+        int i = (x + y * this.width) * this.format.getChannelCount() + this.format.getBlueOrLuminanceOffset() / 8;
+        return MemoryUtil.memGetByte(this.pointer + i);
     }
 
     public byte getPixelOpacity(int x, int y) {
@@ -288,7 +288,7 @@ public final class NativeImage implements AutoCloseable {
             throw new IllegalArgumentException(String.format("no luminance or alpha in %s", this.format));
         }
 
-        if (this.method_36559(x, y)) {
+        if (this.isOutOfBounds(x, y)) {
             throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
         }
 
@@ -296,47 +296,47 @@ public final class NativeImage implements AutoCloseable {
         return MemoryUtil.memGetByte(this.pointer + i);
     }
 
-    public void method_35624(int i, int j, int k) {
+    public void blendPixel(int x, int y, int color) {
         if (this.format != NativeImage.Format.ABGR) {
             throw new UnsupportedOperationException("Can only call blendPixel with RGBA format");
         }
 
-        int l = this.getPixelColor(i, j);
-        float f = getAlpha(k) / 255.0F;
-        float g = getBlue(k) / 255.0F;
-        float h = getGreen(k) / 255.0F;
-        float m = getRed(k) / 255.0F;
-        float n = getAlpha(l) / 255.0F;
-        float o = getBlue(l) / 255.0F;
-        float p = getGreen(l) / 255.0F;
-        float q = getRed(l) / 255.0F;
-        float r = f;
-        float s = 1.0F - f;
-        float t = f * r + n * s;
-        float u = g * r + o * s;
-        float v = h * r + p * s;
-        float w = m * r + q * s;
+        int i = this.getPixelColor(x, y);
+        float f = getAlpha(color) / 255.0F;
+        float g = getBlue(color) / 255.0F;
+        float h = getGreen(color) / 255.0F;
+        float j = getRed(color) / 255.0F;
+        float k = getAlpha(i) / 255.0F;
+        float l = getBlue(i) / 255.0F;
+        float m = getGreen(i) / 255.0F;
+        float n = getRed(i) / 255.0F;
+        float o = f;
+        float p = 1.0F - f;
+        float q = f * o + k * p;
+        float r = g * o + l * p;
+        float s = h * o + m * p;
+        float t = j * o + n * p;
+        if (q > 1.0F) {
+            q = 1.0F;
+        }
+
+        if (r > 1.0F) {
+            r = 1.0F;
+        }
+
+        if (s > 1.0F) {
+            s = 1.0F;
+        }
+
         if (t > 1.0F) {
             t = 1.0F;
         }
 
-        if (u > 1.0F) {
-            u = 1.0F;
-        }
-
-        if (v > 1.0F) {
-            v = 1.0F;
-        }
-
-        if (w > 1.0F) {
-            w = 1.0F;
-        }
-
-        int x = (int)(t * 255.0F);
-        int y = (int)(u * 255.0F);
-        int z = (int)(v * 255.0F);
-        int ab = (int)(w * 255.0F);
-        this.setPixelColor(i, j, getAbgrColor(x, y, z, ab));
+        int u = (int)(q * 255.0F);
+        int v = (int)(r * 255.0F);
+        int w = (int)(s * 255.0F);
+        int z = (int)(t * 255.0F);
+        this.setPixelColor(x, y, getAbgrColor(u, v, w, z));
     }
 
     @Deprecated

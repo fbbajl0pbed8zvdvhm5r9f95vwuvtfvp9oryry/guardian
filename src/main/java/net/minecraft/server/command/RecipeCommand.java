@@ -41,7 +41,7 @@ public class RecipeCommand {
                                             context -> executeGive(
                                                 context.getSource(),
                                                 EntityArgumentType.getPlayers(context, "targets"),
-                                                context.getSource().getMinecraftServer().getRecipeManager().values()
+                                                context.getSource().getServer().getRecipeManager().values()
                                             )
                                         )
                                 )
@@ -68,7 +68,7 @@ public class RecipeCommand {
                                             context -> executeTake(
                                                 context.getSource(),
                                                 EntityArgumentType.getPlayers(context, "targets"),
-                                                context.getSource().getMinecraftServer().getRecipeManager().values()
+                                                context.getSource().getServer().getRecipeManager().values()
                                             )
                                         )
                                 )

@@ -26,7 +26,7 @@ public final class DimensionOptions {
         instance -> instance.group(
                 DimensionType.REGISTRY_CODEC
                     .fieldOf("type")
-                    .flatXmap(Codecs.method_37352(), Codecs.method_37352())
+                    .flatXmap(Codecs.createPresentValueChecker(), Codecs.createPresentValueChecker())
                     .forGetter(DimensionOptions::getDimensionTypeSupplier),
                 ChunkGenerator.CODEC.fieldOf("generator").forGetter(DimensionOptions::getChunkGenerator)
             )

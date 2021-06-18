@@ -24,7 +24,7 @@ public class PardonCommand {
                     CommandManager.argument("targets", GameProfileArgumentType.gameProfile())
                         .suggests(
                             (context, builder) -> CommandSource.suggestMatching(
-                                context.getSource().getMinecraftServer().getPlayerManager().getUserBanList().getNames(), builder
+                                context.getSource().getServer().getPlayerManager().getUserBanList().getNames(), builder
                             )
                         )
                         .executes(context -> pardon(context.getSource(), GameProfileArgumentType.getProfileArgument(context, "targets")))
@@ -33,7 +33,7 @@ public class PardonCommand {
     }
 
     private static int pardon(ServerCommandSource source, Collection<GameProfile> targets) throws CommandSyntaxException {
-        BannedPlayerList bannedPlayerList = source.getMinecraftServer().getPlayerManager().getUserBanList();
+        BannedPlayerList bannedPlayerList = source.getServer().getPlayerManager().getUserBanList();
         int i = 0;
 
         for (GameProfile gameProfile : targets) {

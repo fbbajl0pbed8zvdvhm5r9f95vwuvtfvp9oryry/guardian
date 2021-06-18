@@ -57,7 +57,7 @@ public class BlockPredicateArgumentType implements ArgumentType<BlockPredicateAr
     }
 
     public static Predicate<CachedBlockPosition> getBlockPredicate(CommandContext<ServerCommandSource> context, String name) throws CommandSyntaxException {
-        return context.getArgument(name, BlockPredicateArgumentType.BlockPredicate.class).create(context.getSource().getMinecraftServer().getTagManager());
+        return context.getArgument(name, BlockPredicateArgumentType.BlockPredicate.class).create(context.getSource().getServer().getTagManager());
     }
 
     @Override

@@ -1032,9 +1032,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                     }
                 }
 
-                playerEntity.playerScreenHandler.setStackInSlot(i, itemStack);
+                playerEntity.playerScreenHandler.setStackInSlot(i, packet.getRevision(), itemStack);
             } else if (packet.getSyncId() == playerEntity.currentScreenHandler.syncId && (packet.getSyncId() != 0 || !bl)) {
-                playerEntity.currentScreenHandler.setStackInSlot(i, itemStack);
+                playerEntity.currentScreenHandler.setStackInSlot(i, packet.getRevision(), itemStack);
             }
         }
     }
@@ -1044,9 +1044,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
         PlayerEntity playerEntity = this.client.player;
         if (packet.getSyncId() == 0) {
-            playerEntity.playerScreenHandler.updateSlotStacks(packet.getContents());
+            playerEntity.playerScreenHandler.updateSlotStacks(packet.getRevision(), packet.getContents(), packet.getCursorStack());
         } else if (packet.getSyncId() == playerEntity.currentScreenHandler.syncId) {
-            playerEntity.currentScreenHandler.updateSlotStacks(packet.getContents());
+            playerEntity.currentScreenHandler.updateSlotStacks(packet.getRevision(), packet.getContents(), packet.getCursorStack());
         }
     }
 
@@ -1832,7 +1832,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                     list2.add(packetByteBuf.readBoolean());
                 }
 
-                this.client.debugRenderer.structureDebugRenderer.method_3871(blockBox, list, list2, dimensionType);
+                this.client.debugRenderer.structureDebugRenderer.addStructure(blockBox, list, list2, dimensionType);
             } else if (CustomPayloadS2CPacket.DEBUG_WORLDGEN_ATTEMPT.equals(identifier)) {
                 ((WorldGenAttemptDebugRenderer)this.client.debugRenderer.worldGenAttemptDebugRenderer)
                     .method_3872(
@@ -1918,21 +1918,21 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
 
                 for (int cb = 0; cb < bb; cb++) {
                     String string6 = packetByteBuf.readString();
-                    brain.field_18927.add(string6);
+                    brain.possibleActivities.add(string6);
                 }
 
                 int db = packetByteBuf.readVarInt();
 
                 for (int eb = 0; eb < db; eb++) {
                     String string7 = packetByteBuf.readString();
-                    brain.field_18928.add(string7);
+                    brain.runningTasks.add(string7);
                 }
 
                 int fb = packetByteBuf.readVarInt();
 
                 for (int gb = 0; gb < fb; gb++) {
                     String string8 = packetByteBuf.readString();
-                    brain.field_19374.add(string8);
+                    brain.memories.add(string8);
                 }
 
                 int hb = packetByteBuf.readVarInt();
@@ -1946,14 +1946,14 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
 
                 for (int kb = 0; kb < jb; kb++) {
                     BlockPos blockPos7 = packetByteBuf.readBlockPos();
-                    brain.field_25287.add(blockPos7);
+                    brain.potentialJobSites.add(blockPos7);
                 }
 
                 int lb = packetByteBuf.readVarInt();
 
                 for (int mb = 0; mb < lb; mb++) {
                     String string9 = packetByteBuf.readString();
-                    brain.field_19375.add(string9);
+                    brain.gossips.add(string9);
                 }
 
                 this.client.debugRenderer.villageDebugRenderer.addBrain(brain);

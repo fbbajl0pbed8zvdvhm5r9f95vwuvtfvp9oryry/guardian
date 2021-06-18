@@ -32,7 +32,7 @@ public class ProfileResultImpl implements ProfileResult {
         }
 
         @Override
-        public long method_37169() {
+        public long getMaxTime() {
             return 0L;
         }
 
@@ -128,18 +128,13 @@ public class ProfileResultImpl implements ProfileResult {
 
     private Map<String, ProfileResultImpl.CounterInfo> setupCounters() {
         Map<String, ProfileResultImpl.CounterInfo> map = Maps.newTreeMap();
-        this.locationInfos
-            .forEach(
-                (string, profileLocationInfo) -> {
-                    Object2LongMap<String> object2LongMap = profileLocationInfo.getCounts();
-                    if (!object2LongMap.isEmpty()) {
-                        List<String> list = SPLITTER.splitToList(string);
-                        object2LongMap.forEach(
-                            (stringx, long_) -> map.computeIfAbsent(stringx, stringxx -> new ProfileResultImpl.CounterInfo()).add(list.iterator(), long_)
-                        );
-                    }
-                }
-            );
+        this.locationInfos.forEach((location, info) -> {
+            Object2LongMap<String> object2LongMap = info.getCounts();
+            if (!object2LongMap.isEmpty()) {
+                List<String> list = SPLITTER.splitToList(location);
+                object2LongMap.forEach((marker, count) -> map.computeIfAbsent(marker, k -> new ProfileResultImpl.CounterInfo()).add(list.iterator(), count));
+            }
+        });
         return map;
     }
 
@@ -228,13 +223,13 @@ public class ProfileResultImpl implements ProfileResult {
         List<ProfilerTiming> list = this.getTimings(name);
         Object2LongMap<String> object2LongMap = ObjectUtils.firstNonNull(this.locationInfos.get(name), EMPTY_INFO).getCounts();
         object2LongMap.forEach(
-            (string, long_) -> indent(sb, level)
+            (marker, count) -> indent(sb, level)
                 .append('#')
-                .append(string)
+                .append(marker)
                 .append(' ')
-                .append(long_)
+                .append(count)
                 .append('/')
-                .append(long_ / this.tickDuration)
+                .append(count / this.tickDuration)
                 .append('\n')
         );
         if (list.size() >= 3) {
@@ -279,9 +274,9 @@ public class ProfileResultImpl implements ProfileResult {
     }
 
     private void appendCounterDump(Map<String, ProfileResultImpl.CounterInfo> counters, StringBuilder sb, int tickSpan) {
-        counters.forEach((string, counterInfo) -> {
-            sb.append("-- Counter: ").append(string).append(" --\n");
-            this.appendCounter(0, "root", counterInfo.subCounters.get("root"), tickSpan, sb);
+        counters.forEach((name, info) -> {
+            sb.append("-- Counter: ").append(name).append(" --\n");
+            this.appendCounter(0, "root", info.subCounters.get("root"), tickSpan, sb);
             sb.append("\n\n");
         });
     }
@@ -326,7 +321,7 @@ public class ProfileResultImpl implements ProfileResult {
             if (!pathIterator.hasNext()) {
                 this.selfTime += time;
             } else {
-                this.subCounters.computeIfAbsent(pathIterator.next(), string -> new ProfileResultImpl.CounterInfo()).add(pathIterator, time);
+                this.subCounters.computeIfAbsent(pathIterator.next(), k -> new ProfileResultImpl.CounterInfo()).add(pathIterator, time);
             }
         }
     }

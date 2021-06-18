@@ -198,6 +198,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         long l = Util.getMeasuringTimeNano();
         SkullBlockEntity.setUserCache(this.getUserCache());
         SkullBlockEntity.setSessionService(this.getSessionService());
+        SkullBlockEntity.setExecutor(this);
         UserCache.setUseRemote(this.isOnlineMode());
         LOGGER.info("Preparing level \"{}\"", this.getLevelName());
         this.loadWorld();
@@ -294,17 +295,17 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     }
 
     @Override
-    public SystemDetails populateCrashReport(SystemDetails systemDetails) {
-        systemDetails.addSection("Is Modded", () -> this.getModdedStatusMessage().orElse("Unknown (can't tell)"));
-        systemDetails.addSection("Type", () -> "Dedicated Server (map_server.txt)");
-        return systemDetails;
+    public SystemDetails addExtraSystemDetails(SystemDetails details) {
+        details.addSection("Is Modded", () -> this.getModdedStatusMessage().orElse("Unknown (can't tell)"));
+        details.addSection("Type", () -> "Dedicated Server (map_server.txt)");
+        return details;
     }
 
     @Override
-    public void method_37113(Path path) throws IOException {
+    public void dumpProperties(Path file) throws IOException {
         ServerPropertiesHandler serverPropertiesHandler = this.getProperties();
 
-        try (Writer writer = Files.newBufferedWriter(path)) {
+        try (Writer writer = Files.newBufferedWriter(file)) {
             writer.write(String.format("sync-chunk-writes=%s%n", serverPropertiesHandler.syncChunkWrites));
             writer.write(String.format("gamemode=%s%n", serverPropertiesHandler.gameMode));
             writer.write(String.format("spawn-monsters=%s%n", serverPropertiesHandler.spawnMonsters));

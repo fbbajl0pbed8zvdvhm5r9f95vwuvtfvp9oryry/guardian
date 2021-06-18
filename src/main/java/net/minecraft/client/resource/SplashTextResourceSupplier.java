@@ -39,7 +39,7 @@ public class SplashTextResourceSupplier extends SinglePreparationResourceReloade
             Resource resource = MinecraftClient.getInstance().getResourceManager().getResource(RESOURCE_ID);
             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8));
         ) {
-            return bufferedReader.lines().map(String::trim).filter(string -> string.hashCode() != 125780783).collect(Collectors.toList());
+            return bufferedReader.lines().map(String::trim).filter(splashText -> splashText.hashCode() != 125780783).collect(Collectors.toList());
         } catch (IOException iOException) {
             return Collections.emptyList();
         }

@@ -44,6 +44,7 @@ import net.minecraft.util.FileNameUtil;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.Util;
 import net.minecraft.util.WorldSavePath;
+import net.minecraft.util.crash.CrashMemoryReserve;
 import net.minecraft.util.dynamic.RegistryLookupCodec;
 import net.minecraft.util.registry.DynamicRegistryManager;
 import net.minecraft.util.registry.Registry;
@@ -164,9 +165,19 @@ public class LevelStorage {
                     continue;
                 }
 
-                LevelSummary levelSummary = this.readLevelProperties(file, this.createLevelDataParser(file, bl));
-                if (levelSummary != null) {
-                    list.add(levelSummary);
+                try {
+                    LevelSummary levelSummary = this.readLevelProperties(file, this.createLevelDataParser(file, bl));
+                    if (levelSummary != null) {
+                        list.add(levelSummary);
+                    }
+                } catch (OutOfMemoryError outOfMemoryError) {
+                    CrashMemoryReserve.releaseMemory();
+                    System.gc();
+                    String string = String.format("Ran out of memory trying to read summary of \"%s\"", file);
+                    LOGGER.fatal(string);
+                    OutOfMemoryError outOfMemoryError2 = new OutOfMemoryError(string);
+                    outOfMemoryError2.initCause(outOfMemoryError);
+                    throw outOfMemoryError2;
                 }
             }
         }
