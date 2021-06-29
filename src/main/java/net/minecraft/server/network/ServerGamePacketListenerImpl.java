@@ -1370,7 +1370,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
                     );
 
                 for (Entry<ItemStack> entry : Int2ObjectMaps.fastIterable(serverboundContainerClickPacket.getChangedSlots())) {
-                    this.player.containerMenu.setRemoteSlot(entry.getIntKey(), entry.getValue());
+                    this.player.containerMenu.setRemoteSlotNoCopy(entry.getIntKey(), entry.getValue());
                 }
 
                 this.player.containerMenu.setRemoteCarried(serverboundContainerClickPacket.getCarriedItem());

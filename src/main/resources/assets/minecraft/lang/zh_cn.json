@@ -3141,7 +3141,7 @@
   "gui.socialInteractions.tooltip.show": "显示%s的聊天信息",
   "gui.stats": "统计信息",
   "gui.toMenu": "回到服务器列表",
-  "gui.toTitle": "回到标题画面",
+  "gui.toTitle": "返回到标题界面",
   "gui.up": "向上",
   "gui.yes": "是",
   "inventory.binSlot": "摧毁物品",
