@@ -99,6 +99,10 @@ public class Slot {
 
         min = Math.min(min, max);
         ItemStack itemStack = this.takeStack(min);
+        if (itemStack.isEmpty()) {
+            return Optional.empty();
+        }
+
         if (this.getStack().isEmpty()) {
             this.setStack(ItemStack.EMPTY);
         }
