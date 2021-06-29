@@ -1262,6 +1262,10 @@ public abstract class LivingEntity extends Entity {
                 this.stopSleeping();
             }
 
+            if (!this.level.isClientSide && this.hasCustomName()) {
+                LOGGER.info((String)"Named entity {} died: {}", (Object)this, (Object)this.getCombatTracker().getDeathMessage().getString());
+            }
+
             this.dead = true;
             this.getCombatTracker().recheckStatus();
             if (this.level instanceof ServerLevel) {

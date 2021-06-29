@@ -1938,6 +1938,10 @@ public class ClientPacketListener implements ClientGamePacketListener {
             playerTeam2 = scoreboard.addPlayerTeam(clientboundSetPlayerTeamPacket.getName());
         } else {
             playerTeam2 = scoreboard.getPlayerTeam(clientboundSetPlayerTeamPacket.getName());
+            if (playerTeam2 == null) {
+                LOGGER.warn((String)"Received packet for unknown team {}: team action: {}, player action: {}", (Object)clientboundSetPlayerTeamPacket.getName(), clientboundSetPlayerTeamPacket.getTeamAction(), clientboundSetPlayerTeamPacket.getPlayerAction());
+                return;
+            }
         }
 
         Optional<ClientboundSetPlayerTeamPacket.Parameters> optional = clientboundSetPlayerTeamPacket.getParameters();
