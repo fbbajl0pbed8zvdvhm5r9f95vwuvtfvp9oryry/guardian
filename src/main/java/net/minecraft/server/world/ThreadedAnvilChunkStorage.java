@@ -456,7 +456,7 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
         }
 
         if (requiredStatus == ChunkStatus.LIGHT) {
-            this.ticketManager.addTicketWithLevel(ChunkTicketType.LIGHT, chunkPos, 33 + ChunkStatus.getDistanceFromFull(ChunkStatus.FEATURES), chunkPos);
+            this.ticketManager.addTicketWithLevel(ChunkTicketType.LIGHT, chunkPos, 33 + ChunkStatus.getDistanceFromFull(ChunkStatus.LIGHT), chunkPos);
         }
 
         Optional<Chunk> optional = holder.getChunkAt(requiredStatus.getPrevious(), this).getNow(ChunkHolder.UNLOADED_CHUNK).left();
@@ -560,7 +560,7 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
         this.mainThreadExecutor
             .send(
                 Util.debugRunnable(
-                    () -> this.ticketManager.removeTicketWithLevel(ChunkTicketType.LIGHT, pos, 33 + ChunkStatus.getDistanceFromFull(ChunkStatus.FEATURES), pos),
+                    () -> this.ticketManager.removeTicketWithLevel(ChunkTicketType.LIGHT, pos, 33 + ChunkStatus.getDistanceFromFull(ChunkStatus.LIGHT), pos),
                     () -> "release light ticket " + pos
                 )
             );

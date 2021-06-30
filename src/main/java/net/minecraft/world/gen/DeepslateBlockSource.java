@@ -36,7 +36,7 @@ public class DeepslateBlockSource implements BlockSource {
         }
 
         double d = MathHelper.lerpFromProgress(y, -8.0, 0.0, 1.0, 0.0);
-        this.random.setGrimstoneSeed(this.seed, x, y, z);
+        this.random.setDeepslateSeed(this.seed, x, y, z);
         return this.random.nextFloat() < d ? this.deepslateState : this.defaultBlock;
     }
 }
