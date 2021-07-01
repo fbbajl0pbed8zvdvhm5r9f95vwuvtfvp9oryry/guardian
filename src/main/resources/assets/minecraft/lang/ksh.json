@@ -1996,7 +1996,7 @@
   "chat.coordinates.tooltip": "Klick zom Teleporteere",
   "chat.copy": "En de Zwescheaflaach kopeere",
   "chat.copy.click": "Klicke öm en de Zwescheaflaach ze kopeere",
-  "chat.disabled.launcher": "Chat ist durch Launcher-Einstellung deaktiviert. Nachricht kann nicht gesendet werden",
+  "chat.disabled.launcher": "Chat ist durch Launchereinstellung deaktiviert. Nachricht kann nicht gesendet werden.",
   "chat.disabled.options": "Chat ist in den Clienteinstellungen deaktiviert",
   "chat.disabled.profile": "Chat ist durch Kontoeinstellungen nicht erlaubt. Nachricht kann nicht gesendet werden.",
   "chat.editBox": "Tschät",
