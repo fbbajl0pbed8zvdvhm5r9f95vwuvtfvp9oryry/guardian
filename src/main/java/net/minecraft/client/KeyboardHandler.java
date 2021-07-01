@@ -327,7 +327,7 @@ public class KeyboardHandler {
                     if (Screen.hasControlDown()) {
                     }
 
-                    Screenshot.grab(this.minecraft.gameDirectory, this.minecraft.getWindow().getWidth(), this.minecraft.getWindow().getHeight(), this.minecraft.getMainRenderTarget(), (component) -> {
+                    Screenshot.grab(this.minecraft.gameDirectory, this.minecraft.getMainRenderTarget(), (component) -> {
                         this.minecraft.execute(() -> {
                             this.minecraft.gui.getChat().addMessage(component);
                         });

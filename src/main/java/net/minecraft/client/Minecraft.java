@@ -2758,7 +2758,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 } catch (InterruptedException var17) {
                 }
 
-                Screenshot.grab(file, "panorama_" + n + ".png", i, j, renderTarget, (componentx) -> {
+                Screenshot.grab(file, "panorama_" + n + ".png", renderTarget, (componentx) -> {
                 });
             }
 

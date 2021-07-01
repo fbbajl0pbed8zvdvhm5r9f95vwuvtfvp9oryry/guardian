@@ -116,20 +116,24 @@ public class SkullBlockEntity extends BlockEntity {
 
     public static void updateGameprofile(@Nullable GameProfile gameProfile, Consumer<GameProfile> consumer) {
         if (gameProfile != null && !StringUtil.isNullOrEmpty(gameProfile.getName()) && (!gameProfile.isComplete() || !gameProfile.getProperties().containsKey("textures")) && profileCache != null && sessionService != null) {
-            profileCache.getAsync(gameProfile.getName(), (gameProfilex) -> {
-                Runnable runnable = () -> {
-                    GameProfile gameProfile2 = gameProfilex;
-                    Property property = (Property)Iterables.getFirst(gameProfilex.getProperties().get("textures"), (Object)null);
-                    if (property == null) {
-                        gameProfile2 = sessionService.fillProfileProperties(gameProfilex, true);
-                    }
+            profileCache.getAsync(gameProfile.getName(), (optional) -> {
+                Util.backgroundExecutor().execute(() -> {
+                    Util.ifElse(optional, (gameProfilex) -> {
+                        Property property = (Property)Iterables.getFirst(gameProfilex.getProperties().get("textures"), (Object)null);
+                        if (property == null) {
+                            gameProfilex = sessionService.fillProfileProperties(gameProfilex, true);
+                        }
 
-                    mainThreadExecutor.execute(() -> {
-                        profileCache.add(gameProfile2);
-                        consumer.accept(gameProfile2);
+                        mainThreadExecutor.execute(() -> {
+                            profileCache.add(gameProfilex);
+                            consumer.accept(gameProfilex);
+                        });
+                    }, () -> {
+                        mainThreadExecutor.execute(() -> {
+                            consumer.accept(gameProfile);
+                        });
                     });
-                };
-                Util.backgroundExecutor().execute(runnable);
+                });
             });
         } else {
             consumer.accept(gameProfile);
