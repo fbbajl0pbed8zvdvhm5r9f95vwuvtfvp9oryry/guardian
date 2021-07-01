@@ -142,7 +142,7 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
                 }
 
                 this.drawTexture(matrices, q, r, 0, s, 14, 14);
-                this.method_22692(o, q, r);
+                this.drawBanner(o, q, r);
             }
         } else if (this.canApplySpecialPattern) {
             int t = i + 60;
@@ -150,20 +150,20 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
             RenderSystem.setShaderTexture(0, TEXTURE);
             this.drawTexture(matrices, t, u, 0, this.backgroundHeight, 14, 14);
             int v = this.handler.getSelectedPattern();
-            this.method_22692(v, t, u);
+            this.drawBanner(v, t, u);
         }
 
         DiffuseLighting.enableGuiDepthLighting();
     }
 
-    private void method_22692(int i, int j, int k) {
+    private void drawBanner(int pattern, int x, int y) {
         ItemStack itemStack = new ItemStack(Items.GRAY_BANNER);
         NbtCompound nbtCompound = itemStack.getOrCreateSubTag("BlockEntityTag");
-        NbtList nbtList = new BannerPattern.Patterns().add(BannerPattern.BASE, DyeColor.GRAY).add(BannerPattern.values()[i], DyeColor.WHITE).toNbt();
+        NbtList nbtList = new BannerPattern.Patterns().add(BannerPattern.BASE, DyeColor.GRAY).add(BannerPattern.values()[pattern], DyeColor.WHITE).toNbt();
         nbtCompound.put("Patterns", nbtList);
         MatrixStack matrixStack = new MatrixStack();
         matrixStack.push();
-        matrixStack.translate(j + 0.5F, k + 16, 0.0);
+        matrixStack.translate(x + 0.5F, y + 16, 0.0);
         matrixStack.scale(6.0F, -6.0F, 1.0F);
         matrixStack.translate(0.5, 0.5, 0.0);
         matrixStack.translate(0.5, 0.5, 0.5);

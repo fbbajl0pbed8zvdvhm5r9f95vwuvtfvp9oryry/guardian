@@ -21,18 +21,18 @@ public class ResourcePackOrganizer {
     private final ResourcePackManager resourcePackManager;
     final List<ResourcePackProfile> enabledPacks;
     final List<ResourcePackProfile> disabledPacks;
-    final Function<ResourcePackProfile, Identifier> field_25785;
+    final Function<ResourcePackProfile, Identifier> iconIdSupplier;
     final Runnable updateCallback;
     private final Consumer<ResourcePackManager> applier;
 
     public ResourcePackOrganizer(
         Runnable updateCallback,
-        Function<ResourcePackProfile, Identifier> function,
+        Function<ResourcePackProfile, Identifier> iconIdSupplier,
         ResourcePackManager resourcePackManager,
         Consumer<ResourcePackManager> applier
     ) {
         this.updateCallback = updateCallback;
-        this.field_25785 = function;
+        this.iconIdSupplier = iconIdSupplier;
         this.resourcePackManager = resourcePackManager;
         this.enabledPacks = Lists.newArrayList(resourcePackManager.getEnabledProfiles());
         Collections.reverse(this.enabledPacks);
@@ -76,8 +76,8 @@ public class ResourcePackOrganizer {
         protected abstract List<ResourcePackProfile> getOppositeList();
 
         @Override
-        public Identifier method_30286() {
-            return ResourcePackOrganizer.this.field_25785.apply(this.profile);
+        public Identifier getIconId() {
+            return ResourcePackOrganizer.this.iconIdSupplier.apply(this.profile);
         }
 
         @Override
@@ -213,7 +213,7 @@ public class ResourcePackOrganizer {
 
     @Environment(EnvType.CLIENT)
     public interface Pack {
-        Identifier method_30286();
+        Identifier getIconId();
 
         ResourcePackCompatibility getCompatibility();
 

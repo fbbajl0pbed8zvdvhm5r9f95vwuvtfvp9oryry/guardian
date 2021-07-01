@@ -39,7 +39,7 @@ public class JigsawBlockScreen extends Screen {
     private boolean keepJigsaws = true;
     private CyclingButtonWidget<JigsawBlockEntity.Joint> jointRotationButton;
     private ButtonWidget doneButton;
-    private ButtonWidget field_33958;
+    private ButtonWidget generateButton;
     private JigsawBlockEntity.Joint joint;
 
     public JigsawBlockScreen(JigsawBlockEntity jigsaw) {
@@ -148,10 +148,12 @@ public class JigsawBlockScreen extends Screen {
                     (button, keepJigsaws) -> this.keepJigsaws = keepJigsaws
                 )
         );
-        this.field_33958 = this.addDrawableChild(new ButtonWidget(this.width / 2 + 54, 180, 100, 20, new TranslatableText("jigsaw_block.generate"), button -> {
-            this.onDone();
-            this.generate();
-        }));
+        this.generateButton = this.addDrawableChild(
+            new ButtonWidget(this.width / 2 + 54, 180, 100, 20, new TranslatableText("jigsaw_block.generate"), button -> {
+                this.onDone();
+                this.generate();
+            })
+        );
         this.doneButton = this.addDrawableChild(new ButtonWidget(this.width / 2 - 4 - 150, 210, 150, 20, ScreenTexts.DONE, button -> this.onDone()));
         this.addDrawableChild(new ButtonWidget(this.width / 2 + 4, 210, 150, 20, ScreenTexts.CANCEL, button -> this.onCancel()));
         this.setInitialFocus(this.poolField);
@@ -163,7 +165,7 @@ public class JigsawBlockScreen extends Screen {
             && Identifier.isValid(this.targetField.getText())
             && Identifier.isValid(this.poolField.getText());
         this.doneButton.active = bl;
-        this.field_33958.active = bl;
+        this.generateButton.active = bl;
     }
 
     @Override

@@ -11,12 +11,15 @@ import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
-public class PortalUtil {
+/**
+ * A few utilities to find block positions matching certain conditions.
+ */
+public class BlockLocating {
     /**
      * Gets the largest rectangle of blocks along two axes for which all blocks meet a predicate.
      * Used for getting rectangles of Nether portal blocks.
      */
-    public static PortalUtil.Rectangle getLargestRectangle(
+    public static BlockLocating.Rectangle getLargestRectangle(
         BlockPos center, Direction.Axis primaryAxis, int primaryMaxBlocks, Direction.Axis secondaryAxis, int secondaryMaxBlocks, Predicate<BlockPos> predicate
     ) {
         BlockPos.Mutable mutable = center.mutableCopy();
@@ -27,24 +30,24 @@ public class PortalUtil {
         int i = moveWhile(predicate, mutable.set(center), direction, primaryMaxBlocks);
         int j = moveWhile(predicate, mutable.set(center), direction2, primaryMaxBlocks);
         int k = i;
-        PortalUtil.IntBounds[] intBoundss = new PortalUtil.IntBounds[k + 1 + j];
-        intBoundss[k] = new PortalUtil.IntBounds(
+        BlockLocating.IntBounds[] intBoundss = new BlockLocating.IntBounds[k + 1 + j];
+        intBoundss[k] = new BlockLocating.IntBounds(
             moveWhile(predicate, mutable.set(center), direction3, secondaryMaxBlocks),
             moveWhile(predicate, mutable.set(center), direction4, secondaryMaxBlocks)
         );
         int l = intBoundss[k].min;
 
         for (int m = 1; m <= i; m++) {
-            PortalUtil.IntBounds intBounds = intBoundss[k - (m - 1)];
-            intBoundss[k - m] = new PortalUtil.IntBounds(
+            BlockLocating.IntBounds intBounds = intBoundss[k - (m - 1)];
+            intBoundss[k - m] = new BlockLocating.IntBounds(
                 moveWhile(predicate, mutable.set(center).move(direction, m), direction3, intBounds.min),
                 moveWhile(predicate, mutable.set(center).move(direction, m), direction4, intBounds.max)
             );
         }
 
         for (int n = 1; n <= j; n++) {
-            PortalUtil.IntBounds intBounds2 = intBoundss[k + n - 1];
-            intBoundss[k + n] = new PortalUtil.IntBounds(
+            BlockLocating.IntBounds intBounds2 = intBoundss[k + n - 1];
+            intBoundss[k + n] = new BlockLocating.IntBounds(
                 moveWhile(predicate, mutable.set(center).move(direction2, n), direction3, intBounds2.min),
                 moveWhile(predicate, mutable.set(center).move(direction2, n), direction4, intBounds2.max)
             );
@@ -58,14 +61,14 @@ public class PortalUtil {
 
         for (int s = l; s >= 0; s--) {
             for (int t = 0; t < intBoundss.length; t++) {
-                PortalUtil.IntBounds intBounds3 = intBoundss[t];
+                BlockLocating.IntBounds intBounds3 = intBoundss[t];
                 int u = l - intBounds3.min;
                 int v = l + intBounds3.max;
                 is[t] = s >= u && s <= v ? v + 1 - s : 0;
             }
 
-            Pair<PortalUtil.IntBounds, Integer> pair = findLargestRectangle(is);
-            PortalUtil.IntBounds intBounds4 = pair.getFirst();
+            Pair<BlockLocating.IntBounds, Integer> pair = findLargestRectangle(is);
+            BlockLocating.IntBounds intBounds4 = pair.getFirst();
             int w = 1 + intBounds4.max - intBounds4.min;
             int x = pair.getSecond();
             if (w * x > q * r) {
@@ -76,13 +79,13 @@ public class PortalUtil {
             }
         }
 
-        return new PortalUtil.Rectangle(center.offset(primaryAxis, o - k).offset(secondaryAxis, p - l), q, r);
+        return new BlockLocating.Rectangle(center.offset(primaryAxis, o - k).offset(secondaryAxis, p - l), q, r);
     }
 
-    private static int moveWhile(Predicate<BlockPos> predicate, BlockPos.Mutable mutable, Direction direction, int max) {
+    private static int moveWhile(Predicate<BlockPos> predicate, BlockPos.Mutable pos, Direction direction, int max) {
         int i = 0;
 
-        while (i < max && predicate.test(mutable.move(direction))) {
+        while (i < max && predicate.test(pos.move(direction))) {
             i++;
         }
 
@@ -112,7 +115,7 @@ public class PortalUtil {
      * @param heights the heights of bars in the histogram
      */
     @VisibleForTesting
-    static Pair<PortalUtil.IntBounds, Integer> findLargestRectangle(int[] heights) {
+    static Pair<BlockLocating.IntBounds, Integer> findLargestRectangle(int[] heights) {
         int i = 0;
         int j = 0;
         int k = 0;
@@ -143,19 +146,33 @@ public class PortalUtil {
             }
         }
 
-        return new Pair<>(new PortalUtil.IntBounds(i, j - 1), k);
+        return new Pair<>(new BlockLocating.IntBounds(i, j - 1), k);
     }
 
-    public static Optional<BlockPos> method_34851(BlockView blockView, BlockPos blockPos, Block block, Direction direction, Block block2) {
-        BlockPos.Mutable mutable = blockPos.mutableCopy();
+    /**
+     * Finds an end to a block column starting from {@code pos} extending in {@code
+     * direction}. Within the column, the block states must be of {@code intermediateBlock}
+     * and the ending block state, whose position is returned, must be of {@code endBlock}.
+     * 
+     * @return the end position of the block column where a {@code endBlock} lays, or
+     * an empty optional if no such column exists
+     * 
+     * @param world the world the column is in
+     * @param pos the starting position of the column
+     * @param intermediateBlock the blocks that the column must be of, excluding the end
+     * @param direction the direction which the column extends to
+     * @param endBlock the ending block of the column
+     */
+    public static Optional<BlockPos> findColumnEnd(BlockView world, BlockPos pos, Block intermediateBlock, Direction direction, Block endBlock) {
+        BlockPos.Mutable mutable = pos.mutableCopy();
 
         BlockState blockState;
         do {
             mutable.move(direction);
-            blockState = blockView.getBlockState(mutable);
-        } while (blockState.isOf(block));
+            blockState = world.getBlockState(mutable);
+        } while (blockState.isOf(intermediateBlock));
 
-        return blockState.isOf(block2) ? Optional.of(mutable) : Optional.empty();
+        return blockState.isOf(endBlock) ? Optional.of(mutable) : Optional.empty();
     }
 
     public static class IntBounds {
