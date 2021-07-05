@@ -2607,6 +2607,8 @@
   "death.attack.dragonBreath.player": "%1$s was roasted in dragon breath by %2$s",
   "death.attack.drown": "%1$s drowned",
   "death.attack.drown.player": "%1$s drowned while trying to escape %2$s",
+  "death.attack.dryout": "%1$s died from dehydration",
+  "death.attack.dryout.player": "%1$s died from dehydration while trying to escape %2$s",
   "death.attack.even_more_magic": "%1$s was killed by even more magic",
   "death.attack.explosion": "%1$s blew up",
   "death.attack.explosion.player": "%1$s was blown up by %2$s",

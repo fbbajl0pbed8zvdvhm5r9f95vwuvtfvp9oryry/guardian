@@ -2607,6 +2607,8 @@
   "death.attack.dragonBreath.player": "%2$s ha arrostito %1$s nel soffio di drago",
   "death.attack.drown": "%1$s è annegato/a",
   "death.attack.drown.player": "%1$s è annegato/a fuggendo da %2$s",
+  "death.attack.dryout": "%1$s è morto/a di disidratazione",
+  "death.attack.dryout.player": "%1$s è morto/a di disidratazione fuggendo da %2$s",
   "death.attack.even_more_magic": "Ancora più magia ha ucciso %1$s",
   "death.attack.explosion": "%1$s è saltato/a in aria",
   "death.attack.explosion.player": "%2$s ha fatto saltare in aria %1$s",

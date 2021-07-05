@@ -2607,6 +2607,8 @@
   "death.attack.dragonBreath.player": "%1$s je ispržen u zmajevima zadahu od strane %2$s",
   "death.attack.drown": "%1$s se udavio",
   "death.attack.drown.player": "%1$s se udavio/la dok je bježao/la od %2$s",
+  "death.attack.dryout": "%1$s je umro od dehidracije",
+  "death.attack.dryout.player": "%1$s je umro od dehidracije pokušavajući pobjeći %2$s",
   "death.attack.even_more_magic": "%1$s je ubilo još više magije",
   "death.attack.explosion": "%1$s se raznio/la",
   "death.attack.explosion.player": "%2$s je raznio/la %1$s",
