@@ -2607,6 +2607,8 @@
   "death.attack.dragonBreath.player": "%1$s đã bị nướng trong hơi thở của rồng bởi %2$s",
   "death.attack.drown": "%1$s đã chết đuối",
   "death.attack.drown.player": "%1$s đã chết đuối khi đang cố trốn khỏi %2$s",
+  "death.attack.dryout": "%1$s đã chết vì mất nước",
+  "death.attack.dryout.player": "%1$s đã chết vì mất nước khi đang cố trốn khỏi %2$s",
   "death.attack.even_more_magic": "%1$s đã bị giết bởi nhiều ma thuật hơn nữa",
   "death.attack.explosion": "%1$s đã nổ tung",
   "death.attack.explosion.player": "%1$s đã bị %2$s làm nổ tung",

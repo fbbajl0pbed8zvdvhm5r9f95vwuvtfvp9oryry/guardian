@@ -2607,6 +2607,8 @@
   "death.attack.dragonBreath.player": "%1$s var grillaður með andardrætti dreka af %2$s",
   "death.attack.drown": "%1$s drukknaði",
   "death.attack.drown.player": "%1$s drukknaði við að reyna að sleppa frá %2$s",
+  "death.attack.dryout": "%1$s dó úr ofþornun",
+  "death.attack.dryout.player": "%1$s dó af ofþornun við að reyna sleppa frá %2$s",
   "death.attack.even_more_magic": "%1$s var drepin(n) af enn meiri göldrum",
   "death.attack.explosion": "%1$s sprakk",
   "death.attack.explosion.player": "%1$s var sprengd(ur) í loft upp af %2$s",
