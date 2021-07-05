@@ -74,20 +74,20 @@ public class StorageIoWorker implements AutoCloseable {
         });
     }
 
-    public CompletableFuture<Void> completeAll() {
+    public CompletableFuture<Void> completeAll(boolean bl) {
         CompletableFuture<Void> completableFuture = this.<CompletableFuture<Void>>run(
                 () -> Either.left(CompletableFuture.allOf(this.results.values().stream().map(result -> result.future).toArray(CompletableFuture[]::new)))
             )
             .thenCompose(Function.identity());
-        return completableFuture.thenCompose(void_ -> this.run(() -> {
+        return bl ? completableFuture.thenCompose(void_ -> this.run(() -> {
             try {
                 this.storage.sync();
                 return Either.left(null);
             } catch (Exception exception) {
-                LOGGER.warn("Failed to synchronized chunks", exception);
+                LOGGER.warn("Failed to synchronize chunks", exception);
                 return Either.right(exception);
             }
-        }));
+        })) : completableFuture.thenCompose(void_ -> this.run(() -> Either.left(null)));
     }
 
     private <T> CompletableFuture<T> run(Supplier<Either<T, Exception>> task) {

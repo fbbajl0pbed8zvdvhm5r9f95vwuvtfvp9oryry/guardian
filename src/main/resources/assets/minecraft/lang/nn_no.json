@@ -2607,6 +2607,8 @@
   "death.attack.dragonBreath.player": "%1$s vart sprøsteikt av drakepust frå %2$s",
   "death.attack.drown": "%1$s drukna",
   "death.attack.drown.player": "%1$s drukna i flukt frå %2$s",
+  "death.attack.dryout": "%1$s tyrsta i hel",
+  "death.attack.dryout.player": "%1$s tyrsta i hel i flukt frå %2$s",
   "death.attack.even_more_magic": "%1$s vart drepen av endå meir trolldom",
   "death.attack.explosion": "%1$s vart sprengd i lufta",
   "death.attack.explosion.player": "%1$s vart sprengd i lufta av %2$s",

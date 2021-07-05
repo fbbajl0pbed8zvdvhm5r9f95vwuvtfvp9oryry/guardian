@@ -2607,6 +2607,8 @@
   "death.attack.dragonBreath.player": "%1$s توی نفس اژدها جزغاله شد توسط %2$s",
   "death.attack.drown": "%1$s غرق شد.",
   "death.attack.drown.player": "%1$s هنگام فرار از دست %2$s غرق شد.",
+  "death.attack.dryout": "%1$s از بی آبی مرد",
+  "death.attack.dryout.player": "%1$s از بی آبی هنگام فرار از دست %2$s مرد",
   "death.attack.even_more_magic": "%1$s توسط جادوی بیشتر کشته شد",
   "death.attack.explosion": "%1$s منفجر شد",
   "death.attack.explosion.player": "%1$s توسط %2$s منفجر شد",
