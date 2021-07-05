@@ -26,7 +26,6 @@ public class RenderChunkRegion implements BlockAndTintGetter {
     protected final int zLength;
     protected final LevelChunk[][] chunks;
     protected final BlockState[] blockStates;
-    protected final FluidState[] fluidStates;
     protected final Level level;
 
     @Nullable
@@ -76,18 +75,16 @@ public class RenderChunkRegion implements BlockAndTintGetter {
         this.yLength = blockPos2.getY() - blockPos.getY() + 1;
         this.zLength = blockPos2.getZ() - blockPos.getZ() + 1;
         this.blockStates = new BlockState[this.xLength * this.yLength * this.zLength];
-        this.fluidStates = new FluidState[this.xLength * this.yLength * this.zLength];
 
         BlockPos blockPos3;
         LevelChunk levelChunk;
         int m;
-        for(Iterator var7 = BlockPos.betweenClosed(blockPos, blockPos2).iterator(); var7.hasNext(); this.fluidStates[m] = levelChunk.getFluidState(blockPos3)) {
+        for(Iterator var7 = BlockPos.betweenClosed(blockPos, blockPos2).iterator(); var7.hasNext(); this.blockStates[m] = levelChunk.getBlockState(blockPos3)) {
             blockPos3 = (BlockPos)var7.next();
             int k = SectionPos.blockToSectionCoord(blockPos3.getX()) - i;
             int l = SectionPos.blockToSectionCoord(blockPos3.getZ()) - j;
             levelChunk = levelChunks[k][l];
             m = this.index(blockPos3);
-            this.blockStates[m] = levelChunk.getBlockState(blockPos3);
         }
 
     }
@@ -108,7 +105,7 @@ public class RenderChunkRegion implements BlockAndTintGetter {
     }
 
     public FluidState getFluidState(BlockPos blockPos) {
-        return this.fluidStates[this.index(blockPos)];
+        return this.blockStates[this.index(blockPos)].getFluidState();
     }
 
     public float getShade(Direction direction, boolean bl) {

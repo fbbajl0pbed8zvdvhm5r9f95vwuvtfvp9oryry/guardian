@@ -120,7 +120,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     private final DistanceManager distanceManager;
     private final AtomicInteger tickingGenerated;
     private final StructureManager structureManager;
-    private final File storageFolder;
+    private final String storageName;
     private final PlayerMap playerMap;
     private final Int2ObjectMap<TrackedEntity> entityMap;
     private final Long2ByteMap chunkTypeCache;
@@ -139,7 +139,8 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         this.chunkTypeCache = new Long2ByteOpenHashMap();
         this.unloadQueue = Queues.newConcurrentLinkedQueue();
         this.structureManager = structureManager;
-        this.storageFolder = levelStorageAccess.getDimensionPath(serverLevel.dimension());
+        File file = levelStorageAccess.getDimensionPath(serverLevel.dimension());
+        this.storageName = file.getName();
         this.level = serverLevel;
         this.generator = chunkGenerator;
         this.mainThreadExecutor = blockableEventLoop;
@@ -155,7 +156,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         this.lightEngine = new ThreadedLevelLightEngine(lightChunkGetter, this, this.level.dimensionType().hasSkyLight(), processorMailbox2, this.queueSorter.getProcessor(processorMailbox2, false));
         this.distanceManager = new DistanceManager(executor, blockableEventLoop);
         this.overworldDataStorage = supplier;
-        this.poiManager = new PoiManager(new File(this.storageFolder, "poi"), dataFixer, bl, serverLevel);
+        this.poiManager = new PoiManager(new File(file, "poi"), dataFixer, bl, serverLevel);
         this.setViewDistance(i);
     }
 
@@ -365,7 +366,6 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
                 return true;
             });
             this.flushWorker();
-            LOGGER.info((String)"ThreadedAnvilChunkStorage ({}): All chunks are saved", (Object)this.storageFolder.getName());
         } else {
             this.visibleChunkMap.values().stream().filter(ChunkHolder::wasAccessibleSinceLastSave).forEach((chunkHolder) -> {
                 ChunkAccess chunkAccess = (ChunkAccess)chunkHolder.getChunkToSave().getNow((Object)null);
@@ -1102,6 +1102,10 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
 
     protected PoiManager getPoiManager() {
         return this.poiManager;
+    }
+
+    public String getStorageName() {
+        return this.storageName;
     }
 
     public CompletableFuture<Void> packTicks(LevelChunk levelChunk) {

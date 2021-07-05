@@ -137,7 +137,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
 
     public void handleCompression(ClientboundLoginCompressionPacket clientboundLoginCompressionPacket) {
         if (!this.connection.isMemoryConnection()) {
-            this.connection.setupCompression(clientboundLoginCompressionPacket.getCompressionThreshold());
+            this.connection.setupCompression(clientboundLoginCompressionPacket.getCompressionThreshold(), false);
         }
 
     }

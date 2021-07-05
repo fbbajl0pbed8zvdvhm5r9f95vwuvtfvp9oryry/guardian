@@ -105,7 +105,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
             this.state = ServerLoginPacketListenerImpl.State.ACCEPTED;
             if (this.server.getCompressionThreshold() >= 0 && !this.connection.isMemoryConnection()) {
                 this.connection.send(new ClientboundLoginCompressionPacket(this.server.getCompressionThreshold()), (channelFuture) -> {
-                    this.connection.setupCompression(this.server.getCompressionThreshold());
+                    this.connection.setupCompression(this.server.getCompressionThreshold(), true);
                 });
             }
 
