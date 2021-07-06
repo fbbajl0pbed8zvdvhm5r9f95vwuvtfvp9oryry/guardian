@@ -24,18 +24,18 @@ public class ClientLanguage extends Language {
     private final Map<String, String> storage;
     private final boolean defaultRightToLeft;
 
-    private ClientLanguage(Map<String, String> map, boolean bl) {
-        this.storage = map;
-        this.defaultRightToLeft = bl;
+    private ClientLanguage(Map<String, String> storage, boolean defaultRightToLeft) {
+        this.storage = storage;
+        this.defaultRightToLeft = defaultRightToLeft;
     }
 
-    public static ClientLanguage loadFrom(ResourceManager resourceManager, List<LanguageInfo> list) {
+    public static ClientLanguage loadFrom(ResourceManager resourceManager, List<LanguageInfo> languageInfo) {
         Map<String, String> map = Maps.newHashMap();
         boolean bl = false;
 
-        for (LanguageInfo languageInfo : list) {
-            bl |= languageInfo.isBidirectional();
-            String string = String.format("lang/%s.json", languageInfo.getCode());
+        for (LanguageInfo languageInfo2 : languageInfo) {
+            bl |= languageInfo2.isBidirectional();
+            String string = String.format("lang/%s.json", languageInfo2.getCode());
 
             for (String string2 : resourceManager.getNamespaces()) {
                 try {
@@ -51,10 +51,10 @@ public class ClientLanguage extends Language {
         return new ClientLanguage(ImmutableMap.copyOf(map), bl);
     }
 
-    private static void appendFrom(List<Resource> list, Map<String, String> map) {
-        for (Resource resource : list) {
+    private static void appendFrom(List<Resource> resources, Map<String, String> destinationMap) {
+        for (Resource resource : resources) {
             try (InputStream inputStream = resource.getInputStream()) {
-                Language.loadFromJson(inputStream, map::put);
+                Language.loadFromJson(inputStream, destinationMap::put);
             } catch (IOException iOException) {
                 LOGGER.warn("Failed to load translations from {}", resource, iOException);
             }

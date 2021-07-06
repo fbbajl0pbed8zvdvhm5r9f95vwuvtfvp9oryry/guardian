@@ -54,8 +54,8 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
     int scrollOff;
     private boolean isDragging;
 
-    public MerchantScreen(MerchantMenu merchantMenu, Inventory playerInventory, Component title) {
-        super(merchantMenu, playerInventory, title);
+    public MerchantScreen(MerchantMenu menu, Inventory playerInventory, Component title) {
+        super(menu, playerInventory, title);
         this.imageWidth = 276;
         this.inventoryLabelX = 107;
     }
@@ -85,30 +85,30 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
     }
 
     @Override
-    protected void renderLabels(PoseStack matrixStack, int x, int y) {
+    protected void renderLabels(PoseStack poseStack, int x, int y) {
         int i = this.menu.getTraderLevel();
         if (i > 0 && i <= 5 && this.menu.showProgressBar()) {
             Component component = this.title.copy().append(LEVEL_SEPARATOR).append(new TranslatableComponent("merchant.level." + i));
             int j = this.font.width(component);
             int k = 49 + this.imageWidth / 2 - j / 2;
-            this.font.draw(matrixStack, component, k, 6.0F, 4210752);
+            this.font.draw(poseStack, component, k, 6.0F, 4210752);
         } else {
-            this.font.draw(matrixStack, this.title, 49 + this.imageWidth / 2 - this.font.width(this.title) / 2, 6.0F, 4210752);
+            this.font.draw(poseStack, this.title, 49 + this.imageWidth / 2 - this.font.width(this.title) / 2, 6.0F, 4210752);
         }
 
-        this.font.draw(matrixStack, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 4210752);
+        this.font.draw(poseStack, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 4210752);
         int l = this.font.width(TRADES_LABEL);
-        this.font.draw(matrixStack, TRADES_LABEL, 5 - l / 2 + 48, 6.0F, 4210752);
+        this.font.draw(poseStack, TRADES_LABEL, 5 - l / 2 + 48, 6.0F, 4210752);
     }
 
     @Override
-    protected void renderBg(PoseStack matrixStack, float partialTicks, int x, int y) {
+    protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, VILLAGER_LOCATION);
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
-        blit(matrixStack, i, j, this.getBlitOffset(), 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 512);
+        blit(poseStack, i, j, this.getBlitOffset(), 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 512);
         MerchantOffers merchantOffers = this.menu.getOffers();
         if (!merchantOffers.isEmpty()) {
             int k = this.shopItem;
@@ -120,7 +120,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
             if (merchantOffer.isOutOfStock()) {
                 RenderSystem.setShaderTexture(0, VILLAGER_LOCATION);
                 RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-                blit(matrixStack, this.leftPos + 83 + 99, this.topPos + 35, this.getBlitOffset(), 311.0F, 0.0F, 28, 21, 256, 512);
+                blit(poseStack, this.leftPos + 83 + 99, this.topPos + 35, this.getBlitOffset(), 311.0F, 0.0F, 28, 21, 256, 512);
             }
         }
     }
@@ -165,9 +165,9 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        super.render(poseStack, mouseX, mouseY, partialTick);
         MerchantOffers merchantOffers = this.menu.getOffers();
         if (!merchantOffers.isEmpty()) {
             int i = (this.width - this.imageWidth) / 2;
@@ -176,7 +176,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
             int l = i + 5 + 5;
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderTexture(0, VILLAGER_LOCATION);
-            this.renderScroller(matrixStack, i, j, merchantOffers);
+            this.renderScroller(poseStack, i, j, merchantOffers);
             int m = 0;
 
             for (MerchantOffer merchantOffer : merchantOffers) {
@@ -187,13 +187,13 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
                     ItemStack itemStack4 = merchantOffer.getResult();
                     this.itemRenderer.blitOffset = 100.0F;
                     int n = k + 2;
-                    this.renderAndDecorateCostA(matrixStack, itemStack2, itemStack, l, n);
+                    this.renderAndDecorateCostA(poseStack, itemStack2, itemStack, l, n);
                     if (!itemStack3.isEmpty()) {
                         this.itemRenderer.renderAndDecorateFakeItem(itemStack3, i + 5 + 35, n);
                         this.itemRenderer.renderGuiItemDecorations(this.font, itemStack3, i + 5 + 35, n);
                     }
 
-                    this.renderButtonArrows(matrixStack, merchantOffer, i, n);
+                    this.renderButtonArrows(poseStack, merchantOffer, i, n);
                     this.itemRenderer.renderAndDecorateFakeItem(itemStack4, i + 5 + 68, n);
                     this.itemRenderer.renderGuiItemDecorations(this.font, itemStack4, i + 5 + 68, n);
                     this.itemRenderer.blitOffset = 0.0F;
@@ -207,16 +207,16 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
             int o = this.shopItem;
             MerchantOffer merchantOffer2 = merchantOffers.get(o);
             if (this.menu.showProgressBar()) {
-                this.renderProgressBar(matrixStack, i, j, merchantOffer2);
+                this.renderProgressBar(poseStack, i, j, merchantOffer2);
             }
 
             if (merchantOffer2.isOutOfStock() && this.isHovering(186, 35, 22, 21, mouseX, mouseY) && this.menu.canRestock()) {
-                this.renderTooltip(matrixStack, DEPRECATED_TOOLTIP, mouseX, mouseY);
+                this.renderTooltip(poseStack, DEPRECATED_TOOLTIP, mouseX, mouseY);
             }
 
             for (MerchantScreen.TradeOfferButton tradeOfferButton : this.tradeOfferButtons) {
                 if (tradeOfferButton.isHovered()) {
-                    tradeOfferButton.renderToolTip(matrixStack, mouseX, mouseY);
+                    tradeOfferButton.renderToolTip(poseStack, mouseX, mouseY);
                 }
 
                 tradeOfferButton.visible = tradeOfferButton.index < this.menu.getOffers().size();
@@ -225,7 +225,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
             RenderSystem.enableDepthTest();
         }
 
-        this.renderTooltip(matrixStack, mouseX, mouseY);
+        this.renderTooltip(poseStack, mouseX, mouseY);
     }
 
     private void renderButtonArrows(PoseStack poseStack, MerchantOffer merchantOffer, int posX, int posY) {
@@ -313,19 +313,19 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
         }
 
         @Override
-        public void renderToolTip(PoseStack matrixStack, int mouseX, int mouseY) {
+        public void renderToolTip(PoseStack poseStack, int mouseX, int mouseY) {
             if (this.isHovered && MerchantScreen.this.menu.getOffers().size() > this.index + MerchantScreen.this.scrollOff) {
                 if (mouseX < this.x + 20) {
                     ItemStack itemStack = MerchantScreen.this.menu.getOffers().get(this.index + MerchantScreen.this.scrollOff).getCostA();
-                    MerchantScreen.this.renderTooltip(matrixStack, itemStack, mouseX, mouseY);
+                    MerchantScreen.this.renderTooltip(poseStack, itemStack, mouseX, mouseY);
                 } else if (mouseX < this.x + 50 && mouseX > this.x + 30) {
                     ItemStack itemStack2 = MerchantScreen.this.menu.getOffers().get(this.index + MerchantScreen.this.scrollOff).getCostB();
                     if (!itemStack2.isEmpty()) {
-                        MerchantScreen.this.renderTooltip(matrixStack, itemStack2, mouseX, mouseY);
+                        MerchantScreen.this.renderTooltip(poseStack, itemStack2, mouseX, mouseY);
                     }
                 } else if (mouseX > this.x + 65) {
                     ItemStack itemStack3 = MerchantScreen.this.menu.getOffers().get(this.index + MerchantScreen.this.scrollOff).getResult();
-                    MerchantScreen.this.renderTooltip(matrixStack, itemStack3, mouseX, mouseY);
+                    MerchantScreen.this.renderTooltip(poseStack, itemStack3, mouseX, mouseY);
                 }
             }
         }

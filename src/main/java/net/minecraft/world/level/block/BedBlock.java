@@ -59,15 +59,15 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     protected static final VoxelShape EAST_SHAPE = Shapes.or(BASE, LEG_NORTH_EAST, LEG_SOUTH_EAST);
     private final DyeColor color;
 
-    public BedBlock(DyeColor dyeColor, BlockBehaviour.Properties properties) {
+    public BedBlock(DyeColor color, BlockBehaviour.Properties properties) {
         super(properties);
-        this.color = dyeColor;
+        this.color = color;
         this.registerDefaultState(this.stateDefinition.any().setValue(PART, BedPart.FOOT).setValue(OCCUPIED, false));
     }
 
     @Nullable
-    public static Direction getBedOrientation(BlockGetter reader, BlockPos pos) {
-        BlockState blockState = reader.getBlockState(pos);
+    public static Direction getBedOrientation(BlockGetter level, BlockPos pos) {
+        BlockState blockState = level.getBlockState(pos);
         return blockState.getBlock() instanceof BedBlock ? blockState.getValue(FACING) : null;
     }
 
@@ -135,12 +135,13 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     }
 
     @Override
-    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, float f) {
-        super.fallOn(level, blockState, blockPos, entity, f * 0.5F);
+    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float f) {
+        super.fallOn(level, state, pos, entity, f * 0.5F);
     }
 
     /**
-     * Called when an Entity lands on this Block. This method *must* update motionY because the entity will not do that on its own
+     * Called when an Entity lands on this Block.
+     * This method is responsible for doing any modification on the motion of the entity that should result from the landing.
      */
     @Override
     public void updateEntityAfterFallOn(BlockGetter level, Entity entity) {
@@ -160,9 +161,9 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     }
 
     /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
      * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
+     * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
@@ -183,7 +184,8 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     }
 
     /**
-     * Called before the Block is set to air in the world. Called regardless of if the player's tool can actually collect this block
+     * Called before this block is destroyed by a player (regardless of whether the correct tool is used or not).
+     * This method is called before the block has been removed.
      */
     @Override
     public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
@@ -236,21 +238,21 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         return bedPart == BedPart.HEAD ? DoubleBlockCombiner.BlockType.FIRST : DoubleBlockCombiner.BlockType.SECOND;
     }
 
-    private static boolean isBunkBed(BlockGetter blockReader, BlockPos pos) {
-        return blockReader.getBlockState(pos.below()).getBlock() instanceof BedBlock;
+    private static boolean isBunkBed(BlockGetter level, BlockPos pos) {
+        return level.getBlockState(pos.below()).getBlock() instanceof BedBlock;
     }
 
-    public static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, CollisionGetter collisionGetter, BlockPos blockPos, float f) {
-        Direction direction = collisionGetter.getBlockState(blockPos).getValue(FACING);
+    public static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, CollisionGetter level, BlockPos pos, float f) {
+        Direction direction = level.getBlockState(pos).getValue(FACING);
         Direction direction2 = direction.getClockWise();
         Direction direction3 = direction2.isFacingAngle(f) ? direction2.getOpposite() : direction2;
-        if (isBunkBed(collisionGetter, blockPos)) {
-            return findBunkBedStandUpPosition(entityType, collisionGetter, blockPos, direction, direction3);
+        if (isBunkBed(level, pos)) {
+            return findBunkBedStandUpPosition(entityType, level, pos, direction, direction3);
         }
 
         int[][] is = bedStandUpOffsets(direction, direction3);
-        Optional<Vec3> optional = findStandUpPositionAtOffset(entityType, collisionGetter, blockPos, is, true);
-        return optional.isPresent() ? optional : findStandUpPositionAtOffset(entityType, collisionGetter, blockPos, is, false);
+        Optional<Vec3> optional = findStandUpPositionAtOffset(entityType, level, pos, is, true);
+        return optional.isPresent() ? optional : findStandUpPositionAtOffset(entityType, level, pos, is, false);
     }
 
     private static Optional<Vec3> findBunkBedStandUpPosition(
@@ -300,7 +302,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     }
 
     /**
-     * @deprecated call via {@link IBlockState#getMobilityFlag()} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getPistonPushReaction} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public PushReaction getPistonPushReaction(BlockState state) {
@@ -309,7 +311,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
 
     /**
      * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
-     * @deprecated call via {@link IBlockState#getRenderType()} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getRenderShape} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public RenderShape getRenderShape(BlockState state) {
@@ -322,12 +324,12 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new BedBlockEntity(blockPos, blockState, this.color);
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new BedBlockEntity(pos, state, this.color);
     }
 
     /**
-     * Called by ItemBlocks after a block is set in the world, to allow post-place logic
+     * Called by BlockItem after this block has been placed.
      */
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
@@ -345,7 +347,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     }
 
     /**
-     * Return a random long to be passed to {@link IBakedModel#getQuads}, used for random model rotations
+     * Return a random long to be passed to {@link net.minecraft.client.resources.model.BakedModel#getQuads}, used for random model rotations
      */
     @Override
     public long getSeed(BlockState state, BlockPos pos) {

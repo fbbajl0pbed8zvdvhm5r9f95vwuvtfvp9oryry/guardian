@@ -17,18 +17,18 @@ public class AttributeModifier {
     private final Supplier<String> nameGetter;
     private final UUID id;
 
-    public AttributeModifier(String string, double d, AttributeModifier.Operation operation) {
-        this(Mth.createInsecureUUID(ThreadLocalRandom.current()), () -> string, d, operation);
+    public AttributeModifier(String name, double amount, AttributeModifier.Operation operation) {
+        this(Mth.createInsecureUUID(ThreadLocalRandom.current()), () -> name, amount, operation);
     }
 
-    public AttributeModifier(UUID uUID, String string, double d, AttributeModifier.Operation operation) {
-        this(uUID, () -> string, d, operation);
+    public AttributeModifier(UUID id, String name, double amount, AttributeModifier.Operation operation) {
+        this(id, () -> name, amount, operation);
     }
 
-    public AttributeModifier(UUID uUID, Supplier<String> supplier, double d, AttributeModifier.Operation operation) {
-        this.id = uUID;
-        this.nameGetter = supplier;
-        this.amount = d;
+    public AttributeModifier(UUID id, Supplier<String> nameGetter, double amount, AttributeModifier.Operation operation) {
+        this.id = id;
+        this.nameGetter = nameGetter;
+        this.amount = amount;
         this.operation = operation;
     }
 
@@ -49,11 +49,11 @@ public class AttributeModifier {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            AttributeModifier attributeModifier = (AttributeModifier)object;
+        } else if (other != null && this.getClass() == other.getClass()) {
+            AttributeModifier attributeModifier = (AttributeModifier)other;
             return Objects.equals(this.id, attributeModifier.id);
         } else {
             return false;
@@ -99,8 +99,8 @@ public class AttributeModifier {
         private static final AttributeModifier.Operation[] OPERATIONS = new AttributeModifier.Operation[]{ADDITION, MULTIPLY_BASE, MULTIPLY_TOTAL};
         private final int value;
 
-        Operation(int i) {
-            this.value = i;
+        Operation(int value) {
+            this.value = value;
         }
 
         public int toValue() {

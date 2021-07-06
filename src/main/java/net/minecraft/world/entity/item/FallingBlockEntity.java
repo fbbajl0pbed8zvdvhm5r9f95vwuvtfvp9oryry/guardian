@@ -232,31 +232,31 @@ public class FallingBlockEntity extends Entity {
     }
 
     @Override
-    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
         if (!this.hurtEntities) {
             return false;
         }
 
-        int i = Mth.ceil(f - 1.0F);
+        int i = Mth.ceil(fallDistance - 1.0F);
         if (i < 0) {
             return false;
         }
 
         Predicate<Entity> predicate;
-        DamageSource damageSource2;
+        DamageSource damageSource;
         if (this.blockState.getBlock() instanceof Fallable) {
             Fallable fallable = (Fallable)this.blockState.getBlock();
             predicate = fallable.getHurtsEntitySelector();
-            damageSource2 = fallable.getFallDamageSource();
+            damageSource = fallable.getFallDamageSource();
         } else {
             predicate = EntitySelector.NO_SPECTATORS;
-            damageSource2 = DamageSource.FALLING_BLOCK;
+            damageSource = DamageSource.FALLING_BLOCK;
         }
 
-        float h = Math.min(Mth.floor(i * this.fallDamagePerDistance), this.fallDamageMax);
-        this.level.getEntities(this, this.getBoundingBox(), predicate).forEach(entity -> entity.hurt(damageSource2, h));
+        float f = Math.min(Mth.floor(i * this.fallDamagePerDistance), this.fallDamageMax);
+        this.level.getEntities(this, this.getBoundingBox(), predicate).forEach(entity -> entity.hurt(damageSource, f));
         boolean bl = this.blockState.is(BlockTags.ANVIL);
-        if (bl && h > 0.0F && this.random.nextFloat() < 0.05F + i * 0.05F) {
+        if (bl && f > 0.0F && this.random.nextFloat() < 0.05F + i * 0.05F) {
             BlockState blockState = AnvilBlock.damage(this.blockState);
             if (blockState == null) {
                 this.cancelDrop = true;
@@ -351,13 +351,13 @@ public class FallingBlockEntity extends Entity {
     }
 
     @Override
-    public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
-        super.recreateFromPacket(clientboundAddEntityPacket);
-        this.blockState = Block.stateById(clientboundAddEntityPacket.getData());
+    public void recreateFromPacket(ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        this.blockState = Block.stateById(packet.getData());
         this.blocksBuilding = true;
-        double d = clientboundAddEntityPacket.getX();
-        double e = clientboundAddEntityPacket.getY();
-        double f = clientboundAddEntityPacket.getZ();
+        double d = packet.getX();
+        double e = packet.getY();
+        double f = packet.getZ();
         this.setPos(d, e + (1.0F - this.getBbHeight()) / 2.0F, f);
         this.setStartPos(this.blockPosition());
     }

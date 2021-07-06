@@ -112,18 +112,18 @@ public abstract class AbstractClientPlayer extends Player {
         return playerInfo == null ? null : playerInfo.getElytraLocation();
     }
 
-    public static void registerSkinTexture(ResourceLocation resourceLocation, String string) {
+    public static void registerSkinTexture(ResourceLocation textureLocation, String name) {
         TextureManager textureManager = Minecraft.getInstance().getTextureManager();
-        AbstractTexture abstractTexture = textureManager.getTexture(resourceLocation, MissingTextureAtlasSprite.getTexture());
+        AbstractTexture abstractTexture = textureManager.getTexture(textureLocation, MissingTextureAtlasSprite.getTexture());
         if (abstractTexture == MissingTextureAtlasSprite.getTexture()) {
             abstractTexture = new HttpTexture(
                 null,
-                String.format("http://skins.minecraft.net/MinecraftSkins/%s.png", StringUtil.stripColor(string)),
-                DefaultPlayerSkin.getDefaultSkin(createPlayerUUID(string)),
+                String.format("http://skins.minecraft.net/MinecraftSkins/%s.png", StringUtil.stripColor(name)),
+                DefaultPlayerSkin.getDefaultSkin(createPlayerUUID(name)),
                 true,
                 null
             );
-            textureManager.register(resourceLocation, abstractTexture);
+            textureManager.register(textureLocation, abstractTexture);
         }
     }
 

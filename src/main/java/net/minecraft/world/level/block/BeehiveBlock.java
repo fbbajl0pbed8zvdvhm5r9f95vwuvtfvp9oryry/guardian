@@ -65,7 +65,7 @@ public class BeehiveBlock extends BaseEntityBlock {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#hasComparatorInputOverride()} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#hasAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public boolean hasAnalogOutputSignal(BlockState state) {
@@ -73,7 +73,7 @@ public class BeehiveBlock extends BaseEntityBlock {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#getComparatorInputOverride(World,BlockPos)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
@@ -81,7 +81,7 @@ public class BeehiveBlock extends BaseEntityBlock {
     }
 
     /**
-     * Spawns the block's drops in the world. By the time this is called the Block has possibly been set to air via Block.removedByPlayer
+     * Called after a player has successfully harvested this block. This method will only be called if the player has used the correct tool and drops should be spawned.
      */
     @Override
     public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity te, ItemStack stack) {
@@ -168,11 +168,11 @@ public class BeehiveBlock extends BaseEntityBlock {
     }
 
     public void releaseBeesAndResetHoneyLevel(
-        Level level, BlockState state, BlockPos pos, @Nullable Player player, BeehiveBlockEntity.BeeReleaseStatus tileState
+        Level level, BlockState state, BlockPos pos, @Nullable Player player, BeehiveBlockEntity.BeeReleaseStatus beeReleaseStatus
     ) {
         this.resetHoneyLevel(level, state, pos);
         if (level.getBlockEntity(pos) instanceof BeehiveBlockEntity beehiveBlockEntity) {
-            beehiveBlockEntity.emptyAllLivingFromHive(player, state, tileState);
+            beehiveBlockEntity.emptyAllLivingFromHive(player, state, beeReleaseStatus);
         }
     }
 
@@ -181,7 +181,7 @@ public class BeehiveBlock extends BaseEntityBlock {
     }
 
     /**
-     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
      */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
@@ -248,7 +248,7 @@ public class BeehiveBlock extends BaseEntityBlock {
 
     /**
      * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
-     * @deprecated call via {@link IBlockState#getRenderType()} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getRenderShape} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public RenderShape getRenderShape(BlockState state) {
@@ -257,13 +257,13 @@ public class BeehiveBlock extends BaseEntityBlock {
 
     @Nullable
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new BeehiveBlockEntity(blockPos, blockState);
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new BeehiveBlockEntity(pos, state);
     }
 
     @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
         return level.isClientSide ? null : createTickerHelper(blockEntityType, BlockEntityType.BEEHIVE, BeehiveBlockEntity::serverTick);
     }
 
@@ -316,9 +316,9 @@ public class BeehiveBlock extends BaseEntityBlock {
     }
 
     /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
      * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
+     * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
@@ -331,8 +331,8 @@ public class BeehiveBlock extends BaseEntityBlock {
         return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
     }
 
-    public static Direction getRandomOffset(Random rand) {
-        return Util.getRandom(SPAWN_DIRECTIONS, rand);
+    public static Direction getRandomOffset(Random random) {
+        return Util.getRandom(SPAWN_DIRECTIONS, random);
     }
 }
 

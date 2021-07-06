@@ -39,10 +39,10 @@ public class RealmsTermsScreen extends RealmsScreen {
     private boolean onLink;
     private final String realmsToSUrl = "https://aka.ms/MinecraftRealmsTerms";
 
-    public RealmsTermsScreen(Screen screen, RealmsMainScreen realmsMainScreen, RealmsServer realmsServer) {
+    public RealmsTermsScreen(Screen lastScreen, RealmsMainScreen mainScreen, RealmsServer realmsServer) {
         super(TITLE);
-        this.lastScreen = screen;
-        this.mainScreen = realmsMainScreen;
+        this.lastScreen = lastScreen;
+        this.mainScreen = mainScreen;
         this.realmsServer = realmsServer;
     }
 
@@ -111,18 +111,18 @@ public class RealmsTermsScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 17, 16777215);
-        this.font.draw(matrixStack, TERMS_STATIC_TEXT, this.width / 2 - 120, row(5), 16777215);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 17, 16777215);
+        this.font.draw(poseStack, TERMS_STATIC_TEXT, this.width / 2 - 120, row(5), 16777215);
         int i = this.font.width(TERMS_STATIC_TEXT);
         int j = this.width / 2 - 121 + i;
         int k = row(5);
         int l = j + this.font.width(TERMS_LINK_TEXT) + 1;
         int m = k + 1 + 9;
         this.onLink = j <= mouseX && mouseX <= l && k <= mouseY && mouseY <= m;
-        this.font.draw(matrixStack, TERMS_LINK_TEXT, this.width / 2 - 120 + i, row(5), this.onLink ? 7107012 : 3368635);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        this.font.draw(poseStack, TERMS_LINK_TEXT, this.width / 2 - 120 + i, row(5), this.onLink ? 7107012 : 3368635);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

@@ -5,8 +5,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 public class CampfireCookingRecipe extends AbstractCookingRecipe {
-    public CampfireCookingRecipe(ResourceLocation resourceLocation, String string, Ingredient ingredient, ItemStack itemStack, float f, int i) {
-        super(RecipeType.CAMPFIRE_COOKING, resourceLocation, string, ingredient, itemStack, f, i);
+    public CampfireCookingRecipe(ResourceLocation id, String group, Ingredient ingredient, ItemStack result, float experience, int cookingTime) {
+        super(RecipeType.CAMPFIRE_COOKING, id, group, ingredient, result, experience, cookingTime);
     }
 
     @Override

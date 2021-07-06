@@ -37,7 +37,7 @@ public class JigsawPlacement {
     static final Logger LOGGER = LogManager.getLogger();
 
     public static void addPieces(
-        RegistryAccess registry,
+        RegistryAccess registryAccess,
         JigsawConfiguration config,
         JigsawPlacement.PieceFactory factory,
         ChunkGenerator chunkGenerator,
@@ -51,7 +51,7 @@ public class JigsawPlacement {
     ) {
         StructureFeature.bootstrap();
         List<PoolElementStructurePiece> list = Lists.newArrayList();
-        Registry<StructureTemplatePool> registry2 = registry.registryOrThrow(Registry.TEMPLATE_POOL_REGISTRY);
+        Registry<StructureTemplatePool> registry = registryAccess.registryOrThrow(Registry.TEMPLATE_POOL_REGISTRY);
         Rotation rotation = Rotation.getRandom(random);
         StructureTemplatePool structureTemplatePool = config.startPool().get();
         StructurePoolElement structurePoolElement = structureTemplatePool.getRandomTemplate(random);
@@ -80,9 +80,7 @@ public class JigsawPlacement {
             if (config.maxDepth() > 0) {
                 int n = 80;
                 AABB aABB = new AABB(i - 80, k - 80, j - 80, i + 80 + 1, k + 80 + 1, j + 80 + 1);
-                JigsawPlacement.Placer placer = new JigsawPlacement.Placer(
-                    registry2, config.maxDepth(), factory, chunkGenerator, structureManager, list, random
-                );
+                JigsawPlacement.Placer placer = new JigsawPlacement.Placer(registry, config.maxDepth(), factory, chunkGenerator, structureManager, list, random);
                 placer.placing
                     .addLast(
                         new JigsawPlacement.PieceState(
@@ -104,7 +102,7 @@ public class JigsawPlacement {
     }
 
     public static void addPieces(
-        RegistryAccess registry,
+        RegistryAccess registryAccess,
         PoolElementStructurePiece piece,
         int maxDepth,
         JigsawPlacement.PieceFactory factory,
@@ -114,8 +112,8 @@ public class JigsawPlacement {
         Random random,
         LevelHeightAccessor level
     ) {
-        Registry<StructureTemplatePool> registry2 = registry.registryOrThrow(Registry.TEMPLATE_POOL_REGISTRY);
-        JigsawPlacement.Placer placer = new JigsawPlacement.Placer(registry2, maxDepth, factory, chunkGenerator, structureManager, pieces, random);
+        Registry<StructureTemplatePool> registry = registryAccess.registryOrThrow(Registry.TEMPLATE_POOL_REGISTRY);
+        JigsawPlacement.Placer placer = new JigsawPlacement.Placer(registry, maxDepth, factory, chunkGenerator, structureManager, pieces, random);
         placer.placing.addLast(new JigsawPlacement.PieceState(piece, new MutableObject<>(Shapes.INFINITY), 0, 0));
 
         while (!placer.placing.isEmpty()) {

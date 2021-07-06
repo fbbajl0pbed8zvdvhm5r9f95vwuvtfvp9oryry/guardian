@@ -26,42 +26,44 @@ public class FireworkStarItem extends Item {
         }
     }
 
-    public static void appendHoverText(CompoundTag compound, List<Component> tooltip) {
+    public static void appendHoverText(CompoundTag compound, List<Component> tooltipComponents) {
         FireworkRocketItem.Shape shape = FireworkRocketItem.Shape.byId(compound.getByte("Type"));
-        tooltip.add(new TranslatableComponent("item.minecraft.firework_star.shape." + shape.getName()).withStyle(ChatFormatting.GRAY));
+        tooltipComponents.add(new TranslatableComponent("item.minecraft.firework_star.shape." + shape.getName()).withStyle(ChatFormatting.GRAY));
         int[] is = compound.getIntArray("Colors");
         if (is.length > 0) {
-            tooltip.add(appendColors(new TextComponent("").withStyle(ChatFormatting.GRAY), is));
+            tooltipComponents.add(appendColors(new TextComponent("").withStyle(ChatFormatting.GRAY), is));
         }
 
         int[] js = compound.getIntArray("FadeColors");
         if (js.length > 0) {
-            tooltip.add(appendColors(new TranslatableComponent("item.minecraft.firework_star.fade_to").append(" ").withStyle(ChatFormatting.GRAY), js));
+            tooltipComponents.add(
+                appendColors(new TranslatableComponent("item.minecraft.firework_star.fade_to").append(" ").withStyle(ChatFormatting.GRAY), js)
+            );
         }
 
         if (compound.getBoolean("Trail")) {
-            tooltip.add(new TranslatableComponent("item.minecraft.firework_star.trail").withStyle(ChatFormatting.GRAY));
+            tooltipComponents.add(new TranslatableComponent("item.minecraft.firework_star.trail").withStyle(ChatFormatting.GRAY));
         }
 
         if (compound.getBoolean("Flicker")) {
-            tooltip.add(new TranslatableComponent("item.minecraft.firework_star.flicker").withStyle(ChatFormatting.GRAY));
+            tooltipComponents.add(new TranslatableComponent("item.minecraft.firework_star.flicker").withStyle(ChatFormatting.GRAY));
         }
     }
 
-    private static Component appendColors(MutableComponent mutableComponent, int[] is) {
-        for (int i = 0; i < is.length; i++) {
+    private static Component appendColors(MutableComponent tooltipComponent, int[] colors) {
+        for (int i = 0; i < colors.length; i++) {
             if (i > 0) {
-                mutableComponent.append(", ");
+                tooltipComponent.append(", ");
             }
 
-            mutableComponent.append(getColorName(is[i]));
+            tooltipComponent.append(getColorName(colors[i]));
         }
 
-        return mutableComponent;
+        return tooltipComponent;
     }
 
-    private static Component getColorName(int i) {
-        DyeColor dyeColor = DyeColor.byFireworkColor(i);
+    private static Component getColorName(int color) {
+        DyeColor dyeColor = DyeColor.byFireworkColor(color);
         return dyeColor == null
             ? new TranslatableComponent("item.minecraft.firework_star.custom_color")
             : new TranslatableComponent("item.minecraft.firework_star." + dyeColor.getName());

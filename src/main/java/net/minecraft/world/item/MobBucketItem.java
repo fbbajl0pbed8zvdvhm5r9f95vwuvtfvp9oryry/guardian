@@ -25,17 +25,17 @@ public class MobBucketItem extends BucketItem {
     private final EntityType<?> type;
     private final SoundEvent emptySound;
 
-    public MobBucketItem(EntityType<?> entityType, Fluid fluid, SoundEvent soundEvent, Item.Properties properties) {
-        super(fluid, properties);
-        this.type = entityType;
-        this.emptySound = soundEvent;
+    public MobBucketItem(EntityType<?> type, Fluid content, SoundEvent emptySound, Item.Properties properties) {
+        super(content, properties);
+        this.type = type;
+        this.emptySound = emptySound;
     }
 
     @Override
-    public void checkExtraContent(@Nullable Player player, Level level, ItemStack itemStack, BlockPos blockPos) {
+    public void checkExtraContent(@Nullable Player player, Level level, ItemStack containerStack, BlockPos pos) {
         if (level instanceof ServerLevel) {
-            this.spawn((ServerLevel)level, itemStack, blockPos);
-            level.gameEvent(player, GameEvent.ENTITY_PLACE, blockPos);
+            this.spawn((ServerLevel)level, containerStack, pos);
+            level.gameEvent(player, GameEvent.ENTITY_PLACE, pos);
         }
     }
 
@@ -44,15 +44,18 @@ public class MobBucketItem extends BucketItem {
         level.playSound(player, pos, this.emptySound, SoundSource.NEUTRAL, 1.0F, 1.0F);
     }
 
-    private void spawn(ServerLevel serverLevel, ItemStack itemStack, BlockPos blockPos) {
-        if (this.type.spawn(serverLevel, itemStack, null, blockPos, MobSpawnType.BUCKET, true, false) instanceof Bucketable bucketable) {
-            bucketable.loadFromBucketTag(itemStack.getOrCreateTag());
+    private void spawn(ServerLevel serverLevel, ItemStack bucketedMobStack, BlockPos pos) {
+        if (this.type.spawn(serverLevel, bucketedMobStack, null, pos, MobSpawnType.BUCKET, true, false) instanceof Bucketable bucketable) {
+            bucketable.loadFromBucketTag(bucketedMobStack.getOrCreateTag());
             bucketable.setFromBucket(true);
         }
     }
 
+    /**
+     * allows items to add custom lines of information to the mouseover description
+     */
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltipComponents, TooltipFlag isAdvanced) {
         if (this.type == EntityType.TROPICAL_FISH) {
             CompoundTag compoundTag = stack.getTag();
             if (compoundTag != null && compoundTag.contains("BucketVariantTag", 3)) {
@@ -63,19 +66,19 @@ public class MobBucketItem extends BucketItem {
 
                 for (int j = 0; j < TropicalFish.COMMON_VARIANTS.length; j++) {
                     if (i == TropicalFish.COMMON_VARIANTS[j]) {
-                        tooltip.add(new TranslatableComponent(TropicalFish.getPredefinedName(j)).withStyle(chatFormattings));
+                        tooltipComponents.add(new TranslatableComponent(TropicalFish.getPredefinedName(j)).withStyle(chatFormattings));
                         return;
                     }
                 }
 
-                tooltip.add(new TranslatableComponent(TropicalFish.getFishTypeName(i)).withStyle(chatFormattings));
+                tooltipComponents.add(new TranslatableComponent(TropicalFish.getFishTypeName(i)).withStyle(chatFormattings));
                 MutableComponent mutableComponent = new TranslatableComponent(string);
                 if (!string.equals(string2)) {
                     mutableComponent.append(", ").append(new TranslatableComponent(string2));
                 }
 
                 mutableComponent.withStyle(chatFormattings);
-                tooltip.add(mutableComponent);
+                tooltipComponents.add(mutableComponent);
             }
         }
     }

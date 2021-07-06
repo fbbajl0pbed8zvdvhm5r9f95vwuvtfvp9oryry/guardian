@@ -36,43 +36,43 @@ public class TreeFeature extends Feature<TreeConfiguration> {
         super(codec);
     }
 
-    public static boolean isFree(LevelSimulatedReader reader, BlockPos pos) {
-        return validTreePos(reader, pos) || reader.isStateAtPosition(pos, blockState -> blockState.is(BlockTags.LOGS));
+    public static boolean isFree(LevelSimulatedReader level, BlockPos pos) {
+        return validTreePos(level, pos) || level.isStateAtPosition(pos, state -> state.is(BlockTags.LOGS));
     }
 
-    private static boolean isVine(LevelSimulatedReader reader, BlockPos pos) {
-        return reader.isStateAtPosition(pos, blockState -> blockState.is(Blocks.VINE));
+    private static boolean isVine(LevelSimulatedReader level, BlockPos pos) {
+        return level.isStateAtPosition(pos, state -> state.is(Blocks.VINE));
     }
 
-    private static boolean isBlockWater(LevelSimulatedReader reader, BlockPos pos) {
-        return reader.isStateAtPosition(pos, blockState -> blockState.is(Blocks.WATER));
+    private static boolean isBlockWater(LevelSimulatedReader level, BlockPos pos) {
+        return level.isStateAtPosition(pos, state -> state.is(Blocks.WATER));
     }
 
-    public static boolean isAirOrLeaves(LevelSimulatedReader reader, BlockPos pos) {
-        return reader.isStateAtPosition(pos, blockState -> blockState.isAir() || blockState.is(BlockTags.LEAVES));
+    public static boolean isAirOrLeaves(LevelSimulatedReader level, BlockPos pos) {
+        return level.isStateAtPosition(pos, state -> state.isAir() || state.is(BlockTags.LEAVES));
     }
 
-    private static boolean isReplaceablePlant(LevelSimulatedReader reader, BlockPos pos) {
-        return reader.isStateAtPosition(pos, blockState -> {
-            Material material = blockState.getMaterial();
+    private static boolean isReplaceablePlant(LevelSimulatedReader level, BlockPos pos) {
+        return level.isStateAtPosition(pos, state -> {
+            Material material = state.getMaterial();
             return material == Material.REPLACEABLE_PLANT;
         });
     }
 
-    private static void setBlockKnownShape(LevelWriter writer, BlockPos pos, BlockState state) {
-        writer.setBlock(pos, state, 19);
+    private static void setBlockKnownShape(LevelWriter level, BlockPos pos, BlockState state) {
+        level.setBlock(pos, state, 19);
     }
 
-    public static boolean validTreePos(LevelSimulatedReader reader, BlockPos pos) {
-        return isAirOrLeaves(reader, pos) || isReplaceablePlant(reader, pos) || isBlockWater(reader, pos);
+    public static boolean validTreePos(LevelSimulatedReader level, BlockPos pos) {
+        return isAirOrLeaves(level, pos) || isReplaceablePlant(level, pos) || isBlockWater(level, pos);
     }
 
     private boolean doPlace(
         WorldGenLevel level,
         Random random,
         BlockPos pos,
-        BiConsumer<BlockPos, BlockState> biConsumer,
-        BiConsumer<BlockPos, BlockState> biConsumer2,
+        BiConsumer<BlockPos, BlockState> trunkBlockSetter,
+        BiConsumer<BlockPos, BlockState> foliageBlockSetter,
         TreeConfiguration config
     ) {
         int i = config.trunkPlacer.getTreeHeight(random);
@@ -87,8 +87,8 @@ public class TreeFeature extends Feature<TreeConfiguration> {
             OptionalInt optionalInt = config.minimumSize.minClippedHeight();
             int m = this.getMaxFreeTreeHeight(level, i, pos, config);
             if (m >= i || optionalInt.isPresent() && m >= optionalInt.getAsInt()) {
-                List<FoliagePlacer.FoliageAttachment> list = config.trunkPlacer.placeTrunk(level, biConsumer, random, m, pos, config);
-                list.forEach(foliageAttachment -> config.foliagePlacer.createFoliage(level, biConsumer2, random, config, m, foliageAttachment, j, l));
+                List<FoliagePlacer.FoliageAttachment> list = config.trunkPlacer.placeTrunk(level, trunkBlockSetter, random, m, pos, config);
+                list.forEach(attachment -> config.foliagePlacer.createFoliage(level, foliageBlockSetter, random, config, m, attachment, j, l));
                 return true;
             } else {
                 return false;
@@ -96,7 +96,7 @@ public class TreeFeature extends Feature<TreeConfiguration> {
         }
     }
 
-    private int getMaxFreeTreeHeight(LevelSimulatedReader reader, int trunkHeight, BlockPos topPosition, TreeConfiguration config) {
+    private int getMaxFreeTreeHeight(LevelSimulatedReader level, int trunkHeight, BlockPos topPosition, TreeConfiguration config) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for (int i = 0; i <= trunkHeight + 1; i++) {
@@ -105,7 +105,7 @@ public class TreeFeature extends Feature<TreeConfiguration> {
             for (int k = -j; k <= j; k++) {
                 for (int l = -j; l <= j; l++) {
                     mutableBlockPos.setWithOffset(topPosition, k, i, l);
-                    if (!isFree(reader, mutableBlockPos) || !config.ignoreVines && isVine(reader, mutableBlockPos)) {
+                    if (!isFree(level, mutableBlockPos) || !config.ignoreVines && isVine(level, mutableBlockPos)) {
                         return i - 2;
                     }
                 }
@@ -120,12 +120,18 @@ public class TreeFeature extends Feature<TreeConfiguration> {
         setBlockKnownShape(level, pos, state);
     }
 
+    /**
+     * Places the given feature at the given location.
+     * During world generation, features are provided with a 3x3 region of chunks, centered on the chunk being generated, that they can safely generate into.
+     * 
+     * @param context A context object with a reference to the level and the position the feature is being placed at
+     */
     @Override
-    public final boolean place(FeaturePlaceContext<TreeConfiguration> featurePlaceContext) {
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        Random random = featurePlaceContext.random();
-        BlockPos blockPos = featurePlaceContext.origin();
-        TreeConfiguration treeConfiguration = featurePlaceContext.config();
+    public final boolean place(FeaturePlaceContext<TreeConfiguration> context) {
+        WorldGenLevel worldGenLevel = context.level();
+        Random random = context.random();
+        BlockPos blockPos = context.origin();
+        TreeConfiguration treeConfiguration = context.config();
         Set<BlockPos> set = Sets.newHashSet();
         Set<BlockPos> set2 = Sets.newHashSet();
         Set<BlockPos> set3 = Sets.newHashSet();

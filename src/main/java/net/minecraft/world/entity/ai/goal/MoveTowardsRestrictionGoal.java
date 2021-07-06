@@ -12,9 +12,9 @@ public class MoveTowardsRestrictionGoal extends Goal {
     private double wantedZ;
     private final double speedModifier;
 
-    public MoveTowardsRestrictionGoal(PathfinderMob pathfinderMob, double d) {
-        this.mob = pathfinderMob;
-        this.speedModifier = d;
+    public MoveTowardsRestrictionGoal(PathfinderMob mob, double speedModifier) {
+        this.mob = mob;
+        this.speedModifier = speedModifier;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE));
     }
 

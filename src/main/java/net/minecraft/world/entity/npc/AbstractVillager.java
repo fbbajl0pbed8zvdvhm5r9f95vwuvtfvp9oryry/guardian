@@ -223,9 +223,9 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
     }
 
     @Override
-    public SlotAccess getSlot(int i) {
-        int j = i - 300;
-        return j >= 0 && j < this.inventory.getContainerSize() ? SlotAccess.forContainer(this.inventory, j) : super.getSlot(i);
+    public SlotAccess getSlot(int slot) {
+        int i = slot - 300;
+        return i >= 0 && i < this.inventory.getContainerSize() ? SlotAccess.forContainer(this.inventory, i) : super.getSlot(slot);
     }
 
     @Override

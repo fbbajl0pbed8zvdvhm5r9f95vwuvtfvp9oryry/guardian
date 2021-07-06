@@ -2,6 +2,9 @@ package com.mojang.math;
 
 import net.minecraft.util.Mth;
 
+/**
+ * A mutable, four dimensional vector with single floating point precision.
+ */
 public class Vector4f {
     private float x;
     private float y;
@@ -18,8 +21,8 @@ public class Vector4f {
         this.w = w;
     }
 
-    public Vector4f(Vector3f vector3f) {
-        this(vector3f.x(), vector3f.y(), vector3f.z(), 1.0F);
+    public Vector4f(Vector3f vector) {
+        this(vector.x(), vector.y(), vector.z(), 1.0F);
     }
 
     @Override

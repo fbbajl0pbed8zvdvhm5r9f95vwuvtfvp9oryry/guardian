@@ -91,6 +91,9 @@ public class ScoreComponent extends BaseComponent implements ContextAwareCompone
         return "";
     }
 
+    /**
+     * Creates a copy of this component, losing any style or siblings.
+     */
     public ScoreComponent plainCopy() {
         return new ScoreComponent(this.name, this.selector, this.objective);
     }

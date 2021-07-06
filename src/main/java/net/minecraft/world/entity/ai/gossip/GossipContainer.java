@@ -34,9 +34,9 @@ public class GossipContainer {
     @VisibleForDebug
     public Map<UUID, Object2IntMap<GossipType>> getGossipEntries() {
         Map<UUID, Object2IntMap<GossipType>> map = Maps.newHashMap();
-        this.gossips.keySet().forEach(uUID -> {
-            GossipContainer.EntityGossips entityGossips = this.gossips.get(uUID);
-            map.put(uUID, entityGossips.entries);
+        this.gossips.keySet().forEach(uuid -> {
+            GossipContainer.EntityGossips entityGossips = this.gossips.get(uuid);
+            map.put(uuid, entityGossips.entries);
         });
         return map;
     }
@@ -54,7 +54,7 @@ public class GossipContainer {
     }
 
     private Stream<GossipContainer.GossipEntry> unpack() {
-        return this.gossips.entrySet().stream().flatMap(entry -> entry.getValue().unpack(entry.getKey()));
+        return this.gossips.entrySet().stream().flatMap(gossip -> gossip.getValue().unpack(gossip.getKey()));
     }
 
     private Collection<GossipContainer.GossipEntry> selectGossipsForTransfer(Random rand, int gossipAmount) {
@@ -84,15 +84,15 @@ public class GossipContainer {
     }
 
     private GossipContainer.EntityGossips getOrCreate(UUID identifier) {
-        return this.gossips.computeIfAbsent(identifier, uUID -> new GossipContainer.EntityGossips());
+        return this.gossips.computeIfAbsent(identifier, uuid -> new GossipContainer.EntityGossips());
     }
 
     public void transferFrom(GossipContainer gossip, Random rand, int gossipAmount) {
         Collection<GossipContainer.GossipEntry> collection = gossip.selectGossipsForTransfer(rand, gossipAmount);
-        collection.forEach(gossipEntry -> {
-            int i = gossipEntry.value - gossipEntry.type.decayPerTransfer;
+        collection.forEach(gossipx -> {
+            int i = gossipx.value - gossipx.type.decayPerTransfer;
             if (i >= 2) {
-                this.getOrCreate(gossipEntry.target).entries.mergeInt(gossipEntry.type, i, GossipContainer::mergeValuesForTransfer);
+                this.getOrCreate(gossipx.target).entries.mergeInt(gossipx.type, i, GossipContainer::mergeValuesForTransfer);
             }
         });
     }
@@ -102,33 +102,29 @@ public class GossipContainer {
         return entityGossips != null ? entityGossips.weightedValue(gossip) : 0;
     }
 
-    public long getCountForType(GossipType gossipType, DoublePredicate doublePredicate) {
-        return this.gossips
-            .values()
-            .stream()
-            .filter(entityGossips -> doublePredicate.test(entityGossips.entries.getOrDefault(gossipType, 0) * gossipType.weight))
-            .count();
+    public long getCountForType(GossipType gossipType, DoublePredicate gossipPredicate) {
+        return this.gossips.values().stream().filter(gossips -> gossipPredicate.test(gossips.entries.getOrDefault(gossipType, 0) * gossipType.weight)).count();
     }
 
     public void add(UUID identifier, GossipType gossipType, int gossipValue) {
         GossipContainer.EntityGossips entityGossips = this.getOrCreate(identifier);
-        entityGossips.entries.mergeInt(gossipType, gossipValue, (integer, integer2) -> this.mergeValuesForAddition(gossipType, integer, integer2));
+        entityGossips.entries.mergeInt(gossipType, gossipValue, (value1, value2) -> this.mergeValuesForAddition(gossipType, value1, value2));
         entityGossips.makeSureValueIsntTooLowOrTooHigh(gossipType);
         if (entityGossips.isEmpty()) {
             this.gossips.remove(identifier);
         }
     }
 
-    public void remove(UUID uUID, GossipType gossipType, int i) {
-        this.add(uUID, gossipType, -i);
+    public void remove(UUID identifier, GossipType gossipType, int gossipValue) {
+        this.add(identifier, gossipType, -gossipValue);
     }
 
-    public void remove(UUID uUID, GossipType gossipType) {
-        GossipContainer.EntityGossips entityGossips = this.gossips.get(uUID);
+    public void remove(UUID identifier, GossipType gossipType) {
+        GossipContainer.EntityGossips entityGossips = this.gossips.get(identifier);
         if (entityGossips != null) {
             entityGossips.remove(gossipType);
             if (entityGossips.isEmpty()) {
-                this.gossips.remove(uUID);
+                this.gossips.remove(identifier);
             }
         }
     }
@@ -146,14 +142,14 @@ public class GossipContainer {
     }
 
     public <T> Dynamic<T> store(DynamicOps<T> dynamic) {
-        return new Dynamic<>(dynamic, dynamic.createList(this.unpack().map(gossipEntry -> gossipEntry.store(dynamic)).map(Dynamic::getValue)));
+        return new Dynamic<>(dynamic, dynamic.createList(this.unpack().map(gossip -> gossip.store(dynamic)).map(Dynamic::getValue)));
     }
 
     public void update(Dynamic<?> dynamic) {
         dynamic.asStream()
             .map(GossipContainer.GossipEntry::load)
-            .flatMap(dataResult -> Util.toStream(dataResult.result()))
-            .forEach(gossipEntry -> this.getOrCreate(gossipEntry.target).entries.put(gossipEntry.type, gossipEntry.value));
+            .flatMap(result -> Util.toStream(result.result()))
+            .forEach(gossip -> this.getOrCreate(gossip.target).entries.put(gossip.type, gossip.value));
     }
 
     /**
@@ -175,13 +171,13 @@ public class GossipContainer {
             return this.entries
                 .object2IntEntrySet()
                 .stream()
-                .filter(entry -> gossipType.test(entry.getKey()))
-                .mapToInt(entry -> entry.getIntValue() * entry.getKey().weight)
+                .filter(gossip -> gossipType.test(gossip.getKey()))
+                .mapToInt(gossip -> gossip.getIntValue() * gossip.getKey().weight)
                 .sum();
         }
 
         public Stream<GossipContainer.GossipEntry> unpack(UUID identifier) {
-            return this.entries.object2IntEntrySet().stream().map(entry -> new GossipContainer.GossipEntry(identifier, entry.getKey(), entry.getIntValue()));
+            return this.entries.object2IntEntrySet().stream().map(gossip -> new GossipContainer.GossipEntry(identifier, gossip.getKey(), gossip.getIntValue()));
         }
 
         public void decay() {
@@ -226,10 +222,10 @@ public class GossipContainer {
         public final GossipType type;
         public final int value;
 
-        public GossipEntry(UUID uUID, GossipType gossipType, int i) {
-            this.target = uUID;
-            this.type = gossipType;
-            this.value = i;
+        public GossipEntry(UUID target, GossipType type, int value) {
+            this.target = target;
+            this.type = type;
+            this.value = value;
         }
 
         public int weightedValue() {

@@ -31,9 +31,9 @@ public class OptionsScreen extends Screen {
     private CycleButton<Difficulty> difficultyButton;
     private LockIconButton lockButton;
 
-    public OptionsScreen(Screen screen, Options options) {
+    public OptionsScreen(Screen lastScreen, Options options) {
         super(new TranslatableComponent("options.title"));
-        this.lastScreen = screen;
+        this.lastScreen = lastScreen;
         this.options = options;
     }
 
@@ -221,10 +221,10 @@ public class OptionsScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 15, 16777215);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 15, 16777215);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

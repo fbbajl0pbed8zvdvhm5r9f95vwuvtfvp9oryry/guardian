@@ -24,8 +24,8 @@ public class ReloadableIdSearchTree<T> implements MutableSearchTree<T> {
     private final List<T> contents = Lists.newArrayList();
     private final Object2IntMap<T> orderT = new Object2IntOpenHashMap<>();
 
-    public ReloadableIdSearchTree(Function<T, Stream<ResourceLocation>> function) {
-        this.idGetter = function;
+    public ReloadableIdSearchTree(Function<T, Stream<ResourceLocation>> idGetter) {
+        this.idGetter = idGetter;
     }
 
     /**
@@ -70,8 +70,8 @@ public class ReloadableIdSearchTree<T> implements MutableSearchTree<T> {
     /**
      * Compares two elements. Returns {@code 1} if the first element has more entries, {@code 0} if they have the same number of entries, and {@code -1} if the second element has more enties.
      */
-    protected int comparePosition(T object, T object2) {
-        return Integer.compare(this.orderT.getInt(object), this.orderT.getInt(object2));
+    protected int comparePosition(T object, T other) {
+        return Integer.compare(this.orderT.getInt(object), this.orderT.getInt(other));
     }
 
     /**
@@ -99,10 +99,10 @@ public class ReloadableIdSearchTree<T> implements MutableSearchTree<T> {
         private final PeekingIterator<T> secondIterator;
         private final Comparator<T> orderT;
 
-        public IntersectionIterator(Iterator<T> iterator, Iterator<T> iterator2, Comparator<T> comparator) {
-            this.firstIterator = Iterators.peekingIterator(iterator);
-            this.secondIterator = Iterators.peekingIterator(iterator2);
-            this.orderT = comparator;
+        public IntersectionIterator(Iterator<T> firstIterator, Iterator<T> secondIterator, Comparator<T> orderT) {
+            this.firstIterator = Iterators.peekingIterator(firstIterator);
+            this.secondIterator = Iterators.peekingIterator(secondIterator);
+            this.orderT = orderT;
         }
 
         @Override

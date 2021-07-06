@@ -10,10 +10,15 @@ import org.apache.commons.lang3.Validate;
 
 public class NonNullList<E> extends AbstractList<E> {
     private final List<E> list;
+    @Nullable
     private final E defaultValue;
 
     public static <E> NonNullList<E> create() {
-        return new NonNullList<>();
+        return new NonNullList<>(Lists.newArrayList(), null);
+    }
+
+    public static <E> NonNullList<E> createWithCapacity(int i) {
+        return new NonNullList<>(Lists.newArrayListWithCapacity(i), null);
     }
 
     /**
@@ -29,10 +34,6 @@ public class NonNullList<E> extends AbstractList<E> {
     @SafeVarargs
     public static <E> NonNullList<E> of(E defaultValue, E... elements) {
         return new NonNullList<>(Arrays.asList(elements), defaultValue);
-    }
-
-    protected NonNullList() {
-        this(Lists.newArrayList(), null);
     }
 
     protected NonNullList(List<E> list, @Nullable E defaultValue) {

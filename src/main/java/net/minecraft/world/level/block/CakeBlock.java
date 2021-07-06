@@ -84,29 +84,29 @@ public class CakeBlock extends Block {
         return eat(level, pos, state, player);
     }
 
-    protected static InteractionResult eat(LevelAccessor levelAccessor, BlockPos level, BlockState pos, Player state) {
-        if (!state.canEat(false)) {
+    protected static InteractionResult eat(LevelAccessor level, BlockPos pos, BlockState state, Player player) {
+        if (!player.canEat(false)) {
             return InteractionResult.PASS;
         }
 
-        state.awardStat(Stats.EAT_CAKE_SLICE);
-        state.getFoodData().eat(2, 0.1F);
-        int player = pos.getValue(BITES);
-        levelAccessor.gameEvent(state, GameEvent.EAT, level);
-        if (player < 6) {
-            levelAccessor.setBlock(level, pos.setValue(BITES, player + 1), 3);
+        player.awardStat(Stats.EAT_CAKE_SLICE);
+        player.getFoodData().eat(2, 0.1F);
+        int i = state.getValue(BITES);
+        level.gameEvent(player, GameEvent.EAT, pos);
+        if (i < 6) {
+            level.setBlock(pos, state.setValue(BITES, i + 1), 3);
         } else {
-            levelAccessor.removeBlock(level, false);
-            levelAccessor.gameEvent(state, GameEvent.BLOCK_DESTROY, level);
+            level.removeBlock(pos, false);
+            level.gameEvent(player, GameEvent.BLOCK_DESTROY, pos);
         }
 
         return InteractionResult.SUCCESS;
     }
 
     /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
      * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
+     * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
@@ -126,7 +126,7 @@ public class CakeBlock extends Block {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#getComparatorInputOverride(World,BlockPos)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
@@ -138,7 +138,7 @@ public class CakeBlock extends Block {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#hasComparatorInputOverride()} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#hasAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public boolean hasAnalogOutputSignal(BlockState state) {

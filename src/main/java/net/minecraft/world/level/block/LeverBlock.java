@@ -112,7 +112,7 @@ public class LeverBlock extends FaceAttachedHorizontalDirectionalBlock {
     }
 
     /**
-     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
      */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
@@ -133,7 +133,7 @@ public class LeverBlock extends FaceAttachedHorizontalDirectionalBlock {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#getWeakPower(IBlockAccess,BlockPos,EnumFacing)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
@@ -141,7 +141,7 @@ public class LeverBlock extends FaceAttachedHorizontalDirectionalBlock {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#getStrongPower(IBlockAccess,BlockPos,EnumFacing)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public int getDirectSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
@@ -150,7 +150,7 @@ public class LeverBlock extends FaceAttachedHorizontalDirectionalBlock {
 
     /**
      * Can this block provide power. Only wire currently seems to have this change based on its state.
-     * @deprecated call via {@link IBlockState#canProvidePower()} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public boolean isSignalSource(BlockState state) {

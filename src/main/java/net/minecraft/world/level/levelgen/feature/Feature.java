@@ -156,7 +156,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
 
     public Feature(Codec<FC> codec) {
         this.configuredCodec = codec.fieldOf("config")
-            .xmap(featureConfiguration -> new ConfiguredFeature<>(this, (FC)featureConfiguration), configuredFeature -> configuredFeature.config)
+            .xmap(config -> new ConfiguredFeature<>(this, (FC)config), configuredFeature -> configuredFeature.config)
             .codec();
     }
 
@@ -174,7 +174,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
 
     public static Predicate<BlockState> isReplaceable(ResourceLocation blockTag) {
         Tag<Block> tag = BlockTags.getAllTags().getTag(blockTag);
-        return tag == null ? blockState -> true : blockState -> !blockState.is(tag);
+        return tag == null ? state -> true : state -> !state.is(tag);
     }
 
     protected void safeSetBlock(WorldGenLevel level, BlockPos pos, BlockState state, Predicate<BlockState> oldState) {
@@ -183,7 +183,13 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         }
     }
 
-    public abstract boolean place(FeaturePlaceContext<FC> featurePlaceContext);
+    /**
+     * Places the given feature at the given location.
+     * During world generation, features are provided with a 3x3 region of chunks, centered on the chunk being generated, that they can safely generate into.
+     * 
+     * @param context A context object with a reference to the level and the position the feature is being placed at
+     */
+    public abstract boolean place(FeaturePlaceContext<FC> context);
 
     protected static boolean isStone(BlockState state) {
         return state.is(BlockTags.BASE_STONE_OVERWORLD);
@@ -201,12 +207,17 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         return level.isStateAtPosition(pos, BlockBehaviour.BlockStateBase::isAir);
     }
 
-    public static boolean checkNeighbors(Function<BlockPos, BlockState> function, BlockPos pos, Predicate<BlockState> filter) {
+    /**
+     * @return {@code true} if any of the six adjacent blocks to the block at {@code pos} return {@code true} to the given filter.
+     * 
+     * @param adjacentStateAccessor An accessor for the adjacent blocks. Essentially {@code level::getBlockState}.
+     */
+    public static boolean checkNeighbors(Function<BlockPos, BlockState> adjacentStateAccessor, BlockPos pos, Predicate<BlockState> filter) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for (Direction direction : Direction.values()) {
             mutableBlockPos.setWithOffset(pos, direction);
-            if (filter.test(function.apply(mutableBlockPos))) {
+            if (filter.test(adjacentStateAccessor.apply(mutableBlockPos))) {
                 return true;
             }
         }
@@ -214,10 +225,19 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         return false;
     }
 
-    public static boolean isAdjacentToAir(Function<BlockPos, BlockState> function, BlockPos pos) {
-        return checkNeighbors(function, pos, BlockBehaviour.BlockStateBase::isAir);
+    /**
+     * @return {@code true} if any of the six adjacent blocks to the block at {@code pos} are air.
+     * 
+     * @param adjacentStateAccessor An accessor for the adjacent blocks. Essentially {@code level::getBlockState}.
+     */
+    public static boolean isAdjacentToAir(Function<BlockPos, BlockState> adjacentStateAccessor, BlockPos pos) {
+        return checkNeighbors(adjacentStateAccessor, pos, BlockBehaviour.BlockStateBase::isAir);
     }
 
+    /**
+     * If the above two blocks are not air, marks them for post processing.
+     * This is used to prevent floating grass during the generation of features that carve blocks out of the terrain, after other plant-like blocks have generated (such as lake features).
+     */
     protected void markAboveForPostProcessing(WorldGenLevel level, BlockPos basePos) {
         BlockPos.MutableBlockPos mutableBlockPos = basePos.mutable();
 

@@ -24,17 +24,17 @@ public class StringArgumentSerializer implements ArgumentSerializer<StringArgume
         }
     }
 
-    public void serializeToJson(StringArgumentType stringArgumentType, JsonObject jsonObject) {
-        switch (stringArgumentType.getType()) {
+    public void serializeToJson(StringArgumentType argument, JsonObject json) {
+        switch (argument.getType()) {
             case SINGLE_WORD:
-                jsonObject.addProperty("type", "word");
+                json.addProperty("type", "word");
                 break;
             case QUOTABLE_PHRASE:
-                jsonObject.addProperty("type", "phrase");
+                json.addProperty("type", "phrase");
                 break;
             case GREEDY_PHRASE:
             default:
-                jsonObject.addProperty("type", "greedy");
+                json.addProperty("type", "greedy");
         }
     }
 }

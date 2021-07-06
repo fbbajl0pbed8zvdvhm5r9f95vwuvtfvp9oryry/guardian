@@ -3,6 +3,9 @@ package net.minecraft.world.level.levelgen.synth;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.RandomSource;
 
+/**
+ * A generator for a single octave of Simplex noise.
+ */
 public class SimplexNoise {
     protected static final int[][] GRADIENT = new int[][]{
         {1, 1, 0},
@@ -25,6 +28,12 @@ public class SimplexNoise {
     private static final double SQRT_3 = Math.sqrt(3.0);
     private static final double F2 = 0.5 * (SQRT_3 - 1.0);
     private static final double G2 = (3.0 - SQRT_3) / 6.0;
+    /**
+     * A permutation array used in noise generation.
+     * This is populated with the values [0, 256) and shuffled. Despite the array declared as 512 length, only the first 256 values are used.
+     * 
+     * @see #p(int)
+     */
     private final int[] p = new int[512];
     public final double xo;
     public final double yo;
@@ -48,22 +57,25 @@ public class SimplexNoise {
         }
     }
 
-    private int p(int permutIndex) {
-        return this.p[permutIndex & 0xFF];
+    private int p(int index) {
+        return this.p[index & 0xFF];
     }
 
-    protected static double dot(int[] gradElement, double xFactor, double yFactor, double zFactor) {
-        return gradElement[0] * xFactor + gradElement[1] * yFactor + gradElement[2] * zFactor;
+    /**
+     * @return The dot product of the provided three dimensional gradient vector and the vector (x, y, z)
+     */
+    protected static double dot(int[] gradient, double x, double y, double z) {
+        return gradient[0] * x + gradient[1] * y + gradient[2] * z;
     }
 
-    private double getCornerNoise3D(int gradIndex, double x, double y, double z, double offset) {
+    private double getCornerNoise3D(int gradientIndex, double x, double y, double z, double offset) {
         double d = offset - x * x - y * y - z * z;
         double e;
         if (d < 0.0) {
             e = 0.0;
         } else {
             d *= d;
-            e = d * d * dot(GRADIENT[gradIndex], x, y, z);
+            e = d * d * dot(GRADIENT[gradientIndex], x, y, z);
         }
 
         return e;

@@ -20,11 +20,11 @@ public class BuiltInModel implements BakedModel {
     private final TextureAtlasSprite particleTexture;
     private final boolean usesBlockLight;
 
-    public BuiltInModel(ItemTransforms itemTransforms, ItemOverrides itemOverrides, TextureAtlasSprite textureAtlasSprite, boolean bl) {
+    public BuiltInModel(ItemTransforms itemTransforms, ItemOverrides overrides, TextureAtlasSprite particleTexture, boolean usesBlockLight) {
         this.itemTransforms = itemTransforms;
-        this.overrides = itemOverrides;
-        this.particleTexture = textureAtlasSprite;
-        this.usesBlockLight = bl;
+        this.overrides = overrides;
+        this.particleTexture = particleTexture;
+        this.usesBlockLight = usesBlockLight;
     }
 
     @Override

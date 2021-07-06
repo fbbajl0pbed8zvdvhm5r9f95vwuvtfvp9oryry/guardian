@@ -27,10 +27,10 @@ public class RemoveBlockGoal extends MoveToBlockGoal {
     private int ticksSinceReachedGoal;
     private static final int WAIT_AFTER_BLOCK_FOUND = 20;
 
-    public RemoveBlockGoal(Block block, PathfinderMob pathfinderMob, double d, int i) {
-        super(pathfinderMob, d, 24, i);
-        this.blockToRemove = block;
-        this.removerMob = pathfinderMob;
+    public RemoveBlockGoal(Block blockToRemove, PathfinderMob removerMob, double speedModifier, int searchRange) {
+        super(removerMob, speedModifier, 24, searchRange);
+        this.blockToRemove = blockToRemove;
+        this.removerMob = removerMob;
     }
 
     /**

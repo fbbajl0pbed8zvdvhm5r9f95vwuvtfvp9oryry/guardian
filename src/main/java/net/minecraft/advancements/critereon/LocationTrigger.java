@@ -12,8 +12,8 @@ import net.minecraft.world.level.block.Block;
 public class LocationTrigger extends SimpleCriterionTrigger<LocationTrigger.TriggerInstance> {
     final ResourceLocation id;
 
-    public LocationTrigger(ResourceLocation resourceLocation) {
-        this.id = resourceLocation;
+    public LocationTrigger(ResourceLocation id) {
+        this.id = id;
     }
 
     @Override
@@ -28,15 +28,15 @@ public class LocationTrigger extends SimpleCriterionTrigger<LocationTrigger.Trig
     }
 
     public void trigger(ServerPlayer player) {
-        this.trigger(player, triggerInstance -> triggerInstance.matches(player.getLevel(), player.getX(), player.getY(), player.getZ()));
+        this.trigger(player, instance -> instance.matches(player.getLevel(), player.getX(), player.getY(), player.getZ()));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final LocationPredicate location;
 
-        public TriggerInstance(ResourceLocation resourceLocation, EntityPredicate.Composite composite, LocationPredicate locationPredicate) {
-            super(resourceLocation, composite);
-            this.location = locationPredicate;
+        public TriggerInstance(ResourceLocation criterion, EntityPredicate.Composite player, LocationPredicate location) {
+            super(criterion, player);
+            this.location = location;
         }
 
         public static LocationTrigger.TriggerInstance located(LocationPredicate location) {

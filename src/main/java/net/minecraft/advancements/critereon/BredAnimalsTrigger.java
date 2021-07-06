@@ -25,11 +25,11 @@ public class BredAnimalsTrigger extends SimpleCriterionTrigger<BredAnimalsTrigge
         return new BredAnimalsTrigger.TriggerInstance(entityPredicate, composite, composite2, composite3);
     }
 
-    public void trigger(ServerPlayer serverPlayer, Animal animal, Animal animal2, @Nullable AgeableMob ageableMob) {
-        LootContext lootContext = EntityPredicate.createContext(serverPlayer, animal);
-        LootContext lootContext2 = EntityPredicate.createContext(serverPlayer, animal2);
-        LootContext lootContext3 = ageableMob != null ? EntityPredicate.createContext(serverPlayer, ageableMob) : null;
-        this.trigger(serverPlayer, triggerInstance -> triggerInstance.matches(lootContext, lootContext2, lootContext3));
+    public void trigger(ServerPlayer player, Animal animal, Animal animal2, @Nullable AgeableMob ageableMob) {
+        LootContext lootContext = EntityPredicate.createContext(player, animal);
+        LootContext lootContext2 = EntityPredicate.createContext(player, animal2);
+        LootContext lootContext3 = ageableMob != null ? EntityPredicate.createContext(player, ageableMob) : null;
+        this.trigger(player, triggerInstance -> triggerInstance.matches(lootContext, lootContext2, lootContext3));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
@@ -38,15 +38,12 @@ public class BredAnimalsTrigger extends SimpleCriterionTrigger<BredAnimalsTrigge
         private final EntityPredicate.Composite child;
 
         public TriggerInstance(
-            EntityPredicate.Composite composite,
-            EntityPredicate.Composite composite2,
-            EntityPredicate.Composite composite3,
-            EntityPredicate.Composite composite4
+            EntityPredicate.Composite player, EntityPredicate.Composite parent, EntityPredicate.Composite partner, EntityPredicate.Composite child
         ) {
-            super(BredAnimalsTrigger.ID, composite);
-            this.parent = composite2;
-            this.partner = composite3;
-            this.child = composite4;
+            super(BredAnimalsTrigger.ID, player);
+            this.parent = parent;
+            this.partner = partner;
+            this.child = child;
         }
 
         public static BredAnimalsTrigger.TriggerInstance bredAnimals() {
@@ -55,9 +52,12 @@ public class BredAnimalsTrigger extends SimpleCriterionTrigger<BredAnimalsTrigge
             );
         }
 
-        public static BredAnimalsTrigger.TriggerInstance bredAnimals(EntityPredicate.Builder builder) {
+        public static BredAnimalsTrigger.TriggerInstance bredAnimals(EntityPredicate.Builder childBuilder) {
             return new BredAnimalsTrigger.TriggerInstance(
-                EntityPredicate.Composite.ANY, EntityPredicate.Composite.ANY, EntityPredicate.Composite.ANY, EntityPredicate.Composite.wrap(builder.build())
+                EntityPredicate.Composite.ANY,
+                EntityPredicate.Composite.ANY,
+                EntityPredicate.Composite.ANY,
+                EntityPredicate.Composite.wrap(childBuilder.build())
             );
         }
 

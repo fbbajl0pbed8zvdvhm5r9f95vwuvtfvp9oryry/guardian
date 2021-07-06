@@ -52,7 +52,7 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
 
             try {
                 Recipe<?> recipe = fromJson(resourceLocation, GsonHelper.convertToJsonObject(entry.getValue(), "top element"));
-                map.computeIfAbsent(recipe.getType(), recipeType -> ImmutableMap.builder()).put(resourceLocation, recipe);
+                map.computeIfAbsent(recipe.getType(), type -> ImmutableMap.builder()).put(resourceLocation, recipe);
             } catch (JsonParseException | IllegalArgumentException runtimeException) {
                 LOGGER.error("Parsing error loading recipe {}", resourceLocation, runtimeException);
             }
@@ -79,7 +79,7 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
             .values()
             .stream()
             .flatMap(recipe -> Util.toStream(recipeType.tryMatch((Recipe<C>)recipe, level, inventory)))
-            .sorted(Comparator.comparing(recipe -> recipe.getResultItem().getDescriptionId()))
+            .sorted(Comparator.comparing(recipeToSort -> recipeToSort.getResultItem().getDescriptionId()))
             .collect(Collectors.toList());
     }
 
@@ -103,15 +103,15 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
     }
 
     public Optional<? extends Recipe<?>> byKey(ResourceLocation recipeId) {
-        return this.recipes.values().stream().map(map -> map.get(recipeId)).filter(Objects::nonNull).findFirst();
+        return this.recipes.values().stream().map(recipe -> recipe.get(recipeId)).filter(Objects::nonNull).findFirst();
     }
 
     public Collection<Recipe<?>> getRecipes() {
-        return this.recipes.values().stream().flatMap(map -> map.values().stream()).collect(Collectors.toSet());
+        return this.recipes.values().stream().flatMap(recipe -> recipe.values().stream()).collect(Collectors.toSet());
     }
 
     public Stream<ResourceLocation> getRecipeIds() {
-        return this.recipes.values().stream().flatMap(map -> map.keySet().stream());
+        return this.recipes.values().stream().flatMap(recipe -> recipe.keySet().stream());
     }
 
     /**
@@ -129,7 +129,7 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
         this.hasErrors = false;
         Map<RecipeType<?>, Map<ResourceLocation, Recipe<?>>> map = Maps.newHashMap();
         recipes.forEach(recipe -> {
-            Map<ResourceLocation, Recipe<?>> map2 = map.computeIfAbsent(recipe.getType(), recipeType -> Maps.newHashMap());
+            Map<ResourceLocation, Recipe<?>> map2 = map.computeIfAbsent(recipe.getType(), type -> Maps.newHashMap());
             Recipe<?> recipe2 = map2.put(recipe.getId(), (Recipe<?>)recipe);
             if (recipe2 != null) {
                 throw new IllegalStateException("Duplicate recipe ignored with ID " + recipe.getId());

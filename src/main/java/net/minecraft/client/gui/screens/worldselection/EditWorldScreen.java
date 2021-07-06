@@ -50,10 +50,10 @@ public class EditWorldScreen extends Screen {
     private EditBox nameEdit;
     private final LevelStorageSource.LevelStorageAccess levelAccess;
 
-    public EditWorldScreen(BooleanConsumer booleanConsumer, LevelStorageSource.LevelStorageAccess levelStorageAccess) {
+    public EditWorldScreen(BooleanConsumer callback, LevelStorageSource.LevelStorageAccess levelAccess) {
         super(new TranslatableComponent("selectWorld.edit.title"));
-        this.callback = booleanConsumer;
-        this.levelAccess = levelStorageAccess;
+        this.callback = callback;
+        this.levelAccess = levelAccess;
     }
 
     @Override
@@ -66,7 +66,7 @@ public class EditWorldScreen extends Screen {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         Button button = this.addRenderableWidget(
             new Button(this.width / 2 - 100, this.height / 4 + 0 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.resetIcon"), buttonx -> {
-                FileUtils.deleteQuietly(this.levelAccess.getIconFile());
+                this.levelAccess.getIconFile().ifPresent(path -> FileUtils.deleteQuietly(path.toFile()));
                 buttonx.active = false;
             })
         );
@@ -166,7 +166,7 @@ public class EditWorldScreen extends Screen {
         this.addRenderableWidget(
             new Button(this.width / 2 + 2, this.height / 4 + 144 + 5, 98, 20, CommonComponents.GUI_CANCEL, buttonx -> this.callback.accept(false))
         );
-        button.active = this.levelAccess.getIconFile().isFile();
+        button.active = this.levelAccess.getIconFile().filter(path -> Files.isRegularFile(path)).isPresent();
         LevelSummary levelSummary = this.levelAccess.getSummary();
         String string = levelSummary == null ? "" : levelSummary.getLevelName();
         this.nameEdit = new EditBox(this.font, this.width / 2 - 100, 38, 200, 20, new TranslatableComponent("selectWorld.enterName"));
@@ -246,12 +246,12 @@ public class EditWorldScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 15, 16777215);
-        drawString(matrixStack, this.font, NAME_LABEL, this.width / 2 - 100, 24, 10526880);
-        this.nameEdit.render(matrixStack, mouseX, mouseY, partialTicks);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 15, 16777215);
+        drawString(poseStack, this.font, NAME_LABEL, this.width / 2 - 100, 24, 10526880);
+        this.nameEdit.render(poseStack, mouseX, mouseY, partialTick);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

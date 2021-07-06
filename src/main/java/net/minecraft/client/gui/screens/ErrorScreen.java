@@ -11,9 +11,9 @@ import net.minecraft.network.chat.Component;
 public class ErrorScreen extends Screen {
     private final Component message;
 
-    public ErrorScreen(Component component, Component component2) {
-        super(component);
-        this.message = component2;
+    public ErrorScreen(Component title, Component message) {
+        super(title);
+        this.message = message;
     }
 
     @Override
@@ -23,11 +23,11 @@ public class ErrorScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.fillGradient(matrixStack, 0, 0, this.width, this.height, -12574688, -11530224);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 90, 16777215);
-        drawCenteredString(matrixStack, this.font, this.message, this.width / 2, 110, 16777215);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.fillGradient(poseStack, 0, 0, this.width, this.height, -12574688, -11530224);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 90, 16777215);
+        drawCenteredString(poseStack, this.font, this.message, this.width / 2, 110, 16777215);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     @Override

@@ -57,6 +57,11 @@ public class CommandStorage {
             return this;
         }
 
+        /**
+         * Used to save the {@code SavedData} to a {@code CompoundTag}
+         * 
+         * @param compound the {@code CompoundTag} to save the {@code SavedData} to
+         */
         @Override
         public CompoundTag save(CompoundTag compound) {
             CompoundTag compoundTag = new CompoundTag();

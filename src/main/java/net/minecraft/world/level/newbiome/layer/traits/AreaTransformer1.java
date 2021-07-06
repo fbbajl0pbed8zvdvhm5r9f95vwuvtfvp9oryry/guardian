@@ -4,17 +4,20 @@ import net.minecraft.world.level.newbiome.area.Area;
 import net.minecraft.world.level.newbiome.area.AreaFactory;
 import net.minecraft.world.level.newbiome.context.BigContext;
 
+/**
+ * A transformer which applies to a previous area and modifies it.
+ */
 public interface AreaTransformer1 extends DimensionTransformer {
-    default <R extends Area> AreaFactory<R> run(BigContext<R> context, AreaFactory<R> areaFactory) {
+    default <R extends Area> AreaFactory<R> run(BigContext<R> context, AreaFactory<R> area) {
         return () -> {
-            R area = areaFactory.make();
-            return context.createResult((i, j) -> {
-                context.initRandom(i, j);
-                return this.applyPixel(context, area, i, j);
-            }, area);
+            R areax = area.make();
+            return context.createResult((x, y) -> {
+                context.initRandom(x, y);
+                return this.applyPixel(context, areax, x, y);
+            }, areax);
         };
     }
 
-    int applyPixel(BigContext<?> context, Area area, int x, int z);
+    int applyPixel(BigContext<?> context, Area area, int x, int y);
 }
 

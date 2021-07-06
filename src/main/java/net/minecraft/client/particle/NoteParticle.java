@@ -8,17 +8,17 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class NoteParticle extends TextureSheetParticle {
-    NoteParticle(ClientLevel clientLevel, double d, double e, double f, double g) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0);
+    NoteParticle(ClientLevel level, double x, double y, double z, double d) {
+        super(level, x, y, z, 0.0, 0.0, 0.0);
         this.friction = 0.66F;
         this.speedUpWhenYMotionIsBlocked = true;
         this.xd *= 0.01F;
         this.yd *= 0.01F;
         this.zd *= 0.01F;
         this.yd += 0.2;
-        this.rCol = Math.max(0.0F, Mth.sin(((float)g + 0.0F) * (float) (Math.PI * 2)) * 0.65F + 0.35F);
-        this.gCol = Math.max(0.0F, Mth.sin(((float)g + 0.33333334F) * (float) (Math.PI * 2)) * 0.65F + 0.35F);
-        this.bCol = Math.max(0.0F, Mth.sin(((float)g + 0.6666667F) * (float) (Math.PI * 2)) * 0.65F + 0.35F);
+        this.rCol = Math.max(0.0F, Mth.sin(((float)d + 0.0F) * (float) (Math.PI * 2)) * 0.65F + 0.35F);
+        this.gCol = Math.max(0.0F, Mth.sin(((float)d + 0.33333334F) * (float) (Math.PI * 2)) * 0.65F + 0.35F);
+        this.bCol = Math.max(0.0F, Mth.sin(((float)d + 0.6666667F) * (float) (Math.PI * 2)) * 0.65F + 0.35F);
         this.quadSize *= 1.5F;
         this.lifetime = 6;
     }
@@ -37,8 +37,8 @@ public class NoteParticle extends TextureSheetParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public Provider(SpriteSet sprites) {
+            this.sprite = sprites;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {

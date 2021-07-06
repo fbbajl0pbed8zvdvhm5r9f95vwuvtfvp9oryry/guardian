@@ -22,13 +22,13 @@ public class ItemOverride {
     private final ResourceLocation model;
     private final List<ItemOverride.Predicate> predicates;
 
-    public ItemOverride(ResourceLocation resourceLocation, List<ItemOverride.Predicate> list) {
-        this.model = resourceLocation;
-        this.predicates = ImmutableList.copyOf(list);
+    public ItemOverride(ResourceLocation model, List<ItemOverride.Predicate> predicates) {
+        this.model = model;
+        this.predicates = ImmutableList.copyOf(predicates);
     }
 
     /**
-     * Get the location of the target model
+     * @return the location of the target model
      */
     public ResourceLocation getModel() {
         return this.model;
@@ -40,24 +40,24 @@ public class ItemOverride {
 
     @Environment(EnvType.CLIENT)
     protected static class Deserializer implements JsonDeserializer<ItemOverride> {
-        public ItemOverride deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            JsonObject jsonObject = jsonElement.getAsJsonObject();
+        public ItemOverride deserialize(JsonElement json, Type type, JsonDeserializationContext context) throws JsonParseException {
+            JsonObject jsonObject = json.getAsJsonObject();
             ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "model"));
             List<ItemOverride.Predicate> list = this.getPredicates(jsonObject);
             return new ItemOverride(resourceLocation, list);
         }
 
-        protected List<ItemOverride.Predicate> getPredicates(JsonObject jsonObject) {
+        protected List<ItemOverride.Predicate> getPredicates(JsonObject json) {
             Map<ResourceLocation, Float> map = Maps.newLinkedHashMap();
-            JsonObject jsonObject2 = GsonHelper.getAsJsonObject(jsonObject, "predicate");
+            JsonObject jsonObject = GsonHelper.getAsJsonObject(json, "predicate");
 
-            for (Entry<String, JsonElement> entry : jsonObject2.entrySet()) {
+            for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
                 map.put(new ResourceLocation(entry.getKey()), GsonHelper.convertToFloat(entry.getValue(), entry.getKey()));
             }
 
             return map.entrySet()
                 .stream()
-                .map(entryx -> new ItemOverride.Predicate((ResourceLocation)entryx.getKey(), (Float)entryx.getValue()))
+                .map(predicate -> new ItemOverride.Predicate(predicate.getKey(), predicate.getValue()))
                 .collect(ImmutableList.toImmutableList());
         }
     }
@@ -67,9 +67,9 @@ public class ItemOverride {
         private final ResourceLocation property;
         private final float value;
 
-        public Predicate(ResourceLocation resourceLocation, float f) {
-            this.property = resourceLocation;
-            this.value = f;
+        public Predicate(ResourceLocation property, float value) {
+            this.property = property;
+            this.value = value;
         }
 
         public ResourceLocation getProperty() {

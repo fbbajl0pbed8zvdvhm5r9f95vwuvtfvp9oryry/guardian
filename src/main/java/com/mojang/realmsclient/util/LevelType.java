@@ -15,9 +15,9 @@ public enum LevelType {
     private final int index;
     private final Component name;
 
-    LevelType(int i, Component component) {
-        this.index = i;
-        this.name = component;
+    LevelType(int index, Component name) {
+        this.index = index;
+        this.name = name;
     }
 
     public Component getName() {

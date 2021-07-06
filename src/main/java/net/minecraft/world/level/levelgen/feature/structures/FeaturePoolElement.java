@@ -54,7 +54,7 @@ public class FeaturePoolElement extends StructurePoolElement {
     }
 
     @Override
-    public List<StructureTemplate.StructureBlockInfo> getShuffledJigsawBlocks(StructureManager templateManager, BlockPos pos, Rotation rotation, Random random) {
+    public List<StructureTemplate.StructureBlockInfo> getShuffledJigsawBlocks(StructureManager structureManager, BlockPos pos, Rotation rotation, Random random) {
         List<StructureTemplate.StructureBlockInfo> list = Lists.newArrayList();
         list.add(
             new StructureTemplate.StructureBlockInfo(
@@ -67,25 +67,25 @@ public class FeaturePoolElement extends StructurePoolElement {
     }
 
     @Override
-    public BoundingBox getBoundingBox(StructureManager templateManager, BlockPos pos, Rotation rotation) {
-        Vec3i vec3i = this.getSize(templateManager, rotation);
+    public BoundingBox getBoundingBox(StructureManager structureManager, BlockPos pos, Rotation rotation) {
+        Vec3i vec3i = this.getSize(structureManager, rotation);
         return new BoundingBox(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + vec3i.getX(), pos.getY() + vec3i.getY(), pos.getZ() + vec3i.getZ());
     }
 
     @Override
     public boolean place(
         StructureManager structureManager,
-        WorldGenLevel worldGenLevel,
+        WorldGenLevel level,
         StructureFeatureManager structureFeatureManager,
-        ChunkGenerator chunkGenerator,
+        ChunkGenerator generator,
+        BlockPos pos,
         BlockPos blockPos,
-        BlockPos blockPos2,
         Rotation rotation,
-        BoundingBox boundingBox,
+        BoundingBox box,
         Random random,
-        boolean bl
+        boolean keepJigsaws
     ) {
-        return this.feature.get().place(worldGenLevel, chunkGenerator, random, blockPos);
+        return this.feature.get().place(level, generator, random, pos);
     }
 
     @Override

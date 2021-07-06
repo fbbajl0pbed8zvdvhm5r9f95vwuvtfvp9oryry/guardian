@@ -26,6 +26,9 @@ public class MatchTool implements LootItemCondition {
         return LootItemConditions.MATCH_TOOL;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return ImmutableSet.of(LootContextParams.TOOL);

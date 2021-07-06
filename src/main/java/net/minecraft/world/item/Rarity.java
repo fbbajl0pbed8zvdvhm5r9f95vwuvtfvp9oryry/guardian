@@ -10,8 +10,8 @@ public enum Rarity {
 
     public final ChatFormatting color;
 
-    Rarity(ChatFormatting chatFormatting) {
-        this.color = chatFormatting;
+    Rarity(ChatFormatting color) {
+        this.color = color;
     }
 }
 

@@ -21,8 +21,8 @@ public class MobEffectsPredicate {
     public static final MobEffectsPredicate ANY = new MobEffectsPredicate(Collections.emptyMap());
     private final Map<MobEffect, MobEffectsPredicate.MobEffectInstancePredicate> effects;
 
-    public MobEffectsPredicate(Map<MobEffect, MobEffectsPredicate.MobEffectInstancePredicate> map) {
-        this.effects = map;
+    public MobEffectsPredicate(Map<MobEffect, MobEffectsPredicate.MobEffectInstancePredicate> effects) {
+        this.effects = effects;
     }
 
     public static MobEffectsPredicate effects() {
@@ -34,8 +34,8 @@ public class MobEffectsPredicate {
         return this;
     }
 
-    public MobEffectsPredicate and(MobEffect mobEffect, MobEffectsPredicate.MobEffectInstancePredicate mobEffectInstancePredicate) {
-        this.effects.put(mobEffect, mobEffectInstancePredicate);
+    public MobEffectsPredicate and(MobEffect effect, MobEffectsPredicate.MobEffectInstancePredicate predicate) {
+        this.effects.put(effect, predicate);
         return this;
     }
 
@@ -51,13 +51,13 @@ public class MobEffectsPredicate {
         return this == ANY ? true : this.matches(entity.getActiveEffectsMap());
     }
 
-    public boolean matches(Map<MobEffect, MobEffectInstance> potions) {
+    public boolean matches(Map<MobEffect, MobEffectInstance> effects) {
         if (this == ANY) {
             return true;
         }
 
         for (Entry<MobEffect, MobEffectsPredicate.MobEffectInstancePredicate> entry : this.effects.entrySet()) {
-            MobEffectInstance mobEffectInstance = potions.get(entry.getKey());
+            MobEffectInstance mobEffectInstance = effects.get(entry.getKey());
             if (!entry.getValue().matches(mobEffectInstance)) {
                 return false;
             }
@@ -66,9 +66,9 @@ public class MobEffectsPredicate {
         return true;
     }
 
-    public static MobEffectsPredicate fromJson(@Nullable JsonElement element) {
-        if (element != null && !element.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(element, "effects");
+    public static MobEffectsPredicate fromJson(@Nullable JsonElement json) {
+        if (json != null && !json.isJsonNull()) {
+            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "effects");
             Map<MobEffect, MobEffectsPredicate.MobEffectInstancePredicate> map = Maps.newLinkedHashMap();
 
             for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
@@ -110,11 +110,11 @@ public class MobEffectsPredicate {
         @Nullable
         private final Boolean visible;
 
-        public MobEffectInstancePredicate(MinMaxBounds.Ints ints, MinMaxBounds.Ints ints2, @Nullable Boolean boolean_, @Nullable Boolean boolean_2) {
-            this.amplifier = ints;
-            this.duration = ints2;
-            this.ambient = boolean_;
-            this.visible = boolean_2;
+        public MobEffectInstancePredicate(MinMaxBounds.Ints amplifier, MinMaxBounds.Ints duration, @Nullable Boolean ambient, @Nullable Boolean visible) {
+            this.amplifier = amplifier;
+            this.duration = duration;
+            this.ambient = ambient;
+            this.visible = visible;
         }
 
         public MobEffectInstancePredicate() {
@@ -142,11 +142,11 @@ public class MobEffectsPredicate {
             return jsonObject;
         }
 
-        public static MobEffectsPredicate.MobEffectInstancePredicate fromJson(JsonObject object) {
-            MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(object.get("amplifier"));
-            MinMaxBounds.Ints ints2 = MinMaxBounds.Ints.fromJson(object.get("duration"));
-            Boolean boolean_ = object.has("ambient") ? GsonHelper.getAsBoolean(object, "ambient") : null;
-            Boolean boolean_2 = object.has("visible") ? GsonHelper.getAsBoolean(object, "visible") : null;
+        public static MobEffectsPredicate.MobEffectInstancePredicate fromJson(JsonObject json) {
+            MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(json.get("amplifier"));
+            MinMaxBounds.Ints ints2 = MinMaxBounds.Ints.fromJson(json.get("duration"));
+            Boolean boolean_ = json.has("ambient") ? GsonHelper.getAsBoolean(json, "ambient") : null;
+            Boolean boolean_2 = json.has("visible") ? GsonHelper.getAsBoolean(json, "visible") : null;
             return new MobEffectsPredicate.MobEffectInstancePredicate(ints, ints2, boolean_, boolean_2);
         }
     }

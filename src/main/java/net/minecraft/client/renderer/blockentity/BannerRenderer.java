@@ -57,82 +57,88 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
     }
 
     public void render(
-        BannerBlockEntity blockEntity, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay
+        BannerBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
     ) {
         List<Pair<BannerPattern, DyeColor>> list = blockEntity.getPatterns();
         if (list != null) {
             float f = 0.6666667F;
             boolean bl = blockEntity.getLevel() == null;
-            matrixStack.pushPose();
+            poseStack.pushPose();
             long l;
             if (bl) {
                 l = 0L;
-                matrixStack.translate(0.5, 0.5, 0.5);
+                poseStack.translate(0.5, 0.5, 0.5);
                 this.pole.visible = true;
             } else {
                 l = blockEntity.getLevel().getGameTime();
                 BlockState blockState = blockEntity.getBlockState();
                 if (blockState.getBlock() instanceof BannerBlock) {
-                    matrixStack.translate(0.5, 0.5, 0.5);
+                    poseStack.translate(0.5, 0.5, 0.5);
                     float g = -blockState.getValue(BannerBlock.ROTATION) * 360 / 16.0F;
-                    matrixStack.mulPose(Vector3f.YP.rotationDegrees(g));
+                    poseStack.mulPose(Vector3f.YP.rotationDegrees(g));
                     this.pole.visible = true;
                 } else {
-                    matrixStack.translate(0.5, -0.16666667F, 0.5);
+                    poseStack.translate(0.5, -0.16666667F, 0.5);
                     float h = -blockState.getValue(WallBannerBlock.FACING).toYRot();
-                    matrixStack.mulPose(Vector3f.YP.rotationDegrees(h));
-                    matrixStack.translate(0.0, -0.3125, -0.4375);
+                    poseStack.mulPose(Vector3f.YP.rotationDegrees(h));
+                    poseStack.translate(0.0, -0.3125, -0.4375);
                     this.pole.visible = false;
                 }
             }
 
-            matrixStack.pushPose();
-            matrixStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
-            VertexConsumer vertexConsumer = ModelBakery.BANNER_BASE.buffer(buffer, RenderType::entitySolid);
-            this.pole.render(matrixStack, vertexConsumer, combinedLight, combinedOverlay);
-            this.bar.render(matrixStack, vertexConsumer, combinedLight, combinedOverlay);
+            poseStack.pushPose();
+            poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
+            VertexConsumer vertexConsumer = ModelBakery.BANNER_BASE.buffer(bufferSource, RenderType::entitySolid);
+            this.pole.render(poseStack, vertexConsumer, packedLight, packedOverlay);
+            this.bar.render(poseStack, vertexConsumer, packedLight, packedOverlay);
             BlockPos blockPos = blockEntity.getBlockPos();
-            float i = ((float)Math.floorMod(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + l, 100L) + partialTicks) / 100.0F;
+            float i = ((float)Math.floorMod(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + l, 100L) + partialTick) / 100.0F;
             this.flag.xRot = (-0.0125F + 0.01F * Mth.cos((float) (Math.PI * 2) * i)) * (float) Math.PI;
             this.flag.y = -32.0F;
-            renderPatterns(matrixStack, buffer, combinedLight, combinedOverlay, this.flag, ModelBakery.BANNER_BASE, true, list);
-            matrixStack.popPose();
-            matrixStack.popPose();
+            renderPatterns(poseStack, bufferSource, packedLight, packedOverlay, this.flag, ModelBakery.BANNER_BASE, true, list);
+            poseStack.popPose();
+            poseStack.popPose();
         }
     }
 
+    /**
+     * @param banner if {@code true}, uses banner material; otherwise if {@code false} uses shield material
+     */
     public static void renderPatterns(
         PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
-        int i,
-        int j,
-        ModelPart modelPart,
-        Material material,
-        boolean bl,
-        List<Pair<BannerPattern, DyeColor>> list
+        MultiBufferSource bufferSource,
+        int packedLight,
+        int packedOverlay,
+        ModelPart flagPart,
+        Material flagMaterial,
+        boolean banner,
+        List<Pair<BannerPattern, DyeColor>> patterns
     ) {
-        renderPatterns(poseStack, multiBufferSource, i, j, modelPart, material, bl, list, false);
+        renderPatterns(poseStack, bufferSource, packedLight, packedOverlay, flagPart, flagMaterial, banner, patterns, false);
     }
 
+    /**
+     * @param banner @param banner if {@code true}, uses banner material; otherwise if {@code false} uses shield material
+     */
     public static void renderPatterns(
         PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
-        int i,
-        int j,
-        ModelPart modelPart,
-        Material material,
-        boolean bl,
-        List<Pair<BannerPattern, DyeColor>> list,
-        boolean bl2
+        MultiBufferSource bufferSource,
+        int packedLight,
+        int packedOverlay,
+        ModelPart flagPart,
+        Material flagMaterial,
+        boolean banner,
+        List<Pair<BannerPattern, DyeColor>> patterns,
+        boolean glint
     ) {
-        modelPart.render(poseStack, material.buffer(multiBufferSource, RenderType::entitySolid, bl2), i, j);
+        flagPart.render(poseStack, flagMaterial.buffer(bufferSource, RenderType::entitySolid, glint), packedLight, packedOverlay);
 
-        for (int k = 0; k < 17 && k < list.size(); k++) {
-            Pair<BannerPattern, DyeColor> pair = list.get(k);
+        for (int i = 0; i < 17 && i < patterns.size(); i++) {
+            Pair<BannerPattern, DyeColor> pair = patterns.get(i);
             float[] fs = pair.getSecond().getTextureDiffuseColors();
             BannerPattern bannerPattern = pair.getFirst();
-            Material material2 = bl ? Sheets.getBannerMaterial(bannerPattern) : Sheets.getShieldMaterial(bannerPattern);
-            modelPart.render(poseStack, material2.buffer(multiBufferSource, RenderType::entityNoOutline), i, j, fs[0], fs[1], fs[2], 1.0F);
+            Material material = banner ? Sheets.getBannerMaterial(bannerPattern) : Sheets.getShieldMaterial(bannerPattern);
+            flagPart.render(poseStack, material.buffer(bufferSource, RenderType::entityNoOutline), packedLight, packedOverlay, fs[0], fs[1], fs[2], 1.0F);
         }
     }
 }

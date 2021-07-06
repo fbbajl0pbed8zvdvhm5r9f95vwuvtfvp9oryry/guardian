@@ -11,12 +11,12 @@ public class TrappedChestBlockEntity extends ChestBlockEntity {
     }
 
     @Override
-    protected void signalOpenCount(Level level, BlockPos blockPos, BlockState blockState, int i, int j) {
-        super.signalOpenCount(level, blockPos, blockState, i, j);
+    protected void signalOpenCount(Level level, BlockPos pos, BlockState state, int i, int j) {
+        super.signalOpenCount(level, pos, state, i, j);
         if (i != j) {
-            Block block = blockState.getBlock();
-            level.updateNeighborsAt(blockPos, block);
-            level.updateNeighborsAt(blockPos.below(), block);
+            Block block = state.getBlock();
+            level.updateNeighborsAt(pos, block);
+            level.updateNeighborsAt(pos.below(), block);
         }
     }
 }

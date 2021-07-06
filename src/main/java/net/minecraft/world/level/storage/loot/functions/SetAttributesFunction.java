@@ -45,11 +45,17 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
         return LootItemFunctions.SET_ATTRIBUTES;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return this.modifiers.stream().flatMap(modifier -> modifier.amount.getReferencedContextParams().stream()).collect(ImmutableSet.toImmutableSet());
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         Random random = context.getRandom();
@@ -242,15 +248,18 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetAttributesFunction> {
-        public void serialize(JsonObject jsonObject, SetAttributesFunction setAttributesFunction, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, setAttributesFunction, jsonSerializationContext);
+        /**
+         * Serialize the value by putting its data into the JsonObject.
+         */
+        public void serialize(JsonObject json, SetAttributesFunction value, JsonSerializationContext serializationContext) {
+            super.serialize(json, value, serializationContext);
             JsonArray jsonArray = new JsonArray();
 
-            for (SetAttributesFunction.Modifier modifier : setAttributesFunction.modifiers) {
-                jsonArray.add(modifier.serialize(jsonSerializationContext));
+            for (SetAttributesFunction.Modifier modifier : value.modifiers) {
+                jsonArray.add(modifier.serialize(serializationContext));
             }
 
-            jsonObject.add("modifiers", jsonArray);
+            json.add("modifiers", jsonArray);
         }
 
         public SetAttributesFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {

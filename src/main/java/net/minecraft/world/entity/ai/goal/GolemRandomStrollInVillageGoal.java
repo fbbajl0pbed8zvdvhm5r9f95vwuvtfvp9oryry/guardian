@@ -80,9 +80,7 @@ public class GolemRandomStrollInVillageGoal extends RandomStrollGoal {
     @Nullable
     private SectionPos getRandomVillageSection() {
         ServerLevel serverLevel = (ServerLevel)this.mob.level;
-        List<SectionPos> list = SectionPos.cube(SectionPos.of(this.mob), 2)
-            .filter(sectionPos -> serverLevel.sectionsToVillage(sectionPos) == 0)
-            .collect(Collectors.toList());
+        List<SectionPos> list = SectionPos.cube(SectionPos.of(this.mob), 2).filter(pos -> serverLevel.sectionsToVillage(pos) == 0).collect(Collectors.toList());
         return list.isEmpty() ? null : list.get(serverLevel.random.nextInt(list.size()));
     }
 

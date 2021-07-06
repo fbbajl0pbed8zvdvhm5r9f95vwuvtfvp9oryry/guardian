@@ -7,20 +7,20 @@ import net.minecraft.core.particles.SimpleParticleType;
 
 @Environment(EnvType.CLIENT)
 public class CampfireSmokeParticle extends TextureSheetParticle {
-    CampfireSmokeParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, boolean bl) {
-        super(clientLevel, d, e, f);
+    CampfireSmokeParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, boolean signal) {
+        super(level, x, y, z);
         this.scale(3.0F);
         this.setSize(0.25F, 0.25F);
-        if (bl) {
+        if (signal) {
             this.lifetime = this.random.nextInt(50) + 280;
         } else {
             this.lifetime = this.random.nextInt(50) + 80;
         }
 
         this.gravity = 3.0E-6F;
-        this.xd = g;
-        this.yd = h + this.random.nextFloat() / 500.0F;
-        this.zd = i;
+        this.xd = xSpeed;
+        this.yd = ySpeed + this.random.nextFloat() / 500.0F;
+        this.zd = zSpeed;
     }
 
     @Override
@@ -50,8 +50,8 @@ public class CampfireSmokeParticle extends TextureSheetParticle {
     public static class CosyProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public CosyProvider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public CosyProvider(SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
@@ -66,8 +66,8 @@ public class CampfireSmokeParticle extends TextureSheetParticle {
     public static class SignalProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public SignalProvider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public SignalProvider(SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {

@@ -8,10 +8,10 @@ public class FlyingMoveControl extends MoveControl {
     private final int maxTurn;
     private final boolean hoversInPlace;
 
-    public FlyingMoveControl(Mob mob, int i, boolean bl) {
+    public FlyingMoveControl(Mob mob, int maxTurn, boolean hoversInPlace) {
         super(mob);
-        this.maxTurn = i;
-        this.hoversInPlace = bl;
+        this.maxTurn = maxTurn;
+        this.hoversInPlace = hoversInPlace;
     }
 
     @Override

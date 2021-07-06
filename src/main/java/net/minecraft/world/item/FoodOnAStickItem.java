@@ -13,10 +13,10 @@ public class FoodOnAStickItem<T extends Entity & ItemSteerable> extends Item {
     private final EntityType<T> canInteractWith;
     private final int consumeItemDamage;
 
-    public FoodOnAStickItem(Item.Properties properties, EntityType<T> entityType, int i) {
+    public FoodOnAStickItem(Item.Properties properties, EntityType<T> canInteractWith, int consumeItemDamage) {
         super(properties);
-        this.canInteractWith = entityType;
-        this.consumeItemDamage = i;
+        this.canInteractWith = canInteractWith;
+        this.consumeItemDamage = consumeItemDamage;
     }
 
     /**
@@ -33,7 +33,7 @@ public class FoodOnAStickItem<T extends Entity & ItemSteerable> extends Item {
         if (player.isPassenger() && entity instanceof ItemSteerable && entity.getType() == this.canInteractWith) {
             ItemSteerable itemSteerable = (ItemSteerable)entity;
             if (itemSteerable.boost()) {
-                itemStack.hurtAndBreak(this.consumeItemDamage, player, playerx -> playerx.broadcastBreakEvent(hand));
+                itemStack.hurtAndBreak(this.consumeItemDamage, player, contextEntity -> contextEntity.broadcastBreakEvent(hand));
                 if (itemStack.isEmpty()) {
                     ItemStack itemStack2 = new ItemStack(Items.FISHING_ROD);
                     itemStack2.setTag(itemStack.getTag());

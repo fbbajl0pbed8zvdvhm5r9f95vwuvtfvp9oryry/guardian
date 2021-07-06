@@ -26,16 +26,16 @@ public abstract class MoveToBlockGoal extends Goal {
     private final int verticalSearchRange;
     protected int verticalSearchStart;
 
-    public MoveToBlockGoal(PathfinderMob pathfinderMob, double d, int i) {
-        this(pathfinderMob, d, i, 1);
+    public MoveToBlockGoal(PathfinderMob mob, double speedModifier, int searchRange) {
+        this(mob, speedModifier, searchRange, 1);
     }
 
-    public MoveToBlockGoal(PathfinderMob pathfinderMob, double d, int i, int j) {
-        this.mob = pathfinderMob;
-        this.speedModifier = d;
-        this.searchRange = i;
+    public MoveToBlockGoal(PathfinderMob mob, double speedModifier, int searchRange, int verticalSearchRange) {
+        this.mob = mob;
+        this.speedModifier = speedModifier;
+        this.searchRange = searchRange;
         this.verticalSearchStart = 0;
-        this.verticalSearchRange = j;
+        this.verticalSearchRange = verticalSearchRange;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.JUMP));
     }
 

@@ -22,14 +22,14 @@ public class MossBlock extends Block implements BonemealableBlock {
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, Random rand, BlockPos pos, BlockState state) {
+    public boolean isBonemealSuccess(Level level, Random random, BlockPos pos, BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel level, Random rand, BlockPos pos, BlockState state) {
+    public void performBonemeal(ServerLevel level, Random random, BlockPos pos, BlockState state) {
         Feature.VEGETATION_PATCH
-            .place(new FeaturePlaceContext<>(level, level.getChunkSource().getGenerator(), rand, pos.above(), Features.MOSS_PATCH_BONEMEAL.config()));
+            .place(new FeaturePlaceContext<>(level, level.getChunkSource().getGenerator(), random, pos.above(), Features.MOSS_PATCH_BONEMEAL.config()));
     }
 }
 

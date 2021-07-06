@@ -13,9 +13,9 @@ public class CloseServerTask extends LongRunningTask {
     private final RealmsServer serverData;
     private final RealmsConfigureWorldScreen configureScreen;
 
-    public CloseServerTask(RealmsServer realmsServer, RealmsConfigureWorldScreen realmsConfigureWorldScreen) {
-        this.serverData = realmsServer;
-        this.configureScreen = realmsConfigureWorldScreen;
+    public CloseServerTask(RealmsServer serverData, RealmsConfigureWorldScreen configureScreen) {
+        this.serverData = serverData;
+        this.configureScreen = configureScreen;
     }
 
     @Override

@@ -3,8 +3,8 @@ package net.minecraft.world.item.enchantment;
 import net.minecraft.world.entity.EquipmentSlot;
 
 public class BindingCurseEnchantment extends Enchantment {
-    public BindingCurseEnchantment(Enchantment.Rarity rarity, EquipmentSlot... slots) {
-        super(rarity, EnchantmentCategory.WEARABLE, slots);
+    public BindingCurseEnchantment(Enchantment.Rarity rarity, EquipmentSlot... applicableSlots) {
+        super(rarity, EnchantmentCategory.WEARABLE, applicableSlots);
     }
 
     /**
@@ -28,11 +28,19 @@ public class BindingCurseEnchantment extends Enchantment {
         return 1;
     }
 
+    /**
+     * Checks if the enchantment should be considered a treasure enchantment. These enchantments can not be obtained using the enchantment table. The mending enchantment is an example of a treasure enchantment.
+     * @return Whether or not the enchantment is a treasure enchantment.
+     */
     @Override
     public boolean isTreasureOnly() {
         return true;
     }
 
+    /**
+     * Checks if the enchantment is considered a curse. These enchantments are treated as debuffs and can not be removed from items under normal circumstances.
+     * @return Whether or not the enchantment is a curse.
+     */
     @Override
     public boolean isCurse() {
         return true;

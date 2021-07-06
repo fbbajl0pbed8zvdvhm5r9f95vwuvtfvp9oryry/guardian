@@ -15,11 +15,11 @@ public class LoopingAudioStream implements AudioStream {
     private AudioStream stream;
     private final BufferedInputStream bufferedInputStream;
 
-    public LoopingAudioStream(LoopingAudioStream.AudioStreamProvider audioStreamProvider, InputStream inputStream) throws IOException {
-        this.provider = audioStreamProvider;
+    public LoopingAudioStream(LoopingAudioStream.AudioStreamProvider provider, InputStream inputStream) throws IOException {
+        this.provider = provider;
         this.bufferedInputStream = new BufferedInputStream(inputStream);
         this.bufferedInputStream.mark(Integer.MAX_VALUE);
-        this.stream = audioStreamProvider.create(new LoopingAudioStream.NoCloseBuffer(this.bufferedInputStream));
+        this.stream = provider.create(new LoopingAudioStream.NoCloseBuffer(this.bufferedInputStream));
     }
 
     @Override

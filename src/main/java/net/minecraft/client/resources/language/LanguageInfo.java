@@ -11,11 +11,11 @@ public class LanguageInfo implements Language, Comparable<LanguageInfo> {
     private final String name;
     private final boolean bidirectional;
 
-    public LanguageInfo(String string, String string2, String string3, boolean bl) {
-        this.code = string;
-        this.region = string2;
-        this.name = string3;
-        this.bidirectional = bl;
+    public LanguageInfo(String code, String region, String name, boolean bidirectional) {
+        this.code = code;
+        this.region = region;
+        this.name = name;
+        this.bidirectional = bidirectional;
     }
 
     @Override
@@ -43,11 +43,11 @@ public class LanguageInfo implements Language, Comparable<LanguageInfo> {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         } else {
-            return !(object instanceof LanguageInfo) ? false : this.code.equals(((LanguageInfo)object).code);
+            return !(other instanceof LanguageInfo) ? false : this.code.equals(((LanguageInfo)other).code);
         }
     }
 

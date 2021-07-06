@@ -26,17 +26,17 @@ public class ItemUsedOnBlockTrigger extends SimpleCriterionTrigger<ItemUsedOnBlo
 
     public void trigger(ServerPlayer player, BlockPos pos, ItemStack stack) {
         BlockState blockState = player.getLevel().getBlockState(pos);
-        this.trigger(player, triggerInstance -> triggerInstance.matches(blockState, player.getLevel(), pos, stack));
+        this.trigger(player, instance -> instance.matches(blockState, player.getLevel(), pos, stack));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final LocationPredicate location;
         private final ItemPredicate item;
 
-        public TriggerInstance(EntityPredicate.Composite composite, LocationPredicate locationPredicate, ItemPredicate itemPredicate) {
-            super(ItemUsedOnBlockTrigger.ID, composite);
-            this.location = locationPredicate;
-            this.item = itemPredicate;
+        public TriggerInstance(EntityPredicate.Composite player, LocationPredicate location, ItemPredicate item) {
+            super(ItemUsedOnBlockTrigger.ID, player);
+            this.location = location;
+            this.item = item;
         }
 
         public static ItemUsedOnBlockTrigger.TriggerInstance itemUsedOnBlock(LocationPredicate.Builder locationBuilder, ItemPredicate.Builder stackBuilder) {

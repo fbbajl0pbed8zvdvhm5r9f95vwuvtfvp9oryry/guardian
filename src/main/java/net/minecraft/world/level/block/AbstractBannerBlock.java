@@ -15,13 +15,13 @@ import net.minecraft.world.level.block.state.BlockState;
 public abstract class AbstractBannerBlock extends BaseEntityBlock {
     private final DyeColor color;
 
-    protected AbstractBannerBlock(DyeColor dyeColor, BlockBehaviour.Properties properties) {
+    protected AbstractBannerBlock(DyeColor color, BlockBehaviour.Properties properties) {
         super(properties);
-        this.color = dyeColor;
+        this.color = color;
     }
 
     /**
-     * Return true if an entity can be spawned inside the block (used to get the player's bed spawn location)
+     * @return true if an entity can be spawned inside this block
      */
     @Override
     public boolean isPossibleToRespawnInThis() {
@@ -29,12 +29,12 @@ public abstract class AbstractBannerBlock extends BaseEntityBlock {
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new BannerBlockEntity(blockPos, blockState, this.color);
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new BannerBlockEntity(pos, state, this.color);
     }
 
     /**
-     * Called by ItemBlocks after a block is set in the world, to allow post-place logic
+     * Called by BlockItem after this block has been placed.
      */
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {

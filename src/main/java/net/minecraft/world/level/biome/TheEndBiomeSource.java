@@ -65,6 +65,10 @@ public class TheEndBiomeSource extends BiomeSource {
         return new TheEndBiomeSource(this.biomes, seed, this.end, this.highlands, this.midlands, this.islands, this.barrens);
     }
 
+    /**
+     * Gets the biome at the given quart positions.
+     * Note that the coordinates passed into this method are 1/4 the scale of block coordinates. The noise biome is then used by the {@link net.minecraft.world.level.biome.BiomeZoomer} to produce a biome for each unique position, whilst only saving the biomes once per each 4x4x4 cube.
+     */
     @Override
     public Biome getNoiseBiome(int x, int y, int z) {
         int i = x >> 2;
@@ -87,10 +91,7 @@ public class TheEndBiomeSource extends BiomeSource {
         return this.seed == seed;
     }
 
-    /**
-     * Generates a random noise value from -100 to 80 based on the current coordinates bitshifted right by 1
-     */
-    public static float getHeightValue(SimplexNoise noiseGenerator, int x, int z) {
+    public static float getHeightValue(SimplexNoise noise, int x, int z) {
         int i = x / 2;
         int j = z / 2;
         int k = x % 2;
@@ -102,7 +103,7 @@ public class TheEndBiomeSource extends BiomeSource {
             for (int n = -12; n <= 12; n++) {
                 long o = i + m;
                 long p = j + n;
-                if (o * o + p * p > 4096L && noiseGenerator.getValue(o, p) < -0.9F) {
+                if (o * o + p * p > 4096L && noise.getValue(o, p) < -0.9F) {
                     float g = (Mth.abs((float)o) * 3439.0F + Mth.abs((float)p) * 147.0F) % 13.0F + 9.0F;
                     float h = k - m * 2;
                     float q = l - n * 2;

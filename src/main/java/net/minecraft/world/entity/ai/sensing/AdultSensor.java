@@ -15,19 +15,19 @@ public class AdultSensor extends Sensor<AgeableMob> {
         return ImmutableSet.of(MemoryModuleType.NEAREST_VISIBLE_ADULT, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
     }
 
-    protected void doTick(ServerLevel serverLevel, AgeableMob ageableMob) {
-        ageableMob.getBrain()
+    protected void doTick(ServerLevel level, AgeableMob attacker) {
+        attacker.getBrain()
             .getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
-            .ifPresent(list -> this.setNearestVisibleAdult(ageableMob, (List<LivingEntity>)list));
+            .ifPresent(nearbyEntities -> this.setNearestVisibleAdult(attacker, (List<LivingEntity>)nearbyEntities));
     }
 
-    private void setNearestVisibleAdult(AgeableMob ageableMob, List<LivingEntity> list) {
-        Optional<AgeableMob> optional = list.stream()
-            .filter(livingEntity -> livingEntity.getType() == ageableMob.getType())
-            .map(livingEntity -> (AgeableMob)livingEntity)
-            .filter(ageableMobx -> !ageableMobx.isBaby())
+    private void setNearestVisibleAdult(AgeableMob mob, List<LivingEntity> nearbyEntities) {
+        Optional<AgeableMob> optional = nearbyEntities.stream()
+            .filter(entity -> entity.getType() == mob.getType())
+            .map(entity -> (AgeableMob)entity)
+            .filter(ageableMob -> !ageableMob.isBaby())
             .findFirst();
-        ageableMob.getBrain().setMemory(MemoryModuleType.NEAREST_VISIBLE_ADULT, optional);
+        mob.getBrain().setMemory(MemoryModuleType.NEAREST_VISIBLE_ADULT, optional);
     }
 }
 

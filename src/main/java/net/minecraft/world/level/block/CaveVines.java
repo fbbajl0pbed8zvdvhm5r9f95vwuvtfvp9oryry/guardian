@@ -18,20 +18,20 @@ public interface CaveVines {
     VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 16.0, 15.0);
     BooleanProperty BERRIES = BlockStateProperties.BERRIES;
 
-    static InteractionResult use(BlockState blockState, Level level, BlockPos blockPos) {
-        if (blockState.getValue(BERRIES)) {
-            Block.popResource(level, blockPos, new ItemStack(Items.GLOW_BERRIES, 1));
+    static InteractionResult use(BlockState state, Level level, BlockPos pos) {
+        if (state.getValue(BERRIES)) {
+            Block.popResource(level, pos, new ItemStack(Items.GLOW_BERRIES, 1));
             float f = Mth.randomBetween(level.random, 0.8F, 1.2F);
-            level.playSound(null, blockPos, SoundEvents.CAVE_VINES_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, f);
-            level.setBlock(blockPos, blockState.setValue(BERRIES, false), 2);
+            level.playSound(null, pos, SoundEvents.CAVE_VINES_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, f);
+            level.setBlock(pos, state.setValue(BERRIES, false), 2);
             return InteractionResult.sidedSuccess(level.isClientSide);
         } else {
             return InteractionResult.PASS;
         }
     }
 
-    static boolean hasGlowBerries(BlockState blockState) {
-        return blockState.hasProperty(BERRIES) && blockState.getValue(BERRIES);
+    static boolean hasGlowBerries(BlockState state) {
+        return state.hasProperty(BERRIES) && state.getValue(BERRIES);
     }
 
     static ToIntFunction<BlockState> emission(int i) {

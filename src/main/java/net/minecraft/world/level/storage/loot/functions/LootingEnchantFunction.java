@@ -36,6 +36,9 @@ public class LootingEnchantFunction extends LootItemConditionalFunction {
         return LootItemFunctions.LOOTING_ENCHANT;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return Sets.union(ImmutableSet.of(LootContextParams.KILLER_ENTITY), this.value.getReferencedContextParams());
@@ -45,6 +48,9 @@ public class LootingEnchantFunction extends LootItemConditionalFunction {
         return this.limit > 0;
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         Entity entity = context.getParamOrNull(LootContextParams.KILLER_ENTITY);
@@ -92,11 +98,14 @@ public class LootingEnchantFunction extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<LootingEnchantFunction> {
-        public void serialize(JsonObject jsonObject, LootingEnchantFunction lootingEnchantFunction, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, lootingEnchantFunction, jsonSerializationContext);
-            jsonObject.add("count", jsonSerializationContext.serialize(lootingEnchantFunction.value));
-            if (lootingEnchantFunction.hasLimit()) {
-                jsonObject.add("limit", jsonSerializationContext.serialize(lootingEnchantFunction.limit));
+        /**
+         * Serialize the value by putting its data into the JsonObject.
+         */
+        public void serialize(JsonObject json, LootingEnchantFunction value, JsonSerializationContext serializationContext) {
+            super.serialize(json, value, serializationContext);
+            json.add("count", serializationContext.serialize(value.value));
+            if (value.hasLimit()) {
+                json.add("limit", serializationContext.serialize(value.limit));
             }
         }
 

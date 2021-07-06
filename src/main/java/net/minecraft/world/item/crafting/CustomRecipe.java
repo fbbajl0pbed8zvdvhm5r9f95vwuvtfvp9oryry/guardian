@@ -6,8 +6,8 @@ import net.minecraft.world.item.ItemStack;
 public abstract class CustomRecipe implements CraftingRecipe {
     private final ResourceLocation id;
 
-    public CustomRecipe(ResourceLocation resourceLocation) {
-        this.id = resourceLocation;
+    public CustomRecipe(ResourceLocation id) {
+        this.id = id;
     }
 
     @Override

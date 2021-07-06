@@ -32,8 +32,8 @@ public class LecternScreen extends BookViewScreen implements MenuAccess<LecternM
         }
     };
 
-    public LecternScreen(LecternMenu lecternMenu, Inventory playerInventory, Component title) {
-        this.menu = lecternMenu;
+    public LecternScreen(LecternMenu menu, Inventory playerInventory, Component title) {
+        this.menu = menu;
     }
 
     public LecternMenu getMenu() {

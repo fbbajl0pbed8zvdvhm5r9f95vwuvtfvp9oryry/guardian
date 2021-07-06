@@ -23,9 +23,9 @@ public class SafetyScreen extends Screen {
     private Checkbox stopShowing;
     private MultiLineLabel message = MultiLineLabel.EMPTY;
 
-    public SafetyScreen(Screen screen) {
+    public SafetyScreen(Screen previous) {
         super(NarratorChatListener.NO_TITLE);
-        this.previous = screen;
+        this.previous = previous;
     }
 
     @Override
@@ -54,11 +54,11 @@ public class SafetyScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         this.renderDirtBackground(0);
-        drawString(matrixStack, this.font, TITLE, 25, 30, 16777215);
-        this.message.renderLeftAligned(matrixStack, 25, 70, 9 * 2, 16777215);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        drawString(poseStack, this.font, TITLE, 25, 30, 16777215);
+        this.message.renderLeftAligned(poseStack, 25, 70, 9 * 2, 16777215);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

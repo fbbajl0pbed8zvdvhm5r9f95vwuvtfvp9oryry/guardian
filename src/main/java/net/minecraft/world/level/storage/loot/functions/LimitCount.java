@@ -27,11 +27,17 @@ public class LimitCount extends LootItemConditionalFunction {
         return LootItemFunctions.LIMIT_COUNT;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return this.limiter.getReferencedContextParams();
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         int i = this.limiter.clamp(context, stack.getCount());
@@ -44,9 +50,12 @@ public class LimitCount extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<LimitCount> {
-        public void serialize(JsonObject jsonObject, LimitCount limitCount, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, limitCount, jsonSerializationContext);
-            jsonObject.add("limit", jsonSerializationContext.serialize(limitCount.limiter));
+        /**
+         * Serialize the value by putting its data into the JsonObject.
+         */
+        public void serialize(JsonObject json, LimitCount value, JsonSerializationContext serializationContext) {
+            super.serialize(json, value, serializationContext);
+            json.add("limit", serializationContext.serialize(value.limiter));
         }
 
         public LimitCount deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {

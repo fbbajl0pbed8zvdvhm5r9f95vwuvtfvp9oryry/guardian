@@ -24,9 +24,9 @@ public class WorldGenAttemptRenderer implements DebugRenderer.SimpleDebugRendere
     private final List<Float> greens = Lists.newArrayList();
     private final List<Float> blues = Lists.newArrayList();
 
-    public void addPos(BlockPos pos, float size, float red, float green, float blue, float alpha) {
+    public void addPos(BlockPos pos, float scale, float red, float green, float blue, float alpha) {
         this.toRender.add(pos);
-        this.scales.add(size);
+        this.scales.add(scale);
         this.alphas.add(alpha);
         this.reds.add(red);
         this.greens.add(green);
@@ -34,7 +34,7 @@ public class WorldGenAttemptRenderer implements DebugRenderer.SimpleDebugRendere
     }
 
     @Override
-    public void render(PoseStack matrixStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableTexture();

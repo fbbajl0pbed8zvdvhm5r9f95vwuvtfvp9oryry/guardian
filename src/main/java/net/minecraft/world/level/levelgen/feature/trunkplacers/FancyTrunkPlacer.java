@@ -35,12 +35,12 @@ public class FancyTrunkPlacer extends TrunkPlacer {
 
     @Override
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, Random random, int freeTreeHeight, BlockPos pos, TreeConfiguration config
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, Random random, int freeTreeHeight, BlockPos pos, TreeConfiguration config
     ) {
         int i = 5;
         int j = freeTreeHeight + 2;
         int k = Mth.floor(j * 0.618);
-        setDirtAt(level, biConsumer, random, pos.below(), config);
+        setDirtAt(level, blockSetter, random, pos.below(), config);
         double d = 1.0;
         int l = Math.min(1, Mth.floor(1.382 + Math.pow(1.0 * j / 13.0, 2.0)));
         int m = pos.getY() + k;
@@ -59,13 +59,13 @@ public class FancyTrunkPlacer extends TrunkPlacer {
                     double q = g * Math.cos(h) + 0.5;
                     BlockPos blockPos = pos.offset(p, n - 1, q);
                     BlockPos blockPos2 = blockPos.above(5);
-                    if (this.makeLimb(level, biConsumer, random, blockPos, blockPos2, false, config)) {
+                    if (this.makeLimb(level, blockSetter, random, blockPos, blockPos2, false, config)) {
                         int r = pos.getX() - blockPos.getX();
                         int s = pos.getZ() - blockPos.getZ();
                         double t = blockPos.getY() - Math.sqrt(r * r + s * s) * 0.381;
                         int u = t > m ? m : (int)t;
                         BlockPos blockPos3 = new BlockPos(pos.getX(), u, pos.getZ());
-                        if (this.makeLimb(level, biConsumer, random, blockPos3, blockPos, false, config)) {
+                        if (this.makeLimb(level, blockSetter, random, blockPos3, blockPos, false, config)) {
                             list.add(new FancyTrunkPlacer.FoliageCoords(blockPos, blockPos3.getY()));
                         }
                     }
@@ -73,8 +73,8 @@ public class FancyTrunkPlacer extends TrunkPlacer {
             }
         }
 
-        this.makeLimb(level, biConsumer, random, pos, pos.above(k), true, config);
-        this.makeBranches(level, biConsumer, random, j, pos, list, config);
+        this.makeLimb(level, blockSetter, random, pos, pos.above(k), true, config);
+        this.makeBranches(level, blockSetter, random, j, pos, list, config);
         List<FoliagePlacer.FoliageAttachment> list2 = Lists.newArrayList();
 
         for (FancyTrunkPlacer.FoliageCoords foliageCoords : list) {
@@ -88,7 +88,7 @@ public class FancyTrunkPlacer extends TrunkPlacer {
 
     private boolean makeLimb(
         LevelSimulatedReader level,
-        BiConsumer<BlockPos, BlockState> biConsumer,
+        BiConsumer<BlockPos, BlockState> blockSetter,
         Random random,
         BlockPos basePos,
         BlockPos offsetPos,
@@ -110,7 +110,7 @@ public class FancyTrunkPlacer extends TrunkPlacer {
             if (bl) {
                 TrunkPlacer.placeLog(
                     level,
-                    biConsumer,
+                    blockSetter,
                     random,
                     blockPos2,
                     config,
@@ -131,10 +131,10 @@ public class FancyTrunkPlacer extends TrunkPlacer {
         return Math.max(i, Math.max(j, k));
     }
 
-    private Direction.Axis getLogAxis(BlockPos blockPos, BlockPos blockPos2) {
+    private Direction.Axis getLogAxis(BlockPos pos, BlockPos otherPos) {
         Direction.Axis axis = Direction.Axis.Y;
-        int i = Math.abs(blockPos2.getX() - blockPos.getX());
-        int j = Math.abs(blockPos2.getZ() - blockPos.getZ());
+        int i = Math.abs(otherPos.getX() - pos.getX());
+        int j = Math.abs(otherPos.getZ() - pos.getZ());
         int k = Math.max(i, j);
         if (k > 0) {
             if (i == k) {
@@ -190,8 +190,8 @@ public class FancyTrunkPlacer extends TrunkPlacer {
         final FoliagePlacer.FoliageAttachment attachment;
         private final int branchBase;
 
-        public FoliageCoords(BlockPos pos, int branchBase) {
-            this.attachment = new FoliagePlacer.FoliageAttachment(pos, 0, false);
+        public FoliageCoords(BlockPos attachmentPos, int branchBase) {
+            this.attachment = new FoliagePlacer.FoliageAttachment(attachmentPos, 0, false);
             this.branchBase = branchBase;
         }
 

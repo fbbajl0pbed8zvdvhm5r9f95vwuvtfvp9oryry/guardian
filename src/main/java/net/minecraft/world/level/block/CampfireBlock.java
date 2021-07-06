@@ -57,10 +57,10 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
     private final boolean spawnParticles;
     private final int fireDamage;
 
-    public CampfireBlock(boolean bl, int i, BlockBehaviour.Properties properties) {
+    public CampfireBlock(boolean spawnParticles, int fireDamage, BlockBehaviour.Properties properties) {
         super(properties);
-        this.spawnParticles = bl;
-        this.fireDamage = i;
+        this.spawnParticles = spawnParticles;
+        this.fireDamage = fireDamage;
         this.registerDefaultState(
             this.stateDefinition.any().setValue(LIT, true).setValue(SIGNAL_FIRE, false).setValue(WATERLOGGED, false).setValue(FACING, Direction.NORTH)
         );
@@ -120,9 +120,9 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
     }
 
     /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
      * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
+     * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
@@ -136,7 +136,7 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
     }
 
     /**
-     * Returns true if the block of the passed blockstate is a Hay block, otherwise false.
+     * @return whether the given block state produces the thicker signal fire smoke when put below a campfire.
      */
     private boolean isSmokeSource(BlockState state) {
         return state.is(Blocks.HAY_BLOCK);
@@ -185,19 +185,19 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
         }
     }
 
-    public static void dowse(@Nullable Entity entity, LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
-        if (levelAccessor.isClientSide()) {
+    public static void dowse(@Nullable Entity entity, LevelAccessor level, BlockPos pos, BlockState state) {
+        if (level.isClientSide()) {
             for (int i = 0; i < 20; i++) {
-                makeParticles((Level)levelAccessor, blockPos, blockState.getValue(SIGNAL_FIRE), true);
+                makeParticles((Level)level, pos, state.getValue(SIGNAL_FIRE), true);
             }
         }
 
-        BlockEntity blockEntity = levelAccessor.getBlockEntity(blockPos);
+        BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof CampfireBlockEntity) {
             ((CampfireBlockEntity)blockEntity).dowse();
         }
 
-        levelAccessor.gameEvent(entity, GameEvent.BLOCK_CHANGE, blockPos);
+        level.gameEvent(entity, GameEvent.BLOCK_CHANGE, pos);
     }
 
     @Override
@@ -283,7 +283,7 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
 
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link IBlockState#withRotation(Rotation)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState rotate(BlockState state, Rotation rot) {
@@ -292,7 +292,7 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
 
     /**
      * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link IBlockState#withMirror(Mirror)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {
@@ -305,17 +305,17 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new CampfireBlockEntity(blockPos, blockState);
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new CampfireBlockEntity(pos, state);
     }
 
     @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
         if (level.isClientSide) {
-            return blockState.getValue(LIT) ? createTickerHelper(blockEntityType, BlockEntityType.CAMPFIRE, CampfireBlockEntity::particleTick) : null;
+            return state.getValue(LIT) ? createTickerHelper(blockEntityType, BlockEntityType.CAMPFIRE, CampfireBlockEntity::particleTick) : null;
         } else {
-            return blockState.getValue(LIT)
+            return state.getValue(LIT)
                 ? createTickerHelper(blockEntityType, BlockEntityType.CAMPFIRE, CampfireBlockEntity::cookTick)
                 : createTickerHelper(blockEntityType, BlockEntityType.CAMPFIRE, CampfireBlockEntity::cooldownTick);
         }

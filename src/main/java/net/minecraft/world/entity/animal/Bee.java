@@ -545,9 +545,6 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
             .add(Attributes.FOLLOW_RANGE, 48.0);
     }
 
-    /**
-     * Returns new PathNavigateGround instance
-     */
     @Override
     protected PathNavigation createNavigation(Level level) {
         FlyingPathNavigation flyingPathNavigation = new FlyingPathNavigation(this, level) {
@@ -618,7 +615,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
     }
 
     @Override
-    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
         return false;
     }
 

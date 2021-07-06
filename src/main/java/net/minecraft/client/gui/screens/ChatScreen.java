@@ -34,9 +34,9 @@ public class ChatScreen extends Screen {
     private final String initial;
     CommandSuggestions commandSuggestions;
 
-    public ChatScreen(String string) {
+    public ChatScreen(String initial) {
         super(new TranslatableComponent("chat_screen.title"));
-        this.initial = string;
+        this.initial = initial;
     }
 
     @Override
@@ -200,18 +200,18 @@ public class ChatScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         this.setFocused(this.input);
         this.input.setFocus(true);
-        fill(matrixStack, 2, this.height - 14, this.width - 2, this.height - 2, this.minecraft.options.getBackgroundColor(Integer.MIN_VALUE));
-        this.input.render(matrixStack, mouseX, mouseY, partialTicks);
-        this.commandSuggestions.render(matrixStack, mouseX, mouseY);
+        fill(poseStack, 2, this.height - 14, this.width - 2, this.height - 2, this.minecraft.options.getBackgroundColor(Integer.MIN_VALUE));
+        this.input.render(poseStack, mouseX, mouseY, partialTick);
+        this.commandSuggestions.render(poseStack, mouseX, mouseY);
         Style style = this.minecraft.gui.getChat().getClickedComponentStyleAt(mouseX, mouseY);
         if (style != null && style.getHoverEvent() != null) {
-            this.renderComponentHoverEffect(matrixStack, style, mouseX, mouseY);
+            this.renderComponentHoverEffect(poseStack, style, mouseX, mouseY);
         }
 
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     @Override

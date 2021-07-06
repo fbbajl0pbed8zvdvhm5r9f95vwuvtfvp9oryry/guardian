@@ -15,16 +15,16 @@ public class BaseDiskFeature extends Feature<DiskConfiguration> {
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<DiskConfiguration> featurePlaceContext) {
-        DiskConfiguration diskConfiguration = featurePlaceContext.config();
-        BlockPos blockPos = featurePlaceContext.origin();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
+    public boolean place(FeaturePlaceContext<DiskConfiguration> context) {
+        DiskConfiguration diskConfiguration = context.config();
+        BlockPos blockPos = context.origin();
+        WorldGenLevel worldGenLevel = context.level();
         boolean bl = false;
         int i = blockPos.getY();
         int j = i + diskConfiguration.halfHeight;
         int k = i - diskConfiguration.halfHeight - 1;
         boolean bl2 = diskConfiguration.state.getBlock() instanceof FallingBlock;
-        int l = diskConfiguration.radius.sample(featurePlaceContext.random());
+        int l = diskConfiguration.radius.sample(context.random());
 
         for (int m = blockPos.getX() - l; m <= blockPos.getX() + l; m++) {
             for (int n = blockPos.getZ() - l; n <= blockPos.getZ() + l; n++) {

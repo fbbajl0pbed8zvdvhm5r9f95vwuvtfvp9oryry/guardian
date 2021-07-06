@@ -14,8 +14,8 @@ public class BlockRotProcessor extends StructureProcessor {
         .codec();
     private final float integrity;
 
-    public BlockRotProcessor(float f) {
-        this.integrity = f;
+    public BlockRotProcessor(float integrity) {
+        this.integrity = integrity;
     }
 
     @Nullable
@@ -23,13 +23,13 @@ public class BlockRotProcessor extends StructureProcessor {
     public StructureTemplate.StructureBlockInfo processBlock(
         LevelReader level,
         BlockPos blockPos,
-        BlockPos blockPos2,
-        StructureTemplate.StructureBlockInfo structureBlockInfo,
-        StructureTemplate.StructureBlockInfo structureBlockInfo2,
+        BlockPos pos,
+        StructureTemplate.StructureBlockInfo blockInfo,
+        StructureTemplate.StructureBlockInfo relativeBlockInfo,
         StructurePlaceSettings settings
     ) {
-        Random random = settings.getRandom(structureBlockInfo2.pos);
-        return !(this.integrity >= 1.0F) && !(random.nextFloat() <= this.integrity) ? null : structureBlockInfo2;
+        Random random = settings.getRandom(relativeBlockInfo.pos);
+        return !(this.integrity >= 1.0F) && !(random.nextFloat() <= this.integrity) ? null : relativeBlockInfo;
     }
 
     @Override

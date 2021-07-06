@@ -69,8 +69,8 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
     }
 
     @Override
-    public <V extends T> V registerMapping(int id, ResourceKey<T> name, V instance, Lifecycle lifecycle) {
-        return this.registerMapping(id, name, instance, lifecycle, true);
+    public <V extends T> V registerMapping(int id, ResourceKey<T> key, V value, Lifecycle lifecycle) {
+        return this.registerMapping(id, key, value, lifecycle, true);
     }
 
     private <V extends T> V registerMapping(int id, ResourceKey<T> key, V value, Lifecycle lifecycle, boolean logDuplicateKeys) {
@@ -100,21 +100,21 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
     }
 
     @Override
-    public <V extends T> V register(ResourceKey<T> name, V instance, Lifecycle lifecycle) {
-        return this.registerMapping(this.nextId, name, instance, lifecycle);
+    public <V extends T> V register(ResourceKey<T> key, V value, Lifecycle lifecycle) {
+        return this.registerMapping(this.nextId, key, value, lifecycle);
     }
 
     @Override
-    public <V extends T> V registerOrOverride(OptionalInt index, ResourceKey<T> registryKey, V value, Lifecycle lifecycle) {
-        Validate.notNull(registryKey);
+    public <V extends T> V registerOrOverride(OptionalInt id, ResourceKey<T> key, V value, Lifecycle lifecycle) {
+        Validate.notNull(key);
         Validate.notNull(value);
-        T object = this.keyStorage.get(registryKey);
+        T object = this.keyStorage.get(key);
         int i;
         if (object == null) {
-            i = index.isPresent() ? index.getAsInt() : this.nextId;
+            i = id.isPresent() ? id.getAsInt() : this.nextId;
         } else {
             i = this.toId.getInt(object);
-            if (index.isPresent() && index.getAsInt() != i) {
+            if (id.isPresent() && id.getAsInt() != i) {
                 throw new IllegalStateException("ID mismatch");
             }
 
@@ -122,9 +122,12 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
             this.lifecycles.remove(object);
         }
 
-        return this.registerMapping(i, registryKey, value, lifecycle, false);
+        return this.registerMapping(i, key, value, lifecycle, false);
     }
 
+    /**
+     * @return the name used to identify the given object within this registry or {@code null} if the object is not within this registry
+     */
     @Nullable
     @Override
     public ResourceLocation getKey(T value) {
@@ -136,6 +139,9 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         return Optional.ofNullable(this.keyStorage.inverse().get(value));
     }
 
+    /**
+     * @return the integer ID used to identify the given object
+     */
     @Override
     public int getId(@Nullable T value) {
         return this.toId.getInt(value);
@@ -149,13 +155,13 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
 
     @Nullable
     @Override
-    public T byId(int value) {
-        return value >= 0 && value < this.byId.size() ? this.byId.get(value) : null;
+    public T byId(int id) {
+        return id >= 0 && id < this.byId.size() ? this.byId.get(id) : null;
     }
 
     @Override
-    public Lifecycle lifecycle(T object) {
-        return this.lifecycles.get(object);
+    public Lifecycle lifecycle(T value) {
+        return this.lifecycles.get(value);
     }
 
     @Override
@@ -174,6 +180,9 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         return this.storage.get(name);
     }
 
+    /**
+     * @return all keys in this registry
+     */
     @Override
     public Set<ResourceLocation> keySet() {
         return Collections.unmodifiableSet(this.storage.keySet());

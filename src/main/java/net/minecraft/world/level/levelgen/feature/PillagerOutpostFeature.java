@@ -31,21 +31,21 @@ public class PillagerOutpostFeature extends JigsawFeature {
     }
 
     protected boolean isFeatureChunk(
-        ChunkGenerator chunkGenerator,
+        ChunkGenerator generator,
         BiomeSource biomeSource,
-        long l,
-        WorldgenRandom worldgenRandom,
+        long seed,
+        WorldgenRandom random,
         ChunkPos chunkPos,
         Biome biome,
-        ChunkPos chunkPos2,
-        JigsawConfiguration jigsawConfiguration,
-        LevelHeightAccessor levelHeightAccessor
+        ChunkPos potentialPos,
+        JigsawConfiguration config,
+        LevelHeightAccessor level
     ) {
         int i = chunkPos.x >> 4;
         int j = chunkPos.z >> 4;
-        worldgenRandom.setSeed(i ^ j << 4 ^ l);
-        worldgenRandom.nextInt();
-        return worldgenRandom.nextInt(5) != 0 ? false : !this.isNearVillage(chunkGenerator, l, worldgenRandom, chunkPos);
+        random.setSeed(i ^ j << 4 ^ seed);
+        random.nextInt();
+        return random.nextInt(5) != 0 ? false : !this.isNearVillage(generator, seed, random, chunkPos);
     }
 
     private boolean isNearVillage(ChunkGenerator chunkGenerator, long seed, WorldgenRandom random, ChunkPos chunkPos) {

@@ -29,9 +29,9 @@ public class AttributeInstance {
     private double cachedValue;
     private final Consumer<AttributeInstance> onDirty;
 
-    public AttributeInstance(Attribute attribute, Consumer<AttributeInstance> consumer) {
+    public AttributeInstance(Attribute attribute, Consumer<AttributeInstance> onDirty) {
         this.attribute = attribute;
-        this.onDirty = consumer;
+        this.onDirty = onDirty;
         this.baseValue = attribute.getDefaultValue();
     }
 
@@ -54,7 +54,7 @@ public class AttributeInstance {
     }
 
     public Set<AttributeModifier> getModifiers(AttributeModifier.Operation operation) {
-        return this.modifiersByOperation.computeIfAbsent(operation, operationx -> Sets.newHashSet());
+        return this.modifiersByOperation.computeIfAbsent(operation, op -> Sets.newHashSet());
     }
 
     public Set<AttributeModifier> getModifiers() {
@@ -167,7 +167,8 @@ public class AttributeInstance {
         this.permanentModifiers.clear();
         this.permanentModifiers.addAll(instance.permanentModifiers);
         this.modifiersByOperation.clear();
-        instance.modifiersByOperation.forEach((operation, set) -> this.getModifiers(operation).addAll((Collection<? extends AttributeModifier>)set));
+        instance.modifiersByOperation
+            .forEach((operation, modifiers) -> this.getModifiers(operation).addAll((Collection<? extends AttributeModifier>)modifiers));
         this.setDirty();
     }
 

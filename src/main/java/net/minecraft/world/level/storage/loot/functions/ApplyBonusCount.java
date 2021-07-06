@@ -39,11 +39,17 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
         return LootItemFunctions.APPLY_BONUS;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return ImmutableSet.of(LootContextParams.TOOL);
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         ItemStack itemStack = context.getParamOrNull(LootContextParams.TOOL);
@@ -169,14 +175,17 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<ApplyBonusCount> {
-        public void serialize(JsonObject jsonObject, ApplyBonusCount applyBonusCount, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, applyBonusCount, jsonSerializationContext);
-            jsonObject.addProperty("enchantment", Registry.ENCHANTMENT.getKey(applyBonusCount.enchantment).toString());
-            jsonObject.addProperty("formula", applyBonusCount.formula.getType().toString());
-            JsonObject jsonObject2 = new JsonObject();
-            applyBonusCount.formula.serializeParams(jsonObject2, jsonSerializationContext);
-            if (jsonObject2.size() > 0) {
-                jsonObject.add("parameters", jsonObject2);
+        /**
+         * Serialize the value by putting its data into the JsonObject.
+         */
+        public void serialize(JsonObject json, ApplyBonusCount value, JsonSerializationContext serializationContext) {
+            super.serialize(json, value, serializationContext);
+            json.addProperty("enchantment", Registry.ENCHANTMENT.getKey(value.enchantment).toString());
+            json.addProperty("formula", value.formula.getType().toString());
+            JsonObject jsonObject = new JsonObject();
+            value.formula.serializeParams(jsonObject, serializationContext);
+            if (jsonObject.size() > 0) {
+                json.add("parameters", jsonObject);
             }
         }
 

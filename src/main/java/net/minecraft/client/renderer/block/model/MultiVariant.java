@@ -29,8 +29,8 @@ import net.minecraft.resources.ResourceLocation;
 public class MultiVariant implements UnbakedModel {
     private final List<Variant> variants;
 
-    public MultiVariant(List<Variant> list) {
-        this.variants = list;
+    public MultiVariant(List<Variant> variants) {
+        this.variants = variants;
     }
 
     public List<Variant> getVariants() {
@@ -38,11 +38,11 @@ public class MultiVariant implements UnbakedModel {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         } else {
-            return object instanceof MultiVariant multiVariant ? this.variants.equals(multiVariant.variants) : false;
+            return other instanceof MultiVariant multiVariant ? this.variants.equals(multiVariant.variants) : false;
         }
     }
 
@@ -62,7 +62,7 @@ public class MultiVariant implements UnbakedModel {
             .stream()
             .map(Variant::getModelLocation)
             .distinct()
-            .flatMap(resourceLocation -> modelGetter.apply(resourceLocation).getMaterials(modelGetter, missingTextureErrors).stream())
+            .flatMap(modelLocation -> modelGetter.apply(modelLocation).getMaterials(modelGetter, missingTextureErrors).stream())
             .collect(Collectors.toSet());
     }
 
@@ -85,19 +85,19 @@ public class MultiVariant implements UnbakedModel {
 
     @Environment(EnvType.CLIENT)
     public static class Deserializer implements JsonDeserializer<MultiVariant> {
-        public MultiVariant deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
+        public MultiVariant deserialize(JsonElement json, Type type, JsonDeserializationContext context) throws JsonParseException {
             List<Variant> list = Lists.newArrayList();
-            if (jsonElement.isJsonArray()) {
-                JsonArray jsonArray = jsonElement.getAsJsonArray();
+            if (json.isJsonArray()) {
+                JsonArray jsonArray = json.getAsJsonArray();
                 if (jsonArray.size() == 0) {
                     throw new JsonParseException("Empty variant array");
                 }
 
-                for (JsonElement jsonElement2 : jsonArray) {
-                    list.add(jsonDeserializationContext.deserialize(jsonElement2, Variant.class));
+                for (JsonElement jsonElement : jsonArray) {
+                    list.add(context.deserialize(jsonElement, Variant.class));
                 }
             } else {
-                list.add(jsonDeserializationContext.deserialize(jsonElement, Variant.class));
+                list.add(context.deserialize(json, Variant.class));
             }
 
             return new MultiVariant(list);

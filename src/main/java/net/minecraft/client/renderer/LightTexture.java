@@ -25,8 +25,8 @@ public class LightTexture implements AutoCloseable {
     private final GameRenderer renderer;
     private final Minecraft minecraft;
 
-    public LightTexture(GameRenderer gameRenderer, Minecraft minecraft) {
-        this.renderer = gameRenderer;
+    public LightTexture(GameRenderer renderer, Minecraft minecraft) {
+        this.renderer = renderer;
         this.minecraft = minecraft;
         this.lightTexture = new DynamicTexture(16, 16, false);
         this.lightTextureLocation = this.minecraft.getTextureManager().register("light_map", this.lightTexture);

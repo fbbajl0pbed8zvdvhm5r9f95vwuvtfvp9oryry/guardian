@@ -12,22 +12,31 @@ public class WalkTarget {
     private final float speedModifier;
     private final int closeEnoughDist;
 
-    public WalkTarget(BlockPos blockPos, float f, int i) {
-        this(new BlockPosTracker(blockPos), f, i);
+    /**
+     * Constructs a walk target that tracks a position
+     */
+    public WalkTarget(BlockPos pos, float speedModifier, int closeEnoughDist) {
+        this(new BlockPosTracker(pos), speedModifier, closeEnoughDist);
     }
 
-    public WalkTarget(Vec3 vec3, float f, int i) {
-        this(new BlockPosTracker(new BlockPos(vec3)), f, i);
+    /**
+     * Constructs a walk target using a vector that's directly converted to a BlockPos.
+     */
+    public WalkTarget(Vec3 vectorPos, float speedModifier, int closeEnoughDist) {
+        this(new BlockPosTracker(new BlockPos(vectorPos)), speedModifier, closeEnoughDist);
     }
 
-    public WalkTarget(Entity entity, float f, int i) {
-        this(new EntityTracker(entity, false), f, i);
+    /**
+     * Constructs a walk target that tracks an entity's position
+     */
+    public WalkTarget(Entity targetEntity, float speedModifier, int closeEnoughDist) {
+        this(new EntityTracker(targetEntity, false), speedModifier, closeEnoughDist);
     }
 
-    public WalkTarget(PositionTracker positionTracker, float f, int i) {
-        this.target = positionTracker;
-        this.speedModifier = f;
-        this.closeEnoughDist = i;
+    public WalkTarget(PositionTracker target, float speedModifier, int closeEnoughDist) {
+        this.target = target;
+        this.speedModifier = speedModifier;
+        this.closeEnoughDist = closeEnoughDist;
     }
 
     public PositionTracker getTarget() {

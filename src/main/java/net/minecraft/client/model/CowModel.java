@@ -12,8 +12,8 @@ import net.minecraft.world.entity.Entity;
 
 @Environment(EnvType.CLIENT)
 public class CowModel<T extends Entity> extends QuadrupedModel<T> {
-    public CowModel(ModelPart modelPart) {
-        super(modelPart, false, 10.0F, 4.0F, 2.0F, 2.0F, 24);
+    public CowModel(ModelPart root) {
+        super(root, false, 10.0F, 4.0F, 2.0F, 2.0F, 24);
     }
 
     public static LayerDefinition createBodyLayer() {

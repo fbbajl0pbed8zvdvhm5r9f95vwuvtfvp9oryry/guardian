@@ -25,43 +25,41 @@ public class PlayerHurtEntityTrigger extends SimpleCriterionTrigger<PlayerHurtEn
 
     public void trigger(ServerPlayer player, Entity entity, DamageSource source, float amountDealt, float amountTaken, boolean blocked) {
         LootContext lootContext = EntityPredicate.createContext(player, entity);
-        this.trigger(player, triggerInstance -> triggerInstance.matches(player, lootContext, source, amountDealt, amountTaken, blocked));
+        this.trigger(player, instance -> instance.matches(player, lootContext, source, amountDealt, amountTaken, blocked));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final DamagePredicate damage;
         private final EntityPredicate.Composite entity;
 
-        public TriggerInstance(EntityPredicate.Composite composite, DamagePredicate damagePredicate, EntityPredicate.Composite composite2) {
-            super(PlayerHurtEntityTrigger.ID, composite);
-            this.damage = damagePredicate;
-            this.entity = composite2;
+        public TriggerInstance(EntityPredicate.Composite player, DamagePredicate damage, EntityPredicate.Composite entity) {
+            super(PlayerHurtEntityTrigger.ID, player);
+            this.damage = damage;
+            this.entity = entity;
         }
 
         public static PlayerHurtEntityTrigger.TriggerInstance playerHurtEntity() {
             return new PlayerHurtEntityTrigger.TriggerInstance(EntityPredicate.Composite.ANY, DamagePredicate.ANY, EntityPredicate.Composite.ANY);
         }
 
-        public static PlayerHurtEntityTrigger.TriggerInstance playerHurtEntity(DamagePredicate damagePredicate) {
-            return new PlayerHurtEntityTrigger.TriggerInstance(EntityPredicate.Composite.ANY, damagePredicate, EntityPredicate.Composite.ANY);
+        public static PlayerHurtEntityTrigger.TriggerInstance playerHurtEntity(DamagePredicate damage) {
+            return new PlayerHurtEntityTrigger.TriggerInstance(EntityPredicate.Composite.ANY, damage, EntityPredicate.Composite.ANY);
         }
 
-        public static PlayerHurtEntityTrigger.TriggerInstance playerHurtEntity(DamagePredicate.Builder builder) {
-            return new PlayerHurtEntityTrigger.TriggerInstance(EntityPredicate.Composite.ANY, builder.build(), EntityPredicate.Composite.ANY);
+        public static PlayerHurtEntityTrigger.TriggerInstance playerHurtEntity(DamagePredicate.Builder damageBuilder) {
+            return new PlayerHurtEntityTrigger.TriggerInstance(EntityPredicate.Composite.ANY, damageBuilder.build(), EntityPredicate.Composite.ANY);
         }
 
-        public static PlayerHurtEntityTrigger.TriggerInstance playerHurtEntity(EntityPredicate entityPredicate) {
-            return new PlayerHurtEntityTrigger.TriggerInstance(
-                EntityPredicate.Composite.ANY, DamagePredicate.ANY, EntityPredicate.Composite.wrap(entityPredicate)
-            );
+        public static PlayerHurtEntityTrigger.TriggerInstance playerHurtEntity(EntityPredicate entity) {
+            return new PlayerHurtEntityTrigger.TriggerInstance(EntityPredicate.Composite.ANY, DamagePredicate.ANY, EntityPredicate.Composite.wrap(entity));
         }
 
-        public static PlayerHurtEntityTrigger.TriggerInstance playerHurtEntity(DamagePredicate damagePredicate, EntityPredicate entityPredicate) {
-            return new PlayerHurtEntityTrigger.TriggerInstance(EntityPredicate.Composite.ANY, damagePredicate, EntityPredicate.Composite.wrap(entityPredicate));
+        public static PlayerHurtEntityTrigger.TriggerInstance playerHurtEntity(DamagePredicate damage, EntityPredicate entity) {
+            return new PlayerHurtEntityTrigger.TriggerInstance(EntityPredicate.Composite.ANY, damage, EntityPredicate.Composite.wrap(entity));
         }
 
-        public static PlayerHurtEntityTrigger.TriggerInstance playerHurtEntity(DamagePredicate.Builder builder, EntityPredicate entityPredicate) {
-            return new PlayerHurtEntityTrigger.TriggerInstance(EntityPredicate.Composite.ANY, builder.build(), EntityPredicate.Composite.wrap(entityPredicate));
+        public static PlayerHurtEntityTrigger.TriggerInstance playerHurtEntity(DamagePredicate.Builder damageBuilder, EntityPredicate entity) {
+            return new PlayerHurtEntityTrigger.TriggerInstance(EntityPredicate.Composite.ANY, damageBuilder.build(), EntityPredicate.Composite.wrap(entity));
         }
 
         public boolean matches(ServerPlayer player, LootContext context, DamageSource damage, float dealt, float taken, boolean blocked) {

@@ -37,18 +37,18 @@ public abstract class SimpleCriterionTrigger<T extends AbstractCriterionTriggerI
         this.players.remove(playerAdvancements);
     }
 
-    protected abstract T createInstance(JsonObject json, EntityPredicate.Composite entityPredicate, DeserializationContext conditionsParser);
+    protected abstract T createInstance(JsonObject json, EntityPredicate.Composite player, DeserializationContext context);
 
     public final T createInstance(JsonObject object, DeserializationContext conditions) {
         EntityPredicate.Composite composite = EntityPredicate.Composite.fromJson(object, "player", conditions);
         return this.createInstance(object, composite, conditions);
     }
 
-    protected void trigger(ServerPlayer serverPlayer, Predicate<T> testTrigger) {
-        PlayerAdvancements playerAdvancements = serverPlayer.getAdvancements();
+    protected void trigger(ServerPlayer player, Predicate<T> testTrigger) {
+        PlayerAdvancements playerAdvancements = player.getAdvancements();
         Set<CriterionTrigger.Listener<T>> set = this.players.get(playerAdvancements);
         if (set != null && !set.isEmpty()) {
-            LootContext lootContext = EntityPredicate.createContext(serverPlayer, serverPlayer);
+            LootContext lootContext = EntityPredicate.createContext(player, player);
             List<CriterionTrigger.Listener<T>> list = null;
 
             for (CriterionTrigger.Listener<T> listener : set) {

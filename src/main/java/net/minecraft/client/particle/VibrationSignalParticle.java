@@ -21,19 +21,11 @@ public class VibrationSignalParticle extends TextureSheetParticle {
     private float yRot;
     private float yRotO;
 
-    VibrationSignalParticle(ClientLevel clientLevel, VibrationPath vibrationPath, int i) {
-        super(
-            clientLevel,
-            vibrationPath.getOrigin().getX() + 0.5F,
-            vibrationPath.getOrigin().getY() + 0.5F,
-            vibrationPath.getOrigin().getZ() + 0.5F,
-            0.0,
-            0.0,
-            0.0
-        );
+    VibrationSignalParticle(ClientLevel level, VibrationPath vibrationPath, int lifetime) {
+        super(level, vibrationPath.getOrigin().getX() + 0.5F, vibrationPath.getOrigin().getY() + 0.5F, vibrationPath.getOrigin().getZ() + 0.5F, 0.0, 0.0, 0.0);
         this.quadSize = 0.3F;
         this.vibrationPath = vibrationPath;
-        this.lifetime = i;
+        this.lifetime = lifetime;
     }
 
     @Override
@@ -53,54 +45,38 @@ public class VibrationSignalParticle extends TextureSheetParticle {
         });
     }
 
-    private void renderSignal(VertexConsumer vertexConsumer, Camera camera, float f, Consumer<Quaternion> consumer) {
-        Vec3 vec3 = camera.getPosition();
-        float g = (float)(Mth.lerp(f, this.xo, this.x) - vec3.x());
-        float h = (float)(Mth.lerp(f, this.yo, this.y) - vec3.y());
-        float i = (float)(Mth.lerp(f, this.zo, this.z) - vec3.z());
+    private void renderSignal(VertexConsumer buffer, Camera renderInfo, float partialTicks, Consumer<Quaternion> quaternionConsumer) {
+        Vec3 vec3 = renderInfo.getPosition();
+        float f = (float)(Mth.lerp(partialTicks, this.xo, this.x) - vec3.x());
+        float g = (float)(Mth.lerp(partialTicks, this.yo, this.y) - vec3.y());
+        float h = (float)(Mth.lerp(partialTicks, this.zo, this.z) - vec3.z());
         Vector3f vector3f = new Vector3f(0.5F, 0.5F, 0.5F);
         vector3f.normalize();
         Quaternion quaternion = new Quaternion(vector3f, 0.0F, true);
-        consumer.accept(quaternion);
+        quaternionConsumer.accept(quaternion);
         Vector3f vector3f2 = new Vector3f(-1.0F, -1.0F, 0.0F);
         vector3f2.transform(quaternion);
         Vector3f[] vector3fs = new Vector3f[]{
             new Vector3f(-1.0F, -1.0F, 0.0F), new Vector3f(-1.0F, 1.0F, 0.0F), new Vector3f(1.0F, 1.0F, 0.0F), new Vector3f(1.0F, -1.0F, 0.0F)
         };
-        float j = this.getQuadSize(f);
+        float i = this.getQuadSize(partialTicks);
 
-        for (int k = 0; k < 4; k++) {
-            Vector3f vector3f3 = vector3fs[k];
+        for (int j = 0; j < 4; j++) {
+            Vector3f vector3f3 = vector3fs[j];
             vector3f3.transform(quaternion);
-            vector3f3.mul(j);
-            vector3f3.add(g, h, i);
+            vector3f3.mul(i);
+            vector3f3.add(f, g, h);
         }
 
-        float l = this.getU0();
-        float m = this.getU1();
-        float n = this.getV0();
-        float o = this.getV1();
-        int p = this.getLightColor(f);
-        vertexConsumer.vertex(vector3fs[0].x(), vector3fs[0].y(), vector3fs[0].z())
-            .uv(m, o)
-            .color(this.rCol, this.gCol, this.bCol, this.alpha)
-            .uv2(p)
-            .endVertex();
-        vertexConsumer.vertex(vector3fs[1].x(), vector3fs[1].y(), vector3fs[1].z())
-            .uv(m, n)
-            .color(this.rCol, this.gCol, this.bCol, this.alpha)
-            .uv2(p)
-            .endVertex();
-        vertexConsumer.vertex(vector3fs[2].x(), vector3fs[2].y(), vector3fs[2].z())
-            .uv(l, n)
-            .color(this.rCol, this.gCol, this.bCol, this.alpha)
-            .uv2(p)
-            .endVertex();
-        vertexConsumer.vertex(vector3fs[3].x(), vector3fs[3].y(), vector3fs[3].z())
-            .uv(l, o)
-            .color(this.rCol, this.gCol, this.bCol, this.alpha)
-            .uv2(p)
-            .endVertex();
+        float k = this.getU0();
+        float l = this.getU1();
+        float m = this.getV0();
+        float n = this.getV1();
+        int o = this.getLightColor(partialTicks);
+        buffer.vertex(vector3fs[0].x(), vector3fs[0].y(), vector3fs[0].z()).uv(l, n).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(o).endVertex();
+        buffer.vertex(vector3fs[1].x(), vector3fs[1].y(), vector3fs[1].z()).uv(l, m).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(o).endVertex();
+        buffer.vertex(vector3fs[2].x(), vector3fs[2].y(), vector3fs[2].z()).uv(k, m).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(o).endVertex();
+        buffer.vertex(vector3fs[3].x(), vector3fs[3].y(), vector3fs[3].z()).uv(k, n).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(o).endVertex();
     }
 
     @Override
@@ -135,15 +111,15 @@ public class VibrationSignalParticle extends TextureSheetParticle {
     public static class Provider implements ParticleProvider<VibrationParticleOption> {
         private final SpriteSet sprite;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public Provider(SpriteSet sprites) {
+            this.sprite = sprites;
         }
 
         public Particle createParticle(
-            VibrationParticleOption vibrationParticleOption, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            VibrationParticleOption type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
         ) {
             VibrationSignalParticle vibrationSignalParticle = new VibrationSignalParticle(
-                clientLevel, vibrationParticleOption.getVibrationPath(), vibrationParticleOption.getVibrationPath().getArrivalInTicks()
+                level, type.getVibrationPath(), type.getVibrationPath().getArrivalInTicks()
             );
             vibrationSignalParticle.pickSprite(this.sprite);
             vibrationSignalParticle.setAlpha(1.0F);

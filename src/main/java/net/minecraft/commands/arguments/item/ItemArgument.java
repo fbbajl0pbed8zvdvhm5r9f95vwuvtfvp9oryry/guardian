@@ -18,8 +18,8 @@ public class ItemArgument implements ArgumentType<ItemInput> {
         return new ItemArgument();
     }
 
-    public ItemInput parse(StringReader stringReader) throws CommandSyntaxException {
-        ItemParser itemParser = new ItemParser(stringReader, false).parse();
+    public ItemInput parse(StringReader reader) throws CommandSyntaxException {
+        ItemParser itemParser = new ItemParser(reader, false).parse();
         return new ItemInput(itemParser.getItem(), itemParser.getNbt());
     }
 
@@ -28,9 +28,9 @@ public class ItemArgument implements ArgumentType<ItemInput> {
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        StringReader stringReader = new StringReader(suggestionsBuilder.getInput());
-        stringReader.setCursor(suggestionsBuilder.getStart());
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+        StringReader stringReader = new StringReader(builder.getInput());
+        stringReader.setCursor(builder.getStart());
         ItemParser itemParser = new ItemParser(stringReader, false);
 
         try {
@@ -38,7 +38,7 @@ public class ItemArgument implements ArgumentType<ItemInput> {
         } catch (CommandSyntaxException var6) {
         }
 
-        return itemParser.fillSuggestions(suggestionsBuilder, ItemTags.getAllTags());
+        return itemParser.fillSuggestions(builder, ItemTags.getAllTags());
     }
 
     @Override

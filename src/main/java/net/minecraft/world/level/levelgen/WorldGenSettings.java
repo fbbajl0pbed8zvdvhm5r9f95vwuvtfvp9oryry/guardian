@@ -87,16 +87,16 @@ public class WorldGenSettings {
         this.legacyCustomOptions = legacyCustomOptions;
     }
 
-    public static WorldGenSettings demoSettings(RegistryAccess registry) {
-        Registry<Biome> registry2 = registry.registryOrThrow(Registry.BIOME_REGISTRY);
+    public static WorldGenSettings demoSettings(RegistryAccess registryAccess) {
+        Registry<Biome> registry = registryAccess.registryOrThrow(Registry.BIOME_REGISTRY);
         int i = "North Carolina".hashCode();
-        Registry<DimensionType> registry3 = registry.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
-        Registry<NoiseGeneratorSettings> registry4 = registry.registryOrThrow(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY);
+        Registry<DimensionType> registry2 = registryAccess.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
+        Registry<NoiseGeneratorSettings> registry3 = registryAccess.registryOrThrow(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY);
         return new WorldGenSettings(
             i,
             true,
             true,
-            withOverworld(registry3, DimensionType.defaultDimensions(registry3, registry2, registry4, i), makeDefaultOverworld(registry2, registry4, i))
+            withOverworld(registry2, DimensionType.defaultDimensions(registry2, registry, registry3, i), makeDefaultOverworld(registry, registry3, i))
         );
     }
 
@@ -197,7 +197,7 @@ public class WorldGenSettings {
         return new WorldGenSettings(this.seed, this.generateFeatures, !this.generateBonusChest, this.dimensions);
     }
 
-    public static WorldGenSettings create(RegistryAccess registry, Properties properties) {
+    public static WorldGenSettings create(RegistryAccess registryAccess, Properties properties) {
         String string = MoreObjects.firstNonNull((String)properties.get("generator-settings"), "");
         properties.put("generator-settings", string);
         String string2 = MoreObjects.firstNonNull((String)properties.get("level-seed"), "");
@@ -220,10 +220,10 @@ public class WorldGenSettings {
             }
         }
 
-        Registry<DimensionType> registry2 = registry.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
-        Registry<Biome> registry3 = registry.registryOrThrow(Registry.BIOME_REGISTRY);
-        Registry<NoiseGeneratorSettings> registry4 = registry.registryOrThrow(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY);
-        MappedRegistry<LevelStem> mappedRegistry = DimensionType.defaultDimensions(registry2, registry3, registry4, l);
+        Registry<DimensionType> registry = registryAccess.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
+        Registry<Biome> registry2 = registryAccess.registryOrThrow(Registry.BIOME_REGISTRY);
+        Registry<NoiseGeneratorSettings> registry3 = registryAccess.registryOrThrow(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY);
+        MappedRegistry<LevelStem> mappedRegistry = DimensionType.defaultDimensions(registry, registry2, registry3, l);
         switch (string5) {
             case "flat":
                 JsonObject jsonObject = !string.isEmpty() ? GsonHelper.parse(string) : new JsonObject();
@@ -233,28 +233,28 @@ public class WorldGenSettings {
                     bl,
                     false,
                     withOverworld(
-                        registry2,
+                        registry,
                         mappedRegistry,
                         new FlatLevelSource(
                             FlatLevelGeneratorSettings.CODEC
                                 .parse(dynamic)
                                 .resultOrPartial(LOGGER::error)
-                                .orElseGet(() -> FlatLevelGeneratorSettings.getDefault(registry3))
+                                .orElseGet(() -> FlatLevelGeneratorSettings.getDefault(registry2))
                         )
                     )
                 );
             case "debug_all_block_states":
-                return new WorldGenSettings(l, bl, false, withOverworld(registry2, mappedRegistry, new DebugLevelSource(registry3)));
+                return new WorldGenSettings(l, bl, false, withOverworld(registry, mappedRegistry, new DebugLevelSource(registry2)));
             case "amplified":
                 return new WorldGenSettings(
                     l,
                     bl,
                     false,
                     withOverworld(
-                        registry2,
+                        registry,
                         mappedRegistry,
                         new NoiseBasedChunkGenerator(
-                            new OverworldBiomeSource(l, false, false, registry3), l, () -> registry4.getOrThrow(NoiseGeneratorSettings.AMPLIFIED)
+                            new OverworldBiomeSource(l, false, false, registry2), l, () -> registry3.getOrThrow(NoiseGeneratorSettings.AMPLIFIED)
                         )
                     )
                 );
@@ -264,15 +264,15 @@ public class WorldGenSettings {
                     bl,
                     false,
                     withOverworld(
-                        registry2,
+                        registry,
                         mappedRegistry,
                         new NoiseBasedChunkGenerator(
-                            new OverworldBiomeSource(l, false, true, registry3), l, () -> registry4.getOrThrow(NoiseGeneratorSettings.OVERWORLD)
+                            new OverworldBiomeSource(l, false, true, registry2), l, () -> registry3.getOrThrow(NoiseGeneratorSettings.OVERWORLD)
                         )
                     )
                 );
             default:
-                return new WorldGenSettings(l, bl, false, withOverworld(registry2, mappedRegistry, makeDefaultOverworld(registry3, registry4, l)));
+                return new WorldGenSettings(l, bl, false, withOverworld(registry, mappedRegistry, makeDefaultOverworld(registry2, registry3, l)));
         }
     }
 

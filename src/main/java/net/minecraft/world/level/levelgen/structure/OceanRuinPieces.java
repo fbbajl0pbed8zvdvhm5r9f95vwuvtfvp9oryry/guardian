@@ -228,15 +228,15 @@ public class OceanRuinPieces {
         }
 
         @Override
-        protected void handleDataMarker(String function, BlockPos pos, ServerLevelAccessor level, Random random, BoundingBox sbb) {
-            if ("chest".equals(function)) {
+        protected void handleDataMarker(String marker, BlockPos pos, ServerLevelAccessor level, Random random, BoundingBox box) {
+            if ("chest".equals(marker)) {
                 level.setBlock(pos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.WATERLOGGED, level.getFluidState(pos).is(FluidTags.WATER)), 2);
                 BlockEntity blockEntity = level.getBlockEntity(pos);
                 if (blockEntity instanceof ChestBlockEntity) {
                     ((ChestBlockEntity)blockEntity)
                         .setLootTable(this.isLarge ? BuiltInLootTables.UNDERWATER_RUIN_BIG : BuiltInLootTables.UNDERWATER_RUIN_SMALL, random.nextLong());
                 }
-            } else if ("drowned".equals(function)) {
+            } else if ("drowned".equals(marker)) {
                 Drowned drowned = EntityType.DROWNED.create(level.getLevel());
                 drowned.setPersistenceRequired();
                 drowned.moveTo(pos, 0.0F, 0.0F);
@@ -254,7 +254,7 @@ public class OceanRuinPieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -273,18 +273,18 @@ public class OceanRuinPieces {
             this.templatePosition = new BlockPos(
                 this.templatePosition.getX(), this.getHeight(this.templatePosition, level, blockPos), this.templatePosition.getZ()
             );
-            return super.postProcess(level, structureManager, chunkGenerator, random, box, chunkPos, pos);
+            return super.postProcess(level, structureManager, generator, random, box, chunkPos, pos);
         }
 
-        private int getHeight(BlockPos templatePos, BlockGetter level, BlockPos blockPos) {
+        private int getHeight(BlockPos templatePos, BlockGetter level, BlockPos pos) {
             int i = templatePos.getY();
             int j = 512;
             int k = i - 1;
             int l = 0;
 
-            for (BlockPos blockPos2 : BlockPos.betweenClosed(templatePos, blockPos)) {
-                int m = blockPos2.getX();
-                int n = blockPos2.getZ();
+            for (BlockPos blockPos : BlockPos.betweenClosed(templatePos, pos)) {
+                int m = blockPos.getX();
+                int n = blockPos.getZ();
                 int o = templatePos.getY() - 1;
                 BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(m, o, n);
                 BlockState blockState = level.getBlockState(mutableBlockPos);
@@ -303,7 +303,7 @@ public class OceanRuinPieces {
                 }
             }
 
-            int p = Math.abs(templatePos.getX() - blockPos.getX());
+            int p = Math.abs(templatePos.getX() - pos.getX());
             if (k - j > 2 && l > p - 2) {
                 i = j + 1;
             }

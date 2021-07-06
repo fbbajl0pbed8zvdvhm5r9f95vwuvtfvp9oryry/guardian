@@ -16,15 +16,15 @@ public abstract class AbstractCookingRecipe implements Recipe<Container> {
     protected final int cookingTime;
 
     public AbstractCookingRecipe(
-        RecipeType<?> recipeType, ResourceLocation resourceLocation, String string, Ingredient ingredient, ItemStack itemStack, float f, int i
+        RecipeType<?> type, ResourceLocation id, String group, Ingredient ingredient, ItemStack result, float experience, int cookingTime
     ) {
-        this.type = recipeType;
-        this.id = resourceLocation;
-        this.group = string;
+        this.type = type;
+        this.id = id;
+        this.group = group;
         this.ingredient = ingredient;
-        this.result = itemStack;
-        this.experience = f;
-        this.cookingTime = i;
+        this.result = result;
+        this.experience = experience;
+        this.cookingTime = cookingTime;
     }
 
     /**

@@ -13,9 +13,9 @@ public class SpectatorPage {
     private final List<SpectatorMenuItem> items;
     private final int selection;
 
-    public SpectatorPage(List<SpectatorMenuItem> list, int i) {
-        this.items = list;
-        this.selection = i;
+    public SpectatorPage(List<SpectatorMenuItem> items, int selection) {
+        this.items = items;
+        this.selection = selection;
     }
 
     public SpectatorMenuItem getItem(int index) {

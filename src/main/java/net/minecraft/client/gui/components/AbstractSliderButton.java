@@ -17,9 +17,9 @@ import net.minecraft.util.Mth;
 public abstract class AbstractSliderButton extends AbstractWidget {
     protected double value;
 
-    public AbstractSliderButton(int i, int j, int k, int l, Component component, double d) {
-        super(i, j, k, l, component);
-        this.value = d;
+    public AbstractSliderButton(int x, int y, int width, int height, Component message, double value) {
+        super(x, y, width, height, message);
+        this.value = value;
     }
 
     @Override
@@ -45,12 +45,12 @@ public abstract class AbstractSliderButton extends AbstractWidget {
     }
 
     @Override
-    protected void renderBg(PoseStack matrixStack, Minecraft minecraft, int mouseX, int mouseY) {
+    protected void renderBg(PoseStack poseStack, Minecraft minecraft, int mouseX, int mouseY) {
         RenderSystem.setShaderTexture(0, WIDGETS_LOCATION);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         int i = (this.isHovered() ? 2 : 1) * 20;
-        this.blit(matrixStack, this.x + (int)(this.value * (this.width - 8)), this.y, 0, 46 + i, 4, 20);
-        this.blit(matrixStack, this.x + (int)(this.value * (this.width - 8)) + 4, this.y, 196, 46 + i, 4, 20);
+        this.blit(poseStack, this.x + (int)(this.value * (this.width - 8)), this.y, 0, 46 + i, 4, 20);
+        this.blit(poseStack, this.x + (int)(this.value * (this.width - 8)) + 4, this.y, 196, 46 + i, 4, 20);
     }
 
     @Override

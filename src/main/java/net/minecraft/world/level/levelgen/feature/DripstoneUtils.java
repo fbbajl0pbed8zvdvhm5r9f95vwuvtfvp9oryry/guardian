@@ -13,19 +13,23 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DripstoneThickness;
 
 public class DripstoneUtils {
-    protected static double getDripstoneHeight(double d, double e, double f, double g) {
-        if (d < g) {
-            d = g;
+    /**
+     * The formula used to control dripstone columns radius.
+     * @see <a href="https://twitter.com/henrikkniberg/status/1334180031900360707">This tweet by Henrik.</a>
+     */
+    protected static double getDripstoneHeight(double radius, double maxRadius, double scale, double minRadius) {
+        if (radius < minRadius) {
+            radius = minRadius;
         }
 
-        double h = 0.384;
-        double i = d / e * 0.384;
-        double j = 0.75 * Math.pow(i, 1.3333333333333333);
-        double k = Math.pow(i, 0.6666666666666666);
-        double l = 0.3333333333333333 * Math.log(i);
-        double m = f * (j - k - l);
-        m = Math.max(m, 0.0);
-        return m / 0.384 * e;
+        double d = 0.384;
+        double e = radius / maxRadius * 0.384;
+        double f = 0.75 * Math.pow(e, 1.3333333333333333);
+        double g = Math.pow(e, 0.6666666666666666);
+        double h = 0.3333333333333333 * Math.log(e);
+        double i = scale * (f - g - h);
+        i = Math.max(i, 0.0);
+        return i / 0.384 * maxRadius;
     }
 
     protected static boolean isCircleMostlyEmbeddedInStone(WorldGenLevel level, BlockPos pos, int radius) {
@@ -55,32 +59,32 @@ public class DripstoneUtils {
         return level.isStateAtPosition(pos, DripstoneUtils::isEmptyOrWaterOrLava);
     }
 
-    protected static void buildBaseToTipColumn(Direction direction, int height, boolean mergeTip, Consumer<BlockState> consumer) {
+    protected static void buildBaseToTipColumn(Direction direction, int height, boolean mergeTip, Consumer<BlockState> blockSetter) {
         if (height >= 3) {
-            consumer.accept(createPointedDripstone(direction, DripstoneThickness.BASE));
+            blockSetter.accept(createPointedDripstone(direction, DripstoneThickness.BASE));
 
             for (int i = 0; i < height - 3; i++) {
-                consumer.accept(createPointedDripstone(direction, DripstoneThickness.MIDDLE));
+                blockSetter.accept(createPointedDripstone(direction, DripstoneThickness.MIDDLE));
             }
         }
 
         if (height >= 2) {
-            consumer.accept(createPointedDripstone(direction, DripstoneThickness.FRUSTUM));
+            blockSetter.accept(createPointedDripstone(direction, DripstoneThickness.FRUSTUM));
         }
 
         if (height >= 1) {
-            consumer.accept(createPointedDripstone(direction, mergeTip ? DripstoneThickness.TIP_MERGE : DripstoneThickness.TIP));
+            blockSetter.accept(createPointedDripstone(direction, mergeTip ? DripstoneThickness.TIP_MERGE : DripstoneThickness.TIP));
         }
     }
 
     protected static void growPointedDripstone(WorldGenLevel level, BlockPos pos, Direction direction, int height, boolean mergeTip) {
         BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
-        buildBaseToTipColumn(direction, height, mergeTip, blockState -> {
-            if (blockState.is(Blocks.POINTED_DRIPSTONE)) {
-                blockState = blockState.setValue(PointedDripstoneBlock.WATERLOGGED, level.isWaterAt(mutableBlockPos));
+        buildBaseToTipColumn(direction, height, mergeTip, state -> {
+            if (state.is(Blocks.POINTED_DRIPSTONE)) {
+                state = state.setValue(PointedDripstoneBlock.WATERLOGGED, level.isWaterAt(mutableBlockPos));
             }
 
-            level.setBlock(mutableBlockPos, blockState, 2);
+            level.setBlock(mutableBlockPos, state, 2);
             mutableBlockPos.move(direction);
         });
     }

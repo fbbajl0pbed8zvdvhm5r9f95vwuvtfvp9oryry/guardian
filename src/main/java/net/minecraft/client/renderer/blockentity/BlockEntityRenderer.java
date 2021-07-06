@@ -9,9 +9,9 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public interface BlockEntityRenderer<T extends BlockEntity> {
-    void render(T blockEntity, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay);
+    void render(T blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay);
 
-    default boolean shouldRenderOffScreen(T te) {
+    default boolean shouldRenderOffScreen(T blockEntity) {
         return false;
     }
 
@@ -19,8 +19,8 @@ public interface BlockEntityRenderer<T extends BlockEntity> {
         return 64;
     }
 
-    default boolean shouldRender(T blockEntity, Vec3 vec3) {
-        return Vec3.atCenterOf(blockEntity.getBlockPos()).closerThan(vec3, this.getViewDistance());
+    default boolean shouldRender(T blockEntity, Vec3 cameraPos) {
+        return Vec3.atCenterOf(blockEntity.getBlockPos()).closerThan(cameraPos, this.getViewDistance());
     }
 }
 

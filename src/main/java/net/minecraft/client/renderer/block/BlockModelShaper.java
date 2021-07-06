@@ -47,7 +47,7 @@ public class BlockModelShaper {
         for (Block block : Registry.BLOCK) {
             block.getStateDefinition()
                 .getPossibleStates()
-                .forEach(blockState -> this.modelByStateCache.put(blockState, this.modelManager.getModel(stateToModelLocation(blockState))));
+                .forEach(state -> this.modelByStateCache.put(state, this.modelManager.getModel(stateToModelLocation(state))));
         }
     }
 

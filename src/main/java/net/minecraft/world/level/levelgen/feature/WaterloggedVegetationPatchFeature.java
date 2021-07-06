@@ -21,9 +21,9 @@ public class WaterloggedVegetationPatchFeature extends VegetationPatchFeature {
 
     @Override
     protected Set<BlockPos> placeGroundPatch(
-        WorldGenLevel level, VegetationPatchConfiguration config, Random random, BlockPos pos, Predicate<BlockState> state, int i, int j
+        WorldGenLevel level, VegetationPatchConfiguration config, Random random, BlockPos pos, Predicate<BlockState> state, int xRadius, int zRadius
     ) {
-        Set<BlockPos> set = super.placeGroundPatch(level, config, random, pos, state, i, j);
+        Set<BlockPos> set = super.placeGroundPatch(level, config, random, pos, state, xRadius, zRadius);
         Set<BlockPos> set2 = new HashSet<>();
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 

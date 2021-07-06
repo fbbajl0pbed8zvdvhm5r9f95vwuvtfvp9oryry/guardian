@@ -22,10 +22,10 @@ public class RealmsSettingsScreen extends RealmsScreen {
     private EditBox descEdit;
     private EditBox nameEdit;
 
-    public RealmsSettingsScreen(RealmsConfigureWorldScreen realmsConfigureWorldScreen, RealmsServer realmsServer) {
+    public RealmsSettingsScreen(RealmsConfigureWorldScreen configureWorldScreen, RealmsServer serverData) {
         super(new TranslatableComponent("mco.configure.world.settings.title"));
-        this.configureWorldScreen = realmsConfigureWorldScreen;
-        this.serverData = realmsServer;
+        this.configureWorldScreen = configureWorldScreen;
+        this.serverData = serverData;
     }
 
     @Override
@@ -89,14 +89,14 @@ public class RealmsSettingsScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 17, 16777215);
-        this.font.draw(matrixStack, NAME_LABEL, this.width / 2 - 106, row(3), 10526880);
-        this.font.draw(matrixStack, DESCRIPTION_LABEL, this.width / 2 - 106, row(7), 10526880);
-        this.nameEdit.render(matrixStack, mouseX, mouseY, partialTicks);
-        this.descEdit.render(matrixStack, mouseX, mouseY, partialTicks);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 17, 16777215);
+        this.font.draw(poseStack, NAME_LABEL, this.width / 2 - 106, row(3), 10526880);
+        this.font.draw(poseStack, DESCRIPTION_LABEL, this.width / 2 - 106, row(7), 10526880);
+        this.nameEdit.render(poseStack, mouseX, mouseY, partialTick);
+        this.descEdit.render(poseStack, mouseX, mouseY, partialTick);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     public void save() {

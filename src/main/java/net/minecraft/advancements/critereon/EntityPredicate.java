@@ -60,79 +60,79 @@ public class EntityPredicate {
     private final ResourceLocation catType;
 
     private EntityPredicate(
-        EntityTypePredicate entityTypePredicate,
-        DistancePredicate distancePredicate,
-        LocationPredicate locationPredicate,
-        LocationPredicate locationPredicate2,
-        MobEffectsPredicate mobEffectsPredicate,
-        NbtPredicate nbtPredicate,
-        EntityFlagsPredicate entityFlagsPredicate,
-        EntityEquipmentPredicate entityEquipmentPredicate,
-        PlayerPredicate playerPredicate,
-        FishingHookPredicate fishingHookPredicate,
-        LighthingBoltPredicate lighthingBoltPredicate,
-        @Nullable String string,
-        @Nullable ResourceLocation resourceLocation
+        EntityTypePredicate entityType,
+        DistancePredicate distanceToPlayer,
+        LocationPredicate location,
+        LocationPredicate steppingOnLocation,
+        MobEffectsPredicate effects,
+        NbtPredicate nbt,
+        EntityFlagsPredicate flags,
+        EntityEquipmentPredicate equipment,
+        PlayerPredicate player,
+        FishingHookPredicate fishingHook,
+        LighthingBoltPredicate lightningBolt,
+        @Nullable String team,
+        @Nullable ResourceLocation catType
     ) {
-        this.entityType = entityTypePredicate;
-        this.distanceToPlayer = distancePredicate;
-        this.location = locationPredicate;
-        this.steppingOnLocation = locationPredicate2;
-        this.effects = mobEffectsPredicate;
-        this.nbt = nbtPredicate;
-        this.flags = entityFlagsPredicate;
-        this.equipment = entityEquipmentPredicate;
-        this.player = playerPredicate;
-        this.fishingHook = fishingHookPredicate;
-        this.lighthingBolt = lighthingBoltPredicate;
+        this.entityType = entityType;
+        this.distanceToPlayer = distanceToPlayer;
+        this.location = location;
+        this.steppingOnLocation = steppingOnLocation;
+        this.effects = effects;
+        this.nbt = nbt;
+        this.flags = flags;
+        this.equipment = equipment;
+        this.player = player;
+        this.fishingHook = fishingHook;
+        this.lighthingBolt = lightningBolt;
         this.passenger = this;
         this.vehicle = this;
         this.targetedEntity = this;
-        this.team = string;
-        this.catType = resourceLocation;
+        this.team = team;
+        this.catType = catType;
     }
 
     EntityPredicate(
-        EntityTypePredicate entityTypePredicate,
-        DistancePredicate distancePredicate,
-        LocationPredicate locationPredicate,
-        LocationPredicate locationPredicate2,
-        MobEffectsPredicate mobEffectsPredicate,
-        NbtPredicate nbtPredicate,
-        EntityFlagsPredicate entityFlagsPredicate,
-        EntityEquipmentPredicate entityEquipmentPredicate,
-        PlayerPredicate playerPredicate,
-        FishingHookPredicate fishingHookPredicate,
-        LighthingBoltPredicate lighthingBoltPredicate,
-        EntityPredicate entityPredicate,
-        EntityPredicate entityPredicate2,
-        EntityPredicate entityPredicate3,
-        @Nullable String string,
-        @Nullable ResourceLocation resourceLocation
+        EntityTypePredicate entityType,
+        DistancePredicate distanceToPlayer,
+        LocationPredicate location,
+        LocationPredicate steppingOnLocation,
+        MobEffectsPredicate effects,
+        NbtPredicate nbt,
+        EntityFlagsPredicate flags,
+        EntityEquipmentPredicate equipment,
+        PlayerPredicate player,
+        FishingHookPredicate fishingHook,
+        LighthingBoltPredicate lightningBolt,
+        EntityPredicate vehicle,
+        EntityPredicate passenger,
+        EntityPredicate targetedEntity,
+        @Nullable String team,
+        @Nullable ResourceLocation catType
     ) {
-        this.entityType = entityTypePredicate;
-        this.distanceToPlayer = distancePredicate;
-        this.location = locationPredicate;
-        this.steppingOnLocation = locationPredicate2;
-        this.effects = mobEffectsPredicate;
-        this.nbt = nbtPredicate;
-        this.flags = entityFlagsPredicate;
-        this.equipment = entityEquipmentPredicate;
-        this.player = playerPredicate;
-        this.fishingHook = fishingHookPredicate;
-        this.lighthingBolt = lighthingBoltPredicate;
-        this.vehicle = entityPredicate;
-        this.passenger = entityPredicate2;
-        this.targetedEntity = entityPredicate3;
-        this.team = string;
-        this.catType = resourceLocation;
+        this.entityType = entityType;
+        this.distanceToPlayer = distanceToPlayer;
+        this.location = location;
+        this.steppingOnLocation = steppingOnLocation;
+        this.effects = effects;
+        this.nbt = nbt;
+        this.flags = flags;
+        this.equipment = equipment;
+        this.player = player;
+        this.fishingHook = fishingHook;
+        this.lighthingBolt = lightningBolt;
+        this.vehicle = vehicle;
+        this.passenger = passenger;
+        this.targetedEntity = targetedEntity;
+        this.team = team;
+        this.catType = catType;
     }
 
     public boolean matches(ServerPlayer player, @Nullable Entity entity) {
         return this.matches(player.getLevel(), player.position(), entity);
     }
 
-    public boolean matches(ServerLevel level, @Nullable Vec3 vector, @Nullable Entity entity) {
+    public boolean matches(ServerLevel level, @Nullable Vec3 position, @Nullable Entity entity) {
         if (this == ANY) {
             return true;
         }
@@ -145,11 +145,11 @@ public class EntityPredicate {
             return false;
         }
 
-        if (vector == null) {
+        if (position == null) {
             if (this.distanceToPlayer != DistancePredicate.ANY) {
                 return false;
             }
-        } else if (!this.distanceToPlayer.matches(vector.x, vector.y, vector.z, entity.getX(), entity.getY(), entity.getZ())) {
+        } else if (!this.distanceToPlayer.matches(position.x, position.y, position.z, entity.getX(), entity.getY(), entity.getZ())) {
             return false;
         }
 
@@ -188,19 +188,19 @@ public class EntityPredicate {
             return false;
         }
 
-        if (!this.lighthingBolt.matches(entity, level, vector)) {
+        if (!this.lighthingBolt.matches(entity, level, position)) {
             return false;
         }
 
-        if (!this.vehicle.matches(level, vector, entity.getVehicle())) {
+        if (!this.vehicle.matches(level, position, entity.getVehicle())) {
             return false;
         }
 
-        if (this.passenger != ANY && entity.getPassengers().stream().noneMatch(entityx -> this.passenger.matches(level, vector, entityx))) {
+        if (this.passenger != ANY && entity.getPassengers().stream().noneMatch(entityx -> this.passenger.matches(level, position, entityx))) {
             return false;
         }
 
-        if (!this.targetedEntity.matches(level, vector, entity instanceof Mob ? ((Mob)entity).getTarget() : null)) {
+        if (!this.targetedEntity.matches(level, position, entity instanceof Mob ? ((Mob)entity).getTarget() : null)) {
             return false;
         }
 
@@ -214,9 +214,9 @@ public class EntityPredicate {
         return this.catType == null || entity instanceof Cat && ((Cat)entity).getResourceLocation().equals(this.catType);
     }
 
-    public static EntityPredicate fromJson(@Nullable JsonElement element) {
-        if (element != null && !element.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(element, "entity");
+    public static EntityPredicate fromJson(@Nullable JsonElement json) {
+        if (json != null && !json.isJsonNull()) {
+            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "entity");
             EntityTypePredicate entityTypePredicate = EntityTypePredicate.fromJson(jsonObject.get("type"));
             DistancePredicate distancePredicate = DistancePredicate.fromJson(jsonObject.get("distance"));
             LocationPredicate locationPredicate = LocationPredicate.fromJson(jsonObject.get("location"));
@@ -314,13 +314,13 @@ public class EntityPredicate {
             return new EntityPredicate.Builder();
         }
 
-        public EntityPredicate.Builder of(EntityType<?> type) {
-            this.entityType = EntityTypePredicate.of(type);
+        public EntityPredicate.Builder of(EntityType<?> entityType) {
+            this.entityType = EntityTypePredicate.of(entityType);
             return this;
         }
 
-        public EntityPredicate.Builder of(Tag<EntityType<?>> type) {
-            this.entityType = EntityTypePredicate.of(type);
+        public EntityPredicate.Builder of(Tag<EntityType<?>> entityType) {
+            this.entityType = EntityTypePredicate.of(entityType);
             return this;
         }
 
@@ -329,13 +329,13 @@ public class EntityPredicate {
             return this;
         }
 
-        public EntityPredicate.Builder entityType(EntityTypePredicate type) {
-            this.entityType = type;
+        public EntityPredicate.Builder entityType(EntityTypePredicate entityType) {
+            this.entityType = entityType;
             return this;
         }
 
-        public EntityPredicate.Builder distance(DistancePredicate distance) {
-            this.distanceToPlayer = distance;
+        public EntityPredicate.Builder distance(DistancePredicate distanceToPlayer) {
+            this.distanceToPlayer = distanceToPlayer;
             return this;
         }
 
@@ -344,8 +344,8 @@ public class EntityPredicate {
             return this;
         }
 
-        public EntityPredicate.Builder steppingOn(LocationPredicate locationPredicate) {
-            this.steppingOnLocation = locationPredicate;
+        public EntityPredicate.Builder steppingOn(LocationPredicate steppingOnLocation) {
+            this.steppingOnLocation = steppingOnLocation;
             return this;
         }
 
@@ -379,23 +379,23 @@ public class EntityPredicate {
             return this;
         }
 
-        public EntityPredicate.Builder lighthingBolt(LighthingBoltPredicate lighthingBoltPredicate) {
-            this.lighthingBolt = lighthingBoltPredicate;
+        public EntityPredicate.Builder lighthingBolt(LighthingBoltPredicate lightningBolt) {
+            this.lighthingBolt = lightningBolt;
             return this;
         }
 
-        public EntityPredicate.Builder vehicle(EntityPredicate mount) {
-            this.vehicle = mount;
+        public EntityPredicate.Builder vehicle(EntityPredicate vehicle) {
+            this.vehicle = vehicle;
             return this;
         }
 
-        public EntityPredicate.Builder passenger(EntityPredicate entityPredicate) {
-            this.passenger = entityPredicate;
+        public EntityPredicate.Builder passenger(EntityPredicate passenger) {
+            this.passenger = passenger;
             return this;
         }
 
-        public EntityPredicate.Builder targetedEntity(EntityPredicate target) {
-            this.targetedEntity = target;
+        public EntityPredicate.Builder targetedEntity(EntityPredicate targetedEntity) {
+            this.targetedEntity = targetedEntity;
             return this;
         }
 
@@ -436,28 +436,28 @@ public class EntityPredicate {
         private final LootItemCondition[] conditions;
         private final Predicate<LootContext> compositePredicates;
 
-        private Composite(LootItemCondition[] lootItemConditions) {
-            this.conditions = lootItemConditions;
-            this.compositePredicates = LootItemConditions.andConditions(lootItemConditions);
+        private Composite(LootItemCondition[] conditions) {
+            this.conditions = conditions;
+            this.compositePredicates = LootItemConditions.andConditions(conditions);
         }
 
         public static EntityPredicate.Composite create(LootItemCondition... conditions) {
             return new EntityPredicate.Composite(conditions);
         }
 
-        public static EntityPredicate.Composite fromJson(JsonObject jsonObject, String name, DeserializationContext conditions) {
-            JsonElement jsonElement = jsonObject.get(name);
-            return fromElement(name, conditions, jsonElement);
+        public static EntityPredicate.Composite fromJson(JsonObject json, String property, DeserializationContext context) {
+            JsonElement jsonElement = json.get(property);
+            return fromElement(property, context, jsonElement);
         }
 
-        public static EntityPredicate.Composite[] fromJsonArray(JsonObject jsonObject, String name, DeserializationContext conditions) {
-            JsonElement jsonElement = jsonObject.get(name);
+        public static EntityPredicate.Composite[] fromJsonArray(JsonObject json, String property, DeserializationContext context) {
+            JsonElement jsonElement = json.get(property);
             if (jsonElement != null && !jsonElement.isJsonNull()) {
-                JsonArray jsonArray = GsonHelper.convertToJsonArray(jsonElement, name);
+                JsonArray jsonArray = GsonHelper.convertToJsonArray(jsonElement, property);
                 EntityPredicate.Composite[] composites = new EntityPredicate.Composite[jsonArray.size()];
 
                 for (int i = 0; i < jsonArray.size(); i++) {
-                    composites[i] = fromElement(name + "[" + i + "]", conditions, jsonArray.get(i));
+                    composites[i] = fromElement(property + "[" + i + "]", context, jsonArray.get(i));
                 }
 
                 return composites;
@@ -466,14 +466,14 @@ public class EntityPredicate {
             }
         }
 
-        private static EntityPredicate.Composite fromElement(String name, DeserializationContext conditions, @Nullable JsonElement element) {
-            if (element != null && element.isJsonArray()) {
-                LootItemCondition[] lootItemConditions = conditions.deserializeConditions(
-                    element.getAsJsonArray(), conditions.getAdvancementId() + "/" + name, LootContextParamSets.ADVANCEMENT_ENTITY
+        private static EntityPredicate.Composite fromElement(String name, DeserializationContext context, @Nullable JsonElement json) {
+            if (json != null && json.isJsonArray()) {
+                LootItemCondition[] lootItemConditions = context.deserializeConditions(
+                    json.getAsJsonArray(), context.getAdvancementId() + "/" + name, LootContextParamSets.ADVANCEMENT_ENTITY
                 );
                 return new EntityPredicate.Composite(lootItemConditions);
             } else {
-                EntityPredicate entityPredicate = EntityPredicate.fromJson(element);
+                EntityPredicate entityPredicate = EntityPredicate.fromJson(json);
                 return wrap(entityPredicate);
             }
         }
@@ -487,15 +487,15 @@ public class EntityPredicate {
             return new EntityPredicate.Composite(new LootItemCondition[]{lootItemCondition});
         }
 
-        public boolean matches(LootContext context) {
-            return this.compositePredicates.test(context);
+        public boolean matches(LootContext lootContext) {
+            return this.compositePredicates.test(lootContext);
         }
 
-        public JsonElement toJson(SerializationContext serializer) {
-            return this.conditions.length == 0 ? JsonNull.INSTANCE : serializer.serializeConditions(this.conditions);
+        public JsonElement toJson(SerializationContext context) {
+            return this.conditions.length == 0 ? JsonNull.INSTANCE : context.serializeConditions(this.conditions);
         }
 
-        public static JsonElement toJson(EntityPredicate.Composite[] predicates, SerializationContext serializer) {
+        public static JsonElement toJson(EntityPredicate.Composite[] predicates, SerializationContext context) {
             if (predicates.length == 0) {
                 return JsonNull.INSTANCE;
             }
@@ -503,7 +503,7 @@ public class EntityPredicate {
             JsonArray jsonArray = new JsonArray();
 
             for (EntityPredicate.Composite composite : predicates) {
-                jsonArray.add(composite.toJson(serializer));
+                jsonArray.add(composite.toJson(context));
             }
 
             return jsonArray;

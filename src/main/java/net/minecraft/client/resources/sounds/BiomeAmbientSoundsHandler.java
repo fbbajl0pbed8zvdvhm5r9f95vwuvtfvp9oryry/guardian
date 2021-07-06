@@ -32,9 +32,9 @@ public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
     private float moodiness;
     private Biome previousBiome;
 
-    public BiomeAmbientSoundsHandler(LocalPlayer localPlayer, SoundManager soundManager, BiomeManager biomeManager) {
-        this.random = localPlayer.level.getRandom();
-        this.player = localPlayer;
+    public BiomeAmbientSoundsHandler(LocalPlayer player, SoundManager soundManager, BiomeManager biomeManager) {
+        this.random = player.level.getRandom();
+        this.player = player;
         this.soundManager = soundManager;
         this.biomeManager = biomeManager;
     }

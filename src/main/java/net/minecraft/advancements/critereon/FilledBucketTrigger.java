@@ -21,19 +21,19 @@ public class FilledBucketTrigger extends SimpleCriterionTrigger<FilledBucketTrig
     }
 
     public void trigger(ServerPlayer player, ItemStack stack) {
-        this.trigger(player, triggerInstance -> triggerInstance.matches(stack));
+        this.trigger(player, instance -> instance.matches(stack));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final ItemPredicate item;
 
-        public TriggerInstance(EntityPredicate.Composite composite, ItemPredicate itemPredicate) {
-            super(FilledBucketTrigger.ID, composite);
-            this.item = itemPredicate;
+        public TriggerInstance(EntityPredicate.Composite player, ItemPredicate item) {
+            super(FilledBucketTrigger.ID, player);
+            this.item = item;
         }
 
-        public static FilledBucketTrigger.TriggerInstance filledBucket(ItemPredicate itemCondition) {
-            return new FilledBucketTrigger.TriggerInstance(EntityPredicate.Composite.ANY, itemCondition);
+        public static FilledBucketTrigger.TriggerInstance filledBucket(ItemPredicate item) {
+            return new FilledBucketTrigger.TriggerInstance(EntityPredicate.Composite.ANY, item);
         }
 
         public boolean matches(ItemStack stack) {

@@ -4,6 +4,9 @@ import net.minecraft.world.level.newbiome.area.Area;
 import net.minecraft.world.level.newbiome.context.BigContext;
 import net.minecraft.world.level.newbiome.context.Context;
 
+/**
+ * A transformer which applies to the single pixel of the previous layer.
+ */
 public interface C1Transformer extends AreaTransformer1, DimensionOffset1Transformer {
     int apply(Context context, int value);
 

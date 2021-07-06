@@ -13,14 +13,17 @@ public class CarvingMaskDecorator extends FeatureDecorator<CarvingMaskDecoratorC
         super(codec);
     }
 
+    /**
+     * Applies this decorator to the given position, and returns a stream of (potentially multiple) possible decorated positions.
+     */
     public Stream<BlockPos> getPositions(DecorationContext helper, Random random, CarvingMaskDecoratorConfiguration config, BlockPos pos) {
         ChunkPos chunkPos = new ChunkPos(pos);
         BitSet bitSet = helper.getCarvingMask(chunkPos, config.step);
-        return IntStream.range(0, bitSet.length()).filter(bitSet::get).mapToObj(i -> {
-            int j = i & 15;
-            int k = i >> 4 & 15;
-            int l = i >> 8;
-            return new BlockPos(chunkPos.getMinBlockX() + j, l, chunkPos.getMinBlockZ() + k);
+        return IntStream.range(0, bitSet.length()).filter(bitSet::get).mapToObj(packed -> {
+            int i = packed & 15;
+            int j = packed >> 4 & 15;
+            int k = packed >> 8;
+            return new BlockPos(chunkPos.getMinBlockX() + i, k, chunkPos.getMinBlockZ() + j);
         });
     }
 }

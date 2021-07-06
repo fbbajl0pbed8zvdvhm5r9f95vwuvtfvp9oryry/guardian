@@ -43,12 +43,15 @@ public class HoneycombItem extends Item {
         super(properties);
     }
 
+    /**
+     * Called when this item is used when targetting a Block
+     */
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         BlockPos blockPos = context.getClickedPos();
         BlockState blockState = level.getBlockState(blockPos);
-        return getWaxed(blockState).map(blockStatex -> {
+        return getWaxed(blockState).map(state -> {
             Player player = context.getPlayer();
             ItemStack itemStack = context.getItemInHand();
             if (player instanceof ServerPlayer) {
@@ -56,14 +59,14 @@ public class HoneycombItem extends Item {
             }
 
             itemStack.shrink(1);
-            level.setBlock(blockPos, blockStatex, 11);
+            level.setBlock(blockPos, state, 11);
             level.levelEvent(player, 3003, blockPos, 0);
             return InteractionResult.sidedSuccess(level.isClientSide);
         }).orElse(InteractionResult.PASS);
     }
 
-    public static Optional<BlockState> getWaxed(BlockState blockState) {
-        return Optional.ofNullable(WAXABLES.get().get(blockState.getBlock())).map(block -> block.withPropertiesOf(blockState));
+    public static Optional<BlockState> getWaxed(BlockState state) {
+        return Optional.ofNullable(WAXABLES.get().get(state.getBlock())).map(block -> block.withPropertiesOf(state));
     }
 }
 

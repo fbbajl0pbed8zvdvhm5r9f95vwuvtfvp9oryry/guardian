@@ -72,15 +72,15 @@ public class RealmsUploadScreen extends RealmsScreen {
     private long bytesPersSecond;
     private final Runnable callback;
 
-    public RealmsUploadScreen(long l, int i, RealmsResetWorldScreen realmsResetWorldScreen, LevelSummary levelSummary, Runnable runnable) {
+    public RealmsUploadScreen(long worldId, int slotId, RealmsResetWorldScreen lastScreen, LevelSummary selectedLevel, Runnable callback) {
         super(NarratorChatListener.NO_TITLE);
-        this.worldId = l;
-        this.slotId = i;
-        this.lastScreen = realmsResetWorldScreen;
-        this.selectedLevel = levelSummary;
+        this.worldId = worldId;
+        this.slotId = slotId;
+        this.lastScreen = lastScreen;
+        this.selectedLevel = selectedLevel;
         this.uploadStatus = new UploadStatus();
         this.narrationRateLimiter = RateLimiter.create(0.1F);
-        this.callback = runnable;
+        this.callback = callback;
     }
 
     @Override
@@ -138,30 +138,30 @@ public class RealmsUploadScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
         if (!this.uploadFinished && this.uploadStatus.bytesWritten != 0L && this.uploadStatus.bytesWritten == this.uploadStatus.totalBytes) {
             this.status = VERIFYING_TEXT;
             this.cancelButton.active = false;
         }
 
-        drawCenteredString(matrixStack, this.font, this.status, this.width / 2, 50, 16777215);
+        drawCenteredString(poseStack, this.font, this.status, this.width / 2, 50, 16777215);
         if (this.showDots) {
-            this.drawDots(matrixStack);
+            this.drawDots(poseStack);
         }
 
         if (this.uploadStatus.bytesWritten != 0L && !this.cancelled) {
-            this.drawProgressBar(matrixStack);
-            this.drawUploadSpeed(matrixStack);
+            this.drawProgressBar(poseStack);
+            this.drawUploadSpeed(poseStack);
         }
 
         if (this.errorMessage != null) {
             for (int i = 0; i < this.errorMessage.length; i++) {
-                drawCenteredString(matrixStack, this.font, this.errorMessage[i], this.width / 2, 110 + 12 * i, 16711680);
+                drawCenteredString(poseStack, this.font, this.errorMessage[i], this.width / 2, 110 + 12 * i, 16711680);
             }
         }
 
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     private void drawDots(PoseStack poseStack) {
@@ -212,10 +212,10 @@ public class RealmsUploadScreen extends RealmsScreen {
         }
     }
 
-    private void drawUploadSpeed0(PoseStack poseStack, long l) {
-        if (l > 0L) {
+    private void drawUploadSpeed0(PoseStack poseStack, long bytesPersSecond) {
+        if (bytesPersSecond > 0L) {
             int i = this.font.width(this.progress);
-            String string = "(" + Unit.humanReadable(l) + "/s)";
+            String string = "(" + Unit.humanReadable(bytesPersSecond) + "/s)";
             this.font.draw(poseStack, string, this.width / 2 + i / 2 + 15, 84.0F, 16777215);
         }
     }
@@ -374,8 +374,8 @@ public class RealmsUploadScreen extends RealmsScreen {
             .start();
     }
 
-    private void setErrorMessage(Component... components) {
-        this.errorMessage = components;
+    private void setErrorMessage(Component... errorMessage) {
+        this.errorMessage = errorMessage;
     }
 
     private void uploadCancelled() {
@@ -404,11 +404,11 @@ public class RealmsUploadScreen extends RealmsScreen {
         }
     }
 
-    private void addFileToTarGz(TarArchiveOutputStream tarArchiveOutputStream, String string, String string2, boolean bl) throws IOException {
+    private void addFileToTarGz(TarArchiveOutputStream tarArchiveOutputStream, String pathname, String string, boolean bl) throws IOException {
         if (!this.cancelled) {
-            File file = new File(string);
-            String string3 = bl ? string2 : string2 + file.getName();
-            TarArchiveEntry tarArchiveEntry = new TarArchiveEntry(file, string3);
+            File file = new File(pathname);
+            String string2 = bl ? string : string + file.getName();
+            TarArchiveEntry tarArchiveEntry = new TarArchiveEntry(file, string2);
             tarArchiveOutputStream.putArchiveEntry(tarArchiveEntry);
             if (file.isFile()) {
                 IOUtils.copy(new FileInputStream(file), tarArchiveOutputStream);
@@ -418,7 +418,7 @@ public class RealmsUploadScreen extends RealmsScreen {
                 File[] files = file.listFiles();
                 if (files != null) {
                     for (File file2 : files) {
-                        this.addFileToTarGz(tarArchiveOutputStream, file2.getAbsolutePath(), string3 + "/", false);
+                        this.addFileToTarGz(tarArchiveOutputStream, file2.getAbsolutePath(), string2 + "/", false);
                     }
                 }
             }

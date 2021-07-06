@@ -32,33 +32,33 @@ public class AssetIndex {
     protected AssetIndex() {
     }
 
-    public AssetIndex(File file, String string) {
-        File file2 = new File(file, "objects");
-        File file3 = new File(file, "indexes/" + string + ".json");
+    public AssetIndex(File assetDirectory, String index) {
+        File file = new File(assetDirectory, "objects");
+        File file2 = new File(assetDirectory, "indexes/" + index + ".json");
         BufferedReader bufferedReader = null;
 
         try {
-            bufferedReader = Files.newReader(file3, StandardCharsets.UTF_8);
+            bufferedReader = Files.newReader(file2, StandardCharsets.UTF_8);
             JsonObject jsonObject = GsonHelper.parse(bufferedReader);
             JsonObject jsonObject2 = GsonHelper.getAsJsonObject(jsonObject, "objects", null);
             if (jsonObject2 != null) {
                 for (Entry<String, JsonElement> entry : jsonObject2.entrySet()) {
                     JsonObject jsonObject3 = (JsonObject)entry.getValue();
-                    String string2 = entry.getKey();
-                    String[] strings = string2.split("/", 2);
-                    String string3 = GsonHelper.getAsString(jsonObject3, "hash");
-                    File file4 = new File(file2, string3.substring(0, 2) + "/" + string3);
+                    String string = entry.getKey();
+                    String[] strings = string.split("/", 2);
+                    String string2 = GsonHelper.getAsString(jsonObject3, "hash");
+                    File file3 = new File(file, string2.substring(0, 2) + "/" + string2);
                     if (strings.length == 1) {
-                        this.rootFiles.put(strings[0], file4);
+                        this.rootFiles.put(strings[0], file3);
                     } else {
-                        this.namespacedFiles.put(new ResourceLocation(strings[0], strings[1]), file4);
+                        this.namespacedFiles.put(new ResourceLocation(strings[0], strings[1]), file3);
                     }
                 }
             }
         } catch (JsonParseException jsonParseException) {
-            LOGGER.error("Unable to parse resource index file: {}", file3);
+            LOGGER.error("Unable to parse resource index file: {}", file2);
         } catch (FileNotFoundException fileNotFoundException) {
-            LOGGER.error("Can't find the resource index file: {}", file3);
+            LOGGER.error("Can't find the resource index file: {}", file2);
         } finally {
             IOUtils.closeQuietly(bufferedReader);
         }
@@ -70,24 +70,15 @@ public class AssetIndex {
     }
 
     @Nullable
-    public File getRootFile(String string) {
-        return this.rootFiles.get(string);
+    public File getRootFile(String path) {
+        return this.rootFiles.get(path);
     }
 
-    public Collection<ResourceLocation> getFiles(String string, String string2, int i, Predicate<String> predicate) {
-        return this.namespacedFiles
-            .keySet()
-            .stream()
-            .filter(
-                resourceLocation -> {
-                    String string3 = resourceLocation.getPath();
-                    return resourceLocation.getNamespace().equals(string2)
-                        && !string3.endsWith(".mcmeta")
-                        && string3.startsWith(string + "/")
-                        && predicate.test(string3);
-                }
-            )
-            .collect(Collectors.toList());
+    public Collection<ResourceLocation> getFiles(String path, String namespace, int maxDepth, Predicate<String> filter) {
+        return this.namespacedFiles.keySet().stream().filter(resourceLocation -> {
+            String string3 = resourceLocation.getPath();
+            return resourceLocation.getNamespace().equals(namespace) && !string3.endsWith(".mcmeta") && string3.startsWith(path + "/") && filter.test(string3);
+        }).collect(Collectors.toList());
     }
 }
 

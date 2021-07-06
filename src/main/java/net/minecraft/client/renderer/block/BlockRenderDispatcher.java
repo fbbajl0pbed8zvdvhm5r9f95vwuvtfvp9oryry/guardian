@@ -33,9 +33,9 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
     private final Random random = new Random();
     private final BlockColors blockColors;
 
-    public BlockRenderDispatcher(BlockModelShaper blockModelShaper, BlockEntityWithoutLevelRenderer blockEntityWithoutLevelRenderer, BlockColors blockColors) {
+    public BlockRenderDispatcher(BlockModelShaper blockModelShaper, BlockEntityWithoutLevelRenderer blockEntityRenderer, BlockColors blockColors) {
         this.blockModelShaper = blockModelShaper;
-        this.blockEntityRenderer = blockEntityWithoutLevelRenderer;
+        this.blockEntityRenderer = blockEntityRenderer;
         this.blockColors = blockColors;
         this.modelRenderer = new ModelBlockRenderer(this.blockColors);
         this.liquidBlockRenderer = new LiquidBlockRenderer();
@@ -45,56 +45,40 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
         return this.blockModelShaper;
     }
 
-    public void renderBreakingTexture(BlockState blockState, BlockPos pos, BlockAndTintGetter lightReader, PoseStack matrixStack, VertexConsumer vertexBuilder) {
-        if (blockState.getRenderShape() == RenderShape.MODEL) {
-            BakedModel bakedModel = this.blockModelShaper.getBlockModel(blockState);
-            long l = blockState.getSeed(pos);
-            this.modelRenderer
-                .tesselateBlock(lightReader, bakedModel, blockState, pos, matrixStack, vertexBuilder, true, this.random, l, OverlayTexture.NO_OVERLAY);
+    public void renderBreakingTexture(BlockState state, BlockPos pos, BlockAndTintGetter level, PoseStack poseStack, VertexConsumer consumer) {
+        if (state.getRenderShape() == RenderShape.MODEL) {
+            BakedModel bakedModel = this.blockModelShaper.getBlockModel(state);
+            long l = state.getSeed(pos);
+            this.modelRenderer.tesselateBlock(level, bakedModel, state, pos, poseStack, consumer, true, this.random, l, OverlayTexture.NO_OVERLAY);
         }
     }
 
     public boolean renderBatched(
-        BlockState blockState,
-        BlockPos pos,
-        BlockAndTintGetter lightReader,
-        PoseStack matrixStack,
-        VertexConsumer vertexBuilder,
-        boolean checkSides,
-        Random rand
+        BlockState state, BlockPos pos, BlockAndTintGetter level, PoseStack poseStack, VertexConsumer consumer, boolean checkSides, Random random
     ) {
         try {
-            RenderShape renderShape = blockState.getRenderShape();
+            RenderShape renderShape = state.getRenderShape();
             return renderShape != RenderShape.MODEL
                 ? false
                 : this.modelRenderer
                     .tesselateBlock(
-                        lightReader,
-                        this.getBlockModel(blockState),
-                        blockState,
-                        pos,
-                        matrixStack,
-                        vertexBuilder,
-                        checkSides,
-                        rand,
-                        blockState.getSeed(pos),
-                        OverlayTexture.NO_OVERLAY
+                        level, this.getBlockModel(state), state, pos, poseStack, consumer, checkSides, random, state.getSeed(pos), OverlayTexture.NO_OVERLAY
                     );
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Tesselating block in world");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block being tesselated");
-            CrashReportCategory.populateBlockDetails(crashReportCategory, lightReader, pos, blockState);
+            CrashReportCategory.populateBlockDetails(crashReportCategory, level, pos, state);
             throw new ReportedException(crashReport);
         }
     }
 
-    public boolean renderLiquid(BlockPos pos, BlockAndTintGetter lightReader, VertexConsumer vertexBuilder, FluidState fluidState) {
+    public boolean renderLiquid(BlockPos pos, BlockAndTintGetter level, VertexConsumer consumer, FluidState fluidState) {
         try {
-            return this.liquidBlockRenderer.tesselate(lightReader, pos, vertexBuilder, fluidState);
+            return this.liquidBlockRenderer.tesselate(level, pos, consumer, fluidState);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Tesselating liquid in world");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block being tesselated");
-            CrashReportCategory.populateBlockDetails(crashReportCategory, lightReader, pos, null);
+            CrashReportCategory.populateBlockDetails(crashReportCategory, level, pos, null);
             throw new ReportedException(crashReport);
         }
     }
@@ -107,34 +91,32 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
         return this.blockModelShaper.getBlockModel(state);
     }
 
-    public void renderSingleBlock(BlockState blockState, PoseStack matrixStack, MultiBufferSource bufferType, int combinedLight, int combinedOverlay) {
-        RenderShape renderShape = blockState.getRenderShape();
+    public void renderSingleBlock(BlockState state, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        RenderShape renderShape = state.getRenderShape();
         if (renderShape != RenderShape.INVISIBLE) {
             switch (renderShape) {
                 case MODEL:
-                    BakedModel bakedModel = this.getBlockModel(blockState);
-                    int i = this.blockColors.getColor(blockState, null, null, 0);
+                    BakedModel bakedModel = this.getBlockModel(state);
+                    int i = this.blockColors.getColor(state, null, null, 0);
                     float f = (i >> 16 & 0xFF) / 255.0F;
                     float g = (i >> 8 & 0xFF) / 255.0F;
                     float h = (i & 0xFF) / 255.0F;
                     this.modelRenderer
                         .renderModel(
-                            matrixStack.last(),
-                            bufferType.getBuffer(ItemBlockRenderTypes.getRenderType(blockState, false)),
-                            blockState,
+                            poseStack.last(),
+                            bufferSource.getBuffer(ItemBlockRenderTypes.getRenderType(state, false)),
+                            state,
                             bakedModel,
                             f,
                             g,
                             h,
-                            combinedLight,
-                            combinedOverlay
+                            packedLight,
+                            packedOverlay
                         );
                     break;
                 case ENTITYBLOCK_ANIMATED:
                     this.blockEntityRenderer
-                        .renderByItem(
-                            new ItemStack(blockState.getBlock()), ItemTransforms.TransformType.NONE, matrixStack, bufferType, combinedLight, combinedOverlay
-                        );
+                        .renderByItem(new ItemStack(state.getBlock()), ItemTransforms.TransformType.NONE, poseStack, bufferSource, packedLight, packedOverlay);
             }
         }
     }

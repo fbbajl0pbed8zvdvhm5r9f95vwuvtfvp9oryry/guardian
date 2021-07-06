@@ -55,7 +55,7 @@ public interface ContainerEventHandler extends GuiEventListener {
 
     boolean isDragging();
 
-    void setDragging(boolean dragging);
+    void setDragging(boolean isDragging);
 
     @Override
     default boolean mouseScrolled(double mouseX, double mouseY, double delta) {
@@ -80,7 +80,7 @@ public interface ContainerEventHandler extends GuiEventListener {
     @Nullable
     GuiEventListener getFocused();
 
-    void setFocused(@Nullable GuiEventListener listener);
+    void setFocused(@Nullable GuiEventListener focused);
 
     default void setInitialFocus(@Nullable GuiEventListener eventListener) {
         this.setFocused(eventListener);

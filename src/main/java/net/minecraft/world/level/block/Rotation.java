@@ -95,14 +95,14 @@ public enum Rotation {
     }
 
     /**
-     * Chooses a random rotation from {@link Rotation}.
+     * Chooses a random rotation.
      */
     public static Rotation getRandom(Random random) {
         return Util.getRandom(values(), random);
     }
 
     /**
-     * Generates a shuffled list with all rotations.
+     * Get a list of all rotations in random order.
      */
     public static List<Rotation> getShuffled(Random random) {
         List<Rotation> list = Lists.newArrayList(values());

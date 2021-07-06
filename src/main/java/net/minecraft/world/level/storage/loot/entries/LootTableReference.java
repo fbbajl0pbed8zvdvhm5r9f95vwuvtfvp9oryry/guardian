@@ -29,6 +29,10 @@ public class LootTableReference extends LootPoolSingletonContainer {
         return LootPoolEntries.REFERENCE;
     }
 
+    /**
+     * Generate the loot stacks of this entry.
+     * Contrary to the method name this method does not always generate one stack, it can also generate zero or multiple stacks.
+     */
     @Override
     public void createItemStack(Consumer<ItemStack> stackConsumer, LootContext lootContext) {
         LootTable lootTable = lootContext.getLootTable(this.name);

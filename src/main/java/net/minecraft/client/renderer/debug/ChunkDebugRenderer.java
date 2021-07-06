@@ -37,7 +37,7 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(PoseStack matrixStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
         double d = Util.getNanos();
         if (d - this.lastUpdateTime > 3.0E9) {
             this.lastUpdateTime = d;
@@ -87,11 +87,11 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         final Map<ChunkPos, String> clientData;
         final CompletableFuture<Map<ChunkPos, String>> serverData;
 
-        ChunkData(IntegratedServer integratedServer, double d, double e) {
+        ChunkData(IntegratedServer integratedServer, double x, double z) {
             ClientLevel clientLevel = ChunkDebugRenderer.this.minecraft.level;
             ResourceKey<Level> resourceKey = clientLevel.dimension();
-            int i = SectionPos.posToSectionCoord(d);
-            int j = SectionPos.posToSectionCoord(e);
+            int i = SectionPos.posToSectionCoord(x);
+            int j = SectionPos.posToSectionCoord(z);
             Builder<ChunkPos, String> builder = ImmutableMap.builder();
             ClientChunkCache clientChunkCache = clientLevel.getChunkSource();
 

@@ -19,64 +19,64 @@ public class CycleOption<T> extends Option {
     private final Supplier<CycleButton.Builder<T>> buttonSetup;
     private Function<Minecraft, CycleButton.TooltipSupplier<T>> tooltip = minecraft -> object -> ImmutableList.of();
 
-    private CycleOption(String string, Function<Options, T> function, CycleOption.OptionSetter<T> optionSetter, Supplier<CycleButton.Builder<T>> supplier) {
-        super(string);
-        this.getter = function;
-        this.setter = optionSetter;
-        this.buttonSetup = supplier;
+    private CycleOption(String captionKey, Function<Options, T> getter, CycleOption.OptionSetter<T> setter, Supplier<CycleButton.Builder<T>> buttonSetup) {
+        super(captionKey);
+        this.getter = getter;
+        this.setter = setter;
+        this.buttonSetup = buttonSetup;
     }
 
     public static <T> CycleOption<T> create(
-        String string, List<T> list, Function<T, Component> function, Function<Options, T> function2, CycleOption.OptionSetter<T> optionSetter
+        String captionKey, List<T> values, Function<T, Component> function, Function<Options, T> getter, CycleOption.OptionSetter<T> setter
     ) {
-        return new CycleOption<>(string, function2, optionSetter, () -> CycleButton.builder(function).withValues(list));
+        return new CycleOption<>(captionKey, getter, setter, () -> CycleButton.builder(function).withValues(values));
     }
 
     public static <T> CycleOption<T> create(
-        String string, Supplier<List<T>> supplier, Function<T, Component> function, Function<Options, T> function2, CycleOption.OptionSetter<T> optionSetter
+        String captionKey, Supplier<List<T>> supplier, Function<T, Component> function, Function<Options, T> getter, CycleOption.OptionSetter<T> setter
     ) {
-        return new CycleOption<>(string, function2, optionSetter, () -> CycleButton.builder(function).withValues(supplier.get()));
+        return new CycleOption<>(captionKey, getter, setter, () -> CycleButton.builder(function).withValues(supplier.get()));
     }
 
     public static <T> CycleOption<T> create(
-        String string,
+        String captionKey,
         List<T> list,
         List<T> list2,
         BooleanSupplier booleanSupplier,
         Function<T, Component> function,
-        Function<Options, T> function2,
-        CycleOption.OptionSetter<T> optionSetter
+        Function<Options, T> getter,
+        CycleOption.OptionSetter<T> setter
     ) {
-        return new CycleOption<>(string, function2, optionSetter, () -> CycleButton.builder(function).withValues(booleanSupplier, list, list2));
+        return new CycleOption<>(captionKey, getter, setter, () -> CycleButton.builder(function).withValues(booleanSupplier, list, list2));
     }
 
     public static <T> CycleOption<T> create(
-        String string, T[] objects, Function<T, Component> function, Function<Options, T> function2, CycleOption.OptionSetter<T> optionSetter
+        String captionKey, T[] objects, Function<T, Component> function, Function<Options, T> getter, CycleOption.OptionSetter<T> setter
     ) {
-        return new CycleOption<>(string, function2, optionSetter, () -> CycleButton.builder(function).withValues(objects));
+        return new CycleOption<>(captionKey, getter, setter, () -> CycleButton.builder(function).withValues(objects));
     }
 
     public static CycleOption<Boolean> createBinaryOption(
-        String string, Component component, Component component2, Function<Options, Boolean> function, CycleOption.OptionSetter<Boolean> optionSetter
+        String captionKey, Component component, Component component2, Function<Options, Boolean> getter, CycleOption.OptionSetter<Boolean> setter
     ) {
-        return new CycleOption<>(string, function, optionSetter, () -> CycleButton.booleanBuilder(component, component2));
+        return new CycleOption<>(captionKey, getter, setter, () -> CycleButton.booleanBuilder(component, component2));
     }
 
-    public static CycleOption<Boolean> createOnOff(String string, Function<Options, Boolean> function, CycleOption.OptionSetter<Boolean> optionSetter) {
-        return new CycleOption<>(string, function, optionSetter, CycleButton::onOffBuilder);
+    public static CycleOption<Boolean> createOnOff(String captionKey, Function<Options, Boolean> getter, CycleOption.OptionSetter<Boolean> setter) {
+        return new CycleOption<>(captionKey, getter, setter, CycleButton::onOffBuilder);
     }
 
     public static CycleOption<Boolean> createOnOff(
-        String string, Component component, Function<Options, Boolean> function, CycleOption.OptionSetter<Boolean> optionSetter
+        String captionKey, Component component, Function<Options, Boolean> getter, CycleOption.OptionSetter<Boolean> setter
     ) {
-        return createOnOff(string, function, optionSetter).setTooltip(minecraft -> {
+        return createOnOff(captionKey, getter, setter).setTooltip(minecraft -> {
             List<FormattedCharSequence> list = minecraft.font.split(component, 200);
             return boolean_ -> list;
         });
     }
 
-    public CycleOption<T> setTooltip(Function<Minecraft, CycleButton.TooltipSupplier<T>> function) {
-        this.tooltip = function;
+    public CycleOption<T> setTooltip(Function<Minecraft, CycleButton.TooltipSupplier<T>> tooltip) {
+        this.tooltip = tooltip;
         return this;
     }
 

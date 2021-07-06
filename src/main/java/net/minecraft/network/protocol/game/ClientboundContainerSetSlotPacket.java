@@ -8,17 +8,20 @@ public class ClientboundContainerSetSlotPacket implements Packet<ClientGamePacke
     public static final int CARRIED_ITEM = -1;
     public static final int PLAYER_INVENTORY = -2;
     private final int containerId;
+    private final int stateId;
     private final int slot;
     private final ItemStack itemStack;
 
-    public ClientboundContainerSetSlotPacket(int containerId, int slot, ItemStack itemStack) {
+    public ClientboundContainerSetSlotPacket(int containerId, int stateId, int slot, ItemStack itemStack) {
         this.containerId = containerId;
+        this.stateId = stateId;
         this.slot = slot;
         this.itemStack = itemStack.copy();
     }
 
     public ClientboundContainerSetSlotPacket(FriendlyByteBuf buffer) {
         this.containerId = buffer.readByte();
+        this.stateId = buffer.readVarInt();
         this.slot = buffer.readShort();
         this.itemStack = buffer.readItem();
     }
@@ -29,6 +32,7 @@ public class ClientboundContainerSetSlotPacket implements Packet<ClientGamePacke
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeByte(this.containerId);
+        buffer.writeVarInt(this.stateId);
         buffer.writeShort(this.slot);
         buffer.writeItem(this.itemStack);
     }
@@ -50,6 +54,10 @@ public class ClientboundContainerSetSlotPacket implements Packet<ClientGamePacke
 
     public ItemStack getItem() {
         return this.itemStack;
+    }
+
+    public int getStateId() {
+        return this.stateId;
     }
 }
 

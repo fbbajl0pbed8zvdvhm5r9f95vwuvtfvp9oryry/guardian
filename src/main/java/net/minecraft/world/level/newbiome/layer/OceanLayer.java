@@ -8,9 +8,9 @@ public enum OceanLayer implements AreaTransformer0 {
     INSTANCE;
 
     @Override
-    public int applyPixel(Context context, int i, int j) {
+    public int applyPixel(Context context, int x, int y) {
         ImprovedNoise improvedNoise = context.getBiomeNoise();
-        double d = improvedNoise.noise(i / 8.0, j / 8.0, 0.0);
+        double d = improvedNoise.noise(x / 8.0, y / 8.0, 0.0);
         if (d > 0.4) {
             return 44;
         } else if (d > 0.2) {

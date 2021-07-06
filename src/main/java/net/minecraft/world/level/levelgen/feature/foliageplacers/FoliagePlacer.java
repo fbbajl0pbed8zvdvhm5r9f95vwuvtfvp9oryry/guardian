@@ -34,28 +34,28 @@ public abstract class FoliagePlacer {
     protected abstract FoliagePlacerType<?> type();
 
     public void createFoliage(
-        LevelSimulatedReader levelSimulatedReader,
-        BiConsumer<BlockPos, BlockState> biConsumer,
+        LevelSimulatedReader level,
+        BiConsumer<BlockPos, BlockState> blockSetter,
         Random random,
-        TreeConfiguration treeConfiguration,
-        int i,
-        FoliagePlacer.FoliageAttachment foliageAttachment,
-        int j,
-        int k
+        TreeConfiguration config,
+        int maxFreeTreeHeight,
+        FoliagePlacer.FoliageAttachment attachment,
+        int foliageHeight,
+        int foliageRadius
     ) {
-        this.createFoliage(levelSimulatedReader, biConsumer, random, treeConfiguration, i, foliageAttachment, j, k, this.offset(random));
+        this.createFoliage(level, blockSetter, random, config, maxFreeTreeHeight, attachment, foliageHeight, foliageRadius, this.offset(random));
     }
 
     protected abstract void createFoliage(
         LevelSimulatedReader level,
-        BiConsumer<BlockPos, BlockState> biConsumer,
+        BiConsumer<BlockPos, BlockState> blockSetter,
         Random random,
         TreeConfiguration config,
-        int i,
-        FoliagePlacer.FoliageAttachment foliageAttachment,
-        int j,
-        int k,
-        int l
+        int maxFreeTreeHeight,
+        FoliagePlacer.FoliageAttachment attachment,
+        int foliageHeight,
+        int foliageRadius,
+        int offset
     );
 
     public abstract int foliageHeight(Random random, int height, TreeConfiguration config);
@@ -68,50 +68,62 @@ public abstract class FoliagePlacer {
         return this.offset.sample(random);
     }
 
-    protected abstract boolean shouldSkipLocation(Random random, int i, int j, int k, int l, boolean bl);
+    /**
+     * Skips certain positions based on the provided shape, such as rounding corners randomly.
+     * The coordinates are passed in as absolute value, and should be within [0, {@code range}].
+     */
+    protected abstract boolean shouldSkipLocation(Random random, int localX, int localY, int localZ, int range, boolean large);
 
-    protected boolean shouldSkipLocationSigned(Random random, int i, int j, int k, int l, boolean bl) {
-        int m;
-        int n;
-        if (bl) {
-            m = Math.min(Math.abs(i), Math.abs(i - 1));
-            n = Math.min(Math.abs(k), Math.abs(k - 1));
+    protected boolean shouldSkipLocationSigned(Random random, int localX, int localY, int localZ, int range, boolean large) {
+        int i;
+        int j;
+        if (large) {
+            i = Math.min(Math.abs(localX), Math.abs(localX - 1));
+            j = Math.min(Math.abs(localZ), Math.abs(localZ - 1));
         } else {
-            m = Math.abs(i);
-            n = Math.abs(k);
+            i = Math.abs(localX);
+            j = Math.abs(localZ);
         }
 
-        return this.shouldSkipLocation(random, m, j, n, l, bl);
+        return this.shouldSkipLocation(random, i, localY, j, range, large);
     }
 
+    /**
+     * Places leaves in a shape within radius {@code range}, and a y offset of {@code yOffset} from the provided block position.
+     * 
+     * @param large When {@code true}, the leaf placement extends an additional one block outside the {@code range} and skip checking is adjusted to fit the larger area.
+     */
     protected void placeLeavesRow(
         LevelSimulatedReader level,
-        BiConsumer<BlockPos, BlockState> biConsumer,
+        BiConsumer<BlockPos, BlockState> blockSetter,
         Random random,
         TreeConfiguration config,
         BlockPos pos,
-        int i,
-        int j,
-        boolean bl
+        int range,
+        int yOffset,
+        boolean large
     ) {
-        int k = bl ? 1 : 0;
+        int i = large ? 1 : 0;
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-        for (int l = -i; l <= i + k; l++) {
-            for (int m = -i; m <= i + k; m++) {
-                if (!this.shouldSkipLocationSigned(random, l, j, m, i, bl)) {
-                    mutableBlockPos.setWithOffset(pos, l, j, m);
-                    tryPlaceLeaf(level, biConsumer, random, config, mutableBlockPos);
+        for (int j = -range; j <= range + i; j++) {
+            for (int k = -range; k <= range + i; k++) {
+                if (!this.shouldSkipLocationSigned(random, j, yOffset, k, range, large)) {
+                    mutableBlockPos.setWithOffset(pos, j, yOffset, k);
+                    tryPlaceLeaf(level, blockSetter, random, config, mutableBlockPos);
                 }
             }
         }
     }
 
+    /**
+     * Attempts to place a leaf block at the given position, if possible.
+     */
     protected static void tryPlaceLeaf(
-        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, Random random, TreeConfiguration config, BlockPos pos
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, Random random, TreeConfiguration config, BlockPos pos
     ) {
         if (TreeFeature.validTreePos(level, pos)) {
-            biConsumer.accept(pos, config.foliageProvider.getState(random, pos));
+            blockSetter.accept(pos, config.foliageProvider.getState(random, pos));
         }
     }
 

@@ -27,6 +27,9 @@ public class SmeltItemFunction extends LootItemConditionalFunction {
         return LootItemFunctions.FURNACE_SMELT;
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         if (stack.isEmpty()) {

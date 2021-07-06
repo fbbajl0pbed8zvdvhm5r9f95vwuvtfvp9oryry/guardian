@@ -5,6 +5,13 @@ import it.unimi.dsi.fastutil.objects.Object2IntMaps;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.world.entity.player.Player;
 
+/**
+ * Manages counting a set of {@link net.minecraft.stats.Stat} objects, stored by a map of statistics to their count.
+ * <p>
+ * This base {@code StatsCounter} is only used client-side for keeping track of and reading counts sent from the server.
+ * 
+ * @see net.minecraft.stats.ServerStatsCounter
+ */
 public class StatsCounter {
     protected final Object2IntMap<Stat<?>> stats = Object2IntMaps.synchronize(new Object2IntOpenHashMap<>());
 
@@ -17,20 +24,14 @@ public class StatsCounter {
         this.setValue(player, stat, i);
     }
 
-    /**
-     * Triggers the logging of an achievement and attempts to announce to server
-     */
-    public void setValue(Player player, Stat<?> stat, int i) {
-        this.stats.put(stat, i);
+    public void setValue(Player player, Stat<?> stat, int value) {
+        this.stats.put(stat, value);
     }
 
-    public <T> int getValue(StatType<T> type, T object) {
-        return type.contains(object) ? this.getValue(type.get(object)) : 0;
+    public <T> int getValue(StatType<T> type, T value) {
+        return type.contains(value) ? this.getValue(type.get(value)) : 0;
     }
 
-    /**
-     * Reads the given stat and returns its value as an int.
-     */
     public int getValue(Stat<?> stat) {
         return this.stats.getInt(stat);
     }

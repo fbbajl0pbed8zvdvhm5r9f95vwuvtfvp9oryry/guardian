@@ -23,66 +23,68 @@ public class NoodleCavifier {
         this.noodleBNoiseSource = NormalNoise.create(new SimpleRandomSource(random.nextLong()), -7, 1.0);
     }
 
-    public void fillToggleNoiseColumn(double[] ds, int i, int j, int k, int l) {
-        this.fillNoiseColumn(ds, i, j, k, l, this.toggleNoiseSource, 1.0);
+    public void fillToggleNoiseColumn(double[] noiseValues, int cellX, int cellZ, int minCellY, int cellCountY) {
+        this.fillNoiseColumn(noiseValues, cellX, cellZ, minCellY, cellCountY, this.toggleNoiseSource, 1.0);
     }
 
-    public void fillThicknessNoiseColumn(double[] ds, int i, int j, int k, int l) {
-        this.fillNoiseColumn(ds, i, j, k, l, this.thicknessNoiseSource, 1.0);
+    public void fillThicknessNoiseColumn(double[] noiseValues, int cellX, int cellZ, int minCellY, int cellCountY) {
+        this.fillNoiseColumn(noiseValues, cellX, cellZ, minCellY, cellCountY, this.thicknessNoiseSource, 1.0);
     }
 
-    public void fillRidgeANoiseColumn(double[] ds, int i, int j, int k, int l) {
-        this.fillNoiseColumn(ds, i, j, k, l, this.noodleANoiseSource, 2.6666666666666665, 2.6666666666666665);
+    public void fillRidgeANoiseColumn(double[] noiseValues, int cellX, int cellZ, int minCellY, int cellCountY) {
+        this.fillNoiseColumn(noiseValues, cellX, cellZ, minCellY, cellCountY, this.noodleANoiseSource, 2.6666666666666665, 2.6666666666666665);
     }
 
-    public void fillRidgeBNoiseColumn(double[] ds, int i, int j, int k, int l) {
-        this.fillNoiseColumn(ds, i, j, k, l, this.noodleBNoiseSource, 2.6666666666666665, 2.6666666666666665);
+    public void fillRidgeBNoiseColumn(double[] noiseValues, int cellX, int cellZ, int minCellY, int cellCountY) {
+        this.fillNoiseColumn(noiseValues, cellX, cellZ, minCellY, cellCountY, this.noodleBNoiseSource, 2.6666666666666665, 2.6666666666666665);
     }
 
-    public void fillNoiseColumn(double[] ds, int i, int j, int k, int l, NormalNoise normalNoise, double d) {
-        this.fillNoiseColumn(ds, i, j, k, l, normalNoise, d, d);
+    public void fillNoiseColumn(double[] noiseValues, int cellX, int cellZ, int minCellY, int cellCountY, NormalNoise noise, double frequency) {
+        this.fillNoiseColumn(noiseValues, cellX, cellZ, minCellY, cellCountY, noise, frequency, frequency);
     }
 
-    public void fillNoiseColumn(double[] ds, int i, int j, int k, int l, NormalNoise normalNoise, double d, double e) {
-        int m = 8;
-        int n = 4;
+    public void fillNoiseColumn(
+        double[] noiseValues, int cellX, int cellZ, int minCellY, int cellCountY, NormalNoise noise, double horizontalFrequency, double verticalFrequency
+    ) {
+        int i = 8;
+        int j = 4;
 
-        for (int o = 0; o < l; o++) {
-            int p = o + k;
-            int q = i * 4;
-            int r = p * 8;
-            int s = j * 4;
-            double f;
-            if (r < 38) {
-                f = NoiseUtils.sampleNoiseAndMapToRange(normalNoise, q * d, r * e, s * d, -1.0, 1.0);
+        for (int k = 0; k < cellCountY; k++) {
+            int l = k + minCellY;
+            int m = cellX * 4;
+            int n = l * 8;
+            int o = cellZ * 4;
+            double d;
+            if (n < 38) {
+                d = NoiseUtils.sampleNoiseAndMapToRange(noise, m * horizontalFrequency, n * verticalFrequency, o * horizontalFrequency, -1.0, 1.0);
             } else {
-                f = 1.0;
+                d = 1.0;
             }
 
-            ds[o] = f;
+            noiseValues[k] = d;
         }
     }
 
-    public double noodleCavify(double d, int i, int j, int k, double e, double f, double g, double h, int minY) {
-        if (j > 30 || j < minY + 4) {
-            return d;
+    public double noodleCavify(double noise, int x, int y, int z, double toggle, double thickness, double ridgeA, double ridgeB, int minY) {
+        if (y > 30 || y < minY + 4) {
+            return noise;
         }
 
-        if (d < 0.0) {
-            return d;
+        if (noise < 0.0) {
+            return noise;
         }
 
-        if (e < 0.0) {
-            return d;
+        if (toggle < 0.0) {
+            return noise;
         }
 
-        double l = 0.05;
-        double m = 0.1;
-        double n = Mth.clampedMap(f, -1.0, 1.0, 0.05, 0.1);
-        double o = Math.abs(1.5 * g) - n;
-        double p = Math.abs(1.5 * h) - n;
-        double q = Math.max(o, p);
-        return Math.min(d, q);
+        double d = 0.05;
+        double e = 0.1;
+        double f = Mth.clampedMap(thickness, -1.0, 1.0, 0.05, 0.1);
+        double g = Math.abs(1.5 * ridgeA) - f;
+        double h = Math.abs(1.5 * ridgeB) - f;
+        double i = Math.max(g, h);
+        return Math.min(noise, i);
     }
 }
 

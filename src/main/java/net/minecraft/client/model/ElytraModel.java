@@ -19,9 +19,9 @@ public class ElytraModel<T extends LivingEntity> extends AgeableListModel<T> {
     private final ModelPart rightWing;
     private final ModelPart leftWing;
 
-    public ElytraModel(ModelPart modelPart) {
-        this.leftWing = modelPart.getChild("left_wing");
-        this.rightWing = modelPart.getChild("right_wing");
+    public ElytraModel(ModelPart root) {
+        this.leftWing = root.getChild("left_wing");
+        this.rightWing = root.getChild("right_wing");
     }
 
     public static LayerDefinition createLayer() {

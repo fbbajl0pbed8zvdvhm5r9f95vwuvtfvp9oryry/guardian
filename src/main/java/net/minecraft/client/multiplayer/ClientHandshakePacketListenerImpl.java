@@ -48,11 +48,11 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     private final Connection connection;
     private GameProfile localGameProfile;
 
-    public ClientHandshakePacketListenerImpl(Connection connection, Minecraft minecraft, @Nullable Screen screen, Consumer<Component> consumer) {
+    public ClientHandshakePacketListenerImpl(Connection connection, Minecraft minecraft, @Nullable Screen parent, Consumer<Component> updateStatus) {
         this.connection = connection;
         this.minecraft = minecraft;
-        this.parent = screen;
-        this.updateStatus = consumer;
+        this.parent = parent;
+        this.updateStatus = updateStatus;
     }
 
     @Override
@@ -145,7 +145,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     @Override
     public void handleCompression(ClientboundLoginCompressionPacket packet) {
         if (!this.connection.isMemoryConnection()) {
-            this.connection.setupCompression(packet.getCompressionThreshold());
+            this.connection.setupCompression(packet.getCompressionThreshold(), false);
         }
     }
 

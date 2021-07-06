@@ -29,13 +29,13 @@ public class BeaconBlock extends BaseEntityBlock implements BeaconBeamBlock {
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new BeaconBlockEntity(blockPos, blockState);
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new BeaconBlockEntity(pos, state);
     }
 
     @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
         return createTickerHelper(blockEntityType, BlockEntityType.BEACON, BeaconBlockEntity::tick);
     }
 
@@ -56,7 +56,7 @@ public class BeaconBlock extends BaseEntityBlock implements BeaconBeamBlock {
 
     /**
      * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
-     * @deprecated call via {@link IBlockState#getRenderType()} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getRenderShape} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public RenderShape getRenderShape(BlockState state) {
@@ -64,7 +64,7 @@ public class BeaconBlock extends BaseEntityBlock implements BeaconBeamBlock {
     }
 
     /**
-     * Called by ItemBlocks after a block is set in the world, to allow post-place logic
+     * Called by BlockItem after this block has been placed.
      */
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {

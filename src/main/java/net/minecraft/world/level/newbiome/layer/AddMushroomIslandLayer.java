@@ -7,15 +7,15 @@ public enum AddMushroomIslandLayer implements BishopTransformer {
     INSTANCE;
 
     @Override
-    public int apply(Context context, int x, int southEast, int i, int j, int k) {
-        return Layers.isShallowOcean(k)
-                && Layers.isShallowOcean(j)
+    public int apply(Context context, int x, int southEast, int northEast, int northWest, int center) {
+        return Layers.isShallowOcean(center)
+                && Layers.isShallowOcean(northWest)
                 && Layers.isShallowOcean(x)
-                && Layers.isShallowOcean(i)
+                && Layers.isShallowOcean(northEast)
                 && Layers.isShallowOcean(southEast)
                 && context.nextRandom(100) == 0
             ? 14
-            : k;
+            : center;
     }
 }
 

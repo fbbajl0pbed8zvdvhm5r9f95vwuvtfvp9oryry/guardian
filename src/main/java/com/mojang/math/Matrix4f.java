@@ -88,8 +88,8 @@ public final class Matrix4f {
             && isInteger(matrix4f2.m22 / matrix4f2.m23);
     }
 
-    private static boolean isInteger(float f) {
-        return Math.abs(f - Math.round(f)) <= 1.0E-5;
+    private static boolean isInteger(float value) {
+        return Math.abs(value - Math.round(value)) <= 1.0E-5;
     }
 
     @Override
@@ -139,8 +139,8 @@ public final class Matrix4f {
         return 31 * i + (this.m33 != 0.0F ? Float.floatToIntBits(this.m33) : 0);
     }
 
-    private static int bufferIndex(int i, int j) {
-        return j * 4 + i;
+    private static int bufferIndex(int x, int y) {
+        return y * 4 + x;
     }
 
     public void load(FloatBuffer buffer) {

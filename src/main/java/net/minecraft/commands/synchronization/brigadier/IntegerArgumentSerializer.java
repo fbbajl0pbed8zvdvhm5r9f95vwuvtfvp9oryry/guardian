@@ -26,13 +26,13 @@ public class IntegerArgumentSerializer implements ArgumentSerializer<IntegerArgu
         return IntegerArgumentType.integer(i, j);
     }
 
-    public void serializeToJson(IntegerArgumentType integerArgumentType, JsonObject jsonObject) {
-        if (integerArgumentType.getMinimum() != Integer.MIN_VALUE) {
-            jsonObject.addProperty("min", integerArgumentType.getMinimum());
+    public void serializeToJson(IntegerArgumentType argument, JsonObject json) {
+        if (argument.getMinimum() != Integer.MIN_VALUE) {
+            json.addProperty("min", argument.getMinimum());
         }
 
-        if (integerArgumentType.getMaximum() != Integer.MAX_VALUE) {
-            jsonObject.addProperty("max", integerArgumentType.getMaximum());
+        if (argument.getMaximum() != Integer.MAX_VALUE) {
+            json.addProperty("max", argument.getMaximum());
         }
     }
 }

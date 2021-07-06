@@ -76,7 +76,7 @@ public class LecternBlock extends BaseEntityBlock {
 
     /**
      * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
-     * @deprecated call via {@link IBlockState#getRenderType()} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getRenderShape} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public RenderShape getRenderShape(BlockState state) {
@@ -133,7 +133,7 @@ public class LecternBlock extends BaseEntityBlock {
 
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link IBlockState#withRotation(Rotation)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState rotate(BlockState state, Rotation rotation) {
@@ -142,7 +142,7 @@ public class LecternBlock extends BaseEntityBlock {
 
     /**
      * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link IBlockState#withMirror(Mirror)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {
@@ -155,14 +155,14 @@ public class LecternBlock extends BaseEntityBlock {
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new LecternBlockEntity(blockPos, blockState);
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new LecternBlockEntity(pos, state);
     }
 
-    public static boolean tryPlaceBook(@Nullable Player player, Level level, BlockPos blockPos, BlockState blockState, ItemStack itemStack) {
-        if (!blockState.getValue(HAS_BOOK)) {
+    public static boolean tryPlaceBook(@Nullable Player player, Level level, BlockPos pos, BlockState state, ItemStack book) {
+        if (!state.getValue(HAS_BOOK)) {
             if (!level.isClientSide) {
-                placeBook(player, level, blockPos, blockState, itemStack);
+                placeBook(player, level, pos, state, book);
             }
 
             return true;
@@ -171,12 +171,12 @@ public class LecternBlock extends BaseEntityBlock {
         }
     }
 
-    private static void placeBook(@Nullable Player player, Level level, BlockPos blockPos, BlockState blockState, ItemStack itemStack) {
-        if (level.getBlockEntity(blockPos) instanceof LecternBlockEntity lecternBlockEntity) {
-            lecternBlockEntity.setBook(itemStack.split(1));
-            resetBookState(level, blockPos, blockState, true);
-            level.playSound(null, blockPos, SoundEvents.BOOK_PUT, SoundSource.BLOCKS, 1.0F, 1.0F);
-            level.gameEvent(player, GameEvent.BLOCK_CHANGE, blockPos);
+    private static void placeBook(@Nullable Player player, Level level, BlockPos pos, BlockState state, ItemStack book) {
+        if (level.getBlockEntity(pos) instanceof LecternBlockEntity lecternBlockEntity) {
+            lecternBlockEntity.setBook(book.split(1));
+            resetBookState(level, pos, state, true);
+            level.playSound(null, pos, SoundEvents.BOOK_PUT, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
         }
     }
 
@@ -235,7 +235,7 @@ public class LecternBlock extends BaseEntityBlock {
 
     /**
      * Can this block provide power. Only wire currently seems to have this change based on its state.
-     * @deprecated call via {@link IBlockState#canProvidePower()} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public boolean isSignalSource(BlockState state) {
@@ -243,7 +243,7 @@ public class LecternBlock extends BaseEntityBlock {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#getWeakPower(IBlockAccess,BlockPos,EnumFacing)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
@@ -251,7 +251,7 @@ public class LecternBlock extends BaseEntityBlock {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#getStrongPower(IBlockAccess,BlockPos,EnumFacing)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public int getDirectSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
@@ -259,7 +259,7 @@ public class LecternBlock extends BaseEntityBlock {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#hasComparatorInputOverride()} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#hasAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public boolean hasAnalogOutputSignal(BlockState state) {
@@ -267,7 +267,7 @@ public class LecternBlock extends BaseEntityBlock {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#getComparatorInputOverride(World,BlockPos)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {

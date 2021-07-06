@@ -61,9 +61,9 @@ public class OutlineBufferSource implements MultiBufferSource {
         private float u;
         private float v;
 
-        EntityOutlineGenerator(VertexConsumer vertexConsumer, int i, int j, int k, int l) {
-            this.delegate = vertexConsumer;
-            super.defaultColor(i, j, k, l);
+        EntityOutlineGenerator(VertexConsumer delegate, int defaultR, int defaultG, int defaultB, int defaultA) {
+            this.delegate = delegate;
+            super.defaultColor(defaultR, defaultG, defaultB, defaultA);
         }
 
         @Override

@@ -120,8 +120,8 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
     }
 
     @Override
-    public SlotAccess getSlot(int i) {
-        return i == 499 ? new SlotAccess() {
+    public SlotAccess getSlot(int slot) {
+        return slot == 499 ? new SlotAccess() {
             @Override
             public ItemStack get() {
                 return AbstractChestedHorse.this.hasChest() ? new ItemStack(Items.CHEST) : ItemStack.EMPTY;
@@ -147,7 +147,7 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
                     return false;
                 }
             }
-        } : super.getSlot(i);
+        } : super.getSlot(slot);
     }
 
     @Override

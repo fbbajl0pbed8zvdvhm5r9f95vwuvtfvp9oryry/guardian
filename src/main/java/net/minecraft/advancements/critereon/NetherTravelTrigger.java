@@ -24,7 +24,7 @@ public class NetherTravelTrigger extends SimpleCriterionTrigger<NetherTravelTrig
     }
 
     public void trigger(ServerPlayer player, Vec3 enteredNetherPosition) {
-        this.trigger(player, triggerInstance -> triggerInstance.matches(player.getLevel(), enteredNetherPosition, player.getX(), player.getY(), player.getZ()));
+        this.trigger(player, instance -> instance.matches(player.getLevel(), enteredNetherPosition, player.getX(), player.getY(), player.getZ()));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
@@ -32,13 +32,11 @@ public class NetherTravelTrigger extends SimpleCriterionTrigger<NetherTravelTrig
         private final LocationPredicate exited;
         private final DistancePredicate distance;
 
-        public TriggerInstance(
-            EntityPredicate.Composite composite, LocationPredicate locationPredicate, LocationPredicate locationPredicate2, DistancePredicate distancePredicate
-        ) {
-            super(NetherTravelTrigger.ID, composite);
-            this.entered = locationPredicate;
-            this.exited = locationPredicate2;
-            this.distance = distancePredicate;
+        public TriggerInstance(EntityPredicate.Composite player, LocationPredicate entered, LocationPredicate exited, DistancePredicate distance) {
+            super(NetherTravelTrigger.ID, player);
+            this.entered = entered;
+            this.exited = exited;
+            this.distance = distance;
         }
 
         public static NetherTravelTrigger.TriggerInstance travelledThroughNether(DistancePredicate distance) {

@@ -366,6 +366,9 @@ public class CompoundTag implements Tag {
         return crashReport;
     }
 
+    /**
+     * Creates a deep copy of the value held by this tag. Primitive and string tage will return the same tag instance while all other objects will return a new tag instance with the copied data.
+     */
     public CompoundTag copy() {
         Map<String, Tag> map = Maps.newHashMap(Maps.transformValues(this.tags, Tag::copy));
         return new CompoundTag(map);

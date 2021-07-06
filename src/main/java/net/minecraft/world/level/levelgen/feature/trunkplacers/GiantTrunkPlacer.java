@@ -26,21 +26,21 @@ public class GiantTrunkPlacer extends TrunkPlacer {
 
     @Override
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, Random random, int freeTreeHeight, BlockPos pos, TreeConfiguration config
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, Random random, int freeTreeHeight, BlockPos pos, TreeConfiguration config
     ) {
         BlockPos blockPos = pos.below();
-        setDirtAt(level, biConsumer, random, blockPos, config);
-        setDirtAt(level, biConsumer, random, blockPos.east(), config);
-        setDirtAt(level, biConsumer, random, blockPos.south(), config);
-        setDirtAt(level, biConsumer, random, blockPos.south().east(), config);
+        setDirtAt(level, blockSetter, random, blockPos, config);
+        setDirtAt(level, blockSetter, random, blockPos.east(), config);
+        setDirtAt(level, blockSetter, random, blockPos.south(), config);
+        setDirtAt(level, blockSetter, random, blockPos.south().east(), config);
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for (int i = 0; i < freeTreeHeight; i++) {
-            placeLogIfFreeWithOffset(level, biConsumer, random, mutableBlockPos, config, pos, 0, i, 0);
+            placeLogIfFreeWithOffset(level, blockSetter, random, mutableBlockPos, config, pos, 0, i, 0);
             if (i < freeTreeHeight - 1) {
-                placeLogIfFreeWithOffset(level, biConsumer, random, mutableBlockPos, config, pos, 1, i, 0);
-                placeLogIfFreeWithOffset(level, biConsumer, random, mutableBlockPos, config, pos, 1, i, 1);
-                placeLogIfFreeWithOffset(level, biConsumer, random, mutableBlockPos, config, pos, 0, i, 1);
+                placeLogIfFreeWithOffset(level, blockSetter, random, mutableBlockPos, config, pos, 1, i, 0);
+                placeLogIfFreeWithOffset(level, blockSetter, random, mutableBlockPos, config, pos, 1, i, 1);
+                placeLogIfFreeWithOffset(level, blockSetter, random, mutableBlockPos, config, pos, 0, i, 1);
             }
         }
 
@@ -49,7 +49,7 @@ public class GiantTrunkPlacer extends TrunkPlacer {
 
     private static void placeLogIfFreeWithOffset(
         LevelSimulatedReader level,
-        BiConsumer<BlockPos, BlockState> biConsumer,
+        BiConsumer<BlockPos, BlockState> blockSetter,
         Random random,
         BlockPos.MutableBlockPos pos,
         TreeConfiguration config,
@@ -59,7 +59,7 @@ public class GiantTrunkPlacer extends TrunkPlacer {
         int offsetZ
     ) {
         pos.setWithOffset(offsetPos, offsetX, offsetY, offsetZ);
-        placeLogIfFree(level, biConsumer, random, pos, config);
+        placeLogIfFree(level, blockSetter, random, pos, config);
     }
 }
 

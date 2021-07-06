@@ -35,16 +35,16 @@ public class WolfModel<T extends Wolf> extends ColorableAgeableListModel<T> {
     private final ModelPart upperBody;
     private static final int LEG_SIZE = 8;
 
-    public WolfModel(ModelPart modelPart) {
-        this.head = modelPart.getChild("head");
+    public WolfModel(ModelPart root) {
+        this.head = root.getChild("head");
         this.realHead = this.head.getChild("real_head");
-        this.body = modelPart.getChild("body");
-        this.upperBody = modelPart.getChild("upper_body");
-        this.rightHindLeg = modelPart.getChild("right_hind_leg");
-        this.leftHindLeg = modelPart.getChild("left_hind_leg");
-        this.rightFrontLeg = modelPart.getChild("right_front_leg");
-        this.leftFrontLeg = modelPart.getChild("left_front_leg");
-        this.tail = modelPart.getChild("tail");
+        this.body = root.getChild("body");
+        this.upperBody = root.getChild("upper_body");
+        this.rightHindLeg = root.getChild("right_hind_leg");
+        this.leftHindLeg = root.getChild("left_hind_leg");
+        this.rightFrontLeg = root.getChild("right_front_leg");
+        this.leftFrontLeg = root.getChild("left_front_leg");
+        this.tail = root.getChild("tail");
         this.realTail = this.tail.getChild("real_tail");
     }
 

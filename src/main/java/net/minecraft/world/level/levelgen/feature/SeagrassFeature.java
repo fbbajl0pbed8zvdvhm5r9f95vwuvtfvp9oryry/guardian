@@ -17,12 +17,12 @@ public class SeagrassFeature extends Feature<ProbabilityFeatureConfiguration> {
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<ProbabilityFeatureConfiguration> featurePlaceContext) {
+    public boolean place(FeaturePlaceContext<ProbabilityFeatureConfiguration> context) {
         boolean bl = false;
-        Random random = featurePlaceContext.random();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
-        ProbabilityFeatureConfiguration probabilityFeatureConfiguration = featurePlaceContext.config();
+        Random random = context.random();
+        WorldGenLevel worldGenLevel = context.level();
+        BlockPos blockPos = context.origin();
+        ProbabilityFeatureConfiguration probabilityFeatureConfiguration = context.config();
         int i = random.nextInt(8) - random.nextInt(8);
         int j = random.nextInt(8) - random.nextInt(8);
         int k = worldGenLevel.getHeight(Heightmap.Types.OCEAN_FLOOR, blockPos.getX() + i, blockPos.getZ() + j);

@@ -20,8 +20,8 @@ public class MouseSettingsScreen extends OptionsSubScreen {
         Option.SENSITIVITY, Option.INVERT_MOUSE, Option.MOUSE_WHEEL_SENSITIVITY, Option.DISCRETE_MOUSE_SCROLL, Option.TOUCHSCREEN
     };
 
-    public MouseSettingsScreen(Screen screen, Options options) {
-        super(screen, options, new TranslatableComponent("options.mouse_settings.title"));
+    public MouseSettingsScreen(Screen lastScreen, Options options) {
+        super(lastScreen, options, new TranslatableComponent("options.mouse_settings.title"));
     }
 
     @Override
@@ -41,11 +41,11 @@ public class MouseSettingsScreen extends OptionsSubScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        this.list.render(matrixStack, mouseX, mouseY, partialTicks);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 5, 16777215);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        this.list.render(poseStack, mouseX, mouseY, partialTick);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 5, 16777215);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

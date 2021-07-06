@@ -15,9 +15,9 @@ public class DefendVillageTargetGoal extends TargetGoal {
     private LivingEntity potentialTarget;
     private final TargetingConditions attackTargeting = TargetingConditions.forCombat().range(64.0);
 
-    public DefendVillageTargetGoal(IronGolem ironGolem) {
-        super(ironGolem, false, true);
-        this.golem = ironGolem;
+    public DefendVillageTargetGoal(IronGolem golem) {
+        super(golem, false, true);
+        this.golem = golem;
         this.setFlags(EnumSet.of(Goal.Flag.TARGET));
     }
 

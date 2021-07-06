@@ -66,53 +66,53 @@ public class PresetFlatWorldScreen extends Screen {
     EditBox export;
     FlatLevelGeneratorSettings settings;
 
-    public PresetFlatWorldScreen(CreateFlatWorldScreen createFlatWorldScreen) {
+    public PresetFlatWorldScreen(CreateFlatWorldScreen parent) {
         super(new TranslatableComponent("createWorld.customize.presets.title"));
-        this.parent = createFlatWorldScreen;
+        this.parent = parent;
     }
 
     @Nullable
-    private static FlatLayerInfo getLayerInfoFromString(String string, int i) {
-        String[] strings = string.split("\\*", 2);
-        int j;
+    private static FlatLayerInfo getLayerInfoFromString(String layerInfo, int currentHeight) {
+        String[] strings = layerInfo.split("\\*", 2);
+        int i;
         if (strings.length == 2) {
             try {
-                j = Math.max(Integer.parseInt(strings[0]), 0);
+                i = Math.max(Integer.parseInt(strings[0]), 0);
             } catch (NumberFormatException numberFormatException) {
                 LOGGER.error("Error while parsing flat world string => {}", numberFormatException.getMessage());
                 return null;
             }
         } else {
-            j = 1;
+            i = 1;
         }
 
-        int l = Math.min(i + j, DimensionType.Y_SIZE);
-        int m = l - i;
-        String string2 = strings[strings.length - 1];
+        int k = Math.min(currentHeight + i, DimensionType.Y_SIZE);
+        int l = k - currentHeight;
+        String string = strings[strings.length - 1];
 
         Block block;
         try {
-            block = Registry.BLOCK.getOptional(new ResourceLocation(string2)).orElse(null);
+            block = Registry.BLOCK.getOptional(new ResourceLocation(string)).orElse(null);
         } catch (Exception exception) {
             LOGGER.error("Error while parsing flat world string => {}", exception.getMessage());
             return null;
         }
 
         if (block == null) {
-            LOGGER.error("Error while parsing flat world string => Unknown block, {}", string2);
+            LOGGER.error("Error while parsing flat world string => Unknown block, {}", string);
             return null;
         } else {
-            return new FlatLayerInfo(m, block);
+            return new FlatLayerInfo(l, block);
         }
     }
 
-    private static List<FlatLayerInfo> getLayersInfoFromString(String string) {
+    private static List<FlatLayerInfo> getLayersInfoFromString(String layerInfo) {
         List<FlatLayerInfo> list = Lists.newArrayList();
-        String[] strings = string.split(",");
+        String[] strings = layerInfo.split(",");
         int i = 0;
 
-        for (String string2 : strings) {
-            FlatLayerInfo flatLayerInfo = getLayerInfoFromString(string2, i);
+        for (String string : strings) {
+            FlatLayerInfo flatLayerInfo = getLayerInfoFromString(string, i);
             if (flatLayerInfo == null) {
                 return Collections.emptyList();
             }
@@ -124,8 +124,8 @@ public class PresetFlatWorldScreen extends Screen {
         return list;
     }
 
-    public static FlatLevelGeneratorSettings fromString(Registry<Biome> registry, String string, FlatLevelGeneratorSettings flatLevelGeneratorSettings) {
-        Iterator<String> iterator = Splitter.on(';').split(string).iterator();
+    public static FlatLevelGeneratorSettings fromString(Registry<Biome> registry, String settings, FlatLevelGeneratorSettings levelGeneratorSettings) {
+        Iterator<String> iterator = Splitter.on(';').split(settings).iterator();
         if (!iterator.hasNext()) {
             return FlatLevelGeneratorSettings.getDefault(registry);
         }
@@ -135,7 +135,7 @@ public class PresetFlatWorldScreen extends Screen {
             return FlatLevelGeneratorSettings.getDefault(registry);
         }
 
-        FlatLevelGeneratorSettings flatLevelGeneratorSettings2 = flatLevelGeneratorSettings.withLayers(list, flatLevelGeneratorSettings.structureSettings());
+        FlatLevelGeneratorSettings flatLevelGeneratorSettings = levelGeneratorSettings.withLayers(list, levelGeneratorSettings.structureSettings());
         ResourceKey<Biome> resourceKey = DEFAULT_BIOME;
         if (iterator.hasNext()) {
             try {
@@ -149,23 +149,23 @@ public class PresetFlatWorldScreen extends Screen {
         }
 
         ResourceKey<Biome> resourceKey2 = resourceKey;
-        flatLevelGeneratorSettings2.setBiome(() -> registry.getOrThrow(resourceKey2));
-        return flatLevelGeneratorSettings2;
+        flatLevelGeneratorSettings.setBiome(() -> registry.getOrThrow(resourceKey2));
+        return flatLevelGeneratorSettings;
     }
 
-    static String save(Registry<Biome> registry, FlatLevelGeneratorSettings flatLevelGeneratorSettings) {
+    static String save(Registry<Biome> registry, FlatLevelGeneratorSettings levelGeneratorSettings) {
         StringBuilder stringBuilder = new StringBuilder();
 
-        for (int i = 0; i < flatLevelGeneratorSettings.getLayersInfo().size(); i++) {
+        for (int i = 0; i < levelGeneratorSettings.getLayersInfo().size(); i++) {
             if (i > 0) {
                 stringBuilder.append(",");
             }
 
-            stringBuilder.append(flatLevelGeneratorSettings.getLayersInfo().get(i));
+            stringBuilder.append(levelGeneratorSettings.getLayersInfo().get(i));
         }
 
         stringBuilder.append(";");
-        stringBuilder.append(registry.getKey(flatLevelGeneratorSettings.getBiome()));
+        stringBuilder.append(registry.getKey(levelGeneratorSettings.getBiome()));
         return stringBuilder.toString();
     }
 
@@ -218,17 +218,17 @@ public class PresetFlatWorldScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        this.list.render(matrixStack, mouseX, mouseY, partialTicks);
-        matrixStack.pushPose();
-        matrixStack.translate(0.0, 0.0, 400.0);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 8, 16777215);
-        drawString(matrixStack, this.font, this.shareText, 50, 30, 10526880);
-        drawString(matrixStack, this.font, this.listText, 50, 70, 10526880);
-        matrixStack.popPose();
-        this.export.render(matrixStack, mouseX, mouseY, partialTicks);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        this.list.render(poseStack, mouseX, mouseY, partialTick);
+        poseStack.pushPose();
+        poseStack.translate(0.0, 0.0, 400.0);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 8, 16777215);
+        drawString(poseStack, this.font, this.shareText, 50, 30, 10526880);
+        drawString(poseStack, this.font, this.listText, 50, 70, 10526880);
+        poseStack.popPose();
+        this.export.render(poseStack, mouseX, mouseY, partialTick);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     @Override
@@ -242,40 +242,48 @@ public class PresetFlatWorldScreen extends Screen {
     }
 
     private static void preset(
-        Component component,
-        ItemLike itemLike,
+        Component name,
+        ItemLike icon,
         ResourceKey<Biome> resourceKey,
-        List<StructureFeature<?>> list,
+        List<StructureFeature<?>> structures,
+        boolean withStronghold,
         boolean bl,
         boolean bl2,
-        boolean bl3,
         FlatLayerInfo... flatLayerInfos
     ) {
-        PRESETS.add(new PresetFlatWorldScreen.PresetInfo(itemLike.asItem(), component, registry -> {
-            Map<StructureFeature<?>, StructureFeatureConfiguration> map = Maps.newHashMap();
+        PRESETS.add(
+            new PresetFlatWorldScreen.PresetInfo(
+                icon.asItem(),
+                name,
+                registry -> {
+                    Map<StructureFeature<?>, StructureFeatureConfiguration> map = Maps.newHashMap();
 
-            for (StructureFeature<?> structureFeature : list) {
-                map.put(structureFeature, StructureSettings.DEFAULTS.get(structureFeature));
-            }
+                    for (StructureFeature<?> structureFeature : structures) {
+                        map.put(structureFeature, StructureSettings.DEFAULTS.get(structureFeature));
+                    }
 
-            StructureSettings structureSettings = new StructureSettings(bl ? Optional.of(StructureSettings.DEFAULT_STRONGHOLD) : Optional.empty(), map);
-            FlatLevelGeneratorSettings flatLevelGeneratorSettings = new FlatLevelGeneratorSettings(structureSettings, registry);
-            if (bl2) {
-                flatLevelGeneratorSettings.setDecoration();
-            }
+                    StructureSettings structureSettings = new StructureSettings(
+                        withStronghold ? Optional.of(StructureSettings.DEFAULT_STRONGHOLD) : Optional.empty(), map
+                    );
+                    FlatLevelGeneratorSettings flatLevelGeneratorSettings = new FlatLevelGeneratorSettings(structureSettings, registry);
+                    if (bl) {
+                        flatLevelGeneratorSettings.setDecoration();
+                    }
 
-            if (bl3) {
-                flatLevelGeneratorSettings.setAddLakes();
-            }
+                    if (bl2) {
+                        flatLevelGeneratorSettings.setAddLakes();
+                    }
 
-            for (int i = flatLayerInfos.length - 1; i >= 0; i--) {
-                flatLevelGeneratorSettings.getLayersInfo().add(flatLayerInfos[i]);
-            }
+                    for (int i = flatLayerInfos.length - 1; i >= 0; i--) {
+                        flatLevelGeneratorSettings.getLayersInfo().add(flatLayerInfos[i]);
+                    }
 
-            flatLevelGeneratorSettings.setBiome(() -> registry.getOrThrow(resourceKey));
-            flatLevelGeneratorSettings.updateLayers();
-            return flatLevelGeneratorSettings.withStructureSettings(structureSettings);
-        }));
+                    flatLevelGeneratorSettings.setBiome(() -> registry.getOrThrow(resourceKey));
+                    flatLevelGeneratorSettings.updateLayers();
+                    return flatLevelGeneratorSettings.withStructureSettings(structureSettings);
+                }
+            )
+        );
     }
 
     static {
@@ -400,10 +408,10 @@ public class PresetFlatWorldScreen extends Screen {
         public final Component name;
         public final Function<Registry<Biome>, FlatLevelGeneratorSettings> settings;
 
-        public PresetInfo(Item item, Component component, Function<Registry<Biome>, FlatLevelGeneratorSettings> function) {
-            this.icon = item;
-            this.name = component;
-            this.settings = function;
+        public PresetInfo(Item icon, Component name, Function<Registry<Biome>, FlatLevelGeneratorSettings> settings) {
+            this.icon = icon;
+            this.name = name;
+            this.settings = settings;
         }
 
         public Component getName() {
@@ -455,16 +463,16 @@ public class PresetFlatWorldScreen extends Screen {
         public class Entry extends ObjectSelectionList.Entry<PresetFlatWorldScreen.PresetsList.Entry> {
             private final PresetFlatWorldScreen.PresetInfo preset;
 
-            public Entry(PresetFlatWorldScreen.PresetInfo presetInfo) {
-                this.preset = presetInfo;
+            public Entry(PresetFlatWorldScreen.PresetInfo preset) {
+                this.preset = preset;
             }
 
             @Override
             public void render(
-                PoseStack matrixStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTicks
+                PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
             ) {
-                this.blitSlot(matrixStack, left, top, this.preset.icon);
-                PresetFlatWorldScreen.this.font.draw(matrixStack, this.preset.name, left + 18 + 5, top + 6, 16777215);
+                this.blitSlot(poseStack, left, top, this.preset.icon);
+                PresetFlatWorldScreen.this.font.draw(poseStack, this.preset.name, left + 18 + 5, top + 6, 16777215);
             }
 
             @Override
@@ -488,15 +496,15 @@ public class PresetFlatWorldScreen extends Screen {
                 PresetFlatWorldScreen.this.export.moveCursorToStart();
             }
 
-            private void blitSlot(PoseStack poseStack, int i, int j, Item item) {
-                this.blitSlotBg(poseStack, i + 1, j + 1);
-                PresetFlatWorldScreen.this.itemRenderer.renderGuiItem(new ItemStack(item), i + 2, j + 2);
+            private void blitSlot(PoseStack poseStack, int x, int y, Item item) {
+                this.blitSlotBg(poseStack, x + 1, y + 1);
+                PresetFlatWorldScreen.this.itemRenderer.renderGuiItem(new ItemStack(item), x + 2, y + 2);
             }
 
-            private void blitSlotBg(PoseStack poseStack, int i, int j) {
+            private void blitSlotBg(PoseStack poseStack, int x, int y) {
                 RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 RenderSystem.setShaderTexture(0, GuiComponent.STATS_ICON_LOCATION);
-                GuiComponent.blit(poseStack, i, j, PresetFlatWorldScreen.this.getBlitOffset(), 0.0F, 0.0F, 18, 18, 128, 128);
+                GuiComponent.blit(poseStack, x, y, PresetFlatWorldScreen.this.getBlitOffset(), 0.0F, 0.0F, 18, 18, 128, 128);
             }
 
             @Override

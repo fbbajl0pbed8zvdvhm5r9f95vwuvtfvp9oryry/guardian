@@ -14,9 +14,9 @@ public class LlamaFollowCaravanGoal extends Goal {
     private static final int CARAVAN_LIMIT = 8;
     private int distCheckCounter;
 
-    public LlamaFollowCaravanGoal(Llama llama, double d) {
+    public LlamaFollowCaravanGoal(Llama llama, double speedModifier) {
         this.llama = llama;
-        this.speedModifier = d;
+        this.speedModifier = speedModifier;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE));
     }
 

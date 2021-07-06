@@ -29,11 +29,11 @@ public class BlockPredicate {
     private final StatePropertiesPredicate properties;
     private final NbtPredicate nbt;
 
-    public BlockPredicate(@Nullable Tag<Block> tag, @Nullable Set<Block> set, StatePropertiesPredicate statePropertiesPredicate, NbtPredicate nbtPredicate) {
+    public BlockPredicate(@Nullable Tag<Block> tag, @Nullable Set<Block> blocks, StatePropertiesPredicate properties, NbtPredicate nbt) {
         this.tag = tag;
-        this.blocks = set;
-        this.properties = statePropertiesPredicate;
-        this.nbt = nbtPredicate;
+        this.blocks = blocks;
+        this.properties = properties;
+        this.nbt = nbt;
     }
 
     public boolean matches(ServerLevel level, BlockPos pos) {
@@ -155,8 +155,8 @@ public class BlockPredicate {
             return this;
         }
 
-        public BlockPredicate.Builder of(Iterable<Block> iterable) {
-            this.blocks = ImmutableSet.copyOf(iterable);
+        public BlockPredicate.Builder of(Iterable<Block> blocks) {
+            this.blocks = ImmutableSet.copyOf(blocks);
             return this;
         }
 
@@ -165,13 +165,13 @@ public class BlockPredicate {
             return this;
         }
 
-        public BlockPredicate.Builder hasNbt(CompoundTag compoundTag) {
-            this.nbt = new NbtPredicate(compoundTag);
+        public BlockPredicate.Builder hasNbt(CompoundTag nbt) {
+            this.nbt = new NbtPredicate(nbt);
             return this;
         }
 
-        public BlockPredicate.Builder setProperties(StatePropertiesPredicate statePredicate) {
-            this.properties = statePredicate;
+        public BlockPredicate.Builder setProperties(StatePropertiesPredicate properties) {
+            this.properties = properties;
             return this;
         }
 

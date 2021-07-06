@@ -88,8 +88,8 @@ public class BiomeGenerationSettings {
             .collect(ImmutableList.toImmutableList());
     }
 
-    public List<Supplier<ConfiguredWorldCarver<?>>> getCarvers(GenerationStep.Carving carvingType) {
-        return this.carvers.getOrDefault(carvingType, ImmutableList.of());
+    public List<Supplier<ConfiguredWorldCarver<?>>> getCarvers(GenerationStep.Carving step) {
+        return this.carvers.getOrDefault(step, ImmutableList.of());
     }
 
     public boolean isValidStart(StructureFeature<?> structure) {
@@ -133,27 +133,27 @@ public class BiomeGenerationSettings {
         private final List<List<Supplier<ConfiguredFeature<?, ?>>>> features = Lists.newArrayList();
         private final List<Supplier<ConfiguredStructureFeature<?, ?>>> structureStarts = Lists.newArrayList();
 
-        public BiomeGenerationSettings.Builder surfaceBuilder(ConfiguredSurfaceBuilder<?> configuredSurfaceBuilder) {
-            return this.surfaceBuilder(() -> configuredSurfaceBuilder);
+        public BiomeGenerationSettings.Builder surfaceBuilder(ConfiguredSurfaceBuilder<?> surfaceBuilder) {
+            return this.surfaceBuilder(() -> surfaceBuilder);
         }
 
-        public BiomeGenerationSettings.Builder surfaceBuilder(Supplier<ConfiguredSurfaceBuilder<?>> configuredSurfaceBuilderSupplier) {
-            this.surfaceBuilder = Optional.of(configuredSurfaceBuilderSupplier);
+        public BiomeGenerationSettings.Builder surfaceBuilder(Supplier<ConfiguredSurfaceBuilder<?>> surfaceBuilder) {
+            this.surfaceBuilder = Optional.of(surfaceBuilder);
             return this;
         }
 
-        public BiomeGenerationSettings.Builder addFeature(GenerationStep.Decoration decorationStage, ConfiguredFeature<?, ?> feature) {
-            return this.addFeature(decorationStage.ordinal(), () -> feature);
+        public BiomeGenerationSettings.Builder addFeature(GenerationStep.Decoration step, ConfiguredFeature<?, ?> feature) {
+            return this.addFeature(step.ordinal(), () -> feature);
         }
 
-        public BiomeGenerationSettings.Builder addFeature(int stage, Supplier<ConfiguredFeature<?, ?>> features) {
-            this.addFeatureStepsUpTo(stage);
-            this.features.get(stage).add(features);
+        public BiomeGenerationSettings.Builder addFeature(int step, Supplier<ConfiguredFeature<?, ?>> features) {
+            this.addFeatureStepsUpTo(step);
+            this.features.get(step).add(features);
             return this;
         }
 
-        public <C extends CarverConfiguration> BiomeGenerationSettings.Builder addCarver(GenerationStep.Carving carvingStage, ConfiguredWorldCarver<C> carver) {
-            this.carvers.computeIfAbsent(carvingStage, carving -> Lists.newArrayList()).add(() -> carver);
+        public <C extends CarverConfiguration> BiomeGenerationSettings.Builder addCarver(GenerationStep.Carving step, ConfiguredWorldCarver<C> carver) {
+            this.carvers.computeIfAbsent(step, stepIn -> Lists.newArrayList()).add(() -> carver);
             return this;
         }
 
@@ -162,8 +162,8 @@ public class BiomeGenerationSettings {
             return this;
         }
 
-        private void addFeatureStepsUpTo(int stage) {
-            while (this.features.size() <= stage) {
+        private void addFeatureStepsUpTo(int step) {
+            while (this.features.size() <= step) {
                 this.features.add(Lists.newArrayList());
             }
         }

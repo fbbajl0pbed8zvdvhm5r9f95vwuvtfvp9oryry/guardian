@@ -10,44 +10,44 @@ public class BaseAshSmokeParticle extends TextureSheetParticle {
     private final SpriteSet sprites;
 
     protected BaseAshSmokeParticle(
-        ClientLevel clientLevel,
-        double d,
-        double e,
-        double f,
-        float g,
-        float h,
-        float i,
-        double j,
-        double k,
-        double l,
-        float m,
-        SpriteSet spriteSet,
-        float n,
-        int o,
-        float p,
-        boolean bl
+        ClientLevel level,
+        double x,
+        double y,
+        double z,
+        float xSeedMultiplier,
+        float ySpeedMultiplier,
+        float zSpeedMultiplier,
+        double xSpeed,
+        double ySpeed,
+        double zSpeed,
+        float quadSizeMultiplier,
+        SpriteSet sprites,
+        float rColMultiplier,
+        int lifetime,
+        float gravity,
+        boolean hasPhysics
     ) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0);
+        super(level, x, y, z, 0.0, 0.0, 0.0);
         this.friction = 0.96F;
-        this.gravity = p;
+        this.gravity = gravity;
         this.speedUpWhenYMotionIsBlocked = true;
-        this.sprites = spriteSet;
-        this.xd *= g;
-        this.yd *= h;
-        this.zd *= i;
-        this.xd += j;
-        this.yd += k;
-        this.zd += l;
-        float q = clientLevel.random.nextFloat() * n;
-        this.rCol = q;
-        this.gCol = q;
-        this.bCol = q;
-        this.quadSize *= 0.75F * m;
-        this.lifetime = (int)(o / (clientLevel.random.nextFloat() * 0.8 + 0.2));
-        this.lifetime = (int)(this.lifetime * m);
+        this.sprites = sprites;
+        this.xd *= xSeedMultiplier;
+        this.yd *= ySpeedMultiplier;
+        this.zd *= zSpeedMultiplier;
+        this.xd += xSpeed;
+        this.yd += ySpeed;
+        this.zd += zSpeed;
+        float f = level.random.nextFloat() * rColMultiplier;
+        this.rCol = f;
+        this.gCol = f;
+        this.bCol = f;
+        this.quadSize *= 0.75F * quadSizeMultiplier;
+        this.lifetime = (int)(lifetime / (level.random.nextFloat() * 0.8 + 0.2));
+        this.lifetime = (int)(this.lifetime * quadSizeMultiplier);
         this.lifetime = Math.max(this.lifetime, 1);
-        this.setSpriteFromAge(spriteSet);
-        this.hasPhysics = bl;
+        this.setSpriteFromAge(sprites);
+        this.hasPhysics = hasPhysics;
     }
 
     @Override

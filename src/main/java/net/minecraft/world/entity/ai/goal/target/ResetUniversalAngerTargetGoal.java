@@ -16,9 +16,9 @@ public class ResetUniversalAngerTargetGoal<T extends Mob & NeutralMob> extends G
     private final boolean alertOthersOfSameType;
     private int lastHurtByPlayerTimestamp;
 
-    public ResetUniversalAngerTargetGoal(T mob, boolean bl) {
+    public ResetUniversalAngerTargetGoal(T mob, boolean alertOthersOfSameType) {
         this.mob = mob;
-        this.alertOthersOfSameType = bl;
+        this.alertOthersOfSameType = alertOthersOfSameType;
     }
 
     /**

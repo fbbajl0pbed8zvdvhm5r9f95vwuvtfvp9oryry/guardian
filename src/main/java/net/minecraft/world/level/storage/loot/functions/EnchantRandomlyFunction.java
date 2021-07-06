@@ -46,6 +46,9 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
         return LootItemFunctions.ENCHANT_RANDOMLY;
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         Random random = context.getRandom();
@@ -109,12 +112,15 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<EnchantRandomlyFunction> {
-        public void serialize(JsonObject jsonObject, EnchantRandomlyFunction enchantRandomlyFunction, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, enchantRandomlyFunction, jsonSerializationContext);
-            if (!enchantRandomlyFunction.enchantments.isEmpty()) {
+        /**
+         * Serialize the value by putting its data into the JsonObject.
+         */
+        public void serialize(JsonObject json, EnchantRandomlyFunction value, JsonSerializationContext serializationContext) {
+            super.serialize(json, value, serializationContext);
+            if (!value.enchantments.isEmpty()) {
                 JsonArray jsonArray = new JsonArray();
 
-                for (Enchantment enchantment : enchantRandomlyFunction.enchantments) {
+                for (Enchantment enchantment : value.enchantments) {
                     ResourceLocation resourceLocation = Registry.ENCHANTMENT.getKey(enchantment);
                     if (resourceLocation == null) {
                         throw new IllegalArgumentException("Don't know how to serialize enchantment " + enchantment);
@@ -123,7 +129,7 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
                     jsonArray.add(new JsonPrimitive(resourceLocation.toString()));
                 }
 
-                jsonObject.add("enchantments", jsonArray);
+                json.add("enchantments", jsonArray);
             }
         }
 

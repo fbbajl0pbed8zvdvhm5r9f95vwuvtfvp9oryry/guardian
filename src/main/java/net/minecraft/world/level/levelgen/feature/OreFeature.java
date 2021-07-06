@@ -20,12 +20,18 @@ public class OreFeature extends Feature<OreConfiguration> {
         super(codec);
     }
 
+    /**
+     * Places the given feature at the given location.
+     * During world generation, features are provided with a 3x3 region of chunks, centered on the chunk being generated, that they can safely generate into.
+     * 
+     * @param context A context object with a reference to the level and the position the feature is being placed at
+     */
     @Override
-    public boolean place(FeaturePlaceContext<OreConfiguration> featurePlaceContext) {
-        Random random = featurePlaceContext.random();
-        BlockPos blockPos = featurePlaceContext.origin();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        OreConfiguration oreConfiguration = featurePlaceContext.config();
+    public boolean place(FeaturePlaceContext<OreConfiguration> context) {
+        Random random = context.random();
+        BlockPos blockPos = context.origin();
+        WorldGenLevel worldGenLevel = context.level();
+        OreConfiguration oreConfiguration = context.config();
         float f = random.nextFloat() * (float) Math.PI;
         float g = oreConfiguration.size / 8.0F;
         int i = Mth.ceil((oreConfiguration.size / 16.0F * 2.0F + 1.0F) / 2.0F);
@@ -63,44 +69,44 @@ public class OreFeature extends Feature<OreConfiguration> {
         double maxZ,
         double minY,
         double maxY,
-        int i,
-        int j,
-        int k,
-        int l,
-        int m
+        int x,
+        int y,
+        int z,
+        int width,
+        int height
     ) {
-        int n = 0;
-        BitSet bitSet = new BitSet(l * m * l);
+        int i = 0;
+        BitSet bitSet = new BitSet(width * height * width);
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        int o = config.size;
-        double[] ds = new double[o * 4];
+        int j = config.size;
+        double[] ds = new double[j * 4];
 
-        for (int p = 0; p < o; p++) {
-            float f = (float)p / o;
+        for (int k = 0; k < j; k++) {
+            float f = (float)k / j;
             double d = Mth.lerp(f, minX, maxX);
             double e = Mth.lerp(f, minY, maxY);
             double g = Mth.lerp(f, minZ, maxZ);
-            double h = random.nextDouble() * o / 16.0;
-            double q = ((Mth.sin((float) Math.PI * f) + 1.0F) * h + 1.0) / 2.0;
-            ds[p * 4 + 0] = d;
-            ds[p * 4 + 1] = e;
-            ds[p * 4 + 2] = g;
-            ds[p * 4 + 3] = q;
+            double h = random.nextDouble() * j / 16.0;
+            double l = ((Mth.sin((float) Math.PI * f) + 1.0F) * h + 1.0) / 2.0;
+            ds[k * 4 + 0] = d;
+            ds[k * 4 + 1] = e;
+            ds[k * 4 + 2] = g;
+            ds[k * 4 + 3] = l;
         }
 
-        for (int r = 0; r < o - 1; r++) {
-            if (!(ds[r * 4 + 3] <= 0.0)) {
-                for (int s = r + 1; s < o; s++) {
-                    if (!(ds[s * 4 + 3] <= 0.0)) {
-                        double t = ds[r * 4 + 0] - ds[s * 4 + 0];
-                        double u = ds[r * 4 + 1] - ds[s * 4 + 1];
-                        double v = ds[r * 4 + 2] - ds[s * 4 + 2];
-                        double w = ds[r * 4 + 3] - ds[s * 4 + 3];
-                        if (w * w > t * t + u * u + v * v) {
-                            if (w > 0.0) {
-                                ds[s * 4 + 3] = -1.0;
+        for (int m = 0; m < j - 1; m++) {
+            if (!(ds[m * 4 + 3] <= 0.0)) {
+                for (int n = m + 1; n < j; n++) {
+                    if (!(ds[n * 4 + 3] <= 0.0)) {
+                        double o = ds[m * 4 + 0] - ds[n * 4 + 0];
+                        double p = ds[m * 4 + 1] - ds[n * 4 + 1];
+                        double q = ds[m * 4 + 2] - ds[n * 4 + 2];
+                        double r = ds[m * 4 + 3] - ds[n * 4 + 3];
+                        if (r * r > o * o + p * p + q * q) {
+                            if (r > 0.0) {
+                                ds[n * 4 + 3] = -1.0;
                             } else {
-                                ds[r * 4 + 3] = -1.0;
+                                ds[m * 4 + 3] = -1.0;
                             }
                         }
                     }
@@ -109,46 +115,46 @@ public class OreFeature extends Feature<OreConfiguration> {
         }
 
         try (BulkSectionAccess bulkSectionAccess = new BulkSectionAccess(level)) {
-            for (int x = 0; x < o; x++) {
-                double y = ds[x * 4 + 3];
-                if (!(y < 0.0)) {
-                    double z = ds[x * 4 + 0];
-                    double ab = ds[x * 4 + 1];
-                    double bb = ds[x * 4 + 2];
-                    int cb = Math.max(Mth.floor(z - y), i);
-                    int db = Math.max(Mth.floor(ab - y), j);
-                    int eb = Math.max(Mth.floor(bb - y), k);
-                    int fb = Math.max(Mth.floor(z + y), cb);
-                    int gb = Math.max(Mth.floor(ab + y), db);
-                    int hb = Math.max(Mth.floor(bb + y), eb);
+            for (int s = 0; s < j; s++) {
+                double t = ds[s * 4 + 3];
+                if (!(t < 0.0)) {
+                    double u = ds[s * 4 + 0];
+                    double v = ds[s * 4 + 1];
+                    double w = ds[s * 4 + 2];
+                    int ab = Math.max(Mth.floor(u - t), x);
+                    int bb = Math.max(Mth.floor(v - t), y);
+                    int cb = Math.max(Mth.floor(w - t), z);
+                    int db = Math.max(Mth.floor(u + t), ab);
+                    int eb = Math.max(Mth.floor(v + t), bb);
+                    int fb = Math.max(Mth.floor(w + t), cb);
 
-                    for (int ib = cb; ib <= fb; ib++) {
-                        double jb = (ib + 0.5 - z) / y;
-                        if (jb * jb < 1.0) {
-                            for (int kb = db; kb <= gb; kb++) {
-                                double lb = (kb + 0.5 - ab) / y;
-                                if (jb * jb + lb * lb < 1.0) {
-                                    for (int mb = eb; mb <= hb; mb++) {
-                                        double nb = (mb + 0.5 - bb) / y;
-                                        if (jb * jb + lb * lb + nb * nb < 1.0 && !level.isOutsideBuildHeight(kb)) {
-                                            int ob = ib - i + (kb - j) * l + (mb - k) * l * m;
-                                            if (!bitSet.get(ob)) {
-                                                bitSet.set(ob);
-                                                mutableBlockPos.set(ib, kb, mb);
+                    for (int gb = ab; gb <= db; gb++) {
+                        double hb = (gb + 0.5 - u) / t;
+                        if (hb * hb < 1.0) {
+                            for (int ib = bb; ib <= eb; ib++) {
+                                double jb = (ib + 0.5 - v) / t;
+                                if (hb * hb + jb * jb < 1.0) {
+                                    for (int kb = cb; kb <= fb; kb++) {
+                                        double lb = (kb + 0.5 - w) / t;
+                                        if (hb * hb + jb * jb + lb * lb < 1.0 && !level.isOutsideBuildHeight(ib)) {
+                                            int mb = gb - x + (ib - y) * width + (kb - z) * width * height;
+                                            if (!bitSet.get(mb)) {
+                                                bitSet.set(mb);
+                                                mutableBlockPos.set(gb, ib, kb);
                                                 if (level.ensureCanWrite(mutableBlockPos)) {
                                                     LevelChunkSection levelChunkSection = bulkSectionAccess.getSection(mutableBlockPos);
                                                     if (levelChunkSection != LevelChunk.EMPTY_SECTION) {
-                                                        int pb = SectionPos.sectionRelative(ib);
-                                                        int qb = SectionPos.sectionRelative(kb);
-                                                        int rb = SectionPos.sectionRelative(mb);
-                                                        BlockState blockState = levelChunkSection.getBlockState(pb, qb, rb);
+                                                        int nb = SectionPos.sectionRelative(gb);
+                                                        int ob = SectionPos.sectionRelative(ib);
+                                                        int pb = SectionPos.sectionRelative(kb);
+                                                        BlockState blockState = levelChunkSection.getBlockState(nb, ob, pb);
 
                                                         for (OreConfiguration.TargetBlockState targetBlockState : config.targetStates) {
                                                             if (canPlaceOre(
                                                                 blockState, bulkSectionAccess::getBlockState, random, config, targetBlockState, mutableBlockPos
                                                             )) {
-                                                                levelChunkSection.setBlockState(pb, qb, rb, targetBlockState.state, false);
-                                                                n++;
+                                                                levelChunkSection.setBlockState(nb, ob, pb, targetBlockState.state, false);
+                                                                i++;
                                                                 break;
                                                             }
                                                         }
@@ -165,12 +171,12 @@ public class OreFeature extends Feature<OreConfiguration> {
             }
         }
 
-        return n > 0;
+        return i > 0;
     }
 
     public static boolean canPlaceOre(
         BlockState state,
-        Function<BlockPos, BlockState> function,
+        Function<BlockPos, BlockState> adjacentStateAccessor,
         Random random,
         OreConfiguration config,
         OreConfiguration.TargetBlockState targetState,
@@ -179,15 +185,15 @@ public class OreFeature extends Feature<OreConfiguration> {
         if (!targetState.target.test(state, random)) {
             return false;
         } else {
-            return shouldSkipAirCheck(random, config.discardChanceOnAirExposure) ? true : !isAdjacentToAir(function, matablePos);
+            return shouldSkipAirCheck(random, config.discardChanceOnAirExposure) ? true : !isAdjacentToAir(adjacentStateAccessor, matablePos);
         }
     }
 
-    protected static boolean shouldSkipAirCheck(Random random, float f) {
-        if (f <= 0.0F) {
+    protected static boolean shouldSkipAirCheck(Random random, float chance) {
+        if (chance <= 0.0F) {
             return true;
         } else {
-            return f >= 1.0F ? false : random.nextFloat() >= f;
+            return chance >= 1.0F ? false : random.nextFloat() >= chance;
         }
     }
 }

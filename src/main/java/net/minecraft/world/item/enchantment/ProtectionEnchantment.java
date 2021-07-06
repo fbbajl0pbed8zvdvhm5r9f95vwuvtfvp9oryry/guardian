@@ -8,8 +8,8 @@ import net.minecraft.world.entity.LivingEntity;
 public class ProtectionEnchantment extends Enchantment {
     public final ProtectionEnchantment.Type type;
 
-    public ProtectionEnchantment(Enchantment.Rarity rarity, ProtectionEnchantment.Type type, EquipmentSlot... slots) {
-        super(rarity, type == ProtectionEnchantment.Type.FALL ? EnchantmentCategory.ARMOR_FEET : EnchantmentCategory.ARMOR, slots);
+    public ProtectionEnchantment(Enchantment.Rarity rarity, ProtectionEnchantment.Type type, EquipmentSlot... applicableSlots) {
+        super(rarity, type == ProtectionEnchantment.Type.FALL ? EnchantmentCategory.ARMOR_FEET : EnchantmentCategory.ARMOR, applicableSlots);
         this.type = type;
     }
 
@@ -36,6 +36,9 @@ public class ProtectionEnchantment extends Enchantment {
 
     /**
      * Calculates the damage protection of the enchantment based on level and damage source passed.
+     * 
+     * @param level The level of the enchantment being used.
+     * @param source The source of the damage.
      */
     @Override
     public int getDamageProtection(int level, DamageSource source) {
@@ -56,6 +59,8 @@ public class ProtectionEnchantment extends Enchantment {
 
     /**
      * Determines if the enchantment passed can be applyied together with this enchantment.
+     * 
+     * @param ench The other enchantment to test compatibility with.
      */
     @Override
     public boolean checkCompatibility(Enchantment ench) {

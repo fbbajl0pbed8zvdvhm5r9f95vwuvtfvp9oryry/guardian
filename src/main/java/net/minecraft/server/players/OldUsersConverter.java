@@ -16,6 +16,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.server.MinecraftServer;
@@ -242,9 +243,9 @@ public class OldUsersConverter {
     @Nullable
     public static UUID convertMobOwnerIfNecessary(final MinecraftServer server, String username) {
         if (!StringUtil.isNullOrEmpty(username) && username.length() <= 16) {
-            GameProfile gameProfile = server.getProfileCache().get(username);
-            if (gameProfile != null && gameProfile.getId() != null) {
-                return gameProfile.getId();
+            Optional<UUID> optional = server.getProfileCache().get(username).map(GameProfile::getId);
+            if (optional.isPresent()) {
+                return optional.get();
             } else if (!server.isSingleplayer() && server.usesAuthentication()) {
                 final List<GameProfile> list = Lists.newArrayList();
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {

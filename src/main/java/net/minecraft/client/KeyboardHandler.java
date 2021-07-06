@@ -89,13 +89,13 @@ public class KeyboardHandler {
         }
     }
 
-    private void debugComponent(ChatFormatting chatFormatting, Component component) {
+    private void debugComponent(ChatFormatting formatting, Component component) {
         this.minecraft
             .gui
             .getChat()
             .addMessage(
                 new TextComponent("")
-                    .append(new TranslatableComponent("debug.prefix").withStyle(chatFormatting, ChatFormatting.BOLD))
+                    .append(new TranslatableComponent("debug.prefix").withStyle(formatting, ChatFormatting.BOLD))
                     .append(" ")
                     .append(component)
             );
@@ -113,8 +113,8 @@ public class KeyboardHandler {
         this.debugComponent(ChatFormatting.RED, new TranslatableComponent(message, args));
     }
 
-    private void debugFeedback(String string, Object... objects) {
-        this.debugFeedbackComponent(new TextComponent(MessageFormat.format(string, objects)));
+    private void debugFeedback(String message, Object... args) {
+        this.debugFeedbackComponent(new TextComponent(MessageFormat.format(message, args)));
     }
 
     private boolean handleDebugKeys(int key) {
@@ -356,8 +356,6 @@ public class KeyboardHandler {
 
                     Screenshot.grab(
                         this.minecraft.gameDirectory,
-                        this.minecraft.getWindow().getWidth(),
-                        this.minecraft.getWindow().getHeight(),
                         this.minecraft.getMainRenderTarget(),
                         component -> this.minecraft.execute(() -> this.minecraft.gui.getChat().addMessage(component))
                     );
@@ -471,8 +469,8 @@ public class KeyboardHandler {
     public void setup(long window) {
         InputConstants.setupKeyboardCallbacks(
             window,
-            (l, i, j, k, m) -> this.minecraft.execute(() -> this.keyPress(l, i, j, k, m)),
-            (l, i, j) -> this.minecraft.execute(() -> this.charTyped(l, i, j))
+            (windowPointer, key, scanCode, action, modifiers) -> this.minecraft.execute(() -> this.keyPress(windowPointer, key, scanCode, action, modifiers)),
+            (windowPointer, codePoint, modifiers) -> this.minecraft.execute(() -> this.charTyped(windowPointer, codePoint, modifiers))
         );
     }
 

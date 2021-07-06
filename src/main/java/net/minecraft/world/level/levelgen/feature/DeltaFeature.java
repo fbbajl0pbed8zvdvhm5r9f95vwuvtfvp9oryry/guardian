@@ -23,13 +23,19 @@ public class DeltaFeature extends Feature<DeltaFeatureConfiguration> {
         super(codec);
     }
 
+    /**
+     * Places the given feature at the given location.
+     * During world generation, features are provided with a 3x3 region of chunks, centered on the chunk being generated, that they can safely generate into.
+     * 
+     * @param context A context object with a reference to the level and the position the feature is being placed at
+     */
     @Override
-    public boolean place(FeaturePlaceContext<DeltaFeatureConfiguration> featurePlaceContext) {
+    public boolean place(FeaturePlaceContext<DeltaFeatureConfiguration> context) {
         boolean bl = false;
-        Random random = featurePlaceContext.random();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        DeltaFeatureConfiguration deltaFeatureConfiguration = featurePlaceContext.config();
-        BlockPos blockPos = featurePlaceContext.origin();
+        Random random = context.random();
+        WorldGenLevel worldGenLevel = context.level();
+        DeltaFeatureConfiguration deltaFeatureConfiguration = context.config();
+        BlockPos blockPos = context.origin();
         boolean bl2 = random.nextDouble() < 0.9;
         int i = bl2 ? deltaFeatureConfiguration.rimSize().sample(random) : 0;
         int j = bl2 ? deltaFeatureConfiguration.rimSize().sample(random) : 0;

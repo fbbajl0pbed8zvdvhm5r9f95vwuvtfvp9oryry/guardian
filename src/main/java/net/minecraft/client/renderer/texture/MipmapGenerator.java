@@ -8,19 +8,19 @@ import net.minecraft.Util;
 @Environment(EnvType.CLIENT)
 public class MipmapGenerator {
     private static final int ALPHA_CUTOUT_CUTOFF = 96;
-    private static final float[] POW22 = Util.make(new float[256], fs -> {
-        for (int i = 0; i < fs.length; i++) {
-            fs[i] = (float)Math.pow(i / 255.0F, 2.2);
+    private static final float[] POW22 = Util.make(new float[256], pow22 -> {
+        for (int i = 0; i < pow22.length; i++) {
+            pow22[i] = (float)Math.pow(i / 255.0F, 2.2);
         }
     });
 
     private MipmapGenerator() {
     }
 
-    public static NativeImage[] generateMipLevels(NativeImage image, int mipmapLevels) {
-        NativeImage[] nativeImages = new NativeImage[mipmapLevels + 1];
+    public static NativeImage[] generateMipLevels(NativeImage image, int mipLevel) {
+        NativeImage[] nativeImages = new NativeImage[mipLevel + 1];
         nativeImages[0] = image;
-        if (mipmapLevels > 0) {
+        if (mipLevel > 0) {
             boolean bl = false;
 
             label51:
@@ -33,7 +33,7 @@ public class MipmapGenerator {
                 }
             }
 
-            for (int k = 1; k <= mipmapLevels; k++) {
+            for (int k = 1; k <= mipLevel; k++) {
                 NativeImage nativeImage = nativeImages[k - 1];
                 NativeImage nativeImage2 = new NativeImage(nativeImage.getWidth() >> 1, nativeImage.getHeight() >> 1, false);
                 int l = nativeImage2.getWidth();
@@ -62,12 +62,19 @@ public class MipmapGenerator {
         return nativeImages;
     }
 
-    private static int alphaBlend(int col1, int col2, int col3, int col4, boolean transparent) {
+    private static int alphaBlend(int col0, int col1, int col2, int col3, boolean transparent) {
         if (transparent) {
             float f = 0.0F;
             float g = 0.0F;
             float h = 0.0F;
             float i = 0.0F;
+            if (col0 >> 24 != 0) {
+                f += getPow22(col0 >> 24);
+                g += getPow22(col0 >> 16);
+                h += getPow22(col0 >> 8);
+                i += getPow22(col0 >> 0);
+            }
+
             if (col1 >> 24 != 0) {
                 f += getPow22(col1 >> 24);
                 g += getPow22(col1 >> 16);
@@ -89,13 +96,6 @@ public class MipmapGenerator {
                 i += getPow22(col3 >> 0);
             }
 
-            if (col4 >> 24 != 0) {
-                f += getPow22(col4 >> 24);
-                g += getPow22(col4 >> 16);
-                h += getPow22(col4 >> 8);
-                i += getPow22(col4 >> 0);
-            }
-
             f /= 4.0F;
             g /= 4.0F;
             h /= 4.0F;
@@ -110,25 +110,25 @@ public class MipmapGenerator {
 
             return j << 24 | k << 16 | l << 8 | m;
         } else {
-            int n = gammaBlend(col1, col2, col3, col4, 24);
-            int o = gammaBlend(col1, col2, col3, col4, 16);
-            int p = gammaBlend(col1, col2, col3, col4, 8);
-            int q = gammaBlend(col1, col2, col3, col4, 0);
+            int n = gammaBlend(col0, col1, col2, col3, 24);
+            int o = gammaBlend(col0, col1, col2, col3, 16);
+            int p = gammaBlend(col0, col1, col2, col3, 8);
+            int q = gammaBlend(col0, col1, col2, col3, 0);
             return n << 24 | o << 16 | p << 8 | q;
         }
     }
 
-    private static int gammaBlend(int col1, int col2, int col3, int col4, int bitOffset) {
-        float f = getPow22(col1 >> bitOffset);
-        float g = getPow22(col2 >> bitOffset);
-        float h = getPow22(col3 >> bitOffset);
-        float i = getPow22(col4 >> bitOffset);
+    private static int gammaBlend(int col0, int col1, int col2, int col3, int bitOffset) {
+        float f = getPow22(col0 >> bitOffset);
+        float g = getPow22(col1 >> bitOffset);
+        float h = getPow22(col2 >> bitOffset);
+        float i = getPow22(col3 >> bitOffset);
         float j = (float)((float)Math.pow((f + g + h + i) * 0.25, 0.45454545454545453));
         return (int)(j * 255.0);
     }
 
-    private static float getPow22(int val) {
-        return POW22[val & 0xFF];
+    private static float getPow22(int value) {
+        return POW22[value & 0xFF];
     }
 }
 

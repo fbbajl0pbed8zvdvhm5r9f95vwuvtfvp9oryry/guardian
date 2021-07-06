@@ -11,8 +11,8 @@ public enum CloudStatus {
 
     private final String key;
 
-    CloudStatus(String string) {
-        this.key = string;
+    CloudStatus(String key) {
+        this.key = key;
     }
 
     public String getKey() {

@@ -46,73 +46,69 @@ public class LiquidBlockRenderer {
         return fluidState.getType().isSame(state.getType());
     }
 
-    private static boolean isFaceOccludedByState(BlockGetter blockGetter, Direction direction, float f, BlockPos blockPos, BlockState blockState) {
-        if (blockState.canOcclude()) {
-            VoxelShape voxelShape = Shapes.box(0.0, 0.0, 0.0, 1.0, f, 1.0);
-            VoxelShape voxelShape2 = blockState.getOcclusionShape(blockGetter, blockPos);
-            return Shapes.blockOccudes(voxelShape, voxelShape2, direction);
+    private static boolean isFaceOccludedByState(BlockGetter level, Direction face, float height, BlockPos pos, BlockState state) {
+        if (state.canOcclude()) {
+            VoxelShape voxelShape = Shapes.box(0.0, 0.0, 0.0, 1.0, height, 1.0);
+            VoxelShape voxelShape2 = state.getOcclusionShape(level, pos);
+            return Shapes.blockOccudes(voxelShape, voxelShape2, face);
         } else {
             return false;
         }
     }
 
-    private static boolean isFaceOccludedByNeighbor(BlockGetter blockGetter, BlockPos blockPos, Direction direction, float f) {
-        BlockPos blockPos2 = blockPos.relative(direction);
-        BlockState blockState = blockGetter.getBlockState(blockPos2);
-        return isFaceOccludedByState(blockGetter, direction, f, blockPos2, blockState);
+    private static boolean isFaceOccludedByNeighbor(BlockGetter level, BlockPos pos, Direction face, float height) {
+        BlockPos blockPos = pos.relative(face);
+        BlockState blockState = level.getBlockState(blockPos);
+        return isFaceOccludedByState(level, face, height, blockPos, blockState);
     }
 
-    private static boolean isFaceOccludedBySelf(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, Direction direction) {
-        return isFaceOccludedByState(blockGetter, direction.getOpposite(), 1.0F, blockPos, blockState);
+    private static boolean isFaceOccludedBySelf(BlockGetter level, BlockPos pos, BlockState state, Direction face) {
+        return isFaceOccludedByState(level, face.getOpposite(), 1.0F, pos, state);
     }
 
-    public static boolean shouldRenderFace(
-        BlockAndTintGetter blockAndTintGetter, BlockPos blockPos, FluidState fluidState, BlockState blockState, Direction direction
-    ) {
-        return !isFaceOccludedBySelf(blockAndTintGetter, blockPos, blockState, direction)
-            && !isNeighborSameFluid(blockAndTintGetter, blockPos, direction, fluidState);
+    public static boolean shouldRenderFace(BlockAndTintGetter level, BlockPos pos, FluidState fluidState, BlockState blockState, Direction face) {
+        return !isFaceOccludedBySelf(level, pos, blockState, face) && !isNeighborSameFluid(level, pos, face, fluidState);
     }
 
-    public boolean tesselate(BlockAndTintGetter lightReader, BlockPos pos, VertexConsumer vertexBuilder, FluidState fluidState) {
+    public boolean tesselate(BlockAndTintGetter level, BlockPos pos, VertexConsumer consumer, FluidState fluidState) {
         boolean bl = fluidState.is(FluidTags.LAVA);
         TextureAtlasSprite[] textureAtlasSprites = bl ? this.lavaIcons : this.waterIcons;
-        BlockState blockState = lightReader.getBlockState(pos);
-        int i = bl ? 16777215 : BiomeColors.getAverageWaterColor(lightReader, pos);
+        BlockState blockState = level.getBlockState(pos);
+        int i = bl ? 16777215 : BiomeColors.getAverageWaterColor(level, pos);
         float f = (i >> 16 & 0xFF) / 255.0F;
         float g = (i >> 8 & 0xFF) / 255.0F;
         float h = (i & 0xFF) / 255.0F;
-        boolean bl2 = !isNeighborSameFluid(lightReader, pos, Direction.UP, fluidState);
-        boolean bl3 = shouldRenderFace(lightReader, pos, fluidState, blockState, Direction.DOWN)
-            && !isFaceOccludedByNeighbor(lightReader, pos, Direction.DOWN, 0.8888889F);
-        boolean bl4 = shouldRenderFace(lightReader, pos, fluidState, blockState, Direction.NORTH);
-        boolean bl5 = shouldRenderFace(lightReader, pos, fluidState, blockState, Direction.SOUTH);
-        boolean bl6 = shouldRenderFace(lightReader, pos, fluidState, blockState, Direction.WEST);
-        boolean bl7 = shouldRenderFace(lightReader, pos, fluidState, blockState, Direction.EAST);
+        boolean bl2 = !isNeighborSameFluid(level, pos, Direction.UP, fluidState);
+        boolean bl3 = shouldRenderFace(level, pos, fluidState, blockState, Direction.DOWN) && !isFaceOccludedByNeighbor(level, pos, Direction.DOWN, 0.8888889F);
+        boolean bl4 = shouldRenderFace(level, pos, fluidState, blockState, Direction.NORTH);
+        boolean bl5 = shouldRenderFace(level, pos, fluidState, blockState, Direction.SOUTH);
+        boolean bl6 = shouldRenderFace(level, pos, fluidState, blockState, Direction.WEST);
+        boolean bl7 = shouldRenderFace(level, pos, fluidState, blockState, Direction.EAST);
         if (!bl2 && !bl3 && !bl7 && !bl6 && !bl4 && !bl5) {
             return false;
         }
 
         boolean bl8 = false;
-        float j = lightReader.getShade(Direction.DOWN, true);
-        float k = lightReader.getShade(Direction.UP, true);
-        float l = lightReader.getShade(Direction.NORTH, true);
-        float m = lightReader.getShade(Direction.WEST, true);
-        float n = this.getWaterHeight(lightReader, pos, fluidState.getType());
-        float o = this.getWaterHeight(lightReader, pos.south(), fluidState.getType());
-        float p = this.getWaterHeight(lightReader, pos.east().south(), fluidState.getType());
-        float q = this.getWaterHeight(lightReader, pos.east(), fluidState.getType());
+        float j = level.getShade(Direction.DOWN, true);
+        float k = level.getShade(Direction.UP, true);
+        float l = level.getShade(Direction.NORTH, true);
+        float m = level.getShade(Direction.WEST, true);
+        float n = this.getWaterHeight(level, pos, fluidState.getType());
+        float o = this.getWaterHeight(level, pos.south(), fluidState.getType());
+        float p = this.getWaterHeight(level, pos.east().south(), fluidState.getType());
+        float q = this.getWaterHeight(level, pos.east(), fluidState.getType());
         double d = pos.getX() & 15;
         double e = pos.getY() & 15;
         double r = pos.getZ() & 15;
         float s = 0.001F;
         float t = bl3 ? 0.001F : 0.0F;
-        if (bl2 && !isFaceOccludedByNeighbor(lightReader, pos, Direction.UP, Math.min(Math.min(n, o), Math.min(p, q)))) {
+        if (bl2 && !isFaceOccludedByNeighbor(level, pos, Direction.UP, Math.min(Math.min(n, o), Math.min(p, q)))) {
             bl8 = true;
             n -= 0.001F;
             o -= 0.001F;
             p -= 0.001F;
             q -= 0.001F;
-            Vec3 vec3 = fluidState.getFlow(lightReader, pos);
+            Vec3 vec3 = fluidState.getFlow(level, pos);
             float u;
             float w;
             float y;
@@ -160,19 +156,19 @@ public class LiquidBlockRenderer {
             x = Mth.lerp(sb, x, pb);
             z = Mth.lerp(sb, z, pb);
             bb = Mth.lerp(sb, bb, pb);
-            int tb = this.getLightColor(lightReader, pos);
+            int tb = this.getLightColor(level, pos);
             float ub = k * f;
             float vb = k * g;
             float wb = k * h;
-            this.vertex(vertexBuilder, d + 0.0, e + n, r + 0.0, ub, vb, wb, u, v, tb);
-            this.vertex(vertexBuilder, d + 0.0, e + o, r + 1.0, ub, vb, wb, w, x, tb);
-            this.vertex(vertexBuilder, d + 1.0, e + p, r + 1.0, ub, vb, wb, y, z, tb);
-            this.vertex(vertexBuilder, d + 1.0, e + q, r + 0.0, ub, vb, wb, ab, bb, tb);
-            if (fluidState.shouldRenderBackwardUpFace(lightReader, pos.above())) {
-                this.vertex(vertexBuilder, d + 0.0, e + n, r + 0.0, ub, vb, wb, u, v, tb);
-                this.vertex(vertexBuilder, d + 1.0, e + q, r + 0.0, ub, vb, wb, ab, bb, tb);
-                this.vertex(vertexBuilder, d + 1.0, e + p, r + 1.0, ub, vb, wb, y, z, tb);
-                this.vertex(vertexBuilder, d + 0.0, e + o, r + 1.0, ub, vb, wb, w, x, tb);
+            this.vertex(consumer, d + 0.0, e + n, r + 0.0, ub, vb, wb, u, v, tb);
+            this.vertex(consumer, d + 0.0, e + o, r + 1.0, ub, vb, wb, w, x, tb);
+            this.vertex(consumer, d + 1.0, e + p, r + 1.0, ub, vb, wb, y, z, tb);
+            this.vertex(consumer, d + 1.0, e + q, r + 0.0, ub, vb, wb, ab, bb, tb);
+            if (fluidState.shouldRenderBackwardUpFace(level, pos.above())) {
+                this.vertex(consumer, d + 0.0, e + n, r + 0.0, ub, vb, wb, u, v, tb);
+                this.vertex(consumer, d + 1.0, e + q, r + 0.0, ub, vb, wb, ab, bb, tb);
+                this.vertex(consumer, d + 1.0, e + p, r + 1.0, ub, vb, wb, y, z, tb);
+                this.vertex(consumer, d + 0.0, e + o, r + 1.0, ub, vb, wb, w, x, tb);
             }
         }
 
@@ -181,18 +177,18 @@ public class LiquidBlockRenderer {
             float yb = textureAtlasSprites[0].getU1();
             float zb = textureAtlasSprites[0].getV0();
             float ac = textureAtlasSprites[0].getV1();
-            int bc = this.getLightColor(lightReader, pos.below());
+            int bc = this.getLightColor(level, pos.below());
             float cc = j * f;
             float dc = j * g;
             float ec = j * h;
-            this.vertex(vertexBuilder, d, e + t, r + 1.0, cc, dc, ec, xb, ac, bc);
-            this.vertex(vertexBuilder, d, e + t, r, cc, dc, ec, xb, zb, bc);
-            this.vertex(vertexBuilder, d + 1.0, e + t, r, cc, dc, ec, yb, zb, bc);
-            this.vertex(vertexBuilder, d + 1.0, e + t, r + 1.0, cc, dc, ec, yb, ac, bc);
+            this.vertex(consumer, d, e + t, r + 1.0, cc, dc, ec, xb, ac, bc);
+            this.vertex(consumer, d, e + t, r, cc, dc, ec, xb, zb, bc);
+            this.vertex(consumer, d + 1.0, e + t, r, cc, dc, ec, yb, zb, bc);
+            this.vertex(consumer, d + 1.0, e + t, r + 1.0, cc, dc, ec, yb, ac, bc);
             bl8 = true;
         }
 
-        int fc = this.getLightColor(lightReader, pos);
+        int fc = this.getLightColor(level, pos);
 
         for (int gc = 0; gc < 4; gc++) {
             float hc;
@@ -241,12 +237,12 @@ public class LiquidBlockRenderer {
                 bl9 = bl7;
             }
 
-            if (bl9 && !isFaceOccludedByNeighbor(lightReader, pos, direction, Math.max(hc, ic))) {
+            if (bl9 && !isFaceOccludedByNeighbor(level, pos, direction, Math.max(hc, ic))) {
                 bl8 = true;
                 BlockPos blockPos = pos.relative(direction);
                 TextureAtlasSprite textureAtlasSprite3 = textureAtlasSprites[1];
                 if (!bl) {
-                    Block block = lightReader.getBlockState(blockPos).getBlock();
+                    Block block = level.getBlockState(blockPos).getBlock();
                     if (block instanceof HalfTransparentBlock || block instanceof LeavesBlock) {
                         textureAtlasSprite3 = this.waterOverlay;
                     }
@@ -261,15 +257,15 @@ public class LiquidBlockRenderer {
                 float ld = k * kd * f;
                 float md = k * kd * g;
                 float nd = k * kd * h;
-                this.vertex(vertexBuilder, jc, e + hc, lc, ld, md, nd, fd, hd, fc);
-                this.vertex(vertexBuilder, kc, e + ic, mc, ld, md, nd, gd, id, fc);
-                this.vertex(vertexBuilder, kc, e + t, mc, ld, md, nd, gd, jd, fc);
-                this.vertex(vertexBuilder, jc, e + t, lc, ld, md, nd, fd, jd, fc);
+                this.vertex(consumer, jc, e + hc, lc, ld, md, nd, fd, hd, fc);
+                this.vertex(consumer, kc, e + ic, mc, ld, md, nd, gd, id, fc);
+                this.vertex(consumer, kc, e + t, mc, ld, md, nd, gd, jd, fc);
+                this.vertex(consumer, jc, e + t, lc, ld, md, nd, fd, jd, fc);
                 if (textureAtlasSprite3 != this.waterOverlay) {
-                    this.vertex(vertexBuilder, jc, e + t, lc, ld, md, nd, fd, jd, fc);
-                    this.vertex(vertexBuilder, kc, e + t, mc, ld, md, nd, gd, jd, fc);
-                    this.vertex(vertexBuilder, kc, e + ic, mc, ld, md, nd, gd, id, fc);
-                    this.vertex(vertexBuilder, jc, e + hc, lc, ld, md, nd, fd, hd, fc);
+                    this.vertex(consumer, jc, e + t, lc, ld, md, nd, fd, jd, fc);
+                    this.vertex(consumer, kc, e + t, mc, ld, md, nd, gd, jd, fc);
+                    this.vertex(consumer, kc, e + ic, mc, ld, md, nd, gd, id, fc);
+                    this.vertex(consumer, jc, e + hc, lc, ld, md, nd, fd, hd, fc);
                 }
             }
         }
@@ -277,13 +273,13 @@ public class LiquidBlockRenderer {
         return bl8;
     }
 
-    private void vertex(VertexConsumer vertexBuilder, double x, double y, double z, float red, float green, float blue, float u, float v, int packedLight) {
-        vertexBuilder.vertex(x, y, z).color(red, green, blue, 1.0F).uv(u, v).uv2(packedLight).normal(0.0F, 1.0F, 0.0F).endVertex();
+    private void vertex(VertexConsumer consumer, double x, double y, double z, float red, float green, float blue, float u, float v, int packedLight) {
+        consumer.vertex(x, y, z).color(red, green, blue, 1.0F).uv(u, v).uv2(packedLight).normal(0.0F, 1.0F, 0.0F).endVertex();
     }
 
-    private int getLightColor(BlockAndTintGetter lightReader, BlockPos pos) {
-        int i = LevelRenderer.getLightColor(lightReader, pos);
-        int j = LevelRenderer.getLightColor(lightReader, pos.above());
+    private int getLightColor(BlockAndTintGetter level, BlockPos pos) {
+        int i = LevelRenderer.getLightColor(level, pos);
+        int j = LevelRenderer.getLightColor(level, pos.above());
         int k = i & 0xFF;
         int l = j & 0xFF;
         int m = i >> 16 & 0xFF;
@@ -291,19 +287,19 @@ public class LiquidBlockRenderer {
         return (k > l ? k : l) | (m > n ? m : n) << 16;
     }
 
-    private float getWaterHeight(BlockGetter reader, BlockPos pos, Fluid fluid) {
+    private float getWaterHeight(BlockGetter level, BlockPos pos, Fluid fluid) {
         int i = 0;
         float f = 0.0F;
 
         for (int j = 0; j < 4; j++) {
             BlockPos blockPos = pos.offset(-(j & 1), 0, -(j >> 1 & 1));
-            if (reader.getFluidState(blockPos.above()).getType().isSame(fluid)) {
+            if (level.getFluidState(blockPos.above()).getType().isSame(fluid)) {
                 return 1.0F;
             }
 
-            FluidState fluidState = reader.getFluidState(blockPos);
+            FluidState fluidState = level.getFluidState(blockPos);
             if (fluidState.getType().isSame(fluid)) {
-                float g = fluidState.getHeight(reader, blockPos);
+                float g = fluidState.getHeight(level, blockPos);
                 if (g >= 0.8F) {
                     f += g * 10.0F;
                     i += 10;
@@ -311,7 +307,7 @@ public class LiquidBlockRenderer {
                     f += g;
                     i++;
                 }
-            } else if (!reader.getBlockState(blockPos).getMaterial().isSolid()) {
+            } else if (!level.getBlockState(blockPos).getMaterial().isSolid()) {
                 i++;
             }
         }

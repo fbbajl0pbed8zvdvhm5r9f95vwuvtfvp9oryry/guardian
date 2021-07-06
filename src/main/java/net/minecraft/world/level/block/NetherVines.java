@@ -11,11 +11,11 @@ public class NetherVines {
         return state.isAir();
     }
 
-    public static int getBlocksToGrowWhenBonemealed(Random rand) {
+    public static int getBlocksToGrowWhenBonemealed(Random random) {
         double d = 1.0;
 
         int i;
-        for (i = 0; rand.nextDouble() < d; i++) {
+        for (i = 0; random.nextDouble() < d; i++) {
             d *= 0.826;
         }
 

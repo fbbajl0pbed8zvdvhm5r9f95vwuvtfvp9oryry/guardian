@@ -9,50 +9,50 @@ public enum OceanMixerLayer implements AreaTransformer2, DimensionOffset0Transfo
     INSTANCE;
 
     @Override
-    public int applyPixel(Context context, Area area, Area area2, int i, int j) {
-        int k = area.get(this.getParentX(i), this.getParentY(j));
-        int l = area2.get(this.getParentX(i), this.getParentY(j));
-        if (!Layers.isOcean(k)) {
-            return k;
+    public int applyPixel(Context context, Area firstArea, Area secondArea, int x, int y) {
+        int i = firstArea.get(this.getParentX(x), this.getParentY(y));
+        int j = secondArea.get(this.getParentX(x), this.getParentY(y));
+        if (!Layers.isOcean(i)) {
+            return i;
         }
 
-        int m = 8;
-        int n = 4;
+        int k = 8;
+        int l = 4;
 
-        for (int o = -8; o <= 8; o += 4) {
-            for (int p = -8; p <= 8; p += 4) {
-                int q = area.get(this.getParentX(i + o), this.getParentY(j + p));
-                if (!Layers.isOcean(q)) {
-                    if (l == 44) {
+        for (int m = -8; m <= 8; m += 4) {
+            for (int n = -8; n <= 8; n += 4) {
+                int o = firstArea.get(this.getParentX(x + m), this.getParentY(y + n));
+                if (!Layers.isOcean(o)) {
+                    if (j == 44) {
                         return 45;
                     }
 
-                    if (l == 10) {
+                    if (j == 10) {
                         return 46;
                     }
                 }
             }
         }
 
-        if (k == 24) {
-            if (l == 45) {
+        if (i == 24) {
+            if (j == 45) {
                 return 48;
             }
 
-            if (l == 0) {
+            if (j == 0) {
                 return 24;
             }
 
-            if (l == 46) {
+            if (j == 46) {
                 return 49;
             }
 
-            if (l == 10) {
+            if (j == 10) {
                 return 50;
             }
         }
 
-        return l;
+        return j;
     }
 }
 

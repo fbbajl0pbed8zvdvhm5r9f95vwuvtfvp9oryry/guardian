@@ -11,13 +11,13 @@ public class ServerActivity extends ValueObject {
     public long joinTime;
     public long leaveTime;
 
-    public static ServerActivity parse(JsonObject jsonObject) {
+    public static ServerActivity parse(JsonObject json) {
         ServerActivity serverActivity = new ServerActivity();
 
         try {
-            serverActivity.profileUuid = JsonUtils.getStringOr("profileUuid", jsonObject, null);
-            serverActivity.joinTime = JsonUtils.getLongOr("joinTime", jsonObject, Long.MIN_VALUE);
-            serverActivity.leaveTime = JsonUtils.getLongOr("leaveTime", jsonObject, Long.MIN_VALUE);
+            serverActivity.profileUuid = JsonUtils.getStringOr("profileUuid", json, null);
+            serverActivity.joinTime = JsonUtils.getLongOr("joinTime", json, Long.MIN_VALUE);
+            serverActivity.leaveTime = JsonUtils.getLongOr("leaveTime", json, Long.MIN_VALUE);
         } catch (Exception var3) {
         }
 

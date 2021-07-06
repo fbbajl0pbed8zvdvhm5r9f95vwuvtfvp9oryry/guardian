@@ -23,10 +23,10 @@ public class BonusChestFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> featurePlaceContext) {
-        Random random = featurePlaceContext.random();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        ChunkPos chunkPos = new ChunkPos(featurePlaceContext.origin());
+    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        Random random = context.random();
+        WorldGenLevel worldGenLevel = context.level();
+        ChunkPos chunkPos = new ChunkPos(context.origin());
         List<Integer> list = IntStream.rangeClosed(chunkPos.getMinBlockX(), chunkPos.getMaxBlockX()).boxed().collect(Collectors.toList());
         Collections.shuffle(list, random);
         List<Integer> list2 = IntStream.rangeClosed(chunkPos.getMinBlockZ(), chunkPos.getMaxBlockZ()).boxed().collect(Collectors.toList());

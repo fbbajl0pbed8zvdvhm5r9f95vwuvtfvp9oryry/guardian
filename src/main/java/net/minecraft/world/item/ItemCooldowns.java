@@ -60,9 +60,9 @@ public class ItemCooldowns {
         final int startTime;
         final int endTime;
 
-        CooldownInstance(int i, int j) {
-            this.startTime = i;
-            this.endTime = j;
+        CooldownInstance(int startTime, int endTime) {
+            this.startTime = startTime;
+            this.endTime = endTime;
         }
     }
 }

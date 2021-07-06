@@ -19,19 +19,25 @@ public class RootSystemFeature extends Feature<RootSystemConfiguration> {
         super(codec);
     }
 
+    /**
+     * Places the given feature at the given location.
+     * During world generation, features are provided with a 3x3 region of chunks, centered on the chunk being generated, that they can safely generate into.
+     * 
+     * @param context A context object with a reference to the level and the position the feature is being placed at
+     */
     @Override
-    public boolean place(FeaturePlaceContext<RootSystemConfiguration> featurePlaceContext) {
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
+    public boolean place(FeaturePlaceContext<RootSystemConfiguration> context) {
+        WorldGenLevel worldGenLevel = context.level();
+        BlockPos blockPos = context.origin();
         if (!worldGenLevel.getBlockState(blockPos).isAir()) {
             return false;
         }
 
-        Random random = featurePlaceContext.random();
-        BlockPos blockPos2 = featurePlaceContext.origin();
-        RootSystemConfiguration rootSystemConfiguration = featurePlaceContext.config();
+        Random random = context.random();
+        BlockPos blockPos2 = context.origin();
+        RootSystemConfiguration rootSystemConfiguration = context.config();
         BlockPos.MutableBlockPos mutableBlockPos = blockPos2.mutable();
-        if (this.placeDirtAndTree(worldGenLevel, featurePlaceContext.chunkGenerator(), rootSystemConfiguration, random, mutableBlockPos, blockPos2)) {
+        if (this.placeDirtAndTree(worldGenLevel, context.chunkGenerator(), rootSystemConfiguration, random, mutableBlockPos, blockPos2)) {
             this.placeRoots(worldGenLevel, rootSystemConfiguration, random, blockPos2, mutableBlockPos);
         }
 
@@ -52,17 +58,12 @@ public class RootSystemFeature extends Feature<RootSystemConfiguration> {
         return true;
     }
 
-    private static boolean isAllowedTreeSpace(BlockState state, int i, int j) {
-        return state.isAir() || i <= j && state.getFluidState().is(FluidTags.WATER);
+    private static boolean isAllowedTreeSpace(BlockState state, int y, int allowedVerticalWater) {
+        return state.isAir() || y <= allowedVerticalWater && state.getFluidState().is(FluidTags.WATER);
     }
 
     private boolean placeDirtAndTree(
-        WorldGenLevel level,
-        ChunkGenerator chunkGenerator,
-        RootSystemConfiguration config,
-        Random random,
-        BlockPos.MutableBlockPos mutablePos,
-        BlockPos basePos
+        WorldGenLevel level, ChunkGenerator generator, RootSystemConfiguration config, Random random, BlockPos.MutableBlockPos mutablePos, BlockPos basePos
     ) {
         int i = basePos.getX();
         int j = basePos.getZ();
@@ -76,7 +77,7 @@ public class RootSystemFeature extends Feature<RootSystemConfiguration> {
                         return false;
                     }
 
-                    if (this.tryPlaceAzaleaTree(level, chunkGenerator, config, random, mutablePos)) {
+                    if (this.tryPlaceAzaleaTree(level, generator, config, random, mutablePos)) {
                         return true;
                     }
                 }

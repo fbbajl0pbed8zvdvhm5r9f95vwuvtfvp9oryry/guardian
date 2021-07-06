@@ -17,9 +17,9 @@ public class TropicalFishModelB<T extends Entity> extends ColorableHierarchicalM
     private final ModelPart root;
     private final ModelPart tail;
 
-    public TropicalFishModelB(ModelPart modelPart) {
-        this.root = modelPart;
-        this.tail = modelPart.getChild("tail");
+    public TropicalFishModelB(ModelPart root) {
+        this.root = root;
+        this.tail = root.getChild("tail");
     }
 
     public static LayerDefinition createBodyLayer(CubeDeformation cubeDeformation) {

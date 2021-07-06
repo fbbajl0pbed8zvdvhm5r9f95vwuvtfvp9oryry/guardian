@@ -16,10 +16,10 @@ public class BlueIceFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> featurePlaceContext) {
-        BlockPos blockPos = featurePlaceContext.origin();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        Random random = featurePlaceContext.random();
+    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        BlockPos blockPos = context.origin();
+        WorldGenLevel worldGenLevel = context.level();
+        Random random = context.random();
         if (blockPos.getY() > worldGenLevel.getSeaLevel() - 1) {
             return false;
         }

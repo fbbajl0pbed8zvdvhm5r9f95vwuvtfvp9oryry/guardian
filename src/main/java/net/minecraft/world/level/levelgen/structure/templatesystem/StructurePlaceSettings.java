@@ -53,8 +53,8 @@ public class StructurePlaceSettings {
         return this;
     }
 
-    public StructurePlaceSettings setRotationPivot(BlockPos center) {
-        this.rotationPivot = center;
+    public StructurePlaceSettings setRotationPivot(BlockPos rotationPivot) {
+        this.rotationPivot = rotationPivot;
         return this;
     }
 
@@ -88,13 +88,13 @@ public class StructurePlaceSettings {
         return this;
     }
 
-    public StructurePlaceSettings addProcessor(StructureProcessor structureProcessor) {
-        this.processors.add(structureProcessor);
+    public StructurePlaceSettings addProcessor(StructureProcessor processor) {
+        this.processors.add(processor);
         return this;
     }
 
-    public StructurePlaceSettings popProcessor(StructureProcessor structureProcessor) {
-        this.processors.remove(structureProcessor);
+    public StructurePlaceSettings popProcessor(StructureProcessor processor) {
+        this.processors.remove(processor);
         return this;
     }
 
@@ -110,11 +110,11 @@ public class StructurePlaceSettings {
         return this.rotationPivot;
     }
 
-    public Random getRandom(@Nullable BlockPos seed) {
+    public Random getRandom(@Nullable BlockPos seedPos) {
         if (this.random != null) {
             return this.random;
         } else {
-            return seed == null ? new Random(Util.getMillis()) : new Random(Mth.getSeed(seed));
+            return seedPos == null ? new Random(Util.getMillis()) : new Random(Mth.getSeed(seedPos));
         }
     }
 

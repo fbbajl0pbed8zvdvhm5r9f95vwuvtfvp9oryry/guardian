@@ -11,8 +11,8 @@ public class LanguageMetadataSection {
     public static final boolean DEFAULT_BIDIRECTIONAL = false;
     private final Collection<LanguageInfo> languages;
 
-    public LanguageMetadataSection(Collection<LanguageInfo> collection) {
-        this.languages = collection;
+    public LanguageMetadataSection(Collection<LanguageInfo> languages) {
+        this.languages = languages;
     }
 
     public Collection<LanguageInfo> getLanguages() {

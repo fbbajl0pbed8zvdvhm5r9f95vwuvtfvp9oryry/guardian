@@ -18,8 +18,8 @@ public class ReplaceBlockConfiguration implements FeatureConfiguration {
     );
     public final List<OreConfiguration.TargetBlockState> targetStates;
 
-    public ReplaceBlockConfiguration(BlockState blockState, BlockState blockState2) {
-        this(ImmutableList.of(OreConfiguration.target(new BlockStateMatchTest(blockState), blockState2)));
+    public ReplaceBlockConfiguration(BlockState targetState, BlockState state) {
+        this(ImmutableList.of(OreConfiguration.target(new BlockStateMatchTest(targetState), state)));
     }
 
     public ReplaceBlockConfiguration(List<OreConfiguration.TargetBlockState> targetStates) {

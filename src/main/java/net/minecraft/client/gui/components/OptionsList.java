@@ -75,9 +75,9 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Entry>
         final Map<Option, AbstractWidget> options;
         final List<AbstractWidget> children;
 
-        private Entry(Map<Option, AbstractWidget> map) {
-            this.options = map;
-            this.children = ImmutableList.copyOf(map.values());
+        private Entry(Map<Option, AbstractWidget> options) {
+            this.options = options;
+            this.children = ImmutableList.copyOf(options.values());
         }
 
         /**
@@ -101,11 +101,11 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Entry>
 
         @Override
         public void render(
-            PoseStack matrixStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTicks
+            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
         ) {
-            this.children.forEach(abstractWidget -> {
-                abstractWidget.y = top;
-                abstractWidget.render(matrixStack, mouseX, mouseY, partialTicks);
+            this.children.forEach(widget -> {
+                widget.y = top;
+                widget.render(poseStack, mouseX, mouseY, partialTick);
             });
         }
 

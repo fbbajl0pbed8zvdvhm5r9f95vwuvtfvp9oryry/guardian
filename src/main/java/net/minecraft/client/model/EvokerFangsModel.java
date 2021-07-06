@@ -21,11 +21,11 @@ public class EvokerFangsModel<T extends Entity> extends HierarchicalModel<T> {
     private final ModelPart upperJaw;
     private final ModelPart lowerJaw;
 
-    public EvokerFangsModel(ModelPart modelPart) {
-        this.root = modelPart;
-        this.base = modelPart.getChild("base");
-        this.upperJaw = modelPart.getChild("upper_jaw");
-        this.lowerJaw = modelPart.getChild("lower_jaw");
+    public EvokerFangsModel(ModelPart root) {
+        this.root = root;
+        this.base = root.getChild("base");
+        this.upperJaw = root.getChild("upper_jaw");
+        this.lowerJaw = root.getChild("lower_jaw");
     }
 
     public static LayerDefinition createBodyLayer() {

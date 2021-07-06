@@ -10,8 +10,10 @@ import net.minecraft.core.particles.SimpleParticleType;
 public class WhiteAshParticle extends BaseAshSmokeParticle {
     private static final int COLOR_RGB24 = 12235202;
 
-    protected WhiteAshParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, float j, SpriteSet spriteSet) {
-        super(clientLevel, d, e, f, 0.1F, -0.1F, 0.1F, g, h, i, j, spriteSet, 0.0F, 20, 0.0125F, false);
+    protected WhiteAshParticle(
+        ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, float quadSizeMultiplier, SpriteSet sprites
+    ) {
+        super(level, x, y, z, 0.1F, -0.1F, 0.1F, xSpeed, ySpeed, zSpeed, quadSizeMultiplier, sprites, 0.0F, 20, 0.0125F, false);
         this.rCol = 0.7294118F;
         this.gCol = 0.69411767F;
         this.bCol = 0.7607843F;
@@ -21,8 +23,8 @@ public class WhiteAshParticle extends BaseAshSmokeParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public Provider(SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {

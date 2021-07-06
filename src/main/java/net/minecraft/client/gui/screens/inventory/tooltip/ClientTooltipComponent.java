@@ -14,8 +14,8 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 
 @Environment(EnvType.CLIENT)
 public interface ClientTooltipComponent {
-    static ClientTooltipComponent create(FormattedCharSequence formattedCharSequence) {
-        return new ClientTextTooltip(formattedCharSequence);
+    static ClientTooltipComponent create(FormattedCharSequence text) {
+        return new ClientTextTooltip(text);
     }
 
     static ClientTooltipComponent create(TooltipComponent visualTooltipComponent) {

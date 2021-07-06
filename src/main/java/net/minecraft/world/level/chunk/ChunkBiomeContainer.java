@@ -79,11 +79,11 @@ public class ChunkBiomeContainer implements BiomeManager.NoiseBiomeSource {
         return (i + j - 1) / j;
     }
 
-    private static Biome generateBiomeForIndex(BiomeSource source, int i, int j, int k, int l) {
-        int m = l & HORIZONTAL_MASK;
-        int n = l >> WIDTH_BITS + WIDTH_BITS;
-        int o = l >> WIDTH_BITS & HORIZONTAL_MASK;
-        return source.getNoiseBiome(i + m, j + n, k + o);
+    private static Biome generateBiomeForIndex(BiomeSource source, int x, int y, int z, int index) {
+        int i = index & HORIZONTAL_MASK;
+        int j = index >> WIDTH_BITS + WIDTH_BITS;
+        int k = index >> WIDTH_BITS & HORIZONTAL_MASK;
+        return source.getNoiseBiome(x + i, y + j, z + k);
     }
 
     public int[] writeBiomes() {
@@ -96,6 +96,10 @@ public class ChunkBiomeContainer implements BiomeManager.NoiseBiomeSource {
         return is;
     }
 
+    /**
+     * Gets the biome at the given quart positions.
+     * Note that the coordinates passed into this method are 1/4 the scale of block coordinates. The noise biome is then used by the {@link net.minecraft.world.level.biome.BiomeZoomer} to produce a biome for each unique position, whilst only saving the biomes once per each 4x4x4 cube.
+     */
     @Override
     public Biome getNoiseBiome(int x, int y, int z) {
         int i = x & HORIZONTAL_MASK;

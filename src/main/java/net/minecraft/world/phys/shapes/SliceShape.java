@@ -8,21 +8,21 @@ public class SliceShape extends VoxelShape {
     private final Direction.Axis axis;
     private static final DoubleList SLICE_COORDS = new CubePointRange(1);
 
-    public SliceShape(VoxelShape voxelShape, Direction.Axis axis, int i) {
-        super(makeSlice(voxelShape.shape, axis, i));
-        this.delegate = voxelShape;
+    public SliceShape(VoxelShape delegate, Direction.Axis axis, int index) {
+        super(makeSlice(delegate.shape, axis, index));
+        this.delegate = delegate;
         this.axis = axis;
     }
 
-    private static DiscreteVoxelShape makeSlice(DiscreteVoxelShape shapePart, Direction.Axis axis, int i) {
+    private static DiscreteVoxelShape makeSlice(DiscreteVoxelShape shape, Direction.Axis axis, int index) {
         return new SubShape(
-            shapePart,
-            axis.choose(i, 0, 0),
-            axis.choose(0, i, 0),
-            axis.choose(0, 0, i),
-            axis.choose(i + 1, shapePart.xSize, shapePart.xSize),
-            axis.choose(shapePart.ySize, i + 1, shapePart.ySize),
-            axis.choose(shapePart.zSize, shapePart.zSize, i + 1)
+            shape,
+            axis.choose(index, 0, 0),
+            axis.choose(0, index, 0),
+            axis.choose(0, 0, index),
+            axis.choose(index + 1, shape.xSize, shape.xSize),
+            axis.choose(shape.ySize, index + 1, shape.ySize),
+            axis.choose(shape.zSize, shape.zSize, index + 1)
         );
     }
 

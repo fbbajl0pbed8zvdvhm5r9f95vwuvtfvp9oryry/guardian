@@ -150,6 +150,9 @@ public abstract class ServerboundMovePlayerPacket implements Packet<ServerGamePa
             return new ServerboundMovePlayerPacket.StatusOnly(bl);
         }
 
+        /**
+         * Writes the raw packet data to the data stream.
+         */
         @Override
         public void write(FriendlyByteBuf buffer) {
             buffer.writeByte(this.onGround ? 1 : 0);

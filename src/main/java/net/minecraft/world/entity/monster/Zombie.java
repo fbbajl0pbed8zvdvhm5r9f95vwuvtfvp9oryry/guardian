@@ -457,6 +457,11 @@ public class Zombie extends Monster {
         return stack.is(Items.EGG) && this.isBaby() && this.isPassenger() ? false : super.canHoldItem(stack);
     }
 
+    @Override
+    public boolean wantsToPickUp(ItemStack itemStack) {
+        return itemStack.is(Items.GLOW_INK_SAC) ? false : super.wantsToPickUp(itemStack);
+    }
+
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(

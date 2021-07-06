@@ -67,17 +67,24 @@ public class BigDripleafStemBlock extends HorizontalDirectionalBlock implements 
         return (blockState.is(this) || blockState.isFaceSturdy(level, blockPos, Direction.UP)) && (blockState2.is(this) || blockState2.is(Blocks.BIG_DRIPLEAF));
     }
 
-    protected static boolean place(LevelAccessor levelAccessor, BlockPos blockPos, FluidState fluidState, Direction direction) {
+    protected static boolean place(LevelAccessor level, BlockPos pos, FluidState fluidState, Direction direction) {
         BlockState blockState = Blocks.BIG_DRIPLEAF_STEM
             .defaultBlockState()
             .setValue(WATERLOGGED, fluidState.isSourceOfType(Fluids.WATER))
             .setValue(FACING, direction);
-        return levelAccessor.setBlock(blockPos, blockState, 3);
+        return level.setBlock(pos, blockState, 3);
     }
 
+    /**
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
+     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
+     * Note that this method should ideally consider only the specific direction passed in.
+     */
     @Override
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
-        if ((facing == Direction.DOWN || facing == Direction.UP) && !state.canSurvive(level, currentPos)) {
+    public BlockState updateShape(
+        BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
+    ) {
+        if ((direction == Direction.DOWN || direction == Direction.UP) && !state.canSurvive(level, currentPos)) {
             level.getBlockTicks().scheduleTick(currentPos, this, 1);
         }
 
@@ -85,16 +92,19 @@ public class BigDripleafStemBlock extends HorizontalDirectionalBlock implements 
             level.getLiquidTicks().scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+        return super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
     }
 
     @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random rand) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
         if (!state.canSurvive(level, pos)) {
             level.destroyBlock(pos, true);
         }
     }
 
+    /**
+     * @return whether bonemeal can be used on this block
+     */
     @Override
     public boolean isValidBonemealTarget(BlockGetter level, BlockPos pos, BlockState state, boolean isClient) {
         Optional<BlockPos> optional = BlockUtil.getTopConnectedBlock(level, pos, state.getBlock(), Direction.UP, Blocks.BIG_DRIPLEAF);
@@ -108,12 +118,12 @@ public class BigDripleafStemBlock extends HorizontalDirectionalBlock implements 
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, Random rand, BlockPos pos, BlockState state) {
+    public boolean isBonemealSuccess(Level level, Random random, BlockPos pos, BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel level, Random rand, BlockPos pos, BlockState state) {
+    public void performBonemeal(ServerLevel level, Random random, BlockPos pos, BlockState state) {
         Optional<BlockPos> optional = BlockUtil.getTopConnectedBlock(level, pos, state.getBlock(), Direction.UP, Blocks.BIG_DRIPLEAF);
         if (optional.isPresent()) {
             BlockPos blockPos = optional.get();

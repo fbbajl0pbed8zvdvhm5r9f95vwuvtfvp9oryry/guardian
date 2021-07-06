@@ -70,13 +70,10 @@ public class BeehiveBlockEntity extends BlockEntity {
     @Nullable
     private BlockPos savedFlowerPos;
 
-    public BeehiveBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.BEEHIVE, blockPos, blockState);
+    public BeehiveBlockEntity(BlockPos worldPosition, BlockState blockState) {
+        super(BlockEntityType.BEEHIVE, worldPosition, blockState);
     }
 
-    /**
-     * For tile entities, ensures the chunk containing the tile entity is saved to disk later - the game won't think it hasn't changed and skip it.
-     */
     @Override
     public void setChanged() {
         if (this.isFireNearby()) {
@@ -108,8 +105,8 @@ public class BeehiveBlockEntity extends BlockEntity {
         return this.stored.size() == 3;
     }
 
-    public void emptyAllLivingFromHive(@Nullable Player player, BlockState blockState, BeehiveBlockEntity.BeeReleaseStatus beeReleaseStatus) {
-        List<Entity> list = this.releaseAllOccupants(blockState, beeReleaseStatus);
+    public void emptyAllLivingFromHive(@Nullable Player player, BlockState state, BeehiveBlockEntity.BeeReleaseStatus releaseStatus) {
+        List<Entity> list = this.releaseAllOccupants(state, releaseStatus);
         if (player != null) {
             for (Entity entity : list) {
                 if (entity instanceof Bee bee && player.position().distanceToSqr(entity.position()) <= 16.0) {
@@ -123,9 +120,9 @@ public class BeehiveBlockEntity extends BlockEntity {
         }
     }
 
-    private List<Entity> releaseAllOccupants(BlockState blockState, BeehiveBlockEntity.BeeReleaseStatus beeReleaseStatus) {
+    private List<Entity> releaseAllOccupants(BlockState state, BeehiveBlockEntity.BeeReleaseStatus releaseStatus) {
         List<Entity> list = Lists.newArrayList();
-        this.stored.removeIf(beeData -> releaseOccupant(this.level, this.worldPosition, blockState, beeData, list, beeReleaseStatus, this.savedFlowerPos));
+        this.stored.removeIf(beeData -> releaseOccupant(this.level, this.worldPosition, state, beeData, list, releaseStatus, this.savedFlowerPos));
         return list;
     }
 
@@ -138,8 +135,8 @@ public class BeehiveBlockEntity extends BlockEntity {
         return this.stored.size();
     }
 
-    public static int getHoneyLevel(BlockState blockState) {
-        return blockState.getValue(BeehiveBlock.HONEY_LEVEL);
+    public static int getHoneyLevel(BlockState state) {
+        return state.getValue(BeehiveBlock.HONEY_LEVEL);
     }
 
     @VisibleForDebug
@@ -295,22 +292,22 @@ public class BeehiveBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void load(CompoundTag compoundTag) {
-        super.load(compoundTag);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         this.stored.clear();
-        ListTag listTag = compoundTag.getList("Bees", 10);
+        ListTag listTag = tag.getList("Bees", 10);
 
         for (int i = 0; i < listTag.size(); i++) {
-            CompoundTag compoundTag2 = listTag.getCompound(i);
+            CompoundTag compoundTag = listTag.getCompound(i);
             BeehiveBlockEntity.BeeData beeData = new BeehiveBlockEntity.BeeData(
-                compoundTag2.getCompound("EntityData"), compoundTag2.getInt("TicksInHive"), compoundTag2.getInt("MinOccupationTicks")
+                compoundTag.getCompound("EntityData"), compoundTag.getInt("TicksInHive"), compoundTag.getInt("MinOccupationTicks")
             );
             this.stored.add(beeData);
         }
 
         this.savedFlowerPos = null;
-        if (compoundTag.contains("FlowerPos")) {
-            this.savedFlowerPos = NbtUtils.readBlockPos(compoundTag.getCompound("FlowerPos"));
+        if (tag.contains("FlowerPos")) {
+            this.savedFlowerPos = NbtUtils.readBlockPos(tag.getCompound("FlowerPos"));
         }
     }
 
@@ -345,11 +342,11 @@ public class BeehiveBlockEntity extends BlockEntity {
         int ticksInHive;
         final int minOccupationTicks;
 
-        BeeData(CompoundTag compoundTag, int i, int j) {
-            BeehiveBlockEntity.removeIgnoredBeeTags(compoundTag);
-            this.entityData = compoundTag;
-            this.ticksInHive = i;
-            this.minOccupationTicks = j;
+        BeeData(CompoundTag entityData, int ticksInHive, int minOccupationTicks) {
+            BeehiveBlockEntity.removeIgnoredBeeTags(entityData);
+            this.entityData = entityData;
+            this.ticksInHive = ticksInHive;
+            this.minOccupationTicks = minOccupationTicks;
         }
     }
 

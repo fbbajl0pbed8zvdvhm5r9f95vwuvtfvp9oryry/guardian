@@ -16,9 +16,9 @@ public class MinecartModel<T extends Entity> extends HierarchicalModel<T> {
     private static final String CONTENTS = "contents";
     private final ModelPart contents;
 
-    public MinecartModel(ModelPart modelPart) {
-        this.root = modelPart;
-        this.contents = modelPart.getChild("contents");
+    public MinecartModel(ModelPart root) {
+        this.root = root;
+        this.contents = root.getChild("contents");
     }
 
     public static LayerDefinition createBodyLayer() {

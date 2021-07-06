@@ -52,19 +52,19 @@ public class HumanoidModel<T extends LivingEntity> extends AgeableListModel<T> i
     public boolean crouching;
     public float swimAmount;
 
-    public HumanoidModel(ModelPart modelPart) {
-        this(modelPart, RenderType::entityCutoutNoCull);
+    public HumanoidModel(ModelPart root) {
+        this(root, RenderType::entityCutoutNoCull);
     }
 
-    public HumanoidModel(ModelPart modelPart, Function<ResourceLocation, RenderType> function) {
-        super(function, true, 16.0F, 0.0F, 2.0F, 2.0F, 24.0F);
-        this.head = modelPart.getChild("head");
-        this.hat = modelPart.getChild("hat");
-        this.body = modelPart.getChild("body");
-        this.rightArm = modelPart.getChild("right_arm");
-        this.leftArm = modelPart.getChild("left_arm");
-        this.rightLeg = modelPart.getChild("right_leg");
-        this.leftLeg = modelPart.getChild("left_leg");
+    public HumanoidModel(ModelPart root, Function<ResourceLocation, RenderType> renderType) {
+        super(renderType, true, 16.0F, 0.0F, 2.0F, 2.0F, 24.0F);
+        this.head = root.getChild("head");
+        this.hat = root.getChild("hat");
+        this.body = root.getChild("body");
+        this.rightArm = root.getChild("right_arm");
+        this.leftArm = root.getChild("left_arm");
+        this.rightLeg = root.getChild("right_leg");
+        this.leftLeg = root.getChild("left_leg");
     }
 
     public static MeshDefinition createMesh(CubeDeformation cubeDeformation, float f) {
@@ -348,12 +348,12 @@ public class HumanoidModel<T extends LivingEntity> extends AgeableListModel<T> i
         }
     }
 
-    protected void setupAttackAnimation(T livingEntity, float f) {
+    protected void setupAttackAnimation(T livingEntity, float ageInTicks) {
         if (!(this.attackTime <= 0.0F)) {
             HumanoidArm humanoidArm = this.getAttackArm(livingEntity);
             ModelPart modelPart = this.getArm(humanoidArm);
-            float g = this.attackTime;
-            this.body.yRot = Mth.sin(Mth.sqrt(g) * (float) (Math.PI * 2)) * 0.2F;
+            float f = this.attackTime;
+            this.body.yRot = Mth.sin(Mth.sqrt(f) * (float) (Math.PI * 2)) * 0.2F;
             if (humanoidArm == HumanoidArm.LEFT) {
                 this.body.yRot *= -1.0F;
             }
@@ -365,13 +365,13 @@ public class HumanoidModel<T extends LivingEntity> extends AgeableListModel<T> i
             this.rightArm.yRot = this.rightArm.yRot + this.body.yRot;
             this.leftArm.yRot = this.leftArm.yRot + this.body.yRot;
             this.leftArm.xRot = this.leftArm.xRot + this.body.yRot;
-            g = 1.0F - this.attackTime;
-            g *= g;
-            g *= g;
-            g = 1.0F - g;
-            float h = Mth.sin(g * (float) Math.PI);
-            float i = Mth.sin(this.attackTime * (float) Math.PI) * -(this.head.xRot - 0.7F) * 0.75F;
-            modelPart.xRot = (float)(modelPart.xRot - (h * 1.2 + i));
+            f = 1.0F - this.attackTime;
+            f *= f;
+            f *= f;
+            f = 1.0F - f;
+            float g = Mth.sin(f * (float) Math.PI);
+            float h = Mth.sin(this.attackTime * (float) Math.PI) * -(this.head.xRot - 0.7F) * 0.75F;
+            modelPart.xRot = (float)(modelPart.xRot - (g * 1.2 + h));
             modelPart.yRot = modelPart.yRot + this.body.yRot * 2.0F;
             modelPart.zRot = modelPart.zRot + Mth.sin(this.attackTime * (float) Math.PI) * -0.4F;
         }
@@ -419,8 +419,8 @@ public class HumanoidModel<T extends LivingEntity> extends AgeableListModel<T> i
     }
 
     @Override
-    public void translateToHand(HumanoidArm side, PoseStack matrixStack) {
-        this.getArm(side).translateAndRotate(matrixStack);
+    public void translateToHand(HumanoidArm side, PoseStack poseStack) {
+        this.getArm(side).translateAndRotate(poseStack);
     }
 
     protected ModelPart getArm(HumanoidArm side) {
@@ -450,8 +450,8 @@ public class HumanoidModel<T extends LivingEntity> extends AgeableListModel<T> i
 
         private final boolean twoHanded;
 
-        ArmPose(boolean bl) {
-            this.twoHanded = bl;
+        ArmPose(boolean twoHanded) {
+            this.twoHanded = twoHanded;
         }
 
         public boolean isTwoHanded() {

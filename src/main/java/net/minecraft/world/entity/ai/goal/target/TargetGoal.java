@@ -26,14 +26,14 @@ public abstract class TargetGoal extends Goal {
     protected LivingEntity targetMob;
     protected int unseenMemoryTicks = 60;
 
-    public TargetGoal(Mob mob, boolean bl) {
-        this(mob, bl, false);
+    public TargetGoal(Mob mob, boolean mustSee) {
+        this(mob, mustSee, false);
     }
 
-    public TargetGoal(Mob mob, boolean bl, boolean bl2) {
+    public TargetGoal(Mob mob, boolean mustSee, boolean mustReach) {
         this.mob = mob;
-        this.mustSee = bl;
-        this.mustReach = bl2;
+        this.mustSee = mustSee;
+        this.mustReach = mustReach;
     }
 
     /**

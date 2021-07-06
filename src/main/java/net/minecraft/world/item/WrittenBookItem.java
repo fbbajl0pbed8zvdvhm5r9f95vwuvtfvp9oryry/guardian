@@ -43,31 +43,37 @@ public class WrittenBookItem extends Item {
         super(properties);
     }
 
-    public static boolean makeSureTagIsValid(@Nullable CompoundTag nbt) {
-        if (!WritableBookItem.makeSureTagIsValid(nbt)) {
+    public static boolean makeSureTagIsValid(@Nullable CompoundTag compoundTag) {
+        if (!WritableBookItem.makeSureTagIsValid(compoundTag)) {
             return false;
         }
 
-        if (!nbt.contains("title", 8)) {
+        if (!compoundTag.contains("title", 8)) {
             return false;
         }
 
-        String string = nbt.getString("title");
-        return string.length() > 32 ? false : nbt.contains("author", 8);
+        String string = compoundTag.getString("title");
+        return string.length() > 32 ? false : compoundTag.contains("author", 8);
     }
 
     /**
      * Gets the generation of the book (how many times it has been cloned)
      */
-    public static int getGeneration(ItemStack book) {
-        return book.getTag().getInt("generation");
+    public static int getGeneration(ItemStack bookStack) {
+        return bookStack.getTag().getInt("generation");
     }
 
-    public static int getPageCount(ItemStack stack) {
-        CompoundTag compoundTag = stack.getTag();
+    /**
+     * Gets the page count of the book
+     */
+    public static int getPageCount(ItemStack bookSTack) {
+        CompoundTag compoundTag = bookSTack.getTag();
         return compoundTag != null ? compoundTag.getList("pages", 8).size() : 0;
     }
 
+    /**
+     * Gets the title name of the book
+     */
     @Override
     public Component getName(ItemStack stack) {
         CompoundTag compoundTag = stack.getTag();
@@ -125,8 +131,8 @@ public class WrittenBookItem extends Item {
         return InteractionResultHolder.sidedSuccess(itemStack, level.isClientSide());
     }
 
-    public static boolean resolveBookComponents(ItemStack stack, @Nullable CommandSourceStack resolvingSource, @Nullable Player resolvingPlayer) {
-        CompoundTag compoundTag = stack.getTag();
+    public static boolean resolveBookComponents(ItemStack bookStack, @Nullable CommandSourceStack resolvingSource, @Nullable Player resolvingPlayer) {
+        CompoundTag compoundTag = bookStack.getTag();
         if (compoundTag != null && !compoundTag.getBoolean("resolved")) {
             compoundTag.putBoolean("resolved", true);
             if (!makeSureTagIsValid(compoundTag)) {
@@ -153,13 +159,13 @@ public class WrittenBookItem extends Item {
         }
     }
 
-    private static String resolvePage(@Nullable CommandSourceStack commandSourceStack, @Nullable Player player, String string) {
+    private static String resolvePage(@Nullable CommandSourceStack resolvingSource, @Nullable Player resolvingPlayer, String resolvingPageContents) {
         Component component2;
         try {
-            component2 = Component.Serializer.fromJsonLenient(string);
-            component2 = ComponentUtils.updateForEntity(commandSourceStack, component2, player, 0);
+            component2 = Component.Serializer.fromJsonLenient(resolvingPageContents);
+            component2 = ComponentUtils.updateForEntity(resolvingSource, component2, resolvingPlayer, 0);
         } catch (Exception exception) {
-            component2 = new TextComponent(string);
+            component2 = new TextComponent(resolvingPageContents);
         }
 
         return Component.Serializer.toJson(component2);

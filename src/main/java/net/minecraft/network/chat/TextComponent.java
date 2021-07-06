@@ -12,7 +12,7 @@ public class TextComponent extends BaseComponent {
     }
 
     /**
-     * Gets the text value of this component. This is used to access the {@link #text} property, and only should be used when dealing specifically with instances of {@link TextComponentString} - for other purposes, use {@link #getUnformattedComponentText()}.
+     * Gets the text value of this component. This is used to access the {@link #text} property, and only should be used when dealing specifically with instances of {@link TextComponent} - for other purposes, use {@link #getContents()}.
      */
     public String getText() {
         return this.text;
@@ -26,6 +26,9 @@ public class TextComponent extends BaseComponent {
         return this.text;
     }
 
+    /**
+     * Creates a copy of this component, losing any style or siblings.
+     */
     public TextComponent plainCopy() {
         return new TextComponent(this.text);
     }

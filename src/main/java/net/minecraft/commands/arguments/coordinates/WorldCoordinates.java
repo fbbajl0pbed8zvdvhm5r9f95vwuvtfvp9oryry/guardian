@@ -11,10 +11,10 @@ public class WorldCoordinates implements Coordinates {
     private final WorldCoordinate y;
     private final WorldCoordinate z;
 
-    public WorldCoordinates(WorldCoordinate worldCoordinate, WorldCoordinate worldCoordinate2, WorldCoordinate worldCoordinate3) {
-        this.x = worldCoordinate;
-        this.y = worldCoordinate2;
-        this.z = worldCoordinate3;
+    public WorldCoordinates(WorldCoordinate x, WorldCoordinate y, WorldCoordinate z) {
+        this.x = x;
+        this.y = y;
+        this.z = z;
     }
 
     @Override
@@ -45,10 +45,10 @@ public class WorldCoordinates implements Coordinates {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
-        } else if (!(object instanceof WorldCoordinates worldCoordinates)) {
+        } else if (!(other instanceof WorldCoordinates worldCoordinates)) {
             return false;
         } else if (!this.x.equals(worldCoordinates.x)) {
             return false;
@@ -77,15 +77,15 @@ public class WorldCoordinates implements Coordinates {
         }
     }
 
-    public static WorldCoordinates parseDouble(StringReader reader, boolean centerIntegers) throws CommandSyntaxException {
+    public static WorldCoordinates parseDouble(StringReader reader, boolean centerCorrect) throws CommandSyntaxException {
         int i = reader.getCursor();
-        WorldCoordinate worldCoordinate = WorldCoordinate.parseDouble(reader, centerIntegers);
+        WorldCoordinate worldCoordinate = WorldCoordinate.parseDouble(reader, centerCorrect);
         if (reader.canRead() && reader.peek() == ' ') {
             reader.skip();
             WorldCoordinate worldCoordinate2 = WorldCoordinate.parseDouble(reader, false);
             if (reader.canRead() && reader.peek() == ' ') {
                 reader.skip();
-                WorldCoordinate worldCoordinate3 = WorldCoordinate.parseDouble(reader, centerIntegers);
+                WorldCoordinate worldCoordinate3 = WorldCoordinate.parseDouble(reader, centerCorrect);
                 return new WorldCoordinates(worldCoordinate, worldCoordinate2, worldCoordinate3);
             } else {
                 reader.setCursor(i);
@@ -97,12 +97,12 @@ public class WorldCoordinates implements Coordinates {
         }
     }
 
-    public static WorldCoordinates absolute(double d, double e, double f) {
-        return new WorldCoordinates(new WorldCoordinate(false, d), new WorldCoordinate(false, e), new WorldCoordinate(false, f));
+    public static WorldCoordinates absolute(double x, double y, double z) {
+        return new WorldCoordinates(new WorldCoordinate(false, x), new WorldCoordinate(false, y), new WorldCoordinate(false, z));
     }
 
-    public static WorldCoordinates absolute(Vec2 vec2) {
-        return new WorldCoordinates(new WorldCoordinate(false, vec2.x), new WorldCoordinate(false, vec2.y), new WorldCoordinate(true, 0.0));
+    public static WorldCoordinates absolute(Vec2 vector) {
+        return new WorldCoordinates(new WorldCoordinate(false, vector.x), new WorldCoordinate(false, vector.y), new WorldCoordinate(true, 0.0));
     }
 
     /**

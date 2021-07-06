@@ -22,15 +22,15 @@ public class RavagerModel extends HierarchicalModel<Ravager> {
     private final ModelPart leftFrontLeg;
     private final ModelPart neck;
 
-    public RavagerModel(ModelPart modelPart) {
-        this.root = modelPart;
-        this.neck = modelPart.getChild("neck");
+    public RavagerModel(ModelPart root) {
+        this.root = root;
+        this.neck = root.getChild("neck");
         this.head = this.neck.getChild("head");
         this.mouth = this.head.getChild("mouth");
-        this.rightHindLeg = modelPart.getChild("right_hind_leg");
-        this.leftHindLeg = modelPart.getChild("left_hind_leg");
-        this.rightFrontLeg = modelPart.getChild("right_front_leg");
-        this.leftFrontLeg = modelPart.getChild("left_front_leg");
+        this.rightHindLeg = root.getChild("right_hind_leg");
+        this.leftHindLeg = root.getChild("left_hind_leg");
+        this.rightFrontLeg = root.getChild("right_front_leg");
+        this.leftFrontLeg = root.getChild("left_front_leg");
     }
 
     public static LayerDefinition createBodyLayer() {

@@ -55,12 +55,12 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen implements Erro
         "▄ ▅ ▆ ▇ █ ▇ ▆ ▅ ▄ ▃ _"
     };
 
-    public RealmsLongRunningMcoTaskScreen(Screen screen, LongRunningTask longRunningTask) {
+    public RealmsLongRunningMcoTaskScreen(Screen lastScreen, LongRunningTask task) {
         super(NarratorChatListener.NO_TITLE);
-        this.lastScreen = screen;
-        this.task = longRunningTask;
-        longRunningTask.setScreen(this);
-        Thread thread = new Thread(longRunningTask, "Realms-long-running-task");
+        this.lastScreen = lastScreen;
+        this.task = task;
+        task.setScreen(this);
+        Thread thread = new Thread(task, "Realms-long-running-task");
         thread.setUncaughtExceptionHandler(new RealmsDefaultUncaughtExceptionHandler(LOGGER));
         thread.start();
     }
@@ -98,23 +98,23 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen implements Erro
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, row(3), 16777215);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, row(3), 16777215);
         Component component = this.errorMessage;
         if (component == null) {
-            drawCenteredString(matrixStack, this.font, SYMBOLS[this.animTicks % SYMBOLS.length], this.width / 2, row(8), 8421504);
+            drawCenteredString(poseStack, this.font, SYMBOLS[this.animTicks % SYMBOLS.length], this.width / 2, row(8), 8421504);
         } else {
-            drawCenteredString(matrixStack, this.font, component, this.width / 2, row(8), 16711680);
+            drawCenteredString(poseStack, this.font, component, this.width / 2, row(8), 16711680);
         }
 
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     @Override
-    public void error(Component component) {
-        this.errorMessage = component;
-        NarratorChatListener.INSTANCE.sayNow(component);
+    public void error(Component error) {
+        this.errorMessage = error;
+        NarratorChatListener.INSTANCE.sayNow(error);
         this.minecraft
             .execute(
                 () -> {
@@ -128,8 +128,8 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen implements Erro
             );
     }
 
-    public void setTitle(Component component) {
-        this.title = component;
+    public void setTitle(Component title) {
+        this.title = title;
     }
 
     public boolean aborted() {

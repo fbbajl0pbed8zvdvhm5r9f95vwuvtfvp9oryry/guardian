@@ -24,7 +24,7 @@ public class LightDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(PoseStack matrixStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
         Level level = this.minecraft.level;
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();

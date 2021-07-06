@@ -41,10 +41,8 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T> {
         this.itemRenderer = context.getItemRenderer();
     }
 
-    protected int getBlockLightLevel(T itemFrame, BlockPos blockPos) {
-        return itemFrame.getType() == EntityType.GLOW_ITEM_FRAME
-            ? Math.max(5, super.getBlockLightLevel(itemFrame, blockPos))
-            : super.getBlockLightLevel(itemFrame, blockPos);
+    protected int getBlockLightLevel(T entity, BlockPos pos) {
+        return entity.getType() == EntityType.GLOW_ITEM_FRAME ? Math.max(5, super.getBlockLightLevel(entity, pos)) : super.getBlockLightLevel(entity, pos);
     }
 
     public void render(T entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {

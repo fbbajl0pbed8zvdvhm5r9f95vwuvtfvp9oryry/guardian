@@ -37,30 +37,24 @@ public class Screenshot {
 
     /**
      * Saves a screenshot in the game directory with a time-stamped filename.
-     * Returns an ITextComponent indicating the success/failure of the saving.
      */
-    public static void grab(File gameDirectory, int width, int height, RenderTarget buffer, Consumer<Component> messageConsumer) {
-        grab(gameDirectory, null, width, height, buffer, messageConsumer);
+    public static void grab(File gameDirectory, RenderTarget buffer, Consumer<Component> messageConsumer) {
+        grab(gameDirectory, null, buffer, messageConsumer);
     }
 
     /**
      * Saves a screenshot in the game directory with the given file name (or null to generate a time-stamped name).
-     * Returns an ITextComponent indicating the success/failure of the saving.
      */
-    public static void grab(
-        File gameDirectory, @Nullable String screenshotName, int width, int height, RenderTarget buffer, Consumer<Component> messageConsumer
-    ) {
+    public static void grab(File gameDirectory, @Nullable String screenshotName, RenderTarget buffer, Consumer<Component> messageConsumer) {
         if (!RenderSystem.isOnRenderThread()) {
-            RenderSystem.recordRenderCall(() -> _grab(gameDirectory, screenshotName, width, height, buffer, messageConsumer));
+            RenderSystem.recordRenderCall(() -> _grab(gameDirectory, screenshotName, buffer, messageConsumer));
         } else {
-            _grab(gameDirectory, screenshotName, width, height, buffer, messageConsumer);
+            _grab(gameDirectory, screenshotName, buffer, messageConsumer);
         }
     }
 
-    private static void _grab(
-        File gameDirectory, @Nullable String screenshotName, int width, int height, RenderTarget buffer, Consumer<Component> messageConsumer
-    ) {
-        NativeImage nativeImage = takeScreenshot(width, height, buffer);
+    private static void _grab(File gameDirectory, @Nullable String screenshotName, RenderTarget buffer, Consumer<Component> messageConsumer) {
+        NativeImage nativeImage = takeScreenshot(buffer);
         File file = new File(gameDirectory, "screenshots");
         file.mkdir();
         File file2;
@@ -89,10 +83,10 @@ public class Screenshot {
             );
     }
 
-    public static NativeImage takeScreenshot(int width, int height, RenderTarget framebuffer) {
-        width = framebuffer.width;
-        height = framebuffer.height;
-        NativeImage nativeImage = new NativeImage(width, height, false);
+    public static NativeImage takeScreenshot(RenderTarget framebuffer) {
+        int i = framebuffer.width;
+        int j = framebuffer.height;
+        NativeImage nativeImage = new NativeImage(i, j, false);
         RenderSystem.bindTexture(framebuffer.getColorTextureId());
         nativeImage.downloadTexture(0, true);
         nativeImage.flipY();
@@ -116,27 +110,27 @@ public class Screenshot {
         }
     }
 
-    public Screenshot(File file, int i, int j, int k) throws IOException {
-        this.width = i;
-        this.height = j;
-        this.rowHeight = k;
-        File file2 = new File(file, "screenshots");
-        file2.mkdir();
+    public Screenshot(File gameDirectory, int width, int height, int rowHeight) throws IOException {
+        this.width = width;
+        this.height = height;
+        this.rowHeight = rowHeight;
+        File file = new File(gameDirectory, "screenshots");
+        file.mkdir();
         String string = "huge_" + DATE_FORMAT.format(new Date());
-        int l = 1;
+        int i = 1;
 
-        while ((this.file = new File(file2, string + (l == 1 ? "" : "_" + l) + ".tga")).exists()) {
-            l++;
+        while ((this.file = new File(file, string + (i == 1 ? "" : "_" + i) + ".tga")).exists()) {
+            i++;
         }
 
         byte[] bs = new byte[18];
         bs[2] = 2;
-        bs[12] = (byte)(i % 256);
-        bs[13] = (byte)(i / 256);
-        bs[14] = (byte)(j % 256);
-        bs[15] = (byte)(j / 256);
+        bs[12] = (byte)(width % 256);
+        bs[13] = (byte)(width / 256);
+        bs[14] = (byte)(height % 256);
+        bs[15] = (byte)(height / 256);
         bs[16] = 24;
-        this.bytes = new byte[i * k * 3];
+        this.bytes = new byte[width * rowHeight * 3];
         this.outputStream = new DataOutputStream(new FileOutputStream(this.file));
         this.outputStream.write(bs);
     }

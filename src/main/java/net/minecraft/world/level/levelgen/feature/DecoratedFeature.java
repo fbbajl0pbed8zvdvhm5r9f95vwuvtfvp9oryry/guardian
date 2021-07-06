@@ -15,17 +15,23 @@ public class DecoratedFeature extends Feature<DecoratedFeatureConfiguration> {
         super(codec);
     }
 
+    /**
+     * Places the given feature at the given location.
+     * During world generation, features are provided with a 3x3 region of chunks, centered on the chunk being generated, that they can safely generate into.
+     * 
+     * @param context A context object with a reference to the level and the position the feature is being placed at
+     */
     @Override
-    public boolean place(FeaturePlaceContext<DecoratedFeatureConfiguration> featurePlaceContext) {
+    public boolean place(FeaturePlaceContext<DecoratedFeatureConfiguration> context) {
         MutableBoolean mutableBoolean = new MutableBoolean();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        DecoratedFeatureConfiguration decoratedFeatureConfiguration = featurePlaceContext.config();
-        ChunkGenerator chunkGenerator = featurePlaceContext.chunkGenerator();
-        Random random = featurePlaceContext.random();
-        BlockPos blockPos = featurePlaceContext.origin();
+        WorldGenLevel worldGenLevel = context.level();
+        DecoratedFeatureConfiguration decoratedFeatureConfiguration = context.config();
+        ChunkGenerator chunkGenerator = context.chunkGenerator();
+        Random random = context.random();
+        BlockPos blockPos = context.origin();
         ConfiguredFeature<?, ?> configuredFeature = decoratedFeatureConfiguration.feature.get();
-        decoratedFeatureConfiguration.decorator.getPositions(new DecorationContext(worldGenLevel, chunkGenerator), random, blockPos).forEach(blockPosx -> {
-            if (configuredFeature.place(worldGenLevel, chunkGenerator, random, blockPosx)) {
+        decoratedFeatureConfiguration.decorator.getPositions(new DecorationContext(worldGenLevel, chunkGenerator), random, blockPos).forEach(pos -> {
+            if (configuredFeature.place(worldGenLevel, chunkGenerator, random, pos)) {
                 mutableBoolean.setTrue();
             }
         });

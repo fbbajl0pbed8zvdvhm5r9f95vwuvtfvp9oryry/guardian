@@ -25,19 +25,25 @@ public abstract class ChunkSource implements LightChunkGetter, AutoCloseable {
     }
 
     /**
-     * Checks to see if a chunk exists at x, z
+     * @return {@code true} if a chunk is loaded at the provided position, without forcing a chunk load.
      */
-    public boolean hasChunk(int x, int z) {
-        return this.getChunk(x, z, ChunkStatus.FULL, false) != null;
+    public boolean hasChunk(int chunkX, int chunkZ) {
+        return this.getChunk(chunkX, chunkZ, ChunkStatus.FULL, false) != null;
     }
 
+    /**
+     * Gets the chunk at the provided position, if it exists.
+     * Note: This method <strong>can deadlock</strong> when called from within an existing chunk load, as it will be stuck waiting for the current chunk to load!
+     * 
+     * @param load If this should force a chunk load. When {@code false}, this will return null if the chunk is not loaded.
+     */
     @Nullable
     public abstract ChunkAccess getChunk(int chunkX, int chunkZ, ChunkStatus requiredStatus, boolean load);
 
     public abstract void tick(BooleanSupplier hasTimeLeft);
 
     /**
-     * Converts the instance data to a readable string.
+     * @return A human readable string representing data about this chunk source.
      */
     public abstract String gatherStats();
 

@@ -22,10 +22,10 @@ public class RangedCrossbowAttackGoal<T extends Monster & RangedAttackMob & Cros
     private int attackDelay;
     private int updatePathDelay;
 
-    public RangedCrossbowAttackGoal(T monster, double d, float f) {
-        this.mob = monster;
-        this.speedModifier = d;
-        this.attackRadiusSqr = f * f;
+    public RangedCrossbowAttackGoal(T mob, double speedModifier, float attackRadius) {
+        this.mob = mob;
+        this.speedModifier = speedModifier;
+        this.attackRadiusSqr = attackRadius * attackRadius;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
     }
 

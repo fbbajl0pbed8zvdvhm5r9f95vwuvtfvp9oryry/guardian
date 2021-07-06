@@ -79,7 +79,7 @@ public class BoneMealItem extends Item {
         return false;
     }
 
-    public static boolean growWaterPlant(ItemStack stack, Level level, BlockPos pos, @Nullable Direction side) {
+    public static boolean growWaterPlant(ItemStack stack, Level level, BlockPos pos, @Nullable Direction clickedSide) {
         if (level.getBlockState(pos).is(Blocks.WATER) && level.getFluidState(pos).getAmount() == 8) {
             if (!(level instanceof ServerLevel)) {
                 return true;
@@ -101,8 +101,11 @@ public class BoneMealItem extends Item {
 
                 Optional<ResourceKey<Biome>> optional = level.getBiomeName(blockPos);
                 if (Objects.equals(optional, Optional.of(Biomes.WARM_OCEAN)) || Objects.equals(optional, Optional.of(Biomes.DEEP_WARM_OCEAN))) {
-                    if (i == 0 && side != null && side.getAxis().isHorizontal()) {
-                        blockState = BlockTags.WALL_CORALS.getRandomElement(level.random).defaultBlockState().setValue(BaseCoralWallFanBlock.FACING, side);
+                    if (i == 0 && clickedSide != null && clickedSide.getAxis().isHorizontal()) {
+                        blockState = BlockTags.WALL_CORALS
+                            .getRandomElement(level.random)
+                            .defaultBlockState()
+                            .setValue(BaseCoralWallFanBlock.FACING, clickedSide);
                     } else if (random.nextInt(4) == 0) {
                         blockState = BlockTags.UNDERWATER_BONEMEALS.getRandomElement(random).defaultBlockState();
                     }

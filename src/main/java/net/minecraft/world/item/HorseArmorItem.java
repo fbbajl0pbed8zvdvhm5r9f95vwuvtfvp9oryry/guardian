@@ -7,10 +7,15 @@ public class HorseArmorItem extends Item {
     private final int protection;
     private final String texture;
 
-    public HorseArmorItem(int i, String string, Item.Properties properties) {
+    /**
+     * @param protection the given protection level of the {@code HorseArmorItem}
+     * @param identifier the texture path identifier for the {@code DyeableHorseArmorItem}, {@link net.minecraft.world.item.HorseArmorItem}
+     * @param properties the item properties
+     */
+    public HorseArmorItem(int protection, String identifier, Item.Properties properties) {
         super(properties);
-        this.protection = i;
-        this.texture = "textures/entity/horse/armor/horse_armor_" + string + ".png";
+        this.protection = protection;
+        this.texture = "textures/entity/horse/armor/horse_armor_" + identifier + ".png";
     }
 
     public ResourceLocation getTexture() {

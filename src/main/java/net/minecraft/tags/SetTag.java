@@ -12,18 +12,18 @@ public class SetTag<T> implements Tag<T> {
     @VisibleForTesting
     protected final Class<?> closestCommonSuperType;
 
-    protected SetTag(Set<T> set, Class<?> class_) {
-        this.closestCommonSuperType = class_;
-        this.values = set;
-        this.valuesList = ImmutableList.copyOf(set);
+    protected SetTag(Set<T> values, Class<?> closestCommonSuperType) {
+        this.closestCommonSuperType = closestCommonSuperType;
+        this.values = values;
+        this.valuesList = ImmutableList.copyOf(values);
     }
 
     public static <T> SetTag<T> empty() {
         return new SetTag<>(ImmutableSet.of(), Void.class);
     }
 
-    public static <T> SetTag<T> create(Set<T> contents) {
-        return new SetTag<>(contents, findCommonSuperClass(contents));
+    public static <T> SetTag<T> create(Set<T> values) {
+        return new SetTag<>(values, findCommonSuperClass(values));
     }
 
     @Override
@@ -36,14 +36,14 @@ public class SetTag<T> implements Tag<T> {
         return this.valuesList;
     }
 
-    private static <T> Class<?> findCommonSuperClass(Set<T> contents) {
-        if (contents.isEmpty()) {
+    private static <T> Class<?> findCommonSuperClass(Set<T> values) {
+        if (values.isEmpty()) {
             return Void.class;
         }
 
         Class<?> class_ = null;
 
-        for (T object : contents) {
+        for (T object : values) {
             if (class_ == null) {
                 class_ = object.getClass();
             } else {
@@ -54,8 +54,8 @@ public class SetTag<T> implements Tag<T> {
         return class_;
     }
 
-    private static Class<?> findClosestAncestor(Class<?> input, Class<?> comparison) {
-        while (!input.isAssignableFrom(comparison)) {
+    private static Class<?> findClosestAncestor(Class<?> input, Class<?> other) {
+        while (!input.isAssignableFrom(other)) {
             input = input.getSuperclass();
         }
 

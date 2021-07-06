@@ -13,8 +13,8 @@ import net.minecraft.world.entity.player.PlayerModelPart;
 
 @Environment(EnvType.CLIENT)
 public class SkinCustomizationScreen extends OptionsSubScreen {
-    public SkinCustomizationScreen(Screen screen, Options options) {
-        super(screen, options, new TranslatableComponent("options.skinCustomisation.title"));
+    public SkinCustomizationScreen(Screen lastScreen, Options options) {
+        super(lastScreen, options, new TranslatableComponent("options.skinCustomisation.title"));
     }
 
     @Override
@@ -49,10 +49,10 @@ public class SkinCustomizationScreen extends OptionsSubScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 20, 16777215);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 20, 16777215);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

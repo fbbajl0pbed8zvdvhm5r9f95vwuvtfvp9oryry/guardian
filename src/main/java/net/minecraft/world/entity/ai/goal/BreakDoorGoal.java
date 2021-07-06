@@ -13,14 +13,14 @@ public class BreakDoorGoal extends DoorInteractGoal {
     protected int lastBreakProgress = -1;
     protected int doorBreakTime = -1;
 
-    public BreakDoorGoal(Mob mob, Predicate<Difficulty> predicate) {
+    public BreakDoorGoal(Mob mob, Predicate<Difficulty> validDifficulties) {
         super(mob);
-        this.validDifficulties = predicate;
+        this.validDifficulties = validDifficulties;
     }
 
-    public BreakDoorGoal(Mob mob, int i, Predicate<Difficulty> predicate) {
-        this(mob, predicate);
-        this.doorBreakTime = i;
+    public BreakDoorGoal(Mob mob, int doorBreakTime, Predicate<Difficulty> validDifficulties) {
+        this(mob, validDifficulties);
+        this.doorBreakTime = doorBreakTime;
     }
 
     protected int getDoorBreakTime() {

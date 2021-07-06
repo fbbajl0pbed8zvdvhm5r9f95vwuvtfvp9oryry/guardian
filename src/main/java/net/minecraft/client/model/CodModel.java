@@ -16,9 +16,9 @@ public class CodModel<T extends Entity> extends HierarchicalModel<T> {
     private final ModelPart root;
     private final ModelPart tailFin;
 
-    public CodModel(ModelPart modelPart) {
-        this.root = modelPart;
-        this.tailFin = modelPart.getChild("tail_fin");
+    public CodModel(ModelPart root) {
+        this.root = root;
+        this.tailFin = root.getChild("tail_fin");
     }
 
     public static LayerDefinition createBodyLayer() {

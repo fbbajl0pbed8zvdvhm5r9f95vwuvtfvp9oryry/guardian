@@ -25,8 +25,8 @@ public abstract class BiomeSource implements BiomeManager.NoiseBiomeSource {
     protected final Set<BlockState> surfaceBlocks = Sets.newHashSet();
     protected final List<Biome> possibleBiomes;
 
-    protected BiomeSource(Stream<Supplier<Biome>> biomes) {
-        this(biomes.map(Supplier::get).collect(ImmutableList.toImmutableList()));
+    protected BiomeSource(Stream<Supplier<Biome>> possibleBiomes) {
+        this(possibleBiomes.map(Supplier::get).collect(ImmutableList.toImmutableList()));
     }
 
     protected BiomeSource(List<Biome> possibleBiomes) {
@@ -42,7 +42,7 @@ public abstract class BiomeSource implements BiomeManager.NoiseBiomeSource {
     }
 
     /**
-     * Returns the set of biomes contained in cube of side length 2 * radius + 1 centered at (xIn, yIn, zIn)
+     * @return The set of all biomes within a distance of {@code radius} blocks from the provided position.
      */
     public Set<Biome> getBiomesWithin(int x, int y, int z, int radius) {
         int i = QuartPos.fromBlock(x - radius);

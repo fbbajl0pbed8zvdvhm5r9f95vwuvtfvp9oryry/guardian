@@ -250,8 +250,8 @@ public class TextFieldHelper {
         return this.cursorPos;
     }
 
-    public void setCursorPos(int i) {
-        this.setCursorPos(i, true);
+    public void setCursorPos(int textIndex) {
+        this.setCursorPos(textIndex, true);
     }
 
     public void setCursorPos(int textIndex, boolean keepSelection) {
@@ -263,8 +263,8 @@ public class TextFieldHelper {
         return this.selectionPos;
     }
 
-    public void setSelectionPos(int i) {
-        this.selectionPos = this.clampToMsgLength(i);
+    public void setSelectionPos(int textIndex) {
+        this.selectionPos = this.clampToMsgLength(textIndex);
     }
 
     public void setSelectionRange(int selectionStart, int selectionEnd) {

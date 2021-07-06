@@ -9,18 +9,18 @@ import net.minecraft.util.FastColor;
 
 @Environment(EnvType.CLIENT)
 public class SquidInkParticle extends SimpleAnimatedParticle {
-    SquidInkParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, int j, SpriteSet spriteSet) {
-        super(clientLevel, d, e, f, spriteSet, 0.0F);
+    SquidInkParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, int packedColor, SpriteSet sprites) {
+        super(level, x, y, z, sprites, 0.0F);
         this.friction = 0.92F;
         this.quadSize = 0.5F;
         this.setAlpha(1.0F);
-        this.setColor(FastColor.ARGB32.red(j), FastColor.ARGB32.green(j), FastColor.ARGB32.blue(j));
+        this.setColor(FastColor.ARGB32.red(packedColor), FastColor.ARGB32.green(packedColor), FastColor.ARGB32.blue(packedColor));
         this.lifetime = (int)(this.quadSize * 12.0F / (Math.random() * 0.8F + 0.2F));
-        this.setSpriteFromAge(spriteSet);
+        this.setSpriteFromAge(sprites);
         this.hasPhysics = false;
-        this.xd = g;
-        this.yd = h;
-        this.zd = i;
+        this.xd = xSpeed;
+        this.yd = ySpeed;
+        this.zd = zSpeed;
     }
 
     @Override
@@ -42,14 +42,12 @@ public class SquidInkParticle extends SimpleAnimatedParticle {
     public static class GlowInkProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public GlowInkProvider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public GlowInkProvider(SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
-        public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
-        ) {
-            return new SquidInkParticle(clientLevel, d, e, f, g, h, i, FastColor.ARGB32.color(255, 204, 31, 102), this.sprites);
+        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+            return new SquidInkParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, FastColor.ARGB32.color(255, 204, 31, 102), this.sprites);
         }
     }
 
@@ -57,8 +55,8 @@ public class SquidInkParticle extends SimpleAnimatedParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public Provider(SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {

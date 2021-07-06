@@ -12,6 +12,9 @@ public class DarkOakTreePlacementDecorator extends FeatureDecorator<NoneDecorato
         super(codec);
     }
 
+    /**
+     * Applies this decorator to the given position, and returns a stream of (potentially multiple) possible decorated positions.
+     */
     public Stream<BlockPos> getPositions(DecorationContext helper, Random random, NoneDecoratorConfiguration config, BlockPos pos) {
         return IntStream.range(0, 16).mapToObj(i -> {
             int j = i / 4;

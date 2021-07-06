@@ -84,7 +84,7 @@ public class BambooBlock extends Block implements BonemealableBlock {
     }
 
     @Override
-    public boolean isCollisionShapeFullBlock(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+    public boolean isCollisionShapeFullBlock(BlockState state, BlockGetter level, BlockPos pos) {
         return false;
     }
 
@@ -122,7 +122,7 @@ public class BambooBlock extends Block implements BonemealableBlock {
     }
 
     /**
-     * Returns whether or not this block is of a type that needs random ticking. Called for ref-counting purposes by ExtendedBlockStorage in order to broadly cull a chunk from the random chunk update list for efficiency's sake.
+     * @return whether this block needs random ticking.
      */
     @Override
     public boolean isRandomlyTicking(BlockState state) {
@@ -150,9 +150,9 @@ public class BambooBlock extends Block implements BonemealableBlock {
     }
 
     /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
      * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
+     * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
@@ -168,7 +168,7 @@ public class BambooBlock extends Block implements BonemealableBlock {
     }
 
     /**
-     * Whether this IGrowable can grow
+     * @return whether bonemeal can be used on this block
      */
     @Override
     public boolean isValidBonemealTarget(BlockGetter level, BlockPos pos, BlockState state, boolean isClient) {
@@ -204,37 +204,37 @@ public class BambooBlock extends Block implements BonemealableBlock {
 
     /**
      * Get the hardness of this Block relative to the ability of the given player
-     * @deprecated call via {@link IBlockState#getPlayerRelativeBlockHardness(EntityPlayer,World,BlockPos)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getDestroyProgress} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
         return player.getMainHandItem().getItem() instanceof SwordItem ? 1.0F : super.getDestroyProgress(state, player, level, pos);
     }
 
-    protected void growBamboo(BlockState blockState, Level level, BlockPos pos, Random rand, int maxTotalSize) {
-        BlockState blockState2 = level.getBlockState(pos.below());
+    protected void growBamboo(BlockState state, Level level, BlockPos pos, Random random, int maxTotalSize) {
+        BlockState blockState = level.getBlockState(pos.below());
         BlockPos blockPos = pos.below(2);
-        BlockState blockState3 = level.getBlockState(blockPos);
+        BlockState blockState2 = level.getBlockState(blockPos);
         BambooLeaves bambooLeaves = BambooLeaves.NONE;
         if (maxTotalSize >= 1) {
-            if (!blockState2.is(Blocks.BAMBOO) || blockState2.getValue(LEAVES) == BambooLeaves.NONE) {
+            if (!blockState.is(Blocks.BAMBOO) || blockState.getValue(LEAVES) == BambooLeaves.NONE) {
                 bambooLeaves = BambooLeaves.SMALL;
-            } else if (blockState2.is(Blocks.BAMBOO) && blockState2.getValue(LEAVES) != BambooLeaves.NONE) {
+            } else if (blockState.is(Blocks.BAMBOO) && blockState.getValue(LEAVES) != BambooLeaves.NONE) {
                 bambooLeaves = BambooLeaves.LARGE;
-                if (blockState3.is(Blocks.BAMBOO)) {
-                    level.setBlock(pos.below(), blockState2.setValue(LEAVES, BambooLeaves.SMALL), 3);
-                    level.setBlock(blockPos, blockState3.setValue(LEAVES, BambooLeaves.NONE), 3);
+                if (blockState2.is(Blocks.BAMBOO)) {
+                    level.setBlock(pos.below(), blockState.setValue(LEAVES, BambooLeaves.SMALL), 3);
+                    level.setBlock(blockPos, blockState2.setValue(LEAVES, BambooLeaves.NONE), 3);
                 }
             }
         }
 
-        int i = blockState.getValue(AGE) != 1 && !blockState3.is(Blocks.BAMBOO) ? 0 : 1;
-        int j = (maxTotalSize < 11 || !(rand.nextFloat() < 0.25F)) && maxTotalSize != 15 ? 0 : 1;
+        int i = state.getValue(AGE) != 1 && !blockState2.is(Blocks.BAMBOO) ? 0 : 1;
+        int j = (maxTotalSize < 11 || !(random.nextFloat() < 0.25F)) && maxTotalSize != 15 ? 0 : 1;
         level.setBlock(pos.above(), this.defaultBlockState().setValue(AGE, i).setValue(LEAVES, bambooLeaves).setValue(STAGE, j), 3);
     }
 
     /**
-     * Returns the number of continuous bamboo blocks above the position passed in, up to 16.
+     * @return the number of continuous bamboo blocks above the position passed in, up to 16.
      */
     protected int getHeightAboveUpToMax(BlockGetter level, BlockPos pos) {
         int i = 0;
@@ -247,7 +247,7 @@ public class BambooBlock extends Block implements BonemealableBlock {
     }
 
     /**
-     * Returns the number of continuous bamboo blocks below the position passed in, up to 16.
+     * @return the number of continuous bamboo blocks below the position passed in, up to 16.
      */
     protected int getHeightBelowUpToMax(BlockGetter level, BlockPos pos) {
         int i = 0;

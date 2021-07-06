@@ -147,7 +147,7 @@ import net.minecraft.network.protocol.game.ClientboundPlayerInfoPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerLookAtPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundRecipePacket;
-import net.minecraft.network.protocol.game.ClientboundRemoveEntityPacket;
+import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveMobEffectPacket;
 import net.minecraft.network.protocol.game.ClientboundResourcePackPacket;
 import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
@@ -331,11 +331,11 @@ public class ClientPacketListener implements ClientGamePacketListener {
     private Set<ResourceKey<Level>> levels;
     private RegistryAccess registryAccess = RegistryAccess.builtin();
 
-    public ClientPacketListener(Minecraft minecraft, Screen screen, Connection connection, GameProfile gameProfile) {
+    public ClientPacketListener(Minecraft minecraft, Screen callbackScreen, Connection connection, GameProfile localGameProfile) {
         this.minecraft = minecraft;
-        this.callbackScreen = screen;
+        this.callbackScreen = callbackScreen;
         this.connection = connection;
-        this.localGameProfile = gameProfile;
+        this.localGameProfile = localGameProfile;
         this.advancements = new ClientAdvancements(minecraft);
         this.suggestionsProvider = new ClientSuggestionProvider(this, minecraft);
     }
@@ -593,10 +593,9 @@ public class ClientPacketListener implements ClientGamePacketListener {
     }
 
     @Override
-    public void handleRemoveEntity(ClientboundRemoveEntityPacket packet) {
-        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
-        int i = packet.getEntityId();
-        this.level.removeEntity(i, Entity.RemovalReason.DISCARDED);
+    public void handleRemoveEntities(ClientboundRemoveEntitiesPacket clientboundRemoveEntitiesPacket) {
+        PacketUtils.ensureRunningOnSameThread(clientboundRemoveEntitiesPacket, this, this.minecraft);
+        clientboundRemoveEntitiesPacket.getEntityIds().forEach(i -> this.level.removeEntity(i, Entity.RemovalReason.DISCARDED));
     }
 
     @Override
@@ -678,7 +677,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
     public void handleChunkBlocksUpdate(ClientboundSectionBlocksUpdatePacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
         int i = 19 | (packet.shouldSuppressLightUpdates() ? 128 : 0);
-        packet.runUpdates((blockPos, blockState) -> this.level.setBlock(blockPos, blockState, i));
+        packet.runUpdates((pos, state) -> this.level.setBlock(pos, state, i));
     }
 
     /**
@@ -1100,9 +1099,9 @@ public class ClientPacketListener implements ClientGamePacketListener {
                     }
                 }
 
-                player.inventoryMenu.setItem(i, itemStack);
+                player.inventoryMenu.setItem(i, packet.getStateId(), itemStack);
             } else if (packet.getContainerId() == player.containerMenu.containerId && (packet.getContainerId() != 0 || !bl)) {
-                player.containerMenu.setItem(i, itemStack);
+                player.containerMenu.setItem(i, packet.getStateId(), itemStack);
             }
         }
     }
@@ -1115,9 +1114,9 @@ public class ClientPacketListener implements ClientGamePacketListener {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
         Player player = this.minecraft.player;
         if (packet.getContainerId() == 0) {
-            player.inventoryMenu.setAll(packet.getItems());
+            player.inventoryMenu.initializeContents(packet.getStateId(), packet.getItems(), packet.getCarriedItem());
         } else if (packet.getContainerId() == player.containerMenu.containerId) {
-            player.containerMenu.setAll(packet.getItems());
+            player.containerMenu.initializeContents(packet.getStateId(), packet.getItems(), packet.getCarriedItem());
         }
     }
 
@@ -1438,7 +1437,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
                 }
         }
 
-        clientRecipeBook.getCollections().forEach(recipeCollection -> recipeCollection.updateKnownRecipes(clientRecipeBook));
+        clientRecipeBook.getCollections().forEach(recipes -> recipes.updateKnownRecipes(clientRecipeBook));
         if (this.minecraft.screen instanceof RecipeUpdateListener) {
             ((RecipeUpdateListener)this.minecraft.screen).recipesUpdated();
         }
@@ -2188,6 +2187,15 @@ public class ClientPacketListener implements ClientGamePacketListener {
             playerTeam = scoreboard.addPlayerTeam(packet.getName());
         } else {
             playerTeam = scoreboard.getPlayerTeam(packet.getName());
+            if (playerTeam == null) {
+                LOGGER.warn(
+                    "Received packet for unknown team {}: team action: {}, player action: {}",
+                    packet.getName(),
+                    packet.getTeamAction(),
+                    packet.getPlayerAction()
+                );
+                return;
+            }
         }
 
         Optional<ClientboundSetPlayerTeamPacket.Parameters> optional = packet.getParameters();
@@ -2358,17 +2366,15 @@ public class ClientPacketListener implements ClientGamePacketListener {
     }
 
     private void readSectionList(
-        int i, int j, LevelLightEngine levelLightEngine, LightLayer lightLayer, BitSet bitSet, BitSet bitSet2, Iterator<byte[]> iterator, boolean bl
+        int x, int y, LevelLightEngine lightEngine, LightLayer lightLayer, BitSet bitSet, BitSet bitSet2, Iterator<byte[]> iterator, boolean bl
     ) {
-        for (int k = 0; k < levelLightEngine.getLightSectionCount(); k++) {
-            int l = levelLightEngine.getMinLightSection() + k;
-            boolean bl2 = bitSet.get(k);
-            boolean bl3 = bitSet2.get(k);
+        for (int i = 0; i < lightEngine.getLightSectionCount(); i++) {
+            int j = lightEngine.getMinLightSection() + i;
+            boolean bl2 = bitSet.get(i);
+            boolean bl3 = bitSet2.get(i);
             if (bl2 || bl3) {
-                levelLightEngine.queueSectionData(
-                    lightLayer, SectionPos.of(i, l, j), bl2 ? new DataLayer((byte[])iterator.next().clone()) : new DataLayer(), bl
-                );
-                this.level.setSectionDirtyWithNeighbors(i, l, j);
+                lightEngine.queueSectionData(lightLayer, SectionPos.of(x, j, y), bl2 ? new DataLayer((byte[])iterator.next().clone()) : new DataLayer(), bl);
+                this.level.setSectionDirtyWithNeighbors(x, j, y);
             }
         }
     }

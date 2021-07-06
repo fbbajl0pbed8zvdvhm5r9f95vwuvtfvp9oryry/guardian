@@ -20,71 +20,90 @@ public class NetherForestSurfaceBuilder extends SurfaceBuilder<SurfaceBuilderBas
         super(codec);
     }
 
+    /**
+     * Applies this surface builder. Surface builders are ran for each x/z position within a chunk, and only have access to the single chunk (and in general, do not process anything other than the x/z column they are considering).
+     * At this point during level generation, the chunk (in general) will consist just of air, the {@code defaultBlock} and {@code defaultFluid}.
+     * 
+     * @param random A seeded random to use during surface placement
+     * @param x The x position, in global block coordinates.
+     * @param z The z position, in global block coordinates
+     * @param height The initial height to place surfaces from. Some surface builders may place above this (i.e. icebergs) for extra surface decoration.
+     * @param noise A noise value which is sampled once per x/z position. Used to place patches of different surface material.
+     * @param defaultBlock The default block state used by the chunk generator
+     * @param defaultFluid The default fluid state used by the chunk generator
+     * @param seaLevel The chunk generator's sea level
+     * @param seed The world seed.
+     * @param config The individual surface builder's configuration
+     */
     public void apply(
         Random random,
-        ChunkAccess chunkAccess,
+        ChunkAccess chunk,
         Biome biome,
-        int i,
-        int j,
-        int k,
-        double d,
-        BlockState blockState,
-        BlockState blockState2,
-        int l,
-        int m,
-        long n,
-        SurfaceBuilderBaseConfiguration surfaceBuilderBaseConfiguration
+        int x,
+        int z,
+        int height,
+        double noise,
+        BlockState defaultBlock,
+        BlockState defaultFluid,
+        int seaLevel,
+        int minSurfaceLevel,
+        long seed,
+        SurfaceBuilderBaseConfiguration config
     ) {
-        int o = l;
-        int p = i & 15;
-        int q = j & 15;
-        double e = this.decorationNoise.getValue(i * 0.1, l, j * 0.1);
-        boolean bl = e > 0.15 + random.nextDouble() * 0.35;
-        double f = this.decorationNoise.getValue(i * 0.1, 109.0, j * 0.1);
-        boolean bl2 = f > 0.25 + random.nextDouble() * 0.9;
-        int r = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
+        int i = seaLevel;
+        int j = x & 15;
+        int k = z & 15;
+        double d = this.decorationNoise.getValue(x * 0.1, seaLevel, z * 0.1);
+        boolean bl = d > 0.15 + random.nextDouble() * 0.35;
+        double e = this.decorationNoise.getValue(x * 0.1, 109.0, z * 0.1);
+        boolean bl2 = e > 0.25 + random.nextDouble() * 0.9;
+        int l = (int)(noise / 3.0 + 3.0 + random.nextDouble() * 0.25);
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        int s = -1;
-        BlockState blockState3 = surfaceBuilderBaseConfiguration.getUnderMaterial();
+        int m = -1;
+        BlockState blockState = config.getUnderMaterial();
 
-        for (int t = 127; t >= m; t--) {
-            mutableBlockPos.set(p, t, q);
-            BlockState blockState4 = surfaceBuilderBaseConfiguration.getTopMaterial();
-            BlockState blockState5 = chunkAccess.getBlockState(mutableBlockPos);
-            if (blockState5.isAir()) {
-                s = -1;
-            } else if (blockState5.is(blockState.getBlock())) {
-                if (s == -1) {
+        for (int n = 127; n >= minSurfaceLevel; n--) {
+            mutableBlockPos.set(j, n, k);
+            BlockState blockState2 = config.getTopMaterial();
+            BlockState blockState3 = chunk.getBlockState(mutableBlockPos);
+            if (blockState3.isAir()) {
+                m = -1;
+            } else if (blockState3.is(defaultBlock.getBlock())) {
+                if (m == -1) {
                     boolean bl3 = false;
-                    if (r <= 0) {
+                    if (l <= 0) {
                         bl3 = true;
-                        blockState3 = surfaceBuilderBaseConfiguration.getUnderMaterial();
+                        blockState = config.getUnderMaterial();
                     }
 
                     if (bl) {
-                        blockState4 = surfaceBuilderBaseConfiguration.getUnderMaterial();
+                        blockState2 = config.getUnderMaterial();
                     } else if (bl2) {
-                        blockState4 = surfaceBuilderBaseConfiguration.getUnderwaterMaterial();
+                        blockState2 = config.getUnderwaterMaterial();
                     }
 
-                    if (t < o && bl3) {
-                        blockState4 = blockState2;
+                    if (n < i && bl3) {
+                        blockState2 = defaultFluid;
                     }
 
-                    s = r;
-                    if (t >= o - 1) {
-                        chunkAccess.setBlockState(mutableBlockPos, blockState4, false);
+                    m = l;
+                    if (n >= i - 1) {
+                        chunk.setBlockState(mutableBlockPos, blockState2, false);
                     } else {
-                        chunkAccess.setBlockState(mutableBlockPos, blockState3, false);
+                        chunk.setBlockState(mutableBlockPos, blockState, false);
                     }
-                } else if (s > 0) {
-                    s--;
-                    chunkAccess.setBlockState(mutableBlockPos, blockState3, false);
+                } else if (m > 0) {
+                    m--;
+                    chunk.setBlockState(mutableBlockPos, blockState, false);
                 }
             }
         }
     }
 
+    /**
+     * Initialize this surface builder with the current world seed.
+     * This is called prior to {@link #apply}. In general, most subclasses cache the world seed and only re-initialize if the cached seed is different from the provided seed, for performance.
+     */
     @Override
     public void initNoise(long seed) {
         if (this.seed != seed || this.decorationNoise == null) {

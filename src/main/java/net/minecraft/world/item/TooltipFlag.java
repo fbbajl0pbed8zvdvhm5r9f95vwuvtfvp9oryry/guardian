@@ -9,8 +9,8 @@ public interface TooltipFlag {
 
         private final boolean advanced;
 
-        Default(boolean bl) {
-            this.advanced = bl;
+        Default(boolean advanced) {
+            this.advanced = advanced;
         }
 
         @Override

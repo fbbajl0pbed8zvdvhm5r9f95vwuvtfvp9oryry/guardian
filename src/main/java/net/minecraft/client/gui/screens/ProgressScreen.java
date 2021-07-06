@@ -20,9 +20,9 @@ public class ProgressScreen extends Screen implements ProgressListener {
     private boolean stop;
     private final boolean clearScreenAfterStop;
 
-    public ProgressScreen(boolean bl) {
+    public ProgressScreen(boolean clearScreenAfterStop) {
         super(NarratorChatListener.NO_TITLE);
-        this.clearScreenAfterStop = bl;
+        this.clearScreenAfterStop = clearScreenAfterStop;
     }
 
     @Override
@@ -61,24 +61,24 @@ public class ProgressScreen extends Screen implements ProgressListener {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         if (this.stop) {
             if (this.clearScreenAfterStop) {
                 this.minecraft.setScreen(null);
             }
         } else {
-            this.renderBackground(matrixStack);
+            this.renderBackground(poseStack);
             if (this.header != null) {
-                drawCenteredString(matrixStack, this.font, this.header, this.width / 2, 70, 16777215);
+                drawCenteredString(poseStack, this.font, this.header, this.width / 2, 70, 16777215);
             }
 
             if (this.stage != null && this.progress != 0) {
                 drawCenteredString(
-                    matrixStack, this.font, new TextComponent("").append(this.stage).append(" " + this.progress + "%"), this.width / 2, 90, 16777215
+                    poseStack, this.font, new TextComponent("").append(this.stage).append(" " + this.progress + "%"), this.width / 2, 90, 16777215
                 );
             }
 
-            super.render(matrixStack, mouseX, mouseY, partialTicks);
+            super.render(poseStack, mouseX, mouseY, partialTick);
         }
     }
 }

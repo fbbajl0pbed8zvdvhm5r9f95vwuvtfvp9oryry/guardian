@@ -20,19 +20,19 @@ public final class BitSetDiscreteVoxelShape extends DiscreteVoxelShape {
         this.zMin = k;
     }
 
-    public static BitSetDiscreteVoxelShape withFilledBounds(int i, int j, int k, int l, int m, int n, int o, int p, int q) {
-        BitSetDiscreteVoxelShape bitSetDiscreteVoxelShape = new BitSetDiscreteVoxelShape(i, j, k);
-        bitSetDiscreteVoxelShape.xMin = l;
-        bitSetDiscreteVoxelShape.yMin = m;
-        bitSetDiscreteVoxelShape.zMin = n;
-        bitSetDiscreteVoxelShape.xMax = o;
-        bitSetDiscreteVoxelShape.yMax = p;
-        bitSetDiscreteVoxelShape.zMax = q;
+    public static BitSetDiscreteVoxelShape withFilledBounds(int x, int y, int z, int xMin, int yMin, int zMin, int xMax, int yMax, int zMax) {
+        BitSetDiscreteVoxelShape bitSetDiscreteVoxelShape = new BitSetDiscreteVoxelShape(x, y, z);
+        bitSetDiscreteVoxelShape.xMin = xMin;
+        bitSetDiscreteVoxelShape.yMin = yMin;
+        bitSetDiscreteVoxelShape.zMin = zMin;
+        bitSetDiscreteVoxelShape.xMax = xMax;
+        bitSetDiscreteVoxelShape.yMax = yMax;
+        bitSetDiscreteVoxelShape.zMax = zMax;
 
-        for (int r = l; r < o; r++) {
-            for (int s = m; s < p; s++) {
-                for (int t = n; t < q; t++) {
-                    bitSetDiscreteVoxelShape.fillUpdateBounds(r, s, t, false);
+        for (int i = xMin; i < xMax; i++) {
+            for (int j = yMin; j < yMax; j++) {
+                for (int k = zMin; k < zMax; k++) {
+                    bitSetDiscreteVoxelShape.fillUpdateBounds(i, j, k, false);
                 }
             }
         }
@@ -40,17 +40,17 @@ public final class BitSetDiscreteVoxelShape extends DiscreteVoxelShape {
         return bitSetDiscreteVoxelShape;
     }
 
-    public BitSetDiscreteVoxelShape(DiscreteVoxelShape discreteVoxelShape) {
-        super(discreteVoxelShape.xSize, discreteVoxelShape.ySize, discreteVoxelShape.zSize);
-        if (discreteVoxelShape instanceof BitSetDiscreteVoxelShape) {
-            this.storage = (BitSet)((BitSetDiscreteVoxelShape)discreteVoxelShape).storage.clone();
+    public BitSetDiscreteVoxelShape(DiscreteVoxelShape shape) {
+        super(shape.xSize, shape.ySize, shape.zSize);
+        if (shape instanceof BitSetDiscreteVoxelShape) {
+            this.storage = (BitSet)((BitSetDiscreteVoxelShape)shape).storage.clone();
         } else {
             this.storage = new BitSet(this.xSize * this.ySize * this.zSize);
 
             for (int i = 0; i < this.xSize; i++) {
                 for (int j = 0; j < this.ySize; j++) {
                     for (int k = 0; k < this.zSize; k++) {
-                        if (discreteVoxelShape.isFull(i, j, k)) {
+                        if (shape.isFull(i, j, k)) {
                             this.storage.set(this.getIndex(i, j, k));
                         }
                     }
@@ -58,12 +58,12 @@ public final class BitSetDiscreteVoxelShape extends DiscreteVoxelShape {
             }
         }
 
-        this.xMin = discreteVoxelShape.firstFull(Direction.Axis.X);
-        this.yMin = discreteVoxelShape.firstFull(Direction.Axis.Y);
-        this.zMin = discreteVoxelShape.firstFull(Direction.Axis.Z);
-        this.xMax = discreteVoxelShape.lastFull(Direction.Axis.X);
-        this.yMax = discreteVoxelShape.lastFull(Direction.Axis.Y);
-        this.zMax = discreteVoxelShape.lastFull(Direction.Axis.Z);
+        this.xMin = shape.firstFull(Direction.Axis.X);
+        this.yMin = shape.firstFull(Direction.Axis.Y);
+        this.zMin = shape.firstFull(Direction.Axis.Z);
+        this.xMax = shape.lastFull(Direction.Axis.X);
+        this.yMax = shape.lastFull(Direction.Axis.Y);
+        this.zMax = shape.lastFull(Direction.Axis.Z);
     }
 
     protected int getIndex(int x, int y, int z) {
@@ -75,21 +75,21 @@ public final class BitSetDiscreteVoxelShape extends DiscreteVoxelShape {
         return this.storage.get(this.getIndex(x, y, z));
     }
 
-    private void fillUpdateBounds(int i, int j, int k, boolean bl) {
-        this.storage.set(this.getIndex(i, j, k));
-        if (bl) {
-            this.xMin = Math.min(this.xMin, i);
-            this.yMin = Math.min(this.yMin, j);
-            this.zMin = Math.min(this.zMin, k);
-            this.xMax = Math.max(this.xMax, i + 1);
-            this.yMax = Math.max(this.yMax, j + 1);
-            this.zMax = Math.max(this.zMax, k + 1);
+    private void fillUpdateBounds(int x, int y, int z, boolean update) {
+        this.storage.set(this.getIndex(x, y, z));
+        if (update) {
+            this.xMin = Math.min(this.xMin, x);
+            this.yMin = Math.min(this.yMin, y);
+            this.zMin = Math.min(this.zMin, z);
+            this.xMax = Math.max(this.xMax, x + 1);
+            this.yMax = Math.max(this.yMax, y + 1);
+            this.zMax = Math.max(this.zMax, z + 1);
         }
     }
 
     @Override
-    public void fill(int i, int j, int k) {
-        this.fillUpdateBounds(i, j, k, true);
+    public void fill(int x, int y, int z) {
+        this.fillUpdateBounds(x, y, z, true);
     }
 
     @Override
@@ -108,42 +108,35 @@ public final class BitSetDiscreteVoxelShape extends DiscreteVoxelShape {
     }
 
     static BitSetDiscreteVoxelShape join(
-        DiscreteVoxelShape discreteVoxelShape,
-        DiscreteVoxelShape discreteVoxelShape2,
-        IndexMerger indexMerger,
-        IndexMerger indexMerger2,
-        IndexMerger indexMerger3,
-        BooleanOp booleanOp
+        DiscreteVoxelShape mainShape, DiscreteVoxelShape secondaryShape, IndexMerger mergerX, IndexMerger mergerY, IndexMerger mergerZ, BooleanOp operator
     ) {
-        BitSetDiscreteVoxelShape bitSetDiscreteVoxelShape = new BitSetDiscreteVoxelShape(
-            indexMerger.size() - 1, indexMerger2.size() - 1, indexMerger3.size() - 1
-        );
+        BitSetDiscreteVoxelShape bitSetDiscreteVoxelShape = new BitSetDiscreteVoxelShape(mergerX.size() - 1, mergerY.size() - 1, mergerZ.size() - 1);
         int[] is = new int[]{Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
-        indexMerger.forMergedIndexes((i, j, k) -> {
+        mergerX.forMergedIndexes((x1, x2, x3) -> {
             boolean[] bls = new boolean[]{false};
-            indexMerger2.forMergedIndexes((l, m, n) -> {
+            mergerY.forMergedIndexes((y1, y2, y3) -> {
                 boolean[] bls2 = new boolean[]{false};
-                indexMerger3.forMergedIndexes((o, p, q) -> {
-                    if (booleanOp.apply(discreteVoxelShape.isFullWide(i, l, o), discreteVoxelShape2.isFullWide(j, m, p))) {
-                        bitSetDiscreteVoxelShape.storage.set(bitSetDiscreteVoxelShape.getIndex(k, n, q));
-                        is[2] = Math.min(is[2], q);
-                        is[5] = Math.max(is[5], q);
+                mergerZ.forMergedIndexes((z1, z2, z3) -> {
+                    if (operator.apply(mainShape.isFullWide(x1, y1, z1), secondaryShape.isFullWide(x2, y2, z2))) {
+                        bitSetDiscreteVoxelShape.storage.set(bitSetDiscreteVoxelShape.getIndex(x3, y3, z3));
+                        is[2] = Math.min(is[2], z3);
+                        is[5] = Math.max(is[5], z3);
                         bls2[0] = true;
                     }
 
                     return true;
                 });
                 if (bls2[0]) {
-                    is[1] = Math.min(is[1], n);
-                    is[4] = Math.max(is[4], n);
+                    is[1] = Math.min(is[1], y3);
+                    is[4] = Math.max(is[4], y3);
                     bls[0] = true;
                 }
 
                 return true;
             });
             if (bls[0]) {
-                is[0] = Math.min(is[0], k);
-                is[3] = Math.max(is[3], k);
+                is[0] = Math.min(is[0], x3);
+                is[3] = Math.max(is[3], x3);
             }
 
             return true;
@@ -157,8 +150,8 @@ public final class BitSetDiscreteVoxelShape extends DiscreteVoxelShape {
         return bitSetDiscreteVoxelShape;
     }
 
-    protected static void forAllBoxes(DiscreteVoxelShape discreteVoxelShape, DiscreteVoxelShape.IntLineConsumer intLineConsumer, boolean bl) {
-        BitSetDiscreteVoxelShape bitSetDiscreteVoxelShape = new BitSetDiscreteVoxelShape(discreteVoxelShape);
+    protected static void forAllBoxes(DiscreteVoxelShape shape, DiscreteVoxelShape.IntLineConsumer consumer, boolean combine) {
+        BitSetDiscreteVoxelShape bitSetDiscreteVoxelShape = new BitSetDiscreteVoxelShape(shape);
 
         for (int i = 0; i < bitSetDiscreteVoxelShape.xSize; i++) {
             for (int j = 0; j < bitSetDiscreteVoxelShape.ySize; j++) {
@@ -166,12 +159,12 @@ public final class BitSetDiscreteVoxelShape extends DiscreteVoxelShape {
 
                 for (int l = 0; l <= bitSetDiscreteVoxelShape.zSize; l++) {
                     if (bitSetDiscreteVoxelShape.isFullWide(i, j, l)) {
-                        if (bl) {
+                        if (combine) {
                             if (k == -1) {
                                 k = l;
                             }
                         } else {
-                            intLineConsumer.consume(i, j, l, i + 1, j + 1, l + 1);
+                            consumer.consume(i, j, l, i + 1, j + 1, l + 1);
                         }
                     } else if (k != -1) {
                         int m = i;
@@ -191,7 +184,7 @@ public final class BitSetDiscreteVoxelShape extends DiscreteVoxelShape {
                             n++;
                         }
 
-                        intLineConsumer.consume(i, j, k, m + 1, n + 1, l);
+                        consumer.consume(i, j, k, m + 1, n + 1, l);
                         k = -1;
                     }
                 }
@@ -199,13 +192,13 @@ public final class BitSetDiscreteVoxelShape extends DiscreteVoxelShape {
         }
     }
 
-    private boolean isZStripFull(int i, int j, int k, int l) {
-        return k < this.xSize && l < this.ySize ? this.storage.nextClearBit(this.getIndex(k, l, i)) >= this.getIndex(k, l, j) : false;
+    private boolean isZStripFull(int zMin, int zMax, int x, int y) {
+        return x < this.xSize && y < this.ySize ? this.storage.nextClearBit(this.getIndex(x, y, zMin)) >= this.getIndex(x, y, zMax) : false;
     }
 
-    private boolean isXZRectangleFull(int i, int j, int k, int l, int m) {
-        for (int n = i; n < j; n++) {
-            if (!this.isZStripFull(k, l, n, m)) {
+    private boolean isXZRectangleFull(int xMin, int xMax, int zMin, int zMax, int y) {
+        for (int i = xMin; i < xMax; i++) {
+            if (!this.isZStripFull(zMin, zMax, i, y)) {
                 return false;
             }
         }
@@ -213,8 +206,8 @@ public final class BitSetDiscreteVoxelShape extends DiscreteVoxelShape {
         return true;
     }
 
-    private void clearZStrip(int i, int j, int k, int l) {
-        this.storage.clear(this.getIndex(k, l, i), this.getIndex(k, l, j));
+    private void clearZStrip(int zMin, int zMax, int x, int y) {
+        this.storage.clear(this.getIndex(x, y, zMin), this.getIndex(x, y, zMax));
     }
 }
 

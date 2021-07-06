@@ -40,6 +40,9 @@ public class IdMapper<T> implements IdMap<T> {
         this.addMapping(key, this.nextId);
     }
 
+    /**
+     * @return the integer ID used to identify the given object
+     */
     @Override
     public int getId(T value) {
         Integer integer = this.tToId.get(value);
@@ -48,8 +51,8 @@ public class IdMapper<T> implements IdMap<T> {
 
     @Nullable
     @Override
-    public final T byId(int value) {
-        return value >= 0 && value < this.idToT.size() ? this.idToT.get(value) : null;
+    public final T byId(int id) {
+        return id >= 0 && id < this.idToT.size() ? this.idToT.get(id) : null;
     }
 
     @Override

@@ -29,11 +29,17 @@ public class CopyNameFunction extends LootItemConditionalFunction {
         return LootItemFunctions.COPY_NAME;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return ImmutableSet.of(this.source.param);
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         if (context.getParamOrNull(this.source.param) instanceof Nameable nameable && nameable.hasCustomName()) {
@@ -73,9 +79,12 @@ public class CopyNameFunction extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<CopyNameFunction> {
-        public void serialize(JsonObject jsonObject, CopyNameFunction copyNameFunction, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, copyNameFunction, jsonSerializationContext);
-            jsonObject.addProperty("source", copyNameFunction.source.name);
+        /**
+         * Serialize the value by putting its data into the JsonObject.
+         */
+        public void serialize(JsonObject json, CopyNameFunction value, JsonSerializationContext serializationContext) {
+            super.serialize(json, value, serializationContext);
+            json.addProperty("source", value.source.name);
         }
 
         public CopyNameFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {

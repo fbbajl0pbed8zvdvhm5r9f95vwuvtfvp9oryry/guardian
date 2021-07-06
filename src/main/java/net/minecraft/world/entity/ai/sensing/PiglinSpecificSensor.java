@@ -113,7 +113,7 @@ public class PiglinSpecificSensor extends Sensor<LivingEntity> {
     }
 
     private static Optional<BlockPos> findNearestRepellent(ServerLevel level, LivingEntity livingEntity) {
-        return BlockPos.findClosestMatch(livingEntity.blockPosition(), 8, 4, blockPos -> isValidRepellent(level, blockPos));
+        return BlockPos.findClosestMatch(livingEntity.blockPosition(), 8, 4, pos -> isValidRepellent(level, pos));
     }
 
     private static boolean isValidRepellent(ServerLevel level, BlockPos pos) {

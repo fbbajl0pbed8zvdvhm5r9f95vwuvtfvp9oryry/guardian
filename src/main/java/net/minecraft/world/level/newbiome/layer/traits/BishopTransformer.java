@@ -4,8 +4,12 @@ import net.minecraft.world.level.newbiome.area.Area;
 import net.minecraft.world.level.newbiome.context.BigContext;
 import net.minecraft.world.level.newbiome.context.Context;
 
+/**
+ * A transformer which modifies a single position based on the four diagonally adjacent positions.
+ * The 'Bishop' is a reference to the bishop in chess moving diagonally.
+ */
 public interface BishopTransformer extends AreaTransformer1, DimensionOffset1Transformer {
-    int apply(Context context, int x, int southEast, int i, int j, int k);
+    int apply(Context context, int southWest, int southEast, int northEast, int northWest, int center);
 
     @Override
     default int applyPixel(BigContext<?> context, Area area, int x, int z) {

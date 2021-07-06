@@ -48,9 +48,9 @@ public class SpectatorMenu {
     private int selectedSlot = -1;
     int page;
 
-    public SpectatorMenu(SpectatorMenuListener spectatorMenuListener) {
+    public SpectatorMenu(SpectatorMenuListener listener) {
         this.category = new RootSpectatorMenuCategory();
-        this.listener = spectatorMenuListener;
+        this.listener = listener;
     }
 
     public SpectatorMenuItem getItem(int index) {
@@ -103,8 +103,8 @@ public class SpectatorMenu {
         return this.selectedSlot;
     }
 
-    public void selectCategory(SpectatorMenuCategory menuView) {
-        this.category = menuView;
+    public void selectCategory(SpectatorMenuCategory category) {
+        this.category = category;
         this.selectedSlot = -1;
         this.page = 0;
     }
@@ -142,9 +142,9 @@ public class SpectatorMenu {
         private final int direction;
         private final boolean enabled;
 
-        public ScrollMenuItem(int i, boolean bl) {
-            this.direction = i;
-            this.enabled = bl;
+        public ScrollMenuItem(int direction, boolean enabled) {
+            this.direction = direction;
+            this.enabled = enabled;
         }
 
         @Override

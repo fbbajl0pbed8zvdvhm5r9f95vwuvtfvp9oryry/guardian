@@ -8,9 +8,13 @@ import net.fabricmc.api.Environment;
 public class StitcherException extends RuntimeException {
     private final Collection<TextureAtlasSprite.Info> allSprites;
 
-    public StitcherException(TextureAtlasSprite.Info info, Collection<TextureAtlasSprite.Info> collection) {
-        super(String.format("Unable to fit: %s - size: %dx%d - Maybe try a lower resolution resourcepack?", info.name(), info.width(), info.height()));
-        this.allSprites = collection;
+    public StitcherException(TextureAtlasSprite.Info spriteInfo, Collection<TextureAtlasSprite.Info> allSprites) {
+        super(
+            String.format(
+                "Unable to fit: %s - size: %dx%d - Maybe try a lower resolution resourcepack?", spriteInfo.name(), spriteInfo.width(), spriteInfo.height()
+            )
+        );
+        this.allSprites = allSprites;
     }
 
     public Collection<TextureAtlasSprite.Info> getAllSprites() {

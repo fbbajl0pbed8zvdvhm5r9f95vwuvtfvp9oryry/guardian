@@ -63,45 +63,45 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
     }
 
     @Override
-    public void load(CompoundTag compoundTag) {
-        super.load(compoundTag);
-        this.age = compoundTag.getLong("Age");
-        if (compoundTag.contains("ExitPortal", 10)) {
-            BlockPos blockPos = NbtUtils.readBlockPos(compoundTag.getCompound("ExitPortal"));
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        this.age = tag.getLong("Age");
+        if (tag.contains("ExitPortal", 10)) {
+            BlockPos blockPos = NbtUtils.readBlockPos(tag.getCompound("ExitPortal"));
             if (Level.isInSpawnableBounds(blockPos)) {
                 this.exitPortal = blockPos;
             }
         }
 
-        this.exactTeleport = compoundTag.getBoolean("ExactTeleport");
+        this.exactTeleport = tag.getBoolean("ExactTeleport");
     }
 
-    public static void beamAnimationTick(Level level, BlockPos blockPos, BlockState blockState, TheEndGatewayBlockEntity theEndGatewayBlockEntity) {
-        theEndGatewayBlockEntity.age++;
-        if (theEndGatewayBlockEntity.isCoolingDown()) {
-            theEndGatewayBlockEntity.teleportCooldown--;
+    public static void beamAnimationTick(Level level, BlockPos pos, BlockState state, TheEndGatewayBlockEntity blockEntity) {
+        blockEntity.age++;
+        if (blockEntity.isCoolingDown()) {
+            blockEntity.teleportCooldown--;
         }
     }
 
-    public static void teleportTick(Level level, BlockPos blockPos, BlockState blockState, TheEndGatewayBlockEntity theEndGatewayBlockEntity) {
-        boolean bl = theEndGatewayBlockEntity.isSpawning();
-        boolean bl2 = theEndGatewayBlockEntity.isCoolingDown();
-        theEndGatewayBlockEntity.age++;
+    public static void teleportTick(Level level, BlockPos pos, BlockState state, TheEndGatewayBlockEntity blockEntity) {
+        boolean bl = blockEntity.isSpawning();
+        boolean bl2 = blockEntity.isCoolingDown();
+        blockEntity.age++;
         if (bl2) {
-            theEndGatewayBlockEntity.teleportCooldown--;
+            blockEntity.teleportCooldown--;
         } else {
-            List<Entity> list = level.getEntitiesOfClass(Entity.class, new AABB(blockPos), TheEndGatewayBlockEntity::canEntityTeleport);
+            List<Entity> list = level.getEntitiesOfClass(Entity.class, new AABB(pos), TheEndGatewayBlockEntity::canEntityTeleport);
             if (!list.isEmpty()) {
-                teleportEntity(level, blockPos, blockState, list.get(level.random.nextInt(list.size())), theEndGatewayBlockEntity);
+                teleportEntity(level, pos, state, list.get(level.random.nextInt(list.size())), blockEntity);
             }
 
-            if (theEndGatewayBlockEntity.age % 2400L == 0L) {
-                triggerCooldown(level, blockPos, blockState, theEndGatewayBlockEntity);
+            if (blockEntity.age % 2400L == 0L) {
+                triggerCooldown(level, pos, state, blockEntity);
             }
         }
 
-        if (bl != theEndGatewayBlockEntity.isSpawning() || bl2 != theEndGatewayBlockEntity.isCoolingDown()) {
-            setChanged(level, blockPos, blockState);
+        if (bl != blockEntity.isSpawning() || bl2 != blockEntity.isCoolingDown()) {
+            setChanged(level, pos, state);
         }
     }
 
@@ -142,17 +142,14 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         return this.save(new CompoundTag());
     }
 
-    private static void triggerCooldown(Level level, BlockPos blockPos, BlockState blockState, TheEndGatewayBlockEntity theEndGatewayBlockEntity) {
+    private static void triggerCooldown(Level level, BlockPos pos, BlockState state, TheEndGatewayBlockEntity blockEntity) {
         if (!level.isClientSide) {
-            theEndGatewayBlockEntity.teleportCooldown = 40;
-            level.blockEvent(blockPos, blockState.getBlock(), 1, 0);
-            setChanged(level, blockPos, blockState);
+            blockEntity.teleportCooldown = 40;
+            level.blockEvent(pos, state.getBlock(), 1, 0);
+            setChanged(level, pos, state);
         }
     }
 
-    /**
-     * See {@link Block#eventReceived} for more information. This must return true serverside before it is called clientside.
-     */
     @Override
     public boolean triggerEvent(int id, int type) {
         if (id == 1) {
@@ -163,27 +160,25 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         }
     }
 
-    public static void teleportEntity(Level level, BlockPos blockPos, BlockState blockState, Entity entity, TheEndGatewayBlockEntity theEndGatewayBlockEntity) {
-        if (level instanceof ServerLevel && !theEndGatewayBlockEntity.isCoolingDown()) {
+    public static void teleportEntity(Level level, BlockPos pos, BlockState state, Entity entity, TheEndGatewayBlockEntity blockEntity) {
+        if (level instanceof ServerLevel && !blockEntity.isCoolingDown()) {
             ServerLevel serverLevel = (ServerLevel)level;
-            theEndGatewayBlockEntity.teleportCooldown = 100;
-            if (theEndGatewayBlockEntity.exitPortal == null && level.dimension() == Level.END) {
-                BlockPos blockPos2 = findOrCreateValidTeleportPos(serverLevel, blockPos);
-                blockPos2 = blockPos2.above(10);
-                LOGGER.debug("Creating portal at {}", blockPos2);
-                spawnGatewayPortal(serverLevel, blockPos2, EndGatewayConfiguration.knownExit(blockPos, false));
-                theEndGatewayBlockEntity.exitPortal = blockPos2;
+            blockEntity.teleportCooldown = 100;
+            if (blockEntity.exitPortal == null && level.dimension() == Level.END) {
+                BlockPos blockPos = findOrCreateValidTeleportPos(serverLevel, pos);
+                blockPos = blockPos.above(10);
+                LOGGER.debug("Creating portal at {}", blockPos);
+                spawnGatewayPortal(serverLevel, blockPos, EndGatewayConfiguration.knownExit(pos, false));
+                blockEntity.exitPortal = blockPos;
             }
 
-            if (theEndGatewayBlockEntity.exitPortal != null) {
-                BlockPos blockPos3 = theEndGatewayBlockEntity.exactTeleport
-                    ? theEndGatewayBlockEntity.exitPortal
-                    : findExitPosition(level, theEndGatewayBlockEntity.exitPortal);
+            if (blockEntity.exitPortal != null) {
+                BlockPos blockPos2 = blockEntity.exactTeleport ? blockEntity.exitPortal : findExitPosition(level, blockEntity.exitPortal);
                 Entity entity3;
                 if (entity instanceof ThrownEnderpearl) {
                     Entity entity2 = ((ThrownEnderpearl)entity).getOwner();
                     if (entity2 instanceof ServerPlayer) {
-                        CriteriaTriggers.ENTER_BLOCK.trigger((ServerPlayer)entity2, blockState);
+                        CriteriaTriggers.ENTER_BLOCK.trigger((ServerPlayer)entity2, state);
                     }
 
                     if (entity2 != null) {
@@ -197,44 +192,44 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
                 }
 
                 entity3.setPortalCooldown();
-                entity3.teleportToWithTicket(blockPos3.getX() + 0.5, blockPos3.getY(), blockPos3.getZ() + 0.5);
+                entity3.teleportToWithTicket(blockPos2.getX() + 0.5, blockPos2.getY(), blockPos2.getZ() + 0.5);
             }
 
-            triggerCooldown(level, blockPos, blockState, theEndGatewayBlockEntity);
+            triggerCooldown(level, pos, state, blockEntity);
         }
     }
 
-    private static BlockPos findExitPosition(Level level, BlockPos blockPos) {
-        BlockPos blockPos2 = findTallestBlock(level, blockPos.offset(0, 2, 0), 5, false);
-        LOGGER.debug("Best exit position for portal at {} is {}", blockPos, blockPos2);
-        return blockPos2.above();
+    private static BlockPos findExitPosition(Level level, BlockPos pos) {
+        BlockPos blockPos = findTallestBlock(level, pos.offset(0, 2, 0), 5, false);
+        LOGGER.debug("Best exit position for portal at {} is {}", pos, blockPos);
+        return blockPos.above();
     }
 
-    private static BlockPos findOrCreateValidTeleportPos(ServerLevel serverLevel, BlockPos blockPos) {
-        Vec3 vec3 = findExitPortalXZPosTentative(serverLevel, blockPos);
-        LevelChunk levelChunk = getChunk(serverLevel, vec3);
-        BlockPos blockPos2 = findValidSpawnInChunk(levelChunk);
-        if (blockPos2 == null) {
-            blockPos2 = new BlockPos(vec3.x + 0.5, 75.0, vec3.z + 0.5);
-            LOGGER.debug("Failed to find a suitable block to teleport to, spawning an island on {}", blockPos2);
-            Features.END_ISLAND.place(serverLevel, serverLevel.getChunkSource().getGenerator(), new Random(blockPos2.asLong()), blockPos2);
+    private static BlockPos findOrCreateValidTeleportPos(ServerLevel level, BlockPos pos) {
+        Vec3 vec3 = findExitPortalXZPosTentative(level, pos);
+        LevelChunk levelChunk = getChunk(level, vec3);
+        BlockPos blockPos = findValidSpawnInChunk(levelChunk);
+        if (blockPos == null) {
+            blockPos = new BlockPos(vec3.x + 0.5, 75.0, vec3.z + 0.5);
+            LOGGER.debug("Failed to find a suitable block to teleport to, spawning an island on {}", blockPos);
+            Features.END_ISLAND.place(level, level.getChunkSource().getGenerator(), new Random(blockPos.asLong()), blockPos);
         } else {
-            LOGGER.debug("Found suitable block to teleport to: {}", blockPos2);
+            LOGGER.debug("Found suitable block to teleport to: {}", blockPos);
         }
 
-        return findTallestBlock(serverLevel, blockPos2, 16, true);
+        return findTallestBlock(level, blockPos, 16, true);
     }
 
-    private static Vec3 findExitPortalXZPosTentative(ServerLevel serverLevel, BlockPos blockPos) {
-        Vec3 vec3 = new Vec3(blockPos.getX(), 0.0, blockPos.getZ()).normalize();
+    private static Vec3 findExitPortalXZPosTentative(ServerLevel level, BlockPos pos) {
+        Vec3 vec3 = new Vec3(pos.getX(), 0.0, pos.getZ()).normalize();
         int i = 1024;
         Vec3 vec32 = vec3.scale(1024.0);
 
-        for (int j = 16; !isChunkEmpty(serverLevel, vec32) && j-- > 0; vec32 = vec32.add(vec3.scale(-16.0))) {
+        for (int j = 16; !isChunkEmpty(level, vec32) && j-- > 0; vec32 = vec32.add(vec3.scale(-16.0))) {
             LOGGER.debug("Skipping backwards past nonempty chunk at {}", vec32);
         }
 
-        for (int var6 = 16; isChunkEmpty(serverLevel, vec32) && var6-- > 0; vec32 = vec32.add(vec3.scale(16.0))) {
+        for (int var6 = 16; isChunkEmpty(level, vec32) && var6-- > 0; vec32 = vec32.add(vec3.scale(16.0))) {
             LOGGER.debug("Skipping forward past empty chunk at {}", vec32);
         }
 
@@ -242,8 +237,8 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         return vec32;
     }
 
-    private static boolean isChunkEmpty(ServerLevel serverLevel, Vec3 vec3) {
-        return getChunk(serverLevel, vec3).getHighestSectionPosition() <= serverLevel.getMinBuildHeight();
+    private static boolean isChunkEmpty(ServerLevel level, Vec3 vec3) {
+        return getChunk(level, vec3).getHighestSectionPosition() <= level.getMinBuildHeight();
     }
 
     private static BlockPos findTallestBlock(BlockGetter level, BlockPos pos, int radius, boolean allowBedrock) {
@@ -298,8 +293,8 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         return blockPos3;
     }
 
-    private static void spawnGatewayPortal(ServerLevel serverLevel, BlockPos blockPos, EndGatewayConfiguration endGatewayConfiguration) {
-        Feature.END_GATEWAY.configured(endGatewayConfiguration).place(serverLevel, serverLevel.getChunkSource().getGenerator(), new Random(), blockPos);
+    private static void spawnGatewayPortal(ServerLevel level, BlockPos pos, EndGatewayConfiguration endGatewayConfiguration) {
+        Feature.END_GATEWAY.configured(endGatewayConfiguration).place(level, level.getChunkSource().getGenerator(), new Random(), pos);
     }
 
     @Override

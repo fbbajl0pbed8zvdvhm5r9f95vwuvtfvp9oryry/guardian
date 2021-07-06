@@ -118,38 +118,38 @@ public class BlockItem extends Item {
         return blockState != null && this.canPlace(context, blockState) ? blockState : null;
     }
 
-    private BlockState updateBlockStateFromTag(BlockPos blockPos, Level level, ItemStack itemStack, BlockState blockState) {
-        BlockState blockState2 = blockState;
-        CompoundTag compoundTag = itemStack.getTag();
+    private BlockState updateBlockStateFromTag(BlockPos pos, Level level, ItemStack stack, BlockState state) {
+        BlockState blockState = state;
+        CompoundTag compoundTag = stack.getTag();
         if (compoundTag != null) {
             CompoundTag compoundTag2 = compoundTag.getCompound("BlockStateTag");
-            StateDefinition<Block, BlockState> stateDefinition = blockState2.getBlock().getStateDefinition();
+            StateDefinition<Block, BlockState> stateDefinition = blockState.getBlock().getStateDefinition();
 
             for (String string : compoundTag2.getAllKeys()) {
                 Property<?> property = stateDefinition.getProperty(string);
                 if (property != null) {
                     String string2 = compoundTag2.get(string).getAsString();
-                    blockState2 = updateState(blockState2, property, string2);
+                    blockState = updateState(blockState, property, string2);
                 }
             }
         }
 
-        if (blockState2 != blockState) {
-            level.setBlock(blockPos, blockState2, 2);
+        if (blockState != state) {
+            level.setBlock(pos, blockState, 2);
         }
 
-        return blockState2;
+        return blockState;
     }
 
-    private static <T extends Comparable<T>> BlockState updateState(BlockState blockState, Property<T> property, String string) {
-        return property.getValue(string).map(comparable -> blockState.setValue(property, comparable)).orElse(blockState);
+    private static <T extends Comparable<T>> BlockState updateState(BlockState state, Property<T> property, String valueIdentifier) {
+        return property.getValue(valueIdentifier).map(comparable -> state.setValue(property, comparable)).orElse(state);
     }
 
-    protected boolean canPlace(BlockPlaceContext blockPlaceContext, BlockState blockState) {
-        Player player = blockPlaceContext.getPlayer();
+    protected boolean canPlace(BlockPlaceContext context, BlockState state) {
+        Player player = context.getPlayer();
         CollisionContext collisionContext = player == null ? CollisionContext.empty() : CollisionContext.of(player);
-        return (!this.mustSurvive() || blockState.canSurvive(blockPlaceContext.getLevel(), blockPlaceContext.getClickedPos()))
-            && blockPlaceContext.getLevel().isUnobstructed(blockState, blockPlaceContext.getClickedPos(), collisionContext);
+        return (!this.mustSurvive() || state.canSurvive(context.getLevel(), context.getClickedPos()))
+            && context.getLevel().isUnobstructed(state, context.getClickedPos(), collisionContext);
     }
 
     protected boolean mustSurvive() {

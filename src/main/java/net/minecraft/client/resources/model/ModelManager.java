@@ -29,10 +29,10 @@ public class ModelManager extends SimplePreparableReloadListener<ModelBakery> im
     private BakedModel missingModel;
     private Object2IntMap<BlockState> modelGroups;
 
-    public ModelManager(TextureManager textureManager, BlockColors blockColors, int i) {
+    public ModelManager(TextureManager textureManager, BlockColors blockColors, int maxMipmapLevels) {
         this.textureManager = textureManager;
         this.blockColors = blockColors;
-        this.maxMipmapLevels = i;
+        this.maxMipmapLevels = maxMipmapLevels;
         this.blockModelShaper = new BlockModelShaper(this);
     }
 

@@ -11,6 +11,6 @@ public abstract class BlockStateProvider {
 
     protected abstract BlockStateProviderType<?> type();
 
-    public abstract BlockState getState(Random random, BlockPos blockPos);
+    public abstract BlockState getState(Random random, BlockPos pos);
 }
 

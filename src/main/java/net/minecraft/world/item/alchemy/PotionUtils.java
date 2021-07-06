@@ -31,12 +31,20 @@ public class PotionUtils {
     private static final Component NO_EFFECT = new TranslatableComponent("effect.none").withStyle(ChatFormatting.GRAY);
 
     /**
-     * Creates a List of PotionEffect from data on the passed ItemStack's NBTTagCompound.
+     * Creates a list of {@code MobEffectInstance} from data on the passed {@code ItemStack} {@code CompoundTag}.
+     * 
+     * @param stack The passed {@code ItemStack}
      */
     public static List<MobEffectInstance> getMobEffects(ItemStack stack) {
         return getAllEffects(stack.getTag());
     }
 
+    /**
+     * Creates a list of {@code MobEffectInstance} from a {@code Potion} as well as a {@code Collection} of {@code MobEffectInstance}
+     * 
+     * @param potion the {@code Potion} being passed in
+     * @param effects a collection of various {@code MobEffectInstance}
+     */
     public static List<MobEffectInstance> getAllEffects(Potion potion, Collection<MobEffectInstance> effects) {
         List<MobEffectInstance> list = Lists.newArrayList();
         list.addAll(potion.getEffects());
@@ -45,32 +53,50 @@ public class PotionUtils {
     }
 
     /**
-     * Creates a list of PotionEffect from data on a NBTTagCompound.
+     * Creates a list of {@code MobEffectInstance}s from data on a {@code CompoundTag}.
+     * 
+     * @param compoundTag the passed {@code CompoundTag}
      */
-    public static List<MobEffectInstance> getAllEffects(@Nullable CompoundTag tag) {
+    public static List<MobEffectInstance> getAllEffects(@Nullable CompoundTag compoundTag) {
         List<MobEffectInstance> list = Lists.newArrayList();
-        list.addAll(getPotion(tag).getEffects());
-        getCustomEffects(tag, list);
+        list.addAll(getPotion(compoundTag).getEffects());
+        getCustomEffects(compoundTag, list);
         return list;
     }
 
-    public static List<MobEffectInstance> getCustomEffects(ItemStack item) {
-        return getCustomEffects(item.getTag());
+    /**
+     * Creates a list of {@code MobEffectInstance}s from data on the passed {@code {@code ItemStack}}
+     * 
+     * @param stack the passed {@code ItemStack}
+     */
+    public static List<MobEffectInstance> getCustomEffects(ItemStack stack) {
+        return getCustomEffects(stack.getTag());
     }
 
-    public static List<MobEffectInstance> getCustomEffects(@Nullable CompoundTag tag) {
+    /**
+     * Creates a list of {@code MobEffectInstance} from data on the passed {@code CompoundTag}
+     * 
+     * @param compoundTag the passed {@code CompoundTag}
+     */
+    public static List<MobEffectInstance> getCustomEffects(@Nullable CompoundTag compoundTag) {
         List<MobEffectInstance> list = Lists.newArrayList();
-        getCustomEffects(tag, list);
+        getCustomEffects(compoundTag, list);
         return list;
     }
 
-    public static void getCustomEffects(@Nullable CompoundTag tag, List<MobEffectInstance> effectList) {
-        if (tag != null && tag.contains("CustomPotionEffects", 9)) {
-            ListTag listTag = tag.getList("CustomPotionEffects", 10);
+    /**
+     * Fills a predefined list with {@code MobEffectInstance} from a {@code CompoundTag}
+     * 
+     * @param compoundTag the passed {@code CompoundTag}
+     * @param effectList the predefined List holding {@code MobEffectInstance}
+     */
+    public static void getCustomEffects(@Nullable CompoundTag compoundTag, List<MobEffectInstance> effectList) {
+        if (compoundTag != null && compoundTag.contains("CustomPotionEffects", 9)) {
+            ListTag listTag = compoundTag.getList("CustomPotionEffects", 10);
 
             for (int i = 0; i < listTag.size(); i++) {
-                CompoundTag compoundTag = listTag.getCompound(i);
-                MobEffectInstance mobEffectInstance = MobEffectInstance.load(compoundTag);
+                CompoundTag compoundTag2 = listTag.getCompound(i);
+                MobEffectInstance mobEffectInstance = MobEffectInstance.load(compoundTag2);
                 if (mobEffectInstance != null) {
                     effectList.add(mobEffectInstance);
                 }
@@ -78,19 +104,34 @@ public class PotionUtils {
         }
     }
 
-    public static int getColor(ItemStack itemStack) {
-        CompoundTag compoundTag = itemStack.getTag();
+    /**
+     * Gets the integer color of an {@code ItemStack} as defined by it's stored potion color tag
+     * 
+     * @param stack the passed {@code ItemStack}
+     */
+    public static int getColor(ItemStack stack) {
+        CompoundTag compoundTag = stack.getTag();
         if (compoundTag != null && compoundTag.contains("CustomPotionColor", 99)) {
             return compoundTag.getInt("CustomPotionColor");
         } else {
-            return getPotion(itemStack) == Potions.EMPTY ? 16253176 : getColor(getMobEffects(itemStack));
+            return getPotion(stack) == Potions.EMPTY ? 16253176 : getColor(getMobEffects(stack));
         }
     }
 
+    /**
+     * Gets the integer color of an {@code Potion}
+     * 
+     * @param potion the passed {@code Potion}
+     */
     public static int getColor(Potion potion) {
         return potion == Potions.EMPTY ? 16253176 : getColor(potion.getEffects());
     }
 
+    /**
+     * Gets the merged integer color based from a {@code Collection} of {@code MobEffectInstance}
+     * 
+     * @param effects the passed {@code Collection} of {@code MobEffectInstance}
+     */
     public static int getColor(Collection<MobEffectInstance> effects) {
         int i = 3694022;
         if (effects.isEmpty()) {
@@ -123,34 +164,55 @@ public class PotionUtils {
         return (int)f << 16 | (int)g << 8 | (int)h;
     }
 
-    public static Potion getPotion(ItemStack item) {
-        return getPotion(item.getTag());
+    /**
+     * Attempts to get the {@code Potion} from an {@code ItemStack}
+     * If it fails, returns the default one : {@code Potions.WATER}
+     * 
+     * @param stack the passed {@code ItemStack}
+     */
+    public static Potion getPotion(ItemStack stack) {
+        return getPotion(stack.getTag());
     }
 
     /**
-     * If no correct potion is found, returns the default one : PotionTypes.water
+     * Attempts to get the {@code Potion} type of the passed {@code CompoundTag}
+     * If no correct potion is found, returns the default one : {@code Potions.WATER}
+     * 
+     * @param compoundTag the passed {@code CompoundTag}
      */
-    public static Potion getPotion(@Nullable CompoundTag tag) {
-        return tag == null ? Potions.EMPTY : Potion.byName(tag.getString("Potion"));
+    public static Potion getPotion(@Nullable CompoundTag compoundTag) {
+        return compoundTag == null ? Potions.EMPTY : Potion.byName(compoundTag.getString("Potion"));
     }
 
-    public static ItemStack setPotion(ItemStack item, Potion potion) {
+    /**
+     * Sets the {@code Potion} type to the {@code ItemStack}
+     * 
+     * @param stack the passed {@code ItemStack} to apply to
+     * @param potion the passed {@code Potion} to use to apply to the {@code ItemStack}
+     */
+    public static ItemStack setPotion(ItemStack stack, Potion potion) {
         ResourceLocation resourceLocation = Registry.POTION.getKey(potion);
         if (potion == Potions.EMPTY) {
-            item.removeTagKey("Potion");
+            stack.removeTagKey("Potion");
         } else {
-            item.getOrCreateTag().putString("Potion", resourceLocation.toString());
+            stack.getOrCreateTag().putString("Potion", resourceLocation.toString());
         }
 
-        return item;
+        return stack;
     }
 
-    public static ItemStack setCustomEffects(ItemStack item, Collection<MobEffectInstance> effects) {
+    /**
+     * Sets a {@code Collection} of {@code MobEffectInstance} to a provided {@code ItemStack}'s NBT
+     * 
+     * @param stack the passed {@code ItemStack}
+     * @param effects the passed {@code Collection} of {@code MobEffectInstance}
+     */
+    public static ItemStack setCustomEffects(ItemStack stack, Collection<MobEffectInstance> effects) {
         if (effects.isEmpty()) {
-            return item;
+            return stack;
         }
 
-        CompoundTag compoundTag = item.getOrCreateTag();
+        CompoundTag compoundTag = stack.getOrCreateTag();
         ListTag listTag = compoundTag.getList("CustomPotionEffects", 9);
 
         for (MobEffectInstance mobEffectInstance : effects) {
@@ -158,14 +220,21 @@ public class PotionUtils {
         }
 
         compoundTag.put("CustomPotionEffects", listTag);
-        return item;
+        return stack;
     }
 
-    public static void addPotionTooltip(ItemStack item, List<Component> lores, float durationFactor) {
-        List<MobEffectInstance> list = getMobEffects(item);
+    /**
+     * Adds the tooltip of the {@code Potion} stored on the {@code ItemStack} along a "durationFactor"
+     * 
+     * @param stack the passed {@code ItemStack}
+     * @param tooltips the passed list of current {@code Component} tooltips
+     * @param durationFactor the passed durationFactor of the {@code Potion}
+     */
+    public static void addPotionTooltip(ItemStack stack, List<Component> tooltips, float durationFactor) {
+        List<MobEffectInstance> list = getMobEffects(stack);
         List<Pair<Attribute, AttributeModifier>> list2 = Lists.newArrayList();
         if (list.isEmpty()) {
-            lores.add(NO_EFFECT);
+            tooltips.add(NO_EFFECT);
         } else {
             for (MobEffectInstance mobEffectInstance : list) {
                 MutableComponent mutableComponent = new TranslatableComponent(mobEffectInstance.getDescriptionId());
@@ -195,13 +264,13 @@ public class PotionUtils {
                     );
                 }
 
-                lores.add(mutableComponent.withStyle(mobEffect.getCategory().getTooltipFormatting()));
+                tooltips.add(mutableComponent.withStyle(mobEffect.getCategory().getTooltipFormatting()));
             }
         }
 
         if (!list2.isEmpty()) {
-            lores.add(TextComponent.EMPTY);
-            lores.add(new TranslatableComponent("potion.whenDrank").withStyle(ChatFormatting.DARK_PURPLE));
+            tooltips.add(TextComponent.EMPTY);
+            tooltips.add(new TranslatableComponent("potion.whenDrank").withStyle(ChatFormatting.DARK_PURPLE));
 
             for (Pair<Attribute, AttributeModifier> pair : list2) {
                 AttributeModifier attributeModifier3 = pair.getSecond();
@@ -215,7 +284,7 @@ public class PotionUtils {
                 }
 
                 if (d > 0.0) {
-                    lores.add(
+                    tooltips.add(
                         new TranslatableComponent(
                                 "attribute.modifier.plus." + attributeModifier3.getOperation().toValue(),
                                 ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(f),
@@ -225,7 +294,7 @@ public class PotionUtils {
                     );
                 } else if (d < 0.0) {
                     f *= -1.0;
-                    lores.add(
+                    tooltips.add(
                         new TranslatableComponent(
                                 "attribute.modifier.take." + attributeModifier3.getOperation().toValue(),
                                 ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(f),

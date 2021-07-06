@@ -12,13 +12,13 @@ public class ReplaceBlockFeature extends Feature<ReplaceBlockConfiguration> {
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<ReplaceBlockConfiguration> featurePlaceContext) {
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
-        ReplaceBlockConfiguration replaceBlockConfiguration = featurePlaceContext.config();
+    public boolean place(FeaturePlaceContext<ReplaceBlockConfiguration> context) {
+        WorldGenLevel worldGenLevel = context.level();
+        BlockPos blockPos = context.origin();
+        ReplaceBlockConfiguration replaceBlockConfiguration = context.config();
 
         for (OreConfiguration.TargetBlockState targetBlockState : replaceBlockConfiguration.targetStates) {
-            if (targetBlockState.target.test(worldGenLevel.getBlockState(blockPos), featurePlaceContext.random())) {
+            if (targetBlockState.target.test(worldGenLevel.getBlockState(blockPos), context.random())) {
                 worldGenLevel.setBlock(blockPos, targetBlockState.state, 2);
                 break;
             }

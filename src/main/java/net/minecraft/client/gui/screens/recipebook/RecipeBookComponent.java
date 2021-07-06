@@ -72,13 +72,13 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
     private boolean visible;
     private boolean widthTooNarrow;
 
-    public void init(int width, int height, Minecraft minecraft, boolean widthTooNarrow, RecipeBookMenu<?> container) {
+    public void init(int width, int height, Minecraft minecraft, boolean widthTooNarrow, RecipeBookMenu<?> menu) {
         this.minecraft = minecraft;
         this.width = width;
         this.height = height;
-        this.menu = container;
+        this.menu = menu;
         this.widthTooNarrow = widthTooNarrow;
-        minecraft.player.containerMenu = container;
+        minecraft.player.containerMenu = menu;
         this.book = minecraft.player.getRecipeBook();
         this.timesInventoryChanged = minecraft.player.getInventory().getTimesChanged();
         this.visible = this.isVisibleAccordingToBookData();
@@ -140,8 +140,6 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
     }
 
     public void removed() {
-        this.searchBox = null;
-        this.selectedTab = null;
         this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
@@ -168,14 +166,14 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
         return this.book.isOpen(this.menu.getRecipeBookType());
     }
 
-    protected void setVisible(boolean bl) {
-        if (bl) {
+    protected void setVisible(boolean visible) {
+        if (visible) {
             this.initVisuals();
         }
 
-        this.visible = bl;
-        this.book.setOpen(this.menu.getRecipeBookType(), bl);
-        if (!bl) {
+        this.visible = visible;
+        this.book.setOpen(this.menu.getRecipeBookType(), visible);
+        if (!visible) {
             this.recipeBookPage.setInvisible();
         }
 
@@ -254,43 +252,43 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         if (this.isVisible()) {
-            matrixStack.pushPose();
-            matrixStack.translate(0.0, 0.0, 100.0);
+            poseStack.pushPose();
+            poseStack.translate(0.0, 0.0, 100.0);
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderTexture(0, RECIPE_BOOK_LOCATION);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             int i = (this.width - 147) / 2 - this.xOffset;
             int j = (this.height - 166) / 2;
-            this.blit(matrixStack, i, j, 1, 1, 147, 166);
+            this.blit(poseStack, i, j, 1, 1, 147, 166);
             if (!this.searchBox.isFocused() && this.searchBox.getValue().isEmpty()) {
-                drawString(matrixStack, this.minecraft.font, SEARCH_HINT, i + 25, j + 14, -1);
+                drawString(poseStack, this.minecraft.font, SEARCH_HINT, i + 25, j + 14, -1);
             } else {
-                this.searchBox.render(matrixStack, mouseX, mouseY, partialTicks);
+                this.searchBox.render(poseStack, mouseX, mouseY, partialTick);
             }
 
             for (RecipeBookTabButton recipeBookTabButton : this.tabButtons) {
-                recipeBookTabButton.render(matrixStack, mouseX, mouseY, partialTicks);
+                recipeBookTabButton.render(poseStack, mouseX, mouseY, partialTick);
             }
 
-            this.filterButton.render(matrixStack, mouseX, mouseY, partialTicks);
-            this.recipeBookPage.render(matrixStack, i, j, mouseX, mouseY, partialTicks);
-            matrixStack.popPose();
+            this.filterButton.render(poseStack, mouseX, mouseY, partialTick);
+            this.recipeBookPage.render(poseStack, i, j, mouseX, mouseY, partialTick);
+            poseStack.popPose();
         }
     }
 
-    public void renderTooltip(PoseStack poseStack, int i, int j, int k, int l) {
+    public void renderTooltip(PoseStack poseStack, int i, int j, int mouseX, int mouseY) {
         if (this.isVisible()) {
-            this.recipeBookPage.renderTooltip(poseStack, k, l);
+            this.recipeBookPage.renderTooltip(poseStack, mouseX, mouseY);
             if (this.filterButton.isHovered()) {
                 Component component = this.getFilterButtonTooltip();
                 if (this.minecraft.screen != null) {
-                    this.minecraft.screen.renderTooltip(poseStack, component, k, l);
+                    this.minecraft.screen.renderTooltip(poseStack, component, mouseX, mouseY);
                 }
             }
 
-            this.renderGhostRecipeTooltip(poseStack, i, j, k, l);
+            this.renderGhostRecipeTooltip(poseStack, i, j, mouseX, mouseY);
         }
     }
 
@@ -302,25 +300,25 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
         return ONLY_CRAFTABLES_TOOLTIP;
     }
 
-    private void renderGhostRecipeTooltip(PoseStack poseStack, int i, int j, int k, int l) {
+    private void renderGhostRecipeTooltip(PoseStack poseStack, int i, int j, int mouseX, int mouseY) {
         ItemStack itemStack = null;
 
-        for (int m = 0; m < this.ghostRecipe.size(); m++) {
-            GhostRecipe.GhostIngredient ghostIngredient = this.ghostRecipe.get(m);
-            int n = ghostIngredient.getX() + i;
-            int o = ghostIngredient.getY() + j;
-            if (k >= n && l >= o && k < n + 16 && l < o + 16) {
+        for (int k = 0; k < this.ghostRecipe.size(); k++) {
+            GhostRecipe.GhostIngredient ghostIngredient = this.ghostRecipe.get(k);
+            int l = ghostIngredient.getX() + i;
+            int m = ghostIngredient.getY() + j;
+            if (mouseX >= l && mouseY >= m && mouseX < l + 16 && mouseY < m + 16) {
                 itemStack = ghostIngredient.getItem();
             }
         }
 
         if (itemStack != null && this.minecraft.screen != null) {
-            this.minecraft.screen.renderComponentTooltip(poseStack, this.minecraft.screen.getTooltipFromItem(itemStack), k, l);
+            this.minecraft.screen.renderComponentTooltip(poseStack, this.minecraft.screen.getTooltipFromItem(itemStack), mouseX, mouseY);
         }
     }
 
-    public void renderGhostRecipe(PoseStack poseStack, int i, int j, boolean bl, float f) {
-        this.ghostRecipe.render(poseStack, this.minecraft, i, j, bl, f);
+    public void renderGhostRecipe(PoseStack poseStack, int i, int j, boolean bl, float partialTick) {
+        this.ghostRecipe.render(poseStack, this.minecraft, i, j, bl, partialTick);
     }
 
     @Override
@@ -487,10 +485,10 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
         }
     }
 
-    public void setupGhostRecipe(Recipe<?> recipe, List<Slot> list) {
+    public void setupGhostRecipe(Recipe<?> recipe, List<Slot> slots) {
         ItemStack itemStack = recipe.getResultItem();
         this.ghostRecipe.setRecipe(recipe);
-        this.ghostRecipe.addIngredient(Ingredient.of(itemStack), list.get(0).x, list.get(0).y);
+        this.ghostRecipe.addIngredient(Ingredient.of(itemStack), slots.get(0).x, slots.get(0).y);
         this.placeRecipe(this.menu.getGridWidth(), this.menu.getGridHeight(), this.menu.getResultSlotIndex(), recipe, recipe.getIngredients().iterator(), 0);
     }
 

@@ -43,12 +43,12 @@ public class MouseHandler {
      * 
      * @see GLFWMouseButtonCallbackI
      */
-    private void onPress(long handle, int button, int action, int mods) {
-        if (handle == this.minecraft.getWindow().getWindow()) {
+    private void onPress(long windowPointer, int button, int action, int modifiers) {
+        if (windowPointer == this.minecraft.getWindow().getWindow()) {
             boolean bl = action == 1;
             if (Minecraft.ON_OSX && button == 0) {
                 if (bl) {
-                    if ((mods & 2) == 2) {
+                    if ((modifiers & 2) == 2) {
                         button = 1;
                         this.fakeRightMouse++;
                     }
@@ -121,9 +121,9 @@ public class MouseHandler {
      * 
      * @see GLFWScrollCallbackI
      */
-    private void onScroll(long handle, double xoffset, double yoffset) {
-        if (handle == Minecraft.getInstance().getWindow().getWindow()) {
-            double d = (this.minecraft.options.discreteMouseScroll ? Math.signum(yoffset) : yoffset) * this.minecraft.options.mouseWheelSensitivity;
+    private void onScroll(long windowPointer, double xOffset, double yOffset) {
+        if (windowPointer == Minecraft.getInstance().getWindow().getWindow()) {
+            double d = (this.minecraft.options.discreteMouseScroll ? Math.signum(yOffset) : yOffset) * this.minecraft.options.mouseWheelSensitivity;
             if (this.minecraft.getOverlay() == null) {
                 if (this.minecraft.screen != null) {
                     double e = this.xpos * this.minecraft.getWindow().getGuiScaledWidth() / this.minecraft.getWindow().getScreenWidth();
@@ -163,12 +163,12 @@ public class MouseHandler {
         }
     }
 
-    public void setup(long handle) {
+    public void setup(long windowPointer) {
         InputConstants.setupMouseCallbacks(
-            handle,
-            (l, d, e) -> this.minecraft.execute(() -> this.onMove(l, d, e)),
-            (l, i, j, k) -> this.minecraft.execute(() -> this.onPress(l, i, j, k)),
-            (l, d, e) -> this.minecraft.execute(() -> this.onScroll(l, d, e)),
+            windowPointer,
+            (windowPointerx, xpos, ypos) -> this.minecraft.execute(() -> this.onMove(windowPointerx, xpos, ypos)),
+            (windowPointerx, button, action, modifiers) -> this.minecraft.execute(() -> this.onPress(windowPointerx, button, action, modifiers)),
+            (windowPointerx, xOffset, yOffset) -> this.minecraft.execute(() -> this.onScroll(windowPointerx, xOffset, yOffset)),
             (l, i, m) -> {
                 Path[] paths = new Path[i];
 
@@ -188,8 +188,8 @@ public class MouseHandler {
      * 
      * @see GLFWCursorPosCallbackI
      */
-    private void onMove(long handle, double xpos, double ypos) {
-        if (handle == Minecraft.getInstance().getWindow().getWindow()) {
+    private void onMove(long windowPointer, double xpos, double ypos) {
+        if (windowPointer == Minecraft.getInstance().getWindow().getWindow()) {
             if (this.ignoreFirstMove) {
                 this.xpos = xpos;
                 this.ypos = ypos;

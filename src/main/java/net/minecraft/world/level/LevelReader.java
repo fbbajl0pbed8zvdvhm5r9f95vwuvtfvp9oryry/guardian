@@ -49,6 +49,10 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
         return colorResolver.getColor(this.getBiome(blockPos), blockPos.getX(), blockPos.getZ());
     }
 
+    /**
+     * Gets the biome at the given quart positions.
+     * Note that the coordinates passed into this method are 1/4 the scale of block coordinates. The noise biome is then used by the {@link net.minecraft.world.level.biome.BiomeZoomer} to produce a biome for each unique position, whilst only saving the biomes once per each 4x4x4 cube.
+     */
     @Override
     default Biome getNoiseBiome(int x, int y, int z) {
         ChunkAccess chunkAccess = this.getChunk(QuartPos.toSection(x), QuartPos.toSection(z), ChunkStatus.BIOMES, false);

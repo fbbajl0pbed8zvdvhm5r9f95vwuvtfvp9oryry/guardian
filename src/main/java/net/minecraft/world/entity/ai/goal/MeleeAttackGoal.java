@@ -22,10 +22,10 @@ public class MeleeAttackGoal extends Goal {
     private long lastCanUseCheck;
     private static final long COOLDOWN_BETWEEN_CAN_USE_CHECKS = 20L;
 
-    public MeleeAttackGoal(PathfinderMob pathfinderMob, double d, boolean bl) {
-        this.mob = pathfinderMob;
-        this.speedModifier = d;
-        this.followingTargetEvenIfNotSeen = bl;
+    public MeleeAttackGoal(PathfinderMob mob, double speedModifier, boolean followingTargetEvenIfNotSeen) {
+        this.mob = mob;
+        this.speedModifier = speedModifier;
+        this.followingTargetEvenIfNotSeen = followingTargetEvenIfNotSeen;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
     }
 

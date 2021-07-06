@@ -10,12 +10,18 @@ public class ClientboundPlayerCombatEnterPacket implements Packet<ClientGamePack
     public ClientboundPlayerCombatEnterPacket(FriendlyByteBuf buffer) {
     }
 
+    /**
+     * Writes the raw packet data to the data stream.
+     */
     @Override
     public void write(FriendlyByteBuf buffer) {
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handlePlayerCombatEnter(this);
+    /**
+     * Passes this Packet on to the PacketListener for processing.
+     */
+    public void handle(ClientGamePacketListener handler) {
+        handler.handlePlayerCombatEnter(this);
     }
 }
 

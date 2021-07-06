@@ -26,7 +26,7 @@ public class VisGraph {
     private static final int INVALID_INDEX = -1;
     private static final Direction[] DIRECTIONS = Direction.values();
     private final BitSet bitSet = new BitSet(4096);
-    private static final int[] INDEX_OF_EDGES = Util.make(new int[1352], is -> {
+    private static final int[] INDEX_OF_EDGES = Util.make(new int[1352], indices -> {
         int i = 0;
         int j = 15;
         int k = 0;
@@ -35,7 +35,7 @@ public class VisGraph {
             for (int m = 0; m < 16; m++) {
                 for (int n = 0; n < 16; n++) {
                     if (l == 0 || l == 15 || m == 0 || m == 15 || n == 0 || n == 15) {
-                        is[k++] = getIndex(l, m, n);
+                        indices[k++] = getIndex(l, m, n);
                     }
                 }
             }
@@ -73,11 +73,11 @@ public class VisGraph {
         return visibilitySet;
     }
 
-    private Set<Direction> floodFill(int pos) {
+    private Set<Direction> floodFill(int index) {
         Set<Direction> set = EnumSet.noneOf(Direction.class);
         IntPriorityQueue intPriorityQueue = new IntArrayFIFOQueue();
-        intPriorityQueue.enqueue(pos);
-        this.bitSet.set(pos, true);
+        intPriorityQueue.enqueue(index);
+        this.bitSet.set(index, true);
 
         while (!intPriorityQueue.isEmpty()) {
             int i = intPriorityQueue.dequeueInt();
@@ -95,67 +95,67 @@ public class VisGraph {
         return set;
     }
 
-    private void addEdges(int pos, Set<Direction> setFacings) {
-        int i = pos >> 0 & 15;
+    private void addEdges(int index, Set<Direction> faces) {
+        int i = index >> 0 & 15;
         if (i == 0) {
-            setFacings.add(Direction.WEST);
+            faces.add(Direction.WEST);
         } else if (i == 15) {
-            setFacings.add(Direction.EAST);
+            faces.add(Direction.EAST);
         }
 
-        int j = pos >> 8 & 15;
+        int j = index >> 8 & 15;
         if (j == 0) {
-            setFacings.add(Direction.DOWN);
+            faces.add(Direction.DOWN);
         } else if (j == 15) {
-            setFacings.add(Direction.UP);
+            faces.add(Direction.UP);
         }
 
-        int k = pos >> 4 & 15;
+        int k = index >> 4 & 15;
         if (k == 0) {
-            setFacings.add(Direction.NORTH);
+            faces.add(Direction.NORTH);
         } else if (k == 15) {
-            setFacings.add(Direction.SOUTH);
+            faces.add(Direction.SOUTH);
         }
     }
 
-    private int getNeighborIndexAtFace(int pos, Direction facing) {
-        switch (facing) {
+    private int getNeighborIndexAtFace(int index, Direction face) {
+        switch (face) {
             case DOWN:
-                if ((pos >> 8 & 15) == 0) {
+                if ((index >> 8 & 15) == 0) {
                     return -1;
                 }
 
-                return pos - DY;
+                return index - DY;
             case UP:
-                if ((pos >> 8 & 15) == 15) {
+                if ((index >> 8 & 15) == 15) {
                     return -1;
                 }
 
-                return pos + DY;
+                return index + DY;
             case NORTH:
-                if ((pos >> 4 & 15) == 0) {
+                if ((index >> 4 & 15) == 0) {
                     return -1;
                 }
 
-                return pos - DZ;
+                return index - DZ;
             case SOUTH:
-                if ((pos >> 4 & 15) == 15) {
+                if ((index >> 4 & 15) == 15) {
                     return -1;
                 }
 
-                return pos + DZ;
+                return index + DZ;
             case WEST:
-                if ((pos >> 0 & 15) == 0) {
+                if ((index >> 0 & 15) == 0) {
                     return -1;
                 }
 
-                return pos - DX;
+                return index - DX;
             case EAST:
-                if ((pos >> 0 & 15) == 15) {
+                if ((index >> 0 & 15) == 15) {
                     return -1;
                 }
 
-                return pos + DX;
+                return index + DX;
             default:
                 return -1;
         }

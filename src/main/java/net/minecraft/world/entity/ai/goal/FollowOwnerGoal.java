@@ -29,16 +29,16 @@ public class FollowOwnerGoal extends Goal {
     private float oldWaterCost;
     private final boolean canFly;
 
-    public FollowOwnerGoal(TamableAnimal tamableAnimal, double d, float f, float g, boolean bl) {
-        this.tamable = tamableAnimal;
-        this.level = tamableAnimal.level;
-        this.speedModifier = d;
-        this.navigation = tamableAnimal.getNavigation();
-        this.startDistance = f;
-        this.stopDistance = g;
-        this.canFly = bl;
+    public FollowOwnerGoal(TamableAnimal tamable, double speedModifier, float startDistance, float stopDistance, boolean canFly) {
+        this.tamable = tamable;
+        this.level = tamable.level;
+        this.speedModifier = speedModifier;
+        this.navigation = tamable.getNavigation();
+        this.startDistance = startDistance;
+        this.stopDistance = stopDistance;
+        this.canFly = canFly;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
-        if (!(tamableAnimal.getNavigation() instanceof GroundPathNavigation) && !(tamableAnimal.getNavigation() instanceof FlyingPathNavigation)) {
+        if (!(tamable.getNavigation() instanceof GroundPathNavigation) && !(tamable.getNavigation() instanceof FlyingPathNavigation)) {
             throw new IllegalArgumentException("Unsupported mob type for FollowOwnerGoal");
         }
     }

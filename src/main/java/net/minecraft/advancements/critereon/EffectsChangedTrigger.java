@@ -23,33 +23,31 @@ public class EffectsChangedTrigger extends SimpleCriterionTrigger<EffectsChanged
         return new EffectsChangedTrigger.TriggerInstance(entityPredicate, mobEffectsPredicate, composite);
     }
 
-    public void trigger(ServerPlayer serverPlayer, @Nullable Entity entity) {
-        LootContext lootContext = entity != null ? EntityPredicate.createContext(serverPlayer, entity) : null;
-        this.trigger(serverPlayer, triggerInstance -> triggerInstance.matches(serverPlayer, lootContext));
+    public void trigger(ServerPlayer player, @Nullable Entity source) {
+        LootContext lootContext = source != null ? EntityPredicate.createContext(player, source) : null;
+        this.trigger(player, instance -> instance.matches(player, lootContext));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final MobEffectsPredicate effects;
         private final EntityPredicate.Composite source;
 
-        public TriggerInstance(EntityPredicate.Composite composite, MobEffectsPredicate mobEffectsPredicate, EntityPredicate.Composite composite2) {
-            super(EffectsChangedTrigger.ID, composite);
-            this.effects = mobEffectsPredicate;
-            this.source = composite2;
+        public TriggerInstance(EntityPredicate.Composite player, MobEffectsPredicate effects, EntityPredicate.Composite source) {
+            super(EffectsChangedTrigger.ID, player);
+            this.effects = effects;
+            this.source = source;
         }
 
         public static EffectsChangedTrigger.TriggerInstance hasEffects(MobEffectsPredicate effects) {
             return new EffectsChangedTrigger.TriggerInstance(EntityPredicate.Composite.ANY, effects, EntityPredicate.Composite.ANY);
         }
 
-        public static EffectsChangedTrigger.TriggerInstance gotEffectsFrom(EntityPredicate entityPredicate) {
-            return new EffectsChangedTrigger.TriggerInstance(
-                EntityPredicate.Composite.ANY, MobEffectsPredicate.ANY, EntityPredicate.Composite.wrap(entityPredicate)
-            );
+        public static EffectsChangedTrigger.TriggerInstance gotEffectsFrom(EntityPredicate source) {
+            return new EffectsChangedTrigger.TriggerInstance(EntityPredicate.Composite.ANY, MobEffectsPredicate.ANY, EntityPredicate.Composite.wrap(source));
         }
 
-        public boolean matches(ServerPlayer serverPlayer, @Nullable LootContext lootContext) {
-            return !this.effects.matches(serverPlayer)
+        public boolean matches(ServerPlayer player, @Nullable LootContext lootContext) {
+            return !this.effects.matches(player)
                 ? false
                 : this.source == EntityPredicate.Composite.ANY || lootContext != null && this.source.matches(lootContext);
         }

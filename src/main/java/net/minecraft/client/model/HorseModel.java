@@ -45,28 +45,28 @@ public class HorseModel<T extends AbstractHorse> extends AgeableListModel<T> {
     private final ModelPart[] saddleParts;
     private final ModelPart[] ridingParts;
 
-    public HorseModel(ModelPart modelPart) {
+    public HorseModel(ModelPart root) {
         super(true, 16.2F, 1.36F, 2.7272F, 2.0F, 20.0F);
-        this.body = modelPart.getChild("body");
-        this.headParts = modelPart.getChild("head_parts");
-        this.rightHindLeg = modelPart.getChild("right_hind_leg");
-        this.leftHindLeg = modelPart.getChild("left_hind_leg");
-        this.rightFrontLeg = modelPart.getChild("right_front_leg");
-        this.leftFrontLeg = modelPart.getChild("left_front_leg");
-        this.rightHindBabyLeg = modelPart.getChild("right_hind_baby_leg");
-        this.leftHindBabyLeg = modelPart.getChild("left_hind_baby_leg");
-        this.rightFrontBabyLeg = modelPart.getChild("right_front_baby_leg");
-        this.leftFrontBabyLeg = modelPart.getChild("left_front_baby_leg");
+        this.body = root.getChild("body");
+        this.headParts = root.getChild("head_parts");
+        this.rightHindLeg = root.getChild("right_hind_leg");
+        this.leftHindLeg = root.getChild("left_hind_leg");
+        this.rightFrontLeg = root.getChild("right_front_leg");
+        this.leftFrontLeg = root.getChild("left_front_leg");
+        this.rightHindBabyLeg = root.getChild("right_hind_baby_leg");
+        this.leftHindBabyLeg = root.getChild("left_hind_baby_leg");
+        this.rightFrontBabyLeg = root.getChild("right_front_baby_leg");
+        this.leftFrontBabyLeg = root.getChild("left_front_baby_leg");
         this.tail = this.body.getChild("tail");
-        ModelPart modelPart2 = this.body.getChild("saddle");
-        ModelPart modelPart3 = this.headParts.getChild("left_saddle_mouth");
-        ModelPart modelPart4 = this.headParts.getChild("right_saddle_mouth");
-        ModelPart modelPart5 = this.headParts.getChild("left_saddle_line");
-        ModelPart modelPart6 = this.headParts.getChild("right_saddle_line");
-        ModelPart modelPart7 = this.headParts.getChild("head_saddle");
-        ModelPart modelPart8 = this.headParts.getChild("mouth_saddle_wrap");
-        this.saddleParts = new ModelPart[]{modelPart2, modelPart3, modelPart4, modelPart7, modelPart8};
-        this.ridingParts = new ModelPart[]{modelPart5, modelPart6};
+        ModelPart modelPart = this.body.getChild("saddle");
+        ModelPart modelPart2 = this.headParts.getChild("left_saddle_mouth");
+        ModelPart modelPart3 = this.headParts.getChild("right_saddle_mouth");
+        ModelPart modelPart4 = this.headParts.getChild("left_saddle_line");
+        ModelPart modelPart5 = this.headParts.getChild("right_saddle_line");
+        ModelPart modelPart6 = this.headParts.getChild("head_saddle");
+        ModelPart modelPart7 = this.headParts.getChild("mouth_saddle_wrap");
+        this.saddleParts = new ModelPart[]{modelPart, modelPart2, modelPart3, modelPart6, modelPart7};
+        this.ridingParts = new ModelPart[]{modelPart4, modelPart5};
     }
 
     public static MeshDefinition createBodyMesh(CubeDeformation cubeDeformation) {

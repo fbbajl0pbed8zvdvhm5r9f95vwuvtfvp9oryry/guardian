@@ -3,13 +3,20 @@ package net.minecraft.world.entity.ai.goal;
 import java.util.EnumSet;
 import javax.annotation.Nullable;
 
+/**
+ * This is an internal object used by the GoalSelector to choose between Goals.
+ * In most cases, it should not be constructed directly.
+ * 
+ * For information on how individual methods work, see the javadocs for Goal:
+ * {@link net.minecraft.entity.ai.goal.Goal}
+ */
 public class WrappedGoal extends Goal {
     private final Goal goal;
     private final int priority;
     private boolean isRunning;
 
-    public WrappedGoal(int i, Goal goal) {
-        this.priority = i;
+    public WrappedGoal(int priority, Goal goal) {
+        this.priority = priority;
         this.goal = goal;
     }
 
@@ -26,7 +33,7 @@ public class WrappedGoal extends Goal {
     }
 
     /**
-     * Returns whether an in-progress EntityAIBase should continue executing
+     * @return whether the goal should continue executing
      */
     @Override
     public boolean canContinueToUse() {
@@ -39,7 +46,7 @@ public class WrappedGoal extends Goal {
     }
 
     /**
-     * Execute a one shot task or start executing a continuous task
+     * Called when the goal is about to start executing
      */
     @Override
     public void start() {
@@ -50,7 +57,7 @@ public class WrappedGoal extends Goal {
     }
 
     /**
-     * Reset the task's internal state. Called when this task is interrupted by another one
+     * Called when the goal stops executing, usually to reset the mob's state.
      */
     @Override
     public void stop() {
@@ -61,7 +68,7 @@ public class WrappedGoal extends Goal {
     }
 
     /**
-     * Keep ticking a continuous task that has already been started
+     * Called every tick to update a goal that is in progress.
      */
     @Override
     public void tick() {
@@ -87,18 +94,18 @@ public class WrappedGoal extends Goal {
     }
 
     /**
-     * Gets the private goal enclosed by this PrioritizedGoal. Call this rather than use an access transformer"
+     * Gets the private goal enclosed by this WrappedGoal.
      */
     public Goal getGoal() {
         return this.goal;
     }
 
     @Override
-    public boolean equals(@Nullable Object object) {
-        if (this == object) {
+    public boolean equals(@Nullable Object other) {
+        if (this == other) {
             return true;
         } else {
-            return object != null && this.getClass() == object.getClass() ? this.goal.equals(((WrappedGoal)object).goal) : false;
+            return other != null && this.getClass() == other.getClass() ? this.goal.equals(((WrappedGoal)other).goal) : false;
         }
     }
 

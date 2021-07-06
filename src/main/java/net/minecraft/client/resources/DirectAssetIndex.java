@@ -18,8 +18,8 @@ import net.minecraft.resources.ResourceLocation;
 public class DirectAssetIndex extends AssetIndex {
     private final File assetsDirectory;
 
-    public DirectAssetIndex(File file) {
-        this.assetsDirectory = file;
+    public DirectAssetIndex(File assetsDirectory) {
+        this.assetsDirectory = assetsDirectory;
     }
 
     @Override
@@ -28,23 +28,23 @@ public class DirectAssetIndex extends AssetIndex {
     }
 
     @Override
-    public File getRootFile(String string) {
-        return new File(this.assetsDirectory, string);
+    public File getRootFile(String path) {
+        return new File(this.assetsDirectory, path);
     }
 
     @Override
-    public Collection<ResourceLocation> getFiles(String string, String string2, int i, Predicate<String> predicate) {
-        Path path = this.assetsDirectory.toPath().resolve(string2);
+    public Collection<ResourceLocation> getFiles(String path, String namespace, int maxDepth, Predicate<String> filter) {
+        Path path2 = this.assetsDirectory.toPath().resolve(namespace);
 
-        try (Stream<Path> stream = Files.walk(path.resolve(string), i)) {
+        try (Stream<Path> stream = Files.walk(path2.resolve(path), maxDepth)) {
             return stream.filter(pathx -> Files.isRegularFile(pathx))
                 .filter(pathx -> !pathx.endsWith(".mcmeta"))
-                .filter(pathx -> predicate.test(pathx.getFileName().toString()))
-                .map(path2 -> new ResourceLocation(string2, path.relativize(path2).toString().replaceAll("\\\\", "/")))
+                .filter(pathx -> filter.test(pathx.getFileName().toString()))
+                .map(path2x -> new ResourceLocation(namespace, path2.relativize(path2x).toString().replaceAll("\\\\", "/")))
                 .collect(Collectors.toList());
         } catch (NoSuchFileException var11) {
         } catch (IOException iOException) {
-            LOGGER.warn("Unable to getFiles on {}", string, iOException);
+            LOGGER.warn("Unable to getFiles on {}", path, iOException);
         }
 
         return Collections.emptyList();

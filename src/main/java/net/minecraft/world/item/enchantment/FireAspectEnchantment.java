@@ -3,8 +3,8 @@ package net.minecraft.world.item.enchantment;
 import net.minecraft.world.entity.EquipmentSlot;
 
 public class FireAspectEnchantment extends Enchantment {
-    protected FireAspectEnchantment(Enchantment.Rarity rarity, EquipmentSlot... slots) {
-        super(rarity, EnchantmentCategory.WEAPON, slots);
+    protected FireAspectEnchantment(Enchantment.Rarity rarity, EquipmentSlot... applicableSlots) {
+        super(rarity, EnchantmentCategory.WEAPON, applicableSlots);
     }
 
     /**

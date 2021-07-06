@@ -82,7 +82,8 @@ public class FogRenderer {
             BiomeManager biomeManager = level.getBiomeManager();
             Vec3 vec32 = activeRenderInfo.getPosition().subtract(2.0, 2.0, 2.0).scale(0.25);
             Vec3 vec33 = CubicSampler.gaussianSampleVec3(
-                vec32, (i, j, k) -> level.effects().getBrightnessDependentFogColor(Vec3.fromRGB24(biomeManager.getNoiseBiomeAtQuart(i, j, k).getFogColor()), v)
+                vec32,
+                (x, yx, z) -> level.effects().getBrightnessDependentFogColor(Vec3.fromRGB24(biomeManager.getNoiseBiomeAtQuart(x, yx, z).getFogColor()), v)
             );
             fogRed = (float)vec33.x();
             fogGreen = (float)vec33.y();

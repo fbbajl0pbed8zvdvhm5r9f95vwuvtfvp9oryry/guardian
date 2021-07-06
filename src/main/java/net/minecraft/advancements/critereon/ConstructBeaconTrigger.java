@@ -19,16 +19,16 @@ public class ConstructBeaconTrigger extends SimpleCriterionTrigger<ConstructBeac
         return new ConstructBeaconTrigger.TriggerInstance(entityPredicate, ints);
     }
 
-    public void trigger(ServerPlayer serverPlayer, int i) {
-        this.trigger(serverPlayer, triggerInstance -> triggerInstance.matches(i));
+    public void trigger(ServerPlayer player, int level) {
+        this.trigger(player, instance -> instance.matches(level));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final MinMaxBounds.Ints level;
 
-        public TriggerInstance(EntityPredicate.Composite composite, MinMaxBounds.Ints ints) {
-            super(ConstructBeaconTrigger.ID, composite);
-            this.level = ints;
+        public TriggerInstance(EntityPredicate.Composite player, MinMaxBounds.Ints level) {
+            super(ConstructBeaconTrigger.ID, player);
+            this.level = level;
         }
 
         public static ConstructBeaconTrigger.TriggerInstance constructedBeacon() {
@@ -39,8 +39,8 @@ public class ConstructBeaconTrigger extends SimpleCriterionTrigger<ConstructBeac
             return new ConstructBeaconTrigger.TriggerInstance(EntityPredicate.Composite.ANY, level);
         }
 
-        public boolean matches(int i) {
-            return this.level.matches(i);
+        public boolean matches(int level) {
+            return this.level.matches(level);
         }
 
         @Override

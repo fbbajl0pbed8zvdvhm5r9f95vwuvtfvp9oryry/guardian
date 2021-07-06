@@ -27,8 +27,8 @@ public class PlacedBlockTrigger extends SimpleCriterionTrigger<PlacedBlockTrigge
         Block block = deserializeBlock(json);
         StatePropertiesPredicate statePropertiesPredicate = StatePropertiesPredicate.fromJson(json.get("state"));
         if (block != null) {
-            statePropertiesPredicate.checkState(block.getStateDefinition(), string -> {
-                throw new JsonSyntaxException("Block " + block + " has no property " + string + ":");
+            statePropertiesPredicate.checkState(block.getStateDefinition(), property -> {
+                throw new JsonSyntaxException("Block " + block + " has no property " + property + ":");
             });
         }
 
@@ -49,7 +49,7 @@ public class PlacedBlockTrigger extends SimpleCriterionTrigger<PlacedBlockTrigge
 
     public void trigger(ServerPlayer player, BlockPos pos, ItemStack item) {
         BlockState blockState = player.getLevel().getBlockState(pos);
-        this.trigger(player, triggerInstance -> triggerInstance.matches(blockState, pos, player.getLevel(), item));
+        this.trigger(player, instance -> instance.matches(blockState, pos, player.getLevel(), item));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
@@ -59,17 +59,13 @@ public class PlacedBlockTrigger extends SimpleCriterionTrigger<PlacedBlockTrigge
         private final ItemPredicate item;
 
         public TriggerInstance(
-            EntityPredicate.Composite composite,
-            @Nullable Block block,
-            StatePropertiesPredicate statePropertiesPredicate,
-            LocationPredicate locationPredicate,
-            ItemPredicate itemPredicate
+            EntityPredicate.Composite player, @Nullable Block block, StatePropertiesPredicate state, LocationPredicate location, ItemPredicate item
         ) {
-            super(PlacedBlockTrigger.ID, composite);
+            super(PlacedBlockTrigger.ID, player);
             this.block = block;
-            this.state = statePropertiesPredicate;
-            this.location = locationPredicate;
-            this.item = itemPredicate;
+            this.state = state;
+            this.location = location;
+            this.item = item;
         }
 
         public static PlacedBlockTrigger.TriggerInstance placedBlock(Block block) {

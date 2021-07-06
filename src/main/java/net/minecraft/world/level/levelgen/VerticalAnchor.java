@@ -6,6 +6,15 @@ import java.util.function.Function;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.dimension.DimensionType;
 
+/**
+ * Represents a resolvable height value, or y coordinate, based on the world minimum and maximum height.
+ * Can take one of the following three forms:
+ * <ul>
+ * <li>An absolute y value ({@link Absolute}).</li>
+ * <li>A height above the lowest valid y value in the level ({@link AboveBottom}).</li>
+ * <li>A height below the highest valid y value in the level ({@link BelowTop}).</li>
+ * </ul>
+ */
 public abstract class VerticalAnchor {
     public static final Codec<VerticalAnchor> CODEC = ExtraCodecs.xor(
             VerticalAnchor.Absolute.CODEC, ExtraCodecs.xor(VerticalAnchor.AboveBottom.CODEC, VerticalAnchor.BelowTop.CODEC)
@@ -39,17 +48,15 @@ public abstract class VerticalAnchor {
         return TOP;
     }
 
-    private static VerticalAnchor merge(Either<VerticalAnchor.Absolute, Either<VerticalAnchor.AboveBottom, VerticalAnchor.BelowTop>> either) {
-        return either.map(Function.identity(), eitherx -> eitherx.map(Function.identity(), Function.identity()));
+    private static VerticalAnchor merge(Either<VerticalAnchor.Absolute, Either<VerticalAnchor.AboveBottom, VerticalAnchor.BelowTop>> anchor) {
+        return anchor.map(Function.identity(), either -> either.map(Function.identity(), Function.identity()));
     }
 
-    private static Either<VerticalAnchor.Absolute, Either<VerticalAnchor.AboveBottom, VerticalAnchor.BelowTop>> split(VerticalAnchor verticalAnchor) {
-        return verticalAnchor instanceof VerticalAnchor.Absolute
-            ? Either.left((VerticalAnchor.Absolute)verticalAnchor)
+    private static Either<VerticalAnchor.Absolute, Either<VerticalAnchor.AboveBottom, VerticalAnchor.BelowTop>> split(VerticalAnchor anchor) {
+        return anchor instanceof VerticalAnchor.Absolute
+            ? Either.left((VerticalAnchor.Absolute)anchor)
             : Either.right(
-                verticalAnchor instanceof VerticalAnchor.AboveBottom
-                    ? Either.left((VerticalAnchor.AboveBottom)verticalAnchor)
-                    : Either.right((VerticalAnchor.BelowTop)verticalAnchor)
+                anchor instanceof VerticalAnchor.AboveBottom ? Either.left((VerticalAnchor.AboveBottom)anchor) : Either.right((VerticalAnchor.BelowTop)anchor)
             );
     }
 

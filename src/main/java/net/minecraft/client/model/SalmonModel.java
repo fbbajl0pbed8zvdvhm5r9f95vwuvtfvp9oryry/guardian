@@ -18,9 +18,9 @@ public class SalmonModel<T extends Entity> extends HierarchicalModel<T> {
     private final ModelPart root;
     private final ModelPart bodyBack;
 
-    public SalmonModel(ModelPart modelPart) {
-        this.root = modelPart;
-        this.bodyBack = modelPart.getChild("body_back");
+    public SalmonModel(ModelPart root) {
+        this.root = root;
+        this.bodyBack = root.getChild("body_back");
     }
 
     public static LayerDefinition createBodyLayer() {

@@ -41,8 +41,8 @@ public class PowderSnowBlock extends Block implements BucketPickup {
     }
 
     @Override
-    public boolean skipRendering(BlockState state, BlockState adjacentBlockState, Direction side) {
-        return adjacentBlockState.is(this) ? true : super.skipRendering(state, adjacentBlockState, side);
+    public boolean skipRendering(BlockState state, BlockState adjacentBlockState, Direction direction) {
+        return adjacentBlockState.is(this) ? true : super.skipRendering(state, adjacentBlockState, direction);
     }
 
     @Override
@@ -104,7 +104,7 @@ public class PowderSnowBlock extends Block implements BucketPickup {
     }
 
     @Override
-    public VoxelShape getVisualShape(BlockState state, BlockGetter reader, BlockPos pos, CollisionContext context) {
+    public VoxelShape getVisualShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return Shapes.empty();
     }
 
@@ -117,10 +117,10 @@ public class PowderSnowBlock extends Block implements BucketPickup {
     }
 
     @Override
-    public ItemStack pickupBlock(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
-        levelAccessor.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 11);
-        if (!levelAccessor.isClientSide()) {
-            levelAccessor.levelEvent(2001, blockPos, Block.getId(blockState));
+    public ItemStack pickupBlock(LevelAccessor level, BlockPos pos, BlockState state) {
+        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 11);
+        if (!level.isClientSide()) {
+            level.levelEvent(2001, pos, Block.getId(state));
         }
 
         return new ItemStack(Items.POWDER_SNOW_BUCKET);

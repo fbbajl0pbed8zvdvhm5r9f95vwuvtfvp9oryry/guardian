@@ -55,10 +55,10 @@ public class RealmsPlayerScreen extends RealmsScreen {
     private boolean stateChanged;
     RealmsPlayerScreen.UserAction hoveredUserAction = RealmsPlayerScreen.UserAction.NONE;
 
-    public RealmsPlayerScreen(RealmsConfigureWorldScreen realmsConfigureWorldScreen, RealmsServer realmsServer) {
+    public RealmsPlayerScreen(RealmsConfigureWorldScreen lastScreen, RealmsServer serverData) {
         super(new TranslatableComponent("mco.configure.world.players.title"));
-        this.lastScreen = realmsConfigureWorldScreen;
-        this.serverData = realmsServer;
+        this.lastScreen = lastScreen;
+        this.serverData = serverData;
     }
 
     @Override
@@ -216,15 +216,15 @@ public class RealmsPlayerScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         this.toolTip = null;
         this.hoveredUserAction = RealmsPlayerScreen.UserAction.NONE;
-        this.renderBackground(matrixStack);
+        this.renderBackground(poseStack);
         if (this.invitedObjectSelectionList != null) {
-            this.invitedObjectSelectionList.render(matrixStack, mouseX, mouseY, partialTicks);
+            this.invitedObjectSelectionList.render(poseStack, mouseX, mouseY, partialTick);
         }
 
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 17, 16777215);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 17, 16777215);
         int i = row(12) + 20;
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
@@ -241,19 +241,19 @@ public class RealmsPlayerScreen extends RealmsScreen {
         if (this.serverData != null && this.serverData.players != null) {
             this.font
                 .draw(
-                    matrixStack,
+                    poseStack,
                     new TextComponent("").append(INVITED_LABEL).append(" (").append(Integer.toString(this.serverData.players.size())).append(")"),
                     this.column1X,
                     row(0),
                     10526880
                 );
         } else {
-            this.font.draw(matrixStack, INVITED_LABEL, this.column1X, row(0), 10526880);
+            this.font.draw(poseStack, INVITED_LABEL, this.column1X, row(0), 10526880);
         }
 
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        super.render(poseStack, mouseX, mouseY, partialTick);
         if (this.serverData != null) {
-            this.renderMousehoverTooltip(matrixStack, this.toolTip, mouseX, mouseY);
+            this.renderMousehoverTooltip(poseStack, this.toolTip, mouseX, mouseY);
         }
     }
 
@@ -313,33 +313,39 @@ public class RealmsPlayerScreen extends RealmsScreen {
 
         @Override
         public void render(
-            PoseStack matrixStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTicks
+            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
         ) {
-            this.renderInvitedItem(matrixStack, this.playerInfo, left, top, mouseX, mouseY);
+            this.renderInvitedItem(poseStack, this.playerInfo, left, top, mouseX, mouseY);
         }
 
-        private void renderInvitedItem(PoseStack poseStack, PlayerInfo playerInfo, int i, int j, int k, int l) {
-            int m;
+        private void renderInvitedItem(PoseStack poseStack, PlayerInfo playerInfo, int left, int top, int mouseX, int mouseY) {
+            int i;
             if (!playerInfo.getAccepted()) {
-                m = 10526880;
+                i = 10526880;
             } else if (playerInfo.getOnline()) {
-                m = 8388479;
+                i = 8388479;
             } else {
-                m = 16777215;
+                i = 16777215;
             }
 
-            RealmsPlayerScreen.this.font.draw(poseStack, playerInfo.getName(), RealmsPlayerScreen.this.column1X + 3 + 12, j + 1, m);
+            RealmsPlayerScreen.this.font.draw(poseStack, playerInfo.getName(), RealmsPlayerScreen.this.column1X + 3 + 12, top + 1, i);
             if (playerInfo.isOperator()) {
-                RealmsPlayerScreen.this.drawOpped(poseStack, RealmsPlayerScreen.this.column1X + RealmsPlayerScreen.this.columnWidth - 10, j + 1, k, l);
+                RealmsPlayerScreen.this.drawOpped(
+                    poseStack, RealmsPlayerScreen.this.column1X + RealmsPlayerScreen.this.columnWidth - 10, top + 1, mouseX, mouseY
+                );
             } else {
-                RealmsPlayerScreen.this.drawNormal(poseStack, RealmsPlayerScreen.this.column1X + RealmsPlayerScreen.this.columnWidth - 10, j + 1, k, l);
+                RealmsPlayerScreen.this.drawNormal(
+                    poseStack, RealmsPlayerScreen.this.column1X + RealmsPlayerScreen.this.columnWidth - 10, top + 1, mouseX, mouseY
+                );
             }
 
-            RealmsPlayerScreen.this.drawRemoveIcon(poseStack, RealmsPlayerScreen.this.column1X + RealmsPlayerScreen.this.columnWidth - 22, j + 2, k, l);
+            RealmsPlayerScreen.this.drawRemoveIcon(
+                poseStack, RealmsPlayerScreen.this.column1X + RealmsPlayerScreen.this.columnWidth - 22, top + 2, mouseX, mouseY
+            );
             RealmsTextureManager.withBoundFace(playerInfo.getUuid(), () -> {
                 RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-                GuiComponent.blit(poseStack, RealmsPlayerScreen.this.column1X + 2 + 2, j + 1, 8, 8, 8.0F, 8.0F, 8, 8, 64, 64);
-                GuiComponent.blit(poseStack, RealmsPlayerScreen.this.column1X + 2 + 2, j + 1, 8, 8, 40.0F, 8.0F, 8, 8, 64, 64);
+                GuiComponent.blit(poseStack, RealmsPlayerScreen.this.column1X + 2 + 2, top + 1, 8, 8, 8.0F, 8.0F, 8, 8, 64, 64);
+                GuiComponent.blit(poseStack, RealmsPlayerScreen.this.column1X + 2 + 2, top + 1, 8, 8, 40.0F, 8.0F, 8, 8, 64, 64);
             });
         }
 
@@ -415,15 +421,15 @@ public class RealmsPlayerScreen extends RealmsScreen {
             RealmsPlayerScreen.this.updateButtonStates();
         }
 
-        public void setSelected(@Nullable RealmsPlayerScreen.Entry entry) {
-            super.setSelected(entry);
-            RealmsPlayerScreen.this.player = this.children().indexOf(entry);
+        public void setSelected(@Nullable RealmsPlayerScreen.Entry selected) {
+            super.setSelected(selected);
+            RealmsPlayerScreen.this.player = this.children().indexOf(selected);
             RealmsPlayerScreen.this.updateButtonStates();
         }
 
         @Override
-        public void renderBackground(PoseStack matrixStack) {
-            RealmsPlayerScreen.this.renderBackground(matrixStack);
+        public void renderBackground(PoseStack poseStack) {
+            RealmsPlayerScreen.this.renderBackground(poseStack);
         }
 
         @Override

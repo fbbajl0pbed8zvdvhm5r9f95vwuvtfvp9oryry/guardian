@@ -79,11 +79,11 @@ public class SkeletonModel<T extends Mob & RangedAttackMob> extends HumanoidMode
     }
 
     @Override
-    public void translateToHand(HumanoidArm side, PoseStack matrixStack) {
+    public void translateToHand(HumanoidArm side, PoseStack poseStack) {
         float f = side == HumanoidArm.RIGHT ? 1.0F : -1.0F;
         ModelPart modelPart = this.getArm(side);
         modelPart.x += f;
-        modelPart.translateAndRotate(matrixStack);
+        modelPart.translateAndRotate(poseStack);
         modelPart.x -= f;
     }
 }

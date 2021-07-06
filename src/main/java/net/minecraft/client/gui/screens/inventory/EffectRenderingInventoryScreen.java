@@ -44,10 +44,10 @@ public abstract class EffectRenderingInventoryScreen<T extends AbstractContainer
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        super.render(poseStack, mouseX, mouseY, partialTick);
         if (this.doRenderEffects) {
-            this.renderEffects(matrixStack);
+            this.renderEffects(poseStack);
         }
     }
 

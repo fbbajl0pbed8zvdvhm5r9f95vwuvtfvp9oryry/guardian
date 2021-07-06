@@ -16,9 +16,9 @@ public abstract class TextureAtlasHolder extends SimplePreparableReloadListener<
     private final TextureAtlas textureAtlas;
     private final String prefix;
 
-    public TextureAtlasHolder(TextureManager textureManager, ResourceLocation resourceLocation, String string) {
-        this.prefix = string;
-        this.textureAtlas = new TextureAtlas(resourceLocation);
+    public TextureAtlasHolder(TextureManager textureManager, ResourceLocation location, String prefix) {
+        this.prefix = prefix;
+        this.textureAtlas = new TextureAtlas(location);
         textureManager.register(this.textureAtlas.location(), this.textureAtlas);
     }
 

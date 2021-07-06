@@ -15,13 +15,13 @@ public class FlowerBlock extends BushBlock {
     private final MobEffect suspiciousStewEffect;
     private final int effectDuration;
 
-    public FlowerBlock(MobEffect mobEffect, int i, BlockBehaviour.Properties properties) {
+    public FlowerBlock(MobEffect suspiciousStewEffect, int effectDuration, BlockBehaviour.Properties properties) {
         super(properties);
-        this.suspiciousStewEffect = mobEffect;
-        if (mobEffect.isInstantenous()) {
-            this.effectDuration = i;
+        this.suspiciousStewEffect = suspiciousStewEffect;
+        if (suspiciousStewEffect.isInstantenous()) {
+            this.effectDuration = effectDuration;
         } else {
-            this.effectDuration = i * 20;
+            this.effectDuration = effectDuration * 20;
         }
     }
 
@@ -40,14 +40,14 @@ public class FlowerBlock extends BushBlock {
     }
 
     /**
-     * Gets the effect that is applied when making suspicious stew.
+     * @return the effect that is applied when making suspicious stew with this flower.
      */
     public MobEffect getSuspiciousStewEffect() {
         return this.suspiciousStewEffect;
     }
 
     /**
-     * The duration of the effect granted by a suspicious stew made with this item.
+     * @return the duration of the effect granted by a suspicious stew made with this flower.
      */
     public int getEffectDuration() {
         return this.effectDuration;

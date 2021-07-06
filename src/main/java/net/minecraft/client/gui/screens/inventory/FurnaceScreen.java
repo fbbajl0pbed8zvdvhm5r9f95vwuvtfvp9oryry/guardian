@@ -12,8 +12,8 @@ import net.minecraft.world.inventory.FurnaceMenu;
 public class FurnaceScreen extends AbstractFurnaceScreen<FurnaceMenu> {
     private static final ResourceLocation TEXTURE = new ResourceLocation("textures/gui/container/furnace.png");
 
-    public FurnaceScreen(FurnaceMenu furnaceMenu, Inventory playerInventory, Component title) {
-        super(furnaceMenu, new SmeltingRecipeBookComponent(), playerInventory, title, TEXTURE);
+    public FurnaceScreen(FurnaceMenu menu, Inventory playerInventory, Component title) {
+        super(menu, new SmeltingRecipeBookComponent(), playerInventory, title, TEXTURE);
     }
 }
 

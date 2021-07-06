@@ -73,7 +73,7 @@ public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess {
         this.levelEvent(null, type, pos, data);
     }
 
-    void gameEvent(@Nullable Entity entity, GameEvent gameEvent, BlockPos blockPos);
+    void gameEvent(@Nullable Entity entity, GameEvent event, BlockPos pos);
 
     default void gameEvent(GameEvent gameEvent, BlockPos pos) {
         this.gameEvent(null, gameEvent, pos);

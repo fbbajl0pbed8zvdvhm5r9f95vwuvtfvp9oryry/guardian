@@ -44,9 +44,6 @@ public class BeetrootBlock extends CropBlock {
         return Items.BEETROOT_SEEDS;
     }
 
-    /**
-     * Performs a random tick on a block.
-     */
     @Override
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
         if (random.nextInt(3) != 0) {

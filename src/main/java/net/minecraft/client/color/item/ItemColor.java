@@ -6,6 +6,6 @@ import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public interface ItemColor {
-    int getColor(ItemStack itemStack, int i);
+    int getColor(ItemStack stack, int tintIndex);
 }
 

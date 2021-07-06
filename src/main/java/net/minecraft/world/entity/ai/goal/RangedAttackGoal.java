@@ -18,22 +18,22 @@ public class RangedAttackGoal extends Goal {
     private final float attackRadius;
     private final float attackRadiusSqr;
 
-    public RangedAttackGoal(RangedAttackMob rangedAttackMob, double d, int i, float f) {
-        this(rangedAttackMob, d, i, i, f);
+    public RangedAttackGoal(RangedAttackMob rangedAttackMob, double speedModifier, int attackInterval, float attackRadius) {
+        this(rangedAttackMob, speedModifier, attackInterval, attackInterval, attackRadius);
     }
 
-    public RangedAttackGoal(RangedAttackMob rangedAttackMob, double d, int i, int j, float f) {
+    public RangedAttackGoal(RangedAttackMob rangedAttackMob, double speedModifier, int attackIntervalMin, int attackIntervalMax, float attackRadius) {
         if (!(rangedAttackMob instanceof LivingEntity)) {
             throw new IllegalArgumentException("ArrowAttackGoal requires Mob implements RangedAttackMob");
         }
 
         this.rangedAttackMob = rangedAttackMob;
         this.mob = (Mob)rangedAttackMob;
-        this.speedModifier = d;
-        this.attackIntervalMin = i;
-        this.attackIntervalMax = j;
-        this.attackRadius = f;
-        this.attackRadiusSqr = f * f;
+        this.speedModifier = speedModifier;
+        this.attackIntervalMin = attackIntervalMin;
+        this.attackIntervalMax = attackIntervalMax;
+        this.attackRadius = attackRadius;
+        this.attackRadiusSqr = attackRadius * attackRadius;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
     }
 

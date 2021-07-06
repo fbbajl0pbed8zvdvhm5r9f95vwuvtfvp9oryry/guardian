@@ -18,27 +18,27 @@ public class RotatedPillarBlock extends Block {
 
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link IBlockState#withRotation(Rotation)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
-    public BlockState rotate(BlockState state, Rotation rotation) {
-        return rotatePillar(state, rotation);
+    public BlockState rotate(BlockState state, Rotation rot) {
+        return rotatePillar(state, rot);
     }
 
-    public static BlockState rotatePillar(BlockState blockState, Rotation rotation) {
+    public static BlockState rotatePillar(BlockState state, Rotation rotation) {
         switch (rotation) {
             case COUNTERCLOCKWISE_90:
             case CLOCKWISE_90:
-                switch ((Direction.Axis)blockState.getValue(AXIS)) {
+                switch ((Direction.Axis)state.getValue(AXIS)) {
                     case X:
-                        return blockState.setValue(AXIS, Direction.Axis.Z);
+                        return state.setValue(AXIS, Direction.Axis.Z);
                     case Z:
-                        return blockState.setValue(AXIS, Direction.Axis.X);
+                        return state.setValue(AXIS, Direction.Axis.X);
                     default:
-                        return blockState;
+                        return state;
                 }
             default:
-                return blockState;
+                return state;
         }
     }
 

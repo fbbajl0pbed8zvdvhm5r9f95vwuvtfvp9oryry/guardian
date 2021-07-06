@@ -60,7 +60,7 @@ public class PoolElementStructurePiece extends StructurePiece {
         this.boundingBox = this.element.getBoundingBox(this.structureManager, this.position, this.rotation);
         ListTag listTag = tag.getList("junctions", 10);
         this.junctions.clear();
-        listTag.forEach(tagx -> this.junctions.add(JigsawJunction.deserialize(new Dynamic<>(registryReadOps, tagx))));
+        listTag.forEach(junctionTag -> this.junctions.add(JigsawJunction.deserialize(new Dynamic<>(registryReadOps, junctionTag))));
     }
 
     @Override
@@ -70,7 +70,10 @@ public class PoolElementStructurePiece extends StructurePiece {
         tag.putInt("PosZ", this.position.getZ());
         tag.putInt("ground_level_delta", this.groundLevelDelta);
         RegistryWriteOps<Tag> registryWriteOps = RegistryWriteOps.create(NbtOps.INSTANCE, level.getServer().registryAccess());
-        StructurePoolElement.CODEC.encodeStart(registryWriteOps, this.element).resultOrPartial(LOGGER::error).ifPresent(tagx -> tag.put("pool_element", tagx));
+        StructurePoolElement.CODEC
+            .encodeStart(registryWriteOps, this.element)
+            .resultOrPartial(LOGGER::error)
+            .ifPresent(elementTag -> tag.put("pool_element", elementTag));
         tag.putString("rotation", this.rotation.name());
         ListTag listTag = new ListTag();
 
@@ -85,13 +88,13 @@ public class PoolElementStructurePiece extends StructurePiece {
     public boolean postProcess(
         WorldGenLevel level,
         StructureFeatureManager structureManager,
-        ChunkGenerator chunkGenerator,
+        ChunkGenerator generator,
         Random random,
         BoundingBox box,
         ChunkPos chunkPos,
         BlockPos pos
     ) {
-        return this.place(level, structureManager, chunkGenerator, random, box, pos, false);
+        return this.place(level, structureManager, generator, random, box, pos, false);
     }
 
     public boolean place(

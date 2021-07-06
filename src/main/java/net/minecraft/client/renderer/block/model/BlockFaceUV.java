@@ -17,9 +17,9 @@ public class BlockFaceUV {
     public float[] uvs;
     public final int rotation;
 
-    public BlockFaceUV(@Nullable float[] fs, int i) {
-        this.uvs = fs;
-        this.rotation = i;
+    public BlockFaceUV(@Nullable float[] uvs, int rotation) {
+        this.uvs = uvs;
+        this.rotation = rotation;
     }
 
     public float getU(int index) {
@@ -58,15 +58,15 @@ public class BlockFaceUV {
     protected static class Deserializer implements JsonDeserializer<BlockFaceUV> {
         private static final int DEFAULT_ROTATION = 0;
 
-        public BlockFaceUV deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            JsonObject jsonObject = jsonElement.getAsJsonObject();
+        public BlockFaceUV deserialize(JsonElement json, Type type, JsonDeserializationContext context) throws JsonParseException {
+            JsonObject jsonObject = json.getAsJsonObject();
             float[] fs = this.getUVs(jsonObject);
             int i = this.getRotation(jsonObject);
             return new BlockFaceUV(fs, i);
         }
 
-        protected int getRotation(JsonObject object) {
-            int i = GsonHelper.getAsInt(object, "rotation", 0);
+        protected int getRotation(JsonObject json) {
+            int i = GsonHelper.getAsInt(json, "rotation", 0);
             if (i >= 0 && i % 90 == 0 && i / 90 <= 3) {
                 return i;
             } else {
@@ -75,12 +75,12 @@ public class BlockFaceUV {
         }
 
         @Nullable
-        private float[] getUVs(JsonObject object) {
-            if (!object.has("uv")) {
+        private float[] getUVs(JsonObject json) {
+            if (!json.has("uv")) {
                 return null;
             }
 
-            JsonArray jsonArray = GsonHelper.getAsJsonArray(object, "uv");
+            JsonArray jsonArray = GsonHelper.getAsJsonArray(json, "uv");
             if (jsonArray.size() != 4) {
                 throw new JsonParseException("Expected 4 uv values, found: " + jsonArray.size());
             }

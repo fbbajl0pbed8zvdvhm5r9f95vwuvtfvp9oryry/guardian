@@ -78,18 +78,29 @@ public class CommandSuggestions {
     private boolean allowSuggestions;
     boolean keepSuggestions;
 
-    public CommandSuggestions(Minecraft minecraft, Screen screen, EditBox editBox, Font font, boolean bl, boolean bl2, int i, int j, boolean bl3, int k) {
+    public CommandSuggestions(
+        Minecraft minecraft,
+        Screen screen,
+        EditBox input,
+        Font font,
+        boolean commandsOnly,
+        boolean onlyShowIfCursorPastError,
+        int lineStartOffset,
+        int suggestionLineLimit,
+        boolean anchorToBottom,
+        int fillColor
+    ) {
         this.minecraft = minecraft;
         this.screen = screen;
-        this.input = editBox;
+        this.input = input;
         this.font = font;
-        this.commandsOnly = bl;
-        this.onlyShowIfCursorPastError = bl2;
-        this.lineStartOffset = i;
-        this.suggestionLineLimit = j;
-        this.anchorToBottom = bl3;
-        this.fillColor = k;
-        editBox.setFormatter(this::formatChat);
+        this.commandsOnly = commandsOnly;
+        this.onlyShowIfCursorPastError = onlyShowIfCursorPastError;
+        this.lineStartOffset = lineStartOffset;
+        this.suggestionLineLimit = suggestionLineLimit;
+        this.anchorToBottom = anchorToBottom;
+        this.fillColor = fillColor;
+        input.setFormatter(this::formatChat);
     }
 
     public void setAllowSuggestions(boolean autoSuggest) {
@@ -329,16 +340,16 @@ public class CommandSuggestions {
         return FormattedCharSequence.composite(list);
     }
 
-    public void render(PoseStack matrixStack, int mouseX, int mouseY) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY) {
         if (this.suggestions != null) {
-            this.suggestions.render(matrixStack, mouseX, mouseY);
+            this.suggestions.render(poseStack, mouseX, mouseY);
         } else {
             int i = 0;
 
             for (FormattedCharSequence formattedCharSequence : this.commandUsage) {
                 int j = this.anchorToBottom ? this.screen.height - 14 - 13 - 12 * i : 72 + 12 * i;
-                GuiComponent.fill(matrixStack, this.commandUsagePosition - 1, j, this.commandUsagePosition + this.commandUsageWidth + 1, j + 12, this.fillColor);
-                this.font.drawShadow(matrixStack, formattedCharSequence, this.commandUsagePosition, j + 2, -1);
+                GuiComponent.fill(poseStack, this.commandUsagePosition - 1, j, this.commandUsagePosition + this.commandUsageWidth + 1, j + 12, this.fillColor);
+                this.font.drawShadow(poseStack, formattedCharSequence, this.commandUsagePosition, j + 2, -1);
                 i++;
             }
         }
@@ -359,17 +370,19 @@ public class CommandSuggestions {
         private boolean tabCycles;
         private int lastNarratedEntry;
 
-        SuggestionsList(int i, int j, int k, List<Suggestion> list, boolean bl) {
-            int l = i - 1;
-            int m = CommandSuggestions.this.anchorToBottom ? j - 3 - Math.min(list.size(), CommandSuggestions.this.suggestionLineLimit) * 12 : j;
-            this.rect = new Rect2i(l, m, k + 1, Math.min(list.size(), CommandSuggestions.this.suggestionLineLimit) * 12);
+        SuggestionsList(int xPos, int yPos, int width, List<Suggestion> suggestionList, boolean narrateFirstSuggestion) {
+            int i = xPos - 1;
+            int j = CommandSuggestions.this.anchorToBottom
+                ? yPos - 3 - Math.min(suggestionList.size(), CommandSuggestions.this.suggestionLineLimit) * 12
+                : yPos;
+            this.rect = new Rect2i(i, j, width + 1, Math.min(suggestionList.size(), CommandSuggestions.this.suggestionLineLimit) * 12);
             this.originalContents = CommandSuggestions.this.input.getValue();
-            this.lastNarratedEntry = bl ? -1 : 0;
-            this.suggestionList = list;
+            this.lastNarratedEntry = narrateFirstSuggestion ? -1 : 0;
+            this.suggestionList = suggestionList;
             this.select(0);
         }
 
-        public void render(PoseStack matrixStack, int mouseX, int mouseY) {
+        public void render(PoseStack poseStack, int mouseX, int mouseY) {
             int i = Math.min(this.suggestionList.size(), CommandSuggestions.this.suggestionLineLimit);
             int j = -5592406;
             boolean bl = this.offset > 0;
@@ -382,7 +395,7 @@ public class CommandSuggestions {
 
             if (bl3) {
                 GuiComponent.fill(
-                    matrixStack,
+                    poseStack,
                     this.rect.getX(),
                     this.rect.getY() - 1,
                     this.rect.getX() + this.rect.getWidth(),
@@ -390,7 +403,7 @@ public class CommandSuggestions {
                     CommandSuggestions.this.fillColor
                 );
                 GuiComponent.fill(
-                    matrixStack,
+                    poseStack,
                     this.rect.getX(),
                     this.rect.getY() + this.rect.getHeight(),
                     this.rect.getX() + this.rect.getWidth(),
@@ -400,7 +413,7 @@ public class CommandSuggestions {
                 if (bl) {
                     for (int k = 0; k < this.rect.getWidth(); k++) {
                         if (k % 2 == 0) {
-                            GuiComponent.fill(matrixStack, this.rect.getX() + k, this.rect.getY() - 1, this.rect.getX() + k + 1, this.rect.getY(), -1);
+                            GuiComponent.fill(poseStack, this.rect.getX() + k, this.rect.getY() - 1, this.rect.getX() + k + 1, this.rect.getY(), -1);
                         }
                     }
                 }
@@ -409,7 +422,7 @@ public class CommandSuggestions {
                     for (int l = 0; l < this.rect.getWidth(); l++) {
                         if (l % 2 == 0) {
                             GuiComponent.fill(
-                                matrixStack,
+                                poseStack,
                                 this.rect.getX() + l,
                                 this.rect.getY() + this.rect.getHeight(),
                                 this.rect.getX() + l + 1,
@@ -426,7 +439,7 @@ public class CommandSuggestions {
             for (int m = 0; m < i; m++) {
                 Suggestion suggestion = this.suggestionList.get(m + this.offset);
                 GuiComponent.fill(
-                    matrixStack,
+                    poseStack,
                     this.rect.getX(),
                     this.rect.getY() + 12 * m,
                     this.rect.getX() + this.rect.getWidth(),
@@ -446,18 +459,14 @@ public class CommandSuggestions {
 
                 CommandSuggestions.this.font
                     .drawShadow(
-                        matrixStack,
-                        suggestion.getText(),
-                        this.rect.getX() + 1,
-                        this.rect.getY() + 2 + 12 * m,
-                        m + this.offset == this.current ? -256 : -5592406
+                        poseStack, suggestion.getText(), this.rect.getX() + 1, this.rect.getY() + 2 + 12 * m, m + this.offset == this.current ? -256 : -5592406
                     );
             }
 
             if (bl5) {
                 Message message = this.suggestionList.get(this.current).getTooltip();
                 if (message != null) {
-                    CommandSuggestions.this.screen.renderTooltip(matrixStack, ComponentUtils.fromMessage(message), mouseX, mouseY);
+                    CommandSuggestions.this.screen.renderTooltip(poseStack, ComponentUtils.fromMessage(message), mouseX, mouseY);
                 }
             }
         }

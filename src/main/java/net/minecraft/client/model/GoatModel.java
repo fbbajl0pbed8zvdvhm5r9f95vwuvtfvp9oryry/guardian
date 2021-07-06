@@ -12,8 +12,8 @@ import net.minecraft.world.entity.animal.goat.Goat;
 
 @Environment(EnvType.CLIENT)
 public class GoatModel<T extends Goat> extends QuadrupedModel<T> {
-    public GoatModel(ModelPart modelPart) {
-        super(modelPart, true, 19.0F, 1.0F, 2.5F, 2.0F, 24);
+    public GoatModel(ModelPart root) {
+        super(root, true, 19.0F, 1.0F, 2.5F, 2.0F, 24);
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -66,13 +66,16 @@ public class GoatModel<T extends Goat> extends QuadrupedModel<T> {
         return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
-    public void setupAnim(T goat, float f, float g, float h, float i, float j) {
-        this.head.getChild("left_horn").visible = !goat.isBaby();
-        this.head.getChild("right_horn").visible = !goat.isBaby();
-        super.setupAnim(goat, f, g, h, i, j);
-        float k = goat.getRammingXHeadRot();
-        if (k != 0.0F) {
-            this.head.xRot = k;
+    /**
+     * Sets this entity's model rotation angles
+     */
+    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        this.head.getChild("left_horn").visible = !entity.isBaby();
+        this.head.getChild("right_horn").visible = !entity.isBaby();
+        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+        float f = entity.getRammingXHeadRot();
+        if (f != 0.0F) {
+            this.head.xRot = f;
         }
     }
 }

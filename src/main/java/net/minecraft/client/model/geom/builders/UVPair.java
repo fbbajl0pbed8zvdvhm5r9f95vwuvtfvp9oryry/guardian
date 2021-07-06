@@ -8,9 +8,9 @@ public class UVPair {
     private final float u;
     private final float v;
 
-    public UVPair(float f, float g) {
-        this.u = f;
-        this.v = g;
+    public UVPair(float u, float v) {
+        this.u = u;
+        this.v = v;
     }
 
     public float u() {

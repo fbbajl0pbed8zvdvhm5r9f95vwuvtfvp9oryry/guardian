@@ -22,14 +22,14 @@ public abstract class AbstractSkullBlock extends BaseEntityBlock implements Wear
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new SkullBlockEntity(blockPos, blockState);
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new SkullBlockEntity(pos, state);
     }
 
     @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
-        return !level.isClientSide || !blockState.is(Blocks.DRAGON_HEAD) && !blockState.is(Blocks.DRAGON_WALL_HEAD)
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
+        return !level.isClientSide || !state.is(Blocks.DRAGON_HEAD) && !state.is(Blocks.DRAGON_WALL_HEAD)
             ? null
             : createTickerHelper(blockEntityType, BlockEntityType.SKULL, SkullBlockEntity::dragonHeadAnimation);
     }

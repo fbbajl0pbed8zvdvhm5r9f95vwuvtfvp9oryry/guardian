@@ -35,11 +35,11 @@ public class AttachedStemBlock extends BushBlock {
     private final StemGrownBlock fruit;
     private final Supplier<Item> seedSupplier;
 
-    protected AttachedStemBlock(StemGrownBlock stemGrownBlock, Supplier<Item> supplier, BlockBehaviour.Properties properties) {
+    protected AttachedStemBlock(StemGrownBlock fruit, Supplier<Item> seedSupplier, BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
-        this.fruit = stemGrownBlock;
-        this.seedSupplier = supplier;
+        this.fruit = fruit;
+        this.seedSupplier = seedSupplier;
     }
 
     @Override
@@ -47,11 +47,6 @@ public class AttachedStemBlock extends BushBlock {
         return AABBS.get(state.getValue(FACING));
     }
 
-    /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
-     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
-     */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
         return !facingState.is(this.fruit) && facing == state.getValue(FACING)
@@ -71,7 +66,7 @@ public class AttachedStemBlock extends BushBlock {
 
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link IBlockState#withRotation(Rotation)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState rotate(BlockState state, Rotation rot) {
@@ -80,7 +75,7 @@ public class AttachedStemBlock extends BushBlock {
 
     /**
      * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link IBlockState#withMirror(Mirror)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {

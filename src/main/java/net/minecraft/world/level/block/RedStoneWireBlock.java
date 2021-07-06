@@ -136,9 +136,9 @@ public class RedStoneWireBlock extends Block {
         return this.getConnectionState(context.getLevel(), this.crossState, context.getClickedPos());
     }
 
-    private BlockState getConnectionState(BlockGetter reader, BlockState state, BlockPos pos) {
+    private BlockState getConnectionState(BlockGetter level, BlockState state, BlockPos pos) {
         boolean bl = isDot(state);
-        state = this.getMissingConnections(reader, this.defaultBlockState().setValue(POWER, state.getValue(POWER)), pos);
+        state = this.getMissingConnections(level, this.defaultBlockState().setValue(POWER, state.getValue(POWER)), pos);
         if (bl && isDot(state)) {
             return state;
         }
@@ -168,12 +168,12 @@ public class RedStoneWireBlock extends Block {
         return state;
     }
 
-    private BlockState getMissingConnections(BlockGetter reader, BlockState state, BlockPos pos) {
-        boolean bl = !reader.getBlockState(pos.above()).isRedstoneConductor(reader, pos);
+    private BlockState getMissingConnections(BlockGetter level, BlockState state, BlockPos pos) {
+        boolean bl = !level.getBlockState(pos.above()).isRedstoneConductor(level, pos);
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             if (!state.getValue(PROPERTY_BY_DIRECTION.get(direction)).isConnected()) {
-                RedstoneSide redstoneSide = this.getConnectingSide(reader, pos, direction, bl);
+                RedstoneSide redstoneSide = this.getConnectingSide(level, pos, direction, bl);
                 state = state.setValue(PROPERTY_BY_DIRECTION.get(direction), redstoneSide);
             }
         }
@@ -182,9 +182,9 @@ public class RedStoneWireBlock extends Block {
     }
 
     /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
      * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
+     * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
@@ -219,7 +219,8 @@ public class RedStoneWireBlock extends Block {
     }
 
     /**
-     * performs updates on diagonal neighbors of the target position and passes in the flags. The flags can be referenced from the docs for {@link IWorldWriter#setBlockState(IBlockState, BlockPos, int)}.
+     * Performs updates on diagonal neighbors of the target position and passes in the flags.
+     * The flags are equivalent to {@link net.minecraft.world.level.Level#setBlock}.
      */
     @Override
     public void updateIndirectNeighbourShapes(BlockState state, LevelAccessor level, BlockPos pos, int flags, int recursionLeft) {
@@ -251,13 +252,13 @@ public class RedStoneWireBlock extends Block {
         return this.getConnectingSide(level, pos, face, !level.getBlockState(pos.above()).isRedstoneConductor(level, pos));
     }
 
-    private RedstoneSide getConnectingSide(BlockGetter reader, BlockPos pos, Direction direction, boolean nonNormalCubeAbove) {
+    private RedstoneSide getConnectingSide(BlockGetter level, BlockPos pos, Direction direction, boolean nonNormalCubeAbove) {
         BlockPos blockPos = pos.relative(direction);
-        BlockState blockState = reader.getBlockState(blockPos);
+        BlockState blockState = level.getBlockState(blockPos);
         if (nonNormalCubeAbove) {
-            boolean bl = this.canSurviveOn(reader, blockPos, blockState);
-            if (bl && shouldConnectTo(reader.getBlockState(blockPos.above()))) {
-                if (blockState.isFaceSturdy(reader, blockPos, direction.getOpposite())) {
+            boolean bl = this.canSurviveOn(level, blockPos, blockState);
+            if (bl && shouldConnectTo(level.getBlockState(blockPos.above()))) {
+                if (blockState.isFaceSturdy(level, blockPos, direction.getOpposite())) {
                     return RedstoneSide.UP;
                 }
 
@@ -266,7 +267,7 @@ public class RedStoneWireBlock extends Block {
         }
 
         return !shouldConnectTo(blockState, direction)
-                && (blockState.isRedstoneConductor(reader, blockPos) || !shouldConnectTo(reader.getBlockState(blockPos.below())))
+                && (blockState.isRedstoneConductor(level, blockPos) || !shouldConnectTo(level.getBlockState(blockPos.below())))
             ? RedstoneSide.NONE
             : RedstoneSide.SIDE;
     }
@@ -329,7 +330,7 @@ public class RedStoneWireBlock extends Block {
     }
 
     /**
-     * Calls World.notifyNeighborsOfStateChange() for all neighboring blocks, but only if the given block is a redstone wire.
+     * Calls {@link net.minecraft.world.level.Level#updateNeighborsAt} for all neighboring blocks, but only if the given block is a redstone wire.
      */
     private void checkCornerChangeAt(Level level, BlockPos pos) {
         if (level.getBlockState(pos).is(this)) {
@@ -397,7 +398,7 @@ public class RedStoneWireBlock extends Block {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#getStrongPower(IBlockAccess,BlockPos,EnumFacing)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public int getDirectSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
@@ -405,7 +406,7 @@ public class RedStoneWireBlock extends Block {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#getWeakPower(IBlockAccess,BlockPos,EnumFacing)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
@@ -428,20 +429,20 @@ public class RedStoneWireBlock extends Block {
         return shouldConnectTo(state, null);
     }
 
-    protected static boolean shouldConnectTo(BlockState blockState, @Nullable Direction side) {
-        if (blockState.is(Blocks.REDSTONE_WIRE)) {
+    protected static boolean shouldConnectTo(BlockState state, @Nullable Direction direction) {
+        if (state.is(Blocks.REDSTONE_WIRE)) {
             return true;
-        } else if (blockState.is(Blocks.REPEATER)) {
-            Direction direction = blockState.getValue(RepeaterBlock.FACING);
-            return direction == side || direction.getOpposite() == side;
+        } else if (state.is(Blocks.REPEATER)) {
+            Direction direction2 = state.getValue(RepeaterBlock.FACING);
+            return direction2 == direction || direction2.getOpposite() == direction;
         } else {
-            return blockState.is(Blocks.OBSERVER) ? side == blockState.getValue(ObserverBlock.FACING) : blockState.isSignalSource() && side != null;
+            return state.is(Blocks.OBSERVER) ? direction == state.getValue(ObserverBlock.FACING) : state.isSignalSource() && direction != null;
         }
     }
 
     /**
      * Can this block provide power. Only wire currently seems to have this change based on its state.
-     * @deprecated call via {@link IBlockState#canProvidePower()} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public boolean isSignalSource(BlockState state) {
@@ -453,7 +454,7 @@ public class RedStoneWireBlock extends Block {
         return Mth.color((float)vec3.x(), (float)vec3.y(), (float)vec3.z());
     }
 
-    private void spawnParticlesAlongLine(Level level, Random random, BlockPos blockPos, Vec3 vec3, Direction direction, Direction direction2, float f, float g) {
+    private void spawnParticlesAlongLine(Level level, Random random, BlockPos pos, Vec3 vec3, Direction direction, Direction direction2, float f, float g) {
         float h = g - f;
         if (!(random.nextFloat() >= 0.2F * h)) {
             float i = 0.4375F;
@@ -461,12 +462,12 @@ public class RedStoneWireBlock extends Block {
             double d = 0.5 + 0.4375F * direction.getStepX() + j * direction2.getStepX();
             double e = 0.5 + 0.4375F * direction.getStepY() + j * direction2.getStepY();
             double k = 0.5 + 0.4375F * direction.getStepZ() + j * direction2.getStepZ();
-            level.addParticle(new DustParticleOptions(new Vector3f(vec3), 1.0F), blockPos.getX() + d, blockPos.getY() + e, blockPos.getZ() + k, 0.0, 0.0, 0.0);
+            level.addParticle(new DustParticleOptions(new Vector3f(vec3), 1.0F), pos.getX() + d, pos.getY() + e, pos.getZ() + k, 0.0, 0.0, 0.0);
         }
     }
 
     /**
-     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
      */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, Random random) {
@@ -490,7 +491,7 @@ public class RedStoneWireBlock extends Block {
 
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link IBlockState#withRotation(Rotation)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState rotate(BlockState state, Rotation rotation) {
@@ -517,7 +518,7 @@ public class RedStoneWireBlock extends Block {
 
     /**
      * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link IBlockState#withMirror(Mirror)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {
@@ -556,10 +557,10 @@ public class RedStoneWireBlock extends Block {
         return InteractionResult.PASS;
     }
 
-    private void updatesOnShapeChange(Level level, BlockPos pos, BlockState prevState, BlockState newState) {
+    private void updatesOnShapeChange(Level level, BlockPos pos, BlockState oldState, BlockState newState) {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BlockPos blockPos = pos.relative(direction);
-            if (prevState.getValue(PROPERTY_BY_DIRECTION.get(direction)).isConnected() != newState.getValue(PROPERTY_BY_DIRECTION.get(direction)).isConnected()
+            if (oldState.getValue(PROPERTY_BY_DIRECTION.get(direction)).isConnected() != newState.getValue(PROPERTY_BY_DIRECTION.get(direction)).isConnected()
                 && level.getBlockState(blockPos).isRedstoneConductor(level, blockPos)) {
                 level.updateNeighborsAtExceptFromFacing(blockPos, newState.getBlock(), direction.getOpposite());
             }

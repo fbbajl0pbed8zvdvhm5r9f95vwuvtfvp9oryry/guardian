@@ -7,23 +7,21 @@ import net.minecraft.world.phys.Vec3;
 
 public class AirAndWaterRandomPos {
     @Nullable
-    public static Vec3 getPos(PathfinderMob pathfinderMob, int i, int j, int k, double d, double e, double f) {
-        boolean bl = GoalUtils.mobRestricted(pathfinderMob, i);
-        return RandomPos.generateRandomPos(pathfinderMob, () -> generateRandomPos(pathfinderMob, i, j, k, d, e, f, bl));
+    public static Vec3 getPos(PathfinderMob mob, int maxDistance, int yRange, int y, double x, double z, double amplifier) {
+        boolean bl = GoalUtils.mobRestricted(mob, maxDistance);
+        return RandomPos.generateRandomPos(mob, () -> generateRandomPos(mob, maxDistance, yRange, y, x, z, amplifier, bl));
     }
 
     @Nullable
-    public static BlockPos generateRandomPos(PathfinderMob pathfinderMob, int i, int j, int k, double d, double e, double f, boolean bl) {
-        BlockPos blockPos = RandomPos.generateRandomDirectionWithinRadians(pathfinderMob.getRandom(), i, j, k, d, e, f);
+    public static BlockPos generateRandomPos(PathfinderMob mob, int maxDistance, int yRange, int y, double x, double z, double amplifier, boolean shortCircuit) {
+        BlockPos blockPos = RandomPos.generateRandomDirectionWithinRadians(mob.getRandom(), maxDistance, yRange, y, x, z, amplifier);
         if (blockPos == null) {
             return null;
         } else {
-            BlockPos blockPos2 = RandomPos.generateRandomPosTowardDirection(pathfinderMob, i, pathfinderMob.getRandom(), blockPos);
-            if (!GoalUtils.isOutsideLimits(blockPos2, pathfinderMob) && !GoalUtils.isRestricted(bl, pathfinderMob, blockPos2)) {
-                blockPos2 = RandomPos.moveUpOutOfSolid(
-                    blockPos2, pathfinderMob.level.getMaxBuildHeight(), blockPosx -> GoalUtils.isSolid(pathfinderMob, blockPosx)
-                );
-                return GoalUtils.hasMalus(pathfinderMob, blockPos2) ? null : blockPos2;
+            BlockPos blockPos2 = RandomPos.generateRandomPosTowardDirection(mob, maxDistance, mob.getRandom(), blockPos);
+            if (!GoalUtils.isOutsideLimits(blockPos2, mob) && !GoalUtils.isRestricted(shortCircuit, mob, blockPos2)) {
+                blockPos2 = RandomPos.moveUpOutOfSolid(blockPos2, mob.level.getMaxBuildHeight(), pos -> GoalUtils.isSolid(mob, pos));
+                return GoalUtils.hasMalus(mob, blockPos2) ? null : blockPos2;
             } else {
                 return null;
             }

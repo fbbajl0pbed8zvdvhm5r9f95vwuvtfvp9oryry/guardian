@@ -59,9 +59,9 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
     private boolean scrolling;
     private int startIndex = 1;
 
-    public LoomScreen(LoomMenu loomMenu, Inventory playerInventory, Component title) {
-        super(loomMenu, playerInventory, title);
-        loomMenu.registerUpdateListener(this::containerChanged);
+    public LoomScreen(LoomMenu menu, Inventory playerInventory, Component title) {
+        super(menu, playerInventory, title);
+        menu.registerUpdateListener(this::containerChanged);
         this.titleLabelY -= 2;
     }
 
@@ -72,55 +72,55 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
-        this.renderTooltip(matrixStack, mouseX, mouseY);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        super.render(poseStack, mouseX, mouseY, partialTick);
+        this.renderTooltip(poseStack, mouseX, mouseY);
     }
 
     @Override
-    protected void renderBg(PoseStack matrixStack, float partialTicks, int x, int y) {
-        this.renderBackground(matrixStack);
+    protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
+        this.renderBackground(poseStack);
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, BG_LOCATION);
         int i = this.leftPos;
         int j = this.topPos;
-        this.blit(matrixStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
+        this.blit(poseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
         Slot slot = this.menu.getBannerSlot();
         Slot slot2 = this.menu.getDyeSlot();
         Slot slot3 = this.menu.getPatternSlot();
         Slot slot4 = this.menu.getResultSlot();
         if (!slot.hasItem()) {
-            this.blit(matrixStack, i + slot.x, j + slot.y, this.imageWidth, 0, 16, 16);
+            this.blit(poseStack, i + slot.x, j + slot.y, this.imageWidth, 0, 16, 16);
         }
 
         if (!slot2.hasItem()) {
-            this.blit(matrixStack, i + slot2.x, j + slot2.y, this.imageWidth + 16, 0, 16, 16);
+            this.blit(poseStack, i + slot2.x, j + slot2.y, this.imageWidth + 16, 0, 16, 16);
         }
 
         if (!slot3.hasItem()) {
-            this.blit(matrixStack, i + slot3.x, j + slot3.y, this.imageWidth + 32, 0, 16, 16);
+            this.blit(poseStack, i + slot3.x, j + slot3.y, this.imageWidth + 32, 0, 16, 16);
         }
 
         int k = (int)(41.0F * this.scrollOffs);
-        this.blit(matrixStack, i + 119, j + 13 + k, 232 + (this.displayPatterns ? 0 : 12), 0, 12, 15);
+        this.blit(poseStack, i + 119, j + 13 + k, 232 + (this.displayPatterns ? 0 : 12), 0, 12, 15);
         Lighting.setupForFlatItems();
         if (this.resultBannerPatterns != null && !this.hasMaxPatterns) {
             MultiBufferSource.BufferSource bufferSource = this.minecraft.renderBuffers().bufferSource();
-            matrixStack.pushPose();
-            matrixStack.translate(i + 139, j + 52, 0.0);
-            matrixStack.scale(24.0F, -24.0F, 1.0F);
-            matrixStack.translate(0.5, 0.5, 0.5);
+            poseStack.pushPose();
+            poseStack.translate(i + 139, j + 52, 0.0);
+            poseStack.scale(24.0F, -24.0F, 1.0F);
+            poseStack.translate(0.5, 0.5, 0.5);
             float f = 0.6666667F;
-            matrixStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
+            poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
             this.flag.xRot = 0.0F;
             this.flag.y = -32.0F;
             BannerRenderer.renderPatterns(
-                matrixStack, bufferSource, 15728880, OverlayTexture.NO_OVERLAY, this.flag, ModelBakery.BANNER_BASE, true, this.resultBannerPatterns
+                poseStack, bufferSource, 15728880, OverlayTexture.NO_OVERLAY, this.flag, ModelBakery.BANNER_BASE, true, this.resultBannerPatterns
             );
-            matrixStack.popPose();
+            poseStack.popPose();
             bufferSource.endBatch();
         } else if (this.hasMaxPatterns) {
-            this.blit(matrixStack, i + slot4.x - 2, j + slot4.y - 2, this.imageWidth, 17, 17, 16);
+            this.blit(poseStack, i + slot4.x - 2, j + slot4.y - 2, this.imageWidth, 17, 17, 16);
         }
 
         if (this.displayPatterns) {
@@ -140,14 +140,14 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
                     s += 28;
                 }
 
-                this.blit(matrixStack, q, r, 0, s, 14, 14);
+                this.blit(poseStack, q, r, 0, s, 14, 14);
                 this.renderPattern(o, q, r);
             }
         } else if (this.displaySpecialPattern) {
             int t = i + 60;
             int u = j + 13;
             RenderSystem.setShaderTexture(0, BG_LOCATION);
-            this.blit(matrixStack, t, u, 0, this.imageHeight, 14, 14);
+            this.blit(poseStack, t, u, 0, this.imageHeight, 14, 14);
             int v = this.menu.getSelectedBannerPatternIndex();
             this.renderPattern(v, t, u);
         }

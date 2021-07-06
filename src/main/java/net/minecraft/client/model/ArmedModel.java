@@ -7,6 +7,6 @@ import net.minecraft.world.entity.HumanoidArm;
 
 @Environment(EnvType.CLIENT)
 public interface ArmedModel {
-    void translateToHand(HumanoidArm side, PoseStack matrixStack);
+    void translateToHand(HumanoidArm side, PoseStack poseStack);
 }
 

@@ -115,19 +115,19 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
     }
 
     @Override
-    public SlotAccess getSlot(final int i) {
-        return i >= 0 && i < this.getContainerSize() ? new SlotAccess() {
+    public SlotAccess getSlot(final int slot) {
+        return slot >= 0 && slot < this.getContainerSize() ? new SlotAccess() {
             @Override
             public ItemStack get() {
-                return AbstractMinecartContainer.this.getItem(i);
+                return AbstractMinecartContainer.this.getItem(slot);
             }
 
             @Override
             public boolean set(ItemStack itemStack) {
-                AbstractMinecartContainer.this.setItem(i, itemStack);
+                AbstractMinecartContainer.this.setItem(slot, itemStack);
                 return true;
             }
-        } : super.getSlot(i);
+        } : super.getSlot(slot);
     }
 
     /**
@@ -146,12 +146,12 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
     }
 
     @Override
-    public void remove(Entity.RemovalReason removalReason) {
-        if (!this.level.isClientSide && removalReason.shouldDestroy()) {
+    public void remove(Entity.RemovalReason reason) {
+        if (!this.level.isClientSide && reason.shouldDestroy()) {
             Containers.dropContents(this.level, this, this);
         }
 
-        super.remove(removalReason);
+        super.remove(reason);
     }
 
     @Override

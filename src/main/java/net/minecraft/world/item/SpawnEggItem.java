@@ -39,12 +39,12 @@ public class SpawnEggItem extends Item {
     private final int highlightColor;
     private final EntityType<?> defaultType;
 
-    public SpawnEggItem(EntityType<? extends Mob> entityType, int i, int j, Item.Properties properties) {
+    public SpawnEggItem(EntityType<? extends Mob> defaultType, int backgroundColor, int highlightColor, Item.Properties properties) {
         super(properties);
-        this.defaultType = entityType;
-        this.backgroundColor = i;
-        this.highlightColor = j;
-        BY_ID.put(entityType, this);
+        this.defaultType = defaultType;
+        this.backgroundColor = backgroundColor;
+        this.highlightColor = highlightColor;
+        BY_ID.put(defaultType, this);
     }
 
     /**
@@ -166,16 +166,18 @@ public class SpawnEggItem extends Item {
         return this.defaultType;
     }
 
-    public Optional<Mob> spawnOffspringFromSpawnEgg(Player player, Mob mob, EntityType<? extends Mob> entityType, ServerLevel level, Vec3 pos, ItemStack stack) {
+    public Optional<Mob> spawnOffspringFromSpawnEgg(
+        Player player, Mob mob, EntityType<? extends Mob> entityType, ServerLevel serverLevel, Vec3 pos, ItemStack stack
+    ) {
         if (!this.spawnsEntity(stack.getTag(), entityType)) {
             return Optional.empty();
         }
 
         Mob mob2;
         if (mob instanceof AgeableMob) {
-            mob2 = ((AgeableMob)mob).getBreedOffspring(level, (AgeableMob)mob);
+            mob2 = ((AgeableMob)mob).getBreedOffspring(serverLevel, (AgeableMob)mob);
         } else {
-            mob2 = entityType.create(level);
+            mob2 = entityType.create(serverLevel);
         }
 
         if (mob2 == null) {
@@ -188,7 +190,7 @@ public class SpawnEggItem extends Item {
         }
 
         mob2.moveTo(pos.x(), pos.y(), pos.z(), 0.0F, 0.0F);
-        level.addFreshEntityWithPassengers(mob2);
+        serverLevel.addFreshEntityWithPassengers(mob2);
         if (stack.hasCustomHoverName()) {
             mob2.setCustomName(stack.getHoverName());
         }

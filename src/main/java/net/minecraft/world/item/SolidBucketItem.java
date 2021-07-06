@@ -16,11 +16,14 @@ import net.minecraft.world.phys.BlockHitResult;
 public class SolidBucketItem extends BlockItem implements DispensibleContainerItem {
     private final SoundEvent placeSound;
 
-    public SolidBucketItem(Block block, SoundEvent soundEvent, Item.Properties properties) {
+    public SolidBucketItem(Block block, SoundEvent placeSound, Item.Properties properties) {
         super(block, properties);
-        this.placeSound = soundEvent;
+        this.placeSound = placeSound;
     }
 
+    /**
+     * Called when this item is used when targetting a Block
+     */
     @Override
     public InteractionResult useOn(UseOnContext context) {
         InteractionResult interactionResult = super.useOn(context);
@@ -33,6 +36,9 @@ public class SolidBucketItem extends BlockItem implements DispensibleContainerIt
         return interactionResult;
     }
 
+    /**
+     * Returns the unlocalized name of this item.
+     */
     @Override
     public String getDescriptionId() {
         return this.getOrCreateDescriptionId();
@@ -44,13 +50,13 @@ public class SolidBucketItem extends BlockItem implements DispensibleContainerIt
     }
 
     @Override
-    public boolean emptyContents(@Nullable Player player, Level level, BlockPos blockPos, @Nullable BlockHitResult blockHitResult) {
-        if (level.isInWorldBounds(blockPos) && level.isEmptyBlock(blockPos)) {
+    public boolean emptyContents(@Nullable Player player, Level level, BlockPos pos, @Nullable BlockHitResult result) {
+        if (level.isInWorldBounds(pos) && level.isEmptyBlock(pos)) {
             if (!level.isClientSide) {
-                level.setBlock(blockPos, this.getBlock().defaultBlockState(), 3);
+                level.setBlock(pos, this.getBlock().defaultBlockState(), 3);
             }
 
-            level.playSound(player, blockPos, this.placeSound, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(player, pos, this.placeSound, SoundSource.BLOCKS, 1.0F, 1.0F);
             return true;
         } else {
             return false;

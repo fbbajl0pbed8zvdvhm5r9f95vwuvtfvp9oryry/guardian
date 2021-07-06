@@ -58,11 +58,11 @@ public class WinScreen extends Screen {
     private float scrollSpeed;
     private final float unmodifiedScrollSpeed;
 
-    public WinScreen(boolean bl, Runnable runnable) {
+    public WinScreen(boolean poem, Runnable onFinished) {
         super(NarratorChatListener.NO_TITLE);
-        this.poem = bl;
-        this.onFinished = runnable;
-        if (!bl) {
+        this.poem = poem;
+        this.onFinished = onFinished;
+        if (!poem) {
             this.unmodifiedScrollSpeed = 0.75F;
         } else {
             this.unmodifiedScrollSpeed = 0.5F;
@@ -196,8 +196,8 @@ public class WinScreen extends Screen {
         this.lines.add(FormattedCharSequence.EMPTY);
     }
 
-    private void addPoemLines(String string) {
-        this.lines.addAll(this.minecraft.font.split(new TextComponent(string), 274));
+    private void addPoemLines(String text) {
+        this.lines.addAll(this.minecraft.font.split(new TextComponent(text), 274));
     }
 
     private void addCreditsLine(Component component, boolean bl) {
@@ -240,47 +240,47 @@ public class WinScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.scroll = this.scroll + partialTicks * this.scrollSpeed;
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.scroll = this.scroll + partialTick * this.scrollSpeed;
         this.renderBg();
         int i = this.width / 2 - 137;
         int j = this.height + 50;
         float f = -this.scroll;
-        matrixStack.pushPose();
-        matrixStack.translate(0.0, f, 0.0);
+        poseStack.pushPose();
+        poseStack.translate(0.0, f, 0.0);
         RenderSystem.setShaderTexture(0, LOGO_LOCATION);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.enableBlend();
-        this.blitOutlineBlack(i, j, (integer, integer2) -> {
-            this.blit(matrixStack, integer + 0, integer2, 0, 0, 155, 44);
-            this.blit(matrixStack, integer + 155, integer2, 0, 45, 155, 44);
+        this.blitOutlineBlack(i, j, (x, y) -> {
+            this.blit(poseStack, x + 0, y, 0, 0, 155, 44);
+            this.blit(poseStack, x + 155, y, 0, 45, 155, 44);
         });
         RenderSystem.disableBlend();
         RenderSystem.setShaderTexture(0, EDITION_LOCATION);
-        blit(matrixStack, i + 88, j + 37, 0.0F, 0.0F, 98, 14, 128, 16);
+        blit(poseStack, i + 88, j + 37, 0.0F, 0.0F, 98, 14, 128, 16);
         int k = j + 100;
 
         for (int l = 0; l < this.lines.size(); l++) {
             if (l == this.lines.size() - 1) {
                 float g = k + f - (this.height / 2 - 6);
                 if (g < 0.0F) {
-                    matrixStack.translate(0.0, -g, 0.0);
+                    poseStack.translate(0.0, -g, 0.0);
                 }
             }
 
             if (k + f + 12.0F + 8.0F > 0.0F && k + f < this.height) {
                 FormattedCharSequence formattedCharSequence = this.lines.get(l);
                 if (this.centeredLines.contains(l)) {
-                    this.font.drawShadow(matrixStack, formattedCharSequence, i + (274 - this.font.width(formattedCharSequence)) / 2, k, 16777215);
+                    this.font.drawShadow(poseStack, formattedCharSequence, i + (274 - this.font.width(formattedCharSequence)) / 2, k, 16777215);
                 } else {
-                    this.font.drawShadow(matrixStack, formattedCharSequence, i, k, 16777215);
+                    this.font.drawShadow(poseStack, formattedCharSequence, i, k, 16777215);
                 }
             }
 
             k += 12;
         }
 
-        matrixStack.popPose();
+        poseStack.popPose();
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, VIGNETTE_LOCATION);
         RenderSystem.enableBlend();
@@ -296,7 +296,7 @@ public class WinScreen extends Screen {
         bufferBuilder.vertex(0.0, 0.0, this.getBlitOffset()).uv(0.0F, 0.0F).color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
         tesselator.end();
         RenderSystem.disableBlend();
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

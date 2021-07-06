@@ -33,13 +33,13 @@ public class ChorusPlantBlock extends PipeBlock {
         return this.getStateForPlacement(context.getLevel(), context.getClickedPos());
     }
 
-    public BlockState getStateForPlacement(BlockGetter blockReader, BlockPos pos) {
-        BlockState blockState = blockReader.getBlockState(pos.below());
-        BlockState blockState2 = blockReader.getBlockState(pos.above());
-        BlockState blockState3 = blockReader.getBlockState(pos.north());
-        BlockState blockState4 = blockReader.getBlockState(pos.east());
-        BlockState blockState5 = blockReader.getBlockState(pos.south());
-        BlockState blockState6 = blockReader.getBlockState(pos.west());
+    public BlockState getStateForPlacement(BlockGetter level, BlockPos pos) {
+        BlockState blockState = level.getBlockState(pos.below());
+        BlockState blockState2 = level.getBlockState(pos.above());
+        BlockState blockState3 = level.getBlockState(pos.north());
+        BlockState blockState4 = level.getBlockState(pos.east());
+        BlockState blockState5 = level.getBlockState(pos.south());
+        BlockState blockState6 = level.getBlockState(pos.west());
         return this.defaultBlockState()
             .setValue(DOWN, blockState.is(this) || blockState.is(Blocks.CHORUS_FLOWER) || blockState.is(Blocks.END_STONE))
             .setValue(UP, blockState2.is(this) || blockState2.is(Blocks.CHORUS_FLOWER))
@@ -50,9 +50,9 @@ public class ChorusPlantBlock extends PipeBlock {
     }
 
     /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
      * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
+     * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {

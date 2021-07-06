@@ -36,9 +36,9 @@ public class RedStoneOreBlock extends Block {
     }
 
     @Override
-    public void stepOn(Level level, BlockPos blockPos, BlockState blockState, Entity entity) {
-        interact(blockState, level, blockPos);
-        super.stepOn(level, blockPos, blockState, entity);
+    public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
+        interact(state, level, pos);
+        super.stepOn(level, pos, state, entity);
     }
 
     @Override
@@ -63,7 +63,7 @@ public class RedStoneOreBlock extends Block {
     }
 
     /**
-     * Returns whether or not this block is of a type that needs random ticking. Called for ref-counting purposes by ExtendedBlockStorage in order to broadly cull a chunk from the random chunk update list for efficiency's sake.
+     * @return whether this block needs random ticking.
      */
     @Override
     public boolean isRandomlyTicking(BlockState state) {
@@ -93,7 +93,7 @@ public class RedStoneOreBlock extends Block {
     }
 
     /**
-     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
      */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
@@ -102,20 +102,18 @@ public class RedStoneOreBlock extends Block {
         }
     }
 
-    private static void spawnParticles(Level level, BlockPos levelConflicting) {
+    private static void spawnParticles(Level level, BlockPos pos) {
         double d = 0.5625;
         Random random = level.random;
 
         for (Direction direction : Direction.values()) {
-            BlockPos blockPos = levelConflicting.relative(direction);
+            BlockPos blockPos = pos.relative(direction);
             if (!level.getBlockState(blockPos).isSolidRender(level, blockPos)) {
                 Direction.Axis axis = direction.getAxis();
                 double e = axis == Direction.Axis.X ? 0.5 + 0.5625 * direction.getStepX() : random.nextFloat();
                 double f = axis == Direction.Axis.Y ? 0.5 + 0.5625 * direction.getStepY() : random.nextFloat();
                 double g = axis == Direction.Axis.Z ? 0.5 + 0.5625 * direction.getStepZ() : random.nextFloat();
-                level.addParticle(
-                    DustParticleOptions.REDSTONE, levelConflicting.getX() + e, levelConflicting.getY() + f, levelConflicting.getZ() + g, 0.0, 0.0, 0.0
-                );
+                level.addParticle(DustParticleOptions.REDSTONE, pos.getX() + e, pos.getY() + f, pos.getZ() + g, 0.0, 0.0, 0.0);
             }
         }
     }

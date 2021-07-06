@@ -24,28 +24,33 @@ public class StructureFeatureIndexSavedData extends SavedData {
         return new StructureFeatureIndexSavedData(new LongOpenHashSet(tag.getLongArray("All")), new LongOpenHashSet(tag.getLongArray("Remaining")));
     }
 
+    /**
+     * Used to save the {@code SavedData} to a {@code CompoundTag}
+     * 
+     * @param compoundTag the {@code CompoundTag} to save the {@code SavedData} to
+     */
     @Override
-    public CompoundTag save(CompoundTag compound) {
-        compound.putLongArray("All", this.all.toLongArray());
-        compound.putLongArray("Remaining", this.remaining.toLongArray());
-        return compound;
+    public CompoundTag save(CompoundTag compoundTag) {
+        compoundTag.putLongArray("All", this.all.toLongArray());
+        compoundTag.putLongArray("Remaining", this.remaining.toLongArray());
+        return compoundTag;
     }
 
-    public void addIndex(long chunkPos) {
-        this.all.add(chunkPos);
-        this.remaining.add(chunkPos);
+    public void addIndex(long index) {
+        this.all.add(index);
+        this.remaining.add(index);
     }
 
-    public boolean hasStartIndex(long chunkPos) {
-        return this.all.contains(chunkPos);
+    public boolean hasStartIndex(long index) {
+        return this.all.contains(index);
     }
 
-    public boolean hasUnhandledIndex(long chunkPos) {
-        return this.remaining.contains(chunkPos);
+    public boolean hasUnhandledIndex(long index) {
+        return this.remaining.contains(index);
     }
 
-    public void removeIndex(long chunkPos) {
-        this.remaining.remove(chunkPos);
+    public void removeIndex(long index) {
+        this.remaining.remove(index);
     }
 
     public LongSet getAll() {

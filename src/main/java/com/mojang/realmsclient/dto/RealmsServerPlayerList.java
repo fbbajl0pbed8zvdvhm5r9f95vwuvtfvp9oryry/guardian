@@ -19,12 +19,12 @@ public class RealmsServerPlayerList extends ValueObject {
     public long serverId;
     public List<String> players;
 
-    public static RealmsServerPlayerList parse(JsonObject jsonObject) {
+    public static RealmsServerPlayerList parse(JsonObject json) {
         RealmsServerPlayerList realmsServerPlayerList = new RealmsServerPlayerList();
 
         try {
-            realmsServerPlayerList.serverId = JsonUtils.getLongOr("serverId", jsonObject, -1L);
-            String string = JsonUtils.getStringOr("playerList", jsonObject, null);
+            realmsServerPlayerList.serverId = JsonUtils.getLongOr("serverId", json, -1L);
+            String string = JsonUtils.getStringOr("playerList", json, null);
             if (string != null) {
                 JsonElement jsonElement = JSON_PARSER.parse(string);
                 if (jsonElement.isJsonArray()) {

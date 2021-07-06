@@ -328,17 +328,14 @@ public class MineShaftPieces {
             }
         }
 
-        /**
-         * Adds chest to the structure and sets its contents
-         */
         @Override
-        protected boolean createChest(WorldGenLevel level, BoundingBox structurebb, Random random, int x, int y, int z, ResourceLocation loot) {
+        protected boolean createChest(WorldGenLevel level, BoundingBox box, Random random, int x, int y, int z, ResourceLocation loot) {
             BlockPos blockPos = this.getWorldPos(x, y, z);
-            if (structurebb.isInside(blockPos) && level.getBlockState(blockPos).isAir() && !level.getBlockState(blockPos.below()).isAir()) {
+            if (box.isInside(blockPos) && level.getBlockState(blockPos).isAir() && !level.getBlockState(blockPos.below()).isAir()) {
                 BlockState blockState = Blocks.RAIL
                     .defaultBlockState()
                     .setValue(RailBlock.SHAPE, random.nextBoolean() ? RailShape.NORTH_SOUTH : RailShape.EAST_WEST);
-                this.placeBlock(level, blockState, x, y, z, structurebb);
+                this.placeBlock(level, blockState, x, y, z, box);
                 MinecartChest minecartChest = new MinecartChest(level.getLevel(), blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5);
                 minecartChest.setLootTable(loot, random.nextLong());
                 level.addFreshEntity(minecartChest);
@@ -352,7 +349,7 @@ public class MineShaftPieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -449,9 +446,9 @@ public class MineShaftPieces {
         }
 
         @Override
-        protected void fillColumnDown(WorldGenLevel level, BlockState blockstate, int x, int y, int z, BoundingBox boundingbox) {
+        protected void fillColumnDown(WorldGenLevel level, BlockState state, int x, int y, int z, BoundingBox box) {
             BlockPos.MutableBlockPos mutableBlockPos = this.getWorldPos(x, y, z);
-            if (boundingbox.isInside(mutableBlockPos)) {
+            if (box.isInside(mutableBlockPos)) {
                 int i = mutableBlockPos.getY();
 
                 while (this.isReplaceableByStructures(level.getBlockState(mutableBlockPos)) && mutableBlockPos.getY() > level.getMinBuildHeight() + 1) {
@@ -461,13 +458,13 @@ public class MineShaftPieces {
                 if (this.canPlaceColumnOnTopOf(level.getBlockState(mutableBlockPos))) {
                     while (mutableBlockPos.getY() < i) {
                         mutableBlockPos.move(Direction.UP);
-                        level.setBlock(mutableBlockPos, blockstate, 2);
+                        level.setBlock(mutableBlockPos, state, 2);
                     }
                 }
             }
         }
 
-        protected void fillPillarDownOrChainUp(WorldGenLevel level, BlockState defaultBlock, int x, int y, int z, BoundingBox box) {
+        protected void fillPillarDownOrChainUp(WorldGenLevel level, BlockState state, int x, int y, int z, BoundingBox box) {
             BlockPos.MutableBlockPos mutableBlockPos = this.getWorldPos(x, y, z);
             if (box.isInside(mutableBlockPos)) {
                 int i = mutableBlockPos.getY();
@@ -480,7 +477,7 @@ public class MineShaftPieces {
                         BlockState blockState = level.getBlockState(mutableBlockPos);
                         boolean bl3 = this.isReplaceableByStructures(blockState) && !blockState.is(Blocks.LAVA);
                         if (!bl3 && this.canPlaceColumnOnTopOf(blockState)) {
-                            fillColumnBetween(level, defaultBlock, mutableBlockPos, i - j + 1, i);
+                            fillColumnBetween(level, state, mutableBlockPos, i - j + 1, i);
                             return;
                         }
 
@@ -503,9 +500,9 @@ public class MineShaftPieces {
             }
         }
 
-        private static void fillColumnBetween(WorldGenLevel level, BlockState fillerBlock, BlockPos.MutableBlockPos pos, int minY, int maxY) {
+        private static void fillColumnBetween(WorldGenLevel level, BlockState state, BlockPos.MutableBlockPos pos, int minY, int maxY) {
             for (int i = minY; i < maxY; i++) {
-                level.setBlock(pos.setY(i), fillerBlock, 2);
+                level.setBlock(pos.setY(i), state, 2);
             }
         }
 
@@ -558,15 +555,15 @@ public class MineShaftPieces {
             }
         }
 
-        private boolean hasSturdyNeighbours(WorldGenLevel level, BoundingBox box, int x, int y, int z, int i) {
+        private boolean hasSturdyNeighbours(WorldGenLevel level, BoundingBox box, int x, int y, int z, int required) {
             BlockPos.MutableBlockPos mutableBlockPos = this.getWorldPos(x, y, z);
-            int j = 0;
+            int i = 0;
 
             for (Direction direction : Direction.values()) {
                 mutableBlockPos.move(direction);
                 if (box.isInside(mutableBlockPos)
                     && level.getBlockState(mutableBlockPos).isFaceSturdy(level, mutableBlockPos, direction.getOpposite())
-                    && ++j >= i) {
+                    && ++i >= required) {
                     return true;
                 }
 
@@ -699,7 +696,7 @@ public class MineShaftPieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -841,8 +838,8 @@ public class MineShaftPieces {
         }
 
         @Override
-        protected boolean canBeReplaced(LevelReader level, int x, int y, int z, BoundingBox boundingBox) {
-            BlockState blockState = this.getBlock(level, x, y, z, boundingBox);
+        protected boolean canBeReplaced(LevelReader level, int x, int y, int z, BoundingBox box) {
+            BlockState blockState = this.getBlock(level, x, y, z, box);
             return !blockState.is(this.type.getPlanksState().getBlock())
                 && !blockState.is(this.type.getWoodState().getBlock())
                 && !blockState.is(this.type.getFenceState().getBlock())
@@ -854,9 +851,9 @@ public class MineShaftPieces {
             tag.putInt("MST", this.type.ordinal());
         }
 
-        protected boolean isSupportingBox(BlockGetter level, BoundingBox bounds, int xStart, int xEnd, int y, int z) {
+        protected boolean isSupportingBox(BlockGetter level, BoundingBox box, int xStart, int xEnd, int y, int z) {
             for (int i = xStart; i <= xEnd; i++) {
-                if (this.getBlock(level, i, y + 1, z, bounds).isAir()) {
+                if (this.getBlock(level, i, y + 1, z, box).isAir()) {
                     return false;
                 }
             }
@@ -1102,7 +1099,7 @@ public class MineShaftPieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1246,7 +1243,7 @@ public class MineShaftPieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,

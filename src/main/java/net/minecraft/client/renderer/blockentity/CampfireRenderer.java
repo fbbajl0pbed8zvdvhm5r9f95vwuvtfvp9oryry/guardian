@@ -21,7 +21,7 @@ public class CampfireRenderer implements BlockEntityRenderer<CampfireBlockEntity
     }
 
     public void render(
-        CampfireBlockEntity blockEntity, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay
+        CampfireBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
     ) {
         Direction direction = blockEntity.getBlockState().getValue(CampfireBlock.FACING);
         NonNullList<ItemStack> nonNullList = blockEntity.getItems();
@@ -30,18 +30,18 @@ public class CampfireRenderer implements BlockEntityRenderer<CampfireBlockEntity
         for (int j = 0; j < nonNullList.size(); j++) {
             ItemStack itemStack = nonNullList.get(j);
             if (itemStack != ItemStack.EMPTY) {
-                matrixStack.pushPose();
-                matrixStack.translate(0.5, 0.44921875, 0.5);
+                poseStack.pushPose();
+                poseStack.translate(0.5, 0.44921875, 0.5);
                 Direction direction2 = Direction.from2DDataValue((j + direction.get2DDataValue()) % 4);
                 float f = -direction2.toYRot();
-                matrixStack.mulPose(Vector3f.YP.rotationDegrees(f));
-                matrixStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
-                matrixStack.translate(-0.3125, -0.3125, 0.0);
-                matrixStack.scale(0.375F, 0.375F, 0.375F);
+                poseStack.mulPose(Vector3f.YP.rotationDegrees(f));
+                poseStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
+                poseStack.translate(-0.3125, -0.3125, 0.0);
+                poseStack.scale(0.375F, 0.375F, 0.375F);
                 Minecraft.getInstance()
                     .getItemRenderer()
-                    .renderStatic(itemStack, ItemTransforms.TransformType.FIXED, combinedLight, combinedOverlay, matrixStack, buffer, i + j);
-                matrixStack.popPose();
+                    .renderStatic(itemStack, ItemTransforms.TransformType.FIXED, packedLight, packedOverlay, poseStack, bufferSource, i + j);
+                poseStack.popPose();
             }
         }
     }

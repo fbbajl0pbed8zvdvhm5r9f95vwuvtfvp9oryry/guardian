@@ -21,7 +21,7 @@ public class WaterDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(PoseStack matrixStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
         BlockPos blockPos = this.minecraft.player.blockPosition();
         LevelReader levelReader = this.minecraft.player.level;
         RenderSystem.enableBlend();

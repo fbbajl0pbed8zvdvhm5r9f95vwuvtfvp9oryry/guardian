@@ -29,18 +29,18 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
     private NonNullList<ItemStack> items = NonNullList.withSize(27, ItemStack.EMPTY);
     private final ContainerOpenersCounter openersCounter = new ContainerOpenersCounter() {
         @Override
-        protected void onOpen(Level level, BlockPos blockPos, BlockState blockState) {
-            ChestBlockEntity.playSound(level, blockPos, blockState, SoundEvents.CHEST_OPEN);
+        protected void onOpen(Level level, BlockPos pos, BlockState state) {
+            ChestBlockEntity.playSound(level, pos, state, SoundEvents.CHEST_OPEN);
         }
 
         @Override
-        protected void onClose(Level level, BlockPos blockPos, BlockState blockState) {
-            ChestBlockEntity.playSound(level, blockPos, blockState, SoundEvents.CHEST_CLOSE);
+        protected void onClose(Level level, BlockPos pos, BlockState state) {
+            ChestBlockEntity.playSound(level, pos, state, SoundEvents.CHEST_CLOSE);
         }
 
         @Override
-        protected void openerCountChanged(Level level, BlockPos blockPos, BlockState blockState, int i, int j) {
-            ChestBlockEntity.this.signalOpenCount(level, blockPos, blockState, i, j);
+        protected void openerCountChanged(Level level, BlockPos pos, BlockState state, int i, int j) {
+            ChestBlockEntity.this.signalOpenCount(level, pos, state, i, j);
         }
 
         @Override
@@ -60,8 +60,8 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
         super(blockEntityType, blockPos, blockState);
     }
 
-    public ChestBlockEntity(BlockPos blockPos, BlockState blockState) {
-        this(BlockEntityType.CHEST, blockPos, blockState);
+    public ChestBlockEntity(BlockPos worldPosition, BlockState blockState) {
+        this(BlockEntityType.CHEST, worldPosition, blockState);
     }
 
     /**
@@ -78,11 +78,11 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
     }
 
     @Override
-    public void load(CompoundTag compoundTag) {
-        super.load(compoundTag);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        if (!this.tryLoadLootTable(compoundTag)) {
-            ContainerHelper.loadAllItems(compoundTag, this.items);
+        if (!this.tryLoadLootTable(tag)) {
+            ContainerHelper.loadAllItems(tag, this.items);
         }
     }
 
@@ -96,29 +96,26 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
         return compound;
     }
 
-    public static void lidAnimateTick(Level level, BlockPos blockPos, BlockState blockState, ChestBlockEntity chestBlockEntity) {
-        chestBlockEntity.chestLidController.tickLid();
+    public static void lidAnimateTick(Level level, BlockPos pos, BlockState state, ChestBlockEntity blockEntity) {
+        blockEntity.chestLidController.tickLid();
     }
 
-    static void playSound(Level level, BlockPos blockPos, BlockState blockState, SoundEvent soundEvent) {
-        ChestType chestType = blockState.getValue(ChestBlock.TYPE);
+    static void playSound(Level level, BlockPos pos, BlockState state, SoundEvent sound) {
+        ChestType chestType = state.getValue(ChestBlock.TYPE);
         if (chestType != ChestType.LEFT) {
-            double d = blockPos.getX() + 0.5;
-            double e = blockPos.getY() + 0.5;
-            double f = blockPos.getZ() + 0.5;
+            double d = pos.getX() + 0.5;
+            double e = pos.getY() + 0.5;
+            double f = pos.getZ() + 0.5;
             if (chestType == ChestType.RIGHT) {
-                Direction direction = ChestBlock.getConnectedDirection(blockState);
+                Direction direction = ChestBlock.getConnectedDirection(state);
                 d += direction.getStepX() * 0.5;
                 f += direction.getStepZ() * 0.5;
             }
 
-            level.playSound(null, d, e, f, soundEvent, SoundSource.BLOCKS, 0.5F, level.random.nextFloat() * 0.1F + 0.9F);
+            level.playSound(null, d, e, f, sound, SoundSource.BLOCKS, 0.5F, level.random.nextFloat() * 0.1F + 0.9F);
         }
     }
 
-    /**
-     * See {@link Block#eventReceived} for more information. This must return true serverside before it is called clientside.
-     */
     @Override
     public boolean triggerEvent(int id, int type) {
         if (id == 1) {
@@ -158,10 +155,10 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
         return this.chestLidController.getOpenness(partialTicks);
     }
 
-    public static int getOpenCount(BlockGetter reader, BlockPos pos) {
-        BlockState blockState = reader.getBlockState(pos);
+    public static int getOpenCount(BlockGetter level, BlockPos pos) {
+        BlockState blockState = level.getBlockState(pos);
         if (blockState.hasBlockEntity()) {
-            BlockEntity blockEntity = reader.getBlockEntity(pos);
+            BlockEntity blockEntity = level.getBlockEntity(pos);
             if (blockEntity instanceof ChestBlockEntity) {
                 return ((ChestBlockEntity)blockEntity).openersCounter.getOpenerCount();
             }
@@ -187,9 +184,9 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
         }
     }
 
-    protected void signalOpenCount(Level level, BlockPos blockPos, BlockState blockState, int i, int j) {
-        Block block = blockState.getBlock();
-        level.blockEvent(blockPos, block, 1, j);
+    protected void signalOpenCount(Level level, BlockPos pos, BlockState state, int i, int j) {
+        Block block = state.getBlock();
+        level.blockEvent(pos, block, 1, j);
     }
 }
 

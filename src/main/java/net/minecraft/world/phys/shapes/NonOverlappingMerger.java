@@ -8,10 +8,10 @@ public class NonOverlappingMerger extends AbstractDoubleList implements IndexMer
     private final DoubleList upper;
     private final boolean swap;
 
-    protected NonOverlappingMerger(DoubleList doubleList, DoubleList doubleList2, boolean bl) {
-        this.lower = doubleList;
-        this.upper = doubleList2;
-        this.swap = bl;
+    protected NonOverlappingMerger(DoubleList lower, DoubleList upper, boolean swap) {
+        this.lower = lower;
+        this.upper = upper;
+        this.swap = swap;
     }
 
     @Override
@@ -21,14 +21,14 @@ public class NonOverlappingMerger extends AbstractDoubleList implements IndexMer
 
     @Override
     public boolean forMergedIndexes(IndexMerger.IndexConsumer consumer) {
-        return this.swap ? this.forNonSwappedIndexes((i, j, k) -> consumer.merge(j, i, k)) : this.forNonSwappedIndexes(consumer);
+        return this.swap ? this.forNonSwappedIndexes((x, y, z) -> consumer.merge(y, x, z)) : this.forNonSwappedIndexes(consumer);
     }
 
-    private boolean forNonSwappedIndexes(IndexMerger.IndexConsumer indexConsumer) {
+    private boolean forNonSwappedIndexes(IndexMerger.IndexConsumer consumer) {
         int i = this.lower.size();
 
         for (int j = 0; j < i; j++) {
-            if (!indexConsumer.merge(j, -1, j)) {
+            if (!consumer.merge(j, -1, j)) {
                 return false;
             }
         }
@@ -36,7 +36,7 @@ public class NonOverlappingMerger extends AbstractDoubleList implements IndexMer
         int k = this.upper.size() - 1;
 
         for (int l = 0; l < k; l++) {
-            if (!indexConsumer.merge(i - 1, l, i + l)) {
+            if (!consumer.merge(i - 1, l, i + l)) {
                 return false;
             }
         }
@@ -45,8 +45,8 @@ public class NonOverlappingMerger extends AbstractDoubleList implements IndexMer
     }
 
     @Override
-    public double getDouble(int i) {
-        return i < this.lower.size() ? this.lower.getDouble(i) : this.upper.getDouble(i - this.lower.size());
+    public double getDouble(int index) {
+        return index < this.lower.size() ? this.lower.getDouble(index) : this.upper.getDouble(index - this.lower.size());
     }
 
     @Override

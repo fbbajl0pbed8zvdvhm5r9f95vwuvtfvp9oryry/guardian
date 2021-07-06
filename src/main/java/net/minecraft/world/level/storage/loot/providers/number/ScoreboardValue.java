@@ -32,6 +32,9 @@ public class ScoreboardValue implements NumberProvider {
         return NumberProviders.SCORE;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return this.target.getReferencedContextParams();

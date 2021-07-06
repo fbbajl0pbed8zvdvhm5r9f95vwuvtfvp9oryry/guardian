@@ -9,7 +9,7 @@ public class NoOpFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> featurePlaceContext) {
+    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         return true;
     }
 }

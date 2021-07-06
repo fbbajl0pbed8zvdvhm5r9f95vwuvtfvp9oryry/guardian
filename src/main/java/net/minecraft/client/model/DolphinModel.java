@@ -18,9 +18,9 @@ public class DolphinModel<T extends Entity> extends HierarchicalModel<T> {
     private final ModelPart tail;
     private final ModelPart tailFin;
 
-    public DolphinModel(ModelPart modelPart) {
-        this.root = modelPart;
-        this.body = modelPart.getChild("body");
+    public DolphinModel(ModelPart root) {
+        this.root = root;
+        this.body = root.getChild("body");
         this.tail = this.body.getChild("tail");
         this.tailFin = this.tail.getChild("tail_fin");
     }

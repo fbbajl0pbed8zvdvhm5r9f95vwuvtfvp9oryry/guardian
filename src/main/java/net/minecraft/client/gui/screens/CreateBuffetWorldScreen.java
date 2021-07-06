@@ -30,10 +30,10 @@ public class CreateBuffetWorldScreen extends Screen {
     Biome biome;
     private Button doneButton;
 
-    public CreateBuffetWorldScreen(Screen screen, RegistryAccess registryAccess, Consumer<Biome> consumer, Biome biome) {
+    public CreateBuffetWorldScreen(Screen parent, RegistryAccess registryAccess, Consumer<Biome> applySettings, Biome biome) {
         super(new TranslatableComponent("createWorld.customize.buffet.title"));
-        this.parent = screen;
-        this.applySettings = consumer;
+        this.parent = parent;
+        this.applySettings = applySettings;
         this.biome = biome;
         this.biomes = registryAccess.registryOrThrow(Registry.BIOME_REGISTRY);
     }
@@ -63,12 +63,12 @@ public class CreateBuffetWorldScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         this.renderDirtBackground(0);
-        this.list.render(matrixStack, mouseX, mouseY, partialTicks);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 8, 16777215);
-        drawCenteredString(matrixStack, this.font, BIOME_SELECT_INFO, this.width / 2, 28, 10526880);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        this.list.render(poseStack, mouseX, mouseY, partialTick);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 8, 16777215);
+        drawCenteredString(poseStack, this.font, BIOME_SELECT_INFO, this.width / 2, 28, 10526880);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     @Environment(EnvType.CLIENT)
@@ -126,9 +126,9 @@ public class CreateBuffetWorldScreen extends Screen {
 
             @Override
             public void render(
-                PoseStack matrixStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTicks
+                PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
             ) {
-                GuiComponent.drawString(matrixStack, CreateBuffetWorldScreen.this.font, this.name, left + 5, top + 2, 16777215);
+                GuiComponent.drawString(poseStack, CreateBuffetWorldScreen.this.font, this.name, left + 5, top + 2, 16777215);
             }
 
             @Override

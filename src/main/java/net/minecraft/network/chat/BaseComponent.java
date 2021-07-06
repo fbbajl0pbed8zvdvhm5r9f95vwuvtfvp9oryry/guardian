@@ -17,6 +17,11 @@ public abstract class BaseComponent implements MutableComponent {
     private Language decomposedWith;
     private Style style = Style.EMPTY;
 
+    /**
+     * Add the given component to this component's siblings.
+     * 
+     * Note: If this component turns the text bold, that will apply to all the siblings until a later sibling turns the text something else.
+     */
     @Override
     public MutableComponent append(Component sibling) {
         this.siblings.add(sibling);
@@ -39,6 +44,9 @@ public abstract class BaseComponent implements MutableComponent {
         return this.siblings;
     }
 
+    /**
+     * Sets the style for this component and returns the component itself.
+     */
     @Override
     public MutableComponent setStyle(Style style) {
         this.style = style;
@@ -57,8 +65,14 @@ public abstract class BaseComponent implements MutableComponent {
         return this.style;
     }
 
+    /**
+     * Creates a copy of this component, losing any style or siblings.
+     */
     public abstract BaseComponent plainCopy();
 
+    /**
+     * Creates a copy of this component and also copies the style and siblings. Note that the siblings are copied shallowly, meaning the siblings themselves are not copied.
+     */
     @Override
     public final MutableComponent copy() {
         BaseComponent baseComponent = this.plainCopy();

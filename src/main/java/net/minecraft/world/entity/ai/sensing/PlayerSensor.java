@@ -24,7 +24,7 @@ public class PlayerSensor extends Sensor<LivingEntity> {
         List<Player> list = level.players()
             .stream()
             .filter(EntitySelector.NO_SPECTATORS)
-            .filter(serverPlayer -> entity.closerThan(serverPlayer, 16.0))
+            .filter(player -> entity.closerThan(player, 16.0))
             .sorted(Comparator.comparingDouble(entity::distanceToSqr))
             .collect(Collectors.toList());
         Brain<?> brain = entity.getBrain();

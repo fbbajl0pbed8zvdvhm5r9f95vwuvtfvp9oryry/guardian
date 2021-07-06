@@ -14,12 +14,12 @@ public class GrowingPlantFeature extends Feature<GrowingPlantConfiguration> {
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<GrowingPlantConfiguration> featurePlaceContext) {
-        LevelAccessor levelAccessor = featurePlaceContext.level();
-        GrowingPlantConfiguration growingPlantConfiguration = featurePlaceContext.config();
-        Random random = featurePlaceContext.random();
+    public boolean place(FeaturePlaceContext<GrowingPlantConfiguration> context) {
+        LevelAccessor levelAccessor = context.level();
+        GrowingPlantConfiguration growingPlantConfiguration = context.config();
+        Random random = context.random();
         int i = growingPlantConfiguration.heightDistribution.getRandomValue(random).orElseThrow(IllegalStateException::new).sample(random);
-        BlockPos.MutableBlockPos mutableBlockPos = featurePlaceContext.origin().mutable();
+        BlockPos.MutableBlockPos mutableBlockPos = context.origin().mutable();
         BlockPos.MutableBlockPos mutableBlockPos2 = mutableBlockPos.mutable().move(growingPlantConfiguration.direction);
         BlockState blockState = levelAccessor.getBlockState(mutableBlockPos);
 

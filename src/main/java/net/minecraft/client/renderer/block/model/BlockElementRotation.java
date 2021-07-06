@@ -12,11 +12,11 @@ public class BlockElementRotation {
     public final float angle;
     public final boolean rescale;
 
-    public BlockElementRotation(Vector3f vector3f, Direction.Axis axis, float f, boolean bl) {
-        this.origin = vector3f;
+    public BlockElementRotation(Vector3f origin, Direction.Axis axis, float angle, boolean rescale) {
+        this.origin = origin;
         this.axis = axis;
-        this.angle = f;
-        this.rescale = bl;
+        this.angle = angle;
+        this.rescale = rescale;
     }
 }
 

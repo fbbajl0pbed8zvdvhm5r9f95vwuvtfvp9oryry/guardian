@@ -50,21 +50,21 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
     @Nullable
     private final DyeColor color;
 
-    public ShulkerBoxBlockEntity(@Nullable DyeColor dyeColor, BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.SHULKER_BOX, blockPos, blockState);
-        this.color = dyeColor;
+    public ShulkerBoxBlockEntity(@Nullable DyeColor color, BlockPos worldPosition, BlockState blockState) {
+        super(BlockEntityType.SHULKER_BOX, worldPosition, blockState);
+        this.color = color;
     }
 
-    public ShulkerBoxBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.SHULKER_BOX, blockPos, blockState);
+    public ShulkerBoxBlockEntity(BlockPos worldPosition, BlockState blockState) {
+        super(BlockEntityType.SHULKER_BOX, worldPosition, blockState);
         this.color = ShulkerBoxBlock.getColorFromBlock(blockState.getBlock());
     }
 
-    public static void tick(Level level, BlockPos blockPos, BlockState blockState, ShulkerBoxBlockEntity shulkerBoxBlockEntity) {
-        shulkerBoxBlockEntity.updateAnimation(level, blockPos, blockState);
+    public static void tick(Level level, BlockPos pos, BlockState state, ShulkerBoxBlockEntity blockEntity) {
+        blockEntity.updateAnimation(level, pos, state);
     }
 
-    private void updateAnimation(Level level, BlockPos blockPos, BlockState blockState) {
+    private void updateAnimation(Level level, BlockPos pos, BlockState state) {
         this.progressOld = this.progress;
         switch (this.animationStatus) {
             case CLOSED:
@@ -75,17 +75,17 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
                 if (this.progress >= 1.0F) {
                     this.animationStatus = ShulkerBoxBlockEntity.AnimationStatus.OPENED;
                     this.progress = 1.0F;
-                    doNeighborUpdates(level, blockPos, blockState);
+                    doNeighborUpdates(level, pos, state);
                 }
 
-                this.moveCollidedEntities(level, blockPos, blockState);
+                this.moveCollidedEntities(level, pos, state);
                 break;
             case CLOSING:
                 this.progress -= 0.1F;
                 if (this.progress <= 0.0F) {
                     this.animationStatus = ShulkerBoxBlockEntity.AnimationStatus.CLOSED;
                     this.progress = 0.0F;
-                    doNeighborUpdates(level, blockPos, blockState);
+                    doNeighborUpdates(level, pos, state);
                 }
                 break;
             case OPENED:
@@ -101,10 +101,10 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
         return Shulker.getProgressAabb(state.getValue(ShulkerBoxBlock.FACING), 0.5F * this.getProgress(1.0F));
     }
 
-    private void moveCollidedEntities(Level level, BlockPos blockPos, BlockState blockState) {
-        if (blockState.getBlock() instanceof ShulkerBoxBlock) {
-            Direction direction = blockState.getValue(ShulkerBoxBlock.FACING);
-            AABB aABB = Shulker.getProgressDeltaAabb(direction, this.progressOld, this.progress).move(blockPos);
+    private void moveCollidedEntities(Level level, BlockPos pos, BlockState state) {
+        if (state.getBlock() instanceof ShulkerBoxBlock) {
+            Direction direction = state.getValue(ShulkerBoxBlock.FACING);
+            AABB aABB = Shulker.getProgressDeltaAabb(direction, this.progressOld, this.progress).move(pos);
             List<Entity> list = level.getEntities(null, aABB);
             if (!list.isEmpty()) {
                 for (int i = 0; i < list.size(); i++) {
@@ -132,9 +132,6 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
         return this.itemStacks.size();
     }
 
-    /**
-     * See {@link Block#eventReceived} for more information. This must return true serverside before it is called clientside.
-     */
     @Override
     public boolean triggerEvent(int id, int type) {
         if (id == 1) {
@@ -155,8 +152,8 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
         }
     }
 
-    private static void doNeighborUpdates(Level level, BlockPos blockPos, BlockState blockState) {
-        blockState.updateNeighbourShapes(level, blockPos, 3);
+    private static void doNeighborUpdates(Level level, BlockPos pos, BlockState state) {
+        state.updateNeighbourShapes(level, pos, 3);
     }
 
     @Override
@@ -195,9 +192,9 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
     }
 
     @Override
-    public void load(CompoundTag compoundTag) {
-        super.load(compoundTag);
-        this.loadFromTag(compoundTag);
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        this.loadFromTag(tag);
     }
 
     @Override
@@ -206,19 +203,19 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
         return this.saveToTag(compound);
     }
 
-    public void loadFromTag(CompoundTag compound) {
+    public void loadFromTag(CompoundTag tag) {
         this.itemStacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        if (!this.tryLoadLootTable(compound) && compound.contains("Items", 9)) {
-            ContainerHelper.loadAllItems(compound, this.itemStacks);
+        if (!this.tryLoadLootTable(tag) && tag.contains("Items", 9)) {
+            ContainerHelper.loadAllItems(tag, this.itemStacks);
         }
     }
 
-    public CompoundTag saveToTag(CompoundTag compound) {
-        if (!this.trySaveLootTable(compound)) {
-            ContainerHelper.saveAllItems(compound, this.itemStacks, false);
+    public CompoundTag saveToTag(CompoundTag tag) {
+        if (!this.trySaveLootTable(tag)) {
+            ContainerHelper.saveAllItems(tag, this.itemStacks, false);
         }
 
-        return compound;
+        return tag;
     }
 
     @Override
@@ -252,8 +249,8 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
         return true;
     }
 
-    public float getProgress(float progress) {
-        return Mth.lerp(progress, this.progressOld, this.progress);
+    public float getProgress(float partialTicks) {
+        return Mth.lerp(partialTicks, this.progressOld, this.progress);
     }
 
     @Nullable

@@ -42,53 +42,53 @@ public class OverlayRecipeComponent extends GuiComponent implements Widget, GuiE
     float time;
     boolean isFurnaceMenu;
 
-    public void init(Minecraft minecraft, RecipeCollection recipeCollection, int i, int j, int k, int l, float f) {
+    public void init(Minecraft minecraft, RecipeCollection collection, int x, int y, int i, int j, float f) {
         this.minecraft = minecraft;
-        this.collection = recipeCollection;
+        this.collection = collection;
         if (minecraft.player.containerMenu instanceof AbstractFurnaceMenu) {
             this.isFurnaceMenu = true;
         }
 
         boolean bl = minecraft.player.getRecipeBook().isFiltering((RecipeBookMenu<?>)minecraft.player.containerMenu);
-        List<Recipe<?>> list = recipeCollection.getDisplayRecipes(true);
-        List<Recipe<?>> list2 = bl ? Collections.emptyList() : recipeCollection.getDisplayRecipes(false);
-        int m = list.size();
-        int n = m + list2.size();
-        int o = n <= 16 ? 4 : 5;
-        int p = (int)Math.ceil((float)n / o);
-        this.x = i;
-        this.y = j;
-        int q = 25;
-        float g = this.x + Math.min(n, o) * 25;
-        float h = k + 50;
+        List<Recipe<?>> list = collection.getDisplayRecipes(true);
+        List<Recipe<?>> list2 = bl ? Collections.emptyList() : collection.getDisplayRecipes(false);
+        int k = list.size();
+        int l = k + list2.size();
+        int m = l <= 16 ? 4 : 5;
+        int n = (int)Math.ceil((float)l / m);
+        this.x = x;
+        this.y = y;
+        int o = 25;
+        float g = this.x + Math.min(l, m) * 25;
+        float h = i + 50;
         if (g > h) {
             this.x = (int)(this.x - f * (int)((g - h) / f));
         }
 
-        float r = this.y + p * 25;
-        float s = l + 50;
-        if (r > s) {
-            this.y = (int)(this.y - f * Mth.ceil((r - s) / f));
+        float p = this.y + n * 25;
+        float q = j + 50;
+        if (p > q) {
+            this.y = (int)(this.y - f * Mth.ceil((p - q) / f));
         }
 
-        float t = this.y;
-        float u = l - 100;
-        if (t < u) {
-            this.y = (int)(this.y - f * Mth.ceil((t - u) / f));
+        float r = this.y;
+        float s = j - 100;
+        if (r < s) {
+            this.y = (int)(this.y - f * Mth.ceil((r - s) / f));
         }
 
         this.isVisible = true;
         this.recipeButtons.clear();
 
-        for (int v = 0; v < n; v++) {
-            boolean bl2 = v < m;
-            Recipe<?> recipe = bl2 ? list.get(v) : list2.get(v - m);
-            int w = this.x + 4 + 25 * (v % o);
-            int x = this.y + 5 + 25 * (v / o);
+        for (int t = 0; t < l; t++) {
+            boolean bl2 = t < k;
+            Recipe<?> recipe = bl2 ? list.get(t) : list2.get(t - k);
+            int u = this.x + 4 + 25 * (t % m);
+            int v = this.y + 5 + 25 * (t / m);
             if (this.isFurnaceMenu) {
-                this.recipeButtons.add(new OverlayRecipeComponent.OverlaySmeltingRecipeButton(w, x, recipe, bl2));
+                this.recipeButtons.add(new OverlayRecipeComponent.OverlaySmeltingRecipeButton(u, v, recipe, bl2));
             } else {
-                this.recipeButtons.add(new OverlayRecipeComponent.OverlayRecipeButton(w, x, recipe, bl2));
+                this.recipeButtons.add(new OverlayRecipeComponent.OverlayRecipeButton(u, v, recipe, bl2));
             }
         }
 
@@ -131,14 +131,14 @@ public class OverlayRecipeComponent extends GuiComponent implements Widget, GuiE
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         if (this.isVisible) {
-            this.time += partialTicks;
+            this.time += partialTick;
             RenderSystem.enableBlend();
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.setShaderTexture(0, RECIPE_BOOK_LOCATION);
-            matrixStack.pushPose();
-            matrixStack.translate(0.0, 0.0, 170.0);
+            poseStack.pushPose();
+            poseStack.translate(0.0, 0.0, 170.0);
             int i = this.recipeButtons.size() <= 16 ? 4 : 5;
             int j = Math.min(this.recipeButtons.size(), i);
             int k = Mth.ceil((float)this.recipeButtons.size() / i);
@@ -146,14 +146,14 @@ public class OverlayRecipeComponent extends GuiComponent implements Widget, GuiE
             int m = 4;
             int n = 82;
             int o = 208;
-            this.nineInchSprite(matrixStack, j, k, 24, 4, 82, 208);
+            this.nineInchSprite(poseStack, j, k, 24, 4, 82, 208);
             RenderSystem.disableBlend();
 
             for (OverlayRecipeComponent.OverlayRecipeButton overlayRecipeButton : this.recipeButtons) {
-                overlayRecipeButton.render(matrixStack, mouseX, mouseY, partialTicks);
+                overlayRecipeButton.render(poseStack, mouseX, mouseY, partialTick);
             }
 
-            matrixStack.popPose();
+            poseStack.popPose();
         }
     }
 
@@ -188,8 +188,8 @@ public class OverlayRecipeComponent extends GuiComponent implements Widget, GuiE
         }
     }
 
-    public void setVisible(boolean bl) {
-        this.isVisible = bl;
+    public void setVisible(boolean isVisible) {
+        this.isVisible = isVisible;
     }
 
     public boolean isVisible() {
@@ -202,12 +202,12 @@ public class OverlayRecipeComponent extends GuiComponent implements Widget, GuiE
         private final boolean isCraftable;
         protected final List<OverlayRecipeComponent.OverlayRecipeButton.Pos> ingredientPos = Lists.newArrayList();
 
-        public OverlayRecipeButton(int i, int j, Recipe<?> recipe, boolean bl) {
-            super(i, j, 200, 20, TextComponent.EMPTY);
+        public OverlayRecipeButton(int x, int y, Recipe<?> recipe, boolean isCraftable) {
+            super(x, y, 200, 20, TextComponent.EMPTY);
             this.width = 24;
             this.height = 24;
             this.recipe = recipe;
-            this.isCraftable = bl;
+            this.isCraftable = isCraftable;
             this.calculateIngredientsPositions(recipe);
         }
 
@@ -229,7 +229,7 @@ public class OverlayRecipeComponent extends GuiComponent implements Widget, GuiE
         }
 
         @Override
-        public void renderButton(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+        public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
             RenderSystem.setShaderTexture(0, OverlayRecipeComponent.RECIPE_BOOK_LOCATION);
             int i = 152;
             if (!this.isCraftable) {
@@ -241,24 +241,24 @@ public class OverlayRecipeComponent extends GuiComponent implements Widget, GuiE
                 j += 26;
             }
 
-            this.blit(matrixStack, this.x, this.y, i, j, this.width, this.height);
-            PoseStack poseStack = RenderSystem.getModelViewStack();
-            poseStack.pushPose();
-            poseStack.translate(this.x + 2, this.y + 2, 125.0);
+            this.blit(poseStack, this.x, this.y, i, j, this.width, this.height);
+            PoseStack poseStack2 = RenderSystem.getModelViewStack();
+            poseStack2.pushPose();
+            poseStack2.translate(this.x + 2, this.y + 2, 125.0);
 
             for (OverlayRecipeComponent.OverlayRecipeButton.Pos pos : this.ingredientPos) {
-                poseStack.pushPose();
-                poseStack.translate(pos.x, pos.y, 0.0);
-                poseStack.scale(0.375F, 0.375F, 1.0F);
-                poseStack.translate(-8.0, -8.0, 0.0);
+                poseStack2.pushPose();
+                poseStack2.translate(pos.x, pos.y, 0.0);
+                poseStack2.scale(0.375F, 0.375F, 1.0F);
+                poseStack2.translate(-8.0, -8.0, 0.0);
                 RenderSystem.applyModelViewMatrix();
                 OverlayRecipeComponent.this.minecraft
                     .getItemRenderer()
                     .renderAndDecorateItem(pos.ingredients[Mth.floor(OverlayRecipeComponent.this.time / 30.0F) % pos.ingredients.length], 0, 0);
-                poseStack.popPose();
+                poseStack2.popPose();
             }
 
-            poseStack.popPose();
+            poseStack2.popPose();
             RenderSystem.applyModelViewMatrix();
         }
 
@@ -268,10 +268,10 @@ public class OverlayRecipeComponent extends GuiComponent implements Widget, GuiE
             public final int x;
             public final int y;
 
-            public Pos(int i, int j, ItemStack[] itemStacks) {
-                this.x = i;
-                this.y = j;
-                this.ingredients = itemStacks;
+            public Pos(int x, int y, ItemStack[] ingredients) {
+                this.x = x;
+                this.y = y;
+                this.ingredients = ingredients;
             }
         }
     }

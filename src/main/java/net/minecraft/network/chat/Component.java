@@ -39,6 +39,9 @@ public interface Component extends Message, FormattedText {
      */
     String getContents();
 
+    /**
+     * Get the plain text of this FormattedText, without any styling or formatting codes.
+     */
     @Override
     default String getString() {
         return FormattedText.super.getString();

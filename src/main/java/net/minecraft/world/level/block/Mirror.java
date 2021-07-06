@@ -19,7 +19,7 @@ public enum Mirror {
     }
 
     /**
-     * Mirrors the given rotation like specified by this mirror. rotations start at 0 and go up to rotationCount-1. 0 is front, rotationCount/2 is back.
+     * Mirrors the given rotation like specified by this mirror. Rotations start at 0 and go up to rotationCount-1. 0 is front, rotationCount/2 is back.
      */
     public int mirror(int rotation, int rotationCount) {
         int i = rotationCount / 2;

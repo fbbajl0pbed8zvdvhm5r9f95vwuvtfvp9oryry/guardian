@@ -11,26 +11,26 @@ import net.minecraft.world.entity.player.Player;
 public class PlayerCloudParticle extends TextureSheetParticle {
     private final SpriteSet sprites;
 
-    PlayerCloudParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, SpriteSet spriteSet) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0);
+    PlayerCloudParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, SpriteSet sprites) {
+        super(level, x, y, z, 0.0, 0.0, 0.0);
         this.friction = 0.96F;
-        this.sprites = spriteSet;
-        float j = 2.5F;
+        this.sprites = sprites;
+        float f = 2.5F;
         this.xd *= 0.1F;
         this.yd *= 0.1F;
         this.zd *= 0.1F;
-        this.xd += g;
-        this.yd += h;
-        this.zd += i;
-        float k = 1.0F - (float)(Math.random() * 0.3F);
-        this.rCol = k;
-        this.gCol = k;
-        this.bCol = k;
+        this.xd += xSpeed;
+        this.yd += ySpeed;
+        this.zd += zSpeed;
+        float g = 1.0F - (float)(Math.random() * 0.3F);
+        this.rCol = g;
+        this.gCol = g;
+        this.bCol = g;
         this.quadSize *= 1.875F;
-        int l = (int)(8.0 / (Math.random() * 0.8 + 0.3));
-        this.lifetime = (int)Math.max(l * 2.5F, 1.0F);
+        int i = (int)(8.0 / (Math.random() * 0.8 + 0.3));
+        this.lifetime = (int)Math.max(i * 2.5F, 1.0F);
         this.hasPhysics = false;
-        this.setSpriteFromAge(spriteSet);
+        this.setSpriteFromAge(sprites);
     }
 
     @Override
@@ -64,8 +64,8 @@ public class PlayerCloudParticle extends TextureSheetParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public Provider(SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
@@ -77,8 +77,8 @@ public class PlayerCloudParticle extends TextureSheetParticle {
     public static class SneezeProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public SneezeProvider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public SneezeProvider(SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {

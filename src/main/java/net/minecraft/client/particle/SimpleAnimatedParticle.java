@@ -12,11 +12,11 @@ public class SimpleAnimatedParticle extends TextureSheetParticle {
     private float fadeB;
     private boolean hasFade;
 
-    protected SimpleAnimatedParticle(ClientLevel clientLevel, double d, double e, double f, SpriteSet spriteSet, float g) {
-        super(clientLevel, d, e, f);
+    protected SimpleAnimatedParticle(ClientLevel level, double x, double y, double z, SpriteSet sprites, float gravity) {
+        super(level, x, y, z);
         this.friction = 0.91F;
-        this.gravity = g;
-        this.sprites = spriteSet;
+        this.gravity = gravity;
+        this.sprites = sprites;
     }
 
     public void setColor(int color) {

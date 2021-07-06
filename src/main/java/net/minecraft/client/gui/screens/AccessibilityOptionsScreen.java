@@ -28,8 +28,8 @@ public class AccessibilityOptionsScreen extends SimpleOptionsSubScreen {
     };
     private static final String GUIDE_LINK = "https://aka.ms/MinecraftJavaAccessibility";
 
-    public AccessibilityOptionsScreen(Screen screen, Options options) {
-        super(screen, options, new TranslatableComponent("options.accessibility.title"), OPTIONS);
+    public AccessibilityOptionsScreen(Screen lastScreen, Options options) {
+        super(lastScreen, options, new TranslatableComponent("options.accessibility.title"), OPTIONS);
     }
 
     @Override
@@ -41,7 +41,7 @@ public class AccessibilityOptionsScreen extends SimpleOptionsSubScreen {
                 150,
                 20,
                 new TranslatableComponent("options.accessibility.link"),
-                button -> this.minecraft.setScreen(new ConfirmLinkScreen(bl -> {
+                openGuideButton -> this.minecraft.setScreen(new ConfirmLinkScreen(bl -> {
                     if (bl) {
                         Util.getPlatform().openUri("https://aka.ms/MinecraftJavaAccessibility");
                     }
@@ -51,7 +51,7 @@ public class AccessibilityOptionsScreen extends SimpleOptionsSubScreen {
             )
         );
         this.addRenderableWidget(
-            new Button(this.width / 2 + 5, this.height - 27, 150, 20, CommonComponents.GUI_DONE, button -> this.minecraft.setScreen(this.lastScreen))
+            new Button(this.width / 2 + 5, this.height - 27, 150, 20, CommonComponents.GUI_DONE, doneButton -> this.minecraft.setScreen(this.lastScreen))
         );
     }
 }

@@ -32,19 +32,19 @@ public class BlockModelDefinition {
     private final Map<String, MultiVariant> variants = Maps.newLinkedHashMap();
     private MultiPart multiPart;
 
-    public static BlockModelDefinition fromStream(BlockModelDefinition.Context containerHolder, Reader reader) {
-        return GsonHelper.fromJson(containerHolder.gson, reader, BlockModelDefinition.class);
+    public static BlockModelDefinition fromStream(BlockModelDefinition.Context context, Reader reader) {
+        return GsonHelper.fromJson(context.gson, reader, BlockModelDefinition.class);
     }
 
-    public BlockModelDefinition(Map<String, MultiVariant> map, MultiPart multiPart) {
+    public BlockModelDefinition(Map<String, MultiVariant> variants, MultiPart multiPart) {
         this.multiPart = multiPart;
-        this.variants.putAll(map);
+        this.variants.putAll(variants);
     }
 
-    public BlockModelDefinition(List<BlockModelDefinition> list) {
+    public BlockModelDefinition(List<BlockModelDefinition> modelDefinitions) {
         BlockModelDefinition blockModelDefinition = null;
 
-        for (BlockModelDefinition blockModelDefinition2 : list) {
+        for (BlockModelDefinition blockModelDefinition2 : modelDefinitions) {
             if (blockModelDefinition2.isMultiPart()) {
                 this.variants.clear();
                 blockModelDefinition = blockModelDefinition2;
@@ -59,13 +59,13 @@ public class BlockModelDefinition {
     }
 
     @VisibleForTesting
-    public boolean hasVariant(String string) {
-        return this.variants.get(string) != null;
+    public boolean hasVariant(String key) {
+        return this.variants.get(key) != null;
     }
 
     @VisibleForTesting
-    public MultiVariant getVariant(String string) {
-        MultiVariant multiVariant = this.variants.get(string);
+    public MultiVariant getVariant(String key) {
+        MultiVariant multiVariant = this.variants.get(key);
         if (multiVariant == null) {
             throw new BlockModelDefinition.MissingVariantException();
         } else {
@@ -74,10 +74,10 @@ public class BlockModelDefinition {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
-        } else if (object instanceof BlockModelDefinition blockModelDefinition && this.variants.equals(blockModelDefinition.variants)) {
+        } else if (other instanceof BlockModelDefinition blockModelDefinition && this.variants.equals(blockModelDefinition.variants)) {
             return this.isMultiPart() ? this.multiPart.equals(blockModelDefinition.multiPart) : !blockModelDefinition.isMultiPart();
         } else {
             return false;
@@ -133,10 +133,10 @@ public class BlockModelDefinition {
 
     @Environment(EnvType.CLIENT)
     public static class Deserializer implements JsonDeserializer<BlockModelDefinition> {
-        public BlockModelDefinition deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            JsonObject jsonObject = jsonElement.getAsJsonObject();
-            Map<String, MultiVariant> map = this.getVariants(jsonDeserializationContext, jsonObject);
-            MultiPart multiPart = this.getMultiPart(jsonDeserializationContext, jsonObject);
+        public BlockModelDefinition deserialize(JsonElement json, Type type, JsonDeserializationContext context) throws JsonParseException {
+            JsonObject jsonObject = json.getAsJsonObject();
+            Map<String, MultiVariant> map = this.getVariants(context, jsonObject);
+            MultiPart multiPart = this.getMultiPart(context, jsonObject);
             if (!map.isEmpty() || multiPart != null && !multiPart.getMultiVariants().isEmpty()) {
                 return new BlockModelDefinition(map, multiPart);
             } else {
@@ -144,13 +144,13 @@ public class BlockModelDefinition {
             }
         }
 
-        protected Map<String, MultiVariant> getVariants(JsonDeserializationContext deserializationContext, JsonObject object) {
+        protected Map<String, MultiVariant> getVariants(JsonDeserializationContext context, JsonObject json) {
             Map<String, MultiVariant> map = Maps.newHashMap();
-            if (object.has("variants")) {
-                JsonObject jsonObject = GsonHelper.getAsJsonObject(object, "variants");
+            if (json.has("variants")) {
+                JsonObject jsonObject = GsonHelper.getAsJsonObject(json, "variants");
 
                 for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
-                    map.put(entry.getKey(), deserializationContext.deserialize(entry.getValue(), MultiVariant.class));
+                    map.put(entry.getKey(), context.deserialize(entry.getValue(), MultiVariant.class));
                 }
             }
 
@@ -158,13 +158,13 @@ public class BlockModelDefinition {
         }
 
         @Nullable
-        protected MultiPart getMultiPart(JsonDeserializationContext deserializationContext, JsonObject object) {
-            if (!object.has("multipart")) {
+        protected MultiPart getMultiPart(JsonDeserializationContext context, JsonObject json) {
+            if (!json.has("multipart")) {
                 return null;
             }
 
-            JsonArray jsonArray = GsonHelper.getAsJsonArray(object, "multipart");
-            return deserializationContext.deserialize(jsonArray, MultiPart.class);
+            JsonArray jsonArray = GsonHelper.getAsJsonArray(json, "multipart");
+            return context.deserialize(jsonArray, MultiPart.class);
         }
     }
 

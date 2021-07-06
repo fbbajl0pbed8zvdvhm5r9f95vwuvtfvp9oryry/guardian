@@ -33,9 +33,9 @@ public class ChanneledLightningTrigger extends SimpleCriterionTrigger<ChanneledL
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final EntityPredicate.Composite[] victims;
 
-        public TriggerInstance(EntityPredicate.Composite composite, EntityPredicate.Composite[] composites) {
-            super(ChanneledLightningTrigger.ID, composite);
-            this.victims = composites;
+        public TriggerInstance(EntityPredicate.Composite player, EntityPredicate.Composite[] victims) {
+            super(ChanneledLightningTrigger.ID, player);
+            this.victims = victims;
         }
 
         public static ChanneledLightningTrigger.TriggerInstance channeledLightning(EntityPredicate... victims) {

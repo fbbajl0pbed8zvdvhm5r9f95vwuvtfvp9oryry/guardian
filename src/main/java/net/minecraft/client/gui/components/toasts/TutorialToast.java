@@ -24,15 +24,18 @@ public class TutorialToast implements Toast {
     private float progress;
     private final boolean progressable;
 
-    public TutorialToast(TutorialToast.Icons icons, Component component, @Nullable Component component2, boolean bl) {
-        this.icon = icons;
-        this.title = component;
-        this.message = component2;
-        this.progressable = bl;
+    public TutorialToast(TutorialToast.Icons icon, Component title, @Nullable Component message, boolean progressable) {
+        this.icon = icon;
+        this.title = title;
+        this.message = message;
+        this.progressable = progressable;
     }
 
+    /**
+     * @param timeSinceLastVisible time in milliseconds
+     */
     @Override
-    public Toast.Visibility render(PoseStack poseStack, ToastComponent toastComponent, long l) {
+    public Toast.Visibility render(PoseStack poseStack, ToastComponent toastComponent, long timeSinceLastVisible) {
         RenderSystem.setShaderTexture(0, TEXTURE);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         toastComponent.blit(poseStack, 0, 0, 0, 96, this.width(), this.height());
@@ -46,7 +49,7 @@ public class TutorialToast implements Toast {
 
         if (this.progressable) {
             GuiComponent.fill(poseStack, 3, 28, 157, 29, -1);
-            float f = Mth.clampedLerp(this.lastProgress, this.progress, (float)(l - this.lastProgressTime) / 100.0F);
+            float f = Mth.clampedLerp(this.lastProgress, this.progress, (float)(timeSinceLastVisible - this.lastProgressTime) / 100.0F);
             int i;
             if (this.progress >= this.lastProgress) {
                 i = -16755456;
@@ -56,7 +59,7 @@ public class TutorialToast implements Toast {
 
             GuiComponent.fill(poseStack, 3, 28, (int)(3.0F + 154.0F * f), 29, i);
             this.lastProgress = f;
-            this.lastProgressTime = l;
+            this.lastProgressTime = timeSinceLastVisible;
         }
 
         return this.visibility;
@@ -83,14 +86,14 @@ public class TutorialToast implements Toast {
         private final int x;
         private final int y;
 
-        Icons(int i, int j) {
-            this.x = i;
-            this.y = j;
+        Icons(int x, int y) {
+            this.x = x;
+            this.y = y;
         }
 
-        public void render(PoseStack poseStack, GuiComponent guiComponent, int i, int j) {
+        public void render(PoseStack poseStack, GuiComponent guiComponent, int x, int y) {
             RenderSystem.enableBlend();
-            guiComponent.blit(poseStack, i, j, 176 + this.x * 20, this.y * 20, 20, 20);
+            guiComponent.blit(poseStack, x, y, 176 + this.x * 20, this.y * 20, 20, 20);
             RenderSystem.enableBlend();
         }
     }

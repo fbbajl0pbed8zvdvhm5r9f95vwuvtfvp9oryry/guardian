@@ -9,12 +9,12 @@ public interface TickList<T> {
         this.scheduleTick(pos, item, scheduledTime, TickPriority.NORMAL);
     }
 
-    void scheduleTick(BlockPos pos, T item, int scheduledTime, TickPriority priority);
+    void scheduleTick(BlockPos pos, T object, int scheduledTime, TickPriority priority);
 
     /**
      * Checks if this position/item is scheduled to be updated this tick
      */
-    boolean willTickThisTick(BlockPos pos, T obj);
+    boolean willTickThisTick(BlockPos pos, T object);
 
     int size();
 }

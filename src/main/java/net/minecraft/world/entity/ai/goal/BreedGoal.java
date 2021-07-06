@@ -17,15 +17,15 @@ public class BreedGoal extends Goal {
     private int loveTime;
     private final double speedModifier;
 
-    public BreedGoal(Animal animal, double d) {
-        this(animal, d, (Class<? extends Animal>)animal.getClass());
+    public BreedGoal(Animal animal, double speedModifier) {
+        this(animal, speedModifier, (Class<? extends Animal>)animal.getClass());
     }
 
-    public BreedGoal(Animal animal, double d, Class<? extends Animal> class_) {
+    public BreedGoal(Animal animal, double speedModifier, Class<? extends Animal> partnerClass) {
         this.animal = animal;
         this.level = animal.level;
-        this.partnerClass = class_;
-        this.speedModifier = d;
+        this.partnerClass = partnerClass;
+        this.speedModifier = speedModifier;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
     }
 

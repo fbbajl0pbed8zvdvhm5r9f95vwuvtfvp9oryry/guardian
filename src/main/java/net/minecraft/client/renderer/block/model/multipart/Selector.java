@@ -26,30 +26,30 @@ public class Selector {
     private final Condition condition;
     private final MultiVariant variant;
 
-    public Selector(Condition condition, MultiVariant multiVariant) {
+    public Selector(Condition condition, MultiVariant variant) {
         if (condition == null) {
             throw new IllegalArgumentException("Missing condition for selector");
         }
 
-        if (multiVariant == null) {
+        if (variant == null) {
             throw new IllegalArgumentException("Missing variant for selector");
         }
 
         this.condition = condition;
-        this.variant = multiVariant;
+        this.variant = variant;
     }
 
     public MultiVariant getVariant() {
         return this.variant;
     }
 
-    public Predicate<BlockState> getPredicate(StateDefinition<Block, BlockState> state) {
-        return this.condition.getPredicate(state);
+    public Predicate<BlockState> getPredicate(StateDefinition<Block, BlockState> definition) {
+        return this.condition.getPredicate(definition);
     }
 
     @Override
-    public boolean equals(Object object) {
-        return this == object;
+    public boolean equals(Object other) {
+        return this == other;
     }
 
     @Override
@@ -59,9 +59,9 @@ public class Selector {
 
     @Environment(EnvType.CLIENT)
     public static class Deserializer implements JsonDeserializer<Selector> {
-        public Selector deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            JsonObject jsonObject = jsonElement.getAsJsonObject();
-            return new Selector(this.getSelector(jsonObject), jsonDeserializationContext.deserialize(jsonObject.get("apply"), MultiVariant.class));
+        public Selector deserialize(JsonElement json, Type type, JsonDeserializationContext context) throws JsonParseException {
+            JsonObject jsonObject = json.getAsJsonObject();
+            return new Selector(this.getSelector(jsonObject), context.deserialize(jsonObject.get("apply"), MultiVariant.class));
         }
 
         private Condition getSelector(JsonObject json) {
@@ -78,12 +78,12 @@ public class Selector {
             if (set.size() == 1) {
                 if (json.has("OR")) {
                     List<Condition> list = Streams.stream(GsonHelper.getAsJsonArray(json, "OR"))
-                        .map(jsonElement -> getCondition(jsonElement.getAsJsonObject()))
+                        .map(element -> getCondition(element.getAsJsonObject()))
                         .collect(Collectors.toList());
                     return new OrCondition(list);
                 } else if (json.has("AND")) {
                     List<Condition> list2 = Streams.stream(GsonHelper.getAsJsonArray(json, "AND"))
-                        .map(jsonElement -> getCondition(jsonElement.getAsJsonObject()))
+                        .map(element -> getCondition(element.getAsJsonObject()))
                         .collect(Collectors.toList());
                     return new AndCondition(list2);
                 } else {

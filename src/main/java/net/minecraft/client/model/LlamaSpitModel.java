@@ -15,8 +15,8 @@ public class LlamaSpitModel<T extends Entity> extends HierarchicalModel<T> {
     private static final String MAIN = "main";
     private final ModelPart root;
 
-    public LlamaSpitModel(ModelPart modelPart) {
-        this.root = modelPart;
+    public LlamaSpitModel(ModelPart root) {
+        this.root = root;
     }
 
     public static LayerDefinition createBodyLayer() {

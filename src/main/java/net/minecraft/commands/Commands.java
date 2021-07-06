@@ -113,7 +113,7 @@ public class Commands {
     public static final int LEVEL_OWNERS = 4;
     private final CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
 
-    public Commands(Commands.CommandSelection commandSelection) {
+    public Commands(Commands.CommandSelection selection) {
         AdvancementCommands.register(this.dispatcher);
         AttributeCommand.register(this.dispatcher);
         ExecuteCommand.register(this.dispatcher);
@@ -151,7 +151,7 @@ public class Commands {
         SayCommand.register(this.dispatcher);
         ScheduleCommand.register(this.dispatcher);
         ScoreboardCommand.register(this.dispatcher);
-        SeedCommand.register(this.dispatcher, commandSelection != Commands.CommandSelection.INTEGRATED);
+        SeedCommand.register(this.dispatcher, selection != Commands.CommandSelection.INTEGRATED);
         SetBlockCommand.register(this.dispatcher);
         SetSpawnCommand.register(this.dispatcher);
         SetWorldSpawnCommand.register(this.dispatcher);
@@ -173,7 +173,7 @@ public class Commands {
             TestCommand.register(this.dispatcher);
         }
 
-        if (commandSelection.includeDedicated) {
+        if (selection.includeDedicated) {
             BanIpCommands.register(this.dispatcher);
             BanListCommands.register(this.dispatcher);
             BanPlayerCommands.register(this.dispatcher);
@@ -190,20 +190,17 @@ public class Commands {
             WhitelistCommand.register(this.dispatcher);
         }
 
-        if (commandSelection.includeIntegrated) {
+        if (selection.includeIntegrated) {
             PublishCommand.register(this.dispatcher);
         }
 
         this.dispatcher
             .findAmbiguities(
-                (commandNode, commandNode2, commandNode3, collection) -> LOGGER.warn(
-                    "Ambiguity between arguments {} and {} with inputs: {}",
-                    this.dispatcher.getPath(commandNode2),
-                    this.dispatcher.getPath(commandNode3),
-                    collection
+                (parent, child, sibling, inputs) -> LOGGER.warn(
+                    "Ambiguity between arguments {} and {} with inputs: {}", this.dispatcher.getPath(child), this.dispatcher.getPath(sibling), inputs
                 )
             );
-        this.dispatcher.setConsumer((commandContext, bl, i) -> commandContext.getSource().onCommandComplete(commandContext, bl, i));
+        this.dispatcher.setConsumer((context, success, result) -> context.getSource().onCommandComplete(context, success, result));
     }
 
     /**
@@ -295,9 +292,9 @@ public class Commands {
         for (CommandNode<CommandSourceStack> commandNode : rootCommandSource.getChildren()) {
             if (commandNode.canUse(source)) {
                 ArgumentBuilder<SharedSuggestionProvider, ?> argumentBuilder = commandNode.createBuilder();
-                argumentBuilder.requires(sharedSuggestionProvider -> true);
+                argumentBuilder.requires(suggestionProvider -> true);
                 if (argumentBuilder.getCommand() != null) {
-                    argumentBuilder.executes(commandContext -> 0);
+                    argumentBuilder.executes(context -> 0);
                 }
 
                 if (argumentBuilder instanceof RequiredArgumentBuilder<SharedSuggestionProvider, ?> requiredArgumentBuilder
@@ -334,9 +331,9 @@ public class Commands {
     }
 
     public static Predicate<String> createValidator(Commands.ParseFunction parser) {
-        return string -> {
+        return input -> {
             try {
-                parser.parse(new StringReader(string));
+                parser.parse(new StringReader(input));
                 return true;
             } catch (CommandSyntaxException commandSyntaxException) {
                 return false;
@@ -349,29 +346,24 @@ public class Commands {
     }
 
     @Nullable
-    public static <S> CommandSyntaxException getParseException(ParseResults<S> parseResults) {
-        if (!parseResults.getReader().canRead()) {
+    public static <S> CommandSyntaxException getParseException(ParseResults<S> result) {
+        if (!result.getReader().canRead()) {
             return null;
-        } else if (parseResults.getExceptions().size() == 1) {
-            return parseResults.getExceptions().values().iterator().next();
+        } else if (result.getExceptions().size() == 1) {
+            return result.getExceptions().values().iterator().next();
         } else {
-            return parseResults.getContext().getRange().isEmpty()
-                ? CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().createWithContext(parseResults.getReader())
-                : CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownArgument().createWithContext(parseResults.getReader());
+            return result.getContext().getRange().isEmpty()
+                ? CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().createWithContext(result.getReader())
+                : CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownArgument().createWithContext(result.getReader());
         }
     }
 
     public static void validate() {
         RootCommandNode<CommandSourceStack> rootCommandNode = new Commands(Commands.CommandSelection.ALL).getDispatcher().getRoot();
         Set<ArgumentType<?>> set = ArgumentTypes.findUsedArgumentTypes(rootCommandNode);
-        Set<ArgumentType<?>> set2 = set.stream()
-            .filter(argumentType -> !ArgumentTypes.isTypeRegistered((ArgumentType<?>)argumentType))
-            .collect(Collectors.toSet());
+        Set<ArgumentType<?>> set2 = set.stream().filter(type -> !ArgumentTypes.isTypeRegistered((ArgumentType<?>)type)).collect(Collectors.toSet());
         if (!set2.isEmpty()) {
-            LOGGER.warn(
-                "Missing type registration for following arguments:\n {}",
-                set2.stream().map(argumentType -> "\t" + argumentType).collect(Collectors.joining(",\n"))
-            );
+            LOGGER.warn("Missing type registration for following arguments:\n {}", set2.stream().map(type -> "\t" + type).collect(Collectors.joining(",\n")));
             throw new IllegalStateException("Unregistered argument types");
         }
     }
@@ -384,15 +376,15 @@ public class Commands {
         final boolean includeIntegrated;
         final boolean includeDedicated;
 
-        CommandSelection(boolean bl, boolean bl2) {
-            this.includeIntegrated = bl;
-            this.includeDedicated = bl2;
+        CommandSelection(boolean includeIntegrated, boolean includeDedicated) {
+            this.includeIntegrated = includeIntegrated;
+            this.includeDedicated = includeDedicated;
         }
     }
 
     @FunctionalInterface
     public interface ParseFunction {
-        void parse(StringReader stringReader) throws CommandSyntaxException;
+        void parse(StringReader input) throws CommandSyntaxException;
     }
 }
 

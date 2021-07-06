@@ -5,6 +5,6 @@ import net.minecraft.world.level.newbiome.layer.LayerBiomes;
 public interface DimensionTransformer extends LayerBiomes {
     int getParentX(int x);
 
-    int getParentY(int z);
+    int getParentY(int y);
 }
 

@@ -17,8 +17,8 @@ public class SuspiciousStewItem extends Item {
         super(properties);
     }
 
-    public static void saveMobEffect(ItemStack itemStack, MobEffect effect, int effectDuration) {
-        CompoundTag compoundTag = itemStack.getOrCreateTag();
+    public static void saveMobEffect(ItemStack bowlStack, MobEffect effect, int effectDuration) {
+        CompoundTag compoundTag = bowlStack.getOrCreateTag();
         ListTag listTag = compoundTag.getList("Effects", 9);
         CompoundTag compoundTag2 = new CompoundTag();
         compoundTag2.putByte("EffectId", (byte)MobEffect.getId(effect));

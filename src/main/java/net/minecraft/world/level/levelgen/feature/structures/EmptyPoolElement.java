@@ -28,27 +28,27 @@ public class EmptyPoolElement extends StructurePoolElement {
     }
 
     @Override
-    public List<StructureTemplate.StructureBlockInfo> getShuffledJigsawBlocks(StructureManager templateManager, BlockPos pos, Rotation rotation, Random random) {
+    public List<StructureTemplate.StructureBlockInfo> getShuffledJigsawBlocks(StructureManager structureManager, BlockPos pos, Rotation rotation, Random random) {
         return Collections.emptyList();
     }
 
     @Override
-    public BoundingBox getBoundingBox(StructureManager templateManager, BlockPos pos, Rotation rotation) {
+    public BoundingBox getBoundingBox(StructureManager structureManager, BlockPos pos, Rotation rotation) {
         throw new IllegalStateException("Invalid call to EmtyPoolElement.getBoundingBox, filter me!");
     }
 
     @Override
     public boolean place(
         StructureManager structureManager,
-        WorldGenLevel worldGenLevel,
+        WorldGenLevel level,
         StructureFeatureManager structureFeatureManager,
-        ChunkGenerator chunkGenerator,
+        ChunkGenerator generator,
+        BlockPos pos,
         BlockPos blockPos,
-        BlockPos blockPos2,
         Rotation rotation,
-        BoundingBox boundingBox,
+        BoundingBox box,
         Random random,
-        boolean bl
+        boolean keepJigsaws
     ) {
         return true;
     }

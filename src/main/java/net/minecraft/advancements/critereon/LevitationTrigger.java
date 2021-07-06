@@ -20,17 +20,17 @@ public class LevitationTrigger extends SimpleCriterionTrigger<LevitationTrigger.
     }
 
     public void trigger(ServerPlayer player, Vec3 startPos, int duration) {
-        this.trigger(player, triggerInstance -> triggerInstance.matches(player, startPos, duration));
+        this.trigger(player, instance -> instance.matches(player, startPos, duration));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final DistancePredicate distance;
         private final MinMaxBounds.Ints duration;
 
-        public TriggerInstance(EntityPredicate.Composite composite, DistancePredicate distancePredicate, MinMaxBounds.Ints ints) {
-            super(LevitationTrigger.ID, composite);
-            this.distance = distancePredicate;
-            this.duration = ints;
+        public TriggerInstance(EntityPredicate.Composite player, DistancePredicate distance, MinMaxBounds.Ints duration) {
+            super(LevitationTrigger.ID, player);
+            this.distance = distance;
+            this.duration = duration;
         }
 
         public static LevitationTrigger.TriggerInstance levitated(DistancePredicate distance) {

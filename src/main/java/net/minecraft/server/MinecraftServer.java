@@ -9,12 +9,10 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.datafixers.DataFixer;
-import io.netty.buffer.ByteBuf;
-import io.netty.buffer.ByteBufOutputStream;
-import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import java.awt.GraphicsEnvironment;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
@@ -24,7 +22,6 @@ import java.lang.management.ThreadInfo;
 import java.lang.management.ThreadMXBean;
 import java.net.Proxy;
 import java.net.URLEncoder;
-import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -240,7 +237,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private long nextTickTime = Util.getMillis();
     private long delayedTasksMaxNextTickTime;
     private boolean mayHaveDelayedTasks;
-    private boolean hasWorldScreenshot;
     private final PackRepository packRepository;
     private final ServerScoreboard scoreboard = new ServerScoreboard(this);
     @Nullable
@@ -616,6 +612,14 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         serverLevelData.setWorldBorder(serverLevel2.getWorldBorder().createSettings());
         this.worldData.setCustomBossEvents(this.getCustomBossEvents().save());
         this.storageSource.saveDataTag(this.registryHolder, this.worldData, this.getPlayerList().getSingleplayerData());
+        if (flush) {
+            for (ServerLevel serverLevel3 : this.getAllLevels()) {
+                LOGGER.info("ThreadedAnvilChunkStorage ({}): All chunks are saved", serverLevel3.getChunkSource().chunkMap.getStorageName());
+            }
+
+            LOGGER.info("ThreadedAnvilChunkStorage: All dimensions are saved");
+        }
+
         return bl;
     }
 
@@ -822,35 +826,27 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     private void updateStatusIcon(ServerStatus response) {
-        File file = this.getFile("server-icon.png");
-        if (!file.exists()) {
-            file = this.storageSource.getIconFile();
+        Optional<File> optional = Optional.of(this.getFile("server-icon.png")).filter(File::isFile);
+        if (!optional.isPresent()) {
+            optional = this.storageSource.getIconFile().map(Path::toFile).filter(File::isFile);
         }
 
-        if (file.isFile()) {
-            ByteBuf byteBuf = Unpooled.buffer();
-
+        optional.ifPresent(file -> {
             try {
                 BufferedImage bufferedImage = ImageIO.read(file);
                 Validate.validState(bufferedImage.getWidth() == 64, "Must be 64 pixels wide");
                 Validate.validState(bufferedImage.getHeight() == 64, "Must be 64 pixels high");
-                ImageIO.write(bufferedImage, "PNG", new ByteBufOutputStream(byteBuf));
-                ByteBuffer byteBuffer = Base64.getEncoder().encode(byteBuf.nioBuffer());
-                response.setFavicon("data:image/png;base64," + StandardCharsets.UTF_8.decode(byteBuffer));
+                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+                ImageIO.write(bufferedImage, "PNG", byteArrayOutputStream);
+                byte[] bs = Base64.getEncoder().encode(byteArrayOutputStream.toByteArray());
+                response.setFavicon("data:image/png;base64," + new String(bs, StandardCharsets.UTF_8));
             } catch (Exception exception) {
                 LOGGER.error("Couldn't load server icon", exception);
-            } finally {
-                byteBuf.release();
             }
-        }
+        });
     }
 
-    public boolean hasWorldScreenshot() {
-        this.hasWorldScreenshot = this.hasWorldScreenshot || this.getWorldScreenshotFile().isFile();
-        return this.hasWorldScreenshot;
-    }
-
-    public File getWorldScreenshotFile() {
+    public Optional<Path> getWorldScreenshotFile() {
         return this.storageSource.getIconFile();
     }
 

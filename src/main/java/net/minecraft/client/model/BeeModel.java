@@ -34,13 +34,13 @@ public class BeeModel<T extends Bee> extends AgeableListModel<T> {
     private final ModelPart rightAntenna;
     private float rollAmount;
 
-    public BeeModel(ModelPart modelPart) {
+    public BeeModel(ModelPart root) {
         super(false, 24.0F, 0.0F);
-        this.bone = modelPart.getChild("bone");
-        ModelPart modelPart2 = this.bone.getChild("body");
-        this.stinger = modelPart2.getChild("stinger");
-        this.leftAntenna = modelPart2.getChild("left_antenna");
-        this.rightAntenna = modelPart2.getChild("right_antenna");
+        this.bone = root.getChild("bone");
+        ModelPart modelPart = this.bone.getChild("body");
+        this.stinger = modelPart.getChild("stinger");
+        this.leftAntenna = modelPart.getChild("left_antenna");
+        this.rightAntenna = modelPart.getChild("right_antenna");
         this.rightWing = this.bone.getChild("right_wing");
         this.leftWing = this.bone.getChild("left_wing");
         this.frontLeg = this.bone.getChild("front_legs");

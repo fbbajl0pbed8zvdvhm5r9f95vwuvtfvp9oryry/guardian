@@ -1,7 +1,7 @@
 package net.minecraft.network.syncher;
 
 /**
- * A Key for {@link SyncedEntityData}.
+ * A Key for {@link SynchedEntityData}.
  */
 public class EntityDataAccessor<T> {
     private final int id;

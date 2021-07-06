@@ -15,12 +15,12 @@ public class LazyAreaContext implements BigContext<LazyArea> {
     private final long seed;
     private long rval;
 
-    public LazyAreaContext(int i, long l, long m) {
-        this.seed = mixSeed(l, m);
-        this.biomeNoise = new ImprovedNoise(new SimpleRandomSource(l));
+    public LazyAreaContext(int maxCache, long seed, long seedModifier) {
+        this.seed = mixSeed(seed, seedModifier);
+        this.biomeNoise = new ImprovedNoise(new SimpleRandomSource(seed));
         this.cache = new Long2IntLinkedOpenHashMap(16, 0.25F);
         this.cache.defaultReturnValue(Integer.MIN_VALUE);
-        this.maxCache = i;
+        this.maxCache = maxCache;
     }
 
     public LazyArea createResult(PixelTransformer pixelTransformer) {
@@ -31,8 +31,8 @@ public class LazyAreaContext implements BigContext<LazyArea> {
         return new LazyArea(this.cache, Math.min(1024, area.getMaxCache() * 4), pixelTransformer);
     }
 
-    public LazyArea createResult(PixelTransformer pixelTransformer, LazyArea firstArea, LazyArea secondArea) {
-        return new LazyArea(this.cache, Math.min(1024, Math.max(firstArea.getMaxCache(), secondArea.getMaxCache()) * 4), pixelTransformer);
+    public LazyArea createResult(PixelTransformer transformer, LazyArea firstArea, LazyArea secondArea) {
+        return new LazyArea(this.cache, Math.min(1024, Math.max(firstArea.getMaxCache(), secondArea.getMaxCache()) * 4), transformer);
     }
 
     @Override

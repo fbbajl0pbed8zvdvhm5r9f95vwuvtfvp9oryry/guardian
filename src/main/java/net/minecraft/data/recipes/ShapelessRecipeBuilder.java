@@ -89,13 +89,13 @@ public class ShapelessRecipeBuilder implements RecipeBuilder {
         return this;
     }
 
-    public ShapelessRecipeBuilder unlockedBy(String string, CriterionTriggerInstance criterionTriggerInstance) {
-        this.advancement.addCriterion(string, criterionTriggerInstance);
+    public ShapelessRecipeBuilder unlockedBy(String criterionName, CriterionTriggerInstance criterionTrigger) {
+        this.advancement.addCriterion(criterionName, criterionTrigger);
         return this;
     }
 
-    public ShapelessRecipeBuilder group(@Nullable String string) {
-        this.group = string;
+    public ShapelessRecipeBuilder group(@Nullable String groupName) {
+        this.group = groupName;
         return this;
     }
 

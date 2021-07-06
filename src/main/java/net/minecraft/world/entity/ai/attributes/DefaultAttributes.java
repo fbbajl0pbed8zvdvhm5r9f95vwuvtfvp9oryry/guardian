@@ -166,7 +166,7 @@ public class DefaultAttributes {
             .filter(entityType -> entityType.getCategory() != MobCategory.MISC)
             .filter(entityType -> !hasSupplier((EntityType<?>)entityType))
             .map(Registry.ENTITY_TYPE::getKey)
-            .forEach(resourceLocation -> Util.logAndPauseIfInIde("Entity " + resourceLocation + " has no attributes"));
+            .forEach(key -> Util.logAndPauseIfInIde("Entity " + key + " has no attributes"));
     }
 }
 

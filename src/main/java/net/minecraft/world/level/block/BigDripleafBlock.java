@@ -81,45 +81,45 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Bone
         this.shapesCache = this.getShapeForEachState(BigDripleafBlock::calculateShape);
     }
 
-    private static VoxelShape calculateShape(BlockState blockState) {
-        return Shapes.or(LEAF_SHAPES.get(blockState.getValue(TILT)), STEM_SHAPES.get(blockState.getValue(FACING)));
+    private static VoxelShape calculateShape(BlockState state) {
+        return Shapes.or(LEAF_SHAPES.get(state.getValue(TILT)), STEM_SHAPES.get(state.getValue(FACING)));
     }
 
-    public static void placeWithRandomHeight(LevelAccessor levelAccessor, Random random, BlockPos blockPos, Direction direction) {
+    public static void placeWithRandomHeight(LevelAccessor level, Random random, BlockPos pos, Direction direction) {
         int i = Mth.nextInt(random, 2, 5);
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+        BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
         int j = 0;
 
-        while (j < i && canPlaceAt(levelAccessor, mutableBlockPos, levelAccessor.getBlockState(mutableBlockPos))) {
+        while (j < i && canPlaceAt(level, mutableBlockPos, level.getBlockState(mutableBlockPos))) {
             j++;
             mutableBlockPos.move(Direction.UP);
         }
 
-        int k = blockPos.getY() + j - 1;
-        mutableBlockPos.setY(blockPos.getY());
+        int k = pos.getY() + j - 1;
+        mutableBlockPos.setY(pos.getY());
 
         while (mutableBlockPos.getY() < k) {
-            BigDripleafStemBlock.place(levelAccessor, mutableBlockPos, levelAccessor.getFluidState(mutableBlockPos), direction);
+            BigDripleafStemBlock.place(level, mutableBlockPos, level.getFluidState(mutableBlockPos), direction);
             mutableBlockPos.move(Direction.UP);
         }
 
-        place(levelAccessor, mutableBlockPos, levelAccessor.getFluidState(mutableBlockPos), direction);
+        place(level, mutableBlockPos, level.getFluidState(mutableBlockPos), direction);
     }
 
-    private static boolean canReplace(BlockState blockState) {
-        return blockState.isAir() || blockState.is(Blocks.WATER) || blockState.is(Blocks.SMALL_DRIPLEAF);
+    private static boolean canReplace(BlockState state) {
+        return state.isAir() || state.is(Blocks.WATER) || state.is(Blocks.SMALL_DRIPLEAF);
     }
 
-    protected static boolean canPlaceAt(LevelHeightAccessor levelHeightAccessor, BlockPos blockPos, BlockState blockState) {
-        return !levelHeightAccessor.isOutsideBuildHeight(blockPos) && canReplace(blockState);
+    protected static boolean canPlaceAt(LevelHeightAccessor level, BlockPos pos, BlockState state) {
+        return !level.isOutsideBuildHeight(pos) && canReplace(state);
     }
 
-    protected static boolean place(LevelAccessor levelAccessor, BlockPos blockPos, FluidState fluidState, Direction direction) {
+    protected static boolean place(LevelAccessor level, BlockPos pos, FluidState fluidState, Direction direction) {
         BlockState blockState = Blocks.BIG_DRIPLEAF
             .defaultBlockState()
             .setValue(WATERLOGGED, fluidState.isSourceOfType(Fluids.WATER))
             .setValue(FACING, direction);
-        return levelAccessor.setBlock(blockPos, blockState, 3);
+        return level.setBlock(pos, blockState, 3);
     }
 
     @Override
@@ -139,9 +139,16 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Bone
         return blockState.is(Blocks.BIG_DRIPLEAF_STEM) || blockState.is(this) || blockState.isFaceSturdy(level, blockPos, Direction.UP);
     }
 
+    /**
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
+     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
+     * Note that this method should ideally consider only the specific direction passed in.
+     */
     @Override
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
-        if (facing == Direction.DOWN && !state.canSurvive(level, currentPos)) {
+    public BlockState updateShape(
+        BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
+    ) {
+        if (direction == Direction.DOWN && !state.canSurvive(level, currentPos)) {
             return Blocks.AIR.defaultBlockState();
         }
 
@@ -149,11 +156,14 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Bone
             level.getLiquidTicks().scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return facing == Direction.UP && facingState.is(this)
+        return direction == Direction.UP && neighborState.is(this)
             ? Blocks.BIG_DRIPLEAF_STEM.withPropertiesOf(state)
-            : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+            : super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
     }
 
+    /**
+     * @return whether bonemeal can be used on this block
+     */
     @Override
     public boolean isValidBonemealTarget(BlockGetter level, BlockPos pos, BlockState state, boolean isClient) {
         BlockState blockState = level.getBlockState(pos.above());
@@ -161,12 +171,12 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Bone
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, Random rand, BlockPos pos, BlockState state) {
+    public boolean isBonemealSuccess(Level level, Random random, BlockPos pos, BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel level, Random rand, BlockPos pos, BlockState state) {
+    public void performBonemeal(ServerLevel level, Random random, BlockPos pos, BlockState state) {
         BlockPos blockPos = pos.above();
         BlockState blockState = level.getBlockState(blockPos);
         if (canPlaceAt(level, blockPos, blockState)) {
@@ -186,7 +196,7 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Bone
     }
 
     @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random rand) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
         if (level.hasNeighborSignal(pos)) {
             resetTilt(state, level, pos);
         } else {
@@ -208,38 +218,38 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Bone
         }
     }
 
-    private static void playTiltSound(Level level, BlockPos blockPos, SoundEvent soundEvent) {
+    private static void playTiltSound(Level level, BlockPos pos, SoundEvent sound) {
         float f = Mth.randomBetween(level.random, 0.8F, 1.2F);
-        level.playSound(null, blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, f);
+        level.playSound(null, pos, sound, SoundSource.BLOCKS, 1.0F, f);
     }
 
-    private static boolean canEntityTilt(BlockPos blockPos, Entity entity) {
-        return entity.isOnGround() && entity.position().y > blockPos.getY() + 0.6875F;
+    private static boolean canEntityTilt(BlockPos pos, Entity entity) {
+        return entity.isOnGround() && entity.position().y > pos.getY() + 0.6875F;
     }
 
-    private void setTiltAndScheduleTick(BlockState blockState, Level level, BlockPos blockPos, Tilt tilt, @Nullable SoundEvent soundEvent) {
-        setTilt(blockState, level, blockPos, tilt);
-        if (soundEvent != null) {
-            playTiltSound(level, blockPos, soundEvent);
+    private void setTiltAndScheduleTick(BlockState state, Level level, BlockPos pos, Tilt tilt, @Nullable SoundEvent sound) {
+        setTilt(state, level, pos, tilt);
+        if (sound != null) {
+            playTiltSound(level, pos, sound);
         }
 
         int i = DELAY_UNTIL_NEXT_TILT_STATE.getInt(tilt);
         if (i != -1) {
-            level.getBlockTicks().scheduleTick(blockPos, this, i);
+            level.getBlockTicks().scheduleTick(pos, this, i);
         }
     }
 
-    private static void resetTilt(BlockState blockState, Level level, BlockPos blockPos) {
-        setTilt(blockState, level, blockPos, Tilt.NONE);
-        if (blockState.getValue(TILT) != Tilt.NONE) {
-            playTiltSound(level, blockPos, SoundEvents.BIG_DRIPLEAF_TILT_UP);
+    private static void resetTilt(BlockState state, Level level, BlockPos pos) {
+        setTilt(state, level, pos, Tilt.NONE);
+        if (state.getValue(TILT) != Tilt.NONE) {
+            playTiltSound(level, pos, SoundEvents.BIG_DRIPLEAF_TILT_UP);
         }
     }
 
-    private static void setTilt(BlockState blockState, Level level, BlockPos blockPos, Tilt tilt) {
-        level.setBlock(blockPos, blockState.setValue(TILT, tilt), 2);
+    private static void setTilt(BlockState state, Level level, BlockPos pos, Tilt tilt) {
+        level.setBlock(pos, state.setValue(TILT, tilt), 2);
         if (tilt.causesVibration()) {
-            level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos);
+            level.gameEvent(GameEvent.BLOCK_CHANGE, pos);
         }
     }
 

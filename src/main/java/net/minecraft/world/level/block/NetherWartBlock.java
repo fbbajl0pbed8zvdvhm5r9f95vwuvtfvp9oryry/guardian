@@ -40,7 +40,7 @@ public class NetherWartBlock extends BushBlock {
     }
 
     /**
-     * Returns whether or not this block is of a type that needs random ticking. Called for ref-counting purposes by ExtendedBlockStorage in order to broadly cull a chunk from the random chunk update list for efficiency's sake.
+     * @return whether this block needs random ticking.
      */
     @Override
     public boolean isRandomlyTicking(BlockState state) {

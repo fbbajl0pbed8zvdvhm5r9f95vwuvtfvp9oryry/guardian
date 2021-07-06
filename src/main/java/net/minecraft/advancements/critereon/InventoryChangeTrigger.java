@@ -52,7 +52,7 @@ public class InventoryChangeTrigger extends SimpleCriterionTrigger<InventoryChan
     }
 
     private void trigger(ServerPlayer player, Inventory inventory, ItemStack stack, int full, int empty, int occupied) {
-        this.trigger(player, triggerInstance -> triggerInstance.matches(inventory, stack, full, empty, occupied));
+        this.trigger(player, instance -> instance.matches(inventory, stack, full, empty, occupied));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
@@ -62,18 +62,22 @@ public class InventoryChangeTrigger extends SimpleCriterionTrigger<InventoryChan
         private final ItemPredicate[] predicates;
 
         public TriggerInstance(
-            EntityPredicate.Composite composite, MinMaxBounds.Ints ints, MinMaxBounds.Ints ints2, MinMaxBounds.Ints ints3, ItemPredicate[] itemPredicates
+            EntityPredicate.Composite player,
+            MinMaxBounds.Ints slotsOccupied,
+            MinMaxBounds.Ints slotsFull,
+            MinMaxBounds.Ints slotsEmpty,
+            ItemPredicate[] predicates
         ) {
-            super(InventoryChangeTrigger.ID, composite);
-            this.slotsOccupied = ints;
-            this.slotsFull = ints2;
-            this.slotsEmpty = ints3;
-            this.predicates = itemPredicates;
+            super(InventoryChangeTrigger.ID, player);
+            this.slotsOccupied = slotsOccupied;
+            this.slotsFull = slotsFull;
+            this.slotsEmpty = slotsEmpty;
+            this.predicates = predicates;
         }
 
-        public static InventoryChangeTrigger.TriggerInstance hasItems(ItemPredicate... itemConditions) {
+        public static InventoryChangeTrigger.TriggerInstance hasItems(ItemPredicate... items) {
             return new InventoryChangeTrigger.TriggerInstance(
-                EntityPredicate.Composite.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, itemConditions
+                EntityPredicate.Composite.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, items
             );
         }
 

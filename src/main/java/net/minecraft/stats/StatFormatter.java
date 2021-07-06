@@ -6,23 +6,26 @@ import java.text.NumberFormat;
 import java.util.Locale;
 import net.minecraft.Util;
 
+/**
+ * A formatter for a {@linkplain Stat statistic}'s corresponding count.
+ */
 public interface StatFormatter {
     DecimalFormat DECIMAL_FORMAT = Util.make(
-        new DecimalFormat("########0.00"), decimalFormat -> decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT))
+        new DecimalFormat("########0.00"), format -> format.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT))
     );
     StatFormatter DEFAULT = NumberFormat.getIntegerInstance(Locale.US)::format;
-    StatFormatter DIVIDE_BY_TEN = i -> DECIMAL_FORMAT.format(i * 0.1);
-    StatFormatter DISTANCE = i -> {
-        double d = i / 100.0;
+    StatFormatter DIVIDE_BY_TEN = value -> DECIMAL_FORMAT.format(value * 0.1);
+    StatFormatter DISTANCE = value -> {
+        double d = value / 100.0;
         double e = d / 1000.0;
         if (e > 0.5) {
             return DECIMAL_FORMAT.format(e) + " km";
         } else {
-            return d > 0.5 ? DECIMAL_FORMAT.format(d) + " m" : i + " cm";
+            return d > 0.5 ? DECIMAL_FORMAT.format(d) + " m" : value + " cm";
         }
     };
-    StatFormatter TIME = i -> {
-        double d = i / 20.0;
+    StatFormatter TIME = value -> {
+        double d = value / 20.0;
         double e = d / 60.0;
         double f = e / 60.0;
         double g = f / 24.0;
@@ -38,6 +41,13 @@ public interface StatFormatter {
         }
     };
 
-    String format(int i);
+    /**
+     * Formats the specified {@code value} of a statistic.
+     * 
+     * @return the formatted {@code value}
+     * 
+     * @param value the statistic's associated count to format
+     */
+    String format(int value);
 }
 

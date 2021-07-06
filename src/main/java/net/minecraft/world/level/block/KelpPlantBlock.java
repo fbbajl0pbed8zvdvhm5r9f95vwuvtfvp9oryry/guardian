@@ -27,8 +27,8 @@ public class KelpPlantBlock extends GrowingPlantBodyBlock implements LiquidBlock
     }
 
     @Override
-    protected boolean canAttachTo(BlockState blockState) {
-        return this.getHeadBlock().canAttachTo(blockState);
+    protected boolean canAttachTo(BlockState state) {
+        return this.getHeadBlock().canAttachTo(state);
     }
 
     @Override

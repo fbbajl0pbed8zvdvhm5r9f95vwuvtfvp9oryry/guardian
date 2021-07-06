@@ -17,22 +17,22 @@ public class SculkSensorBlockEntity extends BlockEntity implements VibrationList
     private final VibrationListener listener;
     private int lastVibrationFrequency;
 
-    public SculkSensorBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.SCULK_SENSOR, blockPos, blockState);
+    public SculkSensorBlockEntity(BlockPos worldPosition, BlockState blockState) {
+        super(BlockEntityType.SCULK_SENSOR, worldPosition, blockState);
         this.listener = new VibrationListener(new BlockPositionSource(this.worldPosition), ((SculkSensorBlock)blockState.getBlock()).getListenerRange(), this);
     }
 
     @Override
-    public void load(CompoundTag compoundTag) {
-        super.load(compoundTag);
-        this.lastVibrationFrequency = compoundTag.getInt("last_vibration_frequency");
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        this.lastVibrationFrequency = tag.getInt("last_vibration_frequency");
     }
 
     @Override
-    public CompoundTag save(CompoundTag compound) {
-        super.save(compound);
-        compound.putInt("last_vibration_frequency", this.lastVibrationFrequency);
-        return compound;
+    public CompoundTag save(CompoundTag tag) {
+        super.save(tag);
+        tag.putInt("last_vibration_frequency", this.lastVibrationFrequency);
+        return tag;
     }
 
     public VibrationListener getListener() {

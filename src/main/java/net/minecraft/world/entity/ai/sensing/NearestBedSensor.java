@@ -37,8 +37,8 @@ public class NearestBedSensor extends Sensor<Mob> {
             this.triedCount = 0;
             this.lastUpdate = level.getGameTime() + level.getRandom().nextInt(20);
             PoiManager poiManager = level.getPoiManager();
-            Predicate<BlockPos> predicate = blockPosx -> {
-                long l = blockPosx.asLong();
+            Predicate<BlockPos> predicate = pos -> {
+                long l = pos.asLong();
                 if (this.batchCache.containsKey(l)) {
                     return false;
                 }
@@ -59,7 +59,7 @@ public class NearestBedSensor extends Sensor<Mob> {
                     entity.getBrain().setMemory(MemoryModuleType.NEAREST_BED, blockPos);
                 }
             } else if (this.triedCount < 5) {
-                this.batchCache.long2LongEntrySet().removeIf(entry -> entry.getLongValue() < this.lastUpdate);
+                this.batchCache.long2LongEntrySet().removeIf(cachedEntry -> cachedEntry.getLongValue() < this.lastUpdate);
             }
         }
     }

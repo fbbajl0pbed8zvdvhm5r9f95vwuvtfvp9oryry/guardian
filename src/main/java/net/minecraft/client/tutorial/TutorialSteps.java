@@ -16,9 +16,9 @@ public enum TutorialSteps {
     private final String name;
     private final Function<Tutorial, ? extends TutorialStepInstance> constructor;
 
-    <T extends TutorialStepInstance> TutorialSteps(String string, Function<Tutorial, T> function) {
-        this.name = string;
-        this.constructor = function;
+    <T extends TutorialStepInstance> TutorialSteps(String name, Function<Tutorial, T> constructor) {
+        this.name = name;
+        this.constructor = constructor;
     }
 
     public TutorialStepInstance create(Tutorial tutorial) {

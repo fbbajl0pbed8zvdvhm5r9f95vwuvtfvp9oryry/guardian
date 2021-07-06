@@ -2,6 +2,7 @@ package net.minecraft.client.gui.font.providers;
 
 import com.google.common.collect.Maps;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.mojang.blaze3d.font.GlyphProvider;
 import com.mojang.blaze3d.font.RawGlyph;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -9,6 +10,7 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.IllegalFormatException;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -32,10 +34,10 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
     private final String texturePattern;
     private final Map<ResourceLocation, NativeImage> textures = Maps.newHashMap();
 
-    public LegacyUnicodeBitmapsProvider(ResourceManager resourceManager, byte[] bs, String string) {
+    public LegacyUnicodeBitmapsProvider(ResourceManager resourceManager, byte[] sizes, String texturePattern) {
         this.resourceManager = resourceManager;
-        this.sizes = bs;
-        this.texturePattern = string;
+        this.sizes = sizes;
+        this.texturePattern = texturePattern;
 
         for (int i = 0; i < 256; i++) {
             int j = i * 256;
@@ -47,9 +49,9 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
             ) {
                 if (nativeImage.getWidth() == 256 && nativeImage.getHeight() == 256) {
                     for (int k = 0; k < 256; k++) {
-                        byte b = bs[j + k];
+                        byte b = sizes[j + k];
                         if (b != 0 && getLeft(b) > getRight(b)) {
-                            bs[j + k] = 0;
+                            sizes[j + k] = 0;
                         }
                     }
                     continue;
@@ -57,7 +59,7 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
             } catch (IOException var15) {
             }
 
-            Arrays.fill(bs, j, j + 256, (byte)0);
+            Arrays.fill(sizes, j, j + 256, (byte)0);
         }
     }
 
@@ -126,15 +128,24 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
         private final ResourceLocation metadata;
         private final String texturePattern;
 
-        public Builder(ResourceLocation resourceLocation, String string) {
-            this.metadata = resourceLocation;
-            this.texturePattern = string;
+        public Builder(ResourceLocation metadata, String texturePattern) {
+            this.metadata = metadata;
+            this.texturePattern = texturePattern;
         }
 
-        public static GlyphProviderBuilder fromJson(JsonObject jsonObject) {
-            return new LegacyUnicodeBitmapsProvider.Builder(
-                new ResourceLocation(GsonHelper.getAsString(jsonObject, "sizes")), GsonHelper.getAsString(jsonObject, "template")
-            );
+        public static GlyphProviderBuilder fromJson(JsonObject json) {
+            return new LegacyUnicodeBitmapsProvider.Builder(new ResourceLocation(GsonHelper.getAsString(json, "sizes")), getTemplate(json));
+        }
+
+        private static String getTemplate(JsonObject json) {
+            String string = GsonHelper.getAsString(json, "template");
+
+            try {
+                String.format(string, "");
+                return string;
+            } catch (IllegalFormatException illegalFormatException) {
+                throw new JsonParseException("Invalid legacy unicode template supplied, expected single '%s': " + string);
+            }
         }
 
         @Nullable
@@ -159,12 +170,12 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
         private final int sourceY;
         private final NativeImage source;
 
-        Glyph(int i, int j, int k, int l, NativeImage nativeImage) {
-            this.width = k;
-            this.height = l;
-            this.sourceX = i;
-            this.sourceY = j;
-            this.source = nativeImage;
+        Glyph(int sourceX, int sourceY, int width, int height, NativeImage source) {
+            this.width = width;
+            this.height = height;
+            this.sourceX = sourceX;
+            this.sourceY = sourceY;
+            this.source = source;
         }
 
         @Override

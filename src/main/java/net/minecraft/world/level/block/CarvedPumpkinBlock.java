@@ -34,8 +34,8 @@ public class CarvedPumpkinBlock extends HorizontalDirectionalBlock implements We
     private BlockPattern ironGolemBase;
     @Nullable
     private BlockPattern ironGolemFull;
-    private static final Predicate<BlockState> PUMPKINS_PREDICATE = blockState -> blockState != null
-        && (blockState.is(Blocks.CARVED_PUMPKIN) || blockState.is(Blocks.JACK_O_LANTERN));
+    private static final Predicate<BlockState> PUMPKINS_PREDICATE = state -> state != null
+        && (state.is(Blocks.CARVED_PUMPKIN) || state.is(Blocks.JACK_O_LANTERN));
 
     protected CarvedPumpkinBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -49,8 +49,8 @@ public class CarvedPumpkinBlock extends HorizontalDirectionalBlock implements We
         }
     }
 
-    public boolean canSpawnGolem(LevelReader reader, BlockPos pos) {
-        return this.getOrCreateSnowGolemBase().find(reader, pos) != null || this.getOrCreateIronGolemBase().find(reader, pos) != null;
+    public boolean canSpawnGolem(LevelReader level, BlockPos pos) {
+        return this.getOrCreateSnowGolemBase().find(level, pos) != null || this.getOrCreateIronGolemBase().find(level, pos) != null;
     }
 
     private void trySpawnGolem(Level level, BlockPos pos) {

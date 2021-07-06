@@ -17,9 +17,9 @@ public class SkullModel extends SkullModelBase {
     private final ModelPart root;
     protected final ModelPart head;
 
-    public SkullModel(ModelPart modelPart) {
-        this.root = modelPart;
-        this.head = modelPart.getChild("head");
+    public SkullModel(ModelPart root) {
+        this.root = root;
+        this.head = root.getChild("head");
     }
 
     public static MeshDefinition createHeadModel() {
@@ -51,10 +51,8 @@ public class SkullModel extends SkullModelBase {
     }
 
     @Override
-    public void renderToBuffer(
-        PoseStack matrixStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha
-    ) {
-        this.root.render(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+        this.root.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
     }
 }
 

@@ -11,10 +11,10 @@ public class FillLayerFeature extends Feature<LayerConfiguration> {
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<LayerConfiguration> featurePlaceContext) {
-        BlockPos blockPos = featurePlaceContext.origin();
-        LayerConfiguration layerConfiguration = featurePlaceContext.config();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
+    public boolean place(FeaturePlaceContext<LayerConfiguration> context) {
+        BlockPos blockPos = context.origin();
+        LayerConfiguration layerConfiguration = context.config();
+        WorldGenLevel worldGenLevel = context.level();
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for (int i = 0; i < 16; i++) {

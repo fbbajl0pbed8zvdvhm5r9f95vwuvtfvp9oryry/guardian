@@ -346,11 +346,11 @@ public class ShulkerBullet extends Projectile {
     }
 
     @Override
-    public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
-        super.recreateFromPacket(clientboundAddEntityPacket);
-        double d = clientboundAddEntityPacket.getXa();
-        double e = clientboundAddEntityPacket.getYa();
-        double f = clientboundAddEntityPacket.getZa();
+    public void recreateFromPacket(ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        double d = packet.getXa();
+        double e = packet.getYa();
+        double f = packet.getZa();
         this.setDeltaMovement(d, e, f);
     }
 }

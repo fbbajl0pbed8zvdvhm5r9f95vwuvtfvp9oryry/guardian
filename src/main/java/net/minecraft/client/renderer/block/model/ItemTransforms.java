@@ -34,35 +34,35 @@ public class ItemTransforms {
         );
     }
 
-    public ItemTransforms(ItemTransforms itemTransforms) {
-        this.thirdPersonLeftHand = itemTransforms.thirdPersonLeftHand;
-        this.thirdPersonRightHand = itemTransforms.thirdPersonRightHand;
-        this.firstPersonLeftHand = itemTransforms.firstPersonLeftHand;
-        this.firstPersonRightHand = itemTransforms.firstPersonRightHand;
-        this.head = itemTransforms.head;
-        this.gui = itemTransforms.gui;
-        this.ground = itemTransforms.ground;
-        this.fixed = itemTransforms.fixed;
+    public ItemTransforms(ItemTransforms transforms) {
+        this.thirdPersonLeftHand = transforms.thirdPersonLeftHand;
+        this.thirdPersonRightHand = transforms.thirdPersonRightHand;
+        this.firstPersonLeftHand = transforms.firstPersonLeftHand;
+        this.firstPersonRightHand = transforms.firstPersonRightHand;
+        this.head = transforms.head;
+        this.gui = transforms.gui;
+        this.ground = transforms.ground;
+        this.fixed = transforms.fixed;
     }
 
     public ItemTransforms(
-        ItemTransform itemTransform,
-        ItemTransform itemTransform2,
-        ItemTransform itemTransform3,
-        ItemTransform itemTransform4,
-        ItemTransform itemTransform5,
-        ItemTransform itemTransform6,
-        ItemTransform itemTransform7,
-        ItemTransform itemTransform8
+        ItemTransform thirdPersonLeftHand,
+        ItemTransform thirdPersonRightHand,
+        ItemTransform firstPersonLeftHand,
+        ItemTransform firstPersonRightHand,
+        ItemTransform head,
+        ItemTransform gui,
+        ItemTransform ground,
+        ItemTransform fixed
     ) {
-        this.thirdPersonLeftHand = itemTransform;
-        this.thirdPersonRightHand = itemTransform2;
-        this.firstPersonLeftHand = itemTransform3;
-        this.firstPersonRightHand = itemTransform4;
-        this.head = itemTransform5;
-        this.gui = itemTransform6;
-        this.ground = itemTransform7;
-        this.fixed = itemTransform8;
+        this.thirdPersonLeftHand = thirdPersonLeftHand;
+        this.thirdPersonRightHand = thirdPersonRightHand;
+        this.firstPersonLeftHand = firstPersonLeftHand;
+        this.firstPersonRightHand = firstPersonRightHand;
+        this.head = head;
+        this.gui = gui;
+        this.ground = ground;
+        this.fixed = fixed;
     }
 
     public ItemTransform getTransform(ItemTransforms.TransformType type) {
@@ -94,24 +94,24 @@ public class ItemTransforms {
 
     @Environment(EnvType.CLIENT)
     protected static class Deserializer implements JsonDeserializer<ItemTransforms> {
-        public ItemTransforms deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            JsonObject jsonObject = jsonElement.getAsJsonObject();
-            ItemTransform itemTransform = this.getTransform(jsonDeserializationContext, jsonObject, "thirdperson_righthand");
-            ItemTransform itemTransform2 = this.getTransform(jsonDeserializationContext, jsonObject, "thirdperson_lefthand");
+        public ItemTransforms deserialize(JsonElement json, Type type, JsonDeserializationContext context) throws JsonParseException {
+            JsonObject jsonObject = json.getAsJsonObject();
+            ItemTransform itemTransform = this.getTransform(context, jsonObject, "thirdperson_righthand");
+            ItemTransform itemTransform2 = this.getTransform(context, jsonObject, "thirdperson_lefthand");
             if (itemTransform2 == ItemTransform.NO_TRANSFORM) {
                 itemTransform2 = itemTransform;
             }
 
-            ItemTransform itemTransform3 = this.getTransform(jsonDeserializationContext, jsonObject, "firstperson_righthand");
-            ItemTransform itemTransform4 = this.getTransform(jsonDeserializationContext, jsonObject, "firstperson_lefthand");
+            ItemTransform itemTransform3 = this.getTransform(context, jsonObject, "firstperson_righthand");
+            ItemTransform itemTransform4 = this.getTransform(context, jsonObject, "firstperson_lefthand");
             if (itemTransform4 == ItemTransform.NO_TRANSFORM) {
                 itemTransform4 = itemTransform3;
             }
 
-            ItemTransform itemTransform5 = this.getTransform(jsonDeserializationContext, jsonObject, "head");
-            ItemTransform itemTransform6 = this.getTransform(jsonDeserializationContext, jsonObject, "gui");
-            ItemTransform itemTransform7 = this.getTransform(jsonDeserializationContext, jsonObject, "ground");
-            ItemTransform itemTransform8 = this.getTransform(jsonDeserializationContext, jsonObject, "fixed");
+            ItemTransform itemTransform5 = this.getTransform(context, jsonObject, "head");
+            ItemTransform itemTransform6 = this.getTransform(context, jsonObject, "gui");
+            ItemTransform itemTransform7 = this.getTransform(context, jsonObject, "ground");
+            ItemTransform itemTransform8 = this.getTransform(context, jsonObject, "fixed");
             return new ItemTransforms(
                 itemTransform2, itemTransform, itemTransform4, itemTransform3, itemTransform5, itemTransform6, itemTransform7, itemTransform8
             );

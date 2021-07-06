@@ -23,18 +23,20 @@ public class SmokerBlock extends AbstractFurnaceBlock {
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new SmokerBlockEntity(blockPos, blockState);
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new SmokerBlockEntity(pos, state);
     }
 
     @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
         return createFurnaceTicker(level, blockEntityType, BlockEntityType.SMOKER);
     }
 
     /**
-     * Interface for handling interaction with blocks that impliment AbstractFurnaceBlock. Called in onBlockActivated inside AbstractFurnaceBlock.
+     * Called to open this furnace's container.
+     * 
+     * @see #use
      */
     @Override
     protected void openContainer(Level level, BlockPos pos, Player player) {
@@ -46,7 +48,7 @@ public class SmokerBlock extends AbstractFurnaceBlock {
     }
 
     /**
-     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
      */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, Random random) {

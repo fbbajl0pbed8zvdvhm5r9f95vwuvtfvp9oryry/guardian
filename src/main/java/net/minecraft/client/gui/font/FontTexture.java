@@ -22,14 +22,14 @@ public class FontTexture extends AbstractTexture {
     private final boolean colored;
     private final FontTexture.Node root;
 
-    public FontTexture(ResourceLocation resourceLocation, boolean bl) {
-        this.name = resourceLocation;
-        this.colored = bl;
+    public FontTexture(ResourceLocation name, boolean colored) {
+        this.name = name;
+        this.colored = colored;
         this.root = new FontTexture.Node(0, 0, 256, 256);
-        TextureUtil.prepareImage(bl ? NativeImage.InternalGlFormat.RGBA : NativeImage.InternalGlFormat.RED, this.getId(), 256, 256);
-        this.normalType = bl ? RenderType.text(resourceLocation) : RenderType.textIntensity(resourceLocation);
-        this.seeThroughType = bl ? RenderType.textSeeThrough(resourceLocation) : RenderType.textIntensitySeeThrough(resourceLocation);
-        this.polygonOffsetType = bl ? RenderType.textPolygonOffset(resourceLocation) : RenderType.textIntensityPolygonOffset(resourceLocation);
+        TextureUtil.prepareImage(colored ? NativeImage.InternalGlFormat.RGBA : NativeImage.InternalGlFormat.RED, this.getId(), 256, 256);
+        this.normalType = colored ? RenderType.text(name) : RenderType.textIntensity(name);
+        this.seeThroughType = colored ? RenderType.textSeeThrough(name) : RenderType.textIntensitySeeThrough(name);
+        this.polygonOffsetType = colored ? RenderType.textPolygonOffset(name) : RenderType.textIntensityPolygonOffset(name);
     }
 
     @Override
@@ -86,11 +86,11 @@ public class FontTexture extends AbstractTexture {
         private FontTexture.Node right;
         private boolean occupied;
 
-        Node(int i, int j, int k, int l) {
-            this.x = i;
-            this.y = j;
-            this.width = k;
-            this.height = l;
+        Node(int x, int y, int width, int height) {
+            this.x = x;
+            this.y = y;
+            this.width = width;
+            this.height = height;
         }
 
         @Nullable

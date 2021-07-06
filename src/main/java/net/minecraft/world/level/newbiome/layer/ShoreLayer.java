@@ -51,12 +51,12 @@ public enum ShoreLayer implements CastleTransformer {
         return center;
     }
 
-    private static boolean isJungleCompatible(int i) {
-        return JUNGLES.contains(i) || i == 4 || i == 5 || Layers.isOcean(i);
+    private static boolean isJungleCompatible(int value) {
+        return JUNGLES.contains(value) || value == 4 || value == 5 || Layers.isOcean(value);
     }
 
-    private boolean isMesa(int i) {
-        return i == 37 || i == 38 || i == 39 || i == 165 || i == 166 || i == 167;
+    private boolean isMesa(int value) {
+        return value == 37 || value == 38 || value == 39 || value == 165 || value == 166 || value == 167;
     }
 }
 

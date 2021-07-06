@@ -37,8 +37,8 @@ public class SignBlockEntity extends BlockEntity {
     private DyeColor color = DyeColor.BLACK;
     private boolean hasGlowingText;
 
-    public SignBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.SIGN, blockPos, blockState);
+    public SignBlockEntity(BlockPos worldPosition, BlockState blockState) {
+        super(BlockEntityType.SIGN, worldPosition, blockState);
     }
 
     @Override
@@ -61,25 +61,25 @@ public class SignBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void load(CompoundTag compoundTag) {
+    public void load(CompoundTag tag) {
         this.isEditable = false;
-        super.load(compoundTag);
-        this.color = DyeColor.byName(compoundTag.getString("Color"), DyeColor.BLACK);
+        super.load(tag);
+        this.color = DyeColor.byName(tag.getString("Color"), DyeColor.BLACK);
 
         for (int i = 0; i < 4; i++) {
-            String string = compoundTag.getString(RAW_TEXT_FIELD_NAMES[i]);
+            String string = tag.getString(RAW_TEXT_FIELD_NAMES[i]);
             Component component = this.loadLine(string);
             this.messages[i] = component;
             String string2 = FILTERED_TEXT_FIELD_NAMES[i];
-            if (compoundTag.contains(string2, 8)) {
-                this.filteredMessages[i] = this.loadLine(compoundTag.getString(string2));
+            if (tag.contains(string2, 8)) {
+                this.filteredMessages[i] = this.loadLine(tag.getString(string2));
             } else {
                 this.filteredMessages[i] = component;
             }
         }
 
         this.renderMessages = null;
-        this.hasGlowingText = compoundTag.getBoolean("GlowingText");
+        this.hasGlowingText = tag.getBoolean("GlowingText");
     }
 
     private Component loadLine(String string) {
@@ -137,26 +137,17 @@ public class SignBlockEntity extends BlockEntity {
         return bl ? this.filteredMessages : this.messages;
     }
 
-    /**
-     * Retrieves packet to send to the client whenever this Tile Entity is resynced via World.notifyBlockUpdate. For modded TE's, this packet comes back to you clientside in {@link #onDataPacket}
-     */
     @Nullable
     @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return new ClientboundBlockEntityDataPacket(this.worldPosition, 9, this.getUpdateTag());
     }
 
-    /**
-     * Get an NBT compound to sync to the client with SPacketChunkData, used for initial loading of the chunk or when many blocks change at once. This compound comes back to you clientside in {@link handleUpdateTag}
-     */
     @Override
     public CompoundTag getUpdateTag() {
         return this.save(new CompoundTag());
     }
 
-    /**
-     * Checks if players can use this tile entity to access operator (permission level 2) commands either directly or indirectly, such as give or setblock. A similar method exists for entities at {@link net.minecraft.entity.Entity#ignoreItemEntityData()}.<p>For example, {@link net.minecraft.tileentity.TileEntitySign#onlyOpsCanSetNbt() signs} (player right-clicking) and {@link net.minecraft.tileentity.TileEntityCommandBlock#onlyOpsCanSetNbt() command blocks} are considered accessible.</p>@return true if this block entity offers ways for unauthorized players to use restricted commands
-     */
     @Override
     public boolean onlyOpCanSetNbt() {
         return true;
@@ -166,9 +157,6 @@ public class SignBlockEntity extends BlockEntity {
         return this.isEditable;
     }
 
-    /**
-     * Sets the sign's isEditable flag to the specified parameter.
-     */
     public void setEditable(boolean isEditable) {
         this.isEditable = isEditable;
         if (!isEditable) {
@@ -176,8 +164,8 @@ public class SignBlockEntity extends BlockEntity {
         }
     }
 
-    public void setAllowedPlayerEditor(UUID uUID) {
-        this.playerWhoMayEdit = uUID;
+    public void setAllowedPlayerEditor(UUID playWhoMayEdit) {
+        this.playerWhoMayEdit = playWhoMayEdit;
     }
 
     @Nullable
@@ -185,12 +173,12 @@ public class SignBlockEntity extends BlockEntity {
         return this.playerWhoMayEdit;
     }
 
-    public boolean executeClickCommands(ServerPlayer serverPlayer) {
-        for (Component component : this.getMessages(serverPlayer.isTextFilteringEnabled())) {
+    public boolean executeClickCommands(ServerPlayer level) {
+        for (Component component : this.getMessages(level.isTextFilteringEnabled())) {
             Style style = component.getStyle();
             ClickEvent clickEvent = style.getClickEvent();
             if (clickEvent != null && clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
-                serverPlayer.getServer().getCommands().performCommand(this.createCommandSourceStack(serverPlayer), clickEvent.getValue());
+                level.getServer().getCommands().performCommand(this.createCommandSourceStack(level), clickEvent.getValue());
             }
         }
 
@@ -209,9 +197,9 @@ public class SignBlockEntity extends BlockEntity {
         return this.color;
     }
 
-    public boolean setColor(DyeColor newColor) {
-        if (newColor != this.getColor()) {
-            this.color = newColor;
+    public boolean setColor(DyeColor color) {
+        if (color != this.getColor()) {
+            this.color = color;
             this.markUpdated();
             return true;
         } else {
@@ -223,9 +211,9 @@ public class SignBlockEntity extends BlockEntity {
         return this.hasGlowingText;
     }
 
-    public boolean setHasGlowingText(boolean bl) {
-        if (this.hasGlowingText != bl) {
-            this.hasGlowingText = bl;
+    public boolean setHasGlowingText(boolean hasGlowingText) {
+        if (this.hasGlowingText != hasGlowingText) {
+            this.hasGlowingText = hasGlowingText;
             this.markUpdated();
             return true;
         } else {

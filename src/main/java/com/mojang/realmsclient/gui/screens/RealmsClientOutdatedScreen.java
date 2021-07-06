@@ -25,10 +25,10 @@ public class RealmsClientOutdatedScreen extends RealmsScreen {
     private final Screen lastScreen;
     private final boolean outdated;
 
-    public RealmsClientOutdatedScreen(Screen screen, boolean bl) {
-        super(bl ? OUTDATED_TITLE : INCOMPATIBLE_TITLE);
-        this.lastScreen = screen;
-        this.outdated = bl;
+    public RealmsClientOutdatedScreen(Screen lastScreen, boolean outdated) {
+        super(outdated ? OUTDATED_TITLE : INCOMPATIBLE_TITLE);
+        this.lastScreen = lastScreen;
+        this.outdated = outdated;
     }
 
     @Override
@@ -39,16 +39,16 @@ public class RealmsClientOutdatedScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, row(3), 16711680);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, row(3), 16711680);
         Component[] components = this.outdated ? INCOMPATIBLE_MESSAGES : OUTDATED_MESSAGES;
 
         for (int i = 0; i < components.length; i++) {
-            drawCenteredString(matrixStack, this.font, components[i], this.width / 2, row(5) + i * 12, 16777215);
+            drawCenteredString(poseStack, this.font, components[i], this.width / 2, row(5) + i * 12, 16777215);
         }
 
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     @Override

@@ -435,18 +435,21 @@ public class ChunkSerializer {
         CompoundTag compoundTag = tag.getCompound("References");
 
         for (String string : compoundTag.getAllKeys()) {
-            map.put(
-                StructureFeature.STRUCTURES_REGISTRY.get(string.toLowerCase(Locale.ROOT)),
-                new LongOpenHashSet(Arrays.stream(compoundTag.getLongArray(string)).filter(l -> {
+            String string2 = string.toLowerCase(Locale.ROOT);
+            StructureFeature<?> structureFeature = StructureFeature.STRUCTURES_REGISTRY.get(string2);
+            if (structureFeature == null) {
+                LOGGER.warn("Found reference to unknown structure '{}' in chunk {}, discarding", string2, pos);
+            } else {
+                map.put(structureFeature, new LongOpenHashSet(Arrays.stream(compoundTag.getLongArray(string)).filter(l -> {
                     ChunkPos chunkPos2 = new ChunkPos(l);
                     if (chunkPos2.getChessboardDistance(pos) > 8) {
-                        LOGGER.warn("Found invalid structure reference [ {} @ {} ] for chunk {}.", string, chunkPos2, pos);
+                        LOGGER.warn("Found invalid structure reference [ {} @ {} ] for chunk {}.", string2, chunkPos2, pos);
                         return false;
                     } else {
                         return true;
                     }
-                }).toArray())
-            );
+                }).toArray()));
+            }
         }
 
         return map;

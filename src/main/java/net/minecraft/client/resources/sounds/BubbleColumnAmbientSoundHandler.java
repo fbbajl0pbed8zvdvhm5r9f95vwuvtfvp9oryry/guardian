@@ -15,8 +15,8 @@ public class BubbleColumnAmbientSoundHandler implements AmbientSoundHandler {
     private boolean wasInBubbleColumn;
     private boolean firstTick = true;
 
-    public BubbleColumnAmbientSoundHandler(LocalPlayer localPlayer) {
-        this.player = localPlayer;
+    public BubbleColumnAmbientSoundHandler(LocalPlayer player) {
+        this.player = player;
     }
 
     @Override

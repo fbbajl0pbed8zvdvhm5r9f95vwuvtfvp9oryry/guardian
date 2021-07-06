@@ -7,8 +7,8 @@ import net.minecraft.world.entity.TamableAnimal;
 public class SitWhenOrderedToGoal extends Goal {
     private final TamableAnimal mob;
 
-    public SitWhenOrderedToGoal(TamableAnimal tamableAnimal) {
-        this.mob = tamableAnimal;
+    public SitWhenOrderedToGoal(TamableAnimal mob) {
+        this.mob = mob;
         this.setFlags(EnumSet.of(Goal.Flag.JUMP, Goal.Flag.MOVE));
     }
 

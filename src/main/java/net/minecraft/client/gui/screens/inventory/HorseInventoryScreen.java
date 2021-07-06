@@ -28,33 +28,33 @@ public class HorseInventoryScreen extends AbstractContainerScreen<HorseInventory
      */
     private float yMouse;
 
-    public HorseInventoryScreen(HorseInventoryMenu horseInventoryMenu, Inventory playerInventory, AbstractHorse horse) {
-        super(horseInventoryMenu, playerInventory, horse.getDisplayName());
+    public HorseInventoryScreen(HorseInventoryMenu menu, Inventory playerInventory, AbstractHorse horse) {
+        super(menu, playerInventory, horse.getDisplayName());
         this.horse = horse;
         this.passEvents = false;
     }
 
     @Override
-    protected void renderBg(PoseStack matrixStack, float partialTicks, int x, int y) {
+    protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, HORSE_INVENTORY_LOCATION);
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
-        this.blit(matrixStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
+        this.blit(poseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
         if (this.horse instanceof AbstractChestedHorse abstractChestedHorse && abstractChestedHorse.hasChest()) {
-            this.blit(matrixStack, i + 79, j + 17, 0, this.imageHeight, abstractChestedHorse.getInventoryColumns() * 18, 54);
+            this.blit(poseStack, i + 79, j + 17, 0, this.imageHeight, abstractChestedHorse.getInventoryColumns() * 18, 54);
         }
 
         if (this.horse.isSaddleable()) {
-            this.blit(matrixStack, i + 7, j + 35 - 18, 18, this.imageHeight + 54, 18, 18);
+            this.blit(poseStack, i + 7, j + 35 - 18, 18, this.imageHeight + 54, 18, 18);
         }
 
         if (this.horse.canWearArmor()) {
             if (this.horse instanceof Llama) {
-                this.blit(matrixStack, i + 7, j + 35, 36, this.imageHeight + 54, 18, 18);
+                this.blit(poseStack, i + 7, j + 35, 36, this.imageHeight + 54, 18, 18);
             } else {
-                this.blit(matrixStack, i + 7, j + 35, 0, this.imageHeight + 54, 18, 18);
+                this.blit(poseStack, i + 7, j + 35, 0, this.imageHeight + 54, 18, 18);
             }
         }
 
@@ -62,12 +62,12 @@ public class HorseInventoryScreen extends AbstractContainerScreen<HorseInventory
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
         this.xMouse = mouseX;
         this.yMouse = mouseY;
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
-        this.renderTooltip(matrixStack, mouseX, mouseY);
+        super.render(poseStack, mouseX, mouseY, partialTick);
+        this.renderTooltip(poseStack, mouseX, mouseY);
     }
 }
 

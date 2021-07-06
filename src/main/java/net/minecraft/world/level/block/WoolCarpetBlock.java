@@ -6,9 +6,9 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 public class WoolCarpetBlock extends CarpetBlock {
     private final DyeColor color;
 
-    protected WoolCarpetBlock(DyeColor dyeColor, BlockBehaviour.Properties properties) {
+    protected WoolCarpetBlock(DyeColor color, BlockBehaviour.Properties properties) {
         super(properties);
-        this.color = dyeColor;
+        this.color = color;
     }
 
     public DyeColor getColor() {

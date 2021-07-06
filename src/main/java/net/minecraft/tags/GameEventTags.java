@@ -8,8 +8,8 @@ public class GameEventTags {
     public static final Tag.Named<GameEvent> VIBRATIONS = bind("vibrations");
     public static final Tag.Named<GameEvent> IGNORE_VIBRATIONS_SNEAKING = bind("ignore_vibrations_sneaking");
 
-    private static Tag.Named<GameEvent> bind(String id) {
-        return HELPER.bind(id);
+    private static Tag.Named<GameEvent> bind(String name) {
+        return HELPER.bind(name);
     }
 
     public static TagCollection<GameEvent> getAllTags() {

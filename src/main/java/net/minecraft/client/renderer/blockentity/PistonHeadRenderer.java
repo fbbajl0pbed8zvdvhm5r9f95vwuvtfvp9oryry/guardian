@@ -28,7 +28,7 @@ public class PistonHeadRenderer implements BlockEntityRenderer<PistonMovingBlock
     }
 
     public void render(
-        PistonMovingBlockEntity blockEntity, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay
+        PistonMovingBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
     ) {
         Level level = blockEntity.getLevel();
         if (level != null) {
@@ -36,50 +36,55 @@ public class PistonHeadRenderer implements BlockEntityRenderer<PistonMovingBlock
             BlockState blockState = blockEntity.getMovedState();
             if (!blockState.isAir()) {
                 ModelBlockRenderer.enableCaching();
-                matrixStack.pushPose();
-                matrixStack.translate(blockEntity.getXOff(partialTicks), blockEntity.getYOff(partialTicks), blockEntity.getZOff(partialTicks));
-                if (blockState.is(Blocks.PISTON_HEAD) && blockEntity.getProgress(partialTicks) <= 4.0F) {
-                    blockState = blockState.setValue(PistonHeadBlock.SHORT, blockEntity.getProgress(partialTicks) <= 0.5F);
-                    this.renderBlock(blockPos, blockState, matrixStack, buffer, level, false, combinedOverlay);
+                poseStack.pushPose();
+                poseStack.translate(blockEntity.getXOff(partialTick), blockEntity.getYOff(partialTick), blockEntity.getZOff(partialTick));
+                if (blockState.is(Blocks.PISTON_HEAD) && blockEntity.getProgress(partialTick) <= 4.0F) {
+                    blockState = blockState.setValue(PistonHeadBlock.SHORT, blockEntity.getProgress(partialTick) <= 0.5F);
+                    this.renderBlock(blockPos, blockState, poseStack, bufferSource, level, false, packedOverlay);
                 } else if (blockEntity.isSourcePiston() && !blockEntity.isExtending()) {
                     PistonType pistonType = blockState.is(Blocks.STICKY_PISTON) ? PistonType.STICKY : PistonType.DEFAULT;
                     BlockState blockState2 = Blocks.PISTON_HEAD
                         .defaultBlockState()
                         .setValue(PistonHeadBlock.TYPE, pistonType)
                         .setValue(PistonHeadBlock.FACING, blockState.getValue(PistonBaseBlock.FACING));
-                    blockState2 = blockState2.setValue(PistonHeadBlock.SHORT, blockEntity.getProgress(partialTicks) >= 0.5F);
-                    this.renderBlock(blockPos, blockState2, matrixStack, buffer, level, false, combinedOverlay);
+                    blockState2 = blockState2.setValue(PistonHeadBlock.SHORT, blockEntity.getProgress(partialTick) >= 0.5F);
+                    this.renderBlock(blockPos, blockState2, poseStack, bufferSource, level, false, packedOverlay);
                     BlockPos blockPos2 = blockPos.relative(blockEntity.getMovementDirection());
-                    matrixStack.popPose();
-                    matrixStack.pushPose();
+                    poseStack.popPose();
+                    poseStack.pushPose();
                     blockState = blockState.setValue(PistonBaseBlock.EXTENDED, true);
-                    this.renderBlock(blockPos2, blockState, matrixStack, buffer, level, true, combinedOverlay);
+                    this.renderBlock(blockPos2, blockState, poseStack, bufferSource, level, true, packedOverlay);
                 } else {
-                    this.renderBlock(blockPos, blockState, matrixStack, buffer, level, false, combinedOverlay);
+                    this.renderBlock(blockPos, blockState, poseStack, bufferSource, level, false, packedOverlay);
                 }
 
-                matrixStack.popPose();
+                poseStack.popPose();
                 ModelBlockRenderer.clearCache();
             }
         }
     }
 
-    private void renderBlock(BlockPos blockPos, BlockState blockState, PoseStack poseStack, MultiBufferSource multiBufferSource, Level level, boolean bl, int i) {
-        RenderType renderType = ItemBlockRenderTypes.getMovingBlockRenderType(blockState);
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(renderType);
+    /**
+     * @param extended if {@code true}, checks all sides before rendering via {@link net.minecraft.world.level.block.Block#shouldRenderFace(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos, net.minecraft.core.Direction, net.minecraft.core.BlockPos)}
+     */
+    private void renderBlock(
+        BlockPos pos, BlockState state, PoseStack poseStack, MultiBufferSource bufferSource, Level level, boolean extended, int packedOverlay
+    ) {
+        RenderType renderType = ItemBlockRenderTypes.getMovingBlockRenderType(state);
+        VertexConsumer vertexConsumer = bufferSource.getBuffer(renderType);
         this.blockRenderer
             .getModelRenderer()
             .tesselateBlock(
                 level,
-                this.blockRenderer.getBlockModel(blockState),
-                blockState,
-                blockPos,
+                this.blockRenderer.getBlockModel(state),
+                state,
+                pos,
                 poseStack,
                 vertexConsumer,
-                bl,
+                extended,
                 new Random(),
-                blockState.getSeed(blockPos),
-                i
+                state.getSeed(pos),
+                packedOverlay
             );
     }
 

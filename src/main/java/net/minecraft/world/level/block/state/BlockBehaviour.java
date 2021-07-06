@@ -72,7 +72,7 @@ public abstract class BlockBehaviour {
     protected final boolean hasCollision;
     protected final float explosionResistance;
     /**
-     * Flags whether or not this block is of a type that needs random ticking. Ref-counted by ExtendedBlockStorage in order to broadly cull a chunk from the random chunk update list for efficiency's sake.
+     * Whether this blocks receives random ticks
      */
     protected final boolean isRandomlyTicking;
     protected final SoundType soundType;
@@ -102,7 +102,8 @@ public abstract class BlockBehaviour {
     }
 
     /**
-     * performs updates on diagonal neighbors of the target position and passes in the flags. The flags can be referenced from the docs for {@link IWorldWriter#setBlockState(IBlockState, BlockPos, int)}.
+     * Performs updates on diagonal neighbors of the target position and passes in the flags.
+     * The flags are equivalent to {@link net.minecraft.world.level.Level#setBlock}.
      */
     @Deprecated
     public void updateIndirectNeighbourShapes(BlockState state, LevelAccessor level, BlockPos pos, int flags, int recursionLeft) {
@@ -123,17 +124,19 @@ public abstract class BlockBehaviour {
     }
 
     /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
      * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
+     * Note that this method should ideally consider only the specific direction passed in.
      */
     @Deprecated
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+    public BlockState updateShape(
+        BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
+    ) {
         return state;
     }
 
     @Deprecated
-    public boolean skipRendering(BlockState state, BlockState adjacentBlockState, Direction side) {
+    public boolean skipRendering(BlockState state, BlockState adjacentBlockState, Direction direction) {
         return false;
     }
 
@@ -159,8 +162,8 @@ public abstract class BlockBehaviour {
     }
 
     /**
-     * Called on server when World#addBlockEvent is called. If server returns true, then also called on the client. On the Server, this may perform additional changes to the world, like pistons replacing the block with an extended base. On the client, the update may involve replacing tile entities or effects such as sounds or particles
-     * @deprecated call via {@link IBlockState#onBlockEventReceived(World,BlockPos,int,int)} whenever possible. Implementing/overriding is fine.
+     * Called on server when {@link net.minecraft.world.level.Level#blockEvent} is called. If server returns true, then also called on the client. On the Server, this may perform additional changes to the world, like pistons replacing the block with an extended base. On the client, the update may involve replacing tile entities or effects such as sounds or particles
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#onBlockEventReceived} whenever possible. Implementing/overriding is fine.
      */
     @Deprecated
     public boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
@@ -169,7 +172,7 @@ public abstract class BlockBehaviour {
 
     /**
      * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
-     * @deprecated call via {@link IBlockState#getRenderType()} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getRenderShape} whenever possible. Implementing/overriding is fine.
      */
     @Deprecated
     public RenderShape getRenderShape(BlockState state) {
@@ -183,7 +186,7 @@ public abstract class BlockBehaviour {
 
     /**
      * Can this block provide power. Only wire currently seems to have this change based on its state.
-     * @deprecated call via {@link IBlockState#canProvidePower()} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     @Deprecated
     public boolean isSignalSource(BlockState state) {
@@ -191,7 +194,7 @@ public abstract class BlockBehaviour {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#getMobilityFlag()} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getPistonPushReaction} whenever possible. Implementing/overriding is fine.
      */
     @Deprecated
     public PushReaction getPistonPushReaction(BlockState state) {
@@ -204,7 +207,7 @@ public abstract class BlockBehaviour {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#hasComparatorInputOverride()} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#hasAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Deprecated
     public boolean hasAnalogOutputSignal(BlockState state) {
@@ -228,7 +231,7 @@ public abstract class BlockBehaviour {
 
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link IBlockState#withRotation(Rotation)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Deprecated
     public BlockState rotate(BlockState state, Rotation rotation) {
@@ -237,7 +240,7 @@ public abstract class BlockBehaviour {
 
     /**
      * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link IBlockState#withMirror(Mirror)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Deprecated
     public BlockState mirror(BlockState state, Mirror mirror) {
@@ -268,7 +271,7 @@ public abstract class BlockBehaviour {
     }
 
     /**
-     * Return a random long to be passed to {@link IBakedModel#getQuads}, used for random model rotations
+     * Return a random long to be passed to {@link net.minecraft.client.resources.model.BakedModel#getQuads}, used for random model rotations
      */
     @Deprecated
     public long getSeed(BlockState state, BlockPos pos) {
@@ -316,10 +319,10 @@ public abstract class BlockBehaviour {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#getComparatorInputOverride(World,BlockPos)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Deprecated
-    public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
+    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         return 0;
     }
 
@@ -334,13 +337,13 @@ public abstract class BlockBehaviour {
     }
 
     @Deprecated
-    public boolean isCollisionShapeFullBlock(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return Block.isShapeFullBlock(blockState.getCollisionShape(blockGetter, blockPos));
+    public boolean isCollisionShapeFullBlock(BlockState state, BlockGetter level, BlockPos pos) {
+        return Block.isShapeFullBlock(state.getCollisionShape(level, pos));
     }
 
     @Deprecated
-    public VoxelShape getVisualShape(BlockState state, BlockGetter reader, BlockPos pos, CollisionContext context) {
-        return this.getCollisionShape(state, reader, pos, context);
+    public VoxelShape getVisualShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return this.getCollisionShape(state, level, pos, context);
     }
 
     /**
@@ -352,12 +355,12 @@ public abstract class BlockBehaviour {
     }
 
     @Deprecated
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random rand) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
     }
 
     /**
      * Get the hardness of this Block relative to the ability of the given player
-     * @deprecated call via {@link IBlockState#getPlayerRelativeBlockHardness(EntityPlayer,World,BlockPos)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getDestroyProgress} whenever possible. Implementing/overriding is fine.
      */
     @Deprecated
     public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
@@ -382,10 +385,10 @@ public abstract class BlockBehaviour {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#getWeakPower(IBlockAccess,BlockPos,EnumFacing)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Deprecated
-    public int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
+    public int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return 0;
     }
 
@@ -394,10 +397,10 @@ public abstract class BlockBehaviour {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#getStrongPower(IBlockAccess,BlockPos,EnumFacing)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
      */
     @Deprecated
-    public int getDirectSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
+    public int getDirectSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return 0;
     }
 
@@ -443,11 +446,11 @@ public abstract class BlockBehaviour {
         @Nullable
         protected BlockBehaviour.BlockStateBase.Cache cache;
 
-        protected BlockStateBase(Block block, ImmutableMap<Property<?>, Comparable<?>> immutableMap, MapCodec<BlockState> mapCodec) {
-            super(block, immutableMap, mapCodec);
-            BlockBehaviour.Properties properties = block.properties;
+        protected BlockStateBase(Block owner, ImmutableMap<Property<?>, Comparable<?>> values, MapCodec<BlockState> propertiesCodec) {
+            super(owner, values, propertiesCodec);
+            BlockBehaviour.Properties properties = owner.properties;
             this.lightEmission = properties.lightEmission.applyAsInt(this.asState());
-            this.useShapeForLightOcclusion = block.useShapeForLightOcclusion(this.asState());
+            this.useShapeForLightOcclusion = owner.useShapeForLightOcclusion(this.asState());
             this.isAir = properties.isAir;
             this.material = properties.material;
             this.materialColor = properties.materialColor.apply(this.asState());
@@ -475,8 +478,8 @@ public abstract class BlockBehaviour {
             return this.material;
         }
 
-        public boolean isValidSpawn(BlockGetter level, BlockPos pos, EntityType<?> type) {
-            return this.getBlock().properties.isValidSpawn.test(this.asState(), level, pos, type);
+        public boolean isValidSpawn(BlockGetter level, BlockPos pos, EntityType<?> entityType) {
+            return this.getBlock().properties.isValidSpawn.test(this.asState(), level, pos, entityType);
         }
 
         public boolean propagatesSkylightDown(BlockGetter level, BlockPos pos) {
@@ -493,8 +496,8 @@ public abstract class BlockBehaviour {
                 : Shapes.getFaceShape(this.getOcclusionShape(level, pos), direction);
         }
 
-        public VoxelShape getOcclusionShape(BlockGetter reader, BlockPos pos) {
-            return this.getBlock().getOcclusionShape(this.asState(), reader, pos);
+        public VoxelShape getOcclusionShape(BlockGetter level, BlockPos pos) {
+            return this.getBlock().getOcclusionShape(this.asState(), level, pos);
         }
 
         public boolean hasLargeCollisionShape() {
@@ -518,14 +521,14 @@ public abstract class BlockBehaviour {
         }
 
         /**
-         * Returns the blockstate with the given rotation. If inapplicable, returns itself.
+         * @return the blockstate with the given rotation. If inapplicable, returns itself.
          */
-        public BlockState rotate(Rotation rot) {
-            return this.getBlock().rotate(this.asState(), rot);
+        public BlockState rotate(Rotation rotation) {
+            return this.getBlock().rotate(this.asState(), rotation);
         }
 
         /**
-         * Returns the blockstate mirrored in the given way. If inapplicable, returns itself.
+         * @return the blockstate mirrored in the given way. If inapplicable, returns itself.
          */
         public BlockState mirror(Mirror mirror) {
             return this.getBlock().mirror(this.asState(), mirror);
@@ -535,24 +538,24 @@ public abstract class BlockBehaviour {
             return this.getBlock().getRenderShape(this.asState());
         }
 
-        public boolean emissiveRendering(BlockGetter reader, BlockPos pos) {
-            return this.emissiveRendering.test(this.asState(), reader, pos);
+        public boolean emissiveRendering(BlockGetter level, BlockPos pos) {
+            return this.emissiveRendering.test(this.asState(), level, pos);
         }
 
-        public float getShadeBrightness(BlockGetter reader, BlockPos pos) {
-            return this.getBlock().getShadeBrightness(this.asState(), reader, pos);
+        public float getShadeBrightness(BlockGetter level, BlockPos pos) {
+            return this.getBlock().getShadeBrightness(this.asState(), level, pos);
         }
 
-        public boolean isRedstoneConductor(BlockGetter reader, BlockPos pos) {
-            return this.isRedstoneConductor.test(this.asState(), reader, pos);
+        public boolean isRedstoneConductor(BlockGetter level, BlockPos pos) {
+            return this.isRedstoneConductor.test(this.asState(), level, pos);
         }
 
         public boolean isSignalSource() {
             return this.getBlock().isSignalSource(this.asState());
         }
 
-        public int getSignal(BlockGetter blockAccess, BlockPos pos, Direction side) {
-            return this.getBlock().getSignal(this.asState(), blockAccess, pos, side);
+        public int getSignal(BlockGetter level, BlockPos pos, Direction direction) {
+            return this.getBlock().getSignal(this.asState(), level, pos, direction);
         }
 
         public boolean hasAnalogOutputSignal() {
@@ -571,8 +574,8 @@ public abstract class BlockBehaviour {
             return this.getBlock().getDestroyProgress(this.asState(), player, level, pos);
         }
 
-        public int getDirectSignal(BlockGetter blockAccess, BlockPos pos, Direction side) {
-            return this.getBlock().getDirectSignal(this.asState(), blockAccess, pos, side);
+        public int getDirectSignal(BlockGetter level, BlockPos pos, Direction direction) {
+            return this.getBlock().getDirectSignal(this.asState(), level, pos, direction);
         }
 
         public PushReaction getPistonPushReaction() {
@@ -620,22 +623,22 @@ public abstract class BlockBehaviour {
             return this.getBlock().getVisualShape(this.asState(), level, pos, context);
         }
 
-        public VoxelShape getInteractionShape(BlockGetter reader, BlockPos pos) {
-            return this.getBlock().getInteractionShape(this.asState(), reader, pos);
+        public VoxelShape getInteractionShape(BlockGetter level, BlockPos pos) {
+            return this.getBlock().getInteractionShape(this.asState(), level, pos);
         }
 
-        public final boolean entityCanStandOn(BlockGetter reader, BlockPos pos, Entity entity) {
-            return this.entityCanStandOnFace(reader, pos, entity, Direction.UP);
+        public final boolean entityCanStandOn(BlockGetter level, BlockPos pos, Entity entity) {
+            return this.entityCanStandOnFace(level, pos, entity, Direction.UP);
         }
 
         /**
-         * True if the collision box of this state covers the entire upper face of the blockspace
+         * @return true if the collision box of this state covers the entire upper face of the blockspace
          */
-        public final boolean entityCanStandOnFace(BlockGetter reader, BlockPos pos, Entity entity, Direction direction) {
-            return Block.isFaceFull(this.getCollisionShape(reader, pos, CollisionContext.of(entity)), direction);
+        public final boolean entityCanStandOnFace(BlockGetter level, BlockPos pos, Entity entity, Direction face) {
+            return Block.isFaceFull(this.getCollisionShape(level, pos, CollisionContext.of(entity)), face);
         }
 
-        public Vec3 getOffset(BlockGetter access, BlockPos pos) {
+        public Vec3 getOffset(BlockGetter level, BlockPos pos) {
             Block block = this.getBlock();
             BlockBehaviour.OffsetType offsetType = block.getOffsetType();
             if (offsetType == BlockBehaviour.OffsetType.NONE) {
@@ -721,16 +724,16 @@ public abstract class BlockBehaviour {
             this.getBlock().attack(this.asState(), level, pos, player);
         }
 
-        public boolean isSuffocating(BlockGetter blockReader, BlockPos blockPos) {
-            return this.isSuffocating.test(this.asState(), blockReader, blockPos);
+        public boolean isSuffocating(BlockGetter level, BlockPos pos) {
+            return this.isSuffocating.test(this.asState(), level, pos);
         }
 
         public boolean isViewBlocking(BlockGetter level, BlockPos pos) {
             return this.isViewBlocking.test(this.asState(), level, pos);
         }
 
-        public BlockState updateShape(Direction face, BlockState queried, LevelAccessor level, BlockPos currentPos, BlockPos offsetPos) {
-            return this.getBlock().updateShape(this.asState(), face, queried, level, currentPos, offsetPos);
+        public BlockState updateShape(Direction direction, BlockState queried, LevelAccessor level, BlockPos currentPos, BlockPos offsetPos) {
+            return this.getBlock().updateShape(this.asState(), direction, queried, level, currentPos, offsetPos);
         }
 
         public boolean isPathfindable(BlockGetter level, BlockPos pos, PathComputationType type) {
@@ -799,18 +802,16 @@ public abstract class BlockBehaviour {
             this.getBlock().onProjectileHit(level, state, hit, projectile);
         }
 
-        public boolean isFaceSturdy(BlockGetter blockReader, BlockPos blockPos, Direction direction) {
-            return this.isFaceSturdy(blockReader, blockPos, direction, SupportType.FULL);
+        public boolean isFaceSturdy(BlockGetter level, BlockPos pos, Direction direction) {
+            return this.isFaceSturdy(level, pos, direction, SupportType.FULL);
         }
 
-        public boolean isFaceSturdy(BlockGetter blockGetter, BlockPos blockPos, Direction direction, SupportType supportType) {
-            return this.cache != null
-                ? this.cache.isFaceSturdy(direction, supportType)
-                : supportType.isSupporting(this.asState(), blockGetter, blockPos, direction);
+        public boolean isFaceSturdy(BlockGetter level, BlockPos pos, Direction face, SupportType supportType) {
+            return this.cache != null ? this.cache.isFaceSturdy(face, supportType) : supportType.isSupporting(this.asState(), level, pos, face);
         }
 
-        public boolean isCollisionShapeFullBlock(BlockGetter reader, BlockPos pos) {
-            return this.cache != null ? this.cache.isCollisionShapeFullBlock : this.getBlock().isCollisionShapeFullBlock(this.asState(), reader, pos);
+        public boolean isCollisionShapeFullBlock(BlockGetter level, BlockPos pos) {
+            return this.cache != null ? this.cache.isCollisionShapeFullBlock : this.getBlock().isCollisionShapeFullBlock(this.asState(), level, pos);
         }
 
         protected abstract BlockState asState();
@@ -872,12 +873,12 @@ public abstract class BlockBehaviour {
                 this.isCollisionShapeFullBlock = Block.isShapeFullBlock(blockState.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
             }
 
-            public boolean isFaceSturdy(Direction direction, SupportType blockVoxelShape) {
-                return this.faceSturdy[getFaceSupportIndex(direction, blockVoxelShape)];
+            public boolean isFaceSturdy(Direction direction, SupportType supportType) {
+                return this.faceSturdy[getFaceSupportIndex(direction, supportType)];
             }
 
-            private static int getFaceSupportIndex(Direction direction, SupportType blockVoxelShape) {
-                return direction.ordinal() * SUPPORT_TYPE_COUNT + blockVoxelShape.ordinal();
+            private static int getFaceSupportIndex(Direction direction, SupportType supportType) {
+                return direction.ordinal() * SUPPORT_TYPE_COUNT + supportType.ordinal();
             }
         }
     }
@@ -927,9 +928,9 @@ public abstract class BlockBehaviour {
             this(material, blockState -> materialColor);
         }
 
-        private Properties(Material material, Function<BlockState, MaterialColor> function) {
+        private Properties(Material material, Function<BlockState, MaterialColor> materialColor) {
             this.material = material;
-            this.materialColor = function;
+            this.materialColor = materialColor;
         }
 
         public static BlockBehaviour.Properties of(Material material) {
@@ -940,30 +941,30 @@ public abstract class BlockBehaviour {
             return of(material, color.getMaterialColor());
         }
 
-        public static BlockBehaviour.Properties of(Material material, MaterialColor mapColor) {
-            return new BlockBehaviour.Properties(material, mapColor);
+        public static BlockBehaviour.Properties of(Material material, MaterialColor materialColor) {
+            return new BlockBehaviour.Properties(material, materialColor);
         }
 
-        public static BlockBehaviour.Properties of(Material material, Function<BlockState, MaterialColor> stateColorFunction) {
-            return new BlockBehaviour.Properties(material, stateColorFunction);
+        public static BlockBehaviour.Properties of(Material material, Function<BlockState, MaterialColor> materialColor) {
+            return new BlockBehaviour.Properties(material, materialColor);
         }
 
-        public static BlockBehaviour.Properties copy(BlockBehaviour block) {
-            BlockBehaviour.Properties properties = new BlockBehaviour.Properties(block.material, block.properties.materialColor);
-            properties.material = block.properties.material;
-            properties.destroyTime = block.properties.destroyTime;
-            properties.explosionResistance = block.properties.explosionResistance;
-            properties.hasCollision = block.properties.hasCollision;
-            properties.isRandomlyTicking = block.properties.isRandomlyTicking;
-            properties.lightEmission = block.properties.lightEmission;
-            properties.materialColor = block.properties.materialColor;
-            properties.soundType = block.properties.soundType;
-            properties.friction = block.properties.friction;
-            properties.speedFactor = block.properties.speedFactor;
-            properties.dynamicShape = block.properties.dynamicShape;
-            properties.canOcclude = block.properties.canOcclude;
-            properties.isAir = block.properties.isAir;
-            properties.requiresCorrectToolForDrops = block.properties.requiresCorrectToolForDrops;
+        public static BlockBehaviour.Properties copy(BlockBehaviour blockBehaviour) {
+            BlockBehaviour.Properties properties = new BlockBehaviour.Properties(blockBehaviour.material, blockBehaviour.properties.materialColor);
+            properties.material = blockBehaviour.properties.material;
+            properties.destroyTime = blockBehaviour.properties.destroyTime;
+            properties.explosionResistance = blockBehaviour.properties.explosionResistance;
+            properties.hasCollision = blockBehaviour.properties.hasCollision;
+            properties.isRandomlyTicking = blockBehaviour.properties.isRandomlyTicking;
+            properties.lightEmission = blockBehaviour.properties.lightEmission;
+            properties.materialColor = blockBehaviour.properties.materialColor;
+            properties.soundType = blockBehaviour.properties.soundType;
+            properties.friction = blockBehaviour.properties.friction;
+            properties.speedFactor = blockBehaviour.properties.speedFactor;
+            properties.dynamicShape = blockBehaviour.properties.dynamicShape;
+            properties.canOcclude = blockBehaviour.properties.canOcclude;
+            properties.isAir = blockBehaviour.properties.isAir;
+            properties.requiresCorrectToolForDrops = blockBehaviour.properties.requiresCorrectToolForDrops;
             return properties;
         }
 
@@ -978,18 +979,18 @@ public abstract class BlockBehaviour {
             return this;
         }
 
-        public BlockBehaviour.Properties friction(float slipperiness) {
-            this.friction = slipperiness;
+        public BlockBehaviour.Properties friction(float friction) {
+            this.friction = friction;
             return this;
         }
 
-        public BlockBehaviour.Properties speedFactor(float factor) {
-            this.speedFactor = factor;
+        public BlockBehaviour.Properties speedFactor(float speedFactor) {
+            this.speedFactor = speedFactor;
             return this;
         }
 
-        public BlockBehaviour.Properties jumpFactor(float factor) {
-            this.jumpFactor = factor;
+        public BlockBehaviour.Properties jumpFactor(float jumpFactor) {
+            this.jumpFactor = jumpFactor;
             return this;
         }
 
@@ -998,21 +999,21 @@ public abstract class BlockBehaviour {
             return this;
         }
 
-        public BlockBehaviour.Properties lightLevel(ToIntFunction<BlockState> stateLightFunction) {
-            this.lightEmission = stateLightFunction;
+        public BlockBehaviour.Properties lightLevel(ToIntFunction<BlockState> lightEmission) {
+            this.lightEmission = lightEmission;
             return this;
         }
 
-        public BlockBehaviour.Properties strength(float hardness, float resistance) {
-            return this.destroyTime(hardness).explosionResistance(resistance);
+        public BlockBehaviour.Properties strength(float destroyTime, float explosionResistance) {
+            return this.destroyTime(destroyTime).explosionResistance(explosionResistance);
         }
 
         public BlockBehaviour.Properties instabreak() {
             return this.strength(0.0F);
         }
 
-        public BlockBehaviour.Properties strength(float hardnessAndResistance) {
-            this.strength(hardnessAndResistance, hardnessAndResistance);
+        public BlockBehaviour.Properties strength(float strength) {
+            this.strength(strength, strength);
             return this;
         }
 
@@ -1041,36 +1042,36 @@ public abstract class BlockBehaviour {
             return this;
         }
 
-        public BlockBehaviour.Properties isValidSpawn(BlockBehaviour.StateArgumentPredicate<EntityType<?>> spawnPredicate) {
-            this.isValidSpawn = spawnPredicate;
+        public BlockBehaviour.Properties isValidSpawn(BlockBehaviour.StateArgumentPredicate<EntityType<?>> isValidSpawn) {
+            this.isValidSpawn = isValidSpawn;
             return this;
         }
 
-        public BlockBehaviour.Properties isRedstoneConductor(BlockBehaviour.StatePredicate opaquePredicate) {
-            this.isRedstoneConductor = opaquePredicate;
+        public BlockBehaviour.Properties isRedstoneConductor(BlockBehaviour.StatePredicate isRedstoneConductor) {
+            this.isRedstoneConductor = isRedstoneConductor;
             return this;
         }
 
-        public BlockBehaviour.Properties isSuffocating(BlockBehaviour.StatePredicate suffocatesPredicate) {
-            this.isSuffocating = suffocatesPredicate;
+        public BlockBehaviour.Properties isSuffocating(BlockBehaviour.StatePredicate isSuffocating) {
+            this.isSuffocating = isSuffocating;
             return this;
         }
 
         /**
          * If it blocks vision on the client side.
          */
-        public BlockBehaviour.Properties isViewBlocking(BlockBehaviour.StatePredicate blocksVisionPredicate) {
-            this.isViewBlocking = blocksVisionPredicate;
+        public BlockBehaviour.Properties isViewBlocking(BlockBehaviour.StatePredicate isViewBlocking) {
+            this.isViewBlocking = isViewBlocking;
             return this;
         }
 
-        public BlockBehaviour.Properties hasPostProcess(BlockBehaviour.StatePredicate postProcessingPredicate) {
-            this.hasPostProcess = postProcessingPredicate;
+        public BlockBehaviour.Properties hasPostProcess(BlockBehaviour.StatePredicate hasPostProcess) {
+            this.hasPostProcess = hasPostProcess;
             return this;
         }
 
-        public BlockBehaviour.Properties emissiveRendering(BlockBehaviour.StatePredicate emmisiveRenderPredicate) {
-            this.emissiveRendering = emmisiveRenderPredicate;
+        public BlockBehaviour.Properties emissiveRendering(BlockBehaviour.StatePredicate emissiveRendering) {
+            this.emissiveRendering = emissiveRendering;
             return this;
         }
 
@@ -1080,17 +1081,17 @@ public abstract class BlockBehaviour {
         }
 
         public BlockBehaviour.Properties color(MaterialColor materialColor) {
-            this.materialColor = blockState -> materialColor;
+            this.materialColor = state -> materialColor;
             return this;
         }
 
-        public BlockBehaviour.Properties destroyTime(float f) {
-            this.destroyTime = f;
+        public BlockBehaviour.Properties destroyTime(float destroyTime) {
+            this.destroyTime = destroyTime;
             return this;
         }
 
-        public BlockBehaviour.Properties explosionResistance(float f) {
-            this.explosionResistance = Math.max(0.0F, f);
+        public BlockBehaviour.Properties explosionResistance(float explosionResistance) {
+            this.explosionResistance = Math.max(0.0F, explosionResistance);
             return this;
         }
     }

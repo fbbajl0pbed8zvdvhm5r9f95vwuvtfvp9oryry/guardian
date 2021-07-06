@@ -18,9 +18,9 @@ public enum AmbientOcclusionStatus {
     private final int id;
     private final String key;
 
-    AmbientOcclusionStatus(int i, String string) {
-        this.id = i;
-        this.key = string;
+    AmbientOcclusionStatus(int id, String key) {
+        this.id = id;
+        this.key = key;
     }
 
     public int getId() {

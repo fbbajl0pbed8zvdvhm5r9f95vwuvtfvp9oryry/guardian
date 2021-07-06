@@ -7,8 +7,8 @@ public interface EntityTypeTest<B, T extends B> {
         return new EntityTypeTest<B, T>() {
             @Nullable
             @Override
-            public T tryCast(B object) {
-                return (T)(class_.isInstance(object) ? object : null);
+            public T tryCast(B entity) {
+                return (T)(class_.isInstance(entity) ? entity : null);
             }
 
             @Override
@@ -19,7 +19,7 @@ public interface EntityTypeTest<B, T extends B> {
     }
 
     @Nullable
-    T tryCast(B object);
+    T tryCast(B entity);
 
     Class<? extends B> getBaseClass();
 }

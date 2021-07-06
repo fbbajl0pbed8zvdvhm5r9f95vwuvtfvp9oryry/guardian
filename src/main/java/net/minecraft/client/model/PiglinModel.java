@@ -117,11 +117,11 @@ public class PiglinModel<T extends Mob> extends PlayerModel<T> {
         this.hat.copyFrom(this.head);
     }
 
-    protected void setupAttackAnimation(T mob, float f) {
-        if (this.attackTime > 0.0F && mob instanceof Piglin && ((Piglin)mob).getArmPose() == PiglinArmPose.ATTACKING_WITH_MELEE_WEAPON) {
-            AnimationUtils.swingWeaponDown(this.rightArm, this.leftArm, mob, this.attackTime, f);
+    protected void setupAttackAnimation(T livingEntity, float ageInTicks) {
+        if (this.attackTime > 0.0F && livingEntity instanceof Piglin && ((Piglin)livingEntity).getArmPose() == PiglinArmPose.ATTACKING_WITH_MELEE_WEAPON) {
+            AnimationUtils.swingWeaponDown(this.rightArm, this.leftArm, livingEntity, this.attackTime, ageInTicks);
         } else {
-            super.setupAttackAnimation(mob, f);
+            super.setupAttackAnimation(livingEntity, ageInTicks);
         }
     }
 

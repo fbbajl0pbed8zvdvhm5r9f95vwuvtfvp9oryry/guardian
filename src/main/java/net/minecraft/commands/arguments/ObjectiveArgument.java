@@ -19,13 +19,13 @@ import net.minecraft.world.scores.Scoreboard;
 public class ObjectiveArgument implements ArgumentType<String> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "*", "012");
     private static final DynamicCommandExceptionType ERROR_OBJECTIVE_NOT_FOUND = new DynamicCommandExceptionType(
-        object -> new TranslatableComponent("arguments.objective.notFound", object)
+        objective -> new TranslatableComponent("arguments.objective.notFound", objective)
     );
     private static final DynamicCommandExceptionType ERROR_OBJECTIVE_READ_ONLY = new DynamicCommandExceptionType(
-        object -> new TranslatableComponent("arguments.objective.readonly", object)
+        objective -> new TranslatableComponent("arguments.objective.readonly", objective)
     );
     public static final DynamicCommandExceptionType ERROR_OBJECTIVE_NAME_TOO_LONG = new DynamicCommandExceptionType(
-        object -> new TranslatableComponent("commands.scoreboard.objectives.add.longName", object)
+        maxLength -> new TranslatableComponent("commands.scoreboard.objectives.add.longName", maxLength)
     );
 
     public static ObjectiveArgument objective() {
@@ -52,8 +52,8 @@ public class ObjectiveArgument implements ArgumentType<String> {
         }
     }
 
-    public String parse(StringReader stringReader) throws CommandSyntaxException {
-        String string = stringReader.readUnquotedString();
+    public String parse(StringReader reader) throws CommandSyntaxException {
+        String string = reader.readUnquotedString();
         if (string.length() > 16) {
             throw ERROR_OBJECTIVE_NAME_TOO_LONG.create(16);
         } else {
@@ -62,14 +62,12 @@ public class ObjectiveArgument implements ArgumentType<String> {
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        if (commandContext.getSource() instanceof CommandSourceStack) {
-            return SharedSuggestionProvider.suggest(
-                ((CommandSourceStack)commandContext.getSource()).getServer().getScoreboard().getObjectiveNames(), suggestionsBuilder
-            );
-        } else if (commandContext.getSource() instanceof SharedSuggestionProvider) {
-            SharedSuggestionProvider sharedSuggestionProvider = (SharedSuggestionProvider)commandContext.getSource();
-            return sharedSuggestionProvider.customSuggestion(commandContext, suggestionsBuilder);
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+        if (context.getSource() instanceof CommandSourceStack) {
+            return SharedSuggestionProvider.suggest(((CommandSourceStack)context.getSource()).getServer().getScoreboard().getObjectiveNames(), builder);
+        } else if (context.getSource() instanceof SharedSuggestionProvider) {
+            SharedSuggestionProvider sharedSuggestionProvider = (SharedSuggestionProvider)context.getSource();
+            return sharedSuggestionProvider.customSuggestion(context, builder);
         } else {
             return Suggestions.empty();
         }

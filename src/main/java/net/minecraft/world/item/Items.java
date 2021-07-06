@@ -221,7 +221,9 @@ public class Items {
     public static final Item MOSS_BLOCK = registerBlock(Blocks.MOSS_BLOCK, CreativeModeTab.TAB_DECORATIONS);
     public static final Item HANGING_ROOTS = registerBlock(Blocks.HANGING_ROOTS, CreativeModeTab.TAB_DECORATIONS);
     public static final Item BIG_DRIPLEAF = registerBlock(Blocks.BIG_DRIPLEAF, CreativeModeTab.TAB_DECORATIONS);
-    public static final Item SMALL_DRIPLEAF = registerBlock(Blocks.SMALL_DRIPLEAF, CreativeModeTab.TAB_DECORATIONS);
+    public static final Item SMALL_DRIPLEAF = registerBlock(
+        new DoubleHighBlockItem(Blocks.SMALL_DRIPLEAF, new Item.Properties().tab(CreativeModeTab.TAB_DECORATIONS))
+    );
     public static final Item BAMBOO = registerBlock(Blocks.BAMBOO, CreativeModeTab.TAB_DECORATIONS);
     public static final Item OAK_SLAB = registerBlock(Blocks.OAK_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
     public static final Item SPRUCE_SLAB = registerBlock(Blocks.SPRUCE_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
@@ -1707,7 +1709,7 @@ public class Items {
     public static final Item AMETHYST_CLUSTER = registerBlock(Blocks.AMETHYST_CLUSTER, CreativeModeTab.TAB_DECORATIONS);
     public static final Item POINTED_DRIPSTONE = registerBlock(Blocks.POINTED_DRIPSTONE, CreativeModeTab.TAB_DECORATIONS);
 
-    private static <T> Optional<T> ifPart2(T object) {
+    private static <T> Optional<T> ifPart2(T secondaryPart) {
         return Optional.empty();
     }
 
@@ -1719,22 +1721,22 @@ public class Items {
         return registerBlock(new BlockItem(block, new Item.Properties().tab(itemGroup)));
     }
 
-    private static Item registerBlock(Block block, Optional<CreativeModeTab> optional) {
-        return optional.<Item>map(creativeModeTab -> registerBlock(block, creativeModeTab)).orElseGet(() -> registerBlock(block));
+    private static Item registerBlock(Block block, Optional<CreativeModeTab> optionalCategory) {
+        return optionalCategory.<Item>map(category -> registerBlock(block, category)).orElseGet(() -> registerBlock(block));
     }
 
-    private static Item registerBlock(Block block, CreativeModeTab creativeModeTab, Block... blocks) {
-        BlockItem blockItem = new BlockItem(block, new Item.Properties().tab(creativeModeTab));
+    private static Item registerBlock(Block block, CreativeModeTab category, Block... variants) {
+        BlockItem blockItem = new BlockItem(block, new Item.Properties().tab(category));
 
-        for (Block block2 : blocks) {
+        for (Block block2 : variants) {
             Item.BY_BLOCK.put(block2, blockItem);
         }
 
         return registerBlock(blockItem);
     }
 
-    private static Item registerBlock(BlockItem blockItem) {
-        return registerBlock(blockItem.getBlock(), blockItem);
+    private static Item registerBlock(BlockItem item) {
+        return registerBlock(item.getBlock(), item);
     }
 
     protected static Item registerBlock(Block block, Item item) {

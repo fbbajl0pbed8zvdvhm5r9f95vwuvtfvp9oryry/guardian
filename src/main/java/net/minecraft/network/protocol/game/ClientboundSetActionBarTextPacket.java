@@ -15,13 +15,19 @@ public class ClientboundSetActionBarTextPacket implements Packet<ClientGamePacke
         this.text = buffer.readComponent();
     }
 
+    /**
+     * Writes the raw packet data to the data stream.
+     */
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeComponent(this.text);
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.setActionBarText(this);
+    /**
+     * Passes this Packet on to the PacketListener for processing.
+     */
+    public void handle(ClientGamePacketListener handler) {
+        handler.setActionBarText(this);
     }
 
     public Component getText() {

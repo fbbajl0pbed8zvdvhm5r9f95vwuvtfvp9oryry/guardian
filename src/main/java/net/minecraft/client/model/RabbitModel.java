@@ -47,19 +47,19 @@ public class RabbitModel<T extends Rabbit> extends EntityModel<T> {
     private float jumpRotation;
     private static final float NEW_SCALE = 0.6F;
 
-    public RabbitModel(ModelPart modelPart) {
-        this.leftRearFoot = modelPart.getChild("left_hind_foot");
-        this.rightRearFoot = modelPart.getChild("right_hind_foot");
-        this.leftHaunch = modelPart.getChild("left_haunch");
-        this.rightHaunch = modelPart.getChild("right_haunch");
-        this.body = modelPart.getChild("body");
-        this.leftFrontLeg = modelPart.getChild("left_front_leg");
-        this.rightFrontLeg = modelPart.getChild("right_front_leg");
-        this.head = modelPart.getChild("head");
-        this.rightEar = modelPart.getChild("right_ear");
-        this.leftEar = modelPart.getChild("left_ear");
-        this.tail = modelPart.getChild("tail");
-        this.nose = modelPart.getChild("nose");
+    public RabbitModel(ModelPart root) {
+        this.leftRearFoot = root.getChild("left_hind_foot");
+        this.rightRearFoot = root.getChild("right_hind_foot");
+        this.leftHaunch = root.getChild("left_haunch");
+        this.rightHaunch = root.getChild("right_haunch");
+        this.body = root.getChild("body");
+        this.leftFrontLeg = root.getChild("left_front_leg");
+        this.rightFrontLeg = root.getChild("right_front_leg");
+        this.head = root.getChild("head");
+        this.rightEar = root.getChild("right_ear");
+        this.leftEar = root.getChild("left_ear");
+        this.tail = root.getChild("tail");
+        this.nose = root.getChild("nose");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -121,29 +121,27 @@ public class RabbitModel<T extends Rabbit> extends EntityModel<T> {
     }
 
     @Override
-    public void renderToBuffer(
-        PoseStack matrixStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha
-    ) {
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
         if (this.young) {
             float f = 1.5F;
-            matrixStack.pushPose();
-            matrixStack.scale(0.56666666F, 0.56666666F, 0.56666666F);
-            matrixStack.translate(0.0, 1.375, 0.125);
+            poseStack.pushPose();
+            poseStack.scale(0.56666666F, 0.56666666F, 0.56666666F);
+            poseStack.translate(0.0, 1.375, 0.125);
             ImmutableList.of(this.head, this.leftEar, this.rightEar, this.nose)
-                .forEach(modelPart -> modelPart.render(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
-            matrixStack.popPose();
-            matrixStack.pushPose();
-            matrixStack.scale(0.4F, 0.4F, 0.4F);
-            matrixStack.translate(0.0, 2.25, 0.0);
+                .forEach(part -> part.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
+            poseStack.popPose();
+            poseStack.pushPose();
+            poseStack.scale(0.4F, 0.4F, 0.4F);
+            poseStack.translate(0.0, 2.25, 0.0);
             ImmutableList.of(
                     this.leftRearFoot, this.rightRearFoot, this.leftHaunch, this.rightHaunch, this.body, this.leftFrontLeg, this.rightFrontLeg, this.tail
                 )
-                .forEach(modelPart -> modelPart.render(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
-            matrixStack.popPose();
+                .forEach(part -> part.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
+            poseStack.popPose();
         } else {
-            matrixStack.pushPose();
-            matrixStack.scale(0.6F, 0.6F, 0.6F);
-            matrixStack.translate(0.0, 1.0, 0.0);
+            poseStack.pushPose();
+            poseStack.scale(0.6F, 0.6F, 0.6F);
+            poseStack.translate(0.0, 1.0, 0.0);
             ImmutableList.of(
                     this.leftRearFoot,
                     this.rightRearFoot,
@@ -158,8 +156,8 @@ public class RabbitModel<T extends Rabbit> extends EntityModel<T> {
                     this.tail,
                     this.nose
                 )
-                .forEach(modelPart -> modelPart.render(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
-            matrixStack.popPose();
+                .forEach(part -> part.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
+            poseStack.popPose();
         }
     }
 

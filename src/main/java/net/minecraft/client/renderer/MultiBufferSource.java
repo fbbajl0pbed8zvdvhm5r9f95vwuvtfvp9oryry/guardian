@@ -30,9 +30,9 @@ public interface MultiBufferSource {
         protected Optional<RenderType> lastState = Optional.empty();
         protected final Set<BufferBuilder> startedBuffers = Sets.newHashSet();
 
-        protected BufferSource(BufferBuilder bufferBuilder, Map<RenderType, BufferBuilder> map) {
-            this.builder = bufferBuilder;
-            this.fixedBuffers = map;
+        protected BufferSource(BufferBuilder builder, Map<RenderType, BufferBuilder> fixedBuffers) {
+            this.builder = builder;
+            this.fixedBuffers = fixedBuffers;
         }
 
         @Override

@@ -23,12 +23,12 @@ public class StatePropertiesPredicate {
     public static final StatePropertiesPredicate ANY = new StatePropertiesPredicate(ImmutableList.of());
     private final List<StatePropertiesPredicate.PropertyMatcher> properties;
 
-    private static StatePropertiesPredicate.PropertyMatcher fromJson(String name, JsonElement element) {
-        if (element.isJsonPrimitive()) {
-            String string = element.getAsString();
+    private static StatePropertiesPredicate.PropertyMatcher fromJson(String name, JsonElement json) {
+        if (json.isJsonPrimitive()) {
+            String string = json.getAsString();
             return new StatePropertiesPredicate.ExactPropertyMatcher(name, string);
         } else {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(element, "value");
+            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "value");
             String string2 = jsonObject.has("min") ? getStringOrNull(jsonObject.get("min")) : null;
             String string3 = jsonObject.has("max") ? getStringOrNull(jsonObject.get("max")) : null;
             return string2 != null && string2.equals(string3)
@@ -38,8 +38,8 @@ public class StatePropertiesPredicate {
     }
 
     @Nullable
-    private static String getStringOrNull(JsonElement element) {
-        return element.isJsonNull() ? null : element.getAsString();
+    private static String getStringOrNull(JsonElement json) {
+        return json.isJsonNull() ? null : json.getAsString();
     }
 
     StatePropertiesPredicate(List<StatePropertiesPredicate.PropertyMatcher> list) {
@@ -64,13 +64,13 @@ public class StatePropertiesPredicate {
         return this.matches(state.getType().getStateDefinition(), state);
     }
 
-    public void checkState(StateDefinition<?, ?> properties, Consumer<String> stringConsumer) {
-        this.properties.forEach(propertyMatcher -> propertyMatcher.checkState(properties, stringConsumer));
+    public void checkState(StateDefinition<?, ?> properties, Consumer<String> propertyConsumer) {
+        this.properties.forEach(propertyMatcher -> propertyMatcher.checkState(properties, propertyConsumer));
     }
 
-    public static StatePropertiesPredicate fromJson(@Nullable JsonElement element) {
-        if (element != null && !element.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(element, "properties");
+    public static StatePropertiesPredicate fromJson(@Nullable JsonElement json) {
+        if (json != null && !json.isJsonNull()) {
+            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "properties");
             List<StatePropertiesPredicate.PropertyMatcher> list = Lists.newArrayList();
 
             for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
@@ -111,16 +111,16 @@ public class StatePropertiesPredicate {
             return this;
         }
 
-        public StatePropertiesPredicate.Builder hasProperty(Property<Integer> intProp, int value) {
-            return this.hasProperty(intProp, Integer.toString(value));
+        public StatePropertiesPredicate.Builder hasProperty(Property<Integer> property, int value) {
+            return this.hasProperty(property, Integer.toString(value));
         }
 
-        public StatePropertiesPredicate.Builder hasProperty(Property<Boolean> boolProp, boolean value) {
-            return this.hasProperty(boolProp, Boolean.toString(value));
+        public StatePropertiesPredicate.Builder hasProperty(Property<Boolean> property, boolean value) {
+            return this.hasProperty(property, Boolean.toString(value));
         }
 
-        public <T extends Comparable<T> & StringRepresentable> StatePropertiesPredicate.Builder hasProperty(Property<T> prop, T value) {
-            return this.hasProperty(prop, value.getSerializedName());
+        public <T extends Comparable<T> & StringRepresentable> StatePropertiesPredicate.Builder hasProperty(Property<T> property, T value) {
+            return this.hasProperty(property, value.getSerializedName());
         }
 
         public StatePropertiesPredicate build() {
@@ -131,9 +131,9 @@ public class StatePropertiesPredicate {
     static class ExactPropertyMatcher extends StatePropertiesPredicate.PropertyMatcher {
         private final String value;
 
-        public ExactPropertyMatcher(String string, String string2) {
-            super(string);
-            this.value = string2;
+        public ExactPropertyMatcher(String name, String value) {
+            super(name);
+            this.value = value;
         }
 
         @Override
@@ -152,8 +152,8 @@ public class StatePropertiesPredicate {
     abstract static class PropertyMatcher {
         private final String name;
 
-        public PropertyMatcher(String string) {
-            this.name = string;
+        public PropertyMatcher(String name) {
+            this.name = name;
         }
 
         public <S extends StateHolder<?, S>> boolean match(StateDefinition<?, S> properties, S propertyToMatch) {
@@ -161,7 +161,7 @@ public class StatePropertiesPredicate {
             return property == null ? false : this.match(propertyToMatch, property);
         }
 
-        protected abstract <T extends Comparable<T>> boolean match(StateHolder<?, ?> properties, Property<T> propertyTarget);
+        protected abstract <T extends Comparable<T>> boolean match(StateHolder<?, ?> properties, Property<T> property);
 
         public abstract JsonElement toJson();
 
@@ -183,10 +183,10 @@ public class StatePropertiesPredicate {
         @Nullable
         private final String maxValue;
 
-        public RangedPropertyMatcher(String string, @Nullable String string2, @Nullable String string3) {
-            super(string);
-            this.minValue = string2;
-            this.maxValue = string3;
+        public RangedPropertyMatcher(String name, @Nullable String minValue, @Nullable String maxValue) {
+            super(name);
+            this.minValue = minValue;
+            this.maxValue = maxValue;
         }
 
         @Override

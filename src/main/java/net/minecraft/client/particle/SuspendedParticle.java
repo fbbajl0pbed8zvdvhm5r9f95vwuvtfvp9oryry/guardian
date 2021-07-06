@@ -11,10 +11,10 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class SuspendedParticle extends TextureSheetParticle {
-    SuspendedParticle(ClientLevel clientLevel, SpriteSet spriteSet, double d, double e, double f) {
-        super(clientLevel, d, e - 0.125, f);
+    SuspendedParticle(ClientLevel level, SpriteSet sprites, double x, double y, double z) {
+        super(level, x, y - 0.125, z);
         this.setSize(0.01F, 0.01F);
-        this.pickSprite(spriteSet);
+        this.pickSprite(sprites);
         this.quadSize = this.quadSize * (this.random.nextFloat() * 0.6F + 0.2F);
         this.lifetime = (int)(16.0 / (Math.random() * 0.8 + 0.2));
         this.hasPhysics = false;
@@ -22,10 +22,10 @@ public class SuspendedParticle extends TextureSheetParticle {
         this.gravity = 0.0F;
     }
 
-    SuspendedParticle(ClientLevel clientLevel, SpriteSet spriteSet, double d, double e, double f, double g, double h, double i) {
-        super(clientLevel, d, e - 0.125, f, g, h, i);
+    SuspendedParticle(ClientLevel level, SpriteSet sprites, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        super(level, x, y - 0.125, z, xSpeed, ySpeed, zSpeed);
         this.setSize(0.01F, 0.01F);
-        this.pickSprite(spriteSet);
+        this.pickSprite(sprites);
         this.quadSize = this.quadSize * (this.random.nextFloat() * 0.6F + 0.6F);
         this.lifetime = (int)(16.0 / (Math.random() * 0.8 + 0.2));
         this.hasPhysics = false;
@@ -42,8 +42,8 @@ public class SuspendedParticle extends TextureSheetParticle {
     public static class CrimsonSporeProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public CrimsonSporeProvider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public CrimsonSporeProvider(SpriteSet sprites) {
+            this.sprite = sprites;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
@@ -61,20 +61,18 @@ public class SuspendedParticle extends TextureSheetParticle {
     public static class SporeBlossomAirProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public SporeBlossomAirProvider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public SporeBlossomAirProvider(SpriteSet sprites) {
+            this.sprite = sprites;
         }
 
-        public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
-        ) {
-            SuspendedParticle suspendedParticle = new SuspendedParticle(clientLevel, this.sprite, d, e, f, 0.0, -0.8F, 0.0) {
+        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+            SuspendedParticle suspendedParticle = new SuspendedParticle(level, this.sprite, x, y, z, 0.0, -0.8F, 0.0) {
                 @Override
                 public Optional<ParticleGroup> getParticleGroup() {
                     return Optional.of(ParticleGroup.SPORE_BLOSSOM);
                 }
             };
-            suspendedParticle.lifetime = Mth.randomBetweenInclusive(clientLevel.random, 500, 1000);
+            suspendedParticle.lifetime = Mth.randomBetweenInclusive(level.random, 500, 1000);
             suspendedParticle.gravity = 0.01F;
             suspendedParticle.setColor(0.32F, 0.5F, 0.22F);
             return suspendedParticle;
@@ -85,8 +83,8 @@ public class SuspendedParticle extends TextureSheetParticle {
     public static class UnderwaterProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public UnderwaterProvider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public UnderwaterProvider(SpriteSet sprites) {
+            this.sprite = sprites;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
@@ -100,8 +98,8 @@ public class SuspendedParticle extends TextureSheetParticle {
     public static class WarpedSporeProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public WarpedSporeProvider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public WarpedSporeProvider(SpriteSet sprites) {
+            this.sprite = sprites;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {

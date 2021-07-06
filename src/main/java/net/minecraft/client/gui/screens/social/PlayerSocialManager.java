@@ -20,29 +20,29 @@ public class PlayerSocialManager {
     private final SocialInteractionsService service;
     private final Map<String, UUID> discoveredNamesToUUID = Maps.newHashMap();
 
-    public PlayerSocialManager(Minecraft minecraft, SocialInteractionsService socialInteractionsService) {
+    public PlayerSocialManager(Minecraft minecraft, SocialInteractionsService service) {
         this.minecraft = minecraft;
-        this.service = socialInteractionsService;
+        this.service = service;
     }
 
-    public void hidePlayer(UUID uUID) {
-        this.hiddenPlayers.add(uUID);
+    public void hidePlayer(UUID id) {
+        this.hiddenPlayers.add(id);
     }
 
-    public void showPlayer(UUID uUID) {
-        this.hiddenPlayers.remove(uUID);
+    public void showPlayer(UUID id) {
+        this.hiddenPlayers.remove(id);
     }
 
-    public boolean shouldHideMessageFrom(UUID uUID) {
-        return this.isHidden(uUID) || this.isBlocked(uUID);
+    public boolean shouldHideMessageFrom(UUID id) {
+        return this.isHidden(id) || this.isBlocked(id);
     }
 
-    public boolean isHidden(UUID uUID) {
-        return this.hiddenPlayers.contains(uUID);
+    public boolean isHidden(UUID id) {
+        return this.hiddenPlayers.contains(id);
     }
 
-    public boolean isBlocked(UUID uUID) {
-        return this.service.isBlockedPlayer(uUID);
+    public boolean isBlocked(UUID id) {
+        return this.service.isBlockedPlayer(id);
     }
 
     public Set<UUID> getHiddenPlayers() {
@@ -64,9 +64,9 @@ public class PlayerSocialManager {
         }
     }
 
-    public void removePlayer(UUID uUID) {
+    public void removePlayer(UUID id) {
         if (this.minecraft.screen instanceof SocialInteractionsScreen socialInteractionsScreen) {
-            socialInteractionsScreen.onRemovePlayer(uUID);
+            socialInteractionsScreen.onRemovePlayer(id);
         }
     }
 }

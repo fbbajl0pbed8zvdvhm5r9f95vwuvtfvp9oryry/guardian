@@ -80,20 +80,20 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
     private Predicate<String> filter = Objects::nonNull;
     private BiFunction<String, Integer, FormattedCharSequence> formatter = (string, integer) -> FormattedCharSequence.forward(string, Style.EMPTY);
 
-    public EditBox(Font font, int i, int j, int k, int l, Component component) {
-        this(font, i, j, k, l, null, component);
+    public EditBox(Font font, int x, int y, int width, int height, Component message) {
+        this(font, x, y, width, height, null, message);
     }
 
-    public EditBox(Font font, int i, int j, int k, int l, @Nullable EditBox editBox, Component component) {
-        super(i, j, k, l, component);
+    public EditBox(Font font, int x, int y, int width, int height, @Nullable EditBox editBox, Component message) {
+        super(x, y, width, height, message);
         this.font = font;
         if (editBox != null) {
             this.setValue(editBox.getValue());
         }
     }
 
-    public void setResponder(Consumer<String> rssponder) {
-        this.responder = rssponder;
+    public void setResponder(Consumer<String> responder) {
+        this.responder = responder;
     }
 
     public void setFormatter(BiFunction<String, Integer, FormattedCharSequence> textFormatter) {
@@ -272,12 +272,12 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
     /**
      * Moves the text cursor by a specified number of characters and clears the selection
      */
-    public void moveCursor(int num) {
-        this.moveCursorTo(this.getCursorPos(num));
+    public void moveCursor(int delta) {
+        this.moveCursorTo(this.getCursorPos(delta));
     }
 
-    private int getCursorPos(int i) {
-        return Util.offsetByCodepoints(this.value, this.cursorPos, i);
+    private int getCursorPos(int delta) {
+        return Util.offsetByCodepoints(this.value, this.cursorPos, delta);
     }
 
     /**
@@ -446,12 +446,12 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
     }
 
     @Override
-    public void renderButton(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         if (this.isVisible()) {
             if (this.isBordered()) {
                 int i = this.isFocused() ? -1 : -6250336;
-                fill(matrixStack, this.x - 1, this.y - 1, this.x + this.width + 1, this.y + this.height + 1, i);
-                fill(matrixStack, this.x, this.y, this.x + this.width, this.y + this.height, -16777216);
+                fill(poseStack, this.x - 1, this.y - 1, this.x + this.width + 1, this.y + this.height + 1, i);
+                fill(poseStack, this.x, this.y, this.x + this.width, this.y + this.height, -16777216);
             }
 
             int j = this.isEditable ? this.textColor : this.textColorUneditable;
@@ -469,7 +469,7 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
 
             if (!string.isEmpty()) {
                 String string2 = bl ? string.substring(0, k) : string;
-                o = this.font.drawShadow(matrixStack, this.formatter.apply(string2, this.displayPos), o, n, j);
+                o = this.font.drawShadow(poseStack, this.formatter.apply(string2, this.displayPos), o, n, j);
             }
 
             boolean bl3 = this.cursorPos < this.value.length() || this.value.length() >= this.getMaxLength();
@@ -482,18 +482,18 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
             }
 
             if (!string.isEmpty() && bl && k < string.length()) {
-                this.font.drawShadow(matrixStack, this.formatter.apply(string.substring(k), this.cursorPos), o, n, j);
+                this.font.drawShadow(poseStack, this.formatter.apply(string.substring(k), this.cursorPos), o, n, j);
             }
 
             if (!bl3 && this.suggestion != null) {
-                this.font.drawShadow(matrixStack, this.suggestion, p - 1, n, -8355712);
+                this.font.drawShadow(poseStack, this.suggestion, p - 1, n, -8355712);
             }
 
             if (bl2) {
                 if (bl3) {
-                    GuiComponent.fill(matrixStack, p, n - 1, p + 1, n + 1 + 9, -3092272);
+                    GuiComponent.fill(poseStack, p, n - 1, p + 1, n + 1 + 9, -3092272);
                 } else {
-                    this.font.drawShadow(matrixStack, "_", p, n, j);
+                    this.font.drawShadow(poseStack, "_", p, n, j);
                 }
             }
 
@@ -683,8 +683,8 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
         this.visible = isVisible;
     }
 
-    public void setSuggestion(@Nullable String string) {
-        this.suggestion = string;
+    public void setSuggestion(@Nullable String suggestion) {
+        this.suggestion = suggestion;
     }
 
     public int getScreenX(int i) {

@@ -14,11 +14,14 @@ import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
+/**
+ * A {@link DynamicOps} that delegates all functionality to an internal delegate. Comments and parameters here are copied from {@link DynamicOps} in DataFixerUpper.
+ */
 public abstract class DelegatingOps<T> implements DynamicOps<T> {
     protected final DynamicOps<T> delegate;
 
-    protected DelegatingOps(DynamicOps<T> dynamicOps) {
-        this.delegate = dynamicOps;
+    protected DelegatingOps(DynamicOps<T> delegate) {
+        this.delegate = delegate;
     }
 
     @Override
@@ -27,158 +30,164 @@ public abstract class DelegatingOps<T> implements DynamicOps<T> {
     }
 
     @Override
-    public <U> U convertTo(DynamicOps<U> dynamicOps, T object) {
-        return this.delegate.convertTo(dynamicOps, object);
+    public <U> U convertTo(DynamicOps<U> outOps, T input) {
+        return this.delegate.convertTo(outOps, input);
     }
 
     @Override
-    public DataResult<Number> getNumberValue(T object) {
-        return this.delegate.getNumberValue(object);
+    public DataResult<Number> getNumberValue(T input) {
+        return this.delegate.getNumberValue(input);
     }
 
     @Override
-    public T createNumeric(Number number) {
-        return this.delegate.createNumeric(number);
+    public T createNumeric(Number i) {
+        return this.delegate.createNumeric(i);
     }
 
     @Override
-    public T createByte(byte b) {
-        return this.delegate.createByte(b);
+    public T createByte(byte value) {
+        return this.delegate.createByte(value);
     }
 
     @Override
-    public T createShort(short s) {
-        return this.delegate.createShort(s);
+    public T createShort(short value) {
+        return this.delegate.createShort(value);
     }
 
     @Override
-    public T createInt(int i) {
-        return this.delegate.createInt(i);
+    public T createInt(int value) {
+        return this.delegate.createInt(value);
     }
 
     @Override
-    public T createLong(long l) {
-        return this.delegate.createLong(l);
+    public T createLong(long value) {
+        return this.delegate.createLong(value);
     }
 
     @Override
-    public T createFloat(float f) {
-        return this.delegate.createFloat(f);
+    public T createFloat(float value) {
+        return this.delegate.createFloat(value);
     }
 
     @Override
-    public T createDouble(double d) {
-        return this.delegate.createDouble(d);
+    public T createDouble(double value) {
+        return this.delegate.createDouble(value);
     }
 
     @Override
-    public DataResult<Boolean> getBooleanValue(T object) {
-        return this.delegate.getBooleanValue(object);
+    public DataResult<Boolean> getBooleanValue(T input) {
+        return this.delegate.getBooleanValue(input);
     }
 
     @Override
-    public T createBoolean(boolean bl) {
-        return this.delegate.createBoolean(bl);
+    public T createBoolean(boolean value) {
+        return this.delegate.createBoolean(value);
     }
 
     @Override
-    public DataResult<String> getStringValue(T object) {
-        return this.delegate.getStringValue(object);
+    public DataResult<String> getStringValue(T input) {
+        return this.delegate.getStringValue(input);
     }
 
     @Override
-    public T createString(String string) {
-        return this.delegate.createString(string);
+    public T createString(String value) {
+        return this.delegate.createString(value);
+    }
+
+    /**
+     * Only successful if first argument is a list/array or empty.
+     */
+    @Override
+    public DataResult<T> mergeToList(T list, T value) {
+        return this.delegate.mergeToList(list, value);
     }
 
     @Override
-    public DataResult<T> mergeToList(T object, T object2) {
-        return this.delegate.mergeToList(object, object2);
+    public DataResult<T> mergeToList(T list, List<T> values) {
+        return this.delegate.mergeToList(list, values);
+    }
+
+    /**
+     * Only successful if first argument is a map or empty.
+     */
+    @Override
+    public DataResult<T> mergeToMap(T map, T key, T value) {
+        return this.delegate.mergeToMap(map, key, value);
     }
 
     @Override
-    public DataResult<T> mergeToList(T object, List<T> list) {
-        return this.delegate.mergeToList(object, list);
+    public DataResult<T> mergeToMap(T map, MapLike<T> values) {
+        return this.delegate.mergeToMap(map, values);
     }
 
     @Override
-    public DataResult<T> mergeToMap(T object, T object2, T object3) {
-        return this.delegate.mergeToMap(object, object2, object3);
+    public DataResult<Stream<Pair<T, T>>> getMapValues(T input) {
+        return this.delegate.getMapValues(input);
     }
 
     @Override
-    public DataResult<T> mergeToMap(T object, MapLike<T> mapLike) {
-        return this.delegate.mergeToMap(object, mapLike);
+    public DataResult<Consumer<BiConsumer<T, T>>> getMapEntries(T input) {
+        return this.delegate.getMapEntries(input);
     }
 
     @Override
-    public DataResult<Stream<Pair<T, T>>> getMapValues(T object) {
-        return this.delegate.getMapValues(object);
+    public T createMap(Stream<Pair<T, T>> map) {
+        return this.delegate.createMap(map);
     }
 
     @Override
-    public DataResult<Consumer<BiConsumer<T, T>>> getMapEntries(T object) {
-        return this.delegate.getMapEntries(object);
+    public DataResult<MapLike<T>> getMap(T input) {
+        return this.delegate.getMap(input);
     }
 
     @Override
-    public T createMap(Stream<Pair<T, T>> stream) {
-        return this.delegate.createMap(stream);
+    public DataResult<Stream<T>> getStream(T input) {
+        return this.delegate.getStream(input);
     }
 
     @Override
-    public DataResult<MapLike<T>> getMap(T object) {
-        return this.delegate.getMap(object);
+    public DataResult<Consumer<Consumer<T>>> getList(T input) {
+        return this.delegate.getList(input);
     }
 
     @Override
-    public DataResult<Stream<T>> getStream(T object) {
-        return this.delegate.getStream(object);
+    public T createList(Stream<T> input) {
+        return this.delegate.createList(input);
     }
 
     @Override
-    public DataResult<Consumer<Consumer<T>>> getList(T object) {
-        return this.delegate.getList(object);
+    public DataResult<ByteBuffer> getByteBuffer(T input) {
+        return this.delegate.getByteBuffer(input);
     }
 
     @Override
-    public T createList(Stream<T> stream) {
-        return this.delegate.createList(stream);
+    public T createByteList(ByteBuffer input) {
+        return this.delegate.createByteList(input);
     }
 
     @Override
-    public DataResult<ByteBuffer> getByteBuffer(T object) {
-        return this.delegate.getByteBuffer(object);
+    public DataResult<IntStream> getIntStream(T input) {
+        return this.delegate.getIntStream(input);
     }
 
     @Override
-    public T createByteList(ByteBuffer byteBuffer) {
-        return this.delegate.createByteList(byteBuffer);
+    public T createIntList(IntStream input) {
+        return this.delegate.createIntList(input);
     }
 
     @Override
-    public DataResult<IntStream> getIntStream(T object) {
-        return this.delegate.getIntStream(object);
+    public DataResult<LongStream> getLongStream(T input) {
+        return this.delegate.getLongStream(input);
     }
 
     @Override
-    public T createIntList(IntStream intStream) {
-        return this.delegate.createIntList(intStream);
+    public T createLongList(LongStream input) {
+        return this.delegate.createLongList(input);
     }
 
     @Override
-    public DataResult<LongStream> getLongStream(T object) {
-        return this.delegate.getLongStream(object);
-    }
-
-    @Override
-    public T createLongList(LongStream longStream) {
-        return this.delegate.createLongList(longStream);
-    }
-
-    @Override
-    public T remove(T object, String string) {
-        return this.delegate.remove(object, string);
+    public T remove(T input, String key) {
+        return this.delegate.remove(input, key);
     }
 
     @Override

@@ -37,7 +37,7 @@ public class NyliumBlock extends Block implements BonemealableBlock {
     }
 
     /**
-     * Whether this IGrowable can grow
+     * @return whether bonemeal can be used on this block
      */
     @Override
     public boolean isValidBonemealTarget(BlockGetter level, BlockPos pos, BlockState state, boolean isClient) {

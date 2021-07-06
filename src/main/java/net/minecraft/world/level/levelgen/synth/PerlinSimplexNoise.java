@@ -8,26 +8,30 @@ import java.util.stream.IntStream;
 import net.minecraft.world.level.levelgen.RandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 
+/**
+ * This class generates multiple octaves of simplex noise. Each individual octave is an instance of {@link net.minecraft.world.level.levelgen.synth.SimplexNoise}.
+ * Mojang uses the term 'Perlin' to describe octaves or fBm (Fractal Brownian Motion) noise and this class does not actually generate Perlin noise.
+ */
 public class PerlinSimplexNoise implements SurfaceNoise {
     private final SimplexNoise[] noiseLevels;
     private final double highestFreqValueFactor;
     private final double highestFreqInputFactor;
 
-    public PerlinSimplexNoise(RandomSource randomSource, IntStream intStream) {
-        this(randomSource, intStream.boxed().collect(ImmutableList.toImmutableList()));
+    public PerlinSimplexNoise(RandomSource randomSource, IntStream octaves) {
+        this(randomSource, octaves.boxed().collect(ImmutableList.toImmutableList()));
     }
 
-    public PerlinSimplexNoise(RandomSource randomSource, List<Integer> list) {
-        this(randomSource, new IntRBTreeSet(list));
+    public PerlinSimplexNoise(RandomSource randomSource, List<Integer> octaves) {
+        this(randomSource, new IntRBTreeSet(octaves));
     }
 
-    private PerlinSimplexNoise(RandomSource randomSource, IntSortedSet intSortedSet) {
-        if (intSortedSet.isEmpty()) {
+    private PerlinSimplexNoise(RandomSource randomSource, IntSortedSet octaves) {
+        if (octaves.isEmpty()) {
             throw new IllegalArgumentException("Need some octaves!");
         }
 
-        int i = -intSortedSet.firstInt();
-        int j = intSortedSet.lastInt();
+        int i = -octaves.firstInt();
+        int j = octaves.lastInt();
         int k = i + j + 1;
         if (k < 1) {
             throw new IllegalArgumentException("Total number of octaves needs to be >= 1");
@@ -36,12 +40,12 @@ public class PerlinSimplexNoise implements SurfaceNoise {
         SimplexNoise simplexNoise = new SimplexNoise(randomSource);
         int l = j;
         this.noiseLevels = new SimplexNoise[k];
-        if (l >= 0 && l < k && intSortedSet.contains(0)) {
+        if (l >= 0 && l < k && octaves.contains(0)) {
             this.noiseLevels[l] = simplexNoise;
         }
 
         for (int m = l + 1; m < k; m++) {
-            if (m >= 0 && intSortedSet.contains(l - m)) {
+            if (m >= 0 && octaves.contains(l - m)) {
                 this.noiseLevels[m] = new SimplexNoise(randomSource);
             } else {
                 randomSource.consumeCount(262);
@@ -53,7 +57,7 @@ public class PerlinSimplexNoise implements SurfaceNoise {
             RandomSource randomSource2 = new WorldgenRandom(n);
 
             for (int o = l - 1; o >= 0; o--) {
-                if (o < k && intSortedSet.contains(l - o)) {
+                if (o < k && octaves.contains(l - o)) {
                     this.noiseLevels[o] = new SimplexNoise(randomSource2);
                 } else {
                     randomSource2.consumeCount(262);
@@ -83,7 +87,7 @@ public class PerlinSimplexNoise implements SurfaceNoise {
     }
 
     @Override
-    public double getSurfaceNoiseValue(double x, double y, double z, double d) {
+    public double getSurfaceNoiseValue(double x, double y, double z, double yMax) {
         return this.getValue(x, y, true) * 0.55;
     }
 }

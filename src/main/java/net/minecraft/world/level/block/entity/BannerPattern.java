@@ -55,20 +55,20 @@ public enum BannerPattern {
 
     private static final BannerPattern[] VALUES = values();
     public static final int COUNT = VALUES.length;
-    public static final int PATTERN_ITEM_COUNT = (int)Arrays.stream(VALUES).filter(bannerPattern -> bannerPattern.hasPatternItem).count();
+    public static final int PATTERN_ITEM_COUNT = (int)Arrays.stream(VALUES).filter(pattern -> pattern.hasPatternItem).count();
     public static final int AVAILABLE_PATTERNS = COUNT - PATTERN_ITEM_COUNT - 1;
     private final boolean hasPatternItem;
     private final String filename;
     final String hashname;
 
-    BannerPattern(String string, String string2) {
-        this(string, string2, false);
+    BannerPattern(String filename, String hashname) {
+        this(filename, hashname, false);
     }
 
-    BannerPattern(String string, String string2, boolean bl) {
-        this.filename = string;
-        this.hashname = string2;
-        this.hasPatternItem = bl;
+    BannerPattern(String filename, String hashname, boolean hasPatternItem) {
+        this.filename = filename;
+        this.hashname = hashname;
+        this.hasPatternItem = hasPatternItem;
     }
 
     public ResourceLocation location(boolean isBanner) {
@@ -96,9 +96,9 @@ public enum BannerPattern {
     }
 
     @Nullable
-    public static BannerPattern byFilename(String string) {
+    public static BannerPattern byFilename(String filename) {
         for (BannerPattern bannerPattern : values()) {
-            if (bannerPattern.filename.equals(string)) {
+            if (bannerPattern.filename.equals(filename)) {
                 return bannerPattern;
             }
         }
@@ -113,13 +113,13 @@ public enum BannerPattern {
             return this.addPattern(Pair.of(pattern, color));
         }
 
-        public BannerPattern.Builder addPattern(Pair<BannerPattern, DyeColor> pair) {
-            this.patterns.add(pair);
+        public BannerPattern.Builder addPattern(Pair<BannerPattern, DyeColor> pattern) {
+            this.patterns.add(pattern);
             return this;
         }
 
         /**
-         * Builds the pattern data as an NBT List.
+         * Creates the NBT data for the patterns.
          */
         public ListTag toListTag() {
             ListTag listTag = new ListTag();

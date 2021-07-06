@@ -21,12 +21,12 @@ public class RaidDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.minecraft = minecraft;
     }
 
-    public void setRaidCenters(Collection<BlockPos> collection) {
-        this.raidCenters = collection;
+    public void setRaidCenters(Collection<BlockPos> raidCenters) {
+        this.raidCenters = raidCenters;
     }
 
     @Override
-    public void render(PoseStack matrixStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
         BlockPos blockPos = this.getCamera().getBlockPosition();
 
         for (BlockPos blockPos2 : this.raidCenters) {
@@ -36,17 +36,17 @@ public class RaidDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
     }
 
-    private static void highlightRaidCenter(BlockPos blockPos) {
-        DebugRenderer.renderFilledBox(blockPos.offset(-0.5, -0.5, -0.5), blockPos.offset(1.5, 1.5, 1.5), 1.0F, 0.0F, 0.0F, 0.15F);
+    private static void highlightRaidCenter(BlockPos pos) {
+        DebugRenderer.renderFilledBox(pos.offset(-0.5, -0.5, -0.5), pos.offset(1.5, 1.5, 1.5), 1.0F, 0.0F, 0.0F, 0.15F);
         int i = -65536;
-        renderTextOverBlock("Raid center", blockPos, -65536);
+        renderTextOverBlock("Raid center", pos, -65536);
     }
 
-    private static void renderTextOverBlock(String string, BlockPos blockPos, int i) {
-        double d = blockPos.getX() + 0.5;
-        double e = blockPos.getY() + 1.3;
-        double f = blockPos.getZ() + 0.5;
-        DebugRenderer.renderFloatingText(string, d, e, f, i, 0.04F, true, 0.0F, true);
+    private static void renderTextOverBlock(String text, BlockPos pos, int color) {
+        double d = pos.getX() + 0.5;
+        double e = pos.getY() + 1.3;
+        double f = pos.getZ() + 0.5;
+        DebugRenderer.renderFloatingText(text, d, e, f, color, 0.04F, true, 0.0F, true);
     }
 
     private Camera getCamera() {

@@ -33,11 +33,17 @@ public class EnchantWithLevelsFunction extends LootItemConditionalFunction {
         return LootItemFunctions.ENCHANT_WITH_LEVELS;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return this.levels.getReferencedContextParams();
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         Random random = context.getRandom();
@@ -72,10 +78,13 @@ public class EnchantWithLevelsFunction extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<EnchantWithLevelsFunction> {
-        public void serialize(JsonObject jsonObject, EnchantWithLevelsFunction enchantWithLevelsFunction, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, enchantWithLevelsFunction, jsonSerializationContext);
-            jsonObject.add("levels", jsonSerializationContext.serialize(enchantWithLevelsFunction.levels));
-            jsonObject.addProperty("treasure", enchantWithLevelsFunction.treasure);
+        /**
+         * Serialize the value by putting its data into the JsonObject.
+         */
+        public void serialize(JsonObject json, EnchantWithLevelsFunction value, JsonSerializationContext serializationContext) {
+            super.serialize(json, value, serializationContext);
+            json.add("levels", serializationContext.serialize(value.levels));
+            json.addProperty("treasure", value.treasure);
         }
 
         public EnchantWithLevelsFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {

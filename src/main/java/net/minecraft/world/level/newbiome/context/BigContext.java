@@ -6,28 +6,34 @@ import net.minecraft.world.level.newbiome.layer.traits.PixelTransformer;
 public interface BigContext<R extends Area> extends Context {
     void initRandom(long x, long z);
 
-    R createResult(PixelTransformer pixelTransformer);
+    R createResult(PixelTransformer transformer);
 
-    default R createResult(PixelTransformer pixelTransformer, R area) {
-        return this.createResult(pixelTransformer);
+    default R createResult(PixelTransformer transformer, R area) {
+        return this.createResult(transformer);
     }
 
-    default R createResult(PixelTransformer pixelTransformer, R firstArea, R secondArea) {
-        return this.createResult(pixelTransformer);
+    default R createResult(PixelTransformer transformer, R firstArea, R secondArea) {
+        return this.createResult(transformer);
     }
 
-    default int random(int i, int j) {
-        return this.nextRandom(2) == 0 ? i : j;
+    /**
+     * Chooses randomly between {@code first} and {@code second}.
+     */
+    default int random(int first, int second) {
+        return this.nextRandom(2) == 0 ? first : second;
     }
 
-    default int random(int i, int j, int k, int l) {
-        int m = this.nextRandom(4);
-        if (m == 0) {
-            return i;
-        } else if (m == 1) {
-            return j;
+    /**
+     * Chooses randomly between four choices.
+     */
+    default int random(int first, int second, int third, int fourth) {
+        int i = this.nextRandom(4);
+        if (i == 0) {
+            return first;
+        } else if (i == 1) {
+            return second;
         } else {
-            return m == 2 ? k : l;
+            return i == 2 ? third : fourth;
         }
     }
 }

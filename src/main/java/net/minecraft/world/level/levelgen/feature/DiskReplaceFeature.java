@@ -10,8 +10,8 @@ public class DiskReplaceFeature extends BaseDiskFeature {
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<DiskConfiguration> featurePlaceContext) {
-        return !featurePlaceContext.level().getFluidState(featurePlaceContext.origin()).is(FluidTags.WATER) ? false : super.place(featurePlaceContext);
+    public boolean place(FeaturePlaceContext<DiskConfiguration> context) {
+        return !context.level().getFluidState(context.origin()).is(FluidTags.WATER) ? false : super.place(context);
     }
 }
 

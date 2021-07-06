@@ -22,11 +22,11 @@ public class ShieldModel extends Model {
     private final ModelPart plate;
     private final ModelPart handle;
 
-    public ShieldModel(ModelPart modelPart) {
+    public ShieldModel(ModelPart root) {
         super(RenderType::entitySolid);
-        this.root = modelPart;
-        this.plate = modelPart.getChild("plate");
-        this.handle = modelPart.getChild("handle");
+        this.root = root;
+        this.plate = root.getChild("plate");
+        this.handle = root.getChild("handle");
     }
 
     public static LayerDefinition createLayer() {
@@ -46,10 +46,8 @@ public class ShieldModel extends Model {
     }
 
     @Override
-    public void renderToBuffer(
-        PoseStack matrixStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha
-    ) {
-        this.root.render(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+        this.root.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
     }
 }
 

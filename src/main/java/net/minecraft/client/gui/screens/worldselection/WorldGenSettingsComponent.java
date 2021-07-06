@@ -73,13 +73,11 @@ public class WorldGenSettingsComponent implements Widget {
     private Optional<WorldPreset> preset;
     private OptionalLong seed;
 
-    public WorldGenSettingsComponent(
-        RegistryAccess.RegistryHolder registryHolder, WorldGenSettings worldGenSettings, Optional<WorldPreset> optional, OptionalLong optionalLong
-    ) {
+    public WorldGenSettingsComponent(RegistryAccess.RegistryHolder registryHolder, WorldGenSettings settings, Optional<WorldPreset> preset, OptionalLong seed) {
         this.registryHolder = registryHolder;
-        this.settings = worldGenSettings;
-        this.preset = optional;
-        this.seed = optionalLong;
+        this.settings = settings;
+        this.preset = preset;
+        this.seed = seed;
     }
 
     public void init(CreateWorldScreen createWorldScreen, Minecraft minecraft, Font font) {
@@ -94,8 +92,8 @@ public class WorldGenSettingsComponent implements Widget {
         this.featuresButton = createWorldScreen.addRenderableWidget(
             CycleButton.onOffBuilder(this.settings.generateFeatures())
                 .withCustomNarration(
-                    cycleButton -> CommonComponents.joinForNarration(
-                        cycleButton.createDefaultNarrationMessage(), new TranslatableComponent("selectWorld.mapFeatures.info")
+                    featuresButton -> CommonComponents.joinForNarration(
+                        featuresButton.createDefaultNarrationMessage(), new TranslatableComponent("selectWorld.mapFeatures.info")
                     )
                 )
                 .create(
@@ -112,24 +110,17 @@ public class WorldGenSettingsComponent implements Widget {
             CycleButton.builder(WorldPreset::description)
                 .withValues(WorldPreset.PRESETS.stream().filter(WorldPreset::isVisibleByDefault).collect(Collectors.toList()), WorldPreset.PRESETS)
                 .withCustomNarration(
-                    cycleButton -> cycleButton.getValue() == WorldPreset.AMPLIFIED
-                        ? CommonComponents.joinForNarration(cycleButton.createDefaultNarrationMessage(), AMPLIFIED_HELP_TEXT)
-                        : cycleButton.createDefaultNarrationMessage()
+                    typeButton -> typeButton.getValue() == WorldPreset.AMPLIFIED
+                        ? CommonComponents.joinForNarration(typeButton.createDefaultNarrationMessage(), AMPLIFIED_HELP_TEXT)
+                        : typeButton.createDefaultNarrationMessage()
                 )
-                .create(
-                    j,
-                    100,
-                    150,
-                    20,
-                    new TranslatableComponent("selectWorld.mapType"),
-                    (cycleButton, worldPreset) -> {
-                        this.preset = Optional.of(worldPreset);
-                        this.settings = worldPreset.create(
-                            this.registryHolder, this.settings.seed(), this.settings.generateFeatures(), this.settings.generateBonusChest()
-                        );
-                        createWorldScreen.refreshWorldGenSettingsVisibility();
-                    }
-                )
+                .create(j, 100, 150, 20, new TranslatableComponent("selectWorld.mapType"), (typeButton, preset) -> {
+                    this.preset = Optional.of(preset);
+                    this.settings = preset.create(
+                        this.registryHolder, this.settings.seed(), this.settings.generateFeatures(), this.settings.generateBonusChest()
+                    );
+                    createWorldScreen.refreshWorldGenSettingsVisibility();
+                })
         );
         this.preset.ifPresent(this.typeButton::setValue);
         this.typeButton.visible = false;
@@ -222,15 +213,15 @@ public class WorldGenSettingsComponent implements Widget {
                         Lifecycle lifecycle = dataResult.lifecycle();
                         dataResult.resultOrPartial(LOGGER::error)
                             .ifPresent(
-                                worldGenSettings -> {
+                                settings -> {
                                     BooleanConsumer booleanConsumer = bl -> {
                                         minecraft.setScreen(createWorldScreen);
                                         if (bl) {
-                                            this.importSettings(registryHolder, worldGenSettings);
+                                            this.importSettings(registryHolder, settings);
                                         }
                                     };
                                     if (lifecycle == Lifecycle.stable()) {
-                                        this.importSettings(registryHolder, worldGenSettings);
+                                        this.importSettings(registryHolder, settings);
                                     } else if (lifecycle == Lifecycle.experimental()) {
                                         minecraft.setScreen(
                                             new ConfirmScreen(
@@ -258,12 +249,12 @@ public class WorldGenSettingsComponent implements Widget {
         this.amplifiedWorldInfo = MultiLineLabel.create(font, AMPLIFIED_HELP_TEXT, this.typeButton.getWidth());
     }
 
-    private void importSettings(RegistryAccess.RegistryHolder registryHolder, WorldGenSettings worldGenSettings) {
+    private void importSettings(RegistryAccess.RegistryHolder registryHolder, WorldGenSettings settings) {
         this.registryHolder = registryHolder;
-        this.settings = worldGenSettings;
-        this.preset = WorldPreset.of(worldGenSettings);
+        this.settings = settings;
+        this.preset = WorldPreset.of(settings);
         this.selectWorldTypeButton(true);
-        this.seed = OptionalLong.of(worldGenSettings.seed());
+        this.seed = OptionalLong.of(settings.seed());
         this.seedEdit.setValue(toString(this.seed));
     }
 
@@ -272,28 +263,28 @@ public class WorldGenSettingsComponent implements Widget {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         if (this.featuresButton.visible) {
-            this.font.drawShadow(matrixStack, MAP_FEATURES_INFO, this.width / 2 - 150, 122.0F, -6250336);
+            this.font.drawShadow(poseStack, MAP_FEATURES_INFO, this.width / 2 - 150, 122.0F, -6250336);
         }
 
-        this.seedEdit.render(matrixStack, mouseX, mouseY, partialTicks);
+        this.seedEdit.render(poseStack, mouseX, mouseY, partialTick);
         if (this.preset.equals(Optional.of(WorldPreset.AMPLIFIED))) {
-            this.amplifiedWorldInfo.renderLeftAligned(matrixStack, this.typeButton.x + 2, this.typeButton.y + 22, 9, 10526880);
+            this.amplifiedWorldInfo.renderLeftAligned(poseStack, this.typeButton.x + 2, this.typeButton.y + 22, 9, 10526880);
         }
     }
 
-    protected void updateSettings(WorldGenSettings worldGenSettings) {
-        this.settings = worldGenSettings;
+    protected void updateSettings(WorldGenSettings settings) {
+        this.settings = settings;
     }
 
-    private static String toString(OptionalLong optionalLong) {
-        return optionalLong.isPresent() ? Long.toString(optionalLong.getAsLong()) : "";
+    private static String toString(OptionalLong seed) {
+        return seed.isPresent() ? Long.toString(seed.getAsLong()) : "";
     }
 
-    private static OptionalLong parseLong(String string) {
+    private static OptionalLong parseLong(String seed) {
         try {
-            return OptionalLong.of(Long.parseLong(string));
+            return OptionalLong.of(Long.parseLong(seed));
         } catch (NumberFormatException var2) {
             return OptionalLong.empty();
         }
@@ -325,30 +316,30 @@ public class WorldGenSettingsComponent implements Widget {
         return this.settings.isDebug();
     }
 
-    public void setVisibility(boolean bl) {
-        this.selectWorldTypeButton(bl);
+    public void setVisibility(boolean visible) {
+        this.selectWorldTypeButton(visible);
         if (this.settings.isDebug()) {
             this.featuresButton.visible = false;
             this.bonusItemsButton.visible = false;
             this.customizeTypeButton.visible = false;
             this.importSettingsButton.visible = false;
         } else {
-            this.featuresButton.visible = bl;
-            this.bonusItemsButton.visible = bl;
-            this.customizeTypeButton.visible = bl && WorldPreset.EDITORS.containsKey(this.preset);
-            this.importSettingsButton.visible = bl;
+            this.featuresButton.visible = visible;
+            this.bonusItemsButton.visible = visible;
+            this.customizeTypeButton.visible = visible && WorldPreset.EDITORS.containsKey(this.preset);
+            this.importSettingsButton.visible = visible;
         }
 
-        this.seedEdit.setVisible(bl);
+        this.seedEdit.setVisible(visible);
     }
 
-    private void selectWorldTypeButton(boolean bl) {
+    private void selectWorldTypeButton(boolean visible) {
         if (this.preset.isPresent()) {
-            this.typeButton.visible = bl;
+            this.typeButton.visible = visible;
             this.customWorldDummyButton.visible = false;
         } else {
             this.typeButton.visible = false;
-            this.customWorldDummyButton.visible = bl;
+            this.customWorldDummyButton.visible = visible;
         }
     }
 
@@ -356,15 +347,15 @@ public class WorldGenSettingsComponent implements Widget {
         return this.registryHolder;
     }
 
-    void updateDataPacks(ServerResources serverResources) {
+    void updateDataPacks(ServerResources resources) {
         RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
         RegistryWriteOps<JsonElement> registryWriteOps = RegistryWriteOps.create(JsonOps.INSTANCE, this.registryHolder);
-        RegistryReadOps<JsonElement> registryReadOps = RegistryReadOps.createAndLoad(JsonOps.INSTANCE, serverResources.getResourceManager(), registryHolder);
+        RegistryReadOps<JsonElement> registryReadOps = RegistryReadOps.createAndLoad(JsonOps.INSTANCE, resources.getResourceManager(), registryHolder);
         DataResult<WorldGenSettings> dataResult = WorldGenSettings.CODEC
             .encodeStart(registryWriteOps, this.settings)
             .flatMap(jsonElement -> WorldGenSettings.CODEC.parse(registryReadOps, jsonElement));
-        dataResult.resultOrPartial(Util.prefix("Error parsing worldgen settings after loading data packs: ", LOGGER::error)).ifPresent(worldGenSettings -> {
-            this.settings = worldGenSettings;
+        dataResult.resultOrPartial(Util.prefix("Error parsing worldgen settings after loading data packs: ", LOGGER::error)).ifPresent(settings -> {
+            this.settings = settings;
             this.registryHolder = registryHolder;
         });
     }

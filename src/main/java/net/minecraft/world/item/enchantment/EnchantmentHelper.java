@@ -31,22 +31,50 @@ import org.apache.commons.lang3.mutable.MutableFloat;
 import org.apache.commons.lang3.mutable.MutableInt;
 
 public class EnchantmentHelper {
+    private static final String TAG_ENCH_ID = "id";
+    private static final String TAG_ENCH_LEVEL = "lvl";
+
+    public static CompoundTag storeEnchantment(@Nullable ResourceLocation id, int level) {
+        CompoundTag compoundTag = new CompoundTag();
+        compoundTag.putString("id", String.valueOf(id));
+        compoundTag.putShort("lvl", (short)level);
+        return compoundTag;
+    }
+
+    public static void setEnchantmentLevel(CompoundTag compoundTag, int level) {
+        compoundTag.putShort("lvl", (short)level);
+    }
+
+    public static int getEnchantmentLevel(CompoundTag compoundTag) {
+        return Mth.clamp(compoundTag.getInt("lvl"), 0, 255);
+    }
+
+    @Nullable
+    public static ResourceLocation getEnchantmentId(CompoundTag compoundTag) {
+        return ResourceLocation.tryParse(compoundTag.getString("id"));
+    }
+
+    @Nullable
+    public static ResourceLocation getEnchantmentId(Enchantment enchantment) {
+        return Registry.ENCHANTMENT.getKey(enchantment);
+    }
+
     /**
      * Returns the level of enchantment on the ItemStack passed.
      */
-    public static int getItemEnchantmentLevel(Enchantment enchID, ItemStack stack) {
+    public static int getItemEnchantmentLevel(Enchantment enchantment, ItemStack stack) {
         if (stack.isEmpty()) {
             return 0;
         }
 
-        ResourceLocation resourceLocation = Registry.ENCHANTMENT.getKey(enchID);
+        ResourceLocation resourceLocation = getEnchantmentId(enchantment);
         ListTag listTag = stack.getEnchantmentTags();
 
         for (int i = 0; i < listTag.size(); i++) {
             CompoundTag compoundTag = listTag.getCompound(i);
-            ResourceLocation resourceLocation2 = ResourceLocation.tryParse(compoundTag.getString("id"));
+            ResourceLocation resourceLocation2 = getEnchantmentId(compoundTag);
             if (resourceLocation2 != null && resourceLocation2.equals(resourceLocation)) {
-                return Mth.clamp(compoundTag.getInt("lvl"), 0, 255);
+                return getEnchantmentLevel(compoundTag);
             }
         }
 
@@ -66,9 +94,7 @@ public class EnchantmentHelper {
 
         for (int i = 0; i < serialized.size(); i++) {
             CompoundTag compoundTag = serialized.getCompound(i);
-            Registry.ENCHANTMENT
-                .getOptional(ResourceLocation.tryParse(compoundTag.getString("id")))
-                .ifPresent(enchantment -> map.put(enchantment, compoundTag.getInt("lvl")));
+            Registry.ENCHANTMENT.getOptional(getEnchantmentId(compoundTag)).ifPresent(enchantment -> map.put(enchantment, getEnchantmentLevel(compoundTag)));
         }
 
         return map;
@@ -77,17 +103,14 @@ public class EnchantmentHelper {
     /**
      * Set the enchantments for the specified stack.
      */
-    public static void setEnchantments(Map<Enchantment, Integer> enchMap, ItemStack stack) {
+    public static void setEnchantments(Map<Enchantment, Integer> enchantmentsMap, ItemStack stack) {
         ListTag listTag = new ListTag();
 
-        for (Entry<Enchantment, Integer> entry : enchMap.entrySet()) {
+        for (Entry<Enchantment, Integer> entry : enchantmentsMap.entrySet()) {
             Enchantment enchantment = entry.getKey();
             if (enchantment != null) {
                 int i = entry.getValue();
-                CompoundTag compoundTag = new CompoundTag();
-                compoundTag.putString("id", String.valueOf(Registry.ENCHANTMENT.getKey(enchantment)));
-                compoundTag.putShort("lvl", (short)i);
-                listTag.add(compoundTag);
+                listTag.add(storeEnchantment(getEnchantmentId(enchantment), i));
                 if (stack.is(Items.ENCHANTED_BOOK)) {
                     EnchantedBookItem.addEnchantment(stack, new EnchantmentInstance(enchantment, i));
                 }
@@ -104,14 +127,15 @@ public class EnchantmentHelper {
     /**
      * Executes the enchantment modifier on the ItemStack passed.
      */
-    private static void runIterationOnItem(EnchantmentHelper.EnchantmentVisitor modifier, ItemStack stack) {
+    private static void runIterationOnItem(EnchantmentHelper.EnchantmentVisitor visitor, ItemStack stack) {
         if (!stack.isEmpty()) {
             ListTag listTag = stack.getEnchantmentTags();
 
             for (int i = 0; i < listTag.size(); i++) {
-                String string = listTag.getCompound(i).getString("id");
-                int j = listTag.getCompound(i).getInt("lvl");
-                Registry.ENCHANTMENT.getOptional(ResourceLocation.tryParse(string)).ifPresent(enchantment -> modifier.accept(enchantment, j));
+                CompoundTag compoundTag = listTag.getCompound(i);
+                Registry.ENCHANTMENT
+                    .getOptional(getEnchantmentId(compoundTag))
+                    .ifPresent(enchantment -> visitor.accept(enchantment, getEnchantmentLevel(compoundTag)));
             }
         }
     }
@@ -119,9 +143,9 @@ public class EnchantmentHelper {
     /**
      * Executes the enchantment modifier on the array of ItemStack passed.
      */
-    private static void runIterationOnInventory(EnchantmentHelper.EnchantmentVisitor modifier, Iterable<ItemStack> stacks) {
+    private static void runIterationOnInventory(EnchantmentHelper.EnchantmentVisitor visitor, Iterable<ItemStack> stacks) {
         for (ItemStack itemStack : stacks) {
-            runIterationOnItem(modifier, itemStack);
+            runIterationOnItem(visitor, itemStack);
         }
     }
 
@@ -130,13 +154,13 @@ public class EnchantmentHelper {
      */
     public static int getDamageProtection(Iterable<ItemStack> stacks, DamageSource source) {
         MutableInt mutableInt = new MutableInt();
-        runIterationOnInventory((enchantment, i) -> mutableInt.add(enchantment.getDamageProtection(i, source)), stacks);
+        runIterationOnInventory((enchantment, level) -> mutableInt.add(enchantment.getDamageProtection(level, source)), stacks);
         return mutableInt.intValue();
     }
 
     public static float getDamageBonus(ItemStack stack, MobType creatureAttribute) {
         MutableFloat mutableFloat = new MutableFloat();
-        runIterationOnItem((enchantment, i) -> mutableFloat.add(enchantment.getDamageBonus(i, creatureAttribute)), stack);
+        runIterationOnItem((enchantment, level) -> mutableFloat.add(enchantment.getDamageBonus(level, creatureAttribute)), stack);
         return mutableFloat.floatValue();
     }
 
@@ -146,7 +170,7 @@ public class EnchantmentHelper {
     }
 
     public static void doPostHurtEffects(LivingEntity user, Entity attacker) {
-        EnchantmentHelper.EnchantmentVisitor enchantmentVisitor = (enchantment, i) -> enchantment.doPostHurt(user, attacker, i);
+        EnchantmentHelper.EnchantmentVisitor enchantmentVisitor = (enchantment, level) -> enchantment.doPostHurt(user, attacker, level);
         if (user != null) {
             runIterationOnInventory(enchantmentVisitor, user.getAllSlots());
         }
@@ -157,7 +181,7 @@ public class EnchantmentHelper {
     }
 
     public static void doPostDamageEffects(LivingEntity user, Entity target) {
-        EnchantmentHelper.EnchantmentVisitor enchantmentVisitor = (enchantment, i) -> enchantment.doPostAttack(user, target, i);
+        EnchantmentHelper.EnchantmentVisitor enchantmentVisitor = (enchantment, level) -> enchantment.doPostAttack(user, target, level);
         if (user != null) {
             runIterationOnInventory(enchantmentVisitor, user.getAllSlots());
         }
@@ -264,7 +288,7 @@ public class EnchantmentHelper {
      */
     @Nullable
     public static Entry<EquipmentSlot, ItemStack> getRandomItemWith(Enchantment targetEnchantment, LivingEntity entity) {
-        return getRandomItemWith(targetEnchantment, entity, itemStack -> true);
+        return getRandomItemWith(targetEnchantment, entity, stack -> true);
     }
 
     @Nullable
@@ -405,7 +429,7 @@ public class EnchantmentHelper {
 
     @FunctionalInterface
     interface EnchantmentVisitor {
-        void accept(Enchantment enchantment, int i);
+        void accept(Enchantment enchantment, int level);
     }
 }
 

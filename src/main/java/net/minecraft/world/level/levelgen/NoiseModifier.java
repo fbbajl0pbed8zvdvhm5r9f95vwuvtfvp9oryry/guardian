@@ -2,8 +2,13 @@ package net.minecraft.world.level.levelgen;
 
 @FunctionalInterface
 public interface NoiseModifier {
-    NoiseModifier PASSTHROUGH = (d, i, j, k) -> d;
+    NoiseModifier PASSTHROUGH = (noise, x, y, z) -> noise;
 
-    double modifyNoise(double d, int i, int j, int k);
+    /**
+     * Modifies the passed in noise value, at the given coordinates.
+     * 
+     * Note: in most uses of this function, these coordinates are ordered (x, y, z). However, notably, {@link Cavifier} expects them in the order (y, z, x) despite implementing this interface.
+     */
+    double modifyNoise(double noise, int x, int y, int z);
 }
 

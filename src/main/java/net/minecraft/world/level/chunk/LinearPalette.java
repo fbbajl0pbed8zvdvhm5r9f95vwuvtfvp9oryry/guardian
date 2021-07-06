@@ -53,30 +53,27 @@ public class LinearPalette<T> implements Palette<T> {
         return false;
     }
 
-    /**
-     * Gets the block state by the palette id.
-     */
     @Nullable
     @Override
-    public T valueFor(int indexKey) {
-        return indexKey >= 0 && indexKey < this.size ? this.values[indexKey] : null;
+    public T valueFor(int id) {
+        return id >= 0 && id < this.size ? this.values[id] : null;
     }
 
     @Override
-    public void read(FriendlyByteBuf buf) {
-        this.size = buf.readVarInt();
+    public void read(FriendlyByteBuf buffer) {
+        this.size = buffer.readVarInt();
 
         for (int i = 0; i < this.size; i++) {
-            this.values[i] = this.registry.byId(buf.readVarInt());
+            this.values[i] = this.registry.byId(buffer.readVarInt());
         }
     }
 
     @Override
-    public void write(FriendlyByteBuf buf) {
-        buf.writeVarInt(this.size);
+    public void write(FriendlyByteBuf buffer) {
+        buffer.writeVarInt(this.size);
 
         for (int i = 0; i < this.size; i++) {
-            buf.writeVarInt(this.registry.getId(this.values[i]));
+            buffer.writeVarInt(this.registry.getId(this.values[i]));
         }
     }
 
@@ -97,12 +94,12 @@ public class LinearPalette<T> implements Palette<T> {
     }
 
     @Override
-    public void read(ListTag nbt) {
-        for (int i = 0; i < nbt.size(); i++) {
-            this.values[i] = this.reader.apply(nbt.getCompound(i));
+    public void read(ListTag tag) {
+        for (int i = 0; i < tag.size(); i++) {
+            this.values[i] = this.reader.apply(tag.getCompound(i));
         }
 
-        this.size = nbt.size();
+        this.size = tag.size();
     }
 }
 

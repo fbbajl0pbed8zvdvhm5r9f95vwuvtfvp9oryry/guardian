@@ -19,12 +19,17 @@ public abstract class Sensor<E extends LivingEntity> {
     private static final TargetingConditions ATTACK_TARGET_CONDITIONS_IGNORE_INVISIBILITY_TESTING = TargetingConditions.forCombat()
         .range(16.0)
         .ignoreInvisibilityTesting();
+    private static final TargetingConditions ATTACK_TARGET_CONDITIONS_IGNORE_LINE_OF_SIGHT = TargetingConditions.forCombat().range(16.0).ignoreLineOfSight();
+    private static final TargetingConditions ATTACK_TARGET_CONDITIONS_IGNORE_INVISIBILITY_AND_LINE_OF_SIGHT = TargetingConditions.forCombat()
+        .range(16.0)
+        .ignoreLineOfSight()
+        .ignoreInvisibilityTesting();
     private final int scanRate;
     private long timeToTick;
 
-    public Sensor(int i) {
-        this.scanRate = i;
-        this.timeToTick = RANDOM.nextInt(i);
+    public Sensor(int scanRate) {
+        this.scanRate = scanRate;
+        this.timeToTick = RANDOM.nextInt(scanRate);
     }
 
     public Sensor() {
@@ -38,20 +43,32 @@ public abstract class Sensor<E extends LivingEntity> {
         }
     }
 
-    protected abstract void doTick(ServerLevel level, E entity);
+    protected abstract void doTick(ServerLevel level, E attacker);
 
     public abstract Set<MemoryModuleType<?>> requires();
 
+    /**
+     * @return if the entity is remembered as a target and then tests the condition
+     */
     protected static boolean isEntityTargetable(LivingEntity livingEntity, LivingEntity target) {
         return livingEntity.getBrain().isMemoryValue(MemoryModuleType.ATTACK_TARGET, target)
             ? TARGET_CONDITIONS_IGNORE_INVISIBILITY_TESTING.test(livingEntity, target)
             : TARGET_CONDITIONS.test(livingEntity, target);
     }
 
-    public static boolean isEntityAttackable(LivingEntity livingEntity, LivingEntity livingEntity2) {
-        return livingEntity.getBrain().isMemoryValue(MemoryModuleType.ATTACK_TARGET, livingEntity2)
-            ? ATTACK_TARGET_CONDITIONS_IGNORE_INVISIBILITY_TESTING.test(livingEntity, livingEntity2)
-            : ATTACK_TARGET_CONDITIONS.test(livingEntity, livingEntity2);
+    /**
+     * @return if entity is remembered as an attack target and is valid to attack
+     */
+    public static boolean isEntityAttackable(LivingEntity attacker, LivingEntity target) {
+        return attacker.getBrain().isMemoryValue(MemoryModuleType.ATTACK_TARGET, target)
+            ? ATTACK_TARGET_CONDITIONS_IGNORE_INVISIBILITY_TESTING.test(attacker, target)
+            : ATTACK_TARGET_CONDITIONS.test(attacker, target);
+    }
+
+    public static boolean isEntityAttackableIgnoringLineOfSight(LivingEntity attacker, LivingEntity target) {
+        return attacker.getBrain().isMemoryValue(MemoryModuleType.ATTACK_TARGET, target)
+            ? ATTACK_TARGET_CONDITIONS_IGNORE_INVISIBILITY_AND_LINE_OF_SIGHT.test(attacker, target)
+            : ATTACK_TARGET_CONDITIONS_IGNORE_LINE_OF_SIGHT.test(attacker, target);
     }
 }
 

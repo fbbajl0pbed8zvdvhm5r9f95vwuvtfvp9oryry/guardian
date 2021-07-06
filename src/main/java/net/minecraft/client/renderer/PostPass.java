@@ -28,10 +28,10 @@ public class PostPass implements AutoCloseable {
     private final List<Integer> auxHeights = Lists.newArrayList();
     private Matrix4f shaderOrthoMatrix;
 
-    public PostPass(ResourceManager resourceManager, String string, RenderTarget renderTarget, RenderTarget renderTarget2) throws IOException {
-        this.effect = new EffectInstance(resourceManager, string);
-        this.inTarget = renderTarget;
-        this.outTarget = renderTarget2;
+    public PostPass(ResourceManager resourceManager, String name, RenderTarget inTarget, RenderTarget outTarget) throws IOException {
+        this.effect = new EffectInstance(resourceManager, name);
+        this.inTarget = inTarget;
+        this.outTarget = outTarget;
     }
 
     @Override

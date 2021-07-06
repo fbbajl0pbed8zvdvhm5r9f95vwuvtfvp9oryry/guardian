@@ -13,12 +13,12 @@ public class RandomBooleanSelectorFeature extends Feature<RandomBooleanFeatureCo
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<RandomBooleanFeatureConfiguration> featurePlaceContext) {
-        Random random = featurePlaceContext.random();
-        RandomBooleanFeatureConfiguration randomBooleanFeatureConfiguration = featurePlaceContext.config();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        ChunkGenerator chunkGenerator = featurePlaceContext.chunkGenerator();
-        BlockPos blockPos = featurePlaceContext.origin();
+    public boolean place(FeaturePlaceContext<RandomBooleanFeatureConfiguration> context) {
+        Random random = context.random();
+        RandomBooleanFeatureConfiguration randomBooleanFeatureConfiguration = context.config();
+        WorldGenLevel worldGenLevel = context.level();
+        ChunkGenerator chunkGenerator = context.chunkGenerator();
+        BlockPos blockPos = context.origin();
         boolean bl = random.nextBoolean();
         return bl
             ? randomBooleanFeatureConfiguration.featureTrue.get().place(worldGenLevel, chunkGenerator, random, blockPos)

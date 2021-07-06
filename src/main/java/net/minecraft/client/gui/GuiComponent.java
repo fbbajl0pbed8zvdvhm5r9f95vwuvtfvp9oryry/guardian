@@ -155,32 +155,32 @@ public abstract class GuiComponent {
         boxXYConsumer.accept(width, height);
     }
 
-    public static void blit(PoseStack matrixStack, int x, int y, int blitOffset, int width, int height, TextureAtlasSprite sprite) {
-        innerBlit(matrixStack.last().pose(), x, x + width, y, y + height, blitOffset, sprite.getU0(), sprite.getU1(), sprite.getV0(), sprite.getV1());
+    public static void blit(PoseStack poseStack, int x, int y, int blitOffset, int width, int height, TextureAtlasSprite sprite) {
+        innerBlit(poseStack.last().pose(), x, x + width, y, y + height, blitOffset, sprite.getU0(), sprite.getU1(), sprite.getV0(), sprite.getV1());
     }
 
-    public void blit(PoseStack matrixStack, int x, int y, int uOffset, int vOffset, int uWidth, int vHeight) {
-        blit(matrixStack, x, y, this.blitOffset, uOffset, vOffset, uWidth, vHeight, 256, 256);
-    }
-
-    public static void blit(
-        PoseStack matrixStack, int x, int y, int blitOffset, float uOffset, float vOffset, int uWidth, int vHeight, int textureHeight, int textureWidth
-    ) {
-        innerBlit(matrixStack, x, x + uWidth, y, y + vHeight, blitOffset, uWidth, vHeight, uOffset, vOffset, textureWidth, textureHeight);
+    public void blit(PoseStack poseStack, int x, int y, int uOffset, int vOffset, int uWidth, int vHeight) {
+        blit(poseStack, x, y, this.blitOffset, uOffset, vOffset, uWidth, vHeight, 256, 256);
     }
 
     public static void blit(
-        PoseStack matrixStack, int x, int y, int width, int height, float uOffset, float vOffset, int uWidth, int vHeight, int textureWidth, int textureHeight
+        PoseStack poseStack, int x, int y, int blitOffset, float uOffset, float vOffset, int uWidth, int vHeight, int textureHeight, int textureWidth
     ) {
-        innerBlit(matrixStack, x, x + width, y, y + height, 0, uWidth, vHeight, uOffset, vOffset, textureWidth, textureHeight);
+        innerBlit(poseStack, x, x + uWidth, y, y + vHeight, blitOffset, uWidth, vHeight, uOffset, vOffset, textureWidth, textureHeight);
     }
 
-    public static void blit(PoseStack matrixStack, int x, int y, float uOffset, float vOffset, int width, int height, int textureWidth, int textureHeight) {
-        blit(matrixStack, x, y, width, height, uOffset, vOffset, width, height, textureWidth, textureHeight);
+    public static void blit(
+        PoseStack poseStack, int x, int y, int width, int height, float uOffset, float vOffset, int uWidth, int vHeight, int textureWidth, int textureHeight
+    ) {
+        innerBlit(poseStack, x, x + width, y, y + height, 0, uWidth, vHeight, uOffset, vOffset, textureWidth, textureHeight);
+    }
+
+    public static void blit(PoseStack poseStack, int x, int y, float uOffset, float vOffset, int width, int height, int textureWidth, int textureHeight) {
+        blit(poseStack, x, y, width, height, uOffset, vOffset, width, height, textureWidth, textureHeight);
     }
 
     private static void innerBlit(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         int x1,
         int x2,
         int y1,
@@ -194,7 +194,7 @@ public abstract class GuiComponent {
         int textureHeight
     ) {
         innerBlit(
-            matrixStack.last().pose(),
+            poseStack.last().pose(),
             x1,
             x2,
             y1,
@@ -223,8 +223,8 @@ public abstract class GuiComponent {
         return this.blitOffset;
     }
 
-    public void setBlitOffset(int value) {
-        this.blitOffset = value;
+    public void setBlitOffset(int blitOffset) {
+        this.blitOffset = blitOffset;
     }
 }
 

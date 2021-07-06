@@ -17,18 +17,18 @@ public class LighthingBoltPredicate {
     private final MinMaxBounds.Ints blocksSetOnFire;
     private final EntityPredicate entityStruck;
 
-    private LighthingBoltPredicate(MinMaxBounds.Ints ints, EntityPredicate entityPredicate) {
-        this.blocksSetOnFire = ints;
-        this.entityStruck = entityPredicate;
+    private LighthingBoltPredicate(MinMaxBounds.Ints blocksSetOnFire, EntityPredicate entityStruck) {
+        this.blocksSetOnFire = blocksSetOnFire;
+        this.entityStruck = entityStruck;
     }
 
-    public static LighthingBoltPredicate blockSetOnFire(MinMaxBounds.Ints ints) {
-        return new LighthingBoltPredicate(ints, EntityPredicate.ANY);
+    public static LighthingBoltPredicate blockSetOnFire(MinMaxBounds.Ints blocksSetOnFire) {
+        return new LighthingBoltPredicate(blocksSetOnFire, EntityPredicate.ANY);
     }
 
-    public static LighthingBoltPredicate fromJson(@Nullable JsonElement jsonElement) {
-        if (jsonElement != null && !jsonElement.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "lightning");
+    public static LighthingBoltPredicate fromJson(@Nullable JsonElement json) {
+        if (json != null && !json.isJsonNull()) {
+            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "lightning");
             return new LighthingBoltPredicate(
                 MinMaxBounds.Ints.fromJson(jsonObject.get("blocks_set_on_fire")), EntityPredicate.fromJson(jsonObject.get("entity_struck"))
             );

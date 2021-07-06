@@ -26,25 +26,25 @@ import net.minecraft.world.item.ItemStack;
 public class ItemPredicateArgument implements ArgumentType<ItemPredicateArgument.Result> {
     private static final Collection<String> EXAMPLES = Arrays.asList("stick", "minecraft:stick", "#stick", "#stick{foo=bar}");
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_TAG = new DynamicCommandExceptionType(
-        object -> new TranslatableComponent("arguments.item.tag.unknown", object)
+        tag -> new TranslatableComponent("arguments.item.tag.unknown", tag)
     );
 
     public static ItemPredicateArgument itemPredicate() {
         return new ItemPredicateArgument();
     }
 
-    public ItemPredicateArgument.Result parse(StringReader stringReader) throws CommandSyntaxException {
-        ItemParser itemParser = new ItemParser(stringReader, true).parse();
+    public ItemPredicateArgument.Result parse(StringReader reader) throws CommandSyntaxException {
+        ItemParser itemParser = new ItemParser(reader, true).parse();
         if (itemParser.getItem() != null) {
             ItemPredicateArgument.ItemPredicate itemPredicate = new ItemPredicateArgument.ItemPredicate(itemParser.getItem(), itemParser.getNbt());
-            return commandContext -> itemPredicate;
+            return context -> itemPredicate;
         } else {
             ResourceLocation resourceLocation = itemParser.getTag();
-            return commandContext -> {
-                Tag<Item> tag = commandContext.getSource()
+            return context -> {
+                Tag<Item> tag = context.getSource()
                     .getServer()
                     .getTags()
-                    .getTagOrThrow(Registry.ITEM_REGISTRY, resourceLocation, resourceLocationxx -> ERROR_UNKNOWN_TAG.create(resourceLocationxx.toString()));
+                    .getTagOrThrow(Registry.ITEM_REGISTRY, resourceLocation, tagx -> ERROR_UNKNOWN_TAG.create(tagx.toString()));
                 return new ItemPredicateArgument.TagPredicate(tag, itemParser.getNbt());
             };
         }
@@ -55,9 +55,9 @@ public class ItemPredicateArgument implements ArgumentType<ItemPredicateArgument
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        StringReader stringReader = new StringReader(suggestionsBuilder.getInput());
-        stringReader.setCursor(suggestionsBuilder.getStart());
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+        StringReader stringReader = new StringReader(builder.getInput());
+        stringReader.setCursor(builder.getStart());
         ItemParser itemParser = new ItemParser(stringReader, true);
 
         try {
@@ -65,7 +65,7 @@ public class ItemPredicateArgument implements ArgumentType<ItemPredicateArgument
         } catch (CommandSyntaxException var6) {
         }
 
-        return itemParser.fillSuggestions(suggestionsBuilder, ItemTags.getAllTags());
+        return itemParser.fillSuggestions(builder, ItemTags.getAllTags());
     }
 
     @Override
@@ -78,18 +78,18 @@ public class ItemPredicateArgument implements ArgumentType<ItemPredicateArgument
         @Nullable
         private final CompoundTag nbt;
 
-        public ItemPredicate(Item item, @Nullable CompoundTag compoundTag) {
+        public ItemPredicate(Item item, @Nullable CompoundTag tag) {
             this.item = item;
-            this.nbt = compoundTag;
+            this.nbt = tag;
         }
 
-        public boolean test(ItemStack itemStack) {
-            return itemStack.is(this.item) && NbtUtils.compareNbt(this.nbt, itemStack.getTag(), true);
+        public boolean test(ItemStack stack) {
+            return stack.is(this.item) && NbtUtils.compareNbt(this.nbt, stack.getTag(), true);
         }
     }
 
     public interface Result {
-        Predicate<ItemStack> create(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException;
+        Predicate<ItemStack> create(CommandContext<CommandSourceStack> context) throws CommandSyntaxException;
     }
 
     static class TagPredicate implements Predicate<ItemStack> {
@@ -97,13 +97,13 @@ public class ItemPredicateArgument implements ArgumentType<ItemPredicateArgument
         @Nullable
         private final CompoundTag nbt;
 
-        public TagPredicate(Tag<Item> tag, @Nullable CompoundTag compoundTag) {
+        public TagPredicate(Tag<Item> tag, @Nullable CompoundTag nbt) {
             this.tag = tag;
-            this.nbt = compoundTag;
+            this.nbt = nbt;
         }
 
-        public boolean test(ItemStack itemStack) {
-            return itemStack.is(this.tag) && NbtUtils.compareNbt(this.nbt, itemStack.getTag(), true);
+        public boolean test(ItemStack stack) {
+            return stack.is(this.tag) && NbtUtils.compareNbt(this.nbt, stack.getTag(), true);
         }
     }
 }

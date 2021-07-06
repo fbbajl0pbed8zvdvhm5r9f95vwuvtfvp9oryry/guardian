@@ -91,10 +91,10 @@ public class ZombieVillagerModel<T extends Zombie> extends HumanoidModel<T> impl
     }
 
     @Override
-    public void hatVisible(boolean bl) {
-        this.head.visible = bl;
-        this.hat.visible = bl;
-        this.hatRim.visible = bl;
+    public void hatVisible(boolean visible) {
+        this.head.visible = visible;
+        this.hat.visible = visible;
+        this.hatRim.visible = visible;
     }
 }
 

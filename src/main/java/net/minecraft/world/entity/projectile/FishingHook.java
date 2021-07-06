@@ -514,9 +514,9 @@ public class FishingHook extends Projectile {
     }
 
     @Override
-    public void remove(Entity.RemovalReason removalReason) {
+    public void remove(Entity.RemovalReason reason) {
         this.updateOwnerInfo(null);
-        super.remove(removalReason);
+        super.remove(reason);
     }
 
     @Override
@@ -563,10 +563,10 @@ public class FishingHook extends Projectile {
     }
 
     @Override
-    public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
-        super.recreateFromPacket(clientboundAddEntityPacket);
+    public void recreateFromPacket(ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
         if (this.getPlayerOwner() == null) {
-            int i = clientboundAddEntityPacket.getData();
+            int i = packet.getData();
             LOGGER.error("Failed to recreate fishing hook on client. {} (id: {}) is not a valid owner.", this.level.getEntity(i), i);
             this.kill();
         }

@@ -25,25 +25,21 @@ public class DamagePredicate {
     }
 
     public DamagePredicate(
-        MinMaxBounds.Doubles doubles,
-        MinMaxBounds.Doubles doubles2,
-        EntityPredicate entityPredicate,
-        @Nullable Boolean boolean_,
-        DamageSourcePredicate damageSourcePredicate
+        MinMaxBounds.Doubles dealtDamage, MinMaxBounds.Doubles takenDamage, EntityPredicate sourceEntity, @Nullable Boolean blocked, DamageSourcePredicate type
     ) {
-        this.dealtDamage = doubles;
-        this.takenDamage = doubles2;
-        this.sourceEntity = entityPredicate;
-        this.blocked = boolean_;
-        this.type = damageSourcePredicate;
+        this.dealtDamage = dealtDamage;
+        this.takenDamage = takenDamage;
+        this.sourceEntity = sourceEntity;
+        this.blocked = blocked;
+        this.type = type;
     }
 
-    public boolean matches(ServerPlayer player, DamageSource source, float dealt, float taken, boolean blocked) {
+    public boolean matches(ServerPlayer player, DamageSource source, float dealtDamage, float takenDamage, boolean blocked) {
         if (this == ANY) {
             return true;
-        } else if (!this.dealtDamage.matches(dealt)) {
+        } else if (!this.dealtDamage.matches(dealtDamage)) {
             return false;
-        } else if (!this.takenDamage.matches(taken)) {
+        } else if (!this.takenDamage.matches(takenDamage)) {
             return false;
         } else if (!this.sourceEntity.matches(player, source.getEntity())) {
             return false;
@@ -52,9 +48,9 @@ public class DamagePredicate {
         }
     }
 
-    public static DamagePredicate fromJson(@Nullable JsonElement element) {
-        if (element != null && !element.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(element, "damage");
+    public static DamagePredicate fromJson(@Nullable JsonElement json) {
+        if (json != null && !json.isJsonNull()) {
+            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "damage");
             MinMaxBounds.Doubles doubles = MinMaxBounds.Doubles.fromJson(jsonObject.get("dealt"));
             MinMaxBounds.Doubles doubles2 = MinMaxBounds.Doubles.fromJson(jsonObject.get("taken"));
             Boolean boolean_ = jsonObject.has("blocked") ? GsonHelper.getAsBoolean(jsonObject, "blocked") : null;
@@ -94,18 +90,18 @@ public class DamagePredicate {
             return new DamagePredicate.Builder();
         }
 
-        public DamagePredicate.Builder dealtDamage(MinMaxBounds.Doubles doubles) {
-            this.dealtDamage = doubles;
+        public DamagePredicate.Builder dealtDamage(MinMaxBounds.Doubles dealtDamage) {
+            this.dealtDamage = dealtDamage;
             return this;
         }
 
-        public DamagePredicate.Builder takenDamage(MinMaxBounds.Doubles doubles) {
-            this.takenDamage = doubles;
+        public DamagePredicate.Builder takenDamage(MinMaxBounds.Doubles takenDamage) {
+            this.takenDamage = takenDamage;
             return this;
         }
 
-        public DamagePredicate.Builder sourceEntity(EntityPredicate entityPredicate) {
-            this.sourceEntity = entityPredicate;
+        public DamagePredicate.Builder sourceEntity(EntityPredicate sourceEntity) {
+            this.sourceEntity = sourceEntity;
             return this;
         }
 
@@ -114,13 +110,13 @@ public class DamagePredicate {
             return this;
         }
 
-        public DamagePredicate.Builder type(DamageSourcePredicate damageSourcePredicate) {
-            this.type = damageSourcePredicate;
+        public DamagePredicate.Builder type(DamageSourcePredicate type) {
+            this.type = type;
             return this;
         }
 
-        public DamagePredicate.Builder type(DamageSourcePredicate.Builder damageType) {
-            this.type = damageType.build();
+        public DamagePredicate.Builder type(DamageSourcePredicate.Builder typeBuilder) {
+            this.type = typeBuilder.build();
             return this;
         }
 

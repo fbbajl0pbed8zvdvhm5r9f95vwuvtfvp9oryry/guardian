@@ -21,6 +21,9 @@ public class ClientboundSetBorderLerpSizePacket implements Packet<ClientGamePack
         this.lerpTime = buffer.readVarLong();
     }
 
+    /**
+     * Writes the raw packet data to the data stream.
+     */
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeDouble(this.oldSize);
@@ -28,8 +31,11 @@ public class ClientboundSetBorderLerpSizePacket implements Packet<ClientGamePack
         buffer.writeVarLong(this.lerpTime);
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSetBorderLerpSize(this);
+    /**
+     * Passes this Packet on to the PacketListener for processing.
+     */
+    public void handle(ClientGamePacketListener handler) {
+        handler.handleSetBorderLerpSize(this);
     }
 
     public double getOldSize() {

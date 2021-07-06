@@ -6,6 +6,6 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface Widget {
-    void render(PoseStack poseStack, int mouseX, int mouseY, float partialTicks);
+    void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick);
 }
 

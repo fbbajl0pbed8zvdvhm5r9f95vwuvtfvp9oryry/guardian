@@ -3,6 +3,9 @@ package com.mojang.math;
 import java.util.Arrays;
 import net.minecraft.Util;
 
+/**
+ * The symmetric group S3, also known as all the permutation orders of three elements.
+ */
 public enum SymmetricGroup3 {
     P123(0, 1, 2),
     P213(1, 0, 2),

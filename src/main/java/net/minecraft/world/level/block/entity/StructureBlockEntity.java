@@ -50,8 +50,8 @@ public class StructureBlockEntity extends BlockEntity {
     private float integrity = 1.0F;
     private long seed;
 
-    public StructureBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.STRUCTURE_BLOCK, blockPos, blockState);
+    public StructureBlockEntity(BlockPos worldPosition, BlockState blockState) {
+        super(BlockEntityType.STRUCTURE_BLOCK, worldPosition, blockState);
         this.mode = blockState.getValue(StructureBlock.MODE);
     }
 
@@ -80,49 +80,49 @@ public class StructureBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void load(CompoundTag compoundTag) {
-        super.load(compoundTag);
-        this.setStructureName(compoundTag.getString("name"));
-        this.author = compoundTag.getString("author");
-        this.metaData = compoundTag.getString("metadata");
-        int i = Mth.clamp(compoundTag.getInt("posX"), -48, 48);
-        int j = Mth.clamp(compoundTag.getInt("posY"), -48, 48);
-        int k = Mth.clamp(compoundTag.getInt("posZ"), -48, 48);
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        this.setStructureName(tag.getString("name"));
+        this.author = tag.getString("author");
+        this.metaData = tag.getString("metadata");
+        int i = Mth.clamp(tag.getInt("posX"), -48, 48);
+        int j = Mth.clamp(tag.getInt("posY"), -48, 48);
+        int k = Mth.clamp(tag.getInt("posZ"), -48, 48);
         this.structurePos = new BlockPos(i, j, k);
-        int l = Mth.clamp(compoundTag.getInt("sizeX"), 0, 48);
-        int m = Mth.clamp(compoundTag.getInt("sizeY"), 0, 48);
-        int n = Mth.clamp(compoundTag.getInt("sizeZ"), 0, 48);
+        int l = Mth.clamp(tag.getInt("sizeX"), 0, 48);
+        int m = Mth.clamp(tag.getInt("sizeY"), 0, 48);
+        int n = Mth.clamp(tag.getInt("sizeZ"), 0, 48);
         this.structureSize = new Vec3i(l, m, n);
 
         try {
-            this.rotation = Rotation.valueOf(compoundTag.getString("rotation"));
+            this.rotation = Rotation.valueOf(tag.getString("rotation"));
         } catch (IllegalArgumentException illegalArgumentException) {
             this.rotation = Rotation.NONE;
         }
 
         try {
-            this.mirror = Mirror.valueOf(compoundTag.getString("mirror"));
+            this.mirror = Mirror.valueOf(tag.getString("mirror"));
         } catch (IllegalArgumentException illegalArgumentException2) {
             this.mirror = Mirror.NONE;
         }
 
         try {
-            this.mode = StructureMode.valueOf(compoundTag.getString("mode"));
+            this.mode = StructureMode.valueOf(tag.getString("mode"));
         } catch (IllegalArgumentException illegalArgumentException3) {
             this.mode = StructureMode.DATA;
         }
 
-        this.ignoreEntities = compoundTag.getBoolean("ignoreEntities");
-        this.powered = compoundTag.getBoolean("powered");
-        this.showAir = compoundTag.getBoolean("showair");
-        this.showBoundingBox = compoundTag.getBoolean("showboundingbox");
-        if (compoundTag.contains("integrity")) {
-            this.integrity = compoundTag.getFloat("integrity");
+        this.ignoreEntities = tag.getBoolean("ignoreEntities");
+        this.powered = tag.getBoolean("powered");
+        this.showAir = tag.getBoolean("showair");
+        this.showBoundingBox = tag.getBoolean("showboundingbox");
+        if (tag.contains("integrity")) {
+            this.integrity = tag.getFloat("integrity");
         } else {
             this.integrity = 1.0F;
         }
 
-        this.seed = compoundTag.getLong("seed");
+        this.seed = tag.getLong("seed");
         this.updateBlockState();
     }
 
@@ -136,18 +136,12 @@ public class StructureBlockEntity extends BlockEntity {
         }
     }
 
-    /**
-     * Retrieves packet to send to the client whenever this Tile Entity is resynced via World.notifyBlockUpdate. For modded TE's, this packet comes back to you clientside in {@link #onDataPacket}
-     */
     @Nullable
     @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return new ClientboundBlockEntityDataPacket(this.worldPosition, 7, this.getUpdateTag());
     }
 
-    /**
-     * Get an NBT compound to sync to the client with SPacketChunkData, used for initial loading of the chunk or when many blocks change at once. This compound comes back to you clientside in {@link handleUpdateTag}
-     */
     @Override
     public CompoundTag getUpdateTag() {
         return this.save(new CompoundTag());
@@ -177,12 +171,12 @@ public class StructureBlockEntity extends BlockEntity {
         return this.structureName != null;
     }
 
-    public void setStructureName(@Nullable String name) {
-        this.setStructureName(StringUtil.isNullOrEmpty(name) ? null : ResourceLocation.tryParse(name));
+    public void setStructureName(@Nullable String structureName) {
+        this.setStructureName(StringUtil.isNullOrEmpty(structureName) ? null : ResourceLocation.tryParse(structureName));
     }
 
-    public void setStructureName(@Nullable ResourceLocation newName) {
-        this.structureName = newName;
+    public void setStructureName(@Nullable ResourceLocation structureName) {
+        this.structureName = structureName;
     }
 
     public void createdBy(LivingEntity author) {
@@ -193,16 +187,16 @@ public class StructureBlockEntity extends BlockEntity {
         return this.structurePos;
     }
 
-    public void setStructurePos(BlockPos pos) {
-        this.structurePos = pos;
+    public void setStructurePos(BlockPos structurePos) {
+        this.structurePos = structurePos;
     }
 
     public Vec3i getStructureSize() {
         return this.structureSize;
     }
 
-    public void setStructureSize(Vec3i vec3i) {
-        this.structureSize = vec3i;
+    public void setStructureSize(Vec3i structureSize) {
+        this.structureSize = structureSize;
     }
 
     public Mirror getMirror() {
@@ -225,8 +219,8 @@ public class StructureBlockEntity extends BlockEntity {
         return this.metaData;
     }
 
-    public void setMetaData(String metadata) {
-        this.metaData = metadata;
+    public void setMetaData(String metaData) {
+        this.metaData = metaData;
     }
 
     public StructureMode getMode() {
@@ -371,17 +365,17 @@ public class StructureBlockEntity extends BlockEntity {
         }
     }
 
-    public boolean loadStructure(ServerLevel serverLevel) {
-        return this.loadStructure(serverLevel, true);
+    public boolean loadStructure(ServerLevel level) {
+        return this.loadStructure(level, true);
     }
 
     private static Random createRandom(long seed) {
         return seed == 0L ? new Random(Util.getMillis()) : new Random(seed);
     }
 
-    public boolean loadStructure(ServerLevel serverLevel, boolean bl) {
+    public boolean loadStructure(ServerLevel level, boolean bl) {
         if (this.mode == StructureMode.LOAD && this.structureName != null) {
-            StructureManager structureManager = serverLevel.getStructureManager();
+            StructureManager structureManager = level.getStructureManager();
 
             Optional<StructureTemplate> optional;
             try {
@@ -390,13 +384,13 @@ public class StructureBlockEntity extends BlockEntity {
                 return false;
             }
 
-            return !optional.isPresent() ? false : this.loadStructure(serverLevel, bl, optional.get());
+            return !optional.isPresent() ? false : this.loadStructure(level, bl, optional.get());
         } else {
             return false;
         }
     }
 
-    public boolean loadStructure(ServerLevel serverLevel, boolean bl, StructureTemplate structureTemplate) {
+    public boolean loadStructure(ServerLevel level, boolean bl, StructureTemplate structureTemplate) {
         BlockPos blockPos = this.getBlockPos();
         if (!StringUtil.isNullOrEmpty(structureTemplate.getAuthor())) {
             this.author = structureTemplate.getAuthor();
@@ -407,8 +401,8 @@ public class StructureBlockEntity extends BlockEntity {
         if (!bl2) {
             this.structureSize = vec3i;
             this.setChanged();
-            BlockState blockState = serverLevel.getBlockState(blockPos);
-            serverLevel.sendBlockUpdated(blockPos, blockState, blockState, 3);
+            BlockState blockState = level.getBlockState(blockPos);
+            level.sendBlockUpdated(blockPos, blockState, blockState, 3);
         }
 
         if (bl && !bl2) {
@@ -426,7 +420,7 @@ public class StructureBlockEntity extends BlockEntity {
         }
 
         BlockPos blockPos2 = blockPos.offset(this.structurePos);
-        structureTemplate.placeInWorld(serverLevel, blockPos2, blockPos2, structurePlaceSettings, createRandom(this.seed), 2);
+        structureTemplate.placeInWorld(level, blockPos2, blockPos2, structurePlaceSettings, createRandom(this.seed), 2);
         return true;
     }
 

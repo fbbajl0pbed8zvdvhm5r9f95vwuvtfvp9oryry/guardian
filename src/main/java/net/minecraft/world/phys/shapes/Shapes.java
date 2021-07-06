@@ -50,42 +50,45 @@ public final class Shapes {
         return BLOCK;
     }
 
-    public static VoxelShape box(double x1, double y1, double z1, double x2, double y2, double z2) {
-        if (!(x1 > x2) && !(y1 > y2) && !(z1 > z2)) {
-            return create(x1, y1, z1, x2, y2, z2);
+    public static VoxelShape box(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
+        if (!(minX > maxX) && !(minY > maxY) && !(minZ > maxZ)) {
+            return create(minX, minY, minZ, maxX, maxY, maxZ);
         } else {
             throw new IllegalArgumentException("The min values need to be smaller or equals to the max values");
         }
     }
 
-    public static VoxelShape create(double d, double e, double f, double g, double h, double i) {
-        if (!(g - d < 1.0E-7) && !(h - e < 1.0E-7) && !(i - f < 1.0E-7)) {
-            int j = findBits(d, g);
-            int k = findBits(e, h);
-            int l = findBits(f, i);
-            if (j < 0 || k < 0 || l < 0) {
+    public static VoxelShape create(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
+        if (!(maxX - minX < 1.0E-7) && !(maxY - minY < 1.0E-7) && !(maxZ - minZ < 1.0E-7)) {
+            int i = findBits(minX, maxX);
+            int j = findBits(minY, maxY);
+            int k = findBits(minZ, maxZ);
+            if (i < 0 || j < 0 || k < 0) {
                 return new ArrayVoxelShape(
-                    BLOCK.shape, DoubleArrayList.wrap(new double[]{d, g}), DoubleArrayList.wrap(new double[]{e, h}), DoubleArrayList.wrap(new double[]{f, i})
+                    BLOCK.shape,
+                    DoubleArrayList.wrap(new double[]{minX, maxX}),
+                    DoubleArrayList.wrap(new double[]{minY, maxY}),
+                    DoubleArrayList.wrap(new double[]{minZ, maxZ})
                 );
             }
 
-            if (j == 0 && k == 0 && l == 0) {
+            if (i == 0 && j == 0 && k == 0) {
                 return block();
             }
 
+            int l = 1 << i;
             int m = 1 << j;
             int n = 1 << k;
-            int o = 1 << l;
             BitSetDiscreteVoxelShape bitSetDiscreteVoxelShape = BitSetDiscreteVoxelShape.withFilledBounds(
+                l,
                 m,
                 n,
-                o,
-                (int)Math.round(d * m),
-                (int)Math.round(e * n),
-                (int)Math.round(f * o),
-                (int)Math.round(g * m),
-                (int)Math.round(h * n),
-                (int)Math.round(i * o)
+                (int)Math.round(minX * l),
+                (int)Math.round(minY * m),
+                (int)Math.round(minZ * n),
+                (int)Math.round(maxX * l),
+                (int)Math.round(maxY * m),
+                (int)Math.round(maxZ * n)
             );
             return new CubeVoxelShape(bitSetDiscreteVoxelShape);
         } else {
@@ -98,14 +101,14 @@ public final class Shapes {
     }
 
     @VisibleForTesting
-    protected static int findBits(double d, double e) {
-        if (!(d < -1.0E-7) && !(e > 1.0000001)) {
+    protected static int findBits(double minBits, double maxBits) {
+        if (!(minBits < -1.0E-7) && !(maxBits > 1.0000001)) {
             for (int i = 0; i <= 3; i++) {
                 int j = 1 << i;
-                double f = d * j;
-                double g = e * j;
-                boolean bl = Math.abs(f - Math.round(f)) < 1.0E-7 * j;
-                boolean bl2 = Math.abs(g - Math.round(g)) < 1.0E-7 * j;
+                double d = minBits * j;
+                double e = maxBits * j;
+                boolean bl = Math.abs(d - Math.round(d)) < 1.0E-7 * j;
+                boolean bl2 = Math.abs(e - Math.round(e)) < 1.0E-7 * j;
                 if (bl && bl2) {
                     return i;
                 }
@@ -165,8 +168,8 @@ public final class Shapes {
             : new ArrayVoxelShape(bitSetDiscreteVoxelShape, indexMerger.getList(), indexMerger2.getList(), indexMerger3.getList());
     }
 
-    public static boolean joinIsNotEmpty(VoxelShape shape1, VoxelShape shape2, BooleanOp function) {
-        if (function.apply(false, false)) {
+    public static boolean joinIsNotEmpty(VoxelShape shape1, VoxelShape shape2, BooleanOp resultOperator) {
+        if (resultOperator.apply(false, false)) {
             throw (IllegalArgumentException)Util.pauseInIde(new IllegalArgumentException());
         }
 
@@ -174,11 +177,11 @@ public final class Shapes {
         boolean bl2 = shape2.isEmpty();
         if (!bl && !bl2) {
             if (shape1 == shape2) {
-                return function.apply(true, true);
+                return resultOperator.apply(true, true);
             }
 
-            boolean bl3 = function.apply(true, false);
-            boolean bl4 = function.apply(false, true);
+            boolean bl3 = resultOperator.apply(true, false);
+            boolean bl4 = resultOperator.apply(false, true);
 
             for (Direction.Axis axis : AxisCycle.AXIS_VALUES) {
                 if (shape1.max(axis) < shape2.min(axis) - 1.0E-7) {
@@ -197,24 +200,24 @@ public final class Shapes {
             IndexMerger indexMerger3 = createIndexMerger(
                 (indexMerger.size() - 1) * (indexMerger2.size() - 1), shape1.getCoords(Direction.Axis.Z), shape2.getCoords(Direction.Axis.Z), bl3, bl4
             );
-            return joinIsNotEmpty(indexMerger, indexMerger2, indexMerger3, shape1.shape, shape2.shape, function);
+            return joinIsNotEmpty(indexMerger, indexMerger2, indexMerger3, shape1.shape, shape2.shape, resultOperator);
         } else {
-            return function.apply(!bl, !bl2);
+            return resultOperator.apply(!bl, !bl2);
         }
     }
 
     private static boolean joinIsNotEmpty(
-        IndexMerger indexMerger,
-        IndexMerger indexMerger2,
-        IndexMerger indexMerger3,
-        DiscreteVoxelShape discreteVoxelShape,
-        DiscreteVoxelShape discreteVoxelShape2,
-        BooleanOp booleanOp
+        IndexMerger mergerX,
+        IndexMerger mergerY,
+        IndexMerger mergerZ,
+        DiscreteVoxelShape primaryShape,
+        DiscreteVoxelShape secondaryShape,
+        BooleanOp resultOperator
     ) {
-        return !indexMerger.forMergedIndexes(
-            (i, j, k) -> indexMerger2.forMergedIndexes(
-                (kx, l, m) -> indexMerger3.forMergedIndexes(
-                    (mx, n, o) -> !booleanOp.apply(discreteVoxelShape.isFullWide(i, kx, mx), discreteVoxelShape2.isFullWide(j, l, n))
+        return !mergerX.forMergedIndexes(
+            (x1, y1, z1) -> mergerY.forMergedIndexes(
+                (x2, y2, z2) -> mergerZ.forMergedIndexes(
+                    (x3, y3, z3) -> !resultOperator.apply(primaryShape.isFullWide(x1, x2, x3), secondaryShape.isFullWide(y1, y2, y3))
                 )
             )
         );
@@ -311,7 +314,7 @@ public final class Shapes {
         }
 
         double[] ds = new double[]{desiredOffset};
-        possibleHits.forEach(voxelShape -> ds[0] = voxelShape.collide(axis3, collisionBox, ds[0]));
+        possibleHits.forEach(shape -> ds[0] = shape.collide(axis3, collisionBox, ds[0]));
         return ds[0];
     }
 
@@ -392,27 +395,27 @@ public final class Shapes {
     }
 
     @VisibleForTesting
-    protected static IndexMerger createIndexMerger(int i, DoubleList list1, DoubleList list2, boolean bl, boolean bl2) {
-        int j = list1.size() - 1;
-        int k = list2.size() - 1;
+    protected static IndexMerger createIndexMerger(int size, DoubleList list1, DoubleList list2, boolean bl, boolean bl2) {
+        int i = list1.size() - 1;
+        int j = list2.size() - 1;
         if (list1 instanceof CubePointRange && list2 instanceof CubePointRange) {
-            long l = lcm(j, k);
-            if (i * l <= 256L) {
-                return new DiscreteCubeMerger(j, k);
+            long l = lcm(i, j);
+            if (size * l <= 256L) {
+                return new DiscreteCubeMerger(i, j);
             }
         }
 
-        if (list1.getDouble(j) < list2.getDouble(0) - 1.0E-7) {
+        if (list1.getDouble(i) < list2.getDouble(0) - 1.0E-7) {
             return new NonOverlappingMerger(list1, list2, false);
-        } else if (list2.getDouble(k) < list1.getDouble(0) - 1.0E-7) {
+        } else if (list2.getDouble(j) < list1.getDouble(0) - 1.0E-7) {
             return new NonOverlappingMerger(list2, list1, true);
         } else {
-            return j == k && Objects.equals(list1, list2) ? new IdenticalMerger(list1) : new IndirectMerger(list1, list2, bl, bl2);
+            return i == j && Objects.equals(list1, list2) ? new IdenticalMerger(list1) : new IndirectMerger(list1, list2, bl, bl2);
         }
     }
 
     public interface DoubleLineConsumer {
-        void consume(double d, double e, double f, double g, double h, double i);
+        void consume(double minX, double minY, double minZ, double maxX, double maxY, double maxZ);
     }
 }
 

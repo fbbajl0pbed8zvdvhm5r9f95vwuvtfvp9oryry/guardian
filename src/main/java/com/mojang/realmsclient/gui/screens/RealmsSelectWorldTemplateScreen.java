@@ -62,18 +62,15 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
     @Nullable
     List<TextRenderingUtils.Line> noTemplatesMessage;
 
-    public RealmsSelectWorldTemplateScreen(Component component, Consumer<WorldTemplate> consumer, RealmsServer.WorldType worldType) {
-        this(component, consumer, worldType, null);
+    public RealmsSelectWorldTemplateScreen(Component title, Consumer<WorldTemplate> callback, RealmsServer.WorldType worldType) {
+        this(title, callback, worldType, null);
     }
 
     public RealmsSelectWorldTemplateScreen(
-        Component component,
-        Consumer<WorldTemplate> consumer,
-        RealmsServer.WorldType worldType,
-        @Nullable WorldTemplatePaginatedList worldTemplatePaginatedList
+        Component title, Consumer<WorldTemplate> callback, RealmsServer.WorldType worldType, @Nullable WorldTemplatePaginatedList worldTemplatePaginatedList
     ) {
-        super(component);
-        this.callback = consumer;
+        super(title);
+        this.callback = callback;
         this.worldType = worldType;
         if (worldTemplatePaginatedList == null) {
             this.worldTemplateObjectSelectionList = new RealmsSelectWorldTemplateScreen.WorldTemplateObjectSelectionList();
@@ -86,8 +83,8 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         }
     }
 
-    public void setWarning(Component... components) {
-        this.warning = components;
+    public void setWarning(Component... warning) {
+        this.warning = warning;
         this.displayWarning = true;
     }
 
@@ -268,17 +265,17 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         this.toolTip = null;
         this.currentLink = null;
         this.hoverWarning = false;
-        this.renderBackground(matrixStack);
-        this.worldTemplateObjectSelectionList.render(matrixStack, mouseX, mouseY, partialTicks);
+        this.renderBackground(poseStack);
+        this.worldTemplateObjectSelectionList.render(poseStack, mouseX, mouseY, partialTick);
         if (this.noTemplatesMessage != null) {
-            this.renderMultilineMessage(matrixStack, mouseX, mouseY, this.noTemplatesMessage);
+            this.renderMultilineMessage(poseStack, mouseX, mouseY, this.noTemplatesMessage);
         }
 
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 13, 16777215);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 13, 16777215);
         if (this.displayWarning) {
             Component[] components = this.warning;
 
@@ -303,12 +300,12 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
                     }
                 }
 
-                drawCenteredString(matrixStack, this.font, component, this.width / 2, row(-1 + m), n);
+                drawCenteredString(poseStack, this.font, component, this.width / 2, row(-1 + m), n);
             }
         }
 
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
-        this.renderMousehoverTooltip(matrixStack, this.toolTip, mouseX, mouseY);
+        super.render(poseStack, mouseX, mouseY, partialTick);
+        this.renderMousehoverTooltip(poseStack, this.toolTip, mouseX, mouseY);
     }
 
     private void renderMultilineMessage(PoseStack poseStack, int i, int j, List<TextRenderingUtils.Line> list) {
@@ -345,15 +342,15 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
     class Entry extends ObjectSelectionList.Entry<RealmsSelectWorldTemplateScreen.Entry> {
         final WorldTemplate template;
 
-        public Entry(WorldTemplate worldTemplate) {
-            this.template = worldTemplate;
+        public Entry(WorldTemplate template) {
+            this.template = template;
         }
 
         @Override
         public void render(
-            PoseStack matrixStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTicks
+            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
         ) {
-            this.renderWorldTemplateItem(matrixStack, this.template, left, top, mouseX, mouseY);
+            this.renderWorldTemplateItem(poseStack, this.template, left, top, mouseX, mouseY);
         }
 
         private void renderWorldTemplateItem(PoseStack poseStack, WorldTemplate worldTemplate, int i, int j, int k, int l) {
@@ -485,9 +482,9 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             return super.mouseClicked(mouseX, mouseY, button);
         }
 
-        public void setSelected(@Nullable RealmsSelectWorldTemplateScreen.Entry entry) {
-            super.setSelected(entry);
-            RealmsSelectWorldTemplateScreen.this.selectedTemplate = this.children().indexOf(entry);
+        public void setSelected(@Nullable RealmsSelectWorldTemplateScreen.Entry selected) {
+            super.setSelected(selected);
+            RealmsSelectWorldTemplateScreen.this.selectedTemplate = this.children().indexOf(selected);
             RealmsSelectWorldTemplateScreen.this.updateButtonStates();
         }
 
@@ -502,8 +499,8 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         }
 
         @Override
-        public void renderBackground(PoseStack matrixStack) {
-            RealmsSelectWorldTemplateScreen.this.renderBackground(matrixStack);
+        public void renderBackground(PoseStack poseStack) {
+            RealmsSelectWorldTemplateScreen.this.renderBackground(poseStack);
         }
 
         @Override

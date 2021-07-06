@@ -26,7 +26,6 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
@@ -270,20 +269,20 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     @Override
-    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
-        if (f > 1.0F) {
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+        if (fallDistance > 1.0F) {
             this.playSound(SoundEvents.HORSE_LAND, 0.4F, 1.0F);
         }
 
-        int i = this.calculateFallDamage(f, g);
+        int i = this.calculateFallDamage(fallDistance, multiplier);
         if (i <= 0) {
             return false;
         }
 
-        this.hurt(damageSource, i);
+        this.hurt(source, i);
         if (this.isVehicle()) {
             for (Entity entity : this.getIndirectPassengers()) {
-                entity.hurt(damageSource, i);
+                entity.hurt(source, i);
             }
         }
 
@@ -756,21 +755,15 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
 
                 if (this.playerJumpPendingScale > 0.0F && !this.isJumping() && this.onGround) {
                     double d = this.getCustomJump() * this.playerJumpPendingScale * this.getBlockJumpFactor();
-                    double e;
-                    if (this.hasEffect(MobEffects.JUMP)) {
-                        e = d + (this.getEffect(MobEffects.JUMP).getAmplifier() + 1) * 0.1F;
-                    } else {
-                        e = d;
-                    }
-
+                    double e = d + this.getJumpBoostPower();
                     Vec3 vec3 = this.getDeltaMovement();
                     this.setDeltaMovement(vec3.x, e, vec3.z);
                     this.setIsJumping(true);
                     this.hasImpulse = true;
                     if (g > 0.0F) {
-                        float i = Mth.sin(this.getYRot() * (float) (Math.PI / 180.0));
-                        float j = Mth.cos(this.getYRot() * (float) (Math.PI / 180.0));
-                        this.setDeltaMovement(this.getDeltaMovement().add(-0.4F * i * this.playerJumpPendingScale, 0.0, 0.4F * j * this.playerJumpPendingScale));
+                        float h = Mth.sin(this.getYRot() * (float) (Math.PI / 180.0));
+                        float i = Mth.cos(this.getYRot() * (float) (Math.PI / 180.0));
+                        this.setDeltaMovement(this.getDeltaMovement().add(-0.4F * h * this.playerJumpPendingScale, 0.0, 0.4F * i * this.playerJumpPendingScale));
                     }
 
                     this.playerJumpPendingScale = 0.0F;
@@ -1052,24 +1045,24 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     @Override
-    public SlotAccess getSlot(int i) {
-        int j = i - 400;
-        if (j >= 0 && j < 2 && j < this.inventory.getContainerSize()) {
-            if (j == 0) {
-                return this.createEquipmentSlotAccess(j, itemStack -> itemStack.isEmpty() || itemStack.is(Items.SADDLE));
+    public SlotAccess getSlot(int slot) {
+        int i = slot - 400;
+        if (i >= 0 && i < 2 && i < this.inventory.getContainerSize()) {
+            if (i == 0) {
+                return this.createEquipmentSlotAccess(i, itemStack -> itemStack.isEmpty() || itemStack.is(Items.SADDLE));
             }
 
-            if (j == 1) {
+            if (i == 1) {
                 if (!this.canWearArmor()) {
                     return SlotAccess.NULL;
                 }
 
-                return this.createEquipmentSlotAccess(j, itemStack -> itemStack.isEmpty() || this.isArmor(itemStack));
+                return this.createEquipmentSlotAccess(i, itemStack -> itemStack.isEmpty() || this.isArmor(itemStack));
             }
         }
 
-        int k = i - 500 + 2;
-        return k >= 2 && k < this.inventory.getContainerSize() ? SlotAccess.forContainer(this.inventory, k) : super.getSlot(i);
+        int j = slot - 500 + 2;
+        return j >= 2 && j < this.inventory.getContainerSize() ? SlotAccess.forContainer(this.inventory, j) : super.getSlot(slot);
     }
 
     /**

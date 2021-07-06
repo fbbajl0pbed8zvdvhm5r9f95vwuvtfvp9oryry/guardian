@@ -23,8 +23,8 @@ public class AttributeMap {
     private final Set<AttributeInstance> dirtyAttributes = Sets.newHashSet();
     private final AttributeSupplier supplier;
 
-    public AttributeMap(AttributeSupplier attributeSupplier) {
-        this.supplier = attributeSupplier;
+    public AttributeMap(AttributeSupplier supplier) {
+        this.supplier = supplier;
     }
 
     private void onAttributeModified(AttributeInstance instance) {
@@ -38,12 +38,12 @@ public class AttributeMap {
     }
 
     public Collection<AttributeInstance> getSyncableAttributes() {
-        return this.attributes.values().stream().filter(attributeInstance -> attributeInstance.getAttribute().isClientSyncable()).collect(Collectors.toList());
+        return this.attributes.values().stream().filter(instance -> instance.getAttribute().isClientSyncable()).collect(Collectors.toList());
     }
 
     @Nullable
     public AttributeInstance getInstance(Attribute attribute) {
-        return this.attributes.computeIfAbsent(attribute, attributex -> this.supplier.createInstance(this::onAttributeModified, attributex));
+        return this.attributes.computeIfAbsent(attribute, attributeIn -> this.supplier.createInstance(this::onAttributeModified, attributeIn));
     }
 
     public boolean hasAttribute(Attribute attribute) {
@@ -71,29 +71,29 @@ public class AttributeMap {
     }
 
     public void removeAttributeModifiers(Multimap<Attribute, AttributeModifier> map) {
-        map.asMap().forEach((attribute, collection) -> {
+        map.asMap().forEach((attribute, modifiers) -> {
             AttributeInstance attributeInstance = this.attributes.get(attribute);
             if (attributeInstance != null) {
-                collection.forEach(attributeInstance::removeModifier);
+                modifiers.forEach(attributeInstance::removeModifier);
             }
         });
     }
 
     public void addTransientAttributeModifiers(Multimap<Attribute, AttributeModifier> map) {
-        map.forEach((attribute, attributeModifier) -> {
+        map.forEach((attribute, modifier) -> {
             AttributeInstance attributeInstance = this.getInstance(attribute);
             if (attributeInstance != null) {
-                attributeInstance.removeModifier(attributeModifier);
-                attributeInstance.addTransientModifier(attributeModifier);
+                attributeInstance.removeModifier(modifier);
+                attributeInstance.addTransientModifier(modifier);
             }
         });
     }
 
     public void assignValues(AttributeMap manager) {
-        manager.attributes.values().forEach(attributeInstance -> {
-            AttributeInstance attributeInstance2 = this.getInstance(attributeInstance.getAttribute());
-            if (attributeInstance2 != null) {
-                attributeInstance2.replaceFrom(attributeInstance);
+        manager.attributes.values().forEach(instance -> {
+            AttributeInstance attributeInstance = this.getInstance(instance.getAttribute());
+            if (attributeInstance != null) {
+                attributeInstance.replaceFrom(instance);
             }
         });
     }

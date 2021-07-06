@@ -28,17 +28,17 @@ public class HoglinModel<T extends Mob & HoglinBase> extends AgeableListModel<T>
     private final ModelPart leftHindLeg;
     private final ModelPart mane;
 
-    public HoglinModel(ModelPart modelPart) {
+    public HoglinModel(ModelPart root) {
         super(true, 8.0F, 6.0F, 1.9F, 2.0F, 24.0F);
-        this.body = modelPart.getChild("body");
+        this.body = root.getChild("body");
         this.mane = this.body.getChild("mane");
-        this.head = modelPart.getChild("head");
+        this.head = root.getChild("head");
         this.rightEar = this.head.getChild("right_ear");
         this.leftEar = this.head.getChild("left_ear");
-        this.rightFrontLeg = modelPart.getChild("right_front_leg");
-        this.leftFrontLeg = modelPart.getChild("left_front_leg");
-        this.rightHindLeg = modelPart.getChild("right_hind_leg");
-        this.leftHindLeg = modelPart.getChild("left_hind_leg");
+        this.rightFrontLeg = root.getChild("right_front_leg");
+        this.leftFrontLeg = root.getChild("left_front_leg");
+        this.rightHindLeg = root.getChild("right_hind_leg");
+        this.leftHindLeg = root.getChild("left_hind_leg");
     }
 
     public static LayerDefinition createBodyLayer() {

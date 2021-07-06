@@ -31,19 +31,14 @@ public class EntityEquipmentPredicate {
     private final ItemPredicate offhand;
 
     public EntityEquipmentPredicate(
-        ItemPredicate itemPredicate,
-        ItemPredicate itemPredicate2,
-        ItemPredicate itemPredicate3,
-        ItemPredicate itemPredicate4,
-        ItemPredicate itemPredicate5,
-        ItemPredicate itemPredicate6
+        ItemPredicate head, ItemPredicate chest, ItemPredicate legs, ItemPredicate feet, ItemPredicate mainhand, ItemPredicate offhand
     ) {
-        this.head = itemPredicate;
-        this.chest = itemPredicate2;
-        this.legs = itemPredicate3;
-        this.feet = itemPredicate4;
-        this.mainhand = itemPredicate5;
-        this.offhand = itemPredicate6;
+        this.head = head;
+        this.chest = chest;
+        this.legs = legs;
+        this.feet = feet;
+        this.mainhand = mainhand;
+        this.offhand = offhand;
     }
 
     public boolean matches(@Nullable Entity entity) {
@@ -66,9 +61,9 @@ public class EntityEquipmentPredicate {
         }
     }
 
-    public static EntityEquipmentPredicate fromJson(@Nullable JsonElement element) {
-        if (element != null && !element.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(element, "equipment");
+    public static EntityEquipmentPredicate fromJson(@Nullable JsonElement json) {
+        if (json != null && !json.isJsonNull()) {
+            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "equipment");
             ItemPredicate itemPredicate = ItemPredicate.fromJson(jsonObject.get("head"));
             ItemPredicate itemPredicate2 = ItemPredicate.fromJson(jsonObject.get("chest"));
             ItemPredicate itemPredicate3 = ItemPredicate.fromJson(jsonObject.get("legs"));
@@ -108,33 +103,33 @@ public class EntityEquipmentPredicate {
             return new EntityEquipmentPredicate.Builder();
         }
 
-        public EntityEquipmentPredicate.Builder head(ItemPredicate condition) {
-            this.head = condition;
+        public EntityEquipmentPredicate.Builder head(ItemPredicate head) {
+            this.head = head;
             return this;
         }
 
-        public EntityEquipmentPredicate.Builder chest(ItemPredicate condition) {
-            this.chest = condition;
+        public EntityEquipmentPredicate.Builder chest(ItemPredicate chest) {
+            this.chest = chest;
             return this;
         }
 
-        public EntityEquipmentPredicate.Builder legs(ItemPredicate condition) {
-            this.legs = condition;
+        public EntityEquipmentPredicate.Builder legs(ItemPredicate legs) {
+            this.legs = legs;
             return this;
         }
 
-        public EntityEquipmentPredicate.Builder feet(ItemPredicate condition) {
-            this.feet = condition;
+        public EntityEquipmentPredicate.Builder feet(ItemPredicate feet) {
+            this.feet = feet;
             return this;
         }
 
-        public EntityEquipmentPredicate.Builder mainhand(ItemPredicate itemPredicate) {
-            this.mainhand = itemPredicate;
+        public EntityEquipmentPredicate.Builder mainhand(ItemPredicate mainhand) {
+            this.mainhand = mainhand;
             return this;
         }
 
-        public EntityEquipmentPredicate.Builder offhand(ItemPredicate itemPredicate) {
-            this.offhand = itemPredicate;
+        public EntityEquipmentPredicate.Builder offhand(ItemPredicate offhand) {
+            this.offhand = offhand;
             return this;
         }
 

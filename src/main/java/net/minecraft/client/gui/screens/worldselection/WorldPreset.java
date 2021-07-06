@@ -33,79 +33,79 @@ import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 public abstract class WorldPreset {
     public static final WorldPreset NORMAL = new WorldPreset("default") {
         @Override
-        protected ChunkGenerator generator(Registry<Biome> registry, Registry<NoiseGeneratorSettings> registry2, long l) {
+        protected ChunkGenerator generator(Registry<Biome> biomeRegistry, Registry<NoiseGeneratorSettings> settingsRegistry, long seed) {
             return new NoiseBasedChunkGenerator(
-                new OverworldBiomeSource(l, false, false, registry), l, () -> registry2.getOrThrow(NoiseGeneratorSettings.OVERWORLD)
+                new OverworldBiomeSource(seed, false, false, biomeRegistry), seed, () -> settingsRegistry.getOrThrow(NoiseGeneratorSettings.OVERWORLD)
             );
         }
     };
     private static final WorldPreset FLAT = new WorldPreset("flat") {
         @Override
-        protected ChunkGenerator generator(Registry<Biome> registry, Registry<NoiseGeneratorSettings> registry2, long l) {
-            return new FlatLevelSource(FlatLevelGeneratorSettings.getDefault(registry));
+        protected ChunkGenerator generator(Registry<Biome> biomeRegistry, Registry<NoiseGeneratorSettings> settingsRegistry, long seed) {
+            return new FlatLevelSource(FlatLevelGeneratorSettings.getDefault(biomeRegistry));
         }
     };
     private static final WorldPreset LARGE_BIOMES = new WorldPreset("large_biomes") {
         @Override
-        protected ChunkGenerator generator(Registry<Biome> registry, Registry<NoiseGeneratorSettings> registry2, long l) {
+        protected ChunkGenerator generator(Registry<Biome> biomeRegistry, Registry<NoiseGeneratorSettings> settingsRegistry, long seed) {
             return new NoiseBasedChunkGenerator(
-                new OverworldBiomeSource(l, false, true, registry), l, () -> registry2.getOrThrow(NoiseGeneratorSettings.OVERWORLD)
+                new OverworldBiomeSource(seed, false, true, biomeRegistry), seed, () -> settingsRegistry.getOrThrow(NoiseGeneratorSettings.OVERWORLD)
             );
         }
     };
     public static final WorldPreset AMPLIFIED = new WorldPreset("amplified") {
         @Override
-        protected ChunkGenerator generator(Registry<Biome> registry, Registry<NoiseGeneratorSettings> registry2, long l) {
+        protected ChunkGenerator generator(Registry<Biome> biomeRegistry, Registry<NoiseGeneratorSettings> settingsRegistry, long seed) {
             return new NoiseBasedChunkGenerator(
-                new OverworldBiomeSource(l, false, false, registry), l, () -> registry2.getOrThrow(NoiseGeneratorSettings.AMPLIFIED)
+                new OverworldBiomeSource(seed, false, false, biomeRegistry), seed, () -> settingsRegistry.getOrThrow(NoiseGeneratorSettings.AMPLIFIED)
             );
         }
     };
     private static final WorldPreset SINGLE_BIOME_SURFACE = new WorldPreset("single_biome_surface") {
         @Override
-        protected ChunkGenerator generator(Registry<Biome> registry, Registry<NoiseGeneratorSettings> registry2, long l) {
+        protected ChunkGenerator generator(Registry<Biome> biomeRegistry, Registry<NoiseGeneratorSettings> settingsRegistry, long seed) {
             return new NoiseBasedChunkGenerator(
-                new FixedBiomeSource(registry.getOrThrow(Biomes.PLAINS)), l, () -> registry2.getOrThrow(NoiseGeneratorSettings.OVERWORLD)
+                new FixedBiomeSource(biomeRegistry.getOrThrow(Biomes.PLAINS)), seed, () -> settingsRegistry.getOrThrow(NoiseGeneratorSettings.OVERWORLD)
             );
         }
     };
     private static final WorldPreset SINGLE_BIOME_CAVES = new WorldPreset("single_biome_caves") {
         @Override
-        public WorldGenSettings create(RegistryAccess.RegistryHolder registryHolder, long l, boolean bl, boolean bl2) {
+        public WorldGenSettings create(RegistryAccess.RegistryHolder registryHolder, long seed, boolean generateFeatures, boolean generateBonusChest) {
             Registry<Biome> registry = registryHolder.registryOrThrow(Registry.BIOME_REGISTRY);
             Registry<DimensionType> registry2 = registryHolder.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
             Registry<NoiseGeneratorSettings> registry3 = registryHolder.registryOrThrow(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY);
             return new WorldGenSettings(
-                l,
-                bl,
-                bl2,
+                seed,
+                generateFeatures,
+                generateBonusChest,
                 WorldGenSettings.withOverworld(
-                    DimensionType.defaultDimensions(registry2, registry, registry3, l),
+                    DimensionType.defaultDimensions(registry2, registry, registry3, seed),
                     () -> registry2.getOrThrow(DimensionType.OVERWORLD_CAVES_LOCATION),
-                    this.generator(registry, registry3, l)
+                    this.generator(registry, registry3, seed)
                 )
             );
         }
 
         @Override
-        protected ChunkGenerator generator(Registry<Biome> registry, Registry<NoiseGeneratorSettings> registry2, long l) {
+        protected ChunkGenerator generator(Registry<Biome> biomeRegistry, Registry<NoiseGeneratorSettings> settingsRegistry, long seed) {
             return new NoiseBasedChunkGenerator(
-                new FixedBiomeSource(registry.getOrThrow(Biomes.PLAINS)), l, () -> registry2.getOrThrow(NoiseGeneratorSettings.CAVES)
+                new FixedBiomeSource(biomeRegistry.getOrThrow(Biomes.PLAINS)), seed, () -> settingsRegistry.getOrThrow(NoiseGeneratorSettings.CAVES)
             );
         }
     };
     private static final WorldPreset SINGLE_BIOME_FLOATING_ISLANDS = new WorldPreset("single_biome_floating_islands") {
         @Override
-        protected ChunkGenerator generator(Registry<Biome> registry, Registry<NoiseGeneratorSettings> registry2, long l) {
+        protected ChunkGenerator generator(Registry<Biome> biomeRegistry, Registry<NoiseGeneratorSettings> settingsRegistry, long seed) {
             return new NoiseBasedChunkGenerator(
-                new FixedBiomeSource(registry.getOrThrow(Biomes.PLAINS)), l, () -> registry2.getOrThrow(NoiseGeneratorSettings.FLOATING_ISLANDS)
+                new FixedBiomeSource(biomeRegistry.getOrThrow(Biomes.PLAINS)), seed, () -> settingsRegistry.getOrThrow(NoiseGeneratorSettings.FLOATING_ISLANDS)
             );
         }
     };
     private static final WorldPreset DEBUG = new WorldPreset("debug_all_block_states") {
         @Override
-        protected ChunkGenerator generator(Registry<Biome> registry, Registry<NoiseGeneratorSettings> registry2, long l) {
-            return new DebugLevelSource(registry);
+        protected ChunkGenerator generator(Registry<Biome> biomeRegistry, Registry<NoiseGeneratorSettings> settingsRegistry, long seed) {
+            return new DebugLevelSource(biomeRegistry);
         }
     };
     protected static final List<WorldPreset> PRESETS = Lists.newArrayList(
@@ -113,20 +113,20 @@ public abstract class WorldPreset {
     );
     protected static final Map<Optional<WorldPreset>, WorldPreset.PresetEditor> EDITORS = ImmutableMap.of(
         Optional.of(FLAT),
-        (createWorldScreen, worldGenSettings) -> {
-            ChunkGenerator chunkGenerator = worldGenSettings.overworld();
+        (createWorldScreen, settings) -> {
+            ChunkGenerator chunkGenerator = settings.overworld();
             return new CreateFlatWorldScreen(
                 createWorldScreen,
-                flatLevelGeneratorSettings -> createWorldScreen.worldGenSettingsComponent
+                settingsx -> createWorldScreen.worldGenSettingsComponent
                     .updateSettings(
                         new WorldGenSettings(
-                            worldGenSettings.seed(),
-                            worldGenSettings.generateFeatures(),
-                            worldGenSettings.generateBonusChest(),
+                            settings.seed(),
+                            settings.generateFeatures(),
+                            settings.generateBonusChest(),
                             WorldGenSettings.withOverworld(
                                 createWorldScreen.worldGenSettingsComponent.registryHolder().registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY),
-                                worldGenSettings.dimensions(),
-                                new FlatLevelSource(flatLevelGeneratorSettings)
+                                settings.dimensions(),
+                                new FlatLevelSource(settingsx)
                             )
                         )
                     ),
@@ -138,12 +138,12 @@ public abstract class WorldPreset {
             );
         },
         Optional.of(SINGLE_BIOME_SURFACE),
-        (createWorldScreen, worldGenSettings) -> new CreateBuffetWorldScreen(
+        (createWorldScreen, settings) -> new CreateBuffetWorldScreen(
             createWorldScreen,
             createWorldScreen.worldGenSettingsComponent.registryHolder(),
             biome -> createWorldScreen.worldGenSettingsComponent
-                .updateSettings(fromBuffetSettings(createWorldScreen.worldGenSettingsComponent.registryHolder(), worldGenSettings, SINGLE_BIOME_SURFACE, biome)),
-            parseBuffetSettings(createWorldScreen.worldGenSettingsComponent.registryHolder(), worldGenSettings)
+                .updateSettings(fromBuffetSettings(createWorldScreen.worldGenSettingsComponent.registryHolder(), settings, SINGLE_BIOME_SURFACE, biome)),
+            parseBuffetSettings(createWorldScreen.worldGenSettingsComponent.registryHolder(), settings)
         ),
         Optional.of(SINGLE_BIOME_CAVES),
         (createWorldScreen, worldGenSettings) -> new CreateBuffetWorldScreen(
@@ -166,35 +166,33 @@ public abstract class WorldPreset {
     );
     private final Component description;
 
-    WorldPreset(String string) {
-        this.description = new TranslatableComponent("generator." + string);
+    WorldPreset(String description) {
+        this.description = new TranslatableComponent("generator." + description);
     }
 
-    private static WorldGenSettings fromBuffetSettings(RegistryAccess registryAccess, WorldGenSettings worldGenSettings, WorldPreset worldPreset, Biome biome) {
+    private static WorldGenSettings fromBuffetSettings(RegistryAccess registryAccess, WorldGenSettings settings, WorldPreset preset, Biome biome) {
         BiomeSource biomeSource = new FixedBiomeSource(biome);
         Registry<DimensionType> registry = registryAccess.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
         Registry<NoiseGeneratorSettings> registry2 = registryAccess.registryOrThrow(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY);
         Supplier<NoiseGeneratorSettings> supplier;
-        if (worldPreset == SINGLE_BIOME_CAVES) {
+        if (preset == SINGLE_BIOME_CAVES) {
             supplier = () -> registry2.getOrThrow(NoiseGeneratorSettings.CAVES);
-        } else if (worldPreset == SINGLE_BIOME_FLOATING_ISLANDS) {
+        } else if (preset == SINGLE_BIOME_FLOATING_ISLANDS) {
             supplier = () -> registry2.getOrThrow(NoiseGeneratorSettings.FLOATING_ISLANDS);
         } else {
             supplier = () -> registry2.getOrThrow(NoiseGeneratorSettings.OVERWORLD);
         }
 
         return new WorldGenSettings(
-            worldGenSettings.seed(),
-            worldGenSettings.generateFeatures(),
-            worldGenSettings.generateBonusChest(),
-            WorldGenSettings.withOverworld(
-                registry, worldGenSettings.dimensions(), new NoiseBasedChunkGenerator(biomeSource, worldGenSettings.seed(), supplier)
-            )
+            settings.seed(),
+            settings.generateFeatures(),
+            settings.generateBonusChest(),
+            WorldGenSettings.withOverworld(registry, settings.dimensions(), new NoiseBasedChunkGenerator(biomeSource, settings.seed(), supplier))
         );
     }
 
-    private static Biome parseBuffetSettings(RegistryAccess registryAccess, WorldGenSettings worldGenSettings) {
-        return worldGenSettings.overworld()
+    private static Biome parseBuffetSettings(RegistryAccess registryAccess, WorldGenSettings settings) {
+        return settings.overworld()
             .getBiomeSource()
             .possibleBiomes()
             .stream()
@@ -202,8 +200,8 @@ public abstract class WorldPreset {
             .orElse(registryAccess.registryOrThrow(Registry.BIOME_REGISTRY).getOrThrow(Biomes.PLAINS));
     }
 
-    public static Optional<WorldPreset> of(WorldGenSettings worldGenSettings) {
-        ChunkGenerator chunkGenerator = worldGenSettings.overworld();
+    public static Optional<WorldPreset> of(WorldGenSettings settings) {
+        ChunkGenerator chunkGenerator = settings.overworld();
         if (chunkGenerator instanceof FlatLevelSource) {
             return Optional.of(FLAT);
         } else {
@@ -215,29 +213,29 @@ public abstract class WorldPreset {
         return this.description;
     }
 
-    public WorldGenSettings create(RegistryAccess.RegistryHolder registryHolder, long l, boolean bl, boolean bl2) {
+    public WorldGenSettings create(RegistryAccess.RegistryHolder registryHolder, long seed, boolean generateFeatures, boolean generateBonusChest) {
         Registry<Biome> registry = registryHolder.registryOrThrow(Registry.BIOME_REGISTRY);
         Registry<DimensionType> registry2 = registryHolder.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
         Registry<NoiseGeneratorSettings> registry3 = registryHolder.registryOrThrow(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY);
         return new WorldGenSettings(
-            l,
-            bl,
-            bl2,
+            seed,
+            generateFeatures,
+            generateBonusChest,
             WorldGenSettings.withOverworld(
-                registry2, DimensionType.defaultDimensions(registry2, registry, registry3, l), this.generator(registry, registry3, l)
+                registry2, DimensionType.defaultDimensions(registry2, registry, registry3, seed), this.generator(registry, registry3, seed)
             )
         );
     }
 
-    protected abstract ChunkGenerator generator(Registry<Biome> registry, Registry<NoiseGeneratorSettings> registry2, long l);
+    protected abstract ChunkGenerator generator(Registry<Biome> biomeRegistry, Registry<NoiseGeneratorSettings> settingsRegistry, long seed);
 
-    public static boolean isVisibleByDefault(WorldPreset worldPreset) {
-        return worldPreset != DEBUG;
+    public static boolean isVisibleByDefault(WorldPreset preset) {
+        return preset != DEBUG;
     }
 
     @Environment(EnvType.CLIENT)
     public interface PresetEditor {
-        Screen createEditScreen(CreateWorldScreen createWorldScreen, WorldGenSettings worldGenSettings);
+        Screen createEditScreen(CreateWorldScreen createWorldScreen, WorldGenSettings settings);
     }
 }
 

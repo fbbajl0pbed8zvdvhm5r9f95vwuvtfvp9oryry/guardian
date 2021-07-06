@@ -132,6 +132,12 @@ public class ServerChunkCache extends ChunkSource {
         this.lastChunk[0] = chunkAccess;
     }
 
+    /**
+     * Gets the chunk at the provided position, if it exists.
+     * Note: This method <strong>can deadlock</strong> when called from within an existing chunk load, as it will be stuck waiting for the current chunk to load!
+     * 
+     * @param load If this should force a chunk load. When {@code false}, this will return null if the chunk is not loaded.
+     */
     @Nullable
     @Override
     public ChunkAccess getChunk(int chunkX, int chunkZ, ChunkStatus requiredStatus, boolean load) {
@@ -368,10 +374,7 @@ public class ServerChunkCache extends ChunkSource {
             list.forEach(chunkHolder -> {
                 Optional<LevelChunk> optional = chunkHolder.getTickingChunkFuture().getNow(ChunkHolder.UNLOADED_LEVEL_CHUNK).left();
                 if (optional.isPresent()) {
-                    this.level.getProfiler().push("broadcast");
                     LevelChunk levelChunk = optional.get();
-                    chunkHolder.broadcastChanges(levelChunk);
-                    this.level.getProfiler().pop();
                     ChunkPos chunkPos = levelChunk.getPos();
                     if (this.level.isPositionEntityTicking(chunkPos) && !this.chunkMap.noPlayersCloseForSpawning(chunkPos)) {
                         levelChunk.setInhabitedTime(levelChunk.getInhabitedTime() + m);
@@ -388,6 +391,10 @@ public class ServerChunkCache extends ChunkSource {
                 this.level.tickCustomSpawners(this.spawnEnemies, this.spawnFriendlies);
             }
 
+            this.level.getProfiler().popPush("broadcast");
+            list.forEach(
+                chunkHolder -> chunkHolder.getTickingChunkFuture().getNow(ChunkHolder.UNLOADED_LEVEL_CHUNK).left().ifPresent(chunkHolder::broadcastChanges)
+            );
             this.level.getProfiler().pop();
             this.level.getProfiler().pop();
         }

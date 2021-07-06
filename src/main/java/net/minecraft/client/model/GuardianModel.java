@@ -32,10 +32,10 @@ public class GuardianModel extends HierarchicalModel<Guardian> {
     private final ModelPart[] spikeParts;
     private final ModelPart[] tailParts;
 
-    public GuardianModel(ModelPart modelPart) {
-        this.root = modelPart;
+    public GuardianModel(ModelPart root) {
+        this.root = root;
         this.spikeParts = new ModelPart[12];
-        this.head = modelPart.getChild("head");
+        this.head = root.getChild("head");
 
         for (int i = 0; i < this.spikeParts.length; i++) {
             this.spikeParts[i] = this.head.getChild(createSpikeName(i));
@@ -48,8 +48,8 @@ public class GuardianModel extends HierarchicalModel<Guardian> {
         this.tailParts[2] = this.tailParts[1].getChild("tail2");
     }
 
-    private static String createSpikeName(int i) {
-        return "spike" + i;
+    private static String createSpikeName(int index) {
+        return "spike" + index;
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -142,28 +142,28 @@ public class GuardianModel extends HierarchicalModel<Guardian> {
         this.tailParts[2].yRot = Mth.sin(h) * (float) Math.PI * 0.15F;
     }
 
-    private void setupSpikes(float f, float g) {
+    private void setupSpikes(float ageInTicks, float f) {
         for (int i = 0; i < 12; i++) {
-            this.spikeParts[i].x = getSpikeX(i, f, g);
-            this.spikeParts[i].y = getSpikeY(i, f, g);
-            this.spikeParts[i].z = getSpikeZ(i, f, g);
+            this.spikeParts[i].x = getSpikeX(i, ageInTicks, f);
+            this.spikeParts[i].y = getSpikeY(i, ageInTicks, f);
+            this.spikeParts[i].z = getSpikeZ(i, ageInTicks, f);
         }
     }
 
-    private static float getSpikeOffset(int i, float f, float g) {
-        return 1.0F + Mth.cos(f * 1.5F + i) * 0.01F - g;
+    private static float getSpikeOffset(int index, float ageInTicks, float f) {
+        return 1.0F + Mth.cos(ageInTicks * 1.5F + index) * 0.01F - f;
     }
 
-    private static float getSpikeX(int i, float f, float g) {
-        return SPIKE_X[i] * getSpikeOffset(i, f, g);
+    private static float getSpikeX(int index, float ageInTicks, float f) {
+        return SPIKE_X[index] * getSpikeOffset(index, ageInTicks, f);
     }
 
-    private static float getSpikeY(int i, float f, float g) {
-        return 16.0F + SPIKE_Y[i] * getSpikeOffset(i, f, g);
+    private static float getSpikeY(int index, float ageInTicks, float f) {
+        return 16.0F + SPIKE_Y[index] * getSpikeOffset(index, ageInTicks, f);
     }
 
-    private static float getSpikeZ(int i, float f, float g) {
-        return SPIKE_Z[i] * getSpikeOffset(i, f, g);
+    private static float getSpikeZ(int index, float ageInTicks, float f) {
+        return SPIKE_Z[index] * getSpikeOffset(index, ageInTicks, f);
     }
 }
 

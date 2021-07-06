@@ -9,13 +9,13 @@ public abstract class DiscreteVoxelShape {
     protected final int ySize;
     protected final int zSize;
 
-    protected DiscreteVoxelShape(int i, int j, int k) {
-        if (i >= 0 && j >= 0 && k >= 0) {
-            this.xSize = i;
-            this.ySize = j;
-            this.zSize = k;
+    protected DiscreteVoxelShape(int xSize, int ySize, int zSize) {
+        if (xSize >= 0 && ySize >= 0 && zSize >= 0) {
+            this.xSize = xSize;
+            this.ySize = ySize;
+            this.zSize = zSize;
         } else {
-            throw new IllegalArgumentException("Need all positive sizes: x: " + i + ", y: " + j + ", z: " + k);
+            throw new IllegalArgumentException("Need all positive sizes: x: " + xSize + ", y: " + ySize + ", z: " + zSize);
         }
     }
 
@@ -37,7 +37,7 @@ public abstract class DiscreteVoxelShape {
 
     public abstract boolean isFull(int x, int y, int z);
 
-    public abstract void fill(int i, int j, int k);
+    public abstract void fill(int x, int y, int z);
 
     public boolean isEmpty() {
         for (Direction.Axis axis : AXIS_VALUES) {
@@ -53,43 +53,43 @@ public abstract class DiscreteVoxelShape {
 
     public abstract int lastFull(Direction.Axis axis);
 
-    public int firstFull(Direction.Axis axis, int i, int j) {
-        int k = this.getSize(axis);
-        if (i >= 0 && j >= 0) {
+    public int firstFull(Direction.Axis axis, int y, int z) {
+        int i = this.getSize(axis);
+        if (y >= 0 && z >= 0) {
             Direction.Axis axis2 = AxisCycle.FORWARD.cycle(axis);
             Direction.Axis axis3 = AxisCycle.BACKWARD.cycle(axis);
-            if (i < this.getSize(axis2) && j < this.getSize(axis3)) {
+            if (y < this.getSize(axis2) && z < this.getSize(axis3)) {
                 AxisCycle axisCycle = AxisCycle.between(Direction.Axis.X, axis);
 
-                for (int l = 0; l < k; l++) {
-                    if (this.isFull(axisCycle, l, i, j)) {
-                        return l;
+                for (int j = 0; j < i; j++) {
+                    if (this.isFull(axisCycle, j, y, z)) {
+                        return j;
                     }
                 }
 
-                return k;
+                return i;
             } else {
-                return k;
+                return i;
             }
         } else {
-            return k;
+            return i;
         }
     }
 
     /**
      * gives the index of the last filled part in the column
      */
-    public int lastFull(Direction.Axis axis, int i, int j) {
-        if (i >= 0 && j >= 0) {
+    public int lastFull(Direction.Axis axis, int y, int z) {
+        if (y >= 0 && z >= 0) {
             Direction.Axis axis2 = AxisCycle.FORWARD.cycle(axis);
             Direction.Axis axis3 = AxisCycle.BACKWARD.cycle(axis);
-            if (i < this.getSize(axis2) && j < this.getSize(axis3)) {
-                int k = this.getSize(axis);
+            if (y < this.getSize(axis2) && z < this.getSize(axis3)) {
+                int i = this.getSize(axis);
                 AxisCycle axisCycle = AxisCycle.between(Direction.Axis.X, axis);
 
-                for (int l = k - 1; l >= 0; l--) {
-                    if (this.isFull(axisCycle, l, i, j)) {
-                        return l + 1;
+                for (int j = i - 1; j >= 0; j--) {
+                    if (this.isFull(axisCycle, j, y, z)) {
+                        return j + 1;
                     }
                 }
 
@@ -124,7 +124,7 @@ public abstract class DiscreteVoxelShape {
         this.forAllAxisEdges(consumer, AxisCycle.BACKWARD, combine);
     }
 
-    private void forAllAxisEdges(DiscreteVoxelShape.IntLineConsumer lineConsumer, AxisCycle axis, boolean bl) {
+    private void forAllAxisEdges(DiscreteVoxelShape.IntLineConsumer lineConsumer, AxisCycle axis, boolean combine) {
         AxisCycle axisCycle = axis.inverse();
         int i = this.getSize(axisCycle.cycle(Direction.Axis.X));
         int j = this.getSize(axisCycle.cycle(Direction.Axis.Y));
@@ -148,7 +148,7 @@ public abstract class DiscreteVoxelShape {
                     }
 
                     if (p == 1 || p == 3 || p == 2 && (q & 1) == 0) {
-                        if (bl) {
+                        if (combine) {
                             if (n == -1) {
                                 n = o;
                             }
@@ -228,11 +228,11 @@ public abstract class DiscreteVoxelShape {
     }
 
     public interface IntFaceConsumer {
-        void consume(Direction direction, int i, int j, int k);
+        void consume(Direction direction, int x, int y, int z);
     }
 
     public interface IntLineConsumer {
-        void consume(int i, int j, int k, int l, int m, int n);
+        void consume(int x1, int y1, int z1, int x2, int y2, int z2);
     }
 }
 

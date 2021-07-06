@@ -124,7 +124,7 @@ public interface ParticleRenderType {
         }
     };
 
-    void begin(BufferBuilder bufferBuilder, TextureManager textureManager);
+    void begin(BufferBuilder builder, TextureManager textureManager);
 
     void end(Tesselator tesselator);
 }

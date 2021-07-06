@@ -13,11 +13,11 @@ public class BlockBlobFeature extends Feature<BlockStateConfiguration> {
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<BlockStateConfiguration> featurePlaceContext) {
-        BlockPos blockPos = featurePlaceContext.origin();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        Random random = featurePlaceContext.random();
-        BlockStateConfiguration blockStateConfiguration = featurePlaceContext.config();
+    public boolean place(FeaturePlaceContext<BlockStateConfiguration> context) {
+        BlockPos blockPos = context.origin();
+        WorldGenLevel worldGenLevel = context.level();
+        Random random = context.random();
+        BlockStateConfiguration blockStateConfiguration = context.config();
 
         while (blockPos.getY() > worldGenLevel.getMinBuildHeight() + 3) {
             if (!worldGenLevel.isEmptyBlock(blockPos.below())) {

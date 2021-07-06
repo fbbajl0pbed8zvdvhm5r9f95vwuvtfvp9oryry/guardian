@@ -16,16 +16,17 @@ public class SlimeBlock extends HalfTransparentBlock {
     }
 
     @Override
-    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, float f) {
+    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float f) {
         if (entity.isSuppressingBounce()) {
-            super.fallOn(level, blockState, blockPos, entity, f);
+            super.fallOn(level, state, pos, entity, f);
         } else {
             entity.causeFallDamage(f, 0.0F, DamageSource.FALL);
         }
     }
 
     /**
-     * Called when an Entity lands on this Block. This method *must* update motionY because the entity will not do that on its own
+     * Called when an Entity lands on this Block.
+     * This method is responsible for doing any modification on the motion of the entity that should result from the landing.
      */
     @Override
     public void updateEntityAfterFallOn(BlockGetter level, Entity entity) {
@@ -45,14 +46,14 @@ public class SlimeBlock extends HalfTransparentBlock {
     }
 
     @Override
-    public void stepOn(Level level, BlockPos blockPos, BlockState blockState, Entity entity) {
+    public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
         double d = Math.abs(entity.getDeltaMovement().y);
         if (d < 0.1 && !entity.isSteppingCarefully()) {
             double e = 0.4 + d * 0.2;
             entity.setDeltaMovement(entity.getDeltaMovement().multiply(e, 1.0, e));
         }
 
-        super.stepOn(level, blockPos, blockState, entity);
+        super.stepOn(level, pos, state, entity);
     }
 }
 

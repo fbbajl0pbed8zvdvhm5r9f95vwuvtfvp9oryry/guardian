@@ -8,8 +8,8 @@ public class LandOnOwnersShoulderGoal extends Goal {
     private ServerPlayer owner;
     private boolean isSittingOnShoulder;
 
-    public LandOnOwnersShoulderGoal(ShoulderRidingEntity shoulderRidingEntity) {
-        this.entity = shoulderRidingEntity;
+    public LandOnOwnersShoulderGoal(ShoulderRidingEntity entity) {
+        this.entity = entity;
     }
 
     /**

@@ -50,24 +50,24 @@ public class DemoIntroScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(PoseStack matrixStack) {
-        super.renderBackground(matrixStack);
+    public void renderBackground(PoseStack poseStack) {
+        super.renderBackground(poseStack);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, DEMO_BACKGROUND_LOCATION);
         int i = (this.width - 248) / 2;
         int j = (this.height - 166) / 2;
-        this.blit(matrixStack, i, j, 0, 0, 248, 166);
+        this.blit(poseStack, i, j, 0, 0, 248, 166);
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
         int i = (this.width - 248) / 2 + 10;
         int j = (this.height - 166) / 2 + 8;
-        this.font.draw(matrixStack, this.title, i, j, 2039583);
-        j = this.movementMessage.renderLeftAlignedNoShadow(matrixStack, i, j + 12, 12, 5197647);
-        this.durationMessage.renderLeftAlignedNoShadow(matrixStack, i, j + 20, 9, 2039583);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        this.font.draw(poseStack, this.title, i, j, 2039583);
+        j = this.movementMessage.renderLeftAlignedNoShadow(poseStack, i, j + 12, 12, 5197647);
+        this.durationMessage.renderLeftAlignedNoShadow(poseStack, i, j + 20, 9, 2039583);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

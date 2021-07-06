@@ -23,8 +23,11 @@ public class AdvancementToast implements Toast {
         this.advancement = advancement;
     }
 
+    /**
+     * @param timeSinceLastVisible time in milliseconds
+     */
     @Override
-    public Toast.Visibility render(PoseStack poseStack, ToastComponent toastComponent, long l) {
+    public Toast.Visibility render(PoseStack poseStack, ToastComponent toastComponent, long timeSinceLastVisible) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, TEXTURE);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -39,21 +42,21 @@ public class AdvancementToast implements Toast {
             } else {
                 int j = 1500;
                 float f = 300.0F;
-                if (l < 1500L) {
-                    int k = Mth.floor(Mth.clamp((float)(1500L - l) / 300.0F, 0.0F, 1.0F) * 255.0F) << 24 | 67108864;
+                if (timeSinceLastVisible < 1500L) {
+                    int k = Mth.floor(Mth.clamp((float)(1500L - timeSinceLastVisible) / 300.0F, 0.0F, 1.0F) * 255.0F) << 24 | 67108864;
                     toastComponent.getMinecraft().font.draw(poseStack, displayInfo.getFrame().getDisplayName(), 30.0F, 11.0F, i | k);
                 } else {
-                    int m = Mth.floor(Mth.clamp((float)(l - 1500L) / 300.0F, 0.0F, 1.0F) * 252.0F) << 24 | 67108864;
-                    int n = this.height() / 2 - list.size() * 9 / 2;
+                    int l = Mth.floor(Mth.clamp((float)(timeSinceLastVisible - 1500L) / 300.0F, 0.0F, 1.0F) * 252.0F) << 24 | 67108864;
+                    int m = this.height() / 2 - list.size() * 9 / 2;
 
                     for (FormattedCharSequence formattedCharSequence : list) {
-                        toastComponent.getMinecraft().font.draw(poseStack, formattedCharSequence, 30.0F, n, 16777215 | m);
-                        n += 9;
+                        toastComponent.getMinecraft().font.draw(poseStack, formattedCharSequence, 30.0F, m, 16777215 | l);
+                        m += 9;
                     }
                 }
             }
 
-            if (!this.playedSound && l > 0L) {
+            if (!this.playedSound && timeSinceLastVisible > 0L) {
                 this.playedSound = true;
                 if (displayInfo.getFrame() == FrameType.CHALLENGE) {
                     toastComponent.getMinecraft().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F, 1.0F));
@@ -61,7 +64,7 @@ public class AdvancementToast implements Toast {
             }
 
             toastComponent.getMinecraft().getItemRenderer().renderAndDecorateFakeItem(displayInfo.getIcon(), 8, 8);
-            return l >= 5000L ? Toast.Visibility.HIDE : Toast.Visibility.SHOW;
+            return timeSinceLastVisible >= 5000L ? Toast.Visibility.HIDE : Toast.Visibility.SHOW;
         } else {
             return Toast.Visibility.HIDE;
         }

@@ -17,10 +17,10 @@ public class WeightedPressurePlateBlock extends BasePressurePlateBlock {
     public static final IntegerProperty POWER = BlockStateProperties.POWER;
     private final int maxWeight;
 
-    protected WeightedPressurePlateBlock(int i, BlockBehaviour.Properties properties) {
+    protected WeightedPressurePlateBlock(int maxWeight, BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(POWER, 0));
-        this.maxWeight = i;
+        this.maxWeight = maxWeight;
     }
 
     @Override

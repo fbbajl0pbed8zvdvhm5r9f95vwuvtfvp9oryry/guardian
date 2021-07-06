@@ -51,16 +51,16 @@ public class WritableBookItem extends Item {
     /**
      * this method returns true if the book's NBT Tag List "pages" is valid
      */
-    public static boolean makeSureTagIsValid(@Nullable CompoundTag nbt) {
-        if (nbt == null) {
+    public static boolean makeSureTagIsValid(@Nullable CompoundTag compoundTag) {
+        if (compoundTag == null) {
             return false;
         }
 
-        if (!nbt.contains("pages", 9)) {
+        if (!compoundTag.contains("pages", 9)) {
             return false;
         }
 
-        ListTag listTag = nbt.getList("pages", 8);
+        ListTag listTag = compoundTag.getList("pages", 8);
 
         for (int i = 0; i < listTag.size(); i++) {
             String string = listTag.getString(i);

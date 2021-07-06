@@ -29,9 +29,9 @@ public class ForkingTrunkPlacer extends TrunkPlacer {
 
     @Override
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, Random random, int freeTreeHeight, BlockPos pos, TreeConfiguration config
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, Random random, int freeTreeHeight, BlockPos pos, TreeConfiguration config
     ) {
-        setDirtAt(level, biConsumer, random, pos.below(), config);
+        setDirtAt(level, blockSetter, random, pos.below(), config);
         List<FoliagePlacer.FoliageAttachment> list = Lists.newArrayList();
         Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(random);
         int i = freeTreeHeight - random.nextInt(4) - 1;
@@ -49,7 +49,7 @@ public class ForkingTrunkPlacer extends TrunkPlacer {
                 j--;
             }
 
-            if (placeLog(level, biConsumer, random, mutableBlockPos.set(k, o, l), config)) {
+            if (placeLog(level, blockSetter, random, mutableBlockPos.set(k, o, l), config)) {
                 m = o + 1;
             }
         }
@@ -68,7 +68,7 @@ public class ForkingTrunkPlacer extends TrunkPlacer {
                     int s = pos.getY() + r;
                     k += direction2.getStepX();
                     l += direction2.getStepZ();
-                    if (placeLog(level, biConsumer, random, mutableBlockPos.set(k, s, l), config)) {
+                    if (placeLog(level, blockSetter, random, mutableBlockPos.set(k, s, l), config)) {
                         m = s + 1;
                     }
                 }

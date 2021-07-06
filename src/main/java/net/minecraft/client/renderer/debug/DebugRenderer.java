@@ -90,19 +90,21 @@ public class DebugRenderer {
     }
 
     /**
-     * Toggles the debug screen's visibility.
+     * Toggles the {@link #renderChunkborder} value, effectively toggling the {@link #chunkBorderRenderer} on or off.
+     * 
+     * @return the new, inverted value
      */
     public boolean switchRenderChunkborder() {
         this.renderChunkborder = !this.renderChunkborder;
         return this.renderChunkborder;
     }
 
-    public void render(PoseStack matrixStack, MultiBufferSource.BufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, double camX, double camY, double camZ) {
         if (this.renderChunkborder && !Minecraft.getInstance().showOnlyReducedInfo()) {
-            this.chunkBorderRenderer.render(matrixStack, buffer, camX, camY, camZ);
+            this.chunkBorderRenderer.render(poseStack, bufferSource, camX, camY, camZ);
         }
 
-        this.gameTestDebugRenderer.render(matrixStack, buffer, camX, camY, camZ);
+        this.gameTestDebugRenderer.render(poseStack, bufferSource, camX, camY, camZ);
     }
 
     public static Optional<Entity> getTargetedEntity(@Nullable Entity entity, int distance) {
@@ -124,64 +126,66 @@ public class DebugRenderer {
         }
     }
 
-    public static void renderFilledBox(BlockPos blockPos, BlockPos blockPos2, float f, float g, float h, float i) {
+    public static void renderFilledBox(BlockPos start, BlockPos end, float red, float green, float blue, float alpha) {
         Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
         if (camera.isInitialized()) {
             Vec3 vec3 = camera.getPosition().reverse();
-            AABB aABB = new AABB(blockPos, blockPos2).move(vec3);
-            renderFilledBox(aABB, f, g, h, i);
+            AABB aABB = new AABB(start, end).move(vec3);
+            renderFilledBox(aABB, red, green, blue, alpha);
         }
     }
 
-    public static void renderFilledBox(BlockPos blockPos, float f, float g, float h, float i, float j) {
+    public static void renderFilledBox(BlockPos pos, float size, float red, float green, float blue, float alpha) {
         Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
         if (camera.isInitialized()) {
             Vec3 vec3 = camera.getPosition().reverse();
-            AABB aABB = new AABB(blockPos).move(vec3).inflate(f);
-            renderFilledBox(aABB, g, h, i, j);
+            AABB aABB = new AABB(pos).move(vec3).inflate(size);
+            renderFilledBox(aABB, red, green, blue, alpha);
         }
     }
 
-    public static void renderFilledBox(AABB aABB, float f, float g, float h, float i) {
-        renderFilledBox(aABB.minX, aABB.minY, aABB.minZ, aABB.maxX, aABB.maxY, aABB.maxZ, f, g, h, i);
+    public static void renderFilledBox(AABB box, float red, float green, float blue, float alpha) {
+        renderFilledBox(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, red, green, blue, alpha);
     }
 
-    public static void renderFilledBox(double d, double e, double f, double g, double h, double i, float j, float k, float l, float m) {
+    public static void renderFilledBox(
+        double minX, double minY, double minZ, double maxX, double maxY, double maxZ, float red, float green, float blue, float alpha
+    ) {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         bufferBuilder.begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
-        LevelRenderer.addChainedFilledBoxVertices(bufferBuilder, d, e, f, g, h, i, j, k, l, m);
+        LevelRenderer.addChainedFilledBoxVertices(bufferBuilder, minX, minY, minZ, maxX, maxY, maxZ, red, green, blue, alpha);
         tesselator.end();
     }
 
-    public static void renderFloatingText(String string, int i, int j, int k, int l) {
-        renderFloatingText(string, i + 0.5, j + 0.5, k + 0.5, l);
+    public static void renderFloatingText(String text, int x, int y, int z, int color) {
+        renderFloatingText(text, x + 0.5, y + 0.5, z + 0.5, color);
     }
 
-    public static void renderFloatingText(String string, double d, double e, double f, int i) {
-        renderFloatingText(string, d, e, f, i, 0.02F);
+    public static void renderFloatingText(String text, double x, double y, double z, int color) {
+        renderFloatingText(text, x, y, z, color, 0.02F);
     }
 
-    public static void renderFloatingText(String string, double d, double e, double f, int i, float g) {
-        renderFloatingText(string, d, e, f, i, g, true, 0.0F, false);
+    public static void renderFloatingText(String text, double x, double y, double z, int color, float scale) {
+        renderFloatingText(text, x, y, z, color, scale, true, 0.0F, false);
     }
 
-    public static void renderFloatingText(String text, double d, double e, double f, int color, float g, boolean bl, float h, boolean bl2) {
+    public static void renderFloatingText(String text, double x, double y, double z, int color, float scale, boolean center, float xOffset, boolean transparent) {
         Minecraft minecraft = Minecraft.getInstance();
         Camera camera = minecraft.gameRenderer.getMainCamera();
         if (camera.isInitialized() && minecraft.getEntityRenderDispatcher().options != null) {
             Font font = minecraft.font;
-            double i = camera.getPosition().x;
-            double j = camera.getPosition().y;
-            double k = camera.getPosition().z;
+            double d = camera.getPosition().x;
+            double e = camera.getPosition().y;
+            double f = camera.getPosition().z;
             PoseStack poseStack = RenderSystem.getModelViewStack();
             poseStack.pushPose();
-            poseStack.translate((float)(d - i), (float)(e - j) + 0.07F, (float)(f - k));
+            poseStack.translate((float)(x - d), (float)(y - e) + 0.07F, (float)(z - f));
             poseStack.mulPoseMatrix(new Matrix4f(camera.rotation()));
-            poseStack.scale(g, -g, g);
+            poseStack.scale(scale, -scale, scale);
             RenderSystem.enableTexture();
-            if (bl2) {
+            if (transparent) {
                 RenderSystem.disableDepthTest();
             } else {
                 RenderSystem.enableDepthTest();
@@ -190,10 +194,10 @@ public class DebugRenderer {
             RenderSystem.depthMask(true);
             poseStack.scale(-1.0F, 1.0F, 1.0F);
             RenderSystem.applyModelViewMatrix();
-            float l = bl ? -font.width(text) / 2.0F : 0.0F;
-            l -= h / g;
+            float g = center ? -font.width(text) / 2.0F : 0.0F;
+            g -= xOffset / scale;
             MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
-            font.drawInBatch(text, l, 0.0F, color, false, Transformation.identity().getMatrix(), bufferSource, bl2, 0, 15728880);
+            font.drawInBatch(text, g, 0.0F, color, false, Transformation.identity().getMatrix(), bufferSource, transparent, 0, 15728880);
             bufferSource.endBatch();
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.enableDepthTest();
@@ -204,7 +208,7 @@ public class DebugRenderer {
 
     @Environment(EnvType.CLIENT)
     public interface SimpleDebugRenderer {
-        void render(PoseStack matrixStack, MultiBufferSource buffer, double camX, double camY, double camZ);
+        void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ);
 
         default void clear() {
         }

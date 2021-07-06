@@ -20,7 +20,7 @@ import net.minecraft.world.effect.MobEffect;
 public class MobEffectArgument implements ArgumentType<MobEffect> {
     private static final Collection<String> EXAMPLES = Arrays.asList("spooky", "effect");
     public static final DynamicCommandExceptionType ERROR_UNKNOWN_EFFECT = new DynamicCommandExceptionType(
-        object -> new TranslatableComponent("effect.effectNotFound", object)
+        effect -> new TranslatableComponent("effect.effectNotFound", effect)
     );
 
     public static MobEffectArgument effect() {
@@ -31,14 +31,14 @@ public class MobEffectArgument implements ArgumentType<MobEffect> {
         return context.getArgument(name, MobEffect.class);
     }
 
-    public MobEffect parse(StringReader stringReader) throws CommandSyntaxException {
-        ResourceLocation resourceLocation = ResourceLocation.read(stringReader);
+    public MobEffect parse(StringReader reader) throws CommandSyntaxException {
+        ResourceLocation resourceLocation = ResourceLocation.read(reader);
         return Registry.MOB_EFFECT.getOptional(resourceLocation).orElseThrow(() -> ERROR_UNKNOWN_EFFECT.create(resourceLocation));
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return SharedSuggestionProvider.suggestResource(Registry.MOB_EFFECT.keySet(), suggestionsBuilder);
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.suggestResource(Registry.MOB_EFFECT.keySet(), builder);
     }
 
     @Override

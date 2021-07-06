@@ -41,12 +41,12 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     RealmsSelectFileToUploadScreen.WorldSelectionList worldSelectionList;
     private final Runnable callback;
 
-    public RealmsSelectFileToUploadScreen(long l, int i, RealmsResetWorldScreen realmsResetWorldScreen, Runnable runnable) {
+    public RealmsSelectFileToUploadScreen(long worldId, int slotId, RealmsResetWorldScreen lastScreen, Runnable callback) {
         super(new TranslatableComponent("mco.upload.select.world.title"));
-        this.lastScreen = realmsResetWorldScreen;
-        this.worldId = l;
-        this.slotId = i;
-        this.callback = runnable;
+        this.lastScreen = lastScreen;
+        this.worldId = worldId;
+        this.slotId = slotId;
+        this.callback = callback;
     }
 
     private void loadLevelList() throws Exception {
@@ -111,11 +111,11 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        this.worldSelectionList.render(matrixStack, mouseX, mouseY, partialTicks);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 13, 16777215);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        this.worldSelectionList.render(poseStack, mouseX, mouseY, partialTick);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 13, 16777215);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     @Override
@@ -167,9 +167,9 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
 
         @Override
         public void render(
-            PoseStack matrixStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTicks
+            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
         ) {
-            this.renderItem(matrixStack, index, left, top);
+            this.renderItem(poseStack, index, left, top);
         }
 
         @Override
@@ -229,13 +229,13 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
         }
 
         @Override
-        public void renderBackground(PoseStack matrixStack) {
-            RealmsSelectFileToUploadScreen.this.renderBackground(matrixStack);
+        public void renderBackground(PoseStack poseStack) {
+            RealmsSelectFileToUploadScreen.this.renderBackground(poseStack);
         }
 
-        public void setSelected(@Nullable RealmsSelectFileToUploadScreen.Entry entry) {
-            super.setSelected(entry);
-            RealmsSelectFileToUploadScreen.this.selectedWorld = this.children().indexOf(entry);
+        public void setSelected(@Nullable RealmsSelectFileToUploadScreen.Entry selected) {
+            super.setSelected(selected);
+            RealmsSelectFileToUploadScreen.this.selectedWorld = this.children().indexOf(selected);
             RealmsSelectFileToUploadScreen.this.uploadButton.active = RealmsSelectFileToUploadScreen.this.selectedWorld >= 0
                 && RealmsSelectFileToUploadScreen.this.selectedWorld < this.getItemCount()
                 && !RealmsSelectFileToUploadScreen.this.levelList.get(RealmsSelectFileToUploadScreen.this.selectedWorld).isHardcore();

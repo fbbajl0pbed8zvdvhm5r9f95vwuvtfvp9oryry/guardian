@@ -39,8 +39,8 @@ public class AxeItem extends DiggerItem {
         .put(Blocks.CRIMSON_HYPHAE, Blocks.STRIPPED_CRIMSON_HYPHAE)
         .build();
 
-    protected AxeItem(Tier tier, float f, float g, Item.Properties properties) {
-        super(f, g, tier, BlockTags.MINEABLE_WITH_AXE, properties);
+    protected AxeItem(Tier tier, float attackDamageModifier, float attackSpeedModifier, Item.Properties properties) {
+        super(attackDamageModifier, attackSpeedModifier, tier, BlockTags.MINEABLE_WITH_AXE, properties);
     }
 
     /**
@@ -87,9 +87,9 @@ public class AxeItem extends DiggerItem {
         }
     }
 
-    private Optional<BlockState> getStripped(BlockState blockState) {
-        return Optional.ofNullable(STRIPPABLES.get(blockState.getBlock()))
-            .map(block -> block.defaultBlockState().setValue(RotatedPillarBlock.AXIS, blockState.getValue(RotatedPillarBlock.AXIS)));
+    private Optional<BlockState> getStripped(BlockState unstrippedState) {
+        return Optional.ofNullable(STRIPPABLES.get(unstrippedState.getBlock()))
+            .map(block -> block.defaultBlockState().setValue(RotatedPillarBlock.AXIS, unstrippedState.getValue(RotatedPillarBlock.AXIS)));
     }
 }
 

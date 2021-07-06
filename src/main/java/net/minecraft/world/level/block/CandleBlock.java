@@ -90,13 +90,20 @@ public class CandleBlock extends AbstractCandleBlock implements SimpleWaterlogge
         return super.getStateForPlacement(context).setValue(WATERLOGGED, bl);
     }
 
+    /**
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
+     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
+     * Note that this method should ideally consider only the specific direction passed in.
+     */
     @Override
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+    public BlockState updateShape(
+        BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
+    ) {
         if (state.getValue(WATERLOGGED)) {
             level.getLiquidTicks().scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+        return super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
     }
 
     @Override
@@ -141,20 +148,20 @@ public class CandleBlock extends AbstractCandleBlock implements SimpleWaterlogge
         }
     }
 
-    public static boolean canLight(BlockState blockState) {
-        return blockState.is(BlockTags.CANDLES, blockStateBase -> blockStateBase.hasProperty(LIT) && blockStateBase.hasProperty(WATERLOGGED))
-            && !blockState.getValue(LIT)
-            && !blockState.getValue(WATERLOGGED);
+    public static boolean canLight(BlockState state) {
+        return state.is(BlockTags.CANDLES, blockStateBase -> blockStateBase.hasProperty(LIT) && blockStateBase.hasProperty(WATERLOGGED))
+            && !state.getValue(LIT)
+            && !state.getValue(WATERLOGGED);
     }
 
     @Override
-    protected Iterable<Vec3> getParticleOffsets(BlockState blockState) {
-        return PARTICLE_OFFSETS.get(blockState.getValue(CANDLES).intValue());
+    protected Iterable<Vec3> getParticleOffsets(BlockState state) {
+        return PARTICLE_OFFSETS.get(state.getValue(CANDLES).intValue());
     }
 
     @Override
-    protected boolean canBeLit(BlockState blockState) {
-        return !blockState.getValue(WATERLOGGED) && super.canBeLit(blockState);
+    protected boolean canBeLit(BlockState state) {
+        return !state.getValue(WATERLOGGED) && super.canBeLit(state);
     }
 
     @Override

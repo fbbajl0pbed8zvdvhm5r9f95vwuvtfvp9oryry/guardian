@@ -7,8 +7,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public class ComparatorBlockEntity extends BlockEntity {
     private int output;
 
-    public ComparatorBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.COMPARATOR, blockPos, blockState);
+    public ComparatorBlockEntity(BlockPos worldPosition, BlockState blockState) {
+        super(BlockEntityType.COMPARATOR, worldPosition, blockState);
     }
 
     @Override
@@ -19,17 +19,17 @@ public class ComparatorBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void load(CompoundTag compoundTag) {
-        super.load(compoundTag);
-        this.output = compoundTag.getInt("OutputSignal");
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        this.output = tag.getInt("OutputSignal");
     }
 
     public int getOutputSignal() {
         return this.output;
     }
 
-    public void setOutputSignal(int outputSignal) {
-        this.output = outputSignal;
+    public void setOutputSignal(int output) {
+        this.output = output;
     }
 }
 

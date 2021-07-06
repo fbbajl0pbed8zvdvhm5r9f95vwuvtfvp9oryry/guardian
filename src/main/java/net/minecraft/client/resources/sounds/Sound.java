@@ -17,15 +17,15 @@ public class Sound implements Weighted<Sound> {
     private final boolean preload;
     private final int attenuationDistance;
 
-    public Sound(String string, float f, float g, int i, Sound.Type type, boolean bl, boolean bl2, int j) {
-        this.location = new ResourceLocation(string);
-        this.volume = f;
-        this.pitch = g;
-        this.weight = i;
+    public Sound(String path, float volume, float pitch, int weight, Sound.Type type, boolean stream, boolean preload, int attenuationDistance) {
+        this.location = new ResourceLocation(path);
+        this.volume = volume;
+        this.pitch = pitch;
+        this.weight = weight;
         this.type = type;
-        this.stream = bl;
-        this.preload = bl2;
-        this.attenuationDistance = j;
+        this.stream = stream;
+        this.preload = preload;
+        this.attenuationDistance = attenuationDistance;
     }
 
     public ResourceLocation getLocation() {
@@ -88,8 +88,8 @@ public class Sound implements Weighted<Sound> {
 
         private final String name;
 
-        Type(String string) {
-            this.name = string;
+        Type(String name) {
+            this.name = name;
         }
 
         public static Sound.Type getByName(String name) {

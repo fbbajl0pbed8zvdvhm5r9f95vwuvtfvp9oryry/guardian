@@ -37,7 +37,7 @@ public abstract class BasePressurePlateBlock extends Block {
     }
 
     /**
-     * Return true if an entity can be spawned inside the block (used to get the player's bed spawn location)
+     * @return true if an entity can be spawned inside this block
      */
     @Override
     public boolean isPossibleToRespawnInThis() {
@@ -45,9 +45,9 @@ public abstract class BasePressurePlateBlock extends Block {
     }
 
     /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
      * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
+     * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
@@ -80,27 +80,27 @@ public abstract class BasePressurePlateBlock extends Block {
         }
     }
 
-    protected void checkPressed(@Nullable Entity entity, Level level, BlockPos blockPos, BlockState blockState, int i) {
-        int j = this.getSignalStrength(level, blockPos);
-        boolean bl = i > 0;
-        boolean bl2 = j > 0;
-        if (i != j) {
-            BlockState blockState2 = this.setSignalForState(blockState, j);
-            level.setBlock(blockPos, blockState2, 2);
-            this.updateNeighbours(level, blockPos);
-            level.setBlocksDirty(blockPos, blockState, blockState2);
+    protected void checkPressed(@Nullable Entity entity, Level level, BlockPos pos, BlockState state, int currentSignal) {
+        int i = this.getSignalStrength(level, pos);
+        boolean bl = currentSignal > 0;
+        boolean bl2 = i > 0;
+        if (currentSignal != i) {
+            BlockState blockState = this.setSignalForState(state, i);
+            level.setBlock(pos, blockState, 2);
+            this.updateNeighbours(level, pos);
+            level.setBlocksDirty(pos, state, blockState);
         }
 
         if (!bl2 && bl) {
-            this.playOffSound(level, blockPos);
-            level.gameEvent(entity, GameEvent.BLOCK_UNPRESS, blockPos);
+            this.playOffSound(level, pos);
+            level.gameEvent(entity, GameEvent.BLOCK_UNPRESS, pos);
         } else if (bl2 && !bl) {
-            this.playOnSound(level, blockPos);
-            level.gameEvent(entity, GameEvent.BLOCK_PRESS, blockPos);
+            this.playOnSound(level, pos);
+            level.gameEvent(entity, GameEvent.BLOCK_PRESS, pos);
         }
 
         if (bl2) {
-            level.getBlockTicks().scheduleTick(new BlockPos(blockPos), this, this.getPressedTime());
+            level.getBlockTicks().scheduleTick(new BlockPos(pos), this, this.getPressedTime());
         }
     }
 
@@ -128,7 +128,7 @@ public abstract class BasePressurePlateBlock extends Block {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#getWeakPower(IBlockAccess,BlockPos,EnumFacing)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
@@ -136,7 +136,7 @@ public abstract class BasePressurePlateBlock extends Block {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#getStrongPower(IBlockAccess,BlockPos,EnumFacing)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public int getDirectSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
@@ -145,7 +145,7 @@ public abstract class BasePressurePlateBlock extends Block {
 
     /**
      * Can this block provide power. Only wire currently seems to have this change based on its state.
-     * @deprecated call via {@link IBlockState#canProvidePower()} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public boolean isSignalSource(BlockState state) {
@@ -153,7 +153,7 @@ public abstract class BasePressurePlateBlock extends Block {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#getMobilityFlag()} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getPistonPushReaction} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public PushReaction getPistonPushReaction(BlockState state) {

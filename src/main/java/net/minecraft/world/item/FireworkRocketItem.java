@@ -140,9 +140,9 @@ public class FireworkRocketItem extends Item {
         private final int id;
         private final String name;
 
-        Shape(int i, String string) {
-            this.id = i;
-            this.name = string;
+        Shape(int id, String name) {
+            this.id = id;
+            this.name = name;
         }
 
         public int getId() {

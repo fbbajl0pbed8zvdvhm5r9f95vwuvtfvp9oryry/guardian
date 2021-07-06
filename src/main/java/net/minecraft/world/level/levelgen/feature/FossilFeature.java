@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -23,13 +22,19 @@ public class FossilFeature extends Feature<FossilFeatureConfiguration> {
         super(codec);
     }
 
+    /**
+     * Places the given feature at the given location.
+     * During world generation, features are provided with a 3x3 region of chunks, centered on the chunk being generated, that they can safely generate into.
+     * 
+     * @param context A context object with a reference to the level and the position the feature is being placed at
+     */
     @Override
-    public boolean place(FeaturePlaceContext<FossilFeatureConfiguration> featurePlaceContext) {
-        Random random = featurePlaceContext.random();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
+    public boolean place(FeaturePlaceContext<FossilFeatureConfiguration> context) {
+        Random random = context.random();
+        WorldGenLevel worldGenLevel = context.level();
+        BlockPos blockPos = context.origin();
         Rotation rotation = Rotation.getRandom(random);
-        FossilFeatureConfiguration fossilFeatureConfiguration = featurePlaceContext.config();
+        FossilFeatureConfiguration fossilFeatureConfiguration = context.config();
         int i = random.nextInt(fossilFeatureConfiguration.fossilStructures.size());
         StructureManager structureManager = worldGenLevel.getLevel().getServer().getStructureManager();
         StructureTemplate structureTemplate = structureManager.getOrCreate(fossilFeatureConfiguration.fossilStructures.get(i));
@@ -55,7 +60,7 @@ public class FossilFeature extends Feature<FossilFeatureConfiguration> {
             }
         }
 
-        int o = Mth.clamp(blockPos.getY(), worldGenLevel.getMinBuildHeight(), l - 15);
+        int o = Math.max(l - 15 - random.nextInt(10), worldGenLevel.getMinBuildHeight() + 10);
         BlockPos blockPos2 = structureTemplate.getZeroPositionWithTransform(blockPos.offset(j, 0, k).atY(o), Mirror.NONE, rotation);
         if (countEmptyCorners(worldGenLevel, structureTemplate.getBoundingBox(structurePlaceSettings, blockPos2))
             > fossilFeatureConfiguration.maxEmptyCornersAllowed) {

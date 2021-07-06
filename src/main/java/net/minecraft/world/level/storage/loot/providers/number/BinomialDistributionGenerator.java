@@ -52,6 +52,9 @@ public final class BinomialDistributionGenerator implements NumberProvider {
         return new BinomialDistributionGenerator(ConstantValue.exactly(n), ConstantValue.exactly(p));
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return Sets.union(this.n.getReferencedContextParams(), this.p.getReferencedContextParams());

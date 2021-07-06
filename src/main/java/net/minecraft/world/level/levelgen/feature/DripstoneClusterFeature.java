@@ -23,12 +23,18 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterConfigurati
         super(codec);
     }
 
+    /**
+     * Places the given feature at the given location.
+     * During world generation, features are provided with a 3x3 region of chunks, centered on the chunk being generated, that they can safely generate into.
+     * 
+     * @param context A context object with a reference to the level and the position the feature is being placed at
+     */
     @Override
-    public boolean place(FeaturePlaceContext<DripstoneClusterConfiguration> featurePlaceContext) {
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
-        DripstoneClusterConfiguration dripstoneClusterConfiguration = featurePlaceContext.config();
-        Random random = featurePlaceContext.random();
+    public boolean place(FeaturePlaceContext<DripstoneClusterConfiguration> context) {
+        WorldGenLevel worldGenLevel = context.level();
+        BlockPos blockPos = context.origin();
+        DripstoneClusterConfiguration dripstoneClusterConfiguration = context.config();
+        Random random = context.random();
         if (!DripstoneUtils.isEmptyOrWater(worldGenLevel, blockPos)) {
             return false;
         }
@@ -51,7 +57,16 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterConfigurati
     }
 
     private void placeColumn(
-        WorldGenLevel level, Random random, BlockPos pos, int i, int j, float f, double d, int k, float g, DripstoneClusterConfiguration config
+        WorldGenLevel level,
+        Random random,
+        BlockPos pos,
+        int x,
+        int z,
+        float wetness,
+        double chance,
+        int height,
+        float density,
+        DripstoneClusterConfiguration config
     ) {
         Optional<Column> optional = Column.scan(
             level, pos, config.floorToCeilingSearchRange, DripstoneUtils::isEmptyOrWater, DripstoneUtils::isDripstoneBaseOrLava
@@ -60,67 +75,67 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterConfigurati
             OptionalInt optionalInt = optional.get().getCeiling();
             OptionalInt optionalInt2 = optional.get().getFloor();
             if (optionalInt.isPresent() || optionalInt2.isPresent()) {
-                boolean bl = random.nextFloat() < f;
+                boolean bl = random.nextFloat() < wetness;
                 Column column;
                 if (bl && optionalInt2.isPresent() && this.canPlacePool(level, pos.atY(optionalInt2.getAsInt()))) {
-                    int l = optionalInt2.getAsInt();
-                    column = optional.get().withFloor(OptionalInt.of(l - 1));
-                    level.setBlock(pos.atY(l), Blocks.WATER.defaultBlockState(), 2);
+                    int i = optionalInt2.getAsInt();
+                    column = optional.get().withFloor(OptionalInt.of(i - 1));
+                    level.setBlock(pos.atY(i), Blocks.WATER.defaultBlockState(), 2);
                 } else {
                     column = optional.get();
                 }
 
                 OptionalInt optionalInt3 = column.getFloor();
-                boolean bl2 = random.nextDouble() < d;
-                int p;
+                boolean bl2 = random.nextDouble() < chance;
+                int m;
                 if (optionalInt.isPresent() && bl2 && !this.isLava(level, pos.atY(optionalInt.getAsInt()))) {
-                    int m = config.dripstoneBlockLayerThickness.sample(random);
-                    this.replaceBlocksWithDripstoneBlocks(level, pos.atY(optionalInt.getAsInt()), m, Direction.UP);
-                    int n;
+                    int j = config.dripstoneBlockLayerThickness.sample(random);
+                    this.replaceBlocksWithDripstoneBlocks(level, pos.atY(optionalInt.getAsInt()), j, Direction.UP);
+                    int k;
                     if (optionalInt3.isPresent()) {
-                        n = Math.min(k, optionalInt.getAsInt() - optionalInt3.getAsInt());
+                        k = Math.min(height, optionalInt.getAsInt() - optionalInt3.getAsInt());
                     } else {
-                        n = k;
+                        k = height;
                     }
 
-                    p = this.getDripstoneHeight(random, i, j, g, n, config);
+                    m = this.getDripstoneHeight(random, x, z, density, k, config);
+                } else {
+                    m = 0;
+                }
+
+                boolean bl3 = random.nextDouble() < chance;
+                int p;
+                if (optionalInt3.isPresent() && bl3 && !this.isLava(level, pos.atY(optionalInt3.getAsInt()))) {
+                    int o = config.dripstoneBlockLayerThickness.sample(random);
+                    this.replaceBlocksWithDripstoneBlocks(level, pos.atY(optionalInt3.getAsInt()), o, Direction.DOWN);
+                    p = Math.max(0, m + Mth.randomBetweenInclusive(random, -config.maxStalagmiteStalactiteHeightDiff, config.maxStalagmiteStalactiteHeightDiff));
                 } else {
                     p = 0;
                 }
 
-                boolean bl3 = random.nextDouble() < d;
-                int s;
-                if (optionalInt3.isPresent() && bl3 && !this.isLava(level, pos.atY(optionalInt3.getAsInt()))) {
-                    int r = config.dripstoneBlockLayerThickness.sample(random);
-                    this.replaceBlocksWithDripstoneBlocks(level, pos.atY(optionalInt3.getAsInt()), r, Direction.DOWN);
-                    s = Math.max(0, p + Mth.randomBetweenInclusive(random, -config.maxStalagmiteStalactiteHeightDiff, config.maxStalagmiteStalactiteHeightDiff));
-                } else {
-                    s = 0;
-                }
-
-                int bb;
                 int ab;
-                if (optionalInt.isPresent() && optionalInt3.isPresent() && optionalInt.getAsInt() - p <= optionalInt3.getAsInt() + s) {
-                    int u = optionalInt3.getAsInt();
-                    int v = optionalInt.getAsInt();
-                    int w = Math.max(v - p, u + 1);
-                    int x = Math.min(u + s, v - 1);
-                    int y = Mth.randomBetweenInclusive(random, w, x + 1);
-                    int z = y - 1;
-                    ab = v - y;
-                    bb = z - u;
+                int y;
+                if (optionalInt.isPresent() && optionalInt3.isPresent() && optionalInt.getAsInt() - m <= optionalInt3.getAsInt() + p) {
+                    int r = optionalInt3.getAsInt();
+                    int s = optionalInt.getAsInt();
+                    int t = Math.max(s - m, r + 1);
+                    int u = Math.min(r + p, s - 1);
+                    int v = Mth.randomBetweenInclusive(random, t, u + 1);
+                    int w = v - 1;
+                    y = s - v;
+                    ab = w - r;
                 } else {
+                    y = m;
                     ab = p;
-                    bb = s;
                 }
 
-                boolean bl4 = random.nextBoolean() && ab > 0 && bb > 0 && column.getHeight().isPresent() && ab + bb == column.getHeight().getAsInt();
+                boolean bl4 = random.nextBoolean() && y > 0 && ab > 0 && column.getHeight().isPresent() && y + ab == column.getHeight().getAsInt();
                 if (optionalInt.isPresent()) {
-                    DripstoneUtils.growPointedDripstone(level, pos.atY(optionalInt.getAsInt() - 1), Direction.DOWN, ab, bl4);
+                    DripstoneUtils.growPointedDripstone(level, pos.atY(optionalInt.getAsInt() - 1), Direction.DOWN, y, bl4);
                 }
 
                 if (optionalInt3.isPresent()) {
-                    DripstoneUtils.growPointedDripstone(level, pos.atY(optionalInt3.getAsInt() + 1), Direction.UP, bb, bl4);
+                    DripstoneUtils.growPointedDripstone(level, pos.atY(optionalInt3.getAsInt() + 1), Direction.UP, ab, bl4);
                 }
             }
         }
@@ -130,14 +145,14 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterConfigurati
         return level.getBlockState(pos).is(Blocks.LAVA);
     }
 
-    private int getDripstoneHeight(Random random, int i, int j, float failChance, int k, DripstoneClusterConfiguration config) {
-        if (random.nextFloat() > failChance) {
+    private int getDripstoneHeight(Random random, int x, int z, float chance, int height, DripstoneClusterConfiguration config) {
+        if (random.nextFloat() > chance) {
             return 0;
         }
 
-        int l = Math.abs(i) + Math.abs(j);
-        float f = (float)Mth.clampedMap(l, 0.0, config.maxDistanceFromCenterAffectingHeightBias, k / 2.0, 0.0);
-        return (int)randomBetweenBiased(random, 0.0F, k, f, config.heightDeviation);
+        int i = Math.abs(x) + Math.abs(z);
+        float f = (float)Mth.clampedMap(i, 0.0, config.maxDistanceFromCenterAffectingHeightBias, height / 2.0, 0.0);
+        return (int)randomBetweenBiased(random, 0.0F, height, f, config.heightDeviation);
     }
 
     private boolean canPlacePool(WorldGenLevel level, BlockPos pos) {
@@ -160,10 +175,10 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterConfigurati
         return blockState.is(BlockTags.BASE_STONE_OVERWORLD) || blockState.getFluidState().is(FluidTags.WATER);
     }
 
-    private void replaceBlocksWithDripstoneBlocks(WorldGenLevel level, BlockPos pos, int i, Direction direction) {
+    private void replaceBlocksWithDripstoneBlocks(WorldGenLevel level, BlockPos pos, int thickness, Direction direction) {
         BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
 
-        for (int j = 0; j < i; j++) {
+        for (int i = 0; i < thickness; i++) {
             if (!DripstoneUtils.placeDripstoneBlockIfPossible(level, mutableBlockPos)) {
                 return;
             }
@@ -172,15 +187,15 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterConfigurati
         }
     }
 
-    private double getChanceOfStalagmiteOrStalactite(int i, int j, int k, int l, DripstoneClusterConfiguration config) {
-        int m = i - Math.abs(k);
-        int n = j - Math.abs(l);
-        int o = Math.min(m, n);
-        return Mth.clampedMap(o, 0.0, config.maxDistanceFromEdgeAffectingChanceOfDripstoneColumn, config.chanceOfDripstoneColumnAtMaxDistanceFromCenter, 1.0);
+    private double getChanceOfStalagmiteOrStalactite(int xRadius, int zRadius, int x, int z, DripstoneClusterConfiguration config) {
+        int i = xRadius - Math.abs(x);
+        int j = zRadius - Math.abs(z);
+        int k = Math.min(i, j);
+        return Mth.clampedMap(k, 0.0, config.maxDistanceFromEdgeAffectingChanceOfDripstoneColumn, config.chanceOfDripstoneColumnAtMaxDistanceFromCenter, 1.0);
     }
 
-    private static float randomBetweenBiased(Random random, float f, float g, float h, float i) {
-        return ClampedNormalFloat.sample(random, h, i, f, g);
+    private static float randomBetweenBiased(Random random, float min, float max, float mean, float deviation) {
+        return ClampedNormalFloat.sample(random, mean, deviation, min, max);
     }
 }
 

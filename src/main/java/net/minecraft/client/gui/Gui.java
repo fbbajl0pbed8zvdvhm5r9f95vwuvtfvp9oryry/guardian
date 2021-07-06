@@ -189,7 +189,7 @@ public class Gui extends GuiComponent {
         this.titleFadeOutTime = 20;
     }
 
-    public void render(PoseStack matrixStack, float partialTicks) {
+    public void render(PoseStack poseStack, float partialTick) {
         this.screenWidth = this.minecraft.getWindow().getGuiScaledWidth();
         this.screenHeight = this.minecraft.getWindow().getGuiScaledHeight();
         Font font = this.getFont();
@@ -220,15 +220,15 @@ public class Gui extends GuiComponent {
             this.renderTextureOverlay(POWDER_SNOW_OUTLINE_LOCATION, this.minecraft.player.getPercentFrozen());
         }
 
-        float g = Mth.lerp(partialTicks, this.minecraft.player.oPortalTime, this.minecraft.player.portalTime);
+        float g = Mth.lerp(partialTick, this.minecraft.player.oPortalTime, this.minecraft.player.portalTime);
         if (g > 0.0F && !this.minecraft.player.hasEffect(MobEffects.CONFUSION)) {
             this.renderPortalOverlay(g);
         }
 
         if (this.minecraft.gameMode.getPlayerMode() == GameType.SPECTATOR) {
-            this.spectatorGui.renderHotbar(matrixStack, partialTicks);
+            this.spectatorGui.renderHotbar(poseStack, partialTick);
         } else if (!this.minecraft.options.hideGui) {
-            this.renderHotbar(partialTicks, matrixStack);
+            this.renderHotbar(partialTick, poseStack);
         }
 
         if (!this.minecraft.options.hideGui) {
@@ -236,31 +236,31 @@ public class Gui extends GuiComponent {
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderTexture(0, GUI_ICONS_LOCATION);
             RenderSystem.enableBlend();
-            this.renderCrosshair(matrixStack);
+            this.renderCrosshair(poseStack);
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.defaultBlendFunc();
             this.minecraft.getProfiler().push("bossHealth");
-            this.bossOverlay.render(matrixStack);
+            this.bossOverlay.render(poseStack);
             this.minecraft.getProfiler().pop();
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.setShaderTexture(0, GUI_ICONS_LOCATION);
             if (this.minecraft.gameMode.canHurtPlayer()) {
-                this.renderPlayerHealth(matrixStack);
+                this.renderPlayerHealth(poseStack);
             }
 
-            this.renderVehicleHealth(matrixStack);
+            this.renderVehicleHealth(poseStack);
             RenderSystem.disableBlend();
             int i = this.screenWidth / 2 - 91;
             if (this.minecraft.player.isRidingJumpable()) {
-                this.renderJumpMeter(matrixStack, i);
+                this.renderJumpMeter(poseStack, i);
             } else if (this.minecraft.gameMode.hasExperience()) {
-                this.renderExperienceBar(matrixStack, i);
+                this.renderExperienceBar(poseStack, i);
             }
 
             if (this.minecraft.options.heldItemTooltips && this.minecraft.gameMode.getPlayerMode() != GameType.SPECTATOR) {
-                this.renderSelectedItemName(matrixStack);
+                this.renderSelectedItemName(poseStack);
             } else if (this.minecraft.player.isSpectator()) {
-                this.spectatorGui.renderTooltip(matrixStack);
+                this.spectatorGui.renderTooltip(poseStack);
             }
         }
 
@@ -274,33 +274,33 @@ public class Gui extends GuiComponent {
             }
 
             int k = (int)(220.0F * j) << 24 | 1052704;
-            fill(matrixStack, 0, 0, this.screenWidth, this.screenHeight, k);
+            fill(poseStack, 0, 0, this.screenWidth, this.screenHeight, k);
             RenderSystem.enableDepthTest();
             this.minecraft.getProfiler().pop();
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
 
         if (this.minecraft.isDemo()) {
-            this.renderDemoOverlay(matrixStack);
+            this.renderDemoOverlay(poseStack);
         }
 
-        this.renderEffects(matrixStack);
+        this.renderEffects(poseStack);
         if (this.minecraft.options.renderDebug) {
-            this.debugScreen.render(matrixStack);
+            this.debugScreen.render(poseStack);
         }
 
         if (!this.minecraft.options.hideGui) {
             if (this.overlayMessageString != null && this.overlayMessageTime > 0) {
                 this.minecraft.getProfiler().push("overlayMessage");
-                float l = this.overlayMessageTime - partialTicks;
+                float l = this.overlayMessageTime - partialTick;
                 int m = (int)(l * 255.0F / 20.0F);
                 if (m > 255) {
                     m = 255;
                 }
 
                 if (m > 8) {
-                    matrixStack.pushPose();
-                    matrixStack.translate(this.screenWidth / 2, this.screenHeight - 68, 0.0);
+                    poseStack.pushPose();
+                    poseStack.translate(this.screenWidth / 2, this.screenHeight - 68, 0.0);
                     RenderSystem.enableBlend();
                     RenderSystem.defaultBlendFunc();
                     int n = 16777215;
@@ -310,10 +310,10 @@ public class Gui extends GuiComponent {
 
                     int o = m << 24 & 0xFF000000;
                     int p = font.width(this.overlayMessageString);
-                    this.drawBackdrop(matrixStack, font, -4, p, 16777215 | o);
-                    font.draw(matrixStack, this.overlayMessageString, -p / 2, -4.0F, n | o);
+                    this.drawBackdrop(poseStack, font, -4, p, 16777215 | o);
+                    font.draw(poseStack, this.overlayMessageString, -p / 2, -4.0F, n | o);
                     RenderSystem.disableBlend();
-                    matrixStack.popPose();
+                    poseStack.popPose();
                 }
 
                 this.minecraft.getProfiler().pop();
@@ -321,7 +321,7 @@ public class Gui extends GuiComponent {
 
             if (this.title != null && this.titleTime > 0) {
                 this.minecraft.getProfiler().push("titleAndSubtitle");
-                float q = this.titleTime - partialTicks;
+                float q = this.titleTime - partialTick;
                 int r = 255;
                 if (this.titleTime > this.titleFadeOutTime + this.titleStayTime) {
                     float s = this.titleFadeInTime + this.titleStayTime + this.titleFadeOutTime - q;
@@ -334,34 +334,34 @@ public class Gui extends GuiComponent {
 
                 r = Mth.clamp(r, 0, 255);
                 if (r > 8) {
-                    matrixStack.pushPose();
-                    matrixStack.translate(this.screenWidth / 2, this.screenHeight / 2, 0.0);
+                    poseStack.pushPose();
+                    poseStack.translate(this.screenWidth / 2, this.screenHeight / 2, 0.0);
                     RenderSystem.enableBlend();
                     RenderSystem.defaultBlendFunc();
-                    matrixStack.pushPose();
-                    matrixStack.scale(4.0F, 4.0F, 4.0F);
+                    poseStack.pushPose();
+                    poseStack.scale(4.0F, 4.0F, 4.0F);
                     int t = r << 24 & 0xFF000000;
                     int u = font.width(this.title);
-                    this.drawBackdrop(matrixStack, font, -10, u, 16777215 | t);
-                    font.drawShadow(matrixStack, this.title, -u / 2, -10.0F, 16777215 | t);
-                    matrixStack.popPose();
+                    this.drawBackdrop(poseStack, font, -10, u, 16777215 | t);
+                    font.drawShadow(poseStack, this.title, -u / 2, -10.0F, 16777215 | t);
+                    poseStack.popPose();
                     if (this.subtitle != null) {
-                        matrixStack.pushPose();
-                        matrixStack.scale(2.0F, 2.0F, 2.0F);
+                        poseStack.pushPose();
+                        poseStack.scale(2.0F, 2.0F, 2.0F);
                         int v = font.width(this.subtitle);
-                        this.drawBackdrop(matrixStack, font, 5, v, 16777215 | t);
-                        font.drawShadow(matrixStack, this.subtitle, -v / 2, 5.0F, 16777215 | t);
-                        matrixStack.popPose();
+                        this.drawBackdrop(poseStack, font, 5, v, 16777215 | t);
+                        font.drawShadow(poseStack, this.subtitle, -v / 2, 5.0F, 16777215 | t);
+                        poseStack.popPose();
                     }
 
                     RenderSystem.disableBlend();
-                    matrixStack.popPose();
+                    poseStack.popPose();
                 }
 
                 this.minecraft.getProfiler().pop();
             }
 
-            this.subtitleOverlay.render(matrixStack);
+            this.subtitleOverlay.render(poseStack);
             Scoreboard scoreboard = this.minecraft.level.getScoreboard();
             Objective objective = null;
             PlayerTeam playerTeam = scoreboard.getPlayersTeam(this.minecraft.player.getScoreboardName());
@@ -374,53 +374,53 @@ public class Gui extends GuiComponent {
 
             Objective objective2 = objective != null ? objective : scoreboard.getDisplayObjective(1);
             if (objective2 != null) {
-                this.displayScoreboardSidebar(matrixStack, objective2);
+                this.displayScoreboardSidebar(poseStack, objective2);
             }
 
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
-            matrixStack.pushPose();
-            matrixStack.translate(0.0, this.screenHeight - 48, 0.0);
+            poseStack.pushPose();
+            poseStack.translate(0.0, this.screenHeight - 48, 0.0);
             this.minecraft.getProfiler().push("chat");
-            this.chat.render(matrixStack, this.tickCount);
+            this.chat.render(poseStack, this.tickCount);
             this.minecraft.getProfiler().pop();
-            matrixStack.popPose();
+            poseStack.popPose();
             objective2 = scoreboard.getDisplayObjective(0);
             if (!this.minecraft.options.keyPlayerList.isDown()
                 || this.minecraft.isLocalServer() && this.minecraft.player.connection.getOnlinePlayers().size() <= 1 && objective2 == null) {
                 this.tabList.setVisible(false);
             } else {
                 this.tabList.setVisible(true);
-                this.tabList.render(matrixStack, this.screenWidth, scoreboard, objective2);
+                this.tabList.render(poseStack, this.screenWidth, scoreboard, objective2);
             }
         }
 
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    private void drawBackdrop(PoseStack matrixStack, Font renderer, int i, int j, int k) {
-        int l = this.minecraft.options.getBackgroundColor(0.0F);
-        if (l != 0) {
-            int m = -j / 2;
-            fill(matrixStack, m - 2, i - 2, m + j + 2, i + 9 + 2, FastColor.ARGB32.multiply(l, k));
+    private void drawBackdrop(PoseStack poseStack, Font font, int i, int j, int color) {
+        int k = this.minecraft.options.getBackgroundColor(0.0F);
+        if (k != 0) {
+            int l = -j / 2;
+            fill(poseStack, l - 2, i - 2, l + j + 2, i + 9 + 2, FastColor.ARGB32.multiply(k, color));
         }
     }
 
-    private void renderCrosshair(PoseStack matrixStack) {
+    private void renderCrosshair(PoseStack poseStack) {
         Options options = this.minecraft.options;
         if (options.getCameraType().isFirstPerson()) {
             if (this.minecraft.gameMode.getPlayerMode() != GameType.SPECTATOR || this.canRenderCrosshairForSpectator(this.minecraft.hitResult)) {
                 if (options.renderDebug && !options.hideGui && !this.minecraft.player.isReducedDebugInfo() && !options.reducedDebugInfo) {
                     Camera camera = this.minecraft.gameRenderer.getMainCamera();
-                    PoseStack poseStack = RenderSystem.getModelViewStack();
-                    poseStack.pushPose();
-                    poseStack.translate(this.screenWidth / 2, this.screenHeight / 2, this.getBlitOffset());
-                    poseStack.mulPose(Vector3f.XN.rotationDegrees(camera.getXRot()));
-                    poseStack.mulPose(Vector3f.YP.rotationDegrees(camera.getYRot()));
-                    poseStack.scale(-1.0F, -1.0F, -1.0F);
+                    PoseStack poseStack2 = RenderSystem.getModelViewStack();
+                    poseStack2.pushPose();
+                    poseStack2.translate(this.screenWidth / 2, this.screenHeight / 2, this.getBlitOffset());
+                    poseStack2.mulPose(Vector3f.XN.rotationDegrees(camera.getXRot()));
+                    poseStack2.mulPose(Vector3f.YP.rotationDegrees(camera.getYRot()));
+                    poseStack2.scale(-1.0F, -1.0F, -1.0F);
                     RenderSystem.applyModelViewMatrix();
                     RenderSystem.renderCrosshair(10);
-                    poseStack.popPose();
+                    poseStack2.popPose();
                     RenderSystem.applyModelViewMatrix();
                 } else {
                     RenderSystem.blendFuncSeparate(
@@ -430,7 +430,7 @@ public class Gui extends GuiComponent {
                         GlStateManager.DestFactor.ZERO
                     );
                     int i = 15;
-                    this.blit(matrixStack, (this.screenWidth - 15) / 2, (this.screenHeight - 15) / 2, 0, 0, 15, 15);
+                    this.blit(poseStack, (this.screenWidth - 15) / 2, (this.screenHeight - 15) / 2, 0, 0, 15, 15);
                     if (this.minecraft.options.attackIndicator == AttackIndicatorStatus.CROSSHAIR) {
                         float f = this.minecraft.player.getAttackStrengthScale(0.0F);
                         boolean bl = false;
@@ -442,11 +442,11 @@ public class Gui extends GuiComponent {
                         int j = this.screenHeight / 2 - 7 + 16;
                         int k = this.screenWidth / 2 - 8;
                         if (bl) {
-                            this.blit(matrixStack, k, j, 68, 94, 16, 16);
+                            this.blit(poseStack, k, j, 68, 94, 16, 16);
                         } else if (f < 1.0F) {
                             int l = (int)(f * 17.0F);
-                            this.blit(matrixStack, k, j, 36, 94, 16, 4);
-                            this.blit(matrixStack, k, j, 52, 94, l, 4);
+                            this.blit(poseStack, k, j, 36, 94, 16, 4);
+                            this.blit(poseStack, k, j, 52, 94, l, 4);
                         }
                     }
                 }
@@ -468,7 +468,7 @@ public class Gui extends GuiComponent {
         }
     }
 
-    protected void renderEffects(PoseStack matrixStack) {
+    protected void renderEffects(PoseStack poseStack) {
         Collection<MobEffectInstance> collection = this.minecraft.player.getActiveEffects();
         if (!collection.isEmpty()) {
             RenderSystem.enableBlend();
@@ -499,9 +499,9 @@ public class Gui extends GuiComponent {
                     RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                     float f = 1.0F;
                     if (mobEffectInstance.isAmbient()) {
-                        this.blit(matrixStack, k, l, 165, 166, 24, 24);
+                        this.blit(poseStack, k, l, 165, 166, 24, 24);
                     } else {
-                        this.blit(matrixStack, k, l, 141, 166, 24, 24);
+                        this.blit(poseStack, k, l, 141, 166, 24, 24);
                         if (mobEffectInstance.getDuration() <= 200) {
                             int m = 10 - mobEffectInstance.getDuration() / 20;
                             f = Mth.clamp(mobEffectInstance.getDuration() / 10.0F / 5.0F * 0.5F, 0.0F, 0.5F)
@@ -516,7 +516,7 @@ public class Gui extends GuiComponent {
                     list.add(() -> {
                         RenderSystem.setShaderTexture(0, textureAtlasSprite.atlas().location());
                         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, g);
-                        blit(matrixStack, n + 3, o + 3, this.getBlitOffset(), 18, 18, textureAtlasSprite);
+                        blit(poseStack, n + 3, o + 3, this.getBlitOffset(), 18, 18, textureAtlasSprite);
                     });
                 }
             }
@@ -526,7 +526,7 @@ public class Gui extends GuiComponent {
         }
     }
 
-    private void renderHotbar(float partialTicks, PoseStack matrixStack) {
+    private void renderHotbar(float partialTick, PoseStack poseStack) {
         Player player = this.getCameraPlayer();
         if (player != null) {
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -539,13 +539,13 @@ public class Gui extends GuiComponent {
             int k = 182;
             int l = 91;
             this.setBlitOffset(-90);
-            this.blit(matrixStack, i - 91, this.screenHeight - 22, 0, 0, 182, 22);
-            this.blit(matrixStack, i - 91 - 1 + player.getInventory().selected * 20, this.screenHeight - 22 - 1, 0, 22, 24, 22);
+            this.blit(poseStack, i - 91, this.screenHeight - 22, 0, 0, 182, 22);
+            this.blit(poseStack, i - 91 - 1 + player.getInventory().selected * 20, this.screenHeight - 22 - 1, 0, 22, 24, 22);
             if (!itemStack.isEmpty()) {
                 if (humanoidArm == HumanoidArm.LEFT) {
-                    this.blit(matrixStack, i - 91 - 29, this.screenHeight - 23, 24, 22, 29, 24);
+                    this.blit(poseStack, i - 91 - 29, this.screenHeight - 23, 24, 22, 29, 24);
                 } else {
-                    this.blit(matrixStack, i + 91, this.screenHeight - 23, 53, 22, 29, 24);
+                    this.blit(poseStack, i + 91, this.screenHeight - 23, 53, 22, 29, 24);
                 }
             }
 
@@ -557,15 +557,15 @@ public class Gui extends GuiComponent {
             for (int n = 0; n < 9; n++) {
                 int o = i - 90 + n * 20 + 2;
                 int p = this.screenHeight - 16 - 3;
-                this.renderSlot(o, p, partialTicks, player, player.getInventory().items.get(n), m++);
+                this.renderSlot(o, p, partialTick, player, player.getInventory().items.get(n), m++);
             }
 
             if (!itemStack.isEmpty()) {
                 int q = this.screenHeight - 16 - 3;
                 if (humanoidArm == HumanoidArm.LEFT) {
-                    this.renderSlot(i - 91 - 26, q, partialTicks, player, itemStack, m++);
+                    this.renderSlot(i - 91 - 26, q, partialTick, player, itemStack, m++);
                 } else {
-                    this.renderSlot(i + 91 + 10, q, partialTicks, player, itemStack, m++);
+                    this.renderSlot(i + 91 + 10, q, partialTick, player, itemStack, m++);
                 }
             }
 
@@ -581,8 +581,8 @@ public class Gui extends GuiComponent {
                     RenderSystem.setShaderTexture(0, GuiComponent.GUI_ICONS_LOCATION);
                     int t = (int)(f * 19.0F);
                     RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-                    this.blit(matrixStack, s, r, 0, 94, 18, 18);
-                    this.blit(matrixStack, s, r + 18 - t, 18, 112 - t, 18, t);
+                    this.blit(poseStack, s, r, 0, 94, 18, 18);
+                    this.blit(poseStack, s, r + 18 - t, 18, 112 - t, 18, t);
                 }
             }
 
@@ -590,22 +590,22 @@ public class Gui extends GuiComponent {
         }
     }
 
-    public void renderJumpMeter(PoseStack matrixStack, int xPosition) {
+    public void renderJumpMeter(PoseStack poseStack, int x) {
         this.minecraft.getProfiler().push("jumpBar");
         RenderSystem.setShaderTexture(0, GuiComponent.GUI_ICONS_LOCATION);
         float f = this.minecraft.player.getJumpRidingScale();
         int i = 182;
         int j = (int)(f * 183.0F);
         int k = this.screenHeight - 32 + 3;
-        this.blit(matrixStack, xPosition, k, 0, 84, 182, 5);
+        this.blit(poseStack, x, k, 0, 84, 182, 5);
         if (j > 0) {
-            this.blit(matrixStack, xPosition, k, 0, 89, j, 5);
+            this.blit(poseStack, x, k, 0, 89, j, 5);
         }
 
         this.minecraft.getProfiler().pop();
     }
 
-    public void renderExperienceBar(PoseStack matrixStack, int xPos) {
+    public void renderExperienceBar(PoseStack poseStack, int xPos) {
         this.minecraft.getProfiler().push("expBar");
         RenderSystem.setShaderTexture(0, GuiComponent.GUI_ICONS_LOCATION);
         int i = this.minecraft.player.getXpNeededForNextLevel();
@@ -613,9 +613,9 @@ public class Gui extends GuiComponent {
             int j = 182;
             int k = (int)(this.minecraft.player.experienceProgress * 183.0F);
             int l = this.screenHeight - 32 + 3;
-            this.blit(matrixStack, xPos, l, 0, 64, 182, 5);
+            this.blit(poseStack, xPos, l, 0, 64, 182, 5);
             if (k > 0) {
-                this.blit(matrixStack, xPos, l, 0, 69, k, 5);
+                this.blit(poseStack, xPos, l, 0, 69, k, 5);
             }
         }
 
@@ -625,16 +625,16 @@ public class Gui extends GuiComponent {
             String string = this.minecraft.player.experienceLevel + "";
             int m = (this.screenWidth - this.getFont().width(string)) / 2;
             int n = this.screenHeight - 31 - 4;
-            this.getFont().draw(matrixStack, string, m + 1, n, 0);
-            this.getFont().draw(matrixStack, string, m - 1, n, 0);
-            this.getFont().draw(matrixStack, string, m, n + 1, 0);
-            this.getFont().draw(matrixStack, string, m, n - 1, 0);
-            this.getFont().draw(matrixStack, string, m, n, 8453920);
+            this.getFont().draw(poseStack, string, m + 1, n, 0);
+            this.getFont().draw(poseStack, string, m - 1, n, 0);
+            this.getFont().draw(poseStack, string, m, n + 1, 0);
+            this.getFont().draw(poseStack, string, m, n - 1, 0);
+            this.getFont().draw(poseStack, string, m, n, 8453920);
             this.minecraft.getProfiler().pop();
         }
     }
 
-    public void renderSelectedItemName(PoseStack matrixStack) {
+    public void renderSelectedItemName(PoseStack poseStack) {
         this.minecraft.getProfiler().push("selectedItemName");
         if (this.toolHighlightTimer > 0 && !this.lastToolHighlight.isEmpty()) {
             MutableComponent mutableComponent = new TextComponent("")
@@ -659,8 +659,8 @@ public class Gui extends GuiComponent {
             if (l > 0) {
                 RenderSystem.enableBlend();
                 RenderSystem.defaultBlendFunc();
-                fill(matrixStack, j - 2, k - 2, j + i + 2, k + 9 + 2, this.minecraft.options.getBackgroundColor(0));
-                this.getFont().drawShadow(matrixStack, mutableComponent, j, k, 16777215 + (l << 24));
+                fill(poseStack, j - 2, k - 2, j + i + 2, k + 9 + 2, this.minecraft.options.getBackgroundColor(0));
+                this.getFont().drawShadow(poseStack, mutableComponent, j, k, 16777215 + (l << 24));
                 RenderSystem.disableBlend();
             }
         }
@@ -668,7 +668,7 @@ public class Gui extends GuiComponent {
         this.minecraft.getProfiler().pop();
     }
 
-    public void renderDemoOverlay(PoseStack matrixStack) {
+    public void renderDemoOverlay(PoseStack poseStack) {
         this.minecraft.getProfiler().push("demo");
         Component component;
         if (this.minecraft.level.getGameTime() >= 120500L) {
@@ -678,7 +678,7 @@ public class Gui extends GuiComponent {
         }
 
         int i = this.getFont().width(component);
-        this.getFont().drawShadow(matrixStack, component, this.screenWidth - i - 10, 5.0F, 16777215);
+        this.getFont().drawShadow(poseStack, component, this.screenWidth - i - 10, 5.0F, 16777215);
         this.minecraft.getProfiler().pop();
     }
 
@@ -770,7 +770,7 @@ public class Gui extends GuiComponent {
         return (int)Math.ceil(mountHealth / 10.0);
     }
 
-    private void renderPlayerHealth(PoseStack matrixStack) {
+    private void renderPlayerHealth(PoseStack poseStack) {
         Player player = this.getCameraPlayer();
         if (player != null) {
             int i = Mth.ceil(player.getHealth());
@@ -816,21 +816,21 @@ public class Gui extends GuiComponent {
                 if (u > 0) {
                     int x = m + w * 8;
                     if (w * 2 + 1 < u) {
-                        this.blit(matrixStack, x, s, 34, 9, 9, 9);
+                        this.blit(poseStack, x, s, 34, 9, 9, 9);
                     }
 
                     if (w * 2 + 1 == u) {
-                        this.blit(matrixStack, x, s, 25, 9, 9, 9);
+                        this.blit(poseStack, x, s, 25, 9, 9, 9);
                     }
 
                     if (w * 2 + 1 > u) {
-                        this.blit(matrixStack, x, s, 16, 9, 9, 9);
+                        this.blit(poseStack, x, s, 16, 9, 9, 9);
                     }
                 }
             }
 
             this.minecraft.getProfiler().popPush("health");
-            this.renderHearts(matrixStack, player, m, o, r, v, f, i, j, p, bl);
+            this.renderHearts(poseStack, player, m, o, r, v, f, i, j, p, bl);
             LivingEntity livingEntity = this.getPlayerVehicleWithHealth();
             int y = this.getVehicleMaxHearts(livingEntity);
             if (y == 0) {
@@ -850,13 +850,13 @@ public class Gui extends GuiComponent {
                     }
 
                     int db = n - z * 8 - 9;
-                    this.blit(matrixStack, db, ab, 16 + cb * 9, 27, 9, 9);
+                    this.blit(poseStack, db, ab, 16 + cb * 9, 27, 9, 9);
                     if (z * 2 + 1 < k) {
-                        this.blit(matrixStack, db, ab, bb + 36, 27, 9, 9);
+                        this.blit(poseStack, db, ab, bb + 36, 27, 9, 9);
                     }
 
                     if (z * 2 + 1 == k) {
-                        this.blit(matrixStack, db, ab, bb + 45, 27, 9, 9);
+                        this.blit(poseStack, db, ab, bb + 45, 27, 9, 9);
                     }
                 }
 
@@ -874,9 +874,9 @@ public class Gui extends GuiComponent {
 
                 for (int jb = 0; jb < hb + ib; jb++) {
                     if (jb < hb) {
-                        this.blit(matrixStack, n - jb * 8 - 9, t, 16, 18, 9, 9);
+                        this.blit(poseStack, n - jb * 8 - 9, t, 16, 18, 9, 9);
                     } else {
-                        this.blit(matrixStack, n - jb * 8 - 9, t, 25, 18, 9, 9);
+                        this.blit(poseStack, n - jb * 8 - 9, t, 25, 18, 9, 9);
                     }
                 }
             }
@@ -885,54 +885,54 @@ public class Gui extends GuiComponent {
         }
     }
 
-    private void renderHearts(PoseStack poseStack, Player player, int i, int j, int k, int l, float f, int m, int n, int o, boolean bl) {
+    private void renderHearts(PoseStack poseStack, Player player, int x, int y, int height, int i, float f, int j, int k, int l, boolean bl) {
         Gui.HeartType heartType = Gui.HeartType.forPlayer(player);
-        int p = 9 * (player.level.getLevelData().isHardcore() ? 5 : 0);
-        int q = Mth.ceil(f / 2.0);
-        int r = Mth.ceil(o / 2.0);
-        int s = q * 2;
+        int m = 9 * (player.level.getLevelData().isHardcore() ? 5 : 0);
+        int n = Mth.ceil(f / 2.0);
+        int o = Mth.ceil(l / 2.0);
+        int p = n * 2;
 
-        for (int t = q + r - 1; t >= 0; t--) {
-            int u = t / 10;
-            int v = t % 10;
-            int w = i + v * 8;
-            int x = j - u * k;
-            if (m + o <= 4) {
-                x += this.random.nextInt(2);
+        for (int q = n + o - 1; q >= 0; q--) {
+            int r = q / 10;
+            int s = q % 10;
+            int t = x + s * 8;
+            int u = y - r * height;
+            if (j + l <= 4) {
+                u += this.random.nextInt(2);
             }
 
-            if (t < q && t == l) {
-                x -= 2;
+            if (q < n && q == i) {
+                u -= 2;
             }
 
-            this.renderHeart(poseStack, Gui.HeartType.CONTAINER, w, x, p, bl, false);
-            int y = t * 2;
-            boolean bl2 = t >= q;
+            this.renderHeart(poseStack, Gui.HeartType.CONTAINER, t, u, m, bl, false);
+            int v = q * 2;
+            boolean bl2 = q >= n;
             if (bl2) {
-                int z = y - s;
-                if (z < o) {
-                    boolean bl3 = z + 1 == o;
-                    this.renderHeart(poseStack, heartType == Gui.HeartType.WITHERED ? heartType : Gui.HeartType.ABSORBING, w, x, p, false, bl3);
+                int w = v - p;
+                if (w < l) {
+                    boolean bl3 = w + 1 == l;
+                    this.renderHeart(poseStack, heartType == Gui.HeartType.WITHERED ? heartType : Gui.HeartType.ABSORBING, t, u, m, false, bl3);
                 }
             }
 
-            if (bl && y < n) {
-                boolean bl4 = y + 1 == n;
-                this.renderHeart(poseStack, heartType, w, x, p, true, bl4);
+            if (bl && v < k) {
+                boolean bl4 = v + 1 == k;
+                this.renderHeart(poseStack, heartType, t, u, m, true, bl4);
             }
 
-            if (y < m) {
-                boolean bl5 = y + 1 == m;
-                this.renderHeart(poseStack, heartType, w, x, p, false, bl5);
+            if (v < j) {
+                boolean bl5 = v + 1 == j;
+                this.renderHeart(poseStack, heartType, t, u, m, false, bl5);
             }
         }
     }
 
-    private void renderHeart(PoseStack poseStack, Gui.HeartType heartType, int i, int j, int k, boolean bl, boolean bl2) {
-        this.blit(poseStack, i, j, heartType.getX(bl2, bl), k, 9, 9);
+    private void renderHeart(PoseStack poseStack, Gui.HeartType heartType, int x, int y, int i, boolean bl, boolean bl2) {
+        this.blit(poseStack, x, y, heartType.getX(bl2, bl), i, 9, 9);
     }
 
-    private void renderVehicleHealth(PoseStack matrixStack) {
+    private void renderVehicleHealth(PoseStack poseStack) {
         LivingEntity livingEntity = this.getPlayerVehicleWithHealth();
         if (livingEntity != null) {
             int i = this.getVehicleMaxHearts(livingEntity);
@@ -953,13 +953,13 @@ public class Gui extends GuiComponent {
                         int q = 52;
                         int r = 0;
                         int s = l - p * 8 - 9;
-                        this.blit(matrixStack, s, m, 52 + r * 9, 9, 9, 9);
+                        this.blit(poseStack, s, m, 52 + r * 9, 9, 9, 9);
                         if (p * 2 + 1 + n < j) {
-                            this.blit(matrixStack, s, m, 88, 9, 9, 9);
+                            this.blit(poseStack, s, m, 88, 9, 9, 9);
                         }
 
                         if (p * 2 + 1 + n == j) {
-                            this.blit(matrixStack, s, m, 97, 9, 9, 9);
+                            this.blit(poseStack, s, m, 97, 9, 9, 9);
                         }
                     }
 
@@ -970,13 +970,13 @@ public class Gui extends GuiComponent {
         }
     }
 
-    private void renderTextureOverlay(ResourceLocation resourceLocation, float f) {
+    private void renderTextureOverlay(ResourceLocation textureLocation, float alpha) {
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, f);
-        RenderSystem.setShaderTexture(0, resourceLocation);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
+        RenderSystem.setShaderTexture(0, textureLocation);
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
         bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
@@ -1121,27 +1121,27 @@ public class Gui extends GuiComponent {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    private void renderSlot(int i, int j, float f, Player player, ItemStack itemStack, int k) {
-        if (!itemStack.isEmpty()) {
+    private void renderSlot(int x, int y, float partialTick, Player player, ItemStack stack, int i) {
+        if (!stack.isEmpty()) {
             PoseStack poseStack = RenderSystem.getModelViewStack();
-            float g = itemStack.getPopTime() - f;
-            if (g > 0.0F) {
-                float h = 1.0F + g / 5.0F;
+            float f = stack.getPopTime() - partialTick;
+            if (f > 0.0F) {
+                float g = 1.0F + f / 5.0F;
                 poseStack.pushPose();
-                poseStack.translate(i + 8, j + 12, 0.0);
-                poseStack.scale(1.0F / h, (h + 1.0F) / 2.0F, 1.0F);
-                poseStack.translate(-(i + 8), -(j + 12), 0.0);
+                poseStack.translate(x + 8, y + 12, 0.0);
+                poseStack.scale(1.0F / g, (g + 1.0F) / 2.0F, 1.0F);
+                poseStack.translate(-(x + 8), -(y + 12), 0.0);
                 RenderSystem.applyModelViewMatrix();
             }
 
-            this.itemRenderer.renderAndDecorateItem(player, itemStack, i, j, k);
+            this.itemRenderer.renderAndDecorateItem(player, stack, x, y, i);
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
-            if (g > 0.0F) {
+            if (f > 0.0F) {
                 poseStack.popPose();
                 RenderSystem.applyModelViewMatrix();
             }
 
-            this.itemRenderer.renderGuiItemDecorations(this.minecraft.font, itemStack, i, j);
+            this.itemRenderer.renderGuiItemDecorations(this.minecraft.font, stack, x, y);
         }
     }
 
@@ -1193,17 +1193,17 @@ public class Gui extends GuiComponent {
         this.animateOverlayMessageColor = animateColor;
     }
 
-    public void setTimes(int i, int j, int k) {
-        if (i >= 0) {
-            this.titleFadeInTime = i;
+    public void setTimes(int titleFadeInTime, int titleStayTime, int titleFadeOutTime) {
+        if (titleFadeInTime >= 0) {
+            this.titleFadeInTime = titleFadeInTime;
         }
 
-        if (j >= 0) {
-            this.titleStayTime = j;
+        if (titleStayTime >= 0) {
+            this.titleStayTime = titleStayTime;
         }
 
-        if (k >= 0) {
-            this.titleFadeOutTime = k;
+        if (titleFadeOutTime >= 0) {
+            this.titleFadeOutTime = titleFadeOutTime;
         }
 
         if (this.titleTime > 0) {
@@ -1211,12 +1211,12 @@ public class Gui extends GuiComponent {
         }
     }
 
-    public void setSubtitle(Component component) {
-        this.subtitle = component;
+    public void setSubtitle(Component subtitle) {
+        this.subtitle = subtitle;
     }
 
-    public void setTitle(Component component) {
-        this.title = component;
+    public void setTitle(Component title) {
+        this.title = title;
         this.titleTime = this.titleFadeInTime + this.titleStayTime + this.titleFadeOutTime;
     }
 
@@ -1232,11 +1232,11 @@ public class Gui extends GuiComponent {
         return string2 == null ? Util.NIL_UUID : this.minecraft.getPlayerSocialManager().getDiscoveredUUID(string2);
     }
 
-    public void handleChat(ChatType chatType, Component component, UUID uUID) {
-        if (!this.minecraft.isBlocked(uUID)) {
+    public void handleChat(ChatType chatType, Component component, UUID senderId) {
+        if (!this.minecraft.isBlocked(senderId)) {
             if (!this.minecraft.options.hideMatchedNames || !this.minecraft.isBlocked(this.guessChatUUID(component))) {
                 for (ChatListener chatListener : this.chatListeners.get(chatType)) {
-                    chatListener.handle(chatType, component, uUID);
+                    chatListener.handle(chatType, component, senderId);
                 }
             }
         }
@@ -1299,9 +1299,9 @@ public class Gui extends GuiComponent {
         private final int index;
         private final boolean canBlink;
 
-        HeartType(int i, boolean bl) {
-            this.index = i;
-            this.canBlink = bl;
+        HeartType(int index, boolean canBlink) {
+            this.index = index;
+            this.canBlink = canBlink;
         }
 
         public int getX(boolean bl, boolean bl2) {

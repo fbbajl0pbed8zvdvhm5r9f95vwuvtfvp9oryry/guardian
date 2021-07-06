@@ -13,9 +13,9 @@ public class WaterAvoidingRandomStrollGoal extends RandomStrollGoal {
         this(pathfinderMob, d, 0.001F);
     }
 
-    public WaterAvoidingRandomStrollGoal(PathfinderMob pathfinderMob, double d, float f) {
-        super(pathfinderMob, d);
-        this.probability = f;
+    public WaterAvoidingRandomStrollGoal(PathfinderMob mob, double speedModifier, float probability) {
+        super(mob, speedModifier);
+        this.probability = probability;
     }
 
     @Nullable

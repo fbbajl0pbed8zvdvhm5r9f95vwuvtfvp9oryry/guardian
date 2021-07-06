@@ -10,28 +10,26 @@ import net.minecraft.util.Mth;
 public class DustParticleBase<T extends DustParticleOptionsBase> extends TextureSheetParticle {
     private final SpriteSet sprites;
 
-    protected DustParticleBase(
-        ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, T dustParticleOptionsBase, SpriteSet spriteSet
-    ) {
-        super(clientLevel, d, e, f, g, h, i);
+    protected DustParticleBase(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, T options, SpriteSet sprites) {
+        super(level, x, y, z, xSpeed, ySpeed, zSpeed);
         this.friction = 0.96F;
         this.speedUpWhenYMotionIsBlocked = true;
-        this.sprites = spriteSet;
+        this.sprites = sprites;
         this.xd *= 0.1F;
         this.yd *= 0.1F;
         this.zd *= 0.1F;
-        float j = this.random.nextFloat() * 0.4F + 0.6F;
-        this.rCol = this.randomizeColor(dustParticleOptionsBase.getColor().x(), j);
-        this.gCol = this.randomizeColor(dustParticleOptionsBase.getColor().y(), j);
-        this.bCol = this.randomizeColor(dustParticleOptionsBase.getColor().z(), j);
-        this.quadSize = this.quadSize * (0.75F * dustParticleOptionsBase.getScale());
-        int k = (int)(8.0 / (this.random.nextDouble() * 0.8 + 0.2));
-        this.lifetime = (int)Math.max(k * dustParticleOptionsBase.getScale(), 1.0F);
-        this.setSpriteFromAge(spriteSet);
+        float f = this.random.nextFloat() * 0.4F + 0.6F;
+        this.rCol = this.randomizeColor(options.getColor().x(), f);
+        this.gCol = this.randomizeColor(options.getColor().y(), f);
+        this.bCol = this.randomizeColor(options.getColor().z(), f);
+        this.quadSize = this.quadSize * (0.75F * options.getScale());
+        int i = (int)(8.0 / (this.random.nextDouble() * 0.8 + 0.2));
+        this.lifetime = (int)Math.max(i * options.getScale(), 1.0F);
+        this.setSpriteFromAge(sprites);
     }
 
-    protected float randomizeColor(float f, float g) {
-        return (this.random.nextFloat() * 0.2F + 0.8F) * f * g;
+    protected float randomizeColor(float coordMultiplier, float multiplier) {
+        return (this.random.nextFloat() * 0.2F + 0.8F) * coordMultiplier * multiplier;
     }
 
     @Override

@@ -19,6 +19,16 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.GsonHelper;
 import org.apache.commons.lang3.StringUtils;
 
+/**
+ * An immutable location of a resource, in terms of a path and namespace.
+ * <p>
+ * This is used as an identifier for a resource, usually for those housed in a {@link net.minecraft.core.Registry}, such as blocks and items.
+ * <p>
+ * {@code minecraft} is always taken as the default namespace for a resource location when none is explicitly stated. When using this for registering objects, this namespace <strong>should</strong> only be used for resources added by Minecraft itself.
+ * <p>
+ * Generally, and by the implementation of {@link #toString()}, the string representation of this class is expressed in the form {@code namespace:path}. The colon is also used as the default separator for parsing strings as a {@code ResourceLocation}.
+ * @see net.minecraft.resources.ResourceKey
+ */
 public class ResourceLocation implements Comparable<ResourceLocation> {
     public static final Codec<ResourceLocation> CODEC = Codec.STRING
         .<ResourceLocation>comapFlatMap(ResourceLocation::read, ResourceLocation::toString)
@@ -30,9 +40,9 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
     protected final String namespace;
     protected final String path;
 
-    protected ResourceLocation(String[] strings) {
-        this.namespace = StringUtils.isEmpty(strings[0]) ? "minecraft" : strings[0];
-        this.path = strings[1];
+    protected ResourceLocation(String[] decomposedLocation) {
+        this.namespace = StringUtils.isEmpty(decomposedLocation[0]) ? "minecraft" : decomposedLocation[0];
+        this.path = decomposedLocation[1];
         if (!isValidNamespace(this.namespace)) {
             throw new ResourceLocationException("Non [a-z0-9_.-] character in namespace of location: " + this.namespace + ":" + this.path);
         }
@@ -42,48 +52,66 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
         }
     }
 
-    public ResourceLocation(String string) {
-        this(decompose(string, ':'));
+    public ResourceLocation(String location) {
+        this(decompose(location, ':'));
     }
 
-    public ResourceLocation(String string, String string2) {
-        this(new String[]{string, string2});
+    public ResourceLocation(String namespace, String path) {
+        this(new String[]{namespace, path});
     }
 
     /**
-     * Constructs a ResourceLocation by splitting a String representation of a valid location on a specified character.
+     * Constructs a {@code ResourceLocation} from the specified {@code location}, split into a namespace and path by the specified {@code separator} char.
+     * <p>
+     * If the {@code separator} char is not present in the {@code location}, the namespace defaults to {@code minecraft}, taking the {@code location} as the path.
+     * @throws net.minecraft.ResourceLocationException if there is a non {@code [a-z0-9_.-]} character in the decomposed namespace or a non {@code [a-z0-9/._-]} character in the decomposed path.
+     * @see #tryParse(String)
+     * @see #isValidResourceLocation(String)
+     * 
+     * @param location the location string to parse as a {@code ResourceLocation}
+     * @param separator the separator to separate the namespace and path by. This should not be any of these characters: {@code [a-z0-9/._-]}.
      */
-    public static ResourceLocation of(String resourceName, char splitOn) {
-        return new ResourceLocation(decompose(resourceName, splitOn));
+    public static ResourceLocation of(String location, char separator) {
+        return new ResourceLocation(decompose(location, separator));
     }
 
+    /**
+     * Attempts to parse the specified {@code location} as a {@code ResourceLocation} by splitting it into a
+     * namespace and path by a colon.
+     * <p>
+     * If no colon is present in the {@code location}, the namespace defaults to {@code minecraft}, taking the {@code location} as the path.
+     * @return the parsed resource location; otherwise {@code null} if there is a non {@code [a-z0-9_.-]} character in the decomposed namespace or a non {@code [a-z0-9/._-]} character in the decomposed path
+     * @see #of(String, char)
+     * 
+     * @param location the location string to try to parse as a {@code ResourceLocation}
+     */
     @Nullable
-    public static ResourceLocation tryParse(String string) {
+    public static ResourceLocation tryParse(String location) {
         try {
-            return new ResourceLocation(string);
+            return new ResourceLocation(location);
         } catch (ResourceLocationException resourceLocationException) {
             return null;
         }
     }
 
-    protected static String[] decompose(String resourceName, char splitOn) {
-        String[] strings = new String[]{"minecraft", resourceName};
-        int i = resourceName.indexOf(splitOn);
+    protected static String[] decompose(String location, char separator) {
+        String[] strings = new String[]{"minecraft", location};
+        int i = location.indexOf(separator);
         if (i >= 0) {
-            strings[1] = resourceName.substring(i + 1, resourceName.length());
+            strings[1] = location.substring(i + 1, location.length());
             if (i >= 1) {
-                strings[0] = resourceName.substring(0, i);
+                strings[0] = location.substring(0, i);
             }
         }
 
         return strings;
     }
 
-    private static DataResult<ResourceLocation> read(String encoded) {
+    private static DataResult<ResourceLocation> read(String location) {
         try {
-            return DataResult.success(new ResourceLocation(encoded));
+            return DataResult.success(new ResourceLocation(location));
         } catch (ResourceLocationException resourceLocationException) {
-            return DataResult.error("Not a valid resource location: " + encoded + " " + resourceLocationException.getMessage());
+            return DataResult.error("Not a valid resource location: " + location + " " + resourceLocationException.getMessage());
         }
     }
 
@@ -101,11 +129,11 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         } else {
-            return !(object instanceof ResourceLocation resourceLocation)
+            return !(other instanceof ResourceLocation resourceLocation)
                 ? false
                 : this.namespace.equals(resourceLocation.namespace) && this.path.equals(resourceLocation.path);
         }
@@ -116,10 +144,10 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
         return 31 * this.namespace.hashCode() + this.path.hashCode();
     }
 
-    public int compareTo(ResourceLocation resourceLocation) {
-        int i = this.path.compareTo(resourceLocation.path);
+    public int compareTo(ResourceLocation other) {
+        int i = this.path.compareTo(other.path);
         if (i == 0) {
-            i = this.namespace.compareTo(resourceLocation.namespace);
+            i = this.namespace.compareTo(other.namespace);
         }
 
         return i;
@@ -146,18 +174,18 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
         }
     }
 
-    public static boolean isAllowedInResourceLocation(char charValue) {
-        return charValue >= '0' && charValue <= '9'
-            || charValue >= 'a' && charValue <= 'z'
-            || charValue == '_'
-            || charValue == ':'
-            || charValue == '/'
-            || charValue == '.'
-            || charValue == '-';
+    public static boolean isAllowedInResourceLocation(char character) {
+        return character >= '0' && character <= '9'
+            || character >= 'a' && character <= 'z'
+            || character == '_'
+            || character == ':'
+            || character == '/'
+            || character == '.'
+            || character == '-';
     }
 
     /**
-     * Checks if the path contains invalid characters.
+     * @return {@code true} if the specified {@code path} is valid: consists only of {@code [a-z0-9/._-]} characters
      */
     private static boolean isValidPath(String path) {
         for (int i = 0; i < path.length(); i++) {
@@ -170,7 +198,7 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
     }
 
     /**
-     * Returns true if given namespace only consists of allowed characters.
+     * @return {@code true} if the specified {@code namespace} is valid: consists only of {@code [a-z0-9_.-]} characters
      */
     private static boolean isValidNamespace(String namespace) {
         for (int i = 0; i < namespace.length(); i++) {
@@ -182,33 +210,42 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
         return true;
     }
 
-    public static boolean validPathChar(char charValue) {
-        return charValue == '_'
-            || charValue == '-'
-            || charValue >= 'a' && charValue <= 'z'
-            || charValue >= '0' && charValue <= '9'
-            || charValue == '/'
-            || charValue == '.';
+    public static boolean validPathChar(char pathChar) {
+        return pathChar == '_'
+            || pathChar == '-'
+            || pathChar >= 'a' && pathChar <= 'z'
+            || pathChar >= '0' && pathChar <= '9'
+            || pathChar == '/'
+            || pathChar == '.';
     }
 
-    private static boolean validNamespaceChar(char charValue) {
-        return charValue == '_' || charValue == '-' || charValue >= 'a' && charValue <= 'z' || charValue >= '0' && charValue <= '9' || charValue == '.';
+    private static boolean validNamespaceChar(char namespaceChar) {
+        return namespaceChar == '_'
+            || namespaceChar == '-'
+            || namespaceChar >= 'a' && namespaceChar <= 'z'
+            || namespaceChar >= '0' && namespaceChar <= '9'
+            || namespaceChar == '.';
     }
 
     /**
-     * Checks if the specified resource name (namespace and path) contains invalid characters.
+     * Splits the specified {@code location} into a namespace and path by a colon, checking both are valid.
+     * <p>
+     * If no colon is present in the {@code location}, the namespace defaults to {@code minecraft}, taking the {@code location} as the path.</p>
+     * @return {@code true} if both the decomposed namespace and path are valid
+     * @see #isValidPath(String)
+     * @see #isValidNamespace(String)
      */
-    public static boolean isValidResourceLocation(String resourceName) {
-        String[] strings = decompose(resourceName, ':');
+    public static boolean isValidResourceLocation(String location) {
+        String[] strings = decompose(location, ':');
         return isValidNamespace(StringUtils.isEmpty(strings[0]) ? "minecraft" : strings[0]) && isValidPath(strings[1]);
     }
 
     public static class Serializer implements JsonDeserializer<ResourceLocation>, JsonSerializer<ResourceLocation> {
-        public ResourceLocation deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            return new ResourceLocation(GsonHelper.convertToString(jsonElement, "location"));
+        public ResourceLocation deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
+            return new ResourceLocation(GsonHelper.convertToString(json, "location"));
         }
 
-        public JsonElement serialize(ResourceLocation resourceLocation, Type type, JsonSerializationContext jsonSerializationContext) {
+        public JsonElement serialize(ResourceLocation resourceLocation, Type typeOfT, JsonSerializationContext context) {
             return new JsonPrimitive(resourceLocation.toString());
         }
     }

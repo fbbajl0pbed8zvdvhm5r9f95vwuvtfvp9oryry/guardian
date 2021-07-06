@@ -49,11 +49,11 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
     private final List<Integer> slotsThatHasBeenDownloaded = Lists.newArrayList();
     private int animTick;
 
-    public RealmsBrokenWorldScreen(Screen screen, RealmsMainScreen realmsMainScreen, long l, boolean bl) {
-        super(bl ? new TranslatableComponent("mco.brokenworld.minigame.title") : new TranslatableComponent("mco.brokenworld.title"));
-        this.lastScreen = screen;
-        this.mainScreen = realmsMainScreen;
-        this.serverId = l;
+    public RealmsBrokenWorldScreen(Screen lastScreen, RealmsMainScreen mainScreen, long serverId, boolean isMinigame) {
+        super(isMinigame ? new TranslatableComponent("mco.brokenworld.minigame.title") : new TranslatableComponent("mco.brokenworld.title"));
+        this.lastScreen = lastScreen;
+        this.mainScreen = mainScreen;
+        this.serverId = serverId;
     }
 
     @Override
@@ -153,20 +153,20 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 17, 16777215);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        super.render(poseStack, mouseX, mouseY, partialTick);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 17, 16777215);
 
         for (int i = 0; i < this.message.length; i++) {
-            drawCenteredString(matrixStack, this.font, this.message[i], this.width / 2, row(-1) + 3 + i * 12, 10526880);
+            drawCenteredString(poseStack, this.font, this.message[i], this.width / 2, row(-1) + 3 + i * 12, 10526880);
         }
 
         if (this.serverData != null) {
             for (Entry<Integer, RealmsWorldOptions> entry : this.serverData.slots.entrySet()) {
                 if (entry.getValue().templateImage != null && entry.getValue().templateId != -1L) {
                     this.drawSlotFrame(
-                        matrixStack,
+                        poseStack,
                         this.getFramePositionX(entry.getKey()),
                         row(1) + 5,
                         mouseX,
@@ -180,7 +180,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
                     );
                 } else {
                     this.drawSlotFrame(
-                        matrixStack,
+                        poseStack,
                         this.getFramePositionX(entry.getKey()),
                         row(1) + 5,
                         mouseX,
@@ -220,12 +220,12 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
         this.minecraft.setScreen(this.lastScreen);
     }
 
-    private void fetchServerData(long l) {
+    private void fetchServerData(long serverId) {
         new Thread(() -> {
             RealmsClient realmsClient = RealmsClient.create();
 
             try {
-                this.serverData = realmsClient.getOwnWorld(l);
+                this.serverData = realmsClient.getOwnWorld(serverId);
                 this.addButtons();
             } catch (RealmsServiceException realmsServiceException) {
                 LOGGER.error("Couldn't get own world");
@@ -262,15 +262,15 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
             .start();
     }
 
-    private void downloadWorld(int i) {
+    private void downloadWorld(int slotIndex) {
         RealmsClient realmsClient = RealmsClient.create();
 
         try {
-            WorldDownload worldDownload = realmsClient.requestDownloadInfo(this.serverData.id, i);
+            WorldDownload worldDownload = realmsClient.requestDownloadInfo(this.serverData.id, slotIndex);
             RealmsDownloadLatestWorldScreen realmsDownloadLatestWorldScreen = new RealmsDownloadLatestWorldScreen(
-                this, worldDownload, this.serverData.getWorldName(i), bl -> {
+                this, worldDownload, this.serverData.getWorldName(slotIndex), bl -> {
                     if (bl) {
-                        this.slotsThatHasBeenDownloaded.add(i);
+                        this.slotsThatHasBeenDownloaded.add(slotIndex);
                         this.clearWidgets();
                         this.addButtons();
                     } else {
@@ -289,16 +289,18 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
         return this.serverData != null && this.serverData.worldType == RealmsServer.WorldType.MINIGAME;
     }
 
-    private void drawSlotFrame(PoseStack poseStack, int i, int j, int k, int l, boolean bl, String string, int m, long n, @Nullable String string2, boolean bl2) {
+    private void drawSlotFrame(
+        PoseStack poseStack, int i, int j, int k, int l, boolean bl, String string, int slotIndex, long m, @Nullable String string2, boolean bl2
+    ) {
         if (bl2) {
             RenderSystem.setShaderTexture(0, RealmsWorldSlotButton.EMPTY_SLOT_LOCATION);
-        } else if (string2 != null && n != -1L) {
-            RealmsTextureManager.bindWorldTemplate(String.valueOf(n), string2);
-        } else if (m == 1) {
+        } else if (string2 != null && m != -1L) {
+            RealmsTextureManager.bindWorldTemplate(String.valueOf(m), string2);
+        } else if (slotIndex == 1) {
             RenderSystem.setShaderTexture(0, RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_1);
-        } else if (m == 2) {
+        } else if (slotIndex == 2) {
             RenderSystem.setShaderTexture(0, RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_2);
-        } else if (m == 3) {
+        } else if (slotIndex == 3) {
             RenderSystem.setShaderTexture(0, RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_3);
         } else {
             RealmsTextureManager.bindWorldTemplate(String.valueOf(this.serverData.minigameId), this.serverData.minigameImage);

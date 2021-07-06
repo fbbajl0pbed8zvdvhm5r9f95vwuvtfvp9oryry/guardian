@@ -13,29 +13,29 @@ public interface ChangeOverTimeBlock<T extends Enum<T>> {
 
     float getChanceModifier();
 
-    default void onRandomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
+    default void onRandomTick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
         float f = 0.05688889F;
         if (random.nextFloat() < 0.05688889F) {
-            this.applyChangeOverTime(blockState, serverLevel, blockPos, random);
+            this.applyChangeOverTime(state, level, pos, random);
         }
     }
 
     T getAge();
 
-    default void applyChangeOverTime(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
+    default void applyChangeOverTime(BlockState state, ServerLevel level, BlockPos pos, Random random) {
         int i = this.getAge().ordinal();
         int j = 0;
         int k = 0;
 
-        for (BlockPos blockPos2 : BlockPos.withinManhattan(blockPos, 4, 4, 4)) {
-            int l = blockPos2.distManhattan(blockPos);
+        for (BlockPos blockPos : BlockPos.withinManhattan(pos, 4, 4, 4)) {
+            int l = blockPos.distManhattan(pos);
             if (l > 4) {
                 break;
             }
 
-            if (!blockPos2.equals(blockPos)) {
-                BlockState blockState2 = serverLevel.getBlockState(blockPos2);
-                Block block = blockState2.getBlock();
+            if (!blockPos.equals(pos)) {
+                BlockState blockState = level.getBlockState(blockPos);
+                Block block = blockState.getBlock();
                 if (block instanceof ChangeOverTimeBlock) {
                     Enum<?> enum_ = ((ChangeOverTimeBlock)block).getAge();
                     if (this.getAge().getClass() == enum_.getClass()) {
@@ -57,7 +57,7 @@ public interface ChangeOverTimeBlock<T extends Enum<T>> {
         float f = (float)(k + 1) / (k + j + 1);
         float g = f * f * this.getChanceModifier();
         if (random.nextFloat() < g) {
-            this.getNext(blockState).ifPresent(blockStatex -> serverLevel.setBlockAndUpdate(blockPos, blockStatex));
+            this.getNext(state).ifPresent(blockStatex -> level.setBlockAndUpdate(pos, blockStatex));
         }
     }
 }

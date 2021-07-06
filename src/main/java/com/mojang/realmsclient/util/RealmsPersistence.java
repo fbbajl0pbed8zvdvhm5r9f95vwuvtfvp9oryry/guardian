@@ -20,8 +20,8 @@ public class RealmsPersistence {
         return readFile();
     }
 
-    public void save(RealmsPersistence.RealmsPersistenceData realmsPersistenceData) {
-        writeFile(realmsPersistenceData);
+    public void save(RealmsPersistence.RealmsPersistenceData persistenceData) {
+        writeFile(persistenceData);
     }
 
     public static RealmsPersistence.RealmsPersistenceData readFile() {
@@ -36,11 +36,11 @@ public class RealmsPersistence {
         }
     }
 
-    public static void writeFile(RealmsPersistence.RealmsPersistenceData realmsPersistenceData) {
+    public static void writeFile(RealmsPersistence.RealmsPersistenceData persistenceData) {
         File file = getPathToData();
 
         try {
-            FileUtils.writeStringToFile(file, GSON.toJson(realmsPersistenceData), StandardCharsets.UTF_8);
+            FileUtils.writeStringToFile(file, GSON.toJson(persistenceData), StandardCharsets.UTF_8);
         } catch (IOException var3) {
         }
     }

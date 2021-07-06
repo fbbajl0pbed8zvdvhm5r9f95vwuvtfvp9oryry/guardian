@@ -24,9 +24,9 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
     final Backup backup;
     private RealmsBackupInfoScreen.BackupInfoList backupInfoList;
 
-    public RealmsBackupInfoScreen(Screen screen, Backup backup) {
+    public RealmsBackupInfoScreen(Screen lastScreen, Backup backup) {
         super(new TextComponent("Changes from last backup"));
-        this.lastScreen = screen;
+        this.lastScreen = lastScreen;
         this.backup = backup;
     }
 
@@ -63,11 +63,11 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        this.backupInfoList.render(matrixStack, mouseX, mouseY, partialTicks);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 10, 16777215);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        this.backupInfoList.render(poseStack, mouseX, mouseY, partialTick);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 10, 16777215);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     Component checkForSpecificMetadata(String string, String string2) {
@@ -113,18 +113,18 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
         private final String key;
         private final String value;
 
-        public BackupInfoListEntry(String string, String string2) {
-            this.key = string;
-            this.value = string2;
+        public BackupInfoListEntry(String key, String value) {
+            this.key = key;
+            this.value = value;
         }
 
         @Override
         public void render(
-            PoseStack matrixStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTicks
+            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
         ) {
             Font font = RealmsBackupInfoScreen.this.minecraft.font;
-            GuiComponent.drawString(matrixStack, font, this.key, left, top, 10526880);
-            GuiComponent.drawString(matrixStack, font, RealmsBackupInfoScreen.this.checkForSpecificMetadata(this.key, this.value), left, top + 12, 16777215);
+            GuiComponent.drawString(poseStack, font, this.key, left, top, 10526880);
+            GuiComponent.drawString(poseStack, font, RealmsBackupInfoScreen.this.checkForSpecificMetadata(this.key, this.value), left, top + 12, 16777215);
         }
 
         @Override

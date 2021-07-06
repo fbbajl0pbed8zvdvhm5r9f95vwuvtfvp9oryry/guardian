@@ -47,7 +47,7 @@ public class RedstoneTorchBlock extends TorchBlock {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#getWeakPower(IBlockAccess,BlockPos,EnumFacing)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
@@ -88,7 +88,7 @@ public class RedstoneTorchBlock extends TorchBlock {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#getStrongPower(IBlockAccess,BlockPos,EnumFacing)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public int getDirectSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
@@ -97,16 +97,13 @@ public class RedstoneTorchBlock extends TorchBlock {
 
     /**
      * Can this block provide power. Only wire currently seems to have this change based on its state.
-     * @deprecated call via {@link IBlockState#canProvidePower()} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public boolean isSignalSource(BlockState state) {
         return true;
     }
 
-    /**
-     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
-     */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
         if (state.getValue(LIT)) {
@@ -122,9 +119,9 @@ public class RedstoneTorchBlock extends TorchBlock {
         builder.add(LIT);
     }
 
-    private static boolean isToggledTooFrequently(Level level, BlockPos levelConflicting, boolean pos) {
+    private static boolean isToggledTooFrequently(Level level, BlockPos levelConflicting, boolean bl) {
         List<RedstoneTorchBlock.Toggle> list = RECENT_TOGGLES.computeIfAbsent(level, blockGetter -> Lists.newArrayList());
-        if (pos) {
+        if (bl) {
             list.add(new RedstoneTorchBlock.Toggle(levelConflicting.immutable(), level.getGameTime()));
         }
 
@@ -144,9 +141,9 @@ public class RedstoneTorchBlock extends TorchBlock {
         final BlockPos pos;
         final long when;
 
-        public Toggle(BlockPos blockPos, long l) {
-            this.pos = blockPos;
-            this.when = l;
+        public Toggle(BlockPos pos, long when) {
+            this.pos = pos;
+            this.when = when;
         }
     }
 }

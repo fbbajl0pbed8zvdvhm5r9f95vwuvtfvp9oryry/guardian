@@ -19,22 +19,30 @@ public abstract class AgeableListModel<E extends Entity> extends EntityModel<E> 
     private final float babyBodyScale;
     private final float bodyYOffset;
 
-    protected AgeableListModel(boolean bl, float f, float g) {
-        this(bl, f, g, 2.0F, 2.0F, 24.0F);
+    protected AgeableListModel(boolean scaleHead, float babyYHeadOffset, float babyZHeadOffset) {
+        this(scaleHead, babyYHeadOffset, babyZHeadOffset, 2.0F, 2.0F, 24.0F);
     }
 
-    protected AgeableListModel(boolean bl, float f, float g, float h, float i, float j) {
-        this(RenderType::entityCutoutNoCull, bl, f, g, h, i, j);
+    protected AgeableListModel(boolean scaleHead, float babyYHeadOffset, float babyZHeadOffset, float babyHeadScale, float babyBodyScale, float bodyYOffset) {
+        this(RenderType::entityCutoutNoCull, scaleHead, babyYHeadOffset, babyZHeadOffset, babyHeadScale, babyBodyScale, bodyYOffset);
     }
 
-    protected AgeableListModel(Function<ResourceLocation, RenderType> function, boolean bl, float f, float g, float h, float i, float j) {
-        super(function);
-        this.scaleHead = bl;
-        this.babyYHeadOffset = f;
-        this.babyZHeadOffset = g;
-        this.babyHeadScale = h;
-        this.babyBodyScale = i;
-        this.bodyYOffset = j;
+    protected AgeableListModel(
+        Function<ResourceLocation, RenderType> renderType,
+        boolean scaleHead,
+        float babyYHeadOffset,
+        float babyZHeadOffset,
+        float babyHeadScale,
+        float babyBodyScale,
+        float bodyYOffset
+    ) {
+        super(renderType);
+        this.scaleHead = scaleHead;
+        this.babyYHeadOffset = babyYHeadOffset;
+        this.babyZHeadOffset = babyZHeadOffset;
+        this.babyHeadScale = babyHeadScale;
+        this.babyBodyScale = babyBodyScale;
+        this.bodyYOffset = bodyYOffset;
     }
 
     protected AgeableListModel() {
@@ -42,28 +50,26 @@ public abstract class AgeableListModel<E extends Entity> extends EntityModel<E> 
     }
 
     @Override
-    public void renderToBuffer(
-        PoseStack matrixStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha
-    ) {
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
         if (this.young) {
-            matrixStack.pushPose();
+            poseStack.pushPose();
             if (this.scaleHead) {
                 float f = 1.5F / this.babyHeadScale;
-                matrixStack.scale(f, f, f);
+                poseStack.scale(f, f, f);
             }
 
-            matrixStack.translate(0.0, this.babyYHeadOffset / 16.0F, this.babyZHeadOffset / 16.0F);
-            this.headParts().forEach(modelPart -> modelPart.render(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
-            matrixStack.popPose();
-            matrixStack.pushPose();
+            poseStack.translate(0.0, this.babyYHeadOffset / 16.0F, this.babyZHeadOffset / 16.0F);
+            this.headParts().forEach(modelPart -> modelPart.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
+            poseStack.popPose();
+            poseStack.pushPose();
             float g = 1.0F / this.babyBodyScale;
-            matrixStack.scale(g, g, g);
-            matrixStack.translate(0.0, this.bodyYOffset / 16.0F, 0.0);
-            this.bodyParts().forEach(modelPart -> modelPart.render(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
-            matrixStack.popPose();
+            poseStack.scale(g, g, g);
+            poseStack.translate(0.0, this.bodyYOffset / 16.0F, 0.0);
+            this.bodyParts().forEach(modelPart -> modelPart.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
+            poseStack.popPose();
         } else {
-            this.headParts().forEach(modelPart -> modelPart.render(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
-            this.bodyParts().forEach(modelPart -> modelPart.render(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
+            this.headParts().forEach(modelPart -> modelPart.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
+            this.bodyParts().forEach(modelPart -> modelPart.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
         }
     }
 

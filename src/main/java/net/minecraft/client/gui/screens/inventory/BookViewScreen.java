@@ -48,7 +48,7 @@ public class BookViewScreen extends Screen {
         }
 
         @Override
-        public FormattedText getPageRaw(int i) {
+        public FormattedText getPageRaw(int index) {
             return FormattedText.EMPTY;
         }
     };
@@ -80,10 +80,10 @@ public class BookViewScreen extends Screen {
         this(EMPTY_ACCESS, false);
     }
 
-    private BookViewScreen(BookViewScreen.BookAccess bookAccess, boolean bl) {
+    private BookViewScreen(BookViewScreen.BookAccess bookAccess, boolean playTurnSound) {
         super(NarratorChatListener.NO_TITLE);
         this.bookAccess = bookAccess;
-        this.playTurnSound = bl;
+        this.playTurnSound = playTurnSound;
     }
 
     public void setBookAccess(BookViewScreen.BookAccess bookAccess) {
@@ -183,14 +183,14 @@ public class BookViewScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, BOOK_LOCATION);
         int i = (this.width - 192) / 2;
         int j = 2;
-        this.blit(matrixStack, i, 2, 0, 0, 192, 192);
+        this.blit(poseStack, i, 2, 0, 0, 192, 192);
         if (this.cachedPage != this.currentPage) {
             FormattedText formattedText = this.bookAccess.getPage(this.currentPage);
             this.cachedPageComponents = this.font.split(formattedText, 114);
@@ -199,20 +199,20 @@ public class BookViewScreen extends Screen {
 
         this.cachedPage = this.currentPage;
         int k = this.font.width(this.pageMsg);
-        this.font.draw(matrixStack, this.pageMsg, i - k + 192 - 44, 18.0F, 0);
+        this.font.draw(poseStack, this.pageMsg, i - k + 192 - 44, 18.0F, 0);
         int l = Math.min(128 / 9, this.cachedPageComponents.size());
 
         for (int m = 0; m < l; m++) {
             FormattedCharSequence formattedCharSequence = this.cachedPageComponents.get(m);
-            this.font.draw(matrixStack, formattedCharSequence, i + 36, 32 + m * 9, 0);
+            this.font.draw(poseStack, formattedCharSequence, i + 36, 32 + m * 9, 0);
         }
 
         Style style = this.getClickedComponentStyleAt(mouseX, mouseY);
         if (style != null) {
-            this.renderComponentHoverEffect(matrixStack, style, mouseX, mouseY);
+            this.renderComponentHoverEffect(poseStack, style, mouseX, mouseY);
         }
 
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     @Override
@@ -258,13 +258,13 @@ public class BookViewScreen extends Screen {
     }
 
     @Nullable
-    public Style getClickedComponentStyleAt(double d, double e) {
+    public Style getClickedComponentStyleAt(double mouseX, double mouseY) {
         if (this.cachedPageComponents.isEmpty()) {
             return null;
         }
 
-        int i = Mth.floor(d - (this.width - 192) / 2 - 36.0);
-        int j = Mth.floor(e - 2.0 - 30.0);
+        int i = Mth.floor(mouseX - (this.width - 192) / 2 - 36.0);
+        int j = Mth.floor(mouseY - 2.0 - 30.0);
         if (i >= 0 && j >= 0) {
             int k = Math.min(128 / 9, this.cachedPageComponents.size());
             if (i <= 114 && j < 9 * k + k) {
@@ -314,17 +314,17 @@ public class BookViewScreen extends Screen {
          */
         int getPageCount();
 
-        FormattedText getPageRaw(int i);
+        FormattedText getPageRaw(int index);
 
         default FormattedText getPage(int i) {
             return i >= 0 && i < this.getPageCount() ? this.getPageRaw(i) : FormattedText.EMPTY;
         }
 
-        static BookViewScreen.BookAccess fromItem(ItemStack itemStack) {
-            if (itemStack.is(Items.WRITTEN_BOOK)) {
-                return new BookViewScreen.WrittenBookAccess(itemStack);
+        static BookViewScreen.BookAccess fromItem(ItemStack stack) {
+            if (stack.is(Items.WRITTEN_BOOK)) {
+                return new BookViewScreen.WrittenBookAccess(stack);
             } else {
-                return itemStack.is(Items.WRITABLE_BOOK) ? new BookViewScreen.WritableBookAccess(itemStack) : BookViewScreen.EMPTY_ACCESS;
+                return stack.is(Items.WRITABLE_BOOK) ? new BookViewScreen.WritableBookAccess(stack) : BookViewScreen.EMPTY_ACCESS;
             }
         }
     }
@@ -333,12 +333,12 @@ public class BookViewScreen extends Screen {
     public static class WritableBookAccess implements BookViewScreen.BookAccess {
         private final List<String> pages;
 
-        public WritableBookAccess(ItemStack itemStack) {
-            this.pages = readPages(itemStack);
+        public WritableBookAccess(ItemStack writtenBookStack) {
+            this.pages = readPages(writtenBookStack);
         }
 
-        private static List<String> readPages(ItemStack itemStack) {
-            CompoundTag compoundTag = itemStack.getTag();
+        private static List<String> readPages(ItemStack writtenBookStack) {
+            CompoundTag compoundTag = writtenBookStack.getTag();
             return compoundTag != null ? BookViewScreen.loadPages(compoundTag) : ImmutableList.of();
         }
 
@@ -351,8 +351,8 @@ public class BookViewScreen extends Screen {
         }
 
         @Override
-        public FormattedText getPageRaw(int i) {
-            return FormattedText.of(this.pages.get(i));
+        public FormattedText getPageRaw(int index) {
+            return FormattedText.of(this.pages.get(index));
         }
     }
 
@@ -360,12 +360,12 @@ public class BookViewScreen extends Screen {
     public static class WrittenBookAccess implements BookViewScreen.BookAccess {
         private final List<String> pages;
 
-        public WrittenBookAccess(ItemStack itemStack) {
-            this.pages = readPages(itemStack);
+        public WrittenBookAccess(ItemStack writtenBookStack) {
+            this.pages = readPages(writtenBookStack);
         }
 
-        private static List<String> readPages(ItemStack itemStack) {
-            CompoundTag compoundTag = itemStack.getTag();
+        private static List<String> readPages(ItemStack writtenBookStack) {
+            CompoundTag compoundTag = writtenBookStack.getTag();
             return compoundTag != null && WrittenBookItem.makeSureTagIsValid(compoundTag)
                 ? BookViewScreen.loadPages(compoundTag)
                 : ImmutableList.of(Component.Serializer.toJson(new TranslatableComponent("book.invalid.tag").withStyle(ChatFormatting.DARK_RED)));
@@ -380,8 +380,8 @@ public class BookViewScreen extends Screen {
         }
 
         @Override
-        public FormattedText getPageRaw(int i) {
-            String string = this.pages.get(i);
+        public FormattedText getPageRaw(int index) {
+            String string = this.pages.get(index);
 
             try {
                 FormattedText formattedText = Component.Serializer.fromJson(string);

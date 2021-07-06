@@ -25,21 +25,18 @@ public class GlobalPalette<T> implements Palette<T> {
         return true;
     }
 
-    /**
-     * Gets the block state by the palette id.
-     */
     @Override
-    public T valueFor(int indexKey) {
-        T object = this.registry.byId(indexKey);
+    public T valueFor(int id) {
+        T object = this.registry.byId(id);
         return object == null ? this.defaultValue : object;
     }
 
     @Override
-    public void read(FriendlyByteBuf buf) {
+    public void read(FriendlyByteBuf buffer) {
     }
 
     @Override
-    public void write(FriendlyByteBuf buf) {
+    public void write(FriendlyByteBuf buffer) {
     }
 
     @Override
@@ -53,7 +50,7 @@ public class GlobalPalette<T> implements Palette<T> {
     }
 
     @Override
-    public void read(ListTag nbt) {
+    public void read(ListTag tag) {
     }
 }
 

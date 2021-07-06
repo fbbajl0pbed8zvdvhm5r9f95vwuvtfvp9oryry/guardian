@@ -7,6 +7,6 @@ import net.minecraft.resources.ResourceLocation;
 public interface CriterionTriggerInstance {
     ResourceLocation getCriterion();
 
-    JsonObject serializeToJson(SerializationContext conditions);
+    JsonObject serializeToJson(SerializationContext context);
 }
 

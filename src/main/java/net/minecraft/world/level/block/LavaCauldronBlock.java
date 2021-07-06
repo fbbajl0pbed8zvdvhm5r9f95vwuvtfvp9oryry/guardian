@@ -13,12 +13,12 @@ public class LavaCauldronBlock extends AbstractCauldronBlock {
     }
 
     @Override
-    protected double getContentHeight(BlockState blockState) {
+    protected double getContentHeight(BlockState state) {
         return 0.9375;
     }
 
     @Override
-    public boolean isFull(BlockState blockState) {
+    public boolean isFull(BlockState state) {
         return true;
     }
 
@@ -30,7 +30,7 @@ public class LavaCauldronBlock extends AbstractCauldronBlock {
     }
 
     @Override
-    public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
+    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         return 3;
     }
 }

@@ -38,17 +38,28 @@ public class RealmsWorldOptions extends ValueObject {
     private static final long DEFAULT_TEMPLATE_ID = -1L;
     private static final String DEFAULT_TEMPLATE_IMAGE = null;
 
-    public RealmsWorldOptions(boolean bl, boolean bl2, boolean bl3, boolean bl4, int i, boolean bl5, int j, int k, boolean bl6, @Nullable String string) {
-        this.pvp = bl;
-        this.spawnAnimals = bl2;
-        this.spawnMonsters = bl3;
-        this.spawnNPCs = bl4;
-        this.spawnProtection = i;
-        this.commandBlocks = bl5;
-        this.difficulty = j;
-        this.gameMode = k;
-        this.forceGameMode = bl6;
-        this.slotName = string;
+    public RealmsWorldOptions(
+        boolean pvp,
+        boolean spawnAnimals,
+        boolean spawnMonsters,
+        boolean spawnNPCs,
+        int spawnProtection,
+        boolean commandBlocks,
+        int difficulty,
+        int gameMode,
+        boolean forceGameMode,
+        @Nullable String slotName
+    ) {
+        this.pvp = pvp;
+        this.spawnAnimals = spawnAnimals;
+        this.spawnMonsters = spawnMonsters;
+        this.spawnNPCs = spawnNPCs;
+        this.spawnProtection = spawnProtection;
+        this.commandBlocks = commandBlocks;
+        this.difficulty = difficulty;
+        this.gameMode = gameMode;
+        this.forceGameMode = forceGameMode;
+        this.slotName = slotName;
     }
 
     public static RealmsWorldOptions createDefaults() {
@@ -61,38 +72,38 @@ public class RealmsWorldOptions extends ValueObject {
         return realmsWorldOptions;
     }
 
-    public void setEmpty(boolean bl) {
-        this.empty = bl;
+    public void setEmpty(boolean empty) {
+        this.empty = empty;
     }
 
-    public static RealmsWorldOptions parse(JsonObject jsonObject) {
+    public static RealmsWorldOptions parse(JsonObject json) {
         RealmsWorldOptions realmsWorldOptions = new RealmsWorldOptions(
-            JsonUtils.getBooleanOr("pvp", jsonObject, true),
-            JsonUtils.getBooleanOr("spawnAnimals", jsonObject, true),
-            JsonUtils.getBooleanOr("spawnMonsters", jsonObject, true),
-            JsonUtils.getBooleanOr("spawnNPCs", jsonObject, true),
-            JsonUtils.getIntOr("spawnProtection", jsonObject, 0),
-            JsonUtils.getBooleanOr("commandBlocks", jsonObject, false),
-            JsonUtils.getIntOr("difficulty", jsonObject, 2),
-            JsonUtils.getIntOr("gameMode", jsonObject, 0),
-            JsonUtils.getBooleanOr("forceGameMode", jsonObject, false),
-            JsonUtils.getStringOr("slotName", jsonObject, "")
+            JsonUtils.getBooleanOr("pvp", json, true),
+            JsonUtils.getBooleanOr("spawnAnimals", json, true),
+            JsonUtils.getBooleanOr("spawnMonsters", json, true),
+            JsonUtils.getBooleanOr("spawnNPCs", json, true),
+            JsonUtils.getIntOr("spawnProtection", json, 0),
+            JsonUtils.getBooleanOr("commandBlocks", json, false),
+            JsonUtils.getIntOr("difficulty", json, 2),
+            JsonUtils.getIntOr("gameMode", json, 0),
+            JsonUtils.getBooleanOr("forceGameMode", json, false),
+            JsonUtils.getStringOr("slotName", json, "")
         );
-        realmsWorldOptions.templateId = JsonUtils.getLongOr("worldTemplateId", jsonObject, -1L);
-        realmsWorldOptions.templateImage = JsonUtils.getStringOr("worldTemplateImage", jsonObject, DEFAULT_TEMPLATE_IMAGE);
+        realmsWorldOptions.templateId = JsonUtils.getLongOr("worldTemplateId", json, -1L);
+        realmsWorldOptions.templateImage = JsonUtils.getStringOr("worldTemplateImage", json, DEFAULT_TEMPLATE_IMAGE);
         return realmsWorldOptions;
     }
 
-    public String getSlotName(int i) {
+    public String getSlotName(int slotIndex) {
         if (this.slotName != null && !this.slotName.isEmpty()) {
             return this.slotName;
         } else {
-            return this.empty ? I18n.get("mco.configure.world.slot.empty") : this.getDefaultSlotName(i);
+            return this.empty ? I18n.get("mco.configure.world.slot.empty") : this.getDefaultSlotName(slotIndex);
         }
     }
 
-    public String getDefaultSlotName(int i) {
-        return I18n.get("mco.configure.world.slot", i);
+    public String getDefaultSlotName(int slotIndex) {
+        return I18n.get("mco.configure.world.slot", slotIndex);
     }
 
     public String toJson() {

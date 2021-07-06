@@ -97,7 +97,7 @@ public class Item implements ItemLike {
     /**
      * Called as the item is being used by an entity.
      */
-    public void onUseTick(Level level, LivingEntity livingEntity, ItemStack stack, int count) {
+    public void onUseTick(Level level, LivingEntity livingEntity, ItemStack stack, int remainingUseDuration) {
     }
 
     public void onDestroyed(ItemEntity itemEntity) {
@@ -127,27 +127,27 @@ public class Item implements ItemLike {
     }
 
     /**
-     * Called to trigger the item's "innate" right click behavior. To handle when this item is used on a Block, see {@link #onItemUse}.
+     * Called to trigger the item's "innate" right click behavior. To handle when this item is used on a Block, see {@link net.minecraft.world.item.Item#useOn}.
      */
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
         if (this.isEdible()) {
-            ItemStack itemStack = player.getItemInHand(hand);
+            ItemStack itemStack = player.getItemInHand(usedHand);
             if (player.canEat(this.getFoodProperties().canAlwaysEat())) {
-                player.startUsingItem(hand);
+                player.startUsingItem(usedHand);
                 return InteractionResultHolder.consume(itemStack);
             } else {
                 return InteractionResultHolder.fail(itemStack);
             }
         } else {
-            return InteractionResultHolder.pass(player.getItemInHand(hand));
+            return InteractionResultHolder.pass(player.getItemInHand(usedHand));
         }
     }
 
     /**
      * Called when the player finishes using this Item (E.g. finishes eating.). Not called when the player stops using the Item before the action is complete.
      */
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entityLiving) {
-        return this.isEdible() ? entityLiving.eat(level, stack) : stack;
+    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity livingEntity) {
+        return this.isEdible() ? livingEntity.eat(level, stack) : stack;
     }
 
     /**
@@ -168,24 +168,24 @@ public class Item implements ItemLike {
         return this.maxDamage > 0;
     }
 
-    public boolean isBarVisible(ItemStack itemStack) {
-        return itemStack.isDamaged();
+    public boolean isBarVisible(ItemStack stack) {
+        return stack.isDamaged();
     }
 
-    public int getBarWidth(ItemStack itemStack) {
-        return Math.round(13.0F - itemStack.getDamageValue() * 13.0F / this.maxDamage);
+    public int getBarWidth(ItemStack stack) {
+        return Math.round(13.0F - stack.getDamageValue() * 13.0F / this.maxDamage);
     }
 
-    public int getBarColor(ItemStack itemStack) {
-        float f = Math.max(0.0F, ((float)this.maxDamage - itemStack.getDamageValue()) / this.maxDamage);
+    public int getBarColor(ItemStack stack) {
+        float f = Math.max(0.0F, ((float)this.maxDamage - stack.getDamageValue()) / this.maxDamage);
         return Mth.hsvToRgb(f / 3.0F, 1.0F, 1.0F);
     }
 
-    public boolean overrideStackedOnOther(ItemStack itemStack, Slot slot, ClickAction clickAction, Player player) {
+    public boolean overrideStackedOnOther(ItemStack stack, Slot slot, ClickAction action, Player player) {
         return false;
     }
 
-    public boolean overrideOtherStackedOnMe(ItemStack itemStack, ItemStack itemStack2, Slot slot, ClickAction clickAction, Player player, SlotAccess slotAccess) {
+    public boolean overrideOtherStackedOnMe(ItemStack stack, ItemStack other, Slot slot, ClickAction action, Player player, SlotAccess access) {
         return false;
     }
 
@@ -199,7 +199,7 @@ public class Item implements ItemLike {
     /**
      * Called when a Block is destroyed using this Item. Return true to trigger the "Use Item" statistic.
      */
-    public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entityLiving) {
+    public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity miningEntity) {
         return false;
     }
 
@@ -213,7 +213,7 @@ public class Item implements ItemLike {
     /**
      * Returns true if the item can be used on the given entity, e.g. shears on sheep.
      */
-    public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
+    public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity interactionTarget, InteractionHand usedHand) {
         return InteractionResult.PASS;
     }
 
@@ -270,7 +270,7 @@ public class Item implements ItemLike {
     /**
      * Called each tick as long the item is on a player inventory. Uses by maps to check if is on a player hand and update it's contents.
      */
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int itemSlot, boolean isSelected) {
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
     }
 
     /**
@@ -307,16 +307,16 @@ public class Item implements ItemLike {
     /**
      * Called when the player stops using an Item (stops holding the right mouse button).
      */
-    public void releaseUsing(ItemStack stack, Level level, LivingEntity entityLiving, int timeLeft) {
+    public void releaseUsing(ItemStack stack, Level level, LivingEntity livingEntity, int timeCharged) {
     }
 
     /**
      * allows items to add custom lines of information to the mouseover description
      */
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltipComponents, TooltipFlag isAdvanced) {
     }
 
-    public Optional<TooltipComponent> getTooltipImage(ItemStack itemStack) {
+    public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
         return Optional.empty();
     }
 
@@ -386,15 +386,15 @@ public class Item implements ItemLike {
     /**
      * returns a list of items with the same ID, but different meta (eg: dye returns 16 items)
      */
-    public void fillItemCategory(CreativeModeTab group, NonNullList<ItemStack> items) {
-        if (this.allowdedIn(group)) {
+    public void fillItemCategory(CreativeModeTab category, NonNullList<ItemStack> items) {
+        if (this.allowdedIn(category)) {
             items.add(new ItemStack(this));
         }
     }
 
-    protected boolean allowdedIn(CreativeModeTab group) {
+    protected boolean allowdedIn(CreativeModeTab category) {
         CreativeModeTab creativeModeTab = this.getItemCategory();
-        return creativeModeTab != null && (group == CreativeModeTab.TAB_SEARCH || group == creativeModeTab);
+        return creativeModeTab != null && (category == CreativeModeTab.TAB_SEARCH || category == creativeModeTab);
     }
 
     /**
@@ -408,14 +408,14 @@ public class Item implements ItemLike {
     /**
      * Return whether this item is repairable in an anvil.
      */
-    public boolean isValidRepairItem(ItemStack toRepair, ItemStack repair) {
+    public boolean isValidRepairItem(ItemStack stack, ItemStack repairCandidate) {
         return false;
     }
 
     /**
      * Gets a map of item attribute modifiers, used by ItemSword to increase hit damage.
      */
-    public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot equipmentSlot) {
+    public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
         return ImmutableMultimap.of();
     }
 
@@ -500,13 +500,13 @@ public class Item implements ItemLike {
             return this;
         }
 
-        public Item.Properties craftRemainder(Item containerItem) {
-            this.craftingRemainingItem = containerItem;
+        public Item.Properties craftRemainder(Item craftingRemainingItem) {
+            this.craftingRemainingItem = craftingRemainingItem;
             return this;
         }
 
-        public Item.Properties tab(CreativeModeTab group) {
-            this.category = group;
+        public Item.Properties tab(CreativeModeTab category) {
+            this.category = category;
             return this;
         }
 

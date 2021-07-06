@@ -163,44 +163,44 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
         }
     }
 
-    private static void renderHitbox(PoseStack poseStack, VertexConsumer matrixStack, Entity buffer, float entity) {
-        AABB partialTicks = buffer.getBoundingBox().move(-buffer.getX(), -buffer.getY(), -buffer.getZ());
-        LevelRenderer.renderLineBox(poseStack, matrixStack, partialTicks, 1.0F, 1.0F, 1.0F, 1.0F);
-        if (buffer instanceof EnderDragon) {
-            double d = -Mth.lerp(entity, buffer.xOld, buffer.getX());
-            double e = -Mth.lerp(entity, buffer.yOld, buffer.getY());
-            double f = -Mth.lerp(entity, buffer.zOld, buffer.getZ());
+    private static void renderHitbox(PoseStack matrixStack, VertexConsumer buffer, Entity entity, float partialTicks) {
+        AABB aABB = entity.getBoundingBox().move(-entity.getX(), -entity.getY(), -entity.getZ());
+        LevelRenderer.renderLineBox(matrixStack, buffer, aABB, 1.0F, 1.0F, 1.0F, 1.0F);
+        if (entity instanceof EnderDragon) {
+            double d = -Mth.lerp(partialTicks, entity.xOld, entity.getX());
+            double e = -Mth.lerp(partialTicks, entity.yOld, entity.getY());
+            double f = -Mth.lerp(partialTicks, entity.zOld, entity.getZ());
 
-            for (EnderDragonPart enderDragonPart : ((EnderDragon)buffer).getSubEntities()) {
-                poseStack.pushPose();
-                double g = d + Mth.lerp(entity, enderDragonPart.xOld, enderDragonPart.getX());
-                double h = e + Mth.lerp(entity, enderDragonPart.yOld, enderDragonPart.getY());
-                double i = f + Mth.lerp(entity, enderDragonPart.zOld, enderDragonPart.getZ());
-                poseStack.translate(g, h, i);
+            for (EnderDragonPart enderDragonPart : ((EnderDragon)entity).getSubEntities()) {
+                matrixStack.pushPose();
+                double g = d + Mth.lerp(partialTicks, enderDragonPart.xOld, enderDragonPart.getX());
+                double h = e + Mth.lerp(partialTicks, enderDragonPart.yOld, enderDragonPart.getY());
+                double i = f + Mth.lerp(partialTicks, enderDragonPart.zOld, enderDragonPart.getZ());
+                matrixStack.translate(g, h, i);
                 LevelRenderer.renderLineBox(
-                    poseStack,
                     matrixStack,
+                    buffer,
                     enderDragonPart.getBoundingBox().move(-enderDragonPart.getX(), -enderDragonPart.getY(), -enderDragonPart.getZ()),
                     0.25F,
                     1.0F,
                     0.0F,
                     1.0F
                 );
-                poseStack.popPose();
+                matrixStack.popPose();
             }
         }
 
-        if (buffer instanceof LivingEntity) {
+        if (entity instanceof LivingEntity) {
             float j = 0.01F;
             LevelRenderer.renderLineBox(
-                poseStack,
                 matrixStack,
-                partialTicks.minX,
-                buffer.getEyeHeight() - 0.01F,
-                partialTicks.minZ,
-                partialTicks.maxX,
-                buffer.getEyeHeight() + 0.01F,
-                partialTicks.maxZ,
+                buffer,
+                aABB.minX,
+                entity.getEyeHeight() - 0.01F,
+                aABB.minZ,
+                aABB.maxX,
+                entity.getEyeHeight() + 0.01F,
+                aABB.maxZ,
                 1.0F,
                 0.0F,
                 0.0F,
@@ -208,14 +208,14 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
             );
         }
 
-        Vec3 vec3 = buffer.getViewVector(entity);
-        Matrix4f matrix4f = poseStack.last().pose();
-        Matrix3f matrix3f = poseStack.last().normal();
-        matrixStack.vertex(matrix4f, 0.0F, buffer.getEyeHeight(), 0.0F)
+        Vec3 vec3 = entity.getViewVector(partialTicks);
+        Matrix4f matrix4f = matrixStack.last().pose();
+        Matrix3f matrix3f = matrixStack.last().normal();
+        buffer.vertex(matrix4f, 0.0F, entity.getEyeHeight(), 0.0F)
             .color(0, 0, 255, 255)
             .normal(matrix3f, (float)vec3.x, (float)vec3.y, (float)vec3.z)
             .endVertex();
-        matrixStack.vertex(matrix4f, (float)(vec3.x * 2.0), (float)(buffer.getEyeHeight() + vec3.y * 2.0), (float)(vec3.z * 2.0))
+        buffer.vertex(matrix4f, (float)(vec3.x * 2.0), (float)(entity.getEyeHeight() + vec3.y * 2.0), (float)(vec3.z * 2.0))
             .color(0, 0, 255, 255)
             .normal(matrix3f, (float)vec3.x, (float)vec3.y, (float)vec3.z)
             .endVertex();

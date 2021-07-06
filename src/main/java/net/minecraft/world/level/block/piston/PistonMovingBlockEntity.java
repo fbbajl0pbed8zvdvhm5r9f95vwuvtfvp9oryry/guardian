@@ -32,41 +32,40 @@ public class PistonMovingBlockEntity extends BlockEntity {
     private BlockState movedState;
     private Direction direction;
     /**
-     * if this piston is extending or not
+     * Whether this piston is extending
      */
     private boolean extending;
     private boolean isSourcePiston;
     private static final ThreadLocal<Direction> NOCLIP = ThreadLocal.withInitial(() -> null);
     private float progress;
     /**
-     * the progress in (de)extending
+     * The extension / retraction progress
      */
     private float progressO;
     private long lastTicked;
     private int deathTicks;
 
-    public PistonMovingBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.PISTON, blockPos, blockState);
+    public PistonMovingBlockEntity(BlockPos worldPosition, BlockState blockState) {
+        super(BlockEntityType.PISTON, worldPosition, blockState);
     }
 
-    public PistonMovingBlockEntity(BlockPos blockPos, BlockState blockState, BlockState blockState2, Direction direction, boolean bl, boolean bl2) {
-        this(blockPos, blockState);
-        this.movedState = blockState2;
+    public PistonMovingBlockEntity(
+        BlockPos worldPosition, BlockState blockState, BlockState movedState, Direction direction, boolean extending, boolean isSourcePiston
+    ) {
+        this(worldPosition, blockState);
+        this.movedState = movedState;
         this.direction = direction;
-        this.extending = bl;
-        this.isSourcePiston = bl2;
+        this.extending = extending;
+        this.isSourcePiston = isSourcePiston;
     }
 
-    /**
-     * Get an NBT compound to sync to the client with SPacketChunkData, used for initial loading of the chunk or when many blocks change at once. This compound comes back to you clientside in {@link handleUpdateTag}
-     */
     @Override
     public CompoundTag getUpdateTag() {
         return this.save(new CompoundTag());
     }
 
     /**
-     * Returns true if a piston is extending
+     * @return whether this piston is extending
      */
     public boolean isExtending() {
         return this.extending;
@@ -81,26 +80,26 @@ public class PistonMovingBlockEntity extends BlockEntity {
     }
 
     /**
-     * Get interpolated progress value (between lastProgress and progress) given the fractional time between ticks as an argument
+     * @return interpolated progress value (between lastProgress and progress) given the partialTicks
      */
-    public float getProgress(float ticks) {
-        if (ticks > 1.0F) {
-            ticks = 1.0F;
+    public float getProgress(float partialTicks) {
+        if (partialTicks > 1.0F) {
+            partialTicks = 1.0F;
         }
 
-        return Mth.lerp(ticks, this.progressO, this.progress);
+        return Mth.lerp(partialTicks, this.progressO, this.progress);
     }
 
-    public float getXOff(float ticks) {
-        return this.direction.getStepX() * this.getExtendedProgress(this.getProgress(ticks));
+    public float getXOff(float partialTicks) {
+        return this.direction.getStepX() * this.getExtendedProgress(this.getProgress(partialTicks));
     }
 
-    public float getYOff(float ticks) {
-        return this.direction.getStepY() * this.getExtendedProgress(this.getProgress(ticks));
+    public float getYOff(float partialTicks) {
+        return this.direction.getStepY() * this.getExtendedProgress(this.getProgress(partialTicks));
     }
 
-    public float getZOff(float ticks) {
-        return this.direction.getStepZ() * this.getExtendedProgress(this.getProgress(ticks));
+    public float getZOff(float partialTicks) {
+        return this.direction.getStepZ() * this.getExtendedProgress(this.getProgress(partialTicks));
     }
 
     private float getExtendedProgress(float progress) {
@@ -273,7 +272,7 @@ public class PistonMovingBlockEntity extends BlockEntity {
     }
 
     /**
-     * removes a piston's tile entity (and if the piston is moving, stops it)
+     * Removes the piston's BlockEntity and stops any movement
      */
     public void finalTick() {
         if (this.level != null && (this.progressO < 1.0F || this.level.isClientSide)) {
@@ -295,50 +294,50 @@ public class PistonMovingBlockEntity extends BlockEntity {
         }
     }
 
-    public static void tick(Level level, BlockPos blockPos, BlockState blockState, PistonMovingBlockEntity pistonMovingBlockEntity) {
-        pistonMovingBlockEntity.lastTicked = level.getGameTime();
-        pistonMovingBlockEntity.progressO = pistonMovingBlockEntity.progress;
-        if (pistonMovingBlockEntity.progressO >= 1.0F) {
-            if (level.isClientSide && pistonMovingBlockEntity.deathTicks < 5) {
-                pistonMovingBlockEntity.deathTicks++;
+    public static void tick(Level level, BlockPos pos, BlockState state, PistonMovingBlockEntity blockEntity) {
+        blockEntity.lastTicked = level.getGameTime();
+        blockEntity.progressO = blockEntity.progress;
+        if (blockEntity.progressO >= 1.0F) {
+            if (level.isClientSide && blockEntity.deathTicks < 5) {
+                blockEntity.deathTicks++;
             } else {
-                level.removeBlockEntity(blockPos);
-                pistonMovingBlockEntity.setRemoved();
-                if (pistonMovingBlockEntity.movedState != null && level.getBlockState(blockPos).is(Blocks.MOVING_PISTON)) {
-                    BlockState blockState2 = Block.updateFromNeighbourShapes(pistonMovingBlockEntity.movedState, level, blockPos);
-                    if (blockState2.isAir()) {
-                        level.setBlock(blockPos, pistonMovingBlockEntity.movedState, 84);
-                        Block.updateOrDestroy(pistonMovingBlockEntity.movedState, blockState2, level, blockPos, 3);
+                level.removeBlockEntity(pos);
+                blockEntity.setRemoved();
+                if (blockEntity.movedState != null && level.getBlockState(pos).is(Blocks.MOVING_PISTON)) {
+                    BlockState blockState = Block.updateFromNeighbourShapes(blockEntity.movedState, level, pos);
+                    if (blockState.isAir()) {
+                        level.setBlock(pos, blockEntity.movedState, 84);
+                        Block.updateOrDestroy(blockEntity.movedState, blockState, level, pos, 3);
                     } else {
-                        if (blockState2.hasProperty(BlockStateProperties.WATERLOGGED) && blockState2.getValue(BlockStateProperties.WATERLOGGED)) {
-                            blockState2 = blockState2.setValue(BlockStateProperties.WATERLOGGED, false);
+                        if (blockState.hasProperty(BlockStateProperties.WATERLOGGED) && blockState.getValue(BlockStateProperties.WATERLOGGED)) {
+                            blockState = blockState.setValue(BlockStateProperties.WATERLOGGED, false);
                         }
 
-                        level.setBlock(blockPos, blockState2, 67);
-                        level.neighborChanged(blockPos, blockState2.getBlock(), blockPos);
+                        level.setBlock(pos, blockState, 67);
+                        level.neighborChanged(pos, blockState.getBlock(), pos);
                     }
                 }
             }
         } else {
-            float f = pistonMovingBlockEntity.progress + 0.5F;
-            moveCollidedEntities(level, blockPos, f, pistonMovingBlockEntity);
-            moveStuckEntities(level, blockPos, f, pistonMovingBlockEntity);
-            pistonMovingBlockEntity.progress = f;
-            if (pistonMovingBlockEntity.progress >= 1.0F) {
-                pistonMovingBlockEntity.progress = 1.0F;
+            float f = blockEntity.progress + 0.5F;
+            moveCollidedEntities(level, pos, f, blockEntity);
+            moveStuckEntities(level, pos, f, blockEntity);
+            blockEntity.progress = f;
+            if (blockEntity.progress >= 1.0F) {
+                blockEntity.progress = 1.0F;
             }
         }
     }
 
     @Override
-    public void load(CompoundTag compoundTag) {
-        super.load(compoundTag);
-        this.movedState = NbtUtils.readBlockState(compoundTag.getCompound("blockState"));
-        this.direction = Direction.from3DDataValue(compoundTag.getInt("facing"));
-        this.progress = compoundTag.getFloat("progress");
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        this.movedState = NbtUtils.readBlockState(tag.getCompound("blockState"));
+        this.direction = Direction.from3DDataValue(tag.getInt("facing"));
+        this.progress = tag.getFloat("progress");
         this.progressO = this.progress;
-        this.extending = compoundTag.getBoolean("extending");
-        this.isSourcePiston = compoundTag.getBoolean("source");
+        this.extending = tag.getBoolean("extending");
+        this.isSourcePiston = tag.getBoolean("source");
     }
 
     @Override
@@ -352,10 +351,10 @@ public class PistonMovingBlockEntity extends BlockEntity {
         return compound;
     }
 
-    public VoxelShape getCollisionShape(BlockGetter reader, BlockPos pos) {
+    public VoxelShape getCollisionShape(BlockGetter level, BlockPos pos) {
         VoxelShape voxelShape;
         if (!this.extending && this.isSourcePiston) {
-            voxelShape = this.movedState.setValue(PistonBaseBlock.EXTENDED, true).getCollisionShape(reader, pos);
+            voxelShape = this.movedState.setValue(PistonBaseBlock.EXTENDED, true).getCollisionShape(level, pos);
         } else {
             voxelShape = Shapes.empty();
         }
@@ -379,7 +378,7 @@ public class PistonMovingBlockEntity extends BlockEntity {
         double d = this.direction.getStepX() * f;
         double e = this.direction.getStepY() * f;
         double g = this.direction.getStepZ() * f;
-        return Shapes.or(voxelShape, blockState.getCollisionShape(reader, pos).move(d, e, g));
+        return Shapes.or(voxelShape, blockState.getCollisionShape(level, pos).move(d, e, g));
     }
 
     public long getLastTicked() {

@@ -12,8 +12,8 @@ import net.minecraft.world.inventory.BlastFurnaceMenu;
 public class BlastFurnaceScreen extends AbstractFurnaceScreen<BlastFurnaceMenu> {
     private static final ResourceLocation TEXTURE = new ResourceLocation("textures/gui/container/blast_furnace.png");
 
-    public BlastFurnaceScreen(BlastFurnaceMenu blastFurnaceMenu, Inventory playerInventory, Component title) {
-        super(blastFurnaceMenu, new BlastingRecipeBookComponent(), playerInventory, title, TEXTURE);
+    public BlastFurnaceScreen(BlastFurnaceMenu menu, Inventory playerInventory, Component title) {
+        super(menu, new BlastingRecipeBookComponent(), playerInventory, title, TEXTURE);
     }
 }
 

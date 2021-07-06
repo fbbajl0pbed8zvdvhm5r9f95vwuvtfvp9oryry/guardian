@@ -9,8 +9,8 @@ public class EntityHitResult extends HitResult {
         this(entity, entity.position());
     }
 
-    public EntityHitResult(Entity entity, Vec3 vec3) {
-        super(vec3);
+    public EntityHitResult(Entity entity, Vec3 location) {
+        super(location);
         this.entity = entity;
     }
 

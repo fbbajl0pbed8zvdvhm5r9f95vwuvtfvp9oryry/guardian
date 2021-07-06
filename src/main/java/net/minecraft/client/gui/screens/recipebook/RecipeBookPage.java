@@ -40,17 +40,17 @@ public class RecipeBookPage {
         }
     }
 
-    public void init(Minecraft minecraft, int i, int j) {
+    public void init(Minecraft minecraft, int x, int y) {
         this.minecraft = minecraft;
         this.recipeBook = minecraft.player.getRecipeBook();
 
-        for (int k = 0; k < this.buttons.size(); k++) {
-            this.buttons.get(k).setPosition(i + 11 + 25 * (k % 5), j + 31 + 25 * (k / 5));
+        for (int i = 0; i < this.buttons.size(); i++) {
+            this.buttons.get(i).setPosition(x + 11 + 25 * (i % 5), y + 31 + 25 * (i / 5));
         }
 
-        this.forwardButton = new StateSwitchingButton(i + 93, j + 137, 12, 17, false);
+        this.forwardButton = new StateSwitchingButton(x + 93, y + 137, 12, 17, false);
         this.forwardButton.initTextureValues(1, 208, 13, 18, RecipeBookComponent.RECIPE_BOOK_LOCATION);
-        this.backButton = new StateSwitchingButton(i + 38, j + 137, 12, 17, true);
+        this.backButton = new StateSwitchingButton(x + 38, y + 137, 12, 17, true);
         this.backButton.initTextureValues(1, 208, 13, 18, RecipeBookComponent.RECIPE_BOOK_LOCATION);
     }
 
@@ -59,9 +59,9 @@ public class RecipeBookPage {
         this.showListeners.add(recipeBookComponent);
     }
 
-    public void updateCollections(List<RecipeCollection> list, boolean bl) {
-        this.recipeCollections = list;
-        this.totalPages = (int)Math.ceil(list.size() / 20.0);
+    public void updateCollections(List<RecipeCollection> recipeCollections, boolean bl) {
+        this.recipeCollections = recipeCollections;
+        this.totalPages = (int)Math.ceil(recipeCollections.size() / 20.0);
         if (this.totalPages <= this.currentPage || bl) {
             this.currentPage = 0;
         }
@@ -91,30 +91,30 @@ public class RecipeBookPage {
         this.backButton.visible = this.totalPages > 1 && this.currentPage > 0;
     }
 
-    public void render(PoseStack poseStack, int i, int j, int k, int l, float f) {
+    public void render(PoseStack poseStack, int i, int j, int mouseX, int mouseY, float partialTick) {
         if (this.totalPages > 1) {
             String string = this.currentPage + 1 + "/" + this.totalPages;
-            int m = this.minecraft.font.width(string);
-            this.minecraft.font.draw(poseStack, string, i - m / 2 + 73, j + 141, -1);
+            int k = this.minecraft.font.width(string);
+            this.minecraft.font.draw(poseStack, string, i - k / 2 + 73, j + 141, -1);
         }
 
         this.hoveredButton = null;
 
         for (RecipeButton recipeButton : this.buttons) {
-            recipeButton.render(poseStack, k, l, f);
+            recipeButton.render(poseStack, mouseX, mouseY, partialTick);
             if (recipeButton.visible && recipeButton.isHovered()) {
                 this.hoveredButton = recipeButton;
             }
         }
 
-        this.backButton.render(poseStack, k, l, f);
-        this.forwardButton.render(poseStack, k, l, f);
-        this.overlay.render(poseStack, k, l, f);
+        this.backButton.render(poseStack, mouseX, mouseY, partialTick);
+        this.forwardButton.render(poseStack, mouseX, mouseY, partialTick);
+        this.overlay.render(poseStack, mouseX, mouseY, partialTick);
     }
 
-    public void renderTooltip(PoseStack poseStack, int i, int j) {
+    public void renderTooltip(PoseStack poseStack, int x, int y) {
         if (this.minecraft.screen != null && this.hoveredButton != null && !this.overlay.isVisible()) {
-            this.minecraft.screen.renderComponentTooltip(poseStack, this.hoveredButton.getTooltipText(this.minecraft.screen), i, j);
+            this.minecraft.screen.renderComponentTooltip(poseStack, this.hoveredButton.getTooltipText(this.minecraft.screen), x, y);
         }
     }
 
@@ -183,9 +183,9 @@ public class RecipeBookPage {
         }
     }
 
-    public void recipesShown(List<Recipe<?>> list) {
+    public void recipesShown(List<Recipe<?>> recipes) {
         for (RecipeShownListener recipeShownListener : this.showListeners) {
-            recipeShownListener.recipesShown(list);
+            recipeShownListener.recipesShown(recipes);
         }
     }
 

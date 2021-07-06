@@ -7,6 +7,9 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.util.StringRepresentable;
 
+/**
+ * Represents individual steps that the features and carvers chunk status go through, respectively.
+ */
 public class GenerationStep {
     public enum Carving implements StringRepresentable {
         AIR("air"),
@@ -14,7 +17,7 @@ public class GenerationStep {
 
         public static final Codec<GenerationStep.Carving> CODEC = StringRepresentable.fromEnum(GenerationStep.Carving::values, GenerationStep.Carving::byName);
         private static final Map<String, GenerationStep.Carving> BY_NAME = Arrays.stream(values())
-            .collect(Collectors.toMap(GenerationStep.Carving::getName, carving -> (GenerationStep.Carving)carving));
+            .collect(Collectors.toMap(GenerationStep.Carving::getName, step -> (GenerationStep.Carving)step));
         private final String name;
 
         Carving(String name) {

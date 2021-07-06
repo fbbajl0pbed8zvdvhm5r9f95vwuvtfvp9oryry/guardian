@@ -24,10 +24,10 @@ public class Stitcher {
     private final int maxWidth;
     private final int maxHeight;
 
-    public Stitcher(int i, int j, int k) {
-        this.mipLevel = k;
-        this.maxWidth = i;
-        this.maxHeight = j;
+    public Stitcher(int maxWidth, int maxHeight, int mipLevel) {
+        this.mipLevel = mipLevel;
+        this.maxWidth = maxWidth;
+        this.maxHeight = maxHeight;
     }
 
     public int getWidth() {
@@ -57,22 +57,24 @@ public class Stitcher {
         this.storageY = Mth.smallestEncompassingPowerOfTwo(this.storageY);
     }
 
-    public void gatherSprites(Stitcher.SpriteLoader spriteLoader) {
+    public void gatherSprites(Stitcher.SpriteLoader loader) {
         for (Stitcher.Region region : this.storage) {
             region.walk(regionx -> {
                 Stitcher.Holder holder = regionx.getHolder();
                 TextureAtlasSprite.Info info = holder.spriteInfo;
-                spriteLoader.load(info, this.storageX, this.storageY, regionx.getX(), regionx.getY());
+                loader.load(info, this.storageX, this.storageY, regionx.getX(), regionx.getY());
             });
         }
     }
 
-    static int smallestFittingMinTexel(int dimension, int mipmapLevel) {
-        return (dimension >> mipmapLevel) + ((dimension & (1 << mipmapLevel) - 1) == 0 ? 0 : 1) << mipmapLevel;
+    static int smallestFittingMinTexel(int dimension, int mipLevel) {
+        return (dimension >> mipLevel) + ((dimension & (1 << mipLevel) - 1) == 0 ? 0 : 1) << mipLevel;
     }
 
     /**
-     * Attempts to find space for specified tile
+     * Attempts to find space for specified {@code holder}.
+     * 
+     * @return {@code true} if there was space; {@code false} otherwise
      */
     private boolean addToStorage(Stitcher.Holder holder) {
         for (Stitcher.Region region : this.storage) {
@@ -85,7 +87,9 @@ public class Stitcher {
     }
 
     /**
-     * Expand stitched texture in order to make space for specified tile
+     * Attempts to expand stitched texture in order to make space for specified {@code holder}.
+     * 
+     * @return {@code true} if there was enough space to expand the texture; {@code false} otherwise
      */
     private boolean expand(Stitcher.Holder holder) {
         int i = Mth.smallestEncompassingPowerOfTwo(this.storageX);
@@ -131,10 +135,10 @@ public class Stitcher {
         public final int width;
         public final int height;
 
-        public Holder(TextureAtlasSprite.Info info, int i) {
-            this.spriteInfo = info;
-            this.width = Stitcher.smallestFittingMinTexel(info.width(), i);
-            this.height = Stitcher.smallestFittingMinTexel(info.height(), i);
+        public Holder(TextureAtlasSprite.Info spriteInfo, int mipLevel) {
+            this.spriteInfo = spriteInfo;
+            this.width = Stitcher.smallestFittingMinTexel(spriteInfo.width(), mipLevel);
+            this.height = Stitcher.smallestFittingMinTexel(spriteInfo.height(), mipLevel);
         }
 
         @Override
@@ -152,11 +156,11 @@ public class Stitcher {
         private List<Stitcher.Region> subSlots;
         private Stitcher.Holder holder;
 
-        public Region(int i, int j, int k, int l) {
-            this.originX = i;
-            this.originY = j;
-            this.width = k;
-            this.height = l;
+        public Region(int originX, int originY, int width, int height) {
+            this.originX = originX;
+            this.originY = originY;
+            this.width = width;
+            this.height = height;
         }
 
         public Stitcher.Holder getHolder() {
@@ -218,12 +222,12 @@ public class Stitcher {
             }
         }
 
-        public void walk(Consumer<Stitcher.Region> slots) {
+        public void walk(Consumer<Stitcher.Region> consumer) {
             if (this.holder != null) {
-                slots.accept(this);
+                consumer.accept(this);
             } else if (this.subSlots != null) {
                 for (Stitcher.Region region : this.subSlots) {
-                    region.walk(slots);
+                    region.walk(consumer);
                 }
             }
         }
@@ -248,7 +252,7 @@ public class Stitcher {
 
     @Environment(EnvType.CLIENT)
     public interface SpriteLoader {
-        void load(TextureAtlasSprite.Info info, int i, int j, int k, int l);
+        void load(TextureAtlasSprite.Info spriteInfo, int storageX, int storageY, int x, int y);
     }
 }
 

@@ -12,9 +12,9 @@ public class FollowParentGoal extends Goal {
     private final double speedModifier;
     private int timeToRecalcPath;
 
-    public FollowParentGoal(Animal animal, double d) {
+    public FollowParentGoal(Animal animal, double speedModifier) {
         this.animal = animal;
-        this.speedModifier = d;
+        this.speedModifier = speedModifier;
     }
 
     /**

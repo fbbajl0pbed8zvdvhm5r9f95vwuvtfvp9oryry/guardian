@@ -43,13 +43,13 @@ public class BendingTrunkPlacer extends TrunkPlacer {
 
     @Override
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, Random random, int freeTreeHeight, BlockPos pos, TreeConfiguration config
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, Random random, int freeTreeHeight, BlockPos pos, TreeConfiguration config
     ) {
         Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(random);
         int i = freeTreeHeight - 1;
         BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
         BlockPos blockPos = mutableBlockPos.below();
-        setDirtAt(level, biConsumer, random, blockPos, config);
+        setDirtAt(level, blockSetter, random, blockPos, config);
         List<FoliagePlacer.FoliageAttachment> list = Lists.newArrayList();
 
         for (int j = 0; j <= i; j++) {
@@ -58,7 +58,7 @@ public class BendingTrunkPlacer extends TrunkPlacer {
             }
 
             if (TreeFeature.validTreePos(level, mutableBlockPos)) {
-                placeLog(level, biConsumer, random, mutableBlockPos, config);
+                placeLog(level, blockSetter, random, mutableBlockPos, config);
             }
 
             if (j >= this.minHeightForLeaves) {
@@ -72,7 +72,7 @@ public class BendingTrunkPlacer extends TrunkPlacer {
 
         for (int l = 0; l <= k; l++) {
             if (TreeFeature.validTreePos(level, mutableBlockPos)) {
-                placeLog(level, biConsumer, random, mutableBlockPos, config);
+                placeLog(level, blockSetter, random, mutableBlockPos, config);
             }
 
             list.add(new FoliagePlacer.FoliageAttachment(mutableBlockPos.immutable(), 0, false));

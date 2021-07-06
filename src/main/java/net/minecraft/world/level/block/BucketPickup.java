@@ -8,7 +8,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 
 public interface BucketPickup {
-    ItemStack pickupBlock(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState);
+    ItemStack pickupBlock(LevelAccessor level, BlockPos pos, BlockState state);
 
     Optional<SoundEvent> getPickupSound();
 }

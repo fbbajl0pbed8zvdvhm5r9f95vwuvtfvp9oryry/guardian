@@ -36,10 +36,10 @@ public class StemBlock extends BushBlock implements BonemealableBlock {
     private final StemGrownBlock fruit;
     private final Supplier<Item> seedSupplier;
 
-    protected StemBlock(StemGrownBlock stemGrownBlock, Supplier<Item> supplier, BlockBehaviour.Properties properties) {
+    protected StemBlock(StemGrownBlock fruit, Supplier<Item> seedSupplier, BlockBehaviour.Properties properties) {
         super(properties);
-        this.fruit = stemGrownBlock;
-        this.seedSupplier = supplier;
+        this.fruit = fruit;
+        this.seedSupplier = seedSupplier;
         this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0));
     }
 
@@ -84,7 +84,7 @@ public class StemBlock extends BushBlock implements BonemealableBlock {
     }
 
     /**
-     * Whether this IGrowable can grow
+     * @return whether bonemeal can be used on this block
      */
     @Override
     public boolean isValidBonemealTarget(BlockGetter level, BlockPos pos, BlockState state, boolean isClient) {

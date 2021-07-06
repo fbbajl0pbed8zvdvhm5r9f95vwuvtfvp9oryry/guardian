@@ -18,30 +18,30 @@ public final class CubeDefinition {
     private final UVPair texScale;
 
     protected CubeDefinition(
-        @Nullable String string,
-        float f,
-        float g,
-        float h,
-        float i,
-        float j,
-        float k,
-        float l,
-        float m,
-        CubeDeformation cubeDeformation,
-        boolean bl,
-        float n,
-        float o
+        @Nullable String comment,
+        float texCoordU,
+        float texCoordV,
+        float originX,
+        float originY,
+        float originZ,
+        float dimensionX,
+        float dimensionY,
+        float dimensionZ,
+        CubeDeformation grow,
+        boolean mirror,
+        float texScaleU,
+        float texScaleV
     ) {
-        this.comment = string;
-        this.texCoord = new UVPair(f, g);
-        this.origin = new Vector3f(h, i, j);
-        this.dimensions = new Vector3f(k, l, m);
-        this.grow = cubeDeformation;
-        this.mirror = bl;
-        this.texScale = new UVPair(n, o);
+        this.comment = comment;
+        this.texCoord = new UVPair(texCoordU, texCoordV);
+        this.origin = new Vector3f(originX, originY, originZ);
+        this.dimensions = new Vector3f(dimensionX, dimensionY, dimensionZ);
+        this.grow = grow;
+        this.mirror = mirror;
+        this.texScale = new UVPair(texScaleU, texScaleV);
     }
 
-    public ModelPart.Cube bake(int i, int j) {
+    public ModelPart.Cube bake(int texWidth, int texHeight) {
         return new ModelPart.Cube(
             (int)this.texCoord.u(),
             (int)this.texCoord.v(),
@@ -55,8 +55,8 @@ public final class CubeDefinition {
             this.grow.growY,
             this.grow.growZ,
             this.mirror,
-            i * this.texScale.u(),
-            j * this.texScale.v()
+            texWidth * this.texScale.u(),
+            texHeight * this.texScale.v()
         );
     }
 }

@@ -45,9 +45,6 @@ public class BellBlockEntity extends BlockEntity {
         super(BlockEntityType.BELL, blockPos, blockState);
     }
 
-    /**
-     * See {@link Block#eventReceived} for more information. This must return true serverside before it is called clientside.
-     */
     @Override
     public boolean triggerEvent(int id, int type) {
         if (id == 1) {
@@ -62,39 +59,37 @@ public class BellBlockEntity extends BlockEntity {
         }
     }
 
-    private static void tick(
-        Level level, BlockPos blockPos, BlockState blockState, BellBlockEntity bellBlockEntity, BellBlockEntity.ResonationEndAction resonationEndAction
-    ) {
-        if (bellBlockEntity.shaking) {
-            bellBlockEntity.ticks++;
+    private static void tick(Level level, BlockPos pos, BlockState state, BellBlockEntity blockEntity, BellBlockEntity.ResonationEndAction resonationEndAction) {
+        if (blockEntity.shaking) {
+            blockEntity.ticks++;
         }
 
-        if (bellBlockEntity.ticks >= 50) {
-            bellBlockEntity.shaking = false;
-            bellBlockEntity.ticks = 0;
+        if (blockEntity.ticks >= 50) {
+            blockEntity.shaking = false;
+            blockEntity.ticks = 0;
         }
 
-        if (bellBlockEntity.ticks >= 5 && bellBlockEntity.resonationTicks == 0 && areRaidersNearby(blockPos, bellBlockEntity.nearbyEntities)) {
-            bellBlockEntity.resonating = true;
-            level.playSound(null, blockPos, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 1.0F, 1.0F);
+        if (blockEntity.ticks >= 5 && blockEntity.resonationTicks == 0 && areRaidersNearby(pos, blockEntity.nearbyEntities)) {
+            blockEntity.resonating = true;
+            level.playSound(null, pos, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
 
-        if (bellBlockEntity.resonating) {
-            if (bellBlockEntity.resonationTicks < 40) {
-                bellBlockEntity.resonationTicks++;
+        if (blockEntity.resonating) {
+            if (blockEntity.resonationTicks < 40) {
+                blockEntity.resonationTicks++;
             } else {
-                resonationEndAction.run(level, blockPos, bellBlockEntity.nearbyEntities);
-                bellBlockEntity.resonating = false;
+                resonationEndAction.run(level, pos, blockEntity.nearbyEntities);
+                blockEntity.resonating = false;
             }
         }
     }
 
-    public static void clientTick(Level level, BlockPos blockPos, BlockState blockState, BellBlockEntity bellBlockEntity) {
-        tick(level, blockPos, blockState, bellBlockEntity, BellBlockEntity::showBellParticles);
+    public static void clientTick(Level level, BlockPos pos, BlockState state, BellBlockEntity blockEntity) {
+        tick(level, pos, state, blockEntity, BellBlockEntity::showBellParticles);
     }
 
-    public static void serverTick(Level level, BlockPos blockPos, BlockState blockState, BellBlockEntity bellBlockEntity) {
-        tick(level, blockPos, blockState, bellBlockEntity, BellBlockEntity::makeRaidersGlow);
+    public static void serverTick(Level level, BlockPos pos, BlockState state, BellBlockEntity blockEntity) {
+        tick(level, pos, state, blockEntity, BellBlockEntity::makeRaidersGlow);
     }
 
     public void onHit(Direction direction) {

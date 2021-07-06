@@ -16,10 +16,10 @@ public class ConnectTask extends LongRunningTask {
     private final RealmsServer server;
     private final RealmsServerAddress address;
 
-    public ConnectTask(Screen screen, RealmsServer realmsServer, RealmsServerAddress realmsServerAddress) {
-        this.server = realmsServer;
-        this.address = realmsServerAddress;
-        this.realmsConnect = new RealmsConnect(screen);
+    public ConnectTask(Screen onlineScreen, RealmsServer server, RealmsServerAddress address) {
+        this.server = server;
+        this.address = address;
+        this.realmsConnect = new RealmsConnect(onlineScreen);
     }
 
     @Override

@@ -169,12 +169,12 @@ public class ModelLayers {
     public static final ModelLayerLocation ZOMBIFIED_PIGLIN_INNER_ARMOR = registerInnerArmor("zombified_piglin");
     public static final ModelLayerLocation ZOMBIFIED_PIGLIN_OUTER_ARMOR = registerOuterArmor("zombified_piglin");
 
-    private static ModelLayerLocation register(String string) {
-        return register(string, "main");
+    private static ModelLayerLocation register(String path) {
+        return register(path, "main");
     }
 
-    private static ModelLayerLocation register(String string, String string2) {
-        ModelLayerLocation modelLayerLocation = createLocation(string, string2);
+    private static ModelLayerLocation register(String path, String model) {
+        ModelLayerLocation modelLayerLocation = createLocation(path, model);
         if (!ALL_MODELS.add(modelLayerLocation)) {
             throw new IllegalStateException("Duplicate registration for " + modelLayerLocation);
         } else {
@@ -182,16 +182,16 @@ public class ModelLayers {
         }
     }
 
-    private static ModelLayerLocation createLocation(String string, String string2) {
-        return new ModelLayerLocation(new ResourceLocation("minecraft", string), string2);
+    private static ModelLayerLocation createLocation(String path, String model) {
+        return new ModelLayerLocation(new ResourceLocation("minecraft", path), model);
     }
 
-    private static ModelLayerLocation registerInnerArmor(String string) {
-        return register(string, "inner_armor");
+    private static ModelLayerLocation registerInnerArmor(String path) {
+        return register(path, "inner_armor");
     }
 
-    private static ModelLayerLocation registerOuterArmor(String string) {
-        return register(string, "outer_armor");
+    private static ModelLayerLocation registerOuterArmor(String path) {
+        return register(path, "outer_armor");
     }
 
     public static ModelLayerLocation createBoatModelName(Boat.Type type) {

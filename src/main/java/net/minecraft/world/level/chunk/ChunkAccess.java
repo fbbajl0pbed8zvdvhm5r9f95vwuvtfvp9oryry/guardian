@@ -34,9 +34,6 @@ public interface ChunkAccess extends BlockGetter, FeatureAccess {
 
     void setBlockEntity(BlockEntity blockEntity);
 
-    /**
-     * Adds an entity to the chunk.
-     */
     void addEntity(Entity entity);
 
     @Nullable
@@ -53,9 +50,6 @@ public interface ChunkAccess extends BlockGetter, FeatureAccess {
         return null;
     }
 
-    /**
-     * Returns the topmost ExtendedBlockStorage instance for this Chunk that actually contains a block.
-     */
     default int getHighestSectionPosition() {
         LevelChunkSection levelChunkSection = this.getHighestSection();
         return levelChunkSection == null ? this.getMinBuildHeight() : levelChunkSection.bottomBlockY();
@@ -82,22 +76,16 @@ public interface ChunkAccess extends BlockGetter, FeatureAccess {
 
     Heightmap getOrCreateHeightmapUnprimed(Heightmap.Types type);
 
-    int getHeight(Heightmap.Types heightmapType, int x, int z);
+    int getHeight(Heightmap.Types type, int x, int z);
 
-    BlockPos getHeighestPosition(Heightmap.Types types);
+    BlockPos getHeighestPosition(Heightmap.Types type);
 
-    /**
-     * Gets a {@link ChunkPos} representing the x and z coordinates of this chunk.
-     */
     ChunkPos getPos();
 
     Map<StructureFeature<?>, StructureStart<?>> getAllStarts();
 
     void setAllStarts(Map<StructureFeature<?>, StructureStart<?>> structureStarts);
 
-    /**
-     * Returns whether the ExtendedBlockStorages containing levels (in blocks) from arg 1 to arg 2 are fully empty (true) or not (false).
-     */
     default boolean isYSpaceEmpty(int startY, int endY) {
         if (startY < this.getMinBuildHeight()) {
             startY = this.getMinBuildHeight();
@@ -119,7 +107,7 @@ public interface ChunkAccess extends BlockGetter, FeatureAccess {
     @Nullable
     ChunkBiomeContainer getBiomes();
 
-    void setUnsaved(boolean modified);
+    void setUnsaved(boolean unsaved);
 
     boolean isUnsaved();
 
@@ -137,7 +125,7 @@ public interface ChunkAccess extends BlockGetter, FeatureAccess {
         getOrCreateOffsetList(this.getPostProcessing(), index).add(packedPosition);
     }
 
-    default void setBlockEntityNbt(CompoundTag nbt) {
+    default void setBlockEntityNbt(CompoundTag tag) {
         LogManager.getLogger().warn("Trying to set a BlockEntity, but this operation is not supported.");
     }
 
@@ -155,7 +143,7 @@ public interface ChunkAccess extends BlockGetter, FeatureAccess {
 
     UpgradeData getUpgradeData();
 
-    void setInhabitedTime(long newInhabitedTime);
+    void setInhabitedTime(long inhabitedTime);
 
     long getInhabitedTime();
 

@@ -65,11 +65,17 @@ public class GameEventTagsProvider extends TagsProvider<GameEvent> {
         this.tag(GameEventTags.IGNORE_VIBRATIONS_SNEAKING).add(GameEvent.HIT_GROUND, GameEvent.PROJECTILE_SHOOT, GameEvent.STEP, GameEvent.SWIM);
     }
 
+    /**
+     * Resolves a Path for the location to save the given tag.
+     */
     @Override
     protected Path getPath(ResourceLocation id) {
         return this.generator.getOutputFolder().resolve("data/" + id.getNamespace() + "/tags/game_events/" + id.getPath() + ".json");
     }
 
+    /**
+     * Gets a name for this provider, to use in logging.
+     */
     @Override
     public String getName() {
         return "Game Event Tags";

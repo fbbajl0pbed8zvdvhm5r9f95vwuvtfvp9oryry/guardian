@@ -16,10 +16,10 @@ public class RestoreTask extends LongRunningTask {
     private final long worldId;
     private final RealmsConfigureWorldScreen lastScreen;
 
-    public RestoreTask(Backup backup, long l, RealmsConfigureWorldScreen realmsConfigureWorldScreen) {
+    public RestoreTask(Backup backup, long worldId, RealmsConfigureWorldScreen lastScreen) {
         this.backup = backup;
-        this.worldId = l;
-        this.lastScreen = realmsConfigureWorldScreen;
+        this.worldId = worldId;
+        this.lastScreen = lastScreen;
     }
 
     @Override

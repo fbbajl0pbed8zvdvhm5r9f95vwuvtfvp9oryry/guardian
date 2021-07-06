@@ -26,13 +26,13 @@ public class DoubleArgumentSerializer implements ArgumentSerializer<DoubleArgume
         return DoubleArgumentType.doubleArg(d, e);
     }
 
-    public void serializeToJson(DoubleArgumentType doubleArgumentType, JsonObject jsonObject) {
-        if (doubleArgumentType.getMinimum() != -Double.MAX_VALUE) {
-            jsonObject.addProperty("min", doubleArgumentType.getMinimum());
+    public void serializeToJson(DoubleArgumentType argument, JsonObject json) {
+        if (argument.getMinimum() != -Double.MAX_VALUE) {
+            json.addProperty("min", argument.getMinimum());
         }
 
-        if (doubleArgumentType.getMaximum() != Double.MAX_VALUE) {
-            jsonObject.addProperty("max", doubleArgumentType.getMaximum());
+        if (argument.getMaximum() != Double.MAX_VALUE) {
+            json.addProperty("max", argument.getMaximum());
         }
     }
 }

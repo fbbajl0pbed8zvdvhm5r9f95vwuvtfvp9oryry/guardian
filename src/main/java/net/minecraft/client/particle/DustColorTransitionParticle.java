@@ -14,24 +14,18 @@ public class DustColorTransitionParticle extends DustParticleBase<DustColorTrans
     private final Vector3f toColor;
 
     protected DustColorTransitionParticle(
-        ClientLevel clientLevel,
-        double d,
-        double e,
-        double f,
-        double g,
-        double h,
-        double i,
-        DustColorTransitionOptions dustColorTransitionOptions,
-        SpriteSet spriteSet
+        ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, DustColorTransitionOptions options, SpriteSet sprites
     ) {
-        super(clientLevel, d, e, f, g, h, i, dustColorTransitionOptions, spriteSet);
-        float j = this.random.nextFloat() * 0.4F + 0.6F;
-        this.fromColor = this.randomizeColor(dustColorTransitionOptions.getFromColor(), j);
-        this.toColor = this.randomizeColor(dustColorTransitionOptions.getToColor(), j);
+        super(level, x, y, z, xSpeed, ySpeed, zSpeed, options, sprites);
+        float f = this.random.nextFloat() * 0.4F + 0.6F;
+        this.fromColor = this.randomizeColor(options.getFromColor(), f);
+        this.toColor = this.randomizeColor(options.getToColor(), f);
     }
 
-    private Vector3f randomizeColor(Vector3f vector3f, float f) {
-        return new Vector3f(this.randomizeColor(vector3f.x(), f), this.randomizeColor(vector3f.y(), f), this.randomizeColor(vector3f.z(), f));
+    private Vector3f randomizeColor(Vector3f vector, float multiplier) {
+        return new Vector3f(
+            this.randomizeColor(vector.x(), multiplier), this.randomizeColor(vector.y(), multiplier), this.randomizeColor(vector.z(), multiplier)
+        );
     }
 
     private void lerpColors(float f) {
@@ -53,14 +47,14 @@ public class DustColorTransitionParticle extends DustParticleBase<DustColorTrans
     public static class Provider implements ParticleProvider<DustColorTransitionOptions> {
         private final SpriteSet sprites;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public Provider(SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         public Particle createParticle(
-            DustColorTransitionOptions dustColorTransitionOptions, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            DustColorTransitionOptions type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
         ) {
-            return new DustColorTransitionParticle(clientLevel, d, e, f, g, h, i, dustColorTransitionOptions, this.sprites);
+            return new DustColorTransitionParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, type, this.sprites);
         }
     }
 }

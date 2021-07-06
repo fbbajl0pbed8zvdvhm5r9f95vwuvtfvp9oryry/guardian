@@ -29,10 +29,10 @@ public abstract class EntityModel<T extends Entity> extends Model {
     public void prepareMobModel(T entity, float limbSwing, float limbSwingAmount, float partialTick) {
     }
 
-    public void copyPropertiesTo(EntityModel<T> entityModel) {
-        entityModel.attackTime = this.attackTime;
-        entityModel.riding = this.riding;
-        entityModel.young = this.young;
+    public void copyPropertiesTo(EntityModel<T> otherModel) {
+        otherModel.attackTime = this.attackTime;
+        otherModel.riding = this.riding;
+        otherModel.young = this.young;
     }
 }
 

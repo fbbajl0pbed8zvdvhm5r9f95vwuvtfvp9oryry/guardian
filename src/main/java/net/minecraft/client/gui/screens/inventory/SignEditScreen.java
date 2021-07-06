@@ -53,13 +53,10 @@ public class SignEditScreen extends Screen {
     private SignRenderer.SignModel signModel;
     private final String[] messages;
 
-    public SignEditScreen(SignBlockEntity signBlockEntity, boolean isTextFilteringEnabled) {
+    public SignEditScreen(SignBlockEntity sign, boolean isTextFilteringEnabled) {
         super(new TranslatableComponent("sign.edit"));
-        this.messages = IntStream.range(0, 4)
-            .mapToObj(i -> signBlockEntity.getMessage(i, isTextFilteringEnabled))
-            .map(Component::getString)
-            .toArray(String[]::new);
-        this.sign = signBlockEntity;
+        this.messages = IntStream.range(0, 4).mapToObj(i -> sign.getMessage(i, isTextFilteringEnabled)).map(Component::getString).toArray(String[]::new);
+        this.sign = sign;
     }
 
     @Override
@@ -135,39 +132,39 @@ public class SignEditScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         Lighting.setupForFlatItems();
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 40, 16777215);
-        matrixStack.pushPose();
-        matrixStack.translate(this.width / 2, 0.0, 50.0);
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 40, 16777215);
+        poseStack.pushPose();
+        poseStack.translate(this.width / 2, 0.0, 50.0);
         float f = 93.75F;
-        matrixStack.scale(93.75F, -93.75F, 93.75F);
-        matrixStack.translate(0.0, -1.3125, 0.0);
+        poseStack.scale(93.75F, -93.75F, 93.75F);
+        poseStack.translate(0.0, -1.3125, 0.0);
         BlockState blockState = this.sign.getBlockState();
         boolean bl = blockState.getBlock() instanceof StandingSignBlock;
         if (!bl) {
-            matrixStack.translate(0.0, -0.3125, 0.0);
+            poseStack.translate(0.0, -0.3125, 0.0);
         }
 
         boolean bl2 = this.frame / 6 % 2 == 0;
         float g = 0.6666667F;
-        matrixStack.pushPose();
-        matrixStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
+        poseStack.pushPose();
+        poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
         MultiBufferSource.BufferSource bufferSource = this.minecraft.renderBuffers().bufferSource();
         Material material = Sheets.getSignMaterial(this.woodType);
         VertexConsumer vertexConsumer = material.buffer(bufferSource, this.signModel::renderType);
         this.signModel.stick.visible = bl;
-        this.signModel.root.render(matrixStack, vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY);
-        matrixStack.popPose();
+        this.signModel.root.render(poseStack, vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY);
+        poseStack.popPose();
         float h = 0.010416667F;
-        matrixStack.translate(0.0, 0.33333334F, 0.046666667F);
-        matrixStack.scale(0.010416667F, -0.010416667F, 0.010416667F);
+        poseStack.translate(0.0, 0.33333334F, 0.046666667F);
+        poseStack.scale(0.010416667F, -0.010416667F, 0.010416667F);
         int i = this.sign.getColor().getTextColor();
         int j = this.signField.getCursorPos();
         int k = this.signField.getSelectionPos();
         int l = this.line * 10 - this.messages.length * 5;
-        Matrix4f matrix4f = matrixStack.last().pose();
+        Matrix4f matrix4f = poseStack.last().pose();
 
         for (int m = 0; m < this.messages.length; m++) {
             String string = this.messages[m];
@@ -196,7 +193,7 @@ public class SignEditScreen extends Screen {
                 int r = this.minecraft.font.width(string2.substring(0, Math.max(Math.min(j, string2.length()), 0)));
                 int s = r - this.minecraft.font.width(string2) / 2;
                 if (bl2 && j < string2.length()) {
-                    fill(matrixStack, s, l - 1, s + 1, l + 9, 0xFF000000 | i);
+                    fill(poseStack, s, l - 1, s + 1, l + 9, 0xFF000000 | i);
                 }
 
                 if (k != j) {
@@ -225,9 +222,9 @@ public class SignEditScreen extends Screen {
             }
         }
 
-        matrixStack.popPose();
+        poseStack.popPose();
         Lighting.setupFor3DItems();
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

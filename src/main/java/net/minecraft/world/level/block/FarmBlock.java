@@ -35,9 +35,9 @@ public class FarmBlock extends Block {
     }
 
     /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
      * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
+     * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
@@ -96,16 +96,16 @@ public class FarmBlock extends Block {
     }
 
     @Override
-    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, float f) {
+    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float f) {
         if (!level.isClientSide
             && level.random.nextFloat() < f - 0.5F
             && entity instanceof LivingEntity
             && (entity instanceof Player || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING))
             && entity.getBbWidth() * entity.getBbWidth() * entity.getBbHeight() > 0.512F) {
-            turnToDirt(blockState, level, blockPos);
+            turnToDirt(state, level, pos);
         }
 
-        super.fallOn(level, blockState, blockPos, entity, f);
+        super.fallOn(level, state, pos, entity, f);
     }
 
     public static void turnToDirt(BlockState state, Level level, BlockPos pos) {

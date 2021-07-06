@@ -16,23 +16,23 @@ public class TerrainParticle extends TextureSheetParticle {
     private final float uo;
     private final float vo;
 
-    public TerrainParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, BlockState blockState) {
-        this(clientLevel, d, e, f, g, h, i, blockState, new BlockPos(d, e, f));
+    public TerrainParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, BlockState state) {
+        this(level, x, y, z, xSpeed, ySpeed, zSpeed, state, new BlockPos(x, y, z));
     }
 
-    public TerrainParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, BlockState blockState, BlockPos blockPos) {
-        super(clientLevel, d, e, f, g, h, i);
-        this.pos = blockPos;
-        this.setSprite(Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(blockState));
+    public TerrainParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, BlockState state, BlockPos pos) {
+        super(level, x, y, z, xSpeed, ySpeed, zSpeed);
+        this.pos = pos;
+        this.setSprite(Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(state));
         this.gravity = 1.0F;
         this.rCol = 0.6F;
         this.gCol = 0.6F;
         this.bCol = 0.6F;
-        if (!blockState.is(Blocks.GRASS_BLOCK)) {
-            int j = Minecraft.getInstance().getBlockColors().getColor(blockState, clientLevel, blockPos, 0);
-            this.rCol *= (j >> 16 & 0xFF) / 255.0F;
-            this.gCol *= (j >> 8 & 0xFF) / 255.0F;
-            this.bCol *= (j & 0xFF) / 255.0F;
+        if (!state.is(Blocks.GRASS_BLOCK)) {
+            int i = Minecraft.getInstance().getBlockColors().getColor(state, level, pos, 0);
+            this.rCol *= (i >> 16 & 0xFF) / 255.0F;
+            this.gCol *= (i >> 8 & 0xFF) / 255.0F;
+            this.bCol *= (i & 0xFF) / 255.0F;
         }
 
         this.quadSize /= 2.0F;

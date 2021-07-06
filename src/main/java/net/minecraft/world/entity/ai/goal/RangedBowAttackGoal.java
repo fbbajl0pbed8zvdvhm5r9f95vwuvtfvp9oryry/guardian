@@ -19,11 +19,11 @@ public class RangedBowAttackGoal<T extends Monster & RangedAttackMob> extends Go
     private boolean strafingBackwards;
     private int strafingTime = -1;
 
-    public RangedBowAttackGoal(T monster, double d, int i, float f) {
-        this.mob = monster;
-        this.speedModifier = d;
-        this.attackIntervalMin = i;
-        this.attackRadiusSqr = f * f;
+    public RangedBowAttackGoal(T mob, double speedModifier, int attackIntervalMin, float attackRadius) {
+        this.mob = mob;
+        this.speedModifier = speedModifier;
+        this.attackIntervalMin = attackIntervalMin;
+        this.attackRadiusSqr = attackRadius * attackRadius;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
     }
 

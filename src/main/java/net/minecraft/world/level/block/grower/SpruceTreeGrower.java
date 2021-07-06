@@ -8,7 +8,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.TreeConfigurati
 
 public class SpruceTreeGrower extends AbstractMegaTreeGrower {
     /**
-     * Get a {@link net.minecraft.world.gen.feature.ConfiguredFeature} of tree
+     * @return a {@link net.minecraft.world.level.levelgen.feature.ConfiguredFeature} of this tree
      */
     @Nullable
     @Override
@@ -17,12 +17,12 @@ public class SpruceTreeGrower extends AbstractMegaTreeGrower {
     }
 
     /**
-     * Get a {@link net.minecraft.world.gen.feature.ConfiguredFeature} of the huge variant of this tree
+     * @return a {@link net.minecraft.world.level.levelgen.feature.ConfiguredFeature} of the huge variant of this tree
      */
     @Nullable
     @Override
-    protected ConfiguredFeature<TreeConfiguration, ?> getConfiguredMegaFeature(Random rand) {
-        return rand.nextBoolean() ? Features.MEGA_SPRUCE : Features.MEGA_PINE;
+    protected ConfiguredFeature<TreeConfiguration, ?> getConfiguredMegaFeature(Random random) {
+        return random.nextBoolean() ? Features.MEGA_SPRUCE : Features.MEGA_PINE;
     }
 }
 

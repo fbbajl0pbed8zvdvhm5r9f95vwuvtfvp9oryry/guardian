@@ -48,11 +48,11 @@ public class LoadingOverlay extends Overlay {
     private long fadeOutStart = -1L;
     private long fadeInStart = -1L;
 
-    public LoadingOverlay(Minecraft minecraft, ReloadInstance reloadInstance, Consumer<Optional<Throwable>> consumer, boolean bl) {
+    public LoadingOverlay(Minecraft minecraft, ReloadInstance reload, Consumer<Optional<Throwable>> onFinish, boolean fadeIn) {
         this.minecraft = minecraft;
-        this.reload = reloadInstance;
-        this.onFinish = consumer;
-        this.fadeIn = bl;
+        this.reload = reload;
+        this.onFinish = onFinish;
+        this.fadeIn = fadeIn;
     }
 
     public static void registerTextures(Minecraft mc) {
@@ -64,7 +64,7 @@ public class LoadingOverlay extends Overlay {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         int i = this.minecraft.getWindow().getGuiScaledWidth();
         int j = this.minecraft.getWindow().getGuiScaledHeight();
         long l = Util.getMillis();
@@ -77,19 +77,19 @@ public class LoadingOverlay extends Overlay {
         float h;
         if (f >= 1.0F) {
             if (this.minecraft.screen != null) {
-                this.minecraft.screen.render(matrixStack, 0, 0, partialTicks);
+                this.minecraft.screen.render(poseStack, 0, 0, partialTick);
             }
 
             int k = Mth.ceil((1.0F - Mth.clamp(f - 1.0F, 0.0F, 1.0F)) * 255.0F);
-            fill(matrixStack, 0, 0, i, j, replaceAlpha(BRAND_BACKGROUND.getAsInt(), k));
+            fill(poseStack, 0, 0, i, j, replaceAlpha(BRAND_BACKGROUND.getAsInt(), k));
             h = 1.0F - Mth.clamp(f - 1.0F, 0.0F, 1.0F);
         } else if (this.fadeIn) {
             if (this.minecraft.screen != null && g < 1.0F) {
-                this.minecraft.screen.render(matrixStack, mouseX, mouseY, partialTicks);
+                this.minecraft.screen.render(poseStack, mouseX, mouseY, partialTick);
             }
 
             int m = Mth.ceil(Mth.clamp(g, 0.15, 1.0) * 255.0);
-            fill(matrixStack, 0, 0, i, j, replaceAlpha(BRAND_BACKGROUND.getAsInt(), m));
+            fill(poseStack, 0, 0, i, j, replaceAlpha(BRAND_BACKGROUND.getAsInt(), m));
             h = Mth.clamp(g, 0.0F, 1.0F);
         } else {
             int o = BRAND_BACKGROUND.getAsInt();
@@ -113,15 +113,15 @@ public class LoadingOverlay extends Overlay {
         RenderSystem.blendFunc(770, 1);
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, h);
-        blit(matrixStack, t - w, u - v, w, (int)d, -0.0625F, 0.0F, 120, 60, 120, 120);
-        blit(matrixStack, t, u - v, w, (int)d, 0.0625F, 60.0F, 120, 60, 120, 120);
+        blit(poseStack, t - w, u - v, w, (int)d, -0.0625F, 0.0F, 120, 60, 120, 120);
+        blit(poseStack, t, u - v, w, (int)d, 0.0625F, 60.0F, 120, 60, 120, 120);
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
         int x = (int)(this.minecraft.getWindow().getGuiScaledHeight() * 0.8325);
         float y = this.reload.getActualProgress();
         this.currentProgress = Mth.clamp(this.currentProgress * 0.95F + y * 0.050000012F, 0.0F, 1.0F);
         if (f < 1.0F) {
-            this.drawProgressBar(matrixStack, i / 2 - w, x - 5, i / 2 + w, x + 5, 1.0F - Mth.clamp(f, 0.0F, 1.0F));
+            this.drawProgressBar(poseStack, i / 2 - w, x - 5, i / 2 + w, x + 5, 1.0F - Mth.clamp(f, 0.0F, 1.0F));
         }
 
         if (f >= 2.0F) {

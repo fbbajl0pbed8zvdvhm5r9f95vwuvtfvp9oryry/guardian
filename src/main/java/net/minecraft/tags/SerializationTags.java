@@ -7,8 +7,8 @@ public class SerializationTags {
         return instance;
     }
 
-    public static void bind(TagContainer manager) {
-        instance = manager;
+    public static void bind(TagContainer instance) {
+        SerializationTags.instance = instance;
     }
 }
 

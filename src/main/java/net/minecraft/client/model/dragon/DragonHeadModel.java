@@ -17,8 +17,8 @@ public class DragonHeadModel extends SkullModelBase {
     private final ModelPart head;
     private final ModelPart jaw;
 
-    public DragonHeadModel(ModelPart modelPart) {
-        this.head = modelPart.getChild("head");
+    public DragonHeadModel(ModelPart root) {
+        this.head = root.getChild("head");
         this.jaw = this.head.getChild("jaw");
     }
 
@@ -53,14 +53,12 @@ public class DragonHeadModel extends SkullModelBase {
     }
 
     @Override
-    public void renderToBuffer(
-        PoseStack matrixStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha
-    ) {
-        matrixStack.pushPose();
-        matrixStack.translate(0.0, -0.374375F, 0.0);
-        matrixStack.scale(0.75F, 0.75F, 0.75F);
-        this.head.render(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        matrixStack.popPose();
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+        poseStack.pushPose();
+        poseStack.translate(0.0, -0.374375F, 0.0);
+        poseStack.scale(0.75F, 0.75F, 0.75F);
+        this.head.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        poseStack.popPose();
     }
 }
 

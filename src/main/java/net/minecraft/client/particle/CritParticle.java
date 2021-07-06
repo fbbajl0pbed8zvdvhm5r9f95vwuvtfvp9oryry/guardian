@@ -49,8 +49,8 @@ public class CritParticle extends TextureSheetParticle {
     public static class DamageIndicatorProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public DamageIndicatorProvider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public DamageIndicatorProvider(SpriteSet sprites) {
+            this.sprite = sprites;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
@@ -65,8 +65,8 @@ public class CritParticle extends TextureSheetParticle {
     public static class MagicProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public MagicProvider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public MagicProvider(SpriteSet sprites) {
+            this.sprite = sprites;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
@@ -82,8 +82,8 @@ public class CritParticle extends TextureSheetParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public Provider(SpriteSet sprites) {
+            this.sprite = sprites;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {

@@ -45,50 +45,50 @@ public class OreVeinifier {
         this.veinMinY = Stream.of(OreVeinifier.VeinType.values()).mapToInt(veinType -> veinType.minY).min().orElse(minY);
     }
 
-    public void fillVeininessNoiseColumn(double[] ds, int i, int j, int k, int l) {
-        this.fillNoiseColumn(ds, i, j, this.veininessNoiseSource, 1.5, k, l);
+    public void fillVeininessNoiseColumn(double[] noiseValues, int cellX, int cellZ, int minCellY, int cellCountY) {
+        this.fillNoiseColumn(noiseValues, cellX, cellZ, this.veininessNoiseSource, 1.5, minCellY, cellCountY);
     }
 
-    public void fillNoiseColumnA(double[] ds, int i, int j, int k, int l) {
-        this.fillNoiseColumn(ds, i, j, this.veinANoiseSource, 4.0, k, l);
+    public void fillNoiseColumnA(double[] noiseValues, int cellX, int cellZ, int minCellY, int cellCountY) {
+        this.fillNoiseColumn(noiseValues, cellX, cellZ, this.veinANoiseSource, 4.0, minCellY, cellCountY);
     }
 
-    public void fillNoiseColumnB(double[] ds, int i, int j, int k, int l) {
-        this.fillNoiseColumn(ds, i, j, this.veinBNoiseSource, 4.0, k, l);
+    public void fillNoiseColumnB(double[] noiseValues, int cellX, int cellZ, int minCellY, int cellCountY) {
+        this.fillNoiseColumn(noiseValues, cellX, cellZ, this.veinBNoiseSource, 4.0, minCellY, cellCountY);
     }
 
-    public void fillNoiseColumn(double[] ds, int i, int j, NormalNoise normalNoise, double d, int k, int l) {
-        for (int m = 0; m < l; m++) {
-            int n = m + k;
-            int o = i * this.cellWidth;
-            int p = n * this.cellHeight;
-            int q = j * this.cellWidth;
-            double e;
-            if (p >= this.veinMinY && p <= this.veinMaxY) {
-                e = normalNoise.getValue(o * d, p * d, q * d);
+    public void fillNoiseColumn(double[] noiseValues, int cellX, int cellZ, NormalNoise noise, double frequency, int minCellY, int cellCountY) {
+        for (int i = 0; i < cellCountY; i++) {
+            int j = i + minCellY;
+            int k = cellX * this.cellWidth;
+            int l = j * this.cellHeight;
+            int m = cellZ * this.cellWidth;
+            double d;
+            if (l >= this.veinMinY && l <= this.veinMaxY) {
+                d = noise.getValue(k * frequency, l * frequency, m * frequency);
             } else {
-                e = 0.0;
+                d = 0.0;
             }
 
-            ds[m] = e;
+            noiseValues[i] = d;
         }
     }
 
-    public BlockState oreVeinify(RandomSource randomSource, int x, int y, int z, double d, double e, double f) {
+    public BlockState oreVeinify(RandomSource random, int x, int y, int z, double veininess, double veinA, double veinB) {
         BlockState blockState = this.normalBlock;
-        OreVeinifier.VeinType veinType = this.getVeinType(d, y);
+        OreVeinifier.VeinType veinType = this.getVeinType(veininess, y);
         if (veinType == null) {
             return blockState;
         }
 
-        if (randomSource.nextFloat() > 0.7F) {
+        if (random.nextFloat() > 0.7F) {
             return blockState;
         }
 
-        if (this.isVein(e, f)) {
-            double g = Mth.clampedMap(Math.abs(d), 0.5, 0.6F, 0.1F, 0.3F);
-            if (randomSource.nextFloat() < g && this.gapNoise.getValue(x, y, z) > -0.3F) {
-                return randomSource.nextFloat() < 0.02F ? veinType.rawOreBlock : veinType.ore;
+        if (this.isVein(veinA, veinB)) {
+            double d = Mth.clampedMap(Math.abs(veininess), 0.5, 0.6F, 0.1F, 0.3F);
+            if (random.nextFloat() < d && this.gapNoise.getValue(x, y, z) > -0.3F) {
+                return random.nextFloat() < 0.02F ? veinType.rawOreBlock : veinType.ore;
             } else {
                 return veinType.filler;
             }
@@ -97,21 +97,21 @@ public class OreVeinifier {
         }
     }
 
-    private boolean isVein(double d, double e) {
-        double f = Math.abs(1.0 * d) - 0.08F;
-        double g = Math.abs(1.0 * e) - 0.08F;
-        return Math.max(f, g) < 0.0;
+    private boolean isVein(double veinA, double veinB) {
+        double d = Math.abs(1.0 * veinA) - 0.08F;
+        double e = Math.abs(1.0 * veinB) - 0.08F;
+        return Math.max(d, e) < 0.0;
     }
 
     @Nullable
-    private OreVeinifier.VeinType getVeinType(double d, int i) {
-        OreVeinifier.VeinType veinType = d > 0.0 ? OreVeinifier.VeinType.COPPER : OreVeinifier.VeinType.IRON;
-        int j = veinType.maxY - i;
-        int k = i - veinType.minY;
-        if (k >= 0 && j >= 0) {
-            int l = Math.min(j, k);
-            double e = Mth.clampedMap(l, 0.0, 20.0, -0.2, 0.0);
-            return Math.abs(d) + e < 0.5 ? null : veinType;
+    private OreVeinifier.VeinType getVeinType(double veininess, int y) {
+        OreVeinifier.VeinType veinType = veininess > 0.0 ? OreVeinifier.VeinType.COPPER : OreVeinifier.VeinType.IRON;
+        int i = veinType.maxY - y;
+        int j = y - veinType.minY;
+        if (j >= 0 && i >= 0) {
+            int k = Math.min(i, j);
+            double d = Mth.clampedMap(k, 0.0, 20.0, -0.2, 0.0);
+            return Math.abs(veininess) + d < 0.5 ? null : veinType;
         } else {
             return null;
         }

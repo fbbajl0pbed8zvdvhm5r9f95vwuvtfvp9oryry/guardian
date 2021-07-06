@@ -14,85 +14,111 @@ import net.minecraft.world.phys.Vec3;
 public class RandomPos {
     private static final int RANDOM_POS_ATTEMPTS = 10;
 
-    public static BlockPos generateRandomDirection(Random random, int i, int j) {
-        int k = random.nextInt(2 * i + 1) - i;
-        int l = random.nextInt(2 * j + 1) - j;
-        int m = random.nextInt(2 * i + 1) - i;
-        return new BlockPos(k, l, m);
+    /**
+     * Gets a random position within a certain distance.
+     */
+    public static BlockPos generateRandomDirection(Random random, int horizontalDistance, int verticalDistance) {
+        int i = random.nextInt(2 * horizontalDistance + 1) - horizontalDistance;
+        int j = random.nextInt(2 * verticalDistance + 1) - verticalDistance;
+        int k = random.nextInt(2 * horizontalDistance + 1) - horizontalDistance;
+        return new BlockPos(i, j, k);
     }
 
+    /**
+     * @return a random (x, y, z) coordinate by picking a point (x, z), adding a random angle, up to a difference of maxAngleDelta. The y position is randomly chosen from the range [y - yRange, y + yRange]. Will be null if the chosen coordinate is outside of a distance of maxHorizontalDistance from the origin.
+     * 
+     * @param maxHorizontalDifference The maximum value in x and z, in absolute value, that could be returned.
+     * @param yRange The range plus or minus the y position to be chosen
+     * @param y The target y position
+     * @param x The x offset to the target position
+     * @param z The z offset to the target position
+     * @param maxAngleDelta The maximum variance of the returned angle, from the base angle being a vector from (0, 0) to (x, z).
+     */
     @Nullable
-    public static BlockPos generateRandomDirectionWithinRadians(Random random, int i, int j, int k, double d, double e, double f) {
-        double g = Mth.atan2(e, d) - (float) (Math.PI / 2);
-        double h = g + (2.0F * random.nextFloat() - 1.0F) * f;
-        double l = Math.sqrt(random.nextDouble()) * Mth.SQRT_OF_TWO * i;
-        double m = -l * Math.sin(h);
-        double n = l * Math.cos(h);
-        if (!(Math.abs(m) > i) && !(Math.abs(n) > i)) {
-            int o = random.nextInt(2 * j + 1) - j + k;
-            return new BlockPos(m, o, n);
+    public static BlockPos generateRandomDirectionWithinRadians(
+        Random random, int maxHorizontalDifference, int yRange, int y, double x, double z, double maxAngleDelta
+    ) {
+        double d = Mth.atan2(z, x) - (float) (Math.PI / 2);
+        double e = d + (2.0F * random.nextFloat() - 1.0F) * maxAngleDelta;
+        double f = Math.sqrt(random.nextDouble()) * Mth.SQRT_OF_TWO * maxHorizontalDifference;
+        double g = -f * Math.sin(e);
+        double h = f * Math.cos(e);
+        if (!(Math.abs(g) > maxHorizontalDifference) && !(Math.abs(h) > maxHorizontalDifference)) {
+            int i = random.nextInt(2 * yRange + 1) - yRange + y;
+            return new BlockPos(g, i, h);
         } else {
             return null;
         }
     }
 
+    /**
+     * @return the highest above position that is within the provided conditions
+     */
     @VisibleForTesting
-    public static BlockPos moveUpOutOfSolid(BlockPos blockPos, int i, Predicate<BlockPos> predicate) {
-        if (!predicate.test(blockPos)) {
-            return blockPos;
+    public static BlockPos moveUpOutOfSolid(BlockPos pos, int maxY, Predicate<BlockPos> posPredicate) {
+        if (!posPredicate.test(pos)) {
+            return pos;
         }
 
-        BlockPos blockPos2 = blockPos.above();
+        BlockPos blockPos = pos.above();
 
-        while (blockPos2.getY() < i && predicate.test(blockPos2)) {
-            blockPos2 = blockPos2.above();
+        while (blockPos.getY() < maxY && posPredicate.test(blockPos)) {
+            blockPos = blockPos.above();
+        }
+
+        return blockPos;
+    }
+
+    /**
+     * Finds a position above based on the conditions.
+     * 
+     * After it finds the position once, it will continue to move up until aboveSolidAmount is reached or the position is no longer valid
+     */
+    @VisibleForTesting
+    public static BlockPos moveUpToAboveSolid(BlockPos pos, int aboveSolidAmount, int maxY, Predicate<BlockPos> posPredicate) {
+        if (aboveSolidAmount < 0) {
+            throw new IllegalArgumentException("aboveSolidAmount was " + aboveSolidAmount + ", expected >= 0");
+        }
+
+        if (!posPredicate.test(pos)) {
+            return pos;
+        }
+
+        BlockPos blockPos = pos.above();
+
+        while (blockPos.getY() < maxY && posPredicate.test(blockPos)) {
+            blockPos = blockPos.above();
+        }
+
+        BlockPos blockPos2 = blockPos;
+
+        while (blockPos2.getY() < maxY && blockPos2.getY() - blockPos.getY() < aboveSolidAmount) {
+            BlockPos blockPos3 = blockPos2.above();
+            if (posPredicate.test(blockPos3)) {
+                break;
+            }
+
+            blockPos2 = blockPos3;
         }
 
         return blockPos2;
     }
 
-    @VisibleForTesting
-    public static BlockPos moveUpToAboveSolid(BlockPos blockPos, int i, int j, Predicate<BlockPos> predicate) {
-        if (i < 0) {
-            throw new IllegalArgumentException("aboveSolidAmount was " + i + ", expected >= 0");
-        }
-
-        if (!predicate.test(blockPos)) {
-            return blockPos;
-        }
-
-        BlockPos blockPos2 = blockPos.above();
-
-        while (blockPos2.getY() < j && predicate.test(blockPos2)) {
-            blockPos2 = blockPos2.above();
-        }
-
-        BlockPos blockPos3 = blockPos2;
-
-        while (blockPos3.getY() < j && blockPos3.getY() - blockPos2.getY() < i) {
-            BlockPos blockPos4 = blockPos3.above();
-            if (predicate.test(blockPos4)) {
-                break;
-            }
-
-            blockPos3 = blockPos4;
-        }
-
-        return blockPos3;
+    @Nullable
+    public static Vec3 generateRandomPos(PathfinderMob mob, Supplier<BlockPos> posSupplier) {
+        return generateRandomPos(posSupplier, mob::getWalkTargetValue);
     }
 
+    /**
+     * Tries 10 times to maximize the return value of the position to double function based on the supplied position
+     */
     @Nullable
-    public static Vec3 generateRandomPos(PathfinderMob pathfinderMob, Supplier<BlockPos> supplier) {
-        return generateRandomPos(supplier, pathfinderMob::getWalkTargetValue);
-    }
-
-    @Nullable
-    public static Vec3 generateRandomPos(Supplier<BlockPos> supplier, ToDoubleFunction<BlockPos> toDoubleFunction) {
+    public static Vec3 generateRandomPos(Supplier<BlockPos> posSupplier, ToDoubleFunction<BlockPos> toDoubleFunction) {
         double d = Double.NEGATIVE_INFINITY;
         BlockPos blockPos = null;
 
         for (int i = 0; i < 10; i++) {
-            BlockPos blockPos2 = supplier.get();
+            BlockPos blockPos2 = posSupplier.get();
             if (blockPos2 != null) {
                 double e = toDoubleFunction.applyAsDouble(blockPos2);
                 if (e > d) {
@@ -105,25 +131,28 @@ public class RandomPos {
         return blockPos != null ? Vec3.atBottomCenterOf(blockPos) : null;
     }
 
-    public static BlockPos generateRandomPosTowardDirection(PathfinderMob pathfinderMob, int i, Random random, BlockPos blockPos) {
-        int j = blockPos.getX();
-        int k = blockPos.getZ();
-        if (pathfinderMob.hasRestriction() && i > 1) {
-            BlockPos blockPos2 = pathfinderMob.getRestrictCenter();
-            if (pathfinderMob.getX() > blockPos2.getX()) {
-                j -= random.nextInt(i / 2);
+    /**
+     * @return a random position within range, only if the mob is currently restricted
+     */
+    public static BlockPos generateRandomPosTowardDirection(PathfinderMob mob, int range, Random random, BlockPos pos) {
+        int i = pos.getX();
+        int j = pos.getZ();
+        if (mob.hasRestriction() && range > 1) {
+            BlockPos blockPos = mob.getRestrictCenter();
+            if (mob.getX() > blockPos.getX()) {
+                i -= random.nextInt(range / 2);
             } else {
-                j += random.nextInt(i / 2);
+                i += random.nextInt(range / 2);
             }
 
-            if (pathfinderMob.getZ() > blockPos2.getZ()) {
-                k -= random.nextInt(i / 2);
+            if (mob.getZ() > blockPos.getZ()) {
+                j -= random.nextInt(range / 2);
             } else {
-                k += random.nextInt(i / 2);
+                j += random.nextInt(range / 2);
             }
         }
 
-        return new BlockPos(j + pathfinderMob.getX(), blockPos.getY() + pathfinderMob.getY(), k + pathfinderMob.getZ());
+        return new BlockPos(i + mob.getX(), pos.getY() + mob.getY(), j + mob.getZ());
     }
 }
 

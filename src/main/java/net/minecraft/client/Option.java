@@ -110,7 +110,10 @@ public abstract class Option {
         110.0,
         1.0F,
         options -> options.fov,
-        (options, double_) -> options.fov = double_,
+        (options, double_) -> {
+            options.fov = double_;
+            Minecraft.getInstance().levelRenderer.needsUpdate();
+        },
         (options, progressOption) -> {
             double d = progressOption.get(options);
             if (d == 70.0) {
@@ -426,6 +429,7 @@ public abstract class Option {
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft.getWindow() != null) {
                 minecraft.selectMainFont(boolean_);
+                minecraft.resizeDisplay();
             }
         }
     );

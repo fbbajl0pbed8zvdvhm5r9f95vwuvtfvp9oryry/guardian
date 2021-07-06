@@ -58,12 +58,12 @@ public class RealmsServer extends ValueObject {
         return this.minigameName;
     }
 
-    public void setName(String string) {
-        this.name = string;
+    public void setName(String name) {
+        this.name = name;
     }
 
-    public void setDescription(String string) {
-        this.motd = string;
+    public void setDescription(String motd) {
+        this.motd = motd;
     }
 
     public void updateServerPing(RealmsServerPlayerList realmsServerPlayerList) {
@@ -90,38 +90,38 @@ public class RealmsServer extends ValueObject {
         this.serverPing.playerList = Joiner.on('\n').join(list);
     }
 
-    public static RealmsServer parse(JsonObject jsonObject) {
+    public static RealmsServer parse(JsonObject json) {
         RealmsServer realmsServer = new RealmsServer();
 
         try {
-            realmsServer.id = JsonUtils.getLongOr("id", jsonObject, -1L);
-            realmsServer.remoteSubscriptionId = JsonUtils.getStringOr("remoteSubscriptionId", jsonObject, null);
-            realmsServer.name = JsonUtils.getStringOr("name", jsonObject, null);
-            realmsServer.motd = JsonUtils.getStringOr("motd", jsonObject, null);
-            realmsServer.state = getState(JsonUtils.getStringOr("state", jsonObject, RealmsServer.State.CLOSED.name()));
-            realmsServer.owner = JsonUtils.getStringOr("owner", jsonObject, null);
-            if (jsonObject.get("players") != null && jsonObject.get("players").isJsonArray()) {
-                realmsServer.players = parseInvited(jsonObject.get("players").getAsJsonArray());
+            realmsServer.id = JsonUtils.getLongOr("id", json, -1L);
+            realmsServer.remoteSubscriptionId = JsonUtils.getStringOr("remoteSubscriptionId", json, null);
+            realmsServer.name = JsonUtils.getStringOr("name", json, null);
+            realmsServer.motd = JsonUtils.getStringOr("motd", json, null);
+            realmsServer.state = getState(JsonUtils.getStringOr("state", json, RealmsServer.State.CLOSED.name()));
+            realmsServer.owner = JsonUtils.getStringOr("owner", json, null);
+            if (json.get("players") != null && json.get("players").isJsonArray()) {
+                realmsServer.players = parseInvited(json.get("players").getAsJsonArray());
                 sortInvited(realmsServer);
             } else {
                 realmsServer.players = Lists.newArrayList();
             }
 
-            realmsServer.daysLeft = JsonUtils.getIntOr("daysLeft", jsonObject, 0);
-            realmsServer.expired = JsonUtils.getBooleanOr("expired", jsonObject, false);
-            realmsServer.expiredTrial = JsonUtils.getBooleanOr("expiredTrial", jsonObject, false);
-            realmsServer.worldType = getWorldType(JsonUtils.getStringOr("worldType", jsonObject, RealmsServer.WorldType.NORMAL.name()));
-            realmsServer.ownerUUID = JsonUtils.getStringOr("ownerUUID", jsonObject, "");
-            if (jsonObject.get("slots") != null && jsonObject.get("slots").isJsonArray()) {
-                realmsServer.slots = parseSlots(jsonObject.get("slots").getAsJsonArray());
+            realmsServer.daysLeft = JsonUtils.getIntOr("daysLeft", json, 0);
+            realmsServer.expired = JsonUtils.getBooleanOr("expired", json, false);
+            realmsServer.expiredTrial = JsonUtils.getBooleanOr("expiredTrial", json, false);
+            realmsServer.worldType = getWorldType(JsonUtils.getStringOr("worldType", json, RealmsServer.WorldType.NORMAL.name()));
+            realmsServer.ownerUUID = JsonUtils.getStringOr("ownerUUID", json, "");
+            if (json.get("slots") != null && json.get("slots").isJsonArray()) {
+                realmsServer.slots = parseSlots(json.get("slots").getAsJsonArray());
             } else {
                 realmsServer.slots = createEmptySlots();
             }
 
-            realmsServer.minigameName = JsonUtils.getStringOr("minigameName", jsonObject, null);
-            realmsServer.activeSlot = JsonUtils.getIntOr("activeSlot", jsonObject, -1);
-            realmsServer.minigameId = JsonUtils.getIntOr("minigameId", jsonObject, -1);
-            realmsServer.minigameImage = JsonUtils.getStringOr("minigameImage", jsonObject, null);
+            realmsServer.minigameName = JsonUtils.getStringOr("minigameName", json, null);
+            realmsServer.activeSlot = JsonUtils.getIntOr("activeSlot", json, -1);
+            realmsServer.minigameId = JsonUtils.getIntOr("minigameId", json, -1);
+            realmsServer.minigameImage = JsonUtils.getStringOr("minigameImage", json, null);
         } catch (Exception exception) {
             LOGGER.error("Could not parse McoServer: {}", exception.getMessage());
         }
@@ -197,26 +197,26 @@ public class RealmsServer extends ValueObject {
         return map;
     }
 
-    public static RealmsServer parse(String string) {
+    public static RealmsServer parse(String json) {
         try {
-            return parse(new JsonParser().parse(string).getAsJsonObject());
+            return parse(new JsonParser().parse(json).getAsJsonObject());
         } catch (Exception exception) {
             LOGGER.error("Could not parse McoServer: {}", exception.getMessage());
             return new RealmsServer();
         }
     }
 
-    private static RealmsServer.State getState(String string) {
+    private static RealmsServer.State getState(String name) {
         try {
-            return RealmsServer.State.valueOf(string);
+            return RealmsServer.State.valueOf(name);
         } catch (Exception exception) {
             return RealmsServer.State.CLOSED;
         }
     }
 
-    private static RealmsServer.WorldType getWorldType(String string) {
+    private static RealmsServer.WorldType getWorldType(String name) {
         try {
-            return RealmsServer.WorldType.valueOf(string);
+            return RealmsServer.WorldType.valueOf(name);
         } catch (Exception exception) {
             return RealmsServer.WorldType.NORMAL;
         }
@@ -228,20 +228,20 @@ public class RealmsServer extends ValueObject {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (object == null) {
+    public boolean equals(Object other) {
+        if (other == null) {
             return false;
         }
 
-        if (object == this) {
+        if (other == this) {
             return true;
         }
 
-        if (object.getClass() != this.getClass()) {
+        if (other.getClass() != this.getClass()) {
             return false;
         }
 
-        RealmsServer realmsServer = (RealmsServer)object;
+        RealmsServer realmsServer = (RealmsServer)other;
         return new EqualsBuilder()
             .append(this.id, realmsServer.id)
             .append(this.name, realmsServer.name)
@@ -278,30 +278,30 @@ public class RealmsServer extends ValueObject {
         return realmsServer;
     }
 
-    public Map<Integer, RealmsWorldOptions> cloneSlots(Map<Integer, RealmsWorldOptions> map) {
-        Map<Integer, RealmsWorldOptions> map2 = Maps.newHashMap();
+    public Map<Integer, RealmsWorldOptions> cloneSlots(Map<Integer, RealmsWorldOptions> slots) {
+        Map<Integer, RealmsWorldOptions> map = Maps.newHashMap();
 
-        for (Entry<Integer, RealmsWorldOptions> entry : map.entrySet()) {
-            map2.put(entry.getKey(), entry.getValue().clone());
+        for (Entry<Integer, RealmsWorldOptions> entry : slots.entrySet()) {
+            map.put(entry.getKey(), entry.getValue().clone());
         }
 
-        return map2;
+        return map;
     }
 
-    public String getWorldName(int i) {
-        return this.name + " (" + this.slots.get(i).getSlotName(i) + ")";
+    public String getWorldName(int slot) {
+        return this.name + " (" + this.slots.get(slot).getSlotName(slot) + ")";
     }
 
-    public ServerData toServerData(String string) {
-        return new ServerData(this.name, string, false);
+    public ServerData toServerData(String ip) {
+        return new ServerData(this.name, ip, false);
     }
 
     @Environment(EnvType.CLIENT)
     public static class McoServerComparator implements Comparator<RealmsServer> {
         private final String refOwner;
 
-        public McoServerComparator(String string) {
-            this.refOwner = string;
+        public McoServerComparator(String refOwner) {
+            this.refOwner = refOwner;
         }
 
         public int compare(RealmsServer realmsServer, RealmsServer realmsServer2) {

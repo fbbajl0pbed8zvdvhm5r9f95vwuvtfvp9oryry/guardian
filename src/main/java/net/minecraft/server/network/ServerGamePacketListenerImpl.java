@@ -10,6 +10,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap.Entry;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiFunction;
@@ -125,7 +126,6 @@ import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.WritableBookItem;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.BaseCommandBlock;
 import net.minecraft.world.level.GameRules;
@@ -569,10 +569,10 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
             .connection
             .send(
                 new ClientboundContainerSetSlotPacket(
-                    -2, this.player.getInventory().selected, this.player.getInventory().getItem(this.player.getInventory().selected)
+                    -2, 0, this.player.getInventory().selected, this.player.getInventory().getItem(this.player.getInventory().selected)
                 )
             );
-        this.player.connection.send(new ClientboundContainerSetSlotPacket(-2, packet.getSlot(), this.player.getInventory().getItem(packet.getSlot())));
+        this.player.connection.send(new ClientboundContainerSetSlotPacket(-2, 0, packet.getSlot(), this.player.getInventory().getItem(packet.getSlot())));
         this.player.connection.send(new ClientboundSetCarriedItemPacket(this.player.getInventory().selected));
     }
 
@@ -690,30 +690,16 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
     public void handleEditBook(ServerboundEditBookPacket packet) {
         int i = packet.getSlot();
         if (Inventory.isHotbarSlot(i) || i == 40) {
-            ItemStack itemStack = packet.getBook();
-            if (itemStack.is(Items.WRITABLE_BOOK)) {
-                CompoundTag compoundTag = itemStack.getTag();
-                if (WritableBookItem.makeSureTagIsValid(compoundTag)) {
-                    List<String> list = Lists.newArrayList();
-                    boolean bl = packet.isSigning();
-                    if (bl) {
-                        list.add(compoundTag.getString("title"));
-                    }
-
-                    ListTag listTag = compoundTag.getList("pages", 8);
-
-                    for (int j = 0; j < listTag.size(); j++) {
-                        list.add(listTag.getString(j));
-                    }
-
-                    this.filterTextPacket(
-                        list,
-                        bl
-                            ? listx -> this.signBook((TextFilter.FilteredText)listx.get(0), listx.subList(1, listx.size()), i)
-                            : listx -> this.updateBookContents(listx, i)
-                    );
-                }
-            }
+            List<String> list = Lists.newArrayList();
+            Optional<String> optional = packet.getTitle();
+            optional.ifPresent(list::add);
+            packet.getPages().stream().limit(100L).forEach(list::add);
+            this.filterTextPacket(
+                list,
+                optional.isPresent()
+                    ? listx -> this.signBook((TextFilter.FilteredText)listx.get(0), listx.subList(1, listx.size()), i)
+                    : listx -> this.updateBookContents(listx, i)
+            );
         }
     }
 
@@ -1393,16 +1379,21 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
             if (this.player.isSpectator()) {
                 this.player.containerMenu.sendAllDataToRemote();
             } else {
+                boolean bl = packet.getStateId() != this.player.containerMenu.getStateId();
                 this.player.containerMenu.suppressRemoteUpdates();
                 this.player.containerMenu.clicked(packet.getSlotNum(), packet.getButtonNum(), packet.getClickType(), this.player);
 
                 for (Entry<ItemStack> entry : Int2ObjectMaps.fastIterable(packet.getChangedSlots())) {
-                    this.player.containerMenu.setRemoteSlot(entry.getIntKey(), entry.getValue());
+                    this.player.containerMenu.setRemoteSlotNoCopy(entry.getIntKey(), entry.getValue());
                 }
 
                 this.player.containerMenu.setRemoteCarried(packet.getCarriedItem());
                 this.player.containerMenu.resumeRemoteUpdates();
-                this.player.containerMenu.broadcastChanges();
+                if (bl) {
+                    this.player.containerMenu.broadcastFullState();
+                } else {
+                    this.player.containerMenu.broadcastChanges();
+                }
             }
         }
     }
@@ -1459,12 +1450,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
             boolean bl2 = packet.getSlotNum() >= 1 && packet.getSlotNum() <= 45;
             boolean bl3 = itemStack.isEmpty() || itemStack.getDamageValue() >= 0 && itemStack.getCount() <= 64 && !itemStack.isEmpty();
             if (bl2 && bl3) {
-                if (itemStack.isEmpty()) {
-                    this.player.inventoryMenu.setItem(packet.getSlotNum(), ItemStack.EMPTY);
-                } else {
-                    this.player.inventoryMenu.setItem(packet.getSlotNum(), itemStack);
-                }
-
+                this.player.inventoryMenu.getSlot(packet.getSlotNum()).set(itemStack);
                 this.player.inventoryMenu.broadcastChanges();
             } else if (bl && bl3 && this.dropSpamTickCount < 200) {
                 this.dropSpamTickCount += 20;

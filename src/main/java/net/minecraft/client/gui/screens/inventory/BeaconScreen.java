@@ -40,11 +40,11 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
     @Nullable
     MobEffect secondary;
 
-    public BeaconScreen(final BeaconMenu beaconMenu, Inventory playerInventory, Component title) {
-        super(beaconMenu, playerInventory, title);
+    public BeaconScreen(final BeaconMenu menu, Inventory playerInventory, Component title) {
+        super(menu, playerInventory, title);
         this.imageWidth = 230;
         this.imageHeight = 219;
-        beaconMenu.addSlotListener(new ContainerListener() {
+        menu.addSlotListener(new ContainerListener() {
             /**
              * Sends the contents of an inventory slot to the client-side Container. This doesn't have to match the actual contents of that slot.
              */
@@ -54,8 +54,8 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
 
             @Override
             public void dataChanged(AbstractContainerMenu containerMenu, int dataSlotIndex, int value) {
-                BeaconScreen.this.primary = beaconMenu.getPrimaryEffect();
-                BeaconScreen.this.secondary = beaconMenu.getSecondaryEffect();
+                BeaconScreen.this.primary = menu.getPrimaryEffect();
+                BeaconScreen.this.secondary = menu.getSecondaryEffect();
             }
         });
     }
@@ -107,8 +107,8 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
     }
 
     @Override
-    public void tick() {
-        super.tick();
+    public void containerTick() {
+        super.containerTick();
         this.updateButtons();
     }
 
@@ -118,26 +118,26 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
     }
 
     @Override
-    protected void renderLabels(PoseStack matrixStack, int x, int y) {
-        drawCenteredString(matrixStack, this.font, PRIMARY_EFFECT_LABEL, 62, 10, 14737632);
-        drawCenteredString(matrixStack, this.font, SECONDARY_EFFECT_LABEL, 169, 10, 14737632);
+    protected void renderLabels(PoseStack poseStack, int x, int y) {
+        drawCenteredString(poseStack, this.font, PRIMARY_EFFECT_LABEL, 62, 10, 14737632);
+        drawCenteredString(poseStack, this.font, SECONDARY_EFFECT_LABEL, 169, 10, 14737632);
 
         for (BeaconScreen.BeaconButton beaconButton : this.beaconButtons) {
             if (beaconButton.isShowingTooltip()) {
-                beaconButton.renderToolTip(matrixStack, x - this.leftPos, y - this.topPos);
+                beaconButton.renderToolTip(poseStack, x - this.leftPos, y - this.topPos);
                 break;
             }
         }
     }
 
     @Override
-    protected void renderBg(PoseStack matrixStack, float partialTicks, int x, int y) {
+    protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, BEACON_LOCATION);
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
-        this.blit(matrixStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
+        this.blit(poseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
         this.itemRenderer.blitOffset = 100.0F;
         this.itemRenderer.renderAndDecorateItem(new ItemStack(Items.NETHERITE_INGOT), i + 20, j + 109);
         this.itemRenderer.renderAndDecorateItem(new ItemStack(Items.EMERALD), i + 41, j + 109);
@@ -148,10 +148,10 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
-        this.renderTooltip(matrixStack, mouseX, mouseY);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        super.render(poseStack, mouseX, mouseY, partialTick);
+        this.renderTooltip(poseStack, mouseX, mouseY);
     }
 
     @Environment(EnvType.CLIENT)
@@ -238,8 +238,8 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         }
 
         @Override
-        public void renderToolTip(PoseStack matrixStack, int mouseX, int mouseY) {
-            BeaconScreen.this.renderTooltip(matrixStack, this.tooltip, mouseX, mouseY);
+        public void renderToolTip(PoseStack poseStack, int mouseX, int mouseY) {
+            BeaconScreen.this.renderTooltip(poseStack, this.tooltip, mouseX, mouseY);
         }
 
         @Override
@@ -273,7 +273,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         }
 
         @Override
-        public void renderButton(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+        public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderTexture(0, BeaconScreen.BEACON_LOCATION);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -287,8 +287,8 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
                 j += this.width * 3;
             }
 
-            this.blit(matrixStack, this.x, this.y, j, 219, this.width, this.height);
-            this.renderIcon(matrixStack);
+            this.blit(poseStack, this.x, this.y, j, 219, this.width, this.height);
+            this.renderIcon(poseStack);
         }
 
         protected abstract void renderIcon(PoseStack poseStack);

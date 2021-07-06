@@ -12,7 +12,7 @@ public enum WhiteGlyph implements RawGlyph {
 
     private static final int WIDTH = 5;
     private static final int HEIGHT = 8;
-    private static final NativeImage IMAGE_DATA = Util.make(new NativeImage(NativeImage.Format.RGBA, 5, 8, false), nativeImage -> {
+    private static final NativeImage IMAGE_DATA = Util.make(new NativeImage(NativeImage.Format.RGBA, 5, 8, false), image -> {
         for (int i = 0; i < 8; i++) {
             for (int j = 0; j < 5; j++) {
                 if (j != 0 && j + 1 != 5 && i != 0 && i + 1 != 8) {
@@ -21,11 +21,11 @@ public enum WhiteGlyph implements RawGlyph {
                     boolean bl = true;
                 }
 
-                nativeImage.setPixelRGBA(j, i, -1);
+                image.setPixelRGBA(j, i, -1);
             }
         }
 
-        nativeImage.untrack();
+        image.untrack();
     });
 
     @Override

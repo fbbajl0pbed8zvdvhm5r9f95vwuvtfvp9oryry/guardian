@@ -11,10 +11,10 @@ public class IndirectMerger implements IndexMerger {
     private final int[] secondIndices;
     private final int resultLength;
 
-    public IndirectMerger(DoubleList doubleList, DoubleList doubleList2, boolean bl, boolean bl2) {
+    public IndirectMerger(DoubleList lower, DoubleList upper, boolean bl, boolean bl2) {
         double d = Double.NaN;
-        int i = doubleList.size();
-        int j = doubleList2.size();
+        int i = lower.size();
+        int j = upper.size();
         int k = i + j;
         this.result = new double[k];
         this.firstIndices = new int[k];
@@ -33,7 +33,7 @@ public class IndirectMerger implements IndexMerger {
                 return;
             }
 
-            boolean bl7 = !bl5 && (bl6 || doubleList.getDouble(m) < doubleList2.getDouble(n) + 1.0E-7);
+            boolean bl7 = !bl5 && (bl6 || lower.getDouble(m) < upper.getDouble(n) + 1.0E-7);
             if (bl7) {
                 m++;
                 if (bl3 && (n == 0 || bl6)) {
@@ -48,7 +48,7 @@ public class IndirectMerger implements IndexMerger {
 
             int o = m - 1;
             int p = n - 1;
-            double e = bl7 ? doubleList.getDouble(o) : doubleList2.getDouble(p);
+            double e = bl7 ? lower.getDouble(o) : upper.getDouble(p);
             if (!(d >= e - 1.0E-7)) {
                 this.firstIndices[l] = o;
                 this.secondIndices[l] = p;

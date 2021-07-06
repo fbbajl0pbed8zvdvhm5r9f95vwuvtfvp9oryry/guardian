@@ -107,16 +107,16 @@ public class CreateWorldScreen extends Screen {
     public final WorldGenSettingsComponent worldGenSettingsComponent;
 
     public CreateWorldScreen(
-        @Nullable Screen screen,
+        @Nullable Screen lastScreen,
         LevelSettings levelSettings,
         WorldGenSettings worldGenSettings,
-        @Nullable Path path,
-        DataPackConfig dataPackConfig,
+        @Nullable Path tempDataPackDir,
+        DataPackConfig dataPacks,
         RegistryAccess.RegistryHolder registryHolder
     ) {
         this(
-            screen,
-            dataPackConfig,
+            lastScreen,
+            dataPacks,
             new WorldGenSettingsComponent(registryHolder, worldGenSettings, WorldPreset.of(worldGenSettings), OptionalLong.of(worldGenSettings.seed()))
         );
         this.initName = levelSettings.levelName();
@@ -132,13 +132,13 @@ public class CreateWorldScreen extends Screen {
             this.gameMode = CreateWorldScreen.SelectedGameMode.CREATIVE;
         }
 
-        this.tempDataPackDir = path;
+        this.tempDataPackDir = tempDataPackDir;
     }
 
-    public static CreateWorldScreen create(@Nullable Screen screen) {
+    public static CreateWorldScreen create(@Nullable Screen lastScreen) {
         RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
         return new CreateWorldScreen(
-            screen,
+            lastScreen,
             DataPackConfig.DEFAULT,
             new WorldGenSettingsComponent(
                 registryHolder,
@@ -153,11 +153,11 @@ public class CreateWorldScreen extends Screen {
         );
     }
 
-    private CreateWorldScreen(@Nullable Screen screen, DataPackConfig dataPackConfig, WorldGenSettingsComponent worldGenSettingsComponent) {
+    private CreateWorldScreen(@Nullable Screen lastScreen, DataPackConfig dataPacks, WorldGenSettingsComponent worldGenSettingsComponent) {
         super(new TranslatableComponent("selectWorld.create"));
-        this.lastScreen = screen;
+        this.lastScreen = lastScreen;
         this.initName = I18n.get("selectWorld.newWorld");
-        this.dataPacks = dataPackConfig;
+        this.dataPacks = dataPacks;
         this.worldGenSettingsComponent = worldGenSettingsComponent;
     }
 
@@ -179,8 +179,8 @@ public class CreateWorldScreen extends Screen {
             }
         };
         this.nameEdit.setValue(this.initName);
-        this.nameEdit.setResponder(string -> {
-            this.initName = string;
+        this.nameEdit.setResponder(initName -> {
+            this.initName = initName;
             this.createButton.active = !this.nameEdit.getValue().isEmpty();
             this.updateResultFolder();
         });
@@ -211,13 +211,13 @@ public class CreateWorldScreen extends Screen {
         this.commandsButton = this.addRenderableWidget(
             CycleButton.onOffBuilder(this.commands && !this.hardCore)
                 .withCustomNarration(
-                    cycleButton -> CommonComponents.joinForNarration(
-                        cycleButton.createDefaultNarrationMessage(), new TranslatableComponent("selectWorld.allowCommands.info")
+                    modeButton -> CommonComponents.joinForNarration(
+                        modeButton.createDefaultNarrationMessage(), new TranslatableComponent("selectWorld.allowCommands.info")
                     )
                 )
-                .create(i, 151, 150, 20, new TranslatableComponent("selectWorld.allowCommands"), (cycleButton, boolean_) -> {
+                .create(i, 151, 150, 20, new TranslatableComponent("selectWorld.allowCommands"), (cycleButton, commands) -> {
                     this.commandsChanged = true;
-                    this.commands = boolean_;
+                    this.commands = commands;
                 })
         );
         this.dataPacksButton = this.addRenderableWidget(
@@ -319,13 +319,13 @@ public class CreateWorldScreen extends Screen {
         this.setWorldGenSettingsVisible(!this.worldGenSettingsVisible);
     }
 
-    private void setGameMode(CreateWorldScreen.SelectedGameMode selectedGameMode) {
+    private void setGameMode(CreateWorldScreen.SelectedGameMode gameMode) {
         if (!this.commandsChanged) {
-            this.commands = selectedGameMode == CreateWorldScreen.SelectedGameMode.CREATIVE;
+            this.commands = gameMode == CreateWorldScreen.SelectedGameMode.CREATIVE;
             this.commandsButton.setValue(this.commands);
         }
 
-        if (selectedGameMode == CreateWorldScreen.SelectedGameMode.HARDCORE) {
+        if (gameMode == CreateWorldScreen.SelectedGameMode.HARDCORE) {
             this.hardCore = true;
             this.commandsButton.active = false;
             this.commandsButton.setValue(false);
@@ -341,7 +341,7 @@ public class CreateWorldScreen extends Screen {
             this.difficultyButton.active = true;
         }
 
-        this.gameMode = selectedGameMode;
+        this.gameMode = gameMode;
         this.updateGameModeHelp();
     }
 
@@ -349,10 +349,10 @@ public class CreateWorldScreen extends Screen {
         this.setWorldGenSettingsVisible(this.worldGenSettingsVisible);
     }
 
-    private void setWorldGenSettingsVisible(boolean bl) {
-        this.worldGenSettingsVisible = bl;
-        this.modeButton.visible = !bl;
-        this.difficultyButton.visible = !bl;
+    private void setWorldGenSettingsVisible(boolean worldGenSettingsVisible) {
+        this.worldGenSettingsVisible = worldGenSettingsVisible;
+        this.modeButton.visible = !worldGenSettingsVisible;
+        this.difficultyButton.visible = !worldGenSettingsVisible;
         if (this.worldGenSettingsComponent.isDebug()) {
             this.dataPacksButton.visible = false;
             this.modeButton.active = false;
@@ -368,19 +368,19 @@ public class CreateWorldScreen extends Screen {
                 this.setGameMode(this.oldGameMode);
             }
 
-            this.commandsButton.visible = !bl;
-            this.dataPacksButton.visible = !bl;
+            this.commandsButton.visible = !worldGenSettingsVisible;
+            this.dataPacksButton.visible = !worldGenSettingsVisible;
         }
 
-        this.worldGenSettingsComponent.setVisibility(bl);
-        this.nameEdit.setVisible(!bl);
-        if (bl) {
+        this.worldGenSettingsComponent.setVisibility(worldGenSettingsVisible);
+        this.nameEdit.setVisible(!worldGenSettingsVisible);
+        if (worldGenSettingsVisible) {
             this.moreOptionsButton.setMessage(CommonComponents.GUI_DONE);
         } else {
             this.moreOptionsButton.setMessage(new TranslatableComponent("selectWorld.moreWorldOptions"));
         }
 
-        this.gameRulesButton.visible = !bl;
+        this.gameRulesButton.visible = !worldGenSettingsVisible;
     }
 
     @Override
@@ -420,27 +420,27 @@ public class CreateWorldScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 20, -1);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 20, -1);
         if (this.worldGenSettingsVisible) {
-            drawString(matrixStack, this.font, SEED_LABEL, this.width / 2 - 100, 47, -6250336);
-            drawString(matrixStack, this.font, SEED_INFO, this.width / 2 - 100, 85, -6250336);
-            this.worldGenSettingsComponent.render(matrixStack, mouseX, mouseY, partialTicks);
+            drawString(poseStack, this.font, SEED_LABEL, this.width / 2 - 100, 47, -6250336);
+            drawString(poseStack, this.font, SEED_INFO, this.width / 2 - 100, 85, -6250336);
+            this.worldGenSettingsComponent.render(poseStack, mouseX, mouseY, partialTick);
         } else {
-            drawString(matrixStack, this.font, NAME_LABEL, this.width / 2 - 100, 47, -6250336);
+            drawString(poseStack, this.font, NAME_LABEL, this.width / 2 - 100, 47, -6250336);
             drawString(
-                matrixStack, this.font, new TextComponent("").append(OUTPUT_DIR_INFO).append(" ").append(this.resultFolder), this.width / 2 - 100, 85, -6250336
+                poseStack, this.font, new TextComponent("").append(OUTPUT_DIR_INFO).append(" ").append(this.resultFolder), this.width / 2 - 100, 85, -6250336
             );
-            this.nameEdit.render(matrixStack, mouseX, mouseY, partialTicks);
-            drawString(matrixStack, this.font, this.gameModeHelp1, this.width / 2 - 150, 122, -6250336);
-            drawString(matrixStack, this.font, this.gameModeHelp2, this.width / 2 - 150, 134, -6250336);
+            this.nameEdit.render(poseStack, mouseX, mouseY, partialTick);
+            drawString(poseStack, this.font, this.gameModeHelp1, this.width / 2 - 150, 122, -6250336);
+            drawString(poseStack, this.font, this.gameModeHelp2, this.width / 2 - 150, 134, -6250336);
             if (this.commandsButton.visible) {
-                drawString(matrixStack, this.font, COMMANDS_INFO, this.width / 2 - 150, 172, -6250336);
+                drawString(poseStack, this.font, COMMANDS_INFO, this.width / 2 - 150, 172, -6250336);
             }
         }
 
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     @Override
@@ -478,16 +478,16 @@ public class CreateWorldScreen extends Screen {
         }
     }
 
-    private void tryApplyNewDataPacks(PackRepository packRepository) {
-        List<String> list = ImmutableList.copyOf(packRepository.getSelectedIds());
-        List<String> list2 = packRepository.getAvailableIds().stream().filter(string -> !list.contains(string)).collect(ImmutableList.toImmutableList());
+    private void tryApplyNewDataPacks(PackRepository repository) {
+        List<String> list = ImmutableList.copyOf(repository.getSelectedIds());
+        List<String> list2 = repository.getAvailableIds().stream().filter(string -> !list.contains(string)).collect(ImmutableList.toImmutableList());
         DataPackConfig dataPackConfig = new DataPackConfig(list, list2);
         if (list.equals(this.dataPacks.getEnabled())) {
             this.dataPacks = dataPackConfig;
         } else {
             this.minecraft.tell(() -> this.minecraft.setScreen(new GenericDirtMessageScreen(new TranslatableComponent("dataPack.validation.working"))));
             ServerResources.loadResources(
-                    packRepository.openAllSelected(),
+                    repository.openAllSelected(),
                     this.worldGenSettingsComponent.registryHolder(),
                     Commands.CommandSelection.INTEGRATED,
                     2,
@@ -646,10 +646,10 @@ public class CreateWorldScreen extends Screen {
         final GameType gameType;
         private final Component displayName;
 
-        SelectedGameMode(String string, GameType gameType) {
-            this.name = string;
+        SelectedGameMode(String name, GameType gameType) {
+            this.name = name;
             this.gameType = gameType;
-            this.displayName = new TranslatableComponent("selectWorld.gameMode." + string);
+            this.displayName = new TranslatableComponent("selectWorld.gameMode." + name);
         }
 
         public Component getDisplayName() {

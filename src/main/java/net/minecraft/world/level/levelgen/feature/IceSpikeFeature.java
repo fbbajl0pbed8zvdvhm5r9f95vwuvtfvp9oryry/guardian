@@ -15,10 +15,10 @@ public class IceSpikeFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> featurePlaceContext) {
-        BlockPos blockPos = featurePlaceContext.origin();
-        Random random = featurePlaceContext.random();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
+    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        BlockPos blockPos = context.origin();
+        Random random = context.random();
+        WorldGenLevel worldGenLevel = context.level();
 
         while (worldGenLevel.isEmptyBlock(blockPos) && blockPos.getY() > worldGenLevel.getMinBuildHeight() + 2) {
             blockPos = blockPos.below();

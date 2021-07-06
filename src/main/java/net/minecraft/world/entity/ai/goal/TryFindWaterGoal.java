@@ -8,8 +8,8 @@ import net.minecraft.world.entity.PathfinderMob;
 public class TryFindWaterGoal extends Goal {
     private final PathfinderMob mob;
 
-    public TryFindWaterGoal(PathfinderMob pathfinderMob) {
-        this.mob = pathfinderMob;
+    public TryFindWaterGoal(PathfinderMob mob) {
+        this.mob = mob;
     }
 
     /**

@@ -70,31 +70,31 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalConfigurat
         Random random,
         ChunkGenerator chunkGenerator,
         RuinedPortalPiece.VerticalPlacement verticalPlacement,
-        boolean bl,
-        int i,
-        int j,
+        boolean airPocket,
+        int baseHeight,
+        int ySpan,
         BoundingBox boundingBox,
         LevelHeightAccessor level
     ) {
-        int k;
+        int i;
         if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.IN_NETHER) {
-            if (bl) {
-                k = Mth.randomBetweenInclusive(random, 32, 100);
+            if (airPocket) {
+                i = Mth.randomBetweenInclusive(random, 32, 100);
             } else if (random.nextFloat() < 0.5F) {
-                k = Mth.randomBetweenInclusive(random, 27, 29);
+                i = Mth.randomBetweenInclusive(random, 27, 29);
             } else {
-                k = Mth.randomBetweenInclusive(random, 29, 100);
+                i = Mth.randomBetweenInclusive(random, 29, 100);
             }
         } else if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.IN_MOUNTAIN) {
-            int n = i - j;
-            k = getRandomWithinInterval(random, 70, n);
+            int l = baseHeight - ySpan;
+            i = getRandomWithinInterval(random, 70, l);
         } else if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.UNDERGROUND) {
-            int p = i - j;
-            k = getRandomWithinInterval(random, 15, p);
+            int n = baseHeight - ySpan;
+            i = getRandomWithinInterval(random, 15, n);
         } else if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.PARTLY_BURIED) {
-            k = i - j + Mth.randomBetweenInclusive(random, 2, 8);
+            i = baseHeight - ySpan + Mth.randomBetweenInclusive(random, 2, 8);
         } else {
-            k = i;
+            i = baseHeight;
         }
 
         List<BlockPos> list = ImmutableList.of(
@@ -111,20 +111,20 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalConfigurat
             : Heightmap.Types.WORLD_SURFACE_WG;
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-        int t;
-        for (t = k; t > 15; t--) {
-            int u = 0;
-            mutableBlockPos.set(0, t, 0);
+        int r;
+        for (r = i; r > 15; r--) {
+            int s = 0;
+            mutableBlockPos.set(0, r, 0);
 
             for (NoiseColumn noiseColumn : list2) {
                 BlockState blockState = noiseColumn.getBlockState(mutableBlockPos);
-                if (types.isOpaque().test(blockState) && ++u == 3) {
-                    return t;
+                if (types.isOpaque().test(blockState) && ++s == 3) {
+                    return r;
                 }
             }
         }
 
-        return t;
+        return r;
     }
 
     private static int getRandomWithinInterval(Random random, int min, int max) {

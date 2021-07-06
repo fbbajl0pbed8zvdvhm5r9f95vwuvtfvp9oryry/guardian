@@ -14,19 +14,19 @@ public class TrackingEmitter extends NoRenderParticle {
     private final int lifeTime;
     private final ParticleOptions particleType;
 
-    public TrackingEmitter(ClientLevel clientLevel, Entity entity, ParticleOptions particleOptions) {
-        this(clientLevel, entity, particleOptions, 3);
+    public TrackingEmitter(ClientLevel level, Entity entity, ParticleOptions particleType) {
+        this(level, entity, particleType, 3);
     }
 
-    public TrackingEmitter(ClientLevel clientLevel, Entity entity, ParticleOptions particleOptions, int i) {
-        this(clientLevel, entity, particleOptions, i, entity.getDeltaMovement());
+    public TrackingEmitter(ClientLevel level, Entity entity, ParticleOptions particleType, int lifetime) {
+        this(level, entity, particleType, lifetime, entity.getDeltaMovement());
     }
 
-    private TrackingEmitter(ClientLevel clientLevel, Entity entity, ParticleOptions particleOptions, int i, Vec3 vec3) {
-        super(clientLevel, entity.getX(), entity.getY(0.5), entity.getZ(), vec3.x, vec3.y, vec3.z);
+    private TrackingEmitter(ClientLevel level, Entity entity, ParticleOptions particleType, int lifetime, Vec3 speedVector) {
+        super(level, entity.getX(), entity.getY(0.5), entity.getZ(), speedVector.x, speedVector.y, speedVector.z);
         this.entity = entity;
-        this.lifeTime = i;
-        this.particleType = particleOptions;
+        this.lifeTime = lifetime;
+        this.particleType = particleType;
         this.tick();
     }
 

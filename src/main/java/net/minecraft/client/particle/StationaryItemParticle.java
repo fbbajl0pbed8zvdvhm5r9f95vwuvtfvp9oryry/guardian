@@ -11,8 +11,8 @@ import net.minecraft.world.level.block.Blocks;
 
 @Environment(EnvType.CLIENT)
 public class StationaryItemParticle extends TextureSheetParticle {
-    StationaryItemParticle(ClientLevel clientLevel, double d, double e, double f, ItemLike itemLike) {
-        super(clientLevel, d, e, f);
+    StationaryItemParticle(ClientLevel level, double x, double y, double z, ItemLike itemLike) {
+        super(level, x, y, z);
         this.setSprite(Minecraft.getInstance().getItemRenderer().getItemModelShaper().getParticleIcon(itemLike));
         this.gravity = 0.0F;
         this.lifetime = 80;

@@ -5,8 +5,8 @@ import it.unimi.dsi.fastutil.doubles.DoubleList;
 public class IdenticalMerger implements IndexMerger {
     private final DoubleList coords;
 
-    public IdenticalMerger(DoubleList doubleList) {
-        this.coords = doubleList;
+    public IdenticalMerger(DoubleList coords) {
+        this.coords = coords;
     }
 
     @Override

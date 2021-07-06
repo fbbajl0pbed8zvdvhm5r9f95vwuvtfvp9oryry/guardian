@@ -45,6 +45,9 @@ public class ClientboundTagQueryPacket implements Packet<ClientGamePacketListene
         return this.tag;
     }
 
+    /**
+     * Whether decoding errors will be ignored for this packet.
+     */
     @Override
     public boolean isSkippable() {
         return true;

@@ -51,33 +51,40 @@ public class RealmsResetWorldScreen extends RealmsScreen {
     private final Runnable resetWorldRunnable;
     private final Runnable callback;
 
-    public RealmsResetWorldScreen(Screen screen, RealmsServer realmsServer, Component component, Runnable runnable, Runnable runnable2) {
-        super(component);
-        this.lastScreen = screen;
-        this.serverData = realmsServer;
-        this.resetWorldRunnable = runnable;
-        this.callback = runnable2;
+    public RealmsResetWorldScreen(Screen lastScreen, RealmsServer serverData, Component title, Runnable resetWorldRunnable, Runnable callback) {
+        super(title);
+        this.lastScreen = lastScreen;
+        this.serverData = serverData;
+        this.resetWorldRunnable = resetWorldRunnable;
+        this.callback = callback;
     }
 
-    public RealmsResetWorldScreen(Screen screen, RealmsServer realmsServer, Runnable runnable, Runnable runnable2) {
-        this(screen, realmsServer, new TranslatableComponent("mco.reset.world.title"), runnable, runnable2);
+    public RealmsResetWorldScreen(Screen lastScreen, RealmsServer serverData, Runnable resetWorldRunnable, Runnable callback) {
+        this(lastScreen, serverData, new TranslatableComponent("mco.reset.world.title"), resetWorldRunnable, callback);
     }
 
     public RealmsResetWorldScreen(
-        Screen screen, RealmsServer realmsServer, Component component, Component component2, int i, Component component3, Runnable runnable, Runnable runnable2
+        Screen lastScreen,
+        RealmsServer serverData,
+        Component title,
+        Component subtitle,
+        int subtitleColor,
+        Component buttonTitle,
+        Runnable resetWorldRunnable,
+        Runnable callback
     ) {
-        this(screen, realmsServer, component, runnable, runnable2);
-        this.subtitle = component2;
-        this.subtitleColor = i;
-        this.buttonTitle = component3;
+        this(lastScreen, serverData, title, resetWorldRunnable, callback);
+        this.subtitle = subtitle;
+        this.subtitleColor = subtitleColor;
+        this.buttonTitle = buttonTitle;
     }
 
-    public void setSlot(int i) {
-        this.slot = i;
+    public void setSlot(int slot) {
+        this.slot = slot;
     }
 
-    public void setResetTitle(Component component) {
-        this.resetTitle = component;
+    public void setResetTitle(Component resetTitle) {
+        this.resetTitle = resetTitle;
     }
 
     @Override
@@ -221,10 +228,10 @@ public class RealmsResetWorldScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 7, 16777215);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 7, 16777215);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     void drawFrame(PoseStack poseStack, int i, int j, Component component, ResourceLocation resourceLocation, boolean bl, boolean bl2) {
@@ -290,10 +297,8 @@ public class RealmsResetWorldScreen extends RealmsScreen {
         }
 
         @Override
-        public void renderButton(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-            RealmsResetWorldScreen.this.drawFrame(
-                matrixStack, this.x, this.y, this.getMessage(), this.image, this.isHovered(), this.isMouseOver(mouseX, mouseY)
-            );
+        public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+            RealmsResetWorldScreen.this.drawFrame(poseStack, this.x, this.y, this.getMessage(), this.image, this.isHovered(), this.isMouseOver(mouseX, mouseY));
         }
     }
 }

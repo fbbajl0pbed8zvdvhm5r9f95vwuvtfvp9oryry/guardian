@@ -23,7 +23,7 @@ public class PageButton extends Button {
     }
 
     @Override
-    public void renderButton(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, BookViewScreen.BOOK_LOCATION);
@@ -37,7 +37,7 @@ public class PageButton extends Button {
             j += 13;
         }
 
-        this.blit(matrixStack, this.x, this.y, i, j, 23, 13);
+        this.blit(poseStack, this.x, this.y, i, j, 23, 13);
     }
 
     @Override

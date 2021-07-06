@@ -31,8 +31,8 @@ public class LanguageSelectScreen extends OptionsSubScreen {
      */
     final LanguageManager languageManager;
 
-    public LanguageSelectScreen(Screen screen, Options options, LanguageManager languageManager) {
-        super(screen, options, new TranslatableComponent("options.language"));
+    public LanguageSelectScreen(Screen lastScreen, Options options, LanguageManager languageManager) {
+        super(lastScreen, options, new TranslatableComponent("options.language"));
         this.languageManager = languageManager;
     }
 
@@ -56,11 +56,11 @@ public class LanguageSelectScreen extends OptionsSubScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.packSelectionList.render(matrixStack, mouseX, mouseY, partialTicks);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 16, 16777215);
-        drawCenteredString(matrixStack, this.font, WARNING_LABEL, this.width / 2, this.height - 56, 8421504);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.packSelectionList.render(poseStack, mouseX, mouseY, partialTick);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 16, 16777215);
+        drawCenteredString(poseStack, this.font, WARNING_LABEL, this.width / 2, this.height - 56, 8421504);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     @Environment(EnvType.CLIENT)
@@ -92,8 +92,8 @@ public class LanguageSelectScreen extends OptionsSubScreen {
         }
 
         @Override
-        protected void renderBackground(PoseStack matrixStack) {
-            LanguageSelectScreen.this.renderBackground(matrixStack);
+        protected void renderBackground(PoseStack poseStack) {
+            LanguageSelectScreen.this.renderBackground(poseStack);
         }
 
         @Override
@@ -105,18 +105,18 @@ public class LanguageSelectScreen extends OptionsSubScreen {
         public class Entry extends ObjectSelectionList.Entry<LanguageSelectScreen.LanguageSelectionList.Entry> {
             final LanguageInfo language;
 
-            public Entry(LanguageInfo languageInfo) {
-                this.language = languageInfo;
+            public Entry(LanguageInfo language) {
+                this.language = language;
             }
 
             @Override
             public void render(
-                PoseStack matrixStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTicks
+                PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
             ) {
                 String string = this.language.toString();
                 LanguageSelectScreen.this.font
                     .drawShadow(
-                        matrixStack, string, LanguageSelectionList.this.width / 2 - LanguageSelectScreen.this.font.width(string) / 2, top + 1, 16777215, true
+                        poseStack, string, LanguageSelectionList.this.width / 2 - LanguageSelectScreen.this.font.width(string) / 2, top + 1, 16777215, true
                     );
             }
 

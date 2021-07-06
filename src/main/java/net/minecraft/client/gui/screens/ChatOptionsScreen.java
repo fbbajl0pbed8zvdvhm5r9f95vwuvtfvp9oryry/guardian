@@ -27,8 +27,8 @@ public class ChatOptionsScreen extends SimpleOptionsSubScreen {
         Option.REDUCED_DEBUG_INFO
     };
 
-    public ChatOptionsScreen(Screen screen, Options options) {
-        super(screen, options, new TranslatableComponent("options.chat.title"), CHAT_OPTIONS);
+    public ChatOptionsScreen(Screen lastScreen, Options options) {
+        super(lastScreen, options, new TranslatableComponent("options.chat.title"), CHAT_OPTIONS);
     }
 }
 

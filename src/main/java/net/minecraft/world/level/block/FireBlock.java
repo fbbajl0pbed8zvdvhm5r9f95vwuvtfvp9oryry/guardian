@@ -104,9 +104,9 @@ public class FireBlock extends BaseFireBlock {
     }
 
     /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
      * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
+     * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
@@ -123,16 +123,16 @@ public class FireBlock extends BaseFireBlock {
         return this.getStateForPlacement(context.getLevel(), context.getClickedPos());
     }
 
-    protected BlockState getStateForPlacement(BlockGetter blockReader, BlockPos pos) {
+    protected BlockState getStateForPlacement(BlockGetter level, BlockPos pos) {
         BlockPos blockPos = pos.below();
-        BlockState blockState = blockReader.getBlockState(blockPos);
-        if (!this.canBurn(blockState) && !blockState.isFaceSturdy(blockReader, blockPos, Direction.UP)) {
+        BlockState blockState = level.getBlockState(blockPos);
+        if (!this.canBurn(blockState) && !blockState.isFaceSturdy(level, blockPos, Direction.UP)) {
             BlockState blockState2 = this.defaultBlockState();
 
             for (Direction direction : Direction.values()) {
                 BooleanProperty booleanProperty = PROPERTY_BY_DIRECTION.get(direction);
                 if (booleanProperty != null) {
-                    blockState2 = blockState2.setValue(booleanProperty, this.canBurn(blockReader.getBlockState(pos.relative(direction))));
+                    blockState2 = blockState2.setValue(booleanProperty, this.canBurn(level.getBlockState(pos.relative(direction))));
                 }
             }
 
@@ -306,8 +306,8 @@ public class FireBlock extends BaseFireBlock {
     /**
      * Gets the delay before this block ticks again (without counting random ticks)
      */
-    private static int getFireTickDelay(Random rand) {
-        return 30 + rand.nextInt(10);
+    private static int getFireTickDelay(Random random) {
+        return 30 + random.nextInt(10);
     }
 
     @Override

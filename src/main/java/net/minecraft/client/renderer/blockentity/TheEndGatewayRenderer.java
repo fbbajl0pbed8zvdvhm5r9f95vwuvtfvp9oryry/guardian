@@ -18,20 +18,18 @@ public class TheEndGatewayRenderer extends TheEndPortalRenderer<TheEndGatewayBlo
         super(context);
     }
 
-    public void render(
-        TheEndGatewayBlockEntity blockEntity, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay
-    ) {
-        if (blockEntity.isSpawning() || blockEntity.isCoolingDown()) {
-            float f = blockEntity.isSpawning() ? blockEntity.getSpawnPercent(partialTicks) : blockEntity.getCooldownPercent(partialTicks);
-            double d = blockEntity.isSpawning() ? blockEntity.getLevel().getMaxBuildHeight() : 50.0;
-            f = Mth.sin(f * (float) Math.PI);
-            int i = Mth.floor(f * d);
-            float[] fs = blockEntity.isSpawning() ? DyeColor.MAGENTA.getTextureDiffuseColors() : DyeColor.PURPLE.getTextureDiffuseColors();
-            long l = blockEntity.getLevel().getGameTime();
-            BeaconRenderer.renderBeaconBeam(matrixStack, buffer, BEAM_LOCATION, partialTicks, f, l, -i, i * 2, fs, 0.15F, 0.175F);
+    public void render(TheEndGatewayBlockEntity theEndGatewayBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
+        if (theEndGatewayBlockEntity.isSpawning() || theEndGatewayBlockEntity.isCoolingDown()) {
+            float g = theEndGatewayBlockEntity.isSpawning() ? theEndGatewayBlockEntity.getSpawnPercent(f) : theEndGatewayBlockEntity.getCooldownPercent(f);
+            double d = theEndGatewayBlockEntity.isSpawning() ? theEndGatewayBlockEntity.getLevel().getMaxBuildHeight() : 50.0;
+            g = Mth.sin(g * (float) Math.PI);
+            int k = Mth.floor(g * d);
+            float[] fs = theEndGatewayBlockEntity.isSpawning() ? DyeColor.MAGENTA.getTextureDiffuseColors() : DyeColor.PURPLE.getTextureDiffuseColors();
+            long l = theEndGatewayBlockEntity.getLevel().getGameTime();
+            BeaconRenderer.renderBeaconBeam(poseStack, multiBufferSource, BEAM_LOCATION, f, g, l, -k, k * 2, fs, 0.15F, 0.175F);
         }
 
-        super.render(blockEntity, partialTicks, matrixStack, buffer, combinedLight, combinedOverlay);
+        super.render(theEndGatewayBlockEntity, f, poseStack, multiBufferSource, i, j);
     }
 
     @Override

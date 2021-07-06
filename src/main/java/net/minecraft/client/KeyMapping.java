@@ -80,18 +80,18 @@ public class KeyMapping implements Comparable<KeyMapping> {
         }
     }
 
-    public KeyMapping(String string, int i, String string2) {
-        this(string, InputConstants.Type.KEYSYM, i, string2);
+    public KeyMapping(String name, int i, String category) {
+        this(name, InputConstants.Type.KEYSYM, i, category);
     }
 
-    public KeyMapping(String string, InputConstants.Type type, int i, String string2) {
-        this.name = string;
+    public KeyMapping(String name, InputConstants.Type type, int i, String category) {
+        this.name = name;
         this.key = type.getOrCreate(i);
         this.defaultKey = this.key;
-        this.category = string2;
-        ALL.put(string, this);
+        this.category = category;
+        ALL.put(name, this);
         MAP.put(this.key, this);
-        CATEGORIES.add(string2);
+        CATEGORIES.add(category);
     }
 
     /**

@@ -24,8 +24,8 @@ public class SlideDownBlockTrigger extends SimpleCriterionTrigger<SlideDownBlock
         Block block = deserializeBlock(json);
         StatePropertiesPredicate statePropertiesPredicate = StatePropertiesPredicate.fromJson(json.get("state"));
         if (block != null) {
-            statePropertiesPredicate.checkState(block.getStateDefinition(), string -> {
-                throw new JsonSyntaxException("Block " + block + " has no property " + string);
+            statePropertiesPredicate.checkState(block.getStateDefinition(), property -> {
+                throw new JsonSyntaxException("Block " + block + " has no property " + property);
             });
         }
 
@@ -33,9 +33,9 @@ public class SlideDownBlockTrigger extends SimpleCriterionTrigger<SlideDownBlock
     }
 
     @Nullable
-    private static Block deserializeBlock(JsonObject object) {
-        if (object.has("block")) {
-            ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(object, "block"));
+    private static Block deserializeBlock(JsonObject json) {
+        if (json.has("block")) {
+            ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(json, "block"));
             return Registry.BLOCK.getOptional(resourceLocation).orElseThrow(() -> new JsonSyntaxException("Unknown block type '" + resourceLocation + "'"));
         } else {
             return null;
@@ -43,17 +43,17 @@ public class SlideDownBlockTrigger extends SimpleCriterionTrigger<SlideDownBlock
     }
 
     public void trigger(ServerPlayer player, BlockState state) {
-        this.trigger(player, triggerInstance -> triggerInstance.matches(state));
+        this.trigger(player, instance -> instance.matches(state));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final Block block;
         private final StatePropertiesPredicate state;
 
-        public TriggerInstance(EntityPredicate.Composite composite, @Nullable Block block, StatePropertiesPredicate statePropertiesPredicate) {
-            super(SlideDownBlockTrigger.ID, composite);
+        public TriggerInstance(EntityPredicate.Composite player, @Nullable Block block, StatePropertiesPredicate state) {
+            super(SlideDownBlockTrigger.ID, player);
             this.block = block;
-            this.state = statePropertiesPredicate;
+            this.state = state;
         }
 
         public static SlideDownBlockTrigger.TriggerInstance slidesDownBlock(Block block) {

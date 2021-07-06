@@ -3,8 +3,8 @@ package net.minecraft.world.item.enchantment;
 import net.minecraft.world.entity.EquipmentSlot;
 
 public class UntouchingEnchantment extends Enchantment {
-    protected UntouchingEnchantment(Enchantment.Rarity rarity, EquipmentSlot... slots) {
-        super(rarity, EnchantmentCategory.DIGGER, slots);
+    protected UntouchingEnchantment(Enchantment.Rarity rarity, EquipmentSlot... applicableSlots) {
+        super(rarity, EnchantmentCategory.DIGGER, applicableSlots);
     }
 
     /**
@@ -30,6 +30,8 @@ public class UntouchingEnchantment extends Enchantment {
 
     /**
      * Determines if the enchantment passed can be applyied together with this enchantment.
+     * 
+     * @param ench The other enchantment to test compatibility with.
      */
     @Override
     public boolean checkCompatibility(Enchantment ench) {

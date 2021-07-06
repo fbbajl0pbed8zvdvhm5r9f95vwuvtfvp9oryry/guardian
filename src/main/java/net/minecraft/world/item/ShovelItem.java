@@ -32,8 +32,8 @@ public class ShovelItem extends DiggerItem {
             .build()
     );
 
-    public ShovelItem(Tier tier, float f, float g, Item.Properties properties) {
-        super(f, g, tier, BlockTags.MINEABLE_WITH_SHOVEL, properties);
+    public ShovelItem(Tier tier, float attackDamageModifier, float attackSpeedModifier, Item.Properties properties) {
+        super(attackDamageModifier, attackSpeedModifier, tier, BlockTags.MINEABLE_WITH_SHOVEL, properties);
     }
 
     /**
@@ -67,7 +67,7 @@ public class ShovelItem extends DiggerItem {
             if (!level.isClientSide) {
                 level.setBlock(blockPos, blockState3, 11);
                 if (player != null) {
-                    context.getItemInHand().hurtAndBreak(1, player, playerx -> playerx.broadcastBreakEvent(context.getHand()));
+                    context.getItemInHand().hurtAndBreak(1, player, contextEntity -> contextEntity.broadcastBreakEvent(context.getHand()));
                 }
             }
 

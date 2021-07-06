@@ -17,11 +17,11 @@ public abstract class TreeDecorator {
     protected abstract TreeDecoratorType<?> type();
 
     public abstract void place(
-        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, Random random, List<BlockPos> list, List<BlockPos> list2
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, Random random, List<BlockPos> logPositions, List<BlockPos> leafPositions
     );
 
-    protected static void placeVine(BiConsumer<BlockPos, BlockState> biConsumer, BlockPos blockPos, BooleanProperty booleanProperty) {
-        biConsumer.accept(blockPos, Blocks.VINE.defaultBlockState().setValue(booleanProperty, true));
+    protected static void placeVine(BiConsumer<BlockPos, BlockState> blockSetter, BlockPos pos, BooleanProperty sideProperty) {
+        blockSetter.accept(pos, Blocks.VINE.defaultBlockState().setValue(sideProperty, true));
     }
 }
 

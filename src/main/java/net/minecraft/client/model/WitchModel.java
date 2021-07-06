@@ -74,8 +74,8 @@ public class WitchModel<T extends Entity> extends VillagerModel<T> {
         return this.nose;
     }
 
-    public void setHoldingItem(boolean bl) {
-        this.holdingItem = bl;
+    public void setHoldingItem(boolean holdingItem) {
+        this.holdingItem = holdingItem;
     }
 }
 

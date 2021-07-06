@@ -14,7 +14,7 @@ public interface FeatureAccess {
 
     LongSet getReferencesForFeature(StructureFeature<?> structure);
 
-    void addReferenceForFeature(StructureFeature<?> structure, long chunkValue);
+    void addReferenceForFeature(StructureFeature<?> structure, long reference);
 
     Map<StructureFeature<?>, LongSet> getAllReferences();
 

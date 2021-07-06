@@ -24,15 +24,15 @@ public class ChickenModel<T extends Entity> extends AgeableListModel<T> {
     private final ModelPart beak;
     private final ModelPart redThing;
 
-    public ChickenModel(ModelPart modelPart) {
-        this.head = modelPart.getChild("head");
-        this.beak = modelPart.getChild("beak");
-        this.redThing = modelPart.getChild("red_thing");
-        this.body = modelPart.getChild("body");
-        this.rightLeg = modelPart.getChild("right_leg");
-        this.leftLeg = modelPart.getChild("left_leg");
-        this.rightWing = modelPart.getChild("right_wing");
-        this.leftWing = modelPart.getChild("left_wing");
+    public ChickenModel(ModelPart root) {
+        this.head = root.getChild("head");
+        this.beak = root.getChild("beak");
+        this.redThing = root.getChild("red_thing");
+        this.body = root.getChild("body");
+        this.rightLeg = root.getChild("right_leg");
+        this.leftLeg = root.getChild("left_leg");
+        this.rightWing = root.getChild("right_wing");
+        this.leftWing = root.getChild("left_wing");
     }
 
     public static LayerDefinition createBodyLayer() {

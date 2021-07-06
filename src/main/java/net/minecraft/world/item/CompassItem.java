@@ -44,8 +44,8 @@ public class CompassItem extends Item implements Vanishable {
         return isLodestoneCompass(stack) || super.isFoil(stack);
     }
 
-    public static Optional<ResourceKey<Level>> getLodestoneDimension(CompoundTag nbt) {
-        return Level.RESOURCE_KEY_CODEC.parse(NbtOps.INSTANCE, nbt.get("LodestoneDimension")).result();
+    public static Optional<ResourceKey<Level>> getLodestoneDimension(CompoundTag compoundTag) {
+        return Level.RESOURCE_KEY_CODEC.parse(NbtOps.INSTANCE, compoundTag.get("LodestoneDimension")).result();
     }
 
     /**
@@ -105,13 +105,13 @@ public class CompassItem extends Item implements Vanishable {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    private void addLodestoneTags(ResourceKey<Level> lodestoneDimension, BlockPos lodestonePos, CompoundTag nbt) {
-        nbt.put("LodestonePos", NbtUtils.writeBlockPos(lodestonePos));
+    private void addLodestoneTags(ResourceKey<Level> lodestoneDimension, BlockPos lodestonePos, CompoundTag compoundTag) {
+        compoundTag.put("LodestonePos", NbtUtils.writeBlockPos(lodestonePos));
         Level.RESOURCE_KEY_CODEC
             .encodeStart(NbtOps.INSTANCE, lodestoneDimension)
             .resultOrPartial(LOGGER::error)
-            .ifPresent(tag -> nbt.put("LodestoneDimension", tag));
-        nbt.putBoolean("LodestoneTracked", true);
+            .ifPresent(tag -> compoundTag.put("LodestoneDimension", tag));
+        compoundTag.putBoolean("LodestoneTracked", true);
     }
 
     /**

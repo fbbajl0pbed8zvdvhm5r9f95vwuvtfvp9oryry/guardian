@@ -17,11 +17,11 @@ public class UpgradeRecipe implements Recipe<Container> {
     final ItemStack result;
     private final ResourceLocation id;
 
-    public UpgradeRecipe(ResourceLocation resourceLocation, Ingredient ingredient, Ingredient ingredient2, ItemStack itemStack) {
-        this.id = resourceLocation;
-        this.base = ingredient;
-        this.addition = ingredient2;
-        this.result = itemStack;
+    public UpgradeRecipe(ResourceLocation id, Ingredient base, Ingredient addition, ItemStack result) {
+        this.id = id;
+        this.base = base;
+        this.addition = addition;
+        this.result = result;
     }
 
     /**

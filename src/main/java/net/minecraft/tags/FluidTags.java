@@ -14,8 +14,8 @@ public final class FluidTags {
     private FluidTags() {
     }
 
-    private static Tag.Named<Fluid> bind(String id) {
-        Tag.Named<Fluid> named = HELPER.bind(id);
+    private static Tag.Named<Fluid> bind(String name) {
+        Tag.Named<Fluid> named = HELPER.bind(name);
         KNOWN_TAGS.add(named);
         return named;
     }

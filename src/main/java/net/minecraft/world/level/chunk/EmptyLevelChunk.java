@@ -42,7 +42,7 @@ public class EmptyLevelChunk extends LevelChunk {
 
     @Nullable
     @Override
-    public BlockEntity getBlockEntity(BlockPos pos, LevelChunk.EntityCreationType creationMode) {
+    public BlockEntity getBlockEntity(BlockPos pos, LevelChunk.EntityCreationType creationType) {
         return null;
     }
 
@@ -58,9 +58,6 @@ public class EmptyLevelChunk extends LevelChunk {
     public void removeBlockEntity(BlockPos pos) {
     }
 
-    /**
-     * Sets the isModified flag for this Chunk
-     */
     @Override
     public void markUnsaved() {
     }
@@ -70,9 +67,6 @@ public class EmptyLevelChunk extends LevelChunk {
         return true;
     }
 
-    /**
-     * Returns whether the ExtendedBlockStorages containing levels (in blocks) from arg 1 to arg 2 are fully empty (true) or not (false).
-     */
     @Override
     public boolean isYSpaceEmpty(int startY, int endY) {
         return true;
@@ -95,6 +89,10 @@ public class EmptyLevelChunk extends LevelChunk {
             throw new UnsupportedOperationException("Can not write biomes of an empty chunk");
         }
 
+        /**
+         * Gets the biome at the given quart positions.
+         * Note that the coordinates passed into this method are 1/4 the scale of block coordinates. The noise biome is then used by the {@link net.minecraft.world.level.biome.BiomeZoomer} to produce a biome for each unique position, whilst only saving the biomes once per each 4x4x4 cube.
+         */
         @Override
         public Biome getNoiseBiome(int x, int y, int z) {
             return Biomes.PLAINS;

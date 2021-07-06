@@ -285,9 +285,9 @@ public class StringSplitter {
         final List<StringSplitter.LineComponent> parts;
         private String flatParts;
 
-        public FlatComponents(List<StringSplitter.LineComponent> list) {
-            this.parts = list;
-            this.flatParts = list.stream().map(lineComponent -> lineComponent.contents).collect(Collectors.joining());
+        public FlatComponents(List<StringSplitter.LineComponent> parts) {
+            this.parts = parts;
+            this.flatParts = parts.stream().map(lineComponent -> lineComponent.contents).collect(Collectors.joining());
         }
 
         public char charAt(int i) {
@@ -366,30 +366,30 @@ public class StringSplitter {
         }
 
         @Override
-        public boolean accept(int i, Style style, int j) {
-            int k = i + this.offset;
-            switch (j) {
+        public boolean accept(int i, Style lastSpaceStyle, int codePoint) {
+            int j = i + this.offset;
+            switch (codePoint) {
                 case 10:
-                    return this.finishIteration(k, style);
+                    return this.finishIteration(j, lastSpaceStyle);
                 case 32:
-                    this.lastSpace = k;
-                    this.lastSpaceStyle = style;
+                    this.lastSpace = j;
+                    this.lastSpaceStyle = lastSpaceStyle;
                 default:
-                    float f = StringSplitter.this.widthProvider.getWidth(j, style);
+                    float f = StringSplitter.this.widthProvider.getWidth(codePoint, lastSpaceStyle);
                     this.width += f;
                     if (!this.hadNonZeroWidthChar || !(this.width > this.maxWidth)) {
                         this.hadNonZeroWidthChar |= f != 0.0F;
-                        this.nextChar = k + Character.charCount(j);
+                        this.nextChar = j + Character.charCount(codePoint);
                         return true;
                     } else {
-                        return this.lastSpace != -1 ? this.finishIteration(this.lastSpace, this.lastSpaceStyle) : this.finishIteration(k, style);
+                        return this.lastSpace != -1 ? this.finishIteration(this.lastSpace, this.lastSpaceStyle) : this.finishIteration(j, lastSpaceStyle);
                     }
             }
         }
 
-        private boolean finishIteration(int i, Style style) {
-            this.lineBreak = i;
-            this.lineBreakStyle = style;
+        private boolean finishIteration(int lineBreak, Style lineBreakStyle) {
+            this.lineBreak = lineBreak;
+            this.lineBreakStyle = lineBreakStyle;
             return false;
         }
 
@@ -415,8 +415,8 @@ public class StringSplitter {
         final String contents;
         final Style style;
 
-        public LineComponent(String string, Style style) {
-            this.contents = string;
+        public LineComponent(String contents, Style style) {
+            this.contents = contents;
             this.style = style;
         }
 
@@ -442,15 +442,15 @@ public class StringSplitter {
         private float maxWidth;
         private int position;
 
-        public WidthLimitedCharSink(float f) {
-            this.maxWidth = f;
+        public WidthLimitedCharSink(float maxWidth) {
+            this.maxWidth = maxWidth;
         }
 
         @Override
-        public boolean accept(int i, Style style, int j) {
-            this.maxWidth = this.maxWidth - StringSplitter.this.widthProvider.getWidth(j, style);
+        public boolean accept(int i, Style lastSpaceStyle, int codePoint) {
+            this.maxWidth = this.maxWidth - StringSplitter.this.widthProvider.getWidth(codePoint, lastSpaceStyle);
             if (this.maxWidth >= 0.0F) {
-                this.position = i + Character.charCount(j);
+                this.position = i + Character.charCount(codePoint);
                 return true;
             } else {
                 return false;

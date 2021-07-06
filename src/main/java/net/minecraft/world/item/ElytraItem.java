@@ -18,8 +18,8 @@ public class ElytraItem extends Item implements Wearable {
         DispenserBlock.registerBehavior(this, ArmorItem.DISPENSE_ITEM_BEHAVIOR);
     }
 
-    public static boolean isFlyEnabled(ItemStack stack) {
-        return stack.getDamageValue() < stack.getMaxDamage() - 1;
+    public static boolean isFlyEnabled(ItemStack elytraStack) {
+        return elytraStack.getDamageValue() < elytraStack.getMaxDamage() - 1;
     }
 
     /**

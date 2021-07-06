@@ -12,8 +12,8 @@ public class BlockPredicate implements Predicate<BlockState> {
         this.block = block;
     }
 
-    public static BlockPredicate forBlock(Block blockType) {
-        return new BlockPredicate(blockType);
+    public static BlockPredicate forBlock(Block block) {
+        return new BlockPredicate(block);
     }
 
     public boolean test(@Nullable BlockState blockState) {

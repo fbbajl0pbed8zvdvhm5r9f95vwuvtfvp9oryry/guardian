@@ -95,6 +95,7 @@ import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.ChatVisiblity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -186,8 +187,12 @@ public class ServerPlayer extends Player {
     private final ContainerSynchronizer containerSynchronizer = new ContainerSynchronizer() {
         @Override
         public void sendInitialData(AbstractContainerMenu abstractContainerMenu, NonNullList<ItemStack> nonNullList, ItemStack itemStack, int[] is) {
-            ServerPlayer.this.connection.send(new ClientboundContainerSetContentPacket(abstractContainerMenu.containerId, nonNullList));
-            this.broadcastCarriedItem(itemStack);
+            ServerPlayer.this.connection
+                .send(
+                    new ClientboundContainerSetContentPacket(
+                        abstractContainerMenu.containerId, abstractContainerMenu.incrementStateId(), nonNullList, itemStack
+                    )
+                );
 
             for (int i = 0; i < is.length; i++) {
                 this.broadcastDataValue(abstractContainerMenu, i, is[i]);
@@ -196,12 +201,13 @@ public class ServerPlayer extends Player {
 
         @Override
         public void sendSlotChange(AbstractContainerMenu abstractContainerMenu, int i, ItemStack itemStack) {
-            ServerPlayer.this.connection.send(new ClientboundContainerSetSlotPacket(abstractContainerMenu.containerId, i, itemStack));
+            ServerPlayer.this.connection
+                .send(new ClientboundContainerSetSlotPacket(abstractContainerMenu.containerId, abstractContainerMenu.incrementStateId(), i, itemStack));
         }
 
         @Override
         public void sendCarriedChange(AbstractContainerMenu abstractContainerMenu, ItemStack itemStack) {
-            this.broadcastCarriedItem(itemStack);
+            ServerPlayer.this.connection.send(new ClientboundContainerSetSlotPacket(-1, abstractContainerMenu.incrementStateId(), -1, itemStack));
         }
 
         @Override
@@ -211,10 +217,6 @@ public class ServerPlayer extends Player {
 
         private void broadcastDataValue(AbstractContainerMenu abstractContainerMenu, int i, int j) {
             ServerPlayer.this.connection.send(new ClientboundContainerSetDataPacket(abstractContainerMenu.containerId, i, j));
-        }
-
-        private void broadcastCarriedItem(ItemStack itemStack) {
-            ServerPlayer.this.connection.send(new ClientboundContainerSetSlotPacket(-1, -1, itemStack));
         }
     };
     private final ContainerListener containerListener = new ContainerListener() {
@@ -688,9 +690,9 @@ public class ServerPlayer extends Player {
 
     @Nullable
     @Override
-    protected PortalInfo findDimensionEntryPoint(ServerLevel serverLevel) {
-        PortalInfo portalInfo = super.findDimensionEntryPoint(serverLevel);
-        if (portalInfo != null && this.level.dimension() == Level.OVERWORLD && serverLevel.dimension() == Level.END) {
+    protected PortalInfo findDimensionEntryPoint(ServerLevel destination) {
+        PortalInfo portalInfo = super.findDimensionEntryPoint(destination);
+        if (portalInfo != null && this.level.dimension() == Level.OVERWORLD && destination.dimension() == Level.END) {
             Vec3 vec3 = portalInfo.pos.add(0.0, -1.0, 0.0);
             return new PortalInfo(vec3, Vec3.ZERO, 90.0F, 0.0F);
         } else {
@@ -782,15 +784,18 @@ public class ServerPlayer extends Player {
         }
     }
 
+    /**
+     * @param findFrom Position where searching starts from
+     */
     @Override
-    protected Optional<BlockUtil.FoundRectangle> getExitPortal(ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
-        Optional<BlockUtil.FoundRectangle> optional = super.getExitPortal(serverLevel, blockPos, bl);
+    protected Optional<BlockUtil.FoundRectangle> getExitPortal(ServerLevel destination, BlockPos findFrom, boolean isToNether) {
+        Optional<BlockUtil.FoundRectangle> optional = super.getExitPortal(destination, findFrom, isToNether);
         if (optional.isPresent()) {
             return optional;
         }
 
         Direction.Axis axis = this.level.getBlockState(this.portalEntrancePos).getOptionalValue(NetherPortalBlock.AXIS).orElse(Direction.Axis.X);
-        Optional<BlockUtil.FoundRectangle> optional2 = serverLevel.getPortalForcer().createPortal(blockPos, axis);
+        Optional<BlockUtil.FoundRectangle> optional2 = destination.getPortalForcer().createPortal(findFrom, axis);
         if (!optional2.isPresent()) {
             LOGGER.error("Unable to create a portal, likely target out of worldborder");
         }
@@ -950,10 +955,10 @@ public class ServerPlayer extends Player {
     }
 
     @Override
-    public void dismountTo(double d, double e, double f) {
+    public void dismountTo(double x, double y, double z) {
         this.removeVehicle();
         if (this.connection != null) {
-            this.connection.dismount(d, e, f, this.getYRot(), this.getXRot());
+            this.connection.dismount(x, y, z, this.getYRot(), this.getXRot());
         }
     }
 
@@ -1657,14 +1662,21 @@ public class ServerPlayer extends Player {
     }
 
     @Override
-    public boolean mayInteract(Level level, BlockPos blockPos) {
-        return super.mayInteract(level, blockPos) && level.mayInteract(this, blockPos);
+    public boolean mayInteract(Level level, BlockPos pos) {
+        return super.mayInteract(level, pos) && level.mayInteract(this, pos);
     }
 
     @Override
     protected void updateUsingItem(ItemStack itemStack) {
         CriteriaTriggers.USING_ITEM.trigger(this, itemStack);
         super.updateUsingItem(itemStack);
+    }
+
+    public boolean drop(boolean bl) {
+        Inventory inventory = this.getInventory();
+        ItemStack itemStack = inventory.removeFromSelected(bl);
+        this.containerMenu.findSlot(inventory, inventory.selected).ifPresent(i -> this.containerMenu.setRemoteSlot(i, inventory.getSelected()));
+        return this.drop(itemStack, false, true) != null;
     }
 }
 

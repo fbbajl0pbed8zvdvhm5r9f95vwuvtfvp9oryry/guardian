@@ -98,9 +98,9 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         for (Widget widget : this.renderables) {
-            widget.render(matrixStack, mouseX, mouseY, partialTicks);
+            widget.render(poseStack, mouseX, mouseY, partialTick);
         }
     }
 
@@ -184,16 +184,16 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         );
     }
 
-    public void renderTooltip(PoseStack matrixStack, Component text, int mouseX, int mouseY) {
-        this.renderTooltip(matrixStack, Arrays.asList(text.getVisualOrderText()), mouseX, mouseY);
+    public void renderTooltip(PoseStack poseStack, Component text, int mouseX, int mouseY) {
+        this.renderTooltip(poseStack, Arrays.asList(text.getVisualOrderText()), mouseX, mouseY);
     }
 
     public void renderComponentTooltip(PoseStack poseStack, List<Component> tooltips, int mouseX, int mouseY) {
         this.renderTooltip(poseStack, Lists.transform(tooltips, Component::getVisualOrderText), mouseX, mouseY);
     }
 
-    public void renderTooltip(PoseStack matrixStack, List<? extends FormattedCharSequence> tooltips, int mouseX, int mouseY) {
-        this.renderTooltipInternal(matrixStack, tooltips.stream().map(ClientTooltipComponent::create).collect(Collectors.toList()), mouseX, mouseY);
+    public void renderTooltip(PoseStack poseStack, List<? extends FormattedCharSequence> tooltips, int mouseX, int mouseY) {
+        this.renderTooltipInternal(poseStack, tooltips.stream().map(ClientTooltipComponent::create).collect(Collectors.toList()), mouseX, mouseY);
     }
 
     private void renderTooltipInternal(PoseStack poseStack, List<ClientTooltipComponent> clientTooltipComponents, int mouseX, int mouseY) {
@@ -275,22 +275,22 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         }
     }
 
-    protected void renderComponentHoverEffect(PoseStack matrixStack, @Nullable Style style, int mouseX, int mouseY) {
+    protected void renderComponentHoverEffect(PoseStack poseStack, @Nullable Style style, int mouseX, int mouseY) {
         if (style != null && style.getHoverEvent() != null) {
             HoverEvent hoverEvent = style.getHoverEvent();
             HoverEvent.ItemStackInfo itemStackInfo = hoverEvent.getValue(HoverEvent.Action.SHOW_ITEM);
             if (itemStackInfo != null) {
-                this.renderTooltip(matrixStack, itemStackInfo.getItemStack(), mouseX, mouseY);
+                this.renderTooltip(poseStack, itemStackInfo.getItemStack(), mouseX, mouseY);
             } else {
                 HoverEvent.EntityTooltipInfo entityTooltipInfo = hoverEvent.getValue(HoverEvent.Action.SHOW_ENTITY);
                 if (entityTooltipInfo != null) {
                     if (this.minecraft.options.advancedItemTooltips) {
-                        this.renderComponentTooltip(matrixStack, entityTooltipInfo.getTooltipLines(), mouseX, mouseY);
+                        this.renderComponentTooltip(poseStack, entityTooltipInfo.getTooltipLines(), mouseX, mouseY);
                     }
                 } else {
                     Component component = hoverEvent.getValue(HoverEvent.Action.SHOW_TEXT);
                     if (component != null) {
-                        this.renderTooltip(matrixStack, this.minecraft.font.split(component, Math.max(this.width / 2, 200)), mouseX, mouseY);
+                        this.renderTooltip(poseStack, this.minecraft.font.split(component, Math.max(this.width / 2, 200)), mouseX, mouseY);
                     }
                 }
             }
@@ -394,13 +394,13 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     public void removed() {
     }
 
-    public void renderBackground(PoseStack matrixStack) {
-        this.renderBackground(matrixStack, 0);
+    public void renderBackground(PoseStack poseStack) {
+        this.renderBackground(poseStack, 0);
     }
 
-    public void renderBackground(PoseStack matrixStack, int vOffset) {
+    public void renderBackground(PoseStack poseStack, int vOffset) {
         if (this.minecraft.level != null) {
-            this.fillGradient(matrixStack, 0, 0, this.width, this.height, -1072689136, -804253680);
+            this.fillGradient(poseStack, 0, 0, this.width, this.height, -1072689136, -804253680);
         } else {
             this.renderDirtBackground(vOffset);
         }
@@ -619,10 +619,10 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         public final int index;
         public final NarratableEntry.NarrationPriority priority;
 
-        public NarratableSearchResult(NarratableEntry narratableEntry, int i, NarratableEntry.NarrationPriority narrationPriority) {
-            this.entry = narratableEntry;
-            this.index = i;
-            this.priority = narrationPriority;
+        public NarratableSearchResult(NarratableEntry entry, int index, NarratableEntry.NarrationPriority priority) {
+            this.entry = entry;
+            this.index = index;
+            this.priority = priority;
         }
     }
 }

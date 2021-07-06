@@ -10,7 +10,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 
 public abstract class NearestVisibleLivingEntitySensor extends Sensor<LivingEntity> {
-    protected abstract boolean isMatchingEntity(LivingEntity livingEntity, LivingEntity livingEntity2);
+    protected abstract boolean isMatchingEntity(LivingEntity attacker, LivingEntity target);
 
     protected abstract MemoryModuleType<LivingEntity> getMemory();
 
@@ -20,21 +20,21 @@ public abstract class NearestVisibleLivingEntitySensor extends Sensor<LivingEnti
     }
 
     @Override
-    protected void doTick(ServerLevel level, LivingEntity entity) {
-        entity.getBrain().setMemory(this.getMemory(), this.getNearestEntity(entity));
+    protected void doTick(ServerLevel level, LivingEntity attacker) {
+        attacker.getBrain().setMemory(this.getMemory(), this.getNearestEntity(attacker));
     }
 
-    private Optional<LivingEntity> getNearestEntity(LivingEntity livingEntity) {
-        return this.getVisibleEntities(livingEntity)
+    private Optional<LivingEntity> getNearestEntity(LivingEntity entity) {
+        return this.getVisibleEntities(entity)
             .flatMap(
-                list -> list.stream()
-                    .filter(livingEntity2 -> this.isMatchingEntity(livingEntity, livingEntity2))
-                    .min(Comparator.comparingDouble(livingEntity::distanceToSqr))
+                entities -> entities.stream()
+                    .filter(otherEntity -> this.isMatchingEntity(entity, otherEntity))
+                    .min(Comparator.comparingDouble(entity::distanceToSqr))
             );
     }
 
-    protected Optional<List<LivingEntity>> getVisibleEntities(LivingEntity livingEntity) {
-        return livingEntity.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
+    protected Optional<List<LivingEntity>> getVisibleEntities(LivingEntity entity) {
+        return entity.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
     }
 }
 

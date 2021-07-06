@@ -18,8 +18,8 @@ import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 public class DefaultClientPackResources extends VanillaPackResources {
     private final AssetIndex assetIndex;
 
-    public DefaultClientPackResources(PackMetadataSection packMetadataSection, AssetIndex assetIndex) {
-        super(packMetadataSection, "minecraft", "realms");
+    public DefaultClientPackResources(PackMetadataSection packMetadata, AssetIndex assetIndex) {
+        super(packMetadata, "minecraft", "realms");
         this.assetIndex = assetIndex;
     }
 

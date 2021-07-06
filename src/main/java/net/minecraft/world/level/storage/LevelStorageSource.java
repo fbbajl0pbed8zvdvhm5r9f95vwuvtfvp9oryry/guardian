@@ -43,6 +43,7 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.RegistryLookupCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.DirectoryLock;
+import net.minecraft.util.MemoryReserve;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.datafix.DataFixers;
@@ -161,9 +162,16 @@ public class LevelStorageSource {
                     continue;
                 }
 
-                LevelSummary levelSummary = this.readLevelData(file, this.levelSummaryReader(file, bl));
-                if (levelSummary != null) {
-                    list.add(levelSummary);
+                try {
+                    LevelSummary levelSummary = this.readLevelData(file, this.levelSummaryReader(file, bl));
+                    if (levelSummary != null) {
+                        list.add(levelSummary);
+                    }
+                } catch (OutOfMemoryError outOfMemoryError) {
+                    MemoryReserve.release();
+                    System.gc();
+                    LOGGER.fatal("Ran out of memory trying to read summary of {}", file);
+                    throw outOfMemoryError;
                 }
             }
         }
@@ -377,9 +385,8 @@ public class LevelStorageSource {
             }
         }
 
-        public File getIconFile() {
-            this.checkLock();
-            return this.levelPath.resolve("icon.png").toFile();
+        public Optional<Path> getIconFile() {
+            return !this.lock.isValid() ? Optional.empty() : Optional.of(this.levelPath.resolve("icon.png"));
         }
 
         public void deleteLevel() throws IOException {

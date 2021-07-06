@@ -9,10 +9,12 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 
 public class ServerboundContainerClickPacket implements Packet<ServerGamePacketListener> {
+    private static final int MAX_SLOT_COUNT = 128;
     /**
      * The id of the window which was clicked. 0 for player inventory.
      */
     private final int containerId;
+    private final int stateId;
     /**
      * Id of the clicked slot
      */
@@ -29,9 +31,10 @@ public class ServerboundContainerClickPacket implements Packet<ServerGamePacketL
     private final Int2ObjectMap<ItemStack> changedSlots;
 
     public ServerboundContainerClickPacket(
-        int containerId, int slotNum, int buttonNum, ClickType clickType, ItemStack carriedItem, Int2ObjectMap<ItemStack> changedSlots
+        int containerId, int stateId, int slotNum, int buttonNum, ClickType clickType, ItemStack carriedItem, Int2ObjectMap<ItemStack> changedSlots
     ) {
         this.containerId = containerId;
+        this.stateId = stateId;
         this.slotNum = slotNum;
         this.buttonNum = buttonNum;
         this.clickType = clickType;
@@ -41,11 +44,16 @@ public class ServerboundContainerClickPacket implements Packet<ServerGamePacketL
 
     public ServerboundContainerClickPacket(FriendlyByteBuf buffer) {
         this.containerId = buffer.readByte();
+        this.stateId = buffer.readVarInt();
         this.slotNum = buffer.readShort();
         this.buttonNum = buffer.readByte();
         this.clickType = buffer.readEnum(ClickType.class);
         this.changedSlots = Int2ObjectMaps.unmodifiable(
-            buffer.readMap(Int2ObjectOpenHashMap::new, friendlyByteBuf -> Integer.valueOf(friendlyByteBuf.readShort()), FriendlyByteBuf::readItem)
+            buffer.readMap(
+                FriendlyByteBuf.limitValue(Int2ObjectOpenHashMap::new, 128),
+                friendlyByteBuf -> Integer.valueOf(friendlyByteBuf.readShort()),
+                FriendlyByteBuf::readItem
+            )
         );
         this.carriedItem = buffer.readItem();
     }
@@ -56,6 +64,7 @@ public class ServerboundContainerClickPacket implements Packet<ServerGamePacketL
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeByte(this.containerId);
+        buffer.writeVarInt(this.stateId);
         buffer.writeShort(this.slotNum);
         buffer.writeByte(this.buttonNum);
         buffer.writeEnum(this.clickType);
@@ -92,6 +101,10 @@ public class ServerboundContainerClickPacket implements Packet<ServerGamePacketL
 
     public ClickType getClickType() {
         return this.clickType;
+    }
+
+    public int getStateId() {
+        return this.stateId;
     }
 }
 

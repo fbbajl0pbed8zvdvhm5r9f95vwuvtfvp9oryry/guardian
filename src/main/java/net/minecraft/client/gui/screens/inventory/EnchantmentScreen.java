@@ -54,8 +54,8 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
     public float oOpen;
     private ItemStack last = ItemStack.EMPTY;
 
-    public EnchantmentScreen(EnchantmentMenu enchantmentMenu, Inventory playerInventory, Component title) {
-        super(enchantmentMenu, playerInventory, title);
+    public EnchantmentScreen(EnchantmentMenu menu, Inventory playerInventory, Component title) {
+        super(menu, playerInventory, title);
     }
 
     @Override
@@ -65,8 +65,8 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
     }
 
     @Override
-    public void tick() {
-        super.tick();
+    public void containerTick() {
+        super.containerTick();
         this.tickBook();
     }
 
@@ -88,36 +88,36 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
     }
 
     @Override
-    protected void renderBg(PoseStack matrixStack, float partialTicks, int x, int y) {
+    protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
         Lighting.setupForFlatItems();
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, ENCHANTING_TABLE_LOCATION);
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
-        this.blit(matrixStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
+        this.blit(poseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
         int k = (int)this.minecraft.getWindow().getGuiScale();
         RenderSystem.viewport((this.width - 320) / 2 * k, (this.height - 240) / 2 * k, 320 * k, 240 * k);
         Matrix4f matrix4f = Matrix4f.createTranslateMatrix(-0.34F, 0.23F, 0.0F);
         matrix4f.multiply(Matrix4f.perspective(90.0, 1.3333334F, 9.0F, 80.0F));
         RenderSystem.backupProjectionMatrix();
         RenderSystem.setProjectionMatrix(matrix4f);
-        matrixStack.pushPose();
-        PoseStack.Pose pose = matrixStack.last();
+        poseStack.pushPose();
+        PoseStack.Pose pose = poseStack.last();
         pose.pose().setIdentity();
         pose.normal().setIdentity();
-        matrixStack.translate(0.0, 3.3F, 1984.0);
+        poseStack.translate(0.0, 3.3F, 1984.0);
         float f = 5.0F;
-        matrixStack.scale(5.0F, 5.0F, 5.0F);
-        matrixStack.mulPose(Vector3f.ZP.rotationDegrees(180.0F));
-        matrixStack.mulPose(Vector3f.XP.rotationDegrees(20.0F));
-        float g = Mth.lerp(partialTicks, this.oOpen, this.open);
-        matrixStack.translate((1.0F - g) * 0.2F, (1.0F - g) * 0.1F, (1.0F - g) * 0.25F);
+        poseStack.scale(5.0F, 5.0F, 5.0F);
+        poseStack.mulPose(Vector3f.ZP.rotationDegrees(180.0F));
+        poseStack.mulPose(Vector3f.XP.rotationDegrees(20.0F));
+        float g = Mth.lerp(partialTick, this.oOpen, this.open);
+        poseStack.translate((1.0F - g) * 0.2F, (1.0F - g) * 0.1F, (1.0F - g) * 0.25F);
         float h = -(1.0F - g) * 90.0F - 90.0F;
-        matrixStack.mulPose(Vector3f.YP.rotationDegrees(h));
-        matrixStack.mulPose(Vector3f.XP.rotationDegrees(180.0F));
-        float l = Mth.lerp(partialTicks, this.oFlip, this.flip) + 0.25F;
-        float m = Mth.lerp(partialTicks, this.oFlip, this.flip) + 0.75F;
+        poseStack.mulPose(Vector3f.YP.rotationDegrees(h));
+        poseStack.mulPose(Vector3f.XP.rotationDegrees(180.0F));
+        float l = Mth.lerp(partialTick, this.oFlip, this.flip) + 0.25F;
+        float m = Mth.lerp(partialTick, this.oFlip, this.flip) + 0.75F;
         l = (l - Mth.fastFloor(l)) * 1.6F - 0.3F;
         m = (m - Mth.fastFloor(m)) * 1.6F - 0.3F;
         if (l < 0.0F) {
@@ -139,9 +139,9 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
         this.bookModel.setupAnim(0.0F, l, m, g);
         MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
         VertexConsumer vertexConsumer = bufferSource.getBuffer(this.bookModel.renderType(ENCHANTING_BOOK_LOCATION));
-        this.bookModel.renderToBuffer(matrixStack, vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+        this.bookModel.renderToBuffer(poseStack, vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
         bufferSource.endBatch();
-        matrixStack.popPose();
+        poseStack.popPose();
         RenderSystem.viewport(0, 0, this.minecraft.getWindow().getWidth(), this.minecraft.getWindow().getHeight());
         RenderSystem.restoreProjectionMatrix();
         Lighting.setupFor3DItems();
@@ -158,43 +158,43 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
             int r = this.menu.costs[o];
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             if (r == 0) {
-                this.blit(matrixStack, p, j + 14 + 19 * o, 0, 185, 108, 19);
+                this.blit(poseStack, p, j + 14 + 19 * o, 0, 185, 108, 19);
             } else {
                 String string = r + "";
                 int s = 86 - this.font.width(string);
                 FormattedText formattedText = EnchantmentNames.getInstance().getRandomName(this.font, s);
                 int t = 6839882;
                 if ((n < o + 1 || this.minecraft.player.experienceLevel < r) && !this.minecraft.player.getAbilities().instabuild) {
-                    this.blit(matrixStack, p, j + 14 + 19 * o, 0, 185, 108, 19);
-                    this.blit(matrixStack, p + 1, j + 15 + 19 * o, 16 * o, 239, 16, 16);
+                    this.blit(poseStack, p, j + 14 + 19 * o, 0, 185, 108, 19);
+                    this.blit(poseStack, p + 1, j + 15 + 19 * o, 16 * o, 239, 16, 16);
                     this.font.drawWordWrap(formattedText, q, j + 16 + 19 * o, s, (t & 16711422) >> 1);
                     t = 4226832;
                 } else {
                     int u = x - (i + 60);
                     int v = y - (j + 14 + 19 * o);
                     if (u >= 0 && v >= 0 && u < 108 && v < 19) {
-                        this.blit(matrixStack, p, j + 14 + 19 * o, 0, 204, 108, 19);
+                        this.blit(poseStack, p, j + 14 + 19 * o, 0, 204, 108, 19);
                         t = 16777088;
                     } else {
-                        this.blit(matrixStack, p, j + 14 + 19 * o, 0, 166, 108, 19);
+                        this.blit(poseStack, p, j + 14 + 19 * o, 0, 166, 108, 19);
                     }
 
-                    this.blit(matrixStack, p + 1, j + 15 + 19 * o, 16 * o, 223, 16, 16);
+                    this.blit(poseStack, p + 1, j + 15 + 19 * o, 16 * o, 223, 16, 16);
                     this.font.drawWordWrap(formattedText, q, j + 16 + 19 * o, s, t);
                     t = 8453920;
                 }
 
-                this.font.drawShadow(matrixStack, string, q + 86 - this.font.width(string), j + 16 + 19 * o + 7, t);
+                this.font.drawShadow(poseStack, string, q + 86 - this.font.width(string), j + 16 + 19 * o + 7, t);
             }
         }
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        partialTicks = this.minecraft.getFrameTime();
-        this.renderBackground(matrixStack);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
-        this.renderTooltip(matrixStack, mouseX, mouseY);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        partialTick = this.minecraft.getFrameTime();
+        this.renderBackground(poseStack);
+        super.render(poseStack, mouseX, mouseY, partialTick);
+        this.renderTooltip(poseStack, mouseX, mouseY);
         boolean bl = this.minecraft.player.getAbilities().instabuild;
         int i = this.menu.getGoldCount();
 
@@ -230,7 +230,7 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
                     }
                 }
 
-                this.renderComponentTooltip(matrixStack, list, mouseX, mouseY);
+                this.renderComponentTooltip(poseStack, list, mouseX, mouseY);
                 break;
             }
         }

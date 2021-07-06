@@ -24,10 +24,10 @@ public class RecordItem extends Item {
     private final int analogOutput;
     private final SoundEvent sound;
 
-    protected RecordItem(int i, SoundEvent soundEvent, Item.Properties properties) {
+    protected RecordItem(int analogOutput, SoundEvent sound, Item.Properties properties) {
         super(properties);
-        this.analogOutput = i;
-        this.sound = soundEvent;
+        this.analogOutput = analogOutput;
+        this.sound = sound;
         BY_NAME.put(this.sound, this);
     }
 

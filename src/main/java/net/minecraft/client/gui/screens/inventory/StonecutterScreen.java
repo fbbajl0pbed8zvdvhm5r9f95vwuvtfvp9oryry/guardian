@@ -40,39 +40,39 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
     private int startIndex;
     private boolean displayRecipes;
 
-    public StonecutterScreen(StonecutterMenu stonecutterMenu, Inventory playerInventory, Component title) {
-        super(stonecutterMenu, playerInventory, title);
-        stonecutterMenu.registerUpdateListener(this::containerChanged);
+    public StonecutterScreen(StonecutterMenu menu, Inventory playerInventory, Component title) {
+        super(menu, playerInventory, title);
+        menu.registerUpdateListener(this::containerChanged);
         this.titleLabelY--;
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
-        this.renderTooltip(matrixStack, mouseX, mouseY);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        super.render(poseStack, mouseX, mouseY, partialTick);
+        this.renderTooltip(poseStack, mouseX, mouseY);
     }
 
     @Override
-    protected void renderBg(PoseStack matrixStack, float partialTicks, int x, int y) {
-        this.renderBackground(matrixStack);
+    protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
+        this.renderBackground(poseStack);
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, BG_LOCATION);
         int i = this.leftPos;
         int j = this.topPos;
-        this.blit(matrixStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
+        this.blit(poseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
         int k = (int)(41.0F * this.scrollOffs);
-        this.blit(matrixStack, i + 119, j + 15 + k, 176 + (this.isScrollBarActive() ? 0 : 12), 0, 12, 15);
+        this.blit(poseStack, i + 119, j + 15 + k, 176 + (this.isScrollBarActive() ? 0 : 12), 0, 12, 15);
         int l = this.leftPos + 52;
         int m = this.topPos + 14;
         int n = this.startIndex + 12;
-        this.renderButtons(matrixStack, x, y, l, m, n);
+        this.renderButtons(poseStack, x, y, l, m, n);
         this.renderRecipes(l, m, n);
     }
 
     @Override
-    protected void renderTooltip(PoseStack matrixStack, int x, int y) {
-        super.renderTooltip(matrixStack, x, y);
+    protected void renderTooltip(PoseStack poseStack, int x, int y) {
+        super.renderTooltip(poseStack, x, y);
         if (this.displayRecipes) {
             int i = this.leftPos + 52;
             int j = this.topPos + 14;
@@ -84,7 +84,7 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
                 int n = i + m % 4 * 16;
                 int o = j + m / 4 * 18 + 2;
                 if (x >= n && x < n + 16 && y >= o && y < o + 18) {
-                    this.renderTooltip(matrixStack, list.get(l).getResultItem(), x, y);
+                    this.renderTooltip(poseStack, list.get(l).getResultItem(), x, y);
                 }
             }
         }

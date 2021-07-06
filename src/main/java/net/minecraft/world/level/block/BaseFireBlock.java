@@ -25,9 +25,9 @@ public abstract class BaseFireBlock extends Block {
     protected static final float AABB_OFFSET = 1.0F;
     protected static final VoxelShape DOWN_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 1.0, 16.0);
 
-    public BaseFireBlock(BlockBehaviour.Properties properties, float f) {
+    public BaseFireBlock(BlockBehaviour.Properties properties, float fireDamage) {
         super(properties);
-        this.fireDamage = f;
+        this.fireDamage = fireDamage;
     }
 
     @Override
@@ -47,7 +47,7 @@ public abstract class BaseFireBlock extends Block {
     }
 
     /**
-     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
      */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, Random random) {
@@ -159,11 +159,12 @@ public abstract class BaseFireBlock extends Block {
     }
 
     @Override
-    protected void spawnDestroyParticles(Level level, Player player, BlockPos blockPos, BlockState blockState) {
+    protected void spawnDestroyParticles(Level level, Player player, BlockPos pos, BlockState state) {
     }
 
     /**
-     * Called before the Block is set to air in the world. Called regardless of if the player's tool can actually collect this block
+     * Called before this block is destroyed by a player (regardless of whether the correct tool is used or not).
+     * This method is called before the block has been removed.
      */
     @Override
     public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {

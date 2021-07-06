@@ -22,19 +22,17 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 
 public interface Tag<T> {
-    static <T> Codec<Tag<T>> codec(Supplier<TagCollection<T>> collectionSupplier) {
+    static <T> Codec<Tag<T>> codec(Supplier<TagCollection<T>> tagsSupplier) {
         return ResourceLocation.CODEC
             .flatXmap(
-                resourceLocation -> Optional.ofNullable(collectionSupplier.get().getTag(resourceLocation))
-                    .map(DataResult::success)
-                    .orElseGet(() -> DataResult.error("Unknown tag: " + resourceLocation)),
-                tag -> Optional.ofNullable(collectionSupplier.get().getId((Tag<T>)tag))
+                name -> Optional.ofNullable(tagsSupplier.get().getTag(name)).map(DataResult::success).orElseGet(() -> DataResult.error("Unknown tag: " + name)),
+                tag -> Optional.ofNullable(tagsSupplier.get().getId((Tag<T>)tag))
                     .map(DataResult::success)
                     .orElseGet(() -> DataResult.error("Unknown tag: " + tag))
             );
     }
 
-    boolean contains(T element);
+    boolean contains(T value);
 
     List<T> getValues();
 
@@ -43,8 +41,8 @@ public interface Tag<T> {
         return list.get(random.nextInt(list.size()));
     }
 
-    static <T> Tag<T> fromSet(Set<T> elements) {
-        return SetTag.create(elements);
+    static <T> Tag<T> fromSet(Set<T> values) {
+        return SetTag.create(values);
     }
 
     class Builder {
@@ -54,37 +52,39 @@ public interface Tag<T> {
             return new Tag.Builder();
         }
 
-        public Tag.Builder add(Tag.BuilderEntry proxyTag) {
-            this.entries.add(proxyTag);
+        public Tag.Builder add(Tag.BuilderEntry entry) {
+            this.entries.add(entry);
             return this;
         }
 
-        public Tag.Builder add(Tag.Entry tagEntry, String identifier) {
-            return this.add(new Tag.BuilderEntry(tagEntry, identifier));
+        public Tag.Builder add(Tag.Entry entry, String source) {
+            return this.add(new Tag.BuilderEntry(entry, source));
         }
 
-        public Tag.Builder addElement(ResourceLocation registryName, String identifier) {
-            return this.add(new Tag.ElementEntry(registryName), identifier);
+        public Tag.Builder addElement(ResourceLocation id, String source) {
+            return this.add(new Tag.ElementEntry(id), source);
         }
 
-        public Tag.Builder addOptionalElement(ResourceLocation resourceLocation, String string) {
-            return this.add(new Tag.OptionalElementEntry(resourceLocation), string);
+        public Tag.Builder addOptionalElement(ResourceLocation id, String source) {
+            return this.add(new Tag.OptionalElementEntry(id), source);
         }
 
-        public Tag.Builder addTag(ResourceLocation tag, String identifier) {
-            return this.add(new Tag.TagEntry(tag), identifier);
+        public Tag.Builder addTag(ResourceLocation id, String source) {
+            return this.add(new Tag.TagEntry(id), source);
         }
 
-        public Tag.Builder addOptionalTag(ResourceLocation resourceLocation, String string) {
-            return this.add(new Tag.OptionalTagEntry(resourceLocation), string);
+        public Tag.Builder addOptionalTag(ResourceLocation id, String source) {
+            return this.add(new Tag.OptionalTagEntry(id), source);
         }
 
-        public <T> Either<Collection<Tag.BuilderEntry>, Tag<T>> build(Function<ResourceLocation, Tag<T>> function, Function<ResourceLocation, T> function2) {
+        public <T> Either<Collection<Tag.BuilderEntry>, Tag<T>> build(
+            Function<ResourceLocation, Tag<T>> tagFunction, Function<ResourceLocation, T> valueFunction
+        ) {
             ImmutableSet.Builder<T> builder = ImmutableSet.builder();
             List<Tag.BuilderEntry> list = Lists.newArrayList();
 
             for (Tag.BuilderEntry builderEntry : this.entries) {
-                if (!builderEntry.getEntry().build(function, function2, builder::add)) {
+                if (!builderEntry.getEntry().build(tagFunction, valueFunction, builder::add)) {
                     list.add(builderEntry);
                 }
             }
@@ -96,15 +96,15 @@ public interface Tag<T> {
             return this.entries.stream();
         }
 
-        public void visitRequiredDependencies(Consumer<ResourceLocation> consumer) {
-            this.entries.forEach(builderEntry -> builderEntry.entry.visitRequiredDependencies(consumer));
+        public void visitRequiredDependencies(Consumer<ResourceLocation> visitor) {
+            this.entries.forEach(entry -> entry.entry.visitRequiredDependencies(visitor));
         }
 
-        public void visitOptionalDependencies(Consumer<ResourceLocation> consumer) {
-            this.entries.forEach(builderEntry -> builderEntry.entry.visitOptionalDependencies(consumer));
+        public void visitOptionalDependencies(Consumer<ResourceLocation> visitor) {
+            this.entries.forEach(entry -> entry.entry.visitOptionalDependencies(visitor));
         }
 
-        public Tag.Builder addFromJson(JsonObject json, String identifier) {
+        public Tag.Builder addFromJson(JsonObject json, String source) {
             JsonArray jsonArray = GsonHelper.getAsJsonArray(json, "values");
             List<Tag.Entry> list = Lists.newArrayList();
 
@@ -116,7 +116,7 @@ public interface Tag<T> {
                 this.entries.clear();
             }
 
-            list.forEach(entry -> this.entries.add(new Tag.BuilderEntry(entry, identifier)));
+            list.forEach(entry -> this.entries.add(new Tag.BuilderEntry(entry, source)));
             return this;
         }
 
@@ -159,9 +159,9 @@ public interface Tag<T> {
         final Tag.Entry entry;
         private final String source;
 
-        BuilderEntry(Tag.Entry entry, String string) {
+        BuilderEntry(Tag.Entry entry, String source) {
             this.entry = entry;
-            this.source = string;
+            this.source = source;
         }
 
         public Tag.Entry getEntry() {
@@ -181,8 +181,8 @@ public interface Tag<T> {
     class ElementEntry implements Tag.Entry {
         private final ResourceLocation id;
 
-        public ElementEntry(ResourceLocation resourceLocation) {
-            this.id = resourceLocation;
+        public ElementEntry(ResourceLocation id) {
+            this.id = id;
         }
 
         @Override
@@ -204,8 +204,8 @@ public interface Tag<T> {
         }
 
         @Override
-        public boolean verifyIfPresent(Predicate<ResourceLocation> predicate, Predicate<ResourceLocation> predicate2) {
-            return predicate.test(this.id);
+        public boolean verifyIfPresent(Predicate<ResourceLocation> registryPredicate, Predicate<ResourceLocation> builderPredicate) {
+            return registryPredicate.test(this.id);
         }
 
         @Override
@@ -215,19 +215,17 @@ public interface Tag<T> {
     }
 
     interface Entry {
-        <T> boolean build(
-            Function<ResourceLocation, Tag<T>> resourceTagFunction, Function<ResourceLocation, T> resourceElementFunction, Consumer<T> elementConsumer
-        );
+        <T> boolean build(Function<ResourceLocation, Tag<T>> tagFunction, Function<ResourceLocation, T> valueFunction, Consumer<T> action);
 
-        void serializeTo(JsonArray jsonArray);
+        void serializeTo(JsonArray json);
 
-        default void visitRequiredDependencies(Consumer<ResourceLocation> consumer) {
+        default void visitRequiredDependencies(Consumer<ResourceLocation> visitor) {
         }
 
-        default void visitOptionalDependencies(Consumer<ResourceLocation> consumer) {
+        default void visitOptionalDependencies(Consumer<ResourceLocation> visitor) {
         }
 
-        boolean verifyIfPresent(Predicate<ResourceLocation> predicate, Predicate<ResourceLocation> predicate2);
+        boolean verifyIfPresent(Predicate<ResourceLocation> registryPredicate, Predicate<ResourceLocation> builderPredicate);
     }
 
     interface Named<T> extends Tag<T> {
@@ -237,8 +235,8 @@ public interface Tag<T> {
     class OptionalElementEntry implements Tag.Entry {
         private final ResourceLocation id;
 
-        public OptionalElementEntry(ResourceLocation resourceLocation) {
-            this.id = resourceLocation;
+        public OptionalElementEntry(ResourceLocation id) {
+            this.id = id;
         }
 
         @Override
@@ -262,7 +260,7 @@ public interface Tag<T> {
         }
 
         @Override
-        public boolean verifyIfPresent(Predicate<ResourceLocation> predicate, Predicate<ResourceLocation> predicate2) {
+        public boolean verifyIfPresent(Predicate<ResourceLocation> registryPredicate, Predicate<ResourceLocation> builderPredicate) {
             return true;
         }
 
@@ -275,8 +273,8 @@ public interface Tag<T> {
     class OptionalTagEntry implements Tag.Entry {
         private final ResourceLocation id;
 
-        public OptionalTagEntry(ResourceLocation resourceLocation) {
-            this.id = resourceLocation;
+        public OptionalTagEntry(ResourceLocation id) {
+            this.id = id;
         }
 
         @Override
@@ -305,12 +303,12 @@ public interface Tag<T> {
         }
 
         @Override
-        public void visitOptionalDependencies(Consumer<ResourceLocation> consumer) {
-            consumer.accept(this.id);
+        public void visitOptionalDependencies(Consumer<ResourceLocation> visitor) {
+            visitor.accept(this.id);
         }
 
         @Override
-        public boolean verifyIfPresent(Predicate<ResourceLocation> predicate, Predicate<ResourceLocation> predicate2) {
+        public boolean verifyIfPresent(Predicate<ResourceLocation> registryPredicate, Predicate<ResourceLocation> builderPredicate) {
             return true;
         }
     }
@@ -318,8 +316,8 @@ public interface Tag<T> {
     class TagEntry implements Tag.Entry {
         private final ResourceLocation id;
 
-        public TagEntry(ResourceLocation resourceLocation) {
-            this.id = resourceLocation;
+        public TagEntry(ResourceLocation id) {
+            this.id = id;
         }
 
         @Override
@@ -346,13 +344,13 @@ public interface Tag<T> {
         }
 
         @Override
-        public boolean verifyIfPresent(Predicate<ResourceLocation> predicate, Predicate<ResourceLocation> predicate2) {
-            return predicate2.test(this.id);
+        public boolean verifyIfPresent(Predicate<ResourceLocation> registryPredicate, Predicate<ResourceLocation> builderPredicate) {
+            return builderPredicate.test(this.id);
         }
 
         @Override
-        public void visitRequiredDependencies(Consumer<ResourceLocation> consumer) {
-            consumer.accept(this.id);
+        public void visitRequiredDependencies(Consumer<ResourceLocation> visitor) {
+            visitor.accept(this.id);
         }
     }
 }

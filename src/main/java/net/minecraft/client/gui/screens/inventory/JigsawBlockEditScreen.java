@@ -41,9 +41,9 @@ public class JigsawBlockEditScreen extends Screen {
     private Button generateButton;
     private JigsawBlockEntity.JointType joint;
 
-    public JigsawBlockEditScreen(JigsawBlockEntity jigsawBlockEntity) {
+    public JigsawBlockEditScreen(JigsawBlockEntity jigsawEntity) {
         super(NarratorChatListener.NO_TITLE);
-        this.jigsawEntity = jigsawBlockEntity;
+        this.jigsawEntity = jigsawEntity;
     }
 
     @Override
@@ -116,7 +116,7 @@ public class JigsawBlockEditScreen extends Screen {
                 .withValues(JigsawBlockEntity.JointType.values())
                 .withInitialValue(this.joint)
                 .displayOnlyValue()
-                .create(this.width / 2 - 152 + i, 150, 300 - i, 20, JOINT_LABEL, (cycleButton, jointType) -> this.joint = jointType)
+                .create(this.width / 2 - 152 + i, 150, 300 - i, 20, JOINT_LABEL, (cycleButton, joint) -> this.joint = joint)
         );
         boolean bl = JigsawBlock.getFrontFacing(this.jigsawEntity.getBlockState()).getAxis().isVertical();
         this.jointButton.active = bl;
@@ -144,7 +144,7 @@ public class JigsawBlockEditScreen extends Screen {
                     100,
                     20,
                     new TranslatableComponent("jigsaw_block.keep_jigsaws"),
-                    (cycleButton, boolean_) -> this.keepJigsaws = boolean_
+                    (keepJigsawsButton, keepJigsaws) -> this.keepJigsaws = keepJigsaws
                 )
         );
         this.generateButton = this.addRenderableWidget(
@@ -205,21 +205,21 @@ public class JigsawBlockEditScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawString(matrixStack, this.font, POOL_LABEL, this.width / 2 - 153, 10, 10526880);
-        this.poolEdit.render(matrixStack, mouseX, mouseY, partialTicks);
-        drawString(matrixStack, this.font, NAME_LABEL, this.width / 2 - 153, 45, 10526880);
-        this.nameEdit.render(matrixStack, mouseX, mouseY, partialTicks);
-        drawString(matrixStack, this.font, TARGET_LABEL, this.width / 2 - 153, 80, 10526880);
-        this.targetEdit.render(matrixStack, mouseX, mouseY, partialTicks);
-        drawString(matrixStack, this.font, FINAL_STATE_LABEL, this.width / 2 - 153, 115, 10526880);
-        this.finalStateEdit.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawString(poseStack, this.font, POOL_LABEL, this.width / 2 - 153, 10, 10526880);
+        this.poolEdit.render(poseStack, mouseX, mouseY, partialTick);
+        drawString(poseStack, this.font, NAME_LABEL, this.width / 2 - 153, 45, 10526880);
+        this.nameEdit.render(poseStack, mouseX, mouseY, partialTick);
+        drawString(poseStack, this.font, TARGET_LABEL, this.width / 2 - 153, 80, 10526880);
+        this.targetEdit.render(poseStack, mouseX, mouseY, partialTick);
+        drawString(poseStack, this.font, FINAL_STATE_LABEL, this.width / 2 - 153, 115, 10526880);
+        this.finalStateEdit.render(poseStack, mouseX, mouseY, partialTick);
         if (JigsawBlock.getFrontFacing(this.jigsawEntity.getBlockState()).getAxis().isVertical()) {
-            drawString(matrixStack, this.font, JOINT_LABEL, this.width / 2 - 153, 156, 16777215);
+            drawString(poseStack, this.font, JOINT_LABEL, this.width / 2 - 153, 156, 16777215);
         }
 
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

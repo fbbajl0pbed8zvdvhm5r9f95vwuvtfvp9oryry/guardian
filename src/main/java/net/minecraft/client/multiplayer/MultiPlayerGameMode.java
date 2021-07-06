@@ -36,6 +36,7 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -72,9 +73,9 @@ public class MultiPlayerGameMode {
     private static final int MAX_ACTIONS_SIZE = 50;
     private int carriedIndex;
 
-    public MultiPlayerGameMode(Minecraft minecraft, ClientPacketListener clientPacketListener) {
+    public MultiPlayerGameMode(Minecraft minecraft, ClientPacketListener connection) {
         this.minecraft = minecraft;
-        this.connection = clientPacketListener;
+        this.connection = connection;
     }
 
     /**
@@ -84,9 +85,9 @@ public class MultiPlayerGameMode {
         this.localPlayerMode.updatePlayerAbilities(player.getAbilities());
     }
 
-    public void setLocalMode(GameType gameType, @Nullable GameType gameType2) {
-        this.localPlayerMode = gameType;
-        this.previousLocalPlayerMode = gameType2;
+    public void setLocalMode(GameType localPlayerMode, @Nullable GameType previousLocalPlayerMode) {
+        this.localPlayerMode = localPlayerMode;
+        this.previousLocalPlayerMode = previousLocalPlayerMode;
         this.localPlayerMode.updatePlayerAbilities(this.minecraft.player.getAbilities());
     }
 
@@ -289,32 +290,32 @@ public class MultiPlayerGameMode {
         }
     }
 
-    public InteractionResult useItemOn(LocalPlayer localPlayer, ClientLevel clientLevel, InteractionHand interactionHand, BlockHitResult blockHitResult) {
+    public InteractionResult useItemOn(LocalPlayer player, ClientLevel level, InteractionHand hand, BlockHitResult blockHitResult) {
         this.ensureHasSentCarriedItem();
         BlockPos blockPos = blockHitResult.getBlockPos();
         if (!this.minecraft.level.getWorldBorder().isWithinBounds(blockPos)) {
             return InteractionResult.FAIL;
         }
 
-        ItemStack itemStack = localPlayer.getItemInHand(interactionHand);
+        ItemStack itemStack = player.getItemInHand(hand);
         if (this.localPlayerMode == GameType.SPECTATOR) {
-            this.connection.send(new ServerboundUseItemOnPacket(interactionHand, blockHitResult));
+            this.connection.send(new ServerboundUseItemOnPacket(hand, blockHitResult));
             return InteractionResult.SUCCESS;
         }
 
-        boolean bl = !localPlayer.getMainHandItem().isEmpty() || !localPlayer.getOffhandItem().isEmpty();
-        boolean bl2 = localPlayer.isSecondaryUseActive() && bl;
+        boolean bl = !player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty();
+        boolean bl2 = player.isSecondaryUseActive() && bl;
         if (!bl2) {
-            InteractionResult interactionResult = clientLevel.getBlockState(blockPos).use(clientLevel, localPlayer, interactionHand, blockHitResult);
+            InteractionResult interactionResult = level.getBlockState(blockPos).use(level, player, hand, blockHitResult);
             if (interactionResult.consumesAction()) {
-                this.connection.send(new ServerboundUseItemOnPacket(interactionHand, blockHitResult));
+                this.connection.send(new ServerboundUseItemOnPacket(hand, blockHitResult));
                 return interactionResult;
             }
         }
 
-        this.connection.send(new ServerboundUseItemOnPacket(interactionHand, blockHitResult));
-        if (!itemStack.isEmpty() && !localPlayer.getCooldowns().isOnCooldown(itemStack.getItem())) {
-            UseOnContext useOnContext = new UseOnContext(localPlayer, interactionHand, blockHitResult);
+        this.connection.send(new ServerboundUseItemOnPacket(hand, blockHitResult));
+        if (!itemStack.isEmpty() && !player.getCooldowns().isOnCooldown(itemStack.getItem())) {
+            UseOnContext useOnContext = new UseOnContext(player, hand, blockHitResult);
             InteractionResult interactionResult2;
             if (this.localPlayerMode.isCreative()) {
                 int i = itemStack.getCount();
@@ -357,8 +358,8 @@ public class MultiPlayerGameMode {
         return this.createPlayer(level, statsManager, recipes, false, false);
     }
 
-    public LocalPlayer createPlayer(ClientLevel level, StatsCounter statsManager, ClientRecipeBook recipes, boolean bl, boolean bl2) {
-        return new LocalPlayer(this.minecraft, level, this.connection, statsManager, recipes, bl, bl2);
+    public LocalPlayer createPlayer(ClientLevel level, StatsCounter statsManager, ClientRecipeBook recipes, boolean wasShiftKeyDown, boolean wasSprinting) {
+        return new LocalPlayer(this.minecraft, level, this.connection, statsManager, recipes, wasShiftKeyDown, wasSprinting);
     }
 
     /**
@@ -392,55 +393,61 @@ public class MultiPlayerGameMode {
         return this.localPlayerMode == GameType.SPECTATOR ? InteractionResult.PASS : target.interactAt(player, vec3, hand);
     }
 
-    public void handleInventoryMouseClick(int i, int j, int k, ClickType clickType, Player player) {
-        NonNullList<Slot> nonNullList = player.containerMenu.slots;
-        int l = nonNullList.size();
-        List<ItemStack> list = Lists.newArrayListWithCapacity(l);
+    public void handleInventoryMouseClick(int containerId, int slotId, int mouseButton, ClickType clickType, Player player) {
+        AbstractContainerMenu abstractContainerMenu = player.containerMenu;
+        NonNullList<Slot> nonNullList = abstractContainerMenu.slots;
+        int i = nonNullList.size();
+        List<ItemStack> list = Lists.newArrayListWithCapacity(i);
 
         for (Slot slot : nonNullList) {
             list.add(slot.getItem().copy());
         }
 
-        player.containerMenu.clicked(j, k, clickType, player);
+        abstractContainerMenu.clicked(slotId, mouseButton, clickType, player);
         Int2ObjectMap<ItemStack> int2ObjectMap = new Int2ObjectOpenHashMap<>();
 
-        for (int m = 0; m < l; m++) {
-            ItemStack itemStack = list.get(m);
-            ItemStack itemStack2 = nonNullList.get(m).getItem();
+        for (int j = 0; j < i; j++) {
+            ItemStack itemStack = list.get(j);
+            ItemStack itemStack2 = nonNullList.get(j).getItem();
             if (!ItemStack.matches(itemStack, itemStack2)) {
-                int2ObjectMap.put(m, itemStack2.copy());
+                int2ObjectMap.put(j, itemStack2.copy());
             }
         }
 
-        this.connection.send(new ServerboundContainerClickPacket(i, j, k, clickType, player.containerMenu.getCarried().copy(), int2ObjectMap));
+        this.connection
+            .send(
+                new ServerboundContainerClickPacket(
+                    containerId, abstractContainerMenu.getStateId(), slotId, mouseButton, clickType, abstractContainerMenu.getCarried().copy(), int2ObjectMap
+                )
+            );
     }
 
-    public void handlePlaceRecipe(int i, Recipe<?> recipe, boolean placeAll) {
-        this.connection.send(new ServerboundPlaceRecipePacket(i, recipe, placeAll));
+    public void handlePlaceRecipe(int containerId, Recipe<?> recipe, boolean placeAll) {
+        this.connection.send(new ServerboundPlaceRecipePacket(containerId, recipe, placeAll));
     }
 
     /**
      * GuiEnchantment uses this during multiplayer to tell PlayerControllerMP to send a packet indicating the enchantment action the player has taken.
      */
-    public void handleInventoryButtonClick(int windowID, int button) {
-        this.connection.send(new ServerboundContainerButtonClickPacket(windowID, button));
+    public void handleInventoryButtonClick(int containerId, int buttonId) {
+        this.connection.send(new ServerboundContainerButtonClickPacket(containerId, buttonId));
     }
 
     /**
      * Used in PlayerControllerMP to update the server with an ItemStack in a slot.
      */
-    public void handleCreativeModeItemAdd(ItemStack itemStack, int slotId) {
+    public void handleCreativeModeItemAdd(ItemStack stack, int slotId) {
         if (this.localPlayerMode.isCreative()) {
-            this.connection.send(new ServerboundSetCreativeModeSlotPacket(slotId, itemStack));
+            this.connection.send(new ServerboundSetCreativeModeSlotPacket(slotId, stack));
         }
     }
 
     /**
      * Sends a Packet107 to the server to drop the item on the ground
      */
-    public void handleCreativeModeItemDrop(ItemStack itemStack) {
-        if (this.localPlayerMode.isCreative() && !itemStack.isEmpty()) {
-            this.connection.send(new ServerboundSetCreativeModeSlotPacket(-1, itemStack));
+    public void handleCreativeModeItemDrop(ItemStack stack) {
+        if (this.localPlayerMode.isCreative() && !stack.isEmpty()) {
+            this.connection.send(new ServerboundSetCreativeModeSlotPacket(-1, stack));
         }
     }
 

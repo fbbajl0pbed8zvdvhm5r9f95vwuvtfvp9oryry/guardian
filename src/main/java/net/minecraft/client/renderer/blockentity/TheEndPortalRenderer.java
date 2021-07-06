@@ -19,41 +19,41 @@ public class TheEndPortalRenderer<T extends TheEndPortalBlockEntity> implements 
     public TheEndPortalRenderer(BlockEntityRendererProvider.Context context) {
     }
 
-    public void render(T blockEntity, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay) {
-        Matrix4f matrix4f = matrixStack.last().pose();
-        this.renderCube(blockEntity, matrix4f, buffer.getBuffer(this.renderType()));
+    public void render(T blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        Matrix4f matrix4f = poseStack.last().pose();
+        this.renderCube(blockEntity, matrix4f, bufferSource.getBuffer(this.renderType()));
     }
 
-    private void renderCube(T theEndPortalBlockEntity, Matrix4f matrix4f, VertexConsumer vertexConsumer) {
+    private void renderCube(T blockEntity, Matrix4f pose, VertexConsumer consumer) {
         float f = this.getOffsetDown();
         float g = this.getOffsetUp();
-        this.renderFace(theEndPortalBlockEntity, matrix4f, vertexConsumer, 0.0F, 1.0F, 0.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, Direction.SOUTH);
-        this.renderFace(theEndPortalBlockEntity, matrix4f, vertexConsumer, 0.0F, 1.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, Direction.NORTH);
-        this.renderFace(theEndPortalBlockEntity, matrix4f, vertexConsumer, 1.0F, 1.0F, 1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.0F, Direction.EAST);
-        this.renderFace(theEndPortalBlockEntity, matrix4f, vertexConsumer, 0.0F, 0.0F, 0.0F, 1.0F, 0.0F, 1.0F, 1.0F, 0.0F, Direction.WEST);
-        this.renderFace(theEndPortalBlockEntity, matrix4f, vertexConsumer, 0.0F, 1.0F, f, f, 0.0F, 0.0F, 1.0F, 1.0F, Direction.DOWN);
-        this.renderFace(theEndPortalBlockEntity, matrix4f, vertexConsumer, 0.0F, 1.0F, g, g, 1.0F, 1.0F, 0.0F, 0.0F, Direction.UP);
+        this.renderFace(blockEntity, pose, consumer, 0.0F, 1.0F, 0.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, Direction.SOUTH);
+        this.renderFace(blockEntity, pose, consumer, 0.0F, 1.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, Direction.NORTH);
+        this.renderFace(blockEntity, pose, consumer, 1.0F, 1.0F, 1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.0F, Direction.EAST);
+        this.renderFace(blockEntity, pose, consumer, 0.0F, 0.0F, 0.0F, 1.0F, 0.0F, 1.0F, 1.0F, 0.0F, Direction.WEST);
+        this.renderFace(blockEntity, pose, consumer, 0.0F, 1.0F, f, f, 0.0F, 0.0F, 1.0F, 1.0F, Direction.DOWN);
+        this.renderFace(blockEntity, pose, consumer, 0.0F, 1.0F, g, g, 1.0F, 1.0F, 0.0F, 0.0F, Direction.UP);
     }
 
     private void renderFace(
-        T theEndPortalBlockEntity,
-        Matrix4f matrix4f,
-        VertexConsumer vertexConsumer,
-        float f,
-        float g,
-        float h,
-        float i,
-        float j,
-        float k,
-        float l,
-        float m,
+        T blockEntity,
+        Matrix4f pose,
+        VertexConsumer consumer,
+        float x0,
+        float x1,
+        float y0,
+        float y1,
+        float z0,
+        float z1,
+        float z2,
+        float z3,
         Direction direction
     ) {
-        if (theEndPortalBlockEntity.shouldRenderFace(direction)) {
-            vertexConsumer.vertex(matrix4f, f, h, j).endVertex();
-            vertexConsumer.vertex(matrix4f, g, h, k).endVertex();
-            vertexConsumer.vertex(matrix4f, g, i, l).endVertex();
-            vertexConsumer.vertex(matrix4f, f, i, m).endVertex();
+        if (blockEntity.shouldRenderFace(direction)) {
+            consumer.vertex(pose, x0, y0, z0).endVertex();
+            consumer.vertex(pose, x1, y0, z1).endVertex();
+            consumer.vertex(pose, x1, y1, z2).endVertex();
+            consumer.vertex(pose, x0, y1, z3).endVertex();
         }
     }
 

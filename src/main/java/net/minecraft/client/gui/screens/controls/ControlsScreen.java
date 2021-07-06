@@ -25,8 +25,8 @@ public class ControlsScreen extends OptionsSubScreen {
     private ControlList controlList;
     private Button resetButton;
 
-    public ControlsScreen(Screen screen, Options options) {
-        super(screen, options, new TranslatableComponent("controls.title"));
+    public ControlsScreen(Screen lastScreen, Options options) {
+        super(lastScreen, options, new TranslatableComponent("controls.title"));
     }
 
     @Override
@@ -89,10 +89,10 @@ public class ControlsScreen extends OptionsSubScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        this.controlList.render(matrixStack, mouseX, mouseY, partialTicks);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 8, 16777215);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        this.controlList.render(poseStack, mouseX, mouseY, partialTick);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 8, 16777215);
         boolean bl = false;
 
         for (KeyMapping keyMapping : this.options.keyMappings) {
@@ -103,7 +103,7 @@ public class ControlsScreen extends OptionsSubScreen {
         }
 
         this.resetButton.active = bl;
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

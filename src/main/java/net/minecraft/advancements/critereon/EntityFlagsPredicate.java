@@ -22,13 +22,13 @@ public class EntityFlagsPredicate {
     private final Boolean isBaby;
 
     public EntityFlagsPredicate(
-        @Nullable Boolean boolean_, @Nullable Boolean boolean_2, @Nullable Boolean boolean_3, @Nullable Boolean boolean_4, @Nullable Boolean boolean_5
+        @Nullable Boolean isOnFire, @Nullable Boolean isCouching, @Nullable Boolean isSprinting, @Nullable Boolean isSwimming, @Nullable Boolean isBaby
     ) {
-        this.isOnFire = boolean_;
-        this.isCrouching = boolean_2;
-        this.isSprinting = boolean_3;
-        this.isSwimming = boolean_4;
-        this.isBaby = boolean_5;
+        this.isOnFire = isOnFire;
+        this.isCrouching = isCouching;
+        this.isSprinting = isSprinting;
+        this.isSwimming = isSwimming;
+        this.isBaby = isBaby;
     }
 
     public boolean matches(Entity entity) {
@@ -46,13 +46,13 @@ public class EntityFlagsPredicate {
     }
 
     @Nullable
-    private static Boolean getOptionalBoolean(JsonObject jsonObject, String name) {
-        return jsonObject.has(name) ? GsonHelper.getAsBoolean(jsonObject, name) : null;
+    private static Boolean getOptionalBoolean(JsonObject json, String name) {
+        return json.has(name) ? GsonHelper.getAsBoolean(json, name) : null;
     }
 
-    public static EntityFlagsPredicate fromJson(@Nullable JsonElement element) {
-        if (element != null && !element.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(element, "entity flags");
+    public static EntityFlagsPredicate fromJson(@Nullable JsonElement json) {
+        if (json != null && !json.isJsonNull()) {
+            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "entity flags");
             Boolean boolean_ = getOptionalBoolean(jsonObject, "is_on_fire");
             Boolean boolean_2 = getOptionalBoolean(jsonObject, "is_sneaking");
             Boolean boolean_3 = getOptionalBoolean(jsonObject, "is_sprinting");
@@ -64,9 +64,9 @@ public class EntityFlagsPredicate {
         }
     }
 
-    private void addOptionalBoolean(JsonObject jsonObject, String name, @Nullable Boolean bool) {
-        if (bool != null) {
-            jsonObject.addProperty(name, bool);
+    private void addOptionalBoolean(JsonObject json, String name, @Nullable Boolean value) {
+        if (value != null) {
+            json.addProperty(name, value);
         }
     }
 
@@ -105,23 +105,23 @@ public class EntityFlagsPredicate {
             return this;
         }
 
-        public EntityFlagsPredicate.Builder setCrouching(@Nullable Boolean boolean_) {
-            this.isCrouching = boolean_;
+        public EntityFlagsPredicate.Builder setCrouching(@Nullable Boolean isCrouching) {
+            this.isCrouching = isCrouching;
             return this;
         }
 
-        public EntityFlagsPredicate.Builder setSprinting(@Nullable Boolean boolean_) {
-            this.isSprinting = boolean_;
+        public EntityFlagsPredicate.Builder setSprinting(@Nullable Boolean isSprinting) {
+            this.isSprinting = isSprinting;
             return this;
         }
 
-        public EntityFlagsPredicate.Builder setSwimming(@Nullable Boolean boolean_) {
-            this.isSwimming = boolean_;
+        public EntityFlagsPredicate.Builder setSwimming(@Nullable Boolean isSwimming) {
+            this.isSwimming = isSwimming;
             return this;
         }
 
-        public EntityFlagsPredicate.Builder setIsBaby(@Nullable Boolean baby) {
-            this.isBaby = baby;
+        public EntityFlagsPredicate.Builder setIsBaby(@Nullable Boolean isBaby) {
+            this.isBaby = isBaby;
             return this;
         }
 

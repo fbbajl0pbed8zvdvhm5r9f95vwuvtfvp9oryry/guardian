@@ -26,18 +26,18 @@ public class CollisionBoxRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(PoseStack matrixStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
         double d = Util.getNanos();
         if (d - this.lastUpdateTime > 1.0E8) {
             this.lastUpdateTime = d;
             Entity entity = this.minecraft.gameRenderer.getMainCamera().getEntity();
-            this.shapes = entity.level.getCollisions(entity, entity.getBoundingBox().inflate(6.0), entityx -> true).collect(Collectors.toList());
+            this.shapes = entity.level.getCollisions(entity, entity.getBoundingBox().inflate(6.0), currentEntity -> true).collect(Collectors.toList());
         }
 
-        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.lines());
+        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
 
         for (VoxelShape voxelShape : this.shapes) {
-            LevelRenderer.renderVoxelShape(matrixStack, vertexConsumer, voxelShape, -camX, -camY, -camZ, 1.0F, 1.0F, 1.0F, 1.0F);
+            LevelRenderer.renderVoxelShape(poseStack, vertexConsumer, voxelShape, -camX, -camY, -camZ, 1.0F, 1.0F, 1.0F, 1.0F);
         }
     }
 }

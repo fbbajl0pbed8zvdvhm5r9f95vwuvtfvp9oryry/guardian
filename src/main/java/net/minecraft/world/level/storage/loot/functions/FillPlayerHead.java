@@ -34,11 +34,17 @@ public class FillPlayerHead extends LootItemConditionalFunction {
         return LootItemFunctions.FILL_PLAYER_HEAD;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return ImmutableSet.of(this.entityTarget.getParam());
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         if (stack.is(Items.PLAYER_HEAD)) {
@@ -57,9 +63,12 @@ public class FillPlayerHead extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<FillPlayerHead> {
-        public void serialize(JsonObject jsonObject, FillPlayerHead fillPlayerHead, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, fillPlayerHead, jsonSerializationContext);
-            jsonObject.add("entity", jsonSerializationContext.serialize(fillPlayerHead.entityTarget));
+        /**
+         * Serialize the value by putting its data into the JsonObject.
+         */
+        public void serialize(JsonObject json, FillPlayerHead value, JsonSerializationContext serializationContext) {
+            super.serialize(json, value, serializationContext);
+            json.add("entity", serializationContext.serialize(value.entityTarget));
         }
 
         public FillPlayerHead deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {

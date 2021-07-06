@@ -23,29 +23,29 @@ public class PlayerInteractTrigger extends SimpleCriterionTrigger<PlayerInteract
         return new PlayerInteractTrigger.TriggerInstance(entityPredicate, itemPredicate, composite);
     }
 
-    public void trigger(ServerPlayer player, ItemStack stack, Entity entity) {
+    public void trigger(ServerPlayer player, ItemStack item, Entity entity) {
         LootContext lootContext = EntityPredicate.createContext(player, entity);
-        this.trigger(player, triggerInstance -> triggerInstance.matches(stack, lootContext));
+        this.trigger(player, instance -> instance.matches(item, lootContext));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final ItemPredicate item;
         private final EntityPredicate.Composite entity;
 
-        public TriggerInstance(EntityPredicate.Composite composite, ItemPredicate itemPredicate, EntityPredicate.Composite composite2) {
-            super(PlayerInteractTrigger.ID, composite);
-            this.item = itemPredicate;
-            this.entity = composite2;
+        public TriggerInstance(EntityPredicate.Composite player, ItemPredicate item, EntityPredicate.Composite entity) {
+            super(PlayerInteractTrigger.ID, player);
+            this.item = item;
+            this.entity = entity;
         }
 
         public static PlayerInteractTrigger.TriggerInstance itemUsedOnEntity(
-            EntityPredicate.Composite player, ItemPredicate.Builder stack, EntityPredicate.Composite entity
+            EntityPredicate.Composite player, ItemPredicate.Builder item, EntityPredicate.Composite entity
         ) {
-            return new PlayerInteractTrigger.TriggerInstance(player, stack.build(), entity);
+            return new PlayerInteractTrigger.TriggerInstance(player, item.build(), entity);
         }
 
-        public boolean matches(ItemStack stack, LootContext context) {
-            return !this.item.matches(stack) ? false : this.entity.matches(context);
+        public boolean matches(ItemStack item, LootContext lootContext) {
+            return !this.item.matches(item) ? false : this.entity.matches(lootContext);
         }
 
         @Override

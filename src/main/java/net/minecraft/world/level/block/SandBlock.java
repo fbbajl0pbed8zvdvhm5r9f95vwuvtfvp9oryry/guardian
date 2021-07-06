@@ -8,9 +8,9 @@ import net.minecraft.world.level.block.state.BlockState;
 public class SandBlock extends FallingBlock {
     private final int dustColor;
 
-    public SandBlock(int i, BlockBehaviour.Properties properties) {
+    public SandBlock(int dustColor, BlockBehaviour.Properties properties) {
         super(properties);
-        this.dustColor = i;
+        this.dustColor = dustColor;
     }
 
     @Override

@@ -47,14 +47,12 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
     private boolean forceGameMode;
     RealmsSlotOptionsScreen.SettingsSlider spawnProtectionButton;
 
-    public RealmsSlotOptionsScreen(
-        RealmsConfigureWorldScreen realmsConfigureWorldScreen, RealmsWorldOptions realmsWorldOptions, RealmsServer.WorldType worldType, int i
-    ) {
+    public RealmsSlotOptionsScreen(RealmsConfigureWorldScreen parent, RealmsWorldOptions options, RealmsServer.WorldType worldType, int activeSlot) {
         super(new TranslatableComponent("mco.configure.world.buttons.options"));
-        this.parent = realmsConfigureWorldScreen;
-        this.options = realmsWorldOptions;
+        this.parent = parent;
+        this.options = options;
         this.worldType = worldType;
-        this.activeSlot = i;
+        this.activeSlot = activeSlot;
     }
 
     @Override
@@ -247,12 +245,12 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 17, 16777215);
-        this.font.draw(matrixStack, NAME_LABEL, this.column1X + this.columnWidth / 2 - this.font.width(NAME_LABEL) / 2, row(0) - 5, 16777215);
-        this.nameEdit.render(matrixStack, mouseX, mouseY, partialTicks);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 17, 16777215);
+        this.font.draw(poseStack, NAME_LABEL, this.column1X + this.columnWidth / 2 - this.font.width(NAME_LABEL) / 2, row(0) - 5, 16777215);
+        this.nameEdit.render(poseStack, mouseX, mouseY, partialTick);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     private String getSlotName() {
@@ -304,11 +302,11 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         private final double minValue;
         private final double maxValue;
 
-        public SettingsSlider(int i, int j, int k, int l, float f, float g) {
-            super(i, j, k, 20, TextComponent.EMPTY, 0.0);
-            this.minValue = f;
-            this.maxValue = g;
-            this.value = (Mth.clamp(l, f, g) - f) / (g - f);
+        public SettingsSlider(int x, int y, int width, int value, float minValue, float maxValue) {
+            super(x, y, width, 20, TextComponent.EMPTY, 0.0);
+            this.minValue = minValue;
+            this.maxValue = maxValue;
+            this.value = (Mth.clamp(value, minValue, maxValue) - minValue) / (maxValue - minValue);
             this.updateMessage();
         }
 

@@ -33,11 +33,17 @@ public class SetItemDamageFunction extends LootItemConditionalFunction {
         return LootItemFunctions.SET_DAMAGE;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return this.damage.getReferencedContextParams();
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         if (stack.isDamageableItem()) {
@@ -61,10 +67,13 @@ public class SetItemDamageFunction extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetItemDamageFunction> {
-        public void serialize(JsonObject jsonObject, SetItemDamageFunction setItemDamageFunction, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, setItemDamageFunction, jsonSerializationContext);
-            jsonObject.add("damage", jsonSerializationContext.serialize(setItemDamageFunction.damage));
-            jsonObject.addProperty("add", setItemDamageFunction.add);
+        /**
+         * Serialize the value by putting its data into the JsonObject.
+         */
+        public void serialize(JsonObject json, SetItemDamageFunction value, JsonSerializationContext serializationContext) {
+            super.serialize(json, value, serializationContext);
+            json.add("damage", serializationContext.serialize(value.damage));
+            json.addProperty("add", value.add);
         }
 
         public SetItemDamageFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {

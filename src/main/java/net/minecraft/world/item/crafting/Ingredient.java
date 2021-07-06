@@ -34,8 +34,8 @@ public final class Ingredient implements Predicate<ItemStack> {
     private ItemStack[] itemStacks;
     private IntList stackingIds;
 
-    private Ingredient(Stream<? extends Ingredient.Value> stream) {
-        this.values = stream.toArray(Ingredient.Value[]::new);
+    private Ingredient(Stream<? extends Ingredient.Value> values) {
+        this.values = values.toArray(Ingredient.Value[]::new);
     }
 
     public ItemStack[] getItems() {
@@ -124,7 +124,7 @@ public final class Ingredient implements Predicate<ItemStack> {
     }
 
     public static Ingredient of(Stream<ItemStack> stacks) {
-        return fromValues(stacks.filter(itemStack -> !itemStack.isEmpty()).map(Ingredient.ItemValue::new));
+        return fromValues(stacks.filter(stack -> !stack.isEmpty()).map(Ingredient.ItemValue::new));
     }
 
     public static Ingredient of(Tag<Item> tag) {
@@ -150,7 +150,7 @@ public final class Ingredient implements Predicate<ItemStack> {
                 throw new JsonSyntaxException("Item array cannot be empty, at least one item must be defined");
             } else {
                 return fromValues(
-                    StreamSupport.stream(jsonArray.spliterator(), false).map(jsonElement -> valueFromJson(GsonHelper.convertToJsonObject(jsonElement, "item")))
+                    StreamSupport.stream(jsonArray.spliterator(), false).map(element -> valueFromJson(GsonHelper.convertToJsonObject(element, "item")))
                 );
             }
         } else {
@@ -167,9 +167,7 @@ public final class Ingredient implements Predicate<ItemStack> {
         } else if (json.has("tag")) {
             ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(json, "tag"));
             Tag<Item> tag = SerializationTags.getInstance()
-                .getTagOrThrow(
-                    Registry.ITEM_REGISTRY, resourceLocation, resourceLocationx -> new JsonSyntaxException("Unknown item tag '" + resourceLocationx + "'")
-                );
+                .getTagOrThrow(Registry.ITEM_REGISTRY, resourceLocation, tagx -> new JsonSyntaxException("Unknown item tag '" + tagx + "'"));
             return new Ingredient.TagValue(tag);
         } else {
             throw new JsonParseException("An ingredient entry needs either a tag or an item");
@@ -179,8 +177,8 @@ public final class Ingredient implements Predicate<ItemStack> {
     static class ItemValue implements Ingredient.Value {
         private final ItemStack item;
 
-        ItemValue(ItemStack itemStack) {
-            this.item = itemStack;
+        ItemValue(ItemStack item) {
+            this.item = item;
         }
 
         @Override

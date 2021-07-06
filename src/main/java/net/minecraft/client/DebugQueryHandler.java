@@ -17,13 +17,13 @@ public class DebugQueryHandler {
     @Nullable
     private Consumer<CompoundTag> callback;
 
-    public DebugQueryHandler(ClientPacketListener clientPacketListener) {
-        this.connection = clientPacketListener;
+    public DebugQueryHandler(ClientPacketListener connection) {
+        this.connection = connection;
     }
 
-    public boolean handleResponse(int i, @Nullable CompoundTag compoundTag) {
-        if (this.transactionId == i && this.callback != null) {
-            this.callback.accept(compoundTag);
+    public boolean handleResponse(int transactionId, @Nullable CompoundTag tag) {
+        if (this.transactionId == transactionId && this.callback != null) {
+            this.callback.accept(tag);
             this.callback = null;
             return true;
         } else {
@@ -31,8 +31,8 @@ public class DebugQueryHandler {
         }
     }
 
-    private int startTransaction(Consumer<CompoundTag> consumer) {
-        this.callback = consumer;
+    private int startTransaction(Consumer<CompoundTag> callback) {
+        this.callback = callback;
         return ++this.transactionId;
     }
 

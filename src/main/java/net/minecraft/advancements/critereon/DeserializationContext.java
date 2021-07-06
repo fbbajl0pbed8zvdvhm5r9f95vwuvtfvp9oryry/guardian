@@ -17,8 +17,8 @@ public class DeserializationContext {
     private final PredicateManager predicateManager;
     private final Gson predicateGson = Deserializers.createConditionSerializer().create();
 
-    public DeserializationContext(ResourceLocation resourceLocation, PredicateManager predicateManager) {
-        this.id = resourceLocation;
+    public DeserializationContext(ResourceLocation id, PredicateManager predicateManager) {
+        this.id = id;
         this.predicateManager = predicateManager;
     }
 

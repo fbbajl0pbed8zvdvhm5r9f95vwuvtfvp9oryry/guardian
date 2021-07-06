@@ -41,82 +41,82 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
         this.resourceManager = resourceManager;
     }
 
-    public void bindForSetup(ResourceLocation resourceLocation) {
+    public void bindForSetup(ResourceLocation path) {
         if (!RenderSystem.isOnRenderThread()) {
-            RenderSystem.recordRenderCall(() -> this._bind(resourceLocation));
+            RenderSystem.recordRenderCall(() -> this._bind(path));
         } else {
-            this._bind(resourceLocation);
+            this._bind(path);
         }
     }
 
-    private void _bind(ResourceLocation resource) {
-        AbstractTexture abstractTexture = this.byPath.get(resource);
+    private void _bind(ResourceLocation path) {
+        AbstractTexture abstractTexture = this.byPath.get(path);
         if (abstractTexture == null) {
-            abstractTexture = new SimpleTexture(resource);
-            this.register(resource, abstractTexture);
+            abstractTexture = new SimpleTexture(path);
+            this.register(path, abstractTexture);
         }
 
         abstractTexture.bind();
     }
 
-    public void register(ResourceLocation textureLocation, AbstractTexture textureObj) {
-        textureObj = this.loadTexture(textureLocation, textureObj);
-        AbstractTexture abstractTexture = this.byPath.put(textureLocation, textureObj);
-        if (abstractTexture != textureObj) {
+    public void register(ResourceLocation path, AbstractTexture texture) {
+        texture = this.loadTexture(path, texture);
+        AbstractTexture abstractTexture = this.byPath.put(path, texture);
+        if (abstractTexture != texture) {
             if (abstractTexture != null && abstractTexture != MissingTextureAtlasSprite.getTexture()) {
                 this.tickableTextures.remove(abstractTexture);
-                this.safeClose(textureLocation, abstractTexture);
+                this.safeClose(path, abstractTexture);
             }
 
-            if (textureObj instanceof Tickable) {
-                this.tickableTextures.add((Tickable)textureObj);
+            if (texture instanceof Tickable) {
+                this.tickableTextures.add((Tickable)texture);
             }
         }
     }
 
-    private void safeClose(ResourceLocation resourceLocation, AbstractTexture abstractTexture) {
-        if (abstractTexture != MissingTextureAtlasSprite.getTexture()) {
+    private void safeClose(ResourceLocation path, AbstractTexture texture) {
+        if (texture != MissingTextureAtlasSprite.getTexture()) {
             try {
-                abstractTexture.close();
+                texture.close();
             } catch (Exception exception) {
-                LOGGER.warn("Failed to close texture {}", resourceLocation, exception);
+                LOGGER.warn("Failed to close texture {}", path, exception);
             }
         }
 
-        abstractTexture.releaseId();
+        texture.releaseId();
     }
 
-    private AbstractTexture loadTexture(ResourceLocation resourceLocation, AbstractTexture abstractTexture) {
+    private AbstractTexture loadTexture(ResourceLocation path, AbstractTexture texture) {
         try {
-            abstractTexture.load(this.resourceManager);
-            return abstractTexture;
+            texture.load(this.resourceManager);
+            return texture;
         } catch (IOException iOException) {
-            if (resourceLocation != INTENTIONAL_MISSING_TEXTURE) {
-                LOGGER.warn("Failed to load texture: {}", resourceLocation, iOException);
+            if (path != INTENTIONAL_MISSING_TEXTURE) {
+                LOGGER.warn("Failed to load texture: {}", path, iOException);
             }
 
             return MissingTextureAtlasSprite.getTexture();
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Registering texture");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Resource location being registered");
-            crashReportCategory.setDetail("Resource location", resourceLocation);
-            crashReportCategory.setDetail("Texture object class", () -> abstractTexture.getClass().getName());
+            crashReportCategory.setDetail("Resource location", path);
+            crashReportCategory.setDetail("Texture object class", () -> texture.getClass().getName());
             throw new ReportedException(crashReport);
         }
     }
 
-    public AbstractTexture getTexture(ResourceLocation textureLocation) {
-        AbstractTexture abstractTexture = this.byPath.get(textureLocation);
+    public AbstractTexture getTexture(ResourceLocation path) {
+        AbstractTexture abstractTexture = this.byPath.get(path);
         if (abstractTexture == null) {
-            abstractTexture = new SimpleTexture(textureLocation);
-            this.register(textureLocation, abstractTexture);
+            abstractTexture = new SimpleTexture(path);
+            this.register(path, abstractTexture);
         }
 
         return abstractTexture;
     }
 
-    public AbstractTexture getTexture(ResourceLocation resourceLocation, AbstractTexture abstractTexture) {
-        return this.byPath.getOrDefault(resourceLocation, abstractTexture);
+    public AbstractTexture getTexture(ResourceLocation path, AbstractTexture defaultTexture) {
+        return this.byPath.getOrDefault(path, defaultTexture);
     }
 
     public ResourceLocation register(String name, DynamicTexture texture) {
@@ -133,11 +133,11 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
         return resourceLocation;
     }
 
-    public CompletableFuture<Void> preload(ResourceLocation textureLocation, Executor executor) {
-        if (!this.byPath.containsKey(textureLocation)) {
-            PreloadedTexture preloadedTexture = new PreloadedTexture(this.resourceManager, textureLocation, executor);
-            this.byPath.put(textureLocation, preloadedTexture);
-            return preloadedTexture.getFuture().thenRunAsync(() -> this.register(textureLocation, preloadedTexture), TextureManager::execute);
+    public CompletableFuture<Void> preload(ResourceLocation path, Executor backgroundExecutor) {
+        if (!this.byPath.containsKey(path)) {
+            PreloadedTexture preloadedTexture = new PreloadedTexture(this.resourceManager, path, backgroundExecutor);
+            this.byPath.put(path, preloadedTexture);
+            return preloadedTexture.getFuture().thenRunAsync(() -> this.register(path, preloadedTexture), TextureManager::execute);
         } else {
             return CompletableFuture.completedFuture(null);
         }
@@ -154,8 +154,8 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
         }
     }
 
-    public void release(ResourceLocation textureLocation) {
-        AbstractTexture abstractTexture = this.getTexture(textureLocation, MissingTextureAtlasSprite.getTexture());
+    public void release(ResourceLocation path) {
+        AbstractTexture abstractTexture = this.getTexture(path, MissingTextureAtlasSprite.getTexture());
         if (abstractTexture != MissingTextureAtlasSprite.getTexture()) {
             TextureUtil.releaseTextureId(abstractTexture.getId());
         }
@@ -182,7 +182,7 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
                 TitleScreen.preloadResources(this, backgroundExecutor), this.preload(AbstractWidget.WIDGETS_LOCATION, backgroundExecutor)
             )
             .thenCompose(stage::wait)
-            .thenAcceptAsync(void_ -> {
+            .thenAcceptAsync(v -> {
                 MissingTextureAtlasSprite.getTexture();
                 RealmsMainScreen.updateTeaserImages(this.resourceManager);
                 Iterator<Entry<ResourceLocation, AbstractTexture>> iterator = this.byPath.entrySet().iterator();

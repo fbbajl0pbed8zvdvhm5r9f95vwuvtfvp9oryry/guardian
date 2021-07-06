@@ -36,13 +36,13 @@ public class AzaleaBlock extends BushBlock implements BonemealableBlock {
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, Random rand, BlockPos pos, BlockState state) {
+    public boolean isBonemealSuccess(Level level, Random random, BlockPos pos, BlockState state) {
         return level.random.nextFloat() < 0.45;
     }
 
     @Override
-    public void performBonemeal(ServerLevel level, Random rand, BlockPos pos, BlockState state) {
-        TREE_GROWER.growTree(level, level.getChunkSource().getGenerator(), pos, state, rand);
+    public void performBonemeal(ServerLevel level, Random random, BlockPos pos, BlockState state) {
+        TREE_GROWER.growTree(level, level.getChunkSource().getGenerator(), pos, state, random);
     }
 }
 

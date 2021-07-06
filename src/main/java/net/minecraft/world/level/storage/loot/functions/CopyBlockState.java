@@ -40,11 +40,17 @@ public class CopyBlockState extends LootItemConditionalFunction {
         return LootItemFunctions.COPY_STATE;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return ImmutableSet.of(LootContextParams.BLOCK_STATE);
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     protected ItemStack run(ItemStack stack, LootContext context) {
         BlockState blockState = context.getParamOrNull(LootContextParams.BLOCK_STATE);
@@ -104,12 +110,15 @@ public class CopyBlockState extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<CopyBlockState> {
-        public void serialize(JsonObject jsonObject, CopyBlockState copyBlockState, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, copyBlockState, jsonSerializationContext);
-            jsonObject.addProperty("block", Registry.BLOCK.getKey(copyBlockState.block).toString());
+        /**
+         * Serialize the value by putting its data into the JsonObject.
+         */
+        public void serialize(JsonObject json, CopyBlockState value, JsonSerializationContext serializationContext) {
+            super.serialize(json, value, serializationContext);
+            json.addProperty("block", Registry.BLOCK.getKey(value.block).toString());
             JsonArray jsonArray = new JsonArray();
-            copyBlockState.properties.forEach(property -> jsonArray.add(property.getName()));
-            jsonObject.add("properties", jsonArray);
+            value.properties.forEach(property -> jsonArray.add(property.getName()));
+            json.add("properties", jsonArray);
         }
 
         public CopyBlockState deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {

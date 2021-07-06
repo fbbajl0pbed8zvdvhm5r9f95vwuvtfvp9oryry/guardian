@@ -29,68 +29,68 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
     private final int[] cookingProgress = new int[4];
     private final int[] cookingTime = new int[4];
 
-    public CampfireBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.CAMPFIRE, blockPos, blockState);
+    public CampfireBlockEntity(BlockPos worldPosition, BlockState blockState) {
+        super(BlockEntityType.CAMPFIRE, worldPosition, blockState);
     }
 
-    public static void cookTick(Level level, BlockPos blockPos, BlockState blockState, CampfireBlockEntity campfireBlockEntity) {
+    public static void cookTick(Level level, BlockPos pos, BlockState state, CampfireBlockEntity blockEntity) {
         boolean bl = false;
 
-        for (int i = 0; i < campfireBlockEntity.items.size(); i++) {
-            ItemStack itemStack = campfireBlockEntity.items.get(i);
+        for (int i = 0; i < blockEntity.items.size(); i++) {
+            ItemStack itemStack = blockEntity.items.get(i);
             if (!itemStack.isEmpty()) {
                 bl = true;
-                campfireBlockEntity.cookingProgress[i]++;
-                if (campfireBlockEntity.cookingProgress[i] >= campfireBlockEntity.cookingTime[i]) {
+                blockEntity.cookingProgress[i]++;
+                if (blockEntity.cookingProgress[i] >= blockEntity.cookingTime[i]) {
                     Container container = new SimpleContainer(itemStack);
                     ItemStack itemStack2 = level.getRecipeManager()
                         .getRecipeFor(RecipeType.CAMPFIRE_COOKING, container, level)
                         .map(campfireCookingRecipe -> campfireCookingRecipe.assemble(container))
                         .orElse(itemStack);
-                    Containers.dropItemStack(level, blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack2);
-                    campfireBlockEntity.items.set(i, ItemStack.EMPTY);
-                    level.sendBlockUpdated(blockPos, blockState, blockState, 3);
+                    Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), itemStack2);
+                    blockEntity.items.set(i, ItemStack.EMPTY);
+                    level.sendBlockUpdated(pos, state, state, 3);
                 }
             }
         }
 
         if (bl) {
-            setChanged(level, blockPos, blockState);
+            setChanged(level, pos, state);
         }
     }
 
-    public static void cooldownTick(Level level, BlockPos blockPos, BlockState blockState, CampfireBlockEntity campfireBlockEntity) {
+    public static void cooldownTick(Level level, BlockPos pos, BlockState state, CampfireBlockEntity blockEntity) {
         boolean bl = false;
 
-        for (int i = 0; i < campfireBlockEntity.items.size(); i++) {
-            if (campfireBlockEntity.cookingProgress[i] > 0) {
+        for (int i = 0; i < blockEntity.items.size(); i++) {
+            if (blockEntity.cookingProgress[i] > 0) {
                 bl = true;
-                campfireBlockEntity.cookingProgress[i] = Mth.clamp(campfireBlockEntity.cookingProgress[i] - 2, 0, campfireBlockEntity.cookingTime[i]);
+                blockEntity.cookingProgress[i] = Mth.clamp(blockEntity.cookingProgress[i] - 2, 0, blockEntity.cookingTime[i]);
             }
         }
 
         if (bl) {
-            setChanged(level, blockPos, blockState);
+            setChanged(level, pos, state);
         }
     }
 
-    public static void particleTick(Level level, BlockPos blockPos, BlockState blockState, CampfireBlockEntity campfireBlockEntity) {
+    public static void particleTick(Level level, BlockPos pos, BlockState state, CampfireBlockEntity blockEntity) {
         Random random = level.random;
         if (random.nextFloat() < 0.11F) {
             for (int i = 0; i < random.nextInt(2) + 2; i++) {
-                CampfireBlock.makeParticles(level, blockPos, blockState.getValue(CampfireBlock.SIGNAL_FIRE), false);
+                CampfireBlock.makeParticles(level, pos, state.getValue(CampfireBlock.SIGNAL_FIRE), false);
             }
         }
 
-        int j = blockState.getValue(CampfireBlock.FACING).get2DDataValue();
+        int j = state.getValue(CampfireBlock.FACING).get2DDataValue();
 
-        for (int k = 0; k < campfireBlockEntity.items.size(); k++) {
-            if (!campfireBlockEntity.items.get(k).isEmpty() && random.nextFloat() < 0.2F) {
+        for (int k = 0; k < blockEntity.items.size(); k++) {
+            if (!blockEntity.items.get(k).isEmpty() && random.nextFloat() < 0.2F) {
                 Direction direction = Direction.from2DDataValue(Math.floorMod(k + j, 4));
                 float f = 0.3125F;
-                double d = blockPos.getX() + 0.5 - direction.getStepX() * 0.3125F + direction.getClockWise().getStepX() * 0.3125F;
-                double e = blockPos.getY() + 0.5;
-                double g = blockPos.getZ() + 0.5 - direction.getStepZ() * 0.3125F + direction.getClockWise().getStepZ() * 0.3125F;
+                double d = pos.getX() + 0.5 - direction.getStepX() * 0.3125F + direction.getClockWise().getStepX() * 0.3125F;
+                double e = pos.getY() + 0.5;
+                double g = pos.getZ() + 0.5 - direction.getStepZ() * 0.3125F + direction.getClockWise().getStepZ() * 0.3125F;
 
                 for (int l = 0; l < 4; l++) {
                     level.addParticle(ParticleTypes.SMOKE, d, e, g, 0.0, 5.0E-4, 0.0);
@@ -100,24 +100,24 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
     }
 
     /**
-     * Returns a NonNullList<ItemStack> of items currently held in the campfire.
+     * @return the items currently held in this campfire
      */
     public NonNullList<ItemStack> getItems() {
         return this.items;
     }
 
     @Override
-    public void load(CompoundTag compoundTag) {
-        super.load(compoundTag);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         this.items.clear();
-        ContainerHelper.loadAllItems(compoundTag, this.items);
-        if (compoundTag.contains("CookingTimes", 11)) {
-            int[] is = compoundTag.getIntArray("CookingTimes");
+        ContainerHelper.loadAllItems(tag, this.items);
+        if (tag.contains("CookingTimes", 11)) {
+            int[] is = tag.getIntArray("CookingTimes");
             System.arraycopy(is, 0, this.cookingProgress, 0, Math.min(this.cookingTime.length, is.length));
         }
 
-        if (compoundTag.contains("CookingTotalTimes", 11)) {
-            int[] js = compoundTag.getIntArray("CookingTotalTimes");
+        if (tag.contains("CookingTotalTimes", 11)) {
+            int[] js = tag.getIntArray("CookingTotalTimes");
             System.arraycopy(js, 0, this.cookingTime, 0, Math.min(this.cookingTime.length, js.length));
         }
     }
@@ -136,36 +136,30 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
         return compound;
     }
 
-    /**
-     * Retrieves packet to send to the client whenever this Tile Entity is resynced via World.notifyBlockUpdate. For modded TE's, this packet comes back to you clientside in {@link #onDataPacket}
-     */
     @Nullable
     @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return new ClientboundBlockEntityDataPacket(this.worldPosition, 13, this.getUpdateTag());
     }
 
-    /**
-     * Get an NBT compound to sync to the client with SPacketChunkData, used for initial loading of the chunk or when many blocks change at once. This compound comes back to you clientside in {@link handleUpdateTag}
-     */
     @Override
     public CompoundTag getUpdateTag() {
         return this.saveMetadataAndItems(new CompoundTag());
     }
 
-    public Optional<CampfireCookingRecipe> getCookableRecipe(ItemStack itemStack) {
+    public Optional<CampfireCookingRecipe> getCookableRecipe(ItemStack stack) {
         return this.items.stream().noneMatch(ItemStack::isEmpty)
             ? Optional.empty()
-            : this.level.getRecipeManager().getRecipeFor(RecipeType.CAMPFIRE_COOKING, new SimpleContainer(itemStack), this.level);
+            : this.level.getRecipeManager().getRecipeFor(RecipeType.CAMPFIRE_COOKING, new SimpleContainer(stack), this.level);
     }
 
-    public boolean placeFood(ItemStack itemStack, int cookTime) {
+    public boolean placeFood(ItemStack stack, int cookTime) {
         for (int i = 0; i < this.items.size(); i++) {
-            ItemStack itemStack2 = this.items.get(i);
-            if (itemStack2.isEmpty()) {
+            ItemStack itemStack = this.items.get(i);
+            if (itemStack.isEmpty()) {
                 this.cookingTime[i] = cookTime;
                 this.cookingProgress[i] = 0;
-                this.items.set(i, itemStack.split(1));
+                this.items.set(i, stack.split(1));
                 this.markUpdated();
                 return true;
             }

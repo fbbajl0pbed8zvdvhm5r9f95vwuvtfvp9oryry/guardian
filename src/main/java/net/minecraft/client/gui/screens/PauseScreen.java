@@ -20,9 +20,9 @@ public class PauseScreen extends Screen {
     private static final String URL_BUGS = "https://aka.ms/snapshotbugs?ref=game";
     private final boolean showPauseMenu;
 
-    public PauseScreen(boolean bl) {
-        super(bl ? new TranslatableComponent("menu.game") : new TranslatableComponent("menu.paused"));
-        this.showPauseMenu = bl;
+    public PauseScreen(boolean showPauseMenu) {
+        super(showPauseMenu ? new TranslatableComponent("menu.game") : new TranslatableComponent("menu.paused"));
+        this.showPauseMenu = showPauseMenu;
     }
 
     @Override
@@ -144,15 +144,15 @@ public class PauseScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         if (this.showPauseMenu) {
-            this.renderBackground(matrixStack);
-            drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 40, 16777215);
+            this.renderBackground(poseStack);
+            drawCenteredString(poseStack, this.font, this.title, this.width / 2, 40, 16777215);
         } else {
-            drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 10, 16777215);
+            drawCenteredString(poseStack, this.font, this.title, this.width / 2, 10, 16777215);
         }
 
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

@@ -39,8 +39,8 @@ public class BlockPosArgument implements ArgumentType<Coordinates> {
         }
     }
 
-    public static BlockPos getSpawnablePos(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        BlockPos blockPos = commandContext.getArgument(string, Coordinates.class).getBlockPos(commandContext.getSource());
+    public static BlockPos getSpawnablePos(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
+        BlockPos blockPos = context.getArgument(name, Coordinates.class).getBlockPos(context.getSource());
         if (!Level.isInSpawnableBounds(blockPos)) {
             throw ERROR_OUT_OF_BOUNDS.create();
         } else {
@@ -48,25 +48,25 @@ public class BlockPosArgument implements ArgumentType<Coordinates> {
         }
     }
 
-    public Coordinates parse(StringReader stringReader) throws CommandSyntaxException {
-        return stringReader.canRead() && stringReader.peek() == '^' ? LocalCoordinates.parse(stringReader) : WorldCoordinates.parseInt(stringReader);
+    public Coordinates parse(StringReader reader) throws CommandSyntaxException {
+        return reader.canRead() && reader.peek() == '^' ? LocalCoordinates.parse(reader) : WorldCoordinates.parseInt(reader);
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        if (!(commandContext.getSource() instanceof SharedSuggestionProvider)) {
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+        if (!(context.getSource() instanceof SharedSuggestionProvider)) {
             return Suggestions.empty();
         }
 
-        String string = suggestionsBuilder.getRemaining();
+        String string = builder.getRemaining();
         Collection<SharedSuggestionProvider.TextCoordinates> collection;
         if (!string.isEmpty() && string.charAt(0) == '^') {
             collection = Collections.singleton(SharedSuggestionProvider.TextCoordinates.DEFAULT_LOCAL);
         } else {
-            collection = ((SharedSuggestionProvider)commandContext.getSource()).getRelevantCoordinates();
+            collection = ((SharedSuggestionProvider)context.getSource()).getRelevantCoordinates();
         }
 
-        return SharedSuggestionProvider.suggestCoordinates(string, collection, suggestionsBuilder, Commands.createValidator(this::parse));
+        return SharedSuggestionProvider.suggestCoordinates(string, collection, builder, Commands.createValidator(this::parse));
     }
 
     @Override

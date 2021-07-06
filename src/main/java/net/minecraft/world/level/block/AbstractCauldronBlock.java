@@ -38,17 +38,17 @@ public abstract class AbstractCauldronBlock extends Block {
     );
     private final Map<Item, CauldronInteraction> interactions;
 
-    public AbstractCauldronBlock(BlockBehaviour.Properties properties, Map<Item, CauldronInteraction> map) {
+    public AbstractCauldronBlock(BlockBehaviour.Properties properties, Map<Item, CauldronInteraction> interactions) {
         super(properties);
-        this.interactions = map;
+        this.interactions = interactions;
     }
 
-    protected double getContentHeight(BlockState blockState) {
+    protected double getContentHeight(BlockState state) {
         return 0.0;
     }
 
-    protected boolean isEntityInsideContent(BlockState blockState, BlockPos blockPos, Entity entity) {
-        return entity.getY() < blockPos.getY() + this.getContentHeight(blockState) && entity.getBoundingBox().maxY > blockPos.getY() + 0.25;
+    protected boolean isEntityInsideContent(BlockState state, BlockPos pos, Entity entity) {
+        return entity.getY() < pos.getY() + this.getContentHeight(state) && entity.getBoundingBox().maxY > pos.getY() + 0.25;
     }
 
     @Override
@@ -68,6 +68,9 @@ public abstract class AbstractCauldronBlock extends Block {
         return INSIDE;
     }
 
+    /**
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#hasAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
+     */
     @Override
     public boolean hasAnalogOutputSignal(BlockState state) {
         return true;
@@ -78,10 +81,10 @@ public abstract class AbstractCauldronBlock extends Block {
         return false;
     }
 
-    public abstract boolean isFull(BlockState blockState);
+    public abstract boolean isFull(BlockState state);
 
     @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random rand) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
         BlockPos blockPos = PointedDripstoneBlock.findStalactiteTipAboveCauldron(level, pos);
         if (blockPos != null) {
             Fluid fluid = PointedDripstoneBlock.getCauldronFillFluidType(level, blockPos);
@@ -95,7 +98,7 @@ public abstract class AbstractCauldronBlock extends Block {
         return false;
     }
 
-    protected void receiveStalactiteDrip(BlockState blockState, Level level, BlockPos blockPos, Fluid fluid) {
+    protected void receiveStalactiteDrip(BlockState state, Level level, BlockPos pos, Fluid fluid) {
     }
 }
 

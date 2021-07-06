@@ -44,11 +44,17 @@ public class SetLoreFunction extends LootItemConditionalFunction {
         return LootItemFunctions.SET_LORE;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return this.resolutionContext != null ? ImmutableSet.of(this.resolutionContext.getParam()) : ImmutableSet.of();
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         ListTag listTag = this.getLoreTag(stack, !this.lore.isEmpty());
@@ -136,18 +142,21 @@ public class SetLoreFunction extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetLoreFunction> {
-        public void serialize(JsonObject jsonObject, SetLoreFunction setLoreFunction, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, setLoreFunction, jsonSerializationContext);
-            jsonObject.addProperty("replace", setLoreFunction.replace);
+        /**
+         * Serialize the value by putting its data into the JsonObject.
+         */
+        public void serialize(JsonObject json, SetLoreFunction value, JsonSerializationContext serializationContext) {
+            super.serialize(json, value, serializationContext);
+            json.addProperty("replace", value.replace);
             JsonArray jsonArray = new JsonArray();
 
-            for (Component component : setLoreFunction.lore) {
+            for (Component component : value.lore) {
                 jsonArray.add(Component.Serializer.toJsonTree(component));
             }
 
-            jsonObject.add("lore", jsonArray);
-            if (setLoreFunction.resolutionContext != null) {
-                jsonObject.add("entity", jsonSerializationContext.serialize(setLoreFunction.resolutionContext));
+            json.add("lore", jsonArray);
+            if (value.resolutionContext != null) {
+                json.add("entity", serializationContext.serialize(value.resolutionContext));
             }
         }
 

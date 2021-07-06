@@ -21,26 +21,26 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 public class CartographyTableScreen extends AbstractContainerScreen<CartographyTableMenu> {
     private static final ResourceLocation BG_LOCATION = new ResourceLocation("textures/gui/container/cartography_table.png");
 
-    public CartographyTableScreen(CartographyTableMenu cartographyTableMenu, Inventory playerInventory, Component title) {
-        super(cartographyTableMenu, playerInventory, title);
+    public CartographyTableScreen(CartographyTableMenu menu, Inventory playerInventory, Component title) {
+        super(menu, playerInventory, title);
         this.titleLabelY -= 2;
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
-        this.renderTooltip(matrixStack, mouseX, mouseY);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        super.render(poseStack, mouseX, mouseY, partialTick);
+        this.renderTooltip(poseStack, mouseX, mouseY);
     }
 
     @Override
-    protected void renderBg(PoseStack matrixStack, float partialTicks, int x, int y) {
-        this.renderBackground(matrixStack);
+    protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
+        this.renderBackground(poseStack);
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, BG_LOCATION);
         int i = this.leftPos;
         int j = this.topPos;
-        this.blit(matrixStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
+        this.blit(poseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
         ItemStack itemStack = this.menu.getSlot(1).getItem();
         boolean bl = itemStack.is(Items.MAP);
         boolean bl2 = itemStack.is(Items.PAPER);
@@ -56,13 +56,13 @@ public class CartographyTableScreen extends AbstractContainerScreen<CartographyT
                 if (mapItemSavedData.locked) {
                     bl4 = true;
                     if (bl2 || bl3) {
-                        this.blit(matrixStack, i + 35, j + 31, this.imageWidth + 50, 132, 28, 21);
+                        this.blit(poseStack, i + 35, j + 31, this.imageWidth + 50, 132, 28, 21);
                     }
                 }
 
                 if (bl2 && mapItemSavedData.scale >= 4) {
                     bl4 = true;
-                    this.blit(matrixStack, i + 35, j + 31, this.imageWidth + 50, 132, 28, 21);
+                    this.blit(poseStack, i + 35, j + 31, this.imageWidth + 50, 132, 28, 21);
                 }
             }
         } else {
@@ -70,7 +70,7 @@ public class CartographyTableScreen extends AbstractContainerScreen<CartographyT
             mapItemSavedData = null;
         }
 
-        this.renderResultingMap(matrixStack, integer, mapItemSavedData, bl, bl2, bl3, bl4);
+        this.renderResultingMap(poseStack, integer, mapItemSavedData, bl, bl2, bl3, bl4);
     }
 
     private void renderResultingMap(

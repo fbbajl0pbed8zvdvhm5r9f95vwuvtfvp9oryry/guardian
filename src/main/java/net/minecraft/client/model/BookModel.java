@@ -27,15 +27,15 @@ public class BookModel extends Model {
     private final ModelPart flipPage1;
     private final ModelPart flipPage2;
 
-    public BookModel(ModelPart modelPart) {
+    public BookModel(ModelPart root) {
         super(RenderType::entitySolid);
-        this.root = modelPart;
-        this.leftLid = modelPart.getChild("left_lid");
-        this.rightLid = modelPart.getChild("right_lid");
-        this.leftPages = modelPart.getChild("left_pages");
-        this.rightPages = modelPart.getChild("right_pages");
-        this.flipPage1 = modelPart.getChild("flip_page1");
-        this.flipPage2 = modelPart.getChild("flip_page2");
+        this.root = root;
+        this.leftLid = root.getChild("left_lid");
+        this.rightLid = root.getChild("right_lid");
+        this.leftPages = root.getChild("left_pages");
+        this.rightPages = root.getChild("right_pages");
+        this.flipPage1 = root.getChild("flip_page1");
+        this.flipPage2 = root.getChild("flip_page2");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -61,14 +61,12 @@ public class BookModel extends Model {
     }
 
     @Override
-    public void renderToBuffer(
-        PoseStack matrixStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha
-    ) {
-        this.render(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+        this.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
     }
 
-    public void render(PoseStack matrixStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        this.root.render(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void render(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+        this.root.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
     }
 
     public void setupAnim(float f, float rightPageFlipAmount, float leftPageFlipAmount, float bookOpenAmount) {

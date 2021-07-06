@@ -118,8 +118,8 @@ public enum OctahedralGroup implements StringRepresentable {
         return new BooleanArrayList(new boolean[]{this.invertX, this.invertY, this.invertZ});
     }
 
-    public OctahedralGroup compose(OctahedralGroup octahedralGroup) {
-        return cayleyTable[this.ordinal()][octahedralGroup.ordinal()];
+    public OctahedralGroup compose(OctahedralGroup other) {
+        return cayleyTable[this.ordinal()][other.ordinal()];
     }
 
     public OctahedralGroup inverse() {

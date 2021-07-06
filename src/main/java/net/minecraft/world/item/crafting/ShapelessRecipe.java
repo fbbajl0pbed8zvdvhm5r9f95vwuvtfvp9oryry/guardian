@@ -18,11 +18,11 @@ public class ShapelessRecipe implements CraftingRecipe {
     final ItemStack result;
     final NonNullList<Ingredient> ingredients;
 
-    public ShapelessRecipe(ResourceLocation resourceLocation, String string, ItemStack itemStack, NonNullList<Ingredient> nonNullList) {
-        this.id = resourceLocation;
-        this.group = string;
-        this.result = itemStack;
-        this.ingredients = nonNullList;
+    public ShapelessRecipe(ResourceLocation id, String group, ItemStack result, NonNullList<Ingredient> ingredients) {
+        this.id = id;
+        this.group = group;
+        this.result = result;
+        this.ingredients = ingredients;
     }
 
     @Override

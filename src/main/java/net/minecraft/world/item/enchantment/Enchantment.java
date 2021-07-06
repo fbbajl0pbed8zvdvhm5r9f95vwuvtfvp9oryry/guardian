@@ -45,10 +45,10 @@ public abstract class Enchantment {
         return Registry.ENCHANTMENT.byId(id);
     }
 
-    protected Enchantment(Enchantment.Rarity rarity, EnchantmentCategory category, EquipmentSlot[] slots) {
+    protected Enchantment(Enchantment.Rarity rarity, EnchantmentCategory category, EquipmentSlot[] applicableSlots) {
         this.rarity = rarity;
         this.category = category;
-        this.slots = slots;
+        this.slots = applicableSlots;
     }
 
     /**
@@ -115,9 +115,8 @@ public abstract class Enchantment {
      * Calculates the amount of additional damage to deal when attacking with an item with the enchantment.
      * 
      * @param level The level of the enchantment being used.
-     * @param mobType The type of mob being damaged.
      */
-    public float getDamageBonus(int level, MobType mobType) {
+    public float getDamageBonus(int level, MobType type) {
         return 0.0F;
     }
 

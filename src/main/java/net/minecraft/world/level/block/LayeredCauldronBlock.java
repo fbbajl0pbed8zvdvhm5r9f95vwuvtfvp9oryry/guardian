@@ -26,15 +26,15 @@ public class LayeredCauldronBlock extends AbstractCauldronBlock {
     public static final Predicate<Biome.Precipitation> SNOW = precipitation -> precipitation == Biome.Precipitation.SNOW;
     private final Predicate<Biome.Precipitation> fillPredicate;
 
-    public LayeredCauldronBlock(BlockBehaviour.Properties properties, Predicate<Biome.Precipitation> predicate, Map<Item, CauldronInteraction> map) {
-        super(properties, map);
-        this.fillPredicate = predicate;
+    public LayeredCauldronBlock(BlockBehaviour.Properties properties, Predicate<Biome.Precipitation> fillPredicate, Map<Item, CauldronInteraction> interactions) {
+        super(properties, interactions);
+        this.fillPredicate = fillPredicate;
         this.registerDefaultState(this.stateDefinition.any().setValue(LEVEL, 1));
     }
 
     @Override
-    public boolean isFull(BlockState blockState) {
-        return blockState.getValue(LEVEL) == 3;
+    public boolean isFull(BlockState state) {
+        return state.getValue(LEVEL) == 3;
     }
 
     @Override
@@ -43,8 +43,8 @@ public class LayeredCauldronBlock extends AbstractCauldronBlock {
     }
 
     @Override
-    protected double getContentHeight(BlockState blockState) {
-        return (6.0 + blockState.getValue(LEVEL).intValue() * 3.0) / 16.0;
+    protected double getContentHeight(BlockState state) {
+        return (6.0 + state.getValue(LEVEL).intValue() * 3.0) / 16.0;
     }
 
     @Override
@@ -57,25 +57,28 @@ public class LayeredCauldronBlock extends AbstractCauldronBlock {
         }
     }
 
-    protected void handleEntityOnFireInside(BlockState blockState, Level level, BlockPos blockPos) {
-        lowerFillLevel(blockState, level, blockPos);
+    protected void handleEntityOnFireInside(BlockState state, Level level, BlockPos pos) {
+        lowerFillLevel(state, level, pos);
     }
 
-    public static void lowerFillLevel(BlockState blockState, Level level, BlockPos blockPos) {
-        int i = blockState.getValue(LEVEL) - 1;
-        level.setBlockAndUpdate(blockPos, i == 0 ? Blocks.CAULDRON.defaultBlockState() : blockState.setValue(LEVEL, i));
+    public static void lowerFillLevel(BlockState state, Level level, BlockPos pos) {
+        int i = state.getValue(LEVEL) - 1;
+        level.setBlockAndUpdate(pos, i == 0 ? Blocks.CAULDRON.defaultBlockState() : state.setValue(LEVEL, i));
     }
 
     @Override
-    public void handlePrecipitation(BlockState blockState, Level level, BlockPos blockPos, Biome.Precipitation precipitation) {
-        if (CauldronBlock.shouldHandlePrecipitation(level) && blockState.getValue(LEVEL) != 3 && this.fillPredicate.test(precipitation)) {
-            level.setBlockAndUpdate(blockPos, blockState.cycle(LEVEL));
+    public void handlePrecipitation(BlockState state, Level level, BlockPos pos, Biome.Precipitation precipitation) {
+        if (CauldronBlock.shouldHandlePrecipitation(level, precipitation) && state.getValue(LEVEL) != 3 && this.fillPredicate.test(precipitation)) {
+            level.setBlockAndUpdate(pos, state.cycle(LEVEL));
         }
     }
 
+    /**
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
+     */
     @Override
-    public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
-        return blockState.getValue(LEVEL);
+    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        return state.getValue(LEVEL);
     }
 
     @Override
@@ -84,10 +87,10 @@ public class LayeredCauldronBlock extends AbstractCauldronBlock {
     }
 
     @Override
-    protected void receiveStalactiteDrip(BlockState blockState, Level level, BlockPos blockPos, Fluid fluid) {
-        if (!this.isFull(blockState)) {
-            level.setBlockAndUpdate(blockPos, blockState.setValue(LEVEL, blockState.getValue(LEVEL) + 1));
-            level.levelEvent(1047, blockPos, 0);
+    protected void receiveStalactiteDrip(BlockState state, Level level, BlockPos pos, Fluid fluid) {
+        if (!this.isFull(state)) {
+            level.setBlockAndUpdate(pos, state.setValue(LEVEL, state.getValue(LEVEL) + 1));
+            level.levelEvent(1047, pos, 0);
         }
     }
 }

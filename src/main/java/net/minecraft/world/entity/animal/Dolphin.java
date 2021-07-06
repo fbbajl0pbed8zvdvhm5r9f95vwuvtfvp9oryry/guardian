@@ -180,9 +180,6 @@ public class Dolphin extends WaterAnimal {
         return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 10.0).add(Attributes.MOVEMENT_SPEED, 1.2F).add(Attributes.ATTACK_DAMAGE, 3.0);
     }
 
-    /**
-     * Returns new PathNavigateGround instance
-     */
     @Override
     protected PathNavigation createNavigation(Level level) {
         return new WaterBoundPathNavigation(this, level);

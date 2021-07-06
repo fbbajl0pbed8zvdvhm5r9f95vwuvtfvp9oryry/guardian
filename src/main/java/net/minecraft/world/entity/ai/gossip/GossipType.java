@@ -24,12 +24,12 @@ public enum GossipType {
     private static final Map<String, GossipType> BY_ID = Stream.of(values())
         .collect(ImmutableMap.toImmutableMap(gossipType -> gossipType.id, Function.identity()));
 
-    GossipType(String string, int i, int j, int k, int l) {
-        this.id = string;
-        this.weight = i;
-        this.max = j;
-        this.decayPerDay = k;
-        this.decayPerTransfer = l;
+    GossipType(String id, int weight, int max, int decayPerDay, int decayPerTransfer) {
+        this.id = id;
+        this.weight = weight;
+        this.max = max;
+        this.decayPerDay = decayPerDay;
+        this.decayPerTransfer = decayPerTransfer;
     }
 
     @Nullable

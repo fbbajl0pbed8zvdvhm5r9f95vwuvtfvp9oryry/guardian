@@ -122,12 +122,12 @@ public abstract class CreativeModeTab {
     private EnchantmentCategory[] enchantmentCategories = new EnchantmentCategory[0];
     private ItemStack iconItemStack;
 
-    public CreativeModeTab(int i, String string) {
-        this.id = i;
-        this.langId = string;
-        this.displayName = new TranslatableComponent("itemGroup." + string);
+    public CreativeModeTab(int id, String langId) {
+        this.id = id;
+        this.langId = langId;
+        this.displayName = new TranslatableComponent("itemGroup." + langId);
         this.iconItemStack = ItemStack.EMPTY;
-        TABS[i] = this;
+        TABS[id] = this;
     }
 
     public int getId() {
@@ -159,13 +159,13 @@ public abstract class CreativeModeTab {
         return this.backgroundSuffix;
     }
 
-    public CreativeModeTab setBackgroundSuffix(String texture) {
-        this.backgroundSuffix = texture;
+    public CreativeModeTab setBackgroundSuffix(String backgroundSuffix) {
+        this.backgroundSuffix = backgroundSuffix;
         return this;
     }
 
-    public CreativeModeTab setRecipeFolderName(String path) {
-        this.recipeFolderName = path;
+    public CreativeModeTab setRecipeFolderName(String recipeFolderName) {
+        this.recipeFolderName = recipeFolderName;
         return this;
     }
 
@@ -215,15 +215,15 @@ public abstract class CreativeModeTab {
     /**
      * Sets the enchantment types for populating this tab with enchanting books
      */
-    public CreativeModeTab setEnchantmentCategories(EnchantmentCategory... types) {
-        this.enchantmentCategories = types;
+    public CreativeModeTab setEnchantmentCategories(EnchantmentCategory... enchantmentCategories) {
+        this.enchantmentCategories = enchantmentCategories;
         return this;
     }
 
-    public boolean hasEnchantmentCategory(@Nullable EnchantmentCategory enchantmentType) {
-        if (enchantmentType != null) {
+    public boolean hasEnchantmentCategory(@Nullable EnchantmentCategory category) {
+        if (category != null) {
             for (EnchantmentCategory enchantmentCategory : this.enchantmentCategories) {
-                if (enchantmentCategory == enchantmentType) {
+                if (enchantmentCategory == category) {
                     return true;
                 }
             }

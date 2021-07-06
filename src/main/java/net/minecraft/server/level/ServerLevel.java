@@ -359,8 +359,6 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         this.updateSkyBrightness();
         this.tickTime();
-        profilerFiller.popPush("chunkSource");
-        this.getChunkSource().tick(hasTimeLeft);
         profilerFiller.popPush("tickPending");
         if (!this.isDebug()) {
             this.blockTicks.tick();
@@ -369,6 +367,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         profilerFiller.popPush("raid");
         this.raids.tick();
+        profilerFiller.popPush("chunkSource");
+        this.getChunkSource().tick(hasTimeLeft);
         profilerFiller.popPush("blockEvents");
         this.runBlockEvents();
         this.handlingTick = false;
@@ -433,9 +433,9 @@ public class ServerLevel extends Level implements WorldGenLevel {
         this.serverLevelData.setDayTime(time);
     }
 
-    public void tickCustomSpawners(boolean spawnHostiles, boolean spawnPassives) {
+    public void tickCustomSpawners(boolean spawnEnemies, boolean spawnFriendlies) {
         for (CustomSpawner customSpawner : this.customSpawners) {
-            customSpawner.tick(this, spawnHostiles, spawnPassives);
+            customSpawner.tick(this, spawnEnemies, spawnFriendlies);
         }
     }
 
@@ -867,8 +867,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     @Override
-    public void gameEvent(@Nullable Entity entity, GameEvent gameEvent, BlockPos blockPos) {
-        this.postGameEventInRadius(entity, gameEvent, blockPos, gameEvent.getNotificationRadius());
+    public void gameEvent(@Nullable Entity entity, GameEvent event, BlockPos pos) {
+        this.postGameEventInRadius(entity, event, pos, event.getNotificationRadius());
     }
 
     /**
@@ -1332,7 +1332,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     @Override
-    public float getShade(Direction direction, boolean isShade) {
+    public float getShade(Direction direction, boolean shade) {
         return 1.0F;
     }
 
@@ -1440,6 +1440,9 @@ public class ServerLevel extends Level implements WorldGenLevel {
         this.entityManager.close();
     }
 
+    /**
+     * Returns the name of the current chunk provider, by calling chunkprovider.makeString()
+     */
     @Override
     public String gatherChunkSourceStats() {
         return "Chunks[S] W: " + this.chunkSource.gatherStats() + " E: " + this.entityManager.gatherStats();

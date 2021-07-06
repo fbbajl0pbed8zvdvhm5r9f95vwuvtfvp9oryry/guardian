@@ -5,7 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 
 public interface BlockAndTintGetter extends BlockGetter {
-    float getShade(Direction direction, boolean isShade);
+    float getShade(Direction direction, boolean shade);
 
     LevelLightEngine getLightEngine();
 

@@ -24,15 +24,15 @@ public class UsedEnderEyeTrigger extends SimpleCriterionTrigger<UsedEnderEyeTrig
         double d = player.getX() - pos.getX();
         double e = player.getZ() - pos.getZ();
         double f = d * d + e * e;
-        this.trigger(player, triggerInstance -> triggerInstance.matches(f));
+        this.trigger(player, instance -> instance.matches(f));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final MinMaxBounds.Doubles level;
 
-        public TriggerInstance(EntityPredicate.Composite composite, MinMaxBounds.Doubles doubles) {
-            super(UsedEnderEyeTrigger.ID, composite);
-            this.level = doubles;
+        public TriggerInstance(EntityPredicate.Composite player, MinMaxBounds.Doubles level) {
+            super(UsedEnderEyeTrigger.ID, player);
+            this.level = level;
         }
 
         public boolean matches(double distanceSq) {

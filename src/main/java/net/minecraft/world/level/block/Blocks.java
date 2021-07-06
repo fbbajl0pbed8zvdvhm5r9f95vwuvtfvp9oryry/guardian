@@ -3777,15 +3777,15 @@ public class Blocks {
         return blockState -> blockState.getValue(BlockStateProperties.LIT) ? lightValue : 0;
     }
 
-    private static Boolean never(BlockState state, BlockGetter reader, BlockPos pos, EntityType<?> entity) {
+    private static Boolean never(BlockState state, BlockGetter blockGetter, BlockPos pos, EntityType<?> entity) {
         return false;
     }
 
-    private static Boolean always(BlockState state, BlockGetter reader, BlockPos pos, EntityType<?> entity) {
+    private static Boolean always(BlockState state, BlockGetter blockGetter, BlockPos pos, EntityType<?> entity) {
         return true;
     }
 
-    private static Boolean ocelotOrParrot(BlockState state, BlockGetter reader, BlockPos pos, EntityType<?> entity) {
+    private static Boolean ocelotOrParrot(BlockState state, BlockGetter blockGetter, BlockPos pos, EntityType<?> entity) {
         return entity == EntityType.OCELOT || entity == EntityType.PARROT;
     }
 
@@ -3813,11 +3813,11 @@ public class Blocks {
         return new RotatedPillarBlock(BlockBehaviour.Properties.of(Material.NETHER_WOOD, blockState -> materialColor).strength(2.0F).sound(SoundType.STEM));
     }
 
-    private static boolean always(BlockState state, BlockGetter reader, BlockPos pos) {
+    private static boolean always(BlockState state, BlockGetter blockGetter, BlockPos pos) {
         return true;
     }
 
-    private static boolean never(BlockState state, BlockGetter reader, BlockPos pos) {
+    private static boolean never(BlockState state, BlockGetter blockGetter, BlockPos pos) {
         return false;
     }
 

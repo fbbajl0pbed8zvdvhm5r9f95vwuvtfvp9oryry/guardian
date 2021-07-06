@@ -26,6 +26,9 @@ public class ClientboundPlayerCombatKillPacket implements Packet<ClientGamePacke
         this.message = buffer.readComponent();
     }
 
+    /**
+     * Writes the raw packet data to the data stream.
+     */
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.playerId);
@@ -33,10 +36,16 @@ public class ClientboundPlayerCombatKillPacket implements Packet<ClientGamePacke
         buffer.writeComponent(this.message);
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handlePlayerCombatKill(this);
+    /**
+     * Passes this Packet on to the PacketListener for processing.
+     */
+    public void handle(ClientGamePacketListener handler) {
+        handler.handlePlayerCombatKill(this);
     }
 
+    /**
+     * Whether decoding errors will be ignored for this packet.
+     */
     @Override
     public boolean isSkippable() {
         return true;

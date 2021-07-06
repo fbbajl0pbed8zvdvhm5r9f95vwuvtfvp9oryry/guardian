@@ -14,10 +14,10 @@ public class SwitchMinigameTask extends LongRunningTask {
     private final WorldTemplate worldTemplate;
     private final RealmsConfigureWorldScreen lastScreen;
 
-    public SwitchMinigameTask(long l, WorldTemplate worldTemplate, RealmsConfigureWorldScreen realmsConfigureWorldScreen) {
-        this.worldId = l;
+    public SwitchMinigameTask(long worldId, WorldTemplate worldTemplate, RealmsConfigureWorldScreen lastScreen) {
+        this.worldId = worldId;
         this.worldTemplate = worldTemplate;
-        this.lastScreen = realmsConfigureWorldScreen;
+        this.lastScreen = lastScreen;
     }
 
     @Override

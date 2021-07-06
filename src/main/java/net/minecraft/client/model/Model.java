@@ -12,8 +12,8 @@ import net.minecraft.resources.ResourceLocation;
 public abstract class Model {
     protected final Function<ResourceLocation, RenderType> renderType;
 
-    public Model(Function<ResourceLocation, RenderType> function) {
-        this.renderType = function;
+    public Model(Function<ResourceLocation, RenderType> renderType) {
+        this.renderType = renderType;
     }
 
     public final RenderType renderType(ResourceLocation location) {
@@ -21,7 +21,7 @@ public abstract class Model {
     }
 
     public abstract void renderToBuffer(
-        PoseStack matrixStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha
+        PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha
     );
 }
 

@@ -98,11 +98,11 @@ public class ArmorStandModel extends ArmorStandArmorModel {
     }
 
     @Override
-    public void translateToHand(HumanoidArm side, PoseStack matrixStack) {
+    public void translateToHand(HumanoidArm side, PoseStack poseStack) {
         ModelPart modelPart = this.getArm(side);
         boolean bl = modelPart.visible;
         modelPart.visible = true;
-        super.translateToHand(side, matrixStack);
+        super.translateToHand(side, poseStack);
         modelPart.visible = bl;
     }
 }

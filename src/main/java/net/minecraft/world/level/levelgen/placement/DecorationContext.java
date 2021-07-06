@@ -11,31 +11,20 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
 
-public class DecorationContext implements WorldGenerationContext {
+public class DecorationContext extends WorldGenerationContext {
     private final WorldGenLevel level;
-    private final ChunkGenerator generator;
 
     public DecorationContext(WorldGenLevel level, ChunkGenerator generator) {
+        super(generator, level);
         this.level = level;
-        this.generator = generator;
     }
 
     public int getHeight(Heightmap.Types heightmap, int x, int z) {
         return this.level.getHeight(heightmap, x, z);
     }
 
-    @Override
-    public int getMinGenY() {
-        return this.generator.getMinY();
-    }
-
-    @Override
-    public int getGenDepth() {
-        return this.generator.getGenDepth();
-    }
-
-    public BitSet getCarvingMask(ChunkPos chunkPos, GenerationStep.Carving carving) {
-        return ((ProtoChunk)this.level.getChunk(chunkPos.x, chunkPos.z)).getOrCreateCarvingMask(carving);
+    public BitSet getCarvingMask(ChunkPos chunkPos, GenerationStep.Carving step) {
+        return ((ProtoChunk)this.level.getChunk(chunkPos.x, chunkPos.z)).getOrCreateCarvingMask(step);
     }
 
     public BlockState getBlockState(BlockPos pos) {

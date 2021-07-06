@@ -13,33 +13,53 @@ public class GoalUtils {
         return mob.getNavigation() instanceof GroundPathNavigation;
     }
 
-    public static boolean mobRestricted(PathfinderMob pathfinderMob, int i) {
-        return pathfinderMob.hasRestriction()
-            && pathfinderMob.getRestrictCenter().closerThan(pathfinderMob.position(), pathfinderMob.getRestrictRadius() + i + 1.0);
+    /**
+     * @return if a mob is stuck, within a certain radius beyond it's restriction radius
+     */
+    public static boolean mobRestricted(PathfinderMob mob, int radius) {
+        return mob.hasRestriction() && mob.getRestrictCenter().closerThan(mob.position(), mob.getRestrictRadius() + radius + 1.0);
     }
 
-    public static boolean isOutsideLimits(BlockPos blockPos, PathfinderMob pathfinderMob) {
-        return blockPos.getY() < pathfinderMob.level.getMinBuildHeight() || blockPos.getY() > pathfinderMob.level.getMaxBuildHeight();
+    /**
+     * @return if a mob is above or below the map
+     */
+    public static boolean isOutsideLimits(BlockPos pos, PathfinderMob mob) {
+        return pos.getY() < mob.level.getMinBuildHeight() || pos.getY() > mob.level.getMaxBuildHeight();
     }
 
-    public static boolean isRestricted(boolean bl, PathfinderMob pathfinderMob, BlockPos blockPos) {
-        return bl && !pathfinderMob.isWithinRestriction(blockPos);
+    /**
+     * @return if a mob is restricted. The first parameter short circuits the operation.
+     */
+    public static boolean isRestricted(boolean shortCircuit, PathfinderMob mob, BlockPos pos) {
+        return shortCircuit && !mob.isWithinRestriction(pos);
     }
 
-    public static boolean isNotStable(PathNavigation pathNavigation, BlockPos blockPos) {
-        return !pathNavigation.isStableDestination(blockPos);
+    /**
+     * @return if the destination can't be pathfinded to
+     */
+    public static boolean isNotStable(PathNavigation navigation, BlockPos pos) {
+        return !navigation.isStableDestination(pos);
     }
 
-    public static boolean isWater(PathfinderMob pathfinderMob, BlockPos blockPos) {
-        return pathfinderMob.level.getFluidState(blockPos).is(FluidTags.WATER);
+    /**
+     * @return if the position is water in the mob's level
+     */
+    public static boolean isWater(PathfinderMob mob, BlockPos pos) {
+        return mob.level.getFluidState(pos).is(FluidTags.WATER);
     }
 
-    public static boolean hasMalus(PathfinderMob pathfinderMob, BlockPos blockPos) {
-        return pathfinderMob.getPathfindingMalus(WalkNodeEvaluator.getBlockPathTypeStatic(pathfinderMob.level, blockPos.mutable())) != 0.0F;
+    /**
+     * @return if the pathfinding malus exists
+     */
+    public static boolean hasMalus(PathfinderMob mob, BlockPos pos) {
+        return mob.getPathfindingMalus(WalkNodeEvaluator.getBlockPathTypeStatic(mob.level, pos.mutable())) != 0.0F;
     }
 
-    public static boolean isSolid(PathfinderMob pathfinderMob, BlockPos blockPos) {
-        return pathfinderMob.level.getBlockState(blockPos).getMaterial().isSolid();
+    /**
+     * @return if the mob is standing on a solid material
+     */
+    public static boolean isSolid(PathfinderMob mob, BlockPos pos) {
+        return mob.level.getBlockState(pos).getMaterial().isSolid();
     }
 }
 

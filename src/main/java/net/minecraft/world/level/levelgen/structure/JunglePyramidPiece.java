@@ -56,7 +56,7 @@ public class JunglePyramidPiece extends ScatteredFeaturePiece {
     public boolean postProcess(
         WorldGenLevel level,
         StructureFeatureManager structureManager,
-        ChunkGenerator chunkGenerator,
+        ChunkGenerator generator,
         Random random,
         BoundingBox box,
         ChunkPos chunkPos,
@@ -355,9 +355,6 @@ public class JunglePyramidPiece extends ScatteredFeaturePiece {
     }
 
     static class MossStoneSelector extends StructurePiece.BlockSelector {
-        /**
-         * picks Block Ids and Metadata (Silverfish)
-         */
         @Override
         public void next(Random random, int x, int y, int z, boolean wall) {
             if (random.nextFloat() < 0.4F) {

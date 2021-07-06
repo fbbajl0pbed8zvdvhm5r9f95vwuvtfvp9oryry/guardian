@@ -17,8 +17,8 @@ public class PandaModel<T extends Panda> extends QuadrupedModel<T> {
     private float lieOnBackAmount;
     private float rollAmount;
 
-    public PandaModel(ModelPart modelPart) {
-        super(modelPart, true, 23.0F, 4.8F, 2.7F, 3.0F, 49);
+    public PandaModel(ModelPart root) {
+        super(root, true, 23.0F, 4.8F, 2.7F, 3.0F, 49);
     }
 
     public static LayerDefinition createBodyLayer() {

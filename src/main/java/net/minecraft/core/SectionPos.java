@@ -203,8 +203,8 @@ public class SectionPos extends Vec3i {
         return asLong(this.x(), this.y(), this.z());
     }
 
-    public SectionPos offset(int i, int j, int k) {
-        return i == 0 && j == 0 && k == 0 ? this : new SectionPos(this.x() + i, this.y() + j, this.z() + k);
+    public SectionPos offset(int dx, int dy, int dz) {
+        return dx == 0 && dy == 0 && dz == 0 ? this : new SectionPos(this.x() + dx, this.y() + dy, this.z() + dz);
     }
 
     public Stream<BlockPos> blocksInside() {

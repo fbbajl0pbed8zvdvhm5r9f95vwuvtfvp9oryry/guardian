@@ -20,9 +20,9 @@ public class SaplingBlock extends BushBlock implements BonemealableBlock {
     protected static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 12.0, 14.0);
     private final AbstractTreeGrower treeGrower;
 
-    protected SaplingBlock(AbstractTreeGrower abstractTreeGrower, BlockBehaviour.Properties properties) {
+    protected SaplingBlock(AbstractTreeGrower treeGrower, BlockBehaviour.Properties properties) {
         super(properties);
-        this.treeGrower = abstractTreeGrower;
+        this.treeGrower = treeGrower;
         this.registerDefaultState(this.stateDefinition.any().setValue(STAGE, 0));
     }
 
@@ -50,7 +50,7 @@ public class SaplingBlock extends BushBlock implements BonemealableBlock {
     }
 
     /**
-     * Whether this IGrowable can grow
+     * @return whether bonemeal can be used on this block
      */
     @Override
     public boolean isValidBonemealTarget(BlockGetter level, BlockPos pos, BlockState state, boolean isClient) {

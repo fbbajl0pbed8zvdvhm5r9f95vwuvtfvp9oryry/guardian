@@ -44,7 +44,7 @@ public abstract class TrunkPlacer {
     protected abstract TrunkPlacerType<?> type();
 
     public abstract List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, Random random, int freeTreeHeight, BlockPos pos, TreeConfiguration config
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, Random random, int freeTreeHeight, BlockPos pos, TreeConfiguration config
     );
 
     public int getTreeHeight(Random random) {
@@ -52,33 +52,33 @@ public abstract class TrunkPlacer {
     }
 
     private static boolean isDirt(LevelSimulatedReader level, BlockPos pos) {
-        return level.isStateAtPosition(pos, blockState -> Feature.isDirt(blockState) && !blockState.is(Blocks.GRASS_BLOCK) && !blockState.is(Blocks.MYCELIUM));
+        return level.isStateAtPosition(pos, state -> Feature.isDirt(state) && !state.is(Blocks.GRASS_BLOCK) && !state.is(Blocks.MYCELIUM));
     }
 
     protected static void setDirtAt(
-        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, Random random, BlockPos pos, TreeConfiguration config
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, Random random, BlockPos pos, TreeConfiguration config
     ) {
         if (config.forceDirt || !isDirt(level, pos)) {
-            biConsumer.accept(pos, config.dirtProvider.getState(random, pos));
+            blockSetter.accept(pos, config.dirtProvider.getState(random, pos));
         }
     }
 
     protected static boolean placeLog(
-        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, Random random, BlockPos pos, TreeConfiguration config
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, Random random, BlockPos pos, TreeConfiguration config
     ) {
-        return placeLog(level, biConsumer, random, pos, config, Function.identity());
+        return placeLog(level, blockSetter, random, pos, config, Function.identity());
     }
 
     protected static boolean placeLog(
         LevelSimulatedReader level,
-        BiConsumer<BlockPos, BlockState> biConsumer,
+        BiConsumer<BlockPos, BlockState> blockSetter,
         Random random,
         BlockPos pos,
         TreeConfiguration config,
-        Function<BlockState, BlockState> function
+        Function<BlockState, BlockState> propertySetter
     ) {
         if (TreeFeature.validTreePos(level, pos)) {
-            biConsumer.accept(pos, function.apply(config.trunkProvider.getState(random, pos)));
+            blockSetter.accept(pos, propertySetter.apply(config.trunkProvider.getState(random, pos)));
             return true;
         } else {
             return false;
@@ -86,10 +86,10 @@ public abstract class TrunkPlacer {
     }
 
     protected static void placeLogIfFree(
-        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, Random random, BlockPos.MutableBlockPos pos, TreeConfiguration config
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, Random random, BlockPos.MutableBlockPos pos, TreeConfiguration config
     ) {
         if (TreeFeature.isFree(level, pos)) {
-            placeLog(level, biConsumer, random, pos, config);
+            placeLog(level, blockSetter, random, pos, config);
         }
     }
 }

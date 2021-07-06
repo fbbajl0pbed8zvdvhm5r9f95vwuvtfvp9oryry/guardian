@@ -142,12 +142,6 @@ public class TropicalFish extends AbstractSchoolingFish {
     }
 
     @Override
-    public void loadFromBucketTag(CompoundTag compoundTag) {
-        super.loadFromBucketTag(compoundTag);
-        this.setVariant(compoundTag.getInt("BucketVariantTag"));
-    }
-
-    @Override
     public ItemStack getBucketItemStack() {
         return new ItemStack(Items.TROPICAL_FISH_BUCKET);
     }
@@ -216,7 +210,8 @@ public class TropicalFish extends AbstractSchoolingFish {
         ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
     ) {
         spawnData = super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
-        if (reason == MobSpawnType.BUCKET) {
+        if (reason == MobSpawnType.BUCKET && dataTag != null && dataTag.contains("BucketVariantTag", 3)) {
+            this.setVariant(dataTag.getInt("BucketVariantTag"));
             return spawnData;
         }
 

@@ -163,9 +163,9 @@ public class WallBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
      * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
+     * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
@@ -190,39 +190,37 @@ public class WallBlock extends Block implements SimpleWaterloggedBlock {
         return !Shapes.joinIsNotEmpty(shape2, shape1, BooleanOp.ONLY_FIRST);
     }
 
-    private BlockState topUpdate(LevelReader levelReader, BlockState blockState, BlockPos blockPos, BlockState blockState2) {
+    private BlockState topUpdate(LevelReader level, BlockState blockState, BlockPos blockPos, BlockState blockState2) {
         boolean bl = isConnected(blockState, NORTH_WALL);
         boolean bl2 = isConnected(blockState, EAST_WALL);
         boolean bl3 = isConnected(blockState, SOUTH_WALL);
         boolean bl4 = isConnected(blockState, WEST_WALL);
-        return this.updateShape(levelReader, blockState, blockPos, blockState2, bl, bl2, bl3, bl4);
+        return this.updateShape(level, blockState, blockPos, blockState2, bl, bl2, bl3, bl4);
     }
 
-    private BlockState sideUpdate(
-        LevelReader levelReader, BlockPos blockPos, BlockState blockState, BlockPos blockPos2, BlockState blockState2, Direction direction
-    ) {
+    private BlockState sideUpdate(LevelReader level, BlockPos blockPos, BlockState blockState, BlockPos blockPos2, BlockState blockState2, Direction direction) {
         Direction direction2 = direction.getOpposite();
         boolean bl = direction == Direction.NORTH
-            ? this.connectsTo(blockState2, blockState2.isFaceSturdy(levelReader, blockPos2, direction2), direction2)
+            ? this.connectsTo(blockState2, blockState2.isFaceSturdy(level, blockPos2, direction2), direction2)
             : isConnected(blockState, NORTH_WALL);
         boolean bl2 = direction == Direction.EAST
-            ? this.connectsTo(blockState2, blockState2.isFaceSturdy(levelReader, blockPos2, direction2), direction2)
+            ? this.connectsTo(blockState2, blockState2.isFaceSturdy(level, blockPos2, direction2), direction2)
             : isConnected(blockState, EAST_WALL);
         boolean bl3 = direction == Direction.SOUTH
-            ? this.connectsTo(blockState2, blockState2.isFaceSturdy(levelReader, blockPos2, direction2), direction2)
+            ? this.connectsTo(blockState2, blockState2.isFaceSturdy(level, blockPos2, direction2), direction2)
             : isConnected(blockState, SOUTH_WALL);
         boolean bl4 = direction == Direction.WEST
-            ? this.connectsTo(blockState2, blockState2.isFaceSturdy(levelReader, blockPos2, direction2), direction2)
+            ? this.connectsTo(blockState2, blockState2.isFaceSturdy(level, blockPos2, direction2), direction2)
             : isConnected(blockState, WEST_WALL);
         BlockPos blockPos3 = blockPos.above();
-        BlockState blockState3 = levelReader.getBlockState(blockPos3);
-        return this.updateShape(levelReader, blockState, blockPos3, blockState3, bl, bl2, bl3, bl4);
+        BlockState blockState3 = level.getBlockState(blockPos3);
+        return this.updateShape(level, blockState, blockPos3, blockState3, bl, bl2, bl3, bl4);
     }
 
     private BlockState updateShape(
-        LevelReader levelReader, BlockState blockState, BlockPos blockPos, BlockState blockState2, boolean bl, boolean bl2, boolean bl3, boolean bl4
+        LevelReader level, BlockState blockState, BlockPos blockPos, BlockState blockState2, boolean bl, boolean bl2, boolean bl3, boolean bl4
     ) {
-        VoxelShape voxelShape = blockState2.getCollisionShape(levelReader, blockPos).getFaceShape(Direction.DOWN);
+        VoxelShape voxelShape = blockState2.getCollisionShape(level, blockPos).getFaceShape(Direction.DOWN);
         BlockState blockState3 = this.updateSides(blockState, bl, bl2, bl3, bl4, voxelShape);
         return blockState3.setValue(UP, this.shouldRaisePost(blockState3, blockState2, voxelShape));
     }
@@ -282,11 +280,11 @@ public class WallBlock extends Block implements SimpleWaterloggedBlock {
 
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link IBlockState#withRotation(Rotation)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
-    public BlockState rotate(BlockState state, Rotation rot) {
-        switch (rot) {
+    public BlockState rotate(BlockState state, Rotation rotation) {
+        switch (rotation) {
             case CLOCKWISE_180:
                 return state.setValue(NORTH_WALL, state.getValue(SOUTH_WALL))
                     .setValue(EAST_WALL, state.getValue(WEST_WALL))
@@ -309,7 +307,7 @@ public class WallBlock extends Block implements SimpleWaterloggedBlock {
 
     /**
      * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link IBlockState#withMirror(Mirror)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {

@@ -21,11 +21,11 @@ public interface TagCollection<T> {
     Map<ResourceLocation, Tag<T>> getAllTags();
 
     @Nullable
-    default Tag<T> getTag(ResourceLocation id) {
-        return this.getAllTags().get(id);
+    default Tag<T> getTag(ResourceLocation name) {
+        return this.getAllTags().get(name);
     }
 
-    Tag<T> getTagOrEmpty(ResourceLocation id);
+    Tag<T> getTagOrEmpty(ResourceLocation name);
 
     @Nullable
     default ResourceLocation getId(Tag.Named<T> tag) {
@@ -35,8 +35,8 @@ public interface TagCollection<T> {
     @Nullable
     ResourceLocation getId(Tag<T> tag);
 
-    default boolean hasTag(ResourceLocation id) {
-        return this.getAllTags().containsKey(id);
+    default boolean hasTag(ResourceLocation name) {
+        return this.getAllTags().containsKey(name);
     }
 
     default Collection<ResourceLocation> getAvailableTags() {
@@ -58,7 +58,7 @@ public interface TagCollection<T> {
     default TagCollection.NetworkPayload serializeToNetwork(Registry<T> registry) {
         Map<ResourceLocation, Tag<T>> map = this.getAllTags();
         Map<ResourceLocation, IntList> map2 = Maps.newHashMapWithExpectedSize(map.size());
-        map.forEach((resourceLocation, tag) -> {
+        map.forEach((name, tag) -> {
             List<T> list = tag.getValues();
             IntList intList = new IntArrayList(list.size());
 
@@ -66,21 +66,21 @@ public interface TagCollection<T> {
                 intList.add(registry.getId(object));
             }
 
-            map2.put(resourceLocation, intList);
+            map2.put(name, intList);
         });
         return new TagCollection.NetworkPayload(map2);
     }
 
     static <T> TagCollection<T> createFromNetwork(TagCollection.NetworkPayload payload, Registry<? extends T> registry) {
         Map<ResourceLocation, Tag<T>> map = Maps.newHashMapWithExpectedSize(payload.tags.size());
-        payload.tags.forEach((resourceLocation, intList) -> {
+        payload.tags.forEach((name, ids) -> {
             Builder<T> builder = ImmutableSet.builder();
 
-            for (int i : intList) {
+            for (int i : ids) {
                 builder.add((T)registry.byId(i));
             }
 
-            map.put(resourceLocation, Tag.fromSet(builder.build()));
+            map.put(name, Tag.fromSet(builder.build()));
         });
         return of(map);
     }
@@ -89,8 +89,8 @@ public interface TagCollection<T> {
         return of(ImmutableBiMap.of());
     }
 
-    static <T> TagCollection<T> of(Map<ResourceLocation, Tag<T>> idTagMap) {
-        final BiMap<ResourceLocation, Tag<T>> biMap = ImmutableBiMap.copyOf(idTagMap);
+    static <T> TagCollection<T> of(Map<ResourceLocation, Tag<T>> tags) {
+        final BiMap<ResourceLocation, Tag<T>> biMap = ImmutableBiMap.copyOf(tags);
         return new TagCollection<T>() {
             private final Tag<T> empty = SetTag.empty();
 

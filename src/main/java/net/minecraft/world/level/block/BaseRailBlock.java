@@ -34,9 +34,9 @@ public abstract class BaseRailBlock extends Block implements SimpleWaterloggedBl
         return state.is(BlockTags.RAILS) && state.getBlock() instanceof BaseRailBlock;
     }
 
-    protected BaseRailBlock(boolean bl, BlockBehaviour.Properties properties) {
+    protected BaseRailBlock(boolean isStraight, BlockBehaviour.Properties properties) {
         super(properties);
-        this.isStraight = bl;
+        this.isStraight = isStraight;
     }
 
     public boolean isStraight() {
@@ -115,7 +115,7 @@ public abstract class BaseRailBlock extends Block implements SimpleWaterloggedBl
     }
 
     /**
-     * @deprecated call via {@link IBlockState#getMobilityFlag()} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getPistonPushReaction} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public PushReaction getPistonPushReaction(BlockState state) {
@@ -149,13 +149,20 @@ public abstract class BaseRailBlock extends Block implements SimpleWaterloggedBl
 
     public abstract Property<RailShape> getShapeProperty();
 
+    /**
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
+     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
+     * Note that this method should ideally consider only the specific direction passed in.
+     */
     @Override
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+    public BlockState updateShape(
+        BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
+    ) {
         if (state.getValue(WATERLOGGED)) {
             level.getLiquidTicks().scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+        return super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
     }
 
     @Override

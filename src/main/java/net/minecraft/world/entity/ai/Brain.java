@@ -69,27 +69,27 @@ public class Brain<E extends LivingEntity> {
         mutableObject.setValue(
             (new MapCodec<Brain<E>>() {
                     @Override
-                    public <T> Stream<T> keys(DynamicOps<T> dynamicOps) {
+                    public <T> Stream<T> keys(DynamicOps<T> ops) {
                         return memoryTypes.stream()
                             .flatMap(
-                                memoryModuleType -> Util.toStream(
-                                    memoryModuleType.getCodec().map(codec -> Registry.MEMORY_MODULE_TYPE.getKey((MemoryModuleType<?>)memoryModuleType))
+                                memoryType -> Util.toStream(
+                                    memoryType.getCodec().map(codec -> Registry.MEMORY_MODULE_TYPE.getKey((MemoryModuleType<?>)memoryType))
                                 )
                             )
-                            .map(resourceLocation -> dynamicOps.createString(resourceLocation.toString()));
+                            .map(key -> ops.createString(key.toString()));
                     }
 
                     @Override
-                    public <T> DataResult<Brain<E>> decode(DynamicOps<T> dynamicOps, MapLike<T> mapLike) {
+                    public <T> DataResult<Brain<E>> decode(DynamicOps<T> ops, MapLike<T> input) {
                         MutableObject<DataResult<Builder<Brain.MemoryValue<?>>>> mutableObjectx = new MutableObject<>(
                             DataResult.success(ImmutableList.builder())
                         );
-                        mapLike.entries()
+                        input.entries()
                             .forEach(
-                                pair -> {
-                                    DataResult<MemoryModuleType<?>> dataResult = Registry.MEMORY_MODULE_TYPE.parse(dynamicOps, pair.getFirst());
+                                memoryEntry -> {
+                                    DataResult<MemoryModuleType<?>> dataResult = Registry.MEMORY_MODULE_TYPE.parse(ops, memoryEntry.getFirst());
                                     DataResult<? extends Brain.MemoryValue<?>> dataResult2 = dataResult.flatMap(
-                                        memoryModuleType -> this.captureRead((MemoryModuleType<T>)memoryModuleType, dynamicOps, (T)pair.getSecond())
+                                        memoryType -> this.captureRead((MemoryModuleType<T>)memoryType, ops, (T)memoryEntry.getSecond())
                                     );
                                     mutableObject.setValue(mutableObject.getValue().apply2(Builder::add, dataResult2));
                                 }
@@ -110,7 +110,7 @@ public class Brain<E extends LivingEntity> {
                     }
 
                     public <T> RecordBuilder<T> encode(Brain<E> brain, DynamicOps<T> dynamicOps, RecordBuilder<T> recordBuilder) {
-                        brain.memories().forEach(memoryValue -> memoryValue.serialize(dynamicOps, recordBuilder));
+                        brain.memories().forEach(memory -> memory.serialize(dynamicOps, recordBuilder));
                         return recordBuilder;
                     }
                 })
@@ -121,18 +121,18 @@ public class Brain<E extends LivingEntity> {
     }
 
     public Brain(
-        Collection<? extends MemoryModuleType<?>> collection,
-        Collection<? extends SensorType<? extends Sensor<? super E>>> collection2,
-        ImmutableList<Brain.MemoryValue<?>> immutableList,
-        Supplier<Codec<Brain<E>>> supplier
+        Collection<? extends MemoryModuleType<?>> memoryModuleTypes,
+        Collection<? extends SensorType<? extends Sensor<? super E>>> sensorTypes,
+        ImmutableList<Brain.MemoryValue<?>> memoryValues,
+        Supplier<Codec<Brain<E>>> codec
     ) {
-        this.codec = supplier;
+        this.codec = codec;
 
-        for (MemoryModuleType<?> memoryModuleType : collection) {
+        for (MemoryModuleType<?> memoryModuleType : memoryModuleTypes) {
             this.memories.put(memoryModuleType, Optional.empty());
         }
 
-        for (SensorType<? extends Sensor<? super E>> sensorType : collection2) {
+        for (SensorType<? extends Sensor<? super E>> sensorType : sensorTypes) {
             this.sensors.put(sensorType, (Sensor<? super E>)sensorType.create());
         }
 
@@ -142,7 +142,7 @@ public class Brain<E extends LivingEntity> {
             }
         }
 
-        for (Brain.MemoryValue<?> memoryValue : immutableList) {
+        for (Brain.MemoryValue<?> memoryValue : memoryValues) {
             memoryValue.setMemoryInternal(this);
         }
     }
@@ -152,7 +152,7 @@ public class Brain<E extends LivingEntity> {
     }
 
     Stream<Brain.MemoryValue<?>> memories() {
-        return this.memories.entrySet().stream().map(entry -> Brain.MemoryValue.createUnchecked(entry.getKey(), entry.getValue()));
+        return this.memories.entrySet().stream().map(memory -> Brain.MemoryValue.createUnchecked(memory.getKey(), memory.getValue()));
     }
 
     public boolean hasMemoryValue(MemoryModuleType<?> type) {
@@ -189,8 +189,8 @@ public class Brain<E extends LivingEntity> {
         return this.memories.get(type).map(ExpirableValue::getValue);
     }
 
-    public <U> long getTimeUntilExpiry(MemoryModuleType<U> memoryModuleType) {
-        Optional<? extends ExpirableValue<?>> optional = this.memories.get(memoryModuleType);
+    public <U> long getTimeUntilExpiry(MemoryModuleType<U> memoryType) {
+        Optional<? extends ExpirableValue<?>> optional = this.memories.get(memoryType);
         return optional.map(ExpirableValue::getTimeToLive).orElse(0L);
     }
 
@@ -201,7 +201,7 @@ public class Brain<E extends LivingEntity> {
     }
 
     public <U> boolean isMemoryValue(MemoryModuleType<U> memoryType, U memory) {
-        return !this.hasMemoryValue(memoryType) ? false : this.getMemory(memoryType).filter(object2 -> object2.equals(memory)).isPresent();
+        return !this.hasMemoryValue(memoryType) ? false : this.getMemory(memoryType).filter(memoryEntry -> memoryEntry.equals(memory)).isPresent();
     }
 
     public boolean checkMemory(MemoryModuleType<?> memoryType, MemoryStatus memoryStatus) {
@@ -353,7 +353,7 @@ public class Brain<E extends LivingEntity> {
 
         for (Pair<Integer, ? extends Behavior<? super E>> pair : tasks) {
             this.availableBehaviorsByPriority
-                .computeIfAbsent(pair.getFirst(), integer -> Maps.newHashMap())
+                .computeIfAbsent(pair.getFirst(), priority -> Maps.newHashMap())
                 .computeIfAbsent(activity, activityx -> Sets.newLinkedHashSet())
                 .add((Behavior<? super E>)pair.getSecond());
         }
@@ -480,9 +480,9 @@ public class Brain<E extends LivingEntity> {
             return new Brain.MemoryValue<>(memoryType, (Optional<? extends ExpirableValue<U>>)memory);
         }
 
-        MemoryValue(MemoryModuleType<U> memoryModuleType, Optional<? extends ExpirableValue<U>> optional) {
-            this.type = memoryModuleType;
-            this.value = optional;
+        MemoryValue(MemoryModuleType<U> type, Optional<? extends ExpirableValue<U>> value) {
+            this.type = type;
+            this.value = value;
         }
 
         void setMemoryInternal(Brain<?> brain) {
@@ -508,10 +508,10 @@ public class Brain<E extends LivingEntity> {
         private final Collection<? extends SensorType<? extends Sensor<? super E>>> sensorTypes;
         private final Codec<Brain<E>> codec;
 
-        Provider(Collection<? extends MemoryModuleType<?>> collection, Collection<? extends SensorType<? extends Sensor<? super E>>> collection2) {
-            this.memoryTypes = collection;
-            this.sensorTypes = collection2;
-            this.codec = Brain.codec(collection, collection2);
+        Provider(Collection<? extends MemoryModuleType<?>> memoryTypes, Collection<? extends SensorType<? extends Sensor<? super E>>> sensorTypes) {
+            this.memoryTypes = memoryTypes;
+            this.sensorTypes = sensorTypes;
+            this.codec = Brain.codec(memoryTypes, sensorTypes);
         }
 
         public Brain<E> makeBrain(Dynamic<?> ops) {

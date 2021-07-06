@@ -686,15 +686,6 @@ public abstract class Player extends LivingEntity {
         return SoundEvents.PLAYER_DEATH;
     }
 
-    public boolean drop(boolean bl) {
-        return this.drop(
-                this.inventory.removeItem(this.inventory.selected, bl && !this.inventory.getSelected().isEmpty() ? this.inventory.getSelected().getCount() : 1),
-                false,
-                true
-            )
-            != null;
-    }
-
     /**
      * Drops an item into the world.
      */
@@ -1355,8 +1346,8 @@ public abstract class Player extends LivingEntity {
     }
 
     @Override
-    public void remove(Entity.RemovalReason removalReason) {
-        super.remove(removalReason);
+    public void remove(Entity.RemovalReason reason) {
+        super.remove(reason);
         this.inventoryMenu.removed(this);
         if (this.containerMenu != null) {
             this.containerMenu.removed(this);
@@ -1627,16 +1618,16 @@ public abstract class Player extends LivingEntity {
     }
 
     @Override
-    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
         if (this.abilities.mayfly) {
             return false;
         }
 
-        if (f >= 2.0F) {
-            this.awardStat(Stats.FALL_ONE_CM, (int)Math.round(f * 100.0));
+        if (fallDistance >= 2.0F) {
+            this.awardStat(Stats.FALL_ONE_CM, (int)Math.round(fallDistance * 100.0));
         }
 
-        return super.causeFallDamage(f, g, damageSource);
+        return super.causeFallDamage(fallDistance, multiplier, source);
     }
 
     public boolean tryToStartFallFlying() {
@@ -2032,13 +2023,13 @@ public abstract class Player extends LivingEntity {
     }
 
     @Override
-    public SlotAccess getSlot(int i) {
-        if (i >= 0 && i < this.inventory.items.size()) {
-            return SlotAccess.forContainer(this.inventory, i);
+    public SlotAccess getSlot(int slot) {
+        if (slot >= 0 && slot < this.inventory.items.size()) {
+            return SlotAccess.forContainer(this.inventory, slot);
         }
 
-        int j = i - 200;
-        return j >= 0 && j < this.enderChestInventory.getContainerSize() ? SlotAccess.forContainer(this.enderChestInventory, j) : super.getSlot(i);
+        int i = slot - 200;
+        return i >= 0 && i < this.enderChestInventory.getContainerSize() ? SlotAccess.forContainer(this.enderChestInventory, i) : super.getSlot(slot);
     }
 
     /**

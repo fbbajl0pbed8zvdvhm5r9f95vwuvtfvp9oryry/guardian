@@ -29,16 +29,16 @@ public class ConfirmScreen extends Screen {
     protected final BooleanConsumer callback;
     private final List<Button> exitButtons = Lists.newArrayList();
 
-    public ConfirmScreen(BooleanConsumer booleanConsumer, Component component, Component component2) {
-        this(booleanConsumer, component, component2, CommonComponents.GUI_YES, CommonComponents.GUI_NO);
+    public ConfirmScreen(BooleanConsumer callback, Component title, Component title2) {
+        this(callback, title, title2, CommonComponents.GUI_YES, CommonComponents.GUI_NO);
     }
 
-    public ConfirmScreen(BooleanConsumer booleanConsumer, Component component, Component component2, Component component3, Component component4) {
-        super(component);
-        this.callback = booleanConsumer;
-        this.title2 = component2;
-        this.yesButton = component3;
-        this.noButton = component4;
+    public ConfirmScreen(BooleanConsumer callback, Component title, Component title2, Component yesButton, Component noButton) {
+        super(title);
+        this.callback = callback;
+        this.title2 = title2;
+        this.yesButton = yesButton;
+        this.noButton = noButton;
     }
 
     @Override
@@ -66,11 +66,11 @@ public class ConfirmScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 70, 16777215);
-        this.message.renderCentered(matrixStack, this.width / 2, 90);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 70, 16777215);
+        this.message.renderCentered(poseStack, this.width / 2, 90);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     /**

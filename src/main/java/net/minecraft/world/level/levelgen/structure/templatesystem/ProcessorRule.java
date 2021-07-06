@@ -43,10 +43,17 @@ public class ProcessorRule {
         this.outputTag = outputTag.orElse(null);
     }
 
-    public boolean test(BlockState blockState, BlockState blockState2, BlockPos blockPos, BlockPos blockPos2, BlockPos blockPos3, Random random) {
-        return this.inputPredicate.test(blockState, random)
-            && this.locPredicate.test(blockState2, random)
-            && this.posPredicate.test(blockPos, blockPos2, blockPos3, random);
+    /**
+     * @param inputState The incoming state from the structure.
+     * @param existingState The current state in the world.
+     * @param localPos The local position of the target state, relative to the structure origin.
+     * @param relativePos The actual position of the target state. {@code existingState} is the current in world state at this position.
+     * @param structurePos The origin position of the structure.
+     */
+    public boolean test(BlockState inputState, BlockState existingState, BlockPos localPos, BlockPos relativePos, BlockPos structurePos, Random random) {
+        return this.inputPredicate.test(inputState, random)
+            && this.locPredicate.test(existingState, random)
+            && this.posPredicate.test(localPos, relativePos, structurePos, random);
     }
 
     public BlockState getOutputState() {

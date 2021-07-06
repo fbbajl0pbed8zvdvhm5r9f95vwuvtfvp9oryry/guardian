@@ -24,8 +24,8 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
     final Map<String, CriterionProgress> criteria;
     private String[][] requirements = new String[0][];
 
-    private AdvancementProgress(Map<String, CriterionProgress> map) {
-        this.criteria = map;
+    private AdvancementProgress(Map<String, CriterionProgress> criteria) {
+        this.criteria = criteria;
     }
 
     public AdvancementProgress() {
@@ -82,8 +82,8 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
         return false;
     }
 
-    public boolean grantProgress(String criterion) {
-        CriterionProgress criterionProgress = this.criteria.get(criterion);
+    public boolean grantProgress(String criterionName) {
+        CriterionProgress criterionProgress = this.criteria.get(criterionName);
         if (criterionProgress != null && !criterionProgress.isDone()) {
             criterionProgress.grant();
             return true;
@@ -92,8 +92,8 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
         }
     }
 
-    public boolean revokeProgress(String criterion) {
-        CriterionProgress criterionProgress = this.criteria.get(criterion);
+    public boolean revokeProgress(String criterionName) {
+        CriterionProgress criterionProgress = this.criteria.get(criterionName);
         if (criterionProgress != null && criterionProgress.isDone()) {
             criterionProgress.revoke();
             return true;
@@ -108,7 +108,7 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
     }
 
     public void serializeToNetwork(FriendlyByteBuf buffer) {
-        buffer.writeMap(this.criteria, FriendlyByteBuf::writeUtf, (friendlyByteBuf, criterionProgress) -> criterionProgress.serializeToNetwork(friendlyByteBuf));
+        buffer.writeMap(this.criteria, FriendlyByteBuf::writeUtf, (bufferIn, advancementProgress) -> advancementProgress.serializeToNetwork(bufferIn));
     }
 
     public static AdvancementProgress fromNetwork(FriendlyByteBuf buffer) {
@@ -117,8 +117,8 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
     }
 
     @Nullable
-    public CriterionProgress getCriterion(String criterion) {
-        return this.criteria.get(criterion);
+    public CriterionProgress getCriterion(String criterionName) {
+        return this.criteria.get(criterionName);
     }
 
     public float getPercent() {
@@ -218,11 +218,11 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
     }
 
     public static class Serializer implements JsonDeserializer<AdvancementProgress>, JsonSerializer<AdvancementProgress> {
-        public JsonElement serialize(AdvancementProgress advancementProgress, Type type, JsonSerializationContext jsonSerializationContext) {
+        public JsonElement serialize(AdvancementProgress src, Type typeOfSrc, JsonSerializationContext context) {
             JsonObject jsonObject = new JsonObject();
             JsonObject jsonObject2 = new JsonObject();
 
-            for (Entry<String, CriterionProgress> entry : advancementProgress.criteria.entrySet()) {
+            for (Entry<String, CriterionProgress> entry : src.criteria.entrySet()) {
                 CriterionProgress criterionProgress = entry.getValue();
                 if (criterionProgress.isDone()) {
                     jsonObject2.add(entry.getKey(), criterionProgress.serializeToJson());
@@ -233,12 +233,12 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
                 jsonObject.add("criteria", jsonObject2);
             }
 
-            jsonObject.addProperty("done", advancementProgress.isDone());
+            jsonObject.addProperty("done", src.isDone());
             return jsonObject;
         }
 
-        public AdvancementProgress deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "advancement");
+        public AdvancementProgress deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
+            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "advancement");
             JsonObject jsonObject2 = GsonHelper.getAsJsonObject(jsonObject, "criteria", new JsonObject());
             AdvancementProgress advancementProgress = new AdvancementProgress();
 

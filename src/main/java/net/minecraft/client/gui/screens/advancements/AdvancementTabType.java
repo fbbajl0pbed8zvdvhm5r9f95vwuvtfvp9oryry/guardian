@@ -20,19 +20,19 @@ enum AdvancementTabType {
     private final int height;
     private final int max;
 
-    AdvancementTabType(int i, int j, int k, int l, int m) {
-        this.textureX = i;
-        this.textureY = j;
-        this.width = k;
-        this.height = l;
-        this.max = m;
+    AdvancementTabType(int textureX, int textureY, int width, int height, int max) {
+        this.textureX = textureX;
+        this.textureY = textureY;
+        this.width = width;
+        this.height = height;
+        this.max = max;
     }
 
     public int getMax() {
         return this.max;
     }
 
-    public void draw(PoseStack matrixStack, GuiComponent abstractGui, int offsetX, int offsetY, boolean isSelected, int index) {
+    public void draw(PoseStack poseStack, GuiComponent abstractGui, int offsetX, int offsetY, boolean isSelected, int index) {
         int i = this.textureX;
         if (index > 0) {
             i += this.width;
@@ -43,7 +43,7 @@ enum AdvancementTabType {
         }
 
         int j = isSelected ? this.textureY + this.height : this.textureY;
-        abstractGui.blit(matrixStack, offsetX + this.getX(index), offsetY + this.getY(index), i, j, this.width, this.height);
+        abstractGui.blit(poseStack, offsetX + this.getX(index), offsetY + this.getY(index), i, j, this.width, this.height);
     }
 
     public void drawIcon(int offsetX, int offsetY, int index, ItemRenderer renderItem, ItemStack stack) {

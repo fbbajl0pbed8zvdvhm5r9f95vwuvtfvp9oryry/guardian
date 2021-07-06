@@ -17,15 +17,15 @@ public class MinecartSoundInstance extends AbstractTickableSoundInstance {
     private final AbstractMinecart minecart;
     private float pitch = 0.0F;
 
-    public MinecartSoundInstance(AbstractMinecart abstractMinecart) {
+    public MinecartSoundInstance(AbstractMinecart minecart) {
         super(SoundEvents.MINECART_RIDING, SoundSource.NEUTRAL);
-        this.minecart = abstractMinecart;
+        this.minecart = minecart;
         this.looping = true;
         this.delay = 0;
         this.volume = 0.0F;
-        this.x = (float)abstractMinecart.getX();
-        this.y = (float)abstractMinecart.getY();
-        this.z = (float)abstractMinecart.getZ();
+        this.x = (float)minecart.getX();
+        this.y = (float)minecart.getY();
+        this.z = (float)minecart.getZ();
     }
 
     @Override

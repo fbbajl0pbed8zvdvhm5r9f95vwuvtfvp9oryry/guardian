@@ -18,156 +18,161 @@ public class Layers implements LayerBiomes {
     protected static final int ICE_ID = 4;
     protected static final int SPECIAL_MASK = 3840;
     protected static final int SPECIAL_SHIFT = 8;
-    private static final Int2IntMap CATEGORIES = Util.make(new Int2IntOpenHashMap(), int2IntOpenHashMap -> {
-        register(int2IntOpenHashMap, Layers.Category.BEACH, 16);
-        register(int2IntOpenHashMap, Layers.Category.BEACH, 26);
-        register(int2IntOpenHashMap, Layers.Category.DESERT, 2);
-        register(int2IntOpenHashMap, Layers.Category.DESERT, 17);
-        register(int2IntOpenHashMap, Layers.Category.DESERT, 130);
-        register(int2IntOpenHashMap, Layers.Category.EXTREME_HILLS, 131);
-        register(int2IntOpenHashMap, Layers.Category.EXTREME_HILLS, 162);
-        register(int2IntOpenHashMap, Layers.Category.EXTREME_HILLS, 20);
-        register(int2IntOpenHashMap, Layers.Category.EXTREME_HILLS, 3);
-        register(int2IntOpenHashMap, Layers.Category.EXTREME_HILLS, 34);
-        register(int2IntOpenHashMap, Layers.Category.FOREST, 27);
-        register(int2IntOpenHashMap, Layers.Category.FOREST, 28);
-        register(int2IntOpenHashMap, Layers.Category.FOREST, 29);
-        register(int2IntOpenHashMap, Layers.Category.FOREST, 157);
-        register(int2IntOpenHashMap, Layers.Category.FOREST, 132);
-        register(int2IntOpenHashMap, Layers.Category.FOREST, 4);
-        register(int2IntOpenHashMap, Layers.Category.FOREST, 155);
-        register(int2IntOpenHashMap, Layers.Category.FOREST, 156);
-        register(int2IntOpenHashMap, Layers.Category.FOREST, 18);
-        register(int2IntOpenHashMap, Layers.Category.ICY, 140);
-        register(int2IntOpenHashMap, Layers.Category.ICY, 13);
-        register(int2IntOpenHashMap, Layers.Category.ICY, 12);
-        register(int2IntOpenHashMap, Layers.Category.JUNGLE, 168);
-        register(int2IntOpenHashMap, Layers.Category.JUNGLE, 169);
-        register(int2IntOpenHashMap, Layers.Category.JUNGLE, 21);
-        register(int2IntOpenHashMap, Layers.Category.JUNGLE, 23);
-        register(int2IntOpenHashMap, Layers.Category.JUNGLE, 22);
-        register(int2IntOpenHashMap, Layers.Category.JUNGLE, 149);
-        register(int2IntOpenHashMap, Layers.Category.JUNGLE, 151);
-        register(int2IntOpenHashMap, Layers.Category.MESA, 37);
-        register(int2IntOpenHashMap, Layers.Category.MESA, 165);
-        register(int2IntOpenHashMap, Layers.Category.MESA, 167);
-        register(int2IntOpenHashMap, Layers.Category.MESA, 166);
-        register(int2IntOpenHashMap, Layers.Category.BADLANDS_PLATEAU, 39);
-        register(int2IntOpenHashMap, Layers.Category.BADLANDS_PLATEAU, 38);
-        register(int2IntOpenHashMap, Layers.Category.MUSHROOM, 14);
-        register(int2IntOpenHashMap, Layers.Category.MUSHROOM, 15);
-        register(int2IntOpenHashMap, Layers.Category.NONE, 25);
-        register(int2IntOpenHashMap, Layers.Category.OCEAN, 46);
-        register(int2IntOpenHashMap, Layers.Category.OCEAN, 49);
-        register(int2IntOpenHashMap, Layers.Category.OCEAN, 50);
-        register(int2IntOpenHashMap, Layers.Category.OCEAN, 48);
-        register(int2IntOpenHashMap, Layers.Category.OCEAN, 24);
-        register(int2IntOpenHashMap, Layers.Category.OCEAN, 47);
-        register(int2IntOpenHashMap, Layers.Category.OCEAN, 10);
-        register(int2IntOpenHashMap, Layers.Category.OCEAN, 45);
-        register(int2IntOpenHashMap, Layers.Category.OCEAN, 0);
-        register(int2IntOpenHashMap, Layers.Category.OCEAN, 44);
-        register(int2IntOpenHashMap, Layers.Category.PLAINS, 1);
-        register(int2IntOpenHashMap, Layers.Category.PLAINS, 129);
-        register(int2IntOpenHashMap, Layers.Category.RIVER, 11);
-        register(int2IntOpenHashMap, Layers.Category.RIVER, 7);
-        register(int2IntOpenHashMap, Layers.Category.SAVANNA, 35);
-        register(int2IntOpenHashMap, Layers.Category.SAVANNA, 36);
-        register(int2IntOpenHashMap, Layers.Category.SAVANNA, 163);
-        register(int2IntOpenHashMap, Layers.Category.SAVANNA, 164);
-        register(int2IntOpenHashMap, Layers.Category.SWAMP, 6);
-        register(int2IntOpenHashMap, Layers.Category.SWAMP, 134);
-        register(int2IntOpenHashMap, Layers.Category.TAIGA, 160);
-        register(int2IntOpenHashMap, Layers.Category.TAIGA, 161);
-        register(int2IntOpenHashMap, Layers.Category.TAIGA, 32);
-        register(int2IntOpenHashMap, Layers.Category.TAIGA, 33);
-        register(int2IntOpenHashMap, Layers.Category.TAIGA, 30);
-        register(int2IntOpenHashMap, Layers.Category.TAIGA, 31);
-        register(int2IntOpenHashMap, Layers.Category.TAIGA, 158);
-        register(int2IntOpenHashMap, Layers.Category.TAIGA, 5);
-        register(int2IntOpenHashMap, Layers.Category.TAIGA, 19);
-        register(int2IntOpenHashMap, Layers.Category.TAIGA, 133);
+    private static final Int2IntMap CATEGORIES = Util.make(new Int2IntOpenHashMap(), categories -> {
+        register(categories, Layers.Category.BEACH, 16);
+        register(categories, Layers.Category.BEACH, 26);
+        register(categories, Layers.Category.DESERT, 2);
+        register(categories, Layers.Category.DESERT, 17);
+        register(categories, Layers.Category.DESERT, 130);
+        register(categories, Layers.Category.EXTREME_HILLS, 131);
+        register(categories, Layers.Category.EXTREME_HILLS, 162);
+        register(categories, Layers.Category.EXTREME_HILLS, 20);
+        register(categories, Layers.Category.EXTREME_HILLS, 3);
+        register(categories, Layers.Category.EXTREME_HILLS, 34);
+        register(categories, Layers.Category.FOREST, 27);
+        register(categories, Layers.Category.FOREST, 28);
+        register(categories, Layers.Category.FOREST, 29);
+        register(categories, Layers.Category.FOREST, 157);
+        register(categories, Layers.Category.FOREST, 132);
+        register(categories, Layers.Category.FOREST, 4);
+        register(categories, Layers.Category.FOREST, 155);
+        register(categories, Layers.Category.FOREST, 156);
+        register(categories, Layers.Category.FOREST, 18);
+        register(categories, Layers.Category.ICY, 140);
+        register(categories, Layers.Category.ICY, 13);
+        register(categories, Layers.Category.ICY, 12);
+        register(categories, Layers.Category.JUNGLE, 168);
+        register(categories, Layers.Category.JUNGLE, 169);
+        register(categories, Layers.Category.JUNGLE, 21);
+        register(categories, Layers.Category.JUNGLE, 23);
+        register(categories, Layers.Category.JUNGLE, 22);
+        register(categories, Layers.Category.JUNGLE, 149);
+        register(categories, Layers.Category.JUNGLE, 151);
+        register(categories, Layers.Category.MESA, 37);
+        register(categories, Layers.Category.MESA, 165);
+        register(categories, Layers.Category.MESA, 167);
+        register(categories, Layers.Category.MESA, 166);
+        register(categories, Layers.Category.BADLANDS_PLATEAU, 39);
+        register(categories, Layers.Category.BADLANDS_PLATEAU, 38);
+        register(categories, Layers.Category.MUSHROOM, 14);
+        register(categories, Layers.Category.MUSHROOM, 15);
+        register(categories, Layers.Category.NONE, 25);
+        register(categories, Layers.Category.OCEAN, 46);
+        register(categories, Layers.Category.OCEAN, 49);
+        register(categories, Layers.Category.OCEAN, 50);
+        register(categories, Layers.Category.OCEAN, 48);
+        register(categories, Layers.Category.OCEAN, 24);
+        register(categories, Layers.Category.OCEAN, 47);
+        register(categories, Layers.Category.OCEAN, 10);
+        register(categories, Layers.Category.OCEAN, 45);
+        register(categories, Layers.Category.OCEAN, 0);
+        register(categories, Layers.Category.OCEAN, 44);
+        register(categories, Layers.Category.PLAINS, 1);
+        register(categories, Layers.Category.PLAINS, 129);
+        register(categories, Layers.Category.RIVER, 11);
+        register(categories, Layers.Category.RIVER, 7);
+        register(categories, Layers.Category.SAVANNA, 35);
+        register(categories, Layers.Category.SAVANNA, 36);
+        register(categories, Layers.Category.SAVANNA, 163);
+        register(categories, Layers.Category.SAVANNA, 164);
+        register(categories, Layers.Category.SWAMP, 6);
+        register(categories, Layers.Category.SWAMP, 134);
+        register(categories, Layers.Category.TAIGA, 160);
+        register(categories, Layers.Category.TAIGA, 161);
+        register(categories, Layers.Category.TAIGA, 32);
+        register(categories, Layers.Category.TAIGA, 33);
+        register(categories, Layers.Category.TAIGA, 30);
+        register(categories, Layers.Category.TAIGA, 31);
+        register(categories, Layers.Category.TAIGA, 158);
+        register(categories, Layers.Category.TAIGA, 5);
+        register(categories, Layers.Category.TAIGA, 19);
+        register(categories, Layers.Category.TAIGA, 133);
     });
 
     private static <T extends Area, C extends BigContext<T>> AreaFactory<T> zoom(
-        long seed, AreaTransformer1 parent, AreaFactory<T> areaFactory, int count, LongFunction<C> contextFactory
+        long seed, AreaTransformer1 parent, AreaFactory<T> area, int count, LongFunction<C> contextFactory
     ) {
-        AreaFactory<T> areaFactory2 = areaFactory;
+        AreaFactory<T> areaFactory = area;
 
         for (int i = 0; i < count; i++) {
-            areaFactory2 = parent.run(contextFactory.apply(seed + i), areaFactory2);
+            areaFactory = parent.run(contextFactory.apply(seed + i), areaFactory);
         }
 
-        return areaFactory2;
+        return areaFactory;
     }
 
-    private static <T extends Area, C extends BigContext<T>> AreaFactory<T> getDefaultLayer(boolean bl, int i, int j, LongFunction<C> longFunction) {
-        AreaFactory<T> areaFactory = IslandLayer.INSTANCE.run(longFunction.apply(1L));
-        areaFactory = ZoomLayer.FUZZY.run(longFunction.apply(2000L), areaFactory);
-        areaFactory = AddIslandLayer.INSTANCE.run(longFunction.apply(1L), areaFactory);
-        areaFactory = ZoomLayer.NORMAL.run(longFunction.apply(2001L), areaFactory);
-        areaFactory = AddIslandLayer.INSTANCE.run(longFunction.apply(2L), areaFactory);
-        areaFactory = AddIslandLayer.INSTANCE.run(longFunction.apply(50L), areaFactory);
-        areaFactory = AddIslandLayer.INSTANCE.run(longFunction.apply(70L), areaFactory);
-        areaFactory = RemoveTooMuchOceanLayer.INSTANCE.run(longFunction.apply(2L), areaFactory);
-        AreaFactory<T> areaFactory2 = OceanLayer.INSTANCE.run(longFunction.apply(2L));
-        areaFactory2 = zoom(2001L, ZoomLayer.NORMAL, areaFactory2, 6, longFunction);
-        areaFactory = AddSnowLayer.INSTANCE.run(longFunction.apply(2L), areaFactory);
-        areaFactory = AddIslandLayer.INSTANCE.run(longFunction.apply(3L), areaFactory);
-        areaFactory = AddEdgeLayer.CoolWarm.INSTANCE.run(longFunction.apply(2L), areaFactory);
-        areaFactory = AddEdgeLayer.HeatIce.INSTANCE.run(longFunction.apply(2L), areaFactory);
-        areaFactory = AddEdgeLayer.IntroduceSpecial.INSTANCE.run(longFunction.apply(3L), areaFactory);
-        areaFactory = ZoomLayer.NORMAL.run(longFunction.apply(2002L), areaFactory);
-        areaFactory = ZoomLayer.NORMAL.run(longFunction.apply(2003L), areaFactory);
-        areaFactory = AddIslandLayer.INSTANCE.run(longFunction.apply(4L), areaFactory);
-        areaFactory = AddMushroomIslandLayer.INSTANCE.run(longFunction.apply(5L), areaFactory);
-        areaFactory = AddDeepOceanLayer.INSTANCE.run(longFunction.apply(4L), areaFactory);
-        areaFactory = zoom(1000L, ZoomLayer.NORMAL, areaFactory, 0, longFunction);
+    private static <T extends Area, C extends BigContext<T>> AreaFactory<T> getDefaultLayer(
+        boolean legacyBiomes, int biomeSize, int riverSize, LongFunction<C> contextFactory
+    ) {
+        AreaFactory<T> areaFactory = IslandLayer.INSTANCE.run(contextFactory.apply(1L));
+        areaFactory = ZoomLayer.FUZZY.run(contextFactory.apply(2000L), areaFactory);
+        areaFactory = AddIslandLayer.INSTANCE.run(contextFactory.apply(1L), areaFactory);
+        areaFactory = ZoomLayer.NORMAL.run(contextFactory.apply(2001L), areaFactory);
+        areaFactory = AddIslandLayer.INSTANCE.run(contextFactory.apply(2L), areaFactory);
+        areaFactory = AddIslandLayer.INSTANCE.run(contextFactory.apply(50L), areaFactory);
+        areaFactory = AddIslandLayer.INSTANCE.run(contextFactory.apply(70L), areaFactory);
+        areaFactory = RemoveTooMuchOceanLayer.INSTANCE.run(contextFactory.apply(2L), areaFactory);
+        AreaFactory<T> areaFactory2 = OceanLayer.INSTANCE.run(contextFactory.apply(2L));
+        areaFactory2 = zoom(2001L, ZoomLayer.NORMAL, areaFactory2, 6, contextFactory);
+        areaFactory = AddSnowLayer.INSTANCE.run(contextFactory.apply(2L), areaFactory);
+        areaFactory = AddIslandLayer.INSTANCE.run(contextFactory.apply(3L), areaFactory);
+        areaFactory = AddEdgeLayer.CoolWarm.INSTANCE.run(contextFactory.apply(2L), areaFactory);
+        areaFactory = AddEdgeLayer.HeatIce.INSTANCE.run(contextFactory.apply(2L), areaFactory);
+        areaFactory = AddEdgeLayer.IntroduceSpecial.INSTANCE.run(contextFactory.apply(3L), areaFactory);
+        areaFactory = ZoomLayer.NORMAL.run(contextFactory.apply(2002L), areaFactory);
+        areaFactory = ZoomLayer.NORMAL.run(contextFactory.apply(2003L), areaFactory);
+        areaFactory = AddIslandLayer.INSTANCE.run(contextFactory.apply(4L), areaFactory);
+        areaFactory = AddMushroomIslandLayer.INSTANCE.run(contextFactory.apply(5L), areaFactory);
+        areaFactory = AddDeepOceanLayer.INSTANCE.run(contextFactory.apply(4L), areaFactory);
+        areaFactory = zoom(1000L, ZoomLayer.NORMAL, areaFactory, 0, contextFactory);
         AreaFactory<T> areaFactory3 = areaFactory;
-        areaFactory3 = zoom(1000L, ZoomLayer.NORMAL, areaFactory3, 0, longFunction);
-        areaFactory3 = RiverInitLayer.INSTANCE.run(longFunction.apply(100L), areaFactory3);
+        areaFactory3 = zoom(1000L, ZoomLayer.NORMAL, areaFactory3, 0, contextFactory);
+        areaFactory3 = RiverInitLayer.INSTANCE.run(contextFactory.apply(100L), areaFactory3);
         AreaFactory<T> areaFactory4 = areaFactory;
-        areaFactory4 = new BiomeInitLayer(bl).run(longFunction.apply(200L), areaFactory4);
-        areaFactory4 = RareBiomeLargeLayer.INSTANCE.run(longFunction.apply(1001L), areaFactory4);
-        areaFactory4 = zoom(1000L, ZoomLayer.NORMAL, areaFactory4, 2, longFunction);
-        areaFactory4 = BiomeEdgeLayer.INSTANCE.run(longFunction.apply(1000L), areaFactory4);
+        areaFactory4 = new BiomeInitLayer(legacyBiomes).run(contextFactory.apply(200L), areaFactory4);
+        areaFactory4 = RareBiomeLargeLayer.INSTANCE.run(contextFactory.apply(1001L), areaFactory4);
+        areaFactory4 = zoom(1000L, ZoomLayer.NORMAL, areaFactory4, 2, contextFactory);
+        areaFactory4 = BiomeEdgeLayer.INSTANCE.run(contextFactory.apply(1000L), areaFactory4);
         AreaFactory<T> areaFactory5 = areaFactory3;
-        areaFactory5 = zoom(1000L, ZoomLayer.NORMAL, areaFactory5, 2, longFunction);
-        areaFactory4 = RegionHillsLayer.INSTANCE.run(longFunction.apply(1000L), areaFactory4, areaFactory5);
-        areaFactory3 = zoom(1000L, ZoomLayer.NORMAL, areaFactory3, 2, longFunction);
-        areaFactory3 = zoom(1000L, ZoomLayer.NORMAL, areaFactory3, j, longFunction);
-        areaFactory3 = RiverLayer.INSTANCE.run(longFunction.apply(1L), areaFactory3);
-        areaFactory3 = SmoothLayer.INSTANCE.run(longFunction.apply(1000L), areaFactory3);
-        areaFactory4 = RareBiomeSpotLayer.INSTANCE.run(longFunction.apply(1001L), areaFactory4);
+        areaFactory5 = zoom(1000L, ZoomLayer.NORMAL, areaFactory5, 2, contextFactory);
+        areaFactory4 = RegionHillsLayer.INSTANCE.run(contextFactory.apply(1000L), areaFactory4, areaFactory5);
+        areaFactory3 = zoom(1000L, ZoomLayer.NORMAL, areaFactory3, 2, contextFactory);
+        areaFactory3 = zoom(1000L, ZoomLayer.NORMAL, areaFactory3, riverSize, contextFactory);
+        areaFactory3 = RiverLayer.INSTANCE.run(contextFactory.apply(1L), areaFactory3);
+        areaFactory3 = SmoothLayer.INSTANCE.run(contextFactory.apply(1000L), areaFactory3);
+        areaFactory4 = RareBiomeSpotLayer.INSTANCE.run(contextFactory.apply(1001L), areaFactory4);
 
-        for (int k = 0; k < i; k++) {
-            areaFactory4 = ZoomLayer.NORMAL.run(longFunction.apply(1000 + k), areaFactory4);
-            if (k == 0) {
-                areaFactory4 = AddIslandLayer.INSTANCE.run(longFunction.apply(3L), areaFactory4);
+        for (int i = 0; i < biomeSize; i++) {
+            areaFactory4 = ZoomLayer.NORMAL.run(contextFactory.apply(1000 + i), areaFactory4);
+            if (i == 0) {
+                areaFactory4 = AddIslandLayer.INSTANCE.run(contextFactory.apply(3L), areaFactory4);
             }
 
-            if (k == 1 || i == 1) {
-                areaFactory4 = ShoreLayer.INSTANCE.run(longFunction.apply(1000L), areaFactory4);
+            if (i == 1 || biomeSize == 1) {
+                areaFactory4 = ShoreLayer.INSTANCE.run(contextFactory.apply(1000L), areaFactory4);
             }
         }
 
-        areaFactory4 = SmoothLayer.INSTANCE.run(longFunction.apply(1000L), areaFactory4);
-        areaFactory4 = RiverMixerLayer.INSTANCE.run(longFunction.apply(100L), areaFactory4, areaFactory3);
-        return OceanMixerLayer.INSTANCE.run(longFunction.apply(100L), areaFactory4, areaFactory2);
+        areaFactory4 = SmoothLayer.INSTANCE.run(contextFactory.apply(1000L), areaFactory4);
+        areaFactory4 = RiverMixerLayer.INSTANCE.run(contextFactory.apply(100L), areaFactory4, areaFactory3);
+        return OceanMixerLayer.INSTANCE.run(contextFactory.apply(100L), areaFactory4, areaFactory2);
     }
 
-    public static Layer getDefaultLayer(long l, boolean bl, int i, int j) {
-        int k = 25;
-        AreaFactory<LazyArea> areaFactory = getDefaultLayer(bl, i, j, m -> new LazyAreaContext(25, l, m));
+    public static Layer getDefaultLayer(long seed, boolean legacyBiomes, int biomeSize, int riverSize) {
+        int i = 25;
+        AreaFactory<LazyArea> areaFactory = getDefaultLayer(legacyBiomes, biomeSize, riverSize, seedModifier -> new LazyAreaContext(25, seed, seedModifier));
         return new Layer(areaFactory);
     }
 
-    public static boolean isSame(int i, int j) {
-        return i == j ? true : CATEGORIES.get(i) == CATEGORIES.get(j);
+    /**
+     * @return {@code true} if biomes are reported as the same biome or category.
+     */
+    public static boolean isSame(int left, int right) {
+        return left == right ? true : CATEGORIES.get(left) == CATEGORIES.get(right);
     }
 
-    private static void register(Int2IntOpenHashMap int2IntOpenHashMap, Layers.Category category, int i) {
-        int2IntOpenHashMap.put(i, category.ordinal());
+    private static void register(Int2IntOpenHashMap categories, Layers.Category category, int id) {
+        categories.put(id, category.ordinal());
     }
 
     protected static boolean isOcean(int biome) {

@@ -21,43 +21,43 @@ import net.minecraft.world.entity.EquipmentSlot;
 public class SlotArgument implements ArgumentType<Integer> {
     private static final Collection<String> EXAMPLES = Arrays.asList("container.5", "12", "weapon");
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_SLOT = new DynamicCommandExceptionType(
-        object -> new TranslatableComponent("slot.unknown", object)
+        slot -> new TranslatableComponent("slot.unknown", slot)
     );
-    private static final Map<String, Integer> SLOTS = Util.make(Maps.newHashMap(), hashMap -> {
+    private static final Map<String, Integer> SLOTS = Util.make(Maps.newHashMap(), slots -> {
         for (int i = 0; i < 54; i++) {
-            hashMap.put("container." + i, i);
+            slots.put("container." + i, i);
         }
 
         for (int j = 0; j < 9; j++) {
-            hashMap.put("hotbar." + j, j);
+            slots.put("hotbar." + j, j);
         }
 
         for (int k = 0; k < 27; k++) {
-            hashMap.put("inventory." + k, 9 + k);
+            slots.put("inventory." + k, 9 + k);
         }
 
         for (int l = 0; l < 27; l++) {
-            hashMap.put("enderchest." + l, 200 + l);
+            slots.put("enderchest." + l, 200 + l);
         }
 
         for (int m = 0; m < 8; m++) {
-            hashMap.put("villager." + m, 300 + m);
+            slots.put("villager." + m, 300 + m);
         }
 
         for (int n = 0; n < 15; n++) {
-            hashMap.put("horse." + n, 500 + n);
+            slots.put("horse." + n, 500 + n);
         }
 
-        hashMap.put("weapon", EquipmentSlot.MAINHAND.getIndex(98));
-        hashMap.put("weapon.mainhand", EquipmentSlot.MAINHAND.getIndex(98));
-        hashMap.put("weapon.offhand", EquipmentSlot.OFFHAND.getIndex(98));
-        hashMap.put("armor.head", EquipmentSlot.HEAD.getIndex(100));
-        hashMap.put("armor.chest", EquipmentSlot.CHEST.getIndex(100));
-        hashMap.put("armor.legs", EquipmentSlot.LEGS.getIndex(100));
-        hashMap.put("armor.feet", EquipmentSlot.FEET.getIndex(100));
-        hashMap.put("horse.saddle", 400);
-        hashMap.put("horse.armor", 401);
-        hashMap.put("horse.chest", 499);
+        slots.put("weapon", EquipmentSlot.MAINHAND.getIndex(98));
+        slots.put("weapon.mainhand", EquipmentSlot.MAINHAND.getIndex(98));
+        slots.put("weapon.offhand", EquipmentSlot.OFFHAND.getIndex(98));
+        slots.put("armor.head", EquipmentSlot.HEAD.getIndex(100));
+        slots.put("armor.chest", EquipmentSlot.CHEST.getIndex(100));
+        slots.put("armor.legs", EquipmentSlot.LEGS.getIndex(100));
+        slots.put("armor.feet", EquipmentSlot.FEET.getIndex(100));
+        slots.put("horse.saddle", 400);
+        slots.put("horse.armor", 401);
+        slots.put("horse.chest", 499);
     });
 
     public static SlotArgument slot() {
@@ -68,8 +68,8 @@ public class SlotArgument implements ArgumentType<Integer> {
         return context.getArgument(name, Integer.class);
     }
 
-    public Integer parse(StringReader stringReader) throws CommandSyntaxException {
-        String string = stringReader.readUnquotedString();
+    public Integer parse(StringReader reader) throws CommandSyntaxException {
+        String string = reader.readUnquotedString();
         if (!SLOTS.containsKey(string)) {
             throw ERROR_UNKNOWN_SLOT.create(string);
         } else {
@@ -78,8 +78,8 @@ public class SlotArgument implements ArgumentType<Integer> {
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return SharedSuggestionProvider.suggest(SLOTS.keySet(), suggestionsBuilder);
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.suggest(SLOTS.keySet(), builder);
     }
 
     @Override

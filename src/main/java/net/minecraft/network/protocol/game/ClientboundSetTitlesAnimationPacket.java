@@ -20,6 +20,9 @@ public class ClientboundSetTitlesAnimationPacket implements Packet<ClientGamePac
         this.fadeOut = buffer.readInt();
     }
 
+    /**
+     * Writes the raw packet data to the data stream.
+     */
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeInt(this.fadeIn);
@@ -27,8 +30,11 @@ public class ClientboundSetTitlesAnimationPacket implements Packet<ClientGamePac
         buffer.writeInt(this.fadeOut);
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.setTitlesAnimation(this);
+    /**
+     * Passes this Packet on to the PacketListener for processing.
+     */
+    public void handle(ClientGamePacketListener handler) {
+        handler.setTitlesAnimation(this);
     }
 
     public int getFadeIn() {

@@ -12,8 +12,8 @@ import net.minecraft.world.inventory.SmokerMenu;
 public class SmokerScreen extends AbstractFurnaceScreen<SmokerMenu> {
     private static final ResourceLocation TEXTURE = new ResourceLocation("textures/gui/container/smoker.png");
 
-    public SmokerScreen(SmokerMenu smokerMenu, Inventory playerInventory, Component title) {
-        super(smokerMenu, new SmokingRecipeBookComponent(), playerInventory, title, TEXTURE);
+    public SmokerScreen(SmokerMenu menu, Inventory playerInventory, Component title) {
+        super(menu, new SmokingRecipeBookComponent(), playerInventory, title, TEXTURE);
     }
 }
 

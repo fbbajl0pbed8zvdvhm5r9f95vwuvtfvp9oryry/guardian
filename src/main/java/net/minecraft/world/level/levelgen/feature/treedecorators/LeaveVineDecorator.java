@@ -21,44 +21,46 @@ public class LeaveVineDecorator extends TreeDecorator {
     }
 
     @Override
-    public void place(LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, Random random, List<BlockPos> list, List<BlockPos> list2) {
-        list2.forEach(blockPos -> {
+    public void place(
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, Random random, List<BlockPos> logPositions, List<BlockPos> leafPositions
+    ) {
+        leafPositions.forEach(pos -> {
             if (random.nextInt(4) == 0) {
-                BlockPos blockPos2 = blockPos.west();
+                BlockPos blockPos = pos.west();
+                if (Feature.isAir(level, blockPos)) {
+                    addHangingVine(level, blockPos, VineBlock.EAST, blockSetter);
+                }
+            }
+
+            if (random.nextInt(4) == 0) {
+                BlockPos blockPos2 = pos.east();
                 if (Feature.isAir(level, blockPos2)) {
-                    addHangingVine(level, blockPos2, VineBlock.EAST, biConsumer);
+                    addHangingVine(level, blockPos2, VineBlock.WEST, blockSetter);
                 }
             }
 
             if (random.nextInt(4) == 0) {
-                BlockPos blockPos3 = blockPos.east();
+                BlockPos blockPos3 = pos.north();
                 if (Feature.isAir(level, blockPos3)) {
-                    addHangingVine(level, blockPos3, VineBlock.WEST, biConsumer);
+                    addHangingVine(level, blockPos3, VineBlock.SOUTH, blockSetter);
                 }
             }
 
             if (random.nextInt(4) == 0) {
-                BlockPos blockPos4 = blockPos.north();
+                BlockPos blockPos4 = pos.south();
                 if (Feature.isAir(level, blockPos4)) {
-                    addHangingVine(level, blockPos4, VineBlock.SOUTH, biConsumer);
-                }
-            }
-
-            if (random.nextInt(4) == 0) {
-                BlockPos blockPos5 = blockPos.south();
-                if (Feature.isAir(level, blockPos5)) {
-                    addHangingVine(level, blockPos5, VineBlock.NORTH, biConsumer);
+                    addHangingVine(level, blockPos4, VineBlock.NORTH, blockSetter);
                 }
             }
         });
     }
 
-    private static void addHangingVine(LevelSimulatedReader level, BlockPos pos, BooleanProperty booleanProperty, BiConsumer<BlockPos, BlockState> biConsumer) {
-        placeVine(biConsumer, pos, booleanProperty);
+    private static void addHangingVine(LevelSimulatedReader level, BlockPos pos, BooleanProperty sideProperty, BiConsumer<BlockPos, BlockState> blockSetter) {
+        placeVine(blockSetter, pos, sideProperty);
         int i = 4;
 
         for (BlockPos var5 = pos.below(); Feature.isAir(level, var5) && i > 0; i--) {
-            placeVine(biConsumer, var5, booleanProperty);
+            placeVine(blockSetter, var5, sideProperty);
             var5 = var5.below();
         }
     }

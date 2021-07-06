@@ -52,9 +52,9 @@ public class VideoSettingsScreen extends OptionsSubScreen {
     private final GpuWarnlistManager gpuWarnlistManager;
     private final int oldMipmaps;
 
-    public VideoSettingsScreen(Screen screen, Options options) {
-        super(screen, options, new TranslatableComponent("options.videoTitle"));
-        this.gpuWarnlistManager = screen.minecraft.getGpuWarnlistManager();
+    public VideoSettingsScreen(Screen lastScreen, Options options) {
+        super(lastScreen, options, new TranslatableComponent("options.videoTitle"));
+        this.gpuWarnlistManager = lastScreen.minecraft.getGpuWarnlistManager();
         this.gpuWarnlistManager.resetWarnings();
         if (options.graphicsMode == GraphicsStatus.FABULOUS) {
             this.gpuWarnlistManager.dismissWarning();
@@ -151,14 +151,14 @@ public class VideoSettingsScreen extends OptionsSubScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        this.list.render(matrixStack, mouseX, mouseY, partialTicks);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 5, 16777215);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        this.list.render(poseStack, mouseX, mouseY, partialTick);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 5, 16777215);
+        super.render(poseStack, mouseX, mouseY, partialTick);
         List<FormattedCharSequence> list = tooltipAt(this.list, mouseX, mouseY);
         if (list != null) {
-            this.renderTooltip(matrixStack, list, mouseX, mouseY);
+            this.renderTooltip(poseStack, list, mouseX, mouseY);
         }
     }
 }

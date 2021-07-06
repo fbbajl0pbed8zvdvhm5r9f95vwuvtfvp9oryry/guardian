@@ -21,14 +21,16 @@ public class QuadrupedModel<T extends Entity> extends AgeableListModel<T> {
     protected final ModelPart rightFrontLeg;
     protected final ModelPart leftFrontLeg;
 
-    protected QuadrupedModel(ModelPart modelPart, boolean bl, float f, float g, float h, float i, int j) {
-        super(bl, f, g, h, i, j);
-        this.head = modelPart.getChild("head");
-        this.body = modelPart.getChild("body");
-        this.rightHindLeg = modelPart.getChild("right_hind_leg");
-        this.leftHindLeg = modelPart.getChild("left_hind_leg");
-        this.rightFrontLeg = modelPart.getChild("right_front_leg");
-        this.leftFrontLeg = modelPart.getChild("left_front_leg");
+    protected QuadrupedModel(
+        ModelPart root, boolean scaleHead, float babyYHeadOffset, float babyZHeadOffset, float babyHeadScale, float babyBodyScale, int bodyYOffset
+    ) {
+        super(scaleHead, babyYHeadOffset, babyZHeadOffset, babyHeadScale, babyBodyScale, bodyYOffset);
+        this.head = root.getChild("head");
+        this.body = root.getChild("body");
+        this.rightHindLeg = root.getChild("right_hind_leg");
+        this.leftHindLeg = root.getChild("left_hind_leg");
+        this.rightFrontLeg = root.getChild("right_front_leg");
+        this.leftFrontLeg = root.getChild("left_front_leg");
     }
 
     public static MeshDefinition createBodyMesh(int i, CubeDeformation cubeDeformation) {

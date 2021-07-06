@@ -29,9 +29,9 @@ public class BitmapProvider implements GlyphProvider {
     private final NativeImage image;
     private final Int2ObjectMap<BitmapProvider.Glyph> glyphs;
 
-    BitmapProvider(NativeImage nativeImage, Int2ObjectMap<BitmapProvider.Glyph> int2ObjectMap) {
-        this.image = nativeImage;
-        this.glyphs = int2ObjectMap;
+    BitmapProvider(NativeImage image, Int2ObjectMap<BitmapProvider.Glyph> glyphs) {
+        this.image = image;
+        this.glyphs = glyphs;
     }
 
     @Override

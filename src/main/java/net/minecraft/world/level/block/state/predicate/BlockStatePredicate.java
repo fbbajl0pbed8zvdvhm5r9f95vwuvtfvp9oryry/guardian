@@ -15,8 +15,8 @@ public class BlockStatePredicate implements Predicate<BlockState> {
     private final StateDefinition<Block, BlockState> definition;
     private final Map<Property<?>, Predicate<Object>> properties = Maps.newHashMap();
 
-    private BlockStatePredicate(StateDefinition<Block, BlockState> stateDefinition) {
-        this.definition = stateDefinition;
+    private BlockStatePredicate(StateDefinition<Block, BlockState> definition) {
+        this.definition = definition;
     }
 
     public static BlockStatePredicate forBlock(Block block) {
@@ -41,17 +41,17 @@ public class BlockStatePredicate implements Predicate<BlockState> {
         }
     }
 
-    protected <T extends Comparable<T>> boolean applies(BlockState blockState, Property<T> property, Predicate<Object> predicate) {
-        T comparable = blockState.getValue(property);
-        return predicate.test(comparable);
+    protected <T extends Comparable<T>> boolean applies(BlockState state, Property<T> property, Predicate<Object> valuePredicate) {
+        T comparable = state.getValue(property);
+        return valuePredicate.test(comparable);
     }
 
-    public <V extends Comparable<V>> BlockStatePredicate where(Property<V> property, Predicate<Object> is) {
+    public <V extends Comparable<V>> BlockStatePredicate where(Property<V> property, Predicate<Object> valuePredicate) {
         if (!this.definition.getProperties().contains(property)) {
             throw new IllegalArgumentException(this.definition + " cannot support property " + property);
         }
 
-        this.properties.put(property, is);
+        this.properties.put(property, valuePredicate);
         return this;
     }
 }

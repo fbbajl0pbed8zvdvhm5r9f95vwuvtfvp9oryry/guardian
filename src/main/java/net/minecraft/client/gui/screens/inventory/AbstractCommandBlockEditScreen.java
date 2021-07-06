@@ -56,11 +56,13 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
             CycleButton.booleanBuilder(new TextComponent("O"), new TextComponent("X"))
                 .withInitialValue(bl)
                 .displayOnlyValue()
-                .create(this.width / 2 + 150 - 20, this.getPreviousY(), 20, 20, new TranslatableComponent("advMode.trackOutput"), (cycleButton, boolean_) -> {
-                    BaseCommandBlock baseCommandBlock = this.getCommandBlock();
-                    baseCommandBlock.setTrackOutput(boolean_);
-                    this.updatePreviousOutput(boolean_);
-                })
+                .create(
+                    this.width / 2 + 150 - 20, this.getPreviousY(), 20, 20, new TranslatableComponent("advMode.trackOutput"), (outputButton, trackOutput) -> {
+                        BaseCommandBlock baseCommandBlock = this.getCommandBlock();
+                        baseCommandBlock.setTrackOutput(trackOutput);
+                        this.updatePreviousOutput(trackOutput);
+                    }
+                )
         );
         this.commandEdit = new EditBox(this.font, this.width / 2 - 150, 50, 300, 20, new TranslatableComponent("advMode.command")) {
             @Override
@@ -146,20 +148,20 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, SET_COMMAND_LABEL, this.width / 2, 20, 16777215);
-        drawString(matrixStack, this.font, COMMAND_LABEL, this.width / 2 - 150, 40, 10526880);
-        this.commandEdit.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, SET_COMMAND_LABEL, this.width / 2, 20, 16777215);
+        drawString(poseStack, this.font, COMMAND_LABEL, this.width / 2 - 150, 40, 10526880);
+        this.commandEdit.render(poseStack, mouseX, mouseY, partialTick);
         int i = 75;
         if (!this.previousEdit.getValue().isEmpty()) {
             i += 5 * 9 + 1 + this.getPreviousY() - 135;
-            drawString(matrixStack, this.font, PREVIOUS_OUTPUT_LABEL, this.width / 2 - 150, i + 4, 10526880);
-            this.previousEdit.render(matrixStack, mouseX, mouseY, partialTicks);
+            drawString(poseStack, this.font, PREVIOUS_OUTPUT_LABEL, this.width / 2 - 150, i + 4, 10526880);
+            this.previousEdit.render(poseStack, mouseX, mouseY, partialTick);
         }
 
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
-        this.commandSuggestions.render(matrixStack, mouseX, mouseY);
+        super.render(poseStack, mouseX, mouseY, partialTick);
+        this.commandSuggestions.render(poseStack, mouseX, mouseY);
     }
 }
 

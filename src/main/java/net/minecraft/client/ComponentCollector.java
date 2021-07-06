@@ -11,8 +11,8 @@ import net.minecraft.network.chat.FormattedText;
 public class ComponentCollector {
     private final List<FormattedText> parts = Lists.newArrayList();
 
-    public void append(FormattedText formattedText) {
-        this.parts.add(formattedText);
+    public void append(FormattedText part) {
+        this.parts.add(part);
     }
 
     @Nullable

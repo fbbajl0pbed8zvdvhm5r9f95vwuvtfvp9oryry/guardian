@@ -17,19 +17,19 @@ public class RandomStrollGoal extends Goal {
     protected boolean forceTrigger;
     private final boolean checkNoActionTime;
 
-    public RandomStrollGoal(PathfinderMob pathfinderMob, double d) {
-        this(pathfinderMob, d, 120);
+    public RandomStrollGoal(PathfinderMob mob, double speedModifier) {
+        this(mob, speedModifier, 120);
     }
 
-    public RandomStrollGoal(PathfinderMob pathfinderMob, double d, int i) {
-        this(pathfinderMob, d, i, true);
+    public RandomStrollGoal(PathfinderMob mob, double speedModifier, int interval) {
+        this(mob, speedModifier, interval, true);
     }
 
-    public RandomStrollGoal(PathfinderMob pathfinderMob, double d, int i, boolean bl) {
-        this.mob = pathfinderMob;
-        this.speedModifier = d;
-        this.interval = i;
-        this.checkNoActionTime = bl;
+    public RandomStrollGoal(PathfinderMob mob, double speedModifier, int interval, boolean checkNoActionTime) {
+        this.mob = mob;
+        this.speedModifier = speedModifier;
+        this.interval = interval;
+        this.checkNoActionTime = checkNoActionTime;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE));
     }
 

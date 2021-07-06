@@ -127,6 +127,11 @@ public class ScoreboardSaveData extends SavedData {
         }
     }
 
+    /**
+     * Used to save the {@code SavedData} to a {@code CompoundTag}
+     * 
+     * @param compound the {@code CompoundTag} to save the {@code SavedData} to
+     */
     @Override
     public CompoundTag save(CompoundTag compound) {
         compound.put("Objectives", this.saveObjectives());

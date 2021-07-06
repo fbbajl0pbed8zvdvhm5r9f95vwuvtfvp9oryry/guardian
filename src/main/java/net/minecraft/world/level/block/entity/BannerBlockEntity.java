@@ -37,14 +37,14 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     @Nullable
     private List<Pair<BannerPattern, DyeColor>> patterns;
 
-    public BannerBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.BANNER, blockPos, blockState);
+    public BannerBlockEntity(BlockPos worldPosition, BlockState blockState) {
+        super(BlockEntityType.BANNER, worldPosition, blockState);
         this.baseColor = ((AbstractBannerBlock)blockState.getBlock()).getColor();
     }
 
-    public BannerBlockEntity(BlockPos blockPos, BlockState blockState, DyeColor dyeColor) {
-        this(blockPos, blockState);
-        this.baseColor = dyeColor;
+    public BannerBlockEntity(BlockPos worldPosition, BlockState blockState, DyeColor baseColor) {
+        this(worldPosition, blockState);
+        this.baseColor = baseColor;
     }
 
     @Nullable
@@ -96,36 +96,30 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     }
 
     @Override
-    public void load(CompoundTag compoundTag) {
-        super.load(compoundTag);
-        if (compoundTag.contains("CustomName", 8)) {
-            this.name = Component.Serializer.fromJson(compoundTag.getString("CustomName"));
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        if (tag.contains("CustomName", 8)) {
+            this.name = Component.Serializer.fromJson(tag.getString("CustomName"));
         }
 
-        this.itemPatterns = compoundTag.getList("Patterns", 10);
+        this.itemPatterns = tag.getList("Patterns", 10);
         this.patterns = null;
         this.receivedData = true;
     }
 
-    /**
-     * Retrieves packet to send to the client whenever this Tile Entity is resynced via World.notifyBlockUpdate. For modded TE's, this packet comes back to you clientside in {@link #onDataPacket}
-     */
     @Nullable
     @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return new ClientboundBlockEntityDataPacket(this.worldPosition, 6, this.getUpdateTag());
     }
 
-    /**
-     * Get an NBT compound to sync to the client with SPacketChunkData, used for initial loading of the chunk or when many blocks change at once. This compound comes back to you clientside in {@link handleUpdateTag}
-     */
     @Override
     public CompoundTag getUpdateTag() {
         return this.save(new CompoundTag());
     }
 
     /**
-     * Retrieves the amount of patterns stored on an ItemStack. If the tag does not exist this value will be 0.
+     * @return the amount of patterns stored in the given ItemStack. Defaults to zero if none are stored.
      */
     public static int getPatternCount(ItemStack stack) {
         CompoundTag compoundTag = stack.getTagElement("BlockEntityTag");
@@ -133,7 +127,7 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     }
 
     /**
-     * Retrieves the list of patterns for this tile entity. The banner data will be initialized/refreshed before this happens.
+     * @return the patterns for this banner.
      */
     public List<Pair<BannerPattern, DyeColor>> getPatterns() {
         if (this.patterns == null && this.receivedData) {
@@ -143,12 +137,12 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         return this.patterns;
     }
 
-    public static List<Pair<BannerPattern, DyeColor>> createPatterns(DyeColor color, @Nullable ListTag nbtList) {
+    public static List<Pair<BannerPattern, DyeColor>> createPatterns(DyeColor color, @Nullable ListTag listTag) {
         List<Pair<BannerPattern, DyeColor>> list = Lists.newArrayList();
         list.add(Pair.of(BannerPattern.BASE, color));
-        if (nbtList != null) {
-            for (int i = 0; i < nbtList.size(); i++) {
-                CompoundTag compoundTag = nbtList.getCompound(i);
+        if (listTag != null) {
+            for (int i = 0; i < listTag.size(); i++) {
+                CompoundTag compoundTag = listTag.getCompound(i);
                 BannerPattern bannerPattern = BannerPattern.byHash(compoundTag.getString("Pattern"));
                 if (bannerPattern != null) {
                     int j = compoundTag.getInt("Color");
@@ -161,7 +155,7 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     }
 
     /**
-     * Removes all the banner related data from a provided instance of ItemStack.
+     * Removes all banner data from the given ItemStack.
      */
     public static void removeLastPattern(ItemStack stack) {
         CompoundTag compoundTag = stack.getTagElement("BlockEntityTag");

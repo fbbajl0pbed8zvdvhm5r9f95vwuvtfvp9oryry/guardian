@@ -22,23 +22,23 @@ public class ConsumeItemTrigger extends SimpleCriterionTrigger<ConsumeItemTrigge
     }
 
     public void trigger(ServerPlayer player, ItemStack item) {
-        this.trigger(player, triggerInstance -> triggerInstance.matches(item));
+        this.trigger(player, instance -> instance.matches(item));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final ItemPredicate item;
 
-        public TriggerInstance(EntityPredicate.Composite composite, ItemPredicate itemPredicate) {
-            super(ConsumeItemTrigger.ID, composite);
-            this.item = itemPredicate;
+        public TriggerInstance(EntityPredicate.Composite player, ItemPredicate item) {
+            super(ConsumeItemTrigger.ID, player);
+            this.item = item;
         }
 
         public static ConsumeItemTrigger.TriggerInstance usedItem() {
             return new ConsumeItemTrigger.TriggerInstance(EntityPredicate.Composite.ANY, ItemPredicate.ANY);
         }
 
-        public static ConsumeItemTrigger.TriggerInstance usedItem(ItemPredicate itemPredicate) {
-            return new ConsumeItemTrigger.TriggerInstance(EntityPredicate.Composite.ANY, itemPredicate);
+        public static ConsumeItemTrigger.TriggerInstance usedItem(ItemPredicate item) {
+            return new ConsumeItemTrigger.TriggerInstance(EntityPredicate.Composite.ANY, item);
         }
 
         public static ConsumeItemTrigger.TriggerInstance usedItem(ItemLike item) {

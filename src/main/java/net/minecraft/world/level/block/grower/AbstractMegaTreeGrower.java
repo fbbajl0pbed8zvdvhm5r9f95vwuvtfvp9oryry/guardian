@@ -27,13 +27,13 @@ public abstract class AbstractMegaTreeGrower extends AbstractTreeGrower {
     }
 
     /**
-     * Get a {@link net.minecraft.world.gen.feature.ConfiguredFeature} of the huge variant of this tree
+     * @return a {@link net.minecraft.world.level.levelgen.feature.ConfiguredFeature} of the huge variant of this tree
      */
     @Nullable
-    protected abstract ConfiguredFeature<TreeConfiguration, ?> getConfiguredMegaFeature(Random rand);
+    protected abstract ConfiguredFeature<TreeConfiguration, ?> getConfiguredMegaFeature(Random random);
 
-    public boolean placeMega(ServerLevel level, ChunkGenerator chunkGenerator, BlockPos pos, BlockState state, Random rand, int branchX, int branchY) {
-        ConfiguredFeature<TreeConfiguration, ?> configuredFeature = this.getConfiguredMegaFeature(rand);
+    public boolean placeMega(ServerLevel level, ChunkGenerator chunkGenerator, BlockPos pos, BlockState state, Random random, int branchX, int branchY) {
+        ConfiguredFeature<TreeConfiguration, ?> configuredFeature = this.getConfiguredMegaFeature(random);
         if (configuredFeature == null) {
             return false;
         }
@@ -43,7 +43,7 @@ public abstract class AbstractMegaTreeGrower extends AbstractTreeGrower {
         level.setBlock(pos.offset(branchX + 1, 0, branchY), blockState, 4);
         level.setBlock(pos.offset(branchX, 0, branchY + 1), blockState, 4);
         level.setBlock(pos.offset(branchX + 1, 0, branchY + 1), blockState, 4);
-        if (configuredFeature.place(level, chunkGenerator, rand, pos.offset(branchX, 0, branchY))) {
+        if (configuredFeature.place(level, chunkGenerator, random, pos.offset(branchX, 0, branchY))) {
             return true;
         }
 

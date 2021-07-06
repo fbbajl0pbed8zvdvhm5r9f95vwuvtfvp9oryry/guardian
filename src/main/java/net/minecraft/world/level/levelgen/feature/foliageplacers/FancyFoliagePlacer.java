@@ -26,24 +26,24 @@ public class FancyFoliagePlacer extends BlobFoliagePlacer {
     @Override
     protected void createFoliage(
         LevelSimulatedReader level,
-        BiConsumer<BlockPos, BlockState> biConsumer,
+        BiConsumer<BlockPos, BlockState> blockSetter,
         Random random,
         TreeConfiguration config,
-        int i,
-        FoliagePlacer.FoliageAttachment foliageAttachment,
-        int j,
-        int k,
-        int l
+        int maxFreeTreeHeight,
+        FoliagePlacer.FoliageAttachment attachment,
+        int foliageHeight,
+        int foliageRadius,
+        int offset
     ) {
-        for (int m = l; m >= l - j; m--) {
-            int n = k + (m != l && m != l - j ? 1 : 0);
-            this.placeLeavesRow(level, biConsumer, random, config, foliageAttachment.pos(), n, m, foliageAttachment.doubleTrunk());
+        for (int i = offset; i >= offset - foliageHeight; i--) {
+            int j = foliageRadius + (i != offset && i != offset - foliageHeight ? 1 : 0);
+            this.placeLeavesRow(level, blockSetter, random, config, attachment.pos(), j, i, attachment.doubleTrunk());
         }
     }
 
     @Override
-    protected boolean shouldSkipLocation(Random random, int i, int j, int k, int l, boolean bl) {
-        return Mth.square(i + 0.5F) + Mth.square(k + 0.5F) > l * l;
+    protected boolean shouldSkipLocation(Random random, int localX, int localY, int localZ, int range, boolean large) {
+        return Mth.square(localX + 0.5F) + Mth.square(localZ + 0.5F) > range * range;
     }
 }
 

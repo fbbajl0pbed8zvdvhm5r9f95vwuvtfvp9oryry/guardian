@@ -20,9 +20,9 @@ public class ShareToLanScreen extends Screen {
     private GameType gameMode = GameType.SURVIVAL;
     private boolean commands;
 
-    public ShareToLanScreen(Screen screen) {
+    public ShareToLanScreen(Screen lastScreen) {
         super(new TranslatableComponent("lanServer.title"));
-        this.lastScreen = screen;
+        this.lastScreen = lastScreen;
     }
 
     @Override
@@ -31,11 +31,11 @@ public class ShareToLanScreen extends Screen {
             CycleButton.builder(GameType::getShortDisplayName)
                 .withValues(GameType.SURVIVAL, GameType.SPECTATOR, GameType.CREATIVE, GameType.ADVENTURE)
                 .withInitialValue(this.gameMode)
-                .create(this.width / 2 - 155, 100, 150, 20, GAME_MODE_LABEL, (cycleButton, gameType) -> this.gameMode = gameType)
+                .create(this.width / 2 - 155, 100, 150, 20, GAME_MODE_LABEL, (cycleButton, gameMode) -> this.gameMode = gameMode)
         );
         this.addRenderableWidget(
             CycleButton.onOffBuilder(this.commands)
-                .create(this.width / 2 + 5, 100, 150, 20, ALLOW_COMMANDS_LABEL, (cycleButton, boolean_) -> this.commands = boolean_)
+                .create(this.width / 2 + 5, 100, 150, 20, ALLOW_COMMANDS_LABEL, (cycleButton, commands) -> this.commands = commands)
         );
         this.addRenderableWidget(new Button(this.width / 2 - 155, this.height - 28, 150, 20, new TranslatableComponent("lanServer.start"), button -> {
             this.minecraft.setScreen(null);
@@ -56,11 +56,11 @@ public class ShareToLanScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 50, 16777215);
-        drawCenteredString(matrixStack, this.font, INFO_TEXT, this.width / 2, 82, 16777215);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 50, 16777215);
+        drawCenteredString(poseStack, this.font, INFO_TEXT, this.width / 2, 82, 16777215);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

@@ -88,6 +88,9 @@ public class PredicateManager extends SimpleJsonResourceReloadListener {
             return this.composedPredicate.test(lootContext);
         }
 
+        /**
+         * Validate that this object is used correctly according to the given ValidationContext.
+         */
         @Override
         public void validate(ValidationContext context) {
             LootItemCondition.super.validate(context);

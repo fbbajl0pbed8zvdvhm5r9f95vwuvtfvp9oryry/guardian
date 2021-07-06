@@ -71,9 +71,6 @@ public class Spider extends Monster {
         return this.getBbHeight() * 0.5F;
     }
 
-    /**
-     * Returns new PathNavigateGround instance
-     */
     @Override
     protected PathNavigation createNavigation(Level level) {
         return new WallClimberNavigation(this, level);

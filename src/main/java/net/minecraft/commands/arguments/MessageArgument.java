@@ -27,8 +27,8 @@ public class MessageArgument implements ArgumentType<MessageArgument.Message> {
         return context.getArgument(name, MessageArgument.Message.class).toComponent(context.getSource(), context.getSource().hasPermission(2));
     }
 
-    public MessageArgument.Message parse(StringReader stringReader) throws CommandSyntaxException {
-        return MessageArgument.Message.parseText(stringReader, true);
+    public MessageArgument.Message parse(StringReader reader) throws CommandSyntaxException {
+        return MessageArgument.Message.parseText(reader, true);
     }
 
     @Override
@@ -40,8 +40,8 @@ public class MessageArgument implements ArgumentType<MessageArgument.Message> {
         private final String text;
         private final MessageArgument.Part[] parts;
 
-        public Message(String string, MessageArgument.Part[] parts) {
-            this.text = string;
+        public Message(String text, MessageArgument.Part[] parts) {
+            this.text = text;
             this.parts = parts;
         }
 
@@ -135,10 +135,10 @@ public class MessageArgument implements ArgumentType<MessageArgument.Message> {
         private final int end;
         private final EntitySelector selector;
 
-        public Part(int i, int j, EntitySelector entitySelector) {
-            this.start = i;
-            this.end = j;
-            this.selector = entitySelector;
+        public Part(int start, int end, EntitySelector selector) {
+            this.start = start;
+            this.end = end;
+            this.selector = selector;
         }
 
         public int getStart() {

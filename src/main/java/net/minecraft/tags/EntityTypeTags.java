@@ -19,8 +19,8 @@ public final class EntityTypeTags {
     private EntityTypeTags() {
     }
 
-    private static Tag.Named<EntityType<?>> bind(String id) {
-        return HELPER.bind(id);
+    private static Tag.Named<EntityType<?>> bind(String name) {
+        return HELPER.bind(name);
     }
 
     public static TagCollection<EntityType<?>> getAllTags() {

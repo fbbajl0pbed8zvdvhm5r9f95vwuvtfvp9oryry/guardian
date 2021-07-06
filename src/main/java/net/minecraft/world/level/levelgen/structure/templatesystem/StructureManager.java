@@ -43,21 +43,21 @@ public class StructureManager {
         this.generatedDir = levelStorage.getLevelPath(LevelResource.GENERATED_DIR).normalize();
     }
 
-    public StructureTemplate getOrCreate(ResourceLocation structureTemplate) {
-        Optional<StructureTemplate> optional = this.get(structureTemplate);
+    public StructureTemplate getOrCreate(ResourceLocation id) {
+        Optional<StructureTemplate> optional = this.get(id);
         if (optional.isPresent()) {
             return optional.get();
         }
 
-        StructureTemplate structureTemplate2 = new StructureTemplate();
-        this.structureRepository.put(structureTemplate, Optional.of(structureTemplate2));
-        return structureTemplate2;
+        StructureTemplate structureTemplate = new StructureTemplate();
+        this.structureRepository.put(id, Optional.of(structureTemplate));
+        return structureTemplate;
     }
 
-    public Optional<StructureTemplate> get(ResourceLocation structureTemplate) {
-        return this.structureRepository.computeIfAbsent(structureTemplate, resourceLocation -> {
-            Optional<StructureTemplate> optional = this.loadFromGenerated(resourceLocation);
-            return optional.isPresent() ? optional : this.loadFromResource(resourceLocation);
+    public Optional<StructureTemplate> get(ResourceLocation id) {
+        return this.structureRepository.computeIfAbsent(id, key -> {
+            Optional<StructureTemplate> optional = this.loadFromGenerated(key);
+            return optional.isPresent() ? optional : this.loadFromResource(key);
         });
     }
 
@@ -66,25 +66,25 @@ public class StructureManager {
         this.structureRepository.clear();
     }
 
-    private Optional<StructureTemplate> loadFromResource(ResourceLocation structureTemplate) {
-        ResourceLocation resourceLocation = new ResourceLocation(structureTemplate.getNamespace(), "structures/" + structureTemplate.getPath() + ".nbt");
+    private Optional<StructureTemplate> loadFromResource(ResourceLocation id) {
+        ResourceLocation resourceLocation = new ResourceLocation(id.getNamespace(), "structures/" + id.getPath() + ".nbt");
 
         try (Resource resource = this.resourceManager.getResource(resourceLocation)) {
             return Optional.of(this.readStructure(resource.getInputStream()));
         } catch (FileNotFoundException fileNotFoundException) {
             return Optional.empty();
         } catch (Throwable throwable) {
-            LOGGER.error("Couldn't load structure {}: {}", structureTemplate, throwable.toString());
+            LOGGER.error("Couldn't load structure {}: {}", id, throwable.toString());
             return Optional.empty();
         }
     }
 
-    private Optional<StructureTemplate> loadFromGenerated(ResourceLocation structureTemplate) {
+    private Optional<StructureTemplate> loadFromGenerated(ResourceLocation id) {
         if (!this.generatedDir.toFile().isDirectory()) {
             return Optional.empty();
         }
 
-        Path path = this.createAndValidatePathToStructure(structureTemplate, ".nbt");
+        Path path = this.createAndValidatePathToStructure(id, ".nbt");
 
         try (InputStream inputStream = new FileInputStream(path.toFile())) {
             return Optional.of(this.readStructure(inputStream));
@@ -96,8 +96,8 @@ public class StructureManager {
         }
     }
 
-    private StructureTemplate readStructure(InputStream inputStream) throws IOException {
-        CompoundTag compoundTag = NbtIo.readCompressed(inputStream);
+    private StructureTemplate readStructure(InputStream stream) throws IOException {
+        CompoundTag compoundTag = NbtIo.readCompressed(stream);
         return this.readStructure(compoundTag);
     }
 
@@ -111,14 +111,14 @@ public class StructureManager {
         return structureTemplate;
     }
 
-    public boolean save(ResourceLocation structureTemplate) {
-        Optional<StructureTemplate> optional = this.structureRepository.get(structureTemplate);
+    public boolean save(ResourceLocation id) {
+        Optional<StructureTemplate> optional = this.structureRepository.get(id);
         if (!optional.isPresent()) {
             return false;
         }
 
-        StructureTemplate structureTemplate2 = optional.get();
-        Path path = this.createAndValidatePathToStructure(structureTemplate, ".nbt");
+        StructureTemplate structureTemplate = optional.get();
+        Path path = this.createAndValidatePathToStructure(id, ".nbt");
         Path path2 = path.getParent();
         if (path2 == null) {
             return false;
@@ -131,7 +131,7 @@ public class StructureManager {
             return false;
         }
 
-        CompoundTag compoundTag = structureTemplate2.save(new CompoundTag());
+        CompoundTag compoundTag = structureTemplate.save(new CompoundTag());
 
         try (OutputStream outputStream = new FileOutputStream(path.toFile())) {
             NbtIo.writeCompressed(compoundTag, outputStream);
@@ -141,21 +141,21 @@ public class StructureManager {
         }
     }
 
-    public Path createPathToStructure(ResourceLocation structureTemplate, String ext) {
+    public Path createPathToStructure(ResourceLocation id, String extension) {
         try {
-            Path path = this.generatedDir.resolve(structureTemplate.getNamespace());
+            Path path = this.generatedDir.resolve(id.getNamespace());
             Path path2 = path.resolve("structures");
-            return FileUtil.createPathToResource(path2, structureTemplate.getPath(), ext);
+            return FileUtil.createPathToResource(path2, id.getPath(), extension);
         } catch (InvalidPathException invalidPathException) {
-            throw new ResourceLocationException("Invalid resource path: " + structureTemplate, invalidPathException);
+            throw new ResourceLocationException("Invalid resource path: " + id, invalidPathException);
         }
     }
 
-    private Path createAndValidatePathToStructure(ResourceLocation structureTemplate, String ext) {
-        if (structureTemplate.getPath().contains("//")) {
-            throw new ResourceLocationException("Invalid resource path: " + structureTemplate);
+    private Path createAndValidatePathToStructure(ResourceLocation id, String extension) {
+        if (id.getPath().contains("//")) {
+            throw new ResourceLocationException("Invalid resource path: " + id);
         } else {
-            Path path = this.createPathToStructure(structureTemplate, ext);
+            Path path = this.createPathToStructure(id, extension);
             if (path.startsWith(this.generatedDir) && FileUtil.isPathNormalized(path) && FileUtil.isPathPortable(path)) {
                 return path;
             } else {
@@ -164,8 +164,8 @@ public class StructureManager {
         }
     }
 
-    public void remove(ResourceLocation templatePath) {
-        this.structureRepository.remove(templatePath);
+    public void remove(ResourceLocation id) {
+        this.structureRepository.remove(id);
     }
 }
 

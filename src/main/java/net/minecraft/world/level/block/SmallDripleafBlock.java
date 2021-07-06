@@ -53,23 +53,19 @@ public class SmallDripleafBlock extends DoublePlantBlock implements Bonemealable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState blockState = super.getStateForPlacement(context);
-        if (blockState != null) {
-            FluidState fluidState = context.getLevel().getFluidState(context.getClickedPos());
-            return blockState.setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER).setValue(FACING, context.getHorizontalDirection().getOpposite());
-        } else {
-            return null;
-        }
+        return blockState != null
+            ? copyWaterloggedFrom(context.getLevel(), context.getClickedPos(), blockState.setValue(FACING, context.getHorizontalDirection().getOpposite()))
+            : null;
     }
 
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         if (!level.isClientSide()) {
-            Direction direction = state.getValue(FACING);
-            level.setBlock(
-                pos.above(),
-                this.defaultBlockState().setValue(HALF, DoubleBlockHalf.UPPER).setValue(WATERLOGGED, level.isWaterAt(pos.above())).setValue(FACING, direction),
-                3
+            BlockPos blockPos = pos.above();
+            BlockState blockState = DoublePlantBlock.copyWaterloggedFrom(
+                level, blockPos, this.defaultBlockState().setValue(HALF, DoubleBlockHalf.UPPER).setValue(FACING, state.getValue(FACING))
             );
+            level.setBlock(blockPos, blockState, 3);
         }
     }
 
@@ -109,19 +105,19 @@ public class SmallDripleafBlock extends DoublePlantBlock implements Bonemealable
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, Random rand, BlockPos pos, BlockState state) {
+    public boolean isBonemealSuccess(Level level, Random random, BlockPos pos, BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel level, Random rand, BlockPos pos, BlockState state) {
+    public void performBonemeal(ServerLevel level, Random random, BlockPos pos, BlockState state) {
         if (state.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.LOWER) {
             BlockPos blockPos = pos.above();
             level.setBlock(blockPos, level.getFluidState(blockPos).createLegacyBlock(), 18);
-            BigDripleafBlock.placeWithRandomHeight(level, rand, pos, state.getValue(FACING));
+            BigDripleafBlock.placeWithRandomHeight(level, random, pos, state.getValue(FACING));
         } else {
             BlockPos blockPos2 = pos.below();
-            this.performBonemeal(level, rand, blockPos2, level.getBlockState(blockPos2));
+            this.performBonemeal(level, random, blockPos2, level.getBlockState(blockPos2));
         }
     }
 

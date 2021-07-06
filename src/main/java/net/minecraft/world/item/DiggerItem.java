@@ -24,17 +24,19 @@ public class DiggerItem extends TieredItem implements Vanishable {
     private final float attackDamageBaseline;
     private final Multimap<Attribute, AttributeModifier> defaultModifiers;
 
-    protected DiggerItem(float f, float g, Tier tier, Tag<Block> tag, Item.Properties properties) {
+    protected DiggerItem(float attackDamageModifier, float attackSpeedModifier, Tier tier, Tag<Block> blocks, Item.Properties properties) {
         super(tier, properties);
-        this.blocks = tag;
+        this.blocks = blocks;
         this.speed = tier.getSpeed();
-        this.attackDamageBaseline = f + tier.getAttackDamageBonus();
+        this.attackDamageBaseline = attackDamageModifier + tier.getAttackDamageBonus();
         Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
         builder.put(
             Attributes.ATTACK_DAMAGE,
             new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Tool modifier", this.attackDamageBaseline, AttributeModifier.Operation.ADDITION)
         );
-        builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Tool modifier", g, AttributeModifier.Operation.ADDITION));
+        builder.put(
+            Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Tool modifier", attackSpeedModifier, AttributeModifier.Operation.ADDITION)
+        );
         this.defaultModifiers = builder.build();
     }
 
@@ -48,7 +50,7 @@ public class DiggerItem extends TieredItem implements Vanishable {
      */
     @Override
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        stack.hurtAndBreak(2, attacker, livingEntity -> livingEntity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+        stack.hurtAndBreak(2, attacker, contextEntity -> contextEntity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
         return true;
     }
 
@@ -58,7 +60,7 @@ public class DiggerItem extends TieredItem implements Vanishable {
     @Override
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entityLiving) {
         if (!level.isClientSide && state.getDestroySpeed(level, pos) != 0.0F) {
-            stack.hurtAndBreak(1, entityLiving, livingEntity -> livingEntity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+            stack.hurtAndBreak(1, entityLiving, contextEntity -> contextEntity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
         }
 
         return true;
@@ -76,6 +78,9 @@ public class DiggerItem extends TieredItem implements Vanishable {
         return this.attackDamageBaseline;
     }
 
+    /**
+     * Check whether this Item can harvest the given Block
+     */
     @Override
     public boolean isCorrectToolForDrops(BlockState block) {
         int i = this.getTier().getLevel();

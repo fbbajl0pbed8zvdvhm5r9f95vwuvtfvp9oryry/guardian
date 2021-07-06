@@ -16,8 +16,8 @@ public class PowderSnowCauldronBlock extends LayeredCauldronBlock {
     }
 
     @Override
-    protected void handleEntityOnFireInside(BlockState blockState, Level level, BlockPos blockPos) {
-        lowerFillLevel(Blocks.WATER_CAULDRON.defaultBlockState().setValue(LEVEL, blockState.getValue(LEVEL)), level, blockPos);
+    protected void handleEntityOnFireInside(BlockState state, Level level, BlockPos pos) {
+        lowerFillLevel(Blocks.WATER_CAULDRON.defaultBlockState().setValue(LEVEL, state.getValue(LEVEL)), level, pos);
     }
 }
 

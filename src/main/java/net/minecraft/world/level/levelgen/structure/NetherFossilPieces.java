@@ -61,21 +61,21 @@ public class NetherFossilPieces {
         }
 
         @Override
-        protected void handleDataMarker(String function, BlockPos pos, ServerLevelAccessor level, Random random, BoundingBox sbb) {
+        protected void handleDataMarker(String marker, BlockPos pos, ServerLevelAccessor level, Random random, BoundingBox box) {
         }
 
         @Override
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
             BlockPos pos
         ) {
             box.encapsulate(this.template.getBoundingBox(this.placeSettings, this.templatePosition));
-            return super.postProcess(level, structureManager, chunkGenerator, random, box, chunkPos, pos);
+            return super.postProcess(level, structureManager, generator, random, box, chunkPos, pos);
         }
     }
 }

@@ -35,13 +35,13 @@ import net.minecraft.world.level.block.state.BlockState;
 @Environment(EnvType.CLIENT)
 public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity> {
     private final Map<SkullBlock.Type, SkullModelBase> modelByType;
-    private static final Map<SkullBlock.Type, ResourceLocation> SKIN_BY_TYPE = Util.make(Maps.newHashMap(), hashMap -> {
-        hashMap.put(SkullBlock.Types.SKELETON, new ResourceLocation("textures/entity/skeleton/skeleton.png"));
-        hashMap.put(SkullBlock.Types.WITHER_SKELETON, new ResourceLocation("textures/entity/skeleton/wither_skeleton.png"));
-        hashMap.put(SkullBlock.Types.ZOMBIE, new ResourceLocation("textures/entity/zombie/zombie.png"));
-        hashMap.put(SkullBlock.Types.CREEPER, new ResourceLocation("textures/entity/creeper/creeper.png"));
-        hashMap.put(SkullBlock.Types.DRAGON, new ResourceLocation("textures/entity/enderdragon/dragon.png"));
-        hashMap.put(SkullBlock.Types.PLAYER, DefaultPlayerSkin.getDefaultSkin());
+    private static final Map<SkullBlock.Type, ResourceLocation> SKIN_BY_TYPE = Util.make(Maps.newHashMap(), skinByType -> {
+        skinByType.put(SkullBlock.Types.SKELETON, new ResourceLocation("textures/entity/skeleton/skeleton.png"));
+        skinByType.put(SkullBlock.Types.WITHER_SKELETON, new ResourceLocation("textures/entity/skeleton/wither_skeleton.png"));
+        skinByType.put(SkullBlock.Types.ZOMBIE, new ResourceLocation("textures/entity/zombie/zombie.png"));
+        skinByType.put(SkullBlock.Types.CREEPER, new ResourceLocation("textures/entity/creeper/creeper.png"));
+        skinByType.put(SkullBlock.Types.DRAGON, new ResourceLocation("textures/entity/enderdragon/dragon.png"));
+        skinByType.put(SkullBlock.Types.PLAYER, DefaultPlayerSkin.getDefaultSkin());
     });
 
     public static Map<SkullBlock.Type, SkullModelBase> createSkullRenderers(EntityModelSet entityModelSet) {
@@ -59,10 +59,8 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
         this.modelByType = createSkullRenderers(context.getModelSet());
     }
 
-    public void render(
-        SkullBlockEntity blockEntity, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay
-    ) {
-        float f = blockEntity.getMouthAnimation(partialTicks);
+    public void render(SkullBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        float f = blockEntity.getMouthAnimation(partialTick);
         BlockState blockState = blockEntity.getBlockState();
         boolean bl = blockState.getBlock() instanceof WallSkullBlock;
         Direction direction = bl ? blockState.getValue(WallSkullBlock.FACING) : null;
@@ -70,31 +68,31 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
         SkullBlock.Type type = ((AbstractSkullBlock)blockState.getBlock()).getType();
         SkullModelBase skullModelBase = this.modelByType.get(type);
         RenderType renderType = getRenderType(type, blockEntity.getOwnerProfile());
-        renderSkull(direction, g, f, matrixStack, buffer, combinedLight, skullModelBase, renderType);
+        renderSkull(direction, g, f, poseStack, bufferSource, packedLight, skullModelBase, renderType);
     }
 
     public static void renderSkull(
         @Nullable Direction direction,
-        float f,
-        float g,
+        float yRot,
+        float mouthAnimation,
         PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
-        int i,
-        SkullModelBase skullModelBase,
+        MultiBufferSource bufferSource,
+        int packedLight,
+        SkullModelBase model,
         RenderType renderType
     ) {
         poseStack.pushPose();
         if (direction == null) {
             poseStack.translate(0.5, 0.0, 0.5);
         } else {
-            float h = 0.25F;
+            float f = 0.25F;
             poseStack.translate(0.5F - direction.getStepX() * 0.25F, 0.25, 0.5F - direction.getStepZ() * 0.25F);
         }
 
         poseStack.scale(-1.0F, -1.0F, 1.0F);
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(renderType);
-        skullModelBase.setupAnim(g, f, 0.0F);
-        skullModelBase.renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+        VertexConsumer vertexConsumer = bufferSource.getBuffer(renderType);
+        model.setupAnim(mouthAnimation, yRot, 0.0F);
+        model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
         poseStack.popPose();
     }
 

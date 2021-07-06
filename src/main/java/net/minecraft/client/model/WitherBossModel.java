@@ -27,13 +27,13 @@ public class WitherBossModel<T extends WitherBoss> extends HierarchicalModel<T> 
     private final ModelPart ribcage;
     private final ModelPart tail;
 
-    public WitherBossModel(ModelPart modelPart) {
-        this.root = modelPart;
-        this.ribcage = modelPart.getChild("ribcage");
-        this.tail = modelPart.getChild("tail");
-        this.centerHead = modelPart.getChild("center_head");
-        this.rightHead = modelPart.getChild("right_head");
-        this.leftHead = modelPart.getChild("left_head");
+    public WitherBossModel(ModelPart root) {
+        this.root = root;
+        this.ribcage = root.getChild("ribcage");
+        this.tail = root.getChild("tail");
+        this.centerHead = root.getChild("center_head");
+        this.rightHead = root.getChild("right_head");
+        this.leftHead = root.getChild("left_head");
     }
 
     public static LayerDefinition createBodyLayer(CubeDeformation cubeDeformation) {
@@ -92,9 +92,9 @@ public class WitherBossModel<T extends WitherBoss> extends HierarchicalModel<T> 
         setupHeadRotation(entity, this.leftHead, 1);
     }
 
-    private static <T extends WitherBoss> void setupHeadRotation(T witherBoss, ModelPart modelPart, int i) {
-        modelPart.yRot = (witherBoss.getHeadYRot(i) - witherBoss.yBodyRot) * (float) (Math.PI / 180.0);
-        modelPart.xRot = witherBoss.getHeadXRot(i) * (float) (Math.PI / 180.0);
+    private static <T extends WitherBoss> void setupHeadRotation(T wither, ModelPart part, int i) {
+        part.yRot = (wither.getHeadYRot(i) - wither.yBodyRot) * (float) (Math.PI / 180.0);
+        part.xRot = wither.getHeadXRot(i) * (float) (Math.PI / 180.0);
     }
 }
 

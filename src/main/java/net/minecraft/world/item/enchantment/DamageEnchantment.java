@@ -19,9 +19,9 @@ public class DamageEnchantment extends Enchantment {
     private static final int[] LEVEL_COST_SPAN = new int[]{20, 20, 20};
     public final int type;
 
-    public DamageEnchantment(Enchantment.Rarity rarity, int damageType, EquipmentSlot... slots) {
-        super(rarity, EnchantmentCategory.WEAPON, slots);
-        this.type = damageType;
+    public DamageEnchantment(Enchantment.Rarity rarity, int type, EquipmentSlot... applicableSlots) {
+        super(rarity, EnchantmentCategory.WEAPON, applicableSlots);
+        this.type = type;
     }
 
     /**
@@ -47,6 +47,8 @@ public class DamageEnchantment extends Enchantment {
 
     /**
      * Calculates the additional damage that will be dealt by an item with this enchantment. This alternative to calcModifierDamage is sensitive to the targets EnumCreatureAttribute.
+     * 
+     * @param level The level of the enchantment being used.
      */
     @Override
     public float getDamageBonus(int level, MobType creatureType) {
@@ -61,6 +63,8 @@ public class DamageEnchantment extends Enchantment {
 
     /**
      * Determines if the enchantment passed can be applyied together with this enchantment.
+     * 
+     * @param ench The other enchantment to test compatibility with.
      */
     @Override
     public boolean checkCompatibility(Enchantment ench) {
@@ -69,6 +73,8 @@ public class DamageEnchantment extends Enchantment {
 
     /**
      * Determines if this enchantment can be applied to a specific ItemStack.
+     * 
+     * @param stack The ItemStack to test.
      */
     @Override
     public boolean canEnchant(ItemStack stack) {
@@ -77,6 +83,10 @@ public class DamageEnchantment extends Enchantment {
 
     /**
      * Called whenever a mob is damaged with an item that has this enchantment on it.
+     * 
+     * @param user The user of the enchantment.
+     * @param target The entity being attacked.
+     * @param level The level of the enchantment.
      */
     @Override
     public void doPostAttack(LivingEntity user, Entity target, int level) {

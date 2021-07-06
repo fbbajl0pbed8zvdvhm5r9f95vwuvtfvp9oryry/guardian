@@ -42,6 +42,9 @@ public class UniformGenerator implements NumberProvider {
         return Mth.nextFloat(lootContext.getRandom(), this.min.getFloat(lootContext), this.max.getFloat(lootContext));
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return Sets.union(this.min.getReferencedContextParams(), this.max.getReferencedContextParams());

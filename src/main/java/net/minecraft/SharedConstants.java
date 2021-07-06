@@ -8,25 +8,101 @@ import java.time.Duration;
 import javax.annotation.Nullable;
 import net.minecraft.commands.BrigadierExceptions;
 
+/**
+ * Shared global constants.
+ * 
+ * <p><strong>Note:</strong> The majority of the fields within this class are {@code public static final} with constant expressions (constants), and are inlined by the Java compiler at all places which reference these constant fields. Therefore, changing the value of these constant fields will have no effect on already compiled code.</p>
+ * 
+ * <p>In addition, it is presumed that a large portion of these constant fields (such as those prefixed with {@code DEBUG_} are used as 'flags', for manually toggling code meant for use by Mojang developers in debugging. Therefore, optimizing compilers (which include the Java compiler) may omit the code hidden behind disabled flags, and will result in these flags having no apparent use in the code (when in reality, the optimizing compiler has removed the code which uses them).</p>
+ * 
+ * @see <a href="https://docs.oracle.com/javase/specs/jls/se16/html/jls-15.html#jls-15.29">The Java&reg; Language Specification, Java SE 16 Edition, &sect; 15.29. "Constant Expressions"</a>
+ * @see <a href="https://docs.oracle.com/javase/specs/jls/se16/html/jls-14.html#jls-14.22">The Java&reg; Language Specification, Java SE 16 Edition, &sect; 14.22. "Unreachable Statements"</a>
+ */
 public class SharedConstants {
+    /**
+     * Indicates whether the currently running game version is a snapshot version.
+     * 
+     * @see com.mojang.bridge.game.GameVersion#isStable()
+     * @deprecated Use {@link #getCurrentVersion()} and {@link com.mojang.bridge.game.GameVersion#isStable()} instead.
+     */
     @Deprecated
     public static final boolean SNAPSHOT = false;
+    /**
+     * The numeric format number for worlds used by this game version.
+     * 
+     * @see com.mojang.bridge.game.GameVersion#getWorldVersion()
+     * @deprecated Use {@link #getCurrentVersion()} and {@link com.mojang.bridge.game.GameVersion#getWorldVersion()} instead.
+     */
     @Deprecated
-    public static final int WORLD_VERSION = 2724;
+    public static final int WORLD_VERSION = 2730;
+    /**
+     * The human readable name of this game version.
+     * 
+     * @see com.mojang.bridge.game.GameVersion#getName()
+     * @deprecated Use {@link #getCurrentVersion()} and {@link com.mojang.bridge.game.GameVersion#getName()} instead.
+     */
     @Deprecated
-    public static final String VERSION_STRING = "1.17";
+    public static final String VERSION_STRING = "1.17.1";
+    /**
+     * The human readable version target for this game version.
+     * 
+     * @see com.mojang.bridge.game.GameVersion#getReleaseTarget()
+     * @deprecated Use {@link #getCurrentVersion()} and {@link com.mojang.bridge.game.GameVersion#getReleaseTarget()} instead.
+     */
     @Deprecated
-    public static final String RELEASE_TARGET = "1.17";
+    public static final String RELEASE_TARGET = "1.17.1";
+    /**
+     * The numeric format number for the networking protocol used by the release target of this game version.
+     * 
+     * <p>This protocol version is used when this game version is a release version, not a {@linkplain #SNAPSHOT snapshots}. For snapshots, see {@link #SNAPSHOT_NETWORK_PROTOCOL_VERSION}.</p>
+     * 
+     * @see #getProtocolVersion()
+     * @deprecated Use {@link #getProtocolVersion()} instead.
+     */
     @Deprecated
-    public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 755;
+    public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 756;
+    /**
+     * The numeric format number for the networking protocol used by the snapshot of this game verison.
+     * 
+     * <p>This protocol version is used when this game version is a {@linkplain #SNAPSHOT snapshot version}. For releases, see {@link #RELEASE_NETWORK_PROTOCOL_VERSION}.</p>
+     * 
+     * <p>The actual networking protocol version used in snapshot versions is the combination (bitwise OR) of this number and the bit at the position marked by {@link #SNAPSHOT_PROTOCOL_BIT}.</p>
+     * 
+     * @see #getProtocolVersion()
+     * @deprecated Use {@link #getProtocolVersion()} instead.
+     */
     @Deprecated
-    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 35;
+    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 40;
     public static final int SNBT_NAG_VERSION = 2678;
+    /**
+     * The bit in the networking protocol version for denoting {@linkplain #SNAPSHOT snapshot versions}.
+     * 
+     * @see #SNAPSHOT_NETWORK_PROTOCOL_VERSION
+     */
     private static final int SNAPSHOT_PROTOCOL_BIT = 30;
+    /**
+     * The format of the resource packs used by this game version. Resource packs contain client-side assets, such as translation files, models, and textures.
+     * 
+     * @see com.mojang.bridge.game.GameVersion#getPackVersion(com.mojang.bridge.game.PackType)
+     * @deprecated Use {@link #getCurrentVersion()}, {@link com.mojang.bridge.game.GameVersion#com.mojang.bridge.game.GameVersion#getPackVersion(com.mojang.bridge.game.PackType)}, and com.mojang.bridge.game.PackType#RESOURCE instead.
+     */
     @Deprecated
     public static final int RESOURCE_PACK_FORMAT = 7;
+    /**
+     * The format of the data packs used by this game version. Data packs contain server-side data such as recipes, loot tables, and tags.
+     * 
+     * @see com.mojang.bridge.game.GameVersion#getPackVersion(com.mojang.bridge.game.PackType)
+     * @deprecated Use {@link #getCurrentVersion()}, {@link com.mojang.bridge.game.GameVersion#com.mojang.bridge.game.GameVersion#getPackVersion(com.mojang.bridge.game.PackType)}, and com.mojang.bridge.game.PackType#DATA instead.
+     */
     @Deprecated
     public static final int DATA_PACK_FORMAT = 7;
+    /**
+     * The key for the NBT tag which contains the data version of some data, for use in datafixing.
+     * 
+     * <p>For various objects, their stored data in a {@link net.minecraft.nbt.CompoundTag} will usually contain a {@link net.minecraft.nbt.IntTag} indexed with this key, which stores the data version when the data for that object was written out. This is used by the datafixer system to determine which fixers needs to be applied to the data.</p>
+     * 
+     * @see com.mojang.bridge.game.GameVersion#getWorldVersion()
+     */
     public static final String DATA_VERSION_TAG = "DataVersion";
     public static final boolean CNC_PART_2 = false;
     public static final boolean CNC_PART_2_ITEMS_AND_BLOCKS = false;
@@ -88,6 +164,13 @@ public class SharedConstants {
     public static final boolean DEBUG_DISABLE_FEATURES = false;
     public static final boolean DEBUG_DISABLE_ORE_VEINS = false;
     public static final boolean DEBUG_DISABLE_NOODLE_CAVES = false;
+    /**
+     * The default port used by Minecraft for communication between servers and clients.
+     * 
+     * <p>This is not a registered port at the Internet Assigned Numbers Authority, and therefore may conflict with existing applications. Minecraft servers may be hosted at other ports, in which case the clients must supply the correct port when connecting to the server.</p>
+     * 
+     * @see https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?&page=128 Internet Assigned Numbers Authority, Internet Service Name and Transport Protocol Port Number Registry
+     */
     public static final int DEFAULT_MINECRAFT_PORT = 25565;
     public static final boolean INGAME_DEBUG_OUTPUT = false;
     public static final boolean DEBUG_SUBTITLES = false;
@@ -103,11 +186,37 @@ public class SharedConstants {
     public static boolean CHECK_DATA_FIXER_SCHEMA = true;
     public static boolean IS_RUNNING_IN_IDE;
     public static final int WORLD_RESOLUTION = 16;
+    /**
+     * The maximum length of a chat message that can be typed by a player.
+     */
     public static final int MAX_CHAT_LENGTH = 256;
+    /**
+     * The maximum length of a command that can be typed in a command block by a player.
+     */
     public static final int MAX_COMMAND_LENGTH = 32500;
+    /**
+     * The characters which may not form part of a file's name. Used in various file processing methods to replace these illegal characters with valid characters, such as the underscore "{@code _}".
+     * 
+     * <p>This collection of characters is a subset of the forbidden characters listed in the documentation for Microsoft Windows, with the addition of the backtick ({@code `}).
+     * 
+     * @see <a href="https://docs.microsoft.com/en-us/windows/win32/fileio/naming-a-file">Microsoft Corporation, "Naming Files, Paths, and Namespaces", &sect; Naming Conventions</a>
+     */
     public static final char[] ILLEGAL_FILE_CHARACTERS = new char[]{'/', '\n', '\r', '\t', '\u0000', '\f', '`', '?', '*', '\\', '<', '>', '|', '"', ':'};
+    /**
+     * The amount of game ticks within a real-life second.
+     * 
+     * <p>This is not guaranteed by a running server to be an accurate measurement of real-life seconds. Heavy load on the server may cause the actual tick-to-second ratio to go below this defined ratio.</p>
+     */
     public static final int TICKS_PER_SECOND = 20;
+    /**
+     * The amount of game ticks within a real-life minute. This is equal to {@code TICKS_PER_SECOND * 60}, and falls under the same guarantees and restrictions as {@link #TICKS_PER_SECOND}.
+     * 
+     * @see #TICKS_PER_SECOND
+     */
     public static final int TICKS_PER_MINUTE = 1200;
+    /**
+     * The amount of game ticks within a game day. A game day is defined as 20 real-life minutes, so this is equal to {@code TICKS_PER_MINUTE * 20}. This falls under the same guarantees and restrictions as {@link #TICKS_PER_SECOND}.
+     */
     public static final int TICKS_PER_GAME_DAY = 24000;
     public static final float AVERAGE_GAME_TICKS_PER_RANDOM_TICK_PER_BLOCK = 1365.3334F;
     public static final float AVERAGE_RANDOM_TICKS_PER_BLOCK_PER_MINUTE = 0.87890625F;
@@ -123,10 +232,13 @@ public class SharedConstants {
     }
 
     /**
-     * Filter a string, keeping only characters for which {@link #isAllowedCharacter(char)} returns true.
+     * Filters the string, keeping only characters for which {@link #isAllowedCharacter(char)} returns {@code true}.
      * 
-     * Note that this method strips line breaks, as {@link #isAllowedCharacter(char)} returns false for those.
-     * @return A filtered version of the input string
+     * <p>Note that this method strips line breaks, as {@link #isAllowedCharacter(char)} returns {@code false} for those.</p>
+     * 
+     * @return a filtered version of the input string
+     * 
+     * @param input the input string
      */
     public static String filterText(String input) {
         StringBuilder stringBuilder = new StringBuilder();
@@ -140,6 +252,13 @@ public class SharedConstants {
         return stringBuilder.toString();
     }
 
+    /**
+     * Sets the game version, failing if a different game version is already present.
+     * 
+     * @throws IllegalStateException if a different game version has already been set previously
+     * 
+     * @param version the game version to set
+     */
     public static void setVersion(GameVersion version) {
         if (CURRENT_VERSION == null) {
             CURRENT_VERSION = version;
@@ -154,6 +273,11 @@ public class SharedConstants {
         }
     }
 
+    /**
+     * {@return the {@link com.mojang.bridge.game.GameVersion game version}}
+     * 
+     * @throws IllegalStateException if a game version has not been set previously
+     */
     public static GameVersion getCurrentVersion() {
         if (CURRENT_VERSION == null) {
             throw new IllegalStateException("Game version not set");
@@ -162,8 +286,13 @@ public class SharedConstants {
         }
     }
 
+    /**
+     * {@return the networking protocol version in use by this game version}
+     * 
+     * <p>For releases, this will be equivalent to {@link #RELEASE_NETWORK_PROTOCOL_VERSION}. For snapshot verisons, this will be the combination (bitwise OR) of {@link #SNAPSHOT_NETWORK_PROTOCOL_VERSION} and the bit marked by {@link #SNAPSHOT_PROTOCOL_BIT}.</p>
+     */
     public static int getProtocolVersion() {
-        return 755;
+        return 756;
     }
 
     static {

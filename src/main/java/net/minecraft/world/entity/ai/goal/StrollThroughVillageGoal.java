@@ -19,9 +19,9 @@ public class StrollThroughVillageGoal extends Goal {
     @Nullable
     private BlockPos wantedPos;
 
-    public StrollThroughVillageGoal(PathfinderMob pathfinderMob, int i) {
-        this.mob = pathfinderMob;
-        this.interval = i;
+    public StrollThroughVillageGoal(PathfinderMob mob, int interval) {
+        this.mob = mob;
+        this.interval = interval;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE));
     }
 
@@ -48,7 +48,7 @@ public class StrollThroughVillageGoal extends Goal {
             return false;
         }
 
-        Vec3 vec3 = LandRandomPos.getPos(this.mob, 15, 7, blockPosx -> -serverLevel.sectionsToVillage(SectionPos.of(blockPosx)));
+        Vec3 vec3 = LandRandomPos.getPos(this.mob, 15, 7, pos -> -serverLevel.sectionsToVillage(SectionPos.of(pos)));
         this.wantedPos = vec3 == null ? null : new BlockPos(vec3);
         return this.wantedPos != null;
     }

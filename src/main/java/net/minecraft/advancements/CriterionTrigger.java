@@ -14,17 +14,17 @@ public interface CriterionTrigger<T extends CriterionTriggerInstance> {
 
     void removePlayerListeners(PlayerAdvancements playerAdvancements);
 
-    T createInstance(JsonObject object, DeserializationContext conditions);
+    T createInstance(JsonObject json, DeserializationContext context);
 
     class Listener<T extends CriterionTriggerInstance> {
         private final T trigger;
         private final Advancement advancement;
         private final String criterion;
 
-        public Listener(T criterionTriggerInstance, Advancement advancement, String string) {
-            this.trigger = criterionTriggerInstance;
+        public Listener(T trigger, Advancement advancement, String criterion) {
+            this.trigger = trigger;
             this.advancement = advancement;
-            this.criterion = string;
+            this.criterion = criterion;
         }
 
         public T getTriggerInstance() {
@@ -36,13 +36,13 @@ public interface CriterionTrigger<T extends CriterionTriggerInstance> {
         }
 
         @Override
-        public boolean equals(Object object) {
-            if (this == object) {
+        public boolean equals(Object other) {
+            if (this == other) {
                 return true;
             }
 
-            if (object != null && this.getClass() == object.getClass()) {
-                CriterionTrigger.Listener<?> listener = (CriterionTrigger.Listener<?>)object;
+            if (other != null && this.getClass() == other.getClass()) {
+                CriterionTrigger.Listener<?> listener = (CriterionTrigger.Listener<?>)other;
                 if (!this.trigger.equals(listener.trigger)) {
                     return false;
                 } else {

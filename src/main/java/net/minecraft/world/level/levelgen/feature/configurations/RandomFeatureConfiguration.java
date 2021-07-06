@@ -31,8 +31,7 @@ public class RandomFeatureConfiguration implements FeatureConfiguration {
     @Override
     public Stream<ConfiguredFeature<?, ?>> getFeatures() {
         return Stream.concat(
-            this.features.stream().flatMap(weightedConfiguredFeature -> weightedConfiguredFeature.feature.get().getFeatures()),
-            this.defaultFeature.get().getFeatures()
+            this.features.stream().flatMap(configuredFeature -> configuredFeature.feature.get().getFeatures()), this.defaultFeature.get().getFeatures()
         );
     }
 }

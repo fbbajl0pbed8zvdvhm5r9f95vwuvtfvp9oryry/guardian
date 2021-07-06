@@ -49,20 +49,20 @@ public class ArmorItem extends Item implements Wearable {
     protected final ArmorMaterial material;
     private final Multimap<Attribute, AttributeModifier> defaultModifiers;
 
-    public static boolean dispenseArmor(BlockSource blockSource, ItemStack itemStack) {
-        BlockPos blockPos = blockSource.getPos().relative(blockSource.getBlockState().getValue(DispenserBlock.FACING));
-        List<LivingEntity> list = blockSource.getLevel()
+    public static boolean dispenseArmor(BlockSource source, ItemStack stack) {
+        BlockPos blockPos = source.getPos().relative(source.getBlockState().getValue(DispenserBlock.FACING));
+        List<LivingEntity> list = source.getLevel()
             .getEntitiesOfClass(
-                LivingEntity.class, new AABB(blockPos), EntitySelector.NO_SPECTATORS.and(new EntitySelector.MobCanWearArmorEntitySelector(itemStack))
+                LivingEntity.class, new AABB(blockPos), EntitySelector.NO_SPECTATORS.and(new EntitySelector.MobCanWearArmorEntitySelector(stack))
             );
         if (list.isEmpty()) {
             return false;
         }
 
         LivingEntity livingEntity = list.get(0);
-        EquipmentSlot equipmentSlot = Mob.getEquipmentSlotForItem(itemStack);
-        ItemStack itemStack2 = itemStack.split(1);
-        livingEntity.setItemSlot(equipmentSlot, itemStack2);
+        EquipmentSlot equipmentSlot = Mob.getEquipmentSlotForItem(stack);
+        ItemStack itemStack = stack.split(1);
+        livingEntity.setItemSlot(equipmentSlot, itemStack);
         if (livingEntity instanceof Mob) {
             ((Mob)livingEntity).setDropChance(equipmentSlot, 2.0F);
             ((Mob)livingEntity).setPersistenceRequired();
@@ -71,19 +71,19 @@ public class ArmorItem extends Item implements Wearable {
         return true;
     }
 
-    public ArmorItem(ArmorMaterial armorMaterial, EquipmentSlot equipmentSlot, Item.Properties properties) {
-        super(properties.defaultDurability(armorMaterial.getDurabilityForSlot(equipmentSlot)));
-        this.material = armorMaterial;
-        this.slot = equipmentSlot;
-        this.defense = armorMaterial.getDefenseForSlot(equipmentSlot);
-        this.toughness = armorMaterial.getToughness();
-        this.knockbackResistance = armorMaterial.getKnockbackResistance();
+    public ArmorItem(ArmorMaterial material, EquipmentSlot slot, Item.Properties properties) {
+        super(properties.defaultDurability(material.getDurabilityForSlot(slot)));
+        this.material = material;
+        this.slot = slot;
+        this.defense = material.getDefenseForSlot(slot);
+        this.toughness = material.getToughness();
+        this.knockbackResistance = material.getKnockbackResistance();
         DispenserBlock.registerBehavior(this, DISPENSE_ITEM_BEHAVIOR);
         Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-        UUID uUID = ARMOR_MODIFIER_UUID_PER_SLOT[equipmentSlot.getIndex()];
+        UUID uUID = ARMOR_MODIFIER_UUID_PER_SLOT[slot.getIndex()];
         builder.put(Attributes.ARMOR, new AttributeModifier(uUID, "Armor modifier", this.defense, AttributeModifier.Operation.ADDITION));
         builder.put(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(uUID, "Armor toughness", this.toughness, AttributeModifier.Operation.ADDITION));
-        if (armorMaterial == ArmorMaterials.NETHERITE) {
+        if (material == ArmorMaterials.NETHERITE) {
             builder.put(
                 Attributes.KNOCKBACK_RESISTANCE,
                 new AttributeModifier(uUID, "Armor knockback resistance", this.knockbackResistance, AttributeModifier.Operation.ADDITION)

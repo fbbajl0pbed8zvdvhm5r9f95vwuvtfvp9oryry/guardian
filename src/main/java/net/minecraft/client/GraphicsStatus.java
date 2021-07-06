@@ -16,9 +16,9 @@ public enum GraphicsStatus {
     private final int id;
     private final String key;
 
-    GraphicsStatus(int i, String string) {
-        this.id = i;
-        this.key = string;
+    GraphicsStatus(int id, String key) {
+        this.id = id;
+        this.key = key;
     }
 
     public int getId() {
@@ -43,8 +43,8 @@ public enum GraphicsStatus {
         }
     }
 
-    public static GraphicsStatus byId(int i) {
-        return BY_ID[Mth.positiveModulo(i, BY_ID.length)];
+    public static GraphicsStatus byId(int id) {
+        return BY_ID[Mth.positiveModulo(id, BY_ID.length)];
     }
 }
 

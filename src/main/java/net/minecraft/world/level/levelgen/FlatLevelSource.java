@@ -55,7 +55,7 @@ public class FlatLevelSource extends ChunkGenerator {
     }
 
     @Override
-    public CompletableFuture<ChunkAccess> fillFromNoise(Executor executor, StructureFeatureManager structureManager, ChunkAccess chunk) {
+    public CompletableFuture<ChunkAccess> fillFromNoise(Executor executor, StructureFeatureManager structureFeatureManager, ChunkAccess chunk) {
         List<BlockState> list = this.settings.getLayers();
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         Heightmap heightmap = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
@@ -80,12 +80,12 @@ public class FlatLevelSource extends ChunkGenerator {
     }
 
     @Override
-    public int getBaseHeight(int x, int z, Heightmap.Types heightmap, LevelHeightAccessor level) {
+    public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level) {
         List<BlockState> list = this.settings.getLayers();
 
         for (int i = Math.min(list.size(), level.getMaxBuildHeight()) - 1; i >= 0; i--) {
             BlockState blockState = list.get(i);
-            if (blockState != null && heightmap.isOpaque().test(blockState)) {
+            if (blockState != null && type.isOpaque().test(blockState)) {
                 return level.getMinBuildHeight() + i + 1;
             }
         }

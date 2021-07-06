@@ -11,7 +11,7 @@ public abstract class Goal {
     public abstract boolean canUse();
 
     /**
-     * Returns whether an in-progress EntityAIBase should continue executing
+     * @return whether the goal should continue executing
      */
     public boolean canContinueToUse() {
         return this.canUse();
@@ -22,19 +22,19 @@ public abstract class Goal {
     }
 
     /**
-     * Execute a one shot task or start executing a continuous task
+     * Called when the goal is about to start executing
      */
     public void start() {
     }
 
     /**
-     * Reset the task's internal state. Called when this task is interrupted by another one
+     * Called when the goal stops executing, usually to reset the mob's state.
      */
     public void stop() {
     }
 
     /**
-     * Keep ticking a continuous task that has already been started
+     * Called every tick to update a goal that is in progress.
      */
     public void tick() {
     }

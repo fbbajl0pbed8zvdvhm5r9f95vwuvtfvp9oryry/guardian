@@ -342,18 +342,18 @@ public class EndCityPieces {
         }
 
         @Override
-        protected void handleDataMarker(String function, BlockPos pos, ServerLevelAccessor level, Random random, BoundingBox sbb) {
-            if (function.startsWith("Chest")) {
+        protected void handleDataMarker(String marker, BlockPos pos, ServerLevelAccessor level, Random random, BoundingBox box) {
+            if (marker.startsWith("Chest")) {
                 BlockPos blockPos = pos.below();
-                if (sbb.isInside(blockPos)) {
+                if (box.isInside(blockPos)) {
                     RandomizableContainerBlockEntity.setLootTable(level, random, blockPos, BuiltInLootTables.END_CITY_TREASURE);
                 }
-            } else if (sbb.isInside(pos) && Level.isInSpawnableBounds(pos)) {
-                if (function.startsWith("Sentry")) {
+            } else if (box.isInside(pos) && Level.isInSpawnableBounds(pos)) {
+                if (marker.startsWith("Sentry")) {
                     Shulker shulker = EntityType.SHULKER.create(level.getLevel());
                     shulker.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
                     level.addFreshEntity(shulker);
-                } else if (function.startsWith("Elytra")) {
+                } else if (marker.startsWith("Elytra")) {
                     ItemFrame itemFrame = new ItemFrame(level.getLevel(), pos, this.placeSettings.getRotation().rotate(Direction.SOUTH));
                     itemFrame.setItem(new ItemStack(Items.ELYTRA), false);
                     level.addFreshEntity(itemFrame);

@@ -22,17 +22,17 @@ public class EnchantedItemTrigger extends SimpleCriterionTrigger<EnchantedItemTr
     }
 
     public void trigger(ServerPlayer player, ItemStack item, int levelsSpent) {
-        this.trigger(player, triggerInstance -> triggerInstance.matches(item, levelsSpent));
+        this.trigger(player, instance -> instance.matches(item, levelsSpent));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final ItemPredicate item;
         private final MinMaxBounds.Ints levels;
 
-        public TriggerInstance(EntityPredicate.Composite composite, ItemPredicate itemPredicate, MinMaxBounds.Ints ints) {
-            super(EnchantedItemTrigger.ID, composite);
-            this.item = itemPredicate;
-            this.levels = ints;
+        public TriggerInstance(EntityPredicate.Composite player, ItemPredicate item, MinMaxBounds.Ints levels) {
+            super(EnchantedItemTrigger.ID, player);
+            this.item = item;
+            this.levels = levels;
         }
 
         public static EnchantedItemTrigger.TriggerInstance enchantedItem() {

@@ -38,47 +38,45 @@ public class Advancement {
     private final Component chatComponent;
 
     public Advancement(
-        ResourceLocation resourceLocation,
-        @Nullable Advancement advancement,
-        @Nullable DisplayInfo displayInfo,
-        AdvancementRewards advancementRewards,
-        Map<String, Criterion> map,
-        String[][] strings
+        ResourceLocation id,
+        @Nullable Advancement parent,
+        @Nullable DisplayInfo display,
+        AdvancementRewards rewards,
+        Map<String, Criterion> criteria,
+        String[][] requirements
     ) {
-        this.id = resourceLocation;
-        this.display = displayInfo;
-        this.criteria = ImmutableMap.copyOf(map);
-        this.parent = advancement;
-        this.rewards = advancementRewards;
-        this.requirements = strings;
-        if (advancement != null) {
-            advancement.addChild(this);
+        this.id = id;
+        this.display = display;
+        this.criteria = ImmutableMap.copyOf(criteria);
+        this.parent = parent;
+        this.rewards = rewards;
+        this.requirements = requirements;
+        if (parent != null) {
+            parent.addChild(this);
         }
 
-        if (displayInfo == null) {
-            this.chatComponent = new TextComponent(resourceLocation.toString());
+        if (display == null) {
+            this.chatComponent = new TextComponent(id.toString());
         } else {
-            Component component = displayInfo.getTitle();
-            ChatFormatting chatFormatting = displayInfo.getFrame().getChatColor();
+            Component component = display.getTitle();
+            ChatFormatting chatFormatting = display.getFrame().getChatColor();
             Component component2 = ComponentUtils.mergeStyles(component.copy(), Style.EMPTY.withColor(chatFormatting))
                 .append("\n")
-                .append(displayInfo.getDescription());
+                .append(display.getDescription());
             Component component3 = component.copy().withStyle(style -> style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, component2)));
             this.chatComponent = ComponentUtils.wrapInSquareBrackets(component3).withStyle(chatFormatting);
         }
     }
 
     /**
-     * Creates a new advancement builder with the data from this advancement
+     * Deconstructs this advancement into a {@link net.minecraft.advancements.Advancement#Builder}.
      */
     public Advancement.Builder deconstruct() {
         return new Advancement.Builder(this.parent == null ? null : this.parent.getId(), this.display, this.rewards, this.criteria, this.requirements);
     }
 
     /**
-     * Get the {@code Advancement} that is this {@code Advancement}'s parent. This determines the tree structure that appears in the {@linkplain GuiScreenAdvancements GUI}.
-     * 
-     * @return the parent {@code Advancement} of this {@code Advancement}, or {@code null} to signify that this {@code Advancement} is a root with no parent.
+     * @return The parent advancement to display in the advancements screen or {@code null} to signify this is a root advancement.
      */
     @Nullable
     public Advancement getParent() {
@@ -86,9 +84,7 @@ public class Advancement {
     }
 
     /**
-     * Get information that defines this {@code Advancement}'s appearance in GUIs.
-     * 
-     * @return information that defines this {@code Advancement}'s appearance in GUIs. If {@code null}, signifies an invisible {@code Advancement}.
+     * @return Display information for this advancement, or {@code null} if this advancement is invisible.
      */
     @Nullable
     public DisplayInfo getDisplay() {
@@ -117,59 +113,46 @@ public class Advancement {
     }
 
     /**
-     * Get the children of this {@code Advancement}.
-     * 
-     * @return an {@code Iterable} of this {@code Advancement}'s children.
-     * @see #getParent()
+     * @return An iterable through this advancement's children.
      */
     public Iterable<Advancement> getChildren() {
         return this.children;
     }
 
     /**
-     * Get the {@link Criterion Criteria} used to decide the completion of this {@code Advancement}. Each key-value pair consists of a {@code Criterion} and its name.
-     * 
-     * @return the criteria used to decide the completion of this {@code Advancement}
-     * @see #getRequirements()
+     * @return A map of criteria required to complete this advancement. Keys represent the criteria names and values are the {@link net.minecraft.advancements.Criterion} instances.
      */
     public Map<String, Criterion> getCriteria() {
         return this.criteria;
     }
 
     /**
-     * Get how many requirements this {@code Advancement} has.
-     * 
-     * @return {@code this.getRequirements().length}
-     * @see #getRequirements()
+     * @return How many requirements this advancement has.
      */
     public int getMaxCriteraRequired() {
         return this.requirements.length;
     }
 
     /**
-     * Add the given {@code Advancement} as a child of this {@code Advancement}.
-     * 
-     * @see #getParent()
+     * Add the provided {@code child} as a child of this advancement.
      */
-    public void addChild(Advancement advancement) {
-        this.children.add(advancement);
+    public void addChild(Advancement child) {
+        this.children.add(child);
     }
 
     /**
-     * Get this {@code Advancement}'s unique identifier.
-     * 
-     * @return this {@code Advancement}'s unique identifier
+     * @return The ID of this advancement.
      */
     public ResourceLocation getId() {
         return this.id;
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         } else {
-            return !(object instanceof Advancement advancement) ? false : this.id.equals(advancement.id);
+            return !(other instanceof Advancement advancement) ? false : this.id.equals(advancement.id);
         }
     }
 
@@ -183,9 +166,7 @@ public class Advancement {
     }
 
     /**
-     * Returns the {@code ITextComponent} that is shown in the chat message sent after this {@code Advancement} is completed.
-     * 
-     * @return the {@code ITextComponent} that is shown in the chat message sent after this {@code Advancement} is completed. If this {@code Advancement} is {@linkplain #getDisplay() invisible}, then it consists simply of {@link #getId()}. Otherwise, it is the {@linkplain DisplayInfo#getTitle() title} inside square brackets, colored by the {@linkplain net.minecraft.advancements.FrameType#getFormat frame type}, and hovering over it shows the {@linkplain DisplayInfo#getDescription() description}.
+     * @return The {@link net.minecraft.network.chat.Component} that is shown in the chat message sent after this advancement is completed.
      */
     public Component getChatComponent() {
         return this.chatComponent;
@@ -201,17 +182,17 @@ public class Advancement {
         private RequirementsStrategy requirementsStrategy = RequirementsStrategy.AND;
 
         Builder(
-            @Nullable ResourceLocation resourceLocation,
-            @Nullable DisplayInfo displayInfo,
-            AdvancementRewards advancementRewards,
-            Map<String, Criterion> map,
-            String[][] strings
+            @Nullable ResourceLocation parentId,
+            @Nullable DisplayInfo display,
+            AdvancementRewards rewards,
+            Map<String, Criterion> criteria,
+            String[][] requirements
         ) {
-            this.parentId = resourceLocation;
-            this.display = displayInfo;
-            this.rewards = advancementRewards;
-            this.criteria = map;
-            this.requirements = strings;
+            this.parentId = parentId;
+            this.display = display;
+            this.rewards = rewards;
+            this.criteria = criteria;
+            this.requirements = requirements;
         }
 
         private Builder() {
@@ -271,16 +252,10 @@ public class Advancement {
             return this;
         }
 
-        /**
-         * Adds a criterion to the list of criteria
-         */
         public Advancement.Builder addCriterion(String key, CriterionTriggerInstance criterion) {
             return this.addCriterion(key, new Criterion(criterion));
         }
 
-        /**
-         * Adds a criterion to the list of criteria
-         */
         public Advancement.Builder addCriterion(String key, Criterion criterion) {
             if (this.criteria.containsKey(key)) {
                 throw new IllegalArgumentException("Duplicate criterion " + key);
@@ -295,28 +270,28 @@ public class Advancement {
             return this;
         }
 
-        public Advancement.Builder requirements(String[][] strings) {
-            this.requirements = strings;
+        public Advancement.Builder requirements(String[][] requirements) {
+            this.requirements = requirements;
             return this;
         }
 
         /**
          * Tries to resolve the parent of this advancement, if possible. Returns true on success.
          */
-        public boolean canBuild(Function<ResourceLocation, Advancement> lookup) {
+        public boolean canBuild(Function<ResourceLocation, Advancement> parentLookup) {
             if (this.parentId == null) {
                 return true;
             }
 
             if (this.parent == null) {
-                this.parent = lookup.apply(this.parentId);
+                this.parent = parentLookup.apply(this.parentId);
             }
 
             return this.parent != null;
         }
 
         public Advancement build(ResourceLocation id) {
-            if (!this.canBuild(resourceLocation -> null)) {
+            if (!this.canBuild(parentId -> null)) {
                 throw new IllegalStateException("Tried to build incomplete advancement!");
             }
 
@@ -373,29 +348,29 @@ public class Advancement {
             return jsonObject;
         }
 
-        public void serializeToNetwork(FriendlyByteBuf buf) {
+        public void serializeToNetwork(FriendlyByteBuf buffer) {
             if (this.parentId == null) {
-                buf.writeBoolean(false);
+                buffer.writeBoolean(false);
             } else {
-                buf.writeBoolean(true);
-                buf.writeResourceLocation(this.parentId);
+                buffer.writeBoolean(true);
+                buffer.writeResourceLocation(this.parentId);
             }
 
             if (this.display == null) {
-                buf.writeBoolean(false);
+                buffer.writeBoolean(false);
             } else {
-                buf.writeBoolean(true);
-                this.display.serializeToNetwork(buf);
+                buffer.writeBoolean(true);
+                this.display.serializeToNetwork(buffer);
             }
 
-            Criterion.serializeToNetwork(this.criteria, buf);
-            buf.writeVarInt(this.requirements.length);
+            Criterion.serializeToNetwork(this.criteria, buffer);
+            buffer.writeVarInt(this.requirements.length);
 
             for (String[] strings : this.requirements) {
-                buf.writeVarInt(strings.length);
+                buffer.writeVarInt(strings.length);
 
                 for (String string : strings) {
-                    buf.writeUtf(string);
+                    buffer.writeUtf(string);
                 }
             }
         }
@@ -415,13 +390,13 @@ public class Advancement {
                 + "}";
         }
 
-        public static Advancement.Builder fromJson(JsonObject json, DeserializationContext conditionParser) {
+        public static Advancement.Builder fromJson(JsonObject json, DeserializationContext context) {
             ResourceLocation resourceLocation = json.has("parent") ? new ResourceLocation(GsonHelper.getAsString(json, "parent")) : null;
             DisplayInfo displayInfo = json.has("display") ? DisplayInfo.fromJson(GsonHelper.getAsJsonObject(json, "display")) : null;
             AdvancementRewards advancementRewards = json.has("rewards")
                 ? AdvancementRewards.deserialize(GsonHelper.getAsJsonObject(json, "rewards"))
                 : AdvancementRewards.EMPTY;
-            Map<String, Criterion> map = Criterion.criteriaFromJson(GsonHelper.getAsJsonObject(json, "criteria"), conditionParser);
+            Map<String, Criterion> map = Criterion.criteriaFromJson(GsonHelper.getAsJsonObject(json, "criteria"), context);
             if (map.isEmpty()) {
                 throw new JsonSyntaxException("Advancement criteria cannot be empty");
             }
@@ -479,17 +454,17 @@ public class Advancement {
             return new Advancement.Builder(resourceLocation, displayInfo, advancementRewards, map, strings);
         }
 
-        public static Advancement.Builder fromNetwork(FriendlyByteBuf buf) {
-            ResourceLocation resourceLocation = buf.readBoolean() ? buf.readResourceLocation() : null;
-            DisplayInfo displayInfo = buf.readBoolean() ? DisplayInfo.fromNetwork(buf) : null;
-            Map<String, Criterion> map = Criterion.criteriaFromNetwork(buf);
-            String[][] strings = new String[buf.readVarInt()][];
+        public static Advancement.Builder fromNetwork(FriendlyByteBuf buffer) {
+            ResourceLocation resourceLocation = buffer.readBoolean() ? buffer.readResourceLocation() : null;
+            DisplayInfo displayInfo = buffer.readBoolean() ? DisplayInfo.fromNetwork(buffer) : null;
+            Map<String, Criterion> map = Criterion.criteriaFromNetwork(buffer);
+            String[][] strings = new String[buffer.readVarInt()][];
 
             for (int i = 0; i < strings.length; i++) {
-                strings[i] = new String[buf.readVarInt()];
+                strings[i] = new String[buffer.readVarInt()];
 
                 for (int j = 0; j < strings[i].length; j++) {
-                    strings[i][j] = buf.readUtf();
+                    strings[i][j] = buffer.readUtf();
                 }
             }
 

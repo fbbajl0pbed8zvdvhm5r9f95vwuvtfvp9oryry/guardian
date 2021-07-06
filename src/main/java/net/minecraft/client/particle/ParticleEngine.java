@@ -82,10 +82,10 @@ public class ParticleEngine implements PreparableReloadListener {
     private final TextureAtlas textureAtlas;
     private final Object2IntOpenHashMap<ParticleGroup> trackedParticleCounts = new Object2IntOpenHashMap<>();
 
-    public ParticleEngine(ClientLevel clientLevel, TextureManager textureManager) {
+    public ParticleEngine(ClientLevel level, TextureManager textureManager) {
         this.textureAtlas = new TextureAtlas(TextureAtlas.LOCATION_PARTICLES);
         textureManager.register(this.textureAtlas.location(), this.textureAtlas);
-        this.level = clientLevel;
+        this.level = level;
         this.textureManager = textureManager;
         this.registerProviders();
     }
@@ -205,11 +205,11 @@ public class ParticleEngine implements PreparableReloadListener {
         CompletableFuture<?>[] completableFutures = Registry.PARTICLE_TYPE
             .keySet()
             .stream()
-            .map(resourceLocation -> CompletableFuture.runAsync(() -> this.loadParticleDescription(resourceManager, resourceLocation, map), backgroundExecutor))
+            .map(registryName -> CompletableFuture.runAsync(() -> this.loadParticleDescription(resourceManager, registryName, map), backgroundExecutor))
             .toArray(CompletableFuture[]::new);
         return CompletableFuture.allOf(completableFutures)
             .thenApplyAsync(
-                void_ -> {
+                v -> {
                     preparationsProfiler.startTick();
                     preparationsProfiler.push("stitching");
                     TextureAtlas.Preparations preparations = this.textureAtlas
@@ -230,11 +230,11 @@ public class ParticleEngine implements PreparableReloadListener {
                     reloadProfiler.popPush("bindSpriteSets");
                     TextureAtlasSprite textureAtlasSprite = this.textureAtlas.getSprite(MissingTextureAtlasSprite.getLocation());
                     map.forEach(
-                        (resourceLocation, list) -> {
-                            ImmutableList<TextureAtlasSprite> immutableList = list.isEmpty()
+                        (registryName, textures) -> {
+                            ImmutableList<TextureAtlasSprite> immutableList = textures.isEmpty()
                                 ? ImmutableList.of(textureAtlasSprite)
-                                : list.stream().map(this.textureAtlas::getSprite).collect(ImmutableList.toImmutableList());
-                            this.spriteSets.get(resourceLocation).rebind(immutableList);
+                                : textures.stream().map(this.textureAtlas::getSprite).collect(ImmutableList.toImmutableList());
+                            this.spriteSets.get(registryName).rebind(immutableList);
                         }
                     );
                     reloadProfiler.pop();
@@ -248,8 +248,8 @@ public class ParticleEngine implements PreparableReloadListener {
         this.textureAtlas.clearTextureData();
     }
 
-    private void loadParticleDescription(ResourceManager manager, ResourceLocation particleId, Map<ResourceLocation, List<ResourceLocation>> textures) {
-        ResourceLocation resourceLocation = new ResourceLocation(particleId.getNamespace(), "particles/" + particleId.getPath() + ".json");
+    private void loadParticleDescription(ResourceManager manager, ResourceLocation registryName, Map<ResourceLocation, List<ResourceLocation>> textures) {
+        ResourceLocation resourceLocation = new ResourceLocation(registryName.getNamespace(), "particles/" + registryName.getPath() + ".json");
 
         try (
             Resource resource = manager.getResource(resourceLocation);
@@ -257,25 +257,25 @@ public class ParticleEngine implements PreparableReloadListener {
         ) {
             ParticleDescription particleDescription = ParticleDescription.fromJson(GsonHelper.parse(reader));
             List<ResourceLocation> list = particleDescription.getTextures();
-            boolean bl = this.spriteSets.containsKey(particleId);
+            boolean bl = this.spriteSets.containsKey(registryName);
             if (list == null) {
                 if (bl) {
-                    throw new IllegalStateException("Missing texture list for particle " + particleId);
+                    throw new IllegalStateException("Missing texture list for particle " + registryName);
                 }
             } else {
                 if (!bl) {
-                    throw new IllegalStateException("Redundant texture list for particle " + particleId);
+                    throw new IllegalStateException("Redundant texture list for particle " + registryName);
                 }
 
                 textures.put(
-                    particleId,
+                    registryName,
                     list.stream()
                         .map(resourceLocationx -> new ResourceLocation(resourceLocationx.getNamespace(), "particle/" + resourceLocationx.getPath()))
                         .collect(Collectors.toList())
                 );
             }
         } catch (IOException iOException) {
-            throw new IllegalStateException("Failed to load description for particle " + particleId, iOException);
+            throw new IllegalStateException("Failed to load description for particle " + registryName, iOException);
         }
     }
 
@@ -317,8 +317,8 @@ public class ParticleEngine implements PreparableReloadListener {
     }
 
     public void tick() {
-        this.particles.forEach((particleRenderType, queue) -> {
-            this.level.getProfiler().push(particleRenderType.toString());
+        this.particles.forEach((renderType, queue) -> {
+            this.level.getProfiler().push(renderType.toString());
             this.tickParticleList(queue);
             this.level.getProfiler().pop();
         });
@@ -338,7 +338,7 @@ public class ParticleEngine implements PreparableReloadListener {
         Particle particle;
         if (!this.particlesToAdd.isEmpty()) {
             while ((particle = this.particlesToAdd.poll()) != null) {
-                this.particles.computeIfAbsent(particle.getRenderType(), particleRenderType -> EvictingQueue.create(16384)).add(particle);
+                this.particles.computeIfAbsent(particle.getRenderType(), renderType -> EvictingQueue.create(16384)).add(particle);
             }
         }
     }
@@ -351,15 +351,15 @@ public class ParticleEngine implements PreparableReloadListener {
                 Particle particle = iterator.next();
                 this.tickParticle(particle);
                 if (!particle.isAlive()) {
-                    particle.getParticleGroup().ifPresent(particleGroup -> this.updateCount(particleGroup, -1));
+                    particle.getParticleGroup().ifPresent(grouo -> this.updateCount(grouo, -1));
                     iterator.remove();
                 }
             }
         }
     }
 
-    private void updateCount(ParticleGroup particleGroup, int i) {
-        this.trackedParticleCounts.addTo(particleGroup, i);
+    private void updateCount(ParticleGroup group, int count) {
+        this.trackedParticleCounts.addTo(group, count);
     }
 
     private void tickParticle(Particle particle) {
@@ -425,24 +425,24 @@ public class ParticleEngine implements PreparableReloadListener {
         if (!state.isAir()) {
             VoxelShape voxelShape = state.getShape(this.level, pos);
             double d = 0.25;
-            voxelShape.forAllBoxes((dx, e, f, g, h, i) -> {
-                double j = Math.min(1.0, g - dx);
-                double k = Math.min(1.0, h - e);
-                double l = Math.min(1.0, i - f);
-                int m = Math.max(2, Mth.ceil(j / 0.25));
-                int n = Math.max(2, Mth.ceil(k / 0.25));
-                int o = Math.max(2, Mth.ceil(l / 0.25));
+            voxelShape.forAllBoxes((minX, minY, minZ, maxX, maxY, maxZ) -> {
+                double dx = Math.min(1.0, maxX - minX);
+                double e = Math.min(1.0, maxY - minY);
+                double f = Math.min(1.0, maxZ - minZ);
+                int i = Math.max(2, Mth.ceil(dx / 0.25));
+                int j = Math.max(2, Mth.ceil(e / 0.25));
+                int k = Math.max(2, Mth.ceil(f / 0.25));
 
-                for (int p = 0; p < m; p++) {
-                    for (int q = 0; q < n; q++) {
-                        for (int r = 0; r < o; r++) {
-                            double s = (p + 0.5) / m;
-                            double t = (q + 0.5) / n;
-                            double u = (r + 0.5) / o;
-                            double v = s * j + dx;
-                            double w = t * k + e;
-                            double x = u * l + f;
-                            this.add(new TerrainParticle(this.level, pos.getX() + v, pos.getY() + w, pos.getZ() + x, s - 0.5, t - 0.5, u - 0.5, state, pos));
+                for (int l = 0; l < i; l++) {
+                    for (int m = 0; m < j; m++) {
+                        for (int n = 0; n < k; n++) {
+                            double g = (l + 0.5) / i;
+                            double h = (m + 0.5) / j;
+                            double o = (n + 0.5) / k;
+                            double p = g * dx + minX;
+                            double q = h * e + minY;
+                            double r = o * f + minZ;
+                            this.add(new TerrainParticle(this.level, pos.getX() + p, pos.getY() + q, pos.getZ() + r, g - 0.5, h - 0.5, o - 0.5, state, pos));
                         }
                     }
                 }
@@ -496,8 +496,8 @@ public class ParticleEngine implements PreparableReloadListener {
         return String.valueOf(this.particles.values().stream().mapToInt(Collection::size).sum());
     }
 
-    private boolean hasSpaceInParticleLimit(ParticleGroup particleGroup) {
-        return this.trackedParticleCounts.getInt(particleGroup) < particleGroup.getLimit();
+    private boolean hasSpaceInParticleLimit(ParticleGroup group) {
+        return this.trackedParticleCounts.getInt(group) < group.getLimit();
     }
 
     @Environment(EnvType.CLIENT)
@@ -522,7 +522,7 @@ public class ParticleEngine implements PreparableReloadListener {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     interface SpriteParticleRegistration<T extends ParticleOptions> {
-        ParticleProvider<T> create(SpriteSet spriteSet);
+        ParticleProvider<T> create(SpriteSet sprites);
     }
 }
 

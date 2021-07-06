@@ -22,9 +22,9 @@ public class HotbarManager {
     private final Hotbar[] hotbars = new Hotbar[9];
     private boolean loaded;
 
-    public HotbarManager(File file, DataFixer dataFixer) {
-        this.optionsFile = new File(file, "hotbar.nbt");
-        this.fixerUpper = dataFixer;
+    public HotbarManager(File gameDirectory, DataFixer fixerUpper) {
+        this.optionsFile = new File(gameDirectory, "hotbar.nbt");
+        this.fixerUpper = fixerUpper;
 
         for (int i = 0; i < 9; i++) {
             this.hotbars[i] = new Hotbar();

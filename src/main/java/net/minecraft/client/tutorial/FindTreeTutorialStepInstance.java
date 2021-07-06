@@ -122,9 +122,9 @@ public class FindTreeTutorialStepInstance implements TutorialStepInstance {
         }
     }
 
-    public static boolean hasPunchedTreesPreviously(LocalPlayer localPlayer) {
+    public static boolean hasPunchedTreesPreviously(LocalPlayer player) {
         for (Block block : TREE_BLOCKS) {
-            if (localPlayer.getStats().getValue(Stats.BLOCK_MINED.get(block)) > 0) {
+            if (player.getStats().getValue(Stats.BLOCK_MINED.get(block)) > 0) {
                 return true;
             }
         }

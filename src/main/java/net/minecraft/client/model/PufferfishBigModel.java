@@ -17,10 +17,10 @@ public class PufferfishBigModel<T extends Entity> extends HierarchicalModel<T> {
     private final ModelPart leftBlueFin;
     private final ModelPart rightBlueFin;
 
-    public PufferfishBigModel(ModelPart modelPart) {
-        this.root = modelPart;
-        this.leftBlueFin = modelPart.getChild("left_blue_fin");
-        this.rightBlueFin = modelPart.getChild("right_blue_fin");
+    public PufferfishBigModel(ModelPart root) {
+        this.root = root;
+        this.leftBlueFin = root.getChild("left_blue_fin");
+        this.rightBlueFin = root.getChild("right_blue_fin");
     }
 
     public static LayerDefinition createBodyLayer() {

@@ -30,32 +30,34 @@ public class SporeBlossomBlock extends Block {
     }
 
     @Override
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
-        return facing == Direction.UP && !this.canSurvive(state, level, currentPos)
+    public BlockState updateShape(
+        BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
+    ) {
+        return direction == Direction.UP && !this.canSurvive(state, level, currentPos)
             ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+            : super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
     }
 
     @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
+    public void animateTick(BlockState state, Level level, BlockPos pos, Random random) {
         int i = pos.getX();
         int j = pos.getY();
         int k = pos.getZ();
-        double d = i + rand.nextDouble();
+        double d = i + random.nextDouble();
         double e = j + 0.7;
-        double f = k + rand.nextDouble();
+        double f = k + random.nextDouble();
         level.addParticle(ParticleTypes.FALLING_SPORE_BLOSSOM, d, e, f, 0.0, 0.0, 0.0);
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for (int l = 0; l < 14; l++) {
-            mutableBlockPos.set(i + Mth.nextInt(rand, -10, 10), j - rand.nextInt(10), k + Mth.nextInt(rand, -10, 10));
+            mutableBlockPos.set(i + Mth.nextInt(random, -10, 10), j - random.nextInt(10), k + Mth.nextInt(random, -10, 10));
             BlockState blockState = level.getBlockState(mutableBlockPos);
             if (!blockState.isCollisionShapeFullBlock(level, mutableBlockPos)) {
                 level.addParticle(
                     ParticleTypes.SPORE_BLOSSOM_AIR,
-                    mutableBlockPos.getX() + rand.nextDouble(),
-                    mutableBlockPos.getY() + rand.nextDouble(),
-                    mutableBlockPos.getZ() + rand.nextDouble(),
+                    mutableBlockPos.getX() + random.nextDouble(),
+                    mutableBlockPos.getY() + random.nextDouble(),
+                    mutableBlockPos.getZ() + random.nextDouble(),
                     0.0,
                     0.0,
                     0.0

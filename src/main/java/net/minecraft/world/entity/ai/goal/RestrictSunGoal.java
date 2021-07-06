@@ -8,8 +8,8 @@ import net.minecraft.world.entity.ai.util.GoalUtils;
 public class RestrictSunGoal extends Goal {
     private final PathfinderMob mob;
 
-    public RestrictSunGoal(PathfinderMob pathfinderMob) {
-        this.mob = pathfinderMob;
+    public RestrictSunGoal(PathfinderMob mob) {
+        this.mob = mob;
     }
 
     /**

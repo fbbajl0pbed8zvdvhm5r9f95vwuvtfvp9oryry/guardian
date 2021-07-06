@@ -3,8 +3,8 @@ package net.minecraft.world.item.enchantment;
 import net.minecraft.world.entity.EquipmentSlot;
 
 public class ArrowKnockbackEnchantment extends Enchantment {
-    public ArrowKnockbackEnchantment(Enchantment.Rarity rarity, EquipmentSlot... slots) {
-        super(rarity, EnchantmentCategory.BOW, slots);
+    public ArrowKnockbackEnchantment(Enchantment.Rarity rarity, EquipmentSlot... applicableSlots) {
+        super(rarity, EnchantmentCategory.BOW, applicableSlots);
     }
 
     /**

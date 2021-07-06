@@ -13,12 +13,12 @@ public class MapDecoration {
     @Nullable
     private final Component name;
 
-    public MapDecoration(MapDecoration.Type type, byte b, byte c, byte d, @Nullable Component component) {
+    public MapDecoration(MapDecoration.Type type, byte x, byte y, byte rot, @Nullable Component name) {
         this.type = type;
-        this.x = b;
-        this.y = c;
-        this.rot = d;
-        this.name = component;
+        this.x = x;
+        this.y = y;
+        this.rot = rot;
+        this.name = name;
     }
 
     public byte getImage() {
@@ -108,15 +108,15 @@ public class MapDecoration {
         private final int mapColor;
         private final boolean trackCount;
 
-        Type(boolean bl, boolean bl2) {
-            this(bl, -1, bl2);
+        Type(boolean renderedOnFrame, boolean trackCount) {
+            this(renderedOnFrame, -1, trackCount);
         }
 
-        Type(boolean bl, int i, boolean bl2) {
-            this.trackCount = bl2;
+        Type(boolean renderedOnFrame, int mapColor, boolean trackCount) {
+            this.trackCount = trackCount;
             this.icon = (byte)this.ordinal();
-            this.renderedOnFrame = bl;
-            this.mapColor = i;
+            this.renderedOnFrame = renderedOnFrame;
+            this.mapColor = mapColor;
         }
 
         public byte getIcon() {
@@ -135,8 +135,8 @@ public class MapDecoration {
             return this.mapColor;
         }
 
-        public static MapDecoration.Type byIcon(byte iconByte) {
-            return values()[Mth.clamp(iconByte, 0, values().length - 1)];
+        public static MapDecoration.Type byIcon(byte iconId) {
+            return values()[Mth.clamp(iconId, 0, values().length - 1)];
         }
 
         public boolean shouldTrackCount() {

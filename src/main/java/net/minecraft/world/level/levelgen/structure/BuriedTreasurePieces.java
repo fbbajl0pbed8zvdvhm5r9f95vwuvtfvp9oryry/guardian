@@ -33,7 +33,7 @@ public class BuriedTreasurePieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,

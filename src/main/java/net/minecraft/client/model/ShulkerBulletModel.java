@@ -16,9 +16,9 @@ public class ShulkerBulletModel<T extends Entity> extends HierarchicalModel<T> {
     private final ModelPart root;
     private final ModelPart main;
 
-    public ShulkerBulletModel(ModelPart modelPart) {
-        this.root = modelPart;
-        this.main = modelPart.getChild("main");
+    public ShulkerBulletModel(ModelPart root) {
+        this.root = root;
+        this.main = root.getChild("main");
     }
 
     public static LayerDefinition createBodyLayer() {

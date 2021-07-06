@@ -31,20 +31,20 @@ public class MegaJungleFoliagePlacer extends FoliagePlacer {
     @Override
     protected void createFoliage(
         LevelSimulatedReader level,
-        BiConsumer<BlockPos, BlockState> biConsumer,
+        BiConsumer<BlockPos, BlockState> blockSetter,
         Random random,
         TreeConfiguration config,
-        int i,
-        FoliagePlacer.FoliageAttachment foliageAttachment,
-        int j,
-        int k,
-        int l
+        int maxFreeTreeHeight,
+        FoliagePlacer.FoliageAttachment attachment,
+        int foliageHeight,
+        int foliageRadius,
+        int offset
     ) {
-        int m = foliageAttachment.doubleTrunk() ? j : 1 + random.nextInt(2);
+        int i = attachment.doubleTrunk() ? foliageHeight : 1 + random.nextInt(2);
 
-        for (int n = l; n >= l - m; n--) {
-            int o = k + foliageAttachment.radiusOffset() + 1 - n;
-            this.placeLeavesRow(level, biConsumer, random, config, foliageAttachment.pos(), o, n, foliageAttachment.doubleTrunk());
+        for (int j = offset; j >= offset - i; j--) {
+            int k = foliageRadius + attachment.radiusOffset() + 1 - j;
+            this.placeLeavesRow(level, blockSetter, random, config, attachment.pos(), k, j, attachment.doubleTrunk());
         }
     }
 
@@ -53,9 +53,13 @@ public class MegaJungleFoliagePlacer extends FoliagePlacer {
         return this.height;
     }
 
+    /**
+     * Skips certain positions based on the provided shape, such as rounding corners randomly.
+     * The coordinates are passed in as absolute value, and should be within [0, {@code range}].
+     */
     @Override
-    protected boolean shouldSkipLocation(Random random, int i, int j, int k, int l, boolean bl) {
-        return i + k >= 7 ? true : i * i + k * k > l * l;
+    protected boolean shouldSkipLocation(Random random, int localX, int localY, int localZ, int range, boolean large) {
+        return localX + localZ >= 7 ? true : localX * localX + localZ * localZ > range * range;
     }
 }
 

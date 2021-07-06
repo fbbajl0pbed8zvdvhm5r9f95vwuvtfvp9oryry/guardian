@@ -38,15 +38,15 @@ public class GoalSelector {
     private int tickCount;
     private int newGoalRate = 3;
 
-    public GoalSelector(Supplier<ProfilerFiller> supplier) {
-        this.profiler = supplier;
+    public GoalSelector(Supplier<ProfilerFiller> profiler) {
+        this.profiler = profiler;
     }
 
     /**
-     * Add a now AITask. Args : priority, task
+     * Add a goal to the GoalSelector with a certain priority. Lower numbers are higher priority.
      */
-    public void addGoal(int priority, Goal task) {
-        this.availableGoals.add(new WrappedGoal(priority, task));
+    public void addGoal(int priority, Goal goal) {
+        this.availableGoals.add(new WrappedGoal(priority, goal));
     }
 
     @VisibleForTesting
@@ -55,13 +55,17 @@ public class GoalSelector {
     }
 
     /**
-     * removes the indicated task from the entity's AI tasks.
+     * Remove the goal from the GoalSelector. This must be the same object as the goal you are trying to remove, which may not always be accessible.
      */
-    public void removeGoal(Goal task) {
-        this.availableGoals.stream().filter(wrappedGoal -> wrappedGoal.getGoal() == task).filter(WrappedGoal::isRunning).forEach(WrappedGoal::stop);
-        this.availableGoals.removeIf(wrappedGoal -> wrappedGoal.getGoal() == task);
+    public void removeGoal(Goal goal) {
+        this.availableGoals.stream().filter(wrappedGoal -> wrappedGoal.getGoal() == goal).filter(WrappedGoal::isRunning).forEach(WrappedGoal::stop);
+        this.availableGoals.removeIf(wrappedGoal -> wrappedGoal.getGoal() == goal);
     }
 
+    /**
+     * Ticks every goal in the selector.
+     * Attempts to start each goal based on if it can be used, or stop it if it can't.
+     */
     public void tick() {
         ProfilerFiller profilerFiller = this.profiler.get();
         profilerFiller.push("goalCleanup");
@@ -72,9 +76,9 @@ public class GoalSelector {
                     || !wrappedGoal.canContinueToUse()
             )
             .forEach(Goal::stop);
-        this.lockedFlags.forEach((flag, wrappedGoal) -> {
+        this.lockedFlags.forEach((lockedFlag, wrappedGoal) -> {
             if (!wrappedGoal.isRunning()) {
-                this.lockedFlags.remove(flag);
+                this.lockedFlags.remove(lockedFlag);
             }
         });
         profilerFiller.pop();
@@ -86,10 +90,10 @@ public class GoalSelector {
             .filter(wrappedGoal -> wrappedGoal.getFlags().stream().allMatch(flag -> this.lockedFlags.getOrDefault(flag, NO_GOAL).canBeReplacedBy(wrappedGoal)))
             .filter(WrappedGoal::canUse)
             .forEach(wrappedGoal -> {
-                wrappedGoal.getFlags().forEach(flag -> {
-                    WrappedGoal wrappedGoal2 = this.lockedFlags.getOrDefault(flag, NO_GOAL);
+                wrappedGoal.getFlags().forEach(lockedFlag -> {
+                    WrappedGoal wrappedGoal2 = this.lockedFlags.getOrDefault(lockedFlag, NO_GOAL);
                     wrappedGoal2.stop();
-                    this.lockedFlags.put(flag, wrappedGoal);
+                    this.lockedFlags.put(lockedFlag, wrappedGoal);
                 });
                 wrappedGoal.start();
             });
@@ -107,8 +111,8 @@ public class GoalSelector {
         return this.availableGoals.stream().filter(WrappedGoal::isRunning);
     }
 
-    public void setNewGoalRate(int i) {
-        this.newGoalRate = i;
+    public void setNewGoalRate(int newGoalRate) {
+        this.newGoalRate = newGoalRate;
     }
 
     public void disableControlFlag(Goal.Flag flag) {

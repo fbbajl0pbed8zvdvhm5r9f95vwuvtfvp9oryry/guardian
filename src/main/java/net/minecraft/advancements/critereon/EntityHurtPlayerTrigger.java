@@ -20,32 +20,32 @@ public class EntityHurtPlayerTrigger extends SimpleCriterionTrigger<EntityHurtPl
         return new EntityHurtPlayerTrigger.TriggerInstance(entityPredicate, damagePredicate);
     }
 
-    public void trigger(ServerPlayer player, DamageSource source, float amountDealt, float amountTaken, boolean wasBlocked) {
-        this.trigger(player, triggerInstance -> triggerInstance.matches(player, source, amountDealt, amountTaken, wasBlocked));
+    public void trigger(ServerPlayer player, DamageSource source, float dealtDamage, float takenDamage, boolean blocked) {
+        this.trigger(player, instance -> instance.matches(player, source, dealtDamage, takenDamage, blocked));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final DamagePredicate damage;
 
-        public TriggerInstance(EntityPredicate.Composite composite, DamagePredicate damagePredicate) {
-            super(EntityHurtPlayerTrigger.ID, composite);
-            this.damage = damagePredicate;
+        public TriggerInstance(EntityPredicate.Composite player, DamagePredicate damage) {
+            super(EntityHurtPlayerTrigger.ID, player);
+            this.damage = damage;
         }
 
         public static EntityHurtPlayerTrigger.TriggerInstance entityHurtPlayer() {
             return new EntityHurtPlayerTrigger.TriggerInstance(EntityPredicate.Composite.ANY, DamagePredicate.ANY);
         }
 
-        public static EntityHurtPlayerTrigger.TriggerInstance entityHurtPlayer(DamagePredicate damagePredicate) {
-            return new EntityHurtPlayerTrigger.TriggerInstance(EntityPredicate.Composite.ANY, damagePredicate);
+        public static EntityHurtPlayerTrigger.TriggerInstance entityHurtPlayer(DamagePredicate damage) {
+            return new EntityHurtPlayerTrigger.TriggerInstance(EntityPredicate.Composite.ANY, damage);
         }
 
         public static EntityHurtPlayerTrigger.TriggerInstance entityHurtPlayer(DamagePredicate.Builder damageConditionBuilder) {
             return new EntityHurtPlayerTrigger.TriggerInstance(EntityPredicate.Composite.ANY, damageConditionBuilder.build());
         }
 
-        public boolean matches(ServerPlayer player, DamageSource source, float amountDealt, float amountTaken, boolean wasBlocked) {
-            return this.damage.matches(player, source, amountDealt, amountTaken, wasBlocked);
+        public boolean matches(ServerPlayer player, DamageSource source, float dealtDamage, float takenDamage, boolean blocked) {
+            return this.damage.matches(player, source, dealtDamage, takenDamage, blocked);
         }
 
         @Override

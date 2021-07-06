@@ -17,20 +17,13 @@ public abstract class SingleItemRecipe implements Recipe<Container> {
     protected final ResourceLocation id;
     protected final String group;
 
-    public SingleItemRecipe(
-        RecipeType<?> recipeType,
-        RecipeSerializer<?> recipeSerializer,
-        ResourceLocation resourceLocation,
-        String string,
-        Ingredient ingredient,
-        ItemStack itemStack
-    ) {
-        this.type = recipeType;
-        this.serializer = recipeSerializer;
-        this.id = resourceLocation;
-        this.group = string;
+    public SingleItemRecipe(RecipeType<?> type, RecipeSerializer<?> serializer, ResourceLocation id, String group, Ingredient ingredient, ItemStack result) {
+        this.type = type;
+        this.serializer = serializer;
+        this.id = id;
+        this.group = group;
         this.ingredient = ingredient;
-        this.result = itemStack;
+        this.result = result;
     }
 
     @Override
@@ -90,8 +83,8 @@ public abstract class SingleItemRecipe implements Recipe<Container> {
     public static class Serializer<T extends SingleItemRecipe> implements RecipeSerializer<T> {
         final SingleItemRecipe.Serializer.SingleItemMaker<T> factory;
 
-        protected Serializer(SingleItemRecipe.Serializer.SingleItemMaker<T> singleItemMaker) {
-            this.factory = singleItemMaker;
+        protected Serializer(SingleItemRecipe.Serializer.SingleItemMaker<T> factory) {
+            this.factory = factory;
         }
 
         public T fromJson(ResourceLocation recipeId, JsonObject json) {
@@ -123,7 +116,7 @@ public abstract class SingleItemRecipe implements Recipe<Container> {
         }
 
         interface SingleItemMaker<T extends SingleItemRecipe> {
-            T create(ResourceLocation resourceLocation, String string, Ingredient ingredient, ItemStack itemStack);
+            T create(ResourceLocation id, String group, Ingredient ingredient, ItemStack result);
         }
     }
 }

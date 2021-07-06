@@ -56,13 +56,13 @@ public class FoodProperties {
         private boolean fastFood;
         private final List<Pair<MobEffectInstance, Float>> effects = Lists.newArrayList();
 
-        public FoodProperties.Builder nutrition(int hunger) {
-            this.nutrition = hunger;
+        public FoodProperties.Builder nutrition(int nutrition) {
+            this.nutrition = nutrition;
             return this;
         }
 
-        public FoodProperties.Builder saturationMod(float saturation) {
-            this.saturationModifier = saturation;
+        public FoodProperties.Builder saturationMod(float saturationModifier) {
+            this.saturationModifier = saturationModifier;
             return this;
         }
 

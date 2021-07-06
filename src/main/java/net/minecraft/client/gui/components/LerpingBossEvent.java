@@ -15,22 +15,22 @@ public class LerpingBossEvent extends BossEvent {
     protected long setTime;
 
     public LerpingBossEvent(
-        UUID uUID,
-        Component component,
-        float f,
-        BossEvent.BossBarColor bossBarColor,
-        BossEvent.BossBarOverlay bossBarOverlay,
-        boolean bl,
-        boolean bl2,
-        boolean bl3
+        UUID id,
+        Component name,
+        float progress,
+        BossEvent.BossBarColor color,
+        BossEvent.BossBarOverlay overlay,
+        boolean darkenScreen,
+        boolean bossMusic,
+        boolean worldFog
     ) {
-        super(uUID, component, bossBarColor, bossBarOverlay);
-        this.targetPercent = f;
-        this.progress = f;
+        super(id, name, color, overlay);
+        this.targetPercent = progress;
+        this.progress = progress;
         this.setTime = Util.getMillis();
-        this.setDarkenScreen(bl);
-        this.setPlayBossMusic(bl2);
-        this.setCreateWorldFog(bl3);
+        this.setDarkenScreen(darkenScreen);
+        this.setPlayBossMusic(bossMusic);
+        this.setCreateWorldFog(worldFog);
     }
 
     @Override

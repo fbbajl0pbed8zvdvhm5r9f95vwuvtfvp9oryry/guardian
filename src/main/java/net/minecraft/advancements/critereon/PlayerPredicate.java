@@ -45,13 +45,13 @@ public class PlayerPredicate {
     private final Map<ResourceLocation, PlayerPredicate.AdvancementPredicate> advancements;
     private final EntityPredicate lookingAt;
 
-    private static PlayerPredicate.AdvancementPredicate advancementPredicateFromJson(JsonElement element) {
-        if (element.isJsonPrimitive()) {
-            boolean bl = element.getAsBoolean();
+    private static PlayerPredicate.AdvancementPredicate advancementPredicateFromJson(JsonElement json) {
+        if (json.isJsonPrimitive()) {
+            boolean bl = json.getAsBoolean();
             return new PlayerPredicate.AdvancementDonePredicate(bl);
         } else {
             Object2BooleanMap<String> object2BooleanMap = new Object2BooleanOpenHashMap<>();
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(element, "criterion data");
+            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "criterion data");
             jsonObject.entrySet().forEach(entry -> {
                 boolean bl = GsonHelper.convertToBoolean(entry.getValue(), "criterion test");
                 object2BooleanMap.put(entry.getKey(), bl);
@@ -61,19 +61,19 @@ public class PlayerPredicate {
     }
 
     PlayerPredicate(
-        MinMaxBounds.Ints ints,
+        MinMaxBounds.Ints level,
         @Nullable GameType gameType,
-        Map<Stat<?>, MinMaxBounds.Ints> map,
-        Object2BooleanMap<ResourceLocation> object2BooleanMap,
-        Map<ResourceLocation, PlayerPredicate.AdvancementPredicate> map2,
-        EntityPredicate entityPredicate
+        Map<Stat<?>, MinMaxBounds.Ints> stats,
+        Object2BooleanMap<ResourceLocation> recipes,
+        Map<ResourceLocation, PlayerPredicate.AdvancementPredicate> advancements,
+        EntityPredicate lookingAt
     ) {
-        this.level = ints;
+        this.level = level;
         this.gameType = gameType;
-        this.stats = map;
-        this.recipes = object2BooleanMap;
-        this.advancements = map2;
-        this.lookingAt = entityPredicate;
+        this.stats = stats;
+        this.recipes = recipes;
+        this.advancements = advancements;
+        this.lookingAt = lookingAt;
     }
 
     public boolean matches(Entity player) {
@@ -140,9 +140,9 @@ public class PlayerPredicate {
         }
     }
 
-    public static PlayerPredicate fromJson(@Nullable JsonElement element) {
-        if (element != null && !element.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(element, "player");
+    public static PlayerPredicate fromJson(@Nullable JsonElement json) {
+        if (json != null && !json.isJsonNull()) {
+            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "player");
             MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(jsonObject.get("level"));
             String string = GsonHelper.getAsString(jsonObject, "gamemode", "");
             GameType gameType = GameType.byName(string, null);
@@ -189,11 +189,11 @@ public class PlayerPredicate {
         }
     }
 
-    private static <T> Stat<T> getStat(StatType<T> type, ResourceLocation identifier) {
+    private static <T> Stat<T> getStat(StatType<T> type, ResourceLocation id) {
         Registry<T> registry = type.getRegistry();
-        T object = registry.get(identifier);
+        T object = registry.get(id);
         if (object == null) {
-            throw new JsonParseException("Unknown object " + identifier + " for stat type " + Registry.STAT_TYPE.getKey(type));
+            throw new JsonParseException("Unknown object " + id + " for stat type " + Registry.STAT_TYPE.getKey(type));
         } else {
             return type.get(object);
         }

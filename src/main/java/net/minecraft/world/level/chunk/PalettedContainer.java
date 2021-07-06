@@ -21,7 +21,7 @@ public class PalettedContainer<T> implements PaletteResize<T> {
     public static final int GLOBAL_PALETTE_BITS = 9;
     public static final int MIN_PALETTE_SIZE = 4;
     private final Palette<T> globalPalette;
-    private final PaletteResize<T> dummyPaletteResize = (i, object) -> 0;
+    private final PaletteResize<T> dummyPaletteResize = (bits, objectAdded) -> 0;
     private final IdMapper<T> registry;
     private final Function<CompoundTag, T> reader;
     private final Function<T, CompoundTag> writer;
@@ -77,20 +77,26 @@ public class PalettedContainer<T> implements PaletteResize<T> {
         }
     }
 
+    /**
+     * Called when the underlying palette needs to resize itself to support additional objects.
+     * @return The new integer mapping for the object added.
+     * 
+     * @param bits The new palette size, in bits.
+     */
     @Override
-    public int onResize(int bits, T object) {
+    public int onResize(int bits, T objectAdded) {
         BitStorage bitStorage = this.storage;
         Palette<T> palette = this.palette;
         this.setBits(bits);
 
         for (int i = 0; i < bitStorage.getSize(); i++) {
-            T object2 = palette.valueFor(bitStorage.get(i));
-            if (object2 != null) {
-                this.set(i, object2);
+            T object = palette.valueFor(bitStorage.get(i));
+            if (object != null) {
+                this.set(i, object);
             }
         }
 
-        return this.palette.idFor(object);
+        return this.palette.idFor(objectAdded);
     }
 
     public T getAndSet(int x, int y, int z, T state) {
@@ -113,10 +119,10 @@ public class PalettedContainer<T> implements PaletteResize<T> {
         return object == null ? this.defaultValue : object;
     }
 
-    public void set(int i, int j, int k, T object) {
+    public void set(int x, int y, int z, T state) {
         try {
             this.acquire();
-            this.set(getIndex(i, j, k), object);
+            this.set(getIndex(x, y, z), state);
         } finally {
             this.release();
         }
@@ -136,45 +142,45 @@ public class PalettedContainer<T> implements PaletteResize<T> {
         return object == null ? this.defaultValue : object;
     }
 
-    public void read(FriendlyByteBuf buf) {
+    public void read(FriendlyByteBuf buffer) {
         try {
             this.acquire();
-            int i = buf.readByte();
+            int i = buffer.readByte();
             if (this.bits != i) {
                 this.setBits(i);
             }
 
-            this.palette.read(buf);
-            buf.readLongArray(this.storage.getRaw());
+            this.palette.read(buffer);
+            buffer.readLongArray(this.storage.getRaw());
         } finally {
             this.release();
         }
     }
 
-    public void write(FriendlyByteBuf buf) {
+    public void write(FriendlyByteBuf buffer) {
         try {
             this.acquire();
-            buf.writeByte(this.bits);
-            this.palette.write(buf);
-            buf.writeLongArray(this.storage.getRaw());
+            buffer.writeByte(this.bits);
+            this.palette.write(buffer);
+            buffer.writeLongArray(this.storage.getRaw());
         } finally {
             this.release();
         }
     }
 
-    public void read(ListTag paletteNbt, long[] data) {
+    public void read(ListTag tag, long[] data) {
         try {
             this.acquire();
-            int i = Math.max(4, Mth.ceillog2(paletteNbt.size()));
+            int i = Math.max(4, Mth.ceillog2(tag.size()));
             if (i != this.bits) {
                 this.setBits(i);
             }
 
-            this.palette.read(paletteNbt);
+            this.palette.read(tag);
             int j = data.length * 64 / 4096;
             if (this.palette == this.globalPalette) {
                 Palette<T> palette = new HashMapPalette<>(this.registry, i, this.dummyPaletteResize, this.reader, this.writer);
-                palette.read(paletteNbt);
+                palette.read(tag);
                 BitStorage bitStorage = new BitStorage(i, 4096, data);
 
                 for (int k = 0; k < 4096; k++) {
@@ -194,7 +200,7 @@ public class PalettedContainer<T> implements PaletteResize<T> {
         }
     }
 
-    public void write(CompoundTag compound, String paletteName, String paletteDataName) {
+    public void write(CompoundTag tag, String paletteName, String paletteDataName) {
         try {
             this.acquire();
             HashMapPalette<T> hashMapPalette = new HashMapPalette<>(this.registry, this.bits, this.dummyPaletteResize, this.reader, this.writer);
@@ -214,7 +220,7 @@ public class PalettedContainer<T> implements PaletteResize<T> {
 
             ListTag listTag = new ListTag();
             hashMapPalette.write(listTag);
-            compound.put(paletteName, listTag);
+            tag.put(paletteName, listTag);
             int k = Math.max(4, Mth.ceillog2(listTag.size()));
             BitStorage bitStorage = new BitStorage(k, 4096);
 
@@ -222,7 +228,7 @@ public class PalettedContainer<T> implements PaletteResize<T> {
                 bitStorage.set(l, is[l]);
             }
 
-            compound.putLongArray(paletteDataName, bitStorage.getRaw());
+            tag.putLongArray(paletteDataName, bitStorage.getRaw());
         } finally {
             this.release();
         }
@@ -236,15 +242,19 @@ public class PalettedContainer<T> implements PaletteResize<T> {
         return this.palette.maybeHas(predicate);
     }
 
+    /**
+     * Counts the number of instances of each state in the container.
+     * The provided consumer is invoked for each state with the number of instances.
+     */
     public void count(PalettedContainer.CountConsumer<T> countConsumer) {
         Int2IntMap int2IntMap = new Int2IntOpenHashMap();
-        this.storage.getAll(i -> int2IntMap.put(i, int2IntMap.get(i) + 1));
+        this.storage.getAll(count -> int2IntMap.put(count, int2IntMap.get(count) + 1));
         int2IntMap.int2IntEntrySet().forEach(entry -> countConsumer.accept(this.palette.valueFor(entry.getIntKey()), entry.getIntValue()));
     }
 
     @FunctionalInterface
     public interface CountConsumer<T> {
-        void accept(T object, int i);
+        void accept(T state, int count);
     }
 }
 

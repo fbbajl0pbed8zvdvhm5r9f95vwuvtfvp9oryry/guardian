@@ -30,11 +30,17 @@ public class SetItemCountFunction extends LootItemConditionalFunction {
         return LootItemFunctions.SET_COUNT;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return this.value.getReferencedContextParams();
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         int i = this.add ? stack.getCount() : 0;
@@ -51,10 +57,13 @@ public class SetItemCountFunction extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetItemCountFunction> {
-        public void serialize(JsonObject jsonObject, SetItemCountFunction setItemCountFunction, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, setItemCountFunction, jsonSerializationContext);
-            jsonObject.add("count", jsonSerializationContext.serialize(setItemCountFunction.value));
-            jsonObject.addProperty("add", setItemCountFunction.add);
+        /**
+         * Serialize the value by putting its data into the JsonObject.
+         */
+        public void serialize(JsonObject json, SetItemCountFunction value, JsonSerializationContext serializationContext) {
+            super.serialize(json, value, serializationContext);
+            json.add("count", serializationContext.serialize(value.value));
+            json.addProperty("add", value.add);
         }
 
         public SetItemCountFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {

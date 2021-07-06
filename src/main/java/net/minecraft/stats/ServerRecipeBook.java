@@ -91,9 +91,9 @@ public class ServerRecipeBook extends RecipeBook {
         this.loadRecipes(listTag2, this::addHighlight, recipeManager);
     }
 
-    private void loadRecipes(ListTag nbtList, Consumer<Recipe<?>> recipeConsumer, RecipeManager recipeManager) {
-        for (int i = 0; i < nbtList.size(); i++) {
-            String string = nbtList.getString(i);
+    private void loadRecipes(ListTag tags, Consumer<Recipe<?>> recipeConsumer, RecipeManager recipeManager) {
+        for (int i = 0; i < tags.size(); i++) {
+            String string = tags.getString(i);
 
             try {
                 ResourceLocation resourceLocation = new ResourceLocation(string);

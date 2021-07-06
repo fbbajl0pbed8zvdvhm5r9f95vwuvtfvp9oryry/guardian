@@ -22,14 +22,14 @@ public class VillagerModel<T extends Entity> extends HierarchicalModel<T> implem
     private final ModelPart leftLeg;
     protected final ModelPart nose;
 
-    public VillagerModel(ModelPart modelPart) {
-        this.root = modelPart;
-        this.head = modelPart.getChild("head");
+    public VillagerModel(ModelPart root) {
+        this.root = root;
+        this.head = root.getChild("head");
         this.hat = this.head.getChild("hat");
         this.hatRim = this.hat.getChild("hat_rim");
         this.nose = this.head.getChild("nose");
-        this.rightLeg = modelPart.getChild("right_leg");
-        this.leftLeg = modelPart.getChild("left_leg");
+        this.rightLeg = root.getChild("right_leg");
+        this.leftLeg = root.getChild("left_leg");
     }
 
     public static MeshDefinition createBodyModel() {
@@ -112,10 +112,10 @@ public class VillagerModel<T extends Entity> extends HierarchicalModel<T> implem
     }
 
     @Override
-    public void hatVisible(boolean bl) {
-        this.head.visible = bl;
-        this.hat.visible = bl;
-        this.hatRim.visible = bl;
+    public void hatVisible(boolean visible) {
+        this.head.visible = visible;
+        this.hat.visible = visible;
+        this.hatRim.visible = visible;
     }
 }
 

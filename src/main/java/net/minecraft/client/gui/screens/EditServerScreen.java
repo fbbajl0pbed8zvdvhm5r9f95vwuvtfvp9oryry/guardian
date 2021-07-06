@@ -25,10 +25,10 @@ public class EditServerScreen extends Screen {
     private EditBox nameEdit;
     private final Screen lastScreen;
 
-    public EditServerScreen(Screen screen, BooleanConsumer booleanConsumer, ServerData serverData) {
+    public EditServerScreen(Screen lastScreen, BooleanConsumer callback, ServerData serverData) {
         super(new TranslatableComponent("addServer.title"));
-        this.lastScreen = screen;
-        this.callback = booleanConsumer;
+        this.lastScreen = lastScreen;
+        this.callback = callback;
         this.serverData = serverData;
     }
 
@@ -103,14 +103,14 @@ public class EditServerScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 17, 16777215);
-        drawString(matrixStack, this.font, NAME_LABEL, this.width / 2 - 100, 53, 10526880);
-        drawString(matrixStack, this.font, IP_LABEL, this.width / 2 - 100, 94, 10526880);
-        this.nameEdit.render(matrixStack, mouseX, mouseY, partialTicks);
-        this.ipEdit.render(matrixStack, mouseX, mouseY, partialTicks);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 17, 16777215);
+        drawString(poseStack, this.font, NAME_LABEL, this.width / 2 - 100, 53, 10526880);
+        drawString(poseStack, this.font, IP_LABEL, this.width / 2 - 100, 94, 10526880);
+        this.nameEdit.render(poseStack, mouseX, mouseY, partialTick);
+        this.ipEdit.render(poseStack, mouseX, mouseY, partialTick);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

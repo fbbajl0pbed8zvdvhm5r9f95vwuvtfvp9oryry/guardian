@@ -10,7 +10,7 @@ interface IndexMerger {
     int size();
 
     interface IndexConsumer {
-        boolean merge(int i, int j, int k);
+        boolean merge(int firstValue, int secondValue, int thirdValue);
     }
 }
 

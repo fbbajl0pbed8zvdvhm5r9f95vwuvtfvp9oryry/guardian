@@ -18,14 +18,14 @@ public class PartDefinition {
     private final PartPose partPose;
     private final Map<String, PartDefinition> children = Maps.newHashMap();
 
-    PartDefinition(List<CubeDefinition> list, PartPose partPose) {
-        this.cubes = list;
+    PartDefinition(List<CubeDefinition> cubes, PartPose partPose) {
+        this.cubes = cubes;
         this.partPose = partPose;
     }
 
-    public PartDefinition addOrReplaceChild(String string, CubeListBuilder cubeListBuilder, PartPose partPose) {
-        PartDefinition partDefinition = new PartDefinition(cubeListBuilder.getCubes(), partPose);
-        PartDefinition partDefinition2 = this.children.put(string, partDefinition);
+    public PartDefinition addOrReplaceChild(String name, CubeListBuilder cubes, PartPose partPose) {
+        PartDefinition partDefinition = new PartDefinition(cubes.getCubes(), partPose);
+        PartDefinition partDefinition2 = this.children.put(name, partDefinition);
         if (partDefinition2 != null) {
             partDefinition.children.putAll(partDefinition2.children);
         }
@@ -33,23 +33,26 @@ public class PartDefinition {
         return partDefinition;
     }
 
-    public ModelPart bake(int i, int j) {
+    public ModelPart bake(int texWidth, int texHeight) {
         Object2ObjectArrayMap<String, ModelPart> object2ObjectArrayMap = this.children
             .entrySet()
             .stream()
             .collect(
                 Collectors.toMap(
-                    Entry::getKey, entry -> ((PartDefinition)entry.getValue()).bake(i, j), (modelPartx, modelPart2) -> modelPartx, Object2ObjectArrayMap::new
+                    Entry::getKey,
+                    entry -> ((PartDefinition)entry.getValue()).bake(texWidth, texHeight),
+                    (oldModelPart, modelPartx) -> oldModelPart,
+                    Object2ObjectArrayMap::new
                 )
             );
-        List<ModelPart.Cube> list = this.cubes.stream().map(cubeDefinition -> cubeDefinition.bake(i, j)).collect(ImmutableList.toImmutableList());
+        List<ModelPart.Cube> list = this.cubes.stream().map(cube -> cube.bake(texWidth, texHeight)).collect(ImmutableList.toImmutableList());
         ModelPart modelPart = new ModelPart(list, object2ObjectArrayMap);
         modelPart.loadPose(this.partPose);
         return modelPart;
     }
 
-    public PartDefinition getChild(String string) {
-        return this.children.get(string);
+    public PartDefinition getChild(String name) {
+        return this.children.get(name);
     }
 }
 

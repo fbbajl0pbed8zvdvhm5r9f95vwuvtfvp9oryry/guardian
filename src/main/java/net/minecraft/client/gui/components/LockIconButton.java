@@ -13,8 +13,8 @@ import net.minecraft.network.chat.TranslatableComponent;
 public class LockIconButton extends Button {
     private boolean locked;
 
-    public LockIconButton(int i, int j, Button.OnPress onPress) {
-        super(i, j, 20, 20, new TranslatableComponent("narrator.button.difficulty_lock"), onPress);
+    public LockIconButton(int x, int y, Button.OnPress onPress) {
+        super(x, y, 20, 20, new TranslatableComponent("narrator.button.difficulty_lock"), onPress);
     }
 
     @Override
@@ -36,7 +36,7 @@ public class LockIconButton extends Button {
     }
 
     @Override
-    public void renderButton(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, Button.WIDGETS_LOCATION);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -49,7 +49,7 @@ public class LockIconButton extends Button {
             icon = this.locked ? LockIconButton.Icon.LOCKED : LockIconButton.Icon.UNLOCKED;
         }
 
-        this.blit(matrixStack, this.x, this.y, icon.getX(), icon.getY(), this.width, this.height);
+        this.blit(poseStack, this.x, this.y, icon.getX(), icon.getY(), this.width, this.height);
     }
 
     @Environment(EnvType.CLIENT)
@@ -64,9 +64,9 @@ public class LockIconButton extends Button {
         private final int x;
         private final int y;
 
-        Icon(int i, int j) {
-            this.x = i;
-            this.y = j;
+        Icon(int x, int y) {
+            this.x = x;
+            this.y = y;
         }
 
         public int getX() {

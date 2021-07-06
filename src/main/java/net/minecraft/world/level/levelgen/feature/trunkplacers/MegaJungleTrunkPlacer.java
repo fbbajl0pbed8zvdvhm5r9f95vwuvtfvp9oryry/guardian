@@ -29,10 +29,10 @@ public class MegaJungleTrunkPlacer extends GiantTrunkPlacer {
 
     @Override
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, Random random, int freeTreeHeight, BlockPos pos, TreeConfiguration config
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, Random random, int freeTreeHeight, BlockPos pos, TreeConfiguration config
     ) {
         List<FoliagePlacer.FoliageAttachment> list = Lists.newArrayList();
-        list.addAll(super.placeTrunk(level, biConsumer, random, freeTreeHeight, pos, config));
+        list.addAll(super.placeTrunk(level, blockSetter, random, freeTreeHeight, pos, config));
 
         for (int i = freeTreeHeight - 2 - random.nextInt(4); i > freeTreeHeight / 2; i -= 2 + random.nextInt(4)) {
             float f = random.nextFloat() * (float) (Math.PI * 2);
@@ -43,7 +43,7 @@ public class MegaJungleTrunkPlacer extends GiantTrunkPlacer {
                 j = (int)(1.5F + Mth.cos(f) * l);
                 k = (int)(1.5F + Mth.sin(f) * l);
                 BlockPos blockPos = pos.offset(j, i - 3 + l / 2, k);
-                placeLog(level, biConsumer, random, blockPos, config);
+                placeLog(level, blockSetter, random, blockPos, config);
             }
 
             list.add(new FoliagePlacer.FoliageAttachment(pos.offset(j, i, k), -2, false));

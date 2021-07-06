@@ -13,25 +13,25 @@ public class PartPose {
     public final float yRot;
     public final float zRot;
 
-    private PartPose(float f, float g, float h, float i, float j, float k) {
-        this.x = f;
-        this.y = g;
-        this.z = h;
-        this.xRot = i;
-        this.yRot = j;
-        this.zRot = k;
+    private PartPose(float x, float y, float z, float xRot, float yRot, float zRot) {
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        this.xRot = xRot;
+        this.yRot = yRot;
+        this.zRot = zRot;
     }
 
-    public static PartPose offset(float f, float g, float h) {
-        return offsetAndRotation(f, g, h, 0.0F, 0.0F, 0.0F);
+    public static PartPose offset(float x, float y, float z) {
+        return offsetAndRotation(x, y, z, 0.0F, 0.0F, 0.0F);
     }
 
-    public static PartPose rotation(float f, float g, float h) {
-        return offsetAndRotation(0.0F, 0.0F, 0.0F, f, g, h);
+    public static PartPose rotation(float xRot, float yRot, float zRot) {
+        return offsetAndRotation(0.0F, 0.0F, 0.0F, xRot, yRot, zRot);
     }
 
-    public static PartPose offsetAndRotation(float f, float g, float h, float i, float j, float k) {
-        return new PartPose(f, g, h, i, j, k);
+    public static PartPose offsetAndRotation(float x, float y, float z, float xRot, float yRot, float zRot) {
+        return new PartPose(x, y, z, xRot, yRot, zRot);
     }
 }
 

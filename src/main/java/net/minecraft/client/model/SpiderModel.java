@@ -30,17 +30,17 @@ public class SpiderModel<T extends Entity> extends HierarchicalModel<T> {
     private final ModelPart rightFrontLeg;
     private final ModelPart leftFrontLeg;
 
-    public SpiderModel(ModelPart modelPart) {
-        this.root = modelPart;
-        this.head = modelPart.getChild("head");
-        this.rightHindLeg = modelPart.getChild("right_hind_leg");
-        this.leftHindLeg = modelPart.getChild("left_hind_leg");
-        this.rightMiddleHindLeg = modelPart.getChild("right_middle_hind_leg");
-        this.leftMiddleHindLeg = modelPart.getChild("left_middle_hind_leg");
-        this.rightMiddleFrontLeg = modelPart.getChild("right_middle_front_leg");
-        this.leftMiddleFrontLeg = modelPart.getChild("left_middle_front_leg");
-        this.rightFrontLeg = modelPart.getChild("right_front_leg");
-        this.leftFrontLeg = modelPart.getChild("left_front_leg");
+    public SpiderModel(ModelPart root) {
+        this.root = root;
+        this.head = root.getChild("head");
+        this.rightHindLeg = root.getChild("right_hind_leg");
+        this.leftHindLeg = root.getChild("left_hind_leg");
+        this.rightMiddleHindLeg = root.getChild("right_middle_hind_leg");
+        this.leftMiddleHindLeg = root.getChild("left_middle_hind_leg");
+        this.rightMiddleFrontLeg = root.getChild("right_middle_front_leg");
+        this.leftMiddleFrontLeg = root.getChild("left_middle_front_leg");
+        this.rightFrontLeg = root.getChild("right_front_leg");
+        this.leftFrontLeg = root.getChild("left_front_leg");
     }
 
     public static LayerDefinition createSpiderBodyLayer() {

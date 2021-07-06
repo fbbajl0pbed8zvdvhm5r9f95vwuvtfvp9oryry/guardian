@@ -14,12 +14,12 @@ public class BlockPlaceContext extends UseOnContext {
     private final BlockPos relativePos;
     protected boolean replaceClicked = true;
 
-    public BlockPlaceContext(Player player, InteractionHand interactionHand, ItemStack itemStack, BlockHitResult blockHitResult) {
-        this(player.level, player, interactionHand, itemStack, blockHitResult);
+    public BlockPlaceContext(Player player, InteractionHand hand, ItemStack itemStack, BlockHitResult hitResult) {
+        this(player.level, player, hand, itemStack, hitResult);
     }
 
-    public BlockPlaceContext(UseOnContext useOnContext) {
-        this(useOnContext.getLevel(), useOnContext.getPlayer(), useOnContext.getHand(), useOnContext.getItemInHand(), useOnContext.getHitResult());
+    public BlockPlaceContext(UseOnContext context) {
+        this(context.getLevel(), context.getPlayer(), context.getHand(), context.getItemInHand(), context.getHitResult());
     }
 
     protected BlockPlaceContext(Level level, @Nullable Player player, InteractionHand interactionHand, ItemStack itemStack, BlockHitResult blockHitResult) {
@@ -28,20 +28,18 @@ public class BlockPlaceContext extends UseOnContext {
         this.replaceClicked = level.getBlockState(blockHitResult.getBlockPos()).canBeReplaced(this);
     }
 
-    public static BlockPlaceContext at(BlockPlaceContext blockPlaceContext, BlockPos blockPos, Direction direction) {
+    public static BlockPlaceContext at(BlockPlaceContext context, BlockPos pos, Direction direction) {
         return new BlockPlaceContext(
-            blockPlaceContext.getLevel(),
-            blockPlaceContext.getPlayer(),
-            blockPlaceContext.getHand(),
-            blockPlaceContext.getItemInHand(),
+            context.getLevel(),
+            context.getPlayer(),
+            context.getHand(),
+            context.getItemInHand(),
             new BlockHitResult(
                 new Vec3(
-                    blockPos.getX() + 0.5 + direction.getStepX() * 0.5,
-                    blockPos.getY() + 0.5 + direction.getStepY() * 0.5,
-                    blockPos.getZ() + 0.5 + direction.getStepZ() * 0.5
+                    pos.getX() + 0.5 + direction.getStepX() * 0.5, pos.getY() + 0.5 + direction.getStepY() * 0.5, pos.getZ() + 0.5 + direction.getStepZ() * 0.5
                 ),
                 direction,
-                blockPos,
+                pos,
                 false
             )
         );

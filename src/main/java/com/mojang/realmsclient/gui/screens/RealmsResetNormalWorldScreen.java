@@ -23,10 +23,10 @@ public class RealmsResetNormalWorldScreen extends RealmsScreen {
     private boolean generateStructures = true;
     private final Component buttonTitle;
 
-    public RealmsResetNormalWorldScreen(Consumer<WorldGenerationInfo> consumer, Component component) {
+    public RealmsResetNormalWorldScreen(Consumer<WorldGenerationInfo> callback, Component buttonTitle) {
         super(new TranslatableComponent("mco.reset.world.generate"));
-        this.callback = consumer;
-        this.buttonTitle = component;
+        this.callback = callback;
+        this.buttonTitle = buttonTitle;
     }
 
     @Override
@@ -90,12 +90,12 @@ public class RealmsResetNormalWorldScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 17, 16777215);
-        this.font.draw(matrixStack, SEED_LABEL, this.width / 2 - 100, row(1), 10526880);
-        this.seedEdit.render(matrixStack, mouseX, mouseY, partialTicks);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 17, 16777215);
+        this.font.draw(poseStack, SEED_LABEL, this.width / 2 - 100, row(1), 10526880);
+        this.seedEdit.render(poseStack, mouseX, mouseY, partialTick);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

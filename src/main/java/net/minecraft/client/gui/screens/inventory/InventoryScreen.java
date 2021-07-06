@@ -45,7 +45,7 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
     }
 
     @Override
-    public void tick() {
+    public void containerTick() {
         if (this.minecraft.gameMode.hasInfiniteItems()) {
             this.minecraft.setScreen(new CreativeModeInventoryScreen(this.minecraft.player));
         } else {
@@ -63,10 +63,10 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
             this.recipeBookComponent.init(this.width, this.height, this.minecraft, this.widthTooNarrow, this.menu);
             this.recipeBookComponentInitialized = true;
             this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
-            this.addRenderableWidget(new ImageButton(this.leftPos + 104, this.height / 2 - 22, 20, 18, 0, 0, 19, RECIPE_BUTTON_LOCATION, button -> {
+            this.addRenderableWidget(new ImageButton(this.leftPos + 104, this.height / 2 - 22, 20, 18, 0, 0, 19, RECIPE_BUTTON_LOCATION, recipeButton -> {
                 this.recipeBookComponent.toggleVisibility();
                 this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
-                ((ImageButton)button).setPosition(this.leftPos + 104, this.height / 2 - 22);
+                ((ImageButton)recipeButton).setPosition(this.leftPos + 104, this.height / 2 - 22);
                 this.buttonClicked = true;
             }));
             this.addWidget(this.recipeBookComponent);
@@ -75,37 +75,37 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
     }
 
     @Override
-    protected void renderLabels(PoseStack matrixStack, int x, int y) {
-        this.font.draw(matrixStack, this.title, this.titleLabelX, this.titleLabelY, 4210752);
+    protected void renderLabels(PoseStack poseStack, int x, int y) {
+        this.font.draw(poseStack, this.title, this.titleLabelX, this.titleLabelY, 4210752);
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
         this.doRenderEffects = !this.recipeBookComponent.isVisible();
         if (this.recipeBookComponent.isVisible() && this.widthTooNarrow) {
-            this.renderBg(matrixStack, partialTicks, mouseX, mouseY);
-            this.recipeBookComponent.render(matrixStack, mouseX, mouseY, partialTicks);
+            this.renderBg(poseStack, partialTick, mouseX, mouseY);
+            this.recipeBookComponent.render(poseStack, mouseX, mouseY, partialTick);
         } else {
-            this.recipeBookComponent.render(matrixStack, mouseX, mouseY, partialTicks);
-            super.render(matrixStack, mouseX, mouseY, partialTicks);
-            this.recipeBookComponent.renderGhostRecipe(matrixStack, this.leftPos, this.topPos, false, partialTicks);
+            this.recipeBookComponent.render(poseStack, mouseX, mouseY, partialTick);
+            super.render(poseStack, mouseX, mouseY, partialTick);
+            this.recipeBookComponent.renderGhostRecipe(poseStack, this.leftPos, this.topPos, false, partialTick);
         }
 
-        this.renderTooltip(matrixStack, mouseX, mouseY);
-        this.recipeBookComponent.renderTooltip(matrixStack, this.leftPos, this.topPos, mouseX, mouseY);
+        this.renderTooltip(poseStack, mouseX, mouseY);
+        this.recipeBookComponent.renderTooltip(poseStack, this.leftPos, this.topPos, mouseX, mouseY);
         this.xMouse = mouseX;
         this.yMouse = mouseY;
     }
 
     @Override
-    protected void renderBg(PoseStack matrixStack, float partialTicks, int x, int y) {
+    protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, INVENTORY_LOCATION);
         int i = this.leftPos;
         int j = this.topPos;
-        this.blit(matrixStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
+        this.blit(poseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
         renderEntityInInventory(i + 51, j + 75, 30, i + 51 - this.xMouse, j + 75 - 50 - this.yMouse, this.minecraft.player);
     }
 

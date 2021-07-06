@@ -16,8 +16,8 @@ public class DynamicTexture extends AbstractTexture {
     @Nullable
     private NativeImage pixels;
 
-    public DynamicTexture(NativeImage nativeImage) {
-        this.pixels = nativeImage;
+    public DynamicTexture(NativeImage pixels) {
+        this.pixels = pixels;
         if (!RenderSystem.isOnRenderThread()) {
             RenderSystem.recordRenderCall(() -> {
                 TextureUtil.prepareImage(this.getId(), this.pixels.getWidth(), this.pixels.getHeight());
@@ -29,14 +29,14 @@ public class DynamicTexture extends AbstractTexture {
         }
     }
 
-    public DynamicTexture(int i, int j, boolean bl) {
+    public DynamicTexture(int width, int height, boolean bl) {
         RenderSystem.assertThread(RenderSystem::isOnGameThreadOrInit);
-        this.pixels = new NativeImage(i, j, bl);
+        this.pixels = new NativeImage(width, height, bl);
         TextureUtil.prepareImage(this.getId(), this.pixels.getWidth(), this.pixels.getHeight());
     }
 
     @Override
-    public void load(ResourceManager manager) {
+    public void load(ResourceManager resourceManager) {
     }
 
     public void upload() {
@@ -53,12 +53,12 @@ public class DynamicTexture extends AbstractTexture {
         return this.pixels;
     }
 
-    public void setPixels(NativeImage nativeImage) {
+    public void setPixels(NativeImage pixels) {
         if (this.pixels != null) {
             this.pixels.close();
         }
 
-        this.pixels = nativeImage;
+        this.pixels = pixels;
     }
 
     @Override

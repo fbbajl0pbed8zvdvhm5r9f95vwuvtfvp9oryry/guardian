@@ -14,8 +14,8 @@ public class TwistingVinesBlock extends GrowingPlantHeadBlock {
     }
 
     @Override
-    protected int getBlocksToGrowWhenBonemealed(Random rand) {
-        return NetherVines.getBlocksToGrowWhenBonemealed(rand);
+    protected int getBlocksToGrowWhenBonemealed(Random random) {
+        return NetherVines.getBlocksToGrowWhenBonemealed(random);
     }
 
     @Override

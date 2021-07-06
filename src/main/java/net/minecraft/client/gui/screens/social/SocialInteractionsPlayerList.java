@@ -22,15 +22,17 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
     @Nullable
     private String filter;
 
-    public SocialInteractionsPlayerList(SocialInteractionsScreen socialInteractionsScreen, Minecraft minecraft, int i, int j, int k, int l, int m) {
-        super(minecraft, i, j, k, l, m);
+    public SocialInteractionsPlayerList(
+        SocialInteractionsScreen socialInteractionsScreen, Minecraft minecraft, int width, int height, int y0, int y1, int itemHeight
+    ) {
+        super(minecraft, width, height, y0, y1, itemHeight);
         this.socialInteractionsScreen = socialInteractionsScreen;
         this.setRenderBackground(false);
         this.setRenderTopAndBottom(false);
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         double d = this.minecraft.getWindow().getGuiScale();
         RenderSystem.enableScissor(
             (int)(this.getRowLeft() * d),
@@ -38,14 +40,14 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
             (int)((this.getScrollbarPosition() + 6) * d),
             (int)((this.height - (this.height - this.y1) - this.y0 - 4) * d)
         );
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        super.render(poseStack, mouseX, mouseY, partialTick);
         RenderSystem.disableScissor();
     }
 
-    public void updatePlayerList(Collection<UUID> collection, double d) {
+    public void updatePlayerList(Collection<UUID> ids, double scrollAmount) {
         this.players.clear();
 
-        for (UUID uUID : collection) {
+        for (UUID uUID : ids) {
             PlayerInfo playerInfo = this.minecraft.player.connection.getPlayerInfo(uUID);
             if (playerInfo != null) {
                 this.players
@@ -64,7 +66,7 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
         this.updateFilteredPlayers();
         this.players.sort((playerEntry, playerEntry2) -> playerEntry.getPlayerName().compareToIgnoreCase(playerEntry2.getPlayerName()));
         this.replaceEntries(this.players);
-        this.setScrollAmount(d);
+        this.setScrollAmount(scrollAmount);
     }
 
     private void updateFilteredPlayers() {
@@ -74,8 +76,8 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
         }
     }
 
-    public void setFilter(String string) {
-        this.filter = string;
+    public void setFilter(String filter) {
+        this.filter = filter;
     }
 
     public boolean isEmpty() {
@@ -102,9 +104,9 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
         }
     }
 
-    public void removePlayer(UUID uUID) {
+    public void removePlayer(UUID id) {
         for (PlayerEntry playerEntry : this.players) {
-            if (playerEntry.getPlayerId().equals(uUID)) {
+            if (playerEntry.getPlayerId().equals(id)) {
                 playerEntry.setRemoved(true);
                 return;
             }

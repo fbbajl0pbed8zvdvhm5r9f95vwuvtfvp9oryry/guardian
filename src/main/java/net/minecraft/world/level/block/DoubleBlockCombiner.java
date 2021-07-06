@@ -67,9 +67,9 @@ public class DoubleBlockCombiner {
     }
 
     public interface Combiner<S, T> {
-        T acceptDouble(S object, S object2);
+        T acceptDouble(S first, S second);
 
-        T acceptSingle(S object);
+        T acceptSingle(S single);
 
         T acceptNone();
     }

@@ -39,9 +39,9 @@ public class FontSet implements AutoCloseable {
     private final Int2ObjectMap<IntList> glyphsByWidth = new Int2ObjectOpenHashMap<>();
     private final List<FontTexture> textures = Lists.newArrayList();
 
-    public FontSet(TextureManager textureManager, ResourceLocation resourceLocation) {
+    public FontSet(TextureManager textureManager, ResourceLocation name) {
         this.textureManager = textureManager;
-        this.name = resourceLocation;
+        this.name = name;
     }
 
     public void reload(List<GlyphProvider> glyphProviders) {

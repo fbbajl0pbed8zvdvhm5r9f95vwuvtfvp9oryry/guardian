@@ -97,7 +97,8 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
     }
 
     @Override
-    public void tick() {
+    public void containerTick() {
+        super.containerTick();
         if (!this.minecraft.gameMode.hasInfiniteItems()) {
             this.minecraft.setScreen(new InventoryScreen(this.minecraft.player));
         } else if (this.searchBox != null) {
@@ -401,11 +402,11 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
     }
 
     @Override
-    protected void renderLabels(PoseStack matrixStack, int x, int y) {
+    protected void renderLabels(PoseStack poseStack, int x, int y) {
         CreativeModeTab creativeModeTab = CreativeModeTab.TABS[selectedTab];
         if (creativeModeTab.showTitle()) {
             RenderSystem.disableBlend();
-            this.font.draw(matrixStack, creativeModeTab.getDisplayName(), 8.0F, 6.0F, 4210752);
+            this.font.draw(poseStack, creativeModeTab.getDisplayName(), 8.0F, 6.0F, 4210752);
         }
     }
 
@@ -603,12 +604,12 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        super.render(poseStack, mouseX, mouseY, partialTick);
 
         for (CreativeModeTab creativeModeTab : CreativeModeTab.TABS) {
-            if (this.checkTabHovering(matrixStack, creativeModeTab, mouseX, mouseY)) {
+            if (this.checkTabHovering(poseStack, creativeModeTab, mouseX, mouseY)) {
                 break;
             }
         }
@@ -616,15 +617,15 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         if (this.destroyItemSlot != null
             && selectedTab == CreativeModeTab.TAB_INVENTORY.getId()
             && this.isHovering(this.destroyItemSlot.x, this.destroyItemSlot.y, 16, 16, mouseX, mouseY)) {
-            this.renderTooltip(matrixStack, TRASH_SLOT_TOOLTIP, mouseX, mouseY);
+            this.renderTooltip(poseStack, TRASH_SLOT_TOOLTIP, mouseX, mouseY);
         }
 
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        this.renderTooltip(matrixStack, mouseX, mouseY);
+        this.renderTooltip(poseStack, mouseX, mouseY);
     }
 
     @Override
-    protected void renderTooltip(PoseStack matrixStack, ItemStack itemStack, int mouseX, int mouseY) {
+    protected void renderTooltip(PoseStack poseStack, ItemStack itemStack, int mouseX, int mouseY) {
         if (selectedTab == CreativeModeTab.TAB_SEARCH.getId()) {
             List<Component> list = itemStack.getTooltipLines(
                 this.minecraft.player, this.minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL
@@ -655,14 +656,14 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
                 list2.add(1, creativeModeTab.getDisplayName().copy().withStyle(ChatFormatting.BLUE));
             }
 
-            this.renderTooltip(matrixStack, list2, itemStack.getTooltipImage(), mouseX, mouseY);
+            this.renderTooltip(poseStack, list2, itemStack.getTooltipImage(), mouseX, mouseY);
         } else {
-            super.renderTooltip(matrixStack, itemStack, mouseX, mouseY);
+            super.renderTooltip(poseStack, itemStack, mouseX, mouseY);
         }
     }
 
     @Override
-    protected void renderBg(PoseStack matrixStack, float partialTicks, int x, int y) {
+    protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         CreativeModeTab creativeModeTab = CreativeModeTab.TABS[selectedTab];
 
@@ -670,14 +671,14 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderTexture(0, CREATIVE_TABS_LOCATION);
             if (creativeModeTab2.getId() != selectedTab) {
-                this.renderTabButton(matrixStack, creativeModeTab2);
+                this.renderTabButton(poseStack, creativeModeTab2);
             }
         }
 
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, new ResourceLocation("textures/gui/container/creative_inventory/tab_" + creativeModeTab.getBackgroundSuffix()));
-        this.blit(matrixStack, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight);
-        this.searchBox.render(matrixStack, x, y, partialTicks);
+        this.blit(poseStack, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight);
+        this.searchBox.render(poseStack, x, y, partialTick);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         int i = this.leftPos + 175;
         int j = this.topPos + 18;
@@ -685,10 +686,10 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, CREATIVE_TABS_LOCATION);
         if (creativeModeTab.canScroll()) {
-            this.blit(matrixStack, i, j + (int)((k - j - 17) * this.scrollOffs), 232 + (this.canScroll() ? 0 : 12), 0, 12, 15);
+            this.blit(poseStack, i, j + (int)((k - j - 17) * this.scrollOffs), 232 + (this.canScroll() ? 0 : 12), 0, 12, 15);
         }
 
-        this.renderTabButton(matrixStack, creativeModeTab);
+        this.renderTabButton(poseStack, creativeModeTab);
         if (creativeModeTab == CreativeModeTab.TAB_INVENTORY) {
             InventoryScreen.renderEntityInInventory(
                 this.leftPos + 88, this.topPos + 45, 20, this.leftPos + 88 - x, this.topPos + 45 - 30 - y, this.minecraft.player

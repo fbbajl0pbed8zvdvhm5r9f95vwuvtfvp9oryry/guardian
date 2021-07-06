@@ -14,20 +14,20 @@ public class Layer {
     private static final Logger LOGGER = LogManager.getLogger();
     private final LazyArea area;
 
-    public Layer(AreaFactory<LazyArea> areaFactory) {
-        this.area = areaFactory.make();
+    public Layer(AreaFactory<LazyArea> area) {
+        this.area = area.make();
     }
 
-    public Biome get(Registry<Biome> registry, int i, int j) {
-        int k = this.area.get(i, j);
-        ResourceKey<Biome> resourceKey = Biomes.byId(k);
+    public Biome get(Registry<Biome> biomeRegistry, int x, int z) {
+        int i = this.area.get(x, z);
+        ResourceKey<Biome> resourceKey = Biomes.byId(i);
         if (resourceKey == null) {
-            throw new IllegalStateException("Unknown biome id emitted by layers: " + k);
+            throw new IllegalStateException("Unknown biome id emitted by layers: " + i);
         } else {
-            Biome biome = registry.get(resourceKey);
+            Biome biome = biomeRegistry.get(resourceKey);
             if (biome == null) {
-                Util.logAndPauseIfInIde("Unknown biome id: " + k);
-                return registry.get(Biomes.byId(0));
+                Util.logAndPauseIfInIde("Unknown biome id: " + i);
+                return biomeRegistry.get(Biomes.byId(0));
             } else {
                 return biome;
             }

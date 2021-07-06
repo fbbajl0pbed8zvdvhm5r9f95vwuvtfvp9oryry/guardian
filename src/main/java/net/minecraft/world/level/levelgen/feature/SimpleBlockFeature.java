@@ -13,22 +13,21 @@ public class SimpleBlockFeature extends Feature<SimpleBlockConfiguration> {
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<SimpleBlockConfiguration> featurePlaceContext) {
-        SimpleBlockConfiguration simpleBlockConfiguration = featurePlaceContext.config();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
+    public boolean place(FeaturePlaceContext<SimpleBlockConfiguration> context) {
+        SimpleBlockConfiguration simpleBlockConfiguration = context.config();
+        WorldGenLevel worldGenLevel = context.level();
+        BlockPos blockPos = context.origin();
         if ((simpleBlockConfiguration.placeOn.isEmpty() || simpleBlockConfiguration.placeOn.contains(worldGenLevel.getBlockState(blockPos.below())))
             && (simpleBlockConfiguration.placeIn.isEmpty() || simpleBlockConfiguration.placeIn.contains(worldGenLevel.getBlockState(blockPos)))
             && (simpleBlockConfiguration.placeUnder.isEmpty() || simpleBlockConfiguration.placeUnder.contains(worldGenLevel.getBlockState(blockPos.above())))) {
-            BlockState blockState = simpleBlockConfiguration.toPlace.getState(featurePlaceContext.random(), blockPos);
+            BlockState blockState = simpleBlockConfiguration.toPlace.getState(context.random(), blockPos);
             if (blockState.canSurvive(worldGenLevel, blockPos)) {
                 if (blockState.getBlock() instanceof DoublePlantBlock) {
                     if (!worldGenLevel.isEmptyBlock(blockPos.above())) {
                         return false;
                     }
 
-                    DoublePlantBlock doublePlantBlock = (DoublePlantBlock)blockState.getBlock();
-                    doublePlantBlock.placeAt(worldGenLevel, blockState, blockPos, 2);
+                    DoublePlantBlock.placeAt(worldGenLevel, blockState, blockPos, 2);
                 } else {
                     worldGenLevel.setBlock(blockPos, blockState, 2);
                 }

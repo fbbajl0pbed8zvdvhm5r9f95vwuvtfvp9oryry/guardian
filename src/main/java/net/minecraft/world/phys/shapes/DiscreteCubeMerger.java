@@ -8,11 +8,11 @@ public final class DiscreteCubeMerger implements IndexMerger {
     private final int firstDiv;
     private final int secondDiv;
 
-    DiscreteCubeMerger(int i, int j) {
-        this.result = new CubePointRange((int)Shapes.lcm(i, j));
-        int k = IntMath.gcd(i, j);
-        this.firstDiv = i / k;
-        this.secondDiv = j / k;
+    DiscreteCubeMerger(int aa, int bb) {
+        this.result = new CubePointRange((int)Shapes.lcm(aa, bb));
+        int i = IntMath.gcd(aa, bb);
+        this.firstDiv = aa / i;
+        this.secondDiv = bb / i;
     }
 
     @Override

@@ -22,8 +22,8 @@ public class BiomeManager {
         return Hashing.sha256().hashLong(seed).asLong();
     }
 
-    public BiomeManager withDifferentSource(BiomeSource newProvider) {
-        return new BiomeManager(newProvider, this.biomeZoomSeed, this.zoomer);
+    public BiomeManager withDifferentSource(BiomeSource newSource) {
+        return new BiomeManager(newSource, this.biomeZoomSeed, this.zoomer);
     }
 
     public Biome getBiome(BlockPos pos) {
@@ -48,16 +48,20 @@ public class BiomeManager {
         return this.noiseBiomeSource.getNoiseBiome(x, y, z);
     }
 
-    public Biome getPrimaryBiomeAtChunk(ChunkPos pos) {
-        return this.noiseBiomeSource.getPrimaryBiome(pos);
+    public Biome getPrimaryBiomeAtChunk(ChunkPos chunkPos) {
+        return this.noiseBiomeSource.getPrimaryBiome(chunkPos);
     }
 
     public interface NoiseBiomeSource {
+        /**
+         * Gets the biome at the given quart positions.
+         * Note that the coordinates passed into this method are 1/4 the scale of block coordinates. The noise biome is then used by the {@link net.minecraft.world.level.biome.BiomeZoomer} to produce a biome for each unique position, whilst only saving the biomes once per each 4x4x4 cube.
+         */
         Biome getNoiseBiome(int x, int y, int z);
 
-        default Biome getPrimaryBiome(ChunkPos pos) {
+        default Biome getPrimaryBiome(ChunkPos chunkPos) {
             return this.getNoiseBiome(
-                QuartPos.fromSection(pos.x) + BiomeManager.CHUNK_CENTER_QUART, 0, QuartPos.fromSection(pos.z) + BiomeManager.CHUNK_CENTER_QUART
+                QuartPos.fromSection(chunkPos.x) + BiomeManager.CHUNK_CENTER_QUART, 0, QuartPos.fromSection(chunkPos.z) + BiomeManager.CHUNK_CENTER_QUART
             );
         }
     }

@@ -21,12 +21,12 @@ public class SnowGolemModel<T extends Entity> extends HierarchicalModel<T> {
     private final ModelPart leftArm;
     private final ModelPart rightArm;
 
-    public SnowGolemModel(ModelPart modelPart) {
-        this.root = modelPart;
-        this.head = modelPart.getChild("head");
-        this.leftArm = modelPart.getChild("left_arm");
-        this.rightArm = modelPart.getChild("right_arm");
-        this.upperBody = modelPart.getChild("upper_body");
+    public SnowGolemModel(ModelPart root) {
+        this.root = root;
+        this.head = root.getChild("head");
+        this.leftArm = root.getChild("left_arm");
+        this.rightArm = root.getChild("right_arm");
+        this.upperBody = root.getChild("upper_body");
     }
 
     public static LayerDefinition createBodyLayer() {

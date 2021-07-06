@@ -8,8 +8,8 @@ public enum Half implements StringRepresentable {
 
     private final String name;
 
-    Half(String string) {
-        this.name = string;
+    Half(String name) {
+        this.name = name;
     }
 
     @Override

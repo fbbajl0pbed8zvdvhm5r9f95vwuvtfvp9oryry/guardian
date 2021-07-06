@@ -62,11 +62,17 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
         return LootItemFunctions.EXPLORATION_MAP;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return ImmutableSet.of(LootContextParams.ORIGIN);
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         if (!stack.is(Items.MAP)) {
@@ -138,26 +144,29 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<ExplorationMapFunction> {
-        public void serialize(JsonObject jsonObject, ExplorationMapFunction explorationMapFunction, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, explorationMapFunction, jsonSerializationContext);
-            if (!explorationMapFunction.destination.equals(ExplorationMapFunction.DEFAULT_FEATURE)) {
-                jsonObject.add("destination", jsonSerializationContext.serialize(explorationMapFunction.destination.getFeatureName()));
+        /**
+         * Serialize the value by putting its data into the JsonObject.
+         */
+        public void serialize(JsonObject json, ExplorationMapFunction value, JsonSerializationContext serializationContext) {
+            super.serialize(json, value, serializationContext);
+            if (!value.destination.equals(ExplorationMapFunction.DEFAULT_FEATURE)) {
+                json.add("destination", serializationContext.serialize(value.destination.getFeatureName()));
             }
 
-            if (explorationMapFunction.mapDecoration != ExplorationMapFunction.DEFAULT_DECORATION) {
-                jsonObject.add("decoration", jsonSerializationContext.serialize(explorationMapFunction.mapDecoration.toString().toLowerCase(Locale.ROOT)));
+            if (value.mapDecoration != ExplorationMapFunction.DEFAULT_DECORATION) {
+                json.add("decoration", serializationContext.serialize(value.mapDecoration.toString().toLowerCase(Locale.ROOT)));
             }
 
-            if (explorationMapFunction.zoom != 2) {
-                jsonObject.addProperty("zoom", explorationMapFunction.zoom);
+            if (value.zoom != 2) {
+                json.addProperty("zoom", value.zoom);
             }
 
-            if (explorationMapFunction.searchRadius != 50) {
-                jsonObject.addProperty("search_radius", explorationMapFunction.searchRadius);
+            if (value.searchRadius != 50) {
+                json.addProperty("search_radius", value.searchRadius);
             }
 
-            if (!explorationMapFunction.skipKnownStructures) {
-                jsonObject.addProperty("skip_existing_chunks", explorationMapFunction.skipKnownStructures);
+            if (!value.skipKnownStructures) {
+                json.addProperty("skip_existing_chunks", value.skipKnownStructures);
             }
         }
 

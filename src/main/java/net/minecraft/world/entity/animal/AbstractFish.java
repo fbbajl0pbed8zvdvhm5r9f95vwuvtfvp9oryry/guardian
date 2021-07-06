@@ -115,9 +115,6 @@ public abstract class AbstractFish extends WaterAnimal implements Bucketable {
         this.goalSelector.addGoal(4, new AbstractFish.FishSwimGoal(this));
     }
 
-    /**
-     * Returns new PathNavigateGround instance
-     */
     @Override
     protected PathNavigation createNavigation(Level level) {
         return new WaterBoundPathNavigation(this, level);

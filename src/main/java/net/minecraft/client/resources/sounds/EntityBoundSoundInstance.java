@@ -10,10 +10,10 @@ import net.minecraft.world.entity.Entity;
 public class EntityBoundSoundInstance extends AbstractTickableSoundInstance {
     private final Entity entity;
 
-    public EntityBoundSoundInstance(SoundEvent soundEvent, SoundSource soundSource, float f, float g, Entity entity) {
-        super(soundEvent, soundSource);
-        this.volume = f;
-        this.pitch = g;
+    public EntityBoundSoundInstance(SoundEvent soundEvent, SoundSource source, float volume, float pitch, Entity entity) {
+        super(soundEvent, source);
+        this.volume = volume;
+        this.pitch = pitch;
         this.entity = entity;
         this.x = (float)this.entity.getX();
         this.y = (float)this.entity.getY();

@@ -10,22 +10,22 @@ public class Rect2i {
     private int width;
     private int height;
 
-    public Rect2i(int i, int j, int k, int l) {
-        this.xPos = i;
-        this.yPos = j;
-        this.width = k;
-        this.height = l;
+    public Rect2i(int xPos, int yPos, int width, int height) {
+        this.xPos = xPos;
+        this.yPos = yPos;
+        this.width = width;
+        this.height = height;
     }
 
-    public Rect2i intersect(Rect2i rect2i) {
+    public Rect2i intersect(Rect2i other) {
         int i = this.xPos;
         int j = this.yPos;
         int k = this.xPos + this.width;
         int l = this.yPos + this.height;
-        int m = rect2i.getX();
-        int n = rect2i.getY();
-        int o = m + rect2i.getWidth();
-        int p = n + rect2i.getHeight();
+        int m = other.getX();
+        int n = other.getY();
+        int o = m + other.getWidth();
+        int p = n + other.getHeight();
         this.xPos = Math.max(i, m);
         this.yPos = Math.max(j, n);
         this.width = Math.max(0, Math.min(k, o) - this.xPos);
@@ -41,12 +41,12 @@ public class Rect2i {
         return this.yPos;
     }
 
-    public void setX(int i) {
-        this.xPos = i;
+    public void setX(int xPos) {
+        this.xPos = xPos;
     }
 
-    public void setY(int i) {
-        this.yPos = i;
+    public void setY(int yPos) {
+        this.yPos = yPos;
     }
 
     public int getWidth() {
@@ -57,17 +57,17 @@ public class Rect2i {
         return this.height;
     }
 
-    public void setWidth(int i) {
-        this.width = i;
+    public void setWidth(int width) {
+        this.width = width;
     }
 
-    public void setHeight(int i) {
-        this.height = i;
+    public void setHeight(int height) {
+        this.height = height;
     }
 
-    public void setPosition(int i, int j) {
-        this.xPos = i;
-        this.yPos = j;
+    public void setPosition(int xPos, int yPos) {
+        this.xPos = xPos;
+        this.yPos = yPos;
     }
 
     public boolean contains(int x, int y) {

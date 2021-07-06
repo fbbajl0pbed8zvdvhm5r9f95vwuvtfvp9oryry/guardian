@@ -11,14 +11,14 @@ import net.minecraft.network.chat.Component;
 public class ResettingGeneratedWorldTask extends ResettingWorldTask {
     private final WorldGenerationInfo generationInfo;
 
-    public ResettingGeneratedWorldTask(WorldGenerationInfo worldGenerationInfo, long l, Component component, Runnable runnable) {
-        super(l, component, runnable);
-        this.generationInfo = worldGenerationInfo;
+    public ResettingGeneratedWorldTask(WorldGenerationInfo generationInfo, long serverId, Component title, Runnable callback) {
+        super(serverId, title, callback);
+        this.generationInfo = generationInfo;
     }
 
     @Override
-    protected void sendResetRequest(RealmsClient realmsClient, long l) throws RealmsServiceException {
-        realmsClient.resetWorldWithSeed(l, this.generationInfo);
+    protected void sendResetRequest(RealmsClient client, long serverId) throws RealmsServiceException {
+        client.resetWorldWithSeed(serverId, this.generationInfo);
     }
 }
 

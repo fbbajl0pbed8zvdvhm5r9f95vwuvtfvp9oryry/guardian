@@ -58,16 +58,16 @@ public class EffectInstance implements Effect, AutoCloseable {
     private final EffectProgram vertexProgram;
     private final EffectProgram fragmentProgram;
 
-    public EffectInstance(ResourceManager resourceManager, String string) throws IOException {
-        ResourceLocation resourceLocation = new ResourceLocation("shaders/program/" + string + ".json");
-        this.name = string;
+    public EffectInstance(ResourceManager resourceManager, String name) throws IOException {
+        ResourceLocation resourceLocation = new ResourceLocation("shaders/program/" + name + ".json");
+        this.name = name;
         Resource resource = null;
 
         try {
             resource = resourceManager.getResource(resourceLocation);
             JsonObject jsonObject = GsonHelper.parse(new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8));
-            String string2 = GsonHelper.getAsString(jsonObject, "vertex");
-            String string3 = GsonHelper.getAsString(jsonObject, "fragment");
+            String string = GsonHelper.getAsString(jsonObject, "vertex");
+            String string2 = GsonHelper.getAsString(jsonObject, "fragment");
             JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "samplers", null);
             if (jsonArray != null) {
                 int i = 0;
@@ -125,27 +125,27 @@ public class EffectInstance implements Effect, AutoCloseable {
             }
 
             this.blend = parseBlendNode(GsonHelper.getAsJsonObject(jsonObject, "blend", null));
-            this.vertexProgram = getOrCreate(resourceManager, Program.Type.VERTEX, string2);
-            this.fragmentProgram = getOrCreate(resourceManager, Program.Type.FRAGMENT, string3);
+            this.vertexProgram = getOrCreate(resourceManager, Program.Type.VERTEX, string);
+            this.fragmentProgram = getOrCreate(resourceManager, Program.Type.FRAGMENT, string2);
             this.programId = ProgramManager.createProgram();
             ProgramManager.linkShader(this);
             this.updateLocations();
             if (this.attributeNames != null) {
-                for (String string4 : this.attributeNames) {
-                    int l = Uniform.glGetAttribLocation(this.programId, string4);
+                for (String string3 : this.attributeNames) {
+                    int l = Uniform.glGetAttribLocation(this.programId, string3);
                     this.attributes.add(l);
                 }
             }
         } catch (Exception exception4) {
-            String string5;
+            String string4;
             if (resource != null) {
-                string5 = " (" + resource.getSourceName() + ")";
+                string4 = " (" + resource.getSourceName() + ")";
             } else {
-                string5 = "";
+                string4 = "";
             }
 
             ChainedJsonException chainedJsonException4 = ChainedJsonException.forException(exception4);
-            chainedJsonException4.setFilenameAndFlush(resourceLocation.getPath() + string5);
+            chainedJsonException4.setFilenameAndFlush(resourceLocation.getPath() + string4);
             throw chainedJsonException4;
         } finally {
             IOUtils.closeQuietly(resource);
@@ -154,19 +154,19 @@ public class EffectInstance implements Effect, AutoCloseable {
         this.markDirty();
     }
 
-    public static EffectProgram getOrCreate(ResourceManager resourceManager, Program.Type type, String string) throws IOException {
-        Program program = type.getPrograms().get(string);
+    public static EffectProgram getOrCreate(ResourceManager resourceManager, Program.Type programType, String name) throws IOException {
+        Program program = programType.getPrograms().get(name);
         if (program != null && !(program instanceof EffectProgram)) {
             throw new InvalidClassException("Program is not of type EffectProgram");
         }
 
         EffectProgram effectProgram;
         if (program == null) {
-            ResourceLocation resourceLocation = new ResourceLocation("shaders/program/" + string + type.getExtension());
+            ResourceLocation resourceLocation = new ResourceLocation("shaders/program/" + name + programType.getExtension());
             Resource resource = resourceManager.getResource(resourceLocation);
 
             try {
-                effectProgram = EffectProgram.compileShader(type, string, resource.getInputStream(), resource.getSourceName());
+                effectProgram = EffectProgram.compileShader(programType, name, resource.getInputStream(), resource.getSourceName());
             } finally {
                 IOUtils.closeQuietly(resource);
             }
@@ -177,8 +177,8 @@ public class EffectInstance implements Effect, AutoCloseable {
         return effectProgram;
     }
 
-    public static BlendMode parseBlendNode(JsonObject jsonObject) {
-        if (jsonObject == null) {
+    public static BlendMode parseBlendNode(JsonObject json) {
+        if (json == null) {
             return new BlendMode();
         }
 
@@ -189,29 +189,29 @@ public class EffectInstance implements Effect, AutoCloseable {
         int m = 0;
         boolean bl = true;
         boolean bl2 = false;
-        if (GsonHelper.isStringValue(jsonObject, "func")) {
-            i = BlendMode.stringToBlendFunc(jsonObject.get("func").getAsString());
+        if (GsonHelper.isStringValue(json, "func")) {
+            i = BlendMode.stringToBlendFunc(json.get("func").getAsString());
             if (i != 32774) {
                 bl = false;
             }
         }
 
-        if (GsonHelper.isStringValue(jsonObject, "srcrgb")) {
-            j = BlendMode.stringToBlendFactor(jsonObject.get("srcrgb").getAsString());
+        if (GsonHelper.isStringValue(json, "srcrgb")) {
+            j = BlendMode.stringToBlendFactor(json.get("srcrgb").getAsString());
             if (j != 1) {
                 bl = false;
             }
         }
 
-        if (GsonHelper.isStringValue(jsonObject, "dstrgb")) {
-            k = BlendMode.stringToBlendFactor(jsonObject.get("dstrgb").getAsString());
+        if (GsonHelper.isStringValue(json, "dstrgb")) {
+            k = BlendMode.stringToBlendFactor(json.get("dstrgb").getAsString());
             if (k != 0) {
                 bl = false;
             }
         }
 
-        if (GsonHelper.isStringValue(jsonObject, "srcalpha")) {
-            l = BlendMode.stringToBlendFactor(jsonObject.get("srcalpha").getAsString());
+        if (GsonHelper.isStringValue(json, "srcalpha")) {
+            l = BlendMode.stringToBlendFactor(json.get("srcalpha").getAsString());
             if (l != 1) {
                 bl = false;
             }
@@ -219,8 +219,8 @@ public class EffectInstance implements Effect, AutoCloseable {
             bl2 = true;
         }
 
-        if (GsonHelper.isStringValue(jsonObject, "dstalpha")) {
-            m = BlendMode.stringToBlendFactor(jsonObject.get("dstalpha").getAsString());
+        if (GsonHelper.isStringValue(json, "dstalpha")) {
+            m = BlendMode.stringToBlendFactor(json.get("dstalpha").getAsString());
             if (m != 0) {
                 bl = false;
             }
@@ -294,14 +294,14 @@ public class EffectInstance implements Effect, AutoCloseable {
     }
 
     @Nullable
-    public Uniform getUniform(String string) {
+    public Uniform getUniform(String name) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThread);
-        return this.uniformMap.get(string);
+        return this.uniformMap.get(name);
     }
 
-    public AbstractUniform safeGetUniform(String string) {
+    public AbstractUniform safeGetUniform(String name) {
         RenderSystem.assertThread(RenderSystem::isOnGameThread);
-        Uniform uniform = this.getUniform(string);
+        Uniform uniform = this.getUniform(name);
         return uniform == null ? DUMMY_UNIFORM : uniform;
     }
 
@@ -338,8 +338,8 @@ public class EffectInstance implements Effect, AutoCloseable {
         }
     }
 
-    private void parseSamplerNode(JsonElement jsonElement) {
-        JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "sampler");
+    private void parseSamplerNode(JsonElement json) {
+        JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "sampler");
         String string = GsonHelper.getAsString(jsonObject, "name");
         if (!GsonHelper.isStringValue(jsonObject, "file")) {
             this.samplerMap.put(string, null);
@@ -349,17 +349,17 @@ public class EffectInstance implements Effect, AutoCloseable {
         }
     }
 
-    public void setSampler(String string, IntSupplier intSupplier) {
-        if (this.samplerMap.containsKey(string)) {
-            this.samplerMap.remove(string);
+    public void setSampler(String name, IntSupplier textureId) {
+        if (this.samplerMap.containsKey(name)) {
+            this.samplerMap.remove(name);
         }
 
-        this.samplerMap.put(string, intSupplier);
+        this.samplerMap.put(name, textureId);
         this.markDirty();
     }
 
-    private void parseUniformNode(JsonElement jsonElement) throws ChainedJsonException {
-        JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "uniform");
+    private void parseUniformNode(JsonElement json) throws ChainedJsonException {
+        JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "uniform");
         String string = GsonHelper.getAsString(jsonObject, "name");
         int i = Uniform.getTypeFromString(GsonHelper.getAsString(jsonObject, "type"));
         int j = GsonHelper.getAsInt(jsonObject, "count");
@@ -371,9 +371,9 @@ public class EffectInstance implements Effect, AutoCloseable {
 
         int k = 0;
 
-        for (JsonElement jsonElement2 : jsonArray) {
+        for (JsonElement jsonElement : jsonArray) {
             try {
-                fs[k] = GsonHelper.convertToFloat(jsonElement2, "value");
+                fs[k] = GsonHelper.convertToFloat(jsonElement, "value");
             } catch (Exception exception) {
                 ChainedJsonException chainedJsonException = ChainedJsonException.forException(exception);
                 chainedJsonException.prependJsonKey("values[" + k + "]");

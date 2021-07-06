@@ -16,9 +16,9 @@ public enum ParticleStatus {
     private final int id;
     private final String key;
 
-    ParticleStatus(int i, String string) {
-        this.id = i;
-        this.key = string;
+    ParticleStatus(int id, String key) {
+        this.id = id;
+        this.key = key;
     }
 
     public String getKey() {

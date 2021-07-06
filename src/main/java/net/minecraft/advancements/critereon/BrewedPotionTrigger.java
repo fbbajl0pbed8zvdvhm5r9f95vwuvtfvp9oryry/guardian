@@ -30,14 +30,14 @@ public class BrewedPotionTrigger extends SimpleCriterionTrigger<BrewedPotionTrig
     }
 
     public void trigger(ServerPlayer player, Potion potion) {
-        this.trigger(player, triggerInstance -> triggerInstance.matches(potion));
+        this.trigger(player, instance -> instance.matches(potion));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final Potion potion;
 
-        public TriggerInstance(EntityPredicate.Composite composite, @Nullable Potion potion) {
-            super(BrewedPotionTrigger.ID, composite);
+        public TriggerInstance(EntityPredicate.Composite player, @Nullable Potion potion) {
+            super(BrewedPotionTrigger.ID, player);
             this.potion = potion;
         }
 

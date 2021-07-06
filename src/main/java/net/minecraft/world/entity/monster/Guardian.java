@@ -90,9 +90,6 @@ public class Guardian extends Monster {
             .add(Attributes.MAX_HEALTH, 30.0);
     }
 
-    /**
-     * Returns new PathNavigateGround instance
-     */
     @Override
     protected PathNavigation createNavigation(Level level) {
         return new WaterBoundPathNavigation(this, level);

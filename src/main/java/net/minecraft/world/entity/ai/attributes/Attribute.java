@@ -1,7 +1,8 @@
 package net.minecraft.world.entity.ai.attributes;
 
 /**
- * Defines an entity attribute. These are properties of entities that can be dynamically modified. @see net.minecraft.core.Registry#ATTRIBUTE
+ * Defines an entity attribute. These are properties of entities that can be dynamically modified.
+ * @see net.minecraft.core.Registry#ATTRIBUTE
  */
 public class Attribute {
     public static final int MAX_NAME_LENGTH = 64;

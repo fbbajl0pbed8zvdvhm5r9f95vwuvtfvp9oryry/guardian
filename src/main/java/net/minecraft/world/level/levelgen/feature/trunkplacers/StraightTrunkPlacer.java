@@ -28,12 +28,12 @@ public class StraightTrunkPlacer extends TrunkPlacer {
 
     @Override
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, Random random, int freeTreeHeight, BlockPos pos, TreeConfiguration config
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, Random random, int freeTreeHeight, BlockPos pos, TreeConfiguration config
     ) {
-        setDirtAt(level, biConsumer, random, pos.below(), config);
+        setDirtAt(level, blockSetter, random, pos.below(), config);
 
         for (int i = 0; i < freeTreeHeight; i++) {
-            placeLog(level, biConsumer, random, pos.above(i), config);
+            placeLog(level, blockSetter, random, pos.above(i), config);
         }
 
         return ImmutableList.of(new FoliagePlacer.FoliageAttachment(pos.above(freeTreeHeight), 0, false));

@@ -20,9 +20,9 @@ public class TurtleModel<T extends Turtle> extends QuadrupedModel<T> {
     private static final String EGG_BELLY = "egg_belly";
     private final ModelPart eggBelly;
 
-    public TurtleModel(ModelPart modelPart) {
-        super(modelPart, true, 120.0F, 0.0F, 9.0F, 6.0F, 120);
-        this.eggBelly = modelPart.getChild("egg_belly");
+    public TurtleModel(ModelPart root) {
+        super(root, true, 120.0F, 0.0F, 9.0F, 6.0F, 120);
+        this.eggBelly = root.getChild("egg_belly");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -99,18 +99,16 @@ public class TurtleModel<T extends Turtle> extends QuadrupedModel<T> {
     }
 
     @Override
-    public void renderToBuffer(
-        PoseStack matrixStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha
-    ) {
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
         boolean bl = this.eggBelly.visible;
         if (bl) {
-            matrixStack.pushPose();
-            matrixStack.translate(0.0, -0.08F, 0.0);
+            poseStack.pushPose();
+            poseStack.translate(0.0, -0.08F, 0.0);
         }
 
-        super.renderToBuffer(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        super.renderToBuffer(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
         if (bl) {
-            matrixStack.popPose();
+            poseStack.popPose();
         }
     }
 }

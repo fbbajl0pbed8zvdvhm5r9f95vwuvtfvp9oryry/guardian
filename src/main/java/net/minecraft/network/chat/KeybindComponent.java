@@ -38,6 +38,9 @@ public class KeybindComponent extends BaseComponent {
         return this.getNestedComponent().visit(consumer, style);
     }
 
+    /**
+     * Creates a copy of this component, losing any style or siblings.
+     */
     public KeybindComponent plainCopy() {
         return new KeybindComponent(this.name);
     }

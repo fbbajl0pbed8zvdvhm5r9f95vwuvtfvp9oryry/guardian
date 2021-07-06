@@ -51,25 +51,25 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     @Nullable
     private E hovered;
 
-    public AbstractSelectionList(Minecraft minecraft, int i, int j, int k, int l, int m) {
+    public AbstractSelectionList(Minecraft minecraft, int width, int height, int y0, int y1, int itemHeight) {
         this.minecraft = minecraft;
-        this.width = i;
-        this.height = j;
-        this.y0 = k;
-        this.y1 = l;
-        this.itemHeight = m;
+        this.width = width;
+        this.height = height;
+        this.y0 = y0;
+        this.y1 = y1;
+        this.itemHeight = itemHeight;
         this.x0 = 0;
-        this.x1 = i;
+        this.x1 = width;
     }
 
-    public void setRenderSelection(boolean value) {
-        this.renderSelection = value;
+    public void setRenderSelection(boolean renderSelection) {
+        this.renderSelection = renderSelection;
     }
 
-    protected void setRenderHeader(boolean value, int height) {
-        this.renderHeader = value;
-        this.headerHeight = height;
-        if (!value) {
+    protected void setRenderHeader(boolean renderHeader, int headerHeight) {
+        this.renderHeader = renderHeader;
+        this.headerHeight = headerHeight;
+        if (!renderHeader) {
             this.headerHeight = 0;
         }
     }
@@ -83,16 +83,16 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return this.selected;
     }
 
-    public void setSelected(@Nullable E entry) {
-        this.selected = entry;
+    public void setSelected(@Nullable E selected) {
+        this.selected = selected;
     }
 
-    public void setRenderBackground(boolean bl) {
-        this.renderBackground = bl;
+    public void setRenderBackground(boolean renderBackground) {
+        this.renderBackground = renderBackground;
     }
 
-    public void setRenderTopAndBottom(boolean bl) {
-        this.renderTopAndBottom = bl;
+    public void setRenderTopAndBottom(boolean renderTopAndButton) {
+        this.renderTopAndBottom = renderTopAndButton;
     }
 
     @Nullable
@@ -144,39 +144,39 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
             : null;
     }
 
-    public void updateSize(int width, int height, int i, int j) {
+    public void updateSize(int width, int height, int y0, int y1) {
         this.width = width;
         this.height = height;
-        this.y0 = i;
-        this.y1 = j;
+        this.y0 = y0;
+        this.y1 = y1;
         this.x0 = 0;
         this.x1 = width;
     }
 
-    public void setLeftPos(int left) {
-        this.x0 = left;
-        this.x1 = left + this.width;
+    public void setLeftPos(int x0) {
+        this.x0 = x0;
+        this.x1 = x0 + this.width;
     }
 
     protected int getMaxPosition() {
         return this.getItemCount() * this.itemHeight + this.headerHeight;
     }
 
-    protected void clickedHeader(int i, int j) {
+    protected void clickedHeader(int mouseX, int mouseY) {
     }
 
-    protected void renderHeader(PoseStack matrixStack, int x, int y, Tesselator tessellator) {
+    protected void renderHeader(PoseStack poseStack, int x, int y, Tesselator tessellator) {
     }
 
-    protected void renderBackground(PoseStack matrixStack) {
+    protected void renderBackground(PoseStack poseStack) {
     }
 
-    protected void renderDecorations(PoseStack matrixStack, int mouseX, int mouseY) {
+    protected void renderDecorations(PoseStack poseStack, int mouseX, int mouseY) {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
         int i = this.getScrollbarPosition();
         int j = i + 6;
         Tesselator tesselator = Tesselator.getInstance();
@@ -198,10 +198,10 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         int k = this.getRowLeft();
         int l = this.y0 + 4 - (int)this.getScrollAmount();
         if (this.renderHeader) {
-            this.renderHeader(matrixStack, k, l, tesselator);
+            this.renderHeader(poseStack, k, l, tesselator);
         }
 
-        this.renderList(matrixStack, k, l, mouseX, mouseY, partialTicks);
+        this.renderList(poseStack, k, l, mouseX, mouseY, partialTick);
         if (this.renderTopAndBottom) {
             RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
             RenderSystem.setShaderTexture(0, GuiComponent.BACKGROUND_LOCATION);
@@ -270,7 +270,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
             tesselator.end();
         }
 
-        this.renderDecorations(matrixStack, mouseX, mouseY);
+        this.renderDecorations(poseStack, mouseX, mouseY);
         RenderSystem.enableTexture();
         RenderSystem.disableBlend();
     }
@@ -437,7 +437,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return mouseY >= this.y0 && mouseY <= this.y1 && mouseX >= this.x0 && mouseX <= this.x1;
     }
 
-    protected void renderList(PoseStack matrixStack, int x, int y, int mouseX, int mouseY, float partialTicks) {
+    protected void renderList(PoseStack poseStack, int x, int y, int mouseX, int mouseY, float partialTick) {
         int i = this.getItemCount();
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
@@ -474,7 +474,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
                 }
 
                 int r = this.getRowLeft();
-                entry.render(matrixStack, j, k, r, o, n, mouseX, mouseY, Objects.equals(this.hovered, entry), partialTicks);
+                entry.render(poseStack, j, k, r, o, n, mouseX, mouseY, Objects.equals(this.hovered, entry), partialTick);
             }
         }
     }
@@ -487,8 +487,8 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return this.getRowLeft() + this.getRowWidth();
     }
 
-    protected int getRowTop(int i) {
-        return this.y0 + 4 - (int)this.getScrollAmount() + i * this.itemHeight + this.headerHeight;
+    protected int getRowTop(int index) {
+        return this.y0 + 4 - (int)this.getScrollAmount() + index * this.itemHeight + this.headerHeight;
     }
 
     private int getRowBottom(int index) {
@@ -548,7 +548,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         AbstractSelectionList<E> list;
 
         public abstract void render(
-            PoseStack matrixStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTicks
+            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
         );
 
         @Override

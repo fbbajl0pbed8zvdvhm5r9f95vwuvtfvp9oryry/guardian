@@ -14,8 +14,11 @@ public abstract class RepeatingDecorator<DC extends DecoratorConfiguration> exte
 
     protected abstract int count(Random random, DC config, BlockPos pos);
 
+    /**
+     * Applies this decorator to the given position, and returns a stream of (potentially multiple) possible decorated positions.
+     */
     @Override
-    public Stream<BlockPos> getPositions(DecorationContext helper, Random random, DC config, BlockPos pos) {
+    public Stream<BlockPos> getPositions(DecorationContext context, Random random, DC config, BlockPos pos) {
         return IntStream.range(0, this.count(random, config, pos)).mapToObj(i -> pos);
     }
 }

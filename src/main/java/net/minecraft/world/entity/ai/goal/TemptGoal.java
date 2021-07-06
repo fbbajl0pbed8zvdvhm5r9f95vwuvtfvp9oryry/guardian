@@ -23,11 +23,11 @@ public class TemptGoal extends Goal {
     private final Ingredient items;
     private final boolean canScare;
 
-    public TemptGoal(PathfinderMob pathfinderMob, double d, Ingredient ingredient, boolean bl) {
-        this.mob = pathfinderMob;
-        this.speedModifier = d;
-        this.items = ingredient;
-        this.canScare = bl;
+    public TemptGoal(PathfinderMob mob, double speedModifier, Ingredient items, boolean canScare) {
+        this.mob = mob;
+        this.speedModifier = speedModifier;
+        this.items = items;
+        this.canScare = canScare;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         this.targetingConditions = TEMP_TARGETING.copy().selector(this::shouldFollow);
     }
@@ -46,8 +46,8 @@ public class TemptGoal extends Goal {
         }
     }
 
-    private boolean shouldFollow(LivingEntity livingEntity) {
-        return this.items.test(livingEntity.getMainHandItem()) || this.items.test(livingEntity.getOffhandItem());
+    private boolean shouldFollow(LivingEntity entity) {
+        return this.items.test(entity.getMainHandItem()) || this.items.test(entity.getOffhandItem());
     }
 
     /**

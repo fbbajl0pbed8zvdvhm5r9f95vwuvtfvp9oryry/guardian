@@ -45,7 +45,7 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
     private boolean indexOnly;
 
     public BufferBuilder(int capacity) {
-        this.buffer = MemoryTracker.createByteBuffer(capacity * 6);
+        this.buffer = MemoryTracker.create(capacity * 6);
     }
 
     private void ensureVertexCapacity() {
@@ -57,9 +57,7 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
             int i = this.buffer.capacity();
             int j = i + roundUp(increaseAmount);
             LOGGER.debug("Needed to grow BufferBuilder buffer: Old size {} bytes, new size {} bytes.", i, j);
-            ByteBuffer byteBuffer = MemoryTracker.createByteBuffer(j);
-            this.buffer.position(0);
-            byteBuffer.put(this.buffer);
+            ByteBuffer byteBuffer = MemoryTracker.resize(this.buffer, j);
             byteBuffer.rewind();
             this.buffer = byteBuffer;
         }

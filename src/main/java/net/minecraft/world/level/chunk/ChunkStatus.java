@@ -23,20 +23,25 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 
+/**
+ * The statuses that chunks go through during different phases of generation and loading.
+ * Each status has an asynchronous task that is completed to generate a chunk, and one to load a chunk up to that status.
+ * Chunks are generated in sequential stages, some of which rely on nearby chunks from the previous stage. To this respect, tasks define a "range" that they require chunks to be generated up to the previous stage. This is responsible for the concentric squares seen in the chunk loading screen.
+ */
 public class ChunkStatus {
     private static final EnumSet<Heightmap.Types> PRE_FEATURES = EnumSet.of(Heightmap.Types.OCEAN_FLOOR_WG, Heightmap.Types.WORLD_SURFACE_WG);
     private static final EnumSet<Heightmap.Types> POST_FEATURES = EnumSet.of(
         Heightmap.Types.OCEAN_FLOOR, Heightmap.Types.WORLD_SURFACE, Heightmap.Types.MOTION_BLOCKING, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES
     );
-    private static final ChunkStatus.LoadingTask PASSTHROUGH_LOAD_TASK = (chunkStatus, serverLevel, structureManager, threadedLevelLightEngine, function, chunkAccess) -> {
-        if (chunkAccess instanceof ProtoChunk && !chunkAccess.getStatus().isOrAfter(chunkStatus)) {
-            ((ProtoChunk)chunkAccess).setStatus(chunkStatus);
+    private static final ChunkStatus.LoadingTask PASSTHROUGH_LOAD_TASK = (status, level, structureManager, lightEngine, task, loadingChunk) -> {
+        if (loadingChunk instanceof ProtoChunk && !loadingChunk.getStatus().isOrAfter(status)) {
+            ((ProtoChunk)loadingChunk).setStatus(status);
         }
 
-        return CompletableFuture.completedFuture(Either.left(chunkAccess));
+        return CompletableFuture.completedFuture(Either.left(loadingChunk));
     };
     public static final ChunkStatus EMPTY = registerSimple(
-        "empty", null, -1, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, serverLevel, chunkGenerator, list, chunkAccess) -> {}
+        "empty", null, -1, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (status, level, chunkGenerator, neighboringChunks, loadingChunk) -> {}
     );
     public static final ChunkStatus STRUCTURE_STARTS = register(
         "structure_starts",
@@ -44,20 +49,18 @@ public class ChunkStatus {
         0,
         PRE_FEATURES,
         ChunkStatus.ChunkType.PROTOCHUNK,
-        (chunkStatus, executor, serverLevel, chunkGenerator, structureManager, threadedLevelLightEngine, function, list, chunkAccess) -> {
-            if (!chunkAccess.getStatus().isOrAfter(chunkStatus)) {
-                if (serverLevel.getServer().getWorldData().worldGenSettings().generateFeatures()) {
-                    chunkGenerator.createStructures(
-                        serverLevel.registryAccess(), serverLevel.structureFeatureManager(), chunkAccess, structureManager, serverLevel.getSeed()
-                    );
+        (status, executor, level, chunkGenerator, structureManager, lightEngine, task, neighboringChunks, loadingChunk) -> {
+            if (!loadingChunk.getStatus().isOrAfter(status)) {
+                if (level.getServer().getWorldData().worldGenSettings().generateFeatures()) {
+                    chunkGenerator.createStructures(level.registryAccess(), level.structureFeatureManager(), loadingChunk, structureManager, level.getSeed());
                 }
 
-                if (chunkAccess instanceof ProtoChunk) {
-                    ((ProtoChunk)chunkAccess).setStatus(chunkStatus);
+                if (loadingChunk instanceof ProtoChunk) {
+                    ((ProtoChunk)loadingChunk).setStatus(status);
                 }
             }
 
-            return CompletableFuture.completedFuture(Either.left(chunkAccess));
+            return CompletableFuture.completedFuture(Either.left(loadingChunk));
         }
     );
     public static final ChunkStatus STRUCTURE_REFERENCES = registerSimple(
@@ -66,9 +69,9 @@ public class ChunkStatus {
         8,
         PRE_FEATURES,
         ChunkStatus.ChunkType.PROTOCHUNK,
-        (chunkStatus, serverLevel, chunkGenerator, list, chunkAccess) -> {
-            WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, list, chunkStatus, -1);
-            chunkGenerator.createReferences(worldGenRegion, serverLevel.structureFeatureManager().forWorldGenRegion(worldGenRegion), chunkAccess);
+        (status, level, chunkGenerator, neighboringChunks, loadingChunk) -> {
+            WorldGenRegion worldGenRegion = new WorldGenRegion(level, neighboringChunks, status, -1);
+            chunkGenerator.createReferences(worldGenRegion, level.structureFeatureManager().forWorldGenRegion(worldGenRegion), loadingChunk);
         }
     );
     public static final ChunkStatus BIOMES = registerSimple(
@@ -77,8 +80,8 @@ public class ChunkStatus {
         0,
         PRE_FEATURES,
         ChunkStatus.ChunkType.PROTOCHUNK,
-        (chunkStatus, serverLevel, chunkGenerator, list, chunkAccess) -> chunkGenerator.createBiomes(
-            serverLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), chunkAccess
+        (status, level, chunkGenerator, neighboringChunks, loadingChunk) -> chunkGenerator.createBiomes(
+            level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), loadingChunk
         )
     );
     public static final ChunkStatus NOISE = register(
@@ -87,19 +90,19 @@ public class ChunkStatus {
         8,
         PRE_FEATURES,
         ChunkStatus.ChunkType.PROTOCHUNK,
-        (chunkStatus, executor, serverLevel, chunkGenerator, structureManager, threadedLevelLightEngine, function, list, chunkAccess) -> {
-            if (!chunkAccess.getStatus().isOrAfter(chunkStatus)) {
-                WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, list, chunkStatus, 0);
-                return chunkGenerator.fillFromNoise(executor, serverLevel.structureFeatureManager().forWorldGenRegion(worldGenRegion), chunkAccess)
-                    .thenApply(chunkAccessx -> {
-                        if (chunkAccessx instanceof ProtoChunk) {
-                            ((ProtoChunk)chunkAccessx).setStatus(chunkStatus);
+        (status, executor, level, chunkGenerator, structureManager, lightEngine, task, neighboringChunks, loadingChunk) -> {
+            if (!loadingChunk.getStatus().isOrAfter(status)) {
+                WorldGenRegion worldGenRegion = new WorldGenRegion(level, neighboringChunks, status, 0);
+                return chunkGenerator.fillFromNoise(executor, level.structureFeatureManager().forWorldGenRegion(worldGenRegion), loadingChunk)
+                    .thenApply(chunk -> {
+                        if (chunk instanceof ProtoChunk) {
+                            ((ProtoChunk)chunk).setStatus(status);
                         }
 
-                        return Either.left(chunkAccessx);
+                        return Either.left(chunk);
                     });
             } else {
-                return CompletableFuture.completedFuture(Either.left(chunkAccess));
+                return CompletableFuture.completedFuture(Either.left(loadingChunk));
             }
         }
     );
@@ -109,8 +112,8 @@ public class ChunkStatus {
         0,
         PRE_FEATURES,
         ChunkStatus.ChunkType.PROTOCHUNK,
-        (chunkStatus, serverLevel, chunkGenerator, list, chunkAccess) -> chunkGenerator.buildSurfaceAndBedrock(
-            new WorldGenRegion(serverLevel, list, chunkStatus, 0), chunkAccess
+        (status, level, chunkGenerator, neighboringChunks, loadingChunk) -> chunkGenerator.buildSurfaceAndBedrock(
+            new WorldGenRegion(level, neighboringChunks, status, 0), loadingChunk
         )
     );
     public static final ChunkStatus CARVERS = registerSimple(
@@ -119,8 +122,8 @@ public class ChunkStatus {
         0,
         PRE_FEATURES,
         ChunkStatus.ChunkType.PROTOCHUNK,
-        (chunkStatus, serverLevel, chunkGenerator, list, chunkAccess) -> chunkGenerator.applyCarvers(
-            serverLevel.getSeed(), serverLevel.getBiomeManager(), chunkAccess, GenerationStep.Carving.AIR
+        (status, level, chunkGenerator, neighboringChunks, loadingChunk) -> chunkGenerator.applyCarvers(
+            level.getSeed(), level.getBiomeManager(), loadingChunk, GenerationStep.Carving.AIR
         )
     );
     public static final ChunkStatus LIQUID_CARVERS = registerSimple(
@@ -129,8 +132,8 @@ public class ChunkStatus {
         0,
         POST_FEATURES,
         ChunkStatus.ChunkType.PROTOCHUNK,
-        (chunkStatus, serverLevel, chunkGenerator, list, chunkAccess) -> chunkGenerator.applyCarvers(
-            serverLevel.getSeed(), serverLevel.getBiomeManager(), chunkAccess, GenerationStep.Carving.LIQUID
+        (status, level, chunkGenerator, neighboringChunks, loadingChunk) -> chunkGenerator.applyCarvers(
+            level.getSeed(), level.getBiomeManager(), loadingChunk, GenerationStep.Carving.LIQUID
         )
     );
     public static final ChunkStatus FEATURES = register(
@@ -139,22 +142,22 @@ public class ChunkStatus {
         8,
         POST_FEATURES,
         ChunkStatus.ChunkType.PROTOCHUNK,
-        (chunkStatus, executor, serverLevel, chunkGenerator, structureManager, threadedLevelLightEngine, function, list, chunkAccess) -> {
-            ProtoChunk protoChunk = (ProtoChunk)chunkAccess;
-            protoChunk.setLightEngine(threadedLevelLightEngine);
-            if (!chunkAccess.getStatus().isOrAfter(chunkStatus)) {
+        (status, executor, level, chunkGenerator, structureManager, lightEngine, task, neighboringChunks, loadingChunk) -> {
+            ProtoChunk protoChunk = (ProtoChunk)loadingChunk;
+            protoChunk.setLightEngine(lightEngine);
+            if (!loadingChunk.getStatus().isOrAfter(status)) {
                 Heightmap.primeHeightmaps(
-                    chunkAccess,
+                    loadingChunk,
                     EnumSet.of(
                         Heightmap.Types.MOTION_BLOCKING, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Heightmap.Types.OCEAN_FLOOR, Heightmap.Types.WORLD_SURFACE
                     )
                 );
-                WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, list, chunkStatus, 1);
-                chunkGenerator.applyBiomeDecoration(worldGenRegion, serverLevel.structureFeatureManager().forWorldGenRegion(worldGenRegion));
-                protoChunk.setStatus(chunkStatus);
+                WorldGenRegion worldGenRegion = new WorldGenRegion(level, neighboringChunks, status, 1);
+                chunkGenerator.applyBiomeDecoration(worldGenRegion, level.structureFeatureManager().forWorldGenRegion(worldGenRegion));
+                protoChunk.setStatus(status);
             }
 
-            return CompletableFuture.completedFuture(Either.left(chunkAccess));
+            return CompletableFuture.completedFuture(Either.left(loadingChunk));
         }
     );
     public static final ChunkStatus LIGHT = register(
@@ -163,12 +166,10 @@ public class ChunkStatus {
         1,
         POST_FEATURES,
         ChunkStatus.ChunkType.PROTOCHUNK,
-        (chunkStatus, executor, serverLevel, chunkGenerator, structureManager, threadedLevelLightEngine, function, list, chunkAccess) -> lightChunk(
-            chunkStatus, threadedLevelLightEngine, chunkAccess
+        (status, executor, level, chunkGenerator, structureManager, lightEngine, task, neighboringChunks, loadingChunk) -> lightChunk(
+            status, lightEngine, loadingChunk
         ),
-        (chunkStatus, serverLevel, structureManager, threadedLevelLightEngine, function, chunkAccess) -> lightChunk(
-            chunkStatus, threadedLevelLightEngine, chunkAccess
-        )
+        (status, level, structureManager, lightEngine, task, loadingChunk) -> lightChunk(status, lightEngine, loadingChunk)
     );
     public static final ChunkStatus SPAWN = registerSimple(
         "spawn",
@@ -176,12 +177,10 @@ public class ChunkStatus {
         0,
         POST_FEATURES,
         ChunkStatus.ChunkType.PROTOCHUNK,
-        (chunkStatus, serverLevel, chunkGenerator, list, chunkAccess) -> chunkGenerator.spawnOriginalMobs(
-            new WorldGenRegion(serverLevel, list, chunkStatus, -1)
-        )
+        (status, level, chunkGenerator, task, loadingChunk) -> chunkGenerator.spawnOriginalMobs(new WorldGenRegion(level, task, status, -1))
     );
     public static final ChunkStatus HEIGHTMAPS = registerSimple(
-        "heightmaps", SPAWN, 0, POST_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, serverLevel, chunkGenerator, list, chunkAccess) -> {}
+        "heightmaps", SPAWN, 0, POST_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (status, level, chunkGenerator, neighboringChunks, loadingChunk) -> {}
     );
     public static final ChunkStatus FULL = register(
         "full",
@@ -189,10 +188,8 @@ public class ChunkStatus {
         0,
         POST_FEATURES,
         ChunkStatus.ChunkType.LEVELCHUNK,
-        (chunkStatus, executor, serverLevel, chunkGenerator, structureManager, threadedLevelLightEngine, function, list, chunkAccess) -> function.apply(
-            chunkAccess
-        ),
-        (chunkStatus, serverLevel, structureManager, threadedLevelLightEngine, function, chunkAccess) -> function.apply(chunkAccess)
+        (status, executor, level, chunkGenerator, structureManager, lightEngine, task, neighboringChunks, loadingChunk) -> task.apply(loadingChunk),
+        (status, level, structureManager, lightEngine, task, loadingChunk) -> task.apply(loadingChunk)
     );
     private static final List<ChunkStatus> STATUS_BY_RANGE = ImmutableList.of(
         FULL,
@@ -207,7 +204,7 @@ public class ChunkStatus {
         STRUCTURE_STARTS,
         STRUCTURE_STARTS
     );
-    private static final IntList RANGE_BY_STATUS = Util.make(new IntArrayList(getStatusList().size()), intArrayList -> {
+    private static final IntList RANGE_BY_STATUS = Util.make(new IntArrayList(getStatusList().size()), list -> {
         int i = 0;
 
         for (int j = getStatusList().size() - 1; j >= 0; j--) {
@@ -215,7 +212,7 @@ public class ChunkStatus {
                 i++;
             }
 
-            intArrayList.add(0, i);
+            list.add(0, i);
         }
     });
     private final String name;
@@ -244,9 +241,9 @@ public class ChunkStatus {
         int taskRange,
         EnumSet<Heightmap.Types> heightmaps,
         ChunkStatus.ChunkType type,
-        ChunkStatus.SimpleGenerationTask generationWorker
+        ChunkStatus.SimpleGenerationTask generationTask
     ) {
-        return register(key, parent, taskRange, heightmaps, type, generationWorker);
+        return register(key, parent, taskRange, heightmaps, type, generationTask);
     }
 
     private static ChunkStatus register(
@@ -255,9 +252,9 @@ public class ChunkStatus {
         int taskRange,
         EnumSet<Heightmap.Types> heightmaps,
         ChunkStatus.ChunkType type,
-        ChunkStatus.GenerationTask generationWorker
+        ChunkStatus.GenerationTask generationTask
     ) {
-        return register(key, parent, taskRange, heightmaps, type, generationWorker, PASSTHROUGH_LOAD_TASK);
+        return register(key, parent, taskRange, heightmaps, type, generationTask, PASSTHROUGH_LOAD_TASK);
     }
 
     private static ChunkStatus register(
@@ -266,10 +263,10 @@ public class ChunkStatus {
         int taskRange,
         EnumSet<Heightmap.Types> heightmaps,
         ChunkStatus.ChunkType type,
-        ChunkStatus.GenerationTask generationWorker,
-        ChunkStatus.LoadingTask loadingWorker
+        ChunkStatus.GenerationTask generationTask,
+        ChunkStatus.LoadingTask loadingTask
     ) {
-        return Registry.register(Registry.CHUNK_STATUS, key, new ChunkStatus(key, parent, taskRange, heightmaps, type, generationWorker, loadingWorker));
+        return Registry.register(Registry.CHUNK_STATUS, key, new ChunkStatus(key, parent, taskRange, heightmaps, type, generationTask, loadingTask));
     }
 
     public static List<ChunkStatus> getStatusList() {
@@ -289,11 +286,11 @@ public class ChunkStatus {
         return chunk.getStatus().isOrAfter(status) && chunk.isLightCorrect();
     }
 
-    public static ChunkStatus getStatusAroundFullChunk(int i) {
-        if (i >= STATUS_BY_RANGE.size()) {
+    public static ChunkStatus getStatusAroundFullChunk(int radius) {
+        if (radius >= STATUS_BY_RANGE.size()) {
             return EMPTY;
         } else {
-            return i < 0 ? FULL : STATUS_BY_RANGE.get(i);
+            return radius < 0 ? FULL : STATUS_BY_RANGE.get(radius);
         }
     }
 
@@ -342,21 +339,21 @@ public class ChunkStatus {
         ChunkGenerator generator,
         StructureManager structureManager,
         ThreadedLevelLightEngine lightEngine,
-        Function<ChunkAccess, CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> loadingFunction,
+        Function<ChunkAccess, CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> task,
         List<ChunkAccess> loadingChunk
     ) {
         return this.generationTask
-            .doWork(this, executor, level, generator, structureManager, lightEngine, loadingFunction, loadingChunk, loadingChunk.get(loadingChunk.size() / 2));
+            .doWork(this, executor, level, generator, structureManager, lightEngine, task, loadingChunk, loadingChunk.get(loadingChunk.size() / 2));
     }
 
     public CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> load(
         ServerLevel level,
-        StructureManager templateManager,
+        StructureManager structureManager,
         ThreadedLevelLightEngine lightEngine,
-        Function<ChunkAccess, CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> loadingFunction,
+        Function<ChunkAccess, CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> task,
         ChunkAccess loadingChunk
     ) {
-        return this.loadingTask.doWork(this, level, templateManager, lightEngine, loadingFunction, loadingChunk);
+        return this.loadingTask.doWork(this, level, structureManager, lightEngine, task, loadingChunk);
     }
 
     /**
@@ -370,8 +367,8 @@ public class ChunkStatus {
         return this.chunkType;
     }
 
-    public static ChunkStatus byName(String location) {
-        return Registry.CHUNK_STATUS.get(ResourceLocation.tryParse(location));
+    public static ChunkStatus byName(String key) {
+        return Registry.CHUNK_STATUS.get(ResourceLocation.tryParse(key));
     }
 
     public EnumSet<Heightmap.Types> heightmapsAfter() {
@@ -400,8 +397,8 @@ public class ChunkStatus {
             ChunkGenerator generator,
             StructureManager structureManager,
             ThreadedLevelLightEngine lightEngine,
-            Function<ChunkAccess, CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> loadingFunction,
-            List<ChunkAccess> chunks,
+            Function<ChunkAccess, CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> task,
+            List<ChunkAccess> neighboringChunks,
             ChunkAccess loadingChunk
         );
     }
@@ -412,11 +409,14 @@ public class ChunkStatus {
             ServerLevel level,
             StructureManager structureManager,
             ThreadedLevelLightEngine lightEngine,
-            Function<ChunkAccess, CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> loadingFunction,
+            Function<ChunkAccess, CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> task,
             ChunkAccess loadingChunk
         );
     }
 
+    /**
+     * A {@link GenerationTask} which completes all work synchronously.
+     */
     interface SimpleGenerationTask extends ChunkStatus.GenerationTask {
         @Override
         default CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> doWork(
@@ -426,12 +426,12 @@ public class ChunkStatus {
             ChunkGenerator generator,
             StructureManager structureManager,
             ThreadedLevelLightEngine lightEngine,
-            Function<ChunkAccess, CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> loadingFunction,
-            List<ChunkAccess> chunks,
+            Function<ChunkAccess, CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> task,
+            List<ChunkAccess> neighboringChunks,
             ChunkAccess loadingChunk
         ) {
             if (!loadingChunk.getStatus().isOrAfter(status)) {
-                this.doWork(status, level, generator, chunks, loadingChunk);
+                this.doWork(status, level, generator, neighboringChunks, loadingChunk);
                 if (loadingChunk instanceof ProtoChunk) {
                     ((ProtoChunk)loadingChunk).setStatus(status);
                 }

@@ -11,9 +11,9 @@ public class TextureMetadataSection {
     private final boolean blur;
     private final boolean clamp;
 
-    public TextureMetadataSection(boolean bl, boolean bl2) {
-        this.blur = bl;
-        this.clamp = bl2;
+    public TextureMetadataSection(boolean blur, boolean clamp) {
+        this.blur = blur;
+        this.clamp = clamp;
     }
 
     public boolean isBlur() {

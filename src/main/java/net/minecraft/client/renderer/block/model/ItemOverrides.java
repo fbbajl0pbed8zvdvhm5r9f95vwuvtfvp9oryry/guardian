@@ -32,8 +32,8 @@ public class ItemOverrides {
         this.properties = new ResourceLocation[0];
     }
 
-    public ItemOverrides(ModelBakery modelBakery, BlockModel blockModel, Function<ResourceLocation, UnbakedModel> function, List<ItemOverride> list) {
-        this.properties = list.stream()
+    public ItemOverrides(ModelBakery bakery, BlockModel model, Function<ResourceLocation, UnbakedModel> modelGetter, List<ItemOverride> overrides) {
+        this.properties = overrides.stream()
             .flatMap(ItemOverride::getPredicates)
             .map(ItemOverride.Predicate::getProperty)
             .distinct()
@@ -44,57 +44,57 @@ public class ItemOverrides {
             object2IntMap.put(this.properties[i], i);
         }
 
-        List<ItemOverrides.BakedOverride> list2 = Lists.newArrayList();
+        List<ItemOverrides.BakedOverride> list = Lists.newArrayList();
 
-        for (int j = list.size() - 1; j >= 0; j--) {
-            ItemOverride itemOverride = list.get(j);
-            BakedModel bakedModel = this.bakeModel(modelBakery, blockModel, function, itemOverride);
-            ItemOverrides.PropertyMatcher[] propertyMatchers = itemOverride.getPredicates().map(predicate -> {
-                int i = object2IntMap.getInt(predicate.getProperty());
-                return new ItemOverrides.PropertyMatcher(i, predicate.getValue());
+        for (int j = overrides.size() - 1; j >= 0; j--) {
+            ItemOverride itemOverride = overrides.get(j);
+            BakedModel bakedModel = this.bakeModel(bakery, model, modelGetter, itemOverride);
+            ItemOverrides.PropertyMatcher[] propertyMatchers = itemOverride.getPredicates().map(predicate2 -> {
+                int i = object2IntMap.getInt(predicate2.getProperty());
+                return new ItemOverrides.PropertyMatcher(i, predicate2.getValue());
             }).toArray(ItemOverrides.PropertyMatcher[]::new);
-            list2.add(new ItemOverrides.BakedOverride(propertyMatchers, bakedModel));
+            list.add(new ItemOverrides.BakedOverride(propertyMatchers, bakedModel));
         }
 
-        this.overrides = list2.toArray(new ItemOverrides.BakedOverride[0]);
+        this.overrides = list.toArray(new ItemOverrides.BakedOverride[0]);
     }
 
     @Nullable
-    private BakedModel bakeModel(ModelBakery modelBakery, BlockModel blockModel, Function<ResourceLocation, UnbakedModel> function, ItemOverride itemOverride) {
-        UnbakedModel unbakedModel = function.apply(itemOverride.getModel());
-        return Objects.equals(unbakedModel, blockModel) ? null : modelBakery.bake(itemOverride.getModel(), BlockModelRotation.X0_Y0);
+    private BakedModel bakeModel(ModelBakery bakery, BlockModel model, Function<ResourceLocation, UnbakedModel> modelGetter, ItemOverride override) {
+        UnbakedModel unbakedModel = modelGetter.apply(override.getModel());
+        return Objects.equals(unbakedModel, model) ? null : bakery.bake(override.getModel(), BlockModelRotation.X0_Y0);
     }
 
     @Nullable
-    public BakedModel resolve(BakedModel bakedModel, ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i) {
+    public BakedModel resolve(BakedModel model, ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed) {
         if (this.overrides.length != 0) {
-            Item item = itemStack.getItem();
-            int j = this.properties.length;
-            float[] fs = new float[j];
+            Item item = stack.getItem();
+            int i = this.properties.length;
+            float[] fs = new float[i];
 
-            for (int k = 0; k < j; k++) {
-                ResourceLocation resourceLocation = this.properties[k];
+            for (int j = 0; j < i; j++) {
+                ResourceLocation resourceLocation = this.properties[j];
                 ItemPropertyFunction itemPropertyFunction = ItemProperties.getProperty(item, resourceLocation);
                 if (itemPropertyFunction != null) {
-                    fs[k] = itemPropertyFunction.call(itemStack, clientLevel, livingEntity, i);
+                    fs[j] = itemPropertyFunction.call(stack, level, entity, seed);
                 } else {
-                    fs[k] = Float.NEGATIVE_INFINITY;
+                    fs[j] = Float.NEGATIVE_INFINITY;
                 }
             }
 
             for (ItemOverrides.BakedOverride bakedOverride : this.overrides) {
                 if (bakedOverride.test(fs)) {
-                    BakedModel bakedModel2 = bakedOverride.model;
-                    if (bakedModel2 == null) {
-                        return bakedModel;
+                    BakedModel bakedModel = bakedOverride.model;
+                    if (bakedModel == null) {
+                        return model;
                     }
 
-                    return bakedModel2;
+                    return bakedModel;
                 }
             }
         }
 
-        return bakedModel;
+        return model;
     }
 
     @Environment(EnvType.CLIENT)
@@ -103,14 +103,14 @@ public class ItemOverrides {
         @Nullable
         final BakedModel model;
 
-        BakedOverride(ItemOverrides.PropertyMatcher[] propertyMatchers, @Nullable BakedModel bakedModel) {
-            this.matchers = propertyMatchers;
-            this.model = bakedModel;
+        BakedOverride(ItemOverrides.PropertyMatcher[] matchers, @Nullable BakedModel model) {
+            this.matchers = matchers;
+            this.model = model;
         }
 
-        boolean test(float[] fs) {
+        boolean test(float[] properties) {
             for (ItemOverrides.PropertyMatcher propertyMatcher : this.matchers) {
-                float f = fs[propertyMatcher.index];
+                float f = properties[propertyMatcher.index];
                 if (f < propertyMatcher.value) {
                     return false;
                 }
@@ -125,9 +125,9 @@ public class ItemOverrides {
         public final int index;
         public final float value;
 
-        PropertyMatcher(int i, float f) {
-            this.index = i;
-            this.value = f;
+        PropertyMatcher(int index, float value) {
+            this.index = index;
+            this.value = value;
         }
     }
 }

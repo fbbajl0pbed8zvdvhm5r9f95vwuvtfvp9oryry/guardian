@@ -36,26 +36,26 @@ public class OceanMonumentFeature extends StructureFeature<NoneFeatureConfigurat
     }
 
     protected boolean isFeatureChunk(
-        ChunkGenerator chunkGenerator,
+        ChunkGenerator generator,
         BiomeSource biomeSource,
-        long l,
-        WorldgenRandom worldgenRandom,
+        long seed,
+        WorldgenRandom random,
         ChunkPos chunkPos,
         Biome biome,
-        ChunkPos chunkPos2,
-        NoneFeatureConfiguration noneFeatureConfiguration,
-        LevelHeightAccessor levelHeightAccessor
+        ChunkPos potentialPos,
+        NoneFeatureConfiguration config,
+        LevelHeightAccessor level
     ) {
         int i = chunkPos.getBlockX(9);
         int j = chunkPos.getBlockZ(9);
 
-        for (Biome biome2 : biomeSource.getBiomesWithin(i, chunkGenerator.getSeaLevel(), j, 16)) {
+        for (Biome biome2 : biomeSource.getBiomesWithin(i, generator.getSeaLevel(), j, 16)) {
             if (!biome2.getGenerationSettings().isValidStart(this)) {
                 return false;
             }
         }
 
-        for (Biome biome3 : biomeSource.getBiomesWithin(i, chunkGenerator.getSeaLevel(), j, 29)) {
+        for (Biome biome3 : biomeSource.getBiomesWithin(i, generator.getSeaLevel(), j, 29)) {
             if (biome3.getBiomeCategory() != Biome.BiomeCategory.OCEAN && biome3.getBiomeCategory() != Biome.BiomeCategory.RIVER) {
                 return false;
             }
@@ -87,8 +87,8 @@ public class OceanMonumentFeature extends StructureFeature<NoneFeatureConfigurat
             StructureManager structureManager,
             ChunkPos chunkPos,
             Biome biome,
-            NoneFeatureConfiguration noneFeatureConfiguration,
-            LevelHeightAccessor levelHeightAccessor
+            NoneFeatureConfiguration config,
+            LevelHeightAccessor level
         ) {
             this.generatePieces(chunkPos);
         }

@@ -9,9 +9,9 @@ public abstract class StructureProcessor {
     public abstract StructureTemplate.StructureBlockInfo processBlock(
         LevelReader level,
         BlockPos blockPos,
-        BlockPos blockPos2,
-        StructureTemplate.StructureBlockInfo structureBlockInfo,
-        StructureTemplate.StructureBlockInfo structureBlockInfo2,
+        BlockPos pos,
+        StructureTemplate.StructureBlockInfo blockInfo,
+        StructureTemplate.StructureBlockInfo relativeBlockInfo,
         StructurePlaceSettings settings
     );
 

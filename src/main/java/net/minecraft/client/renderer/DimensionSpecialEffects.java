@@ -13,15 +13,13 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public abstract class DimensionSpecialEffects {
-    private static final Object2ObjectMap<ResourceLocation, DimensionSpecialEffects> EFFECTS = Util.make(
-        new Object2ObjectArrayMap<>(), object2ObjectArrayMap -> {
-            DimensionSpecialEffects.OverworldEffects overworldEffects = new DimensionSpecialEffects.OverworldEffects();
-            object2ObjectArrayMap.defaultReturnValue(overworldEffects);
-            object2ObjectArrayMap.put(DimensionType.OVERWORLD_EFFECTS, overworldEffects);
-            object2ObjectArrayMap.put(DimensionType.NETHER_EFFECTS, new DimensionSpecialEffects.NetherEffects());
-            object2ObjectArrayMap.put(DimensionType.END_EFFECTS, new DimensionSpecialEffects.EndEffects());
-        }
-    );
+    private static final Object2ObjectMap<ResourceLocation, DimensionSpecialEffects> EFFECTS = Util.make(new Object2ObjectArrayMap<>(), dimensionEffectMap -> {
+        DimensionSpecialEffects.OverworldEffects overworldEffects = new DimensionSpecialEffects.OverworldEffects();
+        dimensionEffectMap.defaultReturnValue(overworldEffects);
+        dimensionEffectMap.put(DimensionType.OVERWORLD_EFFECTS, overworldEffects);
+        dimensionEffectMap.put(DimensionType.NETHER_EFFECTS, new DimensionSpecialEffects.NetherEffects());
+        dimensionEffectMap.put(DimensionType.END_EFFECTS, new DimensionSpecialEffects.EndEffects());
+    });
     private final float[] sunriseCol = new float[4];
     private final float cloudLevel;
     private final boolean hasGround;
@@ -29,12 +27,14 @@ public abstract class DimensionSpecialEffects {
     private final boolean forceBrightLightmap;
     private final boolean constantAmbientLight;
 
-    public DimensionSpecialEffects(float f, boolean bl, DimensionSpecialEffects.SkyType skyType, boolean bl2, boolean bl3) {
-        this.cloudLevel = f;
-        this.hasGround = bl;
+    public DimensionSpecialEffects(
+        float cloudLevel, boolean hasGround, DimensionSpecialEffects.SkyType skyType, boolean forceBrightLightmap, boolean constantAmbientLight
+    ) {
+        this.cloudLevel = cloudLevel;
+        this.hasGround = hasGround;
         this.skyType = skyType;
-        this.forceBrightLightmap = bl2;
-        this.constantAmbientLight = bl3;
+        this.forceBrightLightmap = forceBrightLightmap;
+        this.constantAmbientLight = constantAmbientLight;
     }
 
     public static DimensionSpecialEffects forType(DimensionType dimensionType) {
@@ -42,18 +42,18 @@ public abstract class DimensionSpecialEffects {
     }
 
     @Nullable
-    public float[] getSunriseColor(float f, float g) {
-        float h = 0.4F;
-        float i = Mth.cos(f * (float) (Math.PI * 2)) - 0.0F;
-        float j = -0.0F;
-        if (i >= -0.4F && i <= 0.4F) {
-            float k = (i - -0.0F) / 0.4F * 0.5F + 0.5F;
-            float l = 1.0F - (1.0F - Mth.sin(k * (float) Math.PI)) * 0.99F;
-            l *= l;
-            this.sunriseCol[0] = k * 0.3F + 0.7F;
-            this.sunriseCol[1] = k * k * 0.7F + 0.2F;
-            this.sunriseCol[2] = k * k * 0.0F + 0.2F;
-            this.sunriseCol[3] = l;
+    public float[] getSunriseColor(float timeOfDay, float partialTicks) {
+        float f = 0.4F;
+        float g = Mth.cos(timeOfDay * (float) (Math.PI * 2)) - 0.0F;
+        float h = -0.0F;
+        if (g >= -0.4F && g <= 0.4F) {
+            float i = (g - -0.0F) / 0.4F * 0.5F + 0.5F;
+            float j = 1.0F - (1.0F - Mth.sin(i * (float) Math.PI)) * 0.99F;
+            j *= j;
+            this.sunriseCol[0] = i * 0.3F + 0.7F;
+            this.sunriseCol[1] = i * i * 0.7F + 0.2F;
+            this.sunriseCol[2] = i * i * 0.0F + 0.2F;
+            this.sunriseCol[3] = j;
             return this.sunriseCol;
         } else {
             return null;
@@ -68,9 +68,9 @@ public abstract class DimensionSpecialEffects {
         return this.hasGround;
     }
 
-    public abstract Vec3 getBrightnessDependentFogColor(Vec3 vec3, float f);
+    public abstract Vec3 getBrightnessDependentFogColor(Vec3 fogColor, float brightness);
 
-    public abstract boolean isFoggyAt(int i, int j);
+    public abstract boolean isFoggyAt(int x, int y);
 
     public DimensionSpecialEffects.SkyType skyType() {
         return this.skyType;
@@ -91,18 +91,18 @@ public abstract class DimensionSpecialEffects {
         }
 
         @Override
-        public Vec3 getBrightnessDependentFogColor(Vec3 vec3, float f) {
-            return vec3.scale(0.15F);
+        public Vec3 getBrightnessDependentFogColor(Vec3 fogColor, float brightness) {
+            return fogColor.scale(0.15F);
         }
 
         @Override
-        public boolean isFoggyAt(int i, int j) {
+        public boolean isFoggyAt(int x, int y) {
             return false;
         }
 
         @Nullable
         @Override
-        public float[] getSunriseColor(float f, float g) {
+        public float[] getSunriseColor(float timeOfDay, float partialTicks) {
             return null;
         }
     }
@@ -114,12 +114,12 @@ public abstract class DimensionSpecialEffects {
         }
 
         @Override
-        public Vec3 getBrightnessDependentFogColor(Vec3 vec3, float f) {
-            return vec3;
+        public Vec3 getBrightnessDependentFogColor(Vec3 fogColor, float brightness) {
+            return fogColor;
         }
 
         @Override
-        public boolean isFoggyAt(int i, int j) {
+        public boolean isFoggyAt(int x, int y) {
             return true;
         }
     }
@@ -133,12 +133,12 @@ public abstract class DimensionSpecialEffects {
         }
 
         @Override
-        public Vec3 getBrightnessDependentFogColor(Vec3 vec3, float f) {
-            return vec3.multiply(f * 0.94F + 0.06F, f * 0.94F + 0.06F, f * 0.91F + 0.09F);
+        public Vec3 getBrightnessDependentFogColor(Vec3 fogColor, float brightness) {
+            return fogColor.multiply(brightness * 0.94F + 0.06F, brightness * 0.94F + 0.06F, brightness * 0.91F + 0.09F);
         }
 
         @Override
-        public boolean isFoggyAt(int i, int j) {
+        public boolean isFoggyAt(int x, int y) {
             return false;
         }
     }

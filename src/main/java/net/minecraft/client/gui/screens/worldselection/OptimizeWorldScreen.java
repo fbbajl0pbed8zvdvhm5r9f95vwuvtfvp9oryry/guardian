@@ -42,17 +42,15 @@ public class OptimizeWorldScreen extends Screen {
 
     @Nullable
     public static OptimizeWorldScreen create(
-        Minecraft minecraft, BooleanConsumer booleanConsumer, DataFixer dataFixer, LevelStorageSource.LevelStorageAccess levelStorageAccess, boolean bl
+        Minecraft minecraft, BooleanConsumer callback, DataFixer dataFixer, LevelStorageSource.LevelStorageAccess levelStorage, boolean eraseCache
     ) {
         RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
 
-        try (Minecraft.ServerStem serverStem = minecraft.makeServerStem(
-                registryHolder, Minecraft::loadDataPacks, Minecraft::loadWorldData, false, levelStorageAccess
-            )) {
+        try (Minecraft.ServerStem serverStem = minecraft.makeServerStem(registryHolder, Minecraft::loadDataPacks, Minecraft::loadWorldData, false, levelStorage)) {
             WorldData worldData = serverStem.worldData();
-            levelStorageAccess.saveDataTag(registryHolder, worldData);
+            levelStorage.saveDataTag(registryHolder, worldData);
             ImmutableSet<ResourceKey<Level>> immutableSet = worldData.worldGenSettings().levels();
-            return new OptimizeWorldScreen(booleanConsumer, dataFixer, levelStorageAccess, worldData.getLevelSettings(), bl, immutableSet);
+            return new OptimizeWorldScreen(callback, dataFixer, levelStorage, worldData.getLevelSettings(), eraseCache, immutableSet);
         } catch (Exception exception) {
             LOGGER.warn("Failed to load datapacks, can't optimize world", exception);
             return null;
@@ -60,16 +58,16 @@ public class OptimizeWorldScreen extends Screen {
     }
 
     private OptimizeWorldScreen(
-        BooleanConsumer booleanConsumer,
+        BooleanConsumer callback,
         DataFixer dataFixer,
-        LevelStorageSource.LevelStorageAccess levelStorageAccess,
+        LevelStorageSource.LevelStorageAccess levelStorage,
         LevelSettings levelSettings,
-        boolean bl,
-        ImmutableSet<ResourceKey<Level>> immutableSet
+        boolean eraseCache,
+        ImmutableSet<ResourceKey<Level>> levels
     ) {
         super(new TranslatableComponent("optimizeWorld.title", levelSettings.levelName()));
-        this.callback = booleanConsumer;
-        this.upgrader = new WorldUpgrader(levelStorageAccess, dataFixer, immutableSet, bl);
+        this.callback = callback;
+        this.upgrader = new WorldUpgrader(levelStorage, dataFixer, levels, eraseCache);
     }
 
     @Override
@@ -99,35 +97,35 @@ public class OptimizeWorldScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 20, 16777215);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 20, 16777215);
         int i = this.width / 2 - 150;
         int j = this.width / 2 + 150;
         int k = this.height / 4 + 100;
         int l = k + 10;
-        drawCenteredString(matrixStack, this.font, this.upgrader.getStatus(), this.width / 2, k - 9 - 2, 10526880);
+        drawCenteredString(poseStack, this.font, this.upgrader.getStatus(), this.width / 2, k - 9 - 2, 10526880);
         if (this.upgrader.getTotalChunks() > 0) {
-            fill(matrixStack, i - 1, k - 1, j + 1, l + 1, -16777216);
-            drawString(matrixStack, this.font, new TranslatableComponent("optimizeWorld.info.converted", this.upgrader.getConverted()), i, 40, 10526880);
-            drawString(matrixStack, this.font, new TranslatableComponent("optimizeWorld.info.skipped", this.upgrader.getSkipped()), i, 40 + 9 + 3, 10526880);
+            fill(poseStack, i - 1, k - 1, j + 1, l + 1, -16777216);
+            drawString(poseStack, this.font, new TranslatableComponent("optimizeWorld.info.converted", this.upgrader.getConverted()), i, 40, 10526880);
+            drawString(poseStack, this.font, new TranslatableComponent("optimizeWorld.info.skipped", this.upgrader.getSkipped()), i, 40 + 9 + 3, 10526880);
             drawString(
-                matrixStack, this.font, new TranslatableComponent("optimizeWorld.info.total", this.upgrader.getTotalChunks()), i, 40 + (9 + 3) * 2, 10526880
+                poseStack, this.font, new TranslatableComponent("optimizeWorld.info.total", this.upgrader.getTotalChunks()), i, 40 + (9 + 3) * 2, 10526880
             );
             int m = 0;
 
             for (ResourceKey<Level> resourceKey : this.upgrader.levels()) {
                 int n = Mth.floor(this.upgrader.dimensionProgress(resourceKey) * (j - i));
-                fill(matrixStack, i + m, k, i + m + n, l, DIMENSION_COLORS.getInt(resourceKey));
+                fill(poseStack, i + m, k, i + m + n, l, DIMENSION_COLORS.getInt(resourceKey));
                 m += n;
             }
 
             int o = this.upgrader.getConverted() + this.upgrader.getSkipped();
-            drawCenteredString(matrixStack, this.font, o + " / " + this.upgrader.getTotalChunks(), this.width / 2, k + 2 * 9 + 2, 10526880);
-            drawCenteredString(matrixStack, this.font, Mth.floor(this.upgrader.getProgress() * 100.0F) + "%", this.width / 2, k + (l - k) / 2 - 9 / 2, 10526880);
+            drawCenteredString(poseStack, this.font, o + " / " + this.upgrader.getTotalChunks(), this.width / 2, k + 2 * 9 + 2, 10526880);
+            drawCenteredString(poseStack, this.font, Mth.floor(this.upgrader.getProgress() * 100.0F) + "%", this.width / 2, k + (l - k) / 2 - 9 / 2, 10526880);
         }
 
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

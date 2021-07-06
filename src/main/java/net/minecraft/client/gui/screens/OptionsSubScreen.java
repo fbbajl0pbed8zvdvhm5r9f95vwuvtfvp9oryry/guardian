@@ -17,9 +17,9 @@ public class OptionsSubScreen extends Screen {
     protected final Screen lastScreen;
     protected final Options options;
 
-    public OptionsSubScreen(Screen screen, Options options, Component component) {
-        super(component);
-        this.lastScreen = screen;
+    public OptionsSubScreen(Screen lastScreen, Options options, Component title) {
+        super(title);
+        this.lastScreen = lastScreen;
         this.options = options;
     }
 

@@ -87,8 +87,8 @@ public class IglooPieces {
         }
 
         @Override
-        protected void handleDataMarker(String function, BlockPos pos, ServerLevelAccessor level, Random random, BoundingBox sbb) {
-            if ("chest".equals(function)) {
+        protected void handleDataMarker(String marker, BlockPos pos, ServerLevelAccessor level, Random random, BoundingBox box) {
+            if ("chest".equals(marker)) {
                 level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
                 BlockEntity blockEntity = level.getBlockEntity(pos.below());
                 if (blockEntity instanceof ChestBlockEntity) {
@@ -101,7 +101,7 @@ public class IglooPieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -115,7 +115,7 @@ public class IglooPieces {
             int i = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, blockPos2.getX(), blockPos2.getZ());
             BlockPos blockPos3 = this.templatePosition;
             this.templatePosition = this.templatePosition.offset(0, i - 90 - 1, 0);
-            boolean bl = super.postProcess(level, structureManager, chunkGenerator, random, box, chunkPos, pos);
+            boolean bl = super.postProcess(level, structureManager, generator, random, box, chunkPos, pos);
             if (resourceLocation.equals(IglooPieces.STRUCTURE_LOCATION_IGLOO)) {
                 BlockPos blockPos4 = this.templatePosition.offset(StructureTemplate.calculateRelativePosition(structurePlaceSettings, new BlockPos(3, 0, 5)));
                 BlockState blockState = level.getBlockState(blockPos4.below());

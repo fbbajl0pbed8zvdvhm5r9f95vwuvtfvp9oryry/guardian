@@ -19,11 +19,11 @@ public class OpenServerTask extends LongRunningTask {
     private final RealmsMainScreen mainScreen;
     private final Minecraft minecraft;
 
-    public OpenServerTask(RealmsServer realmsServer, Screen screen, RealmsMainScreen realmsMainScreen, boolean bl, Minecraft minecraft) {
-        this.serverData = realmsServer;
-        this.returnScreen = screen;
-        this.join = bl;
-        this.mainScreen = realmsMainScreen;
+    public OpenServerTask(RealmsServer serverData, Screen returnScreen, RealmsMainScreen mainScreen, boolean join, Minecraft minecraft) {
+        this.serverData = serverData;
+        this.returnScreen = returnScreen;
+        this.join = join;
+        this.mainScreen = mainScreen;
         this.minecraft = minecraft;
     }
 

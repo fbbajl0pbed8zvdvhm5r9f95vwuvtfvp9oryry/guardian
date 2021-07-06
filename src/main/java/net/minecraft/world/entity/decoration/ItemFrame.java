@@ -313,8 +313,8 @@ public class ItemFrame extends HangingEntity {
     }
 
     @Override
-    public SlotAccess getSlot(int i) {
-        return i == 0 ? new SlotAccess() {
+    public SlotAccess getSlot(int slot) {
+        return slot == 0 ? new SlotAccess() {
             @Override
             public ItemStack get() {
                 return ItemFrame.this.getItem();
@@ -325,7 +325,7 @@ public class ItemFrame extends HangingEntity {
                 ItemFrame.this.setItem(itemStack);
                 return true;
             }
-        } : super.getSlot(i);
+        } : super.getSlot(slot);
     }
 
     @Override
@@ -449,9 +449,9 @@ public class ItemFrame extends HangingEntity {
     }
 
     @Override
-    public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
-        super.recreateFromPacket(clientboundAddEntityPacket);
-        this.setDirection(Direction.from3DDataValue(clientboundAddEntityPacket.getData()));
+    public void recreateFromPacket(ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        this.setDirection(Direction.from3DDataValue(packet.getData()));
     }
 
     @Override

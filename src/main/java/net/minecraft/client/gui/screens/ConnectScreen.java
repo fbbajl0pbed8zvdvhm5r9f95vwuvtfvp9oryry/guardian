@@ -42,9 +42,9 @@ public class ConnectScreen extends Screen {
     private Component status = new TranslatableComponent("connect.connecting");
     private long lastNarration = -1L;
 
-    private ConnectScreen(Screen screen) {
+    private ConnectScreen(Screen parent) {
         super(NarratorChatListener.NO_TITLE);
-        this.parent = screen;
+        this.parent = parent;
     }
 
     public static void startConnecting(Screen screen, Minecraft minecraft, ServerAddress serverAddress, @Nullable ServerData serverData) {
@@ -91,7 +91,8 @@ public class ConnectScreen extends Screen {
                                 ConnectScreen.this.connection, minecraft, ConnectScreen.this.parent, ConnectScreen.this::updateStatus
                             )
                         );
-                    ConnectScreen.this.connection.send(new ClientIntentionPacket(serverAddress.getHost(), serverAddress.getPort(), ConnectionProtocol.LOGIN));
+                    ConnectScreen.this.connection
+                        .send(new ClientIntentionPacket(inetSocketAddress.getHostName(), inetSocketAddress.getPort(), ConnectionProtocol.LOGIN));
                     ConnectScreen.this.connection.send(new ServerboundHelloPacket(minecraft.getUser().getGameProfile()));
                 } catch (Exception exception) {
                     if (ConnectScreen.this.aborted) {
@@ -116,8 +117,8 @@ public class ConnectScreen extends Screen {
         thread.start();
     }
 
-    private void updateStatus(Component component) {
-        this.status = component;
+    private void updateStatus(Component status) {
+        this.status = status;
     }
 
     @Override
@@ -149,16 +150,16 @@ public class ConnectScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
         long l = Util.getMillis();
         if (l - this.lastNarration > 2000L) {
             this.lastNarration = l;
             NarratorChatListener.INSTANCE.sayNow(new TranslatableComponent("narrator.joining"));
         }
 
-        drawCenteredString(matrixStack, this.font, this.status, this.width / 2, this.height / 2 - 50, 16777215);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        drawCenteredString(poseStack, this.font, this.status, this.width / 2, this.height / 2 - 50, 16777215);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

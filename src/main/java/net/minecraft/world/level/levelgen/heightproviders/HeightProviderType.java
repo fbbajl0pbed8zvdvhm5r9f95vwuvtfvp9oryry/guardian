@@ -12,8 +12,8 @@ public interface HeightProviderType<P extends HeightProvider> {
 
     Codec<P> codec();
 
-    static <P extends HeightProvider> HeightProviderType<P> register(String name, Codec<P> codec) {
-        return Registry.register(Registry.HEIGHT_PROVIDER_TYPES, name, () -> codec);
+    static <P extends HeightProvider> HeightProviderType<P> register(String key, Codec<P> codec) {
+        return Registry.register(Registry.HEIGHT_PROVIDER_TYPES, key, () -> codec);
     }
 }
 

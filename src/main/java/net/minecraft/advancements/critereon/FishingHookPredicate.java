@@ -14,19 +14,19 @@ public class FishingHookPredicate {
     private static final String IN_OPEN_WATER_KEY = "in_open_water";
     private final boolean inOpenWater;
 
-    private FishingHookPredicate(boolean bl) {
-        this.inOpenWater = bl;
+    private FishingHookPredicate(boolean inOpenWater) {
+        this.inOpenWater = inOpenWater;
     }
 
-    public static FishingHookPredicate inOpenWater(boolean bl) {
-        return new FishingHookPredicate(bl);
+    public static FishingHookPredicate inOpenWater(boolean inOpenWater) {
+        return new FishingHookPredicate(inOpenWater);
     }
 
-    public static FishingHookPredicate fromJson(@Nullable JsonElement jsonElement) {
-        if (jsonElement != null && !jsonElement.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "fishing_hook");
-            JsonElement jsonElement2 = jsonObject.get("in_open_water");
-            return jsonElement2 != null ? new FishingHookPredicate(GsonHelper.convertToBoolean(jsonElement2, "in_open_water")) : ANY;
+    public static FishingHookPredicate fromJson(@Nullable JsonElement json) {
+        if (json != null && !json.isJsonNull()) {
+            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "fishing_hook");
+            JsonElement jsonElement = jsonObject.get("in_open_water");
+            return jsonElement != null ? new FishingHookPredicate(GsonHelper.convertToBoolean(jsonElement, "in_open_water")) : ANY;
         } else {
             return ANY;
         }

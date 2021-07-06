@@ -19,9 +19,9 @@ public class RealmsParentalConsentScreen extends RealmsScreen {
     private final Screen nextScreen;
     private MultiLineLabel messageLines = MultiLineLabel.EMPTY;
 
-    public RealmsParentalConsentScreen(Screen screen) {
+    public RealmsParentalConsentScreen(Screen nextScreen) {
         super(NarratorChatListener.NO_TITLE);
-        this.nextScreen = screen;
+        this.nextScreen = nextScreen;
     }
 
     @Override
@@ -47,10 +47,10 @@ public class RealmsParentalConsentScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        this.messageLines.renderCentered(matrixStack, this.width / 2, 15, 15, 16777215);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        this.messageLines.renderCentered(poseStack, this.width / 2, 15, 15, 16777215);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

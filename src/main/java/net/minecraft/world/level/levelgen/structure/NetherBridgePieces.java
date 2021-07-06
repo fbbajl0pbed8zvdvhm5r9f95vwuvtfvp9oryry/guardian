@@ -121,7 +121,7 @@ public class NetherBridgePieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -203,7 +203,7 @@ public class NetherBridgePieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -271,7 +271,7 @@ public class NetherBridgePieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -340,7 +340,7 @@ public class NetherBridgePieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -421,7 +421,7 @@ public class NetherBridgePieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -493,7 +493,7 @@ public class NetherBridgePieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -619,7 +619,7 @@ public class NetherBridgePieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -684,7 +684,7 @@ public class NetherBridgePieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -750,7 +750,7 @@ public class NetherBridgePieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -818,7 +818,7 @@ public class NetherBridgePieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -883,7 +883,7 @@ public class NetherBridgePieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1049,7 +1049,7 @@ public class NetherBridgePieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1188,11 +1188,11 @@ public class NetherBridgePieces {
             int z,
             @Nullable Direction orientation,
             int genDepth,
-            boolean bl
+            boolean castlePiece
         ) {
             if (Math.abs(x - startPiece.getBoundingBox().minX()) <= 112 && Math.abs(z - startPiece.getBoundingBox().minZ()) <= 112) {
                 List<NetherBridgePieces.PieceWeight> list = startPiece.availableBridgePieces;
-                if (bl) {
+                if (castlePiece) {
                     list = startPiece.availableCastlePieces;
                 }
 
@@ -1210,7 +1210,7 @@ public class NetherBridgePieces {
 
         @Nullable
         protected StructurePiece generateChildForward(
-            NetherBridgePieces.StartPiece startPiece, StructurePieceAccessor pieces, Random random, int offsetX, int offsetY, boolean bl
+            NetherBridgePieces.StartPiece startPiece, StructurePieceAccessor pieces, Random random, int offsetX, int offsetY, boolean castlePiece
         ) {
             Direction direction = this.getOrientation();
             if (direction != null) {
@@ -1225,7 +1225,7 @@ public class NetherBridgePieces {
                             this.boundingBox.minZ() - 1,
                             direction,
                             this.getGenDepth(),
-                            bl
+                            castlePiece
                         );
                     case SOUTH:
                         return this.generateAndAddPiece(
@@ -1237,7 +1237,7 @@ public class NetherBridgePieces {
                             this.boundingBox.maxZ() + 1,
                             direction,
                             this.getGenDepth(),
-                            bl
+                            castlePiece
                         );
                     case WEST:
                         return this.generateAndAddPiece(
@@ -1249,7 +1249,7 @@ public class NetherBridgePieces {
                             this.boundingBox.minZ() + offsetX,
                             direction,
                             this.getGenDepth(),
-                            bl
+                            castlePiece
                         );
                     case EAST:
                         return this.generateAndAddPiece(
@@ -1261,7 +1261,7 @@ public class NetherBridgePieces {
                             this.boundingBox.minZ() + offsetX,
                             direction,
                             this.getGenDepth(),
-                            bl
+                            castlePiece
                         );
                 }
             }
@@ -1271,7 +1271,7 @@ public class NetherBridgePieces {
 
         @Nullable
         protected StructurePiece generateChildLeft(
-            NetherBridgePieces.StartPiece startPiece, StructurePieceAccessor pieces, Random random, int offsetY, int offsetX, boolean bl
+            NetherBridgePieces.StartPiece startPiece, StructurePieceAccessor pieces, Random random, int offsetY, int offsetX, boolean castlePiece
         ) {
             Direction direction = this.getOrientation();
             if (direction != null) {
@@ -1286,7 +1286,7 @@ public class NetherBridgePieces {
                             this.boundingBox.minZ() + offsetX,
                             Direction.WEST,
                             this.getGenDepth(),
-                            bl
+                            castlePiece
                         );
                     case SOUTH:
                         return this.generateAndAddPiece(
@@ -1298,7 +1298,7 @@ public class NetherBridgePieces {
                             this.boundingBox.minZ() + offsetX,
                             Direction.WEST,
                             this.getGenDepth(),
-                            bl
+                            castlePiece
                         );
                     case WEST:
                         return this.generateAndAddPiece(
@@ -1310,7 +1310,7 @@ public class NetherBridgePieces {
                             this.boundingBox.minZ() - 1,
                             Direction.NORTH,
                             this.getGenDepth(),
-                            bl
+                            castlePiece
                         );
                     case EAST:
                         return this.generateAndAddPiece(
@@ -1322,7 +1322,7 @@ public class NetherBridgePieces {
                             this.boundingBox.minZ() - 1,
                             Direction.NORTH,
                             this.getGenDepth(),
-                            bl
+                            castlePiece
                         );
                 }
             }
@@ -1332,7 +1332,7 @@ public class NetherBridgePieces {
 
         @Nullable
         protected StructurePiece generateChildRight(
-            NetherBridgePieces.StartPiece startPiece, StructurePieceAccessor pieces, Random random, int offsetY, int offsetX, boolean bl
+            NetherBridgePieces.StartPiece startPiece, StructurePieceAccessor pieces, Random random, int offsetY, int offsetX, boolean castlePiece
         ) {
             Direction direction = this.getOrientation();
             if (direction != null) {
@@ -1347,7 +1347,7 @@ public class NetherBridgePieces {
                             this.boundingBox.minZ() + offsetX,
                             Direction.EAST,
                             this.getGenDepth(),
-                            bl
+                            castlePiece
                         );
                     case SOUTH:
                         return this.generateAndAddPiece(
@@ -1359,7 +1359,7 @@ public class NetherBridgePieces {
                             this.boundingBox.minZ() + offsetX,
                             Direction.EAST,
                             this.getGenDepth(),
-                            bl
+                            castlePiece
                         );
                     case WEST:
                         return this.generateAndAddPiece(
@@ -1371,7 +1371,7 @@ public class NetherBridgePieces {
                             this.boundingBox.maxZ() + 1,
                             Direction.SOUTH,
                             this.getGenDepth(),
-                            bl
+                            castlePiece
                         );
                     case EAST:
                         return this.generateAndAddPiece(
@@ -1383,7 +1383,7 @@ public class NetherBridgePieces {
                             this.boundingBox.maxZ() + 1,
                             Direction.SOUTH,
                             this.getGenDepth(),
-                            bl
+                            castlePiece
                         );
                 }
             }
@@ -1391,9 +1391,6 @@ public class NetherBridgePieces {
             return null;
         }
 
-        /**
-         * Checks if the bounding box's minY is > 10
-         */
         protected static boolean isOkBox(BoundingBox box) {
             return box != null && box.minY() > 10;
         }
@@ -1458,7 +1455,7 @@ public class NetherBridgePieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1525,7 +1522,7 @@ public class NetherBridgePieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,

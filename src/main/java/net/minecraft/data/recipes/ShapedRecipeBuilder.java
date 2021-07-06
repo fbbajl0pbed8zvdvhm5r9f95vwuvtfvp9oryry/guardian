@@ -94,13 +94,13 @@ public class ShapedRecipeBuilder implements RecipeBuilder {
         return this;
     }
 
-    public ShapedRecipeBuilder unlockedBy(String string, CriterionTriggerInstance criterionTriggerInstance) {
-        this.advancement.addCriterion(string, criterionTriggerInstance);
+    public ShapedRecipeBuilder unlockedBy(String criterionName, CriterionTriggerInstance criterionTrigger) {
+        this.advancement.addCriterion(criterionName, criterionTrigger);
         return this;
     }
 
-    public ShapedRecipeBuilder group(@Nullable String string) {
-        this.group = string;
+    public ShapedRecipeBuilder group(@Nullable String groupName) {
+        this.group = groupName;
         return this;
     }
 

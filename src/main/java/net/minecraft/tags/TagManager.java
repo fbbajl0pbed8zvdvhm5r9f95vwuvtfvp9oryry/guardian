@@ -41,8 +41,8 @@ public class TagManager implements PreparableReloadListener {
         Executor gameExecutor
     ) {
         List<TagManager.LoaderInfo<?>> list = Lists.newArrayList();
-        StaticTags.visitHelpers(staticTagHelper -> {
-            TagManager.LoaderInfo<?> loaderInfo = this.createLoader(resourceManager, backgroundExecutor, staticTagHelper);
+        StaticTags.visitHelpers(helper -> {
+            TagManager.LoaderInfo<?> loaderInfo = this.createLoader(resourceManager, backgroundExecutor, helper);
             if (loaderInfo != null) {
                 list.add(loaderInfo);
             }
@@ -50,7 +50,7 @@ public class TagManager implements PreparableReloadListener {
         return CompletableFuture.allOf(list.stream().map(loaderInfo -> loaderInfo.pendingLoad).toArray(CompletableFuture[]::new))
             .thenCompose(stage::wait)
             .thenAcceptAsync(
-                void_ -> {
+                v -> {
                     TagContainer.Builder builder = new TagContainer.Builder();
                     list.forEach(loaderInfo -> loaderInfo.addToBuilder(builder));
                     TagContainer tagContainer = builder.build();
@@ -58,7 +58,11 @@ public class TagManager implements PreparableReloadListener {
                     if (!multimap.isEmpty()) {
                         throw new IllegalStateException(
                             "Missing required tags: "
-                                + multimap.entries().stream().map(entry -> entry.getKey() + ":" + entry.getValue()).sorted().collect(Collectors.joining(","))
+                                + multimap.entries()
+                                    .stream()
+                                    .map(missingTag -> missingTag.getKey() + ":" + missingTag.getValue())
+                                    .sorted()
+                                    .collect(Collectors.joining(","))
                         );
                     }
 
@@ -70,17 +74,17 @@ public class TagManager implements PreparableReloadListener {
     }
 
     @Nullable
-    private <T> TagManager.LoaderInfo<T> createLoader(ResourceManager resourceManager, Executor executor, StaticTagHelper<T> staticTagHelper) {
-        Optional<? extends Registry<T>> optional = this.registryAccess.registry(staticTagHelper.getKey());
+    private <T> TagManager.LoaderInfo<T> createLoader(ResourceManager resourceManager, Executor backgroundExecutor, StaticTagHelper<T> helper) {
+        Optional<? extends Registry<T>> optional = this.registryAccess.registry(helper.getKey());
         if (optional.isPresent()) {
             Registry<T> registry = (Registry<T>)optional.get();
-            TagLoader<T> tagLoader = new TagLoader<>(registry::getOptional, staticTagHelper.getDirectory());
+            TagLoader<T> tagLoader = new TagLoader<>(registry::getOptional, helper.getDirectory());
             CompletableFuture<? extends TagCollection<T>> completableFuture = CompletableFuture.supplyAsync(
-                () -> tagLoader.loadAndBuild(resourceManager), executor
+                () -> tagLoader.loadAndBuild(resourceManager), backgroundExecutor
             );
-            return new TagManager.LoaderInfo<>(staticTagHelper, completableFuture);
+            return new TagManager.LoaderInfo<>(helper, completableFuture);
         } else {
-            LOGGER.warn("Can't find registry for {}", staticTagHelper.getKey());
+            LOGGER.warn("Can't find registry for {}", helper.getKey());
             return null;
         }
     }
@@ -89,9 +93,9 @@ public class TagManager implements PreparableReloadListener {
         private final StaticTagHelper<T> helper;
         final CompletableFuture<? extends TagCollection<T>> pendingLoad;
 
-        LoaderInfo(StaticTagHelper<T> staticTagHelper, CompletableFuture<? extends TagCollection<T>> completableFuture) {
-            this.helper = staticTagHelper;
-            this.pendingLoad = completableFuture;
+        LoaderInfo(StaticTagHelper<T> helper, CompletableFuture<? extends TagCollection<T>> pendingLoad) {
+            this.helper = helper;
+            this.pendingLoad = pendingLoad;
         }
 
         public void addToBuilder(TagContainer.Builder builder) {

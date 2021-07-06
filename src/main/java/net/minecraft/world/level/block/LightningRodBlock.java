@@ -49,13 +49,20 @@ public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBloc
         return this.defaultBlockState().setValue(FACING, context.getClickedFace()).setValue(WATERLOGGED, bl);
     }
 
+    /**
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
+     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
+     * Note that this method should ideally consider only the specific direction passed in.
+     */
     @Override
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+    public BlockState updateShape(
+        BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
+    ) {
         if (state.getValue(WATERLOGGED)) {
             level.getLiquidTicks().scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+        return super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
     }
 
     @Override
@@ -63,21 +70,27 @@ public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBloc
         return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
+    /**
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
+     */
     @Override
-    public int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
-        return blockState.getValue(POWERED) ? 15 : 0;
+    public int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+        return state.getValue(POWERED) ? 15 : 0;
     }
 
+    /**
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
+     */
     @Override
-    public int getDirectSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
-        return blockState.getValue(POWERED) && blockState.getValue(FACING) == side ? 15 : 0;
+    public int getDirectSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+        return state.getValue(POWERED) && state.getValue(FACING) == direction ? 15 : 0;
     }
 
-    public void onLightningStrike(BlockState blockState, Level level, BlockPos blockPos) {
-        level.setBlock(blockPos, blockState.setValue(POWERED, true), 3);
-        this.updateNeighbours(blockState, level, blockPos);
-        level.getBlockTicks().scheduleTick(blockPos, this, 8);
-        level.levelEvent(3002, blockPos, blockState.getValue(FACING).getAxis().ordinal());
+    public void onLightningStrike(BlockState state, Level level, BlockPos pos) {
+        level.setBlock(pos, state.setValue(POWERED, true), 3);
+        this.updateNeighbours(state, level, pos);
+        level.getBlockTicks().scheduleTick(pos, this, 8);
+        level.levelEvent(3002, pos, state.getValue(FACING).getAxis().ordinal());
     }
 
     private void updateNeighbours(BlockState blockState, Level level, BlockPos blockPos) {
@@ -85,13 +98,16 @@ public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBloc
     }
 
     @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random rand) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
         level.setBlock(pos, state.setValue(POWERED, false), 3);
         this.updateNeighbours(state, level, pos);
     }
 
+    /**
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
+     */
     @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
+    public void animateTick(BlockState state, Level level, BlockPos pos, Random random) {
         if (level.isThundering()
             && level.random.nextInt(200) <= level.getGameTime() % 200L
             && pos.getY() == level.getHeight(Heightmap.Types.WORLD_SURFACE, pos.getX(), pos.getZ()) - 1) {
@@ -139,6 +155,10 @@ public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBloc
         builder.add(FACING, POWERED, WATERLOGGED);
     }
 
+    /**
+     * Can this block provide power. Only wire currently seems to have this change based on its state.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
+     */
     @Override
     public boolean isSignalSource(BlockState state) {
         return true;

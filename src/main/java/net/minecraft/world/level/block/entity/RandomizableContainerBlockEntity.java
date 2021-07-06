@@ -33,31 +33,31 @@ public abstract class RandomizableContainerBlockEntity extends BaseContainerBloc
         super(blockEntityType, blockPos, blockState);
     }
 
-    public static void setLootTable(BlockGetter reader, Random rand, BlockPos blockPos, ResourceLocation lootTable) {
-        BlockEntity blockEntity = reader.getBlockEntity(blockPos);
+    public static void setLootTable(BlockGetter level, Random random, BlockPos pos, ResourceLocation lootTable) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof RandomizableContainerBlockEntity) {
-            ((RandomizableContainerBlockEntity)blockEntity).setLootTable(lootTable, rand.nextLong());
+            ((RandomizableContainerBlockEntity)blockEntity).setLootTable(lootTable, random.nextLong());
         }
     }
 
-    protected boolean tryLoadLootTable(CompoundTag compound) {
-        if (compound.contains("LootTable", 8)) {
-            this.lootTable = new ResourceLocation(compound.getString("LootTable"));
-            this.lootTableSeed = compound.getLong("LootTableSeed");
+    protected boolean tryLoadLootTable(CompoundTag tag) {
+        if (tag.contains("LootTable", 8)) {
+            this.lootTable = new ResourceLocation(tag.getString("LootTable"));
+            this.lootTableSeed = tag.getLong("LootTableSeed");
             return true;
         } else {
             return false;
         }
     }
 
-    protected boolean trySaveLootTable(CompoundTag compound) {
+    protected boolean trySaveLootTable(CompoundTag tag) {
         if (this.lootTable == null) {
             return false;
         }
 
-        compound.putString("LootTable", this.lootTable.toString());
+        tag.putString("LootTable", this.lootTable.toString());
         if (this.lootTableSeed != 0L) {
-            compound.putLong("LootTableSeed", this.lootTableSeed);
+            tag.putLong("LootTableSeed", this.lootTableSeed);
         }
 
         return true;
@@ -82,9 +82,9 @@ public abstract class RandomizableContainerBlockEntity extends BaseContainerBloc
         }
     }
 
-    public void setLootTable(ResourceLocation lootTable, long seed) {
+    public void setLootTable(ResourceLocation lootTable, long lootTableSeed) {
         this.lootTable = lootTable;
-        this.lootTableSeed = seed;
+        this.lootTableSeed = lootTableSeed;
     }
 
     @Override
@@ -156,7 +156,7 @@ public abstract class RandomizableContainerBlockEntity extends BaseContainerBloc
 
     protected abstract NonNullList<ItemStack> getItems();
 
-    protected abstract void setItems(NonNullList<ItemStack> items);
+    protected abstract void setItems(NonNullList<ItemStack> itemStacks);
 
     @Override
     public boolean canOpen(Player player) {

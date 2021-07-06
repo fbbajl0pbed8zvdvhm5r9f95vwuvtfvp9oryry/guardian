@@ -21,13 +21,13 @@ public class ItemTransform {
     public final Vector3f translation;
     public final Vector3f scale;
 
-    public ItemTransform(Vector3f vector3f, Vector3f vector3f2, Vector3f vector3f3) {
-        this.rotation = vector3f.copy();
-        this.translation = vector3f2.copy();
-        this.scale = vector3f3.copy();
+    public ItemTransform(Vector3f rotation, Vector3f translation, Vector3f scale) {
+        this.rotation = rotation.copy();
+        this.translation = translation.copy();
+        this.scale = scale.copy();
     }
 
-    public void apply(boolean leftHand, PoseStack matrixStack) {
+    public void apply(boolean leftHand, PoseStack poseStack) {
         if (this != NO_TRANSFORM) {
             float f = this.rotation.x();
             float g = this.rotation.y();
@@ -38,23 +38,23 @@ public class ItemTransform {
             }
 
             int i = leftHand ? -1 : 1;
-            matrixStack.translate(i * this.translation.x(), this.translation.y(), this.translation.z());
-            matrixStack.mulPose(new Quaternion(f, g, h, true));
-            matrixStack.scale(this.scale.x(), this.scale.y(), this.scale.z());
+            poseStack.translate(i * this.translation.x(), this.translation.y(), this.translation.z());
+            poseStack.mulPose(new Quaternion(f, g, h, true));
+            poseStack.scale(this.scale.x(), this.scale.y(), this.scale.z());
         }
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         }
 
-        if (this.getClass() != object.getClass()) {
+        if (this.getClass() != other.getClass()) {
             return false;
         }
 
-        ItemTransform itemTransform = (ItemTransform)object;
+        ItemTransform itemTransform = (ItemTransform)other;
         return this.rotation.equals(itemTransform.rotation) && this.scale.equals(itemTransform.scale) && this.translation.equals(itemTransform.translation);
     }
 
@@ -73,8 +73,8 @@ public class ItemTransform {
         public static final float MAX_TRANSLATION = 5.0F;
         public static final float MAX_SCALE = 4.0F;
 
-        public ItemTransform deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            JsonObject jsonObject = jsonElement.getAsJsonObject();
+        public ItemTransform deserialize(JsonElement json, Type type, JsonDeserializationContext context) throws JsonParseException {
+            JsonObject jsonObject = json.getAsJsonObject();
             Vector3f vector3f = this.getVector3f(jsonObject, "rotation", DEFAULT_ROTATION);
             Vector3f vector3f2 = this.getVector3f(jsonObject, "translation", DEFAULT_TRANSLATION);
             vector3f2.mul(0.0625F);

@@ -26,9 +26,9 @@ public class FallingBlock extends Block implements Fallable {
     }
 
     /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
      * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
+     * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
@@ -45,7 +45,7 @@ public class FallingBlock extends Block implements Fallable {
         }
     }
 
-    protected void falling(FallingBlockEntity fallingEntity) {
+    protected void falling(FallingBlockEntity entity) {
     }
 
     protected int getDelayAfterPlace() {
@@ -58,7 +58,7 @@ public class FallingBlock extends Block implements Fallable {
     }
 
     /**
-     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
      */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
@@ -73,7 +73,7 @@ public class FallingBlock extends Block implements Fallable {
         }
     }
 
-    public int getDustColor(BlockState state, BlockGetter reader, BlockPos pos) {
+    public int getDustColor(BlockState state, BlockGetter level, BlockPos pos) {
         return -16777216;
     }
 }

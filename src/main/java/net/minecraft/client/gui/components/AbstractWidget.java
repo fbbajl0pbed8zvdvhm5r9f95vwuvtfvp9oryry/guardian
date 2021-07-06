@@ -59,10 +59,10 @@ public abstract class AbstractWidget extends GuiComponent implements Widget, Gui
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         if (this.visible) {
             this.isHovered = mouseX >= this.x && mouseY >= this.y && mouseX < this.x + this.width && mouseY < this.y + this.height;
-            this.renderButton(matrixStack, mouseX, mouseY, partialTicks);
+            this.renderButton(poseStack, mouseX, mouseY, partialTick);
         }
     }
 
@@ -70,11 +70,11 @@ public abstract class AbstractWidget extends GuiComponent implements Widget, Gui
         return wrapDefaultNarrationMessage(this.getMessage());
     }
 
-    public static MutableComponent wrapDefaultNarrationMessage(Component component) {
-        return new TranslatableComponent("gui.narrate.button", component);
+    public static MutableComponent wrapDefaultNarrationMessage(Component message) {
+        return new TranslatableComponent("gui.narrate.button", message);
     }
 
-    public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTicks) {
+    public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
         Font font = minecraft.font;
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
@@ -91,7 +91,7 @@ public abstract class AbstractWidget extends GuiComponent implements Widget, Gui
         drawCenteredString(poseStack, font, this.getMessage(), this.x + this.width / 2, this.y + (this.height - 8) / 2, j | Mth.ceil(this.alpha * 255.0F) << 24);
     }
 
-    protected void renderBg(PoseStack matrixStack, Minecraft minecraft, int mouseX, int mouseY) {
+    protected void renderBg(PoseStack poseStack, Minecraft minecraft, int mouseX, int mouseY) {
     }
 
     public void onClick(double mouseX, double mouseY) {

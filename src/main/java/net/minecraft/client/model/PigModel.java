@@ -13,8 +13,8 @@ import net.minecraft.world.entity.Entity;
 
 @Environment(EnvType.CLIENT)
 public class PigModel<T extends Entity> extends QuadrupedModel<T> {
-    public PigModel(ModelPart modelPart) {
-        super(modelPart, false, 4.0F, 4.0F, 2.0F, 2.0F, 24);
+    public PigModel(ModelPart root) {
+        super(root, false, 4.0F, 4.0F, 2.0F, 2.0F, 24);
     }
 
     public static LayerDefinition createBodyLayer(CubeDeformation cubeDeformation) {

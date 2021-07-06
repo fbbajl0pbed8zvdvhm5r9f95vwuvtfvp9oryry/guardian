@@ -64,12 +64,18 @@ public abstract class AbstractHugeMushroomFeature extends Feature<HugeMushroomFe
         }
     }
 
+    /**
+     * Places the given feature at the given location.
+     * During world generation, features are provided with a 3x3 region of chunks, centered on the chunk being generated, that they can safely generate into.
+     * 
+     * @param context A context object with a reference to the level and the position the feature is being placed at
+     */
     @Override
-    public boolean place(FeaturePlaceContext<HugeMushroomFeatureConfiguration> featurePlaceContext) {
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
-        Random random = featurePlaceContext.random();
-        HugeMushroomFeatureConfiguration hugeMushroomFeatureConfiguration = featurePlaceContext.config();
+    public boolean place(FeaturePlaceContext<HugeMushroomFeatureConfiguration> context) {
+        WorldGenLevel worldGenLevel = context.level();
+        BlockPos blockPos = context.origin();
+        Random random = context.random();
+        HugeMushroomFeatureConfiguration hugeMushroomFeatureConfiguration = context.config();
         int i = this.getTreeHeight(random);
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         if (!this.isValidPosition(worldGenLevel, blockPos, i, mutableBlockPos, hugeMushroomFeatureConfiguration)) {
@@ -81,10 +87,10 @@ public abstract class AbstractHugeMushroomFeature extends Feature<HugeMushroomFe
         return true;
     }
 
-    protected abstract int getTreeRadiusForHeight(int i, int j, int foliageRadius, int k);
+    protected abstract int getTreeRadiusForHeight(int i, int j, int foliageRadius, int y);
 
     protected abstract void makeCap(
-        LevelAccessor level, Random random, BlockPos pos, int i, BlockPos.MutableBlockPos mutablePos, HugeMushroomFeatureConfiguration config
+        LevelAccessor level, Random random, BlockPos pos, int treeHeight, BlockPos.MutableBlockPos mutablePos, HugeMushroomFeatureConfiguration config
     );
 }
 

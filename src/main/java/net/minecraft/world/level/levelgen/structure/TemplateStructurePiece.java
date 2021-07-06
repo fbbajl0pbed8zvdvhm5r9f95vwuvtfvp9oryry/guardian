@@ -50,14 +50,16 @@ public abstract class TemplateStructurePiece extends StructurePiece {
         this.placeSettings = placeSettings;
     }
 
-    public TemplateStructurePiece(StructurePieceType type, CompoundTag tag, ServerLevel level, Function<ResourceLocation, StructurePlaceSettings> function) {
+    public TemplateStructurePiece(
+        StructurePieceType type, CompoundTag tag, ServerLevel level, Function<ResourceLocation, StructurePlaceSettings> placeSettingsFactory
+    ) {
         super(type, tag);
         this.setOrientation(Direction.NORTH);
         this.templateName = tag.getString("Template");
         this.templatePosition = new BlockPos(tag.getInt("TPX"), tag.getInt("TPY"), tag.getInt("TPZ"));
         ResourceLocation resourceLocation = this.makeTemplateLocation();
         this.template = level.getStructureManager().getOrCreate(resourceLocation);
-        this.placeSettings = function.apply(resourceLocation);
+        this.placeSettings = placeSettingsFactory.apply(resourceLocation);
         this.boundingBox = this.template.getBoundingBox(this.placeSettings, this.templatePosition);
     }
 
@@ -77,7 +79,7 @@ public abstract class TemplateStructurePiece extends StructurePiece {
     public boolean postProcess(
         WorldGenLevel level,
         StructureFeatureManager structureManager,
-        ChunkGenerator chunkGenerator,
+        ChunkGenerator generator,
         Random random,
         BoundingBox box,
         ChunkPos chunkPos,
@@ -123,7 +125,7 @@ public abstract class TemplateStructurePiece extends StructurePiece {
         return true;
     }
 
-    protected abstract void handleDataMarker(String function, BlockPos pos, ServerLevelAccessor level, Random random, BoundingBox sbb);
+    protected abstract void handleDataMarker(String marker, BlockPos pos, ServerLevelAccessor level, Random random, BoundingBox box);
 
     @Override
     public void move(int x, int y, int z) {

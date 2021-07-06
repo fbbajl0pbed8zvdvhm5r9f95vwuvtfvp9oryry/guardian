@@ -27,27 +27,27 @@ public class DarkOakFoliagePlacer extends FoliagePlacer {
     @Override
     protected void createFoliage(
         LevelSimulatedReader level,
-        BiConsumer<BlockPos, BlockState> biConsumer,
+        BiConsumer<BlockPos, BlockState> blockSetter,
         Random random,
         TreeConfiguration config,
-        int i,
-        FoliagePlacer.FoliageAttachment foliageAttachment,
-        int j,
-        int k,
-        int l
+        int maxFreeTreeHeight,
+        FoliagePlacer.FoliageAttachment attachment,
+        int foliageHeight,
+        int foliageRadius,
+        int offset
     ) {
-        BlockPos blockPos = foliageAttachment.pos().above(l);
-        boolean bl = foliageAttachment.doubleTrunk();
+        BlockPos blockPos = attachment.pos().above(offset);
+        boolean bl = attachment.doubleTrunk();
         if (bl) {
-            this.placeLeavesRow(level, biConsumer, random, config, blockPos, k + 2, -1, bl);
-            this.placeLeavesRow(level, biConsumer, random, config, blockPos, k + 3, 0, bl);
-            this.placeLeavesRow(level, biConsumer, random, config, blockPos, k + 2, 1, bl);
+            this.placeLeavesRow(level, blockSetter, random, config, blockPos, foliageRadius + 2, -1, bl);
+            this.placeLeavesRow(level, blockSetter, random, config, blockPos, foliageRadius + 3, 0, bl);
+            this.placeLeavesRow(level, blockSetter, random, config, blockPos, foliageRadius + 2, 1, bl);
             if (random.nextBoolean()) {
-                this.placeLeavesRow(level, biConsumer, random, config, blockPos, k, 2, bl);
+                this.placeLeavesRow(level, blockSetter, random, config, blockPos, foliageRadius, 2, bl);
             }
         } else {
-            this.placeLeavesRow(level, biConsumer, random, config, blockPos, k + 2, -1, bl);
-            this.placeLeavesRow(level, biConsumer, random, config, blockPos, k + 1, 0, bl);
+            this.placeLeavesRow(level, blockSetter, random, config, blockPos, foliageRadius + 2, -1, bl);
+            this.placeLeavesRow(level, blockSetter, random, config, blockPos, foliageRadius + 1, 0, bl);
         }
     }
 
@@ -57,16 +57,18 @@ public class DarkOakFoliagePlacer extends FoliagePlacer {
     }
 
     @Override
-    protected boolean shouldSkipLocationSigned(Random random, int i, int j, int k, int l, boolean bl) {
-        return j != 0 || !bl || i != -l && i < l || k != -l && k < l ? super.shouldSkipLocationSigned(random, i, j, k, l, bl) : true;
+    protected boolean shouldSkipLocationSigned(Random random, int localX, int localY, int localZ, int range, boolean large) {
+        return localY != 0 || !large || localX != -range && localX < range || localZ != -range && localZ < range
+            ? super.shouldSkipLocationSigned(random, localX, localY, localZ, range, large)
+            : true;
     }
 
     @Override
-    protected boolean shouldSkipLocation(Random random, int i, int j, int k, int l, boolean bl) {
-        if (j == -1 && !bl) {
-            return i == l && k == l;
+    protected boolean shouldSkipLocation(Random random, int localX, int localY, int localZ, int range, boolean large) {
+        if (localY == -1 && !large) {
+            return localX == range && localZ == range;
         } else {
-            return j == 1 ? i + k > l * 2 - 2 : false;
+            return localY == 1 ? localX + localZ > range * 2 - 2 : false;
         }
     }
 }

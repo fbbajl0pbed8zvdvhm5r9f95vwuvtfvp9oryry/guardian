@@ -10,8 +10,8 @@ public enum AdvancementWidgetType {
 
     private final int y;
 
-    AdvancementWidgetType(int i) {
-        this.y = i;
+    AdvancementWidgetType(int y) {
+        this.y = y;
     }
 
     public int getIndex() {

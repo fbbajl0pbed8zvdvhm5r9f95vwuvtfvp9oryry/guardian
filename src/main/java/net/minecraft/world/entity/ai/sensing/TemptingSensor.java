@@ -20,19 +20,19 @@ public class TemptingSensor extends Sensor<PathfinderMob> {
     private static final TargetingConditions TEMPT_TARGETING = TargetingConditions.forNonCombat().range(10.0).ignoreLineOfSight();
     private final Ingredient temptations;
 
-    public TemptingSensor(Ingredient ingredient) {
-        this.temptations = ingredient;
+    public TemptingSensor(Ingredient temptations) {
+        this.temptations = temptations;
     }
 
-    protected void doTick(ServerLevel serverLevel, PathfinderMob pathfinderMob) {
-        Brain<?> brain = pathfinderMob.getBrain();
-        List<Player> list = serverLevel.players()
+    protected void doTick(ServerLevel level, PathfinderMob attacker) {
+        Brain<?> brain = attacker.getBrain();
+        List<Player> list = level.players()
             .stream()
             .filter(EntitySelector.NO_SPECTATORS)
-            .filter(serverPlayer -> TEMPT_TARGETING.test(pathfinderMob, serverPlayer))
-            .filter(serverPlayer -> pathfinderMob.closerThan(serverPlayer, 10.0))
+            .filter(playerx -> TEMPT_TARGETING.test(attacker, playerx))
+            .filter(serverPlayer -> attacker.closerThan(serverPlayer, 10.0))
             .filter(this::playerHoldingTemptation)
-            .sorted(Comparator.comparingDouble(pathfinderMob::distanceToSqr))
+            .sorted(Comparator.comparingDouble(attacker::distanceToSqr))
             .collect(Collectors.toList());
         if (!list.isEmpty()) {
             Player player = list.get(0);
@@ -46,8 +46,8 @@ public class TemptingSensor extends Sensor<PathfinderMob> {
         return this.isTemptation(player.getMainHandItem()) || this.isTemptation(player.getOffhandItem());
     }
 
-    private boolean isTemptation(ItemStack itemStack) {
-        return this.temptations.test(itemStack);
+    private boolean isTemptation(ItemStack stack) {
+        return this.temptations.test(stack);
     }
 
     @Override

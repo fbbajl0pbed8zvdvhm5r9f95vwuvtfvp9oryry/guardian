@@ -20,21 +20,21 @@ public class RecipeCollection {
     private final Set<Recipe<?>> fitsDimensions = Sets.newHashSet();
     private final Set<Recipe<?>> known = Sets.newHashSet();
 
-    public RecipeCollection(List<Recipe<?>> list) {
-        this.recipes = ImmutableList.copyOf(list);
-        if (list.size() <= 1) {
+    public RecipeCollection(List<Recipe<?>> recipes) {
+        this.recipes = ImmutableList.copyOf(recipes);
+        if (recipes.size() <= 1) {
             this.singleResultItem = true;
         } else {
-            this.singleResultItem = allRecipesHaveSameResult(list);
+            this.singleResultItem = allRecipesHaveSameResult(recipes);
         }
     }
 
-    private static boolean allRecipesHaveSameResult(List<Recipe<?>> list) {
-        int i = list.size();
-        ItemStack itemStack = list.get(0).getResultItem();
+    private static boolean allRecipesHaveSameResult(List<Recipe<?>> recipes) {
+        int i = recipes.size();
+        ItemStack itemStack = recipes.get(0).getResultItem();
 
         for (int j = 1; j < i; j++) {
-            ItemStack itemStack2 = list.get(j).getResultItem();
+            ItemStack itemStack2 = recipes.get(j).getResultItem();
             if (!ItemStack.isSame(itemStack, itemStack2) || !ItemStack.tagMatches(itemStack, itemStack2)) {
                 return false;
             }

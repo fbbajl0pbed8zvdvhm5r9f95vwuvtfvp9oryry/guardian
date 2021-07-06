@@ -52,6 +52,9 @@ public class ClientboundChatPacket implements Packet<ClientGamePacketListener> {
         return this.sender;
     }
 
+    /**
+     * Whether decoding errors will be ignored for this packet.
+     */
     @Override
     public boolean isSkippable() {
         return true;

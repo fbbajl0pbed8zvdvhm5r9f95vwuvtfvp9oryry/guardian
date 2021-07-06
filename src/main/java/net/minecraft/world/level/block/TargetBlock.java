@@ -41,21 +41,21 @@ public class TargetBlock extends Block {
         }
     }
 
-    private static int updateRedstoneOutput(LevelAccessor level, BlockState state, BlockHitResult result, Entity entity) {
-        int i = getRedstoneStrength(result, result.getLocation());
-        int j = entity instanceof AbstractArrow ? 20 : 8;
-        if (!level.getBlockTicks().hasScheduledTick(result.getBlockPos(), state.getBlock())) {
-            setOutputPower(level, state, i, result.getBlockPos(), j);
+    private static int updateRedstoneOutput(LevelAccessor level, BlockState state, BlockHitResult hit, Entity projectile) {
+        int i = getRedstoneStrength(hit, hit.getLocation());
+        int j = projectile instanceof AbstractArrow ? 20 : 8;
+        if (!level.getBlockTicks().hasScheduledTick(hit.getBlockPos(), state.getBlock())) {
+            setOutputPower(level, state, i, hit.getBlockPos(), j);
         }
 
         return i;
     }
 
-    private static int getRedstoneStrength(BlockHitResult result, Vec3 vector) {
-        Direction direction = result.getDirection();
-        double d = Math.abs(Mth.frac(vector.x) - 0.5);
-        double e = Math.abs(Mth.frac(vector.y) - 0.5);
-        double f = Math.abs(Mth.frac(vector.z) - 0.5);
+    private static int getRedstoneStrength(BlockHitResult hit, Vec3 hitLocation) {
+        Direction direction = hit.getDirection();
+        double d = Math.abs(Mth.frac(hitLocation.x) - 0.5);
+        double e = Math.abs(Mth.frac(hitLocation.y) - 0.5);
+        double f = Math.abs(Mth.frac(hitLocation.z) - 0.5);
         Direction.Axis axis = direction.getAxis();
         double g;
         if (axis == Direction.Axis.Y) {
@@ -82,7 +82,7 @@ public class TargetBlock extends Block {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#getWeakPower(IBlockAccess,BlockPos,EnumFacing)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
@@ -91,7 +91,7 @@ public class TargetBlock extends Block {
 
     /**
      * Can this block provide power. Only wire currently seems to have this change based on its state.
-     * @deprecated call via {@link IBlockState#canProvidePower()} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public boolean isSignalSource(BlockState state) {

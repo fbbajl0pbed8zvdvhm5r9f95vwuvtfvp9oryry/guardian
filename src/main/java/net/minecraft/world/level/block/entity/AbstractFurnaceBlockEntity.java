@@ -103,9 +103,9 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     private final RecipeType<? extends AbstractCookingRecipe> recipeType;
 
     protected AbstractFurnaceBlockEntity(
-        BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState, RecipeType<? extends AbstractCookingRecipe> recipeType
+        BlockEntityType<?> type, BlockPos worldPosition, BlockState blockState, RecipeType<? extends AbstractCookingRecipe> recipeType
     ) {
-        super(blockEntityType, blockPos, blockState);
+        super(type, worldPosition, blockState);
         this.recipeType = recipeType;
     }
 
@@ -188,18 +188,18 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         }
     }
 
-    private static void add(Map<Item, Integer> map, ItemLike itemProvider, int burnTime) {
-        Item item = itemProvider.asItem();
-        if (isNeverAFurnaceFuel(item)) {
+    private static void add(Map<Item, Integer> map, ItemLike item, int burnTime) {
+        Item item2 = item.asItem();
+        if (isNeverAFurnaceFuel(item2)) {
             if (SharedConstants.IS_RUNNING_IN_IDE) {
                 throw (IllegalStateException)Util.pauseInIde(
                     new IllegalStateException(
-                        "A developer tried to explicitly make fire resistant item " + item.getName(null).getString() + " a furnace fuel. That will not work!"
+                        "A developer tried to explicitly make fire resistant item " + item2.getName(null).getString() + " a furnace fuel. That will not work!"
                     )
                 );
             }
         } else {
-            map.put(item, burnTime);
+            map.put(item2, burnTime);
         }
     }
 
@@ -208,18 +208,18 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     }
 
     @Override
-    public void load(CompoundTag compoundTag) {
-        super.load(compoundTag);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(compoundTag, this.items);
-        this.litTime = compoundTag.getShort("BurnTime");
-        this.cookingProgress = compoundTag.getShort("CookTime");
-        this.cookingTotalTime = compoundTag.getShort("CookTimeTotal");
+        ContainerHelper.loadAllItems(tag, this.items);
+        this.litTime = tag.getShort("BurnTime");
+        this.cookingProgress = tag.getShort("CookTime");
+        this.cookingTotalTime = tag.getShort("CookTimeTotal");
         this.litDuration = this.getBurnDuration(this.items.get(1));
-        CompoundTag compoundTag2 = compoundTag.getCompound("RecipesUsed");
+        CompoundTag compoundTag = tag.getCompound("RecipesUsed");
 
-        for (String string : compoundTag2.getAllKeys()) {
-            this.recipesUsed.put(new ResourceLocation(string), compoundTag2.getInt(string));
+        for (String string : compoundTag.getAllKeys()) {
+            this.recipesUsed.put(new ResourceLocation(string), compoundTag.getInt(string));
         }
     }
 
@@ -236,63 +236,59 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         return compound;
     }
 
-    public static void serverTick(Level level, BlockPos blockPos, BlockState blockState, AbstractFurnaceBlockEntity abstractFurnaceBlockEntity) {
-        boolean bl = abstractFurnaceBlockEntity.isLit();
+    public static void serverTick(Level level, BlockPos pos, BlockState state, AbstractFurnaceBlockEntity blockEntity) {
+        boolean bl = blockEntity.isLit();
         boolean bl2 = false;
-        if (abstractFurnaceBlockEntity.isLit()) {
-            abstractFurnaceBlockEntity.litTime--;
+        if (blockEntity.isLit()) {
+            blockEntity.litTime--;
         }
 
-        ItemStack itemStack = abstractFurnaceBlockEntity.items.get(1);
-        if (abstractFurnaceBlockEntity.isLit() || !itemStack.isEmpty() && !abstractFurnaceBlockEntity.items.get(0).isEmpty()) {
-            Recipe<?> recipe = (Recipe<?>)level.getRecipeManager()
-                .getRecipeFor(abstractFurnaceBlockEntity.recipeType, abstractFurnaceBlockEntity, level)
-                .orElse(null);
-            int i = abstractFurnaceBlockEntity.getMaxStackSize();
-            if (!abstractFurnaceBlockEntity.isLit() && canBurn(recipe, abstractFurnaceBlockEntity.items, i)) {
-                abstractFurnaceBlockEntity.litTime = abstractFurnaceBlockEntity.getBurnDuration(itemStack);
-                abstractFurnaceBlockEntity.litDuration = abstractFurnaceBlockEntity.litTime;
-                if (abstractFurnaceBlockEntity.isLit()) {
+        ItemStack itemStack = blockEntity.items.get(1);
+        if (blockEntity.isLit() || !itemStack.isEmpty() && !blockEntity.items.get(0).isEmpty()) {
+            Recipe<?> recipe = (Recipe<?>)level.getRecipeManager().getRecipeFor(blockEntity.recipeType, blockEntity, level).orElse(null);
+            int i = blockEntity.getMaxStackSize();
+            if (!blockEntity.isLit() && canBurn(recipe, blockEntity.items, i)) {
+                blockEntity.litTime = blockEntity.getBurnDuration(itemStack);
+                blockEntity.litDuration = blockEntity.litTime;
+                if (blockEntity.isLit()) {
                     bl2 = true;
                     if (!itemStack.isEmpty()) {
                         Item item = itemStack.getItem();
                         itemStack.shrink(1);
                         if (itemStack.isEmpty()) {
                             Item item2 = item.getCraftingRemainingItem();
-                            abstractFurnaceBlockEntity.items.set(1, item2 == null ? ItemStack.EMPTY : new ItemStack(item2));
+                            blockEntity.items.set(1, item2 == null ? ItemStack.EMPTY : new ItemStack(item2));
                         }
                     }
                 }
             }
 
-            if (abstractFurnaceBlockEntity.isLit() && canBurn(recipe, abstractFurnaceBlockEntity.items, i)) {
-                abstractFurnaceBlockEntity.cookingProgress++;
-                if (abstractFurnaceBlockEntity.cookingProgress == abstractFurnaceBlockEntity.cookingTotalTime) {
-                    abstractFurnaceBlockEntity.cookingProgress = 0;
-                    abstractFurnaceBlockEntity.cookingTotalTime = getTotalCookTime(level, abstractFurnaceBlockEntity.recipeType, abstractFurnaceBlockEntity);
-                    if (burn(recipe, abstractFurnaceBlockEntity.items, i)) {
-                        abstractFurnaceBlockEntity.setRecipeUsed(recipe);
+            if (blockEntity.isLit() && canBurn(recipe, blockEntity.items, i)) {
+                blockEntity.cookingProgress++;
+                if (blockEntity.cookingProgress == blockEntity.cookingTotalTime) {
+                    blockEntity.cookingProgress = 0;
+                    blockEntity.cookingTotalTime = getTotalCookTime(level, blockEntity.recipeType, blockEntity);
+                    if (burn(recipe, blockEntity.items, i)) {
+                        blockEntity.setRecipeUsed(recipe);
                     }
 
                     bl2 = true;
                 }
             } else {
-                abstractFurnaceBlockEntity.cookingProgress = 0;
+                blockEntity.cookingProgress = 0;
             }
-        } else if (!abstractFurnaceBlockEntity.isLit() && abstractFurnaceBlockEntity.cookingProgress > 0) {
-            abstractFurnaceBlockEntity.cookingProgress = Mth.clamp(
-                abstractFurnaceBlockEntity.cookingProgress - 2, 0, abstractFurnaceBlockEntity.cookingTotalTime
-            );
+        } else if (!blockEntity.isLit() && blockEntity.cookingProgress > 0) {
+            blockEntity.cookingProgress = Mth.clamp(blockEntity.cookingProgress - 2, 0, blockEntity.cookingTotalTime);
         }
 
-        if (bl != abstractFurnaceBlockEntity.isLit()) {
+        if (bl != blockEntity.isLit()) {
             bl2 = true;
-            blockState = blockState.setValue(AbstractFurnaceBlock.LIT, abstractFurnaceBlockEntity.isLit());
-            level.setBlock(blockPos, blockState, 3);
+            state = state.setValue(AbstractFurnaceBlock.LIT, blockEntity.isLit());
+            level.setBlock(pos, state, 3);
         }
 
         if (bl2) {
-            setChanged(level, blockPos, blockState);
+            setChanged(level, pos, state);
         }
     }
 
@@ -494,33 +490,33 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     public void awardUsedRecipes(Player player) {
     }
 
-    public void awardUsedRecipesAndPopExperience(ServerPlayer serverPlayer) {
-        List<Recipe<?>> list = this.getRecipesToAwardAndPopExperience(serverPlayer.getLevel(), serverPlayer.position());
-        serverPlayer.awardRecipes(list);
+    public void awardUsedRecipesAndPopExperience(ServerPlayer player) {
+        List<Recipe<?>> list = this.getRecipesToAwardAndPopExperience(player.getLevel(), player.position());
+        player.awardRecipes(list);
         this.recipesUsed.clear();
     }
 
-    public List<Recipe<?>> getRecipesToAwardAndPopExperience(ServerLevel serverLevel, Vec3 vec3) {
+    public List<Recipe<?>> getRecipesToAwardAndPopExperience(ServerLevel level, Vec3 vec3) {
         List<Recipe<?>> list = Lists.newArrayList();
 
         for (Entry<ResourceLocation> entry : this.recipesUsed.object2IntEntrySet()) {
-            serverLevel.getRecipeManager().byKey(entry.getKey()).ifPresent(recipe -> {
+            level.getRecipeManager().byKey(entry.getKey()).ifPresent(recipe -> {
                 list.add((Recipe<?>)recipe);
-                createExperience(serverLevel, vec3, entry.getIntValue(), ((AbstractCookingRecipe)recipe).getExperience());
+                createExperience(level, vec3, entry.getIntValue(), ((AbstractCookingRecipe)recipe).getExperience());
             });
         }
 
         return list;
     }
 
-    private static void createExperience(ServerLevel serverLevel, Vec3 vec3, int i, float f) {
+    private static void createExperience(ServerLevel level, Vec3 vec3, int i, float f) {
         int j = Mth.floor(i * f);
         float g = Mth.frac(i * f);
         if (g != 0.0F && Math.random() < g) {
             j++;
         }
 
-        ExperienceOrb.award(serverLevel, vec3, j);
+        ExperienceOrb.award(level, vec3, j);
     }
 
     @Override

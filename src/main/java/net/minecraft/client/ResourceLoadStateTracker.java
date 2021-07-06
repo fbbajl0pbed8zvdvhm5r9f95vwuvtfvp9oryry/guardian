@@ -20,14 +20,14 @@ public class ResourceLoadStateTracker {
     private ResourceLoadStateTracker.ReloadState reloadState;
     private int reloadCount;
 
-    public void startReload(ResourceLoadStateTracker.ReloadReason reloadReason, List<PackResources> list) {
+    public void startReload(ResourceLoadStateTracker.ReloadReason reloadReason, List<PackResources> packs) {
         this.reloadCount++;
         if (this.reloadState != null && !this.reloadState.finished) {
             LOGGER.warn("Reload already ongoing, replacing");
         }
 
         this.reloadState = new ResourceLoadStateTracker.ReloadState(
-            reloadReason, list.stream().map(PackResources::getName).collect(ImmutableList.toImmutableList())
+            reloadReason, packs.stream().map(PackResources::getName).collect(ImmutableList.toImmutableList())
         );
     }
 
@@ -60,8 +60,8 @@ public class ResourceLoadStateTracker {
     static class RecoveryInfo {
         private final Throwable error;
 
-        RecoveryInfo(Throwable throwable) {
-            this.error = throwable;
+        RecoveryInfo(Throwable error) {
+            this.error = error;
         }
 
         public void fillCrashInfo(CrashReportCategory crashReportCategory) {
@@ -82,8 +82,8 @@ public class ResourceLoadStateTracker {
 
         final String name;
 
-        ReloadReason(String string) {
-            this.name = string;
+        ReloadReason(String name) {
+            this.name = name;
         }
     }
 
@@ -95,9 +95,9 @@ public class ResourceLoadStateTracker {
         ResourceLoadStateTracker.RecoveryInfo recoveryReloadInfo;
         boolean finished;
 
-        ReloadState(ResourceLoadStateTracker.ReloadReason reloadReason, List<String> list) {
+        ReloadState(ResourceLoadStateTracker.ReloadReason reloadReason, List<String> packs) {
             this.reloadReason = reloadReason;
-            this.packs = list;
+            this.packs = packs;
         }
 
         public void fillCrashInfo(CrashReportCategory crashReportCategory) {

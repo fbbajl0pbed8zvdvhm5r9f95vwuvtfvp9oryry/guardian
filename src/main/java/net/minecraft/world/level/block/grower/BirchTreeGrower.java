@@ -8,7 +8,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.TreeConfigurati
 
 public class BirchTreeGrower extends AbstractTreeGrower {
     /**
-     * Get a {@link net.minecraft.world.gen.feature.ConfiguredFeature} of tree
+     * @return a {@link net.minecraft.world.level.levelgen.feature.ConfiguredFeature} of this tree
      */
     @Nullable
     @Override

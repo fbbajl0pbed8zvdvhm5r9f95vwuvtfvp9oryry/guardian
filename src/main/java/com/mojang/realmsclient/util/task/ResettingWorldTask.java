@@ -13,13 +13,13 @@ public abstract class ResettingWorldTask extends LongRunningTask {
     private final Component title;
     private final Runnable callback;
 
-    public ResettingWorldTask(long l, Component component, Runnable runnable) {
-        this.serverId = l;
-        this.title = component;
-        this.callback = runnable;
+    public ResettingWorldTask(long serverId, Component title, Runnable callback) {
+        this.serverId = serverId;
+        this.title = title;
+        this.callback = callback;
     }
 
-    protected abstract void sendResetRequest(RealmsClient realmsClient, long l) throws RealmsServiceException;
+    protected abstract void sendResetRequest(RealmsClient client, long serverId) throws RealmsServiceException;
 
     @Override
     public void run() {

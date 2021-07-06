@@ -75,20 +75,20 @@ public class GameModeSwitcherScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         if (!this.checkToClose()) {
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            matrixStack.pushPose();
+            poseStack.pushPose();
             RenderSystem.enableBlend();
             RenderSystem.setShaderTexture(0, GAMEMODE_SWITCHER_LOCATION);
             int i = this.width / 2 - 62;
             int j = this.height / 2 - 31 - 27;
-            blit(matrixStack, i, j, 0.0F, 0.0F, 125, 75, 128, 128);
-            matrixStack.popPose();
-            super.render(matrixStack, mouseX, mouseY, partialTicks);
+            blit(poseStack, i, j, 0.0F, 0.0F, 125, 75, 128, 128);
+            poseStack.popPose();
+            super.render(poseStack, mouseX, mouseY, partialTick);
             this.currentlyHovered
-                .ifPresent(gameModeIcon -> drawCenteredString(matrixStack, this.font, gameModeIcon.getName(), this.width / 2, this.height / 2 - 31 - 20, -1));
-            drawCenteredString(matrixStack, this.font, SELECT_KEY, this.width / 2, this.height / 2 + 5, 16777215);
+                .ifPresent(gameModeIcon -> drawCenteredString(poseStack, this.font, gameModeIcon.getName(), this.width / 2, this.height / 2 - 31 - 20, -1));
+            drawCenteredString(poseStack, this.font, SELECT_KEY, this.width / 2, this.height / 2 + 5, 16777215);
             if (!this.setFirstMousePos) {
                 this.firstMouseX = mouseX;
                 this.firstMouseY = mouseY;
@@ -98,7 +98,7 @@ public class GameModeSwitcherScreen extends Screen {
             boolean bl = this.firstMouseX == mouseX && this.firstMouseY == mouseY;
 
             for (GameModeSwitcherScreen.GameModeSlot gameModeSlot : this.slots) {
-                gameModeSlot.render(matrixStack, mouseX, mouseY, partialTicks);
+                gameModeSlot.render(poseStack, mouseX, mouseY, partialTick);
                 this.currentlyHovered.ifPresent(gameModeIcon -> gameModeSlot.setSelected(gameModeIcon == gameModeSlot.icon));
                 if (!bl && gameModeSlot.isHovered()) {
                     this.currentlyHovered = Optional.of(gameModeSlot.icon);
@@ -161,14 +161,14 @@ public class GameModeSwitcherScreen extends Screen {
         final String command;
         final ItemStack renderStack;
 
-        GameModeIcon(Component component, String string, ItemStack itemStack) {
-            this.name = component;
-            this.command = string;
-            this.renderStack = itemStack;
+        GameModeIcon(Component name, String command, ItemStack renderStack) {
+            this.name = name;
+            this.command = command;
+            this.renderStack = renderStack;
         }
 
-        void drawIcon(ItemRenderer itemRenderer, int i, int j) {
-            itemRenderer.renderAndDecorateItem(this.renderStack, i, j);
+        void drawIcon(ItemRenderer itemRenderer, int x, int y) {
+            itemRenderer.renderAndDecorateItem(this.renderStack, x, y);
         }
 
         Component getName() {
@@ -213,18 +213,18 @@ public class GameModeSwitcherScreen extends Screen {
         final GameModeSwitcherScreen.GameModeIcon icon;
         private boolean isSelected;
 
-        public GameModeSlot(GameModeSwitcherScreen.GameModeIcon gameModeIcon, int i, int j) {
-            super(i, j, 26, 26, gameModeIcon.getName());
-            this.icon = gameModeIcon;
+        public GameModeSlot(GameModeSwitcherScreen.GameModeIcon icon, int x, int y) {
+            super(x, y, 26, 26, icon.getName());
+            this.icon = icon;
         }
 
         @Override
-        public void renderButton(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+        public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
             Minecraft minecraft = Minecraft.getInstance();
-            this.drawSlot(matrixStack, minecraft.getTextureManager());
+            this.drawSlot(poseStack, minecraft.getTextureManager());
             this.icon.drawIcon(GameModeSwitcherScreen.this.itemRenderer, this.x + 5, this.y + 5);
             if (this.isSelected) {
-                this.drawSelection(matrixStack, minecraft.getTextureManager());
+                this.drawSelection(poseStack, minecraft.getTextureManager());
             }
         }
 
@@ -238,8 +238,8 @@ public class GameModeSwitcherScreen extends Screen {
             return super.isHovered() || this.isSelected;
         }
 
-        public void setSelected(boolean bl) {
-            this.isSelected = bl;
+        public void setSelected(boolean isSelected) {
+            this.isSelected = isSelected;
         }
 
         private void drawSlot(PoseStack poseStack, TextureManager textureManager) {

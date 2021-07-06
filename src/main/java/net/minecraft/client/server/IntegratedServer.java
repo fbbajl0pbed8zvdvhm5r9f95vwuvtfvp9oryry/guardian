@@ -47,31 +47,31 @@ public class IntegratedServer extends MinecraftServer {
     private UUID uuid;
 
     public IntegratedServer(
-        Thread thread,
+        Thread serverThread,
         Minecraft minecraft,
         RegistryAccess.RegistryHolder registryHolder,
-        LevelStorageSource.LevelStorageAccess levelStorageAccess,
+        LevelStorageSource.LevelStorageAccess storageSource,
         PackRepository packRepository,
-        ServerResources serverResources,
+        ServerResources resources,
         WorldData worldData,
-        MinecraftSessionService minecraftSessionService,
-        GameProfileRepository gameProfileRepository,
-        GameProfileCache gameProfileCache,
-        ChunkProgressListenerFactory chunkProgressListenerFactory
+        MinecraftSessionService sessionService,
+        GameProfileRepository profileRepository,
+        GameProfileCache profileCache,
+        ChunkProgressListenerFactory progressListenerFactory
     ) {
         super(
-            thread,
+            serverThread,
             registryHolder,
-            levelStorageAccess,
+            storageSource,
             worldData,
             packRepository,
             minecraft.getProxy(),
             minecraft.getFixerUpper(),
-            serverResources,
-            minecraftSessionService,
-            gameProfileRepository,
-            gameProfileCache,
-            chunkProgressListenerFactory
+            resources,
+            sessionService,
+            profileRepository,
+            profileCache,
+            progressListenerFactory
         );
         this.setSingleplayerName(minecraft.getUser().getName());
         this.setDemo(minecraft.isDemo());

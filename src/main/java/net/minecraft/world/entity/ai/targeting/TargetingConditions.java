@@ -15,8 +15,8 @@ public class TargetingConditions {
     private boolean testInvisible = true;
     private Predicate<LivingEntity> selector;
 
-    private TargetingConditions(boolean bl) {
-        this.isCombat = bl;
+    private TargetingConditions(boolean isCombat) {
+        this.isCombat = isCombat;
     }
 
     public static TargetingConditions forCombat() {

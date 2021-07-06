@@ -22,14 +22,14 @@ public class FoodData {
     /**
      * Add food stats.
      */
-    public void eat(int foodLevel, float foodSaturationModifier) {
-        this.foodLevel = Math.min(foodLevel + this.foodLevel, 20);
-        this.saturationLevel = Math.min(this.saturationLevel + foodLevel * foodSaturationModifier * 2.0F, this.foodLevel);
+    public void eat(int foodLevelModifier, float saturationLevelModifier) {
+        this.foodLevel = Math.min(foodLevelModifier + this.foodLevel, 20);
+        this.saturationLevel = Math.min(this.saturationLevel + foodLevelModifier * saturationLevelModifier * 2.0F, this.foodLevel);
     }
 
-    public void eat(Item maybeFood, ItemStack stack) {
-        if (maybeFood.isEdible()) {
-            FoodProperties foodProperties = maybeFood.getFoodProperties();
+    public void eat(Item item, ItemStack stack) {
+        if (item.isEdible()) {
+            FoodProperties foodProperties = item.getFoodProperties();
             this.eat(foodProperties.getNutrition(), foodProperties.getSaturationModifier());
         }
     }
@@ -82,23 +82,23 @@ public class FoodData {
     /**
      * Reads the food data for the player.
      */
-    public void readAdditionalSaveData(CompoundTag compound) {
-        if (compound.contains("foodLevel", 99)) {
-            this.foodLevel = compound.getInt("foodLevel");
-            this.tickTimer = compound.getInt("foodTickTimer");
-            this.saturationLevel = compound.getFloat("foodSaturationLevel");
-            this.exhaustionLevel = compound.getFloat("foodExhaustionLevel");
+    public void readAdditionalSaveData(CompoundTag compoundTag) {
+        if (compoundTag.contains("foodLevel", 99)) {
+            this.foodLevel = compoundTag.getInt("foodLevel");
+            this.tickTimer = compoundTag.getInt("foodTickTimer");
+            this.saturationLevel = compoundTag.getFloat("foodSaturationLevel");
+            this.exhaustionLevel = compoundTag.getFloat("foodExhaustionLevel");
         }
     }
 
     /**
      * Writes the food data for the player.
      */
-    public void addAdditionalSaveData(CompoundTag compound) {
-        compound.putInt("foodLevel", this.foodLevel);
-        compound.putInt("foodTickTimer", this.tickTimer);
-        compound.putFloat("foodSaturationLevel", this.saturationLevel);
-        compound.putFloat("foodExhaustionLevel", this.exhaustionLevel);
+    public void addAdditionalSaveData(CompoundTag compoundTag) {
+        compoundTag.putInt("foodLevel", this.foodLevel);
+        compoundTag.putInt("foodTickTimer", this.tickTimer);
+        compoundTag.putFloat("foodSaturationLevel", this.saturationLevel);
+        compoundTag.putFloat("foodExhaustionLevel", this.exhaustionLevel);
     }
 
     /**
@@ -141,8 +141,8 @@ public class FoodData {
         this.foodLevel = foodLevel;
     }
 
-    public void setSaturation(float foodSaturationLevel) {
-        this.saturationLevel = foodSaturationLevel;
+    public void setSaturation(float saturationLevel) {
+        this.saturationLevel = saturationLevel;
     }
 
     public void setExhaustion(float exhaustionLevel) {

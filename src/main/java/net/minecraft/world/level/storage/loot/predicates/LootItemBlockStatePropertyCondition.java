@@ -33,6 +33,9 @@ public class LootItemBlockStatePropertyCondition implements LootItemCondition {
         return LootItemConditions.BLOCK_STATE_PROPERTY;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return ImmutableSet.of(LootContextParams.BLOCK_STATE);

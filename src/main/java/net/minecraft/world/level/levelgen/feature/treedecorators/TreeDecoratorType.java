@@ -11,8 +11,8 @@ public class TreeDecoratorType<P extends TreeDecorator> {
     public static final TreeDecoratorType<AlterGroundDecorator> ALTER_GROUND = register("alter_ground", AlterGroundDecorator.CODEC);
     private final Codec<P> codec;
 
-    private static <P extends TreeDecorator> TreeDecoratorType<P> register(String name, Codec<P> codec) {
-        return Registry.register(Registry.TREE_DECORATOR_TYPES, name, new TreeDecoratorType<>(codec));
+    private static <P extends TreeDecorator> TreeDecoratorType<P> register(String key, Codec<P> codec) {
+        return Registry.register(Registry.TREE_DECORATOR_TYPES, key, new TreeDecoratorType<>(codec));
     }
 
     private TreeDecoratorType(Codec<P> codec) {

@@ -36,8 +36,8 @@ public class HoeItem extends DiggerItem {
         )
     );
 
-    protected HoeItem(Tier tier, int i, float f, Item.Properties properties) {
-        super(i, f, tier, BlockTags.MINEABLE_WITH_HOE, properties);
+    protected HoeItem(Tier tier, int attackDamageModifier, float attackSpeedModifier, Item.Properties properties) {
+        super(attackDamageModifier, attackSpeedModifier, tier, BlockTags.MINEABLE_WITH_HOE, properties);
     }
 
     /**
@@ -60,7 +60,7 @@ public class HoeItem extends DiggerItem {
             if (!level.isClientSide) {
                 consumer.accept(context);
                 if (player != null) {
-                    context.getItemInHand().hurtAndBreak(1, player, playerx -> playerx.broadcastBreakEvent(context.getHand()));
+                    context.getItemInHand().hurtAndBreak(1, player, contextEntity -> contextEntity.broadcastBreakEvent(context.getHand()));
                 }
             }
 
@@ -70,19 +70,19 @@ public class HoeItem extends DiggerItem {
         }
     }
 
-    public static Consumer<UseOnContext> changeIntoState(BlockState blockState) {
-        return useOnContext -> useOnContext.getLevel().setBlock(useOnContext.getClickedPos(), blockState, 11);
+    public static Consumer<UseOnContext> changeIntoState(BlockState state) {
+        return context -> context.getLevel().setBlock(context.getClickedPos(), state, 11);
     }
 
-    public static Consumer<UseOnContext> changeIntoStateAndDropItem(BlockState blockState, ItemLike itemLike) {
-        return useOnContext -> {
-            useOnContext.getLevel().setBlock(useOnContext.getClickedPos(), blockState, 11);
-            Block.popResourceFromFace(useOnContext.getLevel(), useOnContext.getClickedPos(), useOnContext.getClickedFace(), new ItemStack(itemLike));
+    public static Consumer<UseOnContext> changeIntoStateAndDropItem(BlockState state, ItemLike itemToDrop) {
+        return context -> {
+            context.getLevel().setBlock(context.getClickedPos(), state, 11);
+            Block.popResourceFromFace(context.getLevel(), context.getClickedPos(), context.getClickedFace(), new ItemStack(itemToDrop));
         };
     }
 
-    public static boolean onlyIfAirAbove(UseOnContext useOnContext) {
-        return useOnContext.getClickedFace() != Direction.DOWN && useOnContext.getLevel().getBlockState(useOnContext.getClickedPos().above()).isAir();
+    public static boolean onlyIfAirAbove(UseOnContext context) {
+        return context.getClickedFace() != Direction.DOWN && context.getLevel().getBlockState(context.getClickedPos().above()).isAir();
     }
 }
 

@@ -19,17 +19,17 @@ public class EndermiteModel<T extends Entity> extends HierarchicalModel<T> {
     private final ModelPart root;
     private final ModelPart[] bodyParts;
 
-    public EndermiteModel(ModelPart modelPart) {
-        this.root = modelPart;
+    public EndermiteModel(ModelPart root) {
+        this.root = root;
         this.bodyParts = new ModelPart[4];
 
         for (int i = 0; i < 4; i++) {
-            this.bodyParts[i] = modelPart.getChild(createSegmentName(i));
+            this.bodyParts[i] = root.getChild(createSegmentName(i));
         }
     }
 
-    private static String createSegmentName(int i) {
-        return "segment" + i;
+    private static String createSegmentName(int index) {
+        return "segment" + index;
     }
 
     public static LayerDefinition createBodyLayer() {

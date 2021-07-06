@@ -30,10 +30,10 @@ public class StateDefinition<O, S extends StateHolder<O, S>> {
     private final ImmutableSortedMap<String, Property<?>> propertiesByName;
     private final ImmutableList<S> states;
 
-    protected StateDefinition(Function<O, S> function, O object, StateDefinition.Factory<O, S> factory, Map<String, Property<?>> map) {
-        this.owner = object;
-        this.propertiesByName = ImmutableSortedMap.copyOf(map);
-        Supplier<S> supplier = () -> function.apply(object);
+    protected StateDefinition(Function<O, S> function, O owner, StateDefinition.Factory<O, S> factory, Map<String, Property<?>> propertiesByName) {
+        this.owner = owner;
+        this.propertiesByName = ImmutableSortedMap.copyOf(propertiesByName);
+        Supplier<S> supplier = () -> function.apply(owner);
         MapCodec<S> mapCodec = MapCodec.of(Encoder.empty(), Decoder.unit(supplier));
 
         for (Entry<String, Property<?>> entry : this.propertiesByName.entrySet()) {
@@ -41,7 +41,7 @@ public class StateDefinition<O, S extends StateHolder<O, S>> {
         }
 
         MapCodec<S> mapCodec2 = mapCodec;
-        Map<Map<Property<?>, Comparable<?>>, S> map2 = Maps.newLinkedHashMap();
+        Map<Map<Property<?>, Comparable<?>>, S> map = Maps.newLinkedHashMap();
         List<S> list = Lists.newArrayList();
         Stream<List<Pair<Property<?>, Comparable<?>>>> stream = Stream.of(Collections.emptyList());
 
@@ -55,13 +55,13 @@ public class StateDefinition<O, S extends StateHolder<O, S>> {
 
         stream.forEach(list2 -> {
             ImmutableMap<Property<?>, Comparable<?>> immutableMap = list2.stream().collect(ImmutableMap.toImmutableMap(Pair::getFirst, Pair::getSecond));
-            S stateHolderx = factory.create(object, immutableMap, mapCodec2);
-            map2.put(immutableMap, stateHolderx);
+            S stateHolderx = factory.create(owner, immutableMap, mapCodec2);
+            map.put(immutableMap, stateHolderx);
             list.add(stateHolderx);
         });
 
         for (S stateHolder : list) {
-            stateHolder.populateNeighbours(map2);
+            stateHolder.populateNeighbours(map);
         }
 
         this.states = ImmutableList.copyOf(list);
@@ -107,8 +107,8 @@ public class StateDefinition<O, S extends StateHolder<O, S>> {
         private final O owner;
         private final Map<String, Property<?>> properties = Maps.newHashMap();
 
-        public Builder(O object) {
-            this.owner = object;
+        public Builder(O owner) {
+            this.owner = owner;
         }
 
         public StateDefinition.Builder<O, S> add(Property<?>... properties) {

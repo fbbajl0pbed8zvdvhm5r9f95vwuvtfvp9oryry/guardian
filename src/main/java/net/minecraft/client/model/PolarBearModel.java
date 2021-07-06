@@ -12,8 +12,8 @@ import net.minecraft.world.entity.animal.PolarBear;
 
 @Environment(EnvType.CLIENT)
 public class PolarBearModel<T extends PolarBear> extends QuadrupedModel<T> {
-    public PolarBearModel(ModelPart modelPart) {
-        super(modelPart, true, 16.0F, 4.0F, 2.25F, 2.0F, 24);
+    public PolarBearModel(ModelPart root) {
+        super(root, true, 16.0F, 4.0F, 2.25F, 2.0F, 24);
     }
 
     public static LayerDefinition createBodyLayer() {

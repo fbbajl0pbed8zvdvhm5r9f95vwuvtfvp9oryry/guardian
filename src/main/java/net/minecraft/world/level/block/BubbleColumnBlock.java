@@ -84,18 +84,18 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
         return Fluids.WATER.getSource(false);
     }
 
-    public static void updateColumn(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
-        updateColumn(levelAccessor, blockPos, levelAccessor.getBlockState(blockPos), blockState);
+    public static void updateColumn(LevelAccessor level, BlockPos pos, BlockState blockState) {
+        updateColumn(level, pos, level.getBlockState(pos), blockState);
     }
 
-    public static void updateColumn(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState, BlockState blockState2) {
+    public static void updateColumn(LevelAccessor level, BlockPos pos, BlockState blockState, BlockState blockState2) {
         if (canExistIn(blockState)) {
             BlockState blockState3 = getColumnState(blockState2);
-            levelAccessor.setBlock(blockPos, blockState3, 2);
-            BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable().move(Direction.UP);
+            level.setBlock(pos, blockState3, 2);
+            BlockPos.MutableBlockPos mutableBlockPos = pos.mutable().move(Direction.UP);
 
-            while (canExistIn(levelAccessor.getBlockState(mutableBlockPos))) {
-                if (!levelAccessor.setBlock(mutableBlockPos, blockState3, 2)) {
+            while (canExistIn(level.getBlockState(mutableBlockPos))) {
+                if (!level.setBlock(mutableBlockPos, blockState3, 2)) {
                     return;
                 }
 
@@ -120,7 +120,7 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
     }
 
     /**
-     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
      */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
@@ -160,9 +160,9 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
     }
 
     /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
      * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
+     * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
@@ -189,7 +189,7 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
 
     /**
      * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
-     * @deprecated call via {@link IBlockState#getRenderType()} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getRenderShape} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public RenderShape getRenderShape(BlockState state) {
@@ -202,8 +202,8 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
     }
 
     @Override
-    public ItemStack pickupBlock(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
-        levelAccessor.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 11);
+    public ItemStack pickupBlock(LevelAccessor level, BlockPos pos, BlockState state) {
+        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 11);
         return new ItemStack(Items.WATER_BUCKET);
     }
 

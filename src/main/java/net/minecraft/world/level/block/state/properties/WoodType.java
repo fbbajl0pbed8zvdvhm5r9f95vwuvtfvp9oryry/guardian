@@ -16,8 +16,8 @@ public class WoodType {
     public static final WoodType WARPED = register(new WoodType("warped"));
     private final String name;
 
-    protected WoodType(String string) {
-        this.name = string;
+    protected WoodType(String name) {
+        this.name = name;
     }
 
     private static WoodType register(WoodType woodType) {

@@ -34,10 +34,10 @@ public class CriterionProgress {
         return "CriterionProgress{obtained=" + (this.obtained == null ? "false" : this.obtained) + "}";
     }
 
-    public void serializeToNetwork(FriendlyByteBuf buf) {
-        buf.writeBoolean(this.obtained != null);
+    public void serializeToNetwork(FriendlyByteBuf buffer) {
+        buffer.writeBoolean(this.obtained != null);
         if (this.obtained != null) {
-            buf.writeDate(this.obtained);
+            buffer.writeDate(this.obtained);
         }
     }
 
@@ -45,10 +45,10 @@ public class CriterionProgress {
         return this.obtained != null ? new JsonPrimitive(DATE_FORMAT.format(this.obtained)) : JsonNull.INSTANCE;
     }
 
-    public static CriterionProgress fromNetwork(FriendlyByteBuf buf) {
+    public static CriterionProgress fromNetwork(FriendlyByteBuf buffer) {
         CriterionProgress criterionProgress = new CriterionProgress();
-        if (buf.readBoolean()) {
-            criterionProgress.obtained = buf.readDate();
+        if (buffer.readBoolean()) {
+            criterionProgress.obtained = buffer.readDate();
         }
 
         return criterionProgress;

@@ -16,12 +16,12 @@ public class SeaPickleFeature extends Feature<CountConfiguration> {
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<CountConfiguration> featurePlaceContext) {
+    public boolean place(FeaturePlaceContext<CountConfiguration> context) {
         int i = 0;
-        Random random = featurePlaceContext.random();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
-        int j = featurePlaceContext.config().count().sample(random);
+        Random random = context.random();
+        WorldGenLevel worldGenLevel = context.level();
+        BlockPos blockPos = context.origin();
+        int j = context.config().count().sample(random);
 
         for (int k = 0; k < j; k++) {
             int l = random.nextInt(8) - random.nextInt(8);

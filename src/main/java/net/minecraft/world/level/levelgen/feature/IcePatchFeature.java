@@ -14,12 +14,12 @@ public class IcePatchFeature extends BaseDiskFeature {
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<DiskConfiguration> featurePlaceContext) {
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        ChunkGenerator chunkGenerator = featurePlaceContext.chunkGenerator();
-        Random random = featurePlaceContext.random();
-        DiskConfiguration diskConfiguration = featurePlaceContext.config();
-        BlockPos blockPos = featurePlaceContext.origin();
+    public boolean place(FeaturePlaceContext<DiskConfiguration> context) {
+        WorldGenLevel worldGenLevel = context.level();
+        ChunkGenerator chunkGenerator = context.chunkGenerator();
+        Random random = context.random();
+        DiskConfiguration diskConfiguration = context.config();
+        BlockPos blockPos = context.origin();
 
         while (worldGenLevel.isEmptyBlock(blockPos) && blockPos.getY() > worldGenLevel.getMinBuildHeight() + 2) {
             blockPos = blockPos.below();

@@ -23,17 +23,17 @@ public class TradeTrigger extends SimpleCriterionTrigger<TradeTrigger.TriggerIns
 
     public void trigger(ServerPlayer player, AbstractVillager villager, ItemStack stack) {
         LootContext lootContext = EntityPredicate.createContext(player, villager);
-        this.trigger(player, triggerInstance -> triggerInstance.matches(lootContext, stack));
+        this.trigger(player, instance -> instance.matches(lootContext, stack));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final EntityPredicate.Composite villager;
         private final ItemPredicate item;
 
-        public TriggerInstance(EntityPredicate.Composite composite, EntityPredicate.Composite composite2, ItemPredicate itemPredicate) {
-            super(TradeTrigger.ID, composite);
-            this.villager = composite2;
-            this.item = itemPredicate;
+        public TriggerInstance(EntityPredicate.Composite player, EntityPredicate.Composite villager, ItemPredicate item) {
+            super(TradeTrigger.ID, player);
+            this.villager = villager;
+            this.item = item;
         }
 
         public static TradeTrigger.TriggerInstance tradedWithVillager() {

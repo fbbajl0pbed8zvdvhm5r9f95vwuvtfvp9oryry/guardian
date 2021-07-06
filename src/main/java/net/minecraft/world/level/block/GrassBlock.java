@@ -18,7 +18,7 @@ public class GrassBlock extends SpreadingSnowyDirtBlock implements BonemealableB
     }
 
     /**
-     * Whether this IGrowable can grow
+     * @return whether bonemeal can be used on this block
      */
     @Override
     public boolean isValidBonemealTarget(BlockGetter level, BlockPos pos, BlockState state, boolean isClient) {
@@ -71,9 +71,9 @@ public class GrassBlock extends SpreadingSnowyDirtBlock implements BonemealableB
         }
     }
 
-    private static <U extends FeatureConfiguration> BlockState getBlockState(Random random, BlockPos blockPos, ConfiguredFeature<U, ?> configuredFeature) {
-        AbstractFlowerFeature<U> abstractFlowerFeature = (AbstractFlowerFeature<U>)configuredFeature.feature;
-        return abstractFlowerFeature.getRandomFlower(random, blockPos, configuredFeature.config());
+    private static <U extends FeatureConfiguration> BlockState getBlockState(Random random, BlockPos pos, ConfiguredFeature<U, ?> flowerFeature) {
+        AbstractFlowerFeature<U> abstractFlowerFeature = (AbstractFlowerFeature<U>)flowerFeature.feature;
+        return abstractFlowerFeature.getRandomFlower(random, pos, flowerFeature.config());
     }
 }
 

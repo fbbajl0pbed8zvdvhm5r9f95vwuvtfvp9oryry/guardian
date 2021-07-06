@@ -32,6 +32,9 @@ public class ContextScoreboardNameProvider implements ScoreboardNameProvider {
         return ScoreboardNameProviders.CONTEXT;
     }
 
+    /**
+     * Get the scoreboard name based on the given loot context.
+     */
     @Nullable
     @Override
     public String getScoreboardName(LootContext lootContext) {

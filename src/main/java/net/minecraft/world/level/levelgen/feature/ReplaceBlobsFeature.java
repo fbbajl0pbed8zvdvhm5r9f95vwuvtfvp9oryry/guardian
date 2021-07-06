@@ -16,15 +16,21 @@ public class ReplaceBlobsFeature extends Feature<ReplaceSphereConfiguration> {
         super(codec);
     }
 
+    /**
+     * Places the given feature at the given location.
+     * During world generation, features are provided with a 3x3 region of chunks, centered on the chunk being generated, that they can safely generate into.
+     * 
+     * @param context A context object with a reference to the level and the position the feature is being placed at
+     */
     @Override
-    public boolean place(FeaturePlaceContext<ReplaceSphereConfiguration> featurePlaceContext) {
-        ReplaceSphereConfiguration replaceSphereConfiguration = featurePlaceContext.config();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        Random random = featurePlaceContext.random();
+    public boolean place(FeaturePlaceContext<ReplaceSphereConfiguration> context) {
+        ReplaceSphereConfiguration replaceSphereConfiguration = context.config();
+        WorldGenLevel worldGenLevel = context.level();
+        Random random = context.random();
         Block block = replaceSphereConfiguration.targetState.getBlock();
         BlockPos blockPos = findTarget(
             worldGenLevel,
-            featurePlaceContext.origin().mutable().clamp(Direction.Axis.Y, worldGenLevel.getMinBuildHeight() + 1, worldGenLevel.getMaxBuildHeight() - 1),
+            context.origin().mutable().clamp(Direction.Axis.Y, worldGenLevel.getMinBuildHeight() + 1, worldGenLevel.getMaxBuildHeight() - 1),
             block
         );
         if (blockPos == null) {

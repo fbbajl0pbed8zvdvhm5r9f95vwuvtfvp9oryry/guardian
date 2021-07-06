@@ -52,23 +52,21 @@ public class AdvancementWidget extends GuiComponent {
     private final int x;
     private final int y;
 
-    public AdvancementWidget(AdvancementTab advancementTab, Minecraft minecraft, Advancement advancement, DisplayInfo displayInfo) {
-        this.tab = advancementTab;
+    public AdvancementWidget(AdvancementTab tab, Minecraft minecraft, Advancement advancement, DisplayInfo display) {
+        this.tab = tab;
         this.advancement = advancement;
-        this.display = displayInfo;
+        this.display = display;
         this.minecraft = minecraft;
-        this.title = Language.getInstance().getVisualOrder(minecraft.font.substrByWidth(displayInfo.getTitle(), 163));
-        this.x = Mth.floor(displayInfo.getX() * 28.0F);
-        this.y = Mth.floor(displayInfo.getY() * 27.0F);
+        this.title = Language.getInstance().getVisualOrder(minecraft.font.substrByWidth(display.getTitle(), 163));
+        this.x = Mth.floor(display.getX() * 28.0F);
+        this.y = Mth.floor(display.getY() * 27.0F);
         int i = advancement.getMaxCriteraRequired();
         int j = String.valueOf(i).length();
         int k = i > 1 ? minecraft.font.width("  ") + minecraft.font.width("0") * j * 2 + minecraft.font.width("/") : 0;
         int l = 29 + minecraft.font.width(this.title) + k;
         this.description = Language.getInstance()
             .getVisualOrder(
-                this.findOptimalLines(
-                    ComponentUtils.mergeStyles(displayInfo.getDescription().copy(), Style.EMPTY.withColor(displayInfo.getFrame().getChatColor())), l
-                )
+                this.findOptimalLines(ComponentUtils.mergeStyles(display.getDescription().copy(), Style.EMPTY.withColor(display.getFrame().getChatColor())), l)
             );
 
         for (FormattedCharSequence formattedCharSequence : this.description) {
@@ -112,7 +110,7 @@ public class AdvancementWidget extends GuiComponent {
         return advancement != null && advancement.getDisplay() != null ? this.tab.getWidget(advancement) : null;
     }
 
-    public void drawConnectivity(PoseStack matrixStack, int x, int y, boolean dropShadow) {
+    public void drawConnectivity(PoseStack poseStack, int x, int y, boolean dropShadow) {
         if (this.parent != null) {
             int i = x + this.parent.x + 13;
             int j = x + this.parent.x + 26 + 4;
@@ -121,27 +119,27 @@ public class AdvancementWidget extends GuiComponent {
             int m = y + this.y + 13;
             int n = dropShadow ? -16777216 : -1;
             if (dropShadow) {
-                this.hLine(matrixStack, j, i, k - 1, n);
-                this.hLine(matrixStack, j + 1, i, k, n);
-                this.hLine(matrixStack, j, i, k + 1, n);
-                this.hLine(matrixStack, l, j - 1, m - 1, n);
-                this.hLine(matrixStack, l, j - 1, m, n);
-                this.hLine(matrixStack, l, j - 1, m + 1, n);
-                this.vLine(matrixStack, j - 1, m, k, n);
-                this.vLine(matrixStack, j + 1, m, k, n);
+                this.hLine(poseStack, j, i, k - 1, n);
+                this.hLine(poseStack, j + 1, i, k, n);
+                this.hLine(poseStack, j, i, k + 1, n);
+                this.hLine(poseStack, l, j - 1, m - 1, n);
+                this.hLine(poseStack, l, j - 1, m, n);
+                this.hLine(poseStack, l, j - 1, m + 1, n);
+                this.vLine(poseStack, j - 1, m, k, n);
+                this.vLine(poseStack, j + 1, m, k, n);
             } else {
-                this.hLine(matrixStack, j, i, k, n);
-                this.hLine(matrixStack, l, j, m, n);
-                this.vLine(matrixStack, j, m, k, n);
+                this.hLine(poseStack, j, i, k, n);
+                this.hLine(poseStack, l, j, m, n);
+                this.vLine(poseStack, j, m, k, n);
             }
         }
 
         for (AdvancementWidget advancementWidget : this.children) {
-            advancementWidget.drawConnectivity(matrixStack, x, y, dropShadow);
+            advancementWidget.drawConnectivity(poseStack, x, y, dropShadow);
         }
     }
 
-    public void draw(PoseStack matrixStack, int x, int y) {
+    public void draw(PoseStack poseStack, int x, int y) {
         if (!this.display.isHidden() || this.progress != null && this.progress.isDone()) {
             float f = this.progress == null ? 0.0F : this.progress.getPercent();
             AdvancementWidgetType advancementWidgetType;
@@ -153,12 +151,12 @@ public class AdvancementWidget extends GuiComponent {
 
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderTexture(0, WIDGETS_LOCATION);
-            this.blit(matrixStack, x + this.x + 3, y + this.y, this.display.getFrame().getTexture(), 128 + advancementWidgetType.getIndex() * 26, 26, 26);
+            this.blit(poseStack, x + this.x + 3, y + this.y, this.display.getFrame().getTexture(), 128 + advancementWidgetType.getIndex() * 26, 26, 26);
             this.minecraft.getItemRenderer().renderAndDecorateFakeItem(this.display.getIcon(), x + this.x + 8, y + this.y + 5);
         }
 
         for (AdvancementWidget advancementWidget : this.children) {
-            advancementWidget.draw(matrixStack, x, y);
+            advancementWidget.draw(poseStack, x, y);
         }
     }
 
@@ -166,15 +164,15 @@ public class AdvancementWidget extends GuiComponent {
         return this.width;
     }
 
-    public void setProgress(AdvancementProgress advancementProgress) {
-        this.progress = advancementProgress;
+    public void setProgress(AdvancementProgress progress) {
+        this.progress = progress;
     }
 
-    public void addChild(AdvancementWidget guiAdvancement) {
-        this.children.add(guiAdvancement);
+    public void addChild(AdvancementWidget advancementWidget) {
+        this.children.add(advancementWidget);
     }
 
-    public void drawHover(PoseStack matrixStack, int x, int y, float fade, int width, int height) {
+    public void drawHover(PoseStack poseStack, int x, int y, float fade, int width, int height) {
         boolean bl = width + x + this.x + this.width + 26 >= this.tab.getScreen().width;
         String string = this.progress == null ? null : this.progress.getProgressText();
         int i = string == null ? 0 : this.minecraft.font.width(string);
@@ -221,47 +219,47 @@ public class AdvancementWidget extends GuiComponent {
         int o = 32 + this.description.size() * 9;
         if (!this.description.isEmpty()) {
             if (bl2) {
-                this.render9Sprite(matrixStack, m, l + 26 - o, this.width, o, 10, 200, 26, 0, 52);
+                this.render9Sprite(poseStack, m, l + 26 - o, this.width, o, 10, 200, 26, 0, 52);
             } else {
-                this.render9Sprite(matrixStack, m, l, this.width, o, 10, 200, 26, 0, 52);
+                this.render9Sprite(poseStack, m, l, this.width, o, 10, 200, 26, 0, 52);
             }
         }
 
-        this.blit(matrixStack, m, l, 0, advancementWidgetType.getIndex() * 26, j, 26);
-        this.blit(matrixStack, m + j, l, 200 - k, advancementWidgetType2.getIndex() * 26, k, 26);
-        this.blit(matrixStack, x + this.x + 3, y + this.y, this.display.getFrame().getTexture(), 128 + advancementWidgetType3.getIndex() * 26, 26, 26);
+        this.blit(poseStack, m, l, 0, advancementWidgetType.getIndex() * 26, j, 26);
+        this.blit(poseStack, m + j, l, 200 - k, advancementWidgetType2.getIndex() * 26, k, 26);
+        this.blit(poseStack, x + this.x + 3, y + this.y, this.display.getFrame().getTexture(), 128 + advancementWidgetType3.getIndex() * 26, 26, 26);
         if (bl) {
-            this.minecraft.font.drawShadow(matrixStack, this.title, m + 5, y + this.y + 9, -1);
+            this.minecraft.font.drawShadow(poseStack, this.title, m + 5, y + this.y + 9, -1);
             if (string != null) {
-                this.minecraft.font.drawShadow(matrixStack, string, x + this.x - i, y + this.y + 9, -1);
+                this.minecraft.font.drawShadow(poseStack, string, x + this.x - i, y + this.y + 9, -1);
             }
         } else {
-            this.minecraft.font.drawShadow(matrixStack, this.title, x + this.x + 32, y + this.y + 9, -1);
+            this.minecraft.font.drawShadow(poseStack, this.title, x + this.x + 32, y + this.y + 9, -1);
             if (string != null) {
-                this.minecraft.font.drawShadow(matrixStack, string, x + this.x + this.width - i - 5, y + this.y + 9, -1);
+                this.minecraft.font.drawShadow(poseStack, string, x + this.x + this.width - i - 5, y + this.y + 9, -1);
             }
         }
 
         if (bl2) {
             for (int p = 0; p < this.description.size(); p++) {
-                this.minecraft.font.draw(matrixStack, this.description.get(p), m + 5, l + 26 - o + 7 + p * 9, -5592406);
+                this.minecraft.font.draw(poseStack, this.description.get(p), m + 5, l + 26 - o + 7 + p * 9, -5592406);
             }
         } else {
             for (int q = 0; q < this.description.size(); q++) {
-                this.minecraft.font.draw(matrixStack, this.description.get(q), m + 5, y + this.y + 9 + 17 + q * 9, -5592406);
+                this.minecraft.font.draw(poseStack, this.description.get(q), m + 5, y + this.y + 9 + 17 + q * 9, -5592406);
             }
         }
 
         this.minecraft.getItemRenderer().renderAndDecorateFakeItem(this.display.getIcon(), x + this.x + 8, y + this.y + 5);
     }
 
-    protected void render9Sprite(PoseStack matrixStack, int x, int y, int width, int height, int padding, int uWidth, int vHeight, int uOffset, int vOffset) {
-        this.blit(matrixStack, x, y, uOffset, vOffset, padding, padding);
-        this.renderRepeating(matrixStack, x + padding, y, width - padding - padding, padding, uOffset + padding, vOffset, uWidth - padding - padding, vHeight);
-        this.blit(matrixStack, x + width - padding, y, uOffset + uWidth - padding, vOffset, padding, padding);
-        this.blit(matrixStack, x, y + height - padding, uOffset, vOffset + vHeight - padding, padding, padding);
+    protected void render9Sprite(PoseStack poseStack, int x, int y, int width, int height, int padding, int uWidth, int vHeight, int uOffset, int vOffset) {
+        this.blit(poseStack, x, y, uOffset, vOffset, padding, padding);
+        this.renderRepeating(poseStack, x + padding, y, width - padding - padding, padding, uOffset + padding, vOffset, uWidth - padding - padding, vHeight);
+        this.blit(poseStack, x + width - padding, y, uOffset + uWidth - padding, vOffset, padding, padding);
+        this.blit(poseStack, x, y + height - padding, uOffset, vOffset + vHeight - padding, padding, padding);
         this.renderRepeating(
-            matrixStack,
+            poseStack,
             x + padding,
             y + height - padding,
             width - padding - padding,
@@ -271,10 +269,10 @@ public class AdvancementWidget extends GuiComponent {
             uWidth - padding - padding,
             vHeight
         );
-        this.blit(matrixStack, x + width - padding, y + height - padding, uOffset + uWidth - padding, vOffset + vHeight - padding, padding, padding);
-        this.renderRepeating(matrixStack, x, y + padding, padding, height - padding - padding, uOffset, vOffset + padding, uWidth, vHeight - padding - padding);
+        this.blit(poseStack, x + width - padding, y + height - padding, uOffset + uWidth - padding, vOffset + vHeight - padding, padding, padding);
+        this.renderRepeating(poseStack, x, y + padding, padding, height - padding - padding, uOffset, vOffset + padding, uWidth, vHeight - padding - padding);
         this.renderRepeating(
-            matrixStack,
+            poseStack,
             x + padding,
             y + padding,
             width - padding - padding,
@@ -285,7 +283,7 @@ public class AdvancementWidget extends GuiComponent {
             vHeight - padding - padding
         );
         this.renderRepeating(
-            matrixStack,
+            poseStack,
             x + width - padding,
             y + padding,
             padding,
@@ -297,7 +295,7 @@ public class AdvancementWidget extends GuiComponent {
         );
     }
 
-    protected void renderRepeating(PoseStack matrixStack, int x, int y, int borderToU, int borderToV, int uOffset, int vOffset, int uWidth, int vHeight) {
+    protected void renderRepeating(PoseStack poseStack, int x, int y, int borderToU, int borderToV, int uOffset, int vOffset, int uWidth, int vHeight) {
         int i = 0;
 
         while (i < borderToU) {
@@ -308,7 +306,7 @@ public class AdvancementWidget extends GuiComponent {
             while (l < borderToV) {
                 int m = y + l;
                 int n = Math.min(vHeight, borderToV - l);
-                this.blit(matrixStack, j, m, uOffset, vOffset, k, n);
+                this.blit(poseStack, j, m, uOffset, vOffset, k, n);
                 l += vHeight;
             }
 

@@ -4,9 +4,13 @@ import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.util.VisibleForDebug;
 
-public class DataLayer {
-    public static final int SIZE = 2048;
+/**
+ * A representation of a 16x16x16 cube of nibbles (half-bytes).
+ */
+public final class DataLayer {
+    public static final int LAYER_COUNT = 16;
     public static final int LAYER_SIZE = 128;
+    public static final int SIZE = 2048;
     private static final int NIBBLE_SIZE = 4;
     @Nullable
     protected byte[] data;
@@ -17,7 +21,7 @@ public class DataLayer {
     public DataLayer(byte[] data) {
         this.data = data;
         if (data.length != 2048) {
-            throw (IllegalArgumentException)Util.pauseInIde(new IllegalArgumentException("ChunkNibbleArrays should be 2048 bytes not: " + data.length));
+            throw (IllegalArgumentException)Util.pauseInIde(new IllegalArgumentException("DataLayer should be 2048 bytes not: " + data.length));
         }
     }
 
@@ -26,20 +30,22 @@ public class DataLayer {
     }
 
     /**
-     * Returns the nibble of data corresponding to the passed in x, y, z. y is at most 6 bits, z is at most 4.
+     * @return The value of this data layer at the provided position.
+     * Note all coordinates must be in the range [0, 16), they <strong>are not checked</strong>, and will either silently overrun the array or throw an exception.
      */
     public int get(int x, int y, int z) {
-        return this.get(this.getIndex(x, y, z));
+        return this.get(getIndex(x, y, z));
     }
 
     /**
-     * Arguments are x, y, z, val. Sets the nibble of data at x << 11 | z << 7 | y to val.
+     * Sets the value of this data layer at the provided position.
+     * Note all coordinates must be in the range [0, 16), they <strong>are not checked</strong>, and will either silently overrun the array or throw an exception.
      */
     public void set(int x, int y, int z, int value) {
-        this.set(this.getIndex(x, y, z), value);
+        this.set(getIndex(x, y, z), value);
     }
 
-    protected int getIndex(int x, int y, int z) {
+    private static int getIndex(int x, int y, int z) {
         return y << 8 | z << 4 | x;
     }
 
@@ -48,8 +54,9 @@ public class DataLayer {
             return 0;
         }
 
-        int i = this.getPosition(index);
-        return this.isFirst(index) ? this.data[i] & 15 : this.data[i] >> 4 & 15;
+        int i = getByteIndex(index);
+        int j = getNibbleIndex(index);
+        return this.data[i] >> 4 * j & 15;
     }
 
     private void set(int index, int value) {
@@ -57,19 +64,18 @@ public class DataLayer {
             this.data = new byte[2048];
         }
 
-        int i = this.getPosition(index);
-        if (this.isFirst(index)) {
-            this.data[i] = (byte)(this.data[i] & 240 | value & 15);
-        } else {
-            this.data[i] = (byte)(this.data[i] & 15 | (value & 15) << 4);
-        }
+        int i = getByteIndex(index);
+        int j = getNibbleIndex(index);
+        int k = ~(15 << 4 * j);
+        int l = (value & 15) << 4 * j;
+        this.data[i] = (byte)(this.data[i] & k | l);
     }
 
-    private boolean isFirst(int index) {
-        return (index & 1) == 0;
+    private static int getNibbleIndex(int index) {
+        return index & 1;
     }
 
-    private int getPosition(int index) {
+    private static int getByteIndex(int index) {
         return index >> 1;
     }
 
@@ -104,12 +110,12 @@ public class DataLayer {
     }
 
     @VisibleForDebug
-    public String layerToString(int i) {
+    public String layerToString(int unused) {
         StringBuilder stringBuilder = new StringBuilder();
 
-        for (int j = 0; j < 256; j++) {
-            stringBuilder.append(Integer.toHexString(this.get(j)));
-            if ((j & 15) == 15) {
+        for (int i = 0; i < 256; i++) {
+            stringBuilder.append(Integer.toHexString(this.get(i)));
+            if ((i & 15) == 15) {
                 stringBuilder.append("\n");
             }
         }

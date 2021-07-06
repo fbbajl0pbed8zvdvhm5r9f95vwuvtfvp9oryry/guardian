@@ -13,13 +13,13 @@ public enum Unit {
 
     private static final int BASE_UNIT = 1024;
 
-    public static Unit getLargest(long l) {
-        if (l < 1024L) {
+    public static Unit getLargest(long bytes) {
+        if (bytes < 1024L) {
             return B;
         }
 
         try {
-            int i = (int)(Math.log(l) / Math.log(1024.0));
+            int i = (int)(Math.log(bytes) / Math.log(1024.0));
             String string = String.valueOf("KMGTPE".charAt(i - 1));
             return valueOf(string + "B");
         } catch (Exception exception) {
@@ -27,23 +27,23 @@ public enum Unit {
         }
     }
 
-    public static double convertTo(long l, Unit unit) {
-        return unit == B ? l : l / Math.pow(1024.0, unit.ordinal());
+    public static double convertTo(long bytes, Unit unit) {
+        return unit == B ? bytes : bytes / Math.pow(1024.0, unit.ordinal());
     }
 
-    public static String humanReadable(long l) {
+    public static String humanReadable(long bytes) {
         int i = 1024;
-        if (l < 1024L) {
-            return l + " B";
+        if (bytes < 1024L) {
+            return bytes + " B";
         }
 
-        int j = (int)(Math.log(l) / Math.log(1024.0));
+        int j = (int)(Math.log(bytes) / Math.log(1024.0));
         String string = "KMGTPE".charAt(j - 1) + "";
-        return String.format(Locale.ROOT, "%.1f %sB", l / Math.pow(1024.0, j), string);
+        return String.format(Locale.ROOT, "%.1f %sB", bytes / Math.pow(1024.0, j), string);
     }
 
-    public static String humanReadable(long l, Unit unit) {
-        return String.format("%." + (unit == GB ? "1" : "0") + "f %s", convertTo(l, unit), unit.name());
+    public static String humanReadable(long bytes, Unit unit) {
+        return String.format("%." + (unit == GB ? "1" : "0") + "f %s", convertTo(bytes, unit), unit.name());
     }
 }
 

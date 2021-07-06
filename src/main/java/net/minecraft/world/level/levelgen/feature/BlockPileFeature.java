@@ -15,12 +15,18 @@ public class BlockPileFeature extends Feature<BlockPileConfiguration> {
         super(codec);
     }
 
+    /**
+     * Places the given feature at the given location.
+     * During world generation, features are provided with a 3x3 region of chunks, centered on the chunk being generated, that they can safely generate into.
+     * 
+     * @param context A context object with a reference to the level and the position the feature is being placed at
+     */
     @Override
-    public boolean place(FeaturePlaceContext<BlockPileConfiguration> featurePlaceContext) {
-        BlockPos blockPos = featurePlaceContext.origin();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        Random random = featurePlaceContext.random();
-        BlockPileConfiguration blockPileConfiguration = featurePlaceContext.config();
+    public boolean place(FeaturePlaceContext<BlockPileConfiguration> context) {
+        BlockPos blockPos = context.origin();
+        WorldGenLevel worldGenLevel = context.level();
+        Random random = context.random();
+        BlockPileConfiguration blockPileConfiguration = context.config();
         if (blockPos.getY() < worldGenLevel.getMinBuildHeight() + 5) {
             return false;
         }

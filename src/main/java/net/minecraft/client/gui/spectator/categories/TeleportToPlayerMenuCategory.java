@@ -34,8 +34,8 @@ public class TeleportToPlayerMenuCategory implements SpectatorMenuCategory, Spec
         this(PROFILE_ORDER.sortedCopy(Minecraft.getInstance().getConnection().getOnlinePlayers()));
     }
 
-    public TeleportToPlayerMenuCategory(Collection<PlayerInfo> collection) {
-        for (PlayerInfo playerInfo : PROFILE_ORDER.sortedCopy(collection)) {
+    public TeleportToPlayerMenuCategory(Collection<PlayerInfo> players) {
+        for (PlayerInfo playerInfo : PROFILE_ORDER.sortedCopy(players)) {
             if (playerInfo.getGameMode() != GameType.SPECTATOR) {
                 this.items.add(new PlayerMenuItem(playerInfo.getProfile()));
             }

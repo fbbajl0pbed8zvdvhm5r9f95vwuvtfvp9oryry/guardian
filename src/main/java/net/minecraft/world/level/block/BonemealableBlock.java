@@ -9,12 +9,12 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public interface BonemealableBlock {
     /**
-     * Whether this IGrowable can grow
+     * @return whether bonemeal can be used on this block
      */
     boolean isValidBonemealTarget(BlockGetter level, BlockPos pos, BlockState state, boolean isClient);
 
-    boolean isBonemealSuccess(Level level, Random rand, BlockPos pos, BlockState state);
+    boolean isBonemealSuccess(Level level, Random random, BlockPos pos, BlockState state);
 
-    void performBonemeal(ServerLevel level, Random rand, BlockPos pos, BlockState state);
+    void performBonemeal(ServerLevel level, Random random, BlockPos pos, BlockState state);
 }
 

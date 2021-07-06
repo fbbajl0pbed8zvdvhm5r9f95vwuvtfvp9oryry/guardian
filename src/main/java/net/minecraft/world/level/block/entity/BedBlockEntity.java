@@ -9,19 +9,16 @@ import net.minecraft.world.level.block.state.BlockState;
 public class BedBlockEntity extends BlockEntity {
     private DyeColor color;
 
-    public BedBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.BED, blockPos, blockState);
+    public BedBlockEntity(BlockPos worldPosition, BlockState blockState) {
+        super(BlockEntityType.BED, worldPosition, blockState);
         this.color = ((BedBlock)blockState.getBlock()).getColor();
     }
 
-    public BedBlockEntity(BlockPos blockPos, BlockState blockState, DyeColor dyeColor) {
-        super(BlockEntityType.BED, blockPos, blockState);
-        this.color = dyeColor;
+    public BedBlockEntity(BlockPos worldPosition, BlockState blockState, DyeColor color) {
+        super(BlockEntityType.BED, worldPosition, blockState);
+        this.color = color;
     }
 
-    /**
-     * Retrieves packet to send to the client whenever this Tile Entity is resynced via World.notifyBlockUpdate. For modded TE's, this packet comes back to you clientside in {@link #onDataPacket}
-     */
     @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return new ClientboundBlockEntityDataPacket(this.worldPosition, 11, this.getUpdateTag());

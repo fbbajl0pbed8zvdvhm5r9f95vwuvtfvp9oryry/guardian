@@ -31,9 +31,9 @@ public class MultiPartBakedModel implements BakedModel {
     protected final ItemOverrides overrides;
     private final Map<BlockState, BitSet> selectorCache = new Object2ObjectOpenCustomHashMap<>(Util.identityStrategy());
 
-    public MultiPartBakedModel(List<Pair<Predicate<BlockState>, BakedModel>> list) {
-        this.selectors = list;
-        BakedModel bakedModel = list.iterator().next().getRight();
+    public MultiPartBakedModel(List<Pair<Predicate<BlockState>, BakedModel>> selectors) {
+        this.selectors = selectors;
+        BakedModel bakedModel = selectors.iterator().next().getRight();
         this.hasAmbientOcclusion = bakedModel.useAmbientOcclusion();
         this.isGui3d = bakedModel.isGui3d();
         this.usesBlockLight = bakedModel.usesBlockLight();

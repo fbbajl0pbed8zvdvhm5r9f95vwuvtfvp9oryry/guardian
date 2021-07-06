@@ -3,7 +3,7 @@ package net.minecraft.world.entity.ai.attributes;
 import net.minecraft.util.Mth;
 
 /**
- * Defines an entity @see net.minecraft.world.entity.ai.attributes.Attribute attribute that is limited to a range of values.
+ * Defines an entity {@linkplain net.minecraft.world.entity.ai.attributes.Attribute attribute} that is limited to a range of values.
  */
 public class RangedAttribute extends Attribute {
     /**
@@ -34,7 +34,7 @@ public class RangedAttribute extends Attribute {
 
     /**
      * Gets the lowest possible value for the attribute.
-     * @return The lowest possible value for the attribute. {@link minValue}
+     * @return The lowest possible value for the attribute; {@link #minValue}.
      */
     public double getMinValue() {
         return this.minValue;
@@ -42,7 +42,7 @@ public class RangedAttribute extends Attribute {
 
     /**
      * Gets the highest possible value for the attribute.
-     * @return The highest possible value for the attribute. {@link maxValue}
+     * @return The highest possible value for the attribute; {@link #maxValue}.
      */
     public double getMaxValue() {
         return this.maxValue;
@@ -51,6 +51,8 @@ public class RangedAttribute extends Attribute {
     /**
      * Sanitizes the value of the attribute to fit within the expected parameter range of the attribute. In this case it will clamp the value between {@link minValue} and {@link maxValue}.
      * @return The clamped attribute value.
+     * 
+     * @param value The value of the attribute to sanitize.
      */
     @Override
     public double sanitizeValue(double value) {

@@ -19,26 +19,26 @@ public class ItemModelGenerator {
     private static final float MIN_Z = 7.5F;
     private static final float MAX_Z = 8.5F;
 
-    public BlockModel generateBlockModel(Function<Material, TextureAtlasSprite> textureGetter, BlockModel blockModel) {
+    public BlockModel generateBlockModel(Function<Material, TextureAtlasSprite> spriteGetter, BlockModel model) {
         Map<String, Either<Material, String>> map = Maps.newHashMap();
         List<BlockElement> list = Lists.newArrayList();
 
         for (int i = 0; i < LAYERS.size(); i++) {
             String string = LAYERS.get(i);
-            if (!blockModel.hasTexture(string)) {
+            if (!model.hasTexture(string)) {
                 break;
             }
 
-            Material material = blockModel.getMaterial(string);
+            Material material = model.getMaterial(string);
             map.put(string, Either.left(material));
-            TextureAtlasSprite textureAtlasSprite = textureGetter.apply(material);
+            TextureAtlasSprite textureAtlasSprite = spriteGetter.apply(material);
             list.addAll(this.processFrames(i, string, textureAtlasSprite));
         }
 
-        map.put("particle", blockModel.hasTexture("particle") ? Either.left(blockModel.getMaterial("particle")) : map.get("layer0"));
-        BlockModel blockModel2 = new BlockModel(null, list, map, false, blockModel.getGuiLight(), blockModel.getTransforms(), blockModel.getOverrides());
-        blockModel2.name = blockModel.name;
-        return blockModel2;
+        map.put("particle", model.hasTexture("particle") ? Either.left(model.getMaterial("particle")) : map.get("layer0"));
+        BlockModel blockModel = new BlockModel(null, list, map, false, model.getGuiLight(), model.getTransforms(), model.getOverrides());
+        blockModel.name = model.name;
+        return blockModel;
     }
 
     private List<BlockElement> processFrames(int tintIndex, String texture, TextureAtlasSprite sprite) {
@@ -143,14 +143,14 @@ public class ItemModelGenerator {
         int i = sprite.getWidth();
         int j = sprite.getHeight();
         List<ItemModelGenerator.Span> list = Lists.newArrayList();
-        sprite.getUniqueFrames().forEach(k -> {
-            for (int l = 0; l < j; l++) {
-                for (int m = 0; m < i; m++) {
-                    boolean bl = !this.isTransparent(sprite, k, m, l, i, j);
-                    this.checkTransition(ItemModelGenerator.SpanFacing.UP, list, sprite, k, m, l, i, j, bl);
-                    this.checkTransition(ItemModelGenerator.SpanFacing.DOWN, list, sprite, k, m, l, i, j, bl);
-                    this.checkTransition(ItemModelGenerator.SpanFacing.LEFT, list, sprite, k, m, l, i, j, bl);
-                    this.checkTransition(ItemModelGenerator.SpanFacing.RIGHT, list, sprite, k, m, l, i, j, bl);
+        sprite.getUniqueFrames().forEach(frame -> {
+            for (int k = 0; k < j; k++) {
+                for (int l = 0; l < i; l++) {
+                    boolean bl = !this.isTransparent(sprite, frame, l, k, i, j);
+                    this.checkTransition(ItemModelGenerator.SpanFacing.UP, list, sprite, frame, l, k, i, j, bl);
+                    this.checkTransition(ItemModelGenerator.SpanFacing.DOWN, list, sprite, frame, l, k, i, j, bl);
+                    this.checkTransition(ItemModelGenerator.SpanFacing.LEFT, list, sprite, frame, l, k, i, j, bl);
+                    this.checkTransition(ItemModelGenerator.SpanFacing.RIGHT, list, sprite, frame, l, k, i, j, bl);
                 }
             }
         });
@@ -208,11 +208,11 @@ public class ItemModelGenerator {
         private int max;
         private final int anchor;
 
-        public Span(ItemModelGenerator.SpanFacing spanFacing, int i, int j) {
-            this.facing = spanFacing;
-            this.min = i;
-            this.max = i;
-            this.anchor = j;
+        public Span(ItemModelGenerator.SpanFacing facing, int minMax, int anchor) {
+            this.facing = facing;
+            this.min = minMax;
+            this.max = minMax;
+            this.anchor = anchor;
         }
 
         public void expand(int pos) {
@@ -251,10 +251,10 @@ public class ItemModelGenerator {
         private final int xOffset;
         private final int yOffset;
 
-        SpanFacing(Direction direction, int i, int j) {
+        SpanFacing(Direction direction, int xOffset, int yOffset) {
             this.direction = direction;
-            this.xOffset = i;
-            this.yOffset = j;
+            this.xOffset = xOffset;
+            this.yOffset = yOffset;
         }
 
         /**

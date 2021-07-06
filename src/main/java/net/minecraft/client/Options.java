@@ -353,12 +353,12 @@ public class Options {
             CompoundTag compoundTag = new CompoundTag();
 
             try (BufferedReader bufferedReader = Files.newReader(this.optionsFile, Charsets.UTF_8)) {
-                bufferedReader.lines().forEach(string -> {
+                bufferedReader.lines().forEach(option -> {
                     try {
-                        Iterator<String> iterator = OPTION_SPLITTER.split(string).iterator();
+                        Iterator<String> iterator = OPTION_SPLITTER.split(option).iterator();
                         compoundTag.putString(iterator.next(), iterator.next());
                     } catch (Exception exceptionx) {
-                        LOGGER.warn("Skipping bad option: {}", string);
+                        LOGGER.warn("Skipping bad option: {}", option);
                     }
                 });
             }
@@ -379,90 +379,90 @@ public class Options {
                 }
 
                 @Override
-                public int process(String string, int i) {
-                    String string2 = this.getValueOrNull(string);
-                    if (string2 != null) {
+                public int process(String prefix, int value) {
+                    String string = this.getValueOrNull(prefix);
+                    if (string != null) {
                         try {
-                            return Integer.parseInt(string2);
+                            return Integer.parseInt(string);
                         } catch (NumberFormatException numberFormatException) {
-                            Options.LOGGER.warn("Invalid integer value for option {} = {}", string, string2, numberFormatException);
+                            Options.LOGGER.warn("Invalid integer value for option {} = {}", prefix, string, numberFormatException);
                         }
                     }
 
-                    return i;
+                    return value;
                 }
 
                 @Override
-                public boolean process(String string, boolean bl) {
-                    String string2 = this.getValueOrNull(string);
-                    return string2 != null ? Options.isTrue(string2) : bl;
+                public boolean process(String prefix, boolean value) {
+                    String string = this.getValueOrNull(prefix);
+                    return string != null ? Options.isTrue(string) : value;
                 }
 
                 @Override
-                public String process(String string, String string2) {
-                    return MoreObjects.firstNonNull(this.getValueOrNull(string), string2);
+                public String process(String prefix, String value) {
+                    return MoreObjects.firstNonNull(this.getValueOrNull(prefix), value);
                 }
 
                 @Override
-                public double process(String string, double d) {
-                    String string2 = this.getValueOrNull(string);
-                    if (string2 == null) {
-                        return d;
+                public double process(String prefix, double value) {
+                    String string = this.getValueOrNull(prefix);
+                    if (string == null) {
+                        return value;
                     }
 
-                    if (Options.isTrue(string2)) {
+                    if (Options.isTrue(string)) {
                         return 1.0;
                     }
 
-                    if (Options.isFalse(string2)) {
+                    if (Options.isFalse(string)) {
                         return 0.0;
                     }
 
                     try {
-                        return Double.parseDouble(string2);
+                        return Double.parseDouble(string);
                     } catch (NumberFormatException numberFormatException) {
-                        Options.LOGGER.warn("Invalid floating point value for option {} = {}", string, string2, numberFormatException);
-                        return d;
+                        Options.LOGGER.warn("Invalid floating point value for option {} = {}", prefix, string, numberFormatException);
+                        return value;
                     }
                 }
 
                 @Override
-                public float process(String string, float f) {
-                    String string2 = this.getValueOrNull(string);
-                    if (string2 == null) {
-                        return f;
+                public float process(String prefix, float value) {
+                    String string = this.getValueOrNull(prefix);
+                    if (string == null) {
+                        return value;
                     }
 
-                    if (Options.isTrue(string2)) {
+                    if (Options.isTrue(string)) {
                         return 1.0F;
                     }
 
-                    if (Options.isFalse(string2)) {
+                    if (Options.isFalse(string)) {
                         return 0.0F;
                     }
 
                     try {
-                        return Float.parseFloat(string2);
+                        return Float.parseFloat(string);
                     } catch (NumberFormatException numberFormatException) {
-                        Options.LOGGER.warn("Invalid floating point value for option {} = {}", string, string2, numberFormatException);
-                        return f;
+                        Options.LOGGER.warn("Invalid floating point value for option {} = {}", prefix, string, numberFormatException);
+                        return value;
                     }
                 }
 
                 @Override
-                public <T> T process(String string, T object, Function<String, T> function, Function<T, String> function2) {
-                    String string2 = this.getValueOrNull(string);
-                    return string2 == null ? object : function.apply(string2);
+                public <T> T process(String prefix, T object, Function<String, T> function, Function<T, String> function2) {
+                    String string = this.getValueOrNull(prefix);
+                    return string == null ? object : function.apply(string);
                 }
 
                 @Override
-                public <T> T process(String string, T object, IntFunction<T> intFunction, ToIntFunction<T> toIntFunction) {
-                    String string2 = this.getValueOrNull(string);
-                    if (string2 != null) {
+                public <T> T process(String prefix, T object, IntFunction<T> intFunction, ToIntFunction<T> toIntFunction) {
+                    String string = this.getValueOrNull(prefix);
+                    if (string != null) {
                         try {
-                            return intFunction.apply(Integer.parseInt(string2));
+                            return intFunction.apply(Integer.parseInt(string));
                         } catch (Exception exception) {
-                            Options.LOGGER.warn("Invalid integer value for option {} = {}", string, string2, exception);
+                            Options.LOGGER.warn("Invalid integer value for option {} = {}", prefix, string, exception);
                         }
                     }
 
@@ -483,12 +483,12 @@ public class Options {
         }
     }
 
-    static boolean isTrue(String string) {
-        return "true".equals(string);
+    static boolean isTrue(String value) {
+        return "true".equals(value);
     }
 
-    static boolean isFalse(String string) {
-        return "false".equals(string);
+    static boolean isFalse(String value) {
+        return "false".equals(value);
     }
 
     private CompoundTag dataFix(CompoundTag nbt) {
@@ -509,56 +509,56 @@ public class Options {
         try (final PrintWriter printWriter = new PrintWriter(new OutputStreamWriter(new FileOutputStream(this.optionsFile), StandardCharsets.UTF_8))) {
             printWriter.println("version:" + SharedConstants.getCurrentVersion().getWorldVersion());
             this.processOptions(new Options.FieldAccess() {
-                public void writePrefix(String string) {
-                    printWriter.print(string);
+                public void writePrefix(String prefix) {
+                    printWriter.print(prefix);
                     printWriter.print(':');
                 }
 
                 @Override
-                public int process(String string, int i) {
-                    this.writePrefix(string);
-                    printWriter.println(i);
-                    return i;
+                public int process(String prefix, int value) {
+                    this.writePrefix(prefix);
+                    printWriter.println(value);
+                    return value;
                 }
 
                 @Override
-                public boolean process(String string, boolean bl) {
-                    this.writePrefix(string);
-                    printWriter.println(bl);
-                    return bl;
+                public boolean process(String prefix, boolean value) {
+                    this.writePrefix(prefix);
+                    printWriter.println(value);
+                    return value;
                 }
 
                 @Override
-                public String process(String string, String string2) {
-                    this.writePrefix(string);
-                    printWriter.println(string2);
-                    return string2;
+                public String process(String prefix, String value) {
+                    this.writePrefix(prefix);
+                    printWriter.println(value);
+                    return value;
                 }
 
                 @Override
-                public double process(String string, double d) {
-                    this.writePrefix(string);
-                    printWriter.println(d);
-                    return d;
+                public double process(String prefix, double value) {
+                    this.writePrefix(prefix);
+                    printWriter.println(value);
+                    return value;
                 }
 
                 @Override
-                public float process(String string, float f) {
-                    this.writePrefix(string);
-                    printWriter.println(f);
-                    return f;
+                public float process(String prefix, float value) {
+                    this.writePrefix(prefix);
+                    printWriter.println(value);
+                    return value;
                 }
 
                 @Override
-                public <T> T process(String string, T object, Function<String, T> function, Function<T, String> function2) {
-                    this.writePrefix(string);
+                public <T> T process(String prefix, T object, Function<String, T> function, Function<T, String> function2) {
+                    this.writePrefix(prefix);
                     printWriter.println(function2.apply(object));
                     return object;
                 }
 
                 @Override
-                public <T> T process(String string, T object, IntFunction<T> intFunction, ToIntFunction<T> toIntFunction) {
-                    this.writePrefix(string);
+                public <T> T process(String prefix, T object, IntFunction<T> intFunction, ToIntFunction<T> toIntFunction) {
+                    this.writePrefix(prefix);
                     printWriter.println(toIntFunction.applyAsInt(object));
                     return object;
                 }
@@ -616,8 +616,8 @@ public class Options {
         return this.modelParts.contains(playerModelPart);
     }
 
-    public void toggleModelPart(PlayerModelPart playerModelPart, boolean bl) {
-        this.setModelPart(playerModelPart, bl);
+    public void toggleModelPart(PlayerModelPart playerModelPart, boolean enable) {
+        this.setModelPart(playerModelPart, enable);
         this.broadcastOptions();
     }
 
@@ -705,8 +705,8 @@ public class Options {
         }
     }
 
-    private static HumanoidArm readMainHand(String string) {
-        return "left".equals(string) ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
+    private static HumanoidArm readMainHand(String hand) {
+        return "left".equals(hand) ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
     }
 
     private static String writeMainHand(HumanoidArm humanoidArm) {
@@ -752,19 +752,19 @@ public class Options {
 
     @Environment(EnvType.CLIENT)
     interface FieldAccess {
-        int process(String string, int i);
+        int process(String prefix, int value);
 
-        boolean process(String string, boolean bl);
+        boolean process(String prefix, boolean value);
 
-        String process(String string, String string2);
+        String process(String prefix, String value);
 
-        double process(String string, double d);
+        double process(String prefix, double value);
 
-        float process(String string, float f);
+        float process(String prefix, float value);
 
-        <T> T process(String string, T object, Function<String, T> function, Function<T, String> function2);
+        <T> T process(String prefix, T object, Function<String, T> function, Function<T, String> function2);
 
-        <T> T process(String string, T object, IntFunction<T> intFunction, ToIntFunction<T> toIntFunction);
+        <T> T process(String prefix, T object, IntFunction<T> intFunction, ToIntFunction<T> toIntFunction);
     }
 }
 

@@ -16,7 +16,7 @@ import net.minecraft.world.entity.EntityType;
 public class EntitySummonArgument implements ArgumentType<ResourceLocation> {
     private static final Collection<String> EXAMPLES = Arrays.asList("minecraft:pig", "cow");
     public static final DynamicCommandExceptionType ERROR_UNKNOWN_ENTITY = new DynamicCommandExceptionType(
-        object -> new TranslatableComponent("entity.notFound", object)
+        entity -> new TranslatableComponent("entity.notFound", entity)
     );
 
     public static EntitySummonArgument id() {
@@ -32,8 +32,8 @@ public class EntitySummonArgument implements ArgumentType<ResourceLocation> {
         return id;
     }
 
-    public ResourceLocation parse(StringReader stringReader) throws CommandSyntaxException {
-        return verifyCanSummon(ResourceLocation.read(stringReader));
+    public ResourceLocation parse(StringReader reader) throws CommandSyntaxException {
+        return verifyCanSummon(ResourceLocation.read(reader));
     }
 
     @Override

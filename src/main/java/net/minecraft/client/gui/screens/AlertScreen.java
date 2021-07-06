@@ -15,15 +15,15 @@ public class AlertScreen extends Screen {
     private MultiLineLabel message = MultiLineLabel.EMPTY;
     protected final Component okButton;
 
-    public AlertScreen(Runnable runnable, Component component, Component component2) {
-        this(runnable, component, component2, CommonComponents.GUI_BACK);
+    public AlertScreen(Runnable callback, Component title, Component text) {
+        this(callback, title, text, CommonComponents.GUI_BACK);
     }
 
-    public AlertScreen(Runnable runnable, Component component, Component component2, Component component3) {
-        super(component);
-        this.callback = runnable;
-        this.text = component2;
-        this.okButton = component3;
+    public AlertScreen(Runnable callback, Component title, Component text, Component okButton) {
+        super(title);
+        this.callback = callback;
+        this.text = text;
+        this.okButton = okButton;
     }
 
     @Override
@@ -34,11 +34,11 @@ public class AlertScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 70, 16777215);
-        this.message.renderCentered(matrixStack, this.width / 2, 90);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 70, 16777215);
+        this.message.renderCentered(poseStack, this.width / 2, 90);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

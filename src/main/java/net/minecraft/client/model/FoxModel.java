@@ -27,14 +27,14 @@ public class FoxModel<T extends Fox> extends AgeableListModel<T> {
     private static final float LEG_POS = 17.5F;
     private float legMotionPos;
 
-    public FoxModel(ModelPart modelPart) {
+    public FoxModel(ModelPart root) {
         super(true, 8.0F, 3.35F);
-        this.head = modelPart.getChild("head");
-        this.body = modelPart.getChild("body");
-        this.rightHindLeg = modelPart.getChild("right_hind_leg");
-        this.leftHindLeg = modelPart.getChild("left_hind_leg");
-        this.rightFrontLeg = modelPart.getChild("right_front_leg");
-        this.leftFrontLeg = modelPart.getChild("left_front_leg");
+        this.head = root.getChild("head");
+        this.body = root.getChild("body");
+        this.rightHindLeg = root.getChild("right_hind_leg");
+        this.leftHindLeg = root.getChild("left_hind_leg");
+        this.rightFrontLeg = root.getChild("right_front_leg");
+        this.leftFrontLeg = root.getChild("left_front_leg");
         this.tail = this.body.getChild("tail");
     }
 

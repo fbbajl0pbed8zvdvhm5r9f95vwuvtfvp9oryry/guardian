@@ -14,10 +14,10 @@ public class EndIslandFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> featurePlaceContext) {
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        Random random = featurePlaceContext.random();
-        BlockPos blockPos = featurePlaceContext.origin();
+    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        WorldGenLevel worldGenLevel = context.level();
+        Random random = context.random();
+        BlockPos blockPos = context.origin();
         float f = random.nextInt(3) + 4;
 
         for (int i = 0; f > 0.5F; i--) {

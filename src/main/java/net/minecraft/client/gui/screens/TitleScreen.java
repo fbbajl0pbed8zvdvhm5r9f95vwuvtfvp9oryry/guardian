@@ -71,9 +71,9 @@ public class TitleScreen extends Screen {
         this(false);
     }
 
-    public TitleScreen(boolean bl) {
+    public TitleScreen(boolean fading) {
         super(new TranslatableComponent("narrator.screen.title"));
-        this.fading = bl;
+        this.fading = fading;
         this.minceraftEasterEgg = new Random().nextFloat() < 1.0E-4;
     }
 
@@ -200,10 +200,10 @@ public class TitleScreen extends Screen {
                 private final Component text = new TranslatableComponent("title.multiplayer.disabled");
 
                 @Override
-                public void onTooltip(Button button, PoseStack poseStack, int i, int j) {
+                public void onTooltip(Button button, PoseStack poseStack, int mouseX, int mouseY) {
                     if (!button.active) {
                         TitleScreen.this.renderTooltip(
-                            poseStack, TitleScreen.this.minecraft.font.split(this.text, Math.max(TitleScreen.this.width / 2 - 43, 170)), i, j
+                            poseStack, TitleScreen.this.minecraft.font.split(this.text, Math.max(TitleScreen.this.width / 2 - 43, 170)), mouseX, mouseY
                         );
                     }
                 }
@@ -287,13 +287,13 @@ public class TitleScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         if (this.fadeInStart == 0L && this.fading) {
             this.fadeInStart = Util.getMillis();
         }
 
         float f = this.fading ? (float)(Util.getMillis() - this.fadeInStart) / 1000.0F : 1.0F;
-        this.panorama.render(partialTicks, Mth.clamp(f, 0.0F, 1.0F));
+        this.panorama.render(partialTick, Mth.clamp(f, 0.0F, 1.0F));
         int i = 274;
         int j = this.width / 2 - 137;
         int k = 30;
@@ -302,7 +302,7 @@ public class TitleScreen extends Screen {
         RenderSystem.enableBlend();
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, this.fading ? Mth.ceil(Mth.clamp(f, 0.0F, 1.0F)) : 1.0F);
-        blit(matrixStack, 0, 0, this.width, this.height, 0.0F, 0.0F, 16, 128, 16, 128);
+        blit(poseStack, 0, 0, this.width, this.height, 0.0F, 0.0F, 16, 128, 16, 128);
         float g = this.fading ? Mth.clamp(f - 1.0F, 0.0F, 1.0F) : 1.0F;
         int l = Mth.ceil(g * 255.0F) << 24;
         if ((l & -67108864) != 0) {
@@ -310,31 +310,31 @@ public class TitleScreen extends Screen {
             RenderSystem.setShaderTexture(0, MINECRAFT_LOGO);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, g);
             if (this.minceraftEasterEgg) {
-                this.blitOutlineBlack(j, 30, (integer, integer2) -> {
-                    this.blit(matrixStack, integer + 0, integer2, 0, 0, 99, 44);
-                    this.blit(matrixStack, integer + 99, integer2, 129, 0, 27, 44);
-                    this.blit(matrixStack, integer + 99 + 26, integer2, 126, 0, 3, 44);
-                    this.blit(matrixStack, integer + 99 + 26 + 3, integer2, 99, 0, 26, 44);
-                    this.blit(matrixStack, integer + 155, integer2, 0, 45, 155, 44);
+                this.blitOutlineBlack(j, 30, (x, y) -> {
+                    this.blit(poseStack, x + 0, y, 0, 0, 99, 44);
+                    this.blit(poseStack, x + 99, y, 129, 0, 27, 44);
+                    this.blit(poseStack, x + 99 + 26, y, 126, 0, 3, 44);
+                    this.blit(poseStack, x + 99 + 26 + 3, y, 99, 0, 26, 44);
+                    this.blit(poseStack, x + 155, y, 0, 45, 155, 44);
                 });
             } else {
-                this.blitOutlineBlack(j, 30, (integer, integer2) -> {
-                    this.blit(matrixStack, integer + 0, integer2, 0, 0, 155, 44);
-                    this.blit(matrixStack, integer + 155, integer2, 0, 45, 155, 44);
+                this.blitOutlineBlack(j, 30, (x, y) -> {
+                    this.blit(poseStack, x + 0, y, 0, 0, 155, 44);
+                    this.blit(poseStack, x + 155, y, 0, 45, 155, 44);
                 });
             }
 
             RenderSystem.setShaderTexture(0, MINECRAFT_EDITION);
-            blit(matrixStack, j + 88, 67, 0.0F, 0.0F, 98, 14, 128, 16);
+            blit(poseStack, j + 88, 67, 0.0F, 0.0F, 98, 14, 128, 16);
             if (this.splash != null) {
-                matrixStack.pushPose();
-                matrixStack.translate(this.width / 2 + 90, 70.0, 0.0);
-                matrixStack.mulPose(Vector3f.ZP.rotationDegrees(-20.0F));
+                poseStack.pushPose();
+                poseStack.translate(this.width / 2 + 90, 70.0, 0.0);
+                poseStack.mulPose(Vector3f.ZP.rotationDegrees(-20.0F));
                 float h = 1.8F - Mth.abs(Mth.sin((float)(Util.getMillis() % 1000L) / 1000.0F * (float) (Math.PI * 2)) * 0.1F);
                 h = h * 100.0F / (this.font.width(this.splash) + 32);
-                matrixStack.scale(h, h, h);
-                drawCenteredString(matrixStack, this.font, this.splash, 0, -8, 16776960 | l);
-                matrixStack.popPose();
+                poseStack.scale(h, h, h);
+                drawCenteredString(poseStack, this.font, this.splash, 0, -8, 16776960 | l);
+                poseStack.popPose();
             }
 
             String string = "Minecraft " + SharedConstants.getCurrentVersion().getName();
@@ -348,10 +348,10 @@ public class TitleScreen extends Screen {
                 string = string + I18n.get("menu.modded");
             }
 
-            drawString(matrixStack, this.font, string, 2, this.height - 10, 16777215 | l);
-            drawString(matrixStack, this.font, "Copyright Mojang AB. Do not distribute!", this.copyrightX, this.height - 10, 16777215 | l);
+            drawString(poseStack, this.font, string, 2, this.height - 10, 16777215 | l);
+            drawString(poseStack, this.font, "Copyright Mojang AB. Do not distribute!", this.copyrightX, this.height - 10, 16777215 | l);
             if (mouseX > this.copyrightX && mouseX < this.copyrightX + this.copyrightWidth && mouseY > this.height - 10 && mouseY < this.height) {
-                fill(matrixStack, this.copyrightX, this.height - 1, this.copyrightX + this.copyrightWidth, this.height, 16777215 | l);
+                fill(poseStack, this.copyrightX, this.height - 1, this.copyrightX + this.copyrightWidth, this.height, 16777215 | l);
             }
 
             for (GuiEventListener guiEventListener : this.children()) {
@@ -360,9 +360,9 @@ public class TitleScreen extends Screen {
                 }
             }
 
-            super.render(matrixStack, mouseX, mouseY, partialTicks);
+            super.render(poseStack, mouseX, mouseY, partialTick);
             if (this.realmsNotificationsEnabled() && g >= 1.0F) {
-                this.realmsNotificationsScreen.render(matrixStack, mouseX, mouseY, partialTicks);
+                this.realmsNotificationsScreen.render(poseStack, mouseX, mouseY, partialTick);
             }
         }
     }

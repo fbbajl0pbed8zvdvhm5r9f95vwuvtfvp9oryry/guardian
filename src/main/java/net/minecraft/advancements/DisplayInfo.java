@@ -29,23 +29,23 @@ public class DisplayInfo {
     private float y;
 
     public DisplayInfo(
-        ItemStack itemStack,
-        Component component,
-        Component component2,
-        @Nullable ResourceLocation resourceLocation,
-        FrameType frameType,
-        boolean bl,
-        boolean bl2,
-        boolean bl3
+        ItemStack icon,
+        Component title,
+        Component description,
+        @Nullable ResourceLocation background,
+        FrameType frame,
+        boolean showToast,
+        boolean announceChat,
+        boolean hidden
     ) {
-        this.title = component;
-        this.description = component2;
-        this.icon = itemStack;
-        this.background = resourceLocation;
-        this.frame = frameType;
-        this.showToast = bl;
-        this.announceChat = bl2;
-        this.hidden = bl3;
+        this.title = title;
+        this.description = description;
+        this.icon = icon;
+        this.background = background;
+        this.frame = frame;
+        this.showToast = showToast;
+        this.announceChat = announceChat;
+        this.hidden = hidden;
     }
 
     public void setLocation(float x, float y) {
@@ -94,36 +94,36 @@ public class DisplayInfo {
         return this.hidden;
     }
 
-    public static DisplayInfo fromJson(JsonObject object) {
-        Component context = Component.Serializer.fromJson(object.get("title"));
-        Component component = Component.Serializer.fromJson(object.get("description"));
-        if (context != null && component != null) {
-            ItemStack itemStack = getIcon(GsonHelper.getAsJsonObject(object, "icon"));
-            ResourceLocation resourceLocation = object.has("background") ? new ResourceLocation(GsonHelper.getAsString(object, "background")) : null;
-            FrameType frameType = object.has("frame") ? FrameType.byName(GsonHelper.getAsString(object, "frame")) : FrameType.TASK;
-            boolean bl = GsonHelper.getAsBoolean(object, "show_toast", true);
-            boolean bl2 = GsonHelper.getAsBoolean(object, "announce_to_chat", true);
-            boolean bl3 = GsonHelper.getAsBoolean(object, "hidden", false);
-            return new DisplayInfo(itemStack, context, component, resourceLocation, frameType, bl, bl2, bl3);
+    public static DisplayInfo fromJson(JsonObject json) {
+        Component component = Component.Serializer.fromJson(json.get("title"));
+        Component component2 = Component.Serializer.fromJson(json.get("description"));
+        if (component != null && component2 != null) {
+            ItemStack itemStack = getIcon(GsonHelper.getAsJsonObject(json, "icon"));
+            ResourceLocation resourceLocation = json.has("background") ? new ResourceLocation(GsonHelper.getAsString(json, "background")) : null;
+            FrameType frameType = json.has("frame") ? FrameType.byName(GsonHelper.getAsString(json, "frame")) : FrameType.TASK;
+            boolean bl = GsonHelper.getAsBoolean(json, "show_toast", true);
+            boolean bl2 = GsonHelper.getAsBoolean(json, "announce_to_chat", true);
+            boolean bl3 = GsonHelper.getAsBoolean(json, "hidden", false);
+            return new DisplayInfo(itemStack, component, component2, resourceLocation, frameType, bl, bl2, bl3);
         } else {
             throw new JsonSyntaxException("Both title and description must be set");
         }
     }
 
-    private static ItemStack getIcon(JsonObject object) {
-        if (!object.has("item")) {
+    private static ItemStack getIcon(JsonObject json) {
+        if (!json.has("item")) {
             throw new JsonSyntaxException("Unsupported icon type, currently only items are supported (add 'item' key)");
         }
 
-        Item item = GsonHelper.getAsItem(object, "item");
-        if (object.has("data")) {
+        Item item = GsonHelper.getAsItem(json, "item");
+        if (json.has("data")) {
             throw new JsonParseException("Disallowed data tag found");
         }
 
         ItemStack itemStack = new ItemStack(item);
-        if (object.has("nbt")) {
+        if (json.has("nbt")) {
             try {
-                CompoundTag compoundTag = TagParser.parseTag(GsonHelper.convertToString(object.get("nbt"), "nbt"));
+                CompoundTag compoundTag = TagParser.parseTag(GsonHelper.convertToString(json.get("nbt"), "nbt"));
                 itemStack.setTag(compoundTag);
             } catch (CommandSyntaxException commandSyntaxException) {
                 throw new JsonSyntaxException("Invalid nbt tag: " + commandSyntaxException.getMessage());
@@ -133,11 +133,11 @@ public class DisplayInfo {
         return itemStack;
     }
 
-    public void serializeToNetwork(FriendlyByteBuf buf) {
-        buf.writeComponent(this.title);
-        buf.writeComponent(this.description);
-        buf.writeItem(this.icon);
-        buf.writeEnum(this.frame);
+    public void serializeToNetwork(FriendlyByteBuf buffer) {
+        buffer.writeComponent(this.title);
+        buffer.writeComponent(this.description);
+        buffer.writeItem(this.icon);
+        buffer.writeEnum(this.frame);
         int i = 0;
         if (this.background != null) {
             i |= 1;
@@ -151,26 +151,26 @@ public class DisplayInfo {
             i |= 4;
         }
 
-        buf.writeInt(i);
+        buffer.writeInt(i);
         if (this.background != null) {
-            buf.writeResourceLocation(this.background);
+            buffer.writeResourceLocation(this.background);
         }
 
-        buf.writeFloat(this.x);
-        buf.writeFloat(this.y);
+        buffer.writeFloat(this.x);
+        buffer.writeFloat(this.y);
     }
 
-    public static DisplayInfo fromNetwork(FriendlyByteBuf buf) {
-        Component component = buf.readComponent();
-        Component component2 = buf.readComponent();
-        ItemStack itemStack = buf.readItem();
-        FrameType frameType = buf.readEnum(FrameType.class);
-        int i = buf.readInt();
-        ResourceLocation resourceLocation = (i & 1) != 0 ? buf.readResourceLocation() : null;
+    public static DisplayInfo fromNetwork(FriendlyByteBuf buffer) {
+        Component component = buffer.readComponent();
+        Component component2 = buffer.readComponent();
+        ItemStack itemStack = buffer.readItem();
+        FrameType frameType = buffer.readEnum(FrameType.class);
+        int i = buffer.readInt();
+        ResourceLocation resourceLocation = (i & 1) != 0 ? buffer.readResourceLocation() : null;
         boolean bl = (i & 2) != 0;
         boolean bl2 = (i & 4) != 0;
         DisplayInfo displayInfo = new DisplayInfo(itemStack, component, component2, resourceLocation, frameType, bl, false, bl2);
-        displayInfo.setLocation(buf.readFloat(), buf.readFloat());
+        displayInfo.setLocation(buffer.readFloat(), buffer.readFloat());
         return displayInfo;
     }
 

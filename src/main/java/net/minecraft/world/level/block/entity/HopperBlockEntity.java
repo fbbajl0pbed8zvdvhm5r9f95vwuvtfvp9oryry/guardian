@@ -38,19 +38,19 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     private int cooldownTime = -1;
     private long tickedGameTime;
 
-    public HopperBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.HOPPER, blockPos, blockState);
+    public HopperBlockEntity(BlockPos worldPosition, BlockState blockState) {
+        super(BlockEntityType.HOPPER, worldPosition, blockState);
     }
 
     @Override
-    public void load(CompoundTag compoundTag) {
-        super.load(compoundTag);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        if (!this.tryLoadLootTable(compoundTag)) {
-            ContainerHelper.loadAllItems(compoundTag, this.items);
+        if (!this.tryLoadLootTable(tag)) {
+            ContainerHelper.loadAllItems(tag, this.items);
         }
 
-        this.cooldownTime = compoundTag.getInt("TransferCooldown");
+        this.cooldownTime = tag.getInt("TransferCooldown");
     }
 
     @Override
@@ -72,18 +72,12 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
         return this.items.size();
     }
 
-    /**
-     * Removes up to a specified number of items from an inventory slot and returns them in a new stack.
-     */
     @Override
     public ItemStack removeItem(int index, int count) {
         this.unpackLootTable(null);
         return ContainerHelper.removeItem(this.getItems(), index, count);
     }
 
-    /**
-     * Sets the given item stack to the specified slot in the inventory (can be crafting or armor sections).
-     */
     @Override
     public void setItem(int index, ItemStack stack) {
         this.unpackLootTable(null);
@@ -98,35 +92,33 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
         return new TranslatableComponent("container.hopper");
     }
 
-    public static void pushItemsTick(Level level, BlockPos blockPos, BlockState blockState, HopperBlockEntity hopperBlockEntity) {
-        hopperBlockEntity.cooldownTime--;
-        hopperBlockEntity.tickedGameTime = level.getGameTime();
-        if (!hopperBlockEntity.isOnCooldown()) {
-            hopperBlockEntity.setCooldown(0);
-            tryMoveItems(level, blockPos, blockState, hopperBlockEntity, () -> suckInItems(level, hopperBlockEntity));
+    public static void pushItemsTick(Level level, BlockPos pos, BlockState state, HopperBlockEntity blockEntity) {
+        blockEntity.cooldownTime--;
+        blockEntity.tickedGameTime = level.getGameTime();
+        if (!blockEntity.isOnCooldown()) {
+            blockEntity.setCooldown(0);
+            tryMoveItems(level, pos, state, blockEntity, () -> suckInItems(level, blockEntity));
         }
     }
 
-    private static boolean tryMoveItems(
-        Level level, BlockPos blockPos, BlockState blockState, HopperBlockEntity hopperBlockEntity, BooleanSupplier booleanSupplier
-    ) {
+    private static boolean tryMoveItems(Level level, BlockPos pos, BlockState state, HopperBlockEntity blockEntity, BooleanSupplier booleanSupplier) {
         if (level.isClientSide) {
             return false;
         }
 
-        if (!hopperBlockEntity.isOnCooldown() && blockState.getValue(HopperBlock.ENABLED)) {
+        if (!blockEntity.isOnCooldown() && state.getValue(HopperBlock.ENABLED)) {
             boolean bl = false;
-            if (!hopperBlockEntity.isEmpty()) {
-                bl = ejectItems(level, blockPos, blockState, hopperBlockEntity);
+            if (!blockEntity.isEmpty()) {
+                bl = ejectItems(level, pos, state, blockEntity);
             }
 
-            if (!hopperBlockEntity.inventoryFull()) {
+            if (!blockEntity.inventoryFull()) {
                 bl |= booleanSupplier.getAsBoolean();
             }
 
             if (bl) {
-                hopperBlockEntity.setCooldown(8);
-                setChanged(level, blockPos, blockState);
+                blockEntity.setCooldown(8);
+                setChanged(level, pos, state);
                 return true;
             }
         }
@@ -144,27 +136,27 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
         return true;
     }
 
-    private static boolean ejectItems(Level level, BlockPos blockPos, BlockState blockState, Container container) {
-        Container container2 = getAttachedContainer(level, blockPos, blockState);
-        if (container2 == null) {
+    private static boolean ejectItems(Level level, BlockPos pos, BlockState state, Container sourceContainer) {
+        Container container = getAttachedContainer(level, pos, state);
+        if (container == null) {
             return false;
         }
 
-        Direction direction = blockState.getValue(HopperBlock.FACING).getOpposite();
-        if (isFullContainer(container2, direction)) {
+        Direction direction = state.getValue(HopperBlock.FACING).getOpposite();
+        if (isFullContainer(container, direction)) {
             return false;
         }
 
-        for (int i = 0; i < container.getContainerSize(); i++) {
-            if (!container.getItem(i).isEmpty()) {
-                ItemStack itemStack = container.getItem(i).copy();
-                ItemStack itemStack2 = addItem(container, container2, container.removeItem(i, 1), direction);
+        for (int i = 0; i < sourceContainer.getContainerSize(); i++) {
+            if (!sourceContainer.getItem(i).isEmpty()) {
+                ItemStack itemStack = sourceContainer.getItem(i).copy();
+                ItemStack itemStack2 = addItem(sourceContainer, container, sourceContainer.removeItem(i, 1), direction);
                 if (itemStack2.isEmpty()) {
-                    container2.setChanged();
+                    container.setChanged();
                     return true;
                 }
 
-                container.setItem(i, itemStack);
+                sourceContainer.setItem(i, itemStack);
             }
         }
 
@@ -178,20 +170,20 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     }
 
     /**
-     * Returns false if the inventory has any room to place items in
+     * @return false if the container has any room to place items in
      */
-    private static boolean isFullContainer(Container container, Direction inventory) {
-        return getSlots(container, inventory).allMatch(i -> {
+    private static boolean isFullContainer(Container container, Direction direction) {
+        return getSlots(container, direction).allMatch(i -> {
             ItemStack itemStack = container.getItem(i);
             return itemStack.getCount() >= itemStack.getMaxStackSize();
         });
     }
 
     /**
-     * Returns false if the specified IInventory contains any items
+     * @return whether the given Container is empty from the given face
      */
-    private static boolean isEmptyContainer(Container inventory, Direction side) {
-        return getSlots(inventory, side).allMatch(i -> inventory.getItem(i).isEmpty());
+    private static boolean isEmptyContainer(Container container, Direction direction) {
+        return getSlots(container, direction).allMatch(slotIndex -> container.getItem(slotIndex).isEmpty());
     }
 
     public static boolean suckInItems(Level level, Hopper hopper) {
@@ -213,19 +205,20 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     }
 
     /**
-     * Pulls from the specified slot in the inventory and places in any available slot in the hopper. Returns true if the entire stack was moved
+     * Pulls from the specified slot in the container and places in any available slot in the hopper.
+     * @return true if the entire stack was moved
      */
-    private static boolean tryTakeInItemFromSlot(Hopper hopper, Container inventory, int index, Direction direction) {
-        ItemStack itemStack = inventory.getItem(index);
-        if (!itemStack.isEmpty() && canTakeItemFromContainer(inventory, itemStack, index, direction)) {
+    private static boolean tryTakeInItemFromSlot(Hopper hopper, Container container, int slot, Direction direction) {
+        ItemStack itemStack = container.getItem(slot);
+        if (!itemStack.isEmpty() && canTakeItemFromContainer(container, itemStack, slot, direction)) {
             ItemStack itemStack2 = itemStack.copy();
-            ItemStack itemStack3 = addItem(inventory, hopper, inventory.removeItem(index, 1), null);
+            ItemStack itemStack3 = addItem(container, hopper, container.removeItem(slot, 1), null);
             if (itemStack3.isEmpty()) {
-                inventory.setChanged();
+                container.setChanged();
                 return true;
             }
 
-            inventory.setItem(index, itemStack2);
+            container.setItem(slot, itemStack2);
         }
 
         return false;
@@ -246,7 +239,8 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     }
 
     /**
-     * Attempts to place the passed stack in the inventory, using as many slots as required. Returns leftover items
+     * Attempts to place the passed stack in the container, using as many slots as required.
+     * @return any leftover stack
      */
     public static ItemStack addItem(@Nullable Container source, Container destination, ItemStack stack, @Nullable Direction direction) {
         if (destination instanceof WorldlyContainer && direction != null) {
@@ -267,32 +261,23 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
         return stack;
     }
 
-    /**
-     * Can this hopper insert the specified item from the specified slot on the specified side?
-     */
-    private static boolean canPlaceItemInContainer(Container inventory, ItemStack stack, int index, @Nullable Direction side) {
-        return !inventory.canPlaceItem(index, stack)
+    private static boolean canPlaceItemInContainer(Container container, ItemStack stack, int slot, @Nullable Direction direction) {
+        return !container.canPlaceItem(slot, stack)
             ? false
-            : !(inventory instanceof WorldlyContainer) || ((WorldlyContainer)inventory).canPlaceItemThroughFace(index, stack, side);
+            : !(container instanceof WorldlyContainer) || ((WorldlyContainer)container).canPlaceItemThroughFace(slot, stack, direction);
     }
 
-    /**
-     * Can this hopper extract the specified item from the specified slot on the specified side?
-     */
-    private static boolean canTakeItemFromContainer(Container inventory, ItemStack stack, int index, Direction side) {
-        return !(inventory instanceof WorldlyContainer) || ((WorldlyContainer)inventory).canTakeItemThroughFace(index, stack, side);
+    private static boolean canTakeItemFromContainer(Container container, ItemStack stack, int slot, Direction direction) {
+        return !(container instanceof WorldlyContainer) || ((WorldlyContainer)container).canTakeItemThroughFace(slot, stack, direction);
     }
 
-    /**
-     * Insert the specified stack to the specified inventory and return any leftover items
-     */
-    private static ItemStack tryMoveInItem(@Nullable Container source, Container destination, ItemStack stack, int index, @Nullable Direction direction) {
-        ItemStack itemStack = destination.getItem(index);
-        if (canPlaceItemInContainer(destination, stack, index, direction)) {
+    private static ItemStack tryMoveInItem(@Nullable Container source, Container destination, ItemStack stack, int slot, @Nullable Direction direction) {
+        ItemStack itemStack = destination.getItem(slot);
+        if (canPlaceItemInContainer(destination, stack, slot, direction)) {
             boolean bl = false;
             boolean bl2 = destination.isEmpty();
             if (itemStack.isEmpty()) {
-                destination.setItem(index, stack);
+                destination.setItem(slot, stack);
                 stack = ItemStack.EMPTY;
                 bl = true;
             } else if (canMergeItems(itemStack, stack)) {
@@ -352,7 +337,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     }
 
     /**
-     * Returns the IInventory (if applicable) of the TileEntity at the specified position
+     * @return the container for the given position or null if none was found
      */
     @Nullable
     private static Container getContainerAt(Level level, double x, double y, double z) {
@@ -395,7 +380,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     }
 
     /**
-     * Gets the world X position for this hopper entity.
+     * @return the x position for this hopper.
      */
     @Override
     public double getLevelX() {
@@ -403,7 +388,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     }
 
     /**
-     * Gets the world Y position for this hopper entity.
+     * @return the x position for this hopper.
      */
     @Override
     public double getLevelY() {
@@ -411,15 +396,15 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     }
 
     /**
-     * Gets the world Z position for this hopper entity.
+     * @return the x position for this hopper.
      */
     @Override
     public double getLevelZ() {
         return this.worldPosition.getZ() + 0.5;
     }
 
-    private void setCooldown(int ticks) {
-        this.cooldownTime = ticks;
+    private void setCooldown(int cooldownTime) {
+        this.cooldownTime = cooldownTime;
     }
 
     private boolean isOnCooldown() {
@@ -440,14 +425,12 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
         this.items = items;
     }
 
-    public static void entityInside(Level level, BlockPos blockPos, BlockState blockState, Entity entity, HopperBlockEntity hopperBlockEntity) {
+    public static void entityInside(Level level, BlockPos pos, BlockState state, Entity entity, HopperBlockEntity blockEntity) {
         if (entity instanceof ItemEntity
             && Shapes.joinIsNotEmpty(
-                Shapes.create(entity.getBoundingBox().move(-blockPos.getX(), -blockPos.getY(), -blockPos.getZ())),
-                hopperBlockEntity.getSuckShape(),
-                BooleanOp.AND
+                Shapes.create(entity.getBoundingBox().move(-pos.getX(), -pos.getY(), -pos.getZ())), blockEntity.getSuckShape(), BooleanOp.AND
             )) {
-            tryMoveItems(level, blockPos, blockState, hopperBlockEntity, () -> addItem(hopperBlockEntity, (ItemEntity)entity));
+            tryMoveItems(level, pos, state, blockEntity, () -> addItem(blockEntity, (ItemEntity)entity));
         }
     }
 

@@ -15,7 +15,7 @@ public class HayBlock extends RotatedPillarBlock {
     }
 
     @Override
-    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, float f) {
+    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float f) {
         entity.causeFallDamage(f, 0.2F, DamageSource.FALL);
     }
 }

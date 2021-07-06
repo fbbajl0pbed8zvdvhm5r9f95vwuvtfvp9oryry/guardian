@@ -30,10 +30,10 @@ public class ServerData {
      */
     private boolean lan;
 
-    public ServerData(String string, String string2, boolean bl) {
-        this.name = string;
-        this.ip = string2;
-        this.lan = bl;
+    public ServerData(String name, String ip, boolean lan) {
+        this.name = name;
+        this.ip = ip;
+        this.lan = lan;
     }
 
     /**
@@ -60,8 +60,8 @@ public class ServerData {
         return this.packStatus;
     }
 
-    public void setResourcePackStatus(ServerData.ServerPackStatus mode) {
-        this.packStatus = mode;
+    public void setResourcePackStatus(ServerData.ServerPackStatus packStatus) {
+        this.packStatus = packStatus;
     }
 
     /**
@@ -94,8 +94,8 @@ public class ServerData {
         return this.iconB64;
     }
 
-    public void setIconB64(@Nullable String icon) {
-        this.iconB64 = icon;
+    public void setIconB64(@Nullable String iconB64) {
+        this.iconB64 = iconB64;
     }
 
     /**
@@ -121,8 +121,8 @@ public class ServerData {
 
         private final Component name;
 
-        ServerPackStatus(String string) {
-            this.name = new TranslatableComponent("addServer.resourcePack." + string);
+        ServerPackStatus(String name) {
+            this.name = new TranslatableComponent("addServer.resourcePack." + name);
         }
 
         public Component getName() {

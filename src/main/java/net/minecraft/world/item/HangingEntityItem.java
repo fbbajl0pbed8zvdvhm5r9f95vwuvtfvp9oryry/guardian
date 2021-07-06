@@ -17,9 +17,9 @@ import net.minecraft.world.level.gameevent.GameEvent;
 public class HangingEntityItem extends Item {
     private final EntityType<? extends HangingEntity> type;
 
-    public HangingEntityItem(EntityType<? extends HangingEntity> entityType, Item.Properties properties) {
+    public HangingEntityItem(EntityType<? extends HangingEntity> type, Item.Properties properties) {
         super(properties);
-        this.type = entityType;
+        this.type = type;
     }
 
     /**
@@ -69,8 +69,8 @@ public class HangingEntityItem extends Item {
         }
     }
 
-    protected boolean mayPlace(Player player, Direction direction, ItemStack itemStack, BlockPos pos) {
-        return !direction.getAxis().isVertical() && player.mayUseItemAt(pos, direction, itemStack);
+    protected boolean mayPlace(Player player, Direction direction, ItemStack hangingEntityStack, BlockPos pos) {
+        return !direction.getAxis().isVertical() && player.mayUseItemAt(pos, direction, hangingEntityStack);
     }
 }
 

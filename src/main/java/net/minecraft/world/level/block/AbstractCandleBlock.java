@@ -27,10 +27,10 @@ public abstract class AbstractCandleBlock extends Block {
         super(properties);
     }
 
-    protected abstract Iterable<Vec3> getParticleOffsets(BlockState blockState);
+    protected abstract Iterable<Vec3> getParticleOffsets(BlockState state);
 
-    public static boolean isLit(BlockState blockState) {
-        return blockState.hasProperty(LIT) && (blockState.is(BlockTags.CANDLES) || blockState.is(BlockTags.CANDLE_CAKES)) && blockState.getValue(LIT);
+    public static boolean isLit(BlockState state) {
+        return state.hasProperty(LIT) && (state.is(BlockTags.CANDLES) || state.is(BlockTags.CANDLE_CAKES)) && state.getValue(LIT);
     }
 
     @Override
@@ -40,14 +40,17 @@ public abstract class AbstractCandleBlock extends Block {
         }
     }
 
-    protected boolean canBeLit(BlockState blockState) {
-        return !blockState.getValue(LIT);
+    protected boolean canBeLit(BlockState state) {
+        return !state.getValue(LIT);
     }
 
+    /**
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
+     */
     @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
+    public void animateTick(BlockState state, Level level, BlockPos pos, Random random) {
         if (state.getValue(LIT)) {
-            this.getParticleOffsets(state).forEach(vec3 -> addParticlesAndSound(level, vec3.add(pos.getX(), pos.getY(), pos.getZ()), rand));
+            this.getParticleOffsets(state).forEach(vec3 -> addParticlesAndSound(level, vec3.add(pos.getX(), pos.getY(), pos.getZ()), random));
         }
     }
 
@@ -88,8 +91,8 @@ public abstract class AbstractCandleBlock extends Block {
         levelAccessor.gameEvent(player, GameEvent.BLOCK_CHANGE, blockPos);
     }
 
-    private static void setLit(LevelAccessor levelAccessor, BlockState blockState, BlockPos blockPos, boolean bl) {
-        levelAccessor.setBlock(blockPos, blockState.setValue(LIT, bl), 11);
+    private static void setLit(LevelAccessor level, BlockState state, BlockPos pos, boolean lit) {
+        level.setBlock(pos, state.setValue(LIT, lit), 11);
     }
 }
 

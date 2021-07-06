@@ -13,28 +13,28 @@ public final class RegistryDataPackCodec<E> implements Codec<MappedRegistry<E>> 
     private final ResourceKey<? extends Registry<E>> registryKey;
     private final Codec<E> elementCodec;
 
-    public static <E> RegistryDataPackCodec<E> create(ResourceKey<? extends Registry<E>> registryKey, Lifecycle lifecycle, Codec<E> rawCodec) {
-        return new RegistryDataPackCodec<>(registryKey, lifecycle, rawCodec);
+    public static <E> RegistryDataPackCodec<E> create(ResourceKey<? extends Registry<E>> registryKey, Lifecycle lifecycle, Codec<E> elementCodec) {
+        return new RegistryDataPackCodec<>(registryKey, lifecycle, elementCodec);
     }
 
-    private RegistryDataPackCodec(ResourceKey<? extends Registry<E>> resourceKey, Lifecycle lifecycle, Codec<E> codec) {
-        this.directCodec = MappedRegistry.directCodec(resourceKey, lifecycle, codec);
-        this.registryKey = resourceKey;
-        this.elementCodec = codec;
+    private RegistryDataPackCodec(ResourceKey<? extends Registry<E>> registryKey, Lifecycle lifecycle, Codec<E> elementCodec) {
+        this.directCodec = MappedRegistry.directCodec(registryKey, lifecycle, elementCodec);
+        this.registryKey = registryKey;
+        this.elementCodec = elementCodec;
     }
 
-    public <T> DataResult<T> encode(MappedRegistry<E> mappedRegistry, DynamicOps<T> dynamicOps, T object) {
-        return this.directCodec.encode(mappedRegistry, dynamicOps, object);
+    public <T> DataResult<T> encode(MappedRegistry<E> input, DynamicOps<T> ops, T prefix) {
+        return this.directCodec.encode(input, ops, prefix);
     }
 
     @Override
-    public <T> DataResult<Pair<MappedRegistry<E>, T>> decode(DynamicOps<T> dynamicOps, T object) {
-        DataResult<Pair<MappedRegistry<E>, T>> dataResult = this.directCodec.decode(dynamicOps, object);
-        return dynamicOps instanceof RegistryReadOps
+    public <T> DataResult<Pair<MappedRegistry<E>, T>> decode(DynamicOps<T> ops, T input) {
+        DataResult<Pair<MappedRegistry<E>, T>> dataResult = this.directCodec.decode(ops, input);
+        return ops instanceof RegistryReadOps
             ? dataResult.flatMap(
-                pair -> ((RegistryReadOps)dynamicOps)
-                    .decodeElements(pair.getFirst(), this.registryKey, this.elementCodec)
-                    .map(mappedRegistry -> Pair.of((MappedRegistry<E>)mappedRegistry, (T)pair.getSecond()))
+                result -> ((RegistryReadOps)ops)
+                    .decodeElements(result.getFirst(), this.registryKey, this.elementCodec)
+                    .map(registry -> Pair.of((MappedRegistry<E>)registry, (T)result.getSecond()))
             )
             : dataResult;
     }

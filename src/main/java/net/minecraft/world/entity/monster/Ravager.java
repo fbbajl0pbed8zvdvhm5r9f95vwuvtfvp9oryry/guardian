@@ -125,9 +125,6 @@ public class Ravager extends Raider {
         return SoundEvents.RAVAGER_CELEBRATE;
     }
 
-    /**
-     * Returns new PathNavigateGround instance
-     */
     @Override
     protected PathNavigation createNavigation(Level level) {
         return new Ravager.RavagerNavigation(this, level);

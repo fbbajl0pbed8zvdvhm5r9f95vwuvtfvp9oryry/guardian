@@ -519,12 +519,12 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
     }
 
     @Override
-    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
         return false;
     }
 
     @Override
-    public boolean addEffect(MobEffectInstance effectInstance) {
+    public boolean addEffect(MobEffectInstance effectInstance, @Nullable Entity entity) {
         return false;
     }
 

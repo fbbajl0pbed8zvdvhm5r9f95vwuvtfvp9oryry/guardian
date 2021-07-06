@@ -12,12 +12,12 @@ public class EnderChestBlockEntity extends BlockEntity implements LidBlockEntity
     private final ChestLidController chestLidController = new ChestLidController();
     private final ContainerOpenersCounter openersCounter = new ContainerOpenersCounter() {
         @Override
-        protected void onOpen(Level level, BlockPos blockPos, BlockState blockState) {
+        protected void onOpen(Level level, BlockPos pos, BlockState state) {
             level.playSound(
                 null,
-                blockPos.getX() + 0.5,
-                blockPos.getY() + 0.5,
-                blockPos.getZ() + 0.5,
+                pos.getX() + 0.5,
+                pos.getY() + 0.5,
+                pos.getZ() + 0.5,
                 SoundEvents.ENDER_CHEST_OPEN,
                 SoundSource.BLOCKS,
                 0.5F,
@@ -26,12 +26,12 @@ public class EnderChestBlockEntity extends BlockEntity implements LidBlockEntity
         }
 
         @Override
-        protected void onClose(Level level, BlockPos blockPos, BlockState blockState) {
+        protected void onClose(Level level, BlockPos pos, BlockState state) {
             level.playSound(
                 null,
-                blockPos.getX() + 0.5,
-                blockPos.getY() + 0.5,
-                blockPos.getZ() + 0.5,
+                pos.getX() + 0.5,
+                pos.getY() + 0.5,
+                pos.getZ() + 0.5,
                 SoundEvents.ENDER_CHEST_CLOSE,
                 SoundSource.BLOCKS,
                 0.5F,
@@ -40,7 +40,7 @@ public class EnderChestBlockEntity extends BlockEntity implements LidBlockEntity
         }
 
         @Override
-        protected void openerCountChanged(Level level, BlockPos blockPos, BlockState blockState, int i, int j) {
+        protected void openerCountChanged(Level level, BlockPos pos, BlockState state, int i, int j) {
             level.blockEvent(EnderChestBlockEntity.this.worldPosition, Blocks.ENDER_CHEST, 1, j);
         }
 
@@ -50,17 +50,14 @@ public class EnderChestBlockEntity extends BlockEntity implements LidBlockEntity
         }
     };
 
-    public EnderChestBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.ENDER_CHEST, blockPos, blockState);
+    public EnderChestBlockEntity(BlockPos worldPosition, BlockState blockState) {
+        super(BlockEntityType.ENDER_CHEST, worldPosition, blockState);
     }
 
-    public static void lidAnimateTick(Level level, BlockPos blockPos, BlockState blockState, EnderChestBlockEntity enderChestBlockEntity) {
-        enderChestBlockEntity.chestLidController.tickLid();
+    public static void lidAnimateTick(Level level, BlockPos pos, BlockState state, EnderChestBlockEntity blockEntity) {
+        blockEntity.chestLidController.tickLid();
     }
 
-    /**
-     * See {@link Block#eventReceived} for more information. This must return true serverside before it is called clientside.
-     */
     @Override
     public boolean triggerEvent(int id, int type) {
         if (id == 1) {

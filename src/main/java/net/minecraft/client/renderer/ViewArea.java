@@ -17,10 +17,10 @@ public class ViewArea {
     protected int chunkGridSizeZ;
     public ChunkRenderDispatcher.RenderChunk[] chunks;
 
-    public ViewArea(ChunkRenderDispatcher chunkRenderDispatcher, Level level, int i, LevelRenderer levelRenderer) {
+    public ViewArea(ChunkRenderDispatcher chunkRenderDispatcher, Level level, int viewDistance, LevelRenderer levelRenderer) {
         this.levelRenderer = levelRenderer;
         this.level = level;
-        this.setViewDistance(i);
+        this.setViewDistance(viewDistance);
         this.createChunks(chunkRenderDispatcher);
     }
 
@@ -79,12 +79,12 @@ public class ViewArea {
         }
     }
 
-    public void setDirty(int sectionX, int sectionY, int sectionZ, boolean rerenderOnMainThread) {
+    public void setDirty(int sectionX, int sectionY, int sectionZ, boolean reRenderOnMainThread) {
         int i = Math.floorMod(sectionX, this.chunkGridSizeX);
         int j = Math.floorMod(sectionY - this.level.getMinSection(), this.chunkGridSizeY);
         int k = Math.floorMod(sectionZ, this.chunkGridSizeZ);
         ChunkRenderDispatcher.RenderChunk renderChunk = this.chunks[this.getChunkIndex(i, j, k)];
-        renderChunk.setDirty(rerenderOnMainThread);
+        renderChunk.setDirty(reRenderOnMainThread);
     }
 
     @Nullable

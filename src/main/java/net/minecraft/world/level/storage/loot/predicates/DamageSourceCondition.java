@@ -27,6 +27,9 @@ public class DamageSourceCondition implements LootItemCondition {
         return LootItemConditions.DAMAGE_SOURCE_PROPERTIES;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return ImmutableSet.of(LootContextParams.ORIGIN, LootContextParams.DAMAGE_SOURCE);

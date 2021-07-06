@@ -13,31 +13,29 @@ public class UsingItemTrigger extends SimpleCriterionTrigger<UsingItemTrigger.Tr
         return ID;
     }
 
-    public UsingItemTrigger.TriggerInstance createInstance(
-        JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext
-    ) {
-        ItemPredicate itemPredicate = ItemPredicate.fromJson(jsonObject.get("item"));
-        return new UsingItemTrigger.TriggerInstance(composite, itemPredicate);
+    public UsingItemTrigger.TriggerInstance createInstance(JsonObject json, EntityPredicate.Composite player, DeserializationContext context) {
+        ItemPredicate itemPredicate = ItemPredicate.fromJson(json.get("item"));
+        return new UsingItemTrigger.TriggerInstance(player, itemPredicate);
     }
 
-    public void trigger(ServerPlayer serverPlayer, ItemStack itemStack) {
-        this.trigger(serverPlayer, triggerInstance -> triggerInstance.matches(itemStack));
+    public void trigger(ServerPlayer player, ItemStack item) {
+        this.trigger(player, instance -> instance.matches(item));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final ItemPredicate item;
 
-        public TriggerInstance(EntityPredicate.Composite composite, ItemPredicate itemPredicate) {
-            super(UsingItemTrigger.ID, composite);
-            this.item = itemPredicate;
+        public TriggerInstance(EntityPredicate.Composite player, ItemPredicate item) {
+            super(UsingItemTrigger.ID, player);
+            this.item = item;
         }
 
-        public static UsingItemTrigger.TriggerInstance lookingAt(EntityPredicate.Builder builder, ItemPredicate.Builder builder2) {
-            return new UsingItemTrigger.TriggerInstance(EntityPredicate.Composite.wrap(builder.build()), builder2.build());
+        public static UsingItemTrigger.TriggerInstance lookingAt(EntityPredicate.Builder entityPredicateBuilder, ItemPredicate.Builder itemPredicateBuilder) {
+            return new UsingItemTrigger.TriggerInstance(EntityPredicate.Composite.wrap(entityPredicateBuilder.build()), itemPredicateBuilder.build());
         }
 
-        public boolean matches(ItemStack itemStack) {
-            return this.item.matches(itemStack);
+        public boolean matches(ItemStack item) {
+            return this.item.matches(item);
         }
 
         @Override

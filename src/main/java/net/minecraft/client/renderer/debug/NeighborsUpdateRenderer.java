@@ -27,20 +27,20 @@ public class NeighborsUpdateRenderer implements DebugRenderer.SimpleDebugRendere
         this.minecraft = minecraft;
     }
 
-    public void addUpdate(long levelTime, BlockPos pos) {
-        Map<BlockPos, Integer> map = this.lastUpdate.computeIfAbsent(levelTime, long_ -> Maps.newHashMap());
+    public void addUpdate(long gameTime, BlockPos pos) {
+        Map<BlockPos, Integer> map = this.lastUpdate.computeIfAbsent(gameTime, k -> Maps.newHashMap());
         int i = map.getOrDefault(pos, 0);
         map.put(pos, i + 1);
     }
 
     @Override
-    public void render(PoseStack matrixStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
         long l = this.minecraft.level.getGameTime();
         int i = 200;
         double d = 0.0025;
         Set<BlockPos> set = Sets.newHashSet();
         Map<BlockPos, Integer> map = Maps.newHashMap();
-        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.lines());
+        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
         Iterator<Entry<Long, Map<BlockPos, Integer>>> iterator = this.lastUpdate.entrySet().iterator();
 
         while (iterator.hasNext()) {
@@ -61,7 +61,7 @@ public class NeighborsUpdateRenderer implements DebugRenderer.SimpleDebugRendere
                             .move(blockPos.getX(), blockPos.getY(), blockPos.getZ())
                             .move(-camX, -camY, -camZ);
                         LevelRenderer.renderLineBox(
-                            matrixStack, vertexConsumer, aABB.minX, aABB.minY, aABB.minZ, aABB.maxX, aABB.maxY, aABB.maxZ, 1.0F, 1.0F, 1.0F, 1.0F
+                            poseStack, vertexConsumer, aABB.minX, aABB.minY, aABB.minZ, aABB.maxX, aABB.maxY, aABB.maxZ, 1.0F, 1.0F, 1.0F, 1.0F
                         );
                         map.put(blockPos, integer);
                     }

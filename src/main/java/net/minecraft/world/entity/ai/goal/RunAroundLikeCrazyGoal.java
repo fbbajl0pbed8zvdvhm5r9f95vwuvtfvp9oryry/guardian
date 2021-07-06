@@ -14,9 +14,9 @@ public class RunAroundLikeCrazyGoal extends Goal {
     private double posY;
     private double posZ;
 
-    public RunAroundLikeCrazyGoal(AbstractHorse abstractHorse, double d) {
-        this.horse = abstractHorse;
-        this.speedModifier = d;
+    public RunAroundLikeCrazyGoal(AbstractHorse horse, double speedModifier) {
+        this.horse = horse;
+        this.speedModifier = speedModifier;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE));
     }
 

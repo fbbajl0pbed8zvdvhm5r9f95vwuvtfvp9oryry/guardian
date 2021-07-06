@@ -21,22 +21,28 @@ public class VegetationPatchFeature extends Feature<VegetationPatchConfiguration
         super(codec);
     }
 
+    /**
+     * Places the given feature at the given location.
+     * During world generation, features are provided with a 3x3 region of chunks, centered on the chunk being generated, that they can safely generate into.
+     * 
+     * @param context A context object with a reference to the level and the position the feature is being placed at
+     */
     @Override
-    public boolean place(FeaturePlaceContext<VegetationPatchConfiguration> featurePlaceContext) {
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        VegetationPatchConfiguration vegetationPatchConfiguration = featurePlaceContext.config();
-        Random random = featurePlaceContext.random();
-        BlockPos blockPos = featurePlaceContext.origin();
+    public boolean place(FeaturePlaceContext<VegetationPatchConfiguration> context) {
+        WorldGenLevel worldGenLevel = context.level();
+        VegetationPatchConfiguration vegetationPatchConfiguration = context.config();
+        Random random = context.random();
+        BlockPos blockPos = context.origin();
         Predicate<BlockState> predicate = getReplaceableTag(vegetationPatchConfiguration);
         int i = vegetationPatchConfiguration.xzRadius.sample(random) + 1;
         int j = vegetationPatchConfiguration.xzRadius.sample(random) + 1;
         Set<BlockPos> set = this.placeGroundPatch(worldGenLevel, vegetationPatchConfiguration, random, blockPos, predicate, i, j);
-        this.distributeVegetation(featurePlaceContext, worldGenLevel, vegetationPatchConfiguration, random, set, i, j);
+        this.distributeVegetation(context, worldGenLevel, vegetationPatchConfiguration, random, set, i, j);
         return !set.isEmpty();
     }
 
     protected Set<BlockPos> placeGroundPatch(
-        WorldGenLevel level, VegetationPatchConfiguration config, Random random, BlockPos pos, Predicate<BlockState> state, int i, int j
+        WorldGenLevel level, VegetationPatchConfiguration config, Random random, BlockPos pos, Predicate<BlockState> state, int xRadius, int zRadius
     ) {
         BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
         BlockPos.MutableBlockPos mutableBlockPos2 = mutableBlockPos.mutable();
@@ -44,18 +50,18 @@ public class VegetationPatchFeature extends Feature<VegetationPatchConfiguration
         Direction direction2 = direction.getOpposite();
         Set<BlockPos> set = new HashSet<>();
 
-        for (int k = -i; k <= i; k++) {
-            boolean bl = k == -i || k == i;
+        for (int i = -xRadius; i <= xRadius; i++) {
+            boolean bl = i == -xRadius || i == xRadius;
 
-            for (int l = -j; l <= j; l++) {
-                boolean bl2 = l == -j || l == j;
+            for (int j = -zRadius; j <= zRadius; j++) {
+                boolean bl2 = j == -zRadius || j == zRadius;
                 boolean bl3 = bl || bl2;
                 boolean bl4 = bl && bl2;
                 boolean bl5 = bl3 && !bl4;
                 if (!bl4 && (!bl5 || config.extraEdgeColumnChance != 0.0F && !(random.nextFloat() > config.extraEdgeColumnChance))) {
-                    mutableBlockPos.setWithOffset(pos, k, 0, l);
+                    mutableBlockPos.setWithOffset(pos, i, 0, j);
 
-                    for (int m = 0; level.isStateAtPosition(mutableBlockPos, BlockBehaviour.BlockStateBase::isAir) && m < config.verticalRange; m++) {
+                    for (int k = 0; level.isStateAtPosition(mutableBlockPos, BlockBehaviour.BlockStateBase::isAir) && k < config.verticalRange; k++) {
                         mutableBlockPos.move(direction);
                     }
 
@@ -66,10 +72,10 @@ public class VegetationPatchFeature extends Feature<VegetationPatchConfiguration
                     mutableBlockPos2.setWithOffset(mutableBlockPos, config.surface.getDirection());
                     BlockState blockState = level.getBlockState(mutableBlockPos2);
                     if (level.isEmptyBlock(mutableBlockPos) && blockState.isFaceSturdy(level, mutableBlockPos2, config.surface.getDirection().getOpposite())) {
-                        int n = config.depth.sample(random)
+                        int l = config.depth.sample(random)
                             + (config.extraBottomBlockChance > 0.0F && random.nextFloat() < config.extraBottomBlockChance ? 1 : 0);
                         BlockPos blockPos = mutableBlockPos2.immutable();
-                        boolean bl6 = this.placeGround(level, config, state, random, mutableBlockPos2, n);
+                        boolean bl6 = this.placeGround(level, config, state, random, mutableBlockPos2, l);
                         if (bl6) {
                             set.add(blockPos);
                         }
@@ -87,8 +93,8 @@ public class VegetationPatchFeature extends Feature<VegetationPatchConfiguration
         VegetationPatchConfiguration config,
         Random random,
         Set<BlockPos> possiblePositions,
-        int i,
-        int j
+        int xRadius,
+        int zRadius
     ) {
         for (BlockPos blockPos : possiblePositions) {
             if (config.vegetationChance > 0.0F && random.nextFloat() < config.vegetationChance) {
@@ -102,14 +108,19 @@ public class VegetationPatchFeature extends Feature<VegetationPatchConfiguration
     }
 
     protected boolean placeGround(
-        WorldGenLevel level, VegetationPatchConfiguration config, Predicate<BlockState> predicate, Random random, BlockPos.MutableBlockPos mutablePos, int i
+        WorldGenLevel level,
+        VegetationPatchConfiguration config,
+        Predicate<BlockState> replaceableBlocks,
+        Random random,
+        BlockPos.MutableBlockPos mutablePos,
+        int maxDistance
     ) {
-        for (int j = 0; j < i; j++) {
+        for (int i = 0; i < maxDistance; i++) {
             BlockState blockState = config.groundState.getState(random, mutablePos);
             BlockState blockState2 = level.getBlockState(mutablePos);
             if (!blockState.is(blockState2.getBlock())) {
-                if (!predicate.test(blockState2)) {
-                    return j != 0;
+                if (!replaceableBlocks.test(blockState2)) {
+                    return i != 0;
                 }
 
                 level.setBlock(mutablePos, blockState, 2);
@@ -122,7 +133,7 @@ public class VegetationPatchFeature extends Feature<VegetationPatchConfiguration
 
     private static Predicate<BlockState> getReplaceableTag(VegetationPatchConfiguration config) {
         Tag<Block> tag = BlockTags.getAllTags().getTag(config.replaceable);
-        return tag == null ? blockState -> true : blockState -> blockState.is(tag);
+        return tag == null ? state -> true : state -> state.is(tag);
     }
 }
 

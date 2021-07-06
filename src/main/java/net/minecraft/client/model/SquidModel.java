@@ -16,13 +16,13 @@ public class SquidModel<T extends Entity> extends HierarchicalModel<T> {
     private final ModelPart[] tentacles = new ModelPart[8];
     private final ModelPart root;
 
-    public SquidModel(ModelPart modelPart) {
-        this.root = modelPart;
-        Arrays.setAll(this.tentacles, i -> modelPart.getChild(createTentacleName(i)));
+    public SquidModel(ModelPart root) {
+        this.root = root;
+        Arrays.setAll(this.tentacles, index -> root.getChild(createTentacleName(index)));
     }
 
-    private static String createTentacleName(int i) {
-        return "tentacle" + i;
+    private static String createTentacleName(int index) {
+        return "tentacle" + index;
     }
 
     public static LayerDefinition createBodyLayer() {

@@ -2166,7 +2166,7 @@ public class RecipeProvider implements DataProvider {
         oreSmelting(finishedRecipeConsumer, COPPER_SMELTABLES, Items.COPPER_INGOT, 0.7F, 200, "copper_ingot");
         oreSmelting(finishedRecipeConsumer, GOLD_SMELTABLES, Items.GOLD_INGOT, 1.0F, 200, "gold_ingot");
         oreSmelting(finishedRecipeConsumer, DIAMOND_SMELTABLES, Items.DIAMOND, 1.0F, 200, "diamond");
-        oreSmelting(finishedRecipeConsumer, LAPIS_SMELTABLES, Items.LAPIS_LAZULI, 0.2F, 200, "lapus_lazuli");
+        oreSmelting(finishedRecipeConsumer, LAPIS_SMELTABLES, Items.LAPIS_LAZULI, 0.2F, 200, "lapis_lazuli");
         oreSmelting(finishedRecipeConsumer, REDSTONE_SMELTABLES, Items.REDSTONE, 0.7F, 200, "redstone");
         oreSmelting(finishedRecipeConsumer, EMERALD_SMELTABLES, Items.EMERALD, 1.0F, 200, "emerald");
         nineBlockStorageRecipes(finishedRecipeConsumer, Items.RAW_IRON, Items.RAW_IRON_BLOCK);
@@ -2337,7 +2337,7 @@ public class RecipeProvider implements DataProvider {
         oreBlasting(finishedRecipeConsumer, COPPER_SMELTABLES, Items.COPPER_INGOT, 0.7F, 100, "copper_ingot");
         oreBlasting(finishedRecipeConsumer, GOLD_SMELTABLES, Items.GOLD_INGOT, 1.0F, 100, "gold_ingot");
         oreBlasting(finishedRecipeConsumer, DIAMOND_SMELTABLES, Items.DIAMOND, 1.0F, 100, "diamond");
-        oreBlasting(finishedRecipeConsumer, LAPIS_SMELTABLES, Items.LAPIS_LAZULI, 0.2F, 100, "lapus_lazuli");
+        oreBlasting(finishedRecipeConsumer, LAPIS_SMELTABLES, Items.LAPIS_LAZULI, 0.2F, 100, "lapis_lazuli");
         oreBlasting(finishedRecipeConsumer, REDSTONE_SMELTABLES, Items.REDSTONE, 0.7F, 100, "redstone");
         oreBlasting(finishedRecipeConsumer, EMERALD_SMELTABLES, Items.EMERALD, 1.0F, 100, "emerald");
         SimpleCookingRecipeBuilder.blasting(Ingredient.of(Blocks.NETHER_QUARTZ_ORE), Items.QUARTZ, 0.2F, 100)
@@ -2645,32 +2645,30 @@ public class RecipeProvider implements DataProvider {
         netheriteSmithing(finishedRecipeConsumer, Items.DIAMOND_SHOVEL, Items.NETHERITE_SHOVEL);
     }
 
-    private static void oneToOneConversionRecipe(
-        Consumer<FinishedRecipe> finishedRecipeConsumer, ItemLike result, ItemLike ingredient, @Nullable String recipeName
-    ) {
-        oneToOneConversionRecipe(finishedRecipeConsumer, result, ingredient, recipeName, 1);
+    private static void oneToOneConversionRecipe(Consumer<FinishedRecipe> finishedRecipeConsumer, ItemLike result, ItemLike ingredient, @Nullable String group) {
+        oneToOneConversionRecipe(finishedRecipeConsumer, result, ingredient, group, 1);
     }
 
     private static void oneToOneConversionRecipe(
-        Consumer<FinishedRecipe> finishedRecipeConsumer, ItemLike result, ItemLike ingredient, @Nullable String recipeName, int resultCount
+        Consumer<FinishedRecipe> finishedRecipeConsumer, ItemLike result, ItemLike ingredient, @Nullable String group, int resultCount
     ) {
         ShapelessRecipeBuilder.shapeless(result, resultCount)
             .requires(ingredient)
-            .group(recipeName)
+            .group(group)
             .unlockedBy(getHasName(ingredient), has(ingredient))
             .save(finishedRecipeConsumer, getConversionRecipeName(result, ingredient));
     }
 
     private static void oreSmelting(
-        Consumer<FinishedRecipe> finishedRecipeConsumer, List<ItemLike> ingredients, ItemLike result, float experience, int cookingTime, String recipeName
+        Consumer<FinishedRecipe> finishedRecipeConsumer, List<ItemLike> ingredients, ItemLike result, float experience, int cookingTime, String group
     ) {
-        oreCooking(finishedRecipeConsumer, RecipeSerializer.SMELTING_RECIPE, ingredients, result, experience, cookingTime, recipeName, "_from_smelting");
+        oreCooking(finishedRecipeConsumer, RecipeSerializer.SMELTING_RECIPE, ingredients, result, experience, cookingTime, group, "_from_smelting");
     }
 
     private static void oreBlasting(
-        Consumer<FinishedRecipe> finishedRecipeConsumer, List<ItemLike> ingredients, ItemLike result, float experience, int cookingTime, String recipeName
+        Consumer<FinishedRecipe> finishedRecipeConsumer, List<ItemLike> ingredients, ItemLike result, float experience, int cookingTime, String group
     ) {
-        oreCooking(finishedRecipeConsumer, RecipeSerializer.BLASTING_RECIPE, ingredients, result, experience, cookingTime, recipeName, "_from_blasting");
+        oreCooking(finishedRecipeConsumer, RecipeSerializer.BLASTING_RECIPE, ingredients, result, experience, cookingTime, group, "_from_blasting");
     }
 
     private static void oreCooking(
@@ -3091,9 +3089,9 @@ public class RecipeProvider implements DataProvider {
     /**
      * Creates a new {@link InventoryChangeTrigger} that checks for a player having a certain item.
      */
-    private static InventoryChangeTrigger.TriggerInstance inventoryTrigger(ItemPredicate... predicate) {
+    private static InventoryChangeTrigger.TriggerInstance inventoryTrigger(ItemPredicate... predicates) {
         return new InventoryChangeTrigger.TriggerInstance(
-            EntityPredicate.Composite.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, predicate
+            EntityPredicate.Composite.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, predicates
         );
     }
 

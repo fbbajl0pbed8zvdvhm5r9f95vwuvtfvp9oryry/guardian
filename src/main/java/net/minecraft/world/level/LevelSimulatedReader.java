@@ -14,7 +14,7 @@ public interface LevelSimulatedReader {
 
     boolean isFluidAtPosition(BlockPos pos, Predicate<FluidState> predicate);
 
-    <T extends BlockEntity> Optional<T> getBlockEntity(BlockPos blockPos, BlockEntityType<T> blockEntityType);
+    <T extends BlockEntity> Optional<T> getBlockEntity(BlockPos pos, BlockEntityType<T> type);
 
     BlockPos getHeightmapPos(Heightmap.Types heightmapType, BlockPos pos);
 }

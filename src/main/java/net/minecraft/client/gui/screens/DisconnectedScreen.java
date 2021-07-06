@@ -15,10 +15,10 @@ public class DisconnectedScreen extends Screen {
     private final Screen parent;
     private int textHeight;
 
-    public DisconnectedScreen(Screen screen, Component component, Component component2) {
-        super(component);
-        this.parent = screen;
-        this.reason = component2;
+    public DisconnectedScreen(Screen parent, Component title, Component reason) {
+        super(title);
+        this.parent = parent;
+        this.reason = reason;
     }
 
     @Override
@@ -43,11 +43,11 @@ public class DisconnectedScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, this.height / 2 - this.textHeight / 2 - 9 * 2, 11184810);
-        this.message.renderCentered(matrixStack, this.width / 2, this.height / 2 - this.textHeight / 2);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, this.height / 2 - this.textHeight / 2 - 9 * 2, 11184810);
+        this.message.renderCentered(poseStack, this.width / 2, this.height / 2 - this.textHeight / 2);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

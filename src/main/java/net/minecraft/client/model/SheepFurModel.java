@@ -15,8 +15,8 @@ import net.minecraft.world.entity.animal.Sheep;
 public class SheepFurModel<T extends Sheep> extends QuadrupedModel<T> {
     private float headXRot;
 
-    public SheepFurModel(ModelPart modelPart) {
-        super(modelPart, false, 8.0F, 4.0F, 2.0F, 2.0F, 24);
+    public SheepFurModel(ModelPart root) {
+        super(root, false, 8.0F, 4.0F, 2.0F, 2.0F, 24);
     }
 
     public static LayerDefinition createFurLayer() {

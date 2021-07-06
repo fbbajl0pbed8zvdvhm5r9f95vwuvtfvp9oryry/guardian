@@ -39,11 +39,11 @@ public class PlayerInfo {
     private long healthBlinkTime;
     private long renderVisibilityId;
 
-    public PlayerInfo(ClientboundPlayerInfoPacket.PlayerUpdate playerUpdate) {
-        this.profile = playerUpdate.getProfile();
-        this.gameMode = playerUpdate.getGameMode();
-        this.latency = playerUpdate.getLatency();
-        this.tabListDisplayName = playerUpdate.getDisplayName();
+    public PlayerInfo(ClientboundPlayerInfoPacket.PlayerUpdate playerUpdatePacket) {
+        this.profile = playerUpdatePacket.getProfile();
+        this.gameMode = playerUpdatePacket.getGameMode();
+        this.latency = playerUpdatePacket.getLatency();
+        this.tabListDisplayName = playerUpdatePacket.getDisplayName();
     }
 
     /**
@@ -169,8 +169,8 @@ public class PlayerInfo {
         return this.renderVisibilityId;
     }
 
-    public void setRenderVisibilityId(long l) {
-        this.renderVisibilityId = l;
+    public void setRenderVisibilityId(long renderVisibilityId) {
+        this.renderVisibilityId = renderVisibilityId;
     }
 }
 

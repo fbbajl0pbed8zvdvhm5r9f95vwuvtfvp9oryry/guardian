@@ -42,13 +42,13 @@ public class MultifaceBlock extends Block {
     private static final VoxelShape NORTH_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 1.0);
     private static final VoxelShape SOUTH_AABB = Block.box(0.0, 0.0, 15.0, 16.0, 16.0, 16.0);
     private static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION = PipeBlock.PROPERTY_BY_DIRECTION;
-    private static final Map<Direction, VoxelShape> SHAPE_BY_DIRECTION = Util.make(Maps.newEnumMap(Direction.class), enumMap -> {
-        enumMap.put(Direction.NORTH, NORTH_AABB);
-        enumMap.put(Direction.EAST, EAST_AABB);
-        enumMap.put(Direction.SOUTH, SOUTH_AABB);
-        enumMap.put(Direction.WEST, WEST_AABB);
-        enumMap.put(Direction.UP, UP_AABB);
-        enumMap.put(Direction.DOWN, DOWN_AABB);
+    private static final Map<Direction, VoxelShape> SHAPE_BY_DIRECTION = Util.make(Maps.newEnumMap(Direction.class), map -> {
+        map.put(Direction.NORTH, NORTH_AABB);
+        map.put(Direction.EAST, EAST_AABB);
+        map.put(Direction.SOUTH, SOUTH_AABB);
+        map.put(Direction.WEST, WEST_AABB);
+        map.put(Direction.UP, UP_AABB);
+        map.put(Direction.DOWN, DOWN_AABB);
     });
     protected static final Direction[] DIRECTIONS = Direction.values();
     private final ImmutableMap<BlockState, VoxelShape> shapesCache;
@@ -65,7 +65,7 @@ public class MultifaceBlock extends Block {
         this.canMirrorZ = Direction.Plane.HORIZONTAL.stream().filter(Direction.Axis.Z).filter(this::isFaceSupported).count() % 2L == 0L;
     }
 
-    protected boolean isFaceSupported(Direction direction) {
+    protected boolean isFaceSupported(Direction face) {
         return true;
     }
 
@@ -78,12 +78,21 @@ public class MultifaceBlock extends Block {
         }
     }
 
+    /**
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
+     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
+     * Note that this method should ideally consider only the specific direction passed in.
+     */
     @Override
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+    public BlockState updateShape(
+        BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
+    ) {
         if (!hasAnyFace(state)) {
             return Blocks.AIR.defaultBlockState();
         } else {
-            return hasFace(state, facing) && !canAttachTo(level, facing, facingPos, facingState) ? removeFace(state, getFaceProperty(facing)) : state;
+            return hasFace(state, direction) && !canAttachTo(level, direction, neighborPos, neighborState)
+                ? removeFace(state, getFaceProperty(direction))
+                : state;
         }
     }
 
@@ -122,42 +131,50 @@ public class MultifaceBlock extends Block {
         BlockPos blockPos = context.getClickedPos();
         BlockState blockState = level.getBlockState(blockPos);
         return Arrays.stream(context.getNearestLookingDirections())
-            .map(direction -> this.getStateForPlacement(blockState, level, blockPos, direction))
+            .map(lookingDirection -> this.getStateForPlacement(blockState, level, blockPos, lookingDirection))
             .filter(Objects::nonNull)
             .findFirst()
             .orElse(null);
     }
 
     @Nullable
-    public BlockState getStateForPlacement(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        if (!this.isFaceSupported(direction)) {
+    public BlockState getStateForPlacement(BlockState currentState, BlockGetter level, BlockPos pos, Direction lookingDirection) {
+        if (!this.isFaceSupported(lookingDirection)) {
             return null;
         }
 
-        BlockState blockState2;
-        if (blockState.is(this)) {
-            if (hasFace(blockState, direction)) {
+        BlockState blockState;
+        if (currentState.is(this)) {
+            if (hasFace(currentState, lookingDirection)) {
                 return null;
             }
 
-            blockState2 = blockState;
-        } else if (this.isWaterloggable() && blockState.getFluidState().isSourceOfType(Fluids.WATER)) {
-            blockState2 = this.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true);
+            blockState = currentState;
+        } else if (this.isWaterloggable() && currentState.getFluidState().isSourceOfType(Fluids.WATER)) {
+            blockState = this.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true);
         } else {
-            blockState2 = this.defaultBlockState();
+            blockState = this.defaultBlockState();
         }
 
-        BlockPos blockPos2 = blockPos.relative(direction);
-        return canAttachTo(blockGetter, direction, blockPos2, blockGetter.getBlockState(blockPos2))
-            ? blockState2.setValue(getFaceProperty(direction), true)
+        BlockPos blockPos = pos.relative(lookingDirection);
+        return canAttachTo(level, lookingDirection, blockPos, level.getBlockState(blockPos))
+            ? blockState.setValue(getFaceProperty(lookingDirection), true)
             : null;
     }
 
+    /**
+     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
+     */
     @Override
     public BlockState rotate(BlockState state, Rotation rotation) {
         return !this.canRotate ? state : this.mapDirections(state, rotation::rotate);
     }
 
+    /**
+     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
+     */
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {
         if (mirror == Mirror.FRONT_BACK && !this.canMirrorX) {

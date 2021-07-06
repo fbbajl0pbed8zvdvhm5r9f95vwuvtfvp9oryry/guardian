@@ -36,6 +36,9 @@ public class ClientboundInitializeBorderPacket implements Packet<ClientGamePacke
         this.warningTime = worldBorder.getWarningTime();
     }
 
+    /**
+     * Writes the raw packet data to the data stream.
+     */
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeDouble(this.newCenterX);
@@ -48,8 +51,11 @@ public class ClientboundInitializeBorderPacket implements Packet<ClientGamePacke
         buffer.writeVarInt(this.warningTime);
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleInitializeBorder(this);
+    /**
+     * Passes this Packet on to the PacketListener for processing.
+     */
+    public void handle(ClientGamePacketListener handler) {
+        handler.handleInitializeBorder(this);
     }
 
     public double getNewCenterX() {

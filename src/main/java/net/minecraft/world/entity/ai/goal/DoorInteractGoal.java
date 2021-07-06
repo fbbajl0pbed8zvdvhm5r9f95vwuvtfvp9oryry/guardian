@@ -9,6 +9,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 
+/**
+ * 
+ */
 public abstract class DoorInteractGoal extends Goal {
     protected Mob mob;
     protected BlockPos doorPos = BlockPos.ZERO;

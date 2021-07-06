@@ -9,10 +9,10 @@ public class WorldGenerationInfo {
     private final LevelType levelType;
     private final boolean generateStructures;
 
-    public WorldGenerationInfo(String string, LevelType levelType, boolean bl) {
-        this.seed = string;
+    public WorldGenerationInfo(String seed, LevelType levelType, boolean generateStructures) {
+        this.seed = seed;
         this.levelType = levelType;
-        this.generateStructures = bl;
+        this.generateStructures = generateStructures;
     }
 
     public String getSeed() {

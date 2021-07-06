@@ -30,6 +30,9 @@ public class SetContainerLootTable extends LootItemConditionalFunction {
         return LootItemFunctions.SET_LOOT_TABLE;
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         if (stack.isEmpty()) {
@@ -46,6 +49,9 @@ public class SetContainerLootTable extends LootItemConditionalFunction {
         return stack;
     }
 
+    /**
+     * Validate that this object is used correctly according to the given ValidationContext.
+     */
     @Override
     public void validate(ValidationContext context) {
         if (context.hasVisitedTable(this.name)) {
@@ -70,11 +76,14 @@ public class SetContainerLootTable extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetContainerLootTable> {
-        public void serialize(JsonObject jsonObject, SetContainerLootTable setContainerLootTable, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, setContainerLootTable, jsonSerializationContext);
-            jsonObject.addProperty("name", setContainerLootTable.name.toString());
-            if (setContainerLootTable.seed != 0L) {
-                jsonObject.addProperty("seed", setContainerLootTable.seed);
+        /**
+         * Serialize the value by putting its data into the JsonObject.
+         */
+        public void serialize(JsonObject json, SetContainerLootTable value, JsonSerializationContext serializationContext) {
+            super.serialize(json, value, serializationContext);
+            json.addProperty("name", value.name.toString());
+            if (value.seed != 0L) {
+                json.addProperty("seed", value.seed);
             }
         }
 

@@ -50,28 +50,30 @@ public class MapItemSavedData extends SavedData {
     private final Map<String, MapFrame> frameMarkers = Maps.newHashMap();
     private int trackedDecorationCount;
 
-    private MapItemSavedData(int i, int j, byte b, boolean bl, boolean bl2, boolean bl3, ResourceKey<Level> resourceKey) {
-        this.scale = b;
-        this.x = i;
-        this.z = j;
-        this.dimension = resourceKey;
-        this.trackingPosition = bl;
-        this.unlimitedTracking = bl2;
-        this.locked = bl3;
+    private MapItemSavedData(int x, int z, byte scale, boolean trackingPosition, boolean unlimitedTracking, boolean locked, ResourceKey<Level> dimension) {
+        this.scale = scale;
+        this.x = x;
+        this.z = z;
+        this.dimension = dimension;
+        this.trackingPosition = trackingPosition;
+        this.unlimitedTracking = unlimitedTracking;
+        this.locked = locked;
         this.setDirty();
     }
 
-    public static MapItemSavedData createFresh(double d, double e, byte b, boolean bl, boolean bl2, ResourceKey<Level> resourceKey) {
-        int i = 128 * (1 << b);
-        int j = Mth.floor((d + 64.0) / i);
-        int k = Mth.floor((e + 64.0) / i);
+    public static MapItemSavedData createFresh(
+        double x, double z, byte scale, boolean trackingPosition, boolean unlimitedTracking, ResourceKey<Level> dimension
+    ) {
+        int i = 128 * (1 << scale);
+        int j = Mth.floor((x + 64.0) / i);
+        int k = Mth.floor((z + 64.0) / i);
         int l = j * i + i / 2 - 64;
         int m = k * i + i / 2 - 64;
-        return new MapItemSavedData(l, m, b, bl, bl2, false, resourceKey);
+        return new MapItemSavedData(l, m, scale, trackingPosition, unlimitedTracking, false, dimension);
     }
 
-    public static MapItemSavedData createForClient(byte b, boolean bl, ResourceKey<Level> resourceKey) {
-        return new MapItemSavedData(0, 0, b, false, false, bl, resourceKey);
+    public static MapItemSavedData createForClient(byte scale, boolean locked, ResourceKey<Level> dimension) {
+        return new MapItemSavedData(0, 0, scale, false, false, locked, dimension);
     }
 
     public static MapItemSavedData load(CompoundTag compoundTag) {
@@ -119,6 +121,11 @@ public class MapItemSavedData extends SavedData {
         return mapItemSavedData;
     }
 
+    /**
+     * Used to save the {@code SavedData} to a {@code CompoundTag}
+     * 
+     * @param compound the {@code CompoundTag} to save the {@code SavedData} to
+     */
     @Override
     public CompoundTag save(CompoundTag compound) {
         ResourceLocation.CODEC
@@ -161,8 +168,8 @@ public class MapItemSavedData extends SavedData {
         return mapItemSavedData;
     }
 
-    public MapItemSavedData scaled(int i) {
-        return createFresh(this.x, this.z, (byte)Mth.clamp(this.scale + i, 0, 4), this.trackingPosition, this.unlimitedTracking, this.dimension);
+    public MapItemSavedData scaled(int scalar) {
+        return createFresh(this.x, this.z, (byte)Mth.clamp(this.scale + scalar, 0, 4), this.trackingPosition, this.unlimitedTracking, this.dimension);
     }
 
     /**
@@ -243,8 +250,8 @@ public class MapItemSavedData extends SavedData {
         }
     }
 
-    private void removeDecoration(String string) {
-        MapDecoration mapDecoration = this.decorations.remove(string);
+    private void removeDecoration(String identifier) {
+        MapDecoration mapDecoration = this.decorations.remove(identifier);
         if (mapDecoration != null && mapDecoration.getType().shouldTrackCount()) {
             this.trackedDecorationCount--;
         }
@@ -343,16 +350,16 @@ public class MapItemSavedData extends SavedData {
     }
 
     @Nullable
-    public Packet<?> getUpdatePacket(int i, Player player) {
+    public Packet<?> getUpdatePacket(int mapId, Player player) {
         MapItemSavedData.HoldingPlayer holdingPlayer = this.carriedByPlayers.get(player);
-        return holdingPlayer == null ? null : holdingPlayer.nextUpdatePacket(i);
+        return holdingPlayer == null ? null : holdingPlayer.nextUpdatePacket(mapId);
     }
 
-    private void setColorsDirty(int i, int j) {
+    private void setColorsDirty(int x, int z) {
         this.setDirty();
 
         for (MapItemSavedData.HoldingPlayer holdingPlayer : this.carriedBy) {
-            holdingPlayer.markColorsDirty(i, j);
+            holdingPlayer.markColorsDirty(x, z);
         }
     }
 
@@ -372,15 +379,15 @@ public class MapItemSavedData extends SavedData {
         return holdingPlayer;
     }
 
-    public boolean toggleBanner(LevelAccessor levelAccessor, BlockPos blockPos) {
-        double d = blockPos.getX() + 0.5;
-        double e = blockPos.getZ() + 0.5;
+    public boolean toggleBanner(LevelAccessor accessor, BlockPos pos) {
+        double d = pos.getX() + 0.5;
+        double e = pos.getZ() + 0.5;
         int i = 1 << this.scale;
         double f = (d - this.x) / i;
         double g = (e - this.z) / i;
         int j = 63;
         if (f >= -63.0 && g >= -63.0 && f <= 63.0 && g <= 63.0) {
-            MapBanner mapBanner = MapBanner.fromWorld(levelAccessor, blockPos);
+            MapBanner mapBanner = MapBanner.fromWorld(accessor, pos);
             if (mapBanner == null) {
                 return false;
             }
@@ -392,7 +399,7 @@ public class MapItemSavedData extends SavedData {
 
             if (!this.isTrackedCountOverLimit(256)) {
                 this.bannerMarkers.put(mapBanner.getId(), mapBanner);
-                this.addDecoration(mapBanner.getDecoration(), levelAccessor, mapBanner.getId(), d, e, 180.0, mapBanner.getName());
+                this.addDecoration(mapBanner.getDecoration(), accessor, mapBanner.getId(), d, e, 180.0, mapBanner.getName());
                 return true;
             }
         }
@@ -424,19 +431,19 @@ public class MapItemSavedData extends SavedData {
         this.frameMarkers.remove(MapFrame.frameId(pos));
     }
 
-    public boolean updateColor(int i, int j, byte b) {
-        byte c = this.colors[i + j * 128];
-        if (c != b) {
-            this.setColor(i, j, b);
+    public boolean updateColor(int x, int z, byte color) {
+        byte b = this.colors[x + z * 128];
+        if (b != color) {
+            this.setColor(x, z, color);
             return true;
         } else {
             return false;
         }
     }
 
-    public void setColor(int i, int j, byte b) {
-        this.colors[i + j * 128] = b;
-        this.setColorsDirty(i, j);
+    public void setColor(int x, int z, byte color) {
+        this.colors[x + z * 128] = color;
+        this.setColorsDirty(x, z);
     }
 
     public boolean isExplorationMap() {
@@ -449,12 +456,12 @@ public class MapItemSavedData extends SavedData {
         return false;
     }
 
-    public void addClientSideDecorations(List<MapDecoration> list) {
+    public void addClientSideDecorations(List<MapDecoration> decorations) {
         this.decorations.clear();
         this.trackedDecorationCount = 0;
 
-        for (int i = 0; i < list.size(); i++) {
-            MapDecoration mapDecoration = list.get(i);
+        for (int i = 0; i < decorations.size(); i++) {
+            MapDecoration mapDecoration = decorations.get(i);
             this.decorations.put("icon-" + i, mapDecoration);
             if (mapDecoration.getType().shouldTrackCount()) {
                 this.trackedDecorationCount++;
@@ -466,8 +473,8 @@ public class MapItemSavedData extends SavedData {
         return this.decorations.values();
     }
 
-    public boolean isTrackedCountOverLimit(int i) {
-        return this.trackedDecorationCount >= i;
+    public boolean isTrackedCountOverLimit(int trackedCount) {
+        return this.trackedDecorationCount >= trackedCount;
     }
 
     public class HoldingPlayer {
@@ -514,7 +521,7 @@ public class MapItemSavedData extends SavedData {
         }
 
         @Nullable
-        Packet<?> nextUpdatePacket(int i) {
+        Packet<?> nextUpdatePacket(int mapId) {
             MapItemSavedData.MapPatch mapPatch;
             if (this.dirtyData) {
                 this.dirtyData = false;
@@ -533,21 +540,21 @@ public class MapItemSavedData extends SavedData {
 
             return collection == null && mapPatch == null
                 ? null
-                : new ClientboundMapItemDataPacket(i, MapItemSavedData.this.scale, MapItemSavedData.this.locked, collection, mapPatch);
+                : new ClientboundMapItemDataPacket(mapId, MapItemSavedData.this.scale, MapItemSavedData.this.locked, collection, mapPatch);
         }
 
-        void markColorsDirty(int i, int j) {
+        void markColorsDirty(int x, int z) {
             if (this.dirtyData) {
-                this.minDirtyX = Math.min(this.minDirtyX, i);
-                this.minDirtyY = Math.min(this.minDirtyY, j);
-                this.maxDirtyX = Math.max(this.maxDirtyX, i);
-                this.maxDirtyY = Math.max(this.maxDirtyY, j);
+                this.minDirtyX = Math.min(this.minDirtyX, x);
+                this.minDirtyY = Math.min(this.minDirtyY, z);
+                this.maxDirtyX = Math.max(this.maxDirtyX, x);
+                this.maxDirtyY = Math.max(this.maxDirtyY, z);
             } else {
                 this.dirtyData = true;
-                this.minDirtyX = i;
-                this.minDirtyY = j;
-                this.maxDirtyX = i;
-                this.maxDirtyY = j;
+                this.minDirtyX = x;
+                this.minDirtyY = z;
+                this.maxDirtyX = x;
+                this.maxDirtyY = z;
             }
         }
 
@@ -563,18 +570,18 @@ public class MapItemSavedData extends SavedData {
         public final int height;
         public final byte[] mapColors;
 
-        public MapPatch(int i, int j, int k, int l, byte[] bs) {
-            this.startX = i;
-            this.startY = j;
-            this.width = k;
-            this.height = l;
-            this.mapColors = bs;
+        public MapPatch(int startX, int startY, int width, int height, byte[] mapColors) {
+            this.startX = startX;
+            this.startY = startY;
+            this.width = width;
+            this.height = height;
+            this.mapColors = mapColors;
         }
 
-        public void applyToMap(MapItemSavedData mapItemSavedData) {
+        public void applyToMap(MapItemSavedData savedData) {
             for (int i = 0; i < this.width; i++) {
                 for (int j = 0; j < this.height; j++) {
-                    mapItemSavedData.setColor(this.startX + i, this.startY + j, this.mapColors[i + j * this.width]);
+                    savedData.setColor(this.startX + i, this.startY + j, this.mapColors[i + j * this.width]);
                 }
             }
         }

@@ -64,12 +64,12 @@ public class PackSelectionScreen extends Screen {
     private Button doneButton;
     private final Map<String, ResourceLocation> packIcons = Maps.newHashMap();
 
-    public PackSelectionScreen(Screen screen, PackRepository packRepository, Consumer<PackRepository> consumer, File file, Component component) {
-        super(component);
-        this.lastScreen = screen;
-        this.model = new PackSelectionModel(this::populateLists, this::getPackIcon, packRepository, consumer);
-        this.packDir = file;
-        this.watcher = PackSelectionScreen.Watcher.create(file);
+    public PackSelectionScreen(Screen lastScreen, PackRepository repository, Consumer<PackRepository> output, File packDir, Component title) {
+        super(title);
+        this.lastScreen = lastScreen;
+        this.model = new PackSelectionModel(this::populateLists, this::getPackIcon, repository, output);
+        this.packDir = packDir;
+        this.watcher = PackSelectionScreen.Watcher.create(packDir);
     }
 
     @Override
@@ -104,8 +104,8 @@ public class PackSelectionScreen extends Screen {
                 button -> Util.getPlatform().openFile(this.packDir),
                 new Button.OnTooltip() {
                     @Override
-                    public void onTooltip(Button button, PoseStack poseStack, int i, int j) {
-                        PackSelectionScreen.this.renderTooltip(poseStack, PackSelectionScreen.DIRECTORY_BUTTON_TOOLTIP, i, j);
+                    public void onTooltip(Button button, PoseStack poseStack, int mouseX, int mouseY) {
+                        PackSelectionScreen.this.renderTooltip(poseStack, PackSelectionScreen.DIRECTORY_BUTTON_TOOLTIP, mouseX, mouseY);
                     }
 
                     @Override
@@ -163,13 +163,13 @@ public class PackSelectionScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         this.renderDirtBackground(0);
-        this.availablePackList.render(matrixStack, mouseX, mouseY, partialTicks);
-        this.selectedPackList.render(matrixStack, mouseX, mouseY, partialTicks);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 8, 16777215);
-        drawCenteredString(matrixStack, this.font, DRAG_AND_DROP, this.width / 2, 20, 16777215);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        this.availablePackList.render(poseStack, mouseX, mouseY, partialTick);
+        this.selectedPackList.render(poseStack, mouseX, mouseY, partialTick);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 8, 16777215);
+        drawCenteredString(poseStack, this.font, DRAG_AND_DROP, this.width / 2, 20, 16777215);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     protected static void copyPacks(Minecraft minecraft, List<Path> list, Path path) {

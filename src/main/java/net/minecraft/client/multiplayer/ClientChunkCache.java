@@ -35,11 +35,11 @@ public class ClientChunkCache extends ChunkSource {
     volatile ClientChunkCache.Storage storage;
     final ClientLevel level;
 
-    public ClientChunkCache(ClientLevel clientLevel, int i) {
-        this.level = clientLevel;
-        this.emptyChunk = new EmptyLevelChunk(clientLevel, new ChunkPos(0, 0));
-        this.lightEngine = new LevelLightEngine(this, true, clientLevel.dimensionType().hasSkyLight());
-        this.storage = new ClientChunkCache.Storage(calculateStorageRange(i));
+    public ClientChunkCache(ClientLevel level, int viewDistance) {
+        this.level = level;
+        this.emptyChunk = new EmptyLevelChunk(level, new ChunkPos(0, 0));
+        this.lightEngine = new LevelLightEngine(this, true, level.dimensionType().hasSkyLight());
+        this.storage = new ClientChunkCache.Storage(calculateStorageRange(viewDistance));
     }
 
     @Override
@@ -69,6 +69,12 @@ public class ClientChunkCache extends ChunkSource {
         }
     }
 
+    /**
+     * Gets the chunk at the provided position, if it exists.
+     * Note: This method <strong>can deadlock</strong> when called from within an existing chunk load, as it will be stuck waiting for the current chunk to load!
+     * 
+     * @param load If this should force a chunk load. When {@code false}, this will return null if the chunk is not loaded.
+     */
     @Nullable
     public LevelChunk getChunk(int chunkX, int chunkZ, ChunkStatus requiredStatus, boolean load) {
         if (this.storage.inRange(chunkX, chunkZ)) {
@@ -182,9 +188,9 @@ public class ClientChunkCache extends ChunkSource {
         volatile int viewCenterZ;
         int chunkCount;
 
-        Storage(int i) {
-            this.chunkRadius = i;
-            this.viewRange = i * 2 + 1;
+        Storage(int chunkRadius) {
+            this.chunkRadius = chunkRadius;
+            this.viewRange = chunkRadius * 2 + 1;
             this.chunks = new AtomicReferenceArray<>(this.viewRange * this.viewRange);
         }
 

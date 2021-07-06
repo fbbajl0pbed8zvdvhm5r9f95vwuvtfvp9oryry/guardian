@@ -20,15 +20,15 @@ public class MerchantOffers extends ArrayList<MerchantOffer> {
     }
 
     @Nullable
-    public MerchantOffer getRecipeFor(ItemStack itemStack, ItemStack itemStack2, int i) {
-        if (i > 0 && i < this.size()) {
-            MerchantOffer merchantOffer = this.get(i);
-            return merchantOffer.satisfiedBy(itemStack, itemStack2) ? merchantOffer : null;
+    public MerchantOffer getRecipeFor(ItemStack stackA, ItemStack stackB, int index) {
+        if (index > 0 && index < this.size()) {
+            MerchantOffer merchantOffer = this.get(index);
+            return merchantOffer.satisfiedBy(stackA, stackB) ? merchantOffer : null;
         }
 
-        for (int j = 0; j < this.size(); j++) {
-            MerchantOffer merchantOffer2 = this.get(j);
-            if (merchantOffer2.satisfiedBy(itemStack, itemStack2)) {
+        for (int i = 0; i < this.size(); i++) {
+            MerchantOffer merchantOffer2 = this.get(i);
+            if (merchantOffer2.satisfiedBy(stackA, stackB)) {
                 return merchantOffer2;
             }
         }

@@ -17,9 +17,9 @@ public class CommandFunction {
     private final CommandFunction.Entry[] entries;
     final ResourceLocation id;
 
-    public CommandFunction(ResourceLocation resourceLocation, CommandFunction.Entry[] entrys) {
-        this.id = resourceLocation;
-        this.entries = entrys;
+    public CommandFunction(ResourceLocation id, CommandFunction.Entry[] entries) {
+        this.id = id;
+        this.entries = entries;
     }
 
     public ResourceLocation getId() {
@@ -31,13 +31,13 @@ public class CommandFunction {
     }
 
     public static CommandFunction fromLines(
-        ResourceLocation resourceLocation, CommandDispatcher<CommandSourceStack> commandDispatcher, CommandSourceStack commandSourceStack, List<String> list
+        ResourceLocation id, CommandDispatcher<CommandSourceStack> dispatcher, CommandSourceStack source, List<String> lines
     ) {
-        List<CommandFunction.Entry> list2 = Lists.newArrayListWithCapacity(list.size());
+        List<CommandFunction.Entry> list = Lists.newArrayListWithCapacity(lines.size());
 
-        for (int i = 0; i < list.size(); i++) {
+        for (int i = 0; i < lines.size(); i++) {
             int j = i + 1;
-            String string = list.get(i).trim();
+            String string = lines.get(i).trim();
             StringReader stringReader = new StringReader(string);
             if (stringReader.canRead() && stringReader.peek() != '#') {
                 if (stringReader.peek() == '/') {
@@ -61,19 +61,19 @@ public class CommandFunction {
                 }
 
                 try {
-                    ParseResults<CommandSourceStack> parseResults = commandDispatcher.parse(stringReader, commandSourceStack);
+                    ParseResults<CommandSourceStack> parseResults = dispatcher.parse(stringReader, source);
                     if (parseResults.getReader().canRead()) {
                         throw Commands.getParseException(parseResults);
                     }
 
-                    list2.add(new CommandFunction.CommandEntry(parseResults));
+                    list.add(new CommandFunction.CommandEntry(parseResults));
                 } catch (CommandSyntaxException commandSyntaxException) {
                     throw new IllegalArgumentException("Whilst parsing command on line " + j + ": " + commandSyntaxException.getMessage());
                 }
             }
         }
 
-        return new CommandFunction(resourceLocation, list2.toArray(new CommandFunction.Entry[0]));
+        return new CommandFunction(id, list.toArray(new CommandFunction.Entry[0]));
     }
 
     public static class CacheableFunction {
@@ -83,20 +83,20 @@ public class CommandFunction {
         private boolean resolved;
         private Optional<CommandFunction> function = Optional.empty();
 
-        public CacheableFunction(@Nullable ResourceLocation resourceLocation) {
-            this.id = resourceLocation;
+        public CacheableFunction(@Nullable ResourceLocation id) {
+            this.id = id;
         }
 
-        public CacheableFunction(CommandFunction commandFunction) {
+        public CacheableFunction(CommandFunction function) {
             this.resolved = true;
             this.id = null;
-            this.function = Optional.of(commandFunction);
+            this.function = Optional.of(function);
         }
 
-        public Optional<CommandFunction> get(ServerFunctionManager serverFunctionManager) {
+        public Optional<CommandFunction> get(ServerFunctionManager functionManager) {
             if (!this.resolved) {
                 if (this.id != null) {
-                    this.function = serverFunctionManager.get(this.id);
+                    this.function = functionManager.get(this.id);
                 }
 
                 this.resolved = true;
@@ -107,39 +107,39 @@ public class CommandFunction {
 
         @Nullable
         public ResourceLocation getId() {
-            return this.function.<ResourceLocation>map(commandFunction -> commandFunction.id).orElse(this.id);
+            return this.function.<ResourceLocation>map(function -> function.id).orElse(this.id);
         }
     }
 
     public static class CommandEntry implements CommandFunction.Entry {
         private final ParseResults<CommandSourceStack> parse;
 
-        public CommandEntry(ParseResults<CommandSourceStack> parseResults) {
-            this.parse = parseResults;
+        public CommandEntry(ParseResults<CommandSourceStack> parse) {
+            this.parse = parse;
         }
 
         @Override
         public void execute(
-            ServerFunctionManager serverFunctionManager,
-            CommandSourceStack commandSourceStack,
-            Deque<ServerFunctionManager.QueuedCommand> deque,
-            int i,
-            int j,
-            @Nullable ServerFunctionManager.TraceCallbacks traceCallbacks
+            ServerFunctionManager functionManager,
+            CommandSourceStack source,
+            Deque<ServerFunctionManager.QueuedCommand> queuedCommands,
+            int commandLimit,
+            int depth,
+            @Nullable ServerFunctionManager.TraceCallbacks tracer
         ) throws CommandSyntaxException {
-            if (traceCallbacks != null) {
+            if (tracer != null) {
                 String string = this.parse.getReader().getString();
-                traceCallbacks.onCommand(j, string);
-                int k = this.execute(serverFunctionManager, commandSourceStack);
-                traceCallbacks.onReturn(j, string, k);
+                tracer.onCommand(depth, string);
+                int i = this.execute(functionManager, source);
+                tracer.onReturn(depth, string, i);
             } else {
-                this.execute(serverFunctionManager, commandSourceStack);
+                this.execute(functionManager, source);
             }
         }
 
-        private int execute(ServerFunctionManager serverFunctionManager, CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-            return serverFunctionManager.getDispatcher()
-                .execute(new ParseResults<>(this.parse.getContext().withSource(commandSourceStack), this.parse.getReader(), this.parse.getExceptions()));
+        private int execute(ServerFunctionManager functionManager, CommandSourceStack source) throws CommandSyntaxException {
+            return functionManager.getDispatcher()
+                .execute(new ParseResults<>(this.parse.getContext().withSource(source), this.parse.getReader(), this.parse.getExceptions()));
         }
 
         @Override
@@ -151,46 +151,46 @@ public class CommandFunction {
     @FunctionalInterface
     public interface Entry {
         void execute(
-            ServerFunctionManager serverFunctionManager,
-            CommandSourceStack commandSourceStack,
-            Deque<ServerFunctionManager.QueuedCommand> deque,
-            int i,
-            int j,
-            @Nullable ServerFunctionManager.TraceCallbacks traceCallbacks
+            ServerFunctionManager functionManager,
+            CommandSourceStack source,
+            Deque<ServerFunctionManager.QueuedCommand> queuedCommands,
+            int commandLimit,
+            int depth,
+            @Nullable ServerFunctionManager.TraceCallbacks tracer
         ) throws CommandSyntaxException;
     }
 
     public static class FunctionEntry implements CommandFunction.Entry {
         private final CommandFunction.CacheableFunction function;
 
-        public FunctionEntry(CommandFunction commandFunction) {
-            this.function = new CommandFunction.CacheableFunction(commandFunction);
+        public FunctionEntry(CommandFunction function) {
+            this.function = new CommandFunction.CacheableFunction(function);
         }
 
         @Override
         public void execute(
-            ServerFunctionManager serverFunctionManager,
-            CommandSourceStack commandSourceStack,
-            Deque<ServerFunctionManager.QueuedCommand> deque,
-            int i,
-            int j,
-            @Nullable ServerFunctionManager.TraceCallbacks traceCallbacks
+            ServerFunctionManager functionManager,
+            CommandSourceStack source,
+            Deque<ServerFunctionManager.QueuedCommand> queuedCommands,
+            int commandLimit,
+            int depth,
+            @Nullable ServerFunctionManager.TraceCallbacks tracer
         ) {
-            Util.ifElse(this.function.get(serverFunctionManager), commandFunction -> {
-                CommandFunction.Entry[] entrys = commandFunction.getEntries();
-                if (traceCallbacks != null) {
-                    traceCallbacks.onCall(j, commandFunction.getId(), entrys.length);
+            Util.ifElse(this.function.get(functionManager), function -> {
+                CommandFunction.Entry[] entrys = function.getEntries();
+                if (tracer != null) {
+                    tracer.onCall(depth, function.getId(), entrys.length);
                 }
 
-                int k = i - deque.size();
+                int k = commandLimit - queuedCommands.size();
                 int l = Math.min(entrys.length, k);
 
                 for (int m = l - 1; m >= 0; m--) {
-                    deque.addFirst(new ServerFunctionManager.QueuedCommand(commandSourceStack, j + 1, entrys[m]));
+                    queuedCommands.addFirst(new ServerFunctionManager.QueuedCommand(source, depth + 1, entrys[m]));
                 }
             }, () -> {
-                if (traceCallbacks != null) {
-                    traceCallbacks.onCall(j, this.function.getId(), -1);
+                if (tracer != null) {
+                    tracer.onCall(depth, this.function.getId(), -1);
                 }
             });
         }

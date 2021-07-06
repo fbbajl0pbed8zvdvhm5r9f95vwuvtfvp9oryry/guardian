@@ -36,15 +36,15 @@ public class TagLoader<T> {
     private final Function<ResourceLocation, Optional<T>> idToValue;
     private final String directory;
 
-    public TagLoader(Function<ResourceLocation, Optional<T>> function, String string) {
-        this.idToValue = function;
-        this.directory = string;
+    public TagLoader(Function<ResourceLocation, Optional<T>> idToValue, String directory) {
+        this.idToValue = idToValue;
+        this.directory = directory;
     }
 
     public Map<ResourceLocation, Tag.Builder> load(ResourceManager resourceManager) {
         Map<ResourceLocation, Tag.Builder> map = Maps.newHashMap();
 
-        for (ResourceLocation resourceLocation : resourceManager.listResources(this.directory, stringx -> stringx.endsWith(".json"))) {
+        for (ResourceLocation resourceLocation : resourceManager.listResources(this.directory, path -> path.endsWith(".json"))) {
             String string = resourceLocation.getPath();
             ResourceLocation resourceLocation2 = new ResourceLocation(
                 resourceLocation.getNamespace(), string.substring(this.directory.length() + 1, string.length() - PATH_SUFFIX_LENGTH)
@@ -65,7 +65,7 @@ public class TagLoader<T> {
                                 resource.getSourceName()
                             );
                         } else {
-                            map.computeIfAbsent(resourceLocation2, resourceLocationx -> Tag.Builder.tag()).addFromJson(jsonObject, resource.getSourceName());
+                            map.computeIfAbsent(resourceLocation2, name -> Tag.Builder.tag()).addFromJson(jsonObject, resource.getSourceName());
                         }
                     } catch (IOException | RuntimeException exception) {
                         LOGGER.error(
@@ -84,73 +84,61 @@ public class TagLoader<T> {
     }
 
     private static void visitDependenciesAndElement(
-        Map<ResourceLocation, Tag.Builder> map,
-        Multimap<ResourceLocation, ResourceLocation> multimap,
-        Set<ResourceLocation> set,
-        ResourceLocation resourceLocation,
-        BiConsumer<ResourceLocation, Tag.Builder> biConsumer
+        Map<ResourceLocation, Tag.Builder> builders,
+        Multimap<ResourceLocation, ResourceLocation> dependencyNames,
+        Set<ResourceLocation> names,
+        ResourceLocation name,
+        BiConsumer<ResourceLocation, Tag.Builder> visitor
     ) {
-        if (set.add(resourceLocation)) {
-            multimap.get(resourceLocation).forEach(resourceLocationx -> visitDependenciesAndElement(map, multimap, set, resourceLocationx, biConsumer));
-            Tag.Builder builder = map.get(resourceLocation);
+        if (names.add(name)) {
+            dependencyNames.get(name).forEach(dependencyName -> visitDependenciesAndElement(builders, dependencyNames, names, dependencyName, visitor));
+            Tag.Builder builder = builders.get(name);
             if (builder != null) {
-                biConsumer.accept(resourceLocation, builder);
+                visitor.accept(name, builder);
             }
         }
     }
 
-    private static boolean isCyclic(
-        Multimap<ResourceLocation, ResourceLocation> multimap, ResourceLocation resourceLocation, ResourceLocation resourceLocation2
-    ) {
-        Collection<ResourceLocation> collection = multimap.get(resourceLocation2);
-        return collection.contains(resourceLocation)
-            ? true
-            : collection.stream().anyMatch(resourceLocation2x -> isCyclic(multimap, resourceLocation, resourceLocation2x));
+    private static boolean isCyclic(Multimap<ResourceLocation, ResourceLocation> dependencyNames, ResourceLocation name, ResourceLocation dependencyName) {
+        Collection<ResourceLocation> collection = dependencyNames.get(dependencyName);
+        return collection.contains(name) ? true : collection.stream().anyMatch(currentDependencyName -> isCyclic(dependencyNames, name, currentDependencyName));
     }
 
     private static void addDependencyIfNotCyclic(
-        Multimap<ResourceLocation, ResourceLocation> multimap, ResourceLocation resourceLocation, ResourceLocation resourceLocation2
+        Multimap<ResourceLocation, ResourceLocation> dependencyNames, ResourceLocation name, ResourceLocation dependencyName
     ) {
-        if (!isCyclic(multimap, resourceLocation, resourceLocation2)) {
-            multimap.put(resourceLocation, resourceLocation2);
+        if (!isCyclic(dependencyNames, name, dependencyName)) {
+            dependencyNames.put(name, dependencyName);
         }
     }
 
-    public TagCollection<T> build(Map<ResourceLocation, Tag.Builder> map) {
-        Map<ResourceLocation, Tag<T>> map2 = Maps.newHashMap();
-        Function<ResourceLocation, Tag<T>> function = map2::get;
-        Function<ResourceLocation, T> function2 = resourceLocation -> this.idToValue.apply(resourceLocation).orElse(null);
+    public TagCollection<T> build(Map<ResourceLocation, Tag.Builder> builders) {
+        Map<ResourceLocation, Tag<T>> map = Maps.newHashMap();
+        Function<ResourceLocation, Tag<T>> function = map::get;
+        Function<ResourceLocation, T> function2 = id -> this.idToValue.apply(id).orElse(null);
         Multimap<ResourceLocation, ResourceLocation> multimap = HashMultimap.create();
-        map.forEach(
-            (resourceLocation, builder) -> builder.visitRequiredDependencies(
-                resourceLocation2 -> addDependencyIfNotCyclic(multimap, resourceLocation, resourceLocation2)
-            )
-        );
-        map.forEach(
-            (resourceLocation, builder) -> builder.visitOptionalDependencies(
-                resourceLocation2 -> addDependencyIfNotCyclic(multimap, resourceLocation, resourceLocation2)
-            )
-        );
+        builders.forEach((name, builder) -> builder.visitRequiredDependencies(dependencyName -> addDependencyIfNotCyclic(multimap, name, dependencyName)));
+        builders.forEach((name, builder) -> builder.visitOptionalDependencies(dependencyName -> addDependencyIfNotCyclic(multimap, name, dependencyName)));
         Set<ResourceLocation> set = Sets.newHashSet();
-        map.keySet()
+        builders.keySet()
             .forEach(
-                resourceLocation -> visitDependenciesAndElement(
-                    map,
+                name -> visitDependenciesAndElement(
+                    builders,
                     multimap,
                     set,
-                    resourceLocation,
-                    (resourceLocationx, builder) -> builder.build(function, function2)
+                    name,
+                    (theName, builder) -> builder.build(function, function2)
                         .ifLeft(
-                            collection -> LOGGER.error(
+                            references -> LOGGER.error(
                                 "Couldn't load tag {} as it is missing following references: {}",
-                                resourceLocationx,
-                                collection.stream().map(Objects::toString).collect(Collectors.joining(","))
+                                theName,
+                                references.stream().map(Objects::toString).collect(Collectors.joining(","))
                             )
                         )
-                        .ifRight(tag -> map2.put(resourceLocationx, (Tag<T>)tag))
+                        .ifRight(tag -> map.put(theName, (Tag<T>)tag))
                 )
             );
-        return TagCollection.of(map2);
+        return TagCollection.of(map);
     }
 
     public TagCollection<T> loadAndBuild(ResourceManager resourceManager) {

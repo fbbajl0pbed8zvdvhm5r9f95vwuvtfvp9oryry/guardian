@@ -7,7 +7,7 @@ import net.minecraft.network.chat.TextComponent;
 
 @Environment(EnvType.CLIENT)
 public interface ErrorCallback {
-    void error(Component component);
+    void error(Component error);
 
     default void error(String string) {
         this.error(new TextComponent(string));

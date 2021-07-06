@@ -85,22 +85,22 @@ public class BlockEntityWithoutLevelRenderer implements ResourceManagerReloadLis
     }
 
     public void renderByItem(
-        ItemStack itemStack, ItemTransforms.TransformType transformType, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j
+        ItemStack stack, ItemTransforms.TransformType transformType, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay
     ) {
-        Item item = itemStack.getItem();
+        Item item = stack.getItem();
         if (item instanceof BlockItem) {
             Block block = ((BlockItem)item).getBlock();
             if (block instanceof AbstractSkullBlock) {
                 GameProfile gameProfile = null;
-                if (itemStack.hasTag()) {
-                    CompoundTag compoundTag = itemStack.getTag();
+                if (stack.hasTag()) {
+                    CompoundTag compoundTag = stack.getTag();
                     if (compoundTag.contains("SkullOwner", 10)) {
                         gameProfile = NbtUtils.readGameProfile(compoundTag.getCompound("SkullOwner"));
                     } else if (compoundTag.contains("SkullOwner", 8) && !StringUtils.isBlank(compoundTag.getString("SkullOwner"))) {
                         gameProfile = new GameProfile(null, compoundTag.getString("SkullOwner"));
                         compoundTag.remove("SkullOwner");
                         SkullBlockEntity.updateGameprofile(
-                            gameProfile, gameProfilex -> compoundTag.put("SkullOwner", NbtUtils.writeGameProfile(new CompoundTag(), gameProfilex))
+                            gameProfile, skullProfile -> compoundTag.put("SkullOwner", NbtUtils.writeGameProfile(new CompoundTag(), skullProfile))
                         );
                     }
                 }
@@ -108,12 +108,12 @@ public class BlockEntityWithoutLevelRenderer implements ResourceManagerReloadLis
                 SkullBlock.Type type = ((AbstractSkullBlock)block).getType();
                 SkullModelBase skullModelBase = this.skullModels.get(type);
                 RenderType renderType = SkullBlockRenderer.getRenderType(type, gameProfile);
-                SkullBlockRenderer.renderSkull(null, 180.0F, 0.0F, poseStack, multiBufferSource, i, skullModelBase, renderType);
+                SkullBlockRenderer.renderSkull(null, 180.0F, 0.0F, poseStack, buffer, packedLight, skullModelBase, renderType);
             } else {
                 BlockState blockState = block.defaultBlockState();
                 BlockEntity blockEntity;
                 if (block instanceof AbstractBannerBlock) {
-                    this.banner.fromItem(itemStack, ((AbstractBannerBlock)block).getColor());
+                    this.banner.fromItem(stack, ((AbstractBannerBlock)block).getColor());
                     blockEntity = this.banner;
                 } else if (block instanceof BedBlock) {
                     this.bed.setColor(((BedBlock)block).getColor());
@@ -139,34 +139,36 @@ public class BlockEntityWithoutLevelRenderer implements ResourceManagerReloadLis
                     }
                 }
 
-                this.blockEntityRenderDispatcher.renderItem(blockEntity, poseStack, multiBufferSource, i, j);
+                this.blockEntityRenderDispatcher.renderItem(blockEntity, poseStack, buffer, packedLight, packedOverlay);
             }
         } else {
-            if (itemStack.is(Items.SHIELD)) {
-                boolean bl = itemStack.getTagElement("BlockEntityTag") != null;
+            if (stack.is(Items.SHIELD)) {
+                boolean bl = stack.getTagElement("BlockEntityTag") != null;
                 poseStack.pushPose();
                 poseStack.scale(1.0F, -1.0F, -1.0F);
                 Material material = bl ? ModelBakery.SHIELD_BASE : ModelBakery.NO_PATTERN_SHIELD;
                 VertexConsumer vertexConsumer = material.sprite()
-                    .wrap(ItemRenderer.getFoilBufferDirect(multiBufferSource, this.shieldModel.renderType(material.atlasLocation()), true, itemStack.hasFoil()));
-                this.shieldModel.handle().render(poseStack, vertexConsumer, i, j, 1.0F, 1.0F, 1.0F, 1.0F);
+                    .wrap(ItemRenderer.getFoilBufferDirect(buffer, this.shieldModel.renderType(material.atlasLocation()), true, stack.hasFoil()));
+                this.shieldModel.handle().render(poseStack, vertexConsumer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
                 if (bl) {
                     List<Pair<BannerPattern, DyeColor>> list = BannerBlockEntity.createPatterns(
-                        ShieldItem.getColor(itemStack), BannerBlockEntity.getItemPatterns(itemStack)
+                        ShieldItem.getColor(stack), BannerBlockEntity.getItemPatterns(stack)
                     );
-                    BannerRenderer.renderPatterns(poseStack, multiBufferSource, i, j, this.shieldModel.plate(), material, false, list, itemStack.hasFoil());
+                    BannerRenderer.renderPatterns(
+                        poseStack, buffer, packedLight, packedOverlay, this.shieldModel.plate(), material, false, list, stack.hasFoil()
+                    );
                 } else {
-                    this.shieldModel.plate().render(poseStack, vertexConsumer, i, j, 1.0F, 1.0F, 1.0F, 1.0F);
+                    this.shieldModel.plate().render(poseStack, vertexConsumer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
                 }
 
                 poseStack.popPose();
-            } else if (itemStack.is(Items.TRIDENT)) {
+            } else if (stack.is(Items.TRIDENT)) {
                 poseStack.pushPose();
                 poseStack.scale(1.0F, -1.0F, -1.0F);
                 VertexConsumer vertexConsumer2 = ItemRenderer.getFoilBufferDirect(
-                    multiBufferSource, this.tridentModel.renderType(TridentModel.TEXTURE), false, itemStack.hasFoil()
+                    buffer, this.tridentModel.renderType(TridentModel.TEXTURE), false, stack.hasFoil()
                 );
-                this.tridentModel.renderToBuffer(poseStack, vertexConsumer2, i, j, 1.0F, 1.0F, 1.0F, 1.0F);
+                this.tridentModel.renderToBuffer(poseStack, vertexConsumer2, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
                 poseStack.popPose();
             }
         }

@@ -43,9 +43,9 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
     private AdvancementTab selectedTab;
     private boolean isScrolling;
 
-    public AdvancementsScreen(ClientAdvancements clientAdvancements) {
+    public AdvancementsScreen(ClientAdvancements advancements) {
         super(NarratorChatListener.NO_TITLE);
-        this.advancements = clientAdvancements;
+        this.advancements = advancements;
     }
 
     @Override
@@ -98,13 +98,13 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         int i = (this.width - 252) / 2;
         int j = (this.height - 140) / 2;
-        this.renderBackground(matrixStack);
-        this.renderInside(matrixStack, mouseX, mouseY, i, j);
-        this.renderWindow(matrixStack, i, j);
-        this.renderTooltips(matrixStack, mouseX, mouseY, i, j);
+        this.renderBackground(poseStack);
+        this.renderInside(poseStack, mouseX, mouseY, i, j);
+        this.renderWindow(poseStack, i, j);
+        this.renderTooltips(poseStack, mouseX, mouseY, i, j);
     }
 
     @Override
@@ -123,37 +123,37 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         return true;
     }
 
-    private void renderInside(PoseStack matrixStack, int mouseX, int mouseY, int offsetX, int offsetY) {
+    private void renderInside(PoseStack poseStack, int mouseX, int mouseY, int offsetX, int offsetY) {
         AdvancementTab advancementTab = this.selectedTab;
         if (advancementTab == null) {
-            fill(matrixStack, offsetX + 9, offsetY + 18, offsetX + 9 + 234, offsetY + 18 + 113, -16777216);
+            fill(poseStack, offsetX + 9, offsetY + 18, offsetX + 9 + 234, offsetY + 18 + 113, -16777216);
             int i = offsetX + 9 + 117;
-            drawCenteredString(matrixStack, this.font, NO_ADVANCEMENTS_LABEL, i, offsetY + 18 + 56 - 9 / 2, -1);
-            drawCenteredString(matrixStack, this.font, VERY_SAD_LABEL, i, offsetY + 18 + 113 - 9, -1);
+            drawCenteredString(poseStack, this.font, NO_ADVANCEMENTS_LABEL, i, offsetY + 18 + 56 - 9 / 2, -1);
+            drawCenteredString(poseStack, this.font, VERY_SAD_LABEL, i, offsetY + 18 + 113 - 9, -1);
         } else {
-            PoseStack poseStack = RenderSystem.getModelViewStack();
-            poseStack.pushPose();
-            poseStack.translate(offsetX + 9, offsetY + 18, 0.0);
+            PoseStack poseStack2 = RenderSystem.getModelViewStack();
+            poseStack2.pushPose();
+            poseStack2.translate(offsetX + 9, offsetY + 18, 0.0);
             RenderSystem.applyModelViewMatrix();
-            advancementTab.drawContents(matrixStack);
-            poseStack.popPose();
+            advancementTab.drawContents(poseStack);
+            poseStack2.popPose();
             RenderSystem.applyModelViewMatrix();
             RenderSystem.depthFunc(515);
             RenderSystem.disableDepthTest();
         }
     }
 
-    public void renderWindow(PoseStack matrixStack, int offsetX, int offsetY) {
+    public void renderWindow(PoseStack poseStack, int offsetX, int offsetY) {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.enableBlend();
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, WINDOW_LOCATION);
-        this.blit(matrixStack, offsetX, offsetY, 0, 0, 252, 140);
+        this.blit(poseStack, offsetX, offsetY, 0, 0, 252, 140);
         if (this.tabs.size() > 1) {
             RenderSystem.setShaderTexture(0, TABS_LOCATION);
 
             for (AdvancementTab advancementTab : this.tabs.values()) {
-                advancementTab.drawTab(matrixStack, offsetX, offsetY, advancementTab == this.selectedTab);
+                advancementTab.drawTab(poseStack, offsetX, offsetY, advancementTab == this.selectedTab);
             }
 
             RenderSystem.defaultBlendFunc();
@@ -165,27 +165,27 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
             RenderSystem.disableBlend();
         }
 
-        this.font.draw(matrixStack, TITLE, offsetX + 8, offsetY + 6, 4210752);
+        this.font.draw(poseStack, TITLE, offsetX + 8, offsetY + 6, 4210752);
     }
 
-    private void renderTooltips(PoseStack matrixStack, int mouseX, int mouseY, int offsetX, int offsetY) {
+    private void renderTooltips(PoseStack poseStack, int mouseX, int mouseY, int offsetX, int offsetY) {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         if (this.selectedTab != null) {
-            PoseStack poseStack = RenderSystem.getModelViewStack();
-            poseStack.pushPose();
-            poseStack.translate(offsetX + 9, offsetY + 18, 400.0);
+            PoseStack poseStack2 = RenderSystem.getModelViewStack();
+            poseStack2.pushPose();
+            poseStack2.translate(offsetX + 9, offsetY + 18, 400.0);
             RenderSystem.applyModelViewMatrix();
             RenderSystem.enableDepthTest();
-            this.selectedTab.drawTooltips(matrixStack, mouseX - offsetX - 9, mouseY - offsetY - 18, offsetX, offsetY);
+            this.selectedTab.drawTooltips(poseStack, mouseX - offsetX - 9, mouseY - offsetY - 18, offsetX, offsetY);
             RenderSystem.disableDepthTest();
-            poseStack.popPose();
+            poseStack2.popPose();
             RenderSystem.applyModelViewMatrix();
         }
 
         if (this.tabs.size() > 1) {
             for (AdvancementTab advancementTab : this.tabs.values()) {
                 if (advancementTab.isMouseOver(offsetX, offsetY, mouseX, mouseY)) {
-                    this.renderTooltip(matrixStack, advancementTab.getTitle(), mouseX, mouseY);
+                    this.renderTooltip(poseStack, advancementTab.getTitle(), mouseX, mouseY);
                 }
             }
         }

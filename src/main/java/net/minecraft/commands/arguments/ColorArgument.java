@@ -18,7 +18,7 @@ import net.minecraft.network.chat.TranslatableComponent;
 public class ColorArgument implements ArgumentType<ChatFormatting> {
     private static final Collection<String> EXAMPLES = Arrays.asList("red", "green");
     public static final DynamicCommandExceptionType ERROR_INVALID_VALUE = new DynamicCommandExceptionType(
-        object -> new TranslatableComponent("argument.color.invalid", object)
+        color -> new TranslatableComponent("argument.color.invalid", color)
     );
 
     private ColorArgument() {
@@ -32,8 +32,8 @@ public class ColorArgument implements ArgumentType<ChatFormatting> {
         return context.getArgument(name, ChatFormatting.class);
     }
 
-    public ChatFormatting parse(StringReader stringReader) throws CommandSyntaxException {
-        String string = stringReader.readUnquotedString();
+    public ChatFormatting parse(StringReader reader) throws CommandSyntaxException {
+        String string = reader.readUnquotedString();
         ChatFormatting chatFormatting = ChatFormatting.getByName(string);
         if (chatFormatting != null && !chatFormatting.isFormat()) {
             return chatFormatting;
@@ -43,8 +43,8 @@ public class ColorArgument implements ArgumentType<ChatFormatting> {
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return SharedSuggestionProvider.suggest(ChatFormatting.getNames(true, false), suggestionsBuilder);
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.suggest(ChatFormatting.getNames(true, false), builder);
     }
 
     @Override

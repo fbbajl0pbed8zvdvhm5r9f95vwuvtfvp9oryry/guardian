@@ -156,13 +156,13 @@ public class BiomeSpecialEffects {
             return this;
         }
 
-        public BiomeSpecialEffects.Builder foliageColorOverride(int foliageColor) {
-            this.foliageColorOverride = Optional.of(foliageColor);
+        public BiomeSpecialEffects.Builder foliageColorOverride(int foliageColorOverride) {
+            this.foliageColorOverride = Optional.of(foliageColorOverride);
             return this;
         }
 
-        public BiomeSpecialEffects.Builder grassColorOverride(int grassColor) {
-            this.grassColorOverride = Optional.of(grassColor);
+        public BiomeSpecialEffects.Builder grassColorOverride(int grassColorOverride) {
+            this.grassColorOverride = Optional.of(grassColorOverride);
             return this;
         }
 
@@ -171,28 +171,28 @@ public class BiomeSpecialEffects {
             return this;
         }
 
-        public BiomeSpecialEffects.Builder ambientParticle(AmbientParticleSettings particle) {
-            this.ambientParticle = Optional.of(particle);
+        public BiomeSpecialEffects.Builder ambientParticle(AmbientParticleSettings ambientParticle) {
+            this.ambientParticle = Optional.of(ambientParticle);
             return this;
         }
 
-        public BiomeSpecialEffects.Builder ambientLoopSound(SoundEvent ambientSound) {
-            this.ambientLoopSoundEvent = Optional.of(ambientSound);
+        public BiomeSpecialEffects.Builder ambientLoopSound(SoundEvent ambientLoopSoundEvent) {
+            this.ambientLoopSoundEvent = Optional.of(ambientLoopSoundEvent);
             return this;
         }
 
-        public BiomeSpecialEffects.Builder ambientMoodSound(AmbientMoodSettings moodSound) {
-            this.ambientMoodSettings = Optional.of(moodSound);
+        public BiomeSpecialEffects.Builder ambientMoodSound(AmbientMoodSettings ambientMoodSettings) {
+            this.ambientMoodSettings = Optional.of(ambientMoodSettings);
             return this;
         }
 
-        public BiomeSpecialEffects.Builder ambientAdditionsSound(AmbientAdditionsSettings additionsSound) {
-            this.ambientAdditionsSettings = Optional.of(additionsSound);
+        public BiomeSpecialEffects.Builder ambientAdditionsSound(AmbientAdditionsSettings ambientAdditionsSettings) {
+            this.ambientAdditionsSettings = Optional.of(ambientAdditionsSettings);
             return this;
         }
 
-        public BiomeSpecialEffects.Builder backgroundMusic(Music music) {
-            this.backgroundMusic = Optional.of(music);
+        public BiomeSpecialEffects.Builder backgroundMusic(Music backgroundMusic) {
+            this.backgroundMusic = Optional.of(backgroundMusic);
             return this;
         }
 

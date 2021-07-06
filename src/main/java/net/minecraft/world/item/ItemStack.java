@@ -77,20 +77,18 @@ import org.apache.logging.log4j.Logger;
 public final class ItemStack {
     public static final Codec<ItemStack> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                Registry.ITEM.fieldOf("id").forGetter(itemStack -> itemStack.item),
-                Codec.INT.fieldOf("Count").forGetter(itemStack -> itemStack.count),
-                CompoundTag.CODEC.optionalFieldOf("tag").forGetter(itemStack -> Optional.ofNullable(itemStack.tag))
+                Registry.ITEM.fieldOf("id").forGetter(stack -> stack.item),
+                Codec.INT.fieldOf("Count").forGetter(stack -> stack.count),
+                CompoundTag.CODEC.optionalFieldOf("tag").forGetter(stack -> Optional.ofNullable(stack.tag))
             )
             .apply(instance, ItemStack::new)
     );
     private static final Logger LOGGER = LogManager.getLogger();
     public static final ItemStack EMPTY = new ItemStack((Item)null);
     public static final DecimalFormat ATTRIBUTE_MODIFIER_FORMAT = Util.make(
-        new DecimalFormat("#.##"), decimalFormat -> decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT))
+        new DecimalFormat("#.##"), format -> format.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT))
     );
     public static final String TAG_ENCH = "Enchantments";
-    public static final String TAG_ENCH_ID = "id";
-    public static final String TAG_ENCH_LEVEL = "lvl";
     public static final String TAG_DISPLAY = "display";
     public static final String TAG_DISPLAY_NAME = "Name";
     public static final String TAG_LORE = "Lore";
@@ -122,18 +120,18 @@ public final class ItemStack {
         return this.getItem().getTooltipImage(this);
     }
 
-    public ItemStack(ItemLike itemLike) {
-        this(itemLike, 1);
+    public ItemStack(ItemLike item) {
+        this(item, 1);
     }
 
-    private ItemStack(ItemLike itemLike, int i, Optional<CompoundTag> optional) {
-        this(itemLike, i);
-        optional.ifPresent(this::setTag);
+    private ItemStack(ItemLike item, int count, Optional<CompoundTag> optionalTag) {
+        this(item, count);
+        optionalTag.ifPresent(this::setTag);
     }
 
-    public ItemStack(ItemLike itemLike, int i) {
-        this.item = itemLike == null ? null : itemLike.asItem();
-        this.count = i;
+    public ItemStack(ItemLike item, int count) {
+        this.item = item == null ? null : item.asItem();
+        this.count = count;
         if (this.item != null && this.item.canBeDepleted()) {
             this.setDamageValue(this.getDamageValue());
         }
@@ -161,11 +159,11 @@ public final class ItemStack {
         this.updateEmptyCacheFlag();
     }
 
-    public static ItemStack of(CompoundTag compound) {
+    public static ItemStack of(CompoundTag compoundTag) {
         try {
-            return new ItemStack(compound);
+            return new ItemStack(compoundTag);
         } catch (RuntimeException runtimeException) {
-            LOGGER.debug("Tried to load invalid item: {}", compound, runtimeException);
+            LOGGER.debug("Tried to load invalid item: {}", compoundTag, runtimeException);
             return EMPTY;
         }
     }
@@ -221,36 +219,36 @@ public final class ItemStack {
         return interactionResult;
     }
 
-    public float getDestroySpeed(BlockState block) {
-        return this.getItem().getDestroySpeed(this, block);
+    public float getDestroySpeed(BlockState state) {
+        return this.getItem().getDestroySpeed(this, state);
     }
 
     /**
      * Called whenr the item stack is equipped and right clicked. Replaces the item stack with the return value.
      */
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        return this.getItem().use(level, player, hand);
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
+        return this.getItem().use(level, player, usedHand);
     }
 
     /**
      * Called when the item in use count reach 0, e.g. item food eaten. Return the new ItemStack. Args : world, entity
      */
-    public ItemStack finishUsingItem(Level level, LivingEntity entityLiving) {
-        return this.getItem().finishUsingItem(this, level, entityLiving);
+    public ItemStack finishUsingItem(Level level, LivingEntity livingEntity) {
+        return this.getItem().finishUsingItem(this, level, livingEntity);
     }
 
     /**
      * Write the stack fields to a NBT object. Return the new NBT object.
      */
-    public CompoundTag save(CompoundTag nbt) {
+    public CompoundTag save(CompoundTag compoundTag) {
         ResourceLocation resourceLocation = Registry.ITEM.getKey(this.getItem());
-        nbt.putString("id", resourceLocation == null ? "minecraft:air" : resourceLocation.toString());
-        nbt.putByte("Count", (byte)this.count);
+        compoundTag.putString("id", resourceLocation == null ? "minecraft:air" : resourceLocation.toString());
+        compoundTag.putByte("Count", (byte)this.count);
         if (this.tag != null) {
-            nbt.put("tag", this.tag.copy());
+            compoundTag.put("tag", this.tag.copy());
         }
 
-        return nbt;
+        return compoundTag;
     }
 
     /**
@@ -304,7 +302,7 @@ public final class ItemStack {
     /**
      * Attempts to damage the ItemStack with par1 amount of damage, If the ItemStack has the Unbreaking enchantment there is a chance for each point of damage to be negated. Returns true if it takes more damage than getMaxDamage(). Returns false otherwise or if the ItemStack can't be damaged or if all points of damage are negated.
      */
-    public boolean hurt(int amount, Random rand, @Nullable ServerPlayer damager) {
+    public boolean hurt(int amount, Random random, @Nullable ServerPlayer user) {
         if (!this.isDamageableItem()) {
             return false;
         }
@@ -314,7 +312,7 @@ public final class ItemStack {
             int j = 0;
 
             for (int k = 0; i > 0 && k < amount; k++) {
-                if (DigDurabilityEnchantment.shouldIgnoreDurabilityDrop(this, i, rand)) {
+                if (DigDurabilityEnchantment.shouldIgnoreDurabilityDrop(this, i, random)) {
                     j++;
                 }
             }
@@ -325,8 +323,8 @@ public final class ItemStack {
             }
         }
 
-        if (damager != null && amount != 0) {
-            CriteriaTriggers.ITEM_DURABILITY_CHANGED.trigger(damager, this, this.getDamageValue() + amount);
+        if (user != null && amount != 0) {
+            CriteriaTriggers.ITEM_DURABILITY_CHANGED.trigger(user, this, this.getDamageValue() + amount);
         }
 
         int l = this.getDamageValue() + amount;
@@ -363,12 +361,12 @@ public final class ItemStack {
         return this.item.getBarColor(this);
     }
 
-    public boolean overrideStackedOnOther(Slot slot, ClickAction clickAction, Player player) {
-        return this.getItem().overrideStackedOnOther(this, slot, clickAction, player);
+    public boolean overrideStackedOnOther(Slot slot, ClickAction action, Player player) {
+        return this.getItem().overrideStackedOnOther(this, slot, action, player);
     }
 
-    public boolean overrideOtherStackedOnMe(ItemStack itemStack, Slot slot, ClickAction clickAction, Player player, SlotAccess slotAccess) {
-        return this.getItem().overrideOtherStackedOnMe(this, itemStack, slot, clickAction, player, slotAccess);
+    public boolean overrideOtherStackedOnMe(ItemStack stack, Slot slot, ClickAction action, Player player, SlotAccess access) {
+        return this.getItem().overrideOtherStackedOnMe(this, stack, slot, action, player, access);
     }
 
     /**
@@ -384,9 +382,9 @@ public final class ItemStack {
     /**
      * Called when a Block is destroyed using this ItemStack
      */
-    public void mineBlock(Level level, BlockState block, BlockPos pos, Player player) {
+    public void mineBlock(Level level, BlockState state, BlockPos pos, Player player) {
         Item item = this.getItem();
-        if (item.mineBlock(this, level, block, pos, player)) {
+        if (item.mineBlock(this, level, state, pos, player)) {
             player.awardStat(Stats.ITEM_USED.get(item));
         }
     }
@@ -394,12 +392,12 @@ public final class ItemStack {
     /**
      * Check whether the given Block can be harvested using this ItemStack.
      */
-    public boolean isCorrectToolForDrops(BlockState block) {
-        return this.getItem().isCorrectToolForDrops(block);
+    public boolean isCorrectToolForDrops(BlockState state) {
+        return this.getItem().isCorrectToolForDrops(state);
     }
 
-    public InteractionResult interactLivingEntity(Player player, LivingEntity entity, InteractionHand hand) {
-        return this.getItem().interactLivingEntity(this, player, entity, hand);
+    public InteractionResult interactLivingEntity(Player player, LivingEntity entity, InteractionHand usedHand) {
+        return this.getItem().interactLivingEntity(this, player, entity, usedHand);
     }
 
     /**
@@ -419,24 +417,24 @@ public final class ItemStack {
         return itemStack;
     }
 
-    public static boolean tagMatches(ItemStack stackA, ItemStack stackB) {
-        if (stackA.isEmpty() && stackB.isEmpty()) {
+    public static boolean tagMatches(ItemStack stack, ItemStack other) {
+        if (stack.isEmpty() && other.isEmpty()) {
             return true;
-        } else if (stackA.isEmpty() || stackB.isEmpty()) {
+        } else if (stack.isEmpty() || other.isEmpty()) {
             return false;
         } else {
-            return stackA.tag == null && stackB.tag != null ? false : stackA.tag == null || stackA.tag.equals(stackB.tag);
+            return stack.tag == null && other.tag != null ? false : stack.tag == null || stack.tag.equals(other.tag);
         }
     }
 
     /**
      * compares ItemStack argument1 with ItemStack argument2 returns true if both ItemStacks are equal
      */
-    public static boolean matches(ItemStack stackA, ItemStack stackB) {
-        if (stackA.isEmpty() && stackB.isEmpty()) {
+    public static boolean matches(ItemStack stack, ItemStack other) {
+        if (stack.isEmpty() && other.isEmpty()) {
             return true;
         } else {
-            return !stackA.isEmpty() && !stackB.isEmpty() ? stackA.matches(stackB) : false;
+            return !stack.isEmpty() && !other.isEmpty() ? stack.matches(other) : false;
         }
     }
 
@@ -456,19 +454,19 @@ public final class ItemStack {
     /**
      * Compares Item and damage value of the two stacks
      */
-    public static boolean isSame(ItemStack stackA, ItemStack stackB) {
-        if (stackA == stackB) {
+    public static boolean isSame(ItemStack stack, ItemStack other) {
+        if (stack == other) {
             return true;
         } else {
-            return !stackA.isEmpty() && !stackB.isEmpty() ? stackA.sameItem(stackB) : false;
+            return !stack.isEmpty() && !other.isEmpty() ? stack.sameItem(other) : false;
         }
     }
 
-    public static boolean isSameIgnoreDurability(ItemStack stackA, ItemStack stackB) {
-        if (stackA == stackB) {
+    public static boolean isSameIgnoreDurability(ItemStack stack, ItemStack other) {
+        if (stack == other) {
             return true;
         } else {
-            return !stackA.isEmpty() && !stackB.isEmpty() ? stackA.sameItemStackIgnoreDurability(stackB) : false;
+            return !stack.isEmpty() && !other.isEmpty() ? stack.sameItemStackIgnoreDurability(other) : false;
         }
     }
 
@@ -483,8 +481,8 @@ public final class ItemStack {
         return !this.isDamageableItem() ? this.sameItem(stack) : !stack.isEmpty() && this.is(stack.getItem());
     }
 
-    public static boolean isSameItemSameTags(ItemStack itemStack, ItemStack itemStack2) {
-        return itemStack.is(itemStack2.getItem()) && tagMatches(itemStack, itemStack2);
+    public static boolean isSameItemSameTags(ItemStack stack, ItemStack other) {
+        return stack.is(other.getItem()) && tagMatches(stack, other);
     }
 
     public String getDescriptionId() {
@@ -525,8 +523,8 @@ public final class ItemStack {
     /**
      * Called when the player releases the use item button.
      */
-    public void releaseUsing(Level level, LivingEntity entityLiving, int timeLeft) {
-        this.getItem().releaseUsing(this, level, entityLiving, timeLeft);
+    public void releaseUsing(Level level, LivingEntity livingEntity, int timeLeft) {
+        this.getItem().releaseUsing(this, level, livingEntity, timeLeft);
     }
 
     public boolean useOnRelease() {
@@ -571,9 +569,9 @@ public final class ItemStack {
         return this.tag != null && this.tag.contains(key, 10) ? this.tag.getCompound(key) : null;
     }
 
-    public void removeTagKey(String string) {
-        if (this.tag != null && this.tag.contains(string)) {
-            this.tag.remove(string);
+    public void removeTagKey(String key) {
+        if (this.tag != null && this.tag.contains(key)) {
+            this.tag.remove(key);
             if (this.tag.isEmpty()) {
                 this.tag = null;
             }
@@ -587,14 +585,14 @@ public final class ItemStack {
     /**
      * Assigns a NBTTagCompound to the ItemStack, minecraft validates that only non-stackable items can have it.
      */
-    public void setTag(@Nullable CompoundTag nbt) {
-        this.tag = nbt;
+    public void setTag(@Nullable CompoundTag compoundTag) {
+        this.tag = compoundTag;
         if (this.getItem().canBeDepleted()) {
             this.setDamageValue(this.getDamageValue());
         }
 
-        if (nbt != null) {
-            this.getItem().verifyTagAfterLoad(nbt);
+        if (compoundTag != null) {
+            this.getItem().verifyTagAfterLoad(compoundTag);
         }
     }
 
@@ -616,10 +614,10 @@ public final class ItemStack {
         return this.getItem().getName(this);
     }
 
-    public ItemStack setHoverName(@Nullable Component name) {
+    public ItemStack setHoverName(@Nullable Component nameComponent) {
         CompoundTag compoundTag = this.getOrCreateTagElement("display");
-        if (name != null) {
-            compoundTag.putString("Name", Component.Serializer.toJson(name));
+        if (nameComponent != null) {
+            compoundTag.putString("Name", Component.Serializer.toJson(nameComponent));
         } else {
             compoundTag.remove("Name");
         }
@@ -655,7 +653,7 @@ public final class ItemStack {
     /**
      * Return a list of strings containing information about the item
      */
-    public List<Component> getTooltipLines(@Nullable Player player, TooltipFlag advanced) {
+    public List<Component> getTooltipLines(@Nullable Player player, TooltipFlag isAdvanced) {
         List<Component> list = Lists.newArrayList();
         MutableComponent mutableComponent = new TextComponent("").append(this.getHoverName()).withStyle(this.getRarity().color);
         if (this.hasCustomHoverName()) {
@@ -663,7 +661,7 @@ public final class ItemStack {
         }
 
         list.add(mutableComponent);
-        if (!advanced.isAdvanced() && !this.hasCustomHoverName() && this.is(Items.FILLED_MAP)) {
+        if (!isAdvanced.isAdvanced() && !this.hasCustomHoverName() && this.is(Items.FILLED_MAP)) {
             Integer integer = MapItem.getMapId(this);
             if (integer != null) {
                 list.add(new TextComponent("#" + integer).withStyle(ChatFormatting.GRAY));
@@ -672,7 +670,7 @@ public final class ItemStack {
 
         int i = this.getHideFlags();
         if (shouldShowInTooltip(i, ItemStack.TooltipPart.ADDITIONAL)) {
-            this.getItem().appendHoverText(this, player == null ? null : player.level, list, advanced);
+            this.getItem().appendHoverText(this, player == null ? null : player.level, list, isAdvanced);
         }
 
         if (this.hasTag()) {
@@ -683,7 +681,7 @@ public final class ItemStack {
             if (this.tag.contains("display", 10)) {
                 CompoundTag compoundTag = this.tag.getCompound("display");
                 if (shouldShowInTooltip(i, ItemStack.TooltipPart.DYE) && compoundTag.contains("color", 99)) {
-                    if (advanced.isAdvanced()) {
+                    if (isAdvanced.isAdvanced()) {
                         list.add(new TranslatableComponent("item.color", String.format("#%06X", compoundTag.getInt("color"))).withStyle(ChatFormatting.GRAY));
                     } else {
                         list.add(new TranslatableComponent("item.dyed").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
@@ -808,7 +806,7 @@ public final class ItemStack {
             }
         }
 
-        if (advanced.isAdvanced()) {
+        if (isAdvanced.isAdvanced()) {
             if (this.isDamaged()) {
                 list.add(new TranslatableComponent("item.durability", this.getMaxDamage() - this.getDamageValue(), this.getMaxDamage()));
             }
@@ -822,25 +820,25 @@ public final class ItemStack {
         return list;
     }
 
-    private static boolean shouldShowInTooltip(int i, ItemStack.TooltipPart tooltipPart) {
-        return (i & tooltipPart.getMask()) == 0;
+    private static boolean shouldShowInTooltip(int hideFlags, ItemStack.TooltipPart part) {
+        return (hideFlags & part.getMask()) == 0;
     }
 
     private int getHideFlags() {
         return this.hasTag() && this.tag.contains("HideFlags", 99) ? this.tag.getInt("HideFlags") : 0;
     }
 
-    public void hideTooltipPart(ItemStack.TooltipPart tooltipPart) {
+    public void hideTooltipPart(ItemStack.TooltipPart part) {
         CompoundTag compoundTag = this.getOrCreateTag();
-        compoundTag.putInt("HideFlags", compoundTag.getInt("HideFlags") | tooltipPart.getMask());
+        compoundTag.putInt("HideFlags", compoundTag.getInt("HideFlags") | part.getMask());
     }
 
-    public static void appendEnchantmentNames(List<Component> list, ListTag listTag) {
-        for (int i = 0; i < listTag.size(); i++) {
-            CompoundTag compoundTag = listTag.getCompound(i);
+    public static void appendEnchantmentNames(List<Component> tooltipComponents, ListTag storedEnchantments) {
+        for (int i = 0; i < storedEnchantments.size(); i++) {
+            CompoundTag compoundTag = storedEnchantments.getCompound(i);
             Registry.ENCHANTMENT
-                .getOptional(ResourceLocation.tryParse(compoundTag.getString("id")))
-                .ifPresent(enchantment -> list.add(enchantment.getFullname(compoundTag.getInt("lvl"))));
+                .getOptional(EnchantmentHelper.getEnchantmentId(compoundTag))
+                .ifPresent(enchantment -> tooltipComponents.add(enchantment.getFullname(EnchantmentHelper.getEnchantmentLevel(compoundTag))));
         }
     }
 
@@ -860,10 +858,7 @@ public final class ItemStack {
                 if (tag != null) {
                     Collection<Block> collection = tag.getValues();
                     if (!collection.isEmpty()) {
-                        return collection.stream()
-                            .map(Block::getName)
-                            .map(mutableComponent -> mutableComponent.withStyle(ChatFormatting.DARK_GRAY))
-                            .collect(Collectors.toList());
+                        return collection.stream().map(Block::getName).map(tooltip -> tooltip.withStyle(ChatFormatting.DARK_GRAY)).collect(Collectors.toList());
                     }
                 }
             }
@@ -891,17 +886,14 @@ public final class ItemStack {
     /**
      * Adds an enchantment with a desired level on the ItemStack.
      */
-    public void enchant(Enchantment ench, int level) {
+    public void enchant(Enchantment enchantment, int level) {
         this.getOrCreateTag();
         if (!this.tag.contains("Enchantments", 9)) {
             this.tag.put("Enchantments", new ListTag());
         }
 
         ListTag listTag = this.tag.getList("Enchantments", 10);
-        CompoundTag compoundTag = new CompoundTag();
-        compoundTag.putString("id", String.valueOf(Registry.ENCHANTMENT.getKey(ench)));
-        compoundTag.putShort("lvl", (byte)level);
-        listTag.add(compoundTag);
+        listTag.add(EnchantmentHelper.storeEnchantment(EnchantmentHelper.getEnchantmentId(enchantment), (byte)level));
     }
 
     /**
@@ -911,8 +903,8 @@ public final class ItemStack {
         return this.tag != null && this.tag.contains("Enchantments", 9) ? !this.tag.getList("Enchantments", 10).isEmpty() : false;
     }
 
-    public void addTagElement(String key, net.minecraft.nbt.Tag value) {
-        this.getOrCreateTag().put(key, value);
+    public void addTagElement(String key, net.minecraft.nbt.Tag tag) {
+        this.getOrCreateTag().put(key, tag);
     }
 
     /**
@@ -960,7 +952,7 @@ public final class ItemStack {
      * Gets the attribute modifiers for this ItemStack.
      * Will check for an NBT tag list containing modifiers for the stack.
      */
-    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot equipmentSlot) {
+    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot) {
         Multimap<Attribute, AttributeModifier> multimap;
         if (this.hasTag() && this.tag.contains("AttributeModifiers", 9)) {
             multimap = HashMultimap.create();
@@ -968,7 +960,7 @@ public final class ItemStack {
 
             for (int i = 0; i < listTag.size(); i++) {
                 CompoundTag compoundTag = listTag.getCompound(i);
-                if (!compoundTag.contains("Slot", 8) || compoundTag.getString("Slot").equals(equipmentSlot.getName())) {
+                if (!compoundTag.contains("Slot", 8) || compoundTag.getString("Slot").equals(slot.getName())) {
                     Optional<Attribute> optional = Registry.ATTRIBUTE.getOptional(ResourceLocation.tryParse(compoundTag.getString("AttributeName")));
                     if (optional.isPresent()) {
                         AttributeModifier attributeModifier = AttributeModifier.load(compoundTag);
@@ -981,13 +973,13 @@ public final class ItemStack {
                 }
             }
         } else {
-            multimap = this.getItem().getDefaultAttributeModifiers(equipmentSlot);
+            multimap = this.getItem().getDefaultAttributeModifiers(slot);
         }
 
         return multimap;
     }
 
-    public void addAttributeModifier(Attribute attributeName, AttributeModifier modifier, @Nullable EquipmentSlot equipmentSlot) {
+    public void addAttributeModifier(Attribute attribute, AttributeModifier modifier, @Nullable EquipmentSlot slot) {
         this.getOrCreateTag();
         if (!this.tag.contains("AttributeModifiers", 9)) {
             this.tag.put("AttributeModifiers", new ListTag());
@@ -995,9 +987,9 @@ public final class ItemStack {
 
         ListTag listTag = this.tag.getList("AttributeModifiers", 10);
         CompoundTag compoundTag = modifier.save();
-        compoundTag.putString("AttributeName", Registry.ATTRIBUTE.getKey(attributeName).toString());
-        if (equipmentSlot != null) {
-            compoundTag.putString("Slot", equipmentSlot.getName());
+        compoundTag.putString("AttributeName", Registry.ATTRIBUTE.getKey(attribute).toString());
+        if (slot != null) {
+            compoundTag.putString("Slot", slot.getName());
         }
 
         listTag.add(compoundTag);
@@ -1021,24 +1013,24 @@ public final class ItemStack {
         return mutableComponent2;
     }
 
-    private static boolean areSameBlocks(BlockInWorld blockInWorld, @Nullable BlockInWorld blockInWorld2) {
-        if (blockInWorld2 == null || blockInWorld.getState() != blockInWorld2.getState()) {
+    private static boolean areSameBlocks(BlockInWorld block, @Nullable BlockInWorld other) {
+        if (other == null || block.getState() != other.getState()) {
             return false;
-        } else if (blockInWorld.getEntity() == null && blockInWorld2.getEntity() == null) {
+        } else if (block.getEntity() == null && other.getEntity() == null) {
             return true;
         } else {
-            return blockInWorld.getEntity() != null && blockInWorld2.getEntity() != null
-                ? Objects.equals(blockInWorld.getEntity().save(new CompoundTag()), blockInWorld2.getEntity().save(new CompoundTag()))
+            return block.getEntity() != null && other.getEntity() != null
+                ? Objects.equals(block.getEntity().save(new CompoundTag()), other.getEntity().save(new CompoundTag()))
                 : false;
         }
     }
 
-    public boolean hasAdventureModeBreakTagForBlock(TagContainer tagContainer, BlockInWorld blockInWorld) {
-        if (areSameBlocks(blockInWorld, this.cachedBreakBlock)) {
+    public boolean hasAdventureModeBreakTagForBlock(TagContainer tagContainer, BlockInWorld block) {
+        if (areSameBlocks(block, this.cachedBreakBlock)) {
             return this.cachedBreakBlockResult;
         }
 
-        this.cachedBreakBlock = blockInWorld;
+        this.cachedBreakBlock = block;
         if (this.hasTag() && this.tag.contains("CanDestroy", 9)) {
             ListTag listTag = this.tag.getList("CanDestroy", 8);
 
@@ -1047,7 +1039,7 @@ public final class ItemStack {
 
                 try {
                     Predicate<BlockInWorld> predicate = BlockPredicateArgument.blockPredicate().parse(new StringReader(string)).create(tagContainer);
-                    if (predicate.test(blockInWorld)) {
+                    if (predicate.test(block)) {
                         this.cachedBreakBlockResult = true;
                         return true;
                     }
@@ -1060,12 +1052,12 @@ public final class ItemStack {
         return false;
     }
 
-    public boolean hasAdventureModePlaceTagForBlock(TagContainer tagContainer, BlockInWorld blockInWorld) {
-        if (areSameBlocks(blockInWorld, this.cachedPlaceBlock)) {
+    public boolean hasAdventureModePlaceTagForBlock(TagContainer tagContainer, BlockInWorld block) {
+        if (areSameBlocks(block, this.cachedPlaceBlock)) {
             return this.cachedPlaceBlockResult;
         }
 
-        this.cachedPlaceBlock = blockInWorld;
+        this.cachedPlaceBlock = block;
         if (this.hasTag() && this.tag.contains("CanPlaceOn", 9)) {
             ListTag listTag = this.tag.getList("CanPlaceOn", 8);
 
@@ -1074,7 +1066,7 @@ public final class ItemStack {
 
                 try {
                     Predicate<BlockInWorld> predicate = BlockPredicateArgument.blockPredicate().parse(new StringReader(string)).create(tagContainer);
-                    if (predicate.test(blockInWorld)) {
+                    if (predicate.test(block)) {
                         this.cachedPlaceBlockResult = true;
                         return true;
                     }
@@ -1091,8 +1083,8 @@ public final class ItemStack {
         return this.popTime;
     }
 
-    public void setPopTime(int animations) {
-        this.popTime = animations;
+    public void setPopTime(int popTime) {
+        this.popTime = popTime;
     }
 
     public int getCount() {
@@ -1104,12 +1096,12 @@ public final class ItemStack {
         this.updateEmptyCacheFlag();
     }
 
-    public void grow(int count) {
-        this.setCount(this.count + count);
+    public void grow(int increment) {
+        this.setCount(this.count + increment);
     }
 
-    public void shrink(int count) {
-        this.grow(-count);
+    public void shrink(int decrement) {
+        this.grow(-decrement);
     }
 
     /**

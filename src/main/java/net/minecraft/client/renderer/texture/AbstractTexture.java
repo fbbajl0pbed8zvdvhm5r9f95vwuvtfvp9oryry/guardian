@@ -17,6 +17,9 @@ public abstract class AbstractTexture implements AutoCloseable {
     protected boolean blur;
     protected boolean mipmap;
 
+    /**
+     * @param mipmap {@code true} if a mipmap is being used (mip level is greater than 0)
+     */
     public void setFilter(boolean blur, boolean mipmap) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
         this.blur = blur;
@@ -59,7 +62,7 @@ public abstract class AbstractTexture implements AutoCloseable {
         }
     }
 
-    public abstract void load(ResourceManager manager) throws IOException;
+    public abstract void load(ResourceManager resourceManager) throws IOException;
 
     public void bind() {
         if (!RenderSystem.isOnRenderThreadOrInit()) {
@@ -69,8 +72,8 @@ public abstract class AbstractTexture implements AutoCloseable {
         }
     }
 
-    public void reset(TextureManager textureManager, ResourceManager resourceManager, ResourceLocation resourceLocation, Executor executor) {
-        textureManager.register(resourceLocation, this);
+    public void reset(TextureManager textureManager, ResourceManager resourceManager, ResourceLocation path, Executor executor) {
+        textureManager.register(path, this);
     }
 
     @Override

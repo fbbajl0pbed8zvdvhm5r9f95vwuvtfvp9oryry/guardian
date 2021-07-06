@@ -49,8 +49,8 @@ public class MapItem extends ComplexItem {
     }
 
     @Nullable
-    public static MapItemSavedData getSavedData(@Nullable Integer integer, Level level) {
-        return integer == null ? null : level.getMapData(makeKey(integer));
+    public static MapItemSavedData getSavedData(@Nullable Integer mapId, Level level) {
+        return mapId == null ? null : level.getMapData(makeKey(mapId));
     }
 
     @Nullable
@@ -60,25 +60,29 @@ public class MapItem extends ComplexItem {
     }
 
     @Nullable
-    public static Integer getMapId(ItemStack itemStack) {
-        CompoundTag compoundTag = itemStack.getTag();
+    public static Integer getMapId(ItemStack stack) {
+        CompoundTag compoundTag = stack.getTag();
         return compoundTag != null && compoundTag.contains("map", 99) ? compoundTag.getInt("map") : null;
     }
 
-    private static int createNewSavedData(Level level, int i, int j, int k, boolean bl, boolean bl2, ResourceKey<Level> resourceKey) {
-        MapItemSavedData mapItemSavedData = MapItemSavedData.createFresh(i, j, (byte)k, bl, bl2, resourceKey);
-        int l = level.getFreeMapId();
-        level.setMapData(makeKey(l), mapItemSavedData);
-        return l;
+    private static int createNewSavedData(
+        Level level, int x, int z, int scale, boolean trackingPosition, boolean unlimitedTracking, ResourceKey<Level> dimension
+    ) {
+        MapItemSavedData mapItemSavedData = MapItemSavedData.createFresh(x, z, (byte)scale, trackingPosition, unlimitedTracking, dimension);
+        int i = level.getFreeMapId();
+        level.setMapData(makeKey(i), mapItemSavedData);
+        return i;
     }
 
-    private static void storeMapData(ItemStack itemStack, int i) {
-        itemStack.getOrCreateTag().putInt("map", i);
+    private static void storeMapData(ItemStack stack, int mapId) {
+        stack.getOrCreateTag().putInt("map", mapId);
     }
 
-    private static void createAndStoreSavedData(ItemStack itemStack, Level level, int i, int j, int k, boolean bl, boolean bl2, ResourceKey<Level> resourceKey) {
-        int l = createNewSavedData(level, i, j, k, bl, bl2, resourceKey);
-        storeMapData(itemStack, l);
+    private static void createAndStoreSavedData(
+        ItemStack stack, Level level, int x, int z, int scale, boolean trackingPosition, boolean unlimitedTracking, ResourceKey<Level> dimension
+    ) {
+        int i = createNewSavedData(level, x, z, scale, trackingPosition, unlimitedTracking, dimension);
+        storeMapData(stack, i);
     }
 
     public static String makeKey(int mapId) {
@@ -207,17 +211,17 @@ public class MapItem extends ComplexItem {
         }
     }
 
-    private BlockState getCorrectStateForFluidBlock(Level level, BlockState blockState, BlockPos blockPos) {
-        FluidState fluidState = blockState.getFluidState();
-        return !fluidState.isEmpty() && !blockState.isFaceSturdy(level, blockPos, Direction.UP) ? fluidState.createLegacyBlock() : blockState;
+    private BlockState getCorrectStateForFluidBlock(Level level, BlockState state, BlockPos pos) {
+        FluidState fluidState = state.getFluidState();
+        return !fluidState.isEmpty() && !state.isFaceSturdy(level, pos, Direction.UP) ? fluidState.createLegacyBlock() : state;
     }
 
-    private static boolean isLand(Biome[] biomes, int i, int j, int k) {
-        return biomes[j * i + k * i * 128 * i].getDepth() >= 0.0F;
+    private static boolean isLand(Biome[] biomes, int scale, int x, int z) {
+        return biomes[x * scale + z * scale * 128 * scale].getDepth() >= 0.0F;
     }
 
-    public static void renderBiomePreviewMap(ServerLevel serverLevel, ItemStack itemStack) {
-        MapItemSavedData mapItemSavedData = getSavedData(itemStack, serverLevel);
+    public static void renderBiomePreviewMap(ServerLevel serverLevel, ItemStack stack) {
+        MapItemSavedData mapItemSavedData = getSavedData(stack, serverLevel);
         if (mapItemSavedData != null) {
             if (serverLevel.dimension() == mapItemSavedData.dimension) {
                 int i = 1 << mapItemSavedData.scale;
@@ -349,23 +353,23 @@ public class MapItem extends ComplexItem {
         }
     }
 
-    private static void scaleMap(ItemStack itemStack, Level level, int i) {
-        MapItemSavedData mapItemSavedData = getSavedData(itemStack, level);
+    private static void scaleMap(ItemStack stack, Level level, int scale) {
+        MapItemSavedData mapItemSavedData = getSavedData(stack, level);
         if (mapItemSavedData != null) {
-            int j = level.getFreeMapId();
-            level.setMapData(makeKey(j), mapItemSavedData.scaled(i));
-            storeMapData(itemStack, j);
+            int i = level.getFreeMapId();
+            level.setMapData(makeKey(i), mapItemSavedData.scaled(scale));
+            storeMapData(stack, i);
         }
     }
 
-    public static void lockMap(Level level, ItemStack itemStack) {
-        MapItemSavedData mapItemSavedData = getSavedData(itemStack, level);
+    public static void lockMap(Level level, ItemStack stack) {
+        MapItemSavedData mapItemSavedData = getSavedData(stack, level);
         if (mapItemSavedData != null) {
             int i = level.getFreeMapId();
             String string = makeKey(i);
             MapItemSavedData mapItemSavedData2 = mapItemSavedData.locked();
             level.setMapData(string, mapItemSavedData2);
-            storeMapData(itemStack, i);
+            storeMapData(stack, i);
         }
     }
 

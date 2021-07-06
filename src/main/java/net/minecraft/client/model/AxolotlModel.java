@@ -30,9 +30,9 @@ public class AxolotlModel<T extends Axolotl & LerpingModel> extends AgeableListM
     private final ModelPart leftGills;
     private final ModelPart rightGills;
 
-    public AxolotlModel(ModelPart modelPart) {
+    public AxolotlModel(ModelPart root) {
         super(true, 8.0F, 3.35F);
-        this.body = modelPart.getChild("body");
+        this.body = root.getChild("body");
         this.head = this.body.getChild("head");
         this.rightHindLeg = this.body.getChild("right_hind_leg");
         this.leftHindLeg = this.body.getChild("left_hind_leg");
@@ -84,35 +84,38 @@ public class AxolotlModel<T extends Axolotl & LerpingModel> extends AgeableListM
         return ImmutableList.of(this.body);
     }
 
-    public void setupAnim(T axolotl, float f, float g, float h, float i, float j) {
-        this.setupInitialAnimationValues(axolotl, i, j);
-        if (axolotl.isPlayingDead()) {
-            this.setupPlayDeadAnimation(i);
-            this.saveAnimationValues(axolotl);
+    /**
+     * Sets this entity's model rotation angles
+     */
+    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        this.setupInitialAnimationValues(entity, netHeadYaw, headPitch);
+        if (entity.isPlayingDead()) {
+            this.setupPlayDeadAnimation(netHeadYaw);
+            this.saveAnimationValues(entity);
         } else {
-            boolean bl = axolotl.getDeltaMovement().horizontalDistanceSqr() > 1.0E-7
-                || axolotl.getXRot() != axolotl.xRotO
-                || axolotl.getYRot() != axolotl.yRotO
-                || axolotl.xOld != axolotl.getX()
-                || axolotl.zOld != axolotl.getZ();
-            if (axolotl.isInWaterOrBubble()) {
+            boolean bl = entity.getDeltaMovement().horizontalDistanceSqr() > 1.0E-7
+                || entity.getXRot() != entity.xRotO
+                || entity.getYRot() != entity.yRotO
+                || entity.xOld != entity.getX()
+                || entity.zOld != entity.getZ();
+            if (entity.isInWaterOrBubble()) {
                 if (bl) {
-                    this.setupSwimmingAnimation(h, j);
+                    this.setupSwimmingAnimation(ageInTicks, headPitch);
                 } else {
-                    this.setupWaterHoveringAnimation(h);
+                    this.setupWaterHoveringAnimation(ageInTicks);
                 }
 
-                this.saveAnimationValues(axolotl);
+                this.saveAnimationValues(entity);
             } else {
-                if (axolotl.isOnGround()) {
+                if (entity.isOnGround()) {
                     if (bl) {
-                        this.setupGroundCrawlingAnimation(h, i);
+                        this.setupGroundCrawlingAnimation(ageInTicks, netHeadYaw);
                     } else {
-                        this.setupLayStillOnGroundAnimation(h, i);
+                        this.setupLayStillOnGroundAnimation(ageInTicks, netHeadYaw);
                     }
                 }
 
-                this.saveAnimationValues(axolotl);
+                this.saveAnimationValues(entity);
             }
         }
     }
@@ -135,17 +138,17 @@ public class AxolotlModel<T extends Axolotl & LerpingModel> extends AgeableListM
         return new Vector3f(modelPart.xRot, modelPart.yRot, modelPart.zRot);
     }
 
-    private void setRotationFromVector(ModelPart modelPart, Vector3f vector3f) {
-        modelPart.setRotation(vector3f.x(), vector3f.y(), vector3f.z());
+    private void setRotationFromVector(ModelPart modelPart, Vector3f rotationVector) {
+        modelPart.setRotation(rotationVector.x(), rotationVector.y(), rotationVector.z());
     }
 
-    private void setupInitialAnimationValues(T axolotl, float f, float g) {
+    private void setupInitialAnimationValues(T axolotl, float netHeadYaw, float headPitch) {
         this.body.x = 0.0F;
         this.head.y = 0.0F;
         this.body.y = 20.0F;
         Map<String, Vector3f> map = axolotl.getModelRotationValues();
         if (map.isEmpty()) {
-            this.body.setRotation(g * (float) (Math.PI / 180.0), f * (float) (Math.PI / 180.0), 0.0F);
+            this.body.setRotation(headPitch * (float) (Math.PI / 180.0), netHeadYaw * (float) (Math.PI / 180.0), 0.0F);
             this.head.setRotation(0.0F, 0.0F, 0.0F);
             this.leftHindLeg.setRotation(0.0F, 0.0F, 0.0F);
             this.rightHindLeg.setRotation(0.0F, 0.0F, 0.0F);

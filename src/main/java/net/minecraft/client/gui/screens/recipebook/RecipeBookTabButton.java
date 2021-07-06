@@ -21,9 +21,9 @@ public class RecipeBookTabButton extends StateSwitchingButton {
     private static final float ANIMATION_TIME = 15.0F;
     private float animationTime;
 
-    public RecipeBookTabButton(RecipeBookCategories recipeBookCategories) {
+    public RecipeBookTabButton(RecipeBookCategories category) {
         super(0, 0, 35, 27, false);
-        this.category = recipeBookCategories;
+        this.category = category;
         this.initTextureValues(153, 2, 35, 0, RecipeBookComponent.RECIPE_BOOK_LOCATION);
     }
 
@@ -43,13 +43,13 @@ public class RecipeBookTabButton extends StateSwitchingButton {
     }
 
     @Override
-    public void renderButton(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         if (this.animationTime > 0.0F) {
             float f = 1.0F + 0.1F * (float)Math.sin(this.animationTime / 15.0F * (float) Math.PI);
-            matrixStack.pushPose();
-            matrixStack.translate(this.x + 8, this.y + 12, 0.0);
-            matrixStack.scale(1.0F, f, 1.0F);
-            matrixStack.translate(-(this.x + 8), -(this.y + 12), 0.0);
+            poseStack.pushPose();
+            poseStack.translate(this.x + 8, this.y + 12, 0.0);
+            poseStack.scale(1.0F, f, 1.0F);
+            poseStack.translate(-(this.x + 8), -(this.y + 12), 0.0);
         }
 
         Minecraft minecraft = Minecraft.getInstance();
@@ -72,12 +72,12 @@ public class RecipeBookTabButton extends StateSwitchingButton {
         }
 
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        this.blit(matrixStack, k, this.y, i, j, this.width, this.height);
+        this.blit(poseStack, k, this.y, i, j, this.width, this.height);
         RenderSystem.enableDepthTest();
         this.renderIcon(minecraft.getItemRenderer());
         if (this.animationTime > 0.0F) {
-            matrixStack.popPose();
-            this.animationTime -= partialTicks;
+            poseStack.popPose();
+            this.animationTime -= partialTick;
         }
     }
 

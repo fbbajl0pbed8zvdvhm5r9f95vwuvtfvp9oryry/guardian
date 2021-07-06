@@ -36,7 +36,7 @@ public class WoodlandMansionPieces {
         mansionPiecePlacer.createMansion(pos, rotation, pieces, mansionGrid);
     }
 
-    public static void main(String[] strings) {
+    public static void main(String[] args) {
         Random random = new Random();
         long l = random.nextLong();
         System.out.println("Seed: " + l);
@@ -1268,24 +1268,24 @@ public class WoodlandMansionPieces {
         }
 
         @Override
-        protected void handleDataMarker(String function, BlockPos pos, ServerLevelAccessor level, Random random, BoundingBox sbb) {
-            if (function.startsWith("Chest")) {
+        protected void handleDataMarker(String marker, BlockPos pos, ServerLevelAccessor level, Random random, BoundingBox box) {
+            if (marker.startsWith("Chest")) {
                 Rotation rotation = this.placeSettings.getRotation();
                 BlockState blockState = Blocks.CHEST.defaultBlockState();
-                if ("ChestWest".equals(function)) {
+                if ("ChestWest".equals(marker)) {
                     blockState = blockState.setValue(ChestBlock.FACING, rotation.rotate(Direction.WEST));
-                } else if ("ChestEast".equals(function)) {
+                } else if ("ChestEast".equals(marker)) {
                     blockState = blockState.setValue(ChestBlock.FACING, rotation.rotate(Direction.EAST));
-                } else if ("ChestSouth".equals(function)) {
+                } else if ("ChestSouth".equals(marker)) {
                     blockState = blockState.setValue(ChestBlock.FACING, rotation.rotate(Direction.SOUTH));
-                } else if ("ChestNorth".equals(function)) {
+                } else if ("ChestNorth".equals(marker)) {
                     blockState = blockState.setValue(ChestBlock.FACING, rotation.rotate(Direction.NORTH));
                 }
 
-                this.createChest(level, sbb, random, pos, BuiltInLootTables.WOODLAND_MANSION, blockState);
+                this.createChest(level, box, random, pos, BuiltInLootTables.WOODLAND_MANSION, blockState);
             } else {
                 AbstractIllager abstractIllager;
-                switch (function) {
+                switch (marker) {
                     case "Mage":
                         abstractIllager = EntityType.EVOKER.create(level.getLevel());
                         break;

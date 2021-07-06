@@ -18,14 +18,20 @@ public class ClientboundSetBorderCenterPacket implements Packet<ClientGamePacket
         this.newCenterZ = buffer.readDouble();
     }
 
+    /**
+     * Writes the raw packet data to the data stream.
+     */
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeDouble(this.newCenterX);
         buffer.writeDouble(this.newCenterZ);
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSetBorderCenter(this);
+    /**
+     * Passes this Packet on to the PacketListener for processing.
+     */
+    public void handle(ClientGamePacketListener handler) {
+        handler.handleSetBorderCenter(this);
     }
 
     public double getNewCenterZ() {

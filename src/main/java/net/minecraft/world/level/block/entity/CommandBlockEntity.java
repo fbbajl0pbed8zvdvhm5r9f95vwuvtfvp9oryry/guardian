@@ -61,8 +61,8 @@ public class CommandBlockEntity extends BlockEntity {
         }
     };
 
-    public CommandBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.COMMAND_BLOCK, blockPos, blockState);
+    public CommandBlockEntity(BlockPos worldPosition, BlockState blockState) {
+        super(BlockEntityType.COMMAND_BLOCK, worldPosition, blockState);
     }
 
     @Override
@@ -76,17 +76,14 @@ public class CommandBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void load(CompoundTag compoundTag) {
-        super.load(compoundTag);
-        this.commandBlock.load(compoundTag);
-        this.powered = compoundTag.getBoolean("powered");
-        this.conditionMet = compoundTag.getBoolean("conditionMet");
-        this.setAutomatic(compoundTag.getBoolean("auto"));
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        this.commandBlock.load(tag);
+        this.powered = tag.getBoolean("powered");
+        this.conditionMet = tag.getBoolean("conditionMet");
+        this.setAutomatic(tag.getBoolean("auto"));
     }
 
-    /**
-     * Retrieves packet to send to the client whenever this Tile Entity is resynced via World.notifyBlockUpdate. For modded TE's, this packet comes back to you clientside in {@link #onDataPacket}
-     */
     @Nullable
     @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
@@ -99,9 +96,6 @@ public class CommandBlockEntity extends BlockEntity {
         }
     }
 
-    /**
-     * Checks if players can use this tile entity to access operator (permission level 2) commands either directly or indirectly, such as give or setblock. A similar method exists for entities at {@link net.minecraft.entity.Entity#ignoreItemEntityData()}.<p>For example, {@link net.minecraft.tileentity.TileEntitySign#onlyOpsCanSetNbt() signs} (player right-clicking) and {@link net.minecraft.tileentity.TileEntityCommandBlock#onlyOpsCanSetNbt() command blocks} are considered accessible.</p>@return true if this block entity offers ways for unauthorized players to use restricted commands
-     */
     @Override
     public boolean onlyOpCanSetNbt() {
         return true;
@@ -169,8 +163,8 @@ public class CommandBlockEntity extends BlockEntity {
         return this.sendToClient;
     }
 
-    public void setSendToClient(boolean bl) {
-        this.sendToClient = bl;
+    public void setSendToClient(boolean sendToClient) {
+        this.sendToClient = sendToClient;
     }
 
     public CommandBlockEntity.Mode getMode() {

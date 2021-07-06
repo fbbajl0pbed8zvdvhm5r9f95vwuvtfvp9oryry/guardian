@@ -13,11 +13,17 @@ public class EndGatewayFeature extends Feature<EndGatewayConfiguration> {
         super(codec);
     }
 
+    /**
+     * Places the given feature at the given location.
+     * During world generation, features are provided with a 3x3 region of chunks, centered on the chunk being generated, that they can safely generate into.
+     * 
+     * @param context A context object with a reference to the level and the position the feature is being placed at
+     */
     @Override
-    public boolean place(FeaturePlaceContext<EndGatewayConfiguration> featurePlaceContext) {
-        BlockPos blockPos = featurePlaceContext.origin();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        EndGatewayConfiguration endGatewayConfiguration = featurePlaceContext.config();
+    public boolean place(FeaturePlaceContext<EndGatewayConfiguration> context) {
+        BlockPos blockPos = context.origin();
+        WorldGenLevel worldGenLevel = context.level();
+        EndGatewayConfiguration endGatewayConfiguration = context.config();
 
         for (BlockPos blockPos2 : BlockPos.betweenClosed(blockPos.offset(-1, -2, -1), blockPos.offset(1, 2, 1))) {
             boolean bl = blockPos2.getX() == blockPos.getX();
@@ -27,10 +33,10 @@ public class EndGatewayFeature extends Feature<EndGatewayConfiguration> {
             if (bl && bl2 && bl3) {
                 BlockPos blockPos3 = blockPos2.immutable();
                 this.setBlock(worldGenLevel, blockPos3, Blocks.END_GATEWAY.defaultBlockState());
-                endGatewayConfiguration.getExit().ifPresent(blockPos2x -> {
+                endGatewayConfiguration.getExit().ifPresent(pos -> {
                     BlockEntity blockEntity = worldGenLevel.getBlockEntity(blockPos3);
                     if (blockEntity instanceof TheEndGatewayBlockEntity theEndGatewayBlockEntity) {
-                        theEndGatewayBlockEntity.setExitPosition(blockPos2x, endGatewayConfiguration.isExitExact());
+                        theEndGatewayBlockEntity.setExitPosition(pos, endGatewayConfiguration.isExitExact());
                         blockEntity.setChanged();
                     }
                 });

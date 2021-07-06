@@ -29,12 +29,12 @@ public class GhostRecipe {
         this.time = 0.0F;
     }
 
-    public void addIngredient(Ingredient ingredient, int i, int j) {
-        this.ingredients.add(new GhostRecipe.GhostIngredient(ingredient, i, j));
+    public void addIngredient(Ingredient ingredient, int x, int y) {
+        this.ingredients.add(new GhostRecipe.GhostIngredient(ingredient, x, y));
     }
 
-    public GhostRecipe.GhostIngredient get(int i) {
-        return this.ingredients.get(i);
+    public GhostRecipe.GhostIngredient get(int index) {
+        return this.ingredients.get(index);
     }
 
     public int size() {
@@ -50,9 +50,9 @@ public class GhostRecipe {
         this.recipe = recipe;
     }
 
-    public void render(PoseStack poseStack, Minecraft minecraft, int i, int j, boolean bl, float f) {
+    public void render(PoseStack poseStack, Minecraft minecraft, int i, int j, boolean bl, float partialTick) {
         if (!Screen.hasControlDown()) {
-            this.time += f;
+            this.time += partialTick;
         }
 
         for (int k = 0; k < this.ingredients.size(); k++) {
@@ -83,10 +83,10 @@ public class GhostRecipe {
         private final int x;
         private final int y;
 
-        public GhostIngredient(Ingredient ingredient, int i, int j) {
+        public GhostIngredient(Ingredient ingredient, int x, int y) {
             this.ingredient = ingredient;
-            this.x = i;
-            this.y = j;
+            this.x = x;
+            this.y = y;
         }
 
         public int getX() {

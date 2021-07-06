@@ -18,7 +18,7 @@ import net.minecraft.world.scores.Scoreboard;
 public class ScoreboardSlotArgument implements ArgumentType<Integer> {
     private static final Collection<String> EXAMPLES = Arrays.asList("sidebar", "foo.bar");
     public static final DynamicCommandExceptionType ERROR_INVALID_VALUE = new DynamicCommandExceptionType(
-        object -> new TranslatableComponent("argument.scoreboardDisplaySlot.invalid", object)
+        displaySlot -> new TranslatableComponent("argument.scoreboardDisplaySlot.invalid", displaySlot)
     );
 
     private ScoreboardSlotArgument() {
@@ -32,8 +32,8 @@ public class ScoreboardSlotArgument implements ArgumentType<Integer> {
         return context.getArgument(name, Integer.class);
     }
 
-    public Integer parse(StringReader stringReader) throws CommandSyntaxException {
-        String string = stringReader.readUnquotedString();
+    public Integer parse(StringReader reader) throws CommandSyntaxException {
+        String string = reader.readUnquotedString();
         int i = Scoreboard.getDisplaySlotByName(string);
         if (i == -1) {
             throw ERROR_INVALID_VALUE.create(string);
@@ -43,8 +43,8 @@ public class ScoreboardSlotArgument implements ArgumentType<Integer> {
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return SharedSuggestionProvider.suggest(Scoreboard.getDisplaySlotNames(), suggestionsBuilder);
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.suggest(Scoreboard.getDisplaySlotNames(), builder);
     }
 
     @Override

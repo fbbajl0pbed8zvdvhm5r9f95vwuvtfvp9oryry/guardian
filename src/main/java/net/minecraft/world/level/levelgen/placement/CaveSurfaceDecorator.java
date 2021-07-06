@@ -14,22 +14,19 @@ public class CaveSurfaceDecorator extends FeatureDecorator<CaveDecoratorConfigur
         super(codec);
     }
 
-    public Stream<BlockPos> getPositions(
-        DecorationContext decorationContext, Random random, CaveDecoratorConfiguration caveDecoratorConfiguration, BlockPos blockPos
-    ) {
+    /**
+     * Applies this decorator to the given position, and returns a stream of (potentially multiple) possible decorated positions.
+     */
+    public Stream<BlockPos> getPositions(DecorationContext context, Random random, CaveDecoratorConfiguration config, BlockPos pos) {
         Optional<Column> optional = Column.scan(
-            decorationContext.getLevel(),
-            blockPos,
-            caveDecoratorConfiguration.floorToCeilingSearchRange,
-            BlockBehaviour.BlockStateBase::isAir,
-            blockState -> blockState.getMaterial().isSolid()
+            context.getLevel(), pos, config.floorToCeilingSearchRange, BlockBehaviour.BlockStateBase::isAir, state -> state.getMaterial().isSolid()
         );
         if (!optional.isPresent()) {
             return Stream.of();
         }
 
-        OptionalInt optionalInt = caveDecoratorConfiguration.surface == CaveSurface.CEILING ? optional.get().getCeiling() : optional.get().getFloor();
-        return !optionalInt.isPresent() ? Stream.of() : Stream.of(blockPos.atY(optionalInt.getAsInt() - caveDecoratorConfiguration.surface.getY()));
+        OptionalInt optionalInt = config.surface == CaveSurface.CEILING ? optional.get().getCeiling() : optional.get().getFloor();
+        return !optionalInt.isPresent() ? Stream.of() : Stream.of(pos.atY(optionalInt.getAsInt() - config.surface.getY()));
     }
 }
 

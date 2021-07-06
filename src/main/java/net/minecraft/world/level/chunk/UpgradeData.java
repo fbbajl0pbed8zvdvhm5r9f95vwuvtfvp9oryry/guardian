@@ -77,13 +77,13 @@ public class UpgradeData {
         }
 
         Level level = chunk.getLevel();
-        CHUNKY_FIXERS.forEach(blockFixer -> blockFixer.processChunk(level));
+        CHUNKY_FIXERS.forEach(fixer -> fixer.processChunk(level));
     }
 
-    private static void upgradeSides(LevelChunk chunk, Direction8 direction8) {
+    private static void upgradeSides(LevelChunk chunk, Direction8 side) {
         Level level = chunk.getLevel();
-        if (chunk.getUpgradeData().sides.remove(direction8)) {
-            Set<Direction> set = direction8.getDirections();
+        if (chunk.getUpgradeData().sides.remove(side)) {
+            Set<Direction> set = side.getDirections();
             int i = 0;
             int j = 15;
             boolean bl = set.contains(Direction.EAST);
@@ -198,9 +198,7 @@ public class UpgradeData {
     }
 
     public interface BlockFixer {
-        BlockState updateShape(
-            BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2
-        );
+        BlockState updateShape(BlockState state, Direction direction, BlockState offsetState, LevelAccessor level, BlockPos pos, BlockPos offsetPos);
 
         default void processChunk(LevelAccessor level) {
         }
@@ -247,58 +245,50 @@ public class UpgradeData {
             Blocks.DARK_OAK_WALL_SIGN
         ) {
             @Override
-            public BlockState updateShape(
-                BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2
-            ) {
-                return blockState;
+            public BlockState updateShape(BlockState state, Direction direction, BlockState offsetState, LevelAccessor level, BlockPos pos, BlockPos offsetPos) {
+                return state;
             }
         },
         DEFAULT {
             @Override
-            public BlockState updateShape(
-                BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2
-            ) {
-                return blockState.updateShape(direction, levelAccessor.getBlockState(blockPos2), levelAccessor, blockPos, blockPos2);
+            public BlockState updateShape(BlockState state, Direction direction, BlockState offsetState, LevelAccessor level, BlockPos pos, BlockPos offsetPos) {
+                return state.updateShape(direction, level.getBlockState(offsetPos), level, pos, offsetPos);
             }
         },
         CHEST(Blocks.CHEST, Blocks.TRAPPED_CHEST) {
             @Override
-            public BlockState updateShape(
-                BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2
-            ) {
-                if (blockState2.is(blockState.getBlock())
+            public BlockState updateShape(BlockState state, Direction direction, BlockState offsetState, LevelAccessor level, BlockPos pos, BlockPos offsetPos) {
+                if (offsetState.is(state.getBlock())
                     && direction.getAxis().isHorizontal()
-                    && blockState.getValue(ChestBlock.TYPE) == ChestType.SINGLE
-                    && blockState2.getValue(ChestBlock.TYPE) == ChestType.SINGLE) {
-                    Direction direction2 = blockState.getValue(ChestBlock.FACING);
-                    if (direction.getAxis() != direction2.getAxis() && direction2 == blockState2.getValue(ChestBlock.FACING)) {
+                    && state.getValue(ChestBlock.TYPE) == ChestType.SINGLE
+                    && offsetState.getValue(ChestBlock.TYPE) == ChestType.SINGLE) {
+                    Direction direction2 = state.getValue(ChestBlock.FACING);
+                    if (direction.getAxis() != direction2.getAxis() && direction2 == offsetState.getValue(ChestBlock.FACING)) {
                         ChestType chestType = direction == direction2.getClockWise() ? ChestType.LEFT : ChestType.RIGHT;
-                        levelAccessor.setBlock(blockPos2, blockState2.setValue(ChestBlock.TYPE, chestType.getOpposite()), 18);
+                        level.setBlock(offsetPos, offsetState.setValue(ChestBlock.TYPE, chestType.getOpposite()), 18);
                         if (direction2 == Direction.NORTH || direction2 == Direction.EAST) {
-                            BlockEntity blockEntity = levelAccessor.getBlockEntity(blockPos);
-                            BlockEntity blockEntity2 = levelAccessor.getBlockEntity(blockPos2);
+                            BlockEntity blockEntity = level.getBlockEntity(pos);
+                            BlockEntity blockEntity2 = level.getBlockEntity(offsetPos);
                             if (blockEntity instanceof ChestBlockEntity && blockEntity2 instanceof ChestBlockEntity) {
                                 ChestBlockEntity.swapContents((ChestBlockEntity)blockEntity, (ChestBlockEntity)blockEntity2);
                             }
                         }
 
-                        return blockState.setValue(ChestBlock.TYPE, chestType);
+                        return state.setValue(ChestBlock.TYPE, chestType);
                     }
                 }
 
-                return blockState;
+                return state;
             }
         },
         LEAVES(true, Blocks.ACACIA_LEAVES, Blocks.BIRCH_LEAVES, Blocks.DARK_OAK_LEAVES, Blocks.JUNGLE_LEAVES, Blocks.OAK_LEAVES, Blocks.SPRUCE_LEAVES) {
             private final ThreadLocal<List<ObjectSet<BlockPos>>> queue = ThreadLocal.withInitial(() -> Lists.newArrayListWithCapacity(7));
 
             @Override
-            public BlockState updateShape(
-                BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2
-            ) {
-                BlockState blockState3 = blockState.updateShape(direction, levelAccessor.getBlockState(blockPos2), levelAccessor, blockPos, blockPos2);
-                if (blockState != blockState3) {
-                    int i = blockState3.getValue(BlockStateProperties.DISTANCE);
+            public BlockState updateShape(BlockState state, Direction direction, BlockState offsetState, LevelAccessor level, BlockPos pos, BlockPos offsetPos) {
+                BlockState blockState = state.updateShape(direction, level.getBlockState(offsetPos), level, pos, offsetPos);
+                if (state != blockState) {
+                    int i = blockState.getValue(BlockStateProperties.DISTANCE);
                     List<ObjectSet<BlockPos>> list = this.queue.get();
                     if (list.isEmpty()) {
                         for (int j = 0; j < 7; j++) {
@@ -306,10 +296,10 @@ public class UpgradeData {
                         }
                     }
 
-                    list.get(i).add(blockPos.immutable());
+                    list.get(i).add(pos.immutable());
                 }
 
-                return blockState;
+                return state;
             }
 
             @Override
@@ -344,17 +334,15 @@ public class UpgradeData {
         },
         STEM_BLOCK(Blocks.MELON_STEM, Blocks.PUMPKIN_STEM) {
             @Override
-            public BlockState updateShape(
-                BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2
-            ) {
-                if (blockState.getValue(StemBlock.AGE) == 7) {
-                    StemGrownBlock stemGrownBlock = ((StemBlock)blockState.getBlock()).getFruit();
-                    if (blockState2.is(stemGrownBlock)) {
+            public BlockState updateShape(BlockState state, Direction direction, BlockState offsetState, LevelAccessor level, BlockPos pos, BlockPos offsetPos) {
+                if (state.getValue(StemBlock.AGE) == 7) {
+                    StemGrownBlock stemGrownBlock = ((StemBlock)state.getBlock()).getFruit();
+                    if (offsetState.is(stemGrownBlock)) {
                         return stemGrownBlock.getAttachedStem().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, direction);
                     }
                 }
 
-                return blockState;
+                return state;
             }
         };
 
@@ -364,12 +352,12 @@ public class UpgradeData {
             this(false, blocks);
         }
 
-        BlockFixers(boolean bl, Block... blocks) {
+        BlockFixers(boolean chunkyFixer, Block... blocks) {
             for (Block block : blocks) {
                 UpgradeData.MAP.put(block, this);
             }
 
-            if (bl) {
+            if (chunkyFixer) {
                 UpgradeData.CHUNKY_FIXERS.add(this);
             }
         }

@@ -23,16 +23,16 @@ public class VillageSectionsDebugRenderer implements DebugRenderer.SimpleDebugRe
         this.villageSections.clear();
     }
 
-    public void setVillageSection(SectionPos sectionPos) {
-        this.villageSections.add(sectionPos);
+    public void setVillageSection(SectionPos pos) {
+        this.villageSections.add(pos);
     }
 
-    public void setNotVillageSection(SectionPos sectionPos) {
-        this.villageSections.remove(sectionPos);
+    public void setNotVillageSection(SectionPos pos) {
+        this.villageSections.remove(pos);
     }
 
     @Override
-    public void render(PoseStack matrixStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableTexture();
@@ -41,18 +41,18 @@ public class VillageSectionsDebugRenderer implements DebugRenderer.SimpleDebugRe
         RenderSystem.disableBlend();
     }
 
-    private void doRender(double d, double e, double f) {
-        BlockPos blockPos = new BlockPos(d, e, f);
-        this.villageSections.forEach(sectionPos -> {
-            if (blockPos.closerThan(sectionPos.center(), 60.0)) {
-                highlightVillageSection(sectionPos);
+    private void doRender(double x, double y, double z) {
+        BlockPos blockPos = new BlockPos(x, y, z);
+        this.villageSections.forEach(pos -> {
+            if (blockPos.closerThan(pos.center(), 60.0)) {
+                highlightVillageSection(pos);
             }
         });
     }
 
-    private static void highlightVillageSection(SectionPos sectionPos) {
+    private static void highlightVillageSection(SectionPos pos) {
         float f = 1.0F;
-        BlockPos blockPos = sectionPos.center();
+        BlockPos blockPos = pos.center();
         BlockPos blockPos2 = blockPos.offset(-1.0, -1.0, -1.0);
         BlockPos blockPos3 = blockPos.offset(1.0, 1.0, 1.0);
         DebugRenderer.renderFilledBox(blockPos2, blockPos3, 0.2F, 1.0F, 0.2F, 0.15F);

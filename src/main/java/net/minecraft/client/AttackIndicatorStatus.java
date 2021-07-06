@@ -18,9 +18,9 @@ public enum AttackIndicatorStatus {
     private final int id;
     private final String key;
 
-    AttackIndicatorStatus(int i, String string) {
-        this.id = i;
-        this.key = string;
+    AttackIndicatorStatus(int id, String key) {
+        this.id = id;
+        this.key = key;
     }
 
     public int getId() {

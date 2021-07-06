@@ -32,31 +32,31 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
     private final boolean displayOnlyValue;
 
     CycleButton(
-        int i,
-        int j,
-        int k,
-        int l,
-        Component component,
-        Component component2,
-        int m,
-        T object,
-        CycleButton.ValueListSupplier<T> valueListSupplier,
-        Function<T, Component> function,
-        Function<CycleButton<T>, MutableComponent> function2,
+        int x,
+        int y,
+        int width,
+        int height,
+        Component message,
+        Component name,
+        int index,
+        T value,
+        CycleButton.ValueListSupplier<T> values,
+        Function<T, Component> valueStringifier,
+        Function<CycleButton<T>, MutableComponent> narrationProvider,
         CycleButton.OnValueChange<T> onValueChange,
         CycleButton.TooltipSupplier<T> tooltipSupplier,
-        boolean bl
+        boolean displayOnlyValue
     ) {
-        super(i, j, k, l, component);
-        this.name = component2;
-        this.index = m;
-        this.value = object;
-        this.values = valueListSupplier;
-        this.valueStringifier = function;
-        this.narrationProvider = function2;
+        super(x, y, width, height, message);
+        this.name = name;
+        this.index = index;
+        this.value = value;
+        this.values = values;
+        this.valueStringifier = valueStringifier;
+        this.narrationProvider = narrationProvider;
         this.onValueChange = onValueChange;
         this.tooltipSupplier = tooltipSupplier;
-        this.displayOnlyValue = bl;
+        this.displayOnlyValue = displayOnlyValue;
     }
 
     @Override
@@ -68,17 +68,17 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
         }
     }
 
-    private void cycleValue(int i) {
+    private void cycleValue(int delta) {
         List<T> list = this.values.getSelectedList();
-        this.index = Mth.positiveModulo(this.index + i, list.size());
+        this.index = Mth.positiveModulo(this.index + delta, list.size());
         T object = list.get(this.index);
         this.updateValue(object);
         this.onValueChange.onValueChange(this, object);
     }
 
-    private T getCycledValue(int i) {
+    private T getCycledValue(int delta) {
         List<T> list = this.values.getSelectedList();
-        return list.get(Mth.positiveModulo(this.index + i, list.size()));
+        return list.get(Mth.positiveModulo(this.index + delta, list.size()));
     }
 
     @Override
@@ -92,28 +92,28 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
         return true;
     }
 
-    public void setValue(T object) {
+    public void setValue(T value) {
         List<T> list = this.values.getSelectedList();
-        int i = list.indexOf(object);
+        int i = list.indexOf(value);
         if (i != -1) {
             this.index = i;
         }
 
-        this.updateValue(object);
+        this.updateValue(value);
     }
 
-    private void updateValue(T object) {
-        Component component = this.createLabelForValue(object);
+    private void updateValue(T value) {
+        Component component = this.createLabelForValue(value);
         this.setMessage(component);
-        this.value = object;
+        this.value = value;
     }
 
-    private Component createLabelForValue(T object) {
-        return this.displayOnlyValue ? this.valueStringifier.apply(object) : this.createFullName(object);
+    private Component createLabelForValue(T value) {
+        return this.displayOnlyValue ? this.valueStringifier.apply(value) : this.createFullName(value);
     }
 
-    private MutableComponent createFullName(T object) {
-        return CommonComponents.optionNameValue(this.name, this.valueStringifier.apply(object));
+    private MutableComponent createFullName(T value) {
+        return CommonComponents.optionNameValue(this.name, this.valueStringifier.apply(value));
     }
 
     public T getValue() {
@@ -148,20 +148,20 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
         return this.tooltipSupplier.apply(this.value);
     }
 
-    public static <T> CycleButton.Builder<T> builder(Function<T, Component> function) {
-        return new CycleButton.Builder<>(function);
+    public static <T> CycleButton.Builder<T> builder(Function<T, Component> valueStringifier) {
+        return new CycleButton.Builder<>(valueStringifier);
     }
 
-    public static CycleButton.Builder<Boolean> booleanBuilder(Component component, Component component2) {
-        return new CycleButton.Builder<Boolean>(boolean_ -> boolean_ ? component : component2).withValues(BOOLEAN_OPTIONS);
+    public static CycleButton.Builder<Boolean> booleanBuilder(Component componentOn, Component componentOff) {
+        return new CycleButton.Builder<Boolean>(value -> value ? componentOn : componentOff).withValues(BOOLEAN_OPTIONS);
     }
 
     public static CycleButton.Builder<Boolean> onOffBuilder() {
-        return new CycleButton.Builder<Boolean>(boolean_ -> boolean_ ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF).withValues(BOOLEAN_OPTIONS);
+        return new CycleButton.Builder<Boolean>(value -> value ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF).withValues(BOOLEAN_OPTIONS);
     }
 
-    public static CycleButton.Builder<Boolean> onOffBuilder(boolean bl) {
-        return onOffBuilder().withInitialValue(bl);
+    public static CycleButton.Builder<Boolean> onOffBuilder(boolean initialValue) {
+        return onOffBuilder().withInitialValue(initialValue);
     }
 
     @Environment(EnvType.CLIENT)
@@ -170,23 +170,23 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
         @Nullable
         private T initialValue;
         private final Function<T, Component> valueStringifier;
-        private CycleButton.TooltipSupplier<T> tooltipSupplier = object -> ImmutableList.of();
+        private CycleButton.TooltipSupplier<T> tooltipSupplier = value -> ImmutableList.of();
         private Function<CycleButton<T>, MutableComponent> narrationProvider = CycleButton::createDefaultNarrationMessage;
         private CycleButton.ValueListSupplier<T> values = CycleButton.ValueListSupplier.create(ImmutableList.of());
         private boolean displayOnlyValue;
 
-        public Builder(Function<T, Component> function) {
-            this.valueStringifier = function;
+        public Builder(Function<T, Component> valueStringifier) {
+            this.valueStringifier = valueStringifier;
         }
 
-        public CycleButton.Builder<T> withValues(List<T> list) {
-            this.values = CycleButton.ValueListSupplier.create(list);
+        public CycleButton.Builder<T> withValues(List<T> values) {
+            this.values = CycleButton.ValueListSupplier.create(values);
             return this;
         }
 
         @SafeVarargs
-        public final CycleButton.Builder<T> withValues(T... objects) {
-            return this.withValues(ImmutableList.copyOf(objects));
+        public final CycleButton.Builder<T> withValues(T... values) {
+            return this.withValues(ImmutableList.copyOf(values));
         }
 
         public CycleButton.Builder<T> withValues(List<T> list, List<T> list2) {
@@ -204,9 +204,9 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
             return this;
         }
 
-        public CycleButton.Builder<T> withInitialValue(T object) {
-            this.initialValue = object;
-            int i = this.values.getDefaultList().indexOf(object);
+        public CycleButton.Builder<T> withInitialValue(T initialValue) {
+            this.initialValue = initialValue;
+            int i = this.values.getDefaultList().indexOf(initialValue);
             if (i != -1) {
                 this.initialIndex = i;
             }
@@ -214,8 +214,8 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
             return this;
         }
 
-        public CycleButton.Builder<T> withCustomNarration(Function<CycleButton<T>, MutableComponent> function) {
-            this.narrationProvider = function;
+        public CycleButton.Builder<T> withCustomNarration(Function<CycleButton<T>, MutableComponent> narrationProvider) {
+            this.narrationProvider = narrationProvider;
             return this;
         }
 
@@ -224,26 +224,26 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
             return this;
         }
 
-        public CycleButton<T> create(int i, int j, int k, int l, Component component) {
-            return this.create(i, j, k, l, component, (cycleButton, object) -> {});
+        public CycleButton<T> create(int x, int y, int width, int height, Component name) {
+            return this.create(x, y, width, height, name, (cycleButton, value) -> {});
         }
 
-        public CycleButton<T> create(int i, int j, int k, int l, Component component, CycleButton.OnValueChange<T> onValueChange) {
+        public CycleButton<T> create(int x, int y, int width, int height, Component name, CycleButton.OnValueChange<T> onValueChange) {
             List<T> list = this.values.getDefaultList();
             if (list.isEmpty()) {
                 throw new IllegalStateException("No values for cycle button");
             }
 
             T object = this.initialValue != null ? this.initialValue : list.get(this.initialIndex);
-            Component component2 = this.valueStringifier.apply(object);
-            Component component3 = this.displayOnlyValue ? component2 : CommonComponents.optionNameValue(component, component2);
+            Component component = this.valueStringifier.apply(object);
+            Component component2 = this.displayOnlyValue ? component : CommonComponents.optionNameValue(name, component);
             return new CycleButton<>(
-                i,
-                j,
-                k,
-                l,
-                component3,
-                component,
+                x,
+                y,
+                width,
+                height,
+                component2,
+                name,
                 this.initialIndex,
                 object,
                 this.values,
@@ -258,7 +258,7 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
 
     @Environment(EnvType.CLIENT)
     public interface OnValueChange<T> {
-        void onValueChange(CycleButton cycleButton, T object);
+        void onValueChange(CycleButton cycleButton, T value);
     }
 
     @FunctionalInterface
@@ -272,17 +272,17 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
 
         List<T> getDefaultList();
 
-        static <T> CycleButton.ValueListSupplier<T> create(List<T> list) {
-            final List<T> list2 = ImmutableList.copyOf(list);
+        static <T> CycleButton.ValueListSupplier<T> create(List<T> values) {
+            final List<T> list = ImmutableList.copyOf(values);
             return new CycleButton.ValueListSupplier<T>() {
                 @Override
                 public List<T> getSelectedList() {
-                    return list2;
+                    return list;
                 }
 
                 @Override
                 public List<T> getDefaultList() {
-                    return list2;
+                    return list;
                 }
             };
         }

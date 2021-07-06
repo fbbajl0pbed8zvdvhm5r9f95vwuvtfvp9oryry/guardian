@@ -14,7 +14,10 @@ public interface Toast {
     ResourceLocation TEXTURE = new ResourceLocation("textures/gui/toasts.png");
     Object NO_TOKEN = new Object();
 
-    Toast.Visibility render(PoseStack poseStack, ToastComponent toastComponent, long l);
+    /**
+     * @param timeSinceLastVisible time in milliseconds
+     */
+    Toast.Visibility render(PoseStack poseStack, ToastComponent toastComponent, long timeSinceLastVisible);
 
     default Object getToken() {
         return NO_TOKEN;

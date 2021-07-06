@@ -57,13 +57,13 @@ public class SimpleCookingRecipeBuilder implements RecipeBuilder {
         return cooking(ingredient, result, experience, cookingTime, RecipeSerializer.SMOKING_RECIPE);
     }
 
-    public SimpleCookingRecipeBuilder unlockedBy(String string, CriterionTriggerInstance criterionTriggerInstance) {
-        this.advancement.addCriterion(string, criterionTriggerInstance);
+    public SimpleCookingRecipeBuilder unlockedBy(String criterionName, CriterionTriggerInstance criterionTrigger) {
+        this.advancement.addCriterion(criterionName, criterionTrigger);
         return this;
     }
 
-    public SimpleCookingRecipeBuilder group(@Nullable String string) {
-        this.group = string;
+    public SimpleCookingRecipeBuilder group(@Nullable String groupName) {
+        this.group = groupName;
         return this;
     }
 

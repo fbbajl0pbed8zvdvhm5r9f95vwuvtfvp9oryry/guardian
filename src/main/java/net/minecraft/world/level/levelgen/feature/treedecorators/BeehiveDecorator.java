@@ -37,25 +37,27 @@ public class BeehiveDecorator extends TreeDecorator {
     }
 
     @Override
-    public void place(LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, Random random, List<BlockPos> list, List<BlockPos> list2) {
+    public void place(
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, Random random, List<BlockPos> logPositions, List<BlockPos> leafPositions
+    ) {
         if (!(random.nextFloat() >= this.probability)) {
             Direction direction = BeehiveBlock.getRandomOffset(random);
-            int i = !list2.isEmpty()
-                ? Math.max(list2.get(0).getY() - 1, list.get(0).getY())
-                : Math.min(list.get(0).getY() + 1 + random.nextInt(3), list.get(list.size() - 1).getY());
-            List<BlockPos> list3 = list.stream().filter(blockPosx -> blockPosx.getY() == i).collect(Collectors.toList());
-            if (!list3.isEmpty()) {
-                BlockPos blockPos = list3.get(random.nextInt(list3.size()));
+            int i = !leafPositions.isEmpty()
+                ? Math.max(leafPositions.get(0).getY() - 1, logPositions.get(0).getY())
+                : Math.min(logPositions.get(0).getY() + 1 + random.nextInt(3), logPositions.get(logPositions.size() - 1).getY());
+            List<BlockPos> list = logPositions.stream().filter(pos -> pos.getY() == i).collect(Collectors.toList());
+            if (!list.isEmpty()) {
+                BlockPos blockPos = list.get(random.nextInt(list.size()));
                 BlockPos blockPos2 = blockPos.relative(direction);
                 if (Feature.isAir(level, blockPos2) && Feature.isAir(level, blockPos2.relative(Direction.SOUTH))) {
-                    biConsumer.accept(blockPos2, Blocks.BEE_NEST.defaultBlockState().setValue(BeehiveBlock.FACING, Direction.SOUTH));
-                    level.getBlockEntity(blockPos2, BlockEntityType.BEEHIVE).ifPresent(beehiveBlockEntity -> {
+                    blockSetter.accept(blockPos2, Blocks.BEE_NEST.defaultBlockState().setValue(BeehiveBlock.FACING, Direction.SOUTH));
+                    level.getBlockEntity(blockPos2, BlockEntityType.BEEHIVE).ifPresent(beehive -> {
                         int ix = 2 + random.nextInt(2);
 
                         for (int j = 0; j < ix; j++) {
                             CompoundTag compoundTag = new CompoundTag();
                             compoundTag.putString("id", Registry.ENTITY_TYPE.getKey(EntityType.BEE).toString());
-                            beehiveBlockEntity.storeBee(compoundTag, random.nextInt(599), false);
+                            beehive.storeBee(compoundTag, random.nextInt(599), false);
                         }
                     });
                 }

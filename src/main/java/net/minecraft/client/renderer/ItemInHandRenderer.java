@@ -328,15 +328,15 @@ public class ItemInHandRenderer {
     }
 
     @VisibleForTesting
-    static ItemInHandRenderer.HandRenderSelection evaluateWhichHandsToRender(LocalPlayer localPlayer) {
-        ItemStack itemStack = localPlayer.getMainHandItem();
-        ItemStack itemStack2 = localPlayer.getOffhandItem();
+    static ItemInHandRenderer.HandRenderSelection evaluateWhichHandsToRender(LocalPlayer player) {
+        ItemStack itemStack = player.getMainHandItem();
+        ItemStack itemStack2 = player.getOffhandItem();
         boolean bl = itemStack.is(Items.BOW) || itemStack2.is(Items.BOW);
         boolean bl2 = itemStack.is(Items.CROSSBOW) || itemStack2.is(Items.CROSSBOW);
         if (!bl && !bl2) {
             return ItemInHandRenderer.HandRenderSelection.RENDER_BOTH_HANDS;
-        } else if (localPlayer.isUsingItem()) {
-            return selectionUsingItemWhileHoldingBowLike(localPlayer);
+        } else if (player.isUsingItem()) {
+            return selectionUsingItemWhileHoldingBowLike(player);
         } else {
             return isChargedCrossbow(itemStack)
                 ? ItemInHandRenderer.HandRenderSelection.RENDER_MAIN_HAND_ONLY
@@ -344,11 +344,11 @@ public class ItemInHandRenderer {
         }
     }
 
-    private static ItemInHandRenderer.HandRenderSelection selectionUsingItemWhileHoldingBowLike(LocalPlayer localPlayer) {
-        ItemStack itemStack = localPlayer.getUseItem();
-        InteractionHand interactionHand = localPlayer.getUsedItemHand();
+    private static ItemInHandRenderer.HandRenderSelection selectionUsingItemWhileHoldingBowLike(LocalPlayer player) {
+        ItemStack itemStack = player.getUseItem();
+        InteractionHand interactionHand = player.getUsedItemHand();
         if (!itemStack.is(Items.BOW) && !itemStack.is(Items.CROSSBOW)) {
-            return interactionHand == InteractionHand.MAIN_HAND && isChargedCrossbow(localPlayer.getOffhandItem())
+            return interactionHand == InteractionHand.MAIN_HAND && isChargedCrossbow(player.getOffhandItem())
                 ? ItemInHandRenderer.HandRenderSelection.RENDER_MAIN_HAND_ONLY
                 : ItemInHandRenderer.HandRenderSelection.RENDER_BOTH_HANDS;
         } else {
@@ -356,8 +356,8 @@ public class ItemInHandRenderer {
         }
     }
 
-    private static boolean isChargedCrossbow(ItemStack itemStack) {
-        return itemStack.is(Items.CROSSBOW) && CrossbowItem.isCharged(itemStack);
+    private static boolean isChargedCrossbow(ItemStack stack) {
+        return stack.is(Items.CROSSBOW) && CrossbowItem.isCharged(stack);
     }
 
     private void renderArmWithItem(
@@ -578,13 +578,13 @@ public class ItemInHandRenderer {
         final boolean renderMainHand;
         final boolean renderOffHand;
 
-        HandRenderSelection(boolean bl, boolean bl2) {
-            this.renderMainHand = bl;
-            this.renderOffHand = bl2;
+        HandRenderSelection(boolean renderMainHand, boolean renderOffHand) {
+            this.renderMainHand = renderMainHand;
+            this.renderOffHand = renderOffHand;
         }
 
-        public static ItemInHandRenderer.HandRenderSelection onlyForHand(InteractionHand interactionHand) {
-            return interactionHand == InteractionHand.MAIN_HAND ? RENDER_MAIN_HAND_ONLY : RENDER_OFF_HAND_ONLY;
+        public static ItemInHandRenderer.HandRenderSelection onlyForHand(InteractionHand hand) {
+            return hand == InteractionHand.MAIN_HAND ? RENDER_MAIN_HAND_ONLY : RENDER_OFF_HAND_ONLY;
         }
     }
 }

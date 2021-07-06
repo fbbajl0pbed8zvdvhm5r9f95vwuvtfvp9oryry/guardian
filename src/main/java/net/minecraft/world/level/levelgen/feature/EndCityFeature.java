@@ -33,17 +33,17 @@ public class EndCityFeature extends StructureFeature<NoneFeatureConfiguration> {
     }
 
     protected boolean isFeatureChunk(
-        ChunkGenerator chunkGenerator,
+        ChunkGenerator generator,
         BiomeSource biomeSource,
-        long l,
-        WorldgenRandom worldgenRandom,
+        long seed,
+        WorldgenRandom random,
         ChunkPos chunkPos,
         Biome biome,
-        ChunkPos chunkPos2,
-        NoneFeatureConfiguration noneFeatureConfiguration,
-        LevelHeightAccessor levelHeightAccessor
+        ChunkPos potentialPos,
+        NoneFeatureConfiguration config,
+        LevelHeightAccessor level
     ) {
-        return getYPositionForFeature(chunkPos, chunkGenerator, levelHeightAccessor) >= 60;
+        return getYPositionForFeature(chunkPos, generator, level) >= 60;
     }
 
     @Override

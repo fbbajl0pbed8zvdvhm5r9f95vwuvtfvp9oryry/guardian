@@ -6,8 +6,8 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 
 public class DigDurabilityEnchantment extends Enchantment {
-    protected DigDurabilityEnchantment(Enchantment.Rarity rarity, EquipmentSlot... slots) {
-        super(rarity, EnchantmentCategory.BREAKABLE, slots);
+    protected DigDurabilityEnchantment(Enchantment.Rarity rarity, EquipmentSlot... applicableSlots) {
+        super(rarity, EnchantmentCategory.BREAKABLE, applicableSlots);
     }
 
     /**
@@ -33,6 +33,8 @@ public class DigDurabilityEnchantment extends Enchantment {
 
     /**
      * Determines if this enchantment can be applied to a specific ItemStack.
+     * 
+     * @param stack The ItemStack to test.
      */
     @Override
     public boolean canEnchant(ItemStack stack) {

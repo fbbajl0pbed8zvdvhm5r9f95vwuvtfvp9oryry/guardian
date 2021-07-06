@@ -31,17 +31,15 @@ public abstract class EntityTypePredicate {
 
     public abstract JsonElement serializeToJson();
 
-    public static EntityTypePredicate fromJson(@Nullable JsonElement element) {
-        if (element != null && !element.isJsonNull()) {
-            String string = GsonHelper.convertToString(element, "type");
+    public static EntityTypePredicate fromJson(@Nullable JsonElement json) {
+        if (json != null && !json.isJsonNull()) {
+            String string = GsonHelper.convertToString(json, "type");
             if (string.startsWith("#")) {
                 ResourceLocation resourceLocation = new ResourceLocation(string.substring(1));
                 return new EntityTypePredicate.TagPredicate(
                     SerializationTags.getInstance()
                         .getTagOrThrow(
-                            Registry.ENTITY_TYPE_REGISTRY,
-                            resourceLocation,
-                            resourceLocationx -> new JsonSyntaxException("Unknown entity tag '" + resourceLocationx + "'")
+                            Registry.ENTITY_TYPE_REGISTRY, resourceLocation, entityTagId -> new JsonSyntaxException("Unknown entity tag '" + entityTagId + "'")
                         )
                 );
             } else {
@@ -93,8 +91,8 @@ public abstract class EntityTypePredicate {
     static class TypePredicate extends EntityTypePredicate {
         private final EntityType<?> type;
 
-        public TypePredicate(EntityType<?> entityType) {
-            this.type = entityType;
+        public TypePredicate(EntityType<?> type) {
+            this.type = type;
         }
 
         @Override

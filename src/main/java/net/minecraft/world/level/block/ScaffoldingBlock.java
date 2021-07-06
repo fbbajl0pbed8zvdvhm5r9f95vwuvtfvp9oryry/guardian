@@ -81,9 +81,9 @@ public class ScaffoldingBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
      * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
+     * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
@@ -132,22 +132,22 @@ public class ScaffoldingBlock extends Block implements SimpleWaterloggedBlock {
         return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
-    private boolean isBottom(BlockGetter blockReader, BlockPos pos, int distance) {
-        return distance > 0 && !blockReader.getBlockState(pos.below()).is(this);
+    private boolean isBottom(BlockGetter level, BlockPos pos, int distance) {
+        return distance > 0 && !level.getBlockState(pos.below()).is(this);
     }
 
-    public static int getDistance(BlockGetter blockReader, BlockPos pos) {
+    public static int getDistance(BlockGetter level, BlockPos pos) {
         BlockPos.MutableBlockPos mutableBlockPos = pos.mutable().move(Direction.DOWN);
-        BlockState blockState = blockReader.getBlockState(mutableBlockPos);
+        BlockState blockState = level.getBlockState(mutableBlockPos);
         int i = 7;
         if (blockState.is(Blocks.SCAFFOLDING)) {
             i = blockState.getValue(DISTANCE);
-        } else if (blockState.isFaceSturdy(blockReader, mutableBlockPos, Direction.UP)) {
+        } else if (blockState.isFaceSturdy(level, mutableBlockPos, Direction.UP)) {
             return 0;
         }
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            BlockState blockState2 = blockReader.getBlockState(mutableBlockPos.setWithOffset(pos, direction));
+            BlockState blockState2 = level.getBlockState(mutableBlockPos.setWithOffset(pos, direction));
             if (blockState2.is(Blocks.SCAFFOLDING)) {
                 i = Math.min(i, blockState2.getValue(DISTANCE) + 1);
                 if (i == 1) {

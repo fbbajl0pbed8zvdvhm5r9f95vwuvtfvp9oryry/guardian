@@ -20,13 +20,13 @@ public class SimpleTexture extends AbstractTexture {
     static final Logger LOGGER = LogManager.getLogger();
     protected final ResourceLocation location;
 
-    public SimpleTexture(ResourceLocation resourceLocation) {
-        this.location = resourceLocation;
+    public SimpleTexture(ResourceLocation location) {
+        this.location = location;
     }
 
     @Override
-    public void load(ResourceManager manager) throws IOException {
-        SimpleTexture.TextureImage textureImage = this.getTextureImage(manager);
+    public void load(ResourceManager resourceManager) throws IOException {
+        SimpleTexture.TextureImage textureImage = this.getTextureImage(resourceManager);
         textureImage.throwIfError();
         TextureMetadataSection textureMetadataSection = textureImage.getTextureMetadata();
         boolean bl;
@@ -65,16 +65,16 @@ public class SimpleTexture extends AbstractTexture {
         @Nullable
         private final IOException exception;
 
-        public TextureImage(IOException iOException) {
-            this.exception = iOException;
+        public TextureImage(IOException exception) {
+            this.exception = exception;
             this.metadata = null;
             this.image = null;
         }
 
-        public TextureImage(@Nullable TextureMetadataSection textureMetadataSection, NativeImage nativeImage) {
+        public TextureImage(@Nullable TextureMetadataSection metadata, NativeImage image) {
             this.exception = null;
-            this.metadata = textureMetadataSection;
-            this.image = nativeImage;
+            this.metadata = metadata;
+            this.image = image;
         }
 
         public static SimpleTexture.TextureImage load(ResourceManager resourceManager, ResourceLocation location) {

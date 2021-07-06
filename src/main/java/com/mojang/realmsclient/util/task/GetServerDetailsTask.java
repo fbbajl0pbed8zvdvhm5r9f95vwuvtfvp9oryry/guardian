@@ -31,11 +31,11 @@ public class GetServerDetailsTask extends LongRunningTask {
     private final RealmsMainScreen mainScreen;
     private final ReentrantLock connectLock;
 
-    public GetServerDetailsTask(RealmsMainScreen realmsMainScreen, Screen screen, RealmsServer realmsServer, ReentrantLock reentrantLock) {
-        this.lastScreen = screen;
-        this.mainScreen = realmsMainScreen;
-        this.server = realmsServer;
-        this.connectLock = reentrantLock;
+    public GetServerDetailsTask(RealmsMainScreen mainScreen, Screen lastScreen, RealmsServer server, ReentrantLock connectLock) {
+        this.lastScreen = lastScreen;
+        this.mainScreen = mainScreen;
+        this.server = server;
+        this.connectLock = connectLock;
     }
 
     @Override
@@ -104,24 +104,22 @@ public class GetServerDetailsTask extends LongRunningTask {
         throw new TimeoutException();
     }
 
-    public RealmsLongRunningMcoTaskScreen connectScreen(RealmsServerAddress realmsServerAddress) {
-        return new RealmsLongRunningMcoTaskScreen(this.lastScreen, new ConnectTask(this.lastScreen, this.server, realmsServerAddress));
+    public RealmsLongRunningMcoTaskScreen connectScreen(RealmsServerAddress serverAddress) {
+        return new RealmsLongRunningMcoTaskScreen(this.lastScreen, new ConnectTask(this.lastScreen, this.server, serverAddress));
     }
 
     private RealmsLongConfirmationScreen resourcePackDownloadConfirmationScreen(
-        RealmsServerAddress realmsServerAddress, Function<RealmsServerAddress, Screen> function
+        RealmsServerAddress serverAddress, Function<RealmsServerAddress, Screen> function
     ) {
         BooleanConsumer booleanConsumer = bl -> {
             try {
                 if (bl) {
-                    this.scheduleResourcePackDownload(realmsServerAddress)
-                        .thenRun(() -> setScreen(function.apply(realmsServerAddress)))
-                        .exceptionally(throwable -> {
-                            Minecraft.getInstance().getClientPackSource().clearServerPack();
-                            LOGGER.error(throwable);
-                            setScreen(new RealmsGenericErrorScreen(new TextComponent("Failed to download resource pack!"), this.lastScreen));
-                            return null;
-                        });
+                    this.scheduleResourcePackDownload(serverAddress).thenRun(() -> setScreen(function.apply(serverAddress))).exceptionally(throwable -> {
+                        Minecraft.getInstance().getClientPackSource().clearServerPack();
+                        LOGGER.error(throwable);
+                        setScreen(new RealmsGenericErrorScreen(new TextComponent("Failed to download resource pack!"), this.lastScreen));
+                        return null;
+                    });
                     return;
                 }
 
@@ -141,11 +139,11 @@ public class GetServerDetailsTask extends LongRunningTask {
         );
     }
 
-    private CompletableFuture<?> scheduleResourcePackDownload(RealmsServerAddress realmsServerAddress) {
+    private CompletableFuture<?> scheduleResourcePackDownload(RealmsServerAddress serverAddress) {
         try {
             return Minecraft.getInstance()
                 .getClientPackSource()
-                .downloadAndSelectResourcePack(realmsServerAddress.resourcePackUrl, realmsServerAddress.resourcePackHash, false);
+                .downloadAndSelectResourcePack(serverAddress.resourcePackUrl, serverAddress.resourcePackHash, false);
         } catch (Exception exception) {
             CompletableFuture<Void> completableFuture = new CompletableFuture<>();
             completableFuture.completeExceptionally(exception);

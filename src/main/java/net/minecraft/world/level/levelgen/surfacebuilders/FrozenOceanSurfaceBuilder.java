@@ -27,118 +27,137 @@ public class FrozenOceanSurfaceBuilder extends SurfaceBuilder<SurfaceBuilderBase
         super(codec);
     }
 
+    /**
+     * Applies this surface builder. Surface builders are ran for each x/z position within a chunk, and only have access to the single chunk (and in general, do not process anything other than the x/z column they are considering).
+     * At this point during level generation, the chunk (in general) will consist just of air, the {@code defaultBlock} and {@code defaultFluid}.
+     * 
+     * @param random A seeded random to use during surface placement
+     * @param x The x position, in global block coordinates.
+     * @param z The z position, in global block coordinates
+     * @param height The initial height to place surfaces from. Some surface builders may place above this (i.e. icebergs) for extra surface decoration.
+     * @param noise A noise value which is sampled once per x/z position. Used to place patches of different surface material.
+     * @param defaultBlock The default block state used by the chunk generator
+     * @param defaultFluid The default fluid state used by the chunk generator
+     * @param seaLevel The chunk generator's sea level
+     * @param seed The world seed.
+     * @param config The individual surface builder's configuration
+     */
     public void apply(
         Random random,
-        ChunkAccess chunkAccess,
+        ChunkAccess chunk,
         Biome biome,
-        int i,
-        int j,
-        int k,
-        double d,
-        BlockState blockState,
-        BlockState blockState2,
-        int l,
-        int m,
-        long n,
-        SurfaceBuilderBaseConfiguration surfaceBuilderBaseConfiguration
+        int x,
+        int z,
+        int height,
+        double noise,
+        BlockState defaultBlock,
+        BlockState defaultFluid,
+        int seaLevel,
+        int minSurfaceLevel,
+        long seed,
+        SurfaceBuilderBaseConfiguration config
     ) {
+        double d = 0.0;
         double e = 0.0;
-        double f = 0.0;
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        float g = biome.getTemperature(mutableBlockPos.set(i, 63, j));
-        double h = Math.min(Math.abs(d), this.icebergNoise.getValue(i * 0.1, j * 0.1, false) * 15.0);
-        if (h > 1.8) {
-            double o = 0.09765625;
-            double p = Math.abs(this.icebergRoofNoise.getValue(i * 0.09765625, j * 0.09765625, false));
-            e = h * h * 1.2;
-            double q = Math.ceil(p * 40.0) + 14.0;
-            if (e > q) {
-                e = q;
+        float f = biome.getTemperature(mutableBlockPos.set(x, 63, z));
+        double g = Math.min(Math.abs(noise), this.icebergNoise.getValue(x * 0.1, z * 0.1, false) * 15.0);
+        if (g > 1.8) {
+            double h = 0.09765625;
+            double i = Math.abs(this.icebergRoofNoise.getValue(x * 0.09765625, z * 0.09765625, false));
+            d = g * g * 1.2;
+            double j = Math.ceil(i * 40.0) + 14.0;
+            if (d > j) {
+                d = j;
             }
 
-            if (g > 0.1F) {
-                e -= 2.0;
+            if (f > 0.1F) {
+                d -= 2.0;
             }
 
-            if (e > 2.0) {
-                f = l - e - 7.0;
-                e += l;
+            if (d > 2.0) {
+                e = seaLevel - d - 7.0;
+                d += seaLevel;
             } else {
-                e = 0.0;
+                d = 0.0;
             }
         }
 
-        int r = i & 15;
-        int s = j & 15;
+        int k = x & 15;
+        int l = z & 15;
         SurfaceBuilderConfiguration surfaceBuilderConfiguration = biome.getGenerationSettings().getSurfaceBuilderConfig();
-        BlockState blockState3 = surfaceBuilderConfiguration.getUnderMaterial();
-        BlockState blockState4 = surfaceBuilderConfiguration.getTopMaterial();
-        BlockState blockState5 = blockState3;
-        BlockState blockState6 = blockState4;
-        int t = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
-        int u = -1;
-        int v = 0;
-        int w = 2 + random.nextInt(4);
-        int x = l + 18 + random.nextInt(10);
+        BlockState blockState = surfaceBuilderConfiguration.getUnderMaterial();
+        BlockState blockState2 = surfaceBuilderConfiguration.getTopMaterial();
+        BlockState blockState3 = blockState;
+        BlockState blockState4 = blockState2;
+        int m = (int)(noise / 3.0 + 3.0 + random.nextDouble() * 0.25);
+        int n = -1;
+        int o = 0;
+        int p = 2 + random.nextInt(4);
+        int q = seaLevel + 18 + random.nextInt(10);
 
-        for (int y = Math.max(k, (int)e + 1); y >= m; y--) {
-            mutableBlockPos.set(r, y, s);
-            if (chunkAccess.getBlockState(mutableBlockPos).isAir() && y < (int)e && random.nextDouble() > 0.01) {
-                chunkAccess.setBlockState(mutableBlockPos, PACKED_ICE, false);
-            } else if (chunkAccess.getBlockState(mutableBlockPos).getMaterial() == Material.WATER
-                && y > (int)f
-                && y < l
-                && f != 0.0
+        for (int r = Math.max(height, (int)d + 1); r >= minSurfaceLevel; r--) {
+            mutableBlockPos.set(k, r, l);
+            if (chunk.getBlockState(mutableBlockPos).isAir() && r < (int)d && random.nextDouble() > 0.01) {
+                chunk.setBlockState(mutableBlockPos, PACKED_ICE, false);
+            } else if (chunk.getBlockState(mutableBlockPos).getMaterial() == Material.WATER
+                && r > (int)e
+                && r < seaLevel
+                && e != 0.0
                 && random.nextDouble() > 0.15) {
-                chunkAccess.setBlockState(mutableBlockPos, PACKED_ICE, false);
+                chunk.setBlockState(mutableBlockPos, PACKED_ICE, false);
             }
 
-            BlockState blockState7 = chunkAccess.getBlockState(mutableBlockPos);
-            if (blockState7.isAir()) {
-                u = -1;
-            } else if (blockState7.is(blockState.getBlock())) {
-                if (u == -1) {
-                    if (t <= 0) {
-                        blockState6 = AIR;
-                        blockState5 = blockState;
-                    } else if (y >= l - 4 && y <= l + 1) {
-                        blockState6 = blockState4;
-                        blockState5 = blockState3;
+            BlockState blockState5 = chunk.getBlockState(mutableBlockPos);
+            if (blockState5.isAir()) {
+                n = -1;
+            } else if (blockState5.is(defaultBlock.getBlock())) {
+                if (n == -1) {
+                    if (m <= 0) {
+                        blockState4 = AIR;
+                        blockState3 = defaultBlock;
+                    } else if (r >= seaLevel - 4 && r <= seaLevel + 1) {
+                        blockState4 = blockState2;
+                        blockState3 = blockState;
                     }
 
-                    if (y < l && (blockState6 == null || blockState6.isAir())) {
-                        if (biome.getTemperature(mutableBlockPos.set(i, y, j)) < 0.15F) {
-                            blockState6 = ICE;
+                    if (r < seaLevel && (blockState4 == null || blockState4.isAir())) {
+                        if (biome.getTemperature(mutableBlockPos.set(x, r, z)) < 0.15F) {
+                            blockState4 = ICE;
                         } else {
-                            blockState6 = blockState2;
+                            blockState4 = defaultFluid;
                         }
                     }
 
-                    u = t;
-                    if (y >= l - 1) {
-                        chunkAccess.setBlockState(mutableBlockPos, blockState6, false);
-                    } else if (y < l - 7 - t) {
-                        blockState6 = AIR;
-                        blockState5 = blockState;
-                        chunkAccess.setBlockState(mutableBlockPos, GRAVEL, false);
+                    n = m;
+                    if (r >= seaLevel - 1) {
+                        chunk.setBlockState(mutableBlockPos, blockState4, false);
+                    } else if (r < seaLevel - 7 - m) {
+                        blockState4 = AIR;
+                        blockState3 = defaultBlock;
+                        chunk.setBlockState(mutableBlockPos, GRAVEL, false);
                     } else {
-                        chunkAccess.setBlockState(mutableBlockPos, blockState5, false);
+                        chunk.setBlockState(mutableBlockPos, blockState3, false);
                     }
-                } else if (u > 0) {
-                    u--;
-                    chunkAccess.setBlockState(mutableBlockPos, blockState5, false);
-                    if (u == 0 && blockState5.is(Blocks.SAND) && t > 1) {
-                        u = random.nextInt(4) + Math.max(0, y - 63);
-                        blockState5 = blockState5.is(Blocks.RED_SAND) ? Blocks.RED_SANDSTONE.defaultBlockState() : Blocks.SANDSTONE.defaultBlockState();
+                } else if (n > 0) {
+                    n--;
+                    chunk.setBlockState(mutableBlockPos, blockState3, false);
+                    if (n == 0 && blockState3.is(Blocks.SAND) && m > 1) {
+                        n = random.nextInt(4) + Math.max(0, r - 63);
+                        blockState3 = blockState3.is(Blocks.RED_SAND) ? Blocks.RED_SANDSTONE.defaultBlockState() : Blocks.SANDSTONE.defaultBlockState();
                     }
                 }
-            } else if (blockState7.is(Blocks.PACKED_ICE) && v <= w && y > x) {
-                chunkAccess.setBlockState(mutableBlockPos, SNOW_BLOCK, false);
-                v++;
+            } else if (blockState5.is(Blocks.PACKED_ICE) && o <= p && r > q) {
+                chunk.setBlockState(mutableBlockPos, SNOW_BLOCK, false);
+                o++;
             }
         }
     }
 
+    /**
+     * Initialize this surface builder with the current world seed.
+     * This is called prior to {@link #apply}. In general, most subclasses cache the world seed and only re-initialize if the cached seed is different from the provided seed, for performance.
+     */
     @Override
     public void initNoise(long seed) {
         if (this.seed != seed || this.icebergNoise == null || this.icebergRoofNoise == null) {

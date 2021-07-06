@@ -43,24 +43,24 @@ public class TurtleEggBlock extends Block {
     }
 
     @Override
-    public void stepOn(Level level, BlockPos blockPos, BlockState blockState, Entity entity) {
-        this.destroyEgg(level, blockState, blockPos, entity, 100);
-        super.stepOn(level, blockPos, blockState, entity);
+    public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
+        this.destroyEgg(level, state, pos, entity, 100);
+        super.stepOn(level, pos, state, entity);
     }
 
     @Override
-    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, float f) {
+    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float f) {
         if (!(entity instanceof Zombie)) {
-            this.destroyEgg(level, blockState, blockPos, entity, 3);
+            this.destroyEgg(level, state, pos, entity, 3);
         }
 
-        super.fallOn(level, blockState, blockPos, entity, f);
+        super.fallOn(level, state, pos, entity, f);
     }
 
-    private void destroyEgg(Level level, BlockState blockState, BlockPos blockPos, Entity entity, int i) {
+    private void destroyEgg(Level level, BlockState state, BlockPos pos, Entity entity, int chance) {
         if (this.canDestroyEgg(level, entity)) {
-            if (!level.isClientSide && level.random.nextInt(i) == 0 && blockState.is(Blocks.TURTLE_EGG)) {
-                this.decreaseEggs(level, blockPos, blockState);
+            if (!level.isClientSide && level.random.nextInt(chance) == 0 && state.is(Blocks.TURTLE_EGG)) {
+                this.decreaseEggs(level, pos, state);
             }
         }
     }
@@ -102,8 +102,8 @@ public class TurtleEggBlock extends Block {
         }
     }
 
-    public static boolean onSand(BlockGetter reader, BlockPos blockReader) {
-        return isSand(reader, blockReader.below());
+    public static boolean onSand(BlockGetter level, BlockPos pos) {
+        return isSand(level, pos.below());
     }
 
     public static boolean isSand(BlockGetter reader, BlockPos pos) {
@@ -123,7 +123,7 @@ public class TurtleEggBlock extends Block {
     }
 
     /**
-     * Spawns the block's drops in the world. By the time this is called the Block has possibly been set to air via Block.removedByPlayer
+     * Called after a player has successfully harvested this block. This method will only be called if the player has used the correct tool and drops should be spawned.
      */
     @Override
     public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity te, ItemStack stack) {
@@ -155,11 +155,11 @@ public class TurtleEggBlock extends Block {
         builder.add(HATCH, EGGS);
     }
 
-    private boolean canDestroyEgg(Level level, Entity trampler) {
-        if (trampler instanceof Turtle || trampler instanceof Bat) {
+    private boolean canDestroyEgg(Level level, Entity entity) {
+        if (entity instanceof Turtle || entity instanceof Bat) {
             return false;
         } else {
-            return !(trampler instanceof LivingEntity) ? false : trampler instanceof Player || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+            return !(entity instanceof LivingEntity) ? false : entity instanceof Player || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
         }
     }
 }

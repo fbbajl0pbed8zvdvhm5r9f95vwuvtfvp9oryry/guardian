@@ -20,8 +20,8 @@ public class CommandBlockEditScreen extends AbstractCommandBlockEditScreen {
     private boolean conditional;
     private boolean autoexec;
 
-    public CommandBlockEditScreen(CommandBlockEntity commandBlockEntity) {
-        this.autoCommandBlock = commandBlockEntity;
+    public CommandBlockEditScreen(CommandBlockEntity autoCommandBlock) {
+        this.autoCommandBlock = autoCommandBlock;
     }
 
     @Override
@@ -58,25 +58,27 @@ public class CommandBlockEditScreen extends AbstractCommandBlockEditScreen {
             CycleButton.booleanBuilder(new TranslatableComponent("advMode.mode.conditional"), new TranslatableComponent("advMode.mode.unconditional"))
                 .displayOnlyValue()
                 .withInitialValue(this.conditional)
-                .create(this.width / 2 - 50, 165, 100, 20, new TranslatableComponent("advMode.type"), (cycleButton, boolean_) -> this.conditional = boolean_)
+                .create(
+                    this.width / 2 - 50, 165, 100, 20, new TranslatableComponent("advMode.type"), (cycleButton, conditional) -> this.conditional = conditional
+                )
         );
         this.autoexecButton = this.addRenderableWidget(
             CycleButton.booleanBuilder(new TranslatableComponent("advMode.mode.autoexec.bat"), new TranslatableComponent("advMode.mode.redstoneTriggered"))
                 .displayOnlyValue()
                 .withInitialValue(this.autoexec)
                 .create(
-                    this.width / 2 + 50 + 4, 165, 100, 20, new TranslatableComponent("advMode.triggering"), (cycleButton, boolean_) -> this.autoexec = boolean_
+                    this.width / 2 + 50 + 4, 165, 100, 20, new TranslatableComponent("advMode.triggering"), (cycleButton, autoexec) -> this.autoexec = autoexec
                 )
         );
         this.enableControls(false);
     }
 
-    private void enableControls(boolean isEnabled) {
-        this.doneButton.active = isEnabled;
-        this.outputButton.active = isEnabled;
-        this.modeButton.active = isEnabled;
-        this.conditionalButton.active = isEnabled;
-        this.autoexecButton.active = isEnabled;
+    private void enableControls(boolean active) {
+        this.doneButton.active = active;
+        this.outputButton.active = active;
+        this.modeButton.active = active;
+        this.conditionalButton.active = active;
+        this.autoexecButton.active = active;
     }
 
     public void updateGui() {

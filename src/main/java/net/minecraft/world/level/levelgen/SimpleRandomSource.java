@@ -4,6 +4,9 @@ import java.util.concurrent.atomic.AtomicLong;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ThreadingDetector;
 
+/**
+ * This class is a modified implementation of {@link java.util.Random}, with one major difference: it will throw upon access across threads rather than allow them.
+ */
 public class SimpleRandomSource implements RandomSource {
     private static final int MODULUS_BITS = 48;
     private static final long MODULUS_MASK = 281474976710655L;
@@ -26,13 +29,13 @@ public class SimpleRandomSource implements RandomSource {
         }
     }
 
-    private int next(int i) {
+    private int next(int bits) {
         long l = this.seed.get();
         long m = l * 25214903917L + 11L & 281474976710655L;
         if (!this.seed.compareAndSet(l, m)) {
             throw ThreadingDetector.makeThreadingException("SimpleRandomSource", null);
         } else {
-            return (int)(m >> 48 - i);
+            return (int)(m >> 48 - bits);
         }
     }
 
@@ -42,23 +45,23 @@ public class SimpleRandomSource implements RandomSource {
     }
 
     @Override
-    public int nextInt(int i) {
-        if (i <= 0) {
+    public int nextInt(int bound) {
+        if (bound <= 0) {
             throw new IllegalArgumentException("Bound must be positive");
         }
 
-        if ((i & i - 1) == 0) {
-            return (int)((long)i * this.next(31) >> 31);
+        if ((bound & bound - 1) == 0) {
+            return (int)((long)bound * this.next(31) >> 31);
         }
 
+        int i;
         int j;
-        int k;
         do {
-            j = this.next(31);
-            k = j % i;
-        } while (j - k + (i - 1) < 0);
+            i = this.next(31);
+            j = i % bound;
+        } while (i - j + (bound - 1) < 0);
 
-        return k;
+        return j;
     }
 
     @Override

@@ -18,45 +18,70 @@ public class ImageButton extends Button {
     private final int textureWidth;
     private final int textureHeight;
 
-    public ImageButton(int i, int j, int k, int l, int m, int n, ResourceLocation resourceLocation, Button.OnPress onPress) {
-        this(i, j, k, l, m, n, l, resourceLocation, 256, 256, onPress);
-    }
-
-    public ImageButton(int i, int j, int k, int l, int m, int n, int o, ResourceLocation resourceLocation, Button.OnPress onPress) {
-        this(i, j, k, l, m, n, o, resourceLocation, 256, 256, onPress);
-    }
-
-    public ImageButton(int i, int j, int k, int l, int m, int n, int o, ResourceLocation resourceLocation, int p, int q, Button.OnPress onPress) {
-        this(i, j, k, l, m, n, o, resourceLocation, p, q, onPress, TextComponent.EMPTY);
+    public ImageButton(int x, int y, int width, int height, int xTexStart, int yTexStart, ResourceLocation resourceLocation, Button.OnPress onPress) {
+        this(x, y, width, height, xTexStart, yTexStart, height, resourceLocation, 256, 256, onPress);
     }
 
     public ImageButton(
-        int i, int j, int k, int l, int m, int n, int o, ResourceLocation resourceLocation, int p, int q, Button.OnPress onPress, Component component
+        int x, int y, int width, int height, int xTexStart, int yTexStart, int yDiffTex, ResourceLocation resourceLocation, Button.OnPress onPress
     ) {
-        this(i, j, k, l, m, n, o, resourceLocation, p, q, onPress, NO_TOOLTIP, component);
+        this(x, y, width, height, xTexStart, yTexStart, yDiffTex, resourceLocation, 256, 256, onPress);
     }
 
     public ImageButton(
-        int i,
-        int j,
-        int k,
-        int l,
-        int m,
-        int n,
-        int o,
+        int x,
+        int y,
+        int width,
+        int height,
+        int xTexStart,
+        int yTexStart,
+        int yDiffTex,
         ResourceLocation resourceLocation,
-        int p,
-        int q,
+        int textureWidth,
+        int textureHeight,
+        Button.OnPress onPress
+    ) {
+        this(x, y, width, height, xTexStart, yTexStart, yDiffTex, resourceLocation, textureWidth, textureHeight, onPress, TextComponent.EMPTY);
+    }
+
+    public ImageButton(
+        int x,
+        int y,
+        int width,
+        int height,
+        int xTexStart,
+        int yTexStart,
+        int yDiffTex,
+        ResourceLocation resourceLocation,
+        int textureWidth,
+        int textureHeight,
+        Button.OnPress onPress,
+        Component message
+    ) {
+        this(x, y, width, height, xTexStart, yTexStart, yDiffTex, resourceLocation, textureWidth, textureHeight, onPress, NO_TOOLTIP, message);
+    }
+
+    public ImageButton(
+        int x,
+        int y,
+        int width,
+        int height,
+        int xTexStart,
+        int yTexStart,
+        int yDiffTex,
+        ResourceLocation resourceLocation,
+        int textureWidth,
+        int textureHeight,
         Button.OnPress onPress,
         Button.OnTooltip onTooltip,
-        Component component
+        Component message
     ) {
-        super(i, j, k, l, component, onPress, onTooltip);
-        this.textureWidth = p;
-        this.textureHeight = q;
-        this.xTexStart = m;
-        this.yTexStart = n;
-        this.yDiffTex = o;
+        super(x, y, width, height, message, onPress, onTooltip);
+        this.textureWidth = textureWidth;
+        this.textureHeight = textureHeight;
+        this.xTexStart = xTexStart;
+        this.yTexStart = yTexStart;
+        this.yDiffTex = yDiffTex;
         this.resourceLocation = resourceLocation;
     }
 
@@ -66,7 +91,7 @@ public class ImageButton extends Button {
     }
 
     @Override
-    public void renderButton(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, this.resourceLocation);
         int i = this.yTexStart;
@@ -75,9 +100,9 @@ public class ImageButton extends Button {
         }
 
         RenderSystem.enableDepthTest();
-        blit(matrixStack, this.x, this.y, this.xTexStart, i, this.width, this.height, this.textureWidth, this.textureHeight);
+        blit(poseStack, this.x, this.y, this.xTexStart, i, this.width, this.height, this.textureWidth, this.textureHeight);
         if (this.isHovered()) {
-            this.renderToolTip(matrixStack, mouseX, mouseY);
+            this.renderToolTip(poseStack, mouseX, mouseY);
         }
     }
 }

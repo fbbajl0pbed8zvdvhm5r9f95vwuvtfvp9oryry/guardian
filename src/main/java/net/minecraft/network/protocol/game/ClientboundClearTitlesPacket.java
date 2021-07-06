@@ -14,13 +14,19 @@ public class ClientboundClearTitlesPacket implements Packet<ClientGamePacketList
         this.resetTimes = buffer.readBoolean();
     }
 
+    /**
+     * Writes the raw packet data to the data stream.
+     */
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeBoolean(this.resetTimes);
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleTitlesClear(this);
+    /**
+     * Passes this Packet on to the PacketListener for processing.
+     */
+    public void handle(ClientGamePacketListener handler) {
+        handler.handleTitlesClear(this);
     }
 
     public boolean shouldResetTimes() {

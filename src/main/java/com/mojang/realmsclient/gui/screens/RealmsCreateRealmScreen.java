@@ -23,10 +23,10 @@ public class RealmsCreateRealmScreen extends RealmsScreen {
     private EditBox descriptionBox;
     private Button createButton;
 
-    public RealmsCreateRealmScreen(RealmsServer realmsServer, RealmsMainScreen realmsMainScreen) {
+    public RealmsCreateRealmScreen(RealmsServer server, RealmsMainScreen lastScreen) {
         super(new TranslatableComponent("mco.selectServer.create"));
-        this.server = realmsServer;
-        this.lastScreen = realmsMainScreen;
+        this.server = server;
+        this.lastScreen = lastScreen;
     }
 
     @Override
@@ -110,20 +110,20 @@ public class RealmsCreateRealmScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 11, 16777215);
-        this.font.draw(matrixStack, NAME_LABEL, this.width / 2 - 100, 52.0F, 10526880);
-        this.font.draw(matrixStack, DESCRIPTION_LABEL, this.width / 2 - 100, 102.0F, 10526880);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 11, 16777215);
+        this.font.draw(poseStack, NAME_LABEL, this.width / 2 - 100, 52.0F, 10526880);
+        this.font.draw(poseStack, DESCRIPTION_LABEL, this.width / 2 - 100, 102.0F, 10526880);
         if (this.nameBox != null) {
-            this.nameBox.render(matrixStack, mouseX, mouseY, partialTicks);
+            this.nameBox.render(poseStack, mouseX, mouseY, partialTick);
         }
 
         if (this.descriptionBox != null) {
-            this.descriptionBox.render(matrixStack, mouseX, mouseY, partialTicks);
+            this.descriptionBox.render(poseStack, mouseX, mouseY, partialTick);
         }
 
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

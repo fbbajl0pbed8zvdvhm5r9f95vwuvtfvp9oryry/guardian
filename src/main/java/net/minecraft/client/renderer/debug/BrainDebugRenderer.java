@@ -83,16 +83,16 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.pois.put(poiInfo.pos, poiInfo);
     }
 
-    public void removePoi(BlockPos blockPos) {
-        this.pois.remove(blockPos);
+    public void removePoi(BlockPos pos) {
+        this.pois.remove(pos);
     }
 
-    public void setFreeTicketCount(BlockPos blockPos, int i) {
-        BrainDebugRenderer.PoiInfo poiInfo = this.pois.get(blockPos);
+    public void setFreeTicketCount(BlockPos pos, int freeTicketCount) {
+        BrainDebugRenderer.PoiInfo poiInfo = this.pois.get(pos);
         if (poiInfo == null) {
-            LOGGER.warn("Strange, setFreeTicketCount was called for an unknown POI: {}", blockPos);
+            LOGGER.warn("Strange, setFreeTicketCount was called for an unknown POI: {}", pos);
         } else {
-            poiInfo.freeTicketCount = i;
+            poiInfo.freeTicketCount = freeTicketCount;
         }
     }
 
@@ -100,12 +100,12 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.brainDumpsPerEntity.put(brainDump.uuid, brainDump);
     }
 
-    public void removeBrainDump(int i) {
-        this.brainDumpsPerEntity.values().removeIf(brainDump -> brainDump.id == i);
+    public void removeBrainDump(int id) {
+        this.brainDumpsPerEntity.values().removeIf(brainDump -> brainDump.id == id);
     }
 
     @Override
-    public void render(PoseStack matrixStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableTexture();
@@ -119,17 +119,17 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     private void clearRemovedEntities() {
-        this.brainDumpsPerEntity.entrySet().removeIf(entry -> {
-            Entity entity = this.minecraft.level.getEntity(entry.getValue().id);
+        this.brainDumpsPerEntity.entrySet().removeIf(brainDump -> {
+            Entity entity = this.minecraft.level.getEntity(brainDump.getValue().id);
             return entity == null || entity.isRemoved();
         });
     }
 
-    private void doRender(double d, double e, double f) {
-        BlockPos blockPos = new BlockPos(d, e, f);
+    private void doRender(double x, double y, double z) {
+        BlockPos blockPos = new BlockPos(x, y, z);
         this.brainDumpsPerEntity.values().forEach(brainDump -> {
             if (this.isPlayerCloseEnoughToMob(brainDump)) {
-                this.renderBrainInfo(brainDump, d, e, f);
+                this.renderBrainInfo(brainDump, x, y, z);
             }
         });
 
@@ -144,27 +144,27 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
                 this.renderPoiInfo(poiInfo);
             }
         });
-        this.getGhostPois().forEach((blockPos2x, list) -> {
-            if (blockPos.closerThan(blockPos2x, 30.0)) {
-                this.renderGhostPoi(blockPos2x, (List<String>)list);
+        this.getGhostPois().forEach((pos, names) -> {
+            if (blockPos.closerThan(pos, 30.0)) {
+                this.renderGhostPoi(pos, (List<String>)names);
             }
         });
     }
 
-    private static void highlightPoi(BlockPos blockPos) {
+    private static void highlightPoi(BlockPos pos) {
         float f = 0.05F;
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        DebugRenderer.renderFilledBox(blockPos, 0.05F, 0.2F, 0.2F, 1.0F, 0.3F);
+        DebugRenderer.renderFilledBox(pos, 0.05F, 0.2F, 0.2F, 1.0F, 0.3F);
     }
 
-    private void renderGhostPoi(BlockPos blockPos, List<String> list) {
+    private void renderGhostPoi(BlockPos pos, List<String> names) {
         float f = 0.05F;
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        DebugRenderer.renderFilledBox(blockPos, 0.05F, 0.2F, 0.2F, 1.0F, 0.3F);
-        renderTextOverPos(list + "", blockPos, 0, -256);
-        renderTextOverPos("Ghost POI", blockPos, 1, -65536);
+        DebugRenderer.renderFilledBox(pos, 0.05F, 0.2F, 0.2F, 1.0F, 0.3F);
+        renderTextOverPos(names + "", pos, 0, -256);
+        renderTextOverPos("Ghost POI", pos, 1, -65536);
     }
 
     private void renderPoiInfo(BrainDebugRenderer.PoiInfo poiInfo) {
@@ -188,13 +188,13 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         renderTextOverPoi(poiInfo.type, poiInfo, ++i, -1);
     }
 
-    private void renderPath(BrainDebugRenderer.BrainDump brainDump, double d, double e, double f) {
+    private void renderPath(BrainDebugRenderer.BrainDump brainDump, double x, double y, double z) {
         if (brainDump.path != null) {
-            PathfindingRenderer.renderPath(brainDump.path, 0.5F, false, false, d, e, f);
+            PathfindingRenderer.renderPath(brainDump.path, 0.5F, false, false, x, y, z);
         }
     }
 
-    private void renderBrainInfo(BrainDebugRenderer.BrainDump brainDump, double d, double e, double f) {
+    private void renderBrainInfo(BrainDebugRenderer.BrainDump brainDump, double x, double y, double z) {
         boolean bl = this.isMobSelected(brainDump);
         int i = 0;
         renderTextOverMob(brainDump.pos, i, brainDump.name, -1, 0.03F);
@@ -256,33 +256,33 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
 
         if (bl) {
-            this.renderPath(brainDump, d, e, f);
+            this.renderPath(brainDump, x, y, z);
         }
     }
 
-    private static void renderTextOverPoi(String string, BrainDebugRenderer.PoiInfo poiInfo, int i, int j) {
+    private static void renderTextOverPoi(String text, BrainDebugRenderer.PoiInfo poiInfo, int yScale, int color) {
         BlockPos blockPos = poiInfo.pos;
-        renderTextOverPos(string, blockPos, i, j);
+        renderTextOverPos(text, blockPos, yScale, color);
     }
 
-    private static void renderTextOverPos(String string, BlockPos blockPos, int i, int j) {
+    private static void renderTextOverPos(String text, BlockPos pos, int yScale, int color) {
         double d = 1.3;
         double e = 0.2;
-        double f = blockPos.getX() + 0.5;
-        double g = blockPos.getY() + 1.3 + i * 0.2;
-        double h = blockPos.getZ() + 0.5;
-        DebugRenderer.renderFloatingText(string, f, g, h, j, 0.02F, true, 0.0F, true);
+        double f = pos.getX() + 0.5;
+        double g = pos.getY() + 1.3 + yScale * 0.2;
+        double h = pos.getZ() + 0.5;
+        DebugRenderer.renderFloatingText(text, f, g, h, color, 0.02F, true, 0.0F, true);
     }
 
-    private static void renderTextOverMob(Position position, int i, String string, int j, float f) {
+    private static void renderTextOverMob(Position pos, int yScale, String text, int color, float scale) {
         double d = 2.4;
         double e = 0.25;
-        BlockPos blockPos = new BlockPos(position);
-        double g = blockPos.getX() + 0.5;
-        double h = position.y() + 2.4 + i * 0.25;
-        double k = blockPos.getZ() + 0.5;
-        float l = 0.5F;
-        DebugRenderer.renderFloatingText(string, g, h, k, j, f, false, 0.5F, true);
+        BlockPos blockPos = new BlockPos(pos);
+        double f = blockPos.getX() + 0.5;
+        double g = pos.y() + 2.4 + yScale * 0.25;
+        double h = blockPos.getZ() + 0.5;
+        float i = 0.5F;
+        DebugRenderer.renderFloatingText(text, f, g, h, color, scale, false, 0.5F, true);
     }
 
     private Set<String> getTicketHolderNames(BrainDebugRenderer.PoiInfo poiInfo) {
@@ -304,20 +304,20 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         return blockPos.closerThan(blockPos2, 30.0);
     }
 
-    private Collection<UUID> getTicketHolders(BlockPos blockPos) {
+    private Collection<UUID> getTicketHolders(BlockPos pos) {
         return this.brainDumpsPerEntity
             .values()
             .stream()
-            .filter(brainDump -> brainDump.hasPoi(blockPos))
+            .filter(brainDump -> brainDump.hasPoi(pos))
             .map(BrainDebugRenderer.BrainDump::getUuid)
             .collect(Collectors.toSet());
     }
 
-    private Collection<UUID> getPotentialTicketHolders(BlockPos blockPos) {
+    private Collection<UUID> getPotentialTicketHolders(BlockPos pos) {
         return this.brainDumpsPerEntity
             .values()
             .stream()
-            .filter(brainDump -> brainDump.hasPotentialPoi(blockPos))
+            .filter(brainDump -> brainDump.hasPotentialPoi(pos))
             .map(BrainDebugRenderer.BrainDump::getUuid)
             .collect(Collectors.toSet());
     }
@@ -328,7 +328,7 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         for (BrainDebugRenderer.BrainDump brainDump : this.brainDumpsPerEntity.values()) {
             for (BlockPos blockPos : Iterables.concat(brainDump.pois, brainDump.potentialPois)) {
                 if (!this.pois.containsKey(blockPos)) {
-                    map.computeIfAbsent(blockPos, blockPosx -> Lists.newArrayList()).add(brainDump.name);
+                    map.computeIfAbsent(blockPos, pos -> Lists.newArrayList()).add(brainDump.name);
                 }
             }
         }
@@ -337,7 +337,7 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     private void updateLastLookedAtUuid() {
-        DebugRenderer.getTargetedEntity(this.minecraft.getCameraEntity(), 8).ifPresent(entity -> this.lastLookedAtUuid = entity.getUUID());
+        DebugRenderer.getTargetedEntity(this.minecraft.getCameraEntity(), 8).ifPresent(targetedEntity -> this.lastLookedAtUuid = targetedEntity.getUUID());
     }
 
     @Environment(EnvType.CLIENT)
@@ -361,27 +361,37 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         public final Set<BlockPos> potentialPois = Sets.newHashSet();
 
         public BrainDump(
-            UUID uUID, int i, String string, String string2, int j, float f, float g, Position position, String string3, @Nullable Path path, boolean bl
+            UUID uuid,
+            int id,
+            String name,
+            String profession,
+            int xp,
+            float health,
+            float maxHealth,
+            Position pos,
+            String inventory,
+            @Nullable Path path,
+            boolean wantsGolem
         ) {
-            this.uuid = uUID;
-            this.id = i;
-            this.name = string;
-            this.profession = string2;
-            this.xp = j;
-            this.health = f;
-            this.maxHealth = g;
-            this.pos = position;
-            this.inventory = string3;
+            this.uuid = uuid;
+            this.id = id;
+            this.name = name;
+            this.profession = profession;
+            this.xp = xp;
+            this.health = health;
+            this.maxHealth = maxHealth;
+            this.pos = pos;
+            this.inventory = inventory;
             this.path = path;
-            this.wantsGolem = bl;
+            this.wantsGolem = wantsGolem;
         }
 
-        boolean hasPoi(BlockPos blockPos) {
-            return this.pois.stream().anyMatch(blockPos::equals);
+        boolean hasPoi(BlockPos pos) {
+            return this.pois.stream().anyMatch(pos::equals);
         }
 
-        boolean hasPotentialPoi(BlockPos blockPos) {
-            return this.potentialPois.contains(blockPos);
+        boolean hasPotentialPoi(BlockPos pos) {
+            return this.potentialPois.contains(pos);
         }
 
         public UUID getUuid() {
@@ -395,10 +405,10 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         public String type;
         public int freeTicketCount;
 
-        public PoiInfo(BlockPos blockPos, String string, int i) {
-            this.pos = blockPos;
-            this.type = string;
-            this.freeTicketCount = i;
+        public PoiInfo(BlockPos pos, String type, int freeTicketCount) {
+            this.pos = pos;
+            this.type = type;
+            this.freeTicketCount = freeTicketCount;
         }
     }
 }

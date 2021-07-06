@@ -25,23 +25,23 @@ public class ItemPickedUpByEntityTrigger extends SimpleCriterionTrigger<ItemPick
 
     public void trigger(ServerPlayer player, ItemStack stack, Entity entity) {
         LootContext lootContext = EntityPredicate.createContext(player, entity);
-        this.trigger(player, triggerInstance -> triggerInstance.matches(player, stack, lootContext));
+        this.trigger(player, instance -> instance.matches(player, stack, lootContext));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final ItemPredicate item;
         private final EntityPredicate.Composite entity;
 
-        public TriggerInstance(EntityPredicate.Composite composite, ItemPredicate itemPredicate, EntityPredicate.Composite composite2) {
-            super(ItemPickedUpByEntityTrigger.ID, composite);
-            this.item = itemPredicate;
-            this.entity = composite2;
+        public TriggerInstance(EntityPredicate.Composite player, ItemPredicate item, EntityPredicate.Composite entity) {
+            super(ItemPickedUpByEntityTrigger.ID, player);
+            this.item = item;
+            this.entity = entity;
         }
 
         public static ItemPickedUpByEntityTrigger.TriggerInstance itemPickedUpByEntity(
-            EntityPredicate.Composite player, ItemPredicate.Builder stack, EntityPredicate.Composite entity
+            EntityPredicate.Composite player, ItemPredicate.Builder item, EntityPredicate.Composite entity
         ) {
-            return new ItemPickedUpByEntityTrigger.TriggerInstance(player, stack.build(), entity);
+            return new ItemPickedUpByEntityTrigger.TriggerInstance(player, item.build(), entity);
         }
 
         public boolean matches(ServerPlayer player, ItemStack stack, LootContext context) {

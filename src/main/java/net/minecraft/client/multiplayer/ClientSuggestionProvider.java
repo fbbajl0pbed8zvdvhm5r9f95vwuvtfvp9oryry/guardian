@@ -34,8 +34,8 @@ public class ClientSuggestionProvider implements SharedSuggestionProvider {
     private int pendingSuggestionsId = -1;
     private CompletableFuture<Suggestions> pendingSuggestionsFuture;
 
-    public ClientSuggestionProvider(ClientPacketListener clientPacketListener, Minecraft minecraft) {
-        this.connection = clientPacketListener;
+    public ClientSuggestionProvider(ClientPacketListener connection, Minecraft minecraft) {
+        this.connection = connection;
         this.minecraft = minecraft;
     }
 

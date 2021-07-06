@@ -38,17 +38,17 @@ public class KilledByCrossbowTrigger extends SimpleCriterionTrigger<KilledByCros
             list.add(EntityPredicate.createContext(player, entity));
         }
 
-        this.trigger(player, triggerInstance -> triggerInstance.matches(list, set.size()));
+        this.trigger(player, instance -> instance.matches(list, set.size()));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final EntityPredicate.Composite[] victims;
         private final MinMaxBounds.Ints uniqueEntityTypes;
 
-        public TriggerInstance(EntityPredicate.Composite composite, EntityPredicate.Composite[] composites, MinMaxBounds.Ints ints) {
-            super(KilledByCrossbowTrigger.ID, composite);
-            this.victims = composites;
-            this.uniqueEntityTypes = ints;
+        public TriggerInstance(EntityPredicate.Composite player, EntityPredicate.Composite[] victims, MinMaxBounds.Ints uniqueEntityTypes) {
+            super(KilledByCrossbowTrigger.ID, player);
+            this.victims = victims;
+            this.uniqueEntityTypes = uniqueEntityTypes;
         }
 
         public static KilledByCrossbowTrigger.TriggerInstance crossbowKilled(EntityPredicate.Builder... builders) {

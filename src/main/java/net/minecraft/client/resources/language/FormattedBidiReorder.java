@@ -14,9 +14,9 @@ import net.minecraft.util.FormattedCharSequence;
 
 @Environment(EnvType.CLIENT)
 public class FormattedBidiReorder {
-    public static FormattedCharSequence reorder(FormattedText formattedText, boolean bl) {
-        SubStringSource subStringSource = SubStringSource.create(formattedText, UCharacter::getMirror, FormattedBidiReorder::shape);
-        Bidi bidi = new Bidi(subStringSource.getPlainText(), bl ? 127 : 126);
+    public static FormattedCharSequence reorder(FormattedText text, boolean defaultRightToLeft) {
+        SubStringSource subStringSource = SubStringSource.create(text, UCharacter::getMirror, FormattedBidiReorder::shape);
+        Bidi bidi = new Bidi(subStringSource.getPlainText(), defaultRightToLeft ? 127 : 126);
         bidi.setReorderingMode(0);
         List<FormattedCharSequence> list = Lists.newArrayList();
         int i = bidi.countRuns();

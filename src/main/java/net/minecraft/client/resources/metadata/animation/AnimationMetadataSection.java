@@ -24,12 +24,12 @@ public class AnimationMetadataSection {
     private final int defaultFrameTime;
     private final boolean interpolatedFrames;
 
-    public AnimationMetadataSection(List<AnimationFrame> list, int i, int j, int k, boolean bl) {
-        this.frames = list;
-        this.frameWidth = i;
-        this.frameHeight = j;
-        this.defaultFrameTime = k;
-        this.interpolatedFrames = bl;
+    public AnimationMetadataSection(List<AnimationFrame> frames, int frameWidth, int frameHeight, int defaultFrameTime, boolean interpolatedFrames) {
+        this.frames = frames;
+        this.frameWidth = frameWidth;
+        this.frameHeight = frameHeight;
+        this.defaultFrameTime = defaultFrameTime;
+        this.interpolatedFrames = interpolatedFrames;
     }
 
     private static boolean isDivisionInteger(int valMul, int val) {
@@ -85,7 +85,7 @@ public class AnimationMetadataSection {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface FrameOutput {
-        void accept(int i, int j);
+        void accept(int index, int time);
     }
 }
 

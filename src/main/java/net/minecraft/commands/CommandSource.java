@@ -5,7 +5,7 @@ import net.minecraft.network.chat.Component;
 
 public interface CommandSource {
     /**
-     * A CommandSource that ignores all messages.
+     * A {@code CommandSource} that ignores all messages.
      */
     CommandSource NULL = new CommandSource() {
         /**

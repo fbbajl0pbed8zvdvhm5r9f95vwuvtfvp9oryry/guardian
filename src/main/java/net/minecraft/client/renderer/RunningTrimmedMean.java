@@ -9,8 +9,8 @@ public class RunningTrimmedMean {
     private int count;
     private int cursor;
 
-    public RunningTrimmedMean(int i) {
-        this.values = new long[i];
+    public RunningTrimmedMean(int size) {
+        this.values = new long[size];
     }
 
     public long registerValueAndGetMean(long value) {

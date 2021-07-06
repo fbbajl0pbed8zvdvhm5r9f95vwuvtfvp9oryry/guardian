@@ -166,7 +166,7 @@ public class RespawnAnchorBlock extends Block {
     }
 
     /**
-     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
      */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, Random random) {
@@ -189,7 +189,7 @@ public class RespawnAnchorBlock extends Block {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#hasComparatorInputOverride()} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#hasAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public boolean hasAnalogOutputSignal(BlockState state) {
@@ -201,24 +201,24 @@ public class RespawnAnchorBlock extends Block {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#getComparatorInputOverride(World,BlockPos)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
         return getScaledChargeLevel(blockState, 15);
     }
 
-    public static Optional<Vec3> findStandUpPosition(EntityType<?> entity, CollisionGetter reader, BlockPos pos) {
-        Optional<Vec3> optional = findStandUpPosition(entity, reader, pos, true);
-        return optional.isPresent() ? optional : findStandUpPosition(entity, reader, pos, false);
+    public static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, CollisionGetter level, BlockPos pos) {
+        Optional<Vec3> optional = findStandUpPosition(entityType, level, pos, true);
+        return optional.isPresent() ? optional : findStandUpPosition(entityType, level, pos, false);
     }
 
-    private static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, CollisionGetter collisionGetter, BlockPos blockPos, boolean bl) {
+    private static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, CollisionGetter level, BlockPos pos, boolean bl) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for (Vec3i vec3i : RESPAWN_OFFSETS) {
-            mutableBlockPos.set(blockPos).move(vec3i);
-            Vec3 vec3 = DismountHelper.findSafeDismountLocation(entityType, collisionGetter, mutableBlockPos, bl);
+            mutableBlockPos.set(pos).move(vec3i);
+            Vec3 vec3 = DismountHelper.findSafeDismountLocation(entityType, level, mutableBlockPos, bl);
             if (vec3 != null) {
                 return Optional.of(vec3);
             }

@@ -14,13 +14,19 @@ public class ServerboundPongPacket implements Packet<ServerGamePacketListener> {
         this.id = buffer.readInt();
     }
 
+    /**
+     * Writes the raw packet data to the data stream.
+     */
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeInt(this.id);
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handlePong(this);
+    /**
+     * Passes this Packet on to the PacketListener for processing.
+     */
+    public void handle(ServerGamePacketListener handler) {
+        handler.handlePong(this);
     }
 
     public int getId() {

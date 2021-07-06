@@ -29,11 +29,11 @@ public class RealmsInviteScreen extends RealmsScreen {
     @Nullable
     private Component errorMsg;
 
-    public RealmsInviteScreen(RealmsConfigureWorldScreen realmsConfigureWorldScreen, Screen screen, RealmsServer realmsServer) {
+    public RealmsInviteScreen(RealmsConfigureWorldScreen configureScreen, Screen lastScreen, RealmsServer serverData) {
         super(NarratorChatListener.NO_TITLE);
-        this.configureScreen = realmsConfigureWorldScreen;
-        this.lastScreen = screen;
-        this.serverData = realmsServer;
+        this.configureScreen = configureScreen;
+        this.lastScreen = lastScreen;
+        this.serverData = serverData;
     }
 
     @Override
@@ -82,9 +82,9 @@ public class RealmsInviteScreen extends RealmsScreen {
         }
     }
 
-    private void showError(Component component) {
-        this.errorMsg = component;
-        NarratorChatListener.INSTANCE.sayNow(component);
+    private void showError(Component errorMsg) {
+        this.errorMsg = errorMsg;
+        NarratorChatListener.INSTANCE.sayNow(errorMsg);
     }
 
     @Override
@@ -98,15 +98,15 @@ public class RealmsInviteScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        this.font.draw(matrixStack, NAME_LABEL, this.width / 2 - 100, row(1), 10526880);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        this.font.draw(poseStack, NAME_LABEL, this.width / 2 - 100, row(1), 10526880);
         if (this.errorMsg != null) {
-            drawCenteredString(matrixStack, this.font, this.errorMsg, this.width / 2, row(5), 16711680);
+            drawCenteredString(poseStack, this.font, this.errorMsg, this.width / 2, row(5), 16711680);
         }
 
-        this.profileName.render(matrixStack, mouseX, mouseY, partialTicks);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        this.profileName.render(poseStack, mouseX, mouseY, partialTick);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

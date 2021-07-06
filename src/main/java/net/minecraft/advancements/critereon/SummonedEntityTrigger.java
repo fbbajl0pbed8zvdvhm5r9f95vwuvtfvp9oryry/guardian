@@ -23,19 +23,19 @@ public class SummonedEntityTrigger extends SimpleCriterionTrigger<SummonedEntity
 
     public void trigger(ServerPlayer player, Entity entity) {
         LootContext lootContext = EntityPredicate.createContext(player, entity);
-        this.trigger(player, triggerInstance -> triggerInstance.matches(lootContext));
+        this.trigger(player, instance -> instance.matches(lootContext));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final EntityPredicate.Composite entity;
 
-        public TriggerInstance(EntityPredicate.Composite composite, EntityPredicate.Composite composite2) {
-            super(SummonedEntityTrigger.ID, composite);
-            this.entity = composite2;
+        public TriggerInstance(EntityPredicate.Composite player, EntityPredicate.Composite entity) {
+            super(SummonedEntityTrigger.ID, player);
+            this.entity = entity;
         }
 
-        public static SummonedEntityTrigger.TriggerInstance summonedEntity(EntityPredicate.Builder entityBuilder) {
-            return new SummonedEntityTrigger.TriggerInstance(EntityPredicate.Composite.ANY, EntityPredicate.Composite.wrap(entityBuilder.build()));
+        public static SummonedEntityTrigger.TriggerInstance summonedEntity(EntityPredicate.Builder entityPredicateBuilder) {
+            return new SummonedEntityTrigger.TriggerInstance(EntityPredicate.Composite.ANY, EntityPredicate.Composite.wrap(entityPredicateBuilder.build()));
         }
 
         public boolean matches(LootContext lootContext) {

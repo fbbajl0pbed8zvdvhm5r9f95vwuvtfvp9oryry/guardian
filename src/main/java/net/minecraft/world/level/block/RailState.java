@@ -17,12 +17,12 @@ public class RailState {
     private final boolean isStraight;
     private final List<BlockPos> connections = Lists.newArrayList();
 
-    public RailState(Level level, BlockPos blockPos, BlockState blockState) {
+    public RailState(Level level, BlockPos pos, BlockState state) {
         this.level = level;
-        this.pos = blockPos;
-        this.state = blockState;
-        this.block = (BaseRailBlock)blockState.getBlock();
-        RailShape railShape = blockState.getValue(this.block.getShapeProperty());
+        this.pos = pos;
+        this.state = state;
+        this.block = (BaseRailBlock)state.getBlock();
+        RailShape railShape = state.getValue(this.block.getShapeProperty());
         this.isStraight = this.block.isStraight();
         this.updateConnections(railShape);
     }

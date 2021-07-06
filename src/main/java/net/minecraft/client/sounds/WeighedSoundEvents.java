@@ -19,9 +19,9 @@ public class WeighedSoundEvents implements Weighted<Sound> {
     @Nullable
     private final Component subtitle;
 
-    public WeighedSoundEvents(ResourceLocation resourceLocation, @Nullable String string) {
-        this.location = resourceLocation;
-        this.subtitle = string == null ? null : new TranslatableComponent(string);
+    public WeighedSoundEvents(ResourceLocation location, @Nullable String subtitleKey) {
+        this.location = location;
+        this.subtitle = subtitleKey == null ? null : new TranslatableComponent(subtitleKey);
     }
 
     @Override

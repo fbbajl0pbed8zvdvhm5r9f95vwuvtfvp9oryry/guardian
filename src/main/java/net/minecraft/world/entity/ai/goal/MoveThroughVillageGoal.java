@@ -30,14 +30,14 @@ public class MoveThroughVillageGoal extends Goal {
     private final int distanceToPoi;
     private final BooleanSupplier canDealWithDoors;
 
-    public MoveThroughVillageGoal(PathfinderMob pathfinderMob, double d, boolean bl, int i, BooleanSupplier booleanSupplier) {
-        this.mob = pathfinderMob;
-        this.speedModifier = d;
-        this.onlyAtNight = bl;
-        this.distanceToPoi = i;
-        this.canDealWithDoors = booleanSupplier;
+    public MoveThroughVillageGoal(PathfinderMob mob, double speedModifier, boolean onlyAtNight, int distanceToPoi, BooleanSupplier canDealWithDoors) {
+        this.mob = mob;
+        this.speedModifier = speedModifier;
+        this.onlyAtNight = onlyAtNight;
+        this.distanceToPoi = distanceToPoi;
+        this.canDealWithDoors = canDealWithDoors;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE));
-        if (!GoalUtils.hasGroundPathNavigation(pathfinderMob)) {
+        if (!GoalUtils.hasGroundPathNavigation(mob)) {
             throw new IllegalArgumentException("Unsupported mob for MoveThroughVillageGoal");
         }
     }
@@ -62,12 +62,12 @@ public class MoveThroughVillageGoal extends Goal {
             return false;
         }
 
-        Vec3 vec3 = LandRandomPos.getPos(this.mob, 15, 7, blockPos2x -> {
-            if (!serverLevel.isVillage(blockPos2x)) {
+        Vec3 vec3 = LandRandomPos.getPos(this.mob, 15, 7, pos -> {
+            if (!serverLevel.isVillage(pos)) {
                 return Double.NEGATIVE_INFINITY;
             }
 
-            Optional<BlockPos> optionalx = serverLevel.getPoiManager().find(PoiType.ALL, this::hasNotVisited, blockPos2x, 10, PoiManager.Occupancy.IS_OCCUPIED);
+            Optional<BlockPos> optionalx = serverLevel.getPoiManager().find(PoiType.ALL, this::hasNotVisited, pos, 10, PoiManager.Occupancy.IS_OCCUPIED);
             return !optionalx.isPresent() ? Double.NEGATIVE_INFINITY : -optionalx.get().distSqr(blockPos);
         });
         if (vec3 == null) {

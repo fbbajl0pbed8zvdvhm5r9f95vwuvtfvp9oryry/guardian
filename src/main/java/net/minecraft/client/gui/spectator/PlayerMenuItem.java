@@ -23,17 +23,17 @@ public class PlayerMenuItem implements SpectatorMenuItem {
     private final ResourceLocation location;
     private final Component name;
 
-    public PlayerMenuItem(GameProfile gameProfile) {
-        this.profile = gameProfile;
+    public PlayerMenuItem(GameProfile profile) {
+        this.profile = profile;
         Minecraft minecraft = Minecraft.getInstance();
-        Map<Type, MinecraftProfileTexture> map = minecraft.getSkinManager().getInsecureSkinInformation(gameProfile);
+        Map<Type, MinecraftProfileTexture> map = minecraft.getSkinManager().getInsecureSkinInformation(profile);
         if (map.containsKey(Type.SKIN)) {
             this.location = minecraft.getSkinManager().registerTexture(map.get(Type.SKIN), Type.SKIN);
         } else {
-            this.location = DefaultPlayerSkin.getDefaultSkin(Player.createPlayerUUID(gameProfile));
+            this.location = DefaultPlayerSkin.getDefaultSkin(Player.createPlayerUUID(profile));
         }
 
-        this.name = new TextComponent(gameProfile.getName());
+        this.name = new TextComponent(profile.getName());
     }
 
     @Override

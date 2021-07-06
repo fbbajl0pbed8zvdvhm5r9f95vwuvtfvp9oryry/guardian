@@ -23,19 +23,17 @@ public class ItemPickupParticle extends Particle {
     private int life;
     private final EntityRenderDispatcher entityRenderDispatcher;
 
-    public ItemPickupParticle(
-        EntityRenderDispatcher entityRenderDispatcher, RenderBuffers renderBuffers, ClientLevel clientLevel, Entity entity, Entity entity2
-    ) {
-        this(entityRenderDispatcher, renderBuffers, clientLevel, entity, entity2, entity.getDeltaMovement());
+    public ItemPickupParticle(EntityRenderDispatcher entityRenderDispatcher, RenderBuffers buffers, ClientLevel level, Entity itemEntity, Entity target) {
+        this(entityRenderDispatcher, buffers, level, itemEntity, target, itemEntity.getDeltaMovement());
     }
 
     private ItemPickupParticle(
-        EntityRenderDispatcher entityRenderDispatcher, RenderBuffers renderBuffers, ClientLevel clientLevel, Entity entity, Entity entity2, Vec3 vec3
+        EntityRenderDispatcher entityRenderDispatcher, RenderBuffers buffers, ClientLevel level, Entity itemEntity, Entity target, Vec3 speedVector
     ) {
-        super(clientLevel, entity.getX(), entity.getY(), entity.getZ(), vec3.x, vec3.y, vec3.z);
-        this.renderBuffers = renderBuffers;
-        this.itemEntity = this.getSafeCopy(entity);
-        this.target = entity2;
+        super(level, itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), speedVector.x, speedVector.y, speedVector.z);
+        this.renderBuffers = buffers;
+        this.itemEntity = this.getSafeCopy(itemEntity);
+        this.target = target;
         this.entityRenderDispatcher = entityRenderDispatcher;
     }
 

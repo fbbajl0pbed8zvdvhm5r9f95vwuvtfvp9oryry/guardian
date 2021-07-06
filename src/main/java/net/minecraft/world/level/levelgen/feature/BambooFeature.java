@@ -27,12 +27,12 @@ public class BambooFeature extends Feature<ProbabilityFeatureConfiguration> {
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<ProbabilityFeatureConfiguration> featurePlaceContext) {
+    public boolean place(FeaturePlaceContext<ProbabilityFeatureConfiguration> context) {
         int i = 0;
-        BlockPos blockPos = featurePlaceContext.origin();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        Random random = featurePlaceContext.random();
-        ProbabilityFeatureConfiguration probabilityFeatureConfiguration = featurePlaceContext.config();
+        BlockPos blockPos = context.origin();
+        WorldGenLevel worldGenLevel = context.level();
+        Random random = context.random();
+        ProbabilityFeatureConfiguration probabilityFeatureConfiguration = context.config();
         BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
         BlockPos.MutableBlockPos mutableBlockPos2 = blockPos.mutable();
         if (worldGenLevel.isEmptyBlock(mutableBlockPos)) {

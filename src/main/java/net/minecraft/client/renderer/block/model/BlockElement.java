@@ -30,14 +30,12 @@ public class BlockElement {
     public final BlockElementRotation rotation;
     public final boolean shade;
 
-    public BlockElement(
-        Vector3f vector3f, Vector3f vector3f2, Map<Direction, BlockElementFace> map, @Nullable BlockElementRotation blockElementRotation, boolean bl
-    ) {
-        this.from = vector3f;
-        this.to = vector3f2;
-        this.faces = map;
-        this.rotation = blockElementRotation;
-        this.shade = bl;
+    public BlockElement(Vector3f from, Vector3f to, Map<Direction, BlockElementFace> faces, @Nullable BlockElementRotation rotation, boolean shade) {
+        this.from = from;
+        this.to = to;
+        this.faces = faces;
+        this.rotation = rotation;
+        this.shade = shade;
         this.fillUvs();
     }
 
@@ -48,8 +46,8 @@ public class BlockElement {
         }
     }
 
-    private float[] uvsByFace(Direction facing) {
-        switch (facing) {
+    private float[] uvsByFace(Direction face) {
+        switch (face) {
             case DOWN:
                 return new float[]{this.from.x(), 16.0F - this.to.z(), this.to.x(), 16.0F - this.from.z()};
             case UP:
@@ -70,12 +68,12 @@ public class BlockElement {
     protected static class Deserializer implements JsonDeserializer<BlockElement> {
         private static final boolean DEFAULT_SHADE = true;
 
-        public BlockElement deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            JsonObject jsonObject = jsonElement.getAsJsonObject();
+        public BlockElement deserialize(JsonElement json, Type type, JsonDeserializationContext context) throws JsonParseException {
+            JsonObject jsonObject = json.getAsJsonObject();
             Vector3f vector3f = this.getFrom(jsonObject);
             Vector3f vector3f2 = this.getTo(jsonObject);
             BlockElementRotation blockElementRotation = this.getRotation(jsonObject);
-            Map<Direction, BlockElementFace> map = this.getFaces(jsonDeserializationContext, jsonObject);
+            Map<Direction, BlockElementFace> map = this.getFaces(context, jsonObject);
             if (jsonObject.has("shade") && !GsonHelper.isBooleanValue(jsonObject, "shade")) {
                 throw new JsonParseException("Expected shade to be a Boolean");
             }
@@ -85,10 +83,10 @@ public class BlockElement {
         }
 
         @Nullable
-        private BlockElementRotation getRotation(JsonObject object) {
+        private BlockElementRotation getRotation(JsonObject json) {
             BlockElementRotation blockElementRotation = null;
-            if (object.has("rotation")) {
-                JsonObject jsonObject = GsonHelper.getAsJsonObject(object, "rotation");
+            if (json.has("rotation")) {
+                JsonObject jsonObject = GsonHelper.getAsJsonObject(json, "rotation");
                 Vector3f vector3f = this.getVector3f(jsonObject, "origin");
                 vector3f.mul(0.0625F);
                 Direction.Axis axis = this.getAxis(jsonObject);
@@ -100,8 +98,8 @@ public class BlockElement {
             return blockElementRotation;
         }
 
-        private float getAngle(JsonObject object) {
-            float f = GsonHelper.getAsFloat(object, "angle");
+        private float getAngle(JsonObject json) {
+            float f = GsonHelper.getAsFloat(json, "angle");
             if (f != 0.0F && Mth.abs(f) != 22.5F && Mth.abs(f) != 45.0F) {
                 throw new JsonParseException("Invalid rotation " + f + " found, only -45/-22.5/0/22.5/45 allowed");
             } else {
@@ -109,8 +107,8 @@ public class BlockElement {
             }
         }
 
-        private Direction.Axis getAxis(JsonObject object) {
-            String string = GsonHelper.getAsString(object, "axis");
+        private Direction.Axis getAxis(JsonObject json) {
+            String string = GsonHelper.getAsString(json, "axis");
             Direction.Axis axis = Direction.Axis.byName(string.toLowerCase(Locale.ROOT));
             if (axis == null) {
                 throw new JsonParseException("Invalid rotation axis: " + string);
@@ -119,8 +117,8 @@ public class BlockElement {
             }
         }
 
-        private Map<Direction, BlockElementFace> getFaces(JsonDeserializationContext deserializationContext, JsonObject object) {
-            Map<Direction, BlockElementFace> map = this.filterNullFromFaces(deserializationContext, object);
+        private Map<Direction, BlockElementFace> getFaces(JsonDeserializationContext context, JsonObject json) {
+            Map<Direction, BlockElementFace> map = this.filterNullFromFaces(context, json);
             if (map.isEmpty()) {
                 throw new JsonParseException("Expected between 1 and 6 unique faces, got 0");
             } else {
@@ -128,13 +126,13 @@ public class BlockElement {
             }
         }
 
-        private Map<Direction, BlockElementFace> filterNullFromFaces(JsonDeserializationContext deserializationContext, JsonObject object) {
+        private Map<Direction, BlockElementFace> filterNullFromFaces(JsonDeserializationContext context, JsonObject json) {
             Map<Direction, BlockElementFace> map = Maps.newEnumMap(Direction.class);
-            JsonObject jsonObject = GsonHelper.getAsJsonObject(object, "faces");
+            JsonObject jsonObject = GsonHelper.getAsJsonObject(json, "faces");
 
             for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
                 Direction direction = this.getFacing(entry.getKey());
-                map.put(direction, deserializationContext.deserialize(entry.getValue(), BlockElementFace.class));
+                map.put(direction, context.deserialize(entry.getValue(), BlockElementFace.class));
             }
 
             return map;

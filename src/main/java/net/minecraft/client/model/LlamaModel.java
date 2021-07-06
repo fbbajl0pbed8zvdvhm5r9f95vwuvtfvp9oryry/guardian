@@ -26,15 +26,15 @@ public class LlamaModel<T extends AbstractChestedHorse> extends EntityModel<T> {
     private final ModelPart rightChest;
     private final ModelPart leftChest;
 
-    public LlamaModel(ModelPart modelPart) {
-        this.head = modelPart.getChild("head");
-        this.body = modelPart.getChild("body");
-        this.rightChest = modelPart.getChild("right_chest");
-        this.leftChest = modelPart.getChild("left_chest");
-        this.rightHindLeg = modelPart.getChild("right_hind_leg");
-        this.leftHindLeg = modelPart.getChild("left_hind_leg");
-        this.rightFrontLeg = modelPart.getChild("right_front_leg");
-        this.leftFrontLeg = modelPart.getChild("left_front_leg");
+    public LlamaModel(ModelPart root) {
+        this.head = root.getChild("head");
+        this.body = root.getChild("body");
+        this.rightChest = root.getChild("right_chest");
+        this.leftChest = root.getChild("left_chest");
+        this.rightHindLeg = root.getChild("right_hind_leg");
+        this.leftHindLeg = root.getChild("left_hind_leg");
+        this.rightFrontLeg = root.getChild("right_front_leg");
+        this.leftFrontLeg = root.getChild("left_front_leg");
     }
 
     public static LayerDefinition createBodyLayer(CubeDeformation cubeDeformation) {
@@ -94,32 +94,30 @@ public class LlamaModel<T extends AbstractChestedHorse> extends EntityModel<T> {
     }
 
     @Override
-    public void renderToBuffer(
-        PoseStack matrixStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha
-    ) {
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
         if (this.young) {
             float f = 2.0F;
-            matrixStack.pushPose();
+            poseStack.pushPose();
             float g = 0.7F;
-            matrixStack.scale(0.71428573F, 0.64935064F, 0.7936508F);
-            matrixStack.translate(0.0, 1.3125, 0.22F);
-            this.head.render(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-            matrixStack.popPose();
-            matrixStack.pushPose();
+            poseStack.scale(0.71428573F, 0.64935064F, 0.7936508F);
+            poseStack.translate(0.0, 1.3125, 0.22F);
+            this.head.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+            poseStack.popPose();
+            poseStack.pushPose();
             float h = 1.1F;
-            matrixStack.scale(0.625F, 0.45454544F, 0.45454544F);
-            matrixStack.translate(0.0, 2.0625, 0.0);
-            this.body.render(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-            matrixStack.popPose();
-            matrixStack.pushPose();
-            matrixStack.scale(0.45454544F, 0.41322312F, 0.45454544F);
-            matrixStack.translate(0.0, 2.0625, 0.0);
+            poseStack.scale(0.625F, 0.45454544F, 0.45454544F);
+            poseStack.translate(0.0, 2.0625, 0.0);
+            this.body.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+            poseStack.popPose();
+            poseStack.pushPose();
+            poseStack.scale(0.45454544F, 0.41322312F, 0.45454544F);
+            poseStack.translate(0.0, 2.0625, 0.0);
             ImmutableList.of(this.rightHindLeg, this.leftHindLeg, this.rightFrontLeg, this.leftFrontLeg, this.rightChest, this.leftChest)
-                .forEach(modelPart -> modelPart.render(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
-            matrixStack.popPose();
+                .forEach(modelPart -> modelPart.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
+            poseStack.popPose();
         } else {
             ImmutableList.of(this.head, this.body, this.rightHindLeg, this.leftHindLeg, this.rightFrontLeg, this.leftFrontLeg, this.rightChest, this.leftChest)
-                .forEach(modelPart -> modelPart.render(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
+                .forEach(modelPart -> modelPart.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
         }
     }
 }

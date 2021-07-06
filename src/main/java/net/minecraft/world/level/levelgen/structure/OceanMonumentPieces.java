@@ -28,26 +28,26 @@ public class OceanMonumentPieces {
 
     static class FitDoubleXRoom implements OceanMonumentPieces.MonumentRoomFitter {
         @Override
-        public boolean fits(OceanMonumentPieces.RoomDefinition definition) {
-            return definition.hasOpening[Direction.EAST.get3DDataValue()] && !definition.connections[Direction.EAST.get3DDataValue()].claimed;
+        public boolean fits(OceanMonumentPieces.RoomDefinition room) {
+            return room.hasOpening[Direction.EAST.get3DDataValue()] && !room.connections[Direction.EAST.get3DDataValue()].claimed;
         }
 
         @Override
-        public OceanMonumentPieces.OceanMonumentPiece create(Direction direction, OceanMonumentPieces.RoomDefinition definition, Random random) {
-            definition.claimed = true;
-            definition.connections[Direction.EAST.get3DDataValue()].claimed = true;
-            return new OceanMonumentPieces.OceanMonumentDoubleXRoom(direction, definition);
+        public OceanMonumentPieces.OceanMonumentPiece create(Direction direction, OceanMonumentPieces.RoomDefinition room, Random random) {
+            room.claimed = true;
+            room.connections[Direction.EAST.get3DDataValue()].claimed = true;
+            return new OceanMonumentPieces.OceanMonumentDoubleXRoom(direction, room);
         }
     }
 
     static class FitDoubleXYRoom implements OceanMonumentPieces.MonumentRoomFitter {
         @Override
-        public boolean fits(OceanMonumentPieces.RoomDefinition definition) {
-            if (definition.hasOpening[Direction.EAST.get3DDataValue()]
-                && !definition.connections[Direction.EAST.get3DDataValue()].claimed
-                && definition.hasOpening[Direction.UP.get3DDataValue()]
-                && !definition.connections[Direction.UP.get3DDataValue()].claimed) {
-                OceanMonumentPieces.RoomDefinition roomDefinition = definition.connections[Direction.EAST.get3DDataValue()];
+        public boolean fits(OceanMonumentPieces.RoomDefinition room) {
+            if (room.hasOpening[Direction.EAST.get3DDataValue()]
+                && !room.connections[Direction.EAST.get3DDataValue()].claimed
+                && room.hasOpening[Direction.UP.get3DDataValue()]
+                && !room.connections[Direction.UP.get3DDataValue()].claimed) {
+                OceanMonumentPieces.RoomDefinition roomDefinition = room.connections[Direction.EAST.get3DDataValue()];
                 return roomDefinition.hasOpening[Direction.UP.get3DDataValue()] && !roomDefinition.connections[Direction.UP.get3DDataValue()].claimed;
             } else {
                 return false;
@@ -55,37 +55,37 @@ public class OceanMonumentPieces {
         }
 
         @Override
-        public OceanMonumentPieces.OceanMonumentPiece create(Direction direction, OceanMonumentPieces.RoomDefinition definition, Random random) {
-            definition.claimed = true;
-            definition.connections[Direction.EAST.get3DDataValue()].claimed = true;
-            definition.connections[Direction.UP.get3DDataValue()].claimed = true;
-            definition.connections[Direction.EAST.get3DDataValue()].connections[Direction.UP.get3DDataValue()].claimed = true;
-            return new OceanMonumentPieces.OceanMonumentDoubleXYRoom(direction, definition);
+        public OceanMonumentPieces.OceanMonumentPiece create(Direction direction, OceanMonumentPieces.RoomDefinition room, Random random) {
+            room.claimed = true;
+            room.connections[Direction.EAST.get3DDataValue()].claimed = true;
+            room.connections[Direction.UP.get3DDataValue()].claimed = true;
+            room.connections[Direction.EAST.get3DDataValue()].connections[Direction.UP.get3DDataValue()].claimed = true;
+            return new OceanMonumentPieces.OceanMonumentDoubleXYRoom(direction, room);
         }
     }
 
     static class FitDoubleYRoom implements OceanMonumentPieces.MonumentRoomFitter {
         @Override
-        public boolean fits(OceanMonumentPieces.RoomDefinition definition) {
-            return definition.hasOpening[Direction.UP.get3DDataValue()] && !definition.connections[Direction.UP.get3DDataValue()].claimed;
+        public boolean fits(OceanMonumentPieces.RoomDefinition room) {
+            return room.hasOpening[Direction.UP.get3DDataValue()] && !room.connections[Direction.UP.get3DDataValue()].claimed;
         }
 
         @Override
-        public OceanMonumentPieces.OceanMonumentPiece create(Direction direction, OceanMonumentPieces.RoomDefinition definition, Random random) {
-            definition.claimed = true;
-            definition.connections[Direction.UP.get3DDataValue()].claimed = true;
-            return new OceanMonumentPieces.OceanMonumentDoubleYRoom(direction, definition);
+        public OceanMonumentPieces.OceanMonumentPiece create(Direction direction, OceanMonumentPieces.RoomDefinition room, Random random) {
+            room.claimed = true;
+            room.connections[Direction.UP.get3DDataValue()].claimed = true;
+            return new OceanMonumentPieces.OceanMonumentDoubleYRoom(direction, room);
         }
     }
 
     static class FitDoubleYZRoom implements OceanMonumentPieces.MonumentRoomFitter {
         @Override
-        public boolean fits(OceanMonumentPieces.RoomDefinition definition) {
-            if (definition.hasOpening[Direction.NORTH.get3DDataValue()]
-                && !definition.connections[Direction.NORTH.get3DDataValue()].claimed
-                && definition.hasOpening[Direction.UP.get3DDataValue()]
-                && !definition.connections[Direction.UP.get3DDataValue()].claimed) {
-                OceanMonumentPieces.RoomDefinition roomDefinition = definition.connections[Direction.NORTH.get3DDataValue()];
+        public boolean fits(OceanMonumentPieces.RoomDefinition room) {
+            if (room.hasOpening[Direction.NORTH.get3DDataValue()]
+                && !room.connections[Direction.NORTH.get3DDataValue()].claimed
+                && room.hasOpening[Direction.UP.get3DDataValue()]
+                && !room.connections[Direction.UP.get3DDataValue()].claimed) {
+                OceanMonumentPieces.RoomDefinition roomDefinition = room.connections[Direction.NORTH.get3DDataValue()];
                 return roomDefinition.hasOpening[Direction.UP.get3DDataValue()] && !roomDefinition.connections[Direction.UP.get3DDataValue()].claimed;
             } else {
                 return false;
@@ -93,26 +93,26 @@ public class OceanMonumentPieces {
         }
 
         @Override
-        public OceanMonumentPieces.OceanMonumentPiece create(Direction direction, OceanMonumentPieces.RoomDefinition definition, Random random) {
-            definition.claimed = true;
-            definition.connections[Direction.NORTH.get3DDataValue()].claimed = true;
-            definition.connections[Direction.UP.get3DDataValue()].claimed = true;
-            definition.connections[Direction.NORTH.get3DDataValue()].connections[Direction.UP.get3DDataValue()].claimed = true;
-            return new OceanMonumentPieces.OceanMonumentDoubleYZRoom(direction, definition);
+        public OceanMonumentPieces.OceanMonumentPiece create(Direction direction, OceanMonumentPieces.RoomDefinition room, Random random) {
+            room.claimed = true;
+            room.connections[Direction.NORTH.get3DDataValue()].claimed = true;
+            room.connections[Direction.UP.get3DDataValue()].claimed = true;
+            room.connections[Direction.NORTH.get3DDataValue()].connections[Direction.UP.get3DDataValue()].claimed = true;
+            return new OceanMonumentPieces.OceanMonumentDoubleYZRoom(direction, room);
         }
     }
 
     static class FitDoubleZRoom implements OceanMonumentPieces.MonumentRoomFitter {
         @Override
-        public boolean fits(OceanMonumentPieces.RoomDefinition definition) {
-            return definition.hasOpening[Direction.NORTH.get3DDataValue()] && !definition.connections[Direction.NORTH.get3DDataValue()].claimed;
+        public boolean fits(OceanMonumentPieces.RoomDefinition room) {
+            return room.hasOpening[Direction.NORTH.get3DDataValue()] && !room.connections[Direction.NORTH.get3DDataValue()].claimed;
         }
 
         @Override
-        public OceanMonumentPieces.OceanMonumentPiece create(Direction direction, OceanMonumentPieces.RoomDefinition definition, Random random) {
-            OceanMonumentPieces.RoomDefinition roomDefinition = definition;
-            if (!definition.hasOpening[Direction.NORTH.get3DDataValue()] || definition.connections[Direction.NORTH.get3DDataValue()].claimed) {
-                roomDefinition = definition.connections[Direction.SOUTH.get3DDataValue()];
+        public OceanMonumentPieces.OceanMonumentPiece create(Direction direction, OceanMonumentPieces.RoomDefinition room, Random random) {
+            OceanMonumentPieces.RoomDefinition roomDefinition = room;
+            if (!room.hasOpening[Direction.NORTH.get3DDataValue()] || room.connections[Direction.NORTH.get3DDataValue()].claimed) {
+                roomDefinition = room.connections[Direction.SOUTH.get3DDataValue()];
             }
 
             roomDefinition.claimed = true;
@@ -123,31 +123,31 @@ public class OceanMonumentPieces {
 
     static class FitSimpleRoom implements OceanMonumentPieces.MonumentRoomFitter {
         @Override
-        public boolean fits(OceanMonumentPieces.RoomDefinition definition) {
+        public boolean fits(OceanMonumentPieces.RoomDefinition room) {
             return true;
         }
 
         @Override
-        public OceanMonumentPieces.OceanMonumentPiece create(Direction direction, OceanMonumentPieces.RoomDefinition definition, Random random) {
-            definition.claimed = true;
-            return new OceanMonumentPieces.OceanMonumentSimpleRoom(direction, definition, random);
+        public OceanMonumentPieces.OceanMonumentPiece create(Direction direction, OceanMonumentPieces.RoomDefinition room, Random random) {
+            room.claimed = true;
+            return new OceanMonumentPieces.OceanMonumentSimpleRoom(direction, room, random);
         }
     }
 
     static class FitSimpleTopRoom implements OceanMonumentPieces.MonumentRoomFitter {
         @Override
-        public boolean fits(OceanMonumentPieces.RoomDefinition definition) {
-            return !definition.hasOpening[Direction.WEST.get3DDataValue()]
-                && !definition.hasOpening[Direction.EAST.get3DDataValue()]
-                && !definition.hasOpening[Direction.NORTH.get3DDataValue()]
-                && !definition.hasOpening[Direction.SOUTH.get3DDataValue()]
-                && !definition.hasOpening[Direction.UP.get3DDataValue()];
+        public boolean fits(OceanMonumentPieces.RoomDefinition room) {
+            return !room.hasOpening[Direction.WEST.get3DDataValue()]
+                && !room.hasOpening[Direction.EAST.get3DDataValue()]
+                && !room.hasOpening[Direction.NORTH.get3DDataValue()]
+                && !room.hasOpening[Direction.SOUTH.get3DDataValue()]
+                && !room.hasOpening[Direction.UP.get3DDataValue()];
         }
 
         @Override
-        public OceanMonumentPieces.OceanMonumentPiece create(Direction direction, OceanMonumentPieces.RoomDefinition definition, Random random) {
-            definition.claimed = true;
-            return new OceanMonumentPieces.OceanMonumentSimpleTopRoom(direction, definition);
+        public OceanMonumentPieces.OceanMonumentPiece create(Direction direction, OceanMonumentPieces.RoomDefinition room, Random random) {
+            room.claimed = true;
+            return new OceanMonumentPieces.OceanMonumentSimpleTopRoom(direction, room);
         }
     }
 
@@ -324,7 +324,7 @@ public class OceanMonumentPieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -376,54 +376,54 @@ public class OceanMonumentPieces {
 
             for (OceanMonumentPieces.OceanMonumentPiece oceanMonumentPiece : this.childPieces) {
                 if (oceanMonumentPiece.getBoundingBox().intersects(box)) {
-                    oceanMonumentPiece.postProcess(level, structureManager, chunkGenerator, random, box, chunkPos, pos);
+                    oceanMonumentPiece.postProcess(level, structureManager, generator, random, box, chunkPos, pos);
                 }
             }
 
             return true;
         }
 
-        private void generateWing(boolean bl, int i, WorldGenLevel level, Random random, BoundingBox box) {
-            int j = 24;
-            if (this.chunkIntersects(box, i, 0, i + 23, 20)) {
-                this.generateBox(level, box, i + 0, 0, 0, i + 24, 0, 20, BASE_GRAY, BASE_GRAY, false);
-                this.generateWaterBox(level, box, i + 0, 1, 0, i + 24, 10, 20);
+        private void generateWing(boolean wing, int x, WorldGenLevel level, Random random, BoundingBox box) {
+            int i = 24;
+            if (this.chunkIntersects(box, x, 0, x + 23, 20)) {
+                this.generateBox(level, box, x + 0, 0, 0, x + 24, 0, 20, BASE_GRAY, BASE_GRAY, false);
+                this.generateWaterBox(level, box, x + 0, 1, 0, x + 24, 10, 20);
 
-                for (int k = 0; k < 4; k++) {
-                    this.generateBox(level, box, i + k, k + 1, k, i + k, k + 1, 20, BASE_LIGHT, BASE_LIGHT, false);
-                    this.generateBox(level, box, i + k + 7, k + 5, k + 7, i + k + 7, k + 5, 20, BASE_LIGHT, BASE_LIGHT, false);
-                    this.generateBox(level, box, i + 17 - k, k + 5, k + 7, i + 17 - k, k + 5, 20, BASE_LIGHT, BASE_LIGHT, false);
-                    this.generateBox(level, box, i + 24 - k, k + 1, k, i + 24 - k, k + 1, 20, BASE_LIGHT, BASE_LIGHT, false);
-                    this.generateBox(level, box, i + k + 1, k + 1, k, i + 23 - k, k + 1, k, BASE_LIGHT, BASE_LIGHT, false);
-                    this.generateBox(level, box, i + k + 8, k + 5, k + 7, i + 16 - k, k + 5, k + 7, BASE_LIGHT, BASE_LIGHT, false);
+                for (int j = 0; j < 4; j++) {
+                    this.generateBox(level, box, x + j, j + 1, j, x + j, j + 1, 20, BASE_LIGHT, BASE_LIGHT, false);
+                    this.generateBox(level, box, x + j + 7, j + 5, j + 7, x + j + 7, j + 5, 20, BASE_LIGHT, BASE_LIGHT, false);
+                    this.generateBox(level, box, x + 17 - j, j + 5, j + 7, x + 17 - j, j + 5, 20, BASE_LIGHT, BASE_LIGHT, false);
+                    this.generateBox(level, box, x + 24 - j, j + 1, j, x + 24 - j, j + 1, 20, BASE_LIGHT, BASE_LIGHT, false);
+                    this.generateBox(level, box, x + j + 1, j + 1, j, x + 23 - j, j + 1, j, BASE_LIGHT, BASE_LIGHT, false);
+                    this.generateBox(level, box, x + j + 8, j + 5, j + 7, x + 16 - j, j + 5, j + 7, BASE_LIGHT, BASE_LIGHT, false);
                 }
 
-                this.generateBox(level, box, i + 4, 4, 4, i + 6, 4, 20, BASE_GRAY, BASE_GRAY, false);
-                this.generateBox(level, box, i + 7, 4, 4, i + 17, 4, 6, BASE_GRAY, BASE_GRAY, false);
-                this.generateBox(level, box, i + 18, 4, 4, i + 20, 4, 20, BASE_GRAY, BASE_GRAY, false);
-                this.generateBox(level, box, i + 11, 8, 11, i + 13, 8, 20, BASE_GRAY, BASE_GRAY, false);
-                this.placeBlock(level, DOT_DECO_DATA, i + 12, 9, 12, box);
-                this.placeBlock(level, DOT_DECO_DATA, i + 12, 9, 15, box);
-                this.placeBlock(level, DOT_DECO_DATA, i + 12, 9, 18, box);
-                int l = i + (bl ? 19 : 5);
-                int m = i + (bl ? 5 : 19);
+                this.generateBox(level, box, x + 4, 4, 4, x + 6, 4, 20, BASE_GRAY, BASE_GRAY, false);
+                this.generateBox(level, box, x + 7, 4, 4, x + 17, 4, 6, BASE_GRAY, BASE_GRAY, false);
+                this.generateBox(level, box, x + 18, 4, 4, x + 20, 4, 20, BASE_GRAY, BASE_GRAY, false);
+                this.generateBox(level, box, x + 11, 8, 11, x + 13, 8, 20, BASE_GRAY, BASE_GRAY, false);
+                this.placeBlock(level, DOT_DECO_DATA, x + 12, 9, 12, box);
+                this.placeBlock(level, DOT_DECO_DATA, x + 12, 9, 15, box);
+                this.placeBlock(level, DOT_DECO_DATA, x + 12, 9, 18, box);
+                int k = x + (wing ? 19 : 5);
+                int l = x + (wing ? 5 : 19);
 
-                for (int n = 20; n >= 5; n -= 3) {
+                for (int m = 20; m >= 5; m -= 3) {
+                    this.placeBlock(level, DOT_DECO_DATA, k, 5, m, box);
+                }
+
+                for (int n = 19; n >= 7; n -= 3) {
                     this.placeBlock(level, DOT_DECO_DATA, l, 5, n, box);
                 }
 
-                for (int o = 19; o >= 7; o -= 3) {
-                    this.placeBlock(level, DOT_DECO_DATA, m, 5, o, box);
+                for (int o = 0; o < 4; o++) {
+                    int p = wing ? x + 24 - (17 - o * 3) : x + 17 - o * 3;
+                    this.placeBlock(level, DOT_DECO_DATA, p, 5, 5, box);
                 }
 
-                for (int p = 0; p < 4; p++) {
-                    int q = bl ? i + 24 - (17 - p * 3) : i + 17 - p * 3;
-                    this.placeBlock(level, DOT_DECO_DATA, q, 5, 5, box);
-                }
-
-                this.placeBlock(level, DOT_DECO_DATA, m, 5, 5, box);
-                this.generateBox(level, box, i + 11, 1, 12, i + 13, 7, 12, BASE_GRAY, BASE_GRAY, false);
-                this.generateBox(level, box, i + 12, 1, 11, i + 12, 7, 13, BASE_GRAY, BASE_GRAY, false);
+                this.placeBlock(level, DOT_DECO_DATA, l, 5, 5, box);
+                this.generateBox(level, box, x + 11, 1, 12, x + 13, 7, 12, BASE_GRAY, BASE_GRAY, false);
+                this.generateBox(level, box, x + 12, 1, 11, x + 12, 7, 13, BASE_GRAY, BASE_GRAY, false);
             }
         }
 
@@ -701,14 +701,14 @@ public class OceanMonumentPieces {
     }
 
     interface MonumentRoomFitter {
-        boolean fits(OceanMonumentPieces.RoomDefinition definition);
+        boolean fits(OceanMonumentPieces.RoomDefinition room);
 
-        OceanMonumentPieces.OceanMonumentPiece create(Direction direction, OceanMonumentPieces.RoomDefinition definition, Random random);
+        OceanMonumentPieces.OceanMonumentPiece create(Direction direction, OceanMonumentPieces.RoomDefinition room, Random random);
     }
 
     public static class OceanMonumentCoreRoom extends OceanMonumentPieces.OceanMonumentPiece {
-        public OceanMonumentCoreRoom(Direction direction, OceanMonumentPieces.RoomDefinition definition) {
-            super(StructurePieceType.OCEAN_MONUMENT_CORE_ROOM, 1, direction, definition, 2, 2, 2);
+        public OceanMonumentCoreRoom(Direction direction, OceanMonumentPieces.RoomDefinition room) {
+            super(StructurePieceType.OCEAN_MONUMENT_CORE_ROOM, 1, direction, room, 2, 2, 2);
         }
 
         public OceanMonumentCoreRoom(ServerLevel level, CompoundTag tag) {
@@ -719,7 +719,7 @@ public class OceanMonumentPieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -794,8 +794,8 @@ public class OceanMonumentPieces {
     }
 
     public static class OceanMonumentDoubleXRoom extends OceanMonumentPieces.OceanMonumentPiece {
-        public OceanMonumentDoubleXRoom(Direction direction, OceanMonumentPieces.RoomDefinition definition) {
-            super(StructurePieceType.OCEAN_MONUMENT_DOUBLE_X_ROOM, 1, direction, definition, 2, 1, 1);
+        public OceanMonumentDoubleXRoom(Direction direction, OceanMonumentPieces.RoomDefinition room) {
+            super(StructurePieceType.OCEAN_MONUMENT_DOUBLE_X_ROOM, 1, direction, room, 2, 1, 1);
         }
 
         public OceanMonumentDoubleXRoom(ServerLevel level, CompoundTag tag) {
@@ -806,7 +806,7 @@ public class OceanMonumentPieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -873,8 +873,8 @@ public class OceanMonumentPieces {
     }
 
     public static class OceanMonumentDoubleXYRoom extends OceanMonumentPieces.OceanMonumentPiece {
-        public OceanMonumentDoubleXYRoom(Direction direction, OceanMonumentPieces.RoomDefinition definition) {
-            super(StructurePieceType.OCEAN_MONUMENT_DOUBLE_XY_ROOM, 1, direction, definition, 2, 2, 1);
+        public OceanMonumentDoubleXYRoom(Direction direction, OceanMonumentPieces.RoomDefinition room) {
+            super(StructurePieceType.OCEAN_MONUMENT_DOUBLE_XY_ROOM, 1, direction, room, 2, 2, 1);
         }
 
         public OceanMonumentDoubleXYRoom(ServerLevel level, CompoundTag tag) {
@@ -885,7 +885,7 @@ public class OceanMonumentPieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -996,8 +996,8 @@ public class OceanMonumentPieces {
     }
 
     public static class OceanMonumentDoubleYRoom extends OceanMonumentPieces.OceanMonumentPiece {
-        public OceanMonumentDoubleYRoom(Direction direction, OceanMonumentPieces.RoomDefinition definition) {
-            super(StructurePieceType.OCEAN_MONUMENT_DOUBLE_Y_ROOM, 1, direction, definition, 1, 2, 1);
+        public OceanMonumentDoubleYRoom(Direction direction, OceanMonumentPieces.RoomDefinition room) {
+            super(StructurePieceType.OCEAN_MONUMENT_DOUBLE_Y_ROOM, 1, direction, room, 1, 2, 1);
         }
 
         public OceanMonumentDoubleYRoom(ServerLevel level, CompoundTag tag) {
@@ -1008,7 +1008,7 @@ public class OceanMonumentPieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1086,8 +1086,8 @@ public class OceanMonumentPieces {
     }
 
     public static class OceanMonumentDoubleYZRoom extends OceanMonumentPieces.OceanMonumentPiece {
-        public OceanMonumentDoubleYZRoom(Direction direction, OceanMonumentPieces.RoomDefinition definition) {
-            super(StructurePieceType.OCEAN_MONUMENT_DOUBLE_YZ_ROOM, 1, direction, definition, 1, 2, 2);
+        public OceanMonumentDoubleYZRoom(Direction direction, OceanMonumentPieces.RoomDefinition room) {
+            super(StructurePieceType.OCEAN_MONUMENT_DOUBLE_YZ_ROOM, 1, direction, room, 1, 2, 2);
         }
 
         public OceanMonumentDoubleYZRoom(ServerLevel level, CompoundTag tag) {
@@ -1098,7 +1098,7 @@ public class OceanMonumentPieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1207,8 +1207,8 @@ public class OceanMonumentPieces {
     }
 
     public static class OceanMonumentDoubleZRoom extends OceanMonumentPieces.OceanMonumentPiece {
-        public OceanMonumentDoubleZRoom(Direction direction, OceanMonumentPieces.RoomDefinition definition) {
-            super(StructurePieceType.OCEAN_MONUMENT_DOUBLE_Z_ROOM, 1, direction, definition, 1, 1, 2);
+        public OceanMonumentDoubleZRoom(Direction direction, OceanMonumentPieces.RoomDefinition room) {
+            super(StructurePieceType.OCEAN_MONUMENT_DOUBLE_Z_ROOM, 1, direction, room, 1, 1, 2);
         }
 
         public OceanMonumentDoubleZRoom(ServerLevel level, CompoundTag tag) {
@@ -1219,7 +1219,7 @@ public class OceanMonumentPieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1305,8 +1305,8 @@ public class OceanMonumentPieces {
     }
 
     public static class OceanMonumentEntryRoom extends OceanMonumentPieces.OceanMonumentPiece {
-        public OceanMonumentEntryRoom(Direction direction, OceanMonumentPieces.RoomDefinition definition) {
-            super(StructurePieceType.OCEAN_MONUMENT_ENTRY_ROOM, 1, direction, definition, 1, 1, 1);
+        public OceanMonumentEntryRoom(Direction direction, OceanMonumentPieces.RoomDefinition room) {
+            super(StructurePieceType.OCEAN_MONUMENT_ENTRY_ROOM, 1, direction, room, 1, 1, 1);
         }
 
         public OceanMonumentEntryRoom(ServerLevel level, CompoundTag tag) {
@@ -1317,7 +1317,7 @@ public class OceanMonumentPieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1361,7 +1361,7 @@ public class OceanMonumentPieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1443,8 +1443,8 @@ public class OceanMonumentPieces {
         protected static final int PENTHOUSE_INDEX = 1003;
         protected OceanMonumentPieces.RoomDefinition roomDefinition;
 
-        protected static int getRoomIndex(int i, int j, int k) {
-            return j * 25 + k * 5 + i;
+        protected static int getRoomIndex(int x, int y, int z) {
+            return y * 25 + z * 5 + x;
         }
 
         public OceanMonumentPiece(StructurePieceType type, Direction orientation, int genDepth, BoundingBox box) {
@@ -1562,8 +1562,8 @@ public class OceanMonumentPieces {
     public static class OceanMonumentSimpleRoom extends OceanMonumentPieces.OceanMonumentPiece {
         private int mainDesign;
 
-        public OceanMonumentSimpleRoom(Direction direction, OceanMonumentPieces.RoomDefinition definition, Random random) {
-            super(StructurePieceType.OCEAN_MONUMENT_SIMPLE_ROOM, 1, direction, definition, 1, 1, 1);
+        public OceanMonumentSimpleRoom(Direction direction, OceanMonumentPieces.RoomDefinition room, Random random) {
+            super(StructurePieceType.OCEAN_MONUMENT_SIMPLE_ROOM, 1, direction, room, 1, 1, 1);
             this.mainDesign = random.nextInt(3);
         }
 
@@ -1575,7 +1575,7 @@ public class OceanMonumentPieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1739,8 +1739,8 @@ public class OceanMonumentPieces {
     }
 
     public static class OceanMonumentSimpleTopRoom extends OceanMonumentPieces.OceanMonumentPiece {
-        public OceanMonumentSimpleTopRoom(Direction direction, OceanMonumentPieces.RoomDefinition definition) {
-            super(StructurePieceType.OCEAN_MONUMENT_SIMPLE_TOP_ROOM, 1, direction, definition, 1, 1, 1);
+        public OceanMonumentSimpleTopRoom(Direction direction, OceanMonumentPieces.RoomDefinition room) {
+            super(StructurePieceType.OCEAN_MONUMENT_SIMPLE_TOP_ROOM, 1, direction, room, 1, 1, 1);
         }
 
         public OceanMonumentSimpleTopRoom(ServerLevel level, CompoundTag tag) {
@@ -1751,7 +1751,7 @@ public class OceanMonumentPieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1802,9 +1802,9 @@ public class OceanMonumentPieces {
     public static class OceanMonumentWingRoom extends OceanMonumentPieces.OceanMonumentPiece {
         private int mainDesign;
 
-        public OceanMonumentWingRoom(Direction direction, BoundingBox box, int i) {
+        public OceanMonumentWingRoom(Direction direction, BoundingBox box, int flag) {
             super(StructurePieceType.OCEAN_MONUMENT_WING_ROOM, direction, 1, box);
-            this.mainDesign = i & 1;
+            this.mainDesign = flag & 1;
         }
 
         public OceanMonumentWingRoom(ServerLevel level, CompoundTag tag) {
@@ -1815,7 +1815,7 @@ public class OceanMonumentPieces {
         public boolean postProcess(
             WorldGenLevel level,
             StructureFeatureManager structureManager,
-            ChunkGenerator chunkGenerator,
+            ChunkGenerator generator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1925,9 +1925,9 @@ public class OceanMonumentPieces {
             this.index = index;
         }
 
-        public void setConnection(Direction direction, OceanMonumentPieces.RoomDefinition definition) {
-            this.connections[direction.get3DDataValue()] = definition;
-            definition.connections[direction.getOpposite().get3DDataValue()] = this;
+        public void setConnection(Direction direction, OceanMonumentPieces.RoomDefinition connectingRoom) {
+            this.connections[direction.get3DDataValue()] = connectingRoom;
+            connectingRoom.connections[direction.getOpposite().get3DDataValue()] = this;
         }
 
         public void updateOpenings() {

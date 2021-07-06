@@ -22,19 +22,19 @@ public class RecipeUnlockedTrigger extends SimpleCriterionTrigger<RecipeUnlocked
     }
 
     public void trigger(ServerPlayer player, Recipe<?> recipe) {
-        this.trigger(player, triggerInstance -> triggerInstance.matches(recipe));
+        this.trigger(player, instance -> instance.matches(recipe));
     }
 
-    public static RecipeUnlockedTrigger.TriggerInstance unlocked(ResourceLocation recipeID) {
-        return new RecipeUnlockedTrigger.TriggerInstance(EntityPredicate.Composite.ANY, recipeID);
+    public static RecipeUnlockedTrigger.TriggerInstance unlocked(ResourceLocation recipe) {
+        return new RecipeUnlockedTrigger.TriggerInstance(EntityPredicate.Composite.ANY, recipe);
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final ResourceLocation recipe;
 
-        public TriggerInstance(EntityPredicate.Composite composite, ResourceLocation resourceLocation) {
-            super(RecipeUnlockedTrigger.ID, composite);
-            this.recipe = resourceLocation;
+        public TriggerInstance(EntityPredicate.Composite player, ResourceLocation recipe) {
+            super(RecipeUnlockedTrigger.ID, player);
+            this.recipe = recipe;
         }
 
         @Override

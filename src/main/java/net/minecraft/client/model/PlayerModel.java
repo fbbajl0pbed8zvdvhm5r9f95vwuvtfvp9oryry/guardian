@@ -37,20 +37,20 @@ public class PlayerModel<T extends LivingEntity> extends HumanoidModel<T> {
     private final ModelPart ear;
     private final boolean slim;
 
-    public PlayerModel(ModelPart modelPart, boolean bl) {
-        super(modelPart, RenderType::entityTranslucent);
-        this.slim = bl;
-        this.ear = modelPart.getChild("ear");
-        this.cloak = modelPart.getChild("cloak");
-        this.leftSleeve = modelPart.getChild("left_sleeve");
-        this.rightSleeve = modelPart.getChild("right_sleeve");
-        this.leftPants = modelPart.getChild("left_pants");
-        this.rightPants = modelPart.getChild("right_pants");
-        this.jacket = modelPart.getChild("jacket");
-        this.parts = modelPart.getAllParts().filter(modelPartx -> !modelPartx.isEmpty()).collect(ImmutableList.toImmutableList());
+    public PlayerModel(ModelPart root, boolean slim) {
+        super(root, RenderType::entityTranslucent);
+        this.slim = slim;
+        this.ear = root.getChild("ear");
+        this.cloak = root.getChild("cloak");
+        this.leftSleeve = root.getChild("left_sleeve");
+        this.rightSleeve = root.getChild("right_sleeve");
+        this.leftPants = root.getChild("left_pants");
+        this.rightPants = root.getChild("right_pants");
+        this.jacket = root.getChild("jacket");
+        this.parts = root.getAllParts().filter(part -> !part.isEmpty()).collect(ImmutableList.toImmutableList());
     }
 
-    public static MeshDefinition createMesh(CubeDeformation cubeDeformation, boolean bl) {
+    public static MeshDefinition createMesh(CubeDeformation cubeDeformation, boolean slim) {
         MeshDefinition meshDefinition = HumanoidModel.createMesh(cubeDeformation, 0.0F);
         PartDefinition partDefinition = meshDefinition.getRoot();
         partDefinition.addOrReplaceChild(
@@ -62,7 +62,7 @@ public class PlayerModel<T extends LivingEntity> extends HumanoidModel<T> {
             PartPose.offset(0.0F, 0.0F, 0.0F)
         );
         float f = 0.25F;
-        if (bl) {
+        if (slim) {
             partDefinition.addOrReplaceChild(
                 "left_arm",
                 CubeListBuilder.create().texOffs(32, 48).addBox(-1.0F, -2.0F, -2.0F, 3.0F, 12.0F, 4.0F, cubeDeformation),
@@ -127,15 +127,15 @@ public class PlayerModel<T extends LivingEntity> extends HumanoidModel<T> {
         return Iterables.concat(super.bodyParts(), ImmutableList.of(this.leftPants, this.rightPants, this.leftSleeve, this.rightSleeve, this.jacket));
     }
 
-    public void renderEars(PoseStack matrixStack, VertexConsumer buffer, int packedLight, int packedOverlay) {
+    public void renderEars(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay) {
         this.ear.copyFrom(this.head);
         this.ear.x = 0.0F;
         this.ear.y = 0.0F;
-        this.ear.render(matrixStack, buffer, packedLight, packedOverlay);
+        this.ear.render(poseStack, buffer, packedLight, packedOverlay);
     }
 
-    public void renderCloak(PoseStack matrixStack, VertexConsumer buffer, int packedLight, int packedOverlay) {
-        this.cloak.render(matrixStack, buffer, packedLight, packedOverlay);
+    public void renderCloak(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay) {
+        this.cloak.render(poseStack, buffer, packedLight, packedOverlay);
     }
 
     /**
@@ -179,15 +179,15 @@ public class PlayerModel<T extends LivingEntity> extends HumanoidModel<T> {
     }
 
     @Override
-    public void translateToHand(HumanoidArm side, PoseStack matrixStack) {
+    public void translateToHand(HumanoidArm side, PoseStack poseStack) {
         ModelPart modelPart = this.getArm(side);
         if (this.slim) {
             float f = 0.5F * (side == HumanoidArm.RIGHT ? 1 : -1);
             modelPart.x += f;
-            modelPart.translateAndRotate(matrixStack);
+            modelPart.translateAndRotate(poseStack);
             modelPart.x -= f;
         } else {
-            modelPart.translateAndRotate(matrixStack);
+            modelPart.translateAndRotate(poseStack);
         }
     }
 

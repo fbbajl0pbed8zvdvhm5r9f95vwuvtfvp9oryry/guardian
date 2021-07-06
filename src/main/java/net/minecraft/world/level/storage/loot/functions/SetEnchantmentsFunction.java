@@ -45,6 +45,9 @@ public class SetEnchantmentsFunction extends LootItemConditionalFunction {
         return LootItemFunctions.SET_ENCHANTMENTS;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return this.enchantments
@@ -54,6 +57,9 @@ public class SetEnchantmentsFunction extends LootItemConditionalFunction {
             .collect(ImmutableSet.toImmutableSet());
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         Object2IntMap<Enchantment> object2IntMap = new Object2IntOpenHashMap<>();

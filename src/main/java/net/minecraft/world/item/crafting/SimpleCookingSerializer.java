@@ -12,9 +12,9 @@ public class SimpleCookingSerializer<T extends AbstractCookingRecipe> implements
     private final int defaultCookingTime;
     private final SimpleCookingSerializer.CookieBaker<T> factory;
 
-    public SimpleCookingSerializer(SimpleCookingSerializer.CookieBaker<T> cookieBaker, int i) {
-        this.defaultCookingTime = i;
-        this.factory = cookieBaker;
+    public SimpleCookingSerializer(SimpleCookingSerializer.CookieBaker<T> factory, int defaultCookingTime) {
+        this.defaultCookingTime = defaultCookingTime;
+        this.factory = factory;
     }
 
     public T fromJson(ResourceLocation recipeId, JsonObject json) {
@@ -51,7 +51,7 @@ public class SimpleCookingSerializer<T extends AbstractCookingRecipe> implements
     }
 
     interface CookieBaker<T extends AbstractCookingRecipe> {
-        T create(ResourceLocation resourceLocation, String string, Ingredient ingredient, ItemStack itemStack, float f, int i);
+        T create(ResourceLocation id, String group, Ingredient ingredient, ItemStack result, float experience, int cookingTime);
     }
 }
 

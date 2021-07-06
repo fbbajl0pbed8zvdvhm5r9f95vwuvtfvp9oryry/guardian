@@ -377,6 +377,9 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
 
     public abstract Optional<ResourceKey<T>> getResourceKey(T value);
 
+    /**
+     * @return the integer ID used to identify the given object
+     */
     @Override
     public abstract int getId(@Nullable T value);
 

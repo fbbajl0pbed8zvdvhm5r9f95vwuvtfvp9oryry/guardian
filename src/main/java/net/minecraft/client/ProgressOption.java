@@ -24,35 +24,35 @@ public class ProgressOption extends Option {
     private final Function<Minecraft, List<FormattedCharSequence>> tooltipSupplier;
 
     public ProgressOption(
-        String string,
-        double d,
-        double e,
-        float f,
-        Function<Options, Double> function,
-        BiConsumer<Options, Double> biConsumer,
-        BiFunction<Options, ProgressOption, Component> biFunction,
-        Function<Minecraft, List<FormattedCharSequence>> function2
+        String captionKey,
+        double minValue,
+        double maxValue,
+        float steps,
+        Function<Options, Double> getter,
+        BiConsumer<Options, Double> setter,
+        BiFunction<Options, ProgressOption, Component> toString,
+        Function<Minecraft, List<FormattedCharSequence>> tooltipSupplier
     ) {
-        super(string);
-        this.minValue = d;
-        this.maxValue = e;
-        this.steps = f;
-        this.getter = function;
-        this.setter = biConsumer;
-        this.toString = biFunction;
-        this.tooltipSupplier = function2;
+        super(captionKey);
+        this.minValue = minValue;
+        this.maxValue = maxValue;
+        this.steps = steps;
+        this.getter = getter;
+        this.setter = setter;
+        this.toString = toString;
+        this.tooltipSupplier = tooltipSupplier;
     }
 
     public ProgressOption(
-        String string,
-        double d,
-        double e,
-        float f,
-        Function<Options, Double> function,
-        BiConsumer<Options, Double> biConsumer,
-        BiFunction<Options, ProgressOption, Component> biFunction
+        String captionKey,
+        double minValue,
+        double maxValue,
+        float steps,
+        Function<Options, Double> getter,
+        BiConsumer<Options, Double> setter,
+        BiFunction<Options, ProgressOption, Component> toString
     ) {
-        this(string, d, e, f, function, biConsumer, biFunction, minecraft -> ImmutableList.of());
+        this(captionKey, minValue, maxValue, steps, getter, setter, toString, minecraft -> ImmutableList.of());
     }
 
     @Override

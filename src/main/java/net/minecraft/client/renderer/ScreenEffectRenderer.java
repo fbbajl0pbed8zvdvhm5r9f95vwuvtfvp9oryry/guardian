@@ -27,22 +27,22 @@ import net.minecraft.world.level.block.state.BlockState;
 public class ScreenEffectRenderer {
     private static final ResourceLocation UNDERWATER_LOCATION = new ResourceLocation("textures/misc/underwater.png");
 
-    public static void renderScreenEffect(Minecraft minecraft, PoseStack matrixStack) {
+    public static void renderScreenEffect(Minecraft minecraft, PoseStack poseStack) {
         Player player = minecraft.player;
         if (!player.noPhysics) {
             BlockState blockState = getViewBlockingState(player);
             if (blockState != null) {
-                renderTex(minecraft.getBlockRenderer().getBlockModelShaper().getParticleIcon(blockState), matrixStack);
+                renderTex(minecraft.getBlockRenderer().getBlockModelShaper().getParticleIcon(blockState), poseStack);
             }
         }
 
         if (!minecraft.player.isSpectator()) {
             if (minecraft.player.isEyeInFluid(FluidTags.WATER)) {
-                renderWater(minecraft, matrixStack);
+                renderWater(minecraft, poseStack);
             }
 
             if (minecraft.player.isOnFire()) {
-                renderFire(minecraft, matrixStack);
+                renderFire(minecraft, poseStack);
             }
         }
     }
@@ -65,8 +65,8 @@ public class ScreenEffectRenderer {
         return null;
     }
 
-    private static void renderTex(TextureAtlasSprite textureAtlasSprite, PoseStack poseStack) {
-        RenderSystem.setShaderTexture(0, textureAtlasSprite.atlas().location());
+    private static void renderTex(TextureAtlasSprite texture, PoseStack poseStack) {
+        RenderSystem.setShaderTexture(0, texture.atlas().location());
         RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
         BufferBuilder bufferBuilder = Tesselator.getInstance().getBuilder();
         float f = 0.1F;
@@ -75,10 +75,10 @@ public class ScreenEffectRenderer {
         float i = -1.0F;
         float j = 1.0F;
         float k = -0.5F;
-        float l = textureAtlasSprite.getU0();
-        float m = textureAtlasSprite.getU1();
-        float n = textureAtlasSprite.getV0();
-        float o = textureAtlasSprite.getV1();
+        float l = texture.getU0();
+        float m = texture.getU1();
+        float n = texture.getV0();
+        float o = texture.getV1();
         Matrix4f matrix4f = poseStack.last().pose();
         bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
         bufferBuilder.vertex(matrix4f, -1.0F, -1.0F, -0.5F).color(0.1F, 0.1F, 0.1F, 1.0F).uv(m, o).endVertex();
@@ -89,7 +89,7 @@ public class ScreenEffectRenderer {
         BufferUploader.end(bufferBuilder);
     }
 
-    private static void renderWater(Minecraft minecraft, PoseStack matrixStack) {
+    private static void renderWater(Minecraft minecraft, PoseStack poseStack) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.enableTexture();
         RenderSystem.setShaderTexture(0, UNDERWATER_LOCATION);
@@ -106,7 +106,7 @@ public class ScreenEffectRenderer {
         float l = -0.5F;
         float m = -minecraft.player.getYRot() / 64.0F;
         float n = minecraft.player.getXRot() / 64.0F;
-        Matrix4f matrix4f = matrixStack.last().pose();
+        Matrix4f matrix4f = poseStack.last().pose();
         bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
         bufferBuilder.vertex(matrix4f, -1.0F, -1.0F, -0.5F).uv(4.0F + m, 4.0F + n).endVertex();
         bufferBuilder.vertex(matrix4f, 1.0F, -1.0F, -0.5F).uv(0.0F + m, 4.0F + n).endVertex();
@@ -117,7 +117,7 @@ public class ScreenEffectRenderer {
         RenderSystem.disableBlend();
     }
 
-    private static void renderFire(Minecraft minecraft, PoseStack matrixStack) {
+    private static void renderFire(Minecraft minecraft, PoseStack poseStack) {
         BufferBuilder bufferBuilder = Tesselator.getInstance().getBuilder();
         RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
         RenderSystem.depthFunc(519);
@@ -141,15 +141,15 @@ public class ScreenEffectRenderer {
         float q = 1.0F;
 
         for (int r = 0; r < 2; r++) {
-            matrixStack.pushPose();
+            poseStack.pushPose();
             float s = -0.5F;
             float t = 0.5F;
             float u = -0.5F;
             float v = 0.5F;
             float w = -0.5F;
-            matrixStack.translate(-(r * 2 - 1) * 0.24F, -0.3F, 0.0);
-            matrixStack.mulPose(Vector3f.YP.rotationDegrees((r * 2 - 1) * 10.0F));
-            Matrix4f matrix4f = matrixStack.last().pose();
+            poseStack.translate(-(r * 2 - 1) * 0.24F, -0.3F, 0.0);
+            poseStack.mulPose(Vector3f.YP.rotationDegrees((r * 2 - 1) * 10.0F));
+            Matrix4f matrix4f = poseStack.last().pose();
             bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
             bufferBuilder.vertex(matrix4f, -0.5F, -0.5F, -0.5F).color(1.0F, 1.0F, 1.0F, 0.9F).uv(n, p).endVertex();
             bufferBuilder.vertex(matrix4f, 0.5F, -0.5F, -0.5F).color(1.0F, 1.0F, 1.0F, 0.9F).uv(m, p).endVertex();
@@ -157,7 +157,7 @@ public class ScreenEffectRenderer {
             bufferBuilder.vertex(matrix4f, -0.5F, 0.5F, -0.5F).color(1.0F, 1.0F, 1.0F, 0.9F).uv(n, o).endVertex();
             bufferBuilder.end();
             BufferUploader.end(bufferBuilder);
-            matrixStack.popPose();
+            poseStack.popPose();
         }
 
         RenderSystem.disableBlend();

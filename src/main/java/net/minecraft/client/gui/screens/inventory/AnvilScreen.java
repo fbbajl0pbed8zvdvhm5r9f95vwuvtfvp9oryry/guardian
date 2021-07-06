@@ -24,15 +24,15 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
     private EditBox name;
     private final Player player;
 
-    public AnvilScreen(AnvilMenu anvilMenu, Inventory playerInventory, Component title) {
-        super(anvilMenu, playerInventory, title, ANVIL_LOCATION);
+    public AnvilScreen(AnvilMenu menu, Inventory playerInventory, Component title) {
+        super(menu, playerInventory, title, ANVIL_LOCATION);
         this.player = playerInventory.player;
         this.titleLabelX = 60;
     }
 
     @Override
-    public void tick() {
-        super.tick();
+    public void containerTick() {
+        super.containerTick();
         this.name.tick();
     }
 
@@ -90,9 +90,9 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
     }
 
     @Override
-    protected void renderLabels(PoseStack matrixStack, int x, int y) {
+    protected void renderLabels(PoseStack poseStack, int x, int y) {
         RenderSystem.disableBlend();
-        super.renderLabels(matrixStack, x, y);
+        super.renderLabels(poseStack, x, y);
         int i = this.menu.getCost();
         if (i > 0) {
             int j = 8453920;
@@ -112,15 +112,15 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
             if (component != null) {
                 int k = this.imageWidth - 8 - this.font.width(component) - 2;
                 int l = 69;
-                fill(matrixStack, k - 2, 67, this.imageWidth - 8, 79, 1325400064);
-                this.font.drawShadow(matrixStack, component, k, 69.0F, j);
+                fill(poseStack, k - 2, 67, this.imageWidth - 8, 79, 1325400064);
+                this.font.drawShadow(poseStack, component, k, 69.0F, j);
             }
         }
     }
 
     @Override
-    public void renderFg(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.name.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void renderFg(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.name.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     /**

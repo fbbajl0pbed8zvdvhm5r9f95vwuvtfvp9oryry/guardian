@@ -69,8 +69,8 @@ public class ClientPackSource implements RepositorySource {
     @Nullable
     private Pack serverPack;
 
-    public ClientPackSource(File file, AssetIndex assetIndex) {
-        this.serverPackDir = file;
+    public ClientPackSource(File serverPackDir, AssetIndex assetIndex) {
+        this.serverPackDir = serverPackDir;
         this.assetIndex = assetIndex;
         this.vanillaPack = new DefaultClientPackResources(BUILT_IN, assetIndex);
     }
@@ -107,15 +107,15 @@ public class ClientPackSource implements RepositorySource {
         return map;
     }
 
-    public CompletableFuture<?> downloadAndSelectResourcePack(String string, String string2, boolean bl) {
-        String string3 = DigestUtils.sha1Hex(string);
-        String string4 = SHA1.matcher(string2).matches() ? string2 : "";
+    public CompletableFuture<?> downloadAndSelectResourcePack(String url, String hash, boolean bl) {
+        String string = DigestUtils.sha1Hex(url);
+        String string2 = SHA1.matcher(hash).matches() ? hash : "";
         this.downloadLock.lock();
 
         try {
             this.clearServerPack();
             this.clearOldDownloads();
-            File file = new File(this.serverPackDir, string3);
+            File file = new File(this.serverPackDir, string);
             CompletableFuture<?> completableFuture;
             if (file.exists()) {
                 completableFuture = CompletableFuture.completedFuture("");
@@ -124,11 +124,11 @@ public class ClientPackSource implements RepositorySource {
                 Map<String, String> map = getDownloadHeaders();
                 Minecraft minecraft = Minecraft.getInstance();
                 minecraft.executeBlocking(() -> minecraft.setScreen(progressScreen));
-                completableFuture = HttpUtil.downloadTo(file, string, map, 104857600, progressScreen, minecraft.getProxy());
+                completableFuture = HttpUtil.downloadTo(file, url, map, 104857600, progressScreen, minecraft.getProxy());
             }
 
             this.currentDownload = completableFuture.<Void>thenCompose(object -> {
-                    if (!this.checkHash(string4, file)) {
+                    if (!this.checkHash(string2, file)) {
                         return Util.failedFuture(new RuntimeException("Hash check failure for file " + file + ", see log"));
                     }
 

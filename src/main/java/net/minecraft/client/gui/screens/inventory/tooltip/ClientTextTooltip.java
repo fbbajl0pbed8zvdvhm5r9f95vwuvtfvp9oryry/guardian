@@ -11,8 +11,8 @@ import net.minecraft.util.FormattedCharSequence;
 public class ClientTextTooltip implements ClientTooltipComponent {
     private final FormattedCharSequence text;
 
-    public ClientTextTooltip(FormattedCharSequence formattedCharSequence) {
-        this.text = formattedCharSequence;
+    public ClientTextTooltip(FormattedCharSequence text) {
+        this.text = text;
     }
 
     @Override

@@ -10,9 +10,9 @@ public class SpriteCoordinateExpander implements VertexConsumer {
     private final VertexConsumer delegate;
     private final TextureAtlasSprite sprite;
 
-    public SpriteCoordinateExpander(VertexConsumer vertexConsumer, TextureAtlasSprite textureAtlasSprite) {
-        this.delegate = vertexConsumer;
-        this.sprite = textureAtlasSprite;
+    public SpriteCoordinateExpander(VertexConsumer delegate, TextureAtlasSprite sprite) {
+        this.delegate = delegate;
+        this.sprite = sprite;
     }
 
     @Override

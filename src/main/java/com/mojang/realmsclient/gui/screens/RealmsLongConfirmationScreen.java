@@ -21,14 +21,14 @@ public class RealmsLongConfirmationScreen extends RealmsScreen {
     private final boolean yesNoQuestion;
 
     public RealmsLongConfirmationScreen(
-        BooleanConsumer booleanConsumer, RealmsLongConfirmationScreen.Type type, Component component, Component component2, boolean bl
+        BooleanConsumer consumer, RealmsLongConfirmationScreen.Type type, Component line2, Component line3, boolean yesNoQuestion
     ) {
         super(NarratorChatListener.NO_TITLE);
-        this.callback = booleanConsumer;
+        this.callback = consumer;
         this.type = type;
-        this.line2 = component;
-        this.line3 = component2;
-        this.yesNoQuestion = bl;
+        this.line2 = line2;
+        this.line3 = line3;
+        this.yesNoQuestion = yesNoQuestion;
     }
 
     @Override
@@ -59,12 +59,12 @@ public class RealmsLongConfirmationScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.type.text, this.width / 2, row(2), this.type.colorCode);
-        drawCenteredString(matrixStack, this.font, this.line2, this.width / 2, row(4), 16777215);
-        drawCenteredString(matrixStack, this.font, this.line3, this.width / 2, row(6), 16777215);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, this.type.text, this.width / 2, row(2), this.type.colorCode);
+        drawCenteredString(poseStack, this.font, this.line2, this.width / 2, row(4), 16777215);
+        drawCenteredString(poseStack, this.font, this.line3, this.width / 2, row(6), 16777215);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     @Environment(EnvType.CLIENT)
@@ -75,9 +75,9 @@ public class RealmsLongConfirmationScreen extends RealmsScreen {
         public final int colorCode;
         public final Component text;
 
-        Type(String string, int i) {
-            this.text = new TextComponent(string);
-            this.colorCode = i;
+        Type(String text, int colorCode) {
+            this.text = new TextComponent(text);
+            this.colorCode = colorCode;
         }
     }
 }

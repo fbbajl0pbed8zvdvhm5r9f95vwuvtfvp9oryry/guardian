@@ -19,11 +19,11 @@ public abstract class GrowingPlantBlock extends Block {
     protected final boolean scheduleFluidTicks;
     protected final VoxelShape shape;
 
-    protected GrowingPlantBlock(BlockBehaviour.Properties properties, Direction direction, VoxelShape voxelShape, boolean bl) {
+    protected GrowingPlantBlock(BlockBehaviour.Properties properties, Direction growthDirection, VoxelShape shape, boolean scheduleFluidTicks) {
         super(properties);
-        this.growthDirection = direction;
-        this.shape = voxelShape;
-        this.scheduleFluidTicks = bl;
+        this.growthDirection = growthDirection;
+        this.shape = shape;
+        this.scheduleFluidTicks = scheduleFluidTicks;
     }
 
     @Nullable
@@ -55,7 +55,7 @@ public abstract class GrowingPlantBlock extends Block {
         }
     }
 
-    protected boolean canAttachTo(BlockState blockState) {
+    protected boolean canAttachTo(BlockState state) {
         return true;
     }
 

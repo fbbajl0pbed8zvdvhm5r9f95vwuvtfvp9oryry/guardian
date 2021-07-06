@@ -71,7 +71,7 @@ public class CropBlock extends BushBlock implements BonemealableBlock {
     }
 
     /**
-     * Returns whether or not this block is of a type that needs random ticking. Called for ref-counting purposes by ExtendedBlockStorage in order to broadly cull a chunk from the random chunk update list for efficiency's sake.
+     * @return whether this block needs random ticking.
      */
     @Override
     public boolean isRandomlyTicking(BlockState state) {
@@ -176,7 +176,7 @@ public class CropBlock extends BushBlock implements BonemealableBlock {
     }
 
     /**
-     * Whether this IGrowable can grow
+     * @return whether bonemeal can be used on this block
      */
     @Override
     public boolean isValidBonemealTarget(BlockGetter level, BlockPos pos, BlockState state, boolean isClient) {

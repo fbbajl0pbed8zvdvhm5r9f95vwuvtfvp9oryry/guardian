@@ -27,21 +27,21 @@ public class RuleProcessor extends StructureProcessor {
     public StructureTemplate.StructureBlockInfo processBlock(
         LevelReader level,
         BlockPos blockPos,
-        BlockPos blockPos2,
-        StructureTemplate.StructureBlockInfo structureBlockInfo,
-        StructureTemplate.StructureBlockInfo structureBlockInfo2,
+        BlockPos pos,
+        StructureTemplate.StructureBlockInfo blockInfo,
+        StructureTemplate.StructureBlockInfo relativeBlockInfo,
         StructurePlaceSettings settings
     ) {
-        Random random = new Random(Mth.getSeed(structureBlockInfo2.pos));
-        BlockState blockState = level.getBlockState(structureBlockInfo2.pos);
+        Random random = new Random(Mth.getSeed(relativeBlockInfo.pos));
+        BlockState blockState = level.getBlockState(relativeBlockInfo.pos);
 
         for (ProcessorRule processorRule : this.rules) {
-            if (processorRule.test(structureBlockInfo2.state, blockState, structureBlockInfo.pos, structureBlockInfo2.pos, blockPos2, random)) {
-                return new StructureTemplate.StructureBlockInfo(structureBlockInfo2.pos, processorRule.getOutputState(), processorRule.getOutputTag());
+            if (processorRule.test(relativeBlockInfo.state, blockState, blockInfo.pos, relativeBlockInfo.pos, pos, random)) {
+                return new StructureTemplate.StructureBlockInfo(relativeBlockInfo.pos, processorRule.getOutputState(), processorRule.getOutputTag());
             }
         }
 
-        return structureBlockInfo2;
+        return relativeBlockInfo;
     }
 
     @Override

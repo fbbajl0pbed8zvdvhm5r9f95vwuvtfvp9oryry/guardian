@@ -223,49 +223,47 @@ public class BlockEntityType<T extends BlockEntity> {
         return Registry.register(Registry.BLOCK_ENTITY_TYPE, key, builder.build(type));
     }
 
-    public BlockEntityType(BlockEntityType.BlockEntitySupplier<? extends T> blockEntitySupplier, Set<Block> set, Type<?> type) {
-        this.factory = blockEntitySupplier;
-        this.validBlocks = set;
-        this.dataType = type;
+    public BlockEntityType(BlockEntityType.BlockEntitySupplier<? extends T> factory, Set<Block> validBlocks, Type<?> dataType) {
+        this.factory = factory;
+        this.validBlocks = validBlocks;
+        this.dataType = dataType;
     }
 
     @Nullable
-    public T create(BlockPos blockPos, BlockState blockState) {
-        return (T)this.factory.create(blockPos, blockState);
+    public T create(BlockPos pos, BlockState state) {
+        return (T)this.factory.create(pos, state);
     }
 
-    public boolean isValid(BlockState blockState) {
-        return this.validBlocks.contains(blockState.getBlock());
+    public boolean isValid(BlockState state) {
+        return this.validBlocks.contains(state.getBlock());
     }
 
     @Nullable
-    public T getBlockEntity(BlockGetter blockReader, BlockPos pos) {
-        BlockEntity blockEntity = blockReader.getBlockEntity(pos);
+    public T getBlockEntity(BlockGetter level, BlockPos pos) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
         return (T)(blockEntity != null && blockEntity.getType() == this ? blockEntity : null);
     }
 
     @FunctionalInterface
     interface BlockEntitySupplier<T extends BlockEntity> {
-        T create(BlockPos blockPos, BlockState blockState);
+        T create(BlockPos pos, BlockState state);
     }
 
     public static final class Builder<T extends BlockEntity> {
         private final BlockEntityType.BlockEntitySupplier<? extends T> factory;
         final Set<Block> validBlocks;
 
-        private Builder(BlockEntityType.BlockEntitySupplier<? extends T> blockEntitySupplier, Set<Block> set) {
-            this.factory = blockEntitySupplier;
-            this.validBlocks = set;
+        private Builder(BlockEntityType.BlockEntitySupplier<? extends T> factory, Set<Block> validBlocks) {
+            this.factory = factory;
+            this.validBlocks = validBlocks;
         }
 
-        public static <T extends BlockEntity> BlockEntityType.Builder<T> of(
-            BlockEntityType.BlockEntitySupplier<? extends T> blockEntitySupplier, Block... blocks
-        ) {
-            return new BlockEntityType.Builder<>(blockEntitySupplier, ImmutableSet.copyOf(blocks));
+        public static <T extends BlockEntity> BlockEntityType.Builder<T> of(BlockEntityType.BlockEntitySupplier<? extends T> factory, Block... validBlocks) {
+            return new BlockEntityType.Builder<>(factory, ImmutableSet.copyOf(validBlocks));
         }
 
-        public BlockEntityType<T> build(Type<?> datafixerType) {
-            return new BlockEntityType<>(this.factory, this.validBlocks, datafixerType);
+        public BlockEntityType<T> build(Type<?> dataType) {
+            return new BlockEntityType<>(this.factory, this.validBlocks, dataType);
         }
     }
 }

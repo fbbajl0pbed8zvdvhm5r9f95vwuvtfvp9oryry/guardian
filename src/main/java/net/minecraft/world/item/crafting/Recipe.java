@@ -12,12 +12,12 @@ public interface Recipe<C extends Container> {
     /**
      * Used to check if a recipe matches current crafting inventory
      */
-    boolean matches(C inv, Level level);
+    boolean matches(C container, Level level);
 
     /**
      * Returns an Item that is the result of this recipe
      */
-    ItemStack assemble(C inv);
+    ItemStack assemble(C container);
 
     /**
      * Used to determine if this recipe can fit in a grid of the given width/height
@@ -29,11 +29,11 @@ public interface Recipe<C extends Container> {
      */
     ItemStack getResultItem();
 
-    default NonNullList<ItemStack> getRemainingItems(C inv) {
-        NonNullList<ItemStack> nonNullList = NonNullList.withSize(inv.getContainerSize(), ItemStack.EMPTY);
+    default NonNullList<ItemStack> getRemainingItems(C container) {
+        NonNullList<ItemStack> nonNullList = NonNullList.withSize(container.getContainerSize(), ItemStack.EMPTY);
 
         for (int i = 0; i < nonNullList.size(); i++) {
-            Item item = inv.getItem(i).getItem();
+            Item item = container.getItem(i).getItem();
             if (item.hasCraftingRemainingItem()) {
                 nonNullList.set(i, new ItemStack(item.getCraftingRemainingItem()));
             }

@@ -199,7 +199,7 @@ public class Slime extends Mob implements Enemy {
     }
 
     @Override
-    public void remove(Entity.RemovalReason removalReason) {
+    public void remove(Entity.RemovalReason reason) {
         int i = this.getSize();
         if (!this.level.isClientSide && i > 1 && this.isDeadOrDying()) {
             Component component = this.getCustomName();
@@ -225,7 +225,7 @@ public class Slime extends Mob implements Enemy {
             }
         }
 
-        super.remove(removalReason);
+        super.remove(reason);
     }
 
     /**

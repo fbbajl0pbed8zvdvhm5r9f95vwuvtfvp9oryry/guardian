@@ -40,26 +40,26 @@ public abstract class StateHolder<O, S> {
     private Table<Property<?>, Comparable<?>, S> neighbours;
     protected final MapCodec<S> propertiesCodec;
 
-    protected StateHolder(O object, ImmutableMap<Property<?>, Comparable<?>> immutableMap, MapCodec<S> mapCodec) {
-        this.owner = object;
-        this.values = immutableMap;
-        this.propertiesCodec = mapCodec;
+    protected StateHolder(O owner, ImmutableMap<Property<?>, Comparable<?>> values, MapCodec<S> propertiesCodec) {
+        this.owner = owner;
+        this.values = values;
+        this.propertiesCodec = propertiesCodec;
     }
 
     public <T extends Comparable<T>> S cycle(Property<T> property) {
         return this.setValue(property, findNextInCollection(property.getPossibleValues(), this.getValue(property)));
     }
 
-    protected static <T> T findNextInCollection(Collection<T> allowedValues, T object) {
-        Iterator<T> iterator = allowedValues.iterator();
+    protected static <T> T findNextInCollection(Collection<T> collection, T value) {
+        Iterator<T> iterator = collection.iterator();
 
         while (iterator.hasNext()) {
-            if (iterator.next().equals(object)) {
+            if (iterator.next().equals(value)) {
                 if (iterator.hasNext()) {
                     return iterator.next();
                 }
 
-                return allowedValues.iterator().next();
+                return collection.iterator().next();
             }
         }
 
@@ -80,7 +80,7 @@ public abstract class StateHolder<O, S> {
     }
 
     /**
-     * Gets an unmodifiable collection of all possible properties.
+     * @return an unmodifiable collection of all possible properties.
      */
     public Collection<Property<?>> getProperties() {
         return Collections.unmodifiableCollection(this.values.keySet());
@@ -91,7 +91,7 @@ public abstract class StateHolder<O, S> {
     }
 
     /**
-     * Get the value of the given Property for this BlockState
+     * @return the value of the given Property for this state
      */
     public <T extends Comparable<T>> T getValue(Property<T> property) {
         Comparable<?> comparable = this.values.get(property);

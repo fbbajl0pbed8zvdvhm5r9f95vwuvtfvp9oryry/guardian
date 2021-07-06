@@ -25,11 +25,11 @@ public class PopupScreen extends Screen {
     private int contentTop;
     private int buttonWidth;
 
-    protected PopupScreen(Component component, List<Component> list, ImmutableList<PopupScreen.ButtonOption> immutableList) {
-        super(component);
+    protected PopupScreen(Component title, List<Component> list, ImmutableList<PopupScreen.ButtonOption> buttonOptions) {
+        super(title);
         this.message = FormattedText.composite(list);
-        this.narrationMessage = CommonComponents.joinForNarration(component, ComponentUtils.formatList(list, TextComponent.EMPTY));
-        this.buttonOptions = immutableList;
+        this.narrationMessage = CommonComponents.joinForNarration(title, ComponentUtils.formatList(list, TextComponent.EMPTY));
+        this.buttonOptions = buttonOptions;
     }
 
     @Override
@@ -58,11 +58,11 @@ public class PopupScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         this.renderDirtBackground(0);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, this.contentTop - 9 * 2, -1);
-        this.messageLines.renderCentered(matrixStack, this.width / 2, this.contentTop);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, this.contentTop - 9 * 2, -1);
+        this.messageLines.renderCentered(poseStack, this.width / 2, this.contentTop);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     @Override
@@ -75,8 +75,8 @@ public class PopupScreen extends Screen {
         final Component message;
         final Button.OnPress onPress;
 
-        public ButtonOption(Component component, Button.OnPress onPress) {
-            this.message = component;
+        public ButtonOption(Component message, Button.OnPress onPress) {
+            this.message = message;
             this.onPress = onPress;
         }
     }

@@ -15,25 +15,25 @@ public class HugeBrownMushroomFeature extends AbstractHugeMushroomFeature {
 
     @Override
     protected void makeCap(
-        LevelAccessor level, Random random, BlockPos pos, int i, BlockPos.MutableBlockPos mutablePos, HugeMushroomFeatureConfiguration config
+        LevelAccessor level, Random random, BlockPos pos, int treeHeight, BlockPos.MutableBlockPos mutablePos, HugeMushroomFeatureConfiguration config
     ) {
-        int j = config.foliageRadius;
+        int i = config.foliageRadius;
 
-        for (int k = -j; k <= j; k++) {
-            for (int l = -j; l <= j; l++) {
-                boolean bl = k == -j;
-                boolean bl2 = k == j;
-                boolean bl3 = l == -j;
-                boolean bl4 = l == j;
+        for (int j = -i; j <= i; j++) {
+            for (int k = -i; k <= i; k++) {
+                boolean bl = j == -i;
+                boolean bl2 = j == i;
+                boolean bl3 = k == -i;
+                boolean bl4 = k == i;
                 boolean bl5 = bl || bl2;
                 boolean bl6 = bl3 || bl4;
                 if (!bl5 || !bl6) {
-                    mutablePos.setWithOffset(pos, k, i, l);
+                    mutablePos.setWithOffset(pos, j, treeHeight, k);
                     if (!level.getBlockState(mutablePos).isSolidRender(level, mutablePos)) {
-                        boolean bl7 = bl || bl6 && k == 1 - j;
-                        boolean bl8 = bl2 || bl6 && k == j - 1;
-                        boolean bl9 = bl3 || bl5 && l == 1 - j;
-                        boolean bl10 = bl4 || bl5 && l == j - 1;
+                        boolean bl7 = bl || bl6 && j == 1 - i;
+                        boolean bl8 = bl2 || bl6 && j == i - 1;
+                        boolean bl9 = bl3 || bl5 && k == 1 - i;
+                        boolean bl10 = bl4 || bl5 && k == i - 1;
                         BlockState blockState = config.capProvider.getState(random, pos);
                         if (blockState.hasProperty(HugeMushroomBlock.WEST)
                             && blockState.hasProperty(HugeMushroomBlock.EAST)
@@ -53,8 +53,8 @@ public class HugeBrownMushroomFeature extends AbstractHugeMushroomFeature {
     }
 
     @Override
-    protected int getTreeRadiusForHeight(int i, int j, int foliageRadius, int k) {
-        return k <= 3 ? 0 : foliageRadius;
+    protected int getTreeRadiusForHeight(int i, int j, int foliageRadius, int y) {
+        return y <= 3 ? 0 : foliageRadius;
     }
 }
 

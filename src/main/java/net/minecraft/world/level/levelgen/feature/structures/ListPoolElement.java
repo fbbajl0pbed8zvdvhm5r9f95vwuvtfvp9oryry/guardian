@@ -52,16 +52,16 @@ public class ListPoolElement extends StructurePoolElement {
     }
 
     @Override
-    public List<StructureTemplate.StructureBlockInfo> getShuffledJigsawBlocks(StructureManager templateManager, BlockPos pos, Rotation rotation, Random random) {
-        return this.elements.get(0).getShuffledJigsawBlocks(templateManager, pos, rotation, random);
+    public List<StructureTemplate.StructureBlockInfo> getShuffledJigsawBlocks(StructureManager structureManager, BlockPos pos, Rotation rotation, Random random) {
+        return this.elements.get(0).getShuffledJigsawBlocks(structureManager, pos, rotation, random);
     }
 
     @Override
-    public BoundingBox getBoundingBox(StructureManager templateManager, BlockPos pos, Rotation rotation) {
+    public BoundingBox getBoundingBox(StructureManager structureManager, BlockPos pos, Rotation rotation) {
         Stream<BoundingBox> stream = this.elements
             .stream()
             .filter(structurePoolElement -> structurePoolElement != EmptyPoolElement.INSTANCE)
-            .map(structurePoolElement -> structurePoolElement.getBoundingBox(templateManager, pos, rotation));
+            .map(structurePoolElement -> structurePoolElement.getBoundingBox(structureManager, pos, rotation));
         return BoundingBox.encapsulatingBoxes(stream::iterator)
             .orElseThrow(() -> new IllegalStateException("Unable to calculate boundingbox for ListPoolElement"));
     }
@@ -69,20 +69,18 @@ public class ListPoolElement extends StructurePoolElement {
     @Override
     public boolean place(
         StructureManager structureManager,
-        WorldGenLevel worldGenLevel,
+        WorldGenLevel level,
         StructureFeatureManager structureFeatureManager,
-        ChunkGenerator chunkGenerator,
+        ChunkGenerator generator,
+        BlockPos pos,
         BlockPos blockPos,
-        BlockPos blockPos2,
         Rotation rotation,
-        BoundingBox boundingBox,
+        BoundingBox box,
         Random random,
-        boolean bl
+        boolean keepJigsaws
     ) {
         for (StructurePoolElement structurePoolElement : this.elements) {
-            if (!structurePoolElement.place(
-                structureManager, worldGenLevel, structureFeatureManager, chunkGenerator, blockPos, blockPos2, rotation, boundingBox, random, bl
-            )) {
+            if (!structurePoolElement.place(structureManager, level, structureFeatureManager, generator, pos, blockPos, rotation, box, random, keepJigsaws)) {
                 return false;
             }
         }
@@ -96,9 +94,9 @@ public class ListPoolElement extends StructurePoolElement {
     }
 
     @Override
-    public StructurePoolElement setProjection(StructureTemplatePool.Projection decoratorBehaviour) {
-        super.setProjection(decoratorBehaviour);
-        this.setProjectionOnEachElement(decoratorBehaviour);
+    public StructurePoolElement setProjection(StructureTemplatePool.Projection projection) {
+        super.setProjection(projection);
+        this.setProjectionOnEachElement(projection);
         return this;
     }
 

@@ -17,27 +17,27 @@ public class StaticTags {
     private static final Set<ResourceKey<?>> HELPERS_IDS = Sets.newHashSet();
     private static final List<StaticTagHelper<?>> HELPERS = Lists.newArrayList();
 
-    public static <T> StaticTagHelper<T> create(ResourceKey<? extends Registry<T>> resourceKey, String string) {
-        if (!HELPERS_IDS.add(resourceKey)) {
-            throw new IllegalStateException("Duplicate entry for static tag collection: " + resourceKey);
+    public static <T> StaticTagHelper<T> create(ResourceKey<? extends Registry<T>> key, String directory) {
+        if (!HELPERS_IDS.add(key)) {
+            throw new IllegalStateException("Duplicate entry for static tag collection: " + key);
         }
 
-        StaticTagHelper<T> staticTagHelper = new StaticTagHelper<>(resourceKey, string);
+        StaticTagHelper<T> staticTagHelper = new StaticTagHelper<>(key, directory);
         HELPERS.add(staticTagHelper);
         return staticTagHelper;
     }
 
-    public static void resetAll(TagContainer supplier) {
-        HELPERS.forEach(staticTagHelper -> staticTagHelper.reset(supplier));
+    public static void resetAll(TagContainer container) {
+        HELPERS.forEach(helper -> helper.reset(container));
     }
 
     public static void resetAllToEmpty() {
         HELPERS.forEach(StaticTagHelper::resetToEmpty);
     }
 
-    public static Multimap<ResourceKey<? extends Registry<?>>, ResourceLocation> getAllMissingTags(TagContainer supplier) {
+    public static Multimap<ResourceKey<? extends Registry<?>>, ResourceLocation> getAllMissingTags(TagContainer container) {
         Multimap<ResourceKey<? extends Registry<?>>, ResourceLocation> multimap = HashMultimap.create();
-        HELPERS.forEach(staticTagHelper -> multimap.putAll(staticTagHelper.getKey(), staticTagHelper.getMissingTags(supplier)));
+        HELPERS.forEach(helper -> multimap.putAll(helper.getKey(), helper.getMissingTags(container)));
         return multimap;
     }
 
@@ -56,14 +56,14 @@ public class StaticTags {
         }
     }
 
-    public static void visitHelpers(Consumer<StaticTagHelper<?>> consumer) {
-        HELPERS.forEach(consumer);
+    public static void visitHelpers(Consumer<StaticTagHelper<?>> visitor) {
+        HELPERS.forEach(visitor);
     }
 
     public static TagContainer createCollection() {
         TagContainer.Builder builder = new TagContainer.Builder();
         makeSureAllKnownHelpersAreLoaded();
-        HELPERS.forEach(staticTagHelper -> staticTagHelper.addToCollection(builder));
+        HELPERS.forEach(helper -> helper.addToCollection(builder));
         return builder.build();
     }
 }

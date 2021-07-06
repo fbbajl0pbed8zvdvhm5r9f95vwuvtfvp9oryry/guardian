@@ -13,9 +13,9 @@ public class ElytraOnPlayerSoundInstance extends AbstractTickableSoundInstance {
     private final LocalPlayer player;
     private int time;
 
-    public ElytraOnPlayerSoundInstance(LocalPlayer localPlayer) {
+    public ElytraOnPlayerSoundInstance(LocalPlayer player) {
         super(SoundEvents.ELYTRA_FLYING, SoundSource.PLAYERS);
-        this.player = localPlayer;
+        this.player = player;
         this.looping = true;
         this.delay = 0;
         this.volume = 0.1F;

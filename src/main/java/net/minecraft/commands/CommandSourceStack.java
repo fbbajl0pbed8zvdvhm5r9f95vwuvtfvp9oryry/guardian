@@ -52,65 +52,65 @@ public class CommandSourceStack implements SharedSuggestionProvider {
     private final Vec2 rotation;
 
     public CommandSourceStack(
-        CommandSource commandSource,
-        Vec3 vec3,
-        Vec2 vec2,
-        ServerLevel serverLevel,
-        int i,
-        String string,
-        Component component,
-        MinecraftServer minecraftServer,
+        CommandSource source,
+        Vec3 worldPosition,
+        Vec2 rotation,
+        ServerLevel level,
+        int permissionLevel,
+        String textName,
+        Component displayName,
+        MinecraftServer server,
         @Nullable Entity entity
     ) {
         this(
-            commandSource,
-            vec3,
-            vec2,
-            serverLevel,
-            i,
-            string,
-            component,
-            minecraftServer,
+            source,
+            worldPosition,
+            rotation,
+            level,
+            permissionLevel,
+            textName,
+            displayName,
+            server,
             entity,
             false,
-            (commandContext, bl, ix) -> {},
+            (context, success, result) -> {},
             EntityAnchorArgument.Anchor.FEET
         );
     }
 
     protected CommandSourceStack(
-        CommandSource commandSource,
-        Vec3 vec3,
-        Vec2 vec2,
-        ServerLevel serverLevel,
-        int i,
-        String string,
-        Component component,
-        MinecraftServer minecraftServer,
+        CommandSource source,
+        Vec3 worldPosition,
+        Vec2 rotation,
+        ServerLevel level,
+        int permissionLevel,
+        String textName,
+        Component displayName,
+        MinecraftServer server,
         @Nullable Entity entity,
-        boolean bl,
-        ResultConsumer<CommandSourceStack> resultConsumer,
+        boolean silent,
+        ResultConsumer<CommandSourceStack> consumer,
         EntityAnchorArgument.Anchor anchor
     ) {
-        this.source = commandSource;
-        this.worldPosition = vec3;
-        this.level = serverLevel;
-        this.silent = bl;
+        this.source = source;
+        this.worldPosition = worldPosition;
+        this.level = level;
+        this.silent = silent;
         this.entity = entity;
-        this.permissionLevel = i;
-        this.textName = string;
-        this.displayName = component;
-        this.server = minecraftServer;
-        this.consumer = resultConsumer;
+        this.permissionLevel = permissionLevel;
+        this.textName = textName;
+        this.displayName = displayName;
+        this.server = server;
+        this.consumer = consumer;
         this.anchor = anchor;
-        this.rotation = vec2;
+        this.rotation = rotation;
     }
 
-    public CommandSourceStack withSource(CommandSource commandSource) {
-        return this.source == commandSource
+    public CommandSourceStack withSource(CommandSource source) {
+        return this.source == source
             ? this
             : new CommandSourceStack(
-                commandSource,
+                source,
                 this.worldPosition,
                 this.rotation,
                 this.level,
@@ -163,13 +163,13 @@ public class CommandSourceStack implements SharedSuggestionProvider {
             );
     }
 
-    public CommandSourceStack withRotation(Vec2 pitchYaw) {
-        return this.rotation.equals(pitchYaw)
+    public CommandSourceStack withRotation(Vec2 rotation) {
+        return this.rotation.equals(rotation)
             ? this
             : new CommandSourceStack(
                 this.source,
                 this.worldPosition,
-                pitchYaw,
+                rotation,
                 this.level,
                 this.permissionLevel,
                 this.textName,
@@ -182,8 +182,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
             );
     }
 
-    public CommandSourceStack withCallback(ResultConsumer<CommandSourceStack> resultConsumer) {
-        return this.consumer.equals(resultConsumer)
+    public CommandSourceStack withCallback(ResultConsumer<CommandSourceStack> consumer) {
+        return this.consumer.equals(consumer)
             ? this
             : new CommandSourceStack(
                 this.source,
@@ -196,7 +196,7 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.server,
                 this.entity,
                 this.silent,
-                resultConsumer,
+                consumer,
                 this.anchor
             );
     }
@@ -227,15 +227,15 @@ public class CommandSourceStack implements SharedSuggestionProvider {
             : this;
     }
 
-    public CommandSourceStack withPermission(int level) {
-        return level == this.permissionLevel
+    public CommandSourceStack withPermission(int permissionLevel) {
+        return permissionLevel == this.permissionLevel
             ? this
             : new CommandSourceStack(
                 this.source,
                 this.worldPosition,
                 this.rotation,
                 this.level,
-                level,
+                permissionLevel,
                 this.textName,
                 this.displayName,
                 this.server,
@@ -246,15 +246,15 @@ public class CommandSourceStack implements SharedSuggestionProvider {
             );
     }
 
-    public CommandSourceStack withMaximumPermission(int level) {
-        return level <= this.permissionLevel
+    public CommandSourceStack withMaximumPermission(int permissionLevel) {
+        return permissionLevel <= this.permissionLevel
             ? this
             : new CommandSourceStack(
                 this.source,
                 this.worldPosition,
                 this.rotation,
                 this.level,
-                level,
+                permissionLevel,
                 this.textName,
                 this.displayName,
                 this.server,
@@ -265,8 +265,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
             );
     }
 
-    public CommandSourceStack withAnchor(EntityAnchorArgument.Anchor entityAnchorType) {
-        return entityAnchorType == this.anchor
+    public CommandSourceStack withAnchor(EntityAnchorArgument.Anchor anchor) {
+        return anchor == this.anchor
             ? this
             : new CommandSourceStack(
                 this.source,
@@ -280,7 +280,7 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.entity,
                 this.silent,
                 this.consumer,
-                entityAnchorType
+                anchor
             );
     }
 
@@ -307,8 +307,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
         );
     }
 
-    public CommandSourceStack facing(Entity entity, EntityAnchorArgument.Anchor anchorType) {
-        return this.facing(anchorType.apply(entity));
+    public CommandSourceStack facing(Entity entity, EntityAnchorArgument.Anchor anchor) {
+        return this.facing(anchor.apply(entity));
     }
 
     public CommandSourceStack facing(Vec3 lookPos) {

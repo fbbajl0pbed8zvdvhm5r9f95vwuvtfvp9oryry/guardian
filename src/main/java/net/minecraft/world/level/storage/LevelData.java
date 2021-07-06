@@ -43,7 +43,7 @@ public interface LevelData {
     /**
      * Sets whether it is raining or not.
      */
-    void setRaining(boolean isRaining);
+    void setRaining(boolean raining);
 
     /**
      * Returns true if hardcore mode is enabled, otherwise false

@@ -17,7 +17,7 @@ public interface ServerRedirectHandler {
     Logger LOGGER = LogManager.getLogger();
     ServerRedirectHandler EMPTY = serverAddress -> Optional.empty();
 
-    Optional<ServerAddress> lookupRedirect(ServerAddress serverAddress);
+    Optional<ServerAddress> lookupRedirect(ServerAddress serverAdress);
 
     static ServerRedirectHandler createDnsSrvRedirectHandler() {
         DirContext dirContext;

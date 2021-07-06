@@ -15,17 +15,17 @@ public interface Hopper extends Container {
     }
 
     /**
-     * Gets the world X position for this hopper entity.
+     * @return the x position for this hopper.
      */
     double getLevelX();
 
     /**
-     * Gets the world Y position for this hopper entity.
+     * @return the x position for this hopper.
      */
     double getLevelY();
 
     /**
-     * Gets the world Z position for this hopper entity.
+     * @return the x position for this hopper.
      */
     double getLevelZ();
 }

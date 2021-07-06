@@ -18,29 +18,25 @@ public class DistancePredicate {
     private final MinMaxBounds.Doubles absolute;
 
     public DistancePredicate(
-        MinMaxBounds.Doubles doubles,
-        MinMaxBounds.Doubles doubles2,
-        MinMaxBounds.Doubles doubles3,
-        MinMaxBounds.Doubles doubles4,
-        MinMaxBounds.Doubles doubles5
+        MinMaxBounds.Doubles x, MinMaxBounds.Doubles y, MinMaxBounds.Doubles z, MinMaxBounds.Doubles horizontal, MinMaxBounds.Doubles absolute
     ) {
-        this.x = doubles;
-        this.y = doubles2;
-        this.z = doubles3;
-        this.horizontal = doubles4;
-        this.absolute = doubles5;
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        this.horizontal = horizontal;
+        this.absolute = absolute;
     }
 
-    public static DistancePredicate horizontal(MinMaxBounds.Doubles doubles) {
-        return new DistancePredicate(MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, doubles, MinMaxBounds.Doubles.ANY);
+    public static DistancePredicate horizontal(MinMaxBounds.Doubles horizontal) {
+        return new DistancePredicate(MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, horizontal, MinMaxBounds.Doubles.ANY);
     }
 
-    public static DistancePredicate vertical(MinMaxBounds.Doubles doubles) {
-        return new DistancePredicate(MinMaxBounds.Doubles.ANY, doubles, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY);
+    public static DistancePredicate vertical(MinMaxBounds.Doubles vertical) {
+        return new DistancePredicate(MinMaxBounds.Doubles.ANY, vertical, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY);
     }
 
-    public static DistancePredicate absolute(MinMaxBounds.Doubles doubles) {
-        return new DistancePredicate(MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, doubles);
+    public static DistancePredicate absolute(MinMaxBounds.Doubles absolute) {
+        return new DistancePredicate(MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, absolute);
     }
 
     public boolean matches(double x1, double y1, double z1, double x2, double y2, double z2) {
@@ -54,9 +50,9 @@ public class DistancePredicate {
         }
     }
 
-    public static DistancePredicate fromJson(@Nullable JsonElement element) {
-        if (element != null && !element.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(element, "distance");
+    public static DistancePredicate fromJson(@Nullable JsonElement json) {
+        if (json != null && !json.isJsonNull()) {
+            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "distance");
             MinMaxBounds.Doubles doubles = MinMaxBounds.Doubles.fromJson(jsonObject.get("x"));
             MinMaxBounds.Doubles doubles2 = MinMaxBounds.Doubles.fromJson(jsonObject.get("y"));
             MinMaxBounds.Doubles doubles3 = MinMaxBounds.Doubles.fromJson(jsonObject.get("z"));

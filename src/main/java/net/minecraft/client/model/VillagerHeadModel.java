@@ -5,6 +5,6 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface VillagerHeadModel {
-    void hatVisible(boolean bl);
+    void hatVisible(boolean visible);
 }
 

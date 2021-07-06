@@ -390,8 +390,8 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
      * This adds new handlers to this connection's pipeline which handle the decrypting and encrypting.
      * This happens as part of the normal network handshake.
      * 
-     * @see ClientboundHelloPacket
-     * @see ServerboundKeyPacket
+     * @see net.minecraft.network.protocol.login.ClientboundHelloPacket
+     * @see net.minecraft.network.protocol.login.ServerboundKeyPacket
      */
     public void setEncryptionKey(Cipher decryptingCipher, Cipher encryptingCipher) {
         this.encrypted = true;
@@ -443,14 +443,14 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
      * Enables or disables compression for this connection. If {@code threshold} is >= 0 then a {@link CompressionDecoder} and {@link CompressionEncoder}
      * are installed in the pipeline or updated if they already exists. If {@code threshold} is < 0 then any such codec are removed.
      * 
-     * Compression is enabled as part of the connection handshake when the server sends {@link ClientboundLoginCompressionPacket}.
+     * Compression is enabled as part of the connection handshake when the server sends {@link net.minecraft.network.protocol.login.ClientboundLoginCompressionPacket}.
      */
-    public void setupCompression(int threshold) {
+    public void setupCompression(int threshold, boolean validateDecompressed) {
         if (threshold >= 0) {
             if (this.channel.pipeline().get("decompress") instanceof CompressionDecoder) {
-                ((CompressionDecoder)this.channel.pipeline().get("decompress")).setThreshold(threshold);
+                ((CompressionDecoder)this.channel.pipeline().get("decompress")).setThreshold(threshold, validateDecompressed);
             } else {
-                this.channel.pipeline().addBefore("decoder", "decompress", new CompressionDecoder(threshold));
+                this.channel.pipeline().addBefore("decoder", "decompress", new CompressionDecoder(threshold, validateDecompressed));
             }
 
             if (this.channel.pipeline().get("compress") instanceof CompressionEncoder) {

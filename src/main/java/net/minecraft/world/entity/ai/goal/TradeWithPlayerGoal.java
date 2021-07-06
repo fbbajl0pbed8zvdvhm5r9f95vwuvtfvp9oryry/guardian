@@ -7,8 +7,8 @@ import net.minecraft.world.entity.player.Player;
 public class TradeWithPlayerGoal extends Goal {
     private final AbstractVillager mob;
 
-    public TradeWithPlayerGoal(AbstractVillager abstractVillager) {
-        this.mob = abstractVillager;
+    public TradeWithPlayerGoal(AbstractVillager mob) {
+        this.mob = mob;
         this.setFlags(EnumSet.of(Goal.Flag.JUMP, Goal.Flag.MOVE));
     }
 

@@ -83,6 +83,9 @@ public class LongArrayTag extends CollectionTag<LongTag> {
         return this.getAsString();
     }
 
+    /**
+     * Creates a deep copy of the value held by this tag. Primitive and string tage will return the same tag instance while all other objects will return a new tag instance with the copied data.
+     */
     public LongArrayTag copy() {
         long[] ls = new long[this.data.length];
         System.arraycopy(this.data, 0, ls, 0, this.data.length);

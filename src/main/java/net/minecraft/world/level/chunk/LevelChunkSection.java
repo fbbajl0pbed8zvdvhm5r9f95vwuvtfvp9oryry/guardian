@@ -20,12 +20,12 @@ public class LevelChunkSection {
     private short tickingFluidCount;
     private final PalettedContainer<BlockState> states;
 
-    public LevelChunkSection(int i) {
-        this(i, (short)0, (short)0, (short)0);
+    public LevelChunkSection(int sectionY) {
+        this(sectionY, (short)0, (short)0, (short)0);
     }
 
-    public LevelChunkSection(int y, short nonEmptyBlockCount, short tickingBlockCount, short tickingFluidCount) {
-        this.bottomBlockY = getBottomBlockY(y);
+    public LevelChunkSection(int sectionY, short nonEmptyBlockCount, short tickingBlockCount, short tickingFluidCount) {
+        this.bottomBlockY = getBottomBlockY(sectionY);
         this.nonEmptyBlockCount = nonEmptyBlockCount;
         this.tickingBlockCount = tickingBlockCount;
         this.tickingFluidCount = tickingFluidCount;
@@ -34,8 +34,8 @@ public class LevelChunkSection {
         );
     }
 
-    public static int getBottomBlockY(int y) {
-        return y << 4;
+    public static int getBottomBlockY(int sectionY) {
+        return sectionY << 4;
     }
 
     public BlockState getBlockState(int x, int y, int z) {
@@ -54,8 +54,8 @@ public class LevelChunkSection {
         this.states.release();
     }
 
-    public BlockState setBlockState(int x, int y, int z, BlockState blockState) {
-        return this.setBlockState(x, y, z, blockState, true);
+    public BlockState setBlockState(int x, int y, int z, BlockState state) {
+        return this.setBlockState(x, y, z, state, true);
     }
 
     public BlockState setBlockState(int x, int y, int z, BlockState state, boolean useLocks) {
@@ -94,7 +94,7 @@ public class LevelChunkSection {
     }
 
     /**
-     * Returns whether or not this block storage's Chunk is fully empty, based on its internal reference count.
+     * @return {@code true} if this section is empty (consisting only of air-like blocks).
      */
     public boolean isEmpty() {
         return this.nonEmptyBlockCount == 0;
@@ -109,18 +109,21 @@ public class LevelChunkSection {
     }
 
     /**
-     * Returns whether or not this block storage's Chunk will require random ticking, used to avoid looping through random block ticks when there are no blocks that would randomly tick.
+     * @return {@code true} if this section has any blocks that require random ticks.
      */
     public boolean isRandomlyTickingBlocks() {
         return this.tickingBlockCount > 0;
     }
 
+    /**
+     * @return {@code true} if this section has any fluids that require random ticks.
+     */
     public boolean isRandomlyTickingFluids() {
         return this.tickingFluidCount > 0;
     }
 
     /**
-     * Gets the y coordinate that this chunk section starts at (which is a multiple of 16). To get the y number, use <code>section.getYLocation() >> 4</code>. Note that there is a section below the world for lighting purposes.
+     * @return The lowest y coordinate in this section.
      */
     public int bottomBlockY() {
         return this.bottomBlockY;
@@ -130,19 +133,19 @@ public class LevelChunkSection {
         this.nonEmptyBlockCount = 0;
         this.tickingBlockCount = 0;
         this.tickingFluidCount = 0;
-        this.states.count((blockState, i) -> {
-            FluidState fluidState = blockState.getFluidState();
-            if (!blockState.isAir()) {
-                this.nonEmptyBlockCount = (short)(this.nonEmptyBlockCount + i);
-                if (blockState.isRandomlyTicking()) {
-                    this.tickingBlockCount = (short)(this.tickingBlockCount + i);
+        this.states.count((state, count) -> {
+            FluidState fluidState = state.getFluidState();
+            if (!state.isAir()) {
+                this.nonEmptyBlockCount = (short)(this.nonEmptyBlockCount + count);
+                if (state.isRandomlyTicking()) {
+                    this.tickingBlockCount = (short)(this.tickingBlockCount + count);
                 }
             }
 
             if (!fluidState.isEmpty()) {
-                this.nonEmptyBlockCount = (short)(this.nonEmptyBlockCount + i);
+                this.nonEmptyBlockCount = (short)(this.nonEmptyBlockCount + count);
                 if (fluidState.isRandomlyTicking()) {
-                    this.tickingFluidCount = (short)(this.tickingFluidCount + i);
+                    this.tickingFluidCount = (short)(this.tickingFluidCount + count);
                 }
             }
         });
@@ -152,20 +155,23 @@ public class LevelChunkSection {
         return this.states;
     }
 
-    public void read(FriendlyByteBuf packetBuffer) {
-        this.nonEmptyBlockCount = packetBuffer.readShort();
-        this.states.read(packetBuffer);
+    public void read(FriendlyByteBuf buffer) {
+        this.nonEmptyBlockCount = buffer.readShort();
+        this.states.read(buffer);
     }
 
-    public void write(FriendlyByteBuf packetBuffer) {
-        packetBuffer.writeShort(this.nonEmptyBlockCount);
-        this.states.write(packetBuffer);
+    public void write(FriendlyByteBuf buffer) {
+        buffer.writeShort(this.nonEmptyBlockCount);
+        this.states.write(buffer);
     }
 
     public int getSerializedSize() {
         return 2 + this.states.getSerializedSize();
     }
 
+    /**
+     * @return {@code true} if this section has any states matching the given predicate. As the internal representation uses a {@link net.minecraft.world.level.chunk.Palette}, this is more efficient than looping through every position in the section, or indeed the chunk.
+     */
     public boolean maybeHas(Predicate<BlockState> predicate) {
         return this.states.maybeHas(predicate);
     }

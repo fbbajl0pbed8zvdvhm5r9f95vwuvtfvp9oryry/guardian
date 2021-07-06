@@ -17,10 +17,10 @@ public class FleeSunGoal extends Goal {
     private final double speedModifier;
     private final Level level;
 
-    public FleeSunGoal(PathfinderMob pathfinderMob, double d) {
-        this.mob = pathfinderMob;
-        this.speedModifier = d;
-        this.level = pathfinderMob.level;
+    public FleeSunGoal(PathfinderMob mob, double speedModifier) {
+        this.mob = mob;
+        this.speedModifier = speedModifier;
+        this.level = mob.level;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE));
     }
 

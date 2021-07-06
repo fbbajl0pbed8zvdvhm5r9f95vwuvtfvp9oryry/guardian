@@ -17,15 +17,18 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 
+/**
+ * Modifies terrain noise to be flatter near structures such as villages.
+ */
 public class Beardifier {
     public static final Beardifier NO_BEARDS = new Beardifier();
     public static final int BEARD_KERNEL_RADIUS = 12;
     private static final int BEARD_KERNEL_SIZE = 24;
-    private static final float[] BEARD_KERNEL = Util.make(new float[13824], fs -> {
+    private static final float[] BEARD_KERNEL = Util.make(new float[13824], array -> {
         for (int i = 0; i < 24; i++) {
             for (int j = 0; j < 24; j++) {
                 for (int k = 0; k < 24; k++) {
-                    fs[i * 24 * 24 + j * 24 + k] = (float)computeBeardContribution(j - 12, k - 12, i - 12);
+                    array[i * 24 * 24 + j * 24 + k] = (float)computeBeardContribution(j - 12, k - 12, i - 12);
                 }
             }
         }
@@ -35,7 +38,7 @@ public class Beardifier {
     private final ObjectListIterator<StructurePiece> pieceIterator;
     private final ObjectListIterator<JigsawJunction> junctionIterator;
 
-    protected Beardifier(StructureFeatureManager structureManager, ChunkAccess chunk) {
+    protected Beardifier(StructureFeatureManager structureFeatureManager, ChunkAccess chunk) {
         ChunkPos chunkPos = chunk.getPos();
         int i = chunkPos.getMinBlockX();
         int j = chunkPos.getMinBlockZ();
@@ -43,7 +46,7 @@ public class Beardifier {
         this.rigids = new ObjectArrayList<>(10);
 
         for (StructureFeature<?> structureFeature : StructureFeature.NOISE_AFFECTING_FEATURES) {
-            structureManager.startsForFeature(SectionPos.bottomOf(chunk), structureFeature).forEach(structureStart -> {
+            structureFeatureManager.startsForFeature(SectionPos.bottomOf(chunk), structureFeature).forEach(structureStart -> {
                 for (StructurePiece structurePiece : structureStart.getPieces()) {
                     if (structurePiece.isCloseToChunk(chunkPos, 12)) {
                         if (structurePiece instanceof PoolElementStructurePiece poolElementStructurePiece) {
@@ -113,27 +116,27 @@ public class Beardifier {
         return d;
     }
 
-    private static double getBuryContribution(int i, int j, int k) {
-        double d = Mth.length(i, j / 2.0, k);
+    private static double getBuryContribution(int x, int y, int z) {
+        double d = Mth.length(x, y / 2.0, z);
         return Mth.clampedMap(d, 0.0, 6.0, 1.0, 0.0);
     }
 
-    private static double getBeardContribution(int i, int j, int k) {
-        int l = i + 12;
-        int m = j + 12;
-        int n = k + 12;
-        if (l < 0 || l >= 24) {
+    private static double getBeardContribution(int x, int y, int z) {
+        int i = x + 12;
+        int j = y + 12;
+        int k = z + 12;
+        if (i < 0 || i >= 24) {
             return 0.0;
-        } else if (m < 0 || m >= 24) {
+        } else if (j < 0 || j >= 24) {
             return 0.0;
         } else {
-            return n >= 0 && n < 24 ? BEARD_KERNEL[n * 24 * 24 + l * 24 + m] : 0.0;
+            return k >= 0 && k < 24 ? BEARD_KERNEL[k * 24 * 24 + i * 24 + j] : 0.0;
         }
     }
 
-    private static double computeBeardContribution(int i, int j, int k) {
-        double d = i * i + k * k;
-        double e = j + 0.5;
+    private static double computeBeardContribution(int x, int y, int z) {
+        double d = x * x + z * z;
+        double e = y + 0.5;
         double f = e * e;
         double g = Math.pow(Math.E, -(f / 16.0 + d / 16.0));
         double h = -e * Mth.fastInvSqrt(f / 2.0 + d / 2.0) / 2.0;

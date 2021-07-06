@@ -262,6 +262,9 @@ public class Shulker extends AbstractGolem implements Enemy {
             .contract(-direction.getStepX() * (1.0 + e), -direction.getStepY() * (1.0 + e), -direction.getStepZ() * (1.0 + e));
     }
 
+    /**
+     * Returns the Y Offset of this entity.
+     */
     @Override
     public double getMyRidingOffset() {
         EntityType<?> entityType = this.getVehicle().getType();
@@ -281,6 +284,9 @@ public class Shulker extends AbstractGolem implements Enemy {
         return super.startRiding(entity, force);
     }
 
+    /**
+     * Dismounts this entity from the entity it is riding.
+     */
     @Override
     public void stopRiding() {
         super.stopRiding();

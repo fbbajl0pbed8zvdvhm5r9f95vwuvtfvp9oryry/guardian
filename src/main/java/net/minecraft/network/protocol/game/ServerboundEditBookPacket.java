@@ -1,24 +1,31 @@
 package net.minecraft.network.protocol.game;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.Lists;
+import java.util.List;
+import java.util.Optional;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.world.item.ItemStack;
 
 public class ServerboundEditBookPacket implements Packet<ServerGamePacketListener> {
-    private final ItemStack book;
-    private final boolean signing;
+    public static final int MAX_BYTES_PER_CHAR = 4;
+    private static final int TITLE_MAX_CHARS = 128;
+    private static final int PAGE_MAX_CHARS = 8192;
+    private static final int MAX_PAGES_COUNT = 200;
     private final int slot;
+    private final List<String> pages;
+    private final Optional<String> title;
 
-    public ServerboundEditBookPacket(ItemStack book, boolean signing, int slot) {
-        this.book = book.copy();
-        this.signing = signing;
+    public ServerboundEditBookPacket(int slot, List<String> pages, Optional<String> title) {
         this.slot = slot;
+        this.pages = ImmutableList.copyOf(pages);
+        this.title = title;
     }
 
     public ServerboundEditBookPacket(FriendlyByteBuf buffer) {
-        this.book = buffer.readItem();
-        this.signing = buffer.readBoolean();
         this.slot = buffer.readVarInt();
+        this.pages = buffer.readCollection(FriendlyByteBuf.limitValue(Lists::newArrayListWithCapacity, 200), friendlyByteBuf -> friendlyByteBuf.readUtf(8192));
+        this.title = buffer.readOptional(friendlyByteBuf -> friendlyByteBuf.readUtf(128));
     }
 
     /**
@@ -26,9 +33,9 @@ public class ServerboundEditBookPacket implements Packet<ServerGamePacketListene
      */
     @Override
     public void write(FriendlyByteBuf buffer) {
-        buffer.writeItem(this.book);
-        buffer.writeBoolean(this.signing);
         buffer.writeVarInt(this.slot);
+        buffer.writeCollection(this.pages, (friendlyByteBuf, string) -> friendlyByteBuf.writeUtf(string, 8192));
+        buffer.writeOptional(this.title, (friendlyByteBuf, string) -> friendlyByteBuf.writeUtf(string, 128));
     }
 
     /**
@@ -38,18 +45,12 @@ public class ServerboundEditBookPacket implements Packet<ServerGamePacketListene
         handler.handleEditBook(this);
     }
 
-    /**
-     * The client written book stack containing up to date nbt data.
-     */
-    public ItemStack getBook() {
-        return this.book;
+    public List<String> getPages() {
+        return this.pages;
     }
 
-    /**
-     * If true it updates author, title and pages. Otherwise just update pages.
-     */
-    public boolean isSigning() {
-        return this.signing;
+    public Optional<String> getTitle() {
+        return this.title;
     }
 
     public int getSlot() {

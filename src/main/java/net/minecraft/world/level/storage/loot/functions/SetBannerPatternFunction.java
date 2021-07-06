@@ -30,6 +30,9 @@ public class SetBannerPatternFunction extends LootItemConditionalFunction {
         this.append = append;
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     protected ItemStack run(ItemStack stack, LootContext context) {
         CompoundTag compoundTag = stack.getOrCreateTagElement("BlockEntityTag");

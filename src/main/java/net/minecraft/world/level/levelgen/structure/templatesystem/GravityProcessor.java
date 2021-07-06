@@ -29,9 +29,9 @@ public class GravityProcessor extends StructureProcessor {
     public StructureTemplate.StructureBlockInfo processBlock(
         LevelReader level,
         BlockPos blockPos,
-        BlockPos blockPos2,
-        StructureTemplate.StructureBlockInfo structureBlockInfo,
-        StructureTemplate.StructureBlockInfo structureBlockInfo2,
+        BlockPos pos,
+        StructureTemplate.StructureBlockInfo blockInfo,
+        StructureTemplate.StructureBlockInfo relativeBlockInfo,
         StructurePlaceSettings settings
     ) {
         Heightmap.Types types;
@@ -47,10 +47,10 @@ public class GravityProcessor extends StructureProcessor {
             types = this.heightmap;
         }
 
-        int i = level.getHeight(types, structureBlockInfo2.pos.getX(), structureBlockInfo2.pos.getZ()) + this.offset;
-        int j = structureBlockInfo.pos.getY();
+        int i = level.getHeight(types, relativeBlockInfo.pos.getX(), relativeBlockInfo.pos.getZ()) + this.offset;
+        int j = blockInfo.pos.getY();
         return new StructureTemplate.StructureBlockInfo(
-            new BlockPos(structureBlockInfo2.pos.getX(), i + j, structureBlockInfo2.pos.getZ()), structureBlockInfo2.state, structureBlockInfo2.nbt
+            new BlockPos(relativeBlockInfo.pos.getX(), i + j, relativeBlockInfo.pos.getZ()), relativeBlockInfo.state, relativeBlockInfo.nbt
         );
     }
 

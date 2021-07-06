@@ -18,9 +18,9 @@ public class PanicGoal extends Goal {
     protected double posZ;
     protected boolean isRunning;
 
-    public PanicGoal(PathfinderMob pathfinderMob, double d) {
-        this.mob = pathfinderMob;
-        this.speedModifier = d;
+    public PanicGoal(PathfinderMob mob, double speedModifier) {
+        this.mob = mob;
+        this.speedModifier = speedModifier;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE));
     }
 

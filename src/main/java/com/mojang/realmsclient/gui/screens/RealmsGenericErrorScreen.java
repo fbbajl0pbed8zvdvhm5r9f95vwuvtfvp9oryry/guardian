@@ -19,43 +19,43 @@ public class RealmsGenericErrorScreen extends RealmsScreen {
     private Component line1;
     private Component line2;
 
-    public RealmsGenericErrorScreen(RealmsServiceException realmsServiceException, Screen screen) {
+    public RealmsGenericErrorScreen(RealmsServiceException serviceException, Screen nextScreen) {
         super(NarratorChatListener.NO_TITLE);
-        this.nextScreen = screen;
-        this.errorMessage(realmsServiceException);
+        this.nextScreen = nextScreen;
+        this.errorMessage(serviceException);
     }
 
-    public RealmsGenericErrorScreen(Component component, Screen screen) {
+    public RealmsGenericErrorScreen(Component serviceException, Screen nextScreen) {
         super(NarratorChatListener.NO_TITLE);
-        this.nextScreen = screen;
-        this.errorMessage(component);
+        this.nextScreen = nextScreen;
+        this.errorMessage(serviceException);
     }
 
-    public RealmsGenericErrorScreen(Component component, Component component2, Screen screen) {
+    public RealmsGenericErrorScreen(Component line1, Component line2, Screen nextScreen) {
         super(NarratorChatListener.NO_TITLE);
-        this.nextScreen = screen;
-        this.errorMessage(component, component2);
+        this.nextScreen = nextScreen;
+        this.errorMessage(line1, line2);
     }
 
-    private void errorMessage(RealmsServiceException realmsServiceException) {
-        if (realmsServiceException.errorCode == -1) {
-            this.line1 = new TextComponent("An error occurred (" + realmsServiceException.httpResultCode + "):");
-            this.line2 = new TextComponent(realmsServiceException.httpResponseContent);
+    private void errorMessage(RealmsServiceException exception) {
+        if (exception.errorCode == -1) {
+            this.line1 = new TextComponent("An error occurred (" + exception.httpResultCode + "):");
+            this.line2 = new TextComponent(exception.httpResponseContent);
         } else {
-            this.line1 = new TextComponent("Realms (" + realmsServiceException.errorCode + "):");
-            String string = "mco.errorMessage." + realmsServiceException.errorCode;
-            this.line2 = I18n.exists(string) ? new TranslatableComponent(string) : Component.nullToEmpty(realmsServiceException.errorMsg);
+            this.line1 = new TextComponent("Realms (" + exception.errorCode + "):");
+            String string = "mco.errorMessage." + exception.errorCode;
+            this.line2 = I18n.exists(string) ? new TranslatableComponent(string) : Component.nullToEmpty(exception.errorMsg);
         }
     }
 
-    private void errorMessage(Component component) {
+    private void errorMessage(Component line2) {
         this.line1 = new TextComponent("An error occurred: ");
-        this.line2 = component;
+        this.line2 = line2;
     }
 
-    private void errorMessage(Component component, Component component2) {
-        this.line1 = component;
-        this.line2 = component2;
+    private void errorMessage(Component line1, Component line2) {
+        this.line1 = line1;
+        this.line2 = line2;
     }
 
     @Override
@@ -71,11 +71,11 @@ public class RealmsGenericErrorScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.line1, this.width / 2, 80, 16777215);
-        drawCenteredString(matrixStack, this.font, this.line2, this.width / 2, 100, 16711680);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, this.line1, this.width / 2, 80, 16777215);
+        drawCenteredString(poseStack, this.font, this.line2, this.width / 2, 100, 16711680);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

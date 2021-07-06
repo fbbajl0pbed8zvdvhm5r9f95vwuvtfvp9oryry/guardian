@@ -30,11 +30,11 @@ public class StriderModel<T extends Strider> extends HierarchicalModel<T> {
     private final ModelPart leftMiddleBristle;
     private final ModelPart leftBottomBristle;
 
-    public StriderModel(ModelPart modelPart) {
-        this.root = modelPart;
-        this.rightLeg = modelPart.getChild("right_leg");
-        this.leftLeg = modelPart.getChild("left_leg");
-        this.body = modelPart.getChild("body");
+    public StriderModel(ModelPart root) {
+        this.root = root;
+        this.rightLeg = root.getChild("right_leg");
+        this.leftLeg = root.getChild("left_leg");
+        this.body = root.getChild("body");
         this.rightBottomBristle = this.body.getChild("right_bottom_bristle");
         this.rightMiddleBristle = this.body.getChild("right_middle_bristle");
         this.rightTopBristle = this.body.getChild("right_top_bristle");

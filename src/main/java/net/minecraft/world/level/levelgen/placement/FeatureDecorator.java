@@ -69,9 +69,7 @@ public abstract class FeatureDecorator<DC extends DecoratorConfiguration> {
     }
 
     public FeatureDecorator(Codec<DC> codec) {
-        this.configuredCodec = codec.fieldOf("config")
-            .xmap(decoratorConfiguration -> new ConfiguredDecorator<>(this, (DC)decoratorConfiguration), ConfiguredDecorator::config)
-            .codec();
+        this.configuredCodec = codec.fieldOf("config").xmap(config -> new ConfiguredDecorator<>(this, (DC)config), ConfiguredDecorator::config).codec();
     }
 
     public ConfiguredDecorator<DC> configured(DC config) {
@@ -82,7 +80,10 @@ public abstract class FeatureDecorator<DC extends DecoratorConfiguration> {
         return this.configuredCodec;
     }
 
-    public abstract Stream<BlockPos> getPositions(DecorationContext helper, Random random, DC config, BlockPos pos);
+    /**
+     * Applies this decorator to the given position, and returns a stream of (potentially multiple) possible decorated positions.
+     */
+    public abstract Stream<BlockPos> getPositions(DecorationContext context, Random random, DC config, BlockPos pos);
 
     @Override
     public String toString() {

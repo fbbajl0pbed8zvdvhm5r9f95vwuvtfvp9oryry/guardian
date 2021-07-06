@@ -42,9 +42,9 @@ public class JoinMultiplayerScreen extends Screen {
     private LanServerDetection.LanServerDetector lanServerDetector;
     private boolean initedOnce;
 
-    public JoinMultiplayerScreen(Screen screen) {
+    public JoinMultiplayerScreen(Screen lastScreen) {
         super(new TranslatableComponent("multiplayer.title"));
-        this.lastScreen = screen;
+        this.lastScreen = lastScreen;
     }
 
     @Override
@@ -213,14 +213,14 @@ public class JoinMultiplayerScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         this.toolTip = null;
-        this.renderBackground(matrixStack);
-        this.serverSelectionList.render(matrixStack, mouseX, mouseY, partialTicks);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 20, 16777215);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        this.renderBackground(poseStack);
+        this.serverSelectionList.render(poseStack, mouseX, mouseY, partialTick);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 20, 16777215);
+        super.render(poseStack, mouseX, mouseY, partialTick);
         if (this.toolTip != null) {
-            this.renderComponentTooltip(matrixStack, this.toolTip, mouseX, mouseY);
+            this.renderComponentTooltip(poseStack, this.toolTip, mouseX, mouseY);
         }
     }
 
@@ -238,8 +238,8 @@ public class JoinMultiplayerScreen extends Screen {
         ConnectScreen.startConnecting(this, this.minecraft, ServerAddress.parseString(server.ip), server);
     }
 
-    public void setSelected(ServerSelectionList.Entry entry) {
-        this.serverSelectionList.setSelected(entry);
+    public void setSelected(ServerSelectionList.Entry selected) {
+        this.serverSelectionList.setSelected(selected);
         this.onSelectedChange();
     }
 
@@ -261,8 +261,8 @@ public class JoinMultiplayerScreen extends Screen {
         return this.pinger;
     }
 
-    public void setToolTip(List<Component> list) {
-        this.toolTip = list;
+    public void setToolTip(List<Component> toolTip) {
+        this.toolTip = toolTip;
     }
 
     public ServerList getServers() {

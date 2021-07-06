@@ -77,14 +77,14 @@ public class ProtoChunk implements ChunkAccess {
 
     public ProtoChunk(
         ChunkPos pos,
-        UpgradeData data,
+        UpgradeData upgradeData,
         @Nullable LevelChunkSection[] sections,
         ProtoTickList<Block> blockTicks,
         ProtoTickList<Fluid> liquidTicks,
         LevelHeightAccessor levelHeightAccessor
     ) {
         this.chunkPos = pos;
-        this.upgradeData = data;
+        this.upgradeData = upgradeData;
         this.blockTicks = blockTicks;
         this.liquidTicks = liquidTicks;
         this.levelHeightAccessor = levelHeightAccessor;
@@ -228,13 +228,10 @@ public class ProtoChunk implements ChunkAccess {
         return this.blockEntities;
     }
 
-    public void addEntity(CompoundTag entityCompound) {
-        this.entities.add(entityCompound);
+    public void addEntity(CompoundTag tag) {
+        this.entities.add(tag);
     }
 
-    /**
-     * Adds an entity to the chunk.
-     */
     @Override
     public void addEntity(Entity entity) {
         if (!entity.isPassenger()) {
@@ -259,8 +256,8 @@ public class ProtoChunk implements ChunkAccess {
     }
 
     @Override
-    public void setUnsaved(boolean modified) {
-        this.isDirty = modified;
+    public void setUnsaved(boolean unsaved) {
+        this.isDirty = unsaved;
     }
 
     @Override
@@ -294,24 +291,24 @@ public class ProtoChunk implements ChunkAccess {
     }
 
     @Override
-    public int getHeight(Heightmap.Types heightmapType, int x, int z) {
-        Heightmap heightmap = this.heightmaps.get(heightmapType);
+    public int getHeight(Heightmap.Types type, int x, int z) {
+        Heightmap heightmap = this.heightmaps.get(type);
         if (heightmap == null) {
-            Heightmap.primeHeightmaps(this, EnumSet.of(heightmapType));
-            heightmap = this.heightmaps.get(heightmapType);
+            Heightmap.primeHeightmaps(this, EnumSet.of(type));
+            heightmap = this.heightmaps.get(type);
         }
 
         return heightmap.getFirstAvailable(x & 15, z & 15) - 1;
     }
 
     @Override
-    public BlockPos getHeighestPosition(Heightmap.Types types) {
+    public BlockPos getHeighestPosition(Heightmap.Types type) {
         int i = this.getMinBuildHeight();
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for (int j = this.chunkPos.getMinBlockX(); j <= this.chunkPos.getMaxBlockX(); j++) {
             for (int k = this.chunkPos.getMinBlockZ(); k <= this.chunkPos.getMaxBlockZ(); k++) {
-                int l = this.getHeight(types, j & 15, k & 15);
+                int l = this.getHeight(type, j & 15, k & 15);
                 if (l > i) {
                     i = l;
                     mutableBlockPos.set(j, i, k);
@@ -322,9 +319,6 @@ public class ProtoChunk implements ChunkAccess {
         return mutableBlockPos.immutable();
     }
 
-    /**
-     * Gets a {@link ChunkPos} representing the x and z coordinates of this chunk.
-     */
     @Override
     public ChunkPos getPos() {
         return this.chunkPos;
@@ -360,8 +354,8 @@ public class ProtoChunk implements ChunkAccess {
     }
 
     @Override
-    public void addReferenceForFeature(StructureFeature<?> structure, long chunkValue) {
-        this.structuresRefences.computeIfAbsent(structure, structureFeature -> new LongOpenHashSet()).add(chunkValue);
+    public void addReferenceForFeature(StructureFeature<?> structure, long reference) {
+        this.structuresRefences.computeIfAbsent(structure, structureFeature -> new LongOpenHashSet()).add(reference);
         this.isDirty = true;
     }
 
@@ -425,8 +419,8 @@ public class ProtoChunk implements ChunkAccess {
     }
 
     @Override
-    public void setInhabitedTime(long newInhabitedTime) {
-        this.inhabitedTime = newInhabitedTime;
+    public void setInhabitedTime(long inhabitedTime) {
+        this.inhabitedTime = inhabitedTime;
     }
 
     @Override
@@ -435,8 +429,8 @@ public class ProtoChunk implements ChunkAccess {
     }
 
     @Override
-    public void setBlockEntityNbt(CompoundTag nbt) {
-        this.blockEntityNbts.put(new BlockPos(nbt.getInt("x"), nbt.getInt("y"), nbt.getInt("z")), nbt);
+    public void setBlockEntityNbt(CompoundTag tag) {
+        this.blockEntityNbts.put(new BlockPos(tag.getInt("x"), tag.getInt("y"), tag.getInt("z")), tag);
     }
 
     public Map<BlockPos, CompoundTag> getBlockEntityNbts() {
@@ -462,20 +456,20 @@ public class ProtoChunk implements ChunkAccess {
     }
 
     @Nullable
-    public BitSet getCarvingMask(GenerationStep.Carving type) {
-        return this.carvingMasks.get(type);
+    public BitSet getCarvingMask(GenerationStep.Carving step) {
+        return this.carvingMasks.get(step);
     }
 
-    public BitSet getOrCreateCarvingMask(GenerationStep.Carving type) {
-        return this.carvingMasks.computeIfAbsent(type, carving -> new BitSet(65536));
+    public BitSet getOrCreateCarvingMask(GenerationStep.Carving step) {
+        return this.carvingMasks.computeIfAbsent(step, key -> new BitSet(65536));
     }
 
-    public void setCarvingMask(GenerationStep.Carving type, BitSet mask) {
-        this.carvingMasks.put(type, mask);
+    public void setCarvingMask(GenerationStep.Carving step, BitSet carvingMask) {
+        this.carvingMasks.put(step, carvingMask);
     }
 
-    public void setLightEngine(LevelLightEngine lightManager) {
-        this.lightEngine = lightManager;
+    public void setLightEngine(LevelLightEngine lightEngine) {
+        this.lightEngine = lightEngine;
     }
 
     @Override

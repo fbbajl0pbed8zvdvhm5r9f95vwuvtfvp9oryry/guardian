@@ -30,7 +30,7 @@ public class ChangeDimensionTrigger extends SimpleCriterionTrigger<ChangeDimensi
     }
 
     public void trigger(ServerPlayer player, ResourceKey<Level> fromLevel, ResourceKey<Level> toLevel) {
-        this.trigger(player, triggerInstance -> triggerInstance.matches(fromLevel, toLevel));
+        this.trigger(player, instance -> instance.matches(fromLevel, toLevel));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
@@ -39,26 +39,26 @@ public class ChangeDimensionTrigger extends SimpleCriterionTrigger<ChangeDimensi
         @Nullable
         private final ResourceKey<Level> to;
 
-        public TriggerInstance(EntityPredicate.Composite composite, @Nullable ResourceKey<Level> resourceKey, @Nullable ResourceKey<Level> resourceKey2) {
-            super(ChangeDimensionTrigger.ID, composite);
-            this.from = resourceKey;
-            this.to = resourceKey2;
+        public TriggerInstance(EntityPredicate.Composite player, @Nullable ResourceKey<Level> from, @Nullable ResourceKey<Level> to) {
+            super(ChangeDimensionTrigger.ID, player);
+            this.from = from;
+            this.to = to;
         }
 
         public static ChangeDimensionTrigger.TriggerInstance changedDimension() {
             return new ChangeDimensionTrigger.TriggerInstance(EntityPredicate.Composite.ANY, null, null);
         }
 
-        public static ChangeDimensionTrigger.TriggerInstance changedDimension(ResourceKey<Level> resourceKey, ResourceKey<Level> resourceKey2) {
-            return new ChangeDimensionTrigger.TriggerInstance(EntityPredicate.Composite.ANY, resourceKey, resourceKey2);
+        public static ChangeDimensionTrigger.TriggerInstance changedDimension(ResourceKey<Level> from, ResourceKey<Level> to) {
+            return new ChangeDimensionTrigger.TriggerInstance(EntityPredicate.Composite.ANY, from, to);
         }
 
-        public static ChangeDimensionTrigger.TriggerInstance changedDimensionTo(ResourceKey<Level> toLevel) {
-            return new ChangeDimensionTrigger.TriggerInstance(EntityPredicate.Composite.ANY, null, toLevel);
+        public static ChangeDimensionTrigger.TriggerInstance changedDimensionTo(ResourceKey<Level> to) {
+            return new ChangeDimensionTrigger.TriggerInstance(EntityPredicate.Composite.ANY, null, to);
         }
 
-        public static ChangeDimensionTrigger.TriggerInstance changedDimensionFrom(ResourceKey<Level> resourceKey) {
-            return new ChangeDimensionTrigger.TriggerInstance(EntityPredicate.Composite.ANY, resourceKey, null);
+        public static ChangeDimensionTrigger.TriggerInstance changedDimensionFrom(ResourceKey<Level> from) {
+            return new ChangeDimensionTrigger.TriggerInstance(EntityPredicate.Composite.ANY, from, null);
         }
 
         public boolean matches(ResourceKey<Level> fromLevel, ResourceKey<Level> toLevel) {

@@ -105,13 +105,13 @@ public class MinecartTNT extends AbstractMinecart {
     }
 
     @Override
-    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
-        if (f >= 3.0F) {
-            float h = f / 10.0F;
-            this.explode(h * h);
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+        if (fallDistance >= 3.0F) {
+            float f = fallDistance / 10.0F;
+            this.explode(f * f);
         }
 
-        return super.causeFallDamage(f, g, damageSource);
+        return super.causeFallDamage(fallDistance, multiplier, source);
     }
 
     /**

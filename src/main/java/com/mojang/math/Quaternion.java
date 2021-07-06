@@ -16,35 +16,35 @@ public final class Quaternion {
         this.r = r;
     }
 
-    public Quaternion(Vector3f vector, float angle, boolean degrees) {
+    public Quaternion(Vector3f rotationAxis, float rotationAngle, boolean degrees) {
         if (degrees) {
-            angle *= (float) (Math.PI / 180.0);
+            rotationAngle *= (float) (Math.PI / 180.0);
         }
 
-        float f = sin(angle / 2.0F);
-        this.i = vector.x() * f;
-        this.j = vector.y() * f;
-        this.k = vector.z() * f;
-        this.r = cos(angle / 2.0F);
+        float f = sin(rotationAngle / 2.0F);
+        this.i = rotationAxis.x() * f;
+        this.j = rotationAxis.y() * f;
+        this.k = rotationAxis.z() * f;
+        this.r = cos(rotationAngle / 2.0F);
     }
 
-    public Quaternion(float f, float g, float h, boolean bl) {
-        if (bl) {
-            f *= (float) (Math.PI / 180.0);
-            g *= (float) (Math.PI / 180.0);
-            h *= (float) (Math.PI / 180.0);
+    public Quaternion(float x, float y, float z, boolean degrees) {
+        if (degrees) {
+            x *= (float) (Math.PI / 180.0);
+            y *= (float) (Math.PI / 180.0);
+            z *= (float) (Math.PI / 180.0);
         }
 
-        float i = sin(0.5F * f);
-        float j = cos(0.5F * f);
-        float k = sin(0.5F * g);
-        float l = cos(0.5F * g);
-        float m = sin(0.5F * h);
-        float n = cos(0.5F * h);
-        this.i = i * l * n + j * k * m;
-        this.j = j * k * n - i * l * m;
-        this.k = i * k * n + j * l * m;
-        this.r = j * l * n - i * k * m;
+        float f = sin(0.5F * x);
+        float g = cos(0.5F * x);
+        float h = sin(0.5F * y);
+        float i = cos(0.5F * y);
+        float j = sin(0.5F * z);
+        float k = cos(0.5F * z);
+        this.i = f * i * k + g * h * j;
+        this.j = g * h * k - f * i * j;
+        this.k = f * h * k + g * i * j;
+        this.r = g * i * k - f * h * j;
     }
 
     public Quaternion(Quaternion other) {
@@ -66,11 +66,8 @@ public final class Quaternion {
         return fromXYZ((float)Math.toRadians(degreesVector.x()), (float)Math.toRadians(degreesVector.y()), (float)Math.toRadians(degreesVector.z()));
     }
 
-    /**
-     * @param vector A vector, with values in radians
-     */
-    public static Quaternion fromXYZ(Vector3f vector) {
-        return fromXYZ(vector.x(), vector.y(), vector.z());
+    public static Quaternion fromXYZ(Vector3f radiansVector) {
+        return fromXYZ(radiansVector.x(), radiansVector.y(), radiansVector.z());
     }
 
     public static Quaternion fromXYZ(float x, float y, float z) {

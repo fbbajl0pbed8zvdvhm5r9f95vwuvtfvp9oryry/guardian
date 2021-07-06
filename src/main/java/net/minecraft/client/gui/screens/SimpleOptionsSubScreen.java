@@ -23,9 +23,9 @@ public abstract class SimpleOptionsSubScreen extends OptionsSubScreen {
     private AbstractWidget narratorButton;
     private OptionsList list;
 
-    public SimpleOptionsSubScreen(Screen screen, Options options, Component component, Option[] options2) {
-        super(screen, options, component);
-        this.smallOptions = options2;
+    public SimpleOptionsSubScreen(Screen lastScreen, Options options, Component title, Option[] smallOptions) {
+        super(lastScreen, options, title);
+        this.smallOptions = smallOptions;
     }
 
     @Override
@@ -47,13 +47,13 @@ public abstract class SimpleOptionsSubScreen extends OptionsSubScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        this.list.render(matrixStack, mouseX, mouseY, partialTicks);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 20, 16777215);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        this.list.render(poseStack, mouseX, mouseY, partialTick);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 20, 16777215);
+        super.render(poseStack, mouseX, mouseY, partialTick);
         List<FormattedCharSequence> list = tooltipAt(this.list, mouseX, mouseY);
-        this.renderTooltip(matrixStack, list, mouseX, mouseY);
+        this.renderTooltip(poseStack, list, mouseX, mouseY);
     }
 
     public void updateNarratorButton() {

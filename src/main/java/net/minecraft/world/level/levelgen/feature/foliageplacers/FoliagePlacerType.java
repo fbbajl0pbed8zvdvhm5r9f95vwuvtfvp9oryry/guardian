@@ -18,8 +18,8 @@ public class FoliagePlacerType<P extends FoliagePlacer> {
     );
     private final Codec<P> codec;
 
-    private static <P extends FoliagePlacer> FoliagePlacerType<P> register(String name, Codec<P> codec) {
-        return Registry.register(Registry.FOLIAGE_PLACER_TYPES, name, new FoliagePlacerType<>(codec));
+    private static <P extends FoliagePlacer> FoliagePlacerType<P> register(String key, Codec<P> codec) {
+        return Registry.register(Registry.FOLIAGE_PLACER_TYPES, key, new FoliagePlacerType<>(codec));
     }
 
     private FoliagePlacerType(Codec<P> codec) {

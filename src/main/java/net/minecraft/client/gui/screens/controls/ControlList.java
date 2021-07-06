@@ -66,18 +66,18 @@ public class ControlList extends ContainerObjectSelectionList<ControlList.Entry>
         final Component name;
         private final int width;
 
-        public CategoryEntry(Component component) {
-            this.name = component;
+        public CategoryEntry(Component name) {
+            this.name = name;
             this.width = ControlList.this.minecraft.font.width(this.name);
         }
 
         @Override
         public void render(
-            PoseStack matrixStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTicks
+            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
         ) {
             ControlList.this.minecraft
                 .font
-                .draw(matrixStack, this.name, ControlList.this.minecraft.screen.width / 2 - this.width / 2, top + height - 9 - 1, 16777215);
+                .draw(poseStack, this.name, ControlList.this.minecraft.screen.width / 2 - this.width / 2, top + height - 9 - 1, 16777215);
         }
 
         @Override
@@ -123,39 +123,39 @@ public class ControlList extends ContainerObjectSelectionList<ControlList.Entry>
         private final Button changeButton;
         private final Button resetButton;
 
-        KeyEntry(final KeyMapping keyMapping, final Component component) {
-            this.key = keyMapping;
-            this.name = component;
-            this.changeButton = new Button(0, 0, 75, 20, component, button -> ControlList.this.controlsScreen.selectedKey = keyMapping) {
+        KeyEntry(final KeyMapping key, final Component name) {
+            this.key = key;
+            this.name = name;
+            this.changeButton = new Button(0, 0, 75, 20, name, button -> ControlList.this.controlsScreen.selectedKey = key) {
                 @Override
                 protected MutableComponent createNarrationMessage() {
-                    return keyMapping.isUnbound()
-                        ? new TranslatableComponent("narrator.controls.unbound", component)
-                        : new TranslatableComponent("narrator.controls.bound", component, super.createNarrationMessage());
+                    return key.isUnbound()
+                        ? new TranslatableComponent("narrator.controls.unbound", name)
+                        : new TranslatableComponent("narrator.controls.bound", name, super.createNarrationMessage());
                 }
             };
             this.resetButton = new Button(0, 0, 50, 20, new TranslatableComponent("controls.reset"), button -> {
-                ControlList.this.minecraft.options.setKey(keyMapping, keyMapping.getDefaultKey());
+                ControlList.this.minecraft.options.setKey(key, key.getDefaultKey());
                 KeyMapping.resetMapping();
             }) {
                 @Override
                 protected MutableComponent createNarrationMessage() {
-                    return new TranslatableComponent("narrator.controls.reset", component);
+                    return new TranslatableComponent("narrator.controls.reset", name);
                 }
             };
         }
 
         @Override
         public void render(
-            PoseStack matrixStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTicks
+            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
         ) {
             boolean bl = ControlList.this.controlsScreen.selectedKey == this.key;
             float var10003 = left + 90 - ControlList.this.maxNameWidth;
-            ControlList.this.minecraft.font.draw(matrixStack, this.name, var10003, top + height / 2 - 9 / 2, 16777215);
+            ControlList.this.minecraft.font.draw(poseStack, this.name, var10003, top + height / 2 - 9 / 2, 16777215);
             this.resetButton.x = left + 190;
             this.resetButton.y = top;
             this.resetButton.active = !this.key.isDefault();
-            this.resetButton.render(matrixStack, mouseX, mouseY, partialTicks);
+            this.resetButton.render(poseStack, mouseX, mouseY, partialTick);
             this.changeButton.x = left + 105;
             this.changeButton.y = top;
             this.changeButton.setMessage(this.key.getTranslatedKeyMessage());
@@ -181,7 +181,7 @@ public class ControlList extends ContainerObjectSelectionList<ControlList.Entry>
                 this.changeButton.setMessage(this.changeButton.getMessage().copy().withStyle(ChatFormatting.RED));
             }
 
-            this.changeButton.render(matrixStack, mouseX, mouseY, partialTicks);
+            this.changeButton.render(poseStack, mouseX, mouseY, partialTick);
         }
 
         @Override

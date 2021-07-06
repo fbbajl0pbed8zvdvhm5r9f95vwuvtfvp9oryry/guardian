@@ -28,22 +28,22 @@ public class LanguageManager implements ResourceManagerReloadListener {
     private String currentCode;
     private LanguageInfo currentLanguage = DEFAULT_LANGUAGE;
 
-    public LanguageManager(String string) {
-        this.currentCode = string;
+    public LanguageManager(String currentCode) {
+        this.currentCode = currentCode;
     }
 
-    private static Map<String, LanguageInfo> extractLanguages(Stream<PackResources> stream) {
+    private static Map<String, LanguageInfo> extractLanguages(Stream<PackResources> packResources) {
         Map<String, LanguageInfo> map = Maps.newHashMap();
-        stream.forEach(packResources -> {
+        packResources.forEach(packResourcesx -> {
             try {
-                LanguageMetadataSection languageMetadataSection = packResources.getMetadataSection(LanguageMetadataSection.SERIALIZER);
+                LanguageMetadataSection languageMetadataSection = packResourcesx.getMetadataSection(LanguageMetadataSection.SERIALIZER);
                 if (languageMetadataSection != null) {
                     for (LanguageInfo languageInfo : languageMetadataSection.getLanguages()) {
                         map.putIfAbsent(languageInfo.getCode(), languageInfo);
                     }
                 }
             } catch (RuntimeException | IOException exception) {
-                LOGGER.warn("Unable to parse language metadata section of resourcepack: {}", packResources.getName(), exception);
+                LOGGER.warn("Unable to parse language metadata section of resourcepack: {}", packResourcesx.getName(), exception);
             }
         });
         return ImmutableMap.copyOf(map);

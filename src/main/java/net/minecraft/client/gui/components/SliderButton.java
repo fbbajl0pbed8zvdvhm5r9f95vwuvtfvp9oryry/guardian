@@ -12,10 +12,10 @@ public class SliderButton extends AbstractOptionSliderButton implements TooltipA
     private final ProgressOption option;
     private final List<FormattedCharSequence> tooltip;
 
-    public SliderButton(Options options, int i, int j, int k, int l, ProgressOption progressOption, List<FormattedCharSequence> list) {
-        super(options, i, j, k, l, (float)progressOption.toPct(progressOption.get(options)));
+    public SliderButton(Options options, int x, int y, int width, int height, ProgressOption progressOption, List<FormattedCharSequence> tooltip) {
+        super(options, x, y, width, height, (float)progressOption.toPct(progressOption.get(options)));
         this.option = progressOption;
-        this.tooltip = list;
+        this.tooltip = tooltip;
         this.updateMessage();
     }
 

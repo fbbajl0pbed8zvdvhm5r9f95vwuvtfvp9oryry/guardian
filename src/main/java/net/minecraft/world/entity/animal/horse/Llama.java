@@ -444,17 +444,17 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     }
 
     @Override
-    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
-        int i = this.calculateFallDamage(f, g);
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+        int i = this.calculateFallDamage(fallDistance, multiplier);
         if (i <= 0) {
             return false;
         }
 
-        if (f >= 6.0F) {
-            this.hurt(damageSource, i);
+        if (fallDistance >= 6.0F) {
+            this.hurt(source, i);
             if (this.isVehicle()) {
                 for (Entity entity : this.getIndirectPassengers()) {
-                    entity.hurt(damageSource, i);
+                    entity.hurt(source, i);
                 }
             }
         }

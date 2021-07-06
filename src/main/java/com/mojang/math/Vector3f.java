@@ -8,6 +8,9 @@ import net.minecraft.Util;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
+/**
+ * A mutable, three dimensional vector with single floating point precision.
+ */
 public final class Vector3f {
     public static final Codec<Vector3f> CODEC = Codec.FLOAT
         .listOf()
@@ -35,12 +38,12 @@ public final class Vector3f {
         this.z = z;
     }
 
-    public Vector3f(Vector4f vector4f) {
-        this(vector4f.x(), vector4f.y(), vector4f.z());
+    public Vector3f(Vector4f vector) {
+        this(vector.x(), vector.y(), vector.z());
     }
 
-    public Vector3f(Vec3 vec3) {
-        this((float)vec3.x, (float)vec3.y, (float)vec3.z);
+    public Vector3f(Vec3 vector) {
+        this((float)vector.x, (float)vector.y, (float)vector.z);
     }
 
     @Override

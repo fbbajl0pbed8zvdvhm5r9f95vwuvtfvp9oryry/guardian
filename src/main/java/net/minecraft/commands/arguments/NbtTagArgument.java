@@ -19,12 +19,12 @@ public class NbtTagArgument implements ArgumentType<Tag> {
         return new NbtTagArgument();
     }
 
-    public static <S> Tag getNbtTag(CommandContext<S> commandContext, String string) {
-        return commandContext.getArgument(string, Tag.class);
+    public static <S> Tag getNbtTag(CommandContext<S> context, String name) {
+        return context.getArgument(name, Tag.class);
     }
 
-    public Tag parse(StringReader stringReader) throws CommandSyntaxException {
-        return new TagParser(stringReader).readValue();
+    public Tag parse(StringReader reader) throws CommandSyntaxException {
+        return new TagParser(reader).readValue();
     }
 
     @Override

@@ -25,7 +25,7 @@ public class FishingRodItem extends Item implements Vanishable {
         if (player.fishing != null) {
             if (!level.isClientSide) {
                 int i = player.fishing.retrieve(itemStack);
-                itemStack.hurtAndBreak(i, player, playerx -> playerx.broadcastBreakEvent(hand));
+                itemStack.hurtAndBreak(i, player, contextEntity -> contextEntity.broadcastBreakEvent(hand));
             }
 
             level.playSound(

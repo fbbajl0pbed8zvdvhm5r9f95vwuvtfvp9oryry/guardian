@@ -126,9 +126,9 @@ public class SubtitleOverlay extends GuiComponent implements SoundEventListener 
         private long time;
         private Vec3 location;
 
-        public Subtitle(Component component, Vec3 vec3) {
-            this.text = component;
-            this.location = vec3;
+        public Subtitle(Component text, Vec3 location) {
+            this.text = text;
+            this.location = location;
             this.time = Util.getMillis();
         }
 

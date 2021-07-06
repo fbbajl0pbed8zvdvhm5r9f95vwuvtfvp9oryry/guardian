@@ -19,16 +19,16 @@ public class KeyValueCondition implements Condition {
     private final String key;
     private final String value;
 
-    public KeyValueCondition(String string, String string2) {
-        this.key = string;
-        this.value = string2;
+    public KeyValueCondition(String key, String value) {
+        this.key = key;
+        this.value = value;
     }
 
     @Override
-    public Predicate<BlockState> getPredicate(StateDefinition<Block, BlockState> stateDefinition) {
-        Property<?> property = stateDefinition.getProperty(this.key);
+    public Predicate<BlockState> getPredicate(StateDefinition<Block, BlockState> definition) {
+        Property<?> property = definition.getProperty(this.key);
         if (property == null) {
-            throw new RuntimeException(String.format("Unknown property '%s' on '%s'", this.key, stateDefinition.getOwner()));
+            throw new RuntimeException(String.format("Unknown property '%s' on '%s'", this.key, definition.getOwner()));
         }
 
         String string = this.value;
@@ -39,28 +39,30 @@ public class KeyValueCondition implements Condition {
 
         List<String> list = PIPE_SPLITTER.splitToList(string);
         if (list.isEmpty()) {
-            throw new RuntimeException(String.format("Empty value '%s' for property '%s' on '%s'", this.value, this.key, stateDefinition.getOwner()));
+            throw new RuntimeException(String.format("Empty value '%s' for property '%s' on '%s'", this.value, this.key, definition.getOwner()));
         }
 
         Predicate<BlockState> predicate;
         if (list.size() == 1) {
-            predicate = this.getBlockStatePredicate(stateDefinition, property, string);
+            predicate = this.getBlockStatePredicate(definition, property, string);
         } else {
             List<Predicate<BlockState>> list2 = list.stream()
-                .map(stringx -> this.getBlockStatePredicate(stateDefinition, property, stringx))
+                .map(value -> this.getBlockStatePredicate(definition, property, value))
                 .collect(Collectors.toList());
-            predicate = blockState -> list2.stream().anyMatch(predicatex -> predicatex.test(blockState));
+            predicate = state -> list2.stream().anyMatch(predicatex -> predicatex.test(state));
         }
 
         return bl ? predicate.negate() : predicate;
     }
 
-    private Predicate<BlockState> getBlockStatePredicate(StateDefinition<Block, BlockState> container, Property<?> property, String value) {
+    private Predicate<BlockState> getBlockStatePredicate(StateDefinition<Block, BlockState> definition, Property<?> property, String value) {
         Optional<?> optional = property.getValue(value);
         if (!optional.isPresent()) {
-            throw new RuntimeException(String.format("Unknown value '%s' for property '%s' on '%s' in '%s'", value, this.key, container.getOwner(), this.value));
+            throw new RuntimeException(
+                String.format("Unknown value '%s' for property '%s' on '%s' in '%s'", value, this.key, definition.getOwner(), this.value)
+            );
         } else {
-            return blockState -> blockState.getValue(property).equals(optional.get());
+            return state -> state.getValue(property).equals(optional.get());
         }
     }
 

@@ -31,19 +31,19 @@ public class WorldBorder {
         return pos.getX() + 1 > this.getMinX() && pos.getX() < this.getMaxX() && pos.getZ() + 1 > this.getMinZ() && pos.getZ() < this.getMaxZ();
     }
 
-    public boolean isWithinBounds(ChunkPos range) {
-        return range.getMaxBlockX() > this.getMinX()
-            && range.getMinBlockX() < this.getMaxX()
-            && range.getMaxBlockZ() > this.getMinZ()
-            && range.getMinBlockZ() < this.getMaxZ();
+    public boolean isWithinBounds(ChunkPos chunkPos) {
+        return chunkPos.getMaxBlockX() > this.getMinX()
+            && chunkPos.getMinBlockX() < this.getMaxX()
+            && chunkPos.getMaxBlockZ() > this.getMinZ()
+            && chunkPos.getMinBlockZ() < this.getMaxZ();
     }
 
     public boolean isWithinBounds(double x, double z) {
         return x > this.getMinX() && x < this.getMaxX() && z > this.getMinZ() && z < this.getMaxZ();
     }
 
-    public boolean isWithinBounds(AABB bb) {
-        return bb.maxX > this.getMinX() && bb.minX < this.getMaxX() && bb.maxZ > this.getMinZ() && bb.minZ < this.getMaxZ();
+    public boolean isWithinBounds(AABB box) {
+        return box.maxX > this.getMinX() && box.minX < this.getMaxX() && box.maxZ > this.getMinZ() && box.minZ < this.getMaxZ();
     }
 
     public double getDistanceToBorder(Entity entity) {
@@ -114,11 +114,11 @@ public class WorldBorder {
         return this.extent.getLerpTarget();
     }
 
-    public void setSize(double newSize) {
-        this.extent = new WorldBorder.StaticBorderExtent(newSize);
+    public void setSize(double size) {
+        this.extent = new WorldBorder.StaticBorderExtent(size);
 
         for (BorderChangeListener borderChangeListener : this.getListeners()) {
-            borderChangeListener.onBorderSizeSet(this, newSize);
+            borderChangeListener.onBorderSizeSet(this, size);
         }
     }
 
@@ -155,11 +155,11 @@ public class WorldBorder {
         return this.damageSafeZone;
     }
 
-    public void setDamageSafeZone(double bufferSize) {
-        this.damageSafeZone = bufferSize;
+    public void setDamageSafeZone(double damageSafeZone) {
+        this.damageSafeZone = damageSafeZone;
 
         for (BorderChangeListener borderChangeListener : this.getListeners()) {
-            borderChangeListener.onBorderSetDamageSafeZOne(this, bufferSize);
+            borderChangeListener.onBorderSetDamageSafeZOne(this, damageSafeZone);
         }
     }
 
@@ -167,11 +167,11 @@ public class WorldBorder {
         return this.damagePerBlock;
     }
 
-    public void setDamagePerBlock(double newAmount) {
-        this.damagePerBlock = newAmount;
+    public void setDamagePerBlock(double damagePerBlock) {
+        this.damagePerBlock = damagePerBlock;
 
         for (BorderChangeListener borderChangeListener : this.getListeners()) {
-            borderChangeListener.onBorderSetDamagePerBlock(this, newAmount);
+            borderChangeListener.onBorderSetDamagePerBlock(this, damagePerBlock);
         }
     }
 

@@ -37,9 +37,9 @@ public class MultiPart implements UnbakedModel {
     private final StateDefinition<Block, BlockState> definition;
     private final List<Selector> selectors;
 
-    public MultiPart(StateDefinition<Block, BlockState> stateDefinition, List<Selector> list) {
-        this.definition = stateDefinition;
-        this.selectors = list;
+    public MultiPart(StateDefinition<Block, BlockState> definition, List<Selector> selectors) {
+        this.definition = definition;
+        this.selectors = selectors;
     }
 
     public List<Selector> getSelectors() {
@@ -57,11 +57,11 @@ public class MultiPart implements UnbakedModel {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         } else {
-            return !(object instanceof MultiPart multiPart)
+            return !(other instanceof MultiPart multiPart)
                 ? false
                 : Objects.equals(this.definition, multiPart.definition) && Objects.equals(this.selectors, multiPart.selectors);
         }
@@ -108,15 +108,15 @@ public class MultiPart implements UnbakedModel {
             this.context = context;
         }
 
-        public MultiPart deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            return new MultiPart(this.context.getDefinition(), this.getSelectors(jsonDeserializationContext, jsonElement.getAsJsonArray()));
+        public MultiPart deserialize(JsonElement json, Type type, JsonDeserializationContext jsonContext) throws JsonParseException {
+            return new MultiPart(this.context.getDefinition(), this.getSelectors(jsonContext, json.getAsJsonArray()));
         }
 
-        private List<Selector> getSelectors(JsonDeserializationContext context, JsonArray elements) {
+        private List<Selector> getSelectors(JsonDeserializationContext jsonContext, JsonArray elements) {
             List<Selector> list = Lists.newArrayList();
 
             for (JsonElement jsonElement : elements) {
-                list.add(context.deserialize(jsonElement, Selector.class));
+                list.add(jsonContext.deserialize(jsonElement, Selector.class));
             }
 
             return list;

@@ -21,24 +21,24 @@ import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 
 public class LegacyStructureDataHandler {
-    private static final Map<String, String> CURRENT_TO_LEGACY_MAP = Util.make(Maps.newHashMap(), hashMap -> {
-        hashMap.put("Village", "Village");
-        hashMap.put("Mineshaft", "Mineshaft");
-        hashMap.put("Mansion", "Mansion");
-        hashMap.put("Igloo", "Temple");
-        hashMap.put("Desert_Pyramid", "Temple");
-        hashMap.put("Jungle_Pyramid", "Temple");
-        hashMap.put("Swamp_Hut", "Temple");
-        hashMap.put("Stronghold", "Stronghold");
-        hashMap.put("Monument", "Monument");
-        hashMap.put("Fortress", "Fortress");
-        hashMap.put("EndCity", "EndCity");
+    private static final Map<String, String> CURRENT_TO_LEGACY_MAP = Util.make(Maps.newHashMap(), map -> {
+        map.put("Village", "Village");
+        map.put("Mineshaft", "Mineshaft");
+        map.put("Mansion", "Mansion");
+        map.put("Igloo", "Temple");
+        map.put("Desert_Pyramid", "Temple");
+        map.put("Jungle_Pyramid", "Temple");
+        map.put("Swamp_Hut", "Temple");
+        map.put("Stronghold", "Stronghold");
+        map.put("Monument", "Monument");
+        map.put("Fortress", "Fortress");
+        map.put("EndCity", "EndCity");
     });
-    private static final Map<String, String> LEGACY_TO_CURRENT_MAP = Util.make(Maps.newHashMap(), hashMap -> {
-        hashMap.put("Iglu", "Igloo");
-        hashMap.put("TeDP", "Desert_Pyramid");
-        hashMap.put("TeJP", "Jungle_Pyramid");
-        hashMap.put("TeSH", "Swamp_Hut");
+    private static final Map<String, String> LEGACY_TO_CURRENT_MAP = Util.make(Maps.newHashMap(), map -> {
+        map.put("Iglu", "Igloo");
+        map.put("TeDP", "Desert_Pyramid");
+        map.put("TeJP", "Jungle_Pyramid");
+        map.put("TeSH", "Swamp_Hut");
     });
     private final boolean hasLegacyData;
     private final Map<String, Long2ObjectMap<CompoundTag>> dataMap = Maps.newHashMap();
@@ -59,11 +59,11 @@ public class LegacyStructureDataHandler {
         this.hasLegacyData = bl;
     }
 
-    public void removeIndex(long chunkValue) {
+    public void removeIndex(long packedChunkPos) {
         for (String string : this.legacyKeys) {
             StructureFeatureIndexSavedData structureFeatureIndexSavedData = this.indexMap.get(string);
-            if (structureFeatureIndexSavedData != null && structureFeatureIndexSavedData.hasUnhandledIndex(chunkValue)) {
-                structureFeatureIndexSavedData.removeIndex(chunkValue);
+            if (structureFeatureIndexSavedData != null && structureFeatureIndexSavedData.hasUnhandledIndex(packedChunkPos)) {
+                structureFeatureIndexSavedData.removeIndex(packedChunkPos);
                 structureFeatureIndexSavedData.setDirty();
             }
         }

@@ -13,12 +13,18 @@ public abstract class AbstractFlowerFeature<U extends FeatureConfiguration> exte
         super(codec);
     }
 
+    /**
+     * Places the given feature at the given location.
+     * During world generation, features are provided with a 3x3 region of chunks, centered on the chunk being generated, that they can safely generate into.
+     * 
+     * @param context A context object with a reference to the level and the position the feature is being placed at
+     */
     @Override
-    public boolean place(FeaturePlaceContext<U> featurePlaceContext) {
-        Random random = featurePlaceContext.random();
-        BlockPos blockPos = featurePlaceContext.origin();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        U featureConfiguration = featurePlaceContext.config();
+    public boolean place(FeaturePlaceContext<U> context) {
+        Random random = context.random();
+        BlockPos blockPos = context.origin();
+        WorldGenLevel worldGenLevel = context.level();
+        U featureConfiguration = context.config();
         BlockState blockState = this.getRandomFlower(random, blockPos, featureConfiguration);
         int i = 0;
 

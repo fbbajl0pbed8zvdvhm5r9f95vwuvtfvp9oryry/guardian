@@ -22,9 +22,9 @@ public enum GlyphProviderBuilderType {
     private final String name;
     private final Function<JsonObject, GlyphProviderBuilder> factory;
 
-    GlyphProviderBuilderType(String string, Function<JsonObject, GlyphProviderBuilder> function) {
-        this.name = string;
-        this.factory = function;
+    GlyphProviderBuilderType(String name, Function<JsonObject, GlyphProviderBuilder> factory) {
+        this.name = name;
+        this.factory = factory;
     }
 
     public static GlyphProviderBuilderType byName(String type) {

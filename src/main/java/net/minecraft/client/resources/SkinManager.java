@@ -37,10 +37,10 @@ public class SkinManager {
     private final MinecraftSessionService sessionService;
     private final LoadingCache<String, Map<Type, MinecraftProfileTexture>> insecureSkinCache;
 
-    public SkinManager(TextureManager textureManager, File file, final MinecraftSessionService minecraftSessionService) {
+    public SkinManager(TextureManager textureManager, File skinsDirectory, final MinecraftSessionService sessionService) {
         this.textureManager = textureManager;
-        this.skinsDirectory = file;
-        this.sessionService = minecraftSessionService;
+        this.skinsDirectory = skinsDirectory;
+        this.sessionService = sessionService;
         this.insecureSkinCache = CacheBuilder.newBuilder()
             .expireAfterAccess(15L, TimeUnit.SECONDS)
             .build(new CacheLoader<String, Map<Type, MinecraftProfileTexture>>() {
@@ -49,7 +49,7 @@ public class SkinManager {
                     gameProfile.getProperties().put("textures", new Property("textures", string, ""));
 
                     try {
-                        return minecraftSessionService.getTextures(gameProfile, false);
+                        return sessionService.getTextures(gameProfile, false);
                     } catch (Throwable throwable) {
                         return ImmutableMap.of();
                     }
@@ -129,7 +129,7 @@ public class SkinManager {
 
     @Environment(EnvType.CLIENT)
     public interface SkinTextureCallback {
-        void onSkinTextureAvailable(Type type, ResourceLocation resourceLocation, MinecraftProfileTexture minecraftProfileTexture);
+        void onSkinTextureAvailable(Type textureType, ResourceLocation location, MinecraftProfileTexture profileTexture);
     }
 }
 

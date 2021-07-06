@@ -127,8 +127,8 @@ public final class BlockTags {
     private BlockTags() {
     }
 
-    private static Tag.Named<Block> bind(String id) {
-        return HELPER.bind(id);
+    private static Tag.Named<Block> bind(String name) {
+        return HELPER.bind(name);
     }
 
     public static TagCollection<Block> getAllTags() {

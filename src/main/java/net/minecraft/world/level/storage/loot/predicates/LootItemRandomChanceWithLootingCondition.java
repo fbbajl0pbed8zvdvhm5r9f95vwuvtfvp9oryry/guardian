@@ -30,6 +30,9 @@ public class LootItemRandomChanceWithLootingCondition implements LootItemConditi
         return LootItemConditions.RANDOM_CHANCE_WITH_LOOTING;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return ImmutableSet.of(LootContextParams.KILLER_ENTITY);

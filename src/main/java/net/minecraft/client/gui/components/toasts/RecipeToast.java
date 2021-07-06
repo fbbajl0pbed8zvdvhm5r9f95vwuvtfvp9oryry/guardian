@@ -25,10 +25,13 @@ public class RecipeToast implements Toast {
         this.recipes.add(recipe);
     }
 
+    /**
+     * @param timeSinceLastVisible time in milliseconds
+     */
     @Override
-    public Toast.Visibility render(PoseStack poseStack, ToastComponent toastComponent, long l) {
+    public Toast.Visibility render(PoseStack poseStack, ToastComponent toastComponent, long timeSinceLastVisible) {
         if (this.changed) {
-            this.lastChanged = l;
+            this.lastChanged = timeSinceLastVisible;
             this.changed = false;
         }
 
@@ -42,7 +45,7 @@ public class RecipeToast implements Toast {
         toastComponent.blit(poseStack, 0, 0, 0, 32, this.width(), this.height());
         toastComponent.getMinecraft().font.draw(poseStack, TITLE_TEXT, 30.0F, 7.0F, -11534256);
         toastComponent.getMinecraft().font.draw(poseStack, DESCRIPTION_TEXT, 30.0F, 18.0F, -16777216);
-        Recipe<?> recipe = this.recipes.get((int)(l / Math.max(1L, 5000L / this.recipes.size()) % this.recipes.size()));
+        Recipe<?> recipe = this.recipes.get((int)(timeSinceLastVisible / Math.max(1L, 5000L / this.recipes.size()) % this.recipes.size()));
         ItemStack itemStack = recipe.getToastSymbol();
         PoseStack poseStack2 = RenderSystem.getModelViewStack();
         poseStack2.pushPose();
@@ -52,7 +55,7 @@ public class RecipeToast implements Toast {
         poseStack2.popPose();
         RenderSystem.applyModelViewMatrix();
         toastComponent.getMinecraft().getItemRenderer().renderAndDecorateFakeItem(recipe.getResultItem(), 8, 8);
-        return l - this.lastChanged >= 5000L ? Toast.Visibility.HIDE : Toast.Visibility.SHOW;
+        return timeSinceLastVisible - this.lastChanged >= 5000L ? Toast.Visibility.HIDE : Toast.Visibility.SHOW;
     }
 
     private void addItem(Recipe<?> recipe) {

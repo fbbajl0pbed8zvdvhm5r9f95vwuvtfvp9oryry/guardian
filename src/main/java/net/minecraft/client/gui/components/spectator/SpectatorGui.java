@@ -29,10 +29,10 @@ public class SpectatorGui extends GuiComponent implements SpectatorMenuListener 
         this.minecraft = minecraft;
     }
 
-    public void onHotbarSelected(int i) {
+    public void onHotbarSelected(int slot) {
         this.lastSelectionTime = Util.getMillis();
         if (this.menu != null) {
-            this.menu.selectSlot(i);
+            this.menu.selectSlot(slot);
         } else {
             this.menu = new SpectatorMenu(this);
         }
@@ -43,18 +43,18 @@ public class SpectatorGui extends GuiComponent implements SpectatorMenuListener 
         return Mth.clamp((float)l / 2000.0F, 0.0F, 1.0F);
     }
 
-    public void renderHotbar(PoseStack poseStack, float f) {
+    public void renderHotbar(PoseStack poseStack, float partialTick) {
         if (this.menu != null) {
-            float g = this.getHotbarAlpha();
-            if (g <= 0.0F) {
+            float f = this.getHotbarAlpha();
+            if (f <= 0.0F) {
                 this.menu.exit();
             } else {
                 int i = this.minecraft.getWindow().getGuiScaledWidth() / 2;
                 int j = this.getBlitOffset();
                 this.setBlitOffset(-90);
-                int k = Mth.floor(this.minecraft.getWindow().getGuiScaledHeight() - 22.0F * g);
+                int k = Mth.floor(this.minecraft.getWindow().getGuiScaledHeight() - 22.0F * f);
                 SpectatorPage spectatorPage = this.menu.getCurrentPage();
-                this.renderPage(poseStack, g, i, k, spectatorPage);
+                this.renderPage(poseStack, f, i, k, spectatorPage);
                 this.setBlitOffset(j);
             }
         }

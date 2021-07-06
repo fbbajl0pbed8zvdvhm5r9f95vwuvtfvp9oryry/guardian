@@ -146,9 +146,9 @@ public interface MultiLineLabel {
         final FormattedCharSequence text;
         final int width;
 
-        TextWithWidth(FormattedCharSequence formattedCharSequence, int i) {
-            this.text = formattedCharSequence;
-            this.width = i;
+        TextWithWidth(FormattedCharSequence text, int width) {
+            this.text = text;
+            this.width = width;
         }
     }
 }

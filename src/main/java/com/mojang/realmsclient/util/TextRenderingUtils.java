@@ -48,8 +48,8 @@ public class TextRenderingUtils {
         return list3;
     }
 
-    public static List<String> split(String string, String string2) {
-        if (string2.isEmpty()) {
+    public static List<String> split(String toSplit, String delimiter) {
+        if (delimiter.isEmpty()) {
             throw new IllegalArgumentException("Delimiter cannot be the empty string");
         }
 
@@ -57,17 +57,17 @@ public class TextRenderingUtils {
         int i = 0;
 
         int j;
-        while ((j = string.indexOf(string2, i)) != -1) {
+        while ((j = toSplit.indexOf(delimiter, i)) != -1) {
             if (j > i) {
-                list.add(string.substring(i, j));
+                list.add(toSplit.substring(i, j));
             }
 
-            list.add(string2);
-            i = j + string2.length();
+            list.add(delimiter);
+            i = j + delimiter.length();
         }
 
-        if (i < string.length()) {
-            list.add(string.substring(i));
+        if (i < toSplit.length()) {
+            list.add(toSplit.substring(i));
         }
 
         return list;
@@ -91,11 +91,11 @@ public class TextRenderingUtils {
         }
 
         @Override
-        public boolean equals(Object object) {
-            if (this == object) {
+        public boolean equals(Object other) {
+            if (this == other) {
                 return true;
-            } else if (object != null && this.getClass() == object.getClass()) {
-                TextRenderingUtils.Line line = (TextRenderingUtils.Line)object;
+            } else if (other != null && this.getClass() == other.getClass()) {
+                TextRenderingUtils.Line line = (TextRenderingUtils.Line)other;
                 return Objects.equals(this.segments, line.segments);
             } else {
                 return false;
@@ -127,11 +127,11 @@ public class TextRenderingUtils {
         }
 
         @Override
-        public boolean equals(Object object) {
-            if (this == object) {
+        public boolean equals(Object other) {
+            if (this == other) {
                 return true;
-            } else if (object != null && this.getClass() == object.getClass()) {
-                TextRenderingUtils.LineSegment lineSegment = (TextRenderingUtils.LineSegment)object;
+            } else if (other != null && this.getClass() == other.getClass()) {
+                TextRenderingUtils.LineSegment lineSegment = (TextRenderingUtils.LineSegment)other;
                 return Objects.equals(this.fullText, lineSegment.fullText)
                     && Objects.equals(this.linkTitle, lineSegment.linkTitle)
                     && Objects.equals(this.linkUrl, lineSegment.linkUrl);

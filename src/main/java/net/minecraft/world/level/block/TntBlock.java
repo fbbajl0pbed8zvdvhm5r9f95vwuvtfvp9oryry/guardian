@@ -52,7 +52,8 @@ public class TntBlock extends Block {
     }
 
     /**
-     * Called before the Block is set to air in the world. Called regardless of if the player's tool can actually collect this block
+     * Called before this block is destroyed by a player (regardless of whether the correct tool is used or not).
+     * This method is called before the block has been removed.
      */
     @Override
     public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
@@ -76,8 +77,8 @@ public class TntBlock extends Block {
         }
     }
 
-    public static void explode(Level level, BlockPos levelConflicting) {
-        explode(level, levelConflicting, null);
+    public static void explode(Level level, BlockPos pos) {
+        explode(level, pos, null);
     }
 
     private static void explode(Level level, BlockPos pos, @Nullable LivingEntity entity) {
@@ -124,7 +125,7 @@ public class TntBlock extends Block {
     }
 
     /**
-     * Return whether this block can drop from an explosion.
+     * @return whether this block should drop its drops when destroyed by the given explosion
      */
     @Override
     public boolean dropFromExplosion(Explosion explosion) {

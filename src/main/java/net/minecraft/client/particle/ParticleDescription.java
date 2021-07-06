@@ -16,8 +16,8 @@ public class ParticleDescription {
     @Nullable
     private final List<ResourceLocation> textures;
 
-    private ParticleDescription(@Nullable List<ResourceLocation> list) {
-        this.textures = list;
+    private ParticleDescription(@Nullable List<ResourceLocation> textures) {
+        this.textures = textures;
     }
 
     @Nullable

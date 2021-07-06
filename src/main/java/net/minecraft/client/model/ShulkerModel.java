@@ -21,11 +21,11 @@ public class ShulkerModel<T extends Shulker> extends ListModel<T> {
     private final ModelPart lid;
     private final ModelPart head;
 
-    public ShulkerModel(ModelPart modelPart) {
+    public ShulkerModel(ModelPart root) {
         super(RenderType::entityCutoutNoCullZOffset);
-        this.lid = modelPart.getChild("lid");
-        this.base = modelPart.getChild("base");
-        this.head = modelPart.getChild("head");
+        this.lid = root.getChild("lid");
+        this.base = root.getChild("base");
+        this.head = root.getChild("head");
     }
 
     public static LayerDefinition createBodyLayer() {

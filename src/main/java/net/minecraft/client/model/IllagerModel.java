@@ -25,16 +25,16 @@ public class IllagerModel<T extends AbstractIllager> extends HierarchicalModel<T
     private final ModelPart rightArm;
     private final ModelPart leftArm;
 
-    public IllagerModel(ModelPart modelPart) {
-        this.root = modelPart;
-        this.head = modelPart.getChild("head");
+    public IllagerModel(ModelPart root) {
+        this.root = root;
+        this.head = root.getChild("head");
         this.hat = this.head.getChild("hat");
         this.hat.visible = false;
-        this.arms = modelPart.getChild("arms");
-        this.leftLeg = modelPart.getChild("left_leg");
-        this.rightLeg = modelPart.getChild("right_leg");
-        this.leftArm = modelPart.getChild("left_arm");
-        this.rightArm = modelPart.getChild("right_arm");
+        this.arms = root.getChild("arms");
+        this.leftLeg = root.getChild("left_leg");
+        this.rightLeg = root.getChild("right_leg");
+        this.leftArm = root.getChild("left_arm");
+        this.rightArm = root.getChild("right_arm");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -167,8 +167,8 @@ public class IllagerModel<T extends AbstractIllager> extends HierarchicalModel<T
         this.rightArm.visible = !bl;
     }
 
-    private ModelPart getArm(HumanoidArm humanoidArm) {
-        return humanoidArm == HumanoidArm.LEFT ? this.leftArm : this.rightArm;
+    private ModelPart getArm(HumanoidArm arm) {
+        return arm == HumanoidArm.LEFT ? this.leftArm : this.rightArm;
     }
 
     public ModelPart getHat() {
@@ -181,8 +181,8 @@ public class IllagerModel<T extends AbstractIllager> extends HierarchicalModel<T
     }
 
     @Override
-    public void translateToHand(HumanoidArm side, PoseStack matrixStack) {
-        this.getArm(side).translateAndRotate(matrixStack);
+    public void translateToHand(HumanoidArm side, PoseStack poseStack) {
+        this.getArm(side).translateAndRotate(poseStack);
     }
 }
 

@@ -5,6 +5,10 @@ import it.unimi.dsi.fastutil.doubles.DoubleList;
 import it.unimi.dsi.fastutil.doubles.DoubleListIterator;
 import net.minecraft.world.level.levelgen.RandomSource;
 
+/**
+ * This samples the sum of two individual samplers of perlin noise octaves.
+ * The input coordinates are scaled by {@link #INPUT_FACTOR}, and the result is scaled by {@link #valueFactor}.
+ */
 public class NormalNoise {
     private static final double INPUT_FACTOR = 1.0181268882175227;
     private static final double TARGET_DEVIATION = 0.3333333333333333;
@@ -12,35 +16,35 @@ public class NormalNoise {
     private final PerlinNoise first;
     private final PerlinNoise second;
 
-    public static NormalNoise create(RandomSource randomSource, int i, double... amplitudes) {
-        return new NormalNoise(randomSource, i, new DoubleArrayList(amplitudes));
+    public static NormalNoise create(RandomSource randomSource, int octaves, double... amplitudes) {
+        return new NormalNoise(randomSource, octaves, new DoubleArrayList(amplitudes));
     }
 
-    public static NormalNoise create(RandomSource randomSource, int i, DoubleList amplitudes) {
-        return new NormalNoise(randomSource, i, amplitudes);
+    public static NormalNoise create(RandomSource randomSource, int octaves, DoubleList amplitudes) {
+        return new NormalNoise(randomSource, octaves, amplitudes);
     }
 
-    private NormalNoise(RandomSource randomSource, int i, DoubleList amplitudes) {
-        this.first = PerlinNoise.create(randomSource, i, amplitudes);
-        this.second = PerlinNoise.create(randomSource, i, amplitudes);
-        int j = Integer.MAX_VALUE;
-        int k = Integer.MIN_VALUE;
+    private NormalNoise(RandomSource randomSource, int octaves, DoubleList amplitudes) {
+        this.first = PerlinNoise.create(randomSource, octaves, amplitudes);
+        this.second = PerlinNoise.create(randomSource, octaves, amplitudes);
+        int i = Integer.MAX_VALUE;
+        int j = Integer.MIN_VALUE;
         DoubleListIterator doubleListIterator = amplitudes.iterator();
 
         while (doubleListIterator.hasNext()) {
-            int l = doubleListIterator.nextIndex();
+            int k = doubleListIterator.nextIndex();
             double d = doubleListIterator.nextDouble();
             if (d != 0.0) {
-                j = Math.min(j, l);
-                k = Math.max(k, l);
+                i = Math.min(i, k);
+                j = Math.max(j, k);
             }
         }
 
-        this.valueFactor = 0.16666666666666666 / expectedDeviation(k - j);
+        this.valueFactor = 0.16666666666666666 / expectedDeviation(j - i);
     }
 
-    private static double expectedDeviation(int i) {
-        return 0.1 * (1.0 + 1.0 / (i + 1));
+    private static double expectedDeviation(int octaves) {
+        return 0.1 * (1.0 + 1.0 / (octaves + 1));
     }
 
     public double getValue(double x, double y, double z) {

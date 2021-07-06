@@ -13,12 +13,12 @@ public class RandomSelectorFeature extends Feature<RandomFeatureConfiguration> {
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<RandomFeatureConfiguration> featurePlaceContext) {
-        RandomFeatureConfiguration randomFeatureConfiguration = featurePlaceContext.config();
-        Random random = featurePlaceContext.random();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        ChunkGenerator chunkGenerator = featurePlaceContext.chunkGenerator();
-        BlockPos blockPos = featurePlaceContext.origin();
+    public boolean place(FeaturePlaceContext<RandomFeatureConfiguration> context) {
+        RandomFeatureConfiguration randomFeatureConfiguration = context.config();
+        Random random = context.random();
+        WorldGenLevel worldGenLevel = context.level();
+        ChunkGenerator chunkGenerator = context.chunkGenerator();
+        BlockPos blockPos = context.origin();
 
         for (WeightedConfiguredFeature weightedConfiguredFeature : randomFeatureConfiguration.features) {
             if (random.nextFloat() < weightedConfiguredFeature.chance) {

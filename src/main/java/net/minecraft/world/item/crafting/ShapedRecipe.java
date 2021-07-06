@@ -30,13 +30,13 @@ public class ShapedRecipe implements CraftingRecipe {
     private final ResourceLocation id;
     final String group;
 
-    public ShapedRecipe(ResourceLocation resourceLocation, String string, int i, int j, NonNullList<Ingredient> nonNullList, ItemStack itemStack) {
-        this.id = resourceLocation;
-        this.group = string;
-        this.width = i;
-        this.height = j;
-        this.recipeItems = nonNullList;
-        this.result = itemStack;
+    public ShapedRecipe(ResourceLocation id, String group, int width, int height, NonNullList<Ingredient> recipeItems, ItemStack result) {
+        this.id = id;
+        this.group = group;
+        this.width = width;
+        this.height = height;
+        this.recipeItems = recipeItems;
+        this.result = result;
     }
 
     @Override
@@ -100,14 +100,14 @@ public class ShapedRecipe implements CraftingRecipe {
     /**
      * Checks if the region of a crafting inventory is match for the recipe.
      */
-    private boolean matches(CraftingContainer craftingInventory, int width, int height, boolean bl) {
+    private boolean matches(CraftingContainer craftingInventory, int width, int height, boolean mirrored) {
         for (int i = 0; i < craftingInventory.getWidth(); i++) {
             for (int j = 0; j < craftingInventory.getHeight(); j++) {
                 int k = i - width;
                 int l = j - height;
                 Ingredient ingredient = Ingredient.EMPTY;
                 if (k >= 0 && l >= 0 && k < this.width && l < this.height) {
-                    if (bl) {
+                    if (mirrored) {
                         ingredient = this.recipeItems.get(this.width - k - 1 + l * this.width);
                     } else {
                         ingredient = this.recipeItems.get(k + l * this.width);
@@ -203,31 +203,31 @@ public class ShapedRecipe implements CraftingRecipe {
     public boolean isIncomplete() {
         NonNullList<Ingredient> nonNullList = this.getIngredients();
         return nonNullList.isEmpty()
-            || nonNullList.stream().filter(ingredient -> !ingredient.isEmpty()).anyMatch(ingredient -> ingredient.getItems().length == 0);
+            || nonNullList.stream().filter(ingredient -> !ingredient.isEmpty()).anyMatch(filteredIngredients -> filteredIngredients.getItems().length == 0);
     }
 
-    private static int firstNonSpace(String str) {
+    private static int firstNonSpace(String entry) {
         int i = 0;
 
-        while (i < str.length() && str.charAt(i) == ' ') {
+        while (i < entry.length() && entry.charAt(i) == ' ') {
             i++;
         }
 
         return i;
     }
 
-    private static int lastNonSpace(String str) {
-        int i = str.length() - 1;
+    private static int lastNonSpace(String entry) {
+        int i = entry.length() - 1;
 
-        while (i >= 0 && str.charAt(i) == ' ') {
+        while (i >= 0 && entry.charAt(i) == ' ') {
             i--;
         }
 
         return i;
     }
 
-    static String[] patternFromJson(JsonArray jsonArr) {
-        String[] strings = new String[jsonArr.size()];
+    static String[] patternFromJson(JsonArray patternArray) {
+        String[] strings = new String[patternArray.size()];
         if (strings.length > 3) {
             throw new JsonSyntaxException("Invalid pattern: too many rows, 3 is maximum");
         }
@@ -237,7 +237,7 @@ public class ShapedRecipe implements CraftingRecipe {
         }
 
         for (int i = 0; i < strings.length; i++) {
-            String string = GsonHelper.convertToString(jsonArr.get(i), "pattern[" + i + "]");
+            String string = GsonHelper.convertToString(patternArray.get(i), "pattern[" + i + "]");
             if (string.length() > 3) {
                 throw new JsonSyntaxException("Invalid pattern: too many columns, 3 is maximum");
             }
@@ -255,10 +255,10 @@ public class ShapedRecipe implements CraftingRecipe {
     /**
      * Returns a key json object as a Java HashMap.
      */
-    static Map<String, Ingredient> keyFromJson(JsonObject json) {
+    static Map<String, Ingredient> keyFromJson(JsonObject keyEntry) {
         Map<String, Ingredient> map = Maps.newHashMap();
 
-        for (Entry<String, JsonElement> entry : json.entrySet()) {
+        for (Entry<String, JsonElement> entry : keyEntry.entrySet()) {
             if (entry.getKey().length() != 1) {
                 throw new JsonSyntaxException("Invalid key entry: '" + entry.getKey() + "' is an invalid symbol (must be 1 character only).");
             }
@@ -274,12 +274,12 @@ public class ShapedRecipe implements CraftingRecipe {
         return map;
     }
 
-    public static ItemStack itemStackFromJson(JsonObject jsonObject) {
-        Item item = itemFromJson(jsonObject);
-        if (jsonObject.has("data")) {
+    public static ItemStack itemStackFromJson(JsonObject stackObject) {
+        Item item = itemFromJson(stackObject);
+        if (stackObject.has("data")) {
             throw new JsonParseException("Disallowed data tag found");
         } else {
-            int i = GsonHelper.getAsInt(jsonObject, "count", 1);
+            int i = GsonHelper.getAsInt(stackObject, "count", 1);
             if (i < 1) {
                 throw new JsonSyntaxException("Invalid output count: " + i);
             } else {
@@ -288,8 +288,8 @@ public class ShapedRecipe implements CraftingRecipe {
         }
     }
 
-    public static Item itemFromJson(JsonObject jsonObject) {
-        String string = GsonHelper.getAsString(jsonObject, "item");
+    public static Item itemFromJson(JsonObject itemObject) {
+        String string = GsonHelper.getAsString(itemObject, "item");
         Item item = Registry.ITEM.getOptional(new ResourceLocation(string)).orElseThrow(() -> new JsonSyntaxException("Unknown item '" + string + "'"));
         if (item == Items.AIR) {
             throw new JsonSyntaxException("Invalid item: " + string);

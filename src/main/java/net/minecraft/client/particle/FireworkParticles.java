@@ -25,8 +25,8 @@ public class FireworkParticles {
     public static class FlashProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public FlashProvider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public FlashProvider(SpriteSet sprites) {
+            this.sprite = sprites;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
@@ -70,15 +70,15 @@ public class FireworkParticles {
         private float fadeB;
         private boolean hasFade;
 
-        SparkParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, ParticleEngine particleEngine, SpriteSet spriteSet) {
-            super(clientLevel, d, e, f, spriteSet, 0.1F);
-            this.xd = g;
-            this.yd = h;
-            this.zd = i;
-            this.engine = particleEngine;
+        SparkParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, ParticleEngine engine, SpriteSet sprites) {
+            super(level, x, y, z, sprites, 0.1F);
+            this.xd = xSpeed;
+            this.yd = ySpeed;
+            this.zd = zSpeed;
+            this.engine = engine;
             this.quadSize *= 0.75F;
             this.lifetime = 48 + this.random.nextInt(12);
-            this.setSpriteFromAge(spriteSet);
+            this.setSpriteFromAge(sprites);
         }
 
         public void setTrail(boolean trail) {
@@ -123,8 +123,8 @@ public class FireworkParticles {
     public static class SparkProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public SparkProvider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public SparkProvider(SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
@@ -144,32 +144,24 @@ public class FireworkParticles {
         private boolean twinkleDelay;
 
         public Starter(
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            ParticleEngine particleEngine,
-            @Nullable CompoundTag compoundTag
+            ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, ParticleEngine engine, @Nullable CompoundTag tag
         ) {
-            super(clientLevel, d, e, f);
-            this.xd = g;
-            this.yd = h;
-            this.zd = i;
-            this.engine = particleEngine;
+            super(level, x, y, z);
+            this.xd = xSpeed;
+            this.yd = ySpeed;
+            this.zd = zSpeed;
+            this.engine = engine;
             this.lifetime = 8;
-            if (compoundTag != null) {
-                this.explosions = compoundTag.getList("Explosions", 10);
+            if (tag != null) {
+                this.explosions = tag.getList("Explosions", 10);
                 if (this.explosions.isEmpty()) {
                     this.explosions = null;
                 } else {
                     this.lifetime = this.explosions.size() * 2 - 1;
 
-                    for (int j = 0; j < this.explosions.size(); j++) {
-                        CompoundTag compoundTag2 = this.explosions.getCompound(j);
-                        if (compoundTag2.getBoolean("Flicker")) {
+                    for (int i = 0; i < this.explosions.size(); i++) {
+                        CompoundTag compoundTag = this.explosions.getCompound(i);
+                        if (compoundTag.getBoolean("Flicker")) {
                             this.twinkleDelay = true;
                             this.lifetime += 15;
                             break;
@@ -351,12 +343,12 @@ public class FireworkParticles {
         /**
          * Creates a creeper-shaped or star-shaped explosion.
          */
-        private void createParticleShape(double speed, double[][] shape, int[] colours, int[] fadeColours, boolean trail, boolean twinkle, boolean bl) {
+        private void createParticleShape(double speed, double[][] shape, int[] colours, int[] fadeColours, boolean trail, boolean twinkle, boolean creeper) {
             double d = shape[0][0];
             double e = shape[0][1];
             this.createParticle(this.x, this.y, this.z, d * speed, e * speed, 0.0, colours, fadeColours, trail, twinkle);
             float f = this.random.nextFloat() * (float) Math.PI;
-            double g = bl ? 0.034 : 0.34;
+            double g = creeper ? 0.034 : 0.34;
 
             for (int i = 0; i < 3; i++) {
                 double h = f + i * (float) Math.PI * g;

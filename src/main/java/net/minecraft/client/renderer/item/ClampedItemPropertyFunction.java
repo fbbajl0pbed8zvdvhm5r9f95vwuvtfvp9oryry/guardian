@@ -12,10 +12,10 @@ import net.minecraft.world.item.ItemStack;
 public interface ClampedItemPropertyFunction extends ItemPropertyFunction {
     @Deprecated
     @Override
-    default float call(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i) {
-        return Mth.clamp(this.unclampedCall(itemStack, clientLevel, livingEntity, i), 0.0F, 1.0F);
+    default float call(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed) {
+        return Mth.clamp(this.unclampedCall(stack, level, entity, seed), 0.0F, 1.0F);
     }
 
-    float unclampedCall(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i);
+    float unclampedCall(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed);
 }
 

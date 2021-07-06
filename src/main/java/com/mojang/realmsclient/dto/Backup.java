@@ -22,8 +22,8 @@ public class Backup extends ValueObject {
     public Map<String, String> metadata = Maps.newHashMap();
     public Map<String, String> changeList = Maps.newHashMap();
 
-    public static Backup parse(JsonElement jsonElement) {
-        JsonObject jsonObject = jsonElement.getAsJsonObject();
+    public static Backup parse(JsonElement json) {
+        JsonObject jsonObject = json.getAsJsonObject();
         Backup backup = new Backup();
 
         try {
@@ -68,8 +68,8 @@ public class Backup extends ValueObject {
         return this.uploadedVersion;
     }
 
-    public void setUploadedVersion(boolean bl) {
-        this.uploadedVersion = bl;
+    public void setUploadedVersion(boolean uploadedVersion) {
+        this.uploadedVersion = uploadedVersion;
     }
 }
 

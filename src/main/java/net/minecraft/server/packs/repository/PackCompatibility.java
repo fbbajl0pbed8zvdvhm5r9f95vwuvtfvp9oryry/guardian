@@ -15,26 +15,26 @@ public enum PackCompatibility {
     private final Component description;
     private final Component confirmation;
 
-    PackCompatibility(String string) {
-        this.description = new TranslatableComponent("pack.incompatible." + string).withStyle(ChatFormatting.GRAY);
-        this.confirmation = new TranslatableComponent("pack.incompatible.confirm." + string);
+    PackCompatibility(String type) {
+        this.description = new TranslatableComponent("pack.incompatible." + type).withStyle(ChatFormatting.GRAY);
+        this.confirmation = new TranslatableComponent("pack.incompatible.confirm." + type);
     }
 
     public boolean isCompatible() {
         return this == COMPATIBLE;
     }
 
-    public static PackCompatibility forFormat(int i, PackType packType) {
-        int j = packType.getVersion(SharedConstants.getCurrentVersion());
-        if (i < j) {
+    public static PackCompatibility forFormat(int version, PackType type) {
+        int i = type.getVersion(SharedConstants.getCurrentVersion());
+        if (version < i) {
             return TOO_OLD;
         } else {
-            return i > j ? TOO_NEW : COMPATIBLE;
+            return version > i ? TOO_NEW : COMPATIBLE;
         }
     }
 
-    public static PackCompatibility forMetadata(PackMetadataSection packMetadataSection, PackType packType) {
-        return forFormat(packMetadataSection.getPackFormat(), packType);
+    public static PackCompatibility forMetadata(PackMetadataSection packMetadataSection, PackType type) {
+        return forFormat(packMetadataSection.getPackFormat(), type);
     }
 
     public Component getDescription() {

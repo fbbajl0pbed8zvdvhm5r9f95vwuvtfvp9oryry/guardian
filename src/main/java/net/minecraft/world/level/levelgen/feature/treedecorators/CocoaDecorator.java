@@ -29,20 +29,22 @@ public class CocoaDecorator extends TreeDecorator {
     }
 
     @Override
-    public void place(LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, Random random, List<BlockPos> list, List<BlockPos> list2) {
+    public void place(
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, Random random, List<BlockPos> logPositions, List<BlockPos> leafPositions
+    ) {
         if (!(random.nextFloat() >= this.probability)) {
-            int i = list.get(0).getY();
-            list.stream()
-                .filter(blockPos -> blockPos.getY() - i <= 2)
+            int i = logPositions.get(0).getY();
+            logPositions.stream()
+                .filter(pos -> pos.getY() - i <= 2)
                 .forEach(
-                    blockPos -> {
+                    pos -> {
                         for (Direction direction : Direction.Plane.HORIZONTAL) {
                             if (random.nextFloat() <= 0.25F) {
                                 Direction direction2 = direction.getOpposite();
-                                BlockPos blockPos2 = blockPos.offset(direction2.getStepX(), 0, direction2.getStepZ());
-                                if (Feature.isAir(level, blockPos2)) {
-                                    biConsumer.accept(
-                                        blockPos2,
+                                BlockPos blockPos = pos.offset(direction2.getStepX(), 0, direction2.getStepZ());
+                                if (Feature.isAir(level, blockPos)) {
+                                    blockSetter.accept(
+                                        blockPos,
                                         Blocks.COCOA.defaultBlockState().setValue(CocoaBlock.AGE, random.nextInt(3)).setValue(CocoaBlock.FACING, direction)
                                     );
                                 }

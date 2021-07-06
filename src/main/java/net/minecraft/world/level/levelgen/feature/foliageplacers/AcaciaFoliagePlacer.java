@@ -27,20 +27,20 @@ public class AcaciaFoliagePlacer extends FoliagePlacer {
     @Override
     protected void createFoliage(
         LevelSimulatedReader level,
-        BiConsumer<BlockPos, BlockState> biConsumer,
+        BiConsumer<BlockPos, BlockState> blockSetter,
         Random random,
         TreeConfiguration config,
-        int i,
-        FoliagePlacer.FoliageAttachment foliageAttachment,
-        int j,
-        int k,
-        int l
+        int maxFreeTreeHeight,
+        FoliagePlacer.FoliageAttachment attachment,
+        int foliageHeight,
+        int foliageRadius,
+        int offset
     ) {
-        boolean bl = foliageAttachment.doubleTrunk();
-        BlockPos blockPos = foliageAttachment.pos().above(l);
-        this.placeLeavesRow(level, biConsumer, random, config, blockPos, k + foliageAttachment.radiusOffset(), -1 - j, bl);
-        this.placeLeavesRow(level, biConsumer, random, config, blockPos, k - 1, -j, bl);
-        this.placeLeavesRow(level, biConsumer, random, config, blockPos, k + foliageAttachment.radiusOffset() - 1, 0, bl);
+        boolean bl = attachment.doubleTrunk();
+        BlockPos blockPos = attachment.pos().above(offset);
+        this.placeLeavesRow(level, blockSetter, random, config, blockPos, foliageRadius + attachment.radiusOffset(), -1 - foliageHeight, bl);
+        this.placeLeavesRow(level, blockSetter, random, config, blockPos, foliageRadius - 1, -foliageHeight, bl);
+        this.placeLeavesRow(level, blockSetter, random, config, blockPos, foliageRadius + attachment.radiusOffset() - 1, 0, bl);
     }
 
     @Override
@@ -49,8 +49,8 @@ public class AcaciaFoliagePlacer extends FoliagePlacer {
     }
 
     @Override
-    protected boolean shouldSkipLocation(Random random, int i, int j, int k, int l, boolean bl) {
-        return j == 0 ? (i > 1 || k > 1) && i != 0 && k != 0 : i == l && k == l && l > 0;
+    protected boolean shouldSkipLocation(Random random, int localX, int localY, int localZ, int range, boolean large) {
+        return localY == 0 ? (localX > 1 || localZ > 1) && localX != 0 && localZ != 0 : localX == range && localZ == range && range > 0;
     }
 }
 

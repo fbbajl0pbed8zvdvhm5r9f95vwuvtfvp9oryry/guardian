@@ -23,14 +23,14 @@ public class PhantomModel<T extends Phantom> extends HierarchicalModel<T> {
     private final ModelPart tailBase;
     private final ModelPart tailTip;
 
-    public PhantomModel(ModelPart modelPart) {
-        this.root = modelPart;
-        ModelPart modelPart2 = modelPart.getChild("body");
-        this.tailBase = modelPart2.getChild("tail_base");
+    public PhantomModel(ModelPart root) {
+        this.root = root;
+        ModelPart modelPart = root.getChild("body");
+        this.tailBase = modelPart.getChild("tail_base");
         this.tailTip = this.tailBase.getChild("tail_tip");
-        this.leftWingBase = modelPart2.getChild("left_wing_base");
+        this.leftWingBase = modelPart.getChild("left_wing_base");
         this.leftWingTip = this.leftWingBase.getChild("left_wing_tip");
-        this.rightWingBase = modelPart2.getChild("right_wing_base");
+        this.rightWingBase = modelPart.getChild("right_wing_base");
         this.rightWingTip = this.rightWingBase.getChild("right_wing_tip");
     }
 
@@ -79,15 +79,18 @@ public class PhantomModel<T extends Phantom> extends HierarchicalModel<T> {
         return this.root;
     }
 
-    public void setupAnim(T phantom, float f, float g, float h, float i, float j) {
-        float k = (phantom.getUniqueFlapTickOffset() + h) * 7.448451F * (float) (Math.PI / 180.0);
-        float l = 16.0F;
-        this.leftWingBase.zRot = Mth.cos(k) * 16.0F * (float) (Math.PI / 180.0);
-        this.leftWingTip.zRot = Mth.cos(k) * 16.0F * (float) (Math.PI / 180.0);
+    /**
+     * Sets this entity's model rotation angles
+     */
+    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        float f = (entity.getUniqueFlapTickOffset() + ageInTicks) * 7.448451F * (float) (Math.PI / 180.0);
+        float g = 16.0F;
+        this.leftWingBase.zRot = Mth.cos(f) * 16.0F * (float) (Math.PI / 180.0);
+        this.leftWingTip.zRot = Mth.cos(f) * 16.0F * (float) (Math.PI / 180.0);
         this.rightWingBase.zRot = -this.leftWingBase.zRot;
         this.rightWingTip.zRot = -this.leftWingTip.zRot;
-        this.tailBase.xRot = -(5.0F + Mth.cos(k * 2.0F) * 5.0F) * (float) (Math.PI / 180.0);
-        this.tailTip.xRot = -(5.0F + Mth.cos(k * 2.0F) * 5.0F) * (float) (Math.PI / 180.0);
+        this.tailBase.xRot = -(5.0F + Mth.cos(f * 2.0F) * 5.0F) * (float) (Math.PI / 180.0);
+        this.tailTip.xRot = -(5.0F + Mth.cos(f * 2.0F) * 5.0F) * (float) (Math.PI / 180.0);
     }
 }
 

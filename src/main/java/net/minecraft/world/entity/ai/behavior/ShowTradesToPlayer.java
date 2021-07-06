@@ -63,7 +63,7 @@ public class ShowTradesToPlayer extends Behavior<Villager> {
         if (!this.displayItems.isEmpty()) {
             this.displayCyclingItems(owner);
         } else {
-            owner.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            clearHeldItem(owner);
             this.lookTime = Math.min(this.lookTime, 40);
         }
 
@@ -73,7 +73,7 @@ public class ShowTradesToPlayer extends Behavior<Villager> {
     public void stop(ServerLevel level, Villager entity, long gameTime) {
         super.stop(level, entity, gameTime);
         entity.getBrain().eraseMemory(MemoryModuleType.INTERACTION_TARGET);
-        entity.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        clearHeldItem(entity);
         this.playerItemStack = null;
     }
 
@@ -96,7 +96,7 @@ public class ShowTradesToPlayer extends Behavior<Villager> {
     }
 
     private void displayFirstItem(Villager villager) {
-        villager.setItemSlot(EquipmentSlot.MAINHAND, this.displayItems.get(0));
+        displayAsHeldItem(villager, this.displayItems.get(0));
     }
 
     private void updateDisplayItems(Villager villager) {
@@ -109,6 +109,16 @@ public class ShowTradesToPlayer extends Behavior<Villager> {
 
     private boolean playerItemStackMatchesCostOfOffer(MerchantOffer merchantOffer) {
         return ItemStack.isSame(this.playerItemStack, merchantOffer.getCostA()) || ItemStack.isSame(this.playerItemStack, merchantOffer.getCostB());
+    }
+
+    private static void clearHeldItem(Villager villager) {
+        villager.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        villager.setDropChance(EquipmentSlot.MAINHAND, 0.085F);
+    }
+
+    private static void displayAsHeldItem(Villager villager, ItemStack itemStack) {
+        villager.setItemSlot(EquipmentSlot.MAINHAND, itemStack);
+        villager.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
     }
 
     private LivingEntity lookAtTarget(Villager villager) {
@@ -126,7 +136,7 @@ public class ShowTradesToPlayer extends Behavior<Villager> {
                 this.displayIndex = 0;
             }
 
-            villager.setItemSlot(EquipmentSlot.MAINHAND, this.displayItems.get(this.displayIndex));
+            displayAsHeldItem(villager, this.displayItems.get(this.displayIndex));
         }
     }
 }

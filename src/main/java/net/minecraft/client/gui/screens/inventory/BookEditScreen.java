@@ -13,6 +13,7 @@ import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -81,7 +82,7 @@ public class BookEditScreen extends Screen {
         string -> string.length() < 1024 && this.font.wordWrapHeight(string, 114) <= 128
     );
     private final TextFieldHelper titleEdit = new TextFieldHelper(
-        () -> this.title, string -> this.title = string, this::getClipboard, this::setClipboard, string -> string.length() < 16
+        () -> this.title, title -> this.title = title, this::getClipboard, this::setClipboard, string -> string.length() < 16
     );
     /**
      * In milliseconds
@@ -100,9 +101,9 @@ public class BookEditScreen extends Screen {
     private Component pageMsg = TextComponent.EMPTY;
     private final Component ownerText;
 
-    public BookEditScreen(Player player, ItemStack book, InteractionHand hand) {
+    public BookEditScreen(Player owner, ItemStack book, InteractionHand hand) {
         super(NarratorChatListener.NO_TITLE);
-        this.owner = player;
+        this.owner = owner;
         this.book = book;
         this.hand = hand;
         CompoundTag compoundTag = book.getTag();
@@ -114,7 +115,7 @@ public class BookEditScreen extends Screen {
             this.pages.add("");
         }
 
-        this.ownerText = new TranslatableComponent("book.byAuthor", player.getName()).withStyle(ChatFormatting.DARK_GRAY);
+        this.ownerText = new TranslatableComponent("book.byAuthor", owner.getName()).withStyle(ChatFormatting.DARK_GRAY);
     }
 
     private void setClipboard(String clipboardValue) {
@@ -232,19 +233,22 @@ public class BookEditScreen extends Screen {
     private void saveChanges(boolean publish) {
         if (this.isModified) {
             this.eraseEmptyTrailingPages();
-            ListTag listTag = new ListTag();
-            this.pages.stream().map(StringTag::valueOf).forEach(listTag::add);
-            if (!this.pages.isEmpty()) {
-                this.book.addTagElement("pages", listTag);
-            }
-
-            if (publish) {
-                this.book.addTagElement("author", StringTag.valueOf(this.owner.getGameProfile().getName()));
-                this.book.addTagElement("title", StringTag.valueOf(this.title.trim()));
-            }
-
+            this.updateLocalCopy(publish);
             int i = this.hand == InteractionHand.MAIN_HAND ? this.owner.getInventory().selected : 40;
-            this.minecraft.getConnection().send(new ServerboundEditBookPacket(this.book, publish, i));
+            this.minecraft.getConnection().send(new ServerboundEditBookPacket(i, this.pages, publish ? Optional.of(this.title.trim()) : Optional.empty()));
+        }
+    }
+
+    private void updateLocalCopy(boolean sign) {
+        ListTag listTag = new ListTag();
+        this.pages.stream().map(StringTag::valueOf).forEach(listTag::add);
+        if (!this.pages.isEmpty()) {
+            this.book.addTagElement("pages", listTag);
+        }
+
+        if (sign) {
+            this.book.addTagElement("author", StringTag.valueOf(this.owner.getGameProfile().getName()));
+            this.book.addTagElement("title", StringTag.valueOf(this.title.trim()));
         }
     }
 
@@ -429,41 +433,41 @@ public class BookEditScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
         this.setFocused(null);
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, BookViewScreen.BOOK_LOCATION);
         int i = (this.width - 192) / 2;
         int j = 2;
-        this.blit(matrixStack, i, 2, 0, 0, 192, 192);
+        this.blit(poseStack, i, 2, 0, 0, 192, 192);
         if (this.isSigning) {
             boolean bl = this.frameTick / 6 % 2 == 0;
             FormattedCharSequence formattedCharSequence = FormattedCharSequence.composite(
                 FormattedCharSequence.forward(this.title, Style.EMPTY), bl ? BLACK_CURSOR : GRAY_CURSOR
             );
             int k = this.font.width(EDIT_TITLE_LABEL);
-            this.font.draw(matrixStack, EDIT_TITLE_LABEL, i + 36 + (114 - k) / 2, 34.0F, 0);
+            this.font.draw(poseStack, EDIT_TITLE_LABEL, i + 36 + (114 - k) / 2, 34.0F, 0);
             int l = this.font.width(formattedCharSequence);
-            this.font.draw(matrixStack, formattedCharSequence, i + 36 + (114 - l) / 2, 50.0F, 0);
+            this.font.draw(poseStack, formattedCharSequence, i + 36 + (114 - l) / 2, 50.0F, 0);
             int m = this.font.width(this.ownerText);
-            this.font.draw(matrixStack, this.ownerText, i + 36 + (114 - m) / 2, 60.0F, 0);
+            this.font.draw(poseStack, this.ownerText, i + 36 + (114 - m) / 2, 60.0F, 0);
             this.font.drawWordWrap(FINALIZE_WARNING_LABEL, i + 36, 82, 114, 0);
         } else {
             int n = this.font.width(this.pageMsg);
-            this.font.draw(matrixStack, this.pageMsg, i - n + 192 - 44, 18.0F, 0);
+            this.font.draw(poseStack, this.pageMsg, i - n + 192 - 44, 18.0F, 0);
             BookEditScreen.DisplayCache displayCache = this.getDisplayCache();
 
             for (BookEditScreen.LineInfo lineInfo : displayCache.lines) {
-                this.font.draw(matrixStack, lineInfo.asComponent, lineInfo.x, lineInfo.y, -16777216);
+                this.font.draw(poseStack, lineInfo.asComponent, lineInfo.x, lineInfo.y, -16777216);
             }
 
             this.renderHighlight(displayCache.selection);
-            this.renderCursor(matrixStack, displayCache.cursor, displayCache.cursorAtEnd);
+            this.renderCursor(poseStack, displayCache.cursor, displayCache.cursorAtEnd);
         }
 
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     private void renderCursor(PoseStack poseStack, BookEditScreen.Pos2i cursorPos, boolean isEndOfText) {
@@ -641,8 +645,8 @@ public class BookEditScreen extends Screen {
         return new BookEditScreen.DisplayCache(string, pos2i, bl, is, list.toArray(new BookEditScreen.LineInfo[0]), list2.toArray(new Rect2i[0]));
     }
 
-    static int findLineFromPos(int[] is, int i) {
-        int j = Arrays.binarySearch(is, i);
+    static int findLineFromPos(int[] lineStarts, int i) {
+        int j = Arrays.binarySearch(lineStarts, i);
         return j < 0 ? -(j + 2) : j;
     }
 
@@ -682,11 +686,11 @@ public class BookEditScreen extends Screen {
         final Rect2i[] selection;
 
         public DisplayCache(
-            String fullText, BookEditScreen.Pos2i cursor, boolean isCursorAtEnd, int[] lineStarts, BookEditScreen.LineInfo[] lines, Rect2i[] selection
+            String fullText, BookEditScreen.Pos2i cursor, boolean cursorAtEnd, int[] lineStarts, BookEditScreen.LineInfo[] lines, Rect2i[] selection
         ) {
             this.fullText = fullText;
             this.cursor = cursor;
-            this.cursorAtEnd = isCursorAtEnd;
+            this.cursorAtEnd = cursorAtEnd;
             this.lineStarts = lineStarts;
             this.lines = lines;
             this.selection = selection;

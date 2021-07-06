@@ -12,10 +12,10 @@ public class SpringFeature extends Feature<SpringConfiguration> {
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<SpringConfiguration> featurePlaceContext) {
-        SpringConfiguration springConfiguration = featurePlaceContext.config();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
+    public boolean place(FeaturePlaceContext<SpringConfiguration> context) {
+        SpringConfiguration springConfiguration = context.config();
+        WorldGenLevel worldGenLevel = context.level();
+        BlockPos blockPos = context.origin();
         if (!springConfiguration.validBlocks.contains(worldGenLevel.getBlockState(blockPos.above()).getBlock())) {
             return false;
         }

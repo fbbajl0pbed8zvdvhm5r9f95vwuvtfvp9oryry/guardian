@@ -23,11 +23,11 @@ public class ItemParser {
         new TranslatableComponent("argument.item.tag.disallowed")
     );
     public static final DynamicCommandExceptionType ERROR_UNKNOWN_ITEM = new DynamicCommandExceptionType(
-        object -> new TranslatableComponent("argument.item.id.invalid", object)
+        itemId -> new TranslatableComponent("argument.item.id.invalid", itemId)
     );
     private static final char SYNTAX_START_NBT = '{';
     private static final char SYNTAX_TAG = '#';
-    private static final BiFunction<SuggestionsBuilder, TagCollection<Item>, CompletableFuture<Suggestions>> SUGGEST_NOTHING = (suggestionsBuilder, tagCollection) -> suggestionsBuilder.buildFuture();
+    private static final BiFunction<SuggestionsBuilder, TagCollection<Item>, CompletableFuture<Suggestions>> SUGGEST_NOTHING = (builder, tags) -> builder.buildFuture();
     private final StringReader reader;
     private final boolean forTesting;
     private Item item;
@@ -40,9 +40,9 @@ public class ItemParser {
      */
     private BiFunction<SuggestionsBuilder, TagCollection<Item>, CompletableFuture<Suggestions>> suggestions = SUGGEST_NOTHING;
 
-    public ItemParser(StringReader stringReader, boolean bl) {
-        this.reader = stringReader;
-        this.forTesting = bl;
+    public ItemParser(StringReader reader, boolean forTesting) {
+        this.reader = reader;
+        this.forTesting = forTesting;
     }
 
     public Item getItem() {
@@ -102,7 +102,7 @@ public class ItemParser {
     /**
      * Builds a list of suggestions based on item registry names.
      */
-    private CompletableFuture<Suggestions> suggestOpenNbt(SuggestionsBuilder builder, TagCollection<Item> tagCollection) {
+    private CompletableFuture<Suggestions> suggestOpenNbt(SuggestionsBuilder builder, TagCollection<Item> tags) {
         if (builder.getRemaining().isEmpty()) {
             builder.suggest(String.valueOf('{'));
         }
@@ -113,16 +113,16 @@ public class ItemParser {
     /**
      * Builds a list of suggestions based on item tags.
      */
-    private CompletableFuture<Suggestions> suggestTag(SuggestionsBuilder builder, TagCollection<Item> tagCollection) {
-        return SharedSuggestionProvider.suggestResource(tagCollection.getAvailableTags(), builder.createOffset(this.tagCursor));
+    private CompletableFuture<Suggestions> suggestTag(SuggestionsBuilder builder, TagCollection<Item> tags) {
+        return SharedSuggestionProvider.suggestResource(tags.getAvailableTags(), builder.createOffset(this.tagCursor));
     }
 
     /**
      * Builds a list of suggestions based on item tags (if the parser is set to allows tags) and item registry names.
      */
-    private CompletableFuture<Suggestions> suggestItemIdOrTag(SuggestionsBuilder builder, TagCollection<Item> tagCollection) {
+    private CompletableFuture<Suggestions> suggestItemIdOrTag(SuggestionsBuilder builder, TagCollection<Item> tags) {
         if (this.forTesting) {
-            SharedSuggestionProvider.suggestResource(tagCollection.getAvailableTags(), builder, String.valueOf('#'));
+            SharedSuggestionProvider.suggestResource(tags.getAvailableTags(), builder, String.valueOf('#'));
         }
 
         return SharedSuggestionProvider.suggestResource(Registry.ITEM.keySet(), builder);
@@ -131,8 +131,8 @@ public class ItemParser {
     /**
      * Create a list of suggestions for the specified builder.
      */
-    public CompletableFuture<Suggestions> fillSuggestions(SuggestionsBuilder builder, TagCollection<Item> tagCollection) {
-        return this.suggestions.apply(builder.createOffset(this.reader.getCursor()), tagCollection);
+    public CompletableFuture<Suggestions> fillSuggestions(SuggestionsBuilder builder, TagCollection<Item> tags) {
+        return this.suggestions.apply(builder.createOffset(this.reader.getCursor()), tags);
     }
 }
 

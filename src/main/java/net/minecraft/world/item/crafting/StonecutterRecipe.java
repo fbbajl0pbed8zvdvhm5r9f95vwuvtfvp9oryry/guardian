@@ -7,8 +7,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 
 public class StonecutterRecipe extends SingleItemRecipe {
-    public StonecutterRecipe(ResourceLocation resourceLocation, String string, Ingredient ingredient, ItemStack itemStack) {
-        super(RecipeType.STONECUTTING, RecipeSerializer.STONECUTTER, resourceLocation, string, ingredient, itemStack);
+    public StonecutterRecipe(ResourceLocation id, String group, Ingredient ingredient, ItemStack result) {
+        super(RecipeType.STONECUTTING, RecipeSerializer.STONECUTTER, id, group, ingredient, result);
     }
 
     /**

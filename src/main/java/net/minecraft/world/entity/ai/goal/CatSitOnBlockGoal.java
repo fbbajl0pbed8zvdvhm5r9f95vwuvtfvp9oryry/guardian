@@ -14,8 +14,8 @@ import net.minecraft.world.level.block.state.properties.BedPart;
 public class CatSitOnBlockGoal extends MoveToBlockGoal {
     private final Cat cat;
 
-    public CatSitOnBlockGoal(Cat cat, double d) {
-        super(cat, d, 8);
+    public CatSitOnBlockGoal(Cat cat, double speedModifier) {
+        super(cat, speedModifier, 8);
         this.cat = cat;
     }
 
@@ -68,9 +68,7 @@ public class CatSitOnBlockGoal extends MoveToBlockGoal {
             } else {
                 return blockState.is(Blocks.FURNACE) && blockState.getValue(FurnaceBlock.LIT)
                     ? true
-                    : blockState.is(
-                        BlockTags.BEDS, blockStateBase -> blockStateBase.getOptionalValue(BedBlock.PART).map(bedPart -> bedPart != BedPart.HEAD).orElse(true)
-                    );
+                    : blockState.is(BlockTags.BEDS, state -> state.getOptionalValue(BedBlock.PART).map(bedPart -> bedPart != BedPart.HEAD).orElse(true));
             }
         }
     }

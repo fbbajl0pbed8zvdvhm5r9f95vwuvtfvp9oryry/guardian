@@ -34,11 +34,11 @@ public interface SimpleWaterloggedBlock extends BucketPickup, LiquidBlockContain
     }
 
     @Override
-    default ItemStack pickupBlock(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
-        if (blockState.getValue(BlockStateProperties.WATERLOGGED)) {
-            levelAccessor.setBlock(blockPos, blockState.setValue(BlockStateProperties.WATERLOGGED, false), 3);
-            if (!blockState.canSurvive(levelAccessor, blockPos)) {
-                levelAccessor.destroyBlock(blockPos, true);
+    default ItemStack pickupBlock(LevelAccessor level, BlockPos pos, BlockState state) {
+        if (state.getValue(BlockStateProperties.WATERLOGGED)) {
+            level.setBlock(pos, state.setValue(BlockStateProperties.WATERLOGGED, false), 3);
+            if (!state.canSurvive(level, pos)) {
+                level.destroyBlock(pos, true);
             }
 
             return new ItemStack(Items.WATER_BUCKET);

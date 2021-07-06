@@ -11,8 +11,8 @@ import net.minecraft.core.Registry;
 public class AttributeSupplier {
     private final Map<Attribute, AttributeInstance> instances;
 
-    public AttributeSupplier(Map<Attribute, AttributeInstance> map) {
-        this.instances = ImmutableMap.copyOf(map);
+    public AttributeSupplier(Map<Attribute, AttributeInstance> instances) {
+        this.instances = ImmutableMap.copyOf(instances);
     }
 
     private AttributeInstance getAttributeInstance(Attribute attribute) {
@@ -71,7 +71,7 @@ public class AttributeSupplier {
         private boolean instanceFrozen;
 
         private AttributeInstance create(Attribute attribute) {
-            AttributeInstance attributeInstance = new AttributeInstance(attribute, attributeInstancex -> {
+            AttributeInstance attributeInstance = new AttributeInstance(attribute, instance -> {
                 if (this.instanceFrozen) {
                     throw new UnsupportedOperationException("Tried to change value for default attribute instance: " + Registry.ATTRIBUTE.getKey(attribute));
                 }

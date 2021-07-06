@@ -17,16 +17,16 @@ public class GhastModel<T extends Entity> extends HierarchicalModel<T> {
     private final ModelPart root;
     private final ModelPart[] tentacles = new ModelPart[9];
 
-    public GhastModel(ModelPart modelPart) {
-        this.root = modelPart;
+    public GhastModel(ModelPart root) {
+        this.root = root;
 
         for (int i = 0; i < this.tentacles.length; i++) {
-            this.tentacles[i] = modelPart.getChild(createTentacleName(i));
+            this.tentacles[i] = root.getChild(createTentacleName(i));
         }
     }
 
-    private static String createTentacleName(int i) {
-        return "tentacle" + i;
+    private static String createTentacleName(int index) {
+        return "tentacle" + index;
     }
 
     public static LayerDefinition createBodyLayer() {

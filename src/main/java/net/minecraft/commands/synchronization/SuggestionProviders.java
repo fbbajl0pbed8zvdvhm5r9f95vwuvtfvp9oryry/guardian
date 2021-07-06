@@ -20,47 +20,44 @@ public class SuggestionProviders {
     private static final Map<ResourceLocation, SuggestionProvider<SharedSuggestionProvider>> PROVIDERS_BY_NAME = Maps.newHashMap();
     private static final ResourceLocation DEFAULT_NAME = new ResourceLocation("ask_server");
     public static final SuggestionProvider<SharedSuggestionProvider> ASK_SERVER = register(
-        DEFAULT_NAME, (commandContext, suggestionsBuilder) -> commandContext.getSource().customSuggestion(commandContext, suggestionsBuilder)
+        DEFAULT_NAME, (context, builder) -> context.getSource().customSuggestion(context, builder)
     );
     public static final SuggestionProvider<CommandSourceStack> ALL_RECIPES = register(
-        new ResourceLocation("all_recipes"),
-        (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggestResource(commandContext.getSource().getRecipeNames(), suggestionsBuilder)
+        new ResourceLocation("all_recipes"), (context, builder) -> SharedSuggestionProvider.suggestResource(context.getSource().getRecipeNames(), builder)
     );
     public static final SuggestionProvider<CommandSourceStack> AVAILABLE_SOUNDS = register(
         new ResourceLocation("available_sounds"),
-        (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggestResource(
-            commandContext.getSource().getAvailableSoundEvents(), suggestionsBuilder
-        )
+        (context, builder) -> SharedSuggestionProvider.suggestResource(context.getSource().getAvailableSoundEvents(), builder)
     );
     public static final SuggestionProvider<CommandSourceStack> AVAILABLE_BIOMES = register(
         new ResourceLocation("available_biomes"),
-        (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggestResource(
-            commandContext.getSource().registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).keySet(), suggestionsBuilder
+        (context, builder) -> SharedSuggestionProvider.suggestResource(
+            context.getSource().registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).keySet(), builder
         )
     );
     public static final SuggestionProvider<CommandSourceStack> SUMMONABLE_ENTITIES = register(
         new ResourceLocation("summonable_entities"),
-        (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggestResource(
+        (context, builder) -> SharedSuggestionProvider.suggestResource(
             Registry.ENTITY_TYPE.stream().filter(EntityType::canSummon),
-            suggestionsBuilder,
+            builder,
             EntityType::getKey,
-            entityType -> new TranslatableComponent(Util.makeDescriptionId("entity", EntityType.getKey(entityType)))
+            type -> new TranslatableComponent(Util.makeDescriptionId("entity", EntityType.getKey(type)))
         )
     );
 
     public static <S extends SharedSuggestionProvider> SuggestionProvider<S> register(
-        ResourceLocation id, SuggestionProvider<SharedSuggestionProvider> provider
+        ResourceLocation name, SuggestionProvider<SharedSuggestionProvider> provider
     ) {
-        if (PROVIDERS_BY_NAME.containsKey(id)) {
-            throw new IllegalArgumentException("A command suggestion provider is already registered with the name " + id);
+        if (PROVIDERS_BY_NAME.containsKey(name)) {
+            throw new IllegalArgumentException("A command suggestion provider is already registered with the name " + name);
         }
 
-        PROVIDERS_BY_NAME.put(id, provider);
-        return new SuggestionProviders.Wrapper(id, provider);
+        PROVIDERS_BY_NAME.put(name, provider);
+        return new SuggestionProviders.Wrapper(name, provider);
     }
 
-    public static SuggestionProvider<SharedSuggestionProvider> getProvider(ResourceLocation id) {
-        return PROVIDERS_BY_NAME.getOrDefault(id, ASK_SERVER);
+    public static SuggestionProvider<SharedSuggestionProvider> getProvider(ResourceLocation name) {
+        return PROVIDERS_BY_NAME.getOrDefault(name, ASK_SERVER);
     }
 
     /**
@@ -81,14 +78,14 @@ public class SuggestionProviders {
         private final SuggestionProvider<SharedSuggestionProvider> delegate;
         final ResourceLocation name;
 
-        public Wrapper(ResourceLocation resourceLocation, SuggestionProvider<SharedSuggestionProvider> suggestionProvider) {
-            this.delegate = suggestionProvider;
-            this.name = resourceLocation;
+        public Wrapper(ResourceLocation name, SuggestionProvider<SharedSuggestionProvider> delegate) {
+            this.delegate = delegate;
+            this.name = name;
         }
 
         @Override
-        public CompletableFuture<Suggestions> getSuggestions(CommandContext<SharedSuggestionProvider> commandContext, SuggestionsBuilder suggestionsBuilder) throws CommandSyntaxException {
-            return this.delegate.getSuggestions(commandContext, suggestionsBuilder);
+        public CompletableFuture<Suggestions> getSuggestions(CommandContext<SharedSuggestionProvider> context, SuggestionsBuilder builder) throws CommandSyntaxException {
+            return this.delegate.getSuggestions(context, builder);
         }
     }
 }

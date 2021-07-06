@@ -12,20 +12,20 @@ public class RealmsServiceException extends Exception {
     public final int errorCode;
     public final String errorMsg;
 
-    public RealmsServiceException(int i, String string, RealmsError realmsError) {
-        super(string);
-        this.httpResultCode = i;
-        this.httpResponseContent = string;
+    public RealmsServiceException(int httpResultCode, String httpResponseContent, RealmsError realmsError) {
+        super(httpResponseContent);
+        this.httpResultCode = httpResultCode;
+        this.httpResponseContent = httpResponseContent;
         this.errorCode = realmsError.getErrorCode();
         this.errorMsg = realmsError.getErrorMessage();
     }
 
-    public RealmsServiceException(int i, String string, int j, String string2) {
-        super(string);
-        this.httpResultCode = i;
-        this.httpResponseContent = string;
-        this.errorCode = j;
-        this.errorMsg = string2;
+    public RealmsServiceException(int httpResultCode, String httpResponseContent, int errorCode, String errorMsg) {
+        super(httpResponseContent);
+        this.httpResultCode = httpResultCode;
+        this.httpResponseContent = httpResponseContent;
+        this.errorCode = errorCode;
+        this.errorMsg = errorMsg;
     }
 
     @Override

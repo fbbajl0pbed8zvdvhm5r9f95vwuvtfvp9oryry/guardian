@@ -12,15 +12,15 @@ public final class SubShape extends DiscreteVoxelShape {
     private final int endY;
     private final int endZ;
 
-    protected SubShape(DiscreteVoxelShape discreteVoxelShape, int i, int j, int k, int l, int m, int n) {
-        super(l - i, m - j, n - k);
-        this.parent = discreteVoxelShape;
-        this.startX = i;
-        this.startY = j;
-        this.startZ = k;
-        this.endX = l;
-        this.endY = m;
-        this.endZ = n;
+    protected SubShape(DiscreteVoxelShape parent, int startX, int startY, int startZ, int endX, int endY, int endZ) {
+        super(endX - startX, endY - startY, endZ - startZ);
+        this.parent = parent;
+        this.startX = startX;
+        this.startY = startY;
+        this.startZ = startZ;
+        this.endX = endX;
+        this.endY = endY;
+        this.endZ = endZ;
     }
 
     @Override
@@ -29,8 +29,8 @@ public final class SubShape extends DiscreteVoxelShape {
     }
 
     @Override
-    public void fill(int i, int j, int k) {
-        this.parent.fill(this.startX + i, this.startY + j, this.startZ + k);
+    public void fill(int x, int y, int z) {
+        this.parent.fill(this.startX + x, this.startY + y, this.startZ + z);
     }
 
     @Override
@@ -43,10 +43,10 @@ public final class SubShape extends DiscreteVoxelShape {
         return this.clampToShape(axis, this.parent.lastFull(axis));
     }
 
-    private int clampToShape(Direction.Axis axis, int i) {
-        int j = axis.choose(this.startX, this.startY, this.startZ);
-        int k = axis.choose(this.endX, this.endY, this.endZ);
-        return Mth.clamp(i, j, k) - j;
+    private int clampToShape(Direction.Axis axis, int value) {
+        int i = axis.choose(this.startX, this.startY, this.startZ);
+        int j = axis.choose(this.endX, this.endY, this.endZ);
+        return Mth.clamp(value, i, j) - i;
     }
 }
 

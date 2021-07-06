@@ -80,31 +80,36 @@ public final class ProjectileUtil {
     }
 
     /**
-     * Gets the EntityRayTraceResult representing the entity hit
+     * Gets the EntityHitResult representing the entity hit
      */
     @Nullable
     public static EntityHitResult getEntityHitResult(Level level, Entity projectile, Vec3 startVec, Vec3 endVec, AABB boundingBox, Predicate<Entity> filter) {
         return getEntityHitResult(level, projectile, startVec, endVec, boundingBox, filter, 0.3F);
     }
 
+    /**
+     * Gets the EntityHitResult representing the entity hit
+     */
     @Nullable
-    public static EntityHitResult getEntityHitResult(Level level, Entity entity, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate, float f) {
+    public static EntityHitResult getEntityHitResult(
+        Level level, Entity projectile, Vec3 startVec, Vec3 endVec, AABB boundingBox, Predicate<Entity> filter, float inflationAmount
+    ) {
         double d = Double.MAX_VALUE;
-        Entity entity2 = null;
+        Entity entity = null;
 
-        for (Entity entity3 : level.getEntities(entity, aABB, predicate)) {
-            AABB aABB2 = entity3.getBoundingBox().inflate(f);
-            Optional<Vec3> optional = aABB2.clip(vec3, vec32);
+        for (Entity entity2 : level.getEntities(projectile, boundingBox, filter)) {
+            AABB aABB = entity2.getBoundingBox().inflate(inflationAmount);
+            Optional<Vec3> optional = aABB.clip(startVec, endVec);
             if (optional.isPresent()) {
-                double e = vec3.distanceToSqr(optional.get());
+                double e = startVec.distanceToSqr(optional.get());
                 if (e < d) {
-                    entity2 = entity3;
+                    entity = entity2;
                     d = e;
                 }
             }
         }
 
-        return entity2 == null ? null : new EntityHitResult(entity2);
+        return entity == null ? null : new EntityHitResult(entity);
     }
 
     public static void rotateTowardsMovement(Entity projectile, float rotationSpeed) {

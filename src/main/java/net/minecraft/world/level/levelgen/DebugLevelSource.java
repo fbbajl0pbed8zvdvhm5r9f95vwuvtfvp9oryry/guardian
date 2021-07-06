@@ -72,34 +72,34 @@ public class DebugLevelSource extends ChunkGenerator {
     }
 
     @Override
-    public void applyCarvers(long seed, BiomeManager biomeManager, ChunkAccess chunk, GenerationStep.Carving carving) {
+    public void applyCarvers(long seed, BiomeManager biomeManager, ChunkAccess chunk, GenerationStep.Carving step) {
     }
 
     @Override
-    public void applyBiomeDecoration(WorldGenRegion region, StructureFeatureManager structureManager) {
+    public void applyBiomeDecoration(WorldGenRegion level, StructureFeatureManager structureFeatureManager) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        ChunkPos chunkPos = region.getCenter();
+        ChunkPos chunkPos = level.getCenter();
 
         for (int i = 0; i < 16; i++) {
             for (int j = 0; j < 16; j++) {
                 int k = SectionPos.sectionToBlockCoord(chunkPos.x, i);
                 int l = SectionPos.sectionToBlockCoord(chunkPos.z, j);
-                region.setBlock(mutableBlockPos.set(k, 60, l), BARRIER, 2);
+                level.setBlock(mutableBlockPos.set(k, 60, l), BARRIER, 2);
                 BlockState blockState = getBlockStateFor(k, l);
                 if (blockState != null) {
-                    region.setBlock(mutableBlockPos.set(k, 70, l), blockState, 2);
+                    level.setBlock(mutableBlockPos.set(k, 70, l), blockState, 2);
                 }
             }
         }
     }
 
     @Override
-    public CompletableFuture<ChunkAccess> fillFromNoise(Executor executor, StructureFeatureManager structureManager, ChunkAccess chunk) {
+    public CompletableFuture<ChunkAccess> fillFromNoise(Executor executor, StructureFeatureManager structureFeatureManager, ChunkAccess chunk) {
         return CompletableFuture.completedFuture(chunk);
     }
 
     @Override
-    public int getBaseHeight(int x, int z, Heightmap.Types heightmap, LevelHeightAccessor level) {
+    public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level) {
         return 0;
     }
 

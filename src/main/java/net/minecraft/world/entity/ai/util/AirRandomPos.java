@@ -7,12 +7,12 @@ import net.minecraft.world.phys.Vec3;
 
 public class AirRandomPos {
     @Nullable
-    public static Vec3 getPosTowards(PathfinderMob pathfinderMob, int i, int j, int k, Vec3 vec3, double d) {
-        Vec3 vec32 = vec3.subtract(pathfinderMob.getX(), pathfinderMob.getY(), pathfinderMob.getZ());
-        boolean bl = GoalUtils.mobRestricted(pathfinderMob, i);
-        return RandomPos.generateRandomPos(pathfinderMob, () -> {
-            BlockPos blockPos = AirAndWaterRandomPos.generateRandomPos(pathfinderMob, i, j, k, vec32.x, vec32.z, d, bl);
-            return blockPos != null && !GoalUtils.isWater(pathfinderMob, blockPos) ? blockPos : null;
+    public static Vec3 getPosTowards(PathfinderMob mob, int radius, int yRange, int y, Vec3 vectorPosition, double amplifier) {
+        Vec3 vec3 = vectorPosition.subtract(mob.getX(), mob.getY(), mob.getZ());
+        boolean bl = GoalUtils.mobRestricted(mob, radius);
+        return RandomPos.generateRandomPos(mob, () -> {
+            BlockPos blockPos = AirAndWaterRandomPos.generateRandomPos(mob, radius, yRange, y, vec3.x, vec3.z, amplifier, bl);
+            return blockPos != null && !GoalUtils.isWater(mob, blockPos) ? blockPos : null;
         });
     }
 }

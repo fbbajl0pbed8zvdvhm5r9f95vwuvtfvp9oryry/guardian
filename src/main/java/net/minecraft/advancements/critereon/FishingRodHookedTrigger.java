@@ -28,9 +28,9 @@ public class FishingRodHookedTrigger extends SimpleCriterionTrigger<FishingRodHo
         return new FishingRodHookedTrigger.TriggerInstance(entityPredicate, itemPredicate, composite, itemPredicate2);
     }
 
-    public void trigger(ServerPlayer player, ItemStack rod, FishingHook entity, Collection<ItemStack> items) {
+    public void trigger(ServerPlayer player, ItemStack rod, FishingHook entity, Collection<ItemStack> stacks) {
         LootContext lootContext = EntityPredicate.createContext(player, entity.getHookedIn() != null ? entity.getHookedIn() : entity);
-        this.trigger(player, triggerInstance -> triggerInstance.matches(rod, lootContext, items));
+        this.trigger(player, instance -> instance.matches(rod, lootContext, stacks));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
@@ -38,20 +38,18 @@ public class FishingRodHookedTrigger extends SimpleCriterionTrigger<FishingRodHo
         private final EntityPredicate.Composite entity;
         private final ItemPredicate item;
 
-        public TriggerInstance(
-            EntityPredicate.Composite composite, ItemPredicate itemPredicate, EntityPredicate.Composite composite2, ItemPredicate itemPredicate2
-        ) {
-            super(FishingRodHookedTrigger.ID, composite);
-            this.rod = itemPredicate;
-            this.entity = composite2;
-            this.item = itemPredicate2;
+        public TriggerInstance(EntityPredicate.Composite player, ItemPredicate rod, EntityPredicate.Composite entity, ItemPredicate item) {
+            super(FishingRodHookedTrigger.ID, player);
+            this.rod = rod;
+            this.entity = entity;
+            this.item = item;
         }
 
         public static FishingRodHookedTrigger.TriggerInstance fishedItem(ItemPredicate rod, EntityPredicate bobber, ItemPredicate item) {
             return new FishingRodHookedTrigger.TriggerInstance(EntityPredicate.Composite.ANY, rod, EntityPredicate.Composite.wrap(bobber), item);
         }
 
-        public boolean matches(ItemStack rod, LootContext context, Collection<ItemStack> items) {
+        public boolean matches(ItemStack rod, LootContext context, Collection<ItemStack> stacks) {
             if (!this.rod.matches(rod)) {
                 return false;
             }
@@ -67,7 +65,7 @@ public class FishingRodHookedTrigger extends SimpleCriterionTrigger<FishingRodHo
                     bl = true;
                 }
 
-                for (ItemStack itemStack : items) {
+                for (ItemStack itemStack : stacks) {
                     if (this.item.matches(itemStack)) {
                         bl = true;
                         break;

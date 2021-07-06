@@ -480,14 +480,14 @@ public class SoundType {
     private final SoundEvent hitSound;
     private final SoundEvent fallSound;
 
-    public SoundType(float f, float g, SoundEvent soundEvent, SoundEvent soundEvent2, SoundEvent soundEvent3, SoundEvent soundEvent4, SoundEvent soundEvent5) {
-        this.volume = f;
-        this.pitch = g;
-        this.breakSound = soundEvent;
-        this.stepSound = soundEvent2;
-        this.placeSound = soundEvent3;
-        this.hitSound = soundEvent4;
-        this.fallSound = soundEvent5;
+    public SoundType(float volume, float pitch, SoundEvent breakSound, SoundEvent stepSound, SoundEvent placeSound, SoundEvent hitSound, SoundEvent fallSound) {
+        this.volume = volume;
+        this.pitch = pitch;
+        this.breakSound = breakSound;
+        this.stepSound = stepSound;
+        this.placeSound = placeSound;
+        this.hitSound = hitSound;
+        this.fallSound = fallSound;
     }
 
     public float getVolume() {

@@ -23,10 +23,10 @@ public class FluidPredicate {
     private final Fluid fluid;
     private final StatePropertiesPredicate properties;
 
-    public FluidPredicate(@Nullable Tag<Fluid> tag, @Nullable Fluid fluid, StatePropertiesPredicate statePropertiesPredicate) {
+    public FluidPredicate(@Nullable Tag<Fluid> tag, @Nullable Fluid fluid, StatePropertiesPredicate properties) {
         this.tag = tag;
         this.fluid = fluid;
-        this.properties = statePropertiesPredicate;
+        this.properties = properties;
     }
 
     public boolean matches(ServerLevel level, BlockPos pos) {
@@ -45,9 +45,9 @@ public class FluidPredicate {
         }
     }
 
-    public static FluidPredicate fromJson(@Nullable JsonElement element) {
-        if (element != null && !element.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(element, "fluid");
+    public static FluidPredicate fromJson(@Nullable JsonElement json) {
+        if (json != null && !json.isJsonNull()) {
+            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "fluid");
             Fluid fluid = null;
             if (jsonObject.has("fluid")) {
                 ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "fluid"));
@@ -112,13 +112,13 @@ public class FluidPredicate {
             return this;
         }
 
-        public FluidPredicate.Builder of(Tag<Fluid> tag) {
-            this.fluids = tag;
+        public FluidPredicate.Builder of(Tag<Fluid> fluids) {
+            this.fluids = fluids;
             return this;
         }
 
-        public FluidPredicate.Builder setProperties(StatePropertiesPredicate statePropertiesPredicate) {
-            this.properties = statePropertiesPredicate;
+        public FluidPredicate.Builder setProperties(StatePropertiesPredicate properties) {
+            this.properties = properties;
             return this;
         }
 

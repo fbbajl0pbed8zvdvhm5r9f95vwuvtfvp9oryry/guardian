@@ -17,9 +17,9 @@ import net.minecraft.world.item.ItemStack;
 public class ItemCombinerScreen<T extends ItemCombinerMenu> extends AbstractContainerScreen<T> implements ContainerListener {
     private final ResourceLocation menuResource;
 
-    public ItemCombinerScreen(T itemCombinerMenu, Inventory playerInventory, Component title, ResourceLocation menuTexture) {
-        super(itemCombinerMenu, playerInventory, title);
-        this.menuResource = menuTexture;
+    public ItemCombinerScreen(T menu, Inventory playerInventory, Component title, ResourceLocation menuResource) {
+        super(menu, playerInventory, title);
+        this.menuResource = menuResource;
     }
 
     protected void subInit() {
@@ -39,28 +39,28 @@ public class ItemCombinerScreen<T extends ItemCombinerMenu> extends AbstractCont
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        super.render(poseStack, mouseX, mouseY, partialTick);
         RenderSystem.disableBlend();
-        this.renderFg(matrixStack, mouseX, mouseY, partialTicks);
-        this.renderTooltip(matrixStack, mouseX, mouseY);
+        this.renderFg(poseStack, mouseX, mouseY, partialTick);
+        this.renderTooltip(poseStack, mouseX, mouseY);
     }
 
-    protected void renderFg(PoseStack poseStack, int mouseX, int mouseY, float partialTicks) {
+    protected void renderFg(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
     }
 
     @Override
-    protected void renderBg(PoseStack matrixStack, float partialTicks, int x, int y) {
+    protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, this.menuResource);
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
-        this.blit(matrixStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
-        this.blit(matrixStack, i + 59, j + 20, 0, this.imageHeight + (this.menu.getSlot(0).hasItem() ? 0 : 16), 110, 16);
+        this.blit(poseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
+        this.blit(poseStack, i + 59, j + 20, 0, this.imageHeight + (this.menu.getSlot(0).hasItem() ? 0 : 16), 110, 16);
         if ((this.menu.getSlot(0).hasItem() || this.menu.getSlot(1).hasItem()) && !this.menu.getSlot(2).hasItem()) {
-            this.blit(matrixStack, i + 99, j + 45, this.imageWidth, 0, 28, 21);
+            this.blit(poseStack, i + 99, j + 45, this.imageWidth, 0, 28, 21);
         }
     }
 

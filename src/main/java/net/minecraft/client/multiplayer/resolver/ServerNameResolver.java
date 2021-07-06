@@ -15,9 +15,9 @@ public class ServerNameResolver {
     private final AddressCheck addressCheck;
 
     @VisibleForTesting
-    ServerNameResolver(ServerAddressResolver serverAddressResolver, ServerRedirectHandler serverRedirectHandler, AddressCheck addressCheck) {
-        this.resolver = serverAddressResolver;
-        this.redirectHandler = serverRedirectHandler;
+    ServerNameResolver(ServerAddressResolver resolver, ServerRedirectHandler redirectHandler, AddressCheck addressCheck) {
+        this.resolver = resolver;
+        this.redirectHandler = redirectHandler;
         this.addressCheck = addressCheck;
     }
 

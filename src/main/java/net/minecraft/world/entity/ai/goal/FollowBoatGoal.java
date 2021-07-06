@@ -17,8 +17,8 @@ public class FollowBoatGoal extends Goal {
     private Player following;
     private BoatGoals currentGoal;
 
-    public FollowBoatGoal(PathfinderMob pathfinderMob) {
-        this.mob = pathfinderMob;
+    public FollowBoatGoal(PathfinderMob mob) {
+        this.mob = mob;
     }
 
     /**

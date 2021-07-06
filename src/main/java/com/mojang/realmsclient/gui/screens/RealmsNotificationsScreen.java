@@ -95,12 +95,12 @@ public class RealmsNotificationsScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         if (validClient) {
-            this.drawIcons(matrixStack, mouseX, mouseY);
+            this.drawIcons(poseStack, mouseX, mouseY);
         }
 
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     private void drawIcons(PoseStack poseStack, int i, int j) {

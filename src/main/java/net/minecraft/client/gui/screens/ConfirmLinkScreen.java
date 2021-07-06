@@ -17,12 +17,12 @@ public class ConfirmLinkScreen extends ConfirmScreen {
     private final String url;
     private final boolean showWarning;
 
-    public ConfirmLinkScreen(BooleanConsumer booleanConsumer, String string, boolean bl) {
-        super(booleanConsumer, new TranslatableComponent(bl ? "chat.link.confirmTrusted" : "chat.link.confirm"), new TextComponent(string));
-        this.yesButton = bl ? new TranslatableComponent("chat.link.open") : CommonComponents.GUI_YES;
-        this.noButton = bl ? CommonComponents.GUI_CANCEL : CommonComponents.GUI_NO;
-        this.showWarning = !bl;
-        this.url = string;
+    public ConfirmLinkScreen(BooleanConsumer callback, String url, boolean trusted) {
+        super(callback, new TranslatableComponent(trusted ? "chat.link.confirmTrusted" : "chat.link.confirm"), new TextComponent(url));
+        this.yesButton = trusted ? new TranslatableComponent("chat.link.open") : CommonComponents.GUI_YES;
+        this.noButton = trusted ? CommonComponents.GUI_CANCEL : CommonComponents.GUI_NO;
+        this.showWarning = !trusted;
+        this.url = url;
     }
 
     @Override
@@ -43,10 +43,10 @@ public class ConfirmLinkScreen extends ConfirmScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        super.render(poseStack, mouseX, mouseY, partialTick);
         if (this.showWarning) {
-            drawCenteredString(matrixStack, this.font, WARNING_TEXT, this.width / 2, 110, 16764108);
+            drawCenteredString(poseStack, this.font, WARNING_TEXT, this.width / 2, 110, 16764108);
         }
     }
 }

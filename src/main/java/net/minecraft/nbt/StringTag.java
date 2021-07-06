@@ -66,6 +66,9 @@ public class StringTag implements Tag {
         return Tag.super.getAsString();
     }
 
+    /**
+     * Creates a deep copy of the value held by this tag. Primitive and string tage will return the same tag instance while all other objects will return a new tag instance with the copied data.
+     */
     public StringTag copy() {
         return this;
     }

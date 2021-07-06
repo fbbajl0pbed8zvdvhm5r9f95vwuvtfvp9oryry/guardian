@@ -20,37 +20,37 @@ public class BlockElementFace {
     public final String texture;
     public final BlockFaceUV uv;
 
-    public BlockElementFace(@Nullable Direction direction, int i, String string, BlockFaceUV blockFaceUV) {
-        this.cullForDirection = direction;
-        this.tintIndex = i;
-        this.texture = string;
-        this.uv = blockFaceUV;
+    public BlockElementFace(@Nullable Direction cullForDirection, int tintIndex, String texture, BlockFaceUV uv) {
+        this.cullForDirection = cullForDirection;
+        this.tintIndex = tintIndex;
+        this.texture = texture;
+        this.uv = uv;
     }
 
     @Environment(EnvType.CLIENT)
     protected static class Deserializer implements JsonDeserializer<BlockElementFace> {
         private static final int DEFAULT_TINT_INDEX = -1;
 
-        public BlockElementFace deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            JsonObject jsonObject = jsonElement.getAsJsonObject();
+        public BlockElementFace deserialize(JsonElement json, Type type, JsonDeserializationContext context) throws JsonParseException {
+            JsonObject jsonObject = json.getAsJsonObject();
             Direction direction = this.getCullFacing(jsonObject);
             int i = this.getTintIndex(jsonObject);
             String string = this.getTexture(jsonObject);
-            BlockFaceUV blockFaceUV = jsonDeserializationContext.deserialize(jsonObject, BlockFaceUV.class);
+            BlockFaceUV blockFaceUV = context.deserialize(jsonObject, BlockFaceUV.class);
             return new BlockElementFace(direction, i, string, blockFaceUV);
         }
 
-        protected int getTintIndex(JsonObject object) {
-            return GsonHelper.getAsInt(object, "tintindex", -1);
+        protected int getTintIndex(JsonObject json) {
+            return GsonHelper.getAsInt(json, "tintindex", -1);
         }
 
-        private String getTexture(JsonObject object) {
-            return GsonHelper.getAsString(object, "texture");
+        private String getTexture(JsonObject json) {
+            return GsonHelper.getAsString(json, "texture");
         }
 
         @Nullable
-        private Direction getCullFacing(JsonObject object) {
-            String string = GsonHelper.getAsString(object, "cullface", "");
+        private Direction getCullFacing(JsonObject json) {
+            String string = GsonHelper.getAsString(json, "cullface", "");
             return Direction.byName(string);
         }
     }

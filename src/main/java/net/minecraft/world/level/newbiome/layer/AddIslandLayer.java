@@ -7,52 +7,53 @@ public enum AddIslandLayer implements BishopTransformer {
     INSTANCE;
 
     @Override
-    public int apply(Context context, int x, int southEast, int i, int j, int k) {
-        if (!Layers.isShallowOcean(k) || Layers.isShallowOcean(j) && Layers.isShallowOcean(i) && Layers.isShallowOcean(x) && Layers.isShallowOcean(southEast)) {
-            if (!Layers.isShallowOcean(k)
-                && (Layers.isShallowOcean(j) || Layers.isShallowOcean(x) || Layers.isShallowOcean(i) || Layers.isShallowOcean(southEast))
+    public int apply(Context context, int x, int southEast, int northEast, int northWest, int center) {
+        if (!Layers.isShallowOcean(center)
+            || Layers.isShallowOcean(northWest) && Layers.isShallowOcean(northEast) && Layers.isShallowOcean(x) && Layers.isShallowOcean(southEast)) {
+            if (!Layers.isShallowOcean(center)
+                && (Layers.isShallowOcean(northWest) || Layers.isShallowOcean(x) || Layers.isShallowOcean(northEast) || Layers.isShallowOcean(southEast))
                 && context.nextRandom(5) == 0) {
-                if (Layers.isShallowOcean(j)) {
-                    return k == 4 ? 4 : j;
+                if (Layers.isShallowOcean(northWest)) {
+                    return center == 4 ? 4 : northWest;
                 }
 
                 if (Layers.isShallowOcean(x)) {
-                    return k == 4 ? 4 : x;
+                    return center == 4 ? 4 : x;
                 }
 
-                if (Layers.isShallowOcean(i)) {
-                    return k == 4 ? 4 : i;
+                if (Layers.isShallowOcean(northEast)) {
+                    return center == 4 ? 4 : northEast;
                 }
 
                 if (Layers.isShallowOcean(southEast)) {
-                    return k == 4 ? 4 : southEast;
+                    return center == 4 ? 4 : southEast;
                 }
             }
 
-            return k;
+            return center;
         } else {
-            int l = 1;
-            int m = 1;
-            if (!Layers.isShallowOcean(j) && context.nextRandom(l++) == 0) {
-                m = j;
+            int i = 1;
+            int j = 1;
+            if (!Layers.isShallowOcean(northWest) && context.nextRandom(i++) == 0) {
+                j = northWest;
             }
 
-            if (!Layers.isShallowOcean(i) && context.nextRandom(l++) == 0) {
-                m = i;
+            if (!Layers.isShallowOcean(northEast) && context.nextRandom(i++) == 0) {
+                j = northEast;
             }
 
-            if (!Layers.isShallowOcean(x) && context.nextRandom(l++) == 0) {
-                m = x;
+            if (!Layers.isShallowOcean(x) && context.nextRandom(i++) == 0) {
+                j = x;
             }
 
-            if (!Layers.isShallowOcean(southEast) && context.nextRandom(l++) == 0) {
-                m = southEast;
+            if (!Layers.isShallowOcean(southEast) && context.nextRandom(i++) == 0) {
+                j = southEast;
             }
 
             if (context.nextRandom(3) == 0) {
-                return m;
+                return j;
             } else {
-                return m == 4 ? 4 : k;
+                return j == 4 ? 4 : center;
             }
         }
     }

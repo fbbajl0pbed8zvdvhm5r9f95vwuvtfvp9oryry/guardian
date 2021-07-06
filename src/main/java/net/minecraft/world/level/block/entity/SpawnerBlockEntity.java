@@ -28,14 +28,14 @@ public class SpawnerBlockEntity extends BlockEntity {
         }
     };
 
-    public SpawnerBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.MOB_SPAWNER, blockPos, blockState);
+    public SpawnerBlockEntity(BlockPos worldPosition, BlockState blockState) {
+        super(BlockEntityType.MOB_SPAWNER, worldPosition, blockState);
     }
 
     @Override
-    public void load(CompoundTag compoundTag) {
-        super.load(compoundTag);
-        this.spawner.load(this.level, this.worldPosition, compoundTag);
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        this.spawner.load(this.level, this.worldPosition, tag);
     }
 
     @Override
@@ -45,26 +45,20 @@ public class SpawnerBlockEntity extends BlockEntity {
         return compound;
     }
 
-    public static void clientTick(Level level, BlockPos blockPos, BlockState blockState, SpawnerBlockEntity spawnerBlockEntity) {
-        spawnerBlockEntity.spawner.clientTick(level, blockPos);
+    public static void clientTick(Level level, BlockPos pos, BlockState state, SpawnerBlockEntity blockEntity) {
+        blockEntity.spawner.clientTick(level, pos);
     }
 
-    public static void serverTick(Level level, BlockPos blockPos, BlockState blockState, SpawnerBlockEntity spawnerBlockEntity) {
-        spawnerBlockEntity.spawner.serverTick((ServerLevel)level, blockPos);
+    public static void serverTick(Level level, BlockPos pos, BlockState state, SpawnerBlockEntity blockEntity) {
+        blockEntity.spawner.serverTick((ServerLevel)level, pos);
     }
 
-    /**
-     * Retrieves packet to send to the client whenever this Tile Entity is resynced via World.notifyBlockUpdate. For modded TE's, this packet comes back to you clientside in {@link #onDataPacket}
-     */
     @Nullable
     @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return new ClientboundBlockEntityDataPacket(this.worldPosition, 1, this.getUpdateTag());
     }
 
-    /**
-     * Get an NBT compound to sync to the client with SPacketChunkData, used for initial loading of the chunk or when many blocks change at once. This compound comes back to you clientside in {@link handleUpdateTag}
-     */
     @Override
     public CompoundTag getUpdateTag() {
         CompoundTag compoundTag = this.save(new CompoundTag());
@@ -72,17 +66,11 @@ public class SpawnerBlockEntity extends BlockEntity {
         return compoundTag;
     }
 
-    /**
-     * See {@link Block#eventReceived} for more information. This must return true serverside before it is called clientside.
-     */
     @Override
     public boolean triggerEvent(int id, int type) {
         return this.spawner.onEventTriggered(this.level, id) ? true : super.triggerEvent(id, type);
     }
 
-    /**
-     * Checks if players can use this tile entity to access operator (permission level 2) commands either directly or indirectly, such as give or setblock. A similar method exists for entities at {@link net.minecraft.entity.Entity#ignoreItemEntityData()}.<p>For example, {@link net.minecraft.tileentity.TileEntitySign#onlyOpsCanSetNbt() signs} (player right-clicking) and {@link net.minecraft.tileentity.TileEntityCommandBlock#onlyOpsCanSetNbt() command blocks} are considered accessible.</p>@return true if this block entity offers ways for unauthorized players to use restricted commands
-     */
     @Override
     public boolean onlyOpCanSetNbt() {
         return true;

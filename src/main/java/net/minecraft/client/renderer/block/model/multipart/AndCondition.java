@@ -15,16 +15,14 @@ public class AndCondition implements Condition {
     public static final String TOKEN = "AND";
     private final Iterable<? extends Condition> conditions;
 
-    public AndCondition(Iterable<? extends Condition> iterable) {
-        this.conditions = iterable;
+    public AndCondition(Iterable<? extends Condition> conditions) {
+        this.conditions = conditions;
     }
 
     @Override
-    public Predicate<BlockState> getPredicate(StateDefinition<Block, BlockState> stateDefinition) {
-        List<Predicate<BlockState>> list = Streams.stream(this.conditions)
-            .map(condition -> condition.getPredicate(stateDefinition))
-            .collect(Collectors.toList());
-        return blockState -> list.stream().allMatch(predicate -> predicate.test(blockState));
+    public Predicate<BlockState> getPredicate(StateDefinition<Block, BlockState> definition) {
+        List<Predicate<BlockState>> list = Streams.stream(this.conditions).map(condition -> condition.getPredicate(definition)).collect(Collectors.toList());
+        return state -> list.stream().allMatch(predicate -> predicate.test(state));
     }
 }
 

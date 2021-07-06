@@ -21,13 +21,13 @@ public class VillagerHostilesSensor extends NearestVisibleLivingEntitySensor {
         .build();
 
     @Override
-    protected boolean isMatchingEntity(LivingEntity livingEntity, LivingEntity livingEntity2) {
-        return this.isHostile(livingEntity2) && this.isClose(livingEntity, livingEntity2);
+    protected boolean isMatchingEntity(LivingEntity attacker, LivingEntity target) {
+        return this.isHostile(target) && this.isClose(attacker, target);
     }
 
-    private boolean isClose(LivingEntity livingEntity, LivingEntity target) {
+    private boolean isClose(LivingEntity attacker, LivingEntity target) {
         float f = ACCEPTABLE_DISTANCE_FROM_HOSTILES.get(target.getType());
-        return target.distanceToSqr(livingEntity) <= f * f;
+        return target.distanceToSqr(attacker) <= f * f;
     }
 
     @Override
@@ -35,8 +35,8 @@ public class VillagerHostilesSensor extends NearestVisibleLivingEntitySensor {
         return MemoryModuleType.NEAREST_HOSTILE;
     }
 
-    private boolean isHostile(LivingEntity livingEntity) {
-        return ACCEPTABLE_DISTANCE_FROM_HOSTILES.containsKey(livingEntity.getType());
+    private boolean isHostile(LivingEntity entity) {
+        return ACCEPTABLE_DISTANCE_FROM_HOSTILES.containsKey(entity.getType());
     }
 }
 

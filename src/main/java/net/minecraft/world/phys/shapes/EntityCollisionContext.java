@@ -18,8 +18,8 @@ public class EntityCollisionContext implements CollisionContext {
         false, -Double.MAX_VALUE, ItemStack.EMPTY, ItemStack.EMPTY, fluid -> false, Optional.empty()
     ) {
         @Override
-        public boolean isAbove(VoxelShape voxelShape, BlockPos blockPos, boolean bl) {
-            return bl;
+        public boolean isAbove(VoxelShape shape, BlockPos pos, boolean canAscend) {
+            return canAscend;
         }
     };
     private final boolean descending;
@@ -29,13 +29,15 @@ public class EntityCollisionContext implements CollisionContext {
     private final Predicate<Fluid> canStandOnFluid;
     private final Optional<Entity> entity;
 
-    protected EntityCollisionContext(boolean bl, double d, ItemStack itemStack, ItemStack itemStack2, Predicate<Fluid> predicate, Optional<Entity> optional) {
-        this.descending = bl;
-        this.entityBottom = d;
-        this.footItem = itemStack;
-        this.heldItem = itemStack2;
-        this.canStandOnFluid = predicate;
-        this.entity = optional;
+    protected EntityCollisionContext(
+        boolean descending, double entityBottom, ItemStack footItem, ItemStack heldItem, Predicate<Fluid> canStandOnFluid, Optional<Entity> entity
+    ) {
+        this.descending = descending;
+        this.entityBottom = entityBottom;
+        this.footItem = footItem;
+        this.heldItem = heldItem;
+        this.canStandOnFluid = canStandOnFluid;
+        this.entity = entity;
     }
 
     @Deprecated
@@ -61,8 +63,8 @@ public class EntityCollisionContext implements CollisionContext {
     }
 
     @Override
-    public boolean canStandOnFluid(FluidState fluidState, FlowingFluid flowingFluid) {
-        return this.canStandOnFluid.test(flowingFluid) && !fluidState.getType().isSame(flowingFluid);
+    public boolean canStandOnFluid(FluidState state, FlowingFluid flowing) {
+        return this.canStandOnFluid.test(flowing) && !state.getType().isSame(flowing);
     }
 
     @Override
@@ -71,8 +73,8 @@ public class EntityCollisionContext implements CollisionContext {
     }
 
     @Override
-    public boolean isAbove(VoxelShape voxelShape, BlockPos blockPos, boolean bl) {
-        return this.entityBottom > blockPos.getY() + voxelShape.max(Direction.Axis.Y) - 1.0E-5F;
+    public boolean isAbove(VoxelShape shape, BlockPos pos, boolean canAscend) {
+        return this.entityBottom > pos.getY() + shape.max(Direction.Axis.Y) - 1.0E-5F;
     }
 
     public Optional<Entity> getEntity() {

@@ -20,24 +20,24 @@ public class LootTableTrigger extends SimpleCriterionTrigger<LootTableTrigger.Tr
         return new LootTableTrigger.TriggerInstance(entityPredicate, resourceLocation);
     }
 
-    public void trigger(ServerPlayer player, ResourceLocation generatedLoot) {
-        this.trigger(player, triggerInstance -> triggerInstance.matches(generatedLoot));
+    public void trigger(ServerPlayer player, ResourceLocation lootTable) {
+        this.trigger(player, instance -> instance.matches(lootTable));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final ResourceLocation lootTable;
 
-        public TriggerInstance(EntityPredicate.Composite composite, ResourceLocation resourceLocation) {
-            super(LootTableTrigger.ID, composite);
-            this.lootTable = resourceLocation;
+        public TriggerInstance(EntityPredicate.Composite player, ResourceLocation lootTable) {
+            super(LootTableTrigger.ID, player);
+            this.lootTable = lootTable;
         }
 
-        public static LootTableTrigger.TriggerInstance lootTableUsed(ResourceLocation generatedLoot) {
-            return new LootTableTrigger.TriggerInstance(EntityPredicate.Composite.ANY, generatedLoot);
+        public static LootTableTrigger.TriggerInstance lootTableUsed(ResourceLocation lootTable) {
+            return new LootTableTrigger.TriggerInstance(EntityPredicate.Composite.ANY, lootTable);
         }
 
-        public boolean matches(ResourceLocation generatedLoot) {
-            return this.lootTable.equals(generatedLoot);
+        public boolean matches(ResourceLocation lootTable) {
+            return this.lootTable.equals(lootTable);
         }
 
         @Override

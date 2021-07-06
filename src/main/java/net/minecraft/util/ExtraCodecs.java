@@ -14,22 +14,20 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class ExtraCodecs {
-    public static final Codec<Integer> NON_NEGATIVE_INT = intRangeWithMessage(0, Integer.MAX_VALUE, integer -> "Value must be non-negative: " + integer);
-    public static final Codec<Integer> POSITIVE_INT = intRangeWithMessage(1, Integer.MAX_VALUE, integer -> "Value must be positive: " + integer);
+    public static final Codec<Integer> NON_NEGATIVE_INT = intRangeWithMessage(0, Integer.MAX_VALUE, value -> "Value must be non-negative: " + value);
+    public static final Codec<Integer> POSITIVE_INT = intRangeWithMessage(1, Integer.MAX_VALUE, value -> "Value must be positive: " + value);
 
-    public static <F, S> Codec<Either<F, S>> xor(Codec<F> codec, Codec<S> codec2) {
-        return new ExtraCodecs.XorCodec<>(codec, codec2);
+    public static <F, S> Codec<Either<F, S>> xor(Codec<F> first, Codec<S> second) {
+        return new ExtraCodecs.XorCodec<>(first, second);
     }
 
-    private static <N extends Number & Comparable<N>> Function<N, DataResult<N>> checkRangeWithMessage(N number, N number2, Function<N, String> function) {
-        return number3 -> number3.compareTo(number) >= 0 && number3.compareTo(number2) <= 0
-            ? DataResult.success(number3)
-            : DataResult.error(function.apply(number3));
+    private static <N extends Number & Comparable<N>> Function<N, DataResult<N>> checkRangeWithMessage(N min, N max, Function<N, String> errorMessage) {
+        return value -> value.compareTo(min) >= 0 && value.compareTo(max) <= 0 ? DataResult.success(value) : DataResult.error(errorMessage.apply(value));
     }
 
-    private static Codec<Integer> intRangeWithMessage(int i, int j, Function<Integer, String> function) {
-        Function<Integer, DataResult<Integer>> function2 = checkRangeWithMessage(i, j, function);
-        return Codec.INT.flatXmap(function2, function2);
+    private static Codec<Integer> intRangeWithMessage(int min, int max, Function<Integer, String> errorMessage) {
+        Function<Integer, DataResult<Integer>> function = checkRangeWithMessage(min, max, errorMessage);
+        return Codec.INT.flatXmap(function, function);
     }
 
     public static <T> Function<List<T>, DataResult<List<T>>> nonEmptyListCheck() {
@@ -78,15 +76,15 @@ public class ExtraCodecs {
         private final Codec<F> first;
         private final Codec<S> second;
 
-        public XorCodec(Codec<F> codec, Codec<S> codec2) {
-            this.first = codec;
-            this.second = codec2;
+        public XorCodec(Codec<F> first, Codec<S> second) {
+            this.first = first;
+            this.second = second;
         }
 
         @Override
-        public <T> DataResult<Pair<Either<F, S>, T>> decode(DynamicOps<T> dynamicOps, T object) {
-            DataResult<Pair<Either<F, S>, T>> dataResult = this.first.decode(dynamicOps, object).map(pair -> pair.mapFirst(Either::left));
-            DataResult<Pair<Either<F, S>, T>> dataResult2 = this.second.decode(dynamicOps, object).map(pair -> pair.mapFirst(Either::right));
+        public <T> DataResult<Pair<Either<F, S>, T>> decode(DynamicOps<T> ops, T input) {
+            DataResult<Pair<Either<F, S>, T>> dataResult = this.first.decode(ops, input).map(pair -> pair.mapFirst(Either::left));
+            DataResult<Pair<Either<F, S>, T>> dataResult2 = this.second.decode(ops, input).map(pair -> pair.mapFirst(Either::right));
             Optional<Pair<Either<F, S>, T>> optional = dataResult.result();
             Optional<Pair<Either<F, S>, T>> optional2 = dataResult2.result();
             if (optional.isPresent() && optional2.isPresent()) {
@@ -99,16 +97,16 @@ public class ExtraCodecs {
             }
         }
 
-        public <T> DataResult<T> encode(Either<F, S> either, DynamicOps<T> dynamicOps, T object) {
-            return either.map(object2 -> this.first.encode((F)object2, dynamicOps, object), object2 -> this.second.encode((S)object2, dynamicOps, object));
+        public <T> DataResult<T> encode(Either<F, S> input, DynamicOps<T> ops, T prefix) {
+            return input.map(object2 -> this.first.encode((F)object2, ops, prefix), object2 -> this.second.encode((S)object2, ops, prefix));
         }
 
         @Override
-        public boolean equals(Object object) {
-            if (this == object) {
+        public boolean equals(Object other) {
+            if (this == other) {
                 return true;
-            } else if (object != null && this.getClass() == object.getClass()) {
-                ExtraCodecs.XorCodec<?, ?> xorCodec = (ExtraCodecs.XorCodec<?, ?>)object;
+            } else if (other != null && this.getClass() == other.getClass()) {
+                ExtraCodecs.XorCodec<?, ?> xorCodec = (ExtraCodecs.XorCodec<?, ?>)other;
                 return Objects.equals(this.first, xorCodec.first) && Objects.equals(this.second, xorCodec.second);
             } else {
                 return false;

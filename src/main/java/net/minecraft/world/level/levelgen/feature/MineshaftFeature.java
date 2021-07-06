@@ -27,19 +27,19 @@ public class MineshaftFeature extends StructureFeature<MineshaftConfiguration> {
     }
 
     protected boolean isFeatureChunk(
-        ChunkGenerator chunkGenerator,
+        ChunkGenerator generator,
         BiomeSource biomeSource,
-        long l,
-        WorldgenRandom worldgenRandom,
+        long seed,
+        WorldgenRandom random,
         ChunkPos chunkPos,
         Biome biome,
-        ChunkPos chunkPos2,
-        MineshaftConfiguration mineshaftConfiguration,
-        LevelHeightAccessor levelHeightAccessor
+        ChunkPos potentialPos,
+        MineshaftConfiguration config,
+        LevelHeightAccessor level
     ) {
-        worldgenRandom.setLargeFeatureSeed(l, chunkPos.x, chunkPos.z);
-        double d = mineshaftConfiguration.probability;
-        return worldgenRandom.nextDouble() < d;
+        random.setLargeFeatureSeed(seed, chunkPos.x, chunkPos.z);
+        double d = config.probability;
+        return random.nextDouble() < d;
     }
 
     @Override
@@ -89,19 +89,19 @@ public class MineshaftFeature extends StructureFeature<MineshaftConfiguration> {
         private final BlockState planksState;
         private final BlockState fenceState;
 
-        Type(String string, Block block, Block block2, Block block3) {
-            this.name = string;
-            this.woodState = block.defaultBlockState();
-            this.planksState = block2.defaultBlockState();
-            this.fenceState = block3.defaultBlockState();
+        Type(String name, Block wood, Block planks, Block fence) {
+            this.name = name;
+            this.woodState = wood.defaultBlockState();
+            this.planksState = planks.defaultBlockState();
+            this.fenceState = fence.defaultBlockState();
         }
 
         public String getName() {
             return this.name;
         }
 
-        private static MineshaftFeature.Type byName(String string) {
-            return BY_NAME.get(string);
+        private static MineshaftFeature.Type byName(String name) {
+            return BY_NAME.get(name);
         }
 
         public static MineshaftFeature.Type byId(int id) {

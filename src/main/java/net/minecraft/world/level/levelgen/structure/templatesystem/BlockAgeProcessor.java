@@ -35,19 +35,19 @@ public class BlockAgeProcessor extends StructureProcessor {
     public StructureTemplate.StructureBlockInfo processBlock(
         LevelReader level,
         BlockPos blockPos,
-        BlockPos blockPos2,
-        StructureTemplate.StructureBlockInfo structureBlockInfo,
-        StructureTemplate.StructureBlockInfo structureBlockInfo2,
+        BlockPos pos,
+        StructureTemplate.StructureBlockInfo blockInfo,
+        StructureTemplate.StructureBlockInfo relativeBlockInfo,
         StructurePlaceSettings settings
     ) {
-        Random random = settings.getRandom(structureBlockInfo2.pos);
-        BlockState blockState = structureBlockInfo2.state;
-        BlockPos blockPos3 = structureBlockInfo2.pos;
+        Random random = settings.getRandom(relativeBlockInfo.pos);
+        BlockState blockState = relativeBlockInfo.state;
+        BlockPos blockPos2 = relativeBlockInfo.pos;
         BlockState blockState2 = null;
         if (blockState.is(Blocks.STONE_BRICKS) || blockState.is(Blocks.STONE) || blockState.is(Blocks.CHISELED_STONE_BRICKS)) {
             blockState2 = this.maybeReplaceFullStoneBlock(random);
         } else if (blockState.is(BlockTags.STAIRS)) {
-            blockState2 = this.maybeReplaceStairs(random, structureBlockInfo2.state);
+            blockState2 = this.maybeReplaceStairs(random, relativeBlockInfo.state);
         } else if (blockState.is(BlockTags.SLABS)) {
             blockState2 = this.maybeReplaceSlab(random);
         } else if (blockState.is(BlockTags.WALLS)) {
@@ -56,7 +56,7 @@ public class BlockAgeProcessor extends StructureProcessor {
             blockState2 = this.maybeReplaceObsidian(random);
         }
 
-        return blockState2 != null ? new StructureTemplate.StructureBlockInfo(blockPos3, blockState2, structureBlockInfo2.nbt) : structureBlockInfo2;
+        return blockState2 != null ? new StructureTemplate.StructureBlockInfo(blockPos2, blockState2, relativeBlockInfo.nbt) : relativeBlockInfo;
     }
 
     @Nullable
@@ -108,12 +108,12 @@ public class BlockAgeProcessor extends StructureProcessor {
             .setValue(StairBlock.HALF, Half.values()[random.nextInt(Half.values().length)]);
     }
 
-    private BlockState getRandomBlock(Random random, BlockState[] blockStates, BlockState[] blockStates2) {
-        return random.nextFloat() < this.mossiness ? getRandomBlock(random, blockStates2) : getRandomBlock(random, blockStates);
+    private BlockState getRandomBlock(Random random, BlockState[] normalStates, BlockState[] mossyStates) {
+        return random.nextFloat() < this.mossiness ? getRandomBlock(random, mossyStates) : getRandomBlock(random, normalStates);
     }
 
-    private static BlockState getRandomBlock(Random random, BlockState[] possibleStates) {
-        return possibleStates[random.nextInt(possibleStates.length)];
+    private static BlockState getRandomBlock(Random random, BlockState[] states) {
+        return states[random.nextInt(states.length)];
     }
 
     @Override

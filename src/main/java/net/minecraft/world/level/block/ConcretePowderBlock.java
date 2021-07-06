@@ -14,15 +14,15 @@ import net.minecraft.world.level.block.state.BlockState;
 public class ConcretePowderBlock extends FallingBlock {
     private final BlockState concrete;
 
-    public ConcretePowderBlock(Block block, BlockBehaviour.Properties properties) {
+    public ConcretePowderBlock(Block concrete, BlockBehaviour.Properties properties) {
         super(properties);
-        this.concrete = block.defaultBlockState();
+        this.concrete = concrete.defaultBlockState();
     }
 
     @Override
-    public void onLand(Level level, BlockPos blockPos, BlockState blockState, BlockState blockState2, FallingBlockEntity fallingBlockEntity) {
-        if (shouldSolidify(level, blockPos, blockState2)) {
-            level.setBlock(blockPos, this.concrete, 3);
+    public void onLand(Level level, BlockPos pos, BlockState blockState, BlockState blockState2, FallingBlockEntity fallingBlock) {
+        if (shouldSolidify(level, pos, blockState2)) {
+            level.setBlock(pos, this.concrete, 3);
         }
     }
 
@@ -34,20 +34,20 @@ public class ConcretePowderBlock extends FallingBlock {
         return shouldSolidify(blockGetter, blockPos, blockState) ? this.concrete : super.getStateForPlacement(context);
     }
 
-    private static boolean shouldSolidify(BlockGetter reader, BlockPos pos, BlockState state) {
-        return canSolidify(state) || touchesLiquid(reader, pos);
+    private static boolean shouldSolidify(BlockGetter level, BlockPos pos, BlockState state) {
+        return canSolidify(state) || touchesLiquid(level, pos);
     }
 
-    private static boolean touchesLiquid(BlockGetter reader, BlockPos pos) {
+    private static boolean touchesLiquid(BlockGetter level, BlockPos pos) {
         boolean bl = false;
         BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
 
         for (Direction direction : Direction.values()) {
-            BlockState blockState = reader.getBlockState(mutableBlockPos);
+            BlockState blockState = level.getBlockState(mutableBlockPos);
             if (direction != Direction.DOWN || canSolidify(blockState)) {
                 mutableBlockPos.setWithOffset(pos, direction);
-                blockState = reader.getBlockState(mutableBlockPos);
-                if (canSolidify(blockState) && !blockState.isFaceSturdy(reader, pos, direction.getOpposite())) {
+                blockState = level.getBlockState(mutableBlockPos);
+                if (canSolidify(blockState) && !blockState.isFaceSturdy(level, pos, direction.getOpposite())) {
                     bl = true;
                     break;
                 }
@@ -61,11 +61,6 @@ public class ConcretePowderBlock extends FallingBlock {
         return state.getFluidState().is(FluidTags.WATER);
     }
 
-    /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
-     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
-     */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
         return touchesLiquid(level, currentPos) ? this.concrete : super.updateShape(state, facing, facingState, level, currentPos, facingPos);

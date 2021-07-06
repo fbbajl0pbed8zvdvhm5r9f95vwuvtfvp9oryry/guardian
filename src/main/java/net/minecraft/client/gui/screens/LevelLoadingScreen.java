@@ -37,9 +37,9 @@ public class LevelLoadingScreen extends Screen {
         object2IntOpenHashMap.put(ChunkStatus.FULL, 16777215);
     });
 
-    public LevelLoadingScreen(StoringChunkProgressListener storingChunkProgressListener) {
+    public LevelLoadingScreen(StoringChunkProgressListener progressListener) {
         super(NarratorChatListener.NO_TITLE);
-        this.progressListener = storingChunkProgressListener;
+        this.progressListener = progressListener;
     }
 
     @Override
@@ -68,8 +68,8 @@ public class LevelLoadingScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
         long l = Util.getMillis();
         if (l - this.lastNarration > 2000L) {
             this.lastNarration = l;
@@ -79,15 +79,15 @@ public class LevelLoadingScreen extends Screen {
         int i = this.width / 2;
         int j = this.height / 2;
         int k = 30;
-        renderChunks(matrixStack, this.progressListener, i, j + 30, 2, 0);
-        drawCenteredString(matrixStack, this.font, this.getFormattedProgress(), i, j - 9 / 2 - 30, 16777215);
+        renderChunks(poseStack, this.progressListener, i, j + 30, 2, 0);
+        drawCenteredString(poseStack, this.font, this.getFormattedProgress(), i, j - 9 / 2 - 30, 16777215);
     }
 
-    public static void renderChunks(PoseStack poseStack, StoringChunkProgressListener storingChunkProgressListener, int i, int j, int k, int l) {
+    public static void renderChunks(PoseStack poseStack, StoringChunkProgressListener progressListener, int i, int j, int k, int l) {
         int m = k + l;
-        int n = storingChunkProgressListener.getFullDiameter();
+        int n = progressListener.getFullDiameter();
         int o = n * m - l;
-        int p = storingChunkProgressListener.getDiameter();
+        int p = progressListener.getDiameter();
         int q = p * m - l;
         int r = i - q / 2;
         int s = j - q / 2;
@@ -102,7 +102,7 @@ public class LevelLoadingScreen extends Screen {
 
         for (int v = 0; v < p; v++) {
             for (int w = 0; w < p; w++) {
-                ChunkStatus chunkStatus = storingChunkProgressListener.getStatus(v, w);
+                ChunkStatus chunkStatus = progressListener.getStatus(v, w);
                 int x = r + v * m;
                 int y = s + w * m;
                 fill(poseStack, x, y, x + k, y + k, COLORS.getInt(chunkStatus) | 0xFF000000);

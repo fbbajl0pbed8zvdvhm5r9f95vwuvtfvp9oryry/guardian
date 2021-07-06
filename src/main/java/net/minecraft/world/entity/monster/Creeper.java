@@ -83,9 +83,9 @@ public class Creeper extends Monster implements PowerableMob {
     }
 
     @Override
-    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
-        boolean bl = super.causeFallDamage(f, g, damageSource);
-        this.swell = (int)(this.swell + f * 1.5F);
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+        boolean bl = super.causeFallDamage(fallDistance, multiplier, source);
+        this.swell = (int)(this.swell + fallDistance * 1.5F);
         if (this.swell > this.maxSwell - 5) {
             this.swell = this.maxSwell - 5;
         }
@@ -164,6 +164,9 @@ public class Creeper extends Monster implements PowerableMob {
         super.tick();
     }
 
+    /**
+     * Sets the active target the Task system uses for tracking
+     */
     @Override
     public void setTarget(@Nullable LivingEntity livingEntity) {
         if (!(livingEntity instanceof Goat)) {

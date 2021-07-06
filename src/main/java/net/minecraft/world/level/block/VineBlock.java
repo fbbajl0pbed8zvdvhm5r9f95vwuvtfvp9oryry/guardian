@@ -82,7 +82,7 @@ public class VineBlock extends Block {
     }
 
     @Override
-    public boolean propagatesSkylightDown(BlockState state, BlockGetter reader, BlockPos pos) {
+    public boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
         return true;
     }
 
@@ -107,13 +107,13 @@ public class VineBlock extends Block {
         return i;
     }
 
-    private boolean canSupportAtFace(BlockGetter blockReader, BlockPos pos, Direction direction) {
+    private boolean canSupportAtFace(BlockGetter level, BlockPos pos, Direction direction) {
         if (direction == Direction.DOWN) {
             return false;
         }
 
         BlockPos blockPos = pos.relative(direction);
-        if (isAcceptableNeighbour(blockReader, blockPos, direction)) {
+        if (isAcceptableNeighbour(level, blockPos, direction)) {
             return true;
         }
 
@@ -122,7 +122,7 @@ public class VineBlock extends Block {
         }
 
         BooleanProperty booleanProperty = PROPERTY_BY_DIRECTION.get(direction);
-        BlockState blockState = blockReader.getBlockState(pos.above());
+        BlockState blockState = level.getBlockState(pos.above());
         return blockState.is(this) && blockState.getValue(booleanProperty);
     }
 
@@ -159,9 +159,9 @@ public class VineBlock extends Block {
     }
 
     /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
      * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
+     * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
@@ -317,11 +317,11 @@ public class VineBlock extends Block {
 
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link IBlockState#withRotation(Rotation)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
-    public BlockState rotate(BlockState state, Rotation rot) {
-        switch (rot) {
+    public BlockState rotate(BlockState state, Rotation rotate) {
+        switch (rotate) {
             case CLOCKWISE_180:
                 return state.setValue(NORTH, state.getValue(SOUTH))
                     .setValue(EAST, state.getValue(WEST))
@@ -344,7 +344,7 @@ public class VineBlock extends Block {
 
     /**
      * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link IBlockState#withMirror(Mirror)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {
@@ -358,8 +358,8 @@ public class VineBlock extends Block {
         }
     }
 
-    public static BooleanProperty getPropertyForFace(Direction side) {
-        return PROPERTY_BY_DIRECTION.get(side);
+    public static BooleanProperty getPropertyForFace(Direction face) {
+        return PROPERTY_BY_DIRECTION.get(face);
     }
 }
 

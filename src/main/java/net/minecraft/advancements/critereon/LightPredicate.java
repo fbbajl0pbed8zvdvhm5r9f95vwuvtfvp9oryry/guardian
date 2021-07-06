@@ -12,8 +12,8 @@ public class LightPredicate {
     public static final LightPredicate ANY = new LightPredicate(MinMaxBounds.Ints.ANY);
     private final MinMaxBounds.Ints composite;
 
-    LightPredicate(MinMaxBounds.Ints ints) {
-        this.composite = ints;
+    LightPredicate(MinMaxBounds.Ints composite) {
+        this.composite = composite;
     }
 
     public boolean matches(ServerLevel level, BlockPos pos) {
@@ -34,9 +34,9 @@ public class LightPredicate {
         return jsonObject;
     }
 
-    public static LightPredicate fromJson(@Nullable JsonElement element) {
-        if (element != null && !element.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(element, "light");
+    public static LightPredicate fromJson(@Nullable JsonElement json) {
+        if (json != null && !json.isJsonNull()) {
+            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "light");
             MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(jsonObject.get("light"));
             return new LightPredicate(ints);
         } else {
@@ -51,8 +51,8 @@ public class LightPredicate {
             return new LightPredicate.Builder();
         }
 
-        public LightPredicate.Builder setComposite(MinMaxBounds.Ints ints) {
-            this.composite = ints;
+        public LightPredicate.Builder setComposite(MinMaxBounds.Ints composite) {
+            this.composite = composite;
             return this;
         }
 

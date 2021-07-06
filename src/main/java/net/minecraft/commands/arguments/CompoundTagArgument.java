@@ -23,8 +23,8 @@ public class CompoundTagArgument implements ArgumentType<CompoundTag> {
         return context.getArgument(name, CompoundTag.class);
     }
 
-    public CompoundTag parse(StringReader stringReader) throws CommandSyntaxException {
-        return new TagParser(stringReader).readStruct();
+    public CompoundTag parse(StringReader reader) throws CommandSyntaxException {
+        return new TagParser(reader).readStruct();
     }
 
     @Override

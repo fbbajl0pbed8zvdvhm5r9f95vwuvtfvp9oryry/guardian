@@ -68,8 +68,8 @@ public class PlayerTabOverlay extends GuiComponent {
             : this.decorateName(playerInfo, PlayerTeam.formatNameForTeam(playerInfo.getTeam(), new TextComponent(playerInfo.getProfile().getName())));
     }
 
-    private Component decorateName(PlayerInfo playerInfo, MutableComponent mutableComponent) {
-        return playerInfo.getGameMode() == GameType.SPECTATOR ? mutableComponent.withStyle(ChatFormatting.ITALIC) : mutableComponent;
+    private Component decorateName(PlayerInfo playerInfo, MutableComponent name) {
+        return playerInfo.getGameMode() == GameType.SPECTATOR ? name.withStyle(ChatFormatting.ITALIC) : name;
     }
 
     /**

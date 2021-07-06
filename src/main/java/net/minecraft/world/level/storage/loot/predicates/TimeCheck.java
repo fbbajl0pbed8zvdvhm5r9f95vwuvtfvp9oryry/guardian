@@ -29,6 +29,9 @@ public class TimeCheck implements LootItemCondition {
         return LootItemConditions.TIME_CHECK;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return this.value.getReferencedContextParams();

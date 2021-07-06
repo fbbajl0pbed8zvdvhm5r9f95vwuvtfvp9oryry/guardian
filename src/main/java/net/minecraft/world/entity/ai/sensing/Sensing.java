@@ -15,13 +15,16 @@ public class Sensing {
     }
 
     /**
-     * Clears canSeeCachePositive and canSeeCacheNegative.
+     * Clears seen and unseen.
      */
     public void tick() {
         this.seen.clear();
         this.unseen.clear();
     }
 
+    /**
+     * Updates list of visible and not visible entities for the given entity
+     */
     public boolean hasLineOfSight(Entity entity) {
         if (this.seen.contains(entity)) {
             return true;

@@ -19,9 +19,9 @@ public enum NarratorStatus {
     private final int id;
     private final Component name;
 
-    NarratorStatus(int i, String string) {
-        this.id = i;
-        this.name = new TranslatableComponent(string);
+    NarratorStatus(int id, String name) {
+        this.id = id;
+        this.name = new TranslatableComponent(name);
     }
 
     public int getId() {

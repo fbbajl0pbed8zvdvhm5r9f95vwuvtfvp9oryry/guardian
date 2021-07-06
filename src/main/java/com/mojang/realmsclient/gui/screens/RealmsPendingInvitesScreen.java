@@ -46,9 +46,9 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
     private Button acceptButton;
     private Button rejectButton;
 
-    public RealmsPendingInvitesScreen(Screen screen) {
+    public RealmsPendingInvitesScreen(Screen lastScreen) {
         super(new TranslatableComponent("mco.invites.title"));
-        this.lastScreen = screen;
+        this.lastScreen = lastScreen;
     }
 
     @Override
@@ -158,29 +158,29 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         this.toolTip = null;
-        this.renderBackground(matrixStack);
-        this.pendingInvitationSelectionList.render(matrixStack, mouseX, mouseY, partialTicks);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 12, 16777215);
+        this.renderBackground(poseStack);
+        this.pendingInvitationSelectionList.render(poseStack, mouseX, mouseY, partialTick);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 12, 16777215);
         if (this.toolTip != null) {
-            this.renderMousehoverTooltip(matrixStack, this.toolTip, mouseX, mouseY);
+            this.renderMousehoverTooltip(poseStack, this.toolTip, mouseX, mouseY);
         }
 
         if (this.pendingInvitationSelectionList.getItemCount() == 0 && this.loaded) {
-            drawCenteredString(matrixStack, this.font, NO_PENDING_INVITES_TEXT, this.width / 2, this.height / 2 - 20, 16777215);
+            drawCenteredString(poseStack, this.font, NO_PENDING_INVITES_TEXT, this.width / 2, this.height / 2 - 20, 16777215);
         }
 
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
-    protected void renderMousehoverTooltip(PoseStack poseStack, @Nullable Component component, int i, int j) {
-        if (component != null) {
-            int k = i + 12;
-            int l = j - 12;
-            int m = this.font.width(component);
-            this.fillGradient(poseStack, k - 3, l - 3, k + m + 3, l + 8 + 3, -1073741824, -1073741824);
-            this.font.drawShadow(poseStack, component, k, l, 16777215);
+    protected void renderMousehoverTooltip(PoseStack poseStack, @Nullable Component toolTip, int mouseX, int mouseY) {
+        if (toolTip != null) {
+            int i = mouseX + 12;
+            int j = mouseY - 12;
+            int k = this.font.width(toolTip);
+            this.fillGradient(poseStack, i - 3, j - 3, i + k + 3, j + 8 + 3, -1073741824, -1073741824);
+            this.font.drawShadow(poseStack, toolTip, i, j, 16777215);
         }
     }
 
@@ -206,9 +206,9 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
 
         @Override
         public void render(
-            PoseStack matrixStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTicks
+            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
         ) {
-            this.renderPendingInvitationItem(matrixStack, this.pendingInvite, left, top, mouseX, mouseY);
+            this.renderPendingInvitationItem(poseStack, this.pendingInvite, left, top, mouseX, mouseY);
         }
 
         @Override
@@ -312,8 +312,8 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         }
 
         @Override
-        public void renderBackground(PoseStack matrixStack) {
-            RealmsPendingInvitesScreen.this.renderBackground(matrixStack);
+        public void renderBackground(PoseStack poseStack) {
+            RealmsPendingInvitesScreen.this.renderBackground(poseStack);
         }
 
         @Override
@@ -327,9 +327,9 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             RealmsPendingInvitesScreen.this.updateButtonStates();
         }
 
-        public void setSelected(@Nullable RealmsPendingInvitesScreen.Entry entry) {
-            super.setSelected(entry);
-            RealmsPendingInvitesScreen.this.selectedInvite = this.children().indexOf(entry);
+        public void setSelected(@Nullable RealmsPendingInvitesScreen.Entry selected) {
+            super.setSelected(selected);
+            RealmsPendingInvitesScreen.this.selectedInvite = this.children().indexOf(selected);
             RealmsPendingInvitesScreen.this.updateButtonStates();
         }
     }

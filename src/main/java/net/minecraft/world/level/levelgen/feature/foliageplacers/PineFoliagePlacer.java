@@ -31,23 +31,23 @@ public class PineFoliagePlacer extends FoliagePlacer {
     @Override
     protected void createFoliage(
         LevelSimulatedReader level,
-        BiConsumer<BlockPos, BlockState> biConsumer,
+        BiConsumer<BlockPos, BlockState> blockSetter,
         Random random,
         TreeConfiguration config,
-        int i,
-        FoliagePlacer.FoliageAttachment foliageAttachment,
-        int j,
-        int k,
-        int l
+        int maxFreeTreeHeight,
+        FoliagePlacer.FoliageAttachment attachment,
+        int foliageHeight,
+        int foliageRadius,
+        int offset
     ) {
-        int m = 0;
+        int i = 0;
 
-        for (int n = l; n >= l - j; n--) {
-            this.placeLeavesRow(level, biConsumer, random, config, foliageAttachment.pos(), m, n, foliageAttachment.doubleTrunk());
-            if (m >= 1 && n == l - j + 1) {
-                m--;
-            } else if (m < k + foliageAttachment.radiusOffset()) {
-                m++;
+        for (int j = offset; j >= offset - foliageHeight; j--) {
+            this.placeLeavesRow(level, blockSetter, random, config, attachment.pos(), i, j, attachment.doubleTrunk());
+            if (i >= 1 && j == offset - foliageHeight + 1) {
+                i--;
+            } else if (i < foliageRadius + attachment.radiusOffset()) {
+                i++;
             }
         }
     }
@@ -62,9 +62,13 @@ public class PineFoliagePlacer extends FoliagePlacer {
         return this.height.sample(random);
     }
 
+    /**
+     * Skips certain positions based on the provided shape, such as rounding corners randomly.
+     * The coordinates are passed in as absolute value, and should be within [0, {@code range}].
+     */
     @Override
-    protected boolean shouldSkipLocation(Random random, int i, int j, int k, int l, boolean bl) {
-        return i == l && k == l && l > 0;
+    protected boolean shouldSkipLocation(Random random, int localX, int localY, int localZ, int range, boolean large) {
+        return localX == range && localZ == range && range > 0;
     }
 }
 

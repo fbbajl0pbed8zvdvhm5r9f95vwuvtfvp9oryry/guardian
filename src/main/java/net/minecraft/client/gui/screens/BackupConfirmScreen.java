@@ -22,12 +22,14 @@ public class BackupConfirmScreen extends Screen {
     protected int id;
     private Checkbox eraseCache;
 
-    public BackupConfirmScreen(@Nullable Screen screen, BackupConfirmScreen.Listener listener, Component component, Component component2, boolean bl) {
-        super(component);
-        this.lastScreen = screen;
+    public BackupConfirmScreen(
+        @Nullable Screen lastScreen, BackupConfirmScreen.Listener listener, Component title, Component description, boolean promptForCacheErase
+    ) {
+        super(title);
+        this.lastScreen = lastScreen;
         this.listener = listener;
-        this.description = component2;
-        this.promptForCacheErase = bl;
+        this.description = description;
+        this.promptForCacheErase = promptForCacheErase;
     }
 
     @Override
@@ -65,11 +67,11 @@ public class BackupConfirmScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 50, 16777215);
-        this.message.renderCentered(matrixStack, this.width / 2, 70);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 50, 16777215);
+        this.message.renderCentered(poseStack, this.width / 2, 70);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     @Override

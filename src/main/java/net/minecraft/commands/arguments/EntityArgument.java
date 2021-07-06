@@ -48,9 +48,9 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
     final boolean single;
     final boolean playersOnly;
 
-    protected EntityArgument(boolean bl, boolean bl2) {
-        this.single = bl;
-        this.playersOnly = bl2;
+    protected EntityArgument(boolean single, boolean playersOnly) {
+        this.single = single;
+        this.playersOnly = playersOnly;
     }
 
     public static EntityArgument entity() {
@@ -103,32 +103,32 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
         }
     }
 
-    public EntitySelector parse(StringReader stringReader) throws CommandSyntaxException {
+    public EntitySelector parse(StringReader reader) throws CommandSyntaxException {
         int i = 0;
-        EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader);
+        EntitySelectorParser entitySelectorParser = new EntitySelectorParser(reader);
         EntitySelector entitySelector = entitySelectorParser.parse();
         if (entitySelector.getMaxResults() > 1 && this.single) {
             if (this.playersOnly) {
-                stringReader.setCursor(0);
-                throw ERROR_NOT_SINGLE_PLAYER.createWithContext(stringReader);
+                reader.setCursor(0);
+                throw ERROR_NOT_SINGLE_PLAYER.createWithContext(reader);
             } else {
-                stringReader.setCursor(0);
-                throw ERROR_NOT_SINGLE_ENTITY.createWithContext(stringReader);
+                reader.setCursor(0);
+                throw ERROR_NOT_SINGLE_ENTITY.createWithContext(reader);
             }
         } else if (entitySelector.includesEntities() && this.playersOnly && !entitySelector.isSelfSelector()) {
-            stringReader.setCursor(0);
-            throw ERROR_ONLY_PLAYERS_ALLOWED.createWithContext(stringReader);
+            reader.setCursor(0);
+            throw ERROR_ONLY_PLAYERS_ALLOWED.createWithContext(reader);
         } else {
             return entitySelector;
         }
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        if (commandContext.getSource() instanceof SharedSuggestionProvider) {
-            StringReader stringReader = new StringReader(suggestionsBuilder.getInput());
-            stringReader.setCursor(suggestionsBuilder.getStart());
-            SharedSuggestionProvider sharedSuggestionProvider = (SharedSuggestionProvider)commandContext.getSource();
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+        if (context.getSource() instanceof SharedSuggestionProvider) {
+            StringReader stringReader = new StringReader(builder.getInput());
+            stringReader.setCursor(builder.getStart());
+            SharedSuggestionProvider sharedSuggestionProvider = (SharedSuggestionProvider)context.getSource();
             EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader, sharedSuggestionProvider.hasPermission(2));
 
             try {
@@ -136,10 +136,10 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
             } catch (CommandSyntaxException var7) {
             }
 
-            return entitySelectorParser.fillSuggestions(suggestionsBuilder, suggestionsBuilderx -> {
+            return entitySelectorParser.fillSuggestions(builder, offsetBuilder -> {
                 Collection<String> collection = sharedSuggestionProvider.getOnlinePlayerNames();
                 Iterable<String> iterable = this.playersOnly ? collection : Iterables.concat(collection, sharedSuggestionProvider.getSelectedEntities());
-                SharedSuggestionProvider.suggest(iterable, suggestionsBuilderx);
+                SharedSuggestionProvider.suggest(iterable, offsetBuilder);
             });
         } else {
             return Suggestions.empty();
@@ -170,9 +170,9 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
             return new EntityArgument((b & 1) != 0, (b & 2) != 0);
         }
 
-        public void serializeToJson(EntityArgument entityArgument, JsonObject jsonObject) {
-            jsonObject.addProperty("amount", entityArgument.single ? "single" : "multiple");
-            jsonObject.addProperty("type", entityArgument.playersOnly ? "players" : "entities");
+        public void serializeToJson(EntityArgument argument, JsonObject json) {
+            json.addProperty("amount", argument.single ? "single" : "multiple");
+            json.addProperty("type", argument.playersOnly ? "players" : "entities");
         }
     }
 }

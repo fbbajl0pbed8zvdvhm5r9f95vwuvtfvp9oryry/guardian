@@ -12,8 +12,8 @@ public class OfferFlowerGoal extends Goal {
     private Villager villager;
     private int tick;
 
-    public OfferFlowerGoal(IronGolem ironGolem) {
-        this.golem = ironGolem;
+    public OfferFlowerGoal(IronGolem golem) {
+        this.golem = golem;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
     }
 

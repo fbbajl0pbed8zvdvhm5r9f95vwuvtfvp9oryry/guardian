@@ -22,8 +22,8 @@ public class DispenserBlockEntity extends RandomizableContainerBlockEntity {
         super(blockEntityType, blockPos, blockState);
     }
 
-    public DispenserBlockEntity(BlockPos blockPos, BlockState blockState) {
-        this(BlockEntityType.DISPENSER, blockPos, blockState);
+    public DispenserBlockEntity(BlockPos worldPosition, BlockState blockState) {
+        this(BlockEntityType.DISPENSER, worldPosition, blockState);
     }
 
     /**
@@ -49,7 +49,8 @@ public class DispenserBlockEntity extends RandomizableContainerBlockEntity {
     }
 
     /**
-     * Add the given ItemStack to this Dispenser. Return the Slot the Item was placed in or -1 if no free slot is available.
+     * Add the given ItemStack to this dispenser.
+     * @return the slot the stack was placed in or -1 if no free slot is available.
      */
     public int addItem(ItemStack stack) {
         for (int i = 0; i < this.items.size(); i++) {
@@ -68,11 +69,11 @@ public class DispenserBlockEntity extends RandomizableContainerBlockEntity {
     }
 
     @Override
-    public void load(CompoundTag compoundTag) {
-        super.load(compoundTag);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        if (!this.tryLoadLootTable(compoundTag)) {
-            ContainerHelper.loadAllItems(compoundTag, this.items);
+        if (!this.tryLoadLootTable(tag)) {
+            ContainerHelper.loadAllItems(tag, this.items);
         }
     }
 

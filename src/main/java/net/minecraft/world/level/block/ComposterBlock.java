@@ -45,12 +45,12 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
     public static final Object2FloatMap<ItemLike> COMPOSTABLES = new Object2FloatOpenHashMap<>();
     private static final int AABB_SIDE_THICKNESS = 2;
     private static final VoxelShape OUTER_SHAPE = Shapes.block();
-    private static final VoxelShape[] SHAPES = Util.make(new VoxelShape[9], voxelShapes -> {
+    private static final VoxelShape[] SHAPES = Util.make(new VoxelShape[9], shapes -> {
         for (int i = 0; i < 8; i++) {
-            voxelShapes[i] = Shapes.join(OUTER_SHAPE, Block.box(2.0, Math.max(2, 1 + i * 2), 2.0, 14.0, 16.0, 14.0), BooleanOp.ONLY_FIRST);
+            shapes[i] = Shapes.join(OUTER_SHAPE, Block.box(2.0, Math.max(2, 1 + i * 2), 2.0, 14.0, 16.0, 14.0), BooleanOp.ONLY_FIRST);
         }
 
-        voxelShapes[8] = voxelShapes[7];
+        shapes[8] = shapes[7];
     });
 
     public static void bootStrap() {
@@ -299,7 +299,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#hasComparatorInputOverride()} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#hasAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public boolean hasAnalogOutputSignal(BlockState state) {
@@ -307,7 +307,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#getComparatorInputOverride(World,BlockPos)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
@@ -367,11 +367,11 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         private final BlockPos pos;
         private boolean changed;
 
-        public InputContainer(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos) {
+        public InputContainer(BlockState state, LevelAccessor level, BlockPos pos) {
             super(1);
-            this.state = blockState;
-            this.level = levelAccessor;
-            this.pos = blockPos;
+            this.state = state;
+            this.level = level;
+            this.pos = pos;
         }
 
         /**
@@ -424,11 +424,11 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         private final BlockPos pos;
         private boolean changed;
 
-        public OutputContainer(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, ItemStack itemStack) {
+        public OutputContainer(BlockState state, LevelAccessor level, BlockPos pos, ItemStack itemStack) {
             super(itemStack);
-            this.state = blockState;
-            this.level = levelAccessor;
-            this.pos = blockPos;
+            this.state = state;
+            this.level = level;
+            this.pos = pos;
         }
 
         /**

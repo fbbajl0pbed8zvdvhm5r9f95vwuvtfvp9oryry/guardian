@@ -15,11 +15,11 @@ public class RandomPatchFeature extends Feature<RandomPatchConfiguration> {
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<RandomPatchConfiguration> featurePlaceContext) {
-        RandomPatchConfiguration randomPatchConfiguration = featurePlaceContext.config();
-        Random random = featurePlaceContext.random();
-        BlockPos blockPos = featurePlaceContext.origin();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
+    public boolean place(FeaturePlaceContext<RandomPatchConfiguration> context) {
+        RandomPatchConfiguration randomPatchConfiguration = context.config();
+        Random random = context.random();
+        BlockPos blockPos = context.origin();
+        WorldGenLevel worldGenLevel = context.level();
         BlockState blockState = randomPatchConfiguration.stateProvider.getState(random, blockPos);
         BlockPos blockPos2;
         if (randomPatchConfiguration.project) {

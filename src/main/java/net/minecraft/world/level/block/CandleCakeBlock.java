@@ -35,14 +35,14 @@ public class CandleCakeBlock extends AbstractCandleBlock {
     private static final Map<Block, CandleCakeBlock> BY_CANDLE = Maps.newHashMap();
     private static final Iterable<Vec3> PARTICLE_OFFSETS = ImmutableList.of(new Vec3(0.5, 1.0, 0.5));
 
-    protected CandleCakeBlock(Block block, BlockBehaviour.Properties properties) {
+    protected CandleCakeBlock(Block candleBlock, BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(LIT, false));
-        BY_CANDLE.put(block, this);
+        BY_CANDLE.put(candleBlock, this);
     }
 
     @Override
-    protected Iterable<Vec3> getParticleOffsets(BlockState blockState) {
+    protected Iterable<Vec3> getParticleOffsets(BlockState state) {
         return PARTICLE_OFFSETS;
     }
 
@@ -71,8 +71,8 @@ public class CandleCakeBlock extends AbstractCandleBlock {
         return interactionResult;
     }
 
-    private static boolean candleHit(BlockHitResult blockHitResult) {
-        return blockHitResult.getLocation().y - blockHitResult.getBlockPos().getY() > 0.5;
+    private static boolean candleHit(BlockHitResult hit) {
+        return hit.getLocation().y - hit.getBlockPos().getY() > 0.5;
     }
 
     @Override
@@ -85,11 +85,18 @@ public class CandleCakeBlock extends AbstractCandleBlock {
         return new ItemStack(Blocks.CAKE);
     }
 
+    /**
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
+     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
+     * Note that this method should ideally consider only the specific direction passed in.
+     */
     @Override
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
-        return facing == Direction.DOWN && !state.canSurvive(level, currentPos)
+    public BlockState updateShape(
+        BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
+    ) {
+        return direction == Direction.DOWN && !state.canSurvive(level, currentPos)
             ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+            : super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
     }
 
     @Override
@@ -97,11 +104,17 @@ public class CandleCakeBlock extends AbstractCandleBlock {
         return level.getBlockState(pos.below()).getMaterial().isSolid();
     }
 
+    /**
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
+     */
     @Override
-    public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
+    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         return CakeBlock.FULL_CAKE_SIGNAL;
     }
 
+    /**
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#hasAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
+     */
     @Override
     public boolean hasAnalogOutputSignal(BlockState state) {
         return true;
@@ -112,12 +125,12 @@ public class CandleCakeBlock extends AbstractCandleBlock {
         return false;
     }
 
-    public static BlockState byCandle(Block block) {
-        return BY_CANDLE.get(block).defaultBlockState();
+    public static BlockState byCandle(Block candleBlock) {
+        return BY_CANDLE.get(candleBlock).defaultBlockState();
     }
 
-    public static boolean canLight(BlockState blockState) {
-        return blockState.is(BlockTags.CANDLE_CAKES, blockStateBase -> blockStateBase.hasProperty(LIT) && !blockState.getValue(LIT));
+    public static boolean canLight(BlockState state) {
+        return state.is(BlockTags.CANDLE_CAKES, blockStateBase -> blockStateBase.hasProperty(LIT) && !state.getValue(LIT));
     }
 }
 

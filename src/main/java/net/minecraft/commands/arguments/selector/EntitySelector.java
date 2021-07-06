@@ -52,33 +52,33 @@ public class EntitySelector {
     private final boolean usesSelector;
 
     public EntitySelector(
-        int i,
-        boolean bl,
-        boolean bl2,
+        int maxResults,
+        boolean includeEntities,
+        boolean worldLimited,
         Predicate<Entity> predicate,
-        MinMaxBounds.Doubles doubles,
-        Function<Vec3, Vec3> function,
-        @Nullable AABB aABB,
-        BiConsumer<Vec3, List<? extends Entity>> biConsumer,
-        boolean bl3,
-        @Nullable String string,
-        @Nullable UUID uUID,
-        @Nullable EntityType<?> entityType,
-        boolean bl4
+        MinMaxBounds.Doubles range,
+        Function<Vec3, Vec3> positions,
+        @Nullable AABB aabb,
+        BiConsumer<Vec3, List<? extends Entity>> order,
+        boolean currentEntity,
+        @Nullable String playerName,
+        @Nullable UUID entityUUID,
+        @Nullable EntityType<?> type,
+        boolean usesSelector
     ) {
-        this.maxResults = i;
-        this.includesEntities = bl;
-        this.worldLimited = bl2;
+        this.maxResults = maxResults;
+        this.includesEntities = includeEntities;
+        this.worldLimited = worldLimited;
         this.predicate = predicate;
-        this.range = doubles;
-        this.position = function;
-        this.aabb = aABB;
-        this.order = biConsumer;
-        this.currentEntity = bl3;
-        this.playerName = string;
-        this.entityUUID = uUID;
-        this.type = entityType == null ? ANY_TYPE : entityType;
-        this.usesSelector = bl4;
+        this.range = range;
+        this.position = positions;
+        this.aabb = aabb;
+        this.order = order;
+        this.currentEntity = currentEntity;
+        this.playerName = playerName;
+        this.entityUUID = entityUUID;
+        this.type = type == null ? ANY_TYPE : type;
+        this.usesSelector = usesSelector;
     }
 
     public int getMaxResults() {
@@ -246,8 +246,8 @@ public class EntitySelector {
         return entities.subList(0, Math.min(this.maxResults, entities.size()));
     }
 
-    public static Component joinNames(List<? extends Entity> list) {
-        return ComponentUtils.formatList(list, Entity::getDisplayName);
+    public static Component joinNames(List<? extends Entity> names) {
+        return ComponentUtils.formatList(names, Entity::getDisplayName);
     }
 }
 

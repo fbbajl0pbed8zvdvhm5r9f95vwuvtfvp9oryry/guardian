@@ -51,11 +51,17 @@ public class CopyNbtFunction extends LootItemConditionalFunction {
         }
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return this.source.getReferencedContextParams();
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         Tag tag = this.source.get(context);
@@ -202,12 +208,15 @@ public class CopyNbtFunction extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<CopyNbtFunction> {
-        public void serialize(JsonObject jsonObject, CopyNbtFunction copyNbtFunction, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, copyNbtFunction, jsonSerializationContext);
-            jsonObject.add("source", jsonSerializationContext.serialize(copyNbtFunction.source));
+        /**
+         * Serialize the value by putting its data into the JsonObject.
+         */
+        public void serialize(JsonObject json, CopyNbtFunction value, JsonSerializationContext serializationContext) {
+            super.serialize(json, value, serializationContext);
+            json.add("source", serializationContext.serialize(value.source));
             JsonArray jsonArray = new JsonArray();
-            copyNbtFunction.operations.stream().map(CopyNbtFunction.CopyOperation::toJson).forEach(jsonArray::add);
-            jsonObject.add("ops", jsonArray);
+            value.operations.stream().map(CopyNbtFunction.CopyOperation::toJson).forEach(jsonArray::add);
+            json.add("ops", jsonArray);
         }
 
         public CopyNbtFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {

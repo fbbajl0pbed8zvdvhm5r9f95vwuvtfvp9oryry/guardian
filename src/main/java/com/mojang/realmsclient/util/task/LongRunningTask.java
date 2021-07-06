@@ -16,9 +16,9 @@ public abstract class LongRunningTask implements ErrorCallback, Runnable {
     public static final Logger LOGGER = LogManager.getLogger();
     protected RealmsLongRunningMcoTaskScreen longRunningMcoTaskScreen;
 
-    protected static void pause(long l) {
+    protected static void pause(long seconds) {
         try {
-            Thread.sleep(l * 1000L);
+            Thread.sleep(seconds * 1000L);
         } catch (InterruptedException interruptedException) {
             Thread.currentThread().interrupt();
             LOGGER.error("", interruptedException);
@@ -30,17 +30,17 @@ public abstract class LongRunningTask implements ErrorCallback, Runnable {
         minecraft.execute(() -> minecraft.setScreen(screen));
     }
 
-    public void setScreen(RealmsLongRunningMcoTaskScreen realmsLongRunningMcoTaskScreen) {
-        this.longRunningMcoTaskScreen = realmsLongRunningMcoTaskScreen;
+    public void setScreen(RealmsLongRunningMcoTaskScreen longRunningMcoTaskScreen) {
+        this.longRunningMcoTaskScreen = longRunningMcoTaskScreen;
     }
 
     @Override
-    public void error(Component component) {
-        this.longRunningMcoTaskScreen.error(component);
+    public void error(Component error) {
+        this.longRunningMcoTaskScreen.error(error);
     }
 
-    public void setTitle(Component component) {
-        this.longRunningMcoTaskScreen.setTitle(component);
+    public void setTitle(Component title) {
+        this.longRunningMcoTaskScreen.setTitle(title);
     }
 
     public boolean aborted() {

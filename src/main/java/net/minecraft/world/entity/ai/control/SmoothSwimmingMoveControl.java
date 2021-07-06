@@ -11,13 +11,13 @@ public class SmoothSwimmingMoveControl extends MoveControl {
     private final float outsideWaterSpeedModifier;
     private final boolean applyGravity;
 
-    public SmoothSwimmingMoveControl(Mob mob, int i, int j, float f, float g, boolean bl) {
+    public SmoothSwimmingMoveControl(Mob mob, int maxTurnX, int maxTurnY, float inWaterSpeedModifier, float outsideWaterSpeedModifier, boolean applyGravity) {
         super(mob);
-        this.maxTurnX = i;
-        this.maxTurnY = j;
-        this.inWaterSpeedModifier = f;
-        this.outsideWaterSpeedModifier = g;
-        this.applyGravity = bl;
+        this.maxTurnX = maxTurnX;
+        this.maxTurnY = maxTurnY;
+        this.inWaterSpeedModifier = inWaterSpeedModifier;
+        this.outsideWaterSpeedModifier = outsideWaterSpeedModifier;
+        this.applyGravity = applyGravity;
     }
 
     @Override

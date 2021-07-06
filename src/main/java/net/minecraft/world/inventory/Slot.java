@@ -135,6 +135,10 @@ public class Slot {
 
         i = Math.min(i, j);
         ItemStack itemStack = this.remove(i);
+        if (itemStack.isEmpty()) {
+            return Optional.empty();
+        }
+
         if (this.getItem().isEmpty()) {
             this.set(ItemStack.EMPTY);
         }

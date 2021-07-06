@@ -952,21 +952,21 @@ public abstract class LivingEntity extends Entity {
         return this.activeEffects.get(potion);
     }
 
-    public boolean addEffect(MobEffectInstance effectInstance) {
+    public final boolean addEffect(MobEffectInstance effectInstance) {
         return this.addEffect(effectInstance, null);
     }
 
-    public boolean addEffect(MobEffectInstance mobEffectInstance, @Nullable Entity entity) {
-        if (!this.canBeAffected(mobEffectInstance)) {
+    public boolean addEffect(MobEffectInstance effectInstance, @Nullable Entity entity) {
+        if (!this.canBeAffected(effectInstance)) {
             return false;
         } else {
-            MobEffectInstance mobEffectInstance2 = this.activeEffects.get(mobEffectInstance.getEffect());
-            if (mobEffectInstance2 == null) {
-                this.activeEffects.put(mobEffectInstance.getEffect(), mobEffectInstance);
-                this.onEffectAdded(mobEffectInstance, entity);
+            MobEffectInstance mobEffectInstance = this.activeEffects.get(effectInstance.getEffect());
+            if (mobEffectInstance == null) {
+                this.activeEffects.put(effectInstance.getEffect(), effectInstance);
+                this.onEffectAdded(effectInstance, entity);
                 return true;
-            } else if (mobEffectInstance2.update(mobEffectInstance)) {
-                this.onEffectUpdated(mobEffectInstance2, true, entity);
+            } else if (mobEffectInstance.update(effectInstance)) {
+                this.onEffectUpdated(mobEffectInstance, true, entity);
                 return true;
             } else {
                 return false;
@@ -1347,6 +1347,10 @@ public abstract class LivingEntity extends Entity {
                 this.stopSleeping();
             }
 
+            if (!this.level.isClientSide && this.hasCustomName()) {
+                LOGGER.info("Named entity {} died: {}", this, this.getCombatTracker().getDeathMessage().getString());
+            }
+
             this.dead = true;
             this.getCombatTracker().recheckStatus();
             if (this.level instanceof ServerLevel) {
@@ -1530,13 +1534,13 @@ public abstract class LivingEntity extends Entity {
     }
 
     @Override
-    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
-        boolean bl = super.causeFallDamage(f, g, damageSource);
-        int i = this.calculateFallDamage(f, g);
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+        boolean bl = super.causeFallDamage(fallDistance, multiplier, source);
+        int i = this.calculateFallDamage(fallDistance, multiplier);
         if (i > 0) {
             this.playSound(this.getFallDamageSound(i), 1.0F, 1.0F);
             this.playBlockFallSound();
-            this.hurt(damageSource, i);
+            this.hurt(source, i);
             return true;
         } else {
             return bl;
@@ -2096,20 +2100,20 @@ public abstract class LivingEntity extends Entity {
         return 0.42F * this.getBlockJumpFactor();
     }
 
+    public double getJumpBoostPower() {
+        return this.hasEffect(MobEffects.JUMP) ? 0.1F * (this.getEffect(MobEffects.JUMP).getAmplifier() + 1) : 0.0;
+    }
+
     /**
      * Causes this entity to do an upwards motion (jumping).
      */
     protected void jumpFromGround() {
-        float f = this.getJumpPower();
-        if (this.hasEffect(MobEffects.JUMP)) {
-            f += 0.1F * (this.getEffect(MobEffects.JUMP).getAmplifier() + 1);
-        }
-
+        double d = this.getJumpPower() + this.getJumpBoostPower();
         Vec3 vec3 = this.getDeltaMovement();
-        this.setDeltaMovement(vec3.x, f, vec3.z);
+        this.setDeltaMovement(vec3.x, d, vec3.z);
         if (this.isSprinting()) {
-            float g = this.getYRot() * (float) (Math.PI / 180.0);
-            this.setDeltaMovement(this.getDeltaMovement().add(-Mth.sin(g) * 0.2F, 0.0, Mth.cos(g) * 0.2F));
+            float f = this.getYRot() * (float) (Math.PI / 180.0);
+            this.setDeltaMovement(this.getDeltaMovement().add(-Mth.sin(f) * 0.2F, 0.0, Mth.cos(f) * 0.2F));
         }
 
         this.hasImpulse = true;
@@ -2971,8 +2975,8 @@ public abstract class LivingEntity extends Entity {
     }
 
     @Override
-    protected Vec3 getRelativePortalPosition(Direction.Axis axis, BlockUtil.FoundRectangle foundRectangle) {
-        return resetForwardDirectionOfRelativePortalPosition(super.getRelativePortalPosition(axis, foundRectangle));
+    protected Vec3 getRelativePortalPosition(Direction.Axis axis, BlockUtil.FoundRectangle portal) {
+        return resetForwardDirectionOfRelativePortalPosition(super.getRelativePortalPosition(axis, portal));
     }
 
     public static Vec3 resetForwardDirectionOfRelativePortalPosition(Vec3 vec3) {
@@ -3525,9 +3529,9 @@ public abstract class LivingEntity extends Entity {
     }
 
     @Override
-    public SlotAccess getSlot(int i) {
-        EquipmentSlot equipmentSlot = getEquipmentSlot(i);
-        return equipmentSlot != null ? createEquipmentSlotAccess(this, equipmentSlot) : super.getSlot(i);
+    public SlotAccess getSlot(int slot) {
+        EquipmentSlot equipmentSlot = getEquipmentSlot(slot);
+        return equipmentSlot != null ? createEquipmentSlotAccess(this, equipmentSlot) : super.getSlot(slot);
     }
 
     @Override

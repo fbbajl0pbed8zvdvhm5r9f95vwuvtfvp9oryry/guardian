@@ -94,28 +94,28 @@ public class ClientLevel extends Level {
     private final Map<String, MapItemSavedData> mapData = Maps.newHashMap();
     private static final long CLOUD_COLOR = 16777215L;
     private int skyFlashTime;
-    private final Object2ObjectArrayMap<ColorResolver, BlockTintCache> tintCaches = Util.make(new Object2ObjectArrayMap<>(3), object2ObjectArrayMap -> {
-        object2ObjectArrayMap.put(BiomeColors.GRASS_COLOR_RESOLVER, new BlockTintCache());
-        object2ObjectArrayMap.put(BiomeColors.FOLIAGE_COLOR_RESOLVER, new BlockTintCache());
-        object2ObjectArrayMap.put(BiomeColors.WATER_COLOR_RESOLVER, new BlockTintCache());
+    private final Object2ObjectArrayMap<ColorResolver, BlockTintCache> tintCaches = Util.make(new Object2ObjectArrayMap<>(3), map -> {
+        map.put(BiomeColors.GRASS_COLOR_RESOLVER, new BlockTintCache());
+        map.put(BiomeColors.FOLIAGE_COLOR_RESOLVER, new BlockTintCache());
+        map.put(BiomeColors.WATER_COLOR_RESOLVER, new BlockTintCache());
     });
     private final ClientChunkCache chunkSource;
 
     public ClientLevel(
-        ClientPacketListener clientPacketListener,
-        ClientLevel.ClientLevelData clientLevelData,
-        ResourceKey<Level> resourceKey,
+        ClientPacketListener connection,
+        ClientLevel.ClientLevelData levelData,
+        ResourceKey<Level> dimension,
         DimensionType dimensionType,
-        int i,
-        Supplier<ProfilerFiller> supplier,
+        int viewDistance,
+        Supplier<ProfilerFiller> profiler,
         LevelRenderer levelRenderer,
-        boolean bl,
-        long l
+        boolean isDebug,
+        long biomeZoomSeed
     ) {
-        super(clientLevelData, resourceKey, dimensionType, supplier, true, bl, l);
-        this.connection = clientPacketListener;
-        this.chunkSource = new ClientChunkCache(this, i);
-        this.clientLevelData = clientLevelData;
+        super(levelData, dimension, dimensionType, profiler, true, isDebug, biomeZoomSeed);
+        this.connection = connection;
+        this.chunkSource = new ClientChunkCache(this, viewDistance);
+        this.clientLevelData = levelData;
         this.levelRenderer = levelRenderer;
         this.effects = DimensionSpecialEffects.forType(dimensionType);
         this.setDefaultSpawnPos(new BlockPos(8, 64, 8), 0.0F);
@@ -242,10 +242,10 @@ public class ClientLevel extends Level {
         this.entityStorage.addEntity(entityToSpawn);
     }
 
-    public void removeEntity(int i, Entity.RemovalReason removalReason) {
-        Entity entity = this.getEntities().get(i);
+    public void removeEntity(int entityId, Entity.RemovalReason reason) {
+        Entity entity = this.getEntities().get(entityId);
         if (entity != null) {
-            entity.setRemoved(removalReason);
+            entity.setRemoved(reason);
             entity.onClientRemoval();
         }
     }
@@ -300,40 +300,46 @@ public class ClientLevel extends Level {
     }
 
     public void doAnimateTick(
-        int i, int j, int k, int l, Random random, @Nullable ClientLevel.MarkerParticleStatus markerParticleStatus, BlockPos.MutableBlockPos mutableBlockPos
+        int posX,
+        int posY,
+        int posZ,
+        int range,
+        Random random,
+        @Nullable ClientLevel.MarkerParticleStatus markerParticleStatus,
+        BlockPos.MutableBlockPos blockPos
     ) {
-        int m = i + this.random.nextInt(l) - this.random.nextInt(l);
-        int n = j + this.random.nextInt(l) - this.random.nextInt(l);
-        int o = k + this.random.nextInt(l) - this.random.nextInt(l);
-        mutableBlockPos.set(m, n, o);
-        BlockState blockState = this.getBlockState(mutableBlockPos);
-        blockState.getBlock().animateTick(blockState, this, mutableBlockPos, random);
-        FluidState fluidState = this.getFluidState(mutableBlockPos);
+        int i = posX + this.random.nextInt(range) - this.random.nextInt(range);
+        int j = posY + this.random.nextInt(range) - this.random.nextInt(range);
+        int k = posZ + this.random.nextInt(range) - this.random.nextInt(range);
+        blockPos.set(i, j, k);
+        BlockState blockState = this.getBlockState(blockPos);
+        blockState.getBlock().animateTick(blockState, this, blockPos, random);
+        FluidState fluidState = this.getFluidState(blockPos);
         if (!fluidState.isEmpty()) {
-            fluidState.animateTick(this, mutableBlockPos, random);
+            fluidState.animateTick(this, blockPos, random);
             ParticleOptions particleOptions = fluidState.getDripParticle();
             if (particleOptions != null && this.random.nextInt(10) == 0) {
-                boolean bl = blockState.isFaceSturdy(this, mutableBlockPos, Direction.DOWN);
-                BlockPos blockPos = mutableBlockPos.below();
-                this.trySpawnDripParticles(blockPos, this.getBlockState(blockPos), particleOptions, bl);
+                boolean bl = blockState.isFaceSturdy(this, blockPos, Direction.DOWN);
+                BlockPos blockPos2 = blockPos.below();
+                this.trySpawnDripParticles(blockPos2, this.getBlockState(blockPos2), particleOptions, bl);
             }
         }
 
         if (markerParticleStatus != null && blockState.getBlock() == markerParticleStatus.block) {
-            this.addParticle(markerParticleStatus.particle, m + 0.5, n + 0.5, o + 0.5, 0.0, 0.0, 0.0);
+            this.addParticle(markerParticleStatus.particle, i + 0.5, j + 0.5, k + 0.5, 0.0, 0.0, 0.0);
         }
 
-        if (!blockState.isCollisionShapeFullBlock(this, mutableBlockPos)) {
-            this.getBiome(mutableBlockPos)
+        if (!blockState.isCollisionShapeFullBlock(this, blockPos)) {
+            this.getBiome(blockPos)
                 .getAmbientParticle()
                 .ifPresent(
                     ambientParticleSettings -> {
                         if (ambientParticleSettings.canSpawn(this.random)) {
                             this.addParticle(
                                 ambientParticleSettings.getOptions(),
-                                mutableBlockPos.getX() + this.random.nextDouble(),
-                                mutableBlockPos.getY() + this.random.nextDouble(),
-                                mutableBlockPos.getZ() + this.random.nextDouble(),
+                                blockPos.getX() + this.random.nextDouble(),
+                                blockPos.getY() + this.random.nextDouble(),
+                                blockPos.getZ() + this.random.nextDouble(),
                                 0.0,
                                 0.0,
                                 0.0
@@ -570,67 +576,67 @@ public class ClientLevel extends Level {
         return this.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).getOrThrow(Biomes.PLAINS);
     }
 
-    public float getSkyDarken(float partialTicks) {
-        float f = this.getTimeOfDay(partialTicks);
+    public float getSkyDarken(float partialTick) {
+        float f = this.getTimeOfDay(partialTick);
         float g = 1.0F - (Mth.cos(f * (float) (Math.PI * 2)) * 2.0F + 0.2F);
         g = Mth.clamp(g, 0.0F, 1.0F);
         g = 1.0F - g;
-        g = (float)(g * (1.0 - this.getRainLevel(partialTicks) * 5.0F / 16.0));
-        g = (float)(g * (1.0 - this.getThunderLevel(partialTicks) * 5.0F / 16.0));
+        g = (float)(g * (1.0 - this.getRainLevel(partialTick) * 5.0F / 16.0));
+        g = (float)(g * (1.0 - this.getThunderLevel(partialTick) * 5.0F / 16.0));
         return g * 0.8F + 0.2F;
     }
 
-    public Vec3 getSkyColor(Vec3 vec3, float f) {
-        float g = this.getTimeOfDay(f);
-        Vec3 vec32 = vec3.subtract(2.0, 2.0, 2.0).scale(0.25);
+    public Vec3 getSkyColor(Vec3 pos, float partialTick) {
+        float f = this.getTimeOfDay(partialTick);
+        Vec3 vec3 = pos.subtract(2.0, 2.0, 2.0).scale(0.25);
         BiomeManager biomeManager = this.getBiomeManager();
-        Vec3 vec33 = CubicSampler.gaussianSampleVec3(vec32, (ix, jx, kx) -> Vec3.fromRGB24(biomeManager.getNoiseBiomeAtQuart(ix, jx, kx).getSkyColor()));
-        float h = Mth.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.5F;
-        h = Mth.clamp(h, 0.0F, 1.0F);
-        float i = (float)vec33.x * h;
-        float j = (float)vec33.y * h;
-        float k = (float)vec33.z * h;
-        float l = this.getRainLevel(f);
-        if (l > 0.0F) {
-            float m = (i * 0.3F + j * 0.59F + k * 0.11F) * 0.6F;
-            float n = 1.0F - l * 0.75F;
-            i = i * n + m * (1.0F - n);
-            j = j * n + m * (1.0F - n);
-            k = k * n + m * (1.0F - n);
+        Vec3 vec32 = CubicSampler.gaussianSampleVec3(vec3, (ix, jx, kx) -> Vec3.fromRGB24(biomeManager.getNoiseBiomeAtQuart(ix, jx, kx).getSkyColor()));
+        float g = Mth.cos(f * (float) (Math.PI * 2)) * 2.0F + 0.5F;
+        g = Mth.clamp(g, 0.0F, 1.0F);
+        float h = (float)vec32.x * g;
+        float i = (float)vec32.y * g;
+        float j = (float)vec32.z * g;
+        float k = this.getRainLevel(partialTick);
+        if (k > 0.0F) {
+            float l = (h * 0.3F + i * 0.59F + j * 0.11F) * 0.6F;
+            float m = 1.0F - k * 0.75F;
+            h = h * m + l * (1.0F - m);
+            i = i * m + l * (1.0F - m);
+            j = j * m + l * (1.0F - m);
         }
 
-        float o = this.getThunderLevel(f);
-        if (o > 0.0F) {
-            float p = (i * 0.3F + j * 0.59F + k * 0.11F) * 0.2F;
-            float q = 1.0F - o * 0.75F;
-            i = i * q + p * (1.0F - q);
-            j = j * q + p * (1.0F - q);
-            k = k * q + p * (1.0F - q);
+        float n = this.getThunderLevel(partialTick);
+        if (n > 0.0F) {
+            float o = (h * 0.3F + i * 0.59F + j * 0.11F) * 0.2F;
+            float p = 1.0F - n * 0.75F;
+            h = h * p + o * (1.0F - p);
+            i = i * p + o * (1.0F - p);
+            j = j * p + o * (1.0F - p);
         }
 
         if (this.skyFlashTime > 0) {
-            float r = this.skyFlashTime - f;
-            if (r > 1.0F) {
-                r = 1.0F;
+            float q = this.skyFlashTime - partialTick;
+            if (q > 1.0F) {
+                q = 1.0F;
             }
 
-            r *= 0.45F;
-            i = i * (1.0F - r) + 0.8F * r;
-            j = j * (1.0F - r) + 0.8F * r;
-            k = k * (1.0F - r) + 1.0F * r;
+            q *= 0.45F;
+            h = h * (1.0F - q) + 0.8F * q;
+            i = i * (1.0F - q) + 0.8F * q;
+            j = j * (1.0F - q) + 1.0F * q;
         }
 
-        return new Vec3(i, j, k);
+        return new Vec3(h, i, j);
     }
 
-    public Vec3 getCloudColor(float partialTicks) {
-        float f = this.getTimeOfDay(partialTicks);
+    public Vec3 getCloudColor(float partialTick) {
+        float f = this.getTimeOfDay(partialTick);
         float g = Mth.cos(f * (float) (Math.PI * 2)) * 2.0F + 0.5F;
         g = Mth.clamp(g, 0.0F, 1.0F);
         float h = 1.0F;
         float i = 1.0F;
         float j = 1.0F;
-        float k = this.getRainLevel(partialTicks);
+        float k = this.getRainLevel(partialTick);
         if (k > 0.0F) {
             float l = (h * 0.3F + i * 0.59F + j * 0.11F) * 0.6F;
             float m = 1.0F - k * 0.95F;
@@ -642,7 +648,7 @@ public class ClientLevel extends Level {
         h *= g * 0.9F + 0.1F;
         i *= g * 0.9F + 0.1F;
         j *= g * 0.85F + 0.15F;
-        float n = this.getThunderLevel(partialTicks);
+        float n = this.getThunderLevel(partialTick);
         if (n > 0.0F) {
             float o = (h * 0.3F + i * 0.59F + j * 0.11F) * 0.2F;
             float p = 1.0F - n * 0.95F;
@@ -654,8 +660,8 @@ public class ClientLevel extends Level {
         return new Vec3(h, i, j);
     }
 
-    public float getStarBrightness(float partialTicks) {
-        float f = this.getTimeOfDay(partialTicks);
+    public float getStarBrightness(float partialTick) {
+        float f = this.getTimeOfDay(partialTick);
         float g = 1.0F - (Mth.cos(f * (float) (Math.PI * 2)) * 2.0F + 0.25F);
         g = Mth.clamp(g, 0.0F, 1.0F);
         return g * g * 0.5F;
@@ -671,9 +677,9 @@ public class ClientLevel extends Level {
     }
 
     @Override
-    public float getShade(Direction direction, boolean isShade) {
+    public float getShade(Direction direction, boolean shade) {
         boolean bl = this.effects().constantAmbientLight();
-        if (!isShade) {
+        if (!shade) {
             return bl ? 0.9F : 1.0F;
         }
 
@@ -738,8 +744,8 @@ public class ClientLevel extends Level {
         return this.levelData.getSpawnAngle();
     }
 
-    public void setDefaultSpawnPos(BlockPos spawnPos, float f) {
-        this.levelData.setSpawn(spawnPos, f);
+    public void setDefaultSpawnPos(BlockPos spawnPos, float spawnAngle) {
+        this.levelData.setSpawn(spawnPos, spawnAngle);
     }
 
     @Override
@@ -755,7 +761,7 @@ public class ClientLevel extends Level {
     }
 
     @Override
-    public void gameEvent(@Nullable Entity entity, GameEvent gameEvent, BlockPos blockPos) {
+    public void gameEvent(@Nullable Entity entity, GameEvent event, BlockPos pos) {
     }
 
     protected Map<String, MapItemSavedData> getAllMapData() {
@@ -771,6 +777,9 @@ public class ClientLevel extends Level {
         return this.entityStorage.getEntityGetter();
     }
 
+    /**
+     * Returns the name of the current chunk provider, by calling chunkprovider.makeString()
+     */
     @Override
     public String gatherChunkSourceStats() {
         return "Chunks[C] W: " + this.chunkSource.gatherStats() + " E: " + this.entityStorage.gatherStats();
@@ -796,10 +805,10 @@ public class ClientLevel extends Level {
         private Difficulty difficulty;
         private boolean difficultyLocked;
 
-        public ClientLevelData(Difficulty difficulty, boolean bl, boolean bl2) {
+        public ClientLevelData(Difficulty difficulty, boolean hardcore, boolean isFlat) {
             this.difficulty = difficulty;
-            this.hardcore = bl;
-            this.isFlat = bl2;
+            this.hardcore = hardcore;
+            this.isFlat = isFlat;
             this.gameRules = new GameRules();
         }
 
@@ -874,12 +883,12 @@ public class ClientLevel extends Level {
             this.spawnAngle = angle;
         }
 
-        public void setGameTime(long time) {
-            this.gameTime = time;
+        public void setGameTime(long gameTime) {
+            this.gameTime = gameTime;
         }
 
-        public void setDayTime(long time) {
-            this.dayTime = time;
+        public void setDayTime(long dayTime) {
+            this.dayTime = dayTime;
         }
 
         @Override
@@ -953,8 +962,8 @@ public class ClientLevel extends Level {
             this.difficultyLocked = difficultyLocked;
         }
 
-        public double getHorizonHeight(LevelHeightAccessor levelHeightAccessor) {
-            return this.isFlat ? levelHeightAccessor.getMinBuildHeight() : 63.0;
+        public double getHorizonHeight(LevelHeightAccessor level) {
+            return this.isFlat ? level.getMinBuildHeight() : 63.0;
         }
 
         public double getClearColorScale() {
@@ -998,9 +1007,9 @@ public class ClientLevel extends Level {
         final Block block;
         final ParticleOptions particle;
 
-        MarkerParticleStatus(Block block, ParticleOptions particleOptions) {
+        MarkerParticleStatus(Block block, ParticleOptions particle) {
             this.block = block;
-            this.particle = particleOptions;
+            this.particle = particle;
         }
     }
 }

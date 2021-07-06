@@ -12,23 +12,21 @@ public class StartRidingTrigger extends SimpleCriterionTrigger<StartRidingTrigge
         return ID;
     }
 
-    public StartRidingTrigger.TriggerInstance createInstance(
-        JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext
-    ) {
-        return new StartRidingTrigger.TriggerInstance(composite);
+    public StartRidingTrigger.TriggerInstance createInstance(JsonObject json, EntityPredicate.Composite player, DeserializationContext context) {
+        return new StartRidingTrigger.TriggerInstance(player);
     }
 
-    public void trigger(ServerPlayer serverPlayer) {
-        this.trigger(serverPlayer, triggerInstance -> true);
+    public void trigger(ServerPlayer player) {
+        this.trigger(player, instance -> true);
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        public TriggerInstance(EntityPredicate.Composite composite) {
-            super(StartRidingTrigger.ID, composite);
+        public TriggerInstance(EntityPredicate.Composite player) {
+            super(StartRidingTrigger.ID, player);
         }
 
-        public static StartRidingTrigger.TriggerInstance playerStartsRiding(EntityPredicate.Builder builder) {
-            return new StartRidingTrigger.TriggerInstance(EntityPredicate.Composite.wrap(builder.build()));
+        public static StartRidingTrigger.TriggerInstance playerStartsRiding(EntityPredicate.Builder player) {
+            return new StartRidingTrigger.TriggerInstance(EntityPredicate.Composite.wrap(player.build()));
         }
     }
 }

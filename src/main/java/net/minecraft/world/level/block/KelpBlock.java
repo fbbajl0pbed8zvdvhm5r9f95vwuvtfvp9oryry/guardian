@@ -34,8 +34,8 @@ public class KelpBlock extends GrowingPlantHeadBlock implements LiquidBlockConta
     }
 
     @Override
-    protected boolean canAttachTo(BlockState blockState) {
-        return !blockState.is(Blocks.MAGMA_BLOCK);
+    protected boolean canAttachTo(BlockState state) {
+        return !state.is(Blocks.MAGMA_BLOCK);
     }
 
     @Override
@@ -49,7 +49,7 @@ public class KelpBlock extends GrowingPlantHeadBlock implements LiquidBlockConta
     }
 
     /**
-     * Used to determine how much to grow the plant when using bonemeal. Kelp always returns 1, where as the nether vines return a random value at least 1.
+     * Used to determine how much to grow the plant when using bonemeal.
      */
     @Override
     protected int getBlocksToGrowWhenBonemealed(Random random) {

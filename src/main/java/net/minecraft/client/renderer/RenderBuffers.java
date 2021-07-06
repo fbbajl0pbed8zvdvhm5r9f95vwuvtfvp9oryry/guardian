@@ -11,26 +11,26 @@ import net.minecraft.client.resources.model.ModelBakery;
 @Environment(EnvType.CLIENT)
 public class RenderBuffers {
     private final ChunkBufferBuilderPack fixedBufferPack = new ChunkBufferBuilderPack();
-    private final SortedMap<RenderType, BufferBuilder> fixedBuffers = Util.make(new Object2ObjectLinkedOpenHashMap<>(), object2ObjectLinkedOpenHashMap -> {
-        object2ObjectLinkedOpenHashMap.put(Sheets.solidBlockSheet(), this.fixedBufferPack.builder(RenderType.solid()));
-        object2ObjectLinkedOpenHashMap.put(Sheets.cutoutBlockSheet(), this.fixedBufferPack.builder(RenderType.cutout()));
-        object2ObjectLinkedOpenHashMap.put(Sheets.bannerSheet(), this.fixedBufferPack.builder(RenderType.cutoutMipped()));
-        object2ObjectLinkedOpenHashMap.put(Sheets.translucentCullBlockSheet(), this.fixedBufferPack.builder(RenderType.translucent()));
-        put(object2ObjectLinkedOpenHashMap, Sheets.shieldSheet());
-        put(object2ObjectLinkedOpenHashMap, Sheets.bedSheet());
-        put(object2ObjectLinkedOpenHashMap, Sheets.shulkerBoxSheet());
-        put(object2ObjectLinkedOpenHashMap, Sheets.signSheet());
-        put(object2ObjectLinkedOpenHashMap, Sheets.chestSheet());
-        put(object2ObjectLinkedOpenHashMap, RenderType.translucentNoCrumbling());
-        put(object2ObjectLinkedOpenHashMap, RenderType.armorGlint());
-        put(object2ObjectLinkedOpenHashMap, RenderType.armorEntityGlint());
-        put(object2ObjectLinkedOpenHashMap, RenderType.glint());
-        put(object2ObjectLinkedOpenHashMap, RenderType.glintDirect());
-        put(object2ObjectLinkedOpenHashMap, RenderType.glintTranslucent());
-        put(object2ObjectLinkedOpenHashMap, RenderType.entityGlint());
-        put(object2ObjectLinkedOpenHashMap, RenderType.entityGlintDirect());
-        put(object2ObjectLinkedOpenHashMap, RenderType.waterMask());
-        ModelBakery.DESTROY_TYPES.forEach(renderType -> put(object2ObjectLinkedOpenHashMap, renderType));
+    private final SortedMap<RenderType, BufferBuilder> fixedBuffers = Util.make(new Object2ObjectLinkedOpenHashMap<>(), fixedBuffersMap -> {
+        fixedBuffersMap.put(Sheets.solidBlockSheet(), this.fixedBufferPack.builder(RenderType.solid()));
+        fixedBuffersMap.put(Sheets.cutoutBlockSheet(), this.fixedBufferPack.builder(RenderType.cutout()));
+        fixedBuffersMap.put(Sheets.bannerSheet(), this.fixedBufferPack.builder(RenderType.cutoutMipped()));
+        fixedBuffersMap.put(Sheets.translucentCullBlockSheet(), this.fixedBufferPack.builder(RenderType.translucent()));
+        put(fixedBuffersMap, Sheets.shieldSheet());
+        put(fixedBuffersMap, Sheets.bedSheet());
+        put(fixedBuffersMap, Sheets.shulkerBoxSheet());
+        put(fixedBuffersMap, Sheets.signSheet());
+        put(fixedBuffersMap, Sheets.chestSheet());
+        put(fixedBuffersMap, RenderType.translucentNoCrumbling());
+        put(fixedBuffersMap, RenderType.armorGlint());
+        put(fixedBuffersMap, RenderType.armorEntityGlint());
+        put(fixedBuffersMap, RenderType.glint());
+        put(fixedBuffersMap, RenderType.glintDirect());
+        put(fixedBuffersMap, RenderType.glintTranslucent());
+        put(fixedBuffersMap, RenderType.entityGlint());
+        put(fixedBuffersMap, RenderType.entityGlintDirect());
+        put(fixedBuffersMap, RenderType.waterMask());
+        ModelBakery.DESTROY_TYPES.forEach(renderType -> put(fixedBuffersMap, renderType));
     });
     private final MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediateWithBuffers(this.fixedBuffers, new BufferBuilder(256));
     private final MultiBufferSource.BufferSource crumblingBufferSource = MultiBufferSource.immediate(new BufferBuilder(256));

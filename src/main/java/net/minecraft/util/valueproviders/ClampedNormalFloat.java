@@ -28,15 +28,15 @@ public class ClampedNormalFloat extends FloatProvider {
     private float min;
     private float max;
 
-    public static ClampedNormalFloat of(float f, float g, float h, float i) {
-        return new ClampedNormalFloat(f, g, h, i);
+    public static ClampedNormalFloat of(float mean, float deviation, float min, float max) {
+        return new ClampedNormalFloat(mean, deviation, min, max);
     }
 
-    private ClampedNormalFloat(float f, float g, float h, float i) {
-        this.mean = f;
-        this.deviation = g;
-        this.min = h;
-        this.max = i;
+    private ClampedNormalFloat(float mean, float deviation, float min, float max) {
+        this.mean = mean;
+        this.deviation = deviation;
+        this.min = min;
+        this.max = max;
     }
 
     @Override
@@ -44,8 +44,8 @@ public class ClampedNormalFloat extends FloatProvider {
         return sample(random, this.mean, this.deviation, this.min, this.max);
     }
 
-    public static float sample(Random random, float f, float g, float h, float i) {
-        return Mth.clamp(Mth.normal(random, f, g), h, i);
+    public static float sample(Random random, float mean, float deviation, float min, float max) {
+        return Mth.clamp(Mth.normal(random, mean, deviation), min, max);
     }
 
     @Override

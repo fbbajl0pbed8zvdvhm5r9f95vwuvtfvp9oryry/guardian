@@ -26,17 +26,17 @@ public class CuredZombieVillagerTrigger extends SimpleCriterionTrigger<CuredZomb
     public void trigger(ServerPlayer player, Zombie zombie, Villager villager) {
         LootContext lootContext = EntityPredicate.createContext(player, zombie);
         LootContext lootContext2 = EntityPredicate.createContext(player, villager);
-        this.trigger(player, triggerInstance -> triggerInstance.matches(lootContext, lootContext2));
+        this.trigger(player, instance -> instance.matches(lootContext, lootContext2));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final EntityPredicate.Composite zombie;
         private final EntityPredicate.Composite villager;
 
-        public TriggerInstance(EntityPredicate.Composite composite, EntityPredicate.Composite composite2, EntityPredicate.Composite composite3) {
-            super(CuredZombieVillagerTrigger.ID, composite);
-            this.zombie = composite2;
-            this.villager = composite3;
+        public TriggerInstance(EntityPredicate.Composite player, EntityPredicate.Composite zombie, EntityPredicate.Composite villager) {
+            super(CuredZombieVillagerTrigger.ID, player);
+            this.zombie = zombie;
+            this.villager = villager;
         }
 
         public static CuredZombieVillagerTrigger.TriggerInstance curedZombieVillager() {

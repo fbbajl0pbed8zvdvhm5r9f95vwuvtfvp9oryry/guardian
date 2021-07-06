@@ -48,40 +48,40 @@ public interface BlockGetter extends LevelHeightAccessor {
             context.getFrom(),
             context.getTo(),
             context,
-            (clipBlockStateContext, blockPos) -> {
-                BlockState blockState = this.getBlockState(blockPos);
-                Vec3 vec3 = clipBlockStateContext.getFrom().subtract(clipBlockStateContext.getTo());
-                return clipBlockStateContext.isTargetBlock().test(blockState)
-                    ? new BlockHitResult(
-                        clipBlockStateContext.getTo(), Direction.getNearest(vec3.x, vec3.y, vec3.z), new BlockPos(clipBlockStateContext.getTo()), false
-                    )
+            (traverseContext, traversePos) -> {
+                BlockState blockState = this.getBlockState(traversePos);
+                Vec3 vec3 = traverseContext.getFrom().subtract(traverseContext.getTo());
+                return traverseContext.isTargetBlock().test(blockState)
+                    ? new BlockHitResult(traverseContext.getTo(), Direction.getNearest(vec3.x, vec3.y, vec3.z), new BlockPos(traverseContext.getTo()), false)
                     : null;
             },
-            clipBlockStateContext -> {
-                Vec3 vec3 = clipBlockStateContext.getFrom().subtract(clipBlockStateContext.getTo());
-                return BlockHitResult.miss(
-                    clipBlockStateContext.getTo(), Direction.getNearest(vec3.x, vec3.y, vec3.z), new BlockPos(clipBlockStateContext.getTo())
-                );
+            failContext -> {
+                Vec3 vec3 = failContext.getFrom().subtract(failContext.getTo());
+                return BlockHitResult.miss(failContext.getTo(), Direction.getNearest(vec3.x, vec3.y, vec3.z), new BlockPos(failContext.getTo()));
             }
         );
     }
 
+    /**
+     * Checks if there's block between {@code from} and {@code to} of context.
+     * This uses the collision shape of provided block.
+     */
     default BlockHitResult clip(ClipContext context) {
-        return traverseBlocks(context.getFrom(), context.getTo(), context, (clipContext, blockPos) -> {
-            BlockState blockState = this.getBlockState(blockPos);
-            FluidState fluidState = this.getFluidState(blockPos);
-            Vec3 vec3 = clipContext.getFrom();
-            Vec3 vec32 = clipContext.getTo();
-            VoxelShape voxelShape = clipContext.getBlockShape(blockState, this, blockPos);
-            BlockHitResult blockHitResult = this.clipWithInteractionOverride(vec3, vec32, blockPos, voxelShape, blockState);
-            VoxelShape voxelShape2 = clipContext.getFluidShape(fluidState, this, blockPos);
-            BlockHitResult blockHitResult2 = voxelShape2.clip(vec3, vec32, blockPos);
-            double d = blockHitResult == null ? Double.MAX_VALUE : clipContext.getFrom().distanceToSqr(blockHitResult.getLocation());
-            double e = blockHitResult2 == null ? Double.MAX_VALUE : clipContext.getFrom().distanceToSqr(blockHitResult2.getLocation());
+        return traverseBlocks(context.getFrom(), context.getTo(), context, (traverseContext, traversePos) -> {
+            BlockState blockState = this.getBlockState(traversePos);
+            FluidState fluidState = this.getFluidState(traversePos);
+            Vec3 vec3 = traverseContext.getFrom();
+            Vec3 vec32 = traverseContext.getTo();
+            VoxelShape voxelShape = traverseContext.getBlockShape(blockState, this, traversePos);
+            BlockHitResult blockHitResult = this.clipWithInteractionOverride(vec3, vec32, traversePos, voxelShape, blockState);
+            VoxelShape voxelShape2 = traverseContext.getFluidShape(fluidState, this, traversePos);
+            BlockHitResult blockHitResult2 = voxelShape2.clip(vec3, vec32, traversePos);
+            double d = blockHitResult == null ? Double.MAX_VALUE : traverseContext.getFrom().distanceToSqr(blockHitResult.getLocation());
+            double e = blockHitResult2 == null ? Double.MAX_VALUE : traverseContext.getFrom().distanceToSqr(blockHitResult2.getLocation());
             return d <= e ? blockHitResult : blockHitResult2;
-        }, clipContext -> {
-            Vec3 vec3 = clipContext.getFrom().subtract(clipContext.getTo());
-            return BlockHitResult.miss(clipContext.getTo(), Direction.getNearest(vec3.x, vec3.y, vec3.z), new BlockPos(clipContext.getTo()));
+        }, failContext -> {
+            Vec3 vec3 = failContext.getFrom().subtract(failContext.getTo());
+            return BlockHitResult.miss(failContext.getTo(), Direction.getNearest(vec3.x, vec3.y, vec3.z), new BlockPos(failContext.getTo()));
         });
     }
 
@@ -99,12 +99,12 @@ public interface BlockGetter extends LevelHeightAccessor {
         return blockHitResult;
     }
 
-    default double getBlockFloorHeight(VoxelShape shape, Supplier<VoxelShape> supplier) {
+    default double getBlockFloorHeight(VoxelShape shape, Supplier<VoxelShape> belowShapeSupplier) {
         if (!shape.isEmpty()) {
             return shape.max(Direction.Axis.Y);
         }
 
-        double d = supplier.get().max(Direction.Axis.Y);
+        double d = belowShapeSupplier.get().max(Direction.Axis.Y);
         return d >= 1.0 ? d - 1.0 : Double.NEGATIVE_INFINITY;
     }
 
@@ -115,9 +115,9 @@ public interface BlockGetter extends LevelHeightAccessor {
         });
     }
 
-    static <T, C> T traverseBlocks(Vec3 from, Vec3 to, C context, BiFunction<C, BlockPos, T> biFunction, Function<C, T> function) {
+    static <T, C> T traverseBlocks(Vec3 from, Vec3 to, C context, BiFunction<C, BlockPos, T> tester, Function<C, T> onFail) {
         if (from.equals(to)) {
-            return function.apply(context);
+            return onFail.apply(context);
         }
 
         double d = Mth.lerp(-1.0E-7, to.x, from.x);
@@ -130,7 +130,7 @@ public interface BlockGetter extends LevelHeightAccessor {
         int k = Mth.floor(h);
         int l = Mth.floor(i);
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(j, k, l);
-        T object = biFunction.apply(context, mutableBlockPos);
+        T object = tester.apply(context, mutableBlockPos);
         if (object != null) {
             return object;
         }
@@ -165,13 +165,13 @@ public interface BlockGetter extends LevelHeightAccessor {
                 x += u;
             }
 
-            T object2 = biFunction.apply(context, mutableBlockPos.set(j, k, l));
+            T object2 = tester.apply(context, mutableBlockPos.set(j, k, l));
             if (object2 != null) {
                 return object2;
             }
         }
 
-        return function.apply(context);
+        return onFail.apply(context);
     }
 }
 

@@ -14,12 +14,18 @@ public class ScatteredOreFeature extends Feature<OreConfiguration> {
         super(codec);
     }
 
+    /**
+     * Places the given feature at the given location.
+     * During world generation, features are provided with a 3x3 region of chunks, centered on the chunk being generated, that they can safely generate into.
+     * 
+     * @param context A context object with a reference to the level and the position the feature is being placed at
+     */
     @Override
-    public boolean place(FeaturePlaceContext<OreConfiguration> featurePlaceContext) {
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        Random random = featurePlaceContext.random();
-        OreConfiguration oreConfiguration = featurePlaceContext.config();
-        BlockPos blockPos = featurePlaceContext.origin();
+    public boolean place(FeaturePlaceContext<OreConfiguration> context) {
+        WorldGenLevel worldGenLevel = context.level();
+        Random random = context.random();
+        OreConfiguration oreConfiguration = context.config();
+        BlockPos blockPos = context.origin();
         int i = random.nextInt(oreConfiguration.size + 1);
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
@@ -38,15 +44,15 @@ public class ScatteredOreFeature extends Feature<OreConfiguration> {
         return true;
     }
 
-    private void offsetTargetPos(BlockPos.MutableBlockPos mutablePos, Random random, BlockPos pos, int offset) {
-        int i = this.getRandomPlacementInOneAxisRelativeToOrigin(random, offset);
-        int j = this.getRandomPlacementInOneAxisRelativeToOrigin(random, offset);
-        int k = this.getRandomPlacementInOneAxisRelativeToOrigin(random, offset);
+    private void offsetTargetPos(BlockPos.MutableBlockPos mutablePos, Random random, BlockPos pos, int magnitude) {
+        int i = this.getRandomPlacementInOneAxisRelativeToOrigin(random, magnitude);
+        int j = this.getRandomPlacementInOneAxisRelativeToOrigin(random, magnitude);
+        int k = this.getRandomPlacementInOneAxisRelativeToOrigin(random, magnitude);
         mutablePos.setWithOffset(pos, i, j, k);
     }
 
-    private int getRandomPlacementInOneAxisRelativeToOrigin(Random random, int i) {
-        return Math.round((random.nextFloat() - random.nextFloat()) * i);
+    private int getRandomPlacementInOneAxisRelativeToOrigin(Random random, int magnitude) {
+        return Math.round((random.nextFloat() - random.nextFloat()) * magnitude);
     }
 }
 

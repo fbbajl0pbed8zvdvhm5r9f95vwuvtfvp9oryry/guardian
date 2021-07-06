@@ -16,8 +16,8 @@ import net.minecraft.util.GsonHelper;
 public class Criterion {
     private final CriterionTriggerInstance trigger;
 
-    public Criterion(CriterionTriggerInstance criterionTriggerInstance) {
-        this.trigger = criterionTriggerInstance;
+    public Criterion(CriterionTriggerInstance trigger) {
+        this.trigger = trigger;
     }
 
     public Criterion() {
@@ -27,7 +27,7 @@ public class Criterion {
     public void serializeToNetwork(FriendlyByteBuf buffer) {
     }
 
-    public static Criterion criterionFromJson(JsonObject json, DeserializationContext conditionParser) {
+    public static Criterion criterionFromJson(JsonObject json, DeserializationContext context) {
         ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(json, "trigger"));
         CriterionTrigger<?> criterionTrigger = CriteriaTriggers.getCriterion(resourceLocation);
         if (criterionTrigger == null) {
@@ -35,7 +35,7 @@ public class Criterion {
         }
 
         CriterionTriggerInstance criterionTriggerInstance = criterionTrigger.createInstance(
-            GsonHelper.getAsJsonObject(json, "conditions", new JsonObject()), conditionParser
+            GsonHelper.getAsJsonObject(json, "conditions", new JsonObject()), context
         );
         return new Criterion(criterionTriggerInstance);
     }
@@ -44,36 +44,22 @@ public class Criterion {
         return new Criterion();
     }
 
-    /**
-     * Deserializes all criterions defined within a JSON object.
-     */
-    public static Map<String, Criterion> criteriaFromJson(JsonObject json, DeserializationContext conditionParser) {
+    public static Map<String, Criterion> criteriaFromJson(JsonObject json, DeserializationContext context) {
         Map<String, Criterion> map = Maps.newHashMap();
 
         for (Entry<String, JsonElement> entry : json.entrySet()) {
-            map.put(entry.getKey(), criterionFromJson(GsonHelper.convertToJsonObject(entry.getValue(), "criterion"), conditionParser));
+            map.put(entry.getKey(), criterionFromJson(GsonHelper.convertToJsonObject(entry.getValue(), "criterion"), context));
         }
 
         return map;
     }
 
-    /**
-     * Read criteria from {@code buf}.
-     * 
-     * @return the read criteria. Each key-value pair consists of a {@code Criterion} and its name.
-     * @see #serializeToNetwork(Map, PacketBuffer)
-     */
-    public static Map<String, Criterion> criteriaFromNetwork(FriendlyByteBuf bus) {
-        return bus.readMap(FriendlyByteBuf::readUtf, Criterion::criterionFromNetwork);
+    public static Map<String, Criterion> criteriaFromNetwork(FriendlyByteBuf buffer) {
+        return buffer.readMap(FriendlyByteBuf::readUtf, Criterion::criterionFromNetwork);
     }
 
-    /**
-     * Write {@code criteria} to {@code buf}.
-     * 
-     * @see #criteriaFromNetwork(PacketBuffer)
-     */
-    public static void serializeToNetwork(Map<String, Criterion> criteria, FriendlyByteBuf buf) {
-        buf.writeMap(criteria, FriendlyByteBuf::writeUtf, (friendlyByteBuf, criterion) -> criterion.serializeToNetwork(friendlyByteBuf));
+    public static void serializeToNetwork(Map<String, Criterion> criteria, FriendlyByteBuf buffer) {
+        buffer.writeMap(criteria, FriendlyByteBuf::writeUtf, (bufferIn, criterion) -> criterion.serializeToNetwork(bufferIn));
     }
 
     @Nullable

@@ -29,9 +29,9 @@ public class CoralBlock extends Block {
     }
 
     /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
      * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
+     * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
@@ -42,9 +42,9 @@ public class CoralBlock extends Block {
         return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
     }
 
-    protected boolean scanForWater(BlockGetter reader, BlockPos pos) {
+    protected boolean scanForWater(BlockGetter level, BlockPos pos) {
         for (Direction direction : Direction.values()) {
-            FluidState fluidState = reader.getFluidState(pos.relative(direction));
+            FluidState fluidState = level.getFluidState(pos.relative(direction));
             if (fluidState.is(FluidTags.WATER)) {
                 return true;
             }

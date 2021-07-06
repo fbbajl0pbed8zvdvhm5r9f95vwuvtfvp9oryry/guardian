@@ -65,18 +65,18 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
     public static final int PLAYER_STATUS_COLOR = FastColor.ARGB32.color(140, 255, 255, 255);
 
     public PlayerEntry(
-        final Minecraft minecraft, final SocialInteractionsScreen socialInteractionsScreen, UUID uUID, String string, Supplier<ResourceLocation> supplier
+        final Minecraft minecraft, final SocialInteractionsScreen socialInteractionsScreen, UUID id, String playerName, Supplier<ResourceLocation> skinGetter
     ) {
         this.minecraft = minecraft;
-        this.id = uUID;
-        this.playerName = string;
-        this.skinGetter = supplier;
-        this.hideText = new TranslatableComponent("gui.socialInteractions.tooltip.hide", string);
-        this.showText = new TranslatableComponent("gui.socialInteractions.tooltip.show", string);
+        this.id = id;
+        this.playerName = playerName;
+        this.skinGetter = skinGetter;
+        this.hideText = new TranslatableComponent("gui.socialInteractions.tooltip.hide", playerName);
+        this.showText = new TranslatableComponent("gui.socialInteractions.tooltip.show", playerName);
         this.hideTooltip = minecraft.font.split(this.hideText, 150);
         this.showTooltip = minecraft.font.split(this.showText, 150);
         PlayerSocialManager playerSocialManager = minecraft.getPlayerSocialManager();
-        if (!minecraft.player.getGameProfile().getId().equals(uUID) && !playerSocialManager.isBlocked(uUID)) {
+        if (!minecraft.player.getGameProfile().getId().equals(id) && !playerSocialManager.isBlocked(id)) {
             this.hideButton = new ImageButton(
                 0,
                 0,
@@ -89,16 +89,16 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
                 256,
                 256,
                 button -> {
-                    playerSocialManager.hidePlayer(uUID);
-                    this.onHiddenOrShown(true, new TranslatableComponent("gui.socialInteractions.hidden_in_chat", string));
+                    playerSocialManager.hidePlayer(id);
+                    this.onHiddenOrShown(true, new TranslatableComponent("gui.socialInteractions.hidden_in_chat", playerName));
                 },
                 new Button.OnTooltip() {
                     @Override
-                    public void onTooltip(Button button, PoseStack poseStack, int i, int j) {
+                    public void onTooltip(Button button, PoseStack poseStack, int mouseX, int mouseY) {
                         PlayerEntry.this.tooltipHoverTime = PlayerEntry.this.tooltipHoverTime + minecraft.getDeltaFrameTime();
                         if (PlayerEntry.this.tooltipHoverTime >= 10.0F) {
                             socialInteractionsScreen.setPostRenderRunnable(
-                                () -> PlayerEntry.postRenderTooltip(socialInteractionsScreen, poseStack, PlayerEntry.this.hideTooltip, i, j)
+                                () -> PlayerEntry.postRenderTooltip(socialInteractionsScreen, poseStack, PlayerEntry.this.hideTooltip, mouseX, mouseY)
                             );
                         }
                     }
@@ -127,16 +127,16 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
                 256,
                 256,
                 button -> {
-                    playerSocialManager.showPlayer(uUID);
-                    this.onHiddenOrShown(false, new TranslatableComponent("gui.socialInteractions.shown_in_chat", string));
+                    playerSocialManager.showPlayer(id);
+                    this.onHiddenOrShown(false, new TranslatableComponent("gui.socialInteractions.shown_in_chat", playerName));
                 },
                 new Button.OnTooltip() {
                     @Override
-                    public void onTooltip(Button button, PoseStack poseStack, int i, int j) {
+                    public void onTooltip(Button button, PoseStack poseStack, int mouseX, int mouseY) {
                         PlayerEntry.this.tooltipHoverTime = PlayerEntry.this.tooltipHoverTime + minecraft.getDeltaFrameTime();
                         if (PlayerEntry.this.tooltipHoverTime >= 10.0F) {
                             socialInteractionsScreen.setPostRenderRunnable(
-                                () -> PlayerEntry.postRenderTooltip(socialInteractionsScreen, poseStack, PlayerEntry.this.showTooltip, i, j)
+                                () -> PlayerEntry.postRenderTooltip(socialInteractionsScreen, poseStack, PlayerEntry.this.showTooltip, mouseX, mouseY)
                             );
                         }
                     }
@@ -153,7 +153,7 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
                     return PlayerEntry.this.getEntryNarationMessage(super.createNarrationMessage());
                 }
             };
-            this.showButton.visible = playerSocialManager.isHidden(uUID);
+            this.showButton.visible = playerSocialManager.isHidden(id);
             this.hideButton.visible = !this.showButton.visible;
             this.children = ImmutableList.of(this.hideButton, this.showButton);
         } else {
@@ -162,41 +162,39 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
     }
 
     @Override
-    public void render(
-        PoseStack matrixStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTicks
-    ) {
+    public void render(PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick) {
         int i = left + 4;
         int j = top + (height - 24) / 2;
         int k = i + 24 + 4;
         Component component = this.getStatusComponent();
         int l;
         if (component == TextComponent.EMPTY) {
-            GuiComponent.fill(matrixStack, left, top, left + width, top + height, BG_FILL);
+            GuiComponent.fill(poseStack, left, top, left + width, top + height, BG_FILL);
             l = top + (height - 9) / 2;
         } else {
-            GuiComponent.fill(matrixStack, left, top, left + width, top + height, BG_FILL_REMOVED);
+            GuiComponent.fill(poseStack, left, top, left + width, top + height, BG_FILL_REMOVED);
             l = top + (height - (9 + 9)) / 2;
-            this.minecraft.font.draw(matrixStack, component, k, l + 12, PLAYER_STATUS_COLOR);
+            this.minecraft.font.draw(poseStack, component, k, l + 12, PLAYER_STATUS_COLOR);
         }
 
         RenderSystem.setShaderTexture(0, this.skinGetter.get());
-        GuiComponent.blit(matrixStack, i, j, 24, 24, 8.0F, 8.0F, 8, 8, 64, 64);
+        GuiComponent.blit(poseStack, i, j, 24, 24, 8.0F, 8.0F, 8, 8, 64, 64);
         RenderSystem.enableBlend();
-        GuiComponent.blit(matrixStack, i, j, 24, 24, 40.0F, 8.0F, 8, 8, 64, 64);
+        GuiComponent.blit(poseStack, i, j, 24, 24, 40.0F, 8.0F, 8, 8, 64, 64);
         RenderSystem.disableBlend();
-        this.minecraft.font.draw(matrixStack, this.playerName, k, l, PLAYERNAME_COLOR);
+        this.minecraft.font.draw(poseStack, this.playerName, k, l, PLAYERNAME_COLOR);
         if (this.isRemoved) {
-            GuiComponent.fill(matrixStack, i, j, i + 24, j + 24, SKIN_SHADE);
+            GuiComponent.fill(poseStack, i, j, i + 24, j + 24, SKIN_SHADE);
         }
 
         if (this.hideButton != null && this.showButton != null) {
             float f = this.tooltipHoverTime;
             this.hideButton.x = left + (width - this.hideButton.getWidth() - 4);
             this.hideButton.y = top + (height - this.hideButton.getHeight()) / 2;
-            this.hideButton.render(matrixStack, mouseX, mouseY, partialTicks);
+            this.hideButton.render(poseStack, mouseX, mouseY, partialTick);
             this.showButton.x = left + (width - this.showButton.getWidth() - 4);
             this.showButton.y = top + (height - this.showButton.getHeight()) / 2;
-            this.showButton.render(matrixStack, mouseX, mouseY, partialTicks);
+            this.showButton.render(poseStack, mouseX, mouseY, partialTick);
             if (f == this.tooltipHoverTime) {
                 this.tooltipHoverTime = 0.0F;
             }
@@ -221,8 +219,8 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         return this.id;
     }
 
-    public void setRemoved(boolean bl) {
-        this.isRemoved = bl;
+    public void setRemoved(boolean isRemoved) {
+        this.isRemoved = isRemoved;
     }
 
     private void onHiddenOrShown(boolean bl, Component component) {

@@ -25,9 +25,9 @@ public class HurtByTargetGoal extends TargetGoal {
     private final Class<?>[] toIgnoreDamage;
     private Class<?>[] toIgnoreAlert;
 
-    public HurtByTargetGoal(PathfinderMob pathfinderMob, Class<?>... classs) {
-        super(pathfinderMob, true);
-        this.toIgnoreDamage = classs;
+    public HurtByTargetGoal(PathfinderMob mob, Class<?>... toIgnoreDamage) {
+        super(mob, true);
+        this.toIgnoreDamage = toIgnoreDamage;
         this.setFlags(EnumSet.of(Goal.Flag.TARGET));
     }
 

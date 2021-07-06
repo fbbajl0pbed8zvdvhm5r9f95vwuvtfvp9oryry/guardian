@@ -43,7 +43,7 @@ public class DesertPyramidPiece extends ScatteredFeaturePiece {
     public boolean postProcess(
         WorldGenLevel level,
         StructureFeatureManager structureManager,
-        ChunkGenerator chunkGenerator,
+        ChunkGenerator generator,
         Random random,
         BoundingBox box,
         ChunkPos chunkPos,

@@ -9,9 +9,9 @@ public class ExpirableValue<T> {
     private final T value;
     private long timeToLive;
 
-    public ExpirableValue(T object, long l) {
-        this.value = object;
-        this.timeToLive = l;
+    public ExpirableValue(T value, long timeToLive) {
+        this.value = value;
+        this.timeToLive = timeToLive;
     }
 
     public void tick() {
@@ -54,11 +54,9 @@ public class ExpirableValue<T> {
         return RecordCodecBuilder.create(
             instance -> instance.group(
                     valueCodec.fieldOf("value").forGetter(expirableValue -> expirableValue.value),
-                    Codec.LONG
-                        .optionalFieldOf("ttl")
-                        .forGetter(expirableValue -> expirableValue.canExpire() ? Optional.of(expirableValue.timeToLive) : Optional.empty())
+                    Codec.LONG.optionalFieldOf("ttl").forGetter(expirable -> expirable.canExpire() ? Optional.of(expirable.timeToLive) : Optional.empty())
                 )
-                .apply(instance, (object, optional) -> new ExpirableValue<>(object, optional.orElse(Long.MAX_VALUE)))
+                .apply(instance, (value, timeToLive) -> new ExpirableValue<>(value, timeToLive.orElse(Long.MAX_VALUE)))
         );
     }
 }

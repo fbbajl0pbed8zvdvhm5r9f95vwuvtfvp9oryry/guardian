@@ -22,8 +22,8 @@ public class EnterBlockTrigger extends SimpleCriterionTrigger<EnterBlockTrigger.
         Block block = deserializeBlock(json);
         StatePropertiesPredicate statePropertiesPredicate = StatePropertiesPredicate.fromJson(json.get("state"));
         if (block != null) {
-            statePropertiesPredicate.checkState(block.getStateDefinition(), string -> {
-                throw new JsonSyntaxException("Block " + block + " has no property " + string);
+            statePropertiesPredicate.checkState(block.getStateDefinition(), property -> {
+                throw new JsonSyntaxException("Block " + block + " has no property " + property);
             });
         }
 
@@ -31,9 +31,9 @@ public class EnterBlockTrigger extends SimpleCriterionTrigger<EnterBlockTrigger.
     }
 
     @Nullable
-    private static Block deserializeBlock(JsonObject jsonObject) {
-        if (jsonObject.has("block")) {
-            ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "block"));
+    private static Block deserializeBlock(JsonObject json) {
+        if (json.has("block")) {
+            ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(json, "block"));
             return Registry.BLOCK.getOptional(resourceLocation).orElseThrow(() -> new JsonSyntaxException("Unknown block type '" + resourceLocation + "'"));
         } else {
             return null;
@@ -41,17 +41,17 @@ public class EnterBlockTrigger extends SimpleCriterionTrigger<EnterBlockTrigger.
     }
 
     public void trigger(ServerPlayer player, BlockState state) {
-        this.trigger(player, triggerInstance -> triggerInstance.matches(state));
+        this.trigger(player, instance -> instance.matches(state));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final Block block;
         private final StatePropertiesPredicate state;
 
-        public TriggerInstance(EntityPredicate.Composite composite, @Nullable Block block, StatePropertiesPredicate statePropertiesPredicate) {
-            super(EnterBlockTrigger.ID, composite);
+        public TriggerInstance(EntityPredicate.Composite player, @Nullable Block block, StatePropertiesPredicate state) {
+            super(EnterBlockTrigger.ID, player);
             this.block = block;
-            this.state = statePropertiesPredicate;
+            this.state = state;
         }
 
         public static EnterBlockTrigger.TriggerInstance entersBlock(Block block) {

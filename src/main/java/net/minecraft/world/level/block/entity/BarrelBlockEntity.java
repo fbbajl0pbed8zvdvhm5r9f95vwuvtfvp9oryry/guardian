@@ -24,19 +24,19 @@ public class BarrelBlockEntity extends RandomizableContainerBlockEntity {
     private NonNullList<ItemStack> items = NonNullList.withSize(27, ItemStack.EMPTY);
     private ContainerOpenersCounter openersCounter = new ContainerOpenersCounter() {
         @Override
-        protected void onOpen(Level level, BlockPos blockPos, BlockState blockState) {
-            BarrelBlockEntity.this.playSound(blockState, SoundEvents.BARREL_OPEN);
-            BarrelBlockEntity.this.updateBlockState(blockState, true);
+        protected void onOpen(Level level, BlockPos pos, BlockState state) {
+            BarrelBlockEntity.this.playSound(state, SoundEvents.BARREL_OPEN);
+            BarrelBlockEntity.this.updateBlockState(state, true);
         }
 
         @Override
-        protected void onClose(Level level, BlockPos blockPos, BlockState blockState) {
-            BarrelBlockEntity.this.playSound(blockState, SoundEvents.BARREL_CLOSE);
-            BarrelBlockEntity.this.updateBlockState(blockState, false);
+        protected void onClose(Level level, BlockPos pos, BlockState state) {
+            BarrelBlockEntity.this.playSound(state, SoundEvents.BARREL_CLOSE);
+            BarrelBlockEntity.this.updateBlockState(state, false);
         }
 
         @Override
-        protected void openerCountChanged(Level level, BlockPos blockPos, BlockState blockState, int i, int j) {
+        protected void openerCountChanged(Level level, BlockPos pos, BlockState state, int i, int j) {
         }
 
         @Override
@@ -50,8 +50,8 @@ public class BarrelBlockEntity extends RandomizableContainerBlockEntity {
         }
     };
 
-    public BarrelBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.BARREL, blockPos, blockState);
+    public BarrelBlockEntity(BlockPos worldPosition, BlockState blockState) {
+        super(BlockEntityType.BARREL, worldPosition, blockState);
     }
 
     @Override
@@ -65,11 +65,11 @@ public class BarrelBlockEntity extends RandomizableContainerBlockEntity {
     }
 
     @Override
-    public void load(CompoundTag compoundTag) {
-        super.load(compoundTag);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        if (!this.tryLoadLootTable(compoundTag)) {
-            ContainerHelper.loadAllItems(compoundTag, this.items);
+        if (!this.tryLoadLootTable(tag)) {
+            ContainerHelper.loadAllItems(tag, this.items);
         }
     }
 

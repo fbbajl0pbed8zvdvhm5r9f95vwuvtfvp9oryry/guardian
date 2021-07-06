@@ -12,20 +12,20 @@ public class BlockHitResult extends HitResult {
     /**
      * Creates a new BlockRayTraceResult marked as a miss.
      */
-    public static BlockHitResult miss(Vec3 hitVec, Direction face, BlockPos pos) {
-        return new BlockHitResult(true, hitVec, face, pos, false);
+    public static BlockHitResult miss(Vec3 location, Direction face, BlockPos pos) {
+        return new BlockHitResult(true, location, face, pos, false);
     }
 
-    public BlockHitResult(Vec3 vec3, Direction direction, BlockPos blockPos, boolean bl) {
-        this(false, vec3, direction, blockPos, bl);
+    public BlockHitResult(Vec3 location, Direction direction, BlockPos blockPos, boolean inside) {
+        this(false, location, direction, blockPos, inside);
     }
 
-    private BlockHitResult(boolean bl, Vec3 vec3, Direction direction, BlockPos blockPos, boolean bl2) {
-        super(vec3);
-        this.miss = bl;
+    private BlockHitResult(boolean miss, Vec3 location, Direction direction, BlockPos blockPos, boolean inside) {
+        super(location);
+        this.miss = miss;
         this.direction = direction;
         this.blockPos = blockPos;
-        this.inside = bl2;
+        this.inside = inside;
     }
 
     /**

@@ -204,6 +204,7 @@ public class Scoreboard {
     /**
      * Retrieve the ScorePlayerTeam instance identified by the passed team name
      */
+    @Nullable
     public PlayerTeam getPlayerTeam(String teamName) {
         return this.teamsByName.get(teamName);
     }

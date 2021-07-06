@@ -13,9 +13,9 @@ import net.minecraft.world.level.material.Fluids;
 public class CoralWallFanBlock extends BaseCoralWallFanBlock {
     private final Block deadBlock;
 
-    protected CoralWallFanBlock(Block block, BlockBehaviour.Properties properties) {
+    protected CoralWallFanBlock(Block deadBlock, BlockBehaviour.Properties properties) {
         super(properties);
-        this.deadBlock = block;
+        this.deadBlock = deadBlock;
     }
 
     @Override
@@ -31,9 +31,9 @@ public class CoralWallFanBlock extends BaseCoralWallFanBlock {
     }
 
     /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
      * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
+     * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {

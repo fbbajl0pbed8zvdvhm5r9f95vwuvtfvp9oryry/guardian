@@ -13,23 +13,23 @@ import net.minecraft.world.item.ItemStack;
 
 public class ItemInput implements Predicate<ItemStack> {
     private static final Dynamic2CommandExceptionType ERROR_STACK_TOO_BIG = new Dynamic2CommandExceptionType(
-        (object, object2) -> new TranslatableComponent("arguments.item.overstacked", object, object2)
+        (item, quantity) -> new TranslatableComponent("arguments.item.overstacked", item, quantity)
     );
     private final Item item;
     @Nullable
     private final CompoundTag tag;
 
-    public ItemInput(Item item, @Nullable CompoundTag compoundTag) {
+    public ItemInput(Item item, @Nullable CompoundTag tag) {
         this.item = item;
-        this.tag = compoundTag;
+        this.tag = tag;
     }
 
     public Item getItem() {
         return this.item;
     }
 
-    public boolean test(ItemStack itemStack) {
-        return itemStack.is(this.item) && NbtUtils.compareNbt(this.tag, itemStack.getTag(), true);
+    public boolean test(ItemStack stack) {
+        return stack.is(this.item) && NbtUtils.compareNbt(this.tag, stack.getTag(), true);
     }
 
     public ItemStack createItemStack(int count, boolean allowOversizedStacks) throws CommandSyntaxException {

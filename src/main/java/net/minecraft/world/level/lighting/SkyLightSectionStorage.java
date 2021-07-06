@@ -165,10 +165,25 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
                 l = SectionPos.offset(l, Direction.UP);
             }
 
-            return new DataLayer(new FlatDataLayer(dataLayer2, 0).getData());
+            return repeatFirstLayer(dataLayer2);
         } else {
             return new DataLayer();
         }
+    }
+
+    private static DataLayer repeatFirstLayer(DataLayer dataLayer) {
+        if (dataLayer.isEmpty()) {
+            return new DataLayer();
+        }
+
+        byte[] bs = dataLayer.getData();
+        byte[] cs = new byte[2048];
+
+        for (int i = 0; i < 16; i++) {
+            System.arraycopy(bs, 0, cs, i * 128, 128);
+        }
+
+        return new DataLayer(cs);
     }
 
     @Override

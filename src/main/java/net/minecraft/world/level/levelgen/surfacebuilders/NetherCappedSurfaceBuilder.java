@@ -24,65 +24,94 @@ public abstract class NetherCappedSurfaceBuilder extends SurfaceBuilder<SurfaceB
         super(codec);
     }
 
+    /**
+     * Applies this surface builder. Surface builders are ran for each x/z position within a chunk, and only have access to the single chunk (and in general, do not process anything other than the x/z column they are considering).
+     * At this point during level generation, the chunk (in general) will consist just of air, the {@code defaultBlock} and {@code defaultFluid}.
+     * 
+     * @param random A seeded random to use during surface placement
+     * @param x The x position, in global block coordinates.
+     * @param z The z position, in global block coordinates
+     * @param height The initial height to place surfaces from. Some surface builders may place above this (i.e. icebergs) for extra surface decoration.
+     * @param noise A noise value which is sampled once per x/z position. Used to place patches of different surface material.
+     * @param defaultBlock The default block state used by the chunk generator
+     * @param defaultFluid The default fluid state used by the chunk generator
+     * @param seaLevel The chunk generator's sea level
+     * @param seed The world seed.
+     * @param config The individual surface builder's configuration
+     */
     public void apply(
         Random random,
-        ChunkAccess chunkAccess,
+        ChunkAccess chunk,
         Biome biome,
-        int i,
-        int j,
-        int k,
-        double d,
-        BlockState blockState,
-        BlockState blockState2,
-        int l,
-        int m,
-        long n,
-        SurfaceBuilderBaseConfiguration surfaceBuilderBaseConfiguration
+        int x,
+        int z,
+        int height,
+        double noise,
+        BlockState defaultBlock,
+        BlockState defaultFluid,
+        int seaLevel,
+        int minSurfaceLevel,
+        long seed,
+        SurfaceBuilderBaseConfiguration config
     ) {
-        int o = l + 1;
-        int p = i & 15;
-        int q = j & 15;
-        int r = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
-        int s = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
-        double e = 0.03125;
-        boolean bl = this.patchNoise.getValue(i * 0.03125, 109.0, j * 0.03125) * 75.0 + random.nextDouble() > 0.0;
-        BlockState blockState3 = this.ceilingNoises.entrySet().stream().max(Comparator.comparing(entry -> entry.getValue().getValue(i, l, j))).get().getKey();
-        BlockState blockState4 = this.floorNoises.entrySet().stream().max(Comparator.comparing(entry -> entry.getValue().getValue(i, l, j))).get().getKey();
+        int i = seaLevel + 1;
+        int j = x & 15;
+        int k = z & 15;
+        int l = (int)(noise / 3.0 + 3.0 + random.nextDouble() * 0.25);
+        int m = (int)(noise / 3.0 + 3.0 + random.nextDouble() * 0.25);
+        double d = 0.03125;
+        boolean bl = this.patchNoise.getValue(x * 0.03125, 109.0, z * 0.03125) * 75.0 + random.nextDouble() > 0.0;
+        BlockState blockState = this.ceilingNoises
+            .entrySet()
+            .stream()
+            .max(Comparator.comparing(entry -> entry.getValue().getValue(x, seaLevel, z)))
+            .get()
+            .getKey();
+        BlockState blockState2 = this.floorNoises
+            .entrySet()
+            .stream()
+            .max(Comparator.comparing(entry -> entry.getValue().getValue(x, seaLevel, z)))
+            .get()
+            .getKey();
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        BlockState blockState5 = chunkAccess.getBlockState(mutableBlockPos.set(p, 128, q));
+        BlockState blockState3 = chunk.getBlockState(mutableBlockPos.set(j, 128, k));
 
-        for (int t = 127; t >= m; t--) {
-            mutableBlockPos.set(p, t, q);
-            BlockState blockState6 = chunkAccess.getBlockState(mutableBlockPos);
-            if (blockState5.is(blockState.getBlock()) && (blockState6.isAir() || blockState6 == blockState2)) {
-                for (int u = 0; u < r; u++) {
+        for (int n = 127; n >= minSurfaceLevel; n--) {
+            mutableBlockPos.set(j, n, k);
+            BlockState blockState4 = chunk.getBlockState(mutableBlockPos);
+            if (blockState3.is(defaultBlock.getBlock()) && (blockState4.isAir() || blockState4 == defaultFluid)) {
+                for (int o = 0; o < l; o++) {
                     mutableBlockPos.move(Direction.UP);
-                    if (!chunkAccess.getBlockState(mutableBlockPos).is(blockState.getBlock())) {
+                    if (!chunk.getBlockState(mutableBlockPos).is(defaultBlock.getBlock())) {
                         break;
                     }
 
-                    chunkAccess.setBlockState(mutableBlockPos, blockState3, false);
+                    chunk.setBlockState(mutableBlockPos, blockState, false);
                 }
 
-                mutableBlockPos.set(p, t, q);
+                mutableBlockPos.set(j, n, k);
             }
 
-            if ((blockState5.isAir() || blockState5 == blockState2) && blockState6.is(blockState.getBlock())) {
-                for (int v = 0; v < s && chunkAccess.getBlockState(mutableBlockPos).is(blockState.getBlock()); v++) {
-                    if (bl && t >= o - 4 && t <= o + 1) {
-                        chunkAccess.setBlockState(mutableBlockPos, this.getPatchBlockState(), false);
+            if ((blockState3.isAir() || blockState3 == defaultFluid) && blockState4.is(defaultBlock.getBlock())) {
+                for (int p = 0; p < m && chunk.getBlockState(mutableBlockPos).is(defaultBlock.getBlock()); p++) {
+                    if (bl && n >= i - 4 && n <= i + 1) {
+                        chunk.setBlockState(mutableBlockPos, this.getPatchBlockState(), false);
                     } else {
-                        chunkAccess.setBlockState(mutableBlockPos, blockState4, false);
+                        chunk.setBlockState(mutableBlockPos, blockState2, false);
                     }
 
                     mutableBlockPos.move(Direction.DOWN);
                 }
             }
 
-            blockState5 = blockState6;
+            blockState3 = blockState4;
         }
     }
 
+    /**
+     * Initialize this surface builder with the current world seed.
+     * This is called prior to {@link #apply}. In general, most subclasses cache the world seed and only re-initialize if the cached seed is different from the provided seed, for performance.
+     */
     @Override
     public void initNoise(long seed) {
         if (this.seed != seed || this.patchNoise == null || this.floorNoises.isEmpty() || this.ceilingNoises.isEmpty()) {
@@ -94,12 +123,12 @@ public abstract class NetherCappedSurfaceBuilder extends SurfaceBuilder<SurfaceB
         this.seed = seed;
     }
 
-    private static ImmutableMap<BlockState, PerlinNoise> initPerlinNoises(ImmutableList<BlockState> immutableList, long l) {
+    private static ImmutableMap<BlockState, PerlinNoise> initPerlinNoises(ImmutableList<BlockState> states, long seed) {
         Builder<BlockState, PerlinNoise> builder = new Builder<>();
 
-        for (BlockState blockState : immutableList) {
-            builder.put(blockState, new PerlinNoise(new WorldgenRandom(l), ImmutableList.of(-4)));
-            l++;
+        for (BlockState blockState : states) {
+            builder.put(blockState, new PerlinNoise(new WorldgenRandom(seed), ImmutableList.of(-4)));
+            seed++;
         }
 
         return builder.build();

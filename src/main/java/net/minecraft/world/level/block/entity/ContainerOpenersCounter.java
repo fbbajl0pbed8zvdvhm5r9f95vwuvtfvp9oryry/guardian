@@ -12,64 +12,64 @@ public abstract class ContainerOpenersCounter {
     private static final int CHECK_TICK_DELAY = 5;
     private int openCount;
 
-    protected abstract void onOpen(Level level, BlockPos blockPos, BlockState blockState);
+    protected abstract void onOpen(Level level, BlockPos pos, BlockState state);
 
-    protected abstract void onClose(Level level, BlockPos blockPos, BlockState blockState);
+    protected abstract void onClose(Level level, BlockPos pos, BlockState state);
 
-    protected abstract void openerCountChanged(Level level, BlockPos blockPos, BlockState blockState, int i, int j);
+    protected abstract void openerCountChanged(Level level, BlockPos pos, BlockState state, int i, int j);
 
     protected abstract boolean isOwnContainer(Player player);
 
-    public void incrementOpeners(Player player, Level level, BlockPos blockPos, BlockState blockState) {
+    public void incrementOpeners(Player player, Level level, BlockPos pos, BlockState state) {
         int i = this.openCount++;
         if (i == 0) {
-            this.onOpen(level, blockPos, blockState);
-            level.gameEvent(player, GameEvent.CONTAINER_OPEN, blockPos);
-            scheduleRecheck(level, blockPos, blockState);
+            this.onOpen(level, pos, state);
+            level.gameEvent(player, GameEvent.CONTAINER_OPEN, pos);
+            scheduleRecheck(level, pos, state);
         }
 
-        this.openerCountChanged(level, blockPos, blockState, i, this.openCount);
+        this.openerCountChanged(level, pos, state, i, this.openCount);
     }
 
-    public void decrementOpeners(Player player, Level level, BlockPos blockPos, BlockState blockState) {
+    public void decrementOpeners(Player player, Level level, BlockPos pos, BlockState state) {
         int i = this.openCount--;
         if (this.openCount == 0) {
-            this.onClose(level, blockPos, blockState);
-            level.gameEvent(player, GameEvent.CONTAINER_CLOSE, blockPos);
+            this.onClose(level, pos, state);
+            level.gameEvent(player, GameEvent.CONTAINER_CLOSE, pos);
         }
 
-        this.openerCountChanged(level, blockPos, blockState, i, this.openCount);
+        this.openerCountChanged(level, pos, state, i, this.openCount);
     }
 
-    private int getOpenCount(Level level, BlockPos blockPos) {
-        int i = blockPos.getX();
-        int j = blockPos.getY();
-        int k = blockPos.getZ();
+    private int getOpenCount(Level level, BlockPos pos) {
+        int i = pos.getX();
+        int j = pos.getY();
+        int k = pos.getZ();
         float f = 5.0F;
         AABB aABB = new AABB(i - 5.0F, j - 5.0F, k - 5.0F, i + 1 + 5.0F, j + 1 + 5.0F, k + 1 + 5.0F);
         return level.getEntities(EntityTypeTest.forClass(Player.class), aABB, this::isOwnContainer).size();
     }
 
-    public void recheckOpeners(Level level, BlockPos blockPos, BlockState blockState) {
-        int i = this.getOpenCount(level, blockPos);
+    public void recheckOpeners(Level level, BlockPos pos, BlockState state) {
+        int i = this.getOpenCount(level, pos);
         int j = this.openCount;
         if (j != i) {
             boolean bl = i != 0;
             boolean bl2 = j != 0;
             if (bl && !bl2) {
-                this.onOpen(level, blockPos, blockState);
-                level.gameEvent(null, GameEvent.CONTAINER_OPEN, blockPos);
+                this.onOpen(level, pos, state);
+                level.gameEvent(null, GameEvent.CONTAINER_OPEN, pos);
             } else if (!bl) {
-                this.onClose(level, blockPos, blockState);
-                level.gameEvent(null, GameEvent.CONTAINER_CLOSE, blockPos);
+                this.onClose(level, pos, state);
+                level.gameEvent(null, GameEvent.CONTAINER_CLOSE, pos);
             }
 
             this.openCount = i;
         }
 
-        this.openerCountChanged(level, blockPos, blockState, j, i);
+        this.openerCountChanged(level, pos, state, j, i);
         if (i > 0) {
-            scheduleRecheck(level, blockPos, blockState);
+            scheduleRecheck(level, pos, state);
         }
     }
 
@@ -77,8 +77,8 @@ public abstract class ContainerOpenersCounter {
         return this.openCount;
     }
 
-    private static void scheduleRecheck(Level level, BlockPos blockPos, BlockState blockState) {
-        level.getBlockTicks().scheduleTick(blockPos, blockState.getBlock(), 5);
+    private static void scheduleRecheck(Level level, BlockPos pos, BlockState state) {
+        level.getBlockTicks().scheduleTick(pos, state.getBlock(), 5);
     }
 }
 

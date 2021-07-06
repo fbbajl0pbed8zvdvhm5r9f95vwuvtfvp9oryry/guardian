@@ -47,9 +47,9 @@ public class ScreenNarrationCollector {
         final NarratedElementType type;
         final int depth;
 
-        EntryKey(NarratedElementType narratedElementType, int i) {
-            this.type = narratedElementType;
-            this.depth = i;
+        EntryKey(NarratedElementType type, int depth) {
+            this.type = type;
+            this.depth = depth;
         }
     }
 
@@ -59,15 +59,15 @@ public class ScreenNarrationCollector {
         int generation = -1;
         boolean alreadyNarrated;
 
-        public ScreenNarrationCollector.NarrationEntry update(int i, NarrationThunk<?> narrationThunk) {
-            if (!this.contents.equals(narrationThunk)) {
-                this.contents = narrationThunk;
+        public ScreenNarrationCollector.NarrationEntry update(int generation, NarrationThunk<?> contents) {
+            if (!this.contents.equals(contents)) {
+                this.contents = contents;
                 this.alreadyNarrated = false;
-            } else if (this.generation + 1 != i) {
+            } else if (this.generation + 1 != generation) {
                 this.alreadyNarrated = false;
             }
 
-            this.generation = i;
+            this.generation = generation;
             return this;
         }
     }
@@ -76,17 +76,15 @@ public class ScreenNarrationCollector {
     class Output implements NarrationElementOutput {
         private final int depth;
 
-        Output(int i) {
-            this.depth = i;
+        Output(int depth) {
+            this.depth = depth;
         }
 
         @Override
-        public void add(NarratedElementType narratedElementType, NarrationThunk<?> narrationThunk) {
+        public void add(NarratedElementType type, NarrationThunk<?> contents) {
             ScreenNarrationCollector.this.entries
-                .computeIfAbsent(
-                    new ScreenNarrationCollector.EntryKey(narratedElementType, this.depth), entryKey -> new ScreenNarrationCollector.NarrationEntry()
-                )
-                .update(ScreenNarrationCollector.this.generation, narrationThunk);
+                .computeIfAbsent(new ScreenNarrationCollector.EntryKey(type, this.depth), entryKey -> new ScreenNarrationCollector.NarrationEntry())
+                .update(ScreenNarrationCollector.this.generation, contents);
         }
 
         @Override

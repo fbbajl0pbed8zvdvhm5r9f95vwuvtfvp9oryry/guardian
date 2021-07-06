@@ -6,7 +6,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 
 public interface PreparableReloadListener {
     CompletableFuture<Void> reload(
-        PreparableReloadListener.PreparationBarrier stage,
+        PreparableReloadListener.PreparationBarrier preparationBarrier,
         ResourceManager resourceManager,
         ProfilerFiller preparationsProfiler,
         ProfilerFiller reloadProfiler,

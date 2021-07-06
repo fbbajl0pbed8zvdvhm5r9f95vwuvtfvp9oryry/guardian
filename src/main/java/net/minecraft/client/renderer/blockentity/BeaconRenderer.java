@@ -25,7 +25,7 @@ public class BeaconRenderer implements BlockEntityRenderer<BeaconBlockEntity> {
     }
 
     public void render(
-        BeaconBlockEntity blockEntity, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay
+        BeaconBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
     ) {
         long l = blockEntity.getLevel().getGameTime();
         List<BeaconBlockEntity.BeaconBeamSection> list = blockEntity.getBeamSections();
@@ -33,24 +33,26 @@ public class BeaconRenderer implements BlockEntityRenderer<BeaconBlockEntity> {
 
         for (int j = 0; j < list.size(); j++) {
             BeaconBlockEntity.BeaconBeamSection beaconBeamSection = list.get(j);
-            renderBeaconBeam(matrixStack, buffer, partialTicks, l, i, j == list.size() - 1 ? 1024 : beaconBeamSection.getHeight(), beaconBeamSection.getColor());
+            renderBeaconBeam(
+                poseStack, bufferSource, partialTick, l, i, j == list.size() - 1 ? 1024 : beaconBeamSection.getHeight(), beaconBeamSection.getColor()
+            );
             i += beaconBeamSection.getHeight();
         }
     }
 
     private static void renderBeaconBeam(
-        PoseStack matrixStack, MultiBufferSource buffer, float partialTicks, long totalLevelTime, int yOffset, int height, float[] colors
+        PoseStack poseStack, MultiBufferSource bufferSource, float partialTick, long gameTime, int yOffset, int height, float[] colors
     ) {
-        renderBeaconBeam(matrixStack, buffer, BEAM_LOCATION, partialTicks, 1.0F, totalLevelTime, yOffset, height, colors, 0.2F, 0.25F);
+        renderBeaconBeam(poseStack, bufferSource, BEAM_LOCATION, partialTick, 1.0F, gameTime, yOffset, height, colors, 0.2F, 0.25F);
     }
 
     public static void renderBeaconBeam(
-        PoseStack matrixStack,
-        MultiBufferSource buffer,
-        ResourceLocation textureLocation,
-        float partialTicks,
+        PoseStack poseStack,
+        MultiBufferSource bufferSource,
+        ResourceLocation beamLocation,
+        float partialTick,
         float textureScale,
-        long totalLevelTime,
+        long gameTime,
         int yOffset,
         int height,
         float[] colors,
@@ -58,16 +60,16 @@ public class BeaconRenderer implements BlockEntityRenderer<BeaconBlockEntity> {
         float glowRadius
     ) {
         int i = yOffset + height;
-        matrixStack.pushPose();
-        matrixStack.translate(0.5, 0.0, 0.5);
-        float f = Math.floorMod(totalLevelTime, 40) + partialTicks;
+        poseStack.pushPose();
+        poseStack.translate(0.5, 0.0, 0.5);
+        float f = Math.floorMod(gameTime, 40) + partialTick;
         float g = height < 0 ? f : -f;
         float h = Mth.frac(g * 0.2F - Mth.floor(g * 0.1F));
         float j = colors[0];
         float k = colors[1];
         float l = colors[2];
-        matrixStack.pushPose();
-        matrixStack.mulPose(Vector3f.YP.rotationDegrees(f * 2.25F - 45.0F));
+        poseStack.pushPose();
+        poseStack.mulPose(Vector3f.YP.rotationDegrees(f * 2.25F - 45.0F));
         float m = 0.0F;
         float n = beamRadius;
         float o = beamRadius;
@@ -81,8 +83,8 @@ public class BeaconRenderer implements BlockEntityRenderer<BeaconBlockEntity> {
         float w = -1.0F + h;
         float x = height * textureScale * (0.5F / beamRadius) + w;
         renderPart(
-            matrixStack,
-            buffer.getBuffer(RenderType.beaconBeam(textureLocation, false)),
+            poseStack,
+            bufferSource.getBuffer(RenderType.beaconBeam(beamLocation, false)),
             j,
             k,
             l,
@@ -102,7 +104,7 @@ public class BeaconRenderer implements BlockEntityRenderer<BeaconBlockEntity> {
             x,
             w
         );
-        matrixStack.popPose();
+        poseStack.popPose();
         m = -glowRadius;
         n = -glowRadius;
         o = glowRadius;
@@ -116,91 +118,80 @@ public class BeaconRenderer implements BlockEntityRenderer<BeaconBlockEntity> {
         w = -1.0F + h;
         x = height * textureScale + w;
         renderPart(
-            matrixStack, buffer.getBuffer(RenderType.beaconBeam(textureLocation, true)), j, k, l, 0.125F, yOffset, i, m, n, o, p, q, r, s, t, 0.0F, 1.0F, x, w
+            poseStack, bufferSource.getBuffer(RenderType.beaconBeam(beamLocation, true)), j, k, l, 0.125F, yOffset, i, m, n, o, p, q, r, s, t, 0.0F, 1.0F, x, w
         );
-        matrixStack.popPose();
+        poseStack.popPose();
     }
 
     private static void renderPart(
-        PoseStack matrixStack,
-        VertexConsumer buffer,
+        PoseStack poseStack,
+        VertexConsumer consumer,
         float red,
         float green,
         float blue,
         float alpha,
-        int yMin,
-        int yMax,
-        float f,
-        float g,
-        float h,
-        float i,
-        float j,
-        float k,
-        float l,
-        float m,
-        float u1,
-        float u2,
-        float v1,
-        float v2
-    ) {
-        PoseStack.Pose pose = matrixStack.last();
-        Matrix4f matrix4f = pose.pose();
-        Matrix3f matrix3f = pose.normal();
-        renderQuad(matrix4f, matrix3f, buffer, red, green, blue, alpha, yMin, yMax, f, g, h, i, u1, u2, v1, v2);
-        renderQuad(matrix4f, matrix3f, buffer, red, green, blue, alpha, yMin, yMax, l, m, j, k, u1, u2, v1, v2);
-        renderQuad(matrix4f, matrix3f, buffer, red, green, blue, alpha, yMin, yMax, h, i, l, m, u1, u2, v1, v2);
-        renderQuad(matrix4f, matrix3f, buffer, red, green, blue, alpha, yMin, yMax, j, k, f, g, u1, u2, v1, v2);
-    }
-
-    private static void renderQuad(
-        Matrix4f matrixPos,
-        Matrix3f matrixNormal,
-        VertexConsumer buffer,
-        float red,
-        float green,
-        float blue,
-        float alpha,
-        int yMin,
-        int yMax,
+        int minY,
+        int maxY,
+        float x0,
+        float z0,
         float x1,
         float z1,
         float x2,
         float z2,
-        float u1,
-        float u2,
-        float v1,
-        float v2
+        float x3,
+        float z3,
+        float minU,
+        float maxU,
+        float minV,
+        float maxV
     ) {
-        addVertex(matrixPos, matrixNormal, buffer, red, green, blue, alpha, yMax, x1, z1, u2, v1);
-        addVertex(matrixPos, matrixNormal, buffer, red, green, blue, alpha, yMin, x1, z1, u2, v2);
-        addVertex(matrixPos, matrixNormal, buffer, red, green, blue, alpha, yMin, x2, z2, u1, v2);
-        addVertex(matrixPos, matrixNormal, buffer, red, green, blue, alpha, yMax, x2, z2, u1, v1);
+        PoseStack.Pose pose = poseStack.last();
+        Matrix4f matrix4f = pose.pose();
+        Matrix3f matrix3f = pose.normal();
+        renderQuad(matrix4f, matrix3f, consumer, red, green, blue, alpha, minY, maxY, x0, z0, x1, z1, minU, maxU, minV, maxV);
+        renderQuad(matrix4f, matrix3f, consumer, red, green, blue, alpha, minY, maxY, x3, z3, x2, z2, minU, maxU, minV, maxV);
+        renderQuad(matrix4f, matrix3f, consumer, red, green, blue, alpha, minY, maxY, x1, z1, x3, z3, minU, maxU, minV, maxV);
+        renderQuad(matrix4f, matrix3f, consumer, red, green, blue, alpha, minY, maxY, x2, z2, x0, z0, minU, maxU, minV, maxV);
     }
 
-    private static void addVertex(
-        Matrix4f matrixPos,
-        Matrix3f matrixNormal,
-        VertexConsumer buffer,
+    private static void renderQuad(
+        Matrix4f pose,
+        Matrix3f normal,
+        VertexConsumer consumer,
         float red,
         float green,
         float blue,
         float alpha,
-        int y,
-        float x,
-        float z,
-        float texU,
-        float texV
+        int minY,
+        int maxY,
+        float minX,
+        float minZ,
+        float maxX,
+        float maxZ,
+        float minU,
+        float maxU,
+        float minV,
+        float maxV
     ) {
-        buffer.vertex(matrixPos, x, y, z)
+        addVertex(pose, normal, consumer, red, green, blue, alpha, maxY, minX, minZ, maxU, minV);
+        addVertex(pose, normal, consumer, red, green, blue, alpha, minY, minX, minZ, maxU, maxV);
+        addVertex(pose, normal, consumer, red, green, blue, alpha, minY, maxX, maxZ, minU, maxV);
+        addVertex(pose, normal, consumer, red, green, blue, alpha, maxY, maxX, maxZ, minU, minV);
+    }
+
+    private static void addVertex(
+        Matrix4f pose, Matrix3f normal, VertexConsumer consumer, float red, float green, float blue, float alpha, int y, float x, float z, float u, float v
+    ) {
+        consumer.vertex(pose, x, y, z)
             .color(red, green, blue, alpha)
-            .uv(texU, texV)
+            .uv(u, v)
             .overlayCoords(OverlayTexture.NO_OVERLAY)
             .uv2(15728880)
-            .normal(matrixNormal, 0.0F, 1.0F, 0.0F)
+            .normal(normal, 0.0F, 1.0F, 0.0F)
             .endVertex();
     }
 
-    public boolean shouldRenderOffScreen(BeaconBlockEntity te) {
+    public boolean shouldRenderOffScreen(BeaconBlockEntity blockEntity) {
         return true;
     }
 
@@ -209,8 +200,8 @@ public class BeaconRenderer implements BlockEntityRenderer<BeaconBlockEntity> {
         return 256;
     }
 
-    public boolean shouldRender(BeaconBlockEntity beaconBlockEntity, Vec3 vec3) {
-        return Vec3.atCenterOf(beaconBlockEntity.getBlockPos()).multiply(1.0, 0.0, 1.0).closerThan(vec3.multiply(1.0, 0.0, 1.0), this.getViewDistance());
+    public boolean shouldRender(BeaconBlockEntity blockEntity, Vec3 cameraPos) {
+        return Vec3.atCenterOf(blockEntity.getBlockPos()).multiply(1.0, 0.0, 1.0).closerThan(cameraPos.multiply(1.0, 0.0, 1.0), this.getViewDistance());
     }
 }
 

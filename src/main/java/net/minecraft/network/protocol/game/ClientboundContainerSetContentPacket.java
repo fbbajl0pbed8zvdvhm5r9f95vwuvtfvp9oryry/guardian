@@ -8,25 +8,27 @@ import net.minecraft.world.item.ItemStack;
 
 public class ClientboundContainerSetContentPacket implements Packet<ClientGamePacketListener> {
     private final int containerId;
+    private final int stateId;
     private final List<ItemStack> items;
+    private final ItemStack carriedItem;
 
-    public ClientboundContainerSetContentPacket(int containerId, NonNullList<ItemStack> items) {
+    public ClientboundContainerSetContentPacket(int containerId, int stateId, NonNullList<ItemStack> items, ItemStack carriedItem) {
         this.containerId = containerId;
+        this.stateId = stateId;
         this.items = NonNullList.withSize(items.size(), ItemStack.EMPTY);
 
-        for (int i = 0; i < this.items.size(); i++) {
+        for (int i = 0; i < items.size(); i++) {
             this.items.set(i, items.get(i).copy());
         }
+
+        this.carriedItem = carriedItem.copy();
     }
 
     public ClientboundContainerSetContentPacket(FriendlyByteBuf buffer) {
         this.containerId = buffer.readUnsignedByte();
-        int i = buffer.readShort();
-        this.items = NonNullList.withSize(i, ItemStack.EMPTY);
-
-        for (int j = 0; j < i; j++) {
-            this.items.set(j, buffer.readItem());
-        }
+        this.stateId = buffer.readVarInt();
+        this.items = buffer.readCollection(NonNullList::createWithCapacity, FriendlyByteBuf::readItem);
+        this.carriedItem = buffer.readItem();
     }
 
     /**
@@ -35,11 +37,9 @@ public class ClientboundContainerSetContentPacket implements Packet<ClientGamePa
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeByte(this.containerId);
-        buffer.writeShort(this.items.size());
-
-        for (ItemStack itemStack : this.items) {
-            buffer.writeItem(itemStack);
-        }
+        buffer.writeVarInt(this.stateId);
+        buffer.writeCollection(this.items, FriendlyByteBuf::writeItem);
+        buffer.writeItem(this.carriedItem);
     }
 
     /**
@@ -55,6 +55,14 @@ public class ClientboundContainerSetContentPacket implements Packet<ClientGamePa
 
     public List<ItemStack> getItems() {
         return this.items;
+    }
+
+    public ItemStack getCarriedItem() {
+        return this.carriedItem;
+    }
+
+    public int getStateId() {
+        return this.stateId;
     }
 }
 

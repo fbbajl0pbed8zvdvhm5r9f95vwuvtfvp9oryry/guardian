@@ -3,18 +3,18 @@ package net.minecraft.advancements;
 import java.util.Collection;
 
 public interface RequirementsStrategy {
-    RequirementsStrategy AND = collection -> {
-        String[][] strings = new String[collection.size()][];
+    RequirementsStrategy AND = requirements -> {
+        String[][] strings = new String[requirements.size()][];
         int i = 0;
 
-        for (String string : collection) {
+        for (String string : requirements) {
             strings[i++] = new String[]{string};
         }
 
         return strings;
     };
-    RequirementsStrategy OR = collection -> new String[][]{collection.toArray(new String[0])};
+    RequirementsStrategy OR = requirements -> new String[][]{requirements.toArray(new String[0])};
 
-    String[][] createRequirements(Collection<String> collection);
+    String[][] createRequirements(Collection<String> requirements);
 }
 

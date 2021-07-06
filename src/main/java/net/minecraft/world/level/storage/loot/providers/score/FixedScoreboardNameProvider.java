@@ -33,6 +33,9 @@ public class FixedScoreboardNameProvider implements ScoreboardNameProvider {
         return this.name;
     }
 
+    /**
+     * Get the scoreboard name based on the given loot context.
+     */
     @Nullable
     @Override
     public String getScoreboardName(LootContext lootContext) {

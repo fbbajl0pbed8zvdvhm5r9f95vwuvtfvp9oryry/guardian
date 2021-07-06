@@ -23,9 +23,9 @@ public class EnchantmentPredicate {
         this.level = MinMaxBounds.Ints.ANY;
     }
 
-    public EnchantmentPredicate(@Nullable Enchantment enchantment, MinMaxBounds.Ints ints) {
+    public EnchantmentPredicate(@Nullable Enchantment enchantment, MinMaxBounds.Ints level) {
         this.enchantment = enchantment;
-        this.level = ints;
+        this.level = level;
     }
 
     public boolean containedIn(Map<Enchantment, Integer> enchantments) {
@@ -65,9 +65,9 @@ public class EnchantmentPredicate {
         return jsonObject;
     }
 
-    public static EnchantmentPredicate fromJson(@Nullable JsonElement element) {
-        if (element != null && !element.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(element, "enchantment");
+    public static EnchantmentPredicate fromJson(@Nullable JsonElement json) {
+        if (json != null && !json.isJsonNull()) {
+            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "enchantment");
             Enchantment enchantment = null;
             if (jsonObject.has("enchantment")) {
                 ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "enchantment"));
@@ -83,9 +83,9 @@ public class EnchantmentPredicate {
         }
     }
 
-    public static EnchantmentPredicate[] fromJsonArray(@Nullable JsonElement element) {
-        if (element != null && !element.isJsonNull()) {
-            JsonArray jsonArray = GsonHelper.convertToJsonArray(element, "enchantments");
+    public static EnchantmentPredicate[] fromJsonArray(@Nullable JsonElement json) {
+        if (json != null && !json.isJsonNull()) {
+            JsonArray jsonArray = GsonHelper.convertToJsonArray(json, "enchantments");
             EnchantmentPredicate[] enchantmentPredicates = new EnchantmentPredicate[jsonArray.size()];
 
             for (int i = 0; i < enchantmentPredicates.length; i++) {

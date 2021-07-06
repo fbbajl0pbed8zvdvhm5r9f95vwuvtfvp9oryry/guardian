@@ -33,7 +33,7 @@ public class Library {
         }
 
         @Override
-        public boolean release(Channel source) {
+        public boolean release(Channel channel) {
             return false;
         }
 
@@ -207,12 +207,12 @@ public class Library {
         }
 
         @Override
-        public boolean release(Channel source) {
-            if (!this.activeChannels.remove(source)) {
+        public boolean release(Channel channel) {
+            if (!this.activeChannels.remove(channel)) {
                 return false;
             }
 
-            source.destroy();
+            channel.destroy();
             return true;
         }
 

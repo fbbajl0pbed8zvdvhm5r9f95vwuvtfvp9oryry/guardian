@@ -38,16 +38,16 @@ public class Camera {
     private float eyeHeightOld;
     public static final float FOG_DISTANCE_SCALE = 0.083333336F;
 
-    public void setup(BlockGetter level, Entity renderViewEntity, boolean thirdPerson, boolean thirdPersonReverse, float partialTicks) {
+    public void setup(BlockGetter level, Entity renderViewEntity, boolean thirdPerson, boolean thirdPersonReverse, float partialTick) {
         this.initialized = true;
         this.level = level;
         this.entity = renderViewEntity;
         this.detached = thirdPerson;
-        this.setRotation(renderViewEntity.getViewYRot(partialTicks), renderViewEntity.getViewXRot(partialTicks));
+        this.setRotation(renderViewEntity.getViewYRot(partialTick), renderViewEntity.getViewXRot(partialTick));
         this.setPosition(
-            Mth.lerp(partialTicks, renderViewEntity.xo, renderViewEntity.getX()),
-            Mth.lerp(partialTicks, renderViewEntity.yo, renderViewEntity.getY()) + Mth.lerp(partialTicks, this.eyeHeightOld, this.eyeHeight),
-            Mth.lerp(partialTicks, renderViewEntity.zo, renderViewEntity.getZ())
+            Mth.lerp(partialTick, renderViewEntity.xo, renderViewEntity.getX()),
+            Mth.lerp(partialTick, renderViewEntity.yo, renderViewEntity.getY()) + Mth.lerp(partialTick, this.eyeHeightOld, this.eyeHeight),
+            Mth.lerp(partialTick, renderViewEntity.zo, renderViewEntity.getZ())
         );
         if (thirdPerson) {
             if (thirdPersonReverse) {

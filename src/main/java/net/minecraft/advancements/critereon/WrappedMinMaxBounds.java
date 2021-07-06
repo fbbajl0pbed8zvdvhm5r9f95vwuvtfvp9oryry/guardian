@@ -18,40 +18,40 @@ public class WrappedMinMaxBounds {
     private final Float min;
     private final Float max;
 
-    public WrappedMinMaxBounds(@Nullable Float float_, @Nullable Float float_2) {
-        this.min = float_;
-        this.max = float_2;
+    public WrappedMinMaxBounds(@Nullable Float min, @Nullable Float max) {
+        this.min = min;
+        this.max = max;
     }
 
-    public static WrappedMinMaxBounds exactly(float f) {
-        return new WrappedMinMaxBounds(f, f);
+    public static WrappedMinMaxBounds exactly(float value) {
+        return new WrappedMinMaxBounds(value, value);
     }
 
-    public static WrappedMinMaxBounds between(float f, float g) {
-        return new WrappedMinMaxBounds(f, g);
+    public static WrappedMinMaxBounds between(float min, float max) {
+        return new WrappedMinMaxBounds(min, max);
     }
 
-    public static WrappedMinMaxBounds atLeast(float f) {
-        return new WrappedMinMaxBounds(f, null);
+    public static WrappedMinMaxBounds atLeast(float min) {
+        return new WrappedMinMaxBounds(min, null);
     }
 
-    public static WrappedMinMaxBounds atMost(float f) {
-        return new WrappedMinMaxBounds(null, f);
+    public static WrappedMinMaxBounds atMost(float max) {
+        return new WrappedMinMaxBounds(null, max);
     }
 
-    public boolean matches(float f) {
-        if (this.min != null && this.max != null && this.min > this.max && this.min > f && this.max < f) {
+    public boolean matches(float value) {
+        if (this.min != null && this.max != null && this.min > this.max && this.min > value && this.max < value) {
             return false;
         } else {
-            return this.min != null && this.min > f ? false : this.max == null || !(this.max < f);
+            return this.min != null && this.min > value ? false : this.max == null || !(this.max < value);
         }
     }
 
-    public boolean matchesSqr(double d) {
-        if (this.min != null && this.max != null && this.min > this.max && this.min * this.min > d && this.max * this.max < d) {
+    public boolean matchesSqr(double value) {
+        if (this.min != null && this.max != null && this.min > this.max && this.min * this.min > value && this.max * this.max < value) {
             return false;
         } else {
-            return this.min != null && this.min * this.min > d ? false : this.max == null || !(this.max * this.max < d);
+            return this.min != null && this.min * this.min > value ? false : this.max == null || !(this.max * this.max < value);
         }
     }
 
@@ -86,36 +86,36 @@ public class WrappedMinMaxBounds {
         return jsonObject;
     }
 
-    public static WrappedMinMaxBounds fromJson(@Nullable JsonElement jsonElement) {
-        if (jsonElement == null || jsonElement.isJsonNull()) {
+    public static WrappedMinMaxBounds fromJson(@Nullable JsonElement json) {
+        if (json == null || json.isJsonNull()) {
             return ANY;
-        } else if (GsonHelper.isNumberValue(jsonElement)) {
-            float f = GsonHelper.convertToFloat(jsonElement, "value");
+        } else if (GsonHelper.isNumberValue(json)) {
+            float f = GsonHelper.convertToFloat(json, "value");
             return new WrappedMinMaxBounds(f, f);
         } else {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "value");
+            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "value");
             Float float_ = jsonObject.has("min") ? GsonHelper.getAsFloat(jsonObject, "min") : null;
             Float float_2 = jsonObject.has("max") ? GsonHelper.getAsFloat(jsonObject, "max") : null;
             return new WrappedMinMaxBounds(float_, float_2);
         }
     }
 
-    public static WrappedMinMaxBounds fromReader(StringReader stringReader, boolean bl) throws CommandSyntaxException {
-        return fromReader(stringReader, bl, float_ -> float_);
+    public static WrappedMinMaxBounds fromReader(StringReader reader, boolean isFloatingPoint) throws CommandSyntaxException {
+        return fromReader(reader, isFloatingPoint, value -> value);
     }
 
-    public static WrappedMinMaxBounds fromReader(StringReader reader, boolean isFloatingPoint, Function<Float, Float> valueFunction) throws CommandSyntaxException {
+    public static WrappedMinMaxBounds fromReader(StringReader reader, boolean isFloatingPoint, Function<Float, Float> valueFactory) throws CommandSyntaxException {
         if (!reader.canRead()) {
             throw MinMaxBounds.ERROR_EMPTY.createWithContext(reader);
         }
 
         int i = reader.getCursor();
-        Float float_ = optionallyFormat(readNumber(reader, isFloatingPoint), valueFunction);
+        Float float_ = optionallyFormat(readNumber(reader, isFloatingPoint), valueFactory);
         Float float_2;
         if (reader.canRead(2) && reader.peek() == '.' && reader.peek(1) == '.') {
             reader.skip();
             reader.skip();
-            float_2 = optionallyFormat(readNumber(reader, isFloatingPoint), valueFunction);
+            float_2 = optionallyFormat(readNumber(reader, isFloatingPoint), valueFactory);
             if (float_ == null && float_2 == null) {
                 reader.setCursor(i);
                 throw MinMaxBounds.ERROR_EMPTY.createWithContext(reader);
@@ -171,8 +171,8 @@ public class WrappedMinMaxBounds {
     }
 
     @Nullable
-    private static Float optionallyFormat(@Nullable Float value, Function<Float, Float> valueFunction) {
-        return value == null ? null : valueFunction.apply(value);
+    private static Float optionallyFormat(@Nullable Float value, Function<Float, Float> valueFactory) {
+        return value == null ? null : valueFactory.apply(value);
     }
 }
 

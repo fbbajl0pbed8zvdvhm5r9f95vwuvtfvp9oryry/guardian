@@ -21,10 +21,10 @@ public class BatModel extends HierarchicalModel<Bat> {
     private final ModelPart rightWingTip;
     private final ModelPart leftWingTip;
 
-    public BatModel(ModelPart modelPart) {
-        this.root = modelPart;
-        this.head = modelPart.getChild("head");
-        this.body = modelPart.getChild("body");
+    public BatModel(ModelPart root) {
+        this.root = root;
+        this.head = root.getChild("head");
+        this.body = root.getChild("body");
         this.rightWing = this.body.getChild("right_wing");
         this.rightWingTip = this.rightWing.getChild("right_wing_tip");
         this.leftWing = this.body.getChild("left_wing");

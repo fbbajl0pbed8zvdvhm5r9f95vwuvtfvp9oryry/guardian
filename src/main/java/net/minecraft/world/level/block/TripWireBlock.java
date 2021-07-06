@@ -36,7 +36,7 @@ public class TripWireBlock extends Block {
     private static final int RECHECK_PERIOD = 10;
     private final TripWireHookBlock hook;
 
-    public TripWireBlock(TripWireHookBlock tripWireHookBlock, BlockBehaviour.Properties properties) {
+    public TripWireBlock(TripWireHookBlock hook, BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(
             this.stateDefinition
@@ -49,7 +49,7 @@ public class TripWireBlock extends Block {
                 .setValue(SOUTH, false)
                 .setValue(WEST, false)
         );
-        this.hook = tripWireHookBlock;
+        this.hook = hook;
     }
 
     @Override
@@ -69,9 +69,9 @@ public class TripWireBlock extends Block {
     }
 
     /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
      * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
+     * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
@@ -95,7 +95,8 @@ public class TripWireBlock extends Block {
     }
 
     /**
-     * Called before the Block is set to air in the world. Called regardless of if the player's tool can actually collect this block
+     * Called before this block is destroyed by a player (regardless of whether the correct tool is used or not).
+     * This method is called before the block has been removed.
      */
     @Override
     public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
@@ -173,7 +174,7 @@ public class TripWireBlock extends Block {
 
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link IBlockState#withRotation(Rotation)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState rotate(BlockState state, Rotation rot) {
@@ -200,7 +201,7 @@ public class TripWireBlock extends Block {
 
     /**
      * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link IBlockState#withMirror(Mirror)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {

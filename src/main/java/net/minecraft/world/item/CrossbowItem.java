@@ -92,8 +92,8 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
         }
     }
 
-    private static float getShootingPower(ItemStack itemStack) {
-        return containsChargedProjectile(itemStack, Items.FIREWORK_ROCKET) ? 1.6F : 3.15F;
+    private static float getShootingPower(ItemStack crossbowStack) {
+        return containsChargedProjectile(crossbowStack, Items.FIREWORK_ROCKET) ? 1.6F : 3.15F;
     }
 
     /**
@@ -119,11 +119,11 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
         }
     }
 
-    private static boolean tryLoadProjectiles(LivingEntity entity, ItemStack stack) {
-        int i = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.MULTISHOT, stack);
+    private static boolean tryLoadProjectiles(LivingEntity shooter, ItemStack crossbowStack) {
+        int i = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.MULTISHOT, crossbowStack);
         int j = i == 0 ? 1 : 3;
-        boolean bl = entity instanceof Player && ((Player)entity).getAbilities().instabuild;
-        ItemStack itemStack = entity.getProjectile(stack);
+        boolean bl = shooter instanceof Player && ((Player)shooter).getAbilities().instabuild;
+        ItemStack itemStack = shooter.getProjectile(crossbowStack);
         ItemStack itemStack2 = itemStack.copy();
 
         for (int k = 0; k < j; k++) {
@@ -136,7 +136,7 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
                 itemStack2 = itemStack.copy();
             }
 
-            if (!loadProjectile(entity, stack, itemStack, k > 0, bl)) {
+            if (!loadProjectile(shooter, crossbowStack, itemStack, k > 0, bl)) {
                 return false;
             }
         }
@@ -144,38 +144,38 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
         return true;
     }
 
-    private static boolean loadProjectile(LivingEntity livingEntity, ItemStack itemStack, ItemStack itemStack2, boolean bl, boolean bl2) {
-        if (itemStack2.isEmpty()) {
+    private static boolean loadProjectile(LivingEntity shooter, ItemStack crossbowStack, ItemStack ammoStack, boolean hasAmmo, boolean isCreative) {
+        if (ammoStack.isEmpty()) {
             return false;
         }
 
-        boolean bl3 = bl2 && itemStack2.getItem() instanceof ArrowItem;
-        ItemStack itemStack3;
-        if (!bl3 && !bl2 && !bl) {
-            itemStack3 = itemStack2.split(1);
-            if (itemStack2.isEmpty() && livingEntity instanceof Player) {
-                ((Player)livingEntity).getInventory().removeItem(itemStack2);
+        boolean bl = isCreative && ammoStack.getItem() instanceof ArrowItem;
+        ItemStack itemStack;
+        if (!bl && !isCreative && !hasAmmo) {
+            itemStack = ammoStack.split(1);
+            if (ammoStack.isEmpty() && shooter instanceof Player) {
+                ((Player)shooter).getInventory().removeItem(ammoStack);
             }
         } else {
-            itemStack3 = itemStack2.copy();
+            itemStack = ammoStack.copy();
         }
 
-        addChargedProjectile(itemStack, itemStack3);
+        addChargedProjectile(crossbowStack, itemStack);
         return true;
     }
 
-    public static boolean isCharged(ItemStack stack) {
-        CompoundTag compoundTag = stack.getTag();
+    public static boolean isCharged(ItemStack crossbowStack) {
+        CompoundTag compoundTag = crossbowStack.getTag();
         return compoundTag != null && compoundTag.getBoolean("Charged");
     }
 
-    public static void setCharged(ItemStack stack, boolean charged) {
-        CompoundTag compoundTag = stack.getOrCreateTag();
-        compoundTag.putBoolean("Charged", charged);
+    public static void setCharged(ItemStack crossbowStack, boolean isCharged) {
+        CompoundTag compoundTag = crossbowStack.getOrCreateTag();
+        compoundTag.putBoolean("Charged", isCharged);
     }
 
-    private static void addChargedProjectile(ItemStack crossbow, ItemStack projectile) {
-        CompoundTag compoundTag = crossbow.getOrCreateTag();
+    private static void addChargedProjectile(ItemStack crossbowStack, ItemStack ammoStack) {
+        CompoundTag compoundTag = crossbowStack.getOrCreateTag();
         ListTag listTag;
         if (compoundTag.contains("ChargedProjectiles", 9)) {
             listTag = compoundTag.getList("ChargedProjectiles", 10);
@@ -184,14 +184,14 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
         }
 
         CompoundTag compoundTag2 = new CompoundTag();
-        projectile.save(compoundTag2);
+        ammoStack.save(compoundTag2);
         listTag.add(compoundTag2);
         compoundTag.put("ChargedProjectiles", listTag);
     }
 
-    private static List<ItemStack> getChargedProjectiles(ItemStack stack) {
+    private static List<ItemStack> getChargedProjectiles(ItemStack crossbowStack) {
         List<ItemStack> list = Lists.newArrayList();
-        CompoundTag compoundTag = stack.getTag();
+        CompoundTag compoundTag = crossbowStack.getTag();
         if (compoundTag != null && compoundTag.contains("ChargedProjectiles", 9)) {
             ListTag listTag = compoundTag.getList("ChargedProjectiles", 10);
             if (listTag != null) {
@@ -205,8 +205,8 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
         return list;
     }
 
-    private static void clearChargedProjectiles(ItemStack stack) {
-        CompoundTag compoundTag = stack.getTag();
+    private static void clearChargedProjectiles(ItemStack crossbowStack) {
+        CompoundTag compoundTag = crossbowStack.getTag();
         if (compoundTag != null) {
             ListTag listTag = compoundTag.getList("ChargedProjectiles", 9);
             listTag.clear();
@@ -214,16 +214,16 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
         }
     }
 
-    public static boolean containsChargedProjectile(ItemStack stack, Item ammoItem) {
-        return getChargedProjectiles(stack).stream().anyMatch(itemStack -> itemStack.is(ammoItem));
+    public static boolean containsChargedProjectile(ItemStack crossbowStack, Item ammoItem) {
+        return getChargedProjectiles(crossbowStack).stream().anyMatch(stackToCheck -> stackToCheck.is(ammoItem));
     }
 
     private static void shootProjectile(
         Level level,
         LivingEntity shooter,
         InteractionHand hand,
-        ItemStack crossbow,
-        ItemStack projectile,
+        ItemStack crossbowStack,
+        ItemStack ammoStack,
         float soundPitch,
         boolean isCreativeMode,
         float velocity,
@@ -231,44 +231,44 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
         float projectileAngle
     ) {
         if (!level.isClientSide) {
-            boolean bl = projectile.is(Items.FIREWORK_ROCKET);
-            Projectile projectile2;
+            boolean bl = ammoStack.is(Items.FIREWORK_ROCKET);
+            Projectile projectile;
             if (bl) {
-                projectile2 = new FireworkRocketEntity(level, projectile, shooter, shooter.getX(), shooter.getEyeY() - 0.15F, shooter.getZ(), true);
+                projectile = new FireworkRocketEntity(level, ammoStack, shooter, shooter.getX(), shooter.getEyeY() - 0.15F, shooter.getZ(), true);
             } else {
-                projectile2 = getArrow(level, shooter, crossbow, projectile);
+                projectile = getArrow(level, shooter, crossbowStack, ammoStack);
                 if (isCreativeMode || projectileAngle != 0.0F) {
-                    ((AbstractArrow)projectile2).pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
+                    ((AbstractArrow)projectile).pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
                 }
             }
 
             if (shooter instanceof CrossbowAttackMob crossbowAttackMob) {
-                crossbowAttackMob.shootCrossbowProjectile(crossbowAttackMob.getTarget(), crossbow, projectile2, projectileAngle);
+                crossbowAttackMob.shootCrossbowProjectile(crossbowAttackMob.getTarget(), crossbowStack, projectile, projectileAngle);
             } else {
                 Vec3 vec3 = shooter.getUpVector(1.0F);
                 Quaternion quaternion = new Quaternion(new Vector3f(vec3), projectileAngle, true);
                 Vec3 vec32 = shooter.getViewVector(1.0F);
                 Vector3f vector3f = new Vector3f(vec32);
                 vector3f.transform(quaternion);
-                projectile2.shoot(vector3f.x(), vector3f.y(), vector3f.z(), velocity, inaccuracy);
+                projectile.shoot(vector3f.x(), vector3f.y(), vector3f.z(), velocity, inaccuracy);
             }
 
-            crossbow.hurtAndBreak(bl ? 3 : 1, shooter, livingEntity -> livingEntity.broadcastBreakEvent(hand));
-            level.addFreshEntity(projectile2);
+            crossbowStack.hurtAndBreak(bl ? 3 : 1, shooter, contextEntity -> contextEntity.broadcastBreakEvent(hand));
+            level.addFreshEntity(projectile);
             level.playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(), SoundEvents.CROSSBOW_SHOOT, SoundSource.PLAYERS, 1.0F, soundPitch);
         }
     }
 
-    private static AbstractArrow getArrow(Level level, LivingEntity shooter, ItemStack crossbow, ItemStack ammo) {
-        ArrowItem arrowItem = (ArrowItem)(ammo.getItem() instanceof ArrowItem ? ammo.getItem() : Items.ARROW);
-        AbstractArrow abstractArrow = arrowItem.createArrow(level, ammo, shooter);
-        if (shooter instanceof Player) {
+    private static AbstractArrow getArrow(Level level, LivingEntity livingEntity, ItemStack crossbowStack, ItemStack ammoStack) {
+        ArrowItem arrowItem = (ArrowItem)(ammoStack.getItem() instanceof ArrowItem ? ammoStack.getItem() : Items.ARROW);
+        AbstractArrow abstractArrow = arrowItem.createArrow(level, ammoStack, livingEntity);
+        if (livingEntity instanceof Player) {
             abstractArrow.setCritArrow(true);
         }
 
         abstractArrow.setSoundEvent(SoundEvents.CROSSBOW_HIT);
         abstractArrow.setShotFromCrossbow(true);
-        int i = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.PIERCING, crossbow);
+        int i = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.PIERCING, crossbowStack);
         if (i > 0) {
             abstractArrow.setPierceLevel((byte)i);
         }
@@ -276,8 +276,8 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
         return abstractArrow;
     }
 
-    public static void performShooting(Level level, LivingEntity shooter, InteractionHand hand, ItemStack stack, float velocity, float inaccuracy) {
-        List<ItemStack> list = getChargedProjectiles(stack);
+    public static void performShooting(Level level, LivingEntity shooter, InteractionHand usedHand, ItemStack crossbowStack, float velocity, float inaccuracy) {
+        List<ItemStack> list = getChargedProjectiles(crossbowStack);
         float[] fs = getShotPitches(shooter.getRandom());
 
         for (int i = 0; i < list.size(); i++) {
@@ -285,41 +285,41 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
             boolean bl = shooter instanceof Player && ((Player)shooter).getAbilities().instabuild;
             if (!itemStack.isEmpty()) {
                 if (i == 0) {
-                    shootProjectile(level, shooter, hand, stack, itemStack, fs[i], bl, velocity, inaccuracy, 0.0F);
+                    shootProjectile(level, shooter, usedHand, crossbowStack, itemStack, fs[i], bl, velocity, inaccuracy, 0.0F);
                 } else if (i == 1) {
-                    shootProjectile(level, shooter, hand, stack, itemStack, fs[i], bl, velocity, inaccuracy, -10.0F);
+                    shootProjectile(level, shooter, usedHand, crossbowStack, itemStack, fs[i], bl, velocity, inaccuracy, -10.0F);
                 } else if (i == 2) {
-                    shootProjectile(level, shooter, hand, stack, itemStack, fs[i], bl, velocity, inaccuracy, 10.0F);
+                    shootProjectile(level, shooter, usedHand, crossbowStack, itemStack, fs[i], bl, velocity, inaccuracy, 10.0F);
                 }
             }
         }
 
-        onCrossbowShot(level, shooter, stack);
+        onCrossbowShot(level, shooter, crossbowStack);
     }
 
-    private static float[] getShotPitches(Random rand) {
-        boolean bl = rand.nextBoolean();
-        return new float[]{1.0F, getRandomShotPitch(bl, rand), getRandomShotPitch(!bl, rand)};
+    private static float[] getShotPitches(Random random) {
+        boolean bl = random.nextBoolean();
+        return new float[]{1.0F, getRandomShotPitch(bl, random), getRandomShotPitch(!bl, random)};
     }
 
-    private static float getRandomShotPitch(boolean bl, Random random) {
-        float f = bl ? 0.63F : 0.43F;
+    private static float getRandomShotPitch(boolean isHighPitched, Random random) {
+        float f = isHighPitched ? 0.63F : 0.43F;
         return 1.0F / (random.nextFloat() * 0.5F + 1.8F) + f;
     }
 
     /**
      * Called after {@plainlink #fireProjectiles} to clear the charged projectile and to update the player advancements.
      */
-    private static void onCrossbowShot(Level level, LivingEntity shooter, ItemStack stack) {
+    private static void onCrossbowShot(Level level, LivingEntity shooter, ItemStack crossbowStack) {
         if (shooter instanceof ServerPlayer serverPlayer) {
             if (!level.isClientSide) {
-                CriteriaTriggers.SHOT_CROSSBOW.trigger(serverPlayer, stack);
+                CriteriaTriggers.SHOT_CROSSBOW.trigger(serverPlayer, crossbowStack);
             }
 
-            serverPlayer.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+            serverPlayer.awardStat(Stats.ITEM_USED.get(crossbowStack.getItem()));
         }
 
-        clearChargedProjectiles(stack);
+        clearChargedProjectiles(crossbowStack);
     }
 
     /**
@@ -360,8 +360,8 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
     /**
      * The time the crossbow must be used to reload it
      */
-    public static int getChargeDuration(ItemStack stack) {
-        int i = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.QUICK_CHARGE, stack);
+    public static int getChargeDuration(ItemStack crossbowStack) {
+        int i = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.QUICK_CHARGE, crossbowStack);
         return i == 0 ? 25 : 25 - 5 * i;
     }
 
@@ -386,8 +386,8 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
         }
     }
 
-    private static float getPowerForTime(int useTime, ItemStack stack) {
-        float f = (float)useTime / getChargeDuration(stack);
+    private static float getPowerForTime(int useTime, ItemStack crossbowStack) {
+        float f = (float)useTime / getChargeDuration(crossbowStack);
         if (f > 1.0F) {
             f = 1.0F;
         }
@@ -418,6 +418,9 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
         }
     }
 
+    /**
+     * If this itemstack's item is a crossbow
+     */
     @Override
     public boolean useOnRelease(ItemStack stack) {
         return stack.is(this);

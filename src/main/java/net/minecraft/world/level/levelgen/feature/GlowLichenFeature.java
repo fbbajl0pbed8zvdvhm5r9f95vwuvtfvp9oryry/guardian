@@ -19,12 +19,18 @@ public class GlowLichenFeature extends Feature<GlowLichenConfiguration> {
         super(codec);
     }
 
+    /**
+     * Places the given feature at the given location.
+     * During world generation, features are provided with a 3x3 region of chunks, centered on the chunk being generated, that they can safely generate into.
+     * 
+     * @param context A context object with a reference to the level and the position the feature is being placed at
+     */
     @Override
-    public boolean place(FeaturePlaceContext<GlowLichenConfiguration> featurePlaceContext) {
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
-        Random random = featurePlaceContext.random();
-        GlowLichenConfiguration glowLichenConfiguration = featurePlaceContext.config();
+    public boolean place(FeaturePlaceContext<GlowLichenConfiguration> context) {
+        WorldGenLevel worldGenLevel = context.level();
+        BlockPos blockPos = context.origin();
+        Random random = context.random();
+        GlowLichenConfiguration glowLichenConfiguration = context.config();
         if (!isAirOrWater(worldGenLevel.getBlockState(blockPos))) {
             return false;
         }
@@ -90,7 +96,7 @@ public class GlowLichenFeature extends Feature<GlowLichenConfiguration> {
     }
 
     public static List<Direction> getShuffledDirectionsExcept(GlowLichenConfiguration config, Random random, Direction excludedDirection) {
-        List<Direction> list = config.validDirections.stream().filter(direction2 -> direction2 != excludedDirection).collect(Collectors.toList());
+        List<Direction> list = config.validDirections.stream().filter(direction -> direction != excludedDirection).collect(Collectors.toList());
         Collections.shuffle(list, random);
         return list;
     }

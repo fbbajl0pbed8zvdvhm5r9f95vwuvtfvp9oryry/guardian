@@ -20,20 +20,22 @@ public class NearestAttackableTargetGoal<T extends LivingEntity> extends TargetG
      */
     protected TargetingConditions targetConditions;
 
-    public NearestAttackableTargetGoal(Mob mob, Class<T> class_, boolean bl) {
-        this(mob, class_, bl, false);
+    public NearestAttackableTargetGoal(Mob mob, Class<T> targetType, boolean mustSee) {
+        this(mob, targetType, mustSee, false);
     }
 
-    public NearestAttackableTargetGoal(Mob mob, Class<T> class_, boolean bl, boolean bl2) {
-        this(mob, class_, 10, bl, bl2, null);
+    public NearestAttackableTargetGoal(Mob mob, Class<T> targetType, boolean mustSee, boolean mustReach) {
+        this(mob, targetType, 10, mustSee, mustReach, null);
     }
 
-    public NearestAttackableTargetGoal(Mob mob, Class<T> class_, int i, boolean bl, boolean bl2, @Nullable Predicate<LivingEntity> predicate) {
-        super(mob, bl, bl2);
-        this.targetType = class_;
-        this.randomInterval = i;
+    public NearestAttackableTargetGoal(
+        Mob mob, Class<T> targetType, int randomInterval, boolean mustSee, boolean mustReach, @Nullable Predicate<LivingEntity> targetPredicate
+    ) {
+        super(mob, mustSee, mustReach);
+        this.targetType = targetType;
+        this.randomInterval = randomInterval;
         this.setFlags(EnumSet.of(Goal.Flag.TARGET));
-        this.targetConditions = TargetingConditions.forCombat().range(this.getFollowDistance()).selector(predicate);
+        this.targetConditions = TargetingConditions.forCombat().range(this.getFollowDistance()).selector(targetPredicate);
     }
 
     /**

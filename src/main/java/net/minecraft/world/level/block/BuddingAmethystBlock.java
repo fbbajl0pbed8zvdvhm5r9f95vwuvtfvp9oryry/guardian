@@ -17,11 +17,17 @@ public class BuddingAmethystBlock extends AmethystBlock {
         super(properties);
     }
 
+    /**
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getPistonPushReaction} whenever possible. Implementing/overriding is fine.
+     */
     @Override
     public PushReaction getPistonPushReaction(BlockState state) {
         return PushReaction.DESTROY;
     }
 
+    /**
+     * Performs a random tick on a block.
+     */
     @Override
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
         if (random.nextInt(5) == 0) {
@@ -48,8 +54,8 @@ public class BuddingAmethystBlock extends AmethystBlock {
         }
     }
 
-    public static boolean canClusterGrowAtState(BlockState blockState) {
-        return blockState.isAir() || blockState.is(Blocks.WATER) && blockState.getFluidState().getAmount() == 8;
+    public static boolean canClusterGrowAtState(BlockState state) {
+        return state.isAir() || state.is(Blocks.WATER) && state.getFluidState().getAmount() == 8;
     }
 }
 

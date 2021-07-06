@@ -189,8 +189,8 @@ public abstract class StructureFeature<C extends FeatureConfiguration> {
         return this.configuredStructureCodec;
     }
 
-    public ConfiguredStructureFeature<C, ? extends StructureFeature<C>> configured(C featureConfiguration) {
-        return new ConfiguredStructureFeature<>(this, featureConfiguration);
+    public ConfiguredStructureFeature<C, ? extends StructureFeature<C>> configured(C config) {
+        return new ConfiguredStructureFeature<>(this, config);
     }
 
     @Nullable
@@ -276,7 +276,7 @@ public abstract class StructureFeature<C extends FeatureConfiguration> {
     }
 
     protected boolean isFeatureChunk(
-        ChunkGenerator chunkGenerator,
+        ChunkGenerator generator,
         BiomeSource biomeSource,
         long seed,
         WorldgenRandom random,
@@ -294,7 +294,7 @@ public abstract class StructureFeature<C extends FeatureConfiguration> {
     }
 
     public StructureStart<?> generate(
-        RegistryAccess registry,
+        RegistryAccess registryAccess,
         ChunkGenerator chunkGenerator,
         BiomeSource biomeSource,
         StructureManager structureManager,
@@ -312,7 +312,7 @@ public abstract class StructureFeature<C extends FeatureConfiguration> {
             && chunkPos.z == chunkPos2.z
             && this.isFeatureChunk(chunkGenerator, biomeSource, seed, random, chunkPos, biome, chunkPos2, featureConfiguration, level)) {
             StructureStart<C> structureStart = this.createStart(chunkPos, references, seed);
-            structureStart.generatePieces(registry, chunkGenerator, structureManager, chunkPos, biome, featureConfiguration, level);
+            structureStart.generatePieces(registryAccess, chunkGenerator, structureManager, chunkPos, biome, featureConfiguration, level);
             if (structureStart.isValid()) {
                 return structureStart;
             }

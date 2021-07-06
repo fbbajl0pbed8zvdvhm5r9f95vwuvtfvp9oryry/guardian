@@ -34,18 +34,18 @@ public class BlobFoliagePlacer extends FoliagePlacer {
     @Override
     protected void createFoliage(
         LevelSimulatedReader level,
-        BiConsumer<BlockPos, BlockState> biConsumer,
+        BiConsumer<BlockPos, BlockState> blockSetter,
         Random random,
         TreeConfiguration config,
-        int i,
-        FoliagePlacer.FoliageAttachment foliageAttachment,
-        int j,
-        int k,
-        int l
+        int maxFreeTreeHeight,
+        FoliagePlacer.FoliageAttachment attachment,
+        int foliageHeight,
+        int foliageRadius,
+        int offset
     ) {
-        for (int m = l; m >= l - j; m--) {
-            int n = Math.max(k + foliageAttachment.radiusOffset() - 1 - m / 2, 0);
-            this.placeLeavesRow(level, biConsumer, random, config, foliageAttachment.pos(), n, m, foliageAttachment.doubleTrunk());
+        for (int i = offset; i >= offset - foliageHeight; i--) {
+            int j = Math.max(foliageRadius + attachment.radiusOffset() - 1 - i / 2, 0);
+            this.placeLeavesRow(level, blockSetter, random, config, attachment.pos(), j, i, attachment.doubleTrunk());
         }
     }
 
@@ -54,9 +54,13 @@ public class BlobFoliagePlacer extends FoliagePlacer {
         return this.height;
     }
 
+    /**
+     * Skips certain positions based on the provided shape, such as rounding corners randomly.
+     * The coordinates are passed in as absolute value, and should be within [0, {@code range}].
+     */
     @Override
-    protected boolean shouldSkipLocation(Random random, int i, int j, int k, int l, boolean bl) {
-        return i == l && k == l && (random.nextInt(2) == 0 || j == 0);
+    protected boolean shouldSkipLocation(Random random, int localX, int localY, int localZ, int range, boolean large) {
+        return localX == range && localZ == range && (random.nextInt(2) == 0 || localY == 0);
     }
 }
 

@@ -84,11 +84,11 @@ public class LlamaSpit extends Projectile {
     }
 
     @Override
-    public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
-        super.recreateFromPacket(clientboundAddEntityPacket);
-        double d = clientboundAddEntityPacket.getXa();
-        double e = clientboundAddEntityPacket.getYa();
-        double f = clientboundAddEntityPacket.getZa();
+    public void recreateFromPacket(ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        double d = packet.getXa();
+        double e = packet.getYa();
+        double f = packet.getZa();
 
         for (int i = 0; i < 7; i++) {
             double g = 0.4 + 0.1 * i;

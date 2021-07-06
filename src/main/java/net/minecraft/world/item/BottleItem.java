@@ -66,9 +66,9 @@ public class BottleItem extends Item {
         return InteractionResultHolder.pass(itemStack);
     }
 
-    protected ItemStack turnBottleIntoItem(ItemStack bottleStack, Player player, ItemStack stack) {
+    protected ItemStack turnBottleIntoItem(ItemStack bottleStack, Player player, ItemStack filledBottleStack) {
         player.awardStat(Stats.ITEM_USED.get(this));
-        return ItemUtils.createFilledResult(bottleStack, player, stack);
+        return ItemUtils.createFilledResult(bottleStack, player, filledBottleStack);
     }
 }
 

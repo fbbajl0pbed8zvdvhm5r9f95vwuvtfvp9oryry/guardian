@@ -44,16 +44,16 @@ public class PostChain implements AutoCloseable {
     private float time;
     private float lastStamp;
 
-    public PostChain(TextureManager textureManager, ResourceManager resourceManager, RenderTarget renderTarget, ResourceLocation resourceLocation) throws IOException, JsonSyntaxException {
+    public PostChain(TextureManager textureManager, ResourceManager resourceManager, RenderTarget screenTarget, ResourceLocation name) throws IOException, JsonSyntaxException {
         this.resourceManager = resourceManager;
-        this.screenTarget = renderTarget;
+        this.screenTarget = screenTarget;
         this.time = 0.0F;
         this.lastStamp = 0.0F;
-        this.screenWidth = renderTarget.viewWidth;
-        this.screenHeight = renderTarget.viewHeight;
-        this.name = resourceLocation.toString();
+        this.screenWidth = screenTarget.viewWidth;
+        this.screenHeight = screenTarget.viewHeight;
+        this.name = name.toString();
         this.updateOrthoMatrix();
-        this.load(textureManager, resourceLocation);
+        this.load(textureManager, name);
     }
 
     private void load(TextureManager textureManager, ResourceLocation resourceLocation) throws IOException, JsonSyntaxException {
@@ -111,11 +111,11 @@ public class PostChain implements AutoCloseable {
         }
     }
 
-    private void parseTargetNode(JsonElement jsonElement) throws ChainedJsonException {
-        if (GsonHelper.isStringValue(jsonElement)) {
-            this.addTempTarget(jsonElement.getAsString(), this.screenWidth, this.screenHeight);
+    private void parseTargetNode(JsonElement json) throws ChainedJsonException {
+        if (GsonHelper.isStringValue(json)) {
+            this.addTempTarget(json.getAsString(), this.screenWidth, this.screenHeight);
         } else {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "target");
+            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "target");
             String string = GsonHelper.getAsString(jsonObject, "name");
             int i = GsonHelper.getAsInt(jsonObject, "width", this.screenWidth);
             int j = GsonHelper.getAsInt(jsonObject, "height", this.screenHeight);
@@ -341,11 +341,11 @@ public class PostChain implements AutoCloseable {
         return this.name;
     }
 
-    private RenderTarget getRenderTarget(String string) {
-        if (string == null) {
+    private RenderTarget getRenderTarget(String target) {
+        if (target == null) {
             return null;
         } else {
-            return string.equals("minecraft:main") ? this.screenTarget : this.customRenderTargets.get(string);
+            return target.equals("minecraft:main") ? this.screenTarget : this.customRenderTargets.get(target);
         }
     }
 }

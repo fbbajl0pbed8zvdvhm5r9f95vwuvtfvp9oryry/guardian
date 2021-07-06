@@ -20,10 +20,16 @@ public class LookControl implements Control {
         this.mob = mob;
     }
 
+    /**
+     * Sets the mob's look vector
+     */
     public void setLookAt(Vec3 lookVector) {
         this.setLookAt(lookVector.x, lookVector.y, lookVector.z);
     }
 
+    /**
+     * Sets the controlling mob's look vector to the provided entity's location
+     */
     public void setLookAt(Entity entity) {
         this.setLookAt(entity.getX(), getWantedY(entity), entity.getZ());
     }
@@ -61,8 +67,8 @@ public class LookControl implements Control {
 
         if (this.hasWanted) {
             this.hasWanted = false;
-            this.getYRotD().ifPresent(float_ -> this.mob.yHeadRot = this.rotateTowards(this.mob.yHeadRot, float_, this.yMaxRotSpeed));
-            this.getXRotD().ifPresent(float_ -> this.mob.setXRot(this.rotateTowards(this.mob.getXRot(), float_, this.xMaxRotAngle)));
+            this.getYRotD().ifPresent(rotationWanted -> this.mob.yHeadRot = this.rotateTowards(this.mob.yHeadRot, rotationWanted, this.yMaxRotSpeed));
+            this.getXRotD().ifPresent(rotationWanted -> this.mob.setXRot(this.rotateTowards(this.mob.getXRot(), rotationWanted, this.xMaxRotAngle)));
         } else {
             this.mob.yHeadRot = this.rotateTowards(this.mob.yHeadRot, this.mob.yBodyRot, 10.0F);
         }

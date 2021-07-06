@@ -90,17 +90,17 @@ public class ShaderInstance implements Shader, AutoCloseable {
     @Nullable
     public final Uniform CHUNK_OFFSET;
 
-    public ShaderInstance(ResourceProvider resourceProvider, String string, VertexFormat vertexFormat) throws IOException {
-        this.name = string;
+    public ShaderInstance(ResourceProvider resourceProvider, String name, VertexFormat vertexFormat) throws IOException {
+        this.name = name;
         this.vertexFormat = vertexFormat;
-        ResourceLocation resourceLocation = new ResourceLocation("shaders/core/" + string + ".json");
+        ResourceLocation resourceLocation = new ResourceLocation("shaders/core/" + name + ".json");
         Resource resource = null;
 
         try {
             resource = resourceProvider.getResource(resourceLocation);
             JsonObject jsonObject = GsonHelper.parse(new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8));
-            String string2 = GsonHelper.getAsString(jsonObject, "vertex");
-            String string3 = GsonHelper.getAsString(jsonObject, "fragment");
+            String string = GsonHelper.getAsString(jsonObject, "vertex");
+            String string2 = GsonHelper.getAsString(jsonObject, "fragment");
             JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "samplers", null);
             if (jsonArray != null) {
                 int i = 0;
@@ -158,14 +158,14 @@ public class ShaderInstance implements Shader, AutoCloseable {
             }
 
             this.blend = parseBlendNode(GsonHelper.getAsJsonObject(jsonObject, "blend", null));
-            this.vertexProgram = getOrCreate(resourceProvider, Program.Type.VERTEX, string2);
-            this.fragmentProgram = getOrCreate(resourceProvider, Program.Type.FRAGMENT, string3);
+            this.vertexProgram = getOrCreate(resourceProvider, Program.Type.VERTEX, string);
+            this.fragmentProgram = getOrCreate(resourceProvider, Program.Type.FRAGMENT, string2);
             this.programId = ProgramManager.createProgram();
             if (this.attributeNames != null) {
                 int l = 0;
 
-                for (String string4 : vertexFormat.getElementAttributeNames()) {
-                    Uniform.glBindAttribLocation(this.programId, l, string4);
+                for (String string3 : vertexFormat.getElementAttributeNames()) {
+                    Uniform.glBindAttribLocation(this.programId, l, string3);
                     this.attributes.add(l);
                     l++;
                 }
@@ -197,22 +197,22 @@ public class ShaderInstance implements Shader, AutoCloseable {
         this.CHUNK_OFFSET = this.getUniform("ChunkOffset");
     }
 
-    private static Program getOrCreate(final ResourceProvider resourceProvider, Program.Type type, String string) throws IOException {
-        Program program = type.getPrograms().get(string);
+    private static Program getOrCreate(final ResourceProvider resourceProvider, Program.Type programType, String name) throws IOException {
+        Program program = programType.getPrograms().get(name);
         Program program2;
         if (program == null) {
-            String string2 = "shaders/core/" + string + type.getExtension();
-            ResourceLocation resourceLocation = new ResourceLocation(string2);
+            String string = "shaders/core/" + name + programType.getExtension();
+            ResourceLocation resourceLocation = new ResourceLocation(string);
             Resource resource = resourceProvider.getResource(resourceLocation);
-            final String string3 = FileUtil.getFullResourcePath(string2);
+            final String string2 = FileUtil.getFullResourcePath(string);
 
             try {
-                program2 = Program.compileShader(type, string, resource.getInputStream(), resource.getSourceName(), new GlslPreprocessor() {
+                program2 = Program.compileShader(programType, name, resource.getInputStream(), resource.getSourceName(), new GlslPreprocessor() {
                     private final Set<String> importedPaths = Sets.newHashSet();
 
                     @Override
                     public String applyImport(boolean bl, String stringx) {
-                        stringx = FileUtil.normalizeResourcePath((bl ? string3 : "shaders/include/") + stringx);
+                        stringx = FileUtil.normalizeResourcePath((bl ? string2 : "shaders/include/") + stringx);
                         if (!this.importedPaths.add(stringx)) {
                             return null;
                         }
@@ -237,8 +237,8 @@ public class ShaderInstance implements Shader, AutoCloseable {
         return program2;
     }
 
-    public static BlendMode parseBlendNode(JsonObject jsonObject) {
-        if (jsonObject == null) {
+    public static BlendMode parseBlendNode(JsonObject json) {
+        if (json == null) {
             return new BlendMode();
         }
 
@@ -249,29 +249,29 @@ public class ShaderInstance implements Shader, AutoCloseable {
         int m = 0;
         boolean bl = true;
         boolean bl2 = false;
-        if (GsonHelper.isStringValue(jsonObject, "func")) {
-            i = BlendMode.stringToBlendFunc(jsonObject.get("func").getAsString());
+        if (GsonHelper.isStringValue(json, "func")) {
+            i = BlendMode.stringToBlendFunc(json.get("func").getAsString());
             if (i != 32774) {
                 bl = false;
             }
         }
 
-        if (GsonHelper.isStringValue(jsonObject, "srcrgb")) {
-            j = BlendMode.stringToBlendFactor(jsonObject.get("srcrgb").getAsString());
+        if (GsonHelper.isStringValue(json, "srcrgb")) {
+            j = BlendMode.stringToBlendFactor(json.get("srcrgb").getAsString());
             if (j != 1) {
                 bl = false;
             }
         }
 
-        if (GsonHelper.isStringValue(jsonObject, "dstrgb")) {
-            k = BlendMode.stringToBlendFactor(jsonObject.get("dstrgb").getAsString());
+        if (GsonHelper.isStringValue(json, "dstrgb")) {
+            k = BlendMode.stringToBlendFactor(json.get("dstrgb").getAsString());
             if (k != 0) {
                 bl = false;
             }
         }
 
-        if (GsonHelper.isStringValue(jsonObject, "srcalpha")) {
-            l = BlendMode.stringToBlendFactor(jsonObject.get("srcalpha").getAsString());
+        if (GsonHelper.isStringValue(json, "srcalpha")) {
+            l = BlendMode.stringToBlendFactor(json.get("srcalpha").getAsString());
             if (l != 1) {
                 bl = false;
             }
@@ -279,8 +279,8 @@ public class ShaderInstance implements Shader, AutoCloseable {
             bl2 = true;
         }
 
-        if (GsonHelper.isStringValue(jsonObject, "dstalpha")) {
-            m = BlendMode.stringToBlendFactor(jsonObject.get("dstalpha").getAsString());
+        if (GsonHelper.isStringValue(json, "dstalpha")) {
+            m = BlendMode.stringToBlendFactor(json.get("dstalpha").getAsString());
             if (m != 0) {
                 bl = false;
             }
@@ -369,14 +369,14 @@ public class ShaderInstance implements Shader, AutoCloseable {
     }
 
     @Nullable
-    public Uniform getUniform(String string) {
+    public Uniform getUniform(String name) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThread);
-        return this.uniformMap.get(string);
+        return this.uniformMap.get(name);
     }
 
-    public AbstractUniform safeGetUniform(String string) {
+    public AbstractUniform safeGetUniform(String name) {
         RenderSystem.assertThread(RenderSystem::isOnGameThread);
-        Uniform uniform = this.getUniform(string);
+        Uniform uniform = this.getUniform(name);
         return uniform == null ? DUMMY_UNIFORM : uniform;
     }
 
@@ -414,8 +414,8 @@ public class ShaderInstance implements Shader, AutoCloseable {
         }
     }
 
-    private void parseSamplerNode(JsonElement jsonElement) {
-        JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "sampler");
+    private void parseSamplerNode(JsonElement json) {
+        JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "sampler");
         String string = GsonHelper.getAsString(jsonObject, "name");
         if (!GsonHelper.isStringValue(jsonObject, "file")) {
             this.samplerMap.put(string, null);
@@ -425,13 +425,13 @@ public class ShaderInstance implements Shader, AutoCloseable {
         }
     }
 
-    public void setSampler(String string, Object object) {
-        this.samplerMap.put(string, object);
+    public void setSampler(String name, Object textureId) {
+        this.samplerMap.put(name, textureId);
         this.markDirty();
     }
 
-    private void parseUniformNode(JsonElement jsonElement) throws ChainedJsonException {
-        JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "uniform");
+    private void parseUniformNode(JsonElement json) throws ChainedJsonException {
+        JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "uniform");
         String string = GsonHelper.getAsString(jsonObject, "name");
         int i = Uniform.getTypeFromString(GsonHelper.getAsString(jsonObject, "type"));
         int j = GsonHelper.getAsInt(jsonObject, "count");
@@ -443,9 +443,9 @@ public class ShaderInstance implements Shader, AutoCloseable {
 
         int k = 0;
 
-        for (JsonElement jsonElement2 : jsonArray) {
+        for (JsonElement jsonElement : jsonArray) {
             try {
-                fs[k] = GsonHelper.convertToFloat(jsonElement2, "value");
+                fs[k] = GsonHelper.convertToFloat(jsonElement, "value");
             } catch (Exception exception) {
                 ChainedJsonException chainedJsonException = ChainedJsonException.forException(exception);
                 chainedJsonException.prependJsonKey("values[" + k + "]");

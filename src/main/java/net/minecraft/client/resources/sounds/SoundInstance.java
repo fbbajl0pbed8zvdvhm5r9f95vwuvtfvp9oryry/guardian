@@ -13,7 +13,7 @@ public interface SoundInstance {
     ResourceLocation getLocation();
 
     @Nullable
-    WeighedSoundEvents resolve(SoundManager handler);
+    WeighedSoundEvents resolve(SoundManager manager);
 
     Sound getSound();
 

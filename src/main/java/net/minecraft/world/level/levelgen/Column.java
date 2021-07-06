@@ -8,42 +8,67 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.block.state.BlockState;
 
+/**
+ * A representation of an integer valued interval, either bounded or unbounded.
+ * While the class itself does not imply any coordinate in particular, this is practically used to represent a column in the Y direction.
+ */
 public abstract class Column {
-    public static Column.Range around(int i, int j) {
-        return new Column.Range(i - 1, j + 1);
+    /**
+     * @return A column of the closed interval [floor, ceiling].
+     */
+    public static Column.Range around(int floor, int ceiling) {
+        return new Column.Range(floor - 1, ceiling + 1);
     }
 
-    public static Column.Range inside(int i, int j) {
-        return new Column.Range(i, j);
+    /**
+     * @return A column of the open interval (floor, ceiling).
+     */
+    public static Column.Range inside(int floor, int ceiling) {
+        return new Column.Range(floor, ceiling);
     }
 
-    public static Column below(int i) {
-        return new Column.Ray(i, false);
+    /**
+     * @return A column of the unbounded interval (-infinity, ceiling).
+     */
+    public static Column below(int ceiling) {
+        return new Column.Ray(ceiling, false);
     }
 
-    public static Column fromHighest(int i) {
-        return new Column.Ray(i + 1, false);
+    /**
+     * @return A column of the unbounded interval (-infinity, ceiling].
+     */
+    public static Column fromHighest(int ceiling) {
+        return new Column.Ray(ceiling + 1, false);
     }
 
-    public static Column above(int i) {
-        return new Column.Ray(i, true);
+    /**
+     * @return A column of the unbounded interval (floor, infinity).
+     */
+    public static Column above(int floor) {
+        return new Column.Ray(floor, true);
     }
 
-    public static Column fromLowest(int i) {
-        return new Column.Ray(i - 1, true);
+    /**
+     * @return A column of the unbounded interval [floor, infinity).
+     */
+    public static Column fromLowest(int floor) {
+        return new Column.Ray(floor - 1, true);
     }
 
+    /**
+     * @return A column of the unbounded interval (-infinity, infinity).
+     */
     public static Column line() {
         return Column.Line.INSTANCE;
     }
 
-    public static Column create(OptionalInt optionalInt, OptionalInt optionalInt2) {
-        if (optionalInt.isPresent() && optionalInt2.isPresent()) {
-            return inside(optionalInt.getAsInt(), optionalInt2.getAsInt());
-        } else if (optionalInt.isPresent()) {
-            return above(optionalInt.getAsInt());
+    public static Column create(OptionalInt floor, OptionalInt ceiling) {
+        if (floor.isPresent() && ceiling.isPresent()) {
+            return inside(floor.getAsInt(), ceiling.getAsInt());
+        } else if (floor.isPresent()) {
+            return above(floor.getAsInt());
         } else {
-            return optionalInt2.isPresent() ? below(optionalInt2.getAsInt()) : line();
+            return ceiling.isPresent() ? below(ceiling.getAsInt()) : line();
         }
     }
 
@@ -53,44 +78,52 @@ public abstract class Column {
 
     public abstract OptionalInt getHeight();
 
-    public Column withFloor(OptionalInt optionalInt) {
-        return create(optionalInt, this.getCeiling());
+    public Column withFloor(OptionalInt floor) {
+        return create(floor, this.getCeiling());
     }
 
-    public Column withCeiling(OptionalInt optionalInt) {
-        return create(this.getFloor(), optionalInt);
+    public Column withCeiling(OptionalInt ceiling) {
+        return create(this.getFloor(), ceiling);
     }
 
+    /**
+     * Scans for a column of states satisfying {@code columnPredicate}, up to a length of {@code maxDistance} from the origin, and ending with a state which satisfies {@code tipPredicate}.
+     * @return A column representing the tips found. The column will be bounded if a tip was reached in the given direction, unbounded otherwise.
+     */
     public static Optional<Column> scan(
-        LevelSimulatedReader levelSimulatedReader, BlockPos blockPos, int i, Predicate<BlockState> predicate, Predicate<BlockState> predicate2
+        LevelSimulatedReader level, BlockPos pos, int maxDistance, Predicate<BlockState> columnPredicate, Predicate<BlockState> tipPredicate
     ) {
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
-        if (!levelSimulatedReader.isStateAtPosition(blockPos, predicate)) {
+        BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
+        if (!level.isStateAtPosition(pos, columnPredicate)) {
             return Optional.empty();
         }
 
-        int j = blockPos.getY();
-        OptionalInt optionalInt = scanDirection(levelSimulatedReader, i, predicate, predicate2, mutableBlockPos, j, Direction.UP);
-        OptionalInt optionalInt2 = scanDirection(levelSimulatedReader, i, predicate, predicate2, mutableBlockPos, j, Direction.DOWN);
+        int i = pos.getY();
+        OptionalInt optionalInt = scanDirection(level, maxDistance, columnPredicate, tipPredicate, mutableBlockPos, i, Direction.UP);
+        OptionalInt optionalInt2 = scanDirection(level, maxDistance, columnPredicate, tipPredicate, mutableBlockPos, i, Direction.DOWN);
         return Optional.of(create(optionalInt2, optionalInt));
     }
 
+    /**
+     * Scans for a sequence of states in a given {@code direction}, up to a length of {@code maxDistance} which satisfy {@code columnPredicate}, and ending with a state which satisfies {@code tipPredicate}.
+     * @return The y position of the tip, if found.
+     */
     private static OptionalInt scanDirection(
-        LevelSimulatedReader levelSimulatedReader,
-        int i,
-        Predicate<BlockState> predicate,
-        Predicate<BlockState> predicate2,
-        BlockPos.MutableBlockPos mutableBlockPos,
-        int j,
+        LevelSimulatedReader level,
+        int maxDistance,
+        Predicate<BlockState> columnPredicate,
+        Predicate<BlockState> tipPredicate,
+        BlockPos.MutableBlockPos mutablePos,
+        int startY,
         Direction direction
     ) {
-        mutableBlockPos.setY(j);
+        mutablePos.setY(startY);
 
-        for (int k = 1; k < i && levelSimulatedReader.isStateAtPosition(mutableBlockPos, predicate); k++) {
-            mutableBlockPos.move(direction);
+        for (int i = 1; i < maxDistance && level.isStateAtPosition(mutablePos, columnPredicate); i++) {
+            mutablePos.move(direction);
         }
 
-        return levelSimulatedReader.isStateAtPosition(mutableBlockPos, predicate2) ? OptionalInt.of(mutableBlockPos.getY()) : OptionalInt.empty();
+        return level.isStateAtPosition(mutablePos, tipPredicate) ? OptionalInt.of(mutablePos.getY()) : OptionalInt.empty();
     }
 
     public static final class Line extends Column {

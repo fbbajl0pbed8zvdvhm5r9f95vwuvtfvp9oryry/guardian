@@ -19,7 +19,7 @@ public class ShearsItem extends Item {
     @Override
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entityLiving) {
         if (!level.isClientSide && !state.is(BlockTags.FIRE)) {
-            stack.hurtAndBreak(1, entityLiving, livingEntity -> livingEntity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+            stack.hurtAndBreak(1, entityLiving, contextEntity -> contextEntity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
         }
 
         return !state.is(BlockTags.LEAVES)

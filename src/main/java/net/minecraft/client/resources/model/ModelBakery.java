@@ -85,34 +85,34 @@ public class ModelBakery {
         .map(resourceLocation -> new ResourceLocation("textures/" + resourceLocation.getPath() + ".png"))
         .collect(Collectors.toList());
     public static final List<RenderType> DESTROY_TYPES = BREAKING_LOCATIONS.stream().map(RenderType::crumbling).collect(Collectors.toList());
-    private static final Set<Material> UNREFERENCED_TEXTURES = Util.make(Sets.newHashSet(), hashSet -> {
-        hashSet.add(WATER_FLOW);
-        hashSet.add(LAVA_FLOW);
-        hashSet.add(WATER_OVERLAY);
-        hashSet.add(FIRE_0);
-        hashSet.add(FIRE_1);
-        hashSet.add(BellRenderer.BELL_RESOURCE_LOCATION);
-        hashSet.add(ConduitRenderer.SHELL_TEXTURE);
-        hashSet.add(ConduitRenderer.ACTIVE_SHELL_TEXTURE);
-        hashSet.add(ConduitRenderer.WIND_TEXTURE);
-        hashSet.add(ConduitRenderer.VERTICAL_WIND_TEXTURE);
-        hashSet.add(ConduitRenderer.OPEN_EYE_TEXTURE);
-        hashSet.add(ConduitRenderer.CLOSED_EYE_TEXTURE);
-        hashSet.add(EnchantTableRenderer.BOOK_LOCATION);
-        hashSet.add(BANNER_BASE);
-        hashSet.add(SHIELD_BASE);
-        hashSet.add(NO_PATTERN_SHIELD);
+    private static final Set<Material> UNREFERENCED_TEXTURES = Util.make(Sets.newHashSet(), set -> {
+        set.add(WATER_FLOW);
+        set.add(LAVA_FLOW);
+        set.add(WATER_OVERLAY);
+        set.add(FIRE_0);
+        set.add(FIRE_1);
+        set.add(BellRenderer.BELL_RESOURCE_LOCATION);
+        set.add(ConduitRenderer.SHELL_TEXTURE);
+        set.add(ConduitRenderer.ACTIVE_SHELL_TEXTURE);
+        set.add(ConduitRenderer.WIND_TEXTURE);
+        set.add(ConduitRenderer.VERTICAL_WIND_TEXTURE);
+        set.add(ConduitRenderer.OPEN_EYE_TEXTURE);
+        set.add(ConduitRenderer.CLOSED_EYE_TEXTURE);
+        set.add(EnchantTableRenderer.BOOK_LOCATION);
+        set.add(BANNER_BASE);
+        set.add(SHIELD_BASE);
+        set.add(NO_PATTERN_SHIELD);
 
         for (ResourceLocation resourceLocation : DESTROY_STAGES) {
-            hashSet.add(new Material(TextureAtlas.LOCATION_BLOCKS, resourceLocation));
+            set.add(new Material(TextureAtlas.LOCATION_BLOCKS, resourceLocation));
         }
 
-        hashSet.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_HELMET));
-        hashSet.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE));
-        hashSet.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS));
-        hashSet.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS));
-        hashSet.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD));
-        Sheets.getAllMaterials(hashSet::add);
+        set.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_HELMET));
+        set.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE));
+        set.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS));
+        set.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS));
+        set.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD));
+        Sheets.getAllMaterials(set::add);
     });
     static final int SINGLETON_MODEL_GROUP = -1;
     private static final int INVISIBLE_MODEL_GROUP = 0;
@@ -162,10 +162,10 @@ public class ModelBakery {
         new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> object2IntOpenHashMap.defaultReturnValue(-1)
     );
 
-    public ModelBakery(ResourceManager resourceManager, BlockColors blockColors, ProfilerFiller profilerFiller, int i) {
+    public ModelBakery(ResourceManager resourceManager, BlockColors blockColors, ProfilerFiller profiler, int maxMipmapLevel) {
         this.resourceManager = resourceManager;
         this.blockColors = blockColors;
-        profilerFiller.push("missing_model");
+        profiler.push("missing_model");
 
         try {
             this.unbakedCache.put(MISSING_MODEL_LOCATION, this.loadBlockModel(MISSING_MODEL_LOCATION));
@@ -175,27 +175,27 @@ public class ModelBakery {
             throw new RuntimeException(iOException);
         }
 
-        profilerFiller.popPush("static_definitions");
+        profiler.popPush("static_definitions");
         STATIC_DEFINITIONS.forEach(
             (resourceLocation, stateDefinition) -> stateDefinition.getPossibleStates()
                 .forEach(blockState -> this.loadTopLevel(BlockModelShaper.stateToModelLocation(resourceLocation, blockState)))
         );
-        profilerFiller.popPush("blocks");
+        profiler.popPush("blocks");
 
         for (Block block : Registry.BLOCK) {
             block.getStateDefinition().getPossibleStates().forEach(blockState -> this.loadTopLevel(BlockModelShaper.stateToModelLocation(blockState)));
         }
 
-        profilerFiller.popPush("items");
+        profiler.popPush("items");
 
         for (ResourceLocation resourceLocation : Registry.ITEM.keySet()) {
             this.loadTopLevel(new ModelResourceLocation(resourceLocation, "inventory"));
         }
 
-        profilerFiller.popPush("special");
+        profiler.popPush("special");
         this.loadTopLevel(new ModelResourceLocation("minecraft:trident_in_hand#inventory"));
         this.loadTopLevel(new ModelResourceLocation("minecraft:spyglass_in_hand#inventory"));
-        profilerFiller.popPush("textures");
+        profiler.popPush("textures");
         Set<Pair<String, String>> set = Sets.newLinkedHashSet();
         Set<Material> set2 = this.topLevelModels
             .values()
@@ -207,18 +207,18 @@ public class ModelBakery {
             .filter(pair -> !pair.getSecond().equals(MISSING_MODEL_LOCATION_STRING))
             .forEach(pair -> LOGGER.warn("Unable to resolve texture reference: {} in {}", pair.getFirst(), pair.getSecond()));
         Map<ResourceLocation, List<Material>> map = set2.stream().collect(Collectors.groupingBy(Material::atlasLocation));
-        profilerFiller.popPush("stitching");
+        profiler.popPush("stitching");
         this.atlasPreparations = Maps.newHashMap();
 
         for (Entry<ResourceLocation, List<Material>> entry : map.entrySet()) {
             TextureAtlas textureAtlas = new TextureAtlas(entry.getKey());
             TextureAtlas.Preparations preparations = textureAtlas.prepareToStitch(
-                this.resourceManager, entry.getValue().stream().map(Material::texture), profilerFiller, i
+                this.resourceManager, entry.getValue().stream().map(Material::texture), profiler, maxMipmapLevel
             );
             this.atlasPreparations.put(entry.getKey(), Pair.of(textureAtlas, preparations));
         }
 
-        profilerFiller.pop();
+        profiler.pop();
     }
 
     public AtlasSet uploadTextures(TextureManager resourceManager, ProfilerFiller profiler) {
@@ -563,8 +563,8 @@ public class ModelBakery {
 
     @Environment(EnvType.CLIENT)
     static class BlockStateDefinitionException extends RuntimeException {
-        public BlockStateDefinitionException(String string) {
-            super(string);
+        public BlockStateDefinitionException(String message) {
+            super(message);
         }
     }
 
@@ -573,17 +573,17 @@ public class ModelBakery {
         private final List<UnbakedModel> models;
         private final List<Object> coloringValues;
 
-        public ModelGroupKey(List<UnbakedModel> list, List<Object> list2) {
-            this.models = list;
-            this.coloringValues = list2;
+        public ModelGroupKey(List<UnbakedModel> models, List<Object> coloringValues) {
+            this.models = models;
+            this.coloringValues = coloringValues;
         }
 
         @Override
-        public boolean equals(Object object) {
-            if (this == object) {
+        public boolean equals(Object other) {
+            if (this == other) {
                 return true;
             } else {
-                return !(object instanceof ModelBakery.ModelGroupKey modelGroupKey)
+                return !(other instanceof ModelBakery.ModelGroupKey modelGroupKey)
                     ? false
                     : Objects.equals(this.models, modelGroupKey.models) && Objects.equals(this.coloringValues, modelGroupKey.coloringValues);
             }

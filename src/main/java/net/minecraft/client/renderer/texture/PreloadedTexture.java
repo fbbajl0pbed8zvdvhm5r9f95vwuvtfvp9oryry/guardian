@@ -15,9 +15,9 @@ public class PreloadedTexture extends SimpleTexture {
     @Nullable
     private CompletableFuture<SimpleTexture.TextureImage> future;
 
-    public PreloadedTexture(ResourceManager resourceManager, ResourceLocation resourceLocation, Executor executor) {
-        super(resourceLocation);
-        this.future = CompletableFuture.supplyAsync(() -> SimpleTexture.TextureImage.load(resourceManager, resourceLocation), executor);
+    public PreloadedTexture(ResourceManager resourceManager, ResourceLocation location, Executor backgroundExecutor) {
+        super(location);
+        this.future = CompletableFuture.supplyAsync(() -> SimpleTexture.TextureImage.load(resourceManager, location), backgroundExecutor);
     }
 
     @Override
@@ -32,11 +32,11 @@ public class PreloadedTexture extends SimpleTexture {
     }
 
     public CompletableFuture<Void> getFuture() {
-        return this.future == null ? CompletableFuture.completedFuture(null) : this.future.thenApply(textureImage -> null);
+        return this.future == null ? CompletableFuture.completedFuture(null) : this.future.thenApply(image -> null);
     }
 
     @Override
-    public void reset(TextureManager textureManager, ResourceManager resourceManager, ResourceLocation resourceLocation, Executor executor) {
+    public void reset(TextureManager textureManager, ResourceManager resourceManager, ResourceLocation path, Executor executor) {
         this.future = CompletableFuture.supplyAsync(() -> SimpleTexture.TextureImage.load(resourceManager, this.location), Util.backgroundExecutor());
         this.future.thenRunAsync(() -> textureManager.register(this.location, this), executor(executor));
     }

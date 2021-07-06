@@ -40,6 +40,9 @@ public class Skeleton extends AbstractSkeleton {
         return this.isFreezeConverting();
     }
 
+    /**
+     * Called to update the entity's position/logic.
+     */
     @Override
     public void tick() {
         if (!this.level.isClientSide && this.isAlive() && !this.isNoAi()) {
@@ -67,6 +70,9 @@ public class Skeleton extends AbstractSkeleton {
         compound.putInt("StrayConversionTime", this.isFreezeConverting() ? this.conversionTime : -1);
     }
 
+    /**
+     * (abstract) Protected helper method to read subclass entity data from NBT.
+     */
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);

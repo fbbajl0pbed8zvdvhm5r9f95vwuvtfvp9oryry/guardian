@@ -9,15 +9,15 @@ import net.minecraft.world.level.block.state.BlockState;
 public class JukeboxBlockEntity extends BlockEntity implements Clearable {
     private ItemStack record = ItemStack.EMPTY;
 
-    public JukeboxBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.JUKEBOX, blockPos, blockState);
+    public JukeboxBlockEntity(BlockPos worldPosition, BlockState blockState) {
+        super(BlockEntityType.JUKEBOX, worldPosition, blockState);
     }
 
     @Override
-    public void load(CompoundTag compoundTag) {
-        super.load(compoundTag);
-        if (compoundTag.contains("RecordItem", 10)) {
-            this.setRecord(ItemStack.of(compoundTag.getCompound("RecordItem")));
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        if (tag.contains("RecordItem", 10)) {
+            this.setRecord(ItemStack.of(tag.getCompound("RecordItem")));
         }
     }
 
@@ -35,8 +35,8 @@ public class JukeboxBlockEntity extends BlockEntity implements Clearable {
         return this.record;
     }
 
-    public void setRecord(ItemStack itemStack) {
-        this.record = itemStack;
+    public void setRecord(ItemStack record) {
+        this.record = record;
         this.setChanged();
     }
 

@@ -16,9 +16,9 @@ public class LeashKnotModel<T extends Entity> extends HierarchicalModel<T> {
     private final ModelPart root;
     private final ModelPart knot;
 
-    public LeashKnotModel(ModelPart modelPart) {
-        this.root = modelPart;
-        this.knot = modelPart.getChild("knot");
+    public LeashKnotModel(ModelPart root) {
+        this.root = root;
+        this.knot = root.getChild("knot");
     }
 
     public static LayerDefinition createBodyLayer() {

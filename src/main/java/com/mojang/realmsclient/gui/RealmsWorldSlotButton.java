@@ -129,10 +129,10 @@ public class RealmsWorldSlotButton extends Button {
     }
 
     @Override
-    public void renderButton(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         if (this.state != null) {
             this.drawSlotFrame(
-                matrixStack,
+                poseStack,
                 this.x,
                 this.y,
                 mouseX,

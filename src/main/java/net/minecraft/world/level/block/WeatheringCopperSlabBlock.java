@@ -14,11 +14,17 @@ public class WeatheringCopperSlabBlock extends SlabBlock implements WeatheringCo
         this.weatherState = weatherState;
     }
 
+    /**
+     * Performs a random tick on a block.
+     */
     @Override
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
         this.onRandomTick(state, level, pos, random);
     }
 
+    /**
+     * @return whether this block needs random ticking.
+     */
     @Override
     public boolean isRandomlyTicking(BlockState state) {
         return WeatheringCopper.getNext(state.getBlock()).isPresent();

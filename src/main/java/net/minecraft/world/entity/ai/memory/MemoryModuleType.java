@@ -96,8 +96,8 @@ public class MemoryModuleType<U> {
     public static final MemoryModuleType<Boolean> PACIFIED = register("pacified");
     private final Optional<Codec<ExpirableValue<U>>> codec;
 
-    private MemoryModuleType(Optional<Codec<U>> optional) {
-        this.codec = optional.map(ExpirableValue::codec);
+    private MemoryModuleType(Optional<Codec<U>> optionalCodec) {
+        this.codec = optionalCodec.map(ExpirableValue::codec);
     }
 
     @Override

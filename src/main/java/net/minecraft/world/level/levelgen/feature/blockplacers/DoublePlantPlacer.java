@@ -18,7 +18,7 @@ public class DoublePlantPlacer extends BlockPlacer {
 
     @Override
     public void place(LevelAccessor level, BlockPos pos, BlockState state, Random random) {
-        ((DoublePlantBlock)state.getBlock()).placeAt(level, state, pos, 2);
+        DoublePlantBlock.placeAt(level, state, pos, 2);
     }
 }
 

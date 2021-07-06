@@ -79,11 +79,11 @@ public class TeleportToTeamMenuCategory implements SpectatorMenuCategory, Specta
         private final ResourceLocation location;
         private final List<PlayerInfo> players;
 
-        public TeamSelectionItem(PlayerTeam playerTeam) {
-            this.team = playerTeam;
+        public TeamSelectionItem(PlayerTeam team) {
+            this.team = team;
             this.players = Lists.newArrayList();
 
-            for (String string : playerTeam.getPlayers()) {
+            for (String string : team.getPlayers()) {
                 PlayerInfo playerInfo = Minecraft.getInstance().getConnection().getPlayerInfo(string);
                 if (playerInfo != null) {
                     this.players.add(playerInfo);

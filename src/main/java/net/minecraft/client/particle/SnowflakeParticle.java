@@ -9,17 +9,17 @@ import net.minecraft.core.particles.SimpleParticleType;
 public class SnowflakeParticle extends TextureSheetParticle {
     private final SpriteSet sprites;
 
-    protected SnowflakeParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, SpriteSet spriteSet) {
-        super(clientLevel, d, e, f);
+    protected SnowflakeParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, SpriteSet sprites) {
+        super(level, x, y, z);
         this.gravity = 0.225F;
         this.friction = 1.0F;
-        this.sprites = spriteSet;
-        this.xd = g + (Math.random() * 2.0 - 1.0) * 0.05F;
-        this.yd = h + (Math.random() * 2.0 - 1.0) * 0.05F;
-        this.zd = i + (Math.random() * 2.0 - 1.0) * 0.05F;
+        this.sprites = sprites;
+        this.xd = xSpeed + (Math.random() * 2.0 - 1.0) * 0.05F;
+        this.yd = ySpeed + (Math.random() * 2.0 - 1.0) * 0.05F;
+        this.zd = zSpeed + (Math.random() * 2.0 - 1.0) * 0.05F;
         this.quadSize = 0.1F * (this.random.nextFloat() * this.random.nextFloat() * 1.0F + 1.0F);
         this.lifetime = (int)(16.0 / (this.random.nextFloat() * 0.8 + 0.2)) + 2;
-        this.setSpriteFromAge(spriteSet);
+        this.setSpriteFromAge(sprites);
     }
 
     @Override
@@ -40,14 +40,12 @@ public class SnowflakeParticle extends TextureSheetParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public Provider(SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
-        public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
-        ) {
-            SnowflakeParticle snowflakeParticle = new SnowflakeParticle(clientLevel, d, e, f, g, h, i, this.sprites);
+        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+            SnowflakeParticle snowflakeParticle = new SnowflakeParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprites);
             snowflakeParticle.setColor(0.923F, 0.964F, 0.999F);
             return snowflakeParticle;
         }

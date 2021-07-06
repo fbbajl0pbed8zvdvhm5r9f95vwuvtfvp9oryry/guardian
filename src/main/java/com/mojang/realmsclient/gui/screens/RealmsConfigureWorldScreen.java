@@ -66,10 +66,10 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     private int clicks;
     private final List<RealmsWorldSlotButton> slotButtonList = Lists.newArrayList();
 
-    public RealmsConfigureWorldScreen(RealmsMainScreen realmsMainScreen, long l) {
+    public RealmsConfigureWorldScreen(RealmsMainScreen lastScreen, long serverId) {
         super(TITLE);
-        this.lastScreen = realmsMainScreen;
-        this.serverId = l;
+        this.lastScreen = lastScreen;
+        this.serverId = serverId;
     }
 
     @Override
@@ -245,28 +245,28 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         this.toolTip = null;
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, WORLD_LIST_TITLE, this.width / 2, row(4), 16777215);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, WORLD_LIST_TITLE, this.width / 2, row(4), 16777215);
+        super.render(poseStack, mouseX, mouseY, partialTick);
         if (this.serverData == null) {
-            drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 17, 16777215);
+            drawCenteredString(poseStack, this.font, this.title, this.width / 2, 17, 16777215);
         } else {
             String string = this.serverData.getName();
             int i = this.font.width(string);
             int j = this.serverData.state == RealmsServer.State.CLOSED ? 10526880 : 8388479;
             int k = this.font.width(this.title);
-            drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 12, 16777215);
-            drawCenteredString(matrixStack, this.font, string, this.width / 2, 24, j);
+            drawCenteredString(poseStack, this.font, this.title, this.width / 2, 12, 16777215);
+            drawCenteredString(poseStack, this.font, string, this.width / 2, 24, j);
             int l = Math.min(this.centerButton(2, 3) + 80 - 11, this.width / 2 + i / 2 + k / 2 + 10);
-            this.drawServerStatus(matrixStack, l, 7, mouseX, mouseY);
+            this.drawServerStatus(poseStack, l, 7, mouseX, mouseY);
             if (this.isMinigame()) {
-                this.font.draw(matrixStack, MINIGAME_PREFIX.copy().append(this.serverData.getMinigameName()), this.leftX + 80 + 20 + 10, row(13), 16777215);
+                this.font.draw(poseStack, MINIGAME_PREFIX.copy().append(this.serverData.getMinigameName()), this.leftX + 80 + 20 + 10, row(13), 16777215);
             }
 
             if (this.toolTip != null) {
-                this.renderMousehoverTooltip(matrixStack, this.toolTip, mouseX, mouseY);
+                this.renderMousehoverTooltip(poseStack, this.toolTip, mouseX, mouseY);
             }
         }
     }
@@ -298,13 +298,13 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         this.minecraft.setScreen(this.lastScreen);
     }
 
-    private void fetchServerData(long l) {
+    private void fetchServerData(long serverId) {
         new Thread(
                 () -> {
                     RealmsClient realmsClient = RealmsClient.create();
 
                     try {
-                        RealmsServer realmsServer = realmsClient.getOwnWorld(l);
+                        RealmsServer realmsServer = realmsClient.getOwnWorld(serverId);
                         this.minecraft.execute(() -> {
                             this.serverData = realmsServer;
                             this.disableButtons();
@@ -338,9 +338,9 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         this.resetWorldButton.active = !this.serverData.expired;
     }
 
-    private void joinRealm(RealmsServer realmsServer) {
+    private void joinRealm(RealmsServer server) {
         if (this.serverData.state == RealmsServer.State.OPEN) {
-            this.lastScreen.play(realmsServer, new RealmsConfigureWorldScreen(this.lastScreen.newScreen(), this.serverId));
+            this.lastScreen.play(server, new RealmsConfigureWorldScreen(this.lastScreen.newScreen(), this.serverId));
         } else {
             this.openTheWorld(true, new RealmsConfigureWorldScreen(this.lastScreen.newScreen(), this.serverId));
         }
@@ -356,7 +356,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         this.minecraft.setScreen(realmsSelectWorldTemplateScreen);
     }
 
-    private void switchToFullSlot(int i, RealmsServer realmsServer) {
+    private void switchToFullSlot(int slot, RealmsServer server) {
         Component component = new TranslatableComponent("mco.configure.world.slot.switch.question.line1");
         Component component2 = new TranslatableComponent("mco.configure.world.slot.switch.question.line2");
         this.minecraft
@@ -368,9 +368,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
                                 .setScreen(
                                     new RealmsLongRunningMcoTaskScreen(
                                         this.lastScreen,
-                                        new SwitchSlotTask(
-                                            realmsServer.id, i, () -> this.minecraft.execute(() -> this.minecraft.setScreen(this.getNewScreen()))
-                                        )
+                                        new SwitchSlotTask(server.id, slot, () -> this.minecraft.execute(() -> this.minecraft.setScreen(this.getNewScreen())))
                                     )
                                 );
                         } else {
@@ -385,7 +383,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
             );
     }
 
-    private void switchToEmptySlot(int i, RealmsServer realmsServer) {
+    private void switchToEmptySlot(int slot, RealmsServer server) {
         Component component = new TranslatableComponent("mco.configure.world.slot.switch.question.line1");
         Component component2 = new TranslatableComponent("mco.configure.world.slot.switch.question.line2");
         this.minecraft
@@ -395,7 +393,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
                         if (bl) {
                             RealmsResetWorldScreen realmsResetWorldScreen = new RealmsResetWorldScreen(
                                 this,
-                                realmsServer,
+                                server,
                                 new TranslatableComponent("mco.configure.world.switch.slot"),
                                 new TranslatableComponent("mco.configure.world.switch.slot.subtitle"),
                                 10526880,
@@ -403,7 +401,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
                                 () -> this.minecraft.execute(() -> this.minecraft.setScreen(this.getNewScreen())),
                                 () -> this.minecraft.setScreen(this.getNewScreen())
                             );
-                            realmsResetWorldScreen.setSlot(i);
+                            realmsResetWorldScreen.setSlot(slot);
                             realmsResetWorldScreen.setResetTitle(new TranslatableComponent("mco.create.world.reset.title"));
                             this.minecraft.setScreen(realmsResetWorldScreen);
                         } else {
@@ -515,15 +513,15 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         this.hide(this.switchMinigameButton);
     }
 
-    public void saveSlotSettings(RealmsWorldOptions realmsWorldOptions) {
-        RealmsWorldOptions realmsWorldOptions2 = this.serverData.slots.get(this.serverData.activeSlot);
-        realmsWorldOptions.templateId = realmsWorldOptions2.templateId;
-        realmsWorldOptions.templateImage = realmsWorldOptions2.templateImage;
+    public void saveSlotSettings(RealmsWorldOptions worldOptions) {
+        RealmsWorldOptions realmsWorldOptions = this.serverData.slots.get(this.serverData.activeSlot);
+        worldOptions.templateId = realmsWorldOptions.templateId;
+        worldOptions.templateImage = realmsWorldOptions.templateImage;
         RealmsClient realmsClient = RealmsClient.create();
 
         try {
-            realmsClient.updateSlot(this.serverData.id, this.serverData.activeSlot, realmsWorldOptions);
-            this.serverData.slots.put(this.serverData.activeSlot, realmsWorldOptions);
+            realmsClient.updateSlot(this.serverData.id, this.serverData.activeSlot, worldOptions);
+            this.serverData.slots.put(this.serverData.activeSlot, worldOptions);
         } catch (RealmsServiceException realmsServiceException) {
             LOGGER.error("Couldn't save slot settings");
             this.minecraft.setScreen(new RealmsGenericErrorScreen(realmsServiceException, this));
@@ -550,12 +548,13 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         this.minecraft.setScreen(this);
     }
 
-    public void openTheWorld(boolean bl, Screen screen) {
-        this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(screen, new OpenServerTask(this.serverData, this, this.lastScreen, bl, this.minecraft)));
+    public void openTheWorld(boolean join, Screen lastScreen) {
+        this.minecraft
+            .setScreen(new RealmsLongRunningMcoTaskScreen(lastScreen, new OpenServerTask(this.serverData, this, this.lastScreen, join, this.minecraft)));
     }
 
-    public void closeTheWorld(Screen screen) {
-        this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(screen, new CloseServerTask(this.serverData, this)));
+    public void closeTheWorld(Screen lastScreen) {
+        this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(lastScreen, new CloseServerTask(this.serverData, this)));
     }
 
     public void stateChanged() {

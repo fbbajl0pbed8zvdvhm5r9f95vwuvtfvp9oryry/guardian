@@ -148,19 +148,19 @@ public class LocalPlayer extends AbstractClientPlayer {
     public LocalPlayer(
         Minecraft minecraft,
         ClientLevel clientLevel,
-        ClientPacketListener clientPacketListener,
-        StatsCounter statsCounter,
-        ClientRecipeBook clientRecipeBook,
-        boolean bl,
-        boolean bl2
+        ClientPacketListener connection,
+        StatsCounter stats,
+        ClientRecipeBook recipeBook,
+        boolean wasShiftKeyDown,
+        boolean wasSprinting
     ) {
-        super(clientLevel, clientPacketListener.getLocalGameProfile());
+        super(clientLevel, connection.getLocalGameProfile());
         this.minecraft = minecraft;
-        this.connection = clientPacketListener;
-        this.stats = statsCounter;
-        this.recipeBook = clientRecipeBook;
-        this.wasShiftKeyDown = bl;
-        this.wasSprinting = bl2;
+        this.connection = connection;
+        this.stats = stats;
+        this.recipeBook = recipeBook;
+        this.wasShiftKeyDown = wasShiftKeyDown;
+        this.wasSprinting = wasSprinting;
         this.ambientSoundHandlers.add(new UnderwaterAmbientSoundHandler(this, minecraft.getSoundManager()));
         this.ambientSoundHandlers.add(new BubbleColumnAmbientSoundHandler(this));
         this.ambientSoundHandlers.add(new BiomeAmbientSoundsHandler(this, minecraft.getSoundManager(), clientLevel.getBiomeManager()));
@@ -211,7 +211,7 @@ public class LocalPlayer extends AbstractClientPlayer {
      * Gets the current pitch of the entity.
      */
     @Override
-    public float getViewXRot(float partialTicks) {
+    public float getViewXRot(float partialTick) {
         return this.getXRot();
     }
 
@@ -219,8 +219,8 @@ public class LocalPlayer extends AbstractClientPlayer {
      * Gets the current yaw of the entity
      */
     @Override
-    public float getViewYRot(float partialTicks) {
-        return this.isPassenger() ? super.getViewYRot(partialTicks) : this.getYRot();
+    public float getViewYRot(float partialTick) {
+        return this.isPassenger() ? super.getViewYRot(partialTick) : this.getYRot();
     }
 
     /**
@@ -320,13 +320,13 @@ public class LocalPlayer extends AbstractClientPlayer {
         }
     }
 
-    @Override
-    public boolean drop(boolean bl) {
-        ServerboundPlayerActionPacket.Action action = bl ? ServerboundPlayerActionPacket.Action.DROP_ALL_ITEMS : ServerboundPlayerActionPacket.Action.DROP_ITEM;
+    public boolean drop(boolean fullStack) {
+        ServerboundPlayerActionPacket.Action action = fullStack
+            ? ServerboundPlayerActionPacket.Action.DROP_ALL_ITEMS
+            : ServerboundPlayerActionPacket.Action.DROP_ITEM;
+        ItemStack itemStack = this.getInventory().removeFromSelected(fullStack);
         this.connection.send(new ServerboundPlayerActionPacket(action, BlockPos.ZERO, Direction.DOWN));
-        return this.getInventory()
-                .removeItem(this.getInventory().selected, bl && !this.getInventory().getSelected().isEmpty() ? this.getInventory().getSelected().getCount() : 1)
-            != ItemStack.EMPTY;
+        return !itemStack.isEmpty();
     }
 
     /**
@@ -440,8 +440,8 @@ public class LocalPlayer extends AbstractClientPlayer {
     /**
      * Sets the brand of the currently connected server. Server brand information is sent over the {@code MC|Brand} plugin channel, and is used to identify modded servers in crash reports.
      */
-    public void setServerBrand(String brand) {
-        this.serverBrand = brand;
+    public void setServerBrand(String serverBrand) {
+        this.serverBrand = serverBrand;
     }
 
     /**
@@ -903,6 +903,9 @@ public class LocalPlayer extends AbstractClientPlayer {
         }
     }
 
+    /**
+     * handles entity death timer, experience orb and particle creation
+     */
     @Override
     protected void tickDeath() {
         this.deathTime++;
@@ -1158,15 +1161,15 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
-    public Vec3 getRopeHoldPosition(float partialTicks) {
+    public Vec3 getRopeHoldPosition(float partialTick) {
         if (this.minecraft.options.getCameraType().isFirstPerson()) {
-            float f = Mth.lerp(partialTicks * 0.5F, this.getYRot(), this.yRotO) * (float) (Math.PI / 180.0);
-            float g = Mth.lerp(partialTicks * 0.5F, this.getXRot(), this.xRotO) * (float) (Math.PI / 180.0);
+            float f = Mth.lerp(partialTick * 0.5F, this.getYRot(), this.yRotO) * (float) (Math.PI / 180.0);
+            float g = Mth.lerp(partialTick * 0.5F, this.getXRot(), this.xRotO) * (float) (Math.PI / 180.0);
             double d = this.getMainArm() == HumanoidArm.RIGHT ? -1.0 : 1.0;
             Vec3 vec3 = new Vec3(0.39 * d, -0.6, 0.3);
-            return vec3.xRot(-g).yRot(-f).add(this.getEyePosition(partialTicks));
+            return vec3.xRot(-g).yRot(-f).add(this.getEyePosition(partialTick));
         } else {
-            return super.getRopeHoldPosition(partialTicks);
+            return super.getRopeHoldPosition(partialTick);
         }
     }
 

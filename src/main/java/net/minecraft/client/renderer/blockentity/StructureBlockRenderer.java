@@ -22,7 +22,7 @@ public class StructureBlockRenderer implements BlockEntityRenderer<StructureBloc
     }
 
     public void render(
-        StructureBlockEntity blockEntity, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay
+        StructureBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
     ) {
         if (Minecraft.getInstance().player.canUseGameMasterBlocks() || Minecraft.getInstance().player.isSpectator()) {
             BlockPos blockPos = blockEntity.getStructurePos();
@@ -82,26 +82,26 @@ public class StructureBlockRenderer implements BlockEntityRenderer<StructureBloc
                     float db = 1.0F;
                     float eb = 0.9F;
                     float fb = 0.5F;
-                    VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.lines());
+                    VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
                     if (blockEntity.getMode() == StructureMode.SAVE || blockEntity.getShowBoundingBox()) {
-                        LevelRenderer.renderLineBox(matrixStack, vertexConsumer, z, f, ab, bb, g, cb, 0.9F, 0.9F, 0.9F, 1.0F, 0.5F, 0.5F, 0.5F);
+                        LevelRenderer.renderLineBox(poseStack, vertexConsumer, z, f, ab, bb, g, cb, 0.9F, 0.9F, 0.9F, 1.0F, 0.5F, 0.5F, 0.5F);
                     }
 
                     if (blockEntity.getMode() == StructureMode.SAVE && blockEntity.getShowAir()) {
-                        this.renderInvisibleBlocks(blockEntity, vertexConsumer, blockPos, matrixStack);
+                        this.renderInvisibleBlocks(blockEntity, vertexConsumer, blockPos, poseStack);
                     }
                 }
             }
         }
     }
 
-    private void renderInvisibleBlocks(StructureBlockEntity structureBlockEntity, VertexConsumer vertexConsumer, BlockPos blockPos, PoseStack poseStack) {
-        BlockGetter blockGetter = structureBlockEntity.getLevel();
-        BlockPos blockPos2 = structureBlockEntity.getBlockPos();
-        BlockPos blockPos3 = blockPos2.offset(blockPos);
+    private void renderInvisibleBlocks(StructureBlockEntity blockEntity, VertexConsumer consumer, BlockPos pos, PoseStack poseStack) {
+        BlockGetter blockGetter = blockEntity.getLevel();
+        BlockPos blockPos = blockEntity.getBlockPos();
+        BlockPos blockPos2 = blockPos.offset(pos);
 
-        for (BlockPos blockPos4 : BlockPos.betweenClosed(blockPos3, blockPos3.offset(structureBlockEntity.getStructureSize()).offset(-1, -1, -1))) {
-            BlockState blockState = blockGetter.getBlockState(blockPos4);
+        for (BlockPos blockPos3 : BlockPos.betweenClosed(blockPos2, blockPos2.offset(blockEntity.getStructureSize()).offset(-1, -1, -1))) {
+            BlockState blockState = blockGetter.getBlockState(blockPos3);
             boolean bl = blockState.isAir();
             boolean bl2 = blockState.is(Blocks.STRUCTURE_VOID);
             boolean bl3 = blockState.is(Blocks.BARRIER);
@@ -109,26 +109,26 @@ public class StructureBlockRenderer implements BlockEntityRenderer<StructureBloc
             boolean bl5 = bl2 || bl3 || bl4;
             if (bl || bl5) {
                 float f = bl ? 0.05F : 0.0F;
-                double d = blockPos4.getX() - blockPos2.getX() + 0.45F - f;
-                double e = blockPos4.getY() - blockPos2.getY() + 0.45F - f;
-                double g = blockPos4.getZ() - blockPos2.getZ() + 0.45F - f;
-                double h = blockPos4.getX() - blockPos2.getX() + 0.55F + f;
-                double i = blockPos4.getY() - blockPos2.getY() + 0.55F + f;
-                double j = blockPos4.getZ() - blockPos2.getZ() + 0.55F + f;
+                double d = blockPos3.getX() - blockPos.getX() + 0.45F - f;
+                double e = blockPos3.getY() - blockPos.getY() + 0.45F - f;
+                double g = blockPos3.getZ() - blockPos.getZ() + 0.45F - f;
+                double h = blockPos3.getX() - blockPos.getX() + 0.55F + f;
+                double i = blockPos3.getY() - blockPos.getY() + 0.55F + f;
+                double j = blockPos3.getZ() - blockPos.getZ() + 0.55F + f;
                 if (bl) {
-                    LevelRenderer.renderLineBox(poseStack, vertexConsumer, d, e, g, h, i, j, 0.5F, 0.5F, 1.0F, 1.0F, 0.5F, 0.5F, 1.0F);
+                    LevelRenderer.renderLineBox(poseStack, consumer, d, e, g, h, i, j, 0.5F, 0.5F, 1.0F, 1.0F, 0.5F, 0.5F, 1.0F);
                 } else if (bl2) {
-                    LevelRenderer.renderLineBox(poseStack, vertexConsumer, d, e, g, h, i, j, 1.0F, 0.75F, 0.75F, 1.0F, 1.0F, 0.75F, 0.75F);
+                    LevelRenderer.renderLineBox(poseStack, consumer, d, e, g, h, i, j, 1.0F, 0.75F, 0.75F, 1.0F, 1.0F, 0.75F, 0.75F);
                 } else if (bl3) {
-                    LevelRenderer.renderLineBox(poseStack, vertexConsumer, d, e, g, h, i, j, 1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.0F, 0.0F);
+                    LevelRenderer.renderLineBox(poseStack, consumer, d, e, g, h, i, j, 1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.0F, 0.0F);
                 } else if (bl4) {
-                    LevelRenderer.renderLineBox(poseStack, vertexConsumer, d, e, g, h, i, j, 1.0F, 1.0F, 0.0F, 1.0F, 1.0F, 1.0F, 0.0F);
+                    LevelRenderer.renderLineBox(poseStack, consumer, d, e, g, h, i, j, 1.0F, 1.0F, 0.0F, 1.0F, 1.0F, 1.0F, 0.0F);
                 }
             }
         }
     }
 
-    public boolean shouldRenderOffScreen(StructureBlockEntity te) {
+    public boolean shouldRenderOffScreen(StructureBlockEntity blockEntity) {
         return true;
     }
 

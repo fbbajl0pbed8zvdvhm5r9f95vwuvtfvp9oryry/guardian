@@ -42,7 +42,7 @@ public abstract class Projectile extends Entity {
 
     @Nullable
     public Entity getOwner() {
-        if (this.cachedOwner != null) {
+        if (this.cachedOwner != null && !this.cachedOwner.isRemoved()) {
             return this.cachedOwner;
         } else if (this.ownerUUID != null && this.level instanceof ServerLevel) {
             this.cachedOwner = ((ServerLevel)this.level).getEntity(this.ownerUUID);
@@ -226,18 +226,18 @@ public abstract class Projectile extends Entity {
     }
 
     @Override
-    public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
-        super.recreateFromPacket(clientboundAddEntityPacket);
-        Entity entity = this.level.getEntity(clientboundAddEntityPacket.getData());
+    public void recreateFromPacket(ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        Entity entity = this.level.getEntity(packet.getData());
         if (entity != null) {
             this.setOwner(entity);
         }
     }
 
     @Override
-    public boolean mayInteract(Level level, BlockPos blockPos) {
+    public boolean mayInteract(Level level, BlockPos pos) {
         Entity entity = this.getOwner();
-        return entity instanceof Player ? entity.mayInteract(level, blockPos) : entity == null || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+        return entity instanceof Player ? entity.mayInteract(level, pos) : entity == null || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
     }
 }
 

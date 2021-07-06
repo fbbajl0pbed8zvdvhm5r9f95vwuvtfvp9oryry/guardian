@@ -28,6 +28,9 @@ public class ValueCheckCondition implements LootItemCondition {
         return LootItemConditions.VALUE_CHECK;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return Sets.union(this.provider.getReferencedContextParams(), this.range.getReferencedContextParams());

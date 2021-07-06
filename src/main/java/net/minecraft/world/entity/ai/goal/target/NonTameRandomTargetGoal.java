@@ -8,9 +8,9 @@ import net.minecraft.world.entity.TamableAnimal;
 public class NonTameRandomTargetGoal<T extends LivingEntity> extends NearestAttackableTargetGoal<T> {
     private final TamableAnimal tamableMob;
 
-    public NonTameRandomTargetGoal(TamableAnimal tamableAnimal, Class<T> class_, boolean bl, @Nullable Predicate<LivingEntity> predicate) {
-        super(tamableAnimal, class_, 10, bl, false, predicate);
-        this.tamableMob = tamableAnimal;
+    public NonTameRandomTargetGoal(TamableAnimal tamableMob, Class<T> targetType, boolean mustSee, @Nullable Predicate<LivingEntity> targetPredicate) {
+        super(tamableMob, targetType, 10, mustSee, false, targetPredicate);
+        this.tamableMob = tamableMob;
     }
 
     /**

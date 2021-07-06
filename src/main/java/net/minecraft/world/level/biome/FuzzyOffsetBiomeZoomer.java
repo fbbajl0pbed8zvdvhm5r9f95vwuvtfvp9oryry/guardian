@@ -10,7 +10,7 @@ public enum FuzzyOffsetBiomeZoomer implements BiomeZoomer {
     private static final int ZOOM_MASK = 3;
 
     @Override
-    public Biome getBiome(long seed, int x, int y, int z, BiomeManager.NoiseBiomeSource biomeReader) {
+    public Biome getBiome(long seed, int x, int y, int z, BiomeManager.NoiseBiomeSource source) {
         int i = x - 2;
         int j = y - 2;
         int k = z - 2;
@@ -43,7 +43,7 @@ public enum FuzzyOffsetBiomeZoomer implements BiomeZoomer {
         int w = (o & 4) == 0 ? l : l + 1;
         int ab = (o & 2) == 0 ? m : m + 1;
         int bb = (o & 1) == 0 ? n : n + 1;
-        return biomeReader.getNoiseBiome(w, ab, bb);
+        return source.getNoiseBiome(w, ab, bb);
     }
 
     private static double getFiddledDistance(long seed, int x, int y, int z, double scaleX, double scaleY, double scaleZ) {

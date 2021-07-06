@@ -11,9 +11,9 @@ public class FollowFlockLeaderGoal extends Goal {
     private int timeToRecalcPath;
     private int nextStartTick;
 
-    public FollowFlockLeaderGoal(AbstractSchoolingFish abstractSchoolingFish) {
-        this.mob = abstractSchoolingFish;
-        this.nextStartTick = this.nextStartTick(abstractSchoolingFish);
+    public FollowFlockLeaderGoal(AbstractSchoolingFish fish) {
+        this.mob = fish;
+        this.nextStartTick = this.nextStartTick(fish);
     }
 
     protected int nextStartTick(AbstractSchoolingFish taskOwner) {
@@ -34,13 +34,12 @@ public class FollowFlockLeaderGoal extends Goal {
             return false;
         } else {
             this.nextStartTick = this.nextStartTick(this.mob);
-            Predicate<AbstractSchoolingFish> predicate = abstractSchoolingFishx -> abstractSchoolingFishx.canBeFollowed()
-                || !abstractSchoolingFishx.isFollower();
+            Predicate<AbstractSchoolingFish> predicate = fish -> fish.canBeFollowed() || !fish.isFollower();
             List<? extends AbstractSchoolingFish> list = this.mob
                 .level
                 .getEntitiesOfClass((Class<? extends AbstractSchoolingFish>)this.mob.getClass(), this.mob.getBoundingBox().inflate(8.0, 8.0, 8.0), predicate);
             AbstractSchoolingFish abstractSchoolingFish = DataFixUtils.orElse(list.stream().filter(AbstractSchoolingFish::canBeFollowed).findAny(), this.mob);
-            abstractSchoolingFish.addFollowers(list.stream().filter(abstractSchoolingFishx -> !abstractSchoolingFishx.isFollower()));
+            abstractSchoolingFish.addFollowers(list.stream().filter(fish -> !fish.isFollower()));
             return this.mob.isFollower();
         }
     }

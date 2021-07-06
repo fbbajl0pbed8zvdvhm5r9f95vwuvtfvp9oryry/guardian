@@ -75,65 +75,65 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity> 
     }
 
     public void render(
-        ConduitBlockEntity blockEntity, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay
+        ConduitBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
     ) {
-        float f = blockEntity.tickCount + partialTicks;
+        float f = blockEntity.tickCount + partialTick;
         if (!blockEntity.isActive()) {
             float g = blockEntity.getActiveRotation(0.0F);
-            VertexConsumer vertexConsumer = SHELL_TEXTURE.buffer(buffer, RenderType::entitySolid);
-            matrixStack.pushPose();
-            matrixStack.translate(0.5, 0.5, 0.5);
-            matrixStack.mulPose(Vector3f.YP.rotationDegrees(g));
-            this.shell.render(matrixStack, vertexConsumer, combinedLight, combinedOverlay);
-            matrixStack.popPose();
+            VertexConsumer vertexConsumer = SHELL_TEXTURE.buffer(bufferSource, RenderType::entitySolid);
+            poseStack.pushPose();
+            poseStack.translate(0.5, 0.5, 0.5);
+            poseStack.mulPose(Vector3f.YP.rotationDegrees(g));
+            this.shell.render(poseStack, vertexConsumer, packedLight, packedOverlay);
+            poseStack.popPose();
         } else {
-            float h = blockEntity.getActiveRotation(partialTicks) * (180.0F / (float)Math.PI);
+            float h = blockEntity.getActiveRotation(partialTick) * (180.0F / (float)Math.PI);
             float i = Mth.sin(f * 0.1F) / 2.0F + 0.5F;
             i = i * i + i;
-            matrixStack.pushPose();
-            matrixStack.translate(0.5, 0.3F + i * 0.2F, 0.5);
+            poseStack.pushPose();
+            poseStack.translate(0.5, 0.3F + i * 0.2F, 0.5);
             Vector3f vector3f = new Vector3f(0.5F, 1.0F, 0.5F);
             vector3f.normalize();
-            matrixStack.mulPose(vector3f.rotationDegrees(h));
-            this.cage.render(matrixStack, ACTIVE_SHELL_TEXTURE.buffer(buffer, RenderType::entityCutoutNoCull), combinedLight, combinedOverlay);
-            matrixStack.popPose();
+            poseStack.mulPose(vector3f.rotationDegrees(h));
+            this.cage.render(poseStack, ACTIVE_SHELL_TEXTURE.buffer(bufferSource, RenderType::entityCutoutNoCull), packedLight, packedOverlay);
+            poseStack.popPose();
             int j = blockEntity.tickCount / 66 % 3;
-            matrixStack.pushPose();
-            matrixStack.translate(0.5, 0.5, 0.5);
+            poseStack.pushPose();
+            poseStack.translate(0.5, 0.5, 0.5);
             if (j == 1) {
-                matrixStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
+                poseStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
             } else if (j == 2) {
-                matrixStack.mulPose(Vector3f.ZP.rotationDegrees(90.0F));
+                poseStack.mulPose(Vector3f.ZP.rotationDegrees(90.0F));
             }
 
-            VertexConsumer vertexConsumer2 = (j == 1 ? VERTICAL_WIND_TEXTURE : WIND_TEXTURE).buffer(buffer, RenderType::entityCutoutNoCull);
-            this.wind.render(matrixStack, vertexConsumer2, combinedLight, combinedOverlay);
-            matrixStack.popPose();
-            matrixStack.pushPose();
-            matrixStack.translate(0.5, 0.5, 0.5);
-            matrixStack.scale(0.875F, 0.875F, 0.875F);
-            matrixStack.mulPose(Vector3f.XP.rotationDegrees(180.0F));
-            matrixStack.mulPose(Vector3f.ZP.rotationDegrees(180.0F));
-            this.wind.render(matrixStack, vertexConsumer2, combinedLight, combinedOverlay);
-            matrixStack.popPose();
+            VertexConsumer vertexConsumer2 = (j == 1 ? VERTICAL_WIND_TEXTURE : WIND_TEXTURE).buffer(bufferSource, RenderType::entityCutoutNoCull);
+            this.wind.render(poseStack, vertexConsumer2, packedLight, packedOverlay);
+            poseStack.popPose();
+            poseStack.pushPose();
+            poseStack.translate(0.5, 0.5, 0.5);
+            poseStack.scale(0.875F, 0.875F, 0.875F);
+            poseStack.mulPose(Vector3f.XP.rotationDegrees(180.0F));
+            poseStack.mulPose(Vector3f.ZP.rotationDegrees(180.0F));
+            this.wind.render(poseStack, vertexConsumer2, packedLight, packedOverlay);
+            poseStack.popPose();
             Camera camera = this.renderer.camera;
-            matrixStack.pushPose();
-            matrixStack.translate(0.5, 0.3F + i * 0.2F, 0.5);
-            matrixStack.scale(0.5F, 0.5F, 0.5F);
+            poseStack.pushPose();
+            poseStack.translate(0.5, 0.3F + i * 0.2F, 0.5);
+            poseStack.scale(0.5F, 0.5F, 0.5F);
             float k = -camera.getYRot();
-            matrixStack.mulPose(Vector3f.YP.rotationDegrees(k));
-            matrixStack.mulPose(Vector3f.XP.rotationDegrees(camera.getXRot()));
-            matrixStack.mulPose(Vector3f.ZP.rotationDegrees(180.0F));
+            poseStack.mulPose(Vector3f.YP.rotationDegrees(k));
+            poseStack.mulPose(Vector3f.XP.rotationDegrees(camera.getXRot()));
+            poseStack.mulPose(Vector3f.ZP.rotationDegrees(180.0F));
             float l = 1.3333334F;
-            matrixStack.scale(1.3333334F, 1.3333334F, 1.3333334F);
+            poseStack.scale(1.3333334F, 1.3333334F, 1.3333334F);
             this.eye
                 .render(
-                    matrixStack,
-                    (blockEntity.isHunting() ? OPEN_EYE_TEXTURE : CLOSED_EYE_TEXTURE).buffer(buffer, RenderType::entityCutoutNoCull),
-                    combinedLight,
-                    combinedOverlay
+                    poseStack,
+                    (blockEntity.isHunting() ? OPEN_EYE_TEXTURE : CLOSED_EYE_TEXTURE).buffer(bufferSource, RenderType::entityCutoutNoCull),
+                    packedLight,
+                    packedOverlay
                 );
-            matrixStack.popPose();
+            poseStack.popPose();
         }
     }
 }

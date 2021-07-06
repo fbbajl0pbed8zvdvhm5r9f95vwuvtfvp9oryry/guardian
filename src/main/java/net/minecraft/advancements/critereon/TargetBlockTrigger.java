@@ -25,17 +25,17 @@ public class TargetBlockTrigger extends SimpleCriterionTrigger<TargetBlockTrigge
 
     public void trigger(ServerPlayer player, Entity projectile, Vec3 vector, int signalStrength) {
         LootContext lootContext = EntityPredicate.createContext(player, projectile);
-        this.trigger(player, triggerInstance -> triggerInstance.matches(lootContext, vector, signalStrength));
+        this.trigger(player, instance -> instance.matches(lootContext, vector, signalStrength));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final MinMaxBounds.Ints signalStrength;
         private final EntityPredicate.Composite projectile;
 
-        public TriggerInstance(EntityPredicate.Composite composite, MinMaxBounds.Ints ints, EntityPredicate.Composite composite2) {
-            super(TargetBlockTrigger.ID, composite);
-            this.signalStrength = ints;
-            this.projectile = composite2;
+        public TriggerInstance(EntityPredicate.Composite player, MinMaxBounds.Ints signalStrength, EntityPredicate.Composite projectile) {
+            super(TargetBlockTrigger.ID, player);
+            this.signalStrength = signalStrength;
+            this.projectile = projectile;
         }
 
         public static TargetBlockTrigger.TriggerInstance targetHit(MinMaxBounds.Ints signalStrength, EntityPredicate.Composite projectile) {

@@ -57,7 +57,7 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     /**
-     * combines the shapes according to the mode set in the bitfield
+     * Combines the shapes according to the mode set in the bitfield
      */
     private static VoxelShape makeStairShape(
         int bitfield, VoxelShape slabShape, VoxelShape nwCorner, VoxelShape neCorner, VoxelShape swCorner, VoxelShape seCorner
@@ -82,7 +82,7 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
         return voxelShape;
     }
 
-    protected StairBlock(BlockState blockState, BlockBehaviour.Properties properties) {
+    protected StairBlock(BlockState baseState, BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(
             this.stateDefinition
@@ -92,8 +92,8 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
                 .setValue(SHAPE, StairsShape.STRAIGHT)
                 .setValue(WATERLOGGED, false)
         );
-        this.base = blockState.getBlock();
-        this.baseState = blockState;
+        this.base = baseState.getBlock();
+        this.baseState = baseState;
     }
 
     @Override
@@ -111,7 +111,7 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     /**
-     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
      */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
@@ -124,7 +124,7 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     /**
-     * Called after a player destroys this Block - the posiiton pos may no longer hold the state indicated.
+     * Called after this block has been removed by a player.
      */
     @Override
     public void destroy(LevelAccessor level, BlockPos pos, BlockState state) {
@@ -132,7 +132,7 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     /**
-     * Returns how much this block can resist explosions from the passed in entity.
+     * @return how much this block resists an explosion
      */
     @Override
     public float getExplosionResistance() {
@@ -155,12 +155,12 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     @Override
-    public void stepOn(Level level, BlockPos blockPos, BlockState blockState, Entity entity) {
-        this.base.stepOn(level, blockPos, blockState, entity);
+    public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
+        this.base.stepOn(level, pos, state, entity);
     }
 
     /**
-     * Returns whether or not this block is of a type that needs random ticking. Called for ref-counting purposes by ExtendedBlockStorage in order to broadly cull a chunk from the random chunk update list for efficiency's sake.
+     * @return whether this block needs random ticking.
      */
     @Override
     public boolean isRandomlyTicking(BlockState state) {
@@ -209,9 +209,9 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
      * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
+     * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
@@ -267,7 +267,7 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
 
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link IBlockState#withRotation(Rotation)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState rotate(BlockState state, Rotation rot) {
@@ -276,7 +276,7 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
 
     /**
      * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link IBlockState#withMirror(Mirror)} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {

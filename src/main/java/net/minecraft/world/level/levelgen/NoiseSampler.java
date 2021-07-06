@@ -10,13 +10,16 @@ import net.minecraft.world.level.levelgen.synth.BlendedNoise;
 import net.minecraft.world.level.levelgen.synth.PerlinNoise;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 
+/**
+ * Samples the base terrain density noise, using the biome's depth and scale factors.
+ */
 public class NoiseSampler {
     private static final int OLD_CELL_COUNT_Y = 32;
-    private static final float[] BIOME_WEIGHTS = Util.make(new float[25], fs -> {
+    private static final float[] BIOME_WEIGHTS = Util.make(new float[25], kernel -> {
         for (int i = -2; i <= 2; i++) {
             for (int j = -2; j <= 2; j++) {
                 float f = 10.0F / Mth.sqrt(i * i + j * j + 0.2F);
-                fs[i + 2 + (j + 2) * 5] = f;
+                kernel[i + 2 + (j + 2) * 5] = f;
             }
         }
     });
@@ -69,11 +72,11 @@ public class NoiseSampler {
         this.caveNoiseModifier = caveNoiseModifier;
     }
 
-    public void fillNoiseColumn(double[] ds, int i, int j, NoiseSettings noiseSettings, int k, int l, int m) {
+    public void fillNoiseColumn(double[] noiseValues, int cellX, int cellZ, NoiseSettings noiseSettings, int biomeY, int minCellY, int cellCountY) {
         double d;
         double e;
         if (this.islandNoise != null) {
-            d = TheEndBiomeSource.getHeightValue(this.islandNoise, i, j) - 8.0F;
+            d = TheEndBiomeSource.getHeightValue(this.islandNoise, cellX, cellZ) - 8.0F;
             if (d > 0.0) {
                 e = 0.25;
             } else {
@@ -82,83 +85,90 @@ public class NoiseSampler {
         } else {
             float g = 0.0F;
             float h = 0.0F;
-            float n = 0.0F;
-            int o = 2;
-            int p = k;
-            float q = this.biomeSource.getNoiseBiome(i, p, j).getDepth();
+            float i = 0.0F;
+            int j = 2;
+            int k = biomeY;
+            float l = this.biomeSource.getNoiseBiome(cellX, k, cellZ).getDepth();
 
-            for (int r = -2; r <= 2; r++) {
-                for (int s = -2; s <= 2; s++) {
-                    Biome biome = this.biomeSource.getNoiseBiome(i + r, p, j + s);
-                    float t = biome.getDepth();
-                    float u = biome.getScale();
-                    float v;
-                    float w;
-                    if (noiseSettings.isAmplified() && t > 0.0F) {
-                        v = 1.0F + t * 2.0F;
-                        w = 1.0F + u * 4.0F;
+            for (int m = -2; m <= 2; m++) {
+                for (int n = -2; n <= 2; n++) {
+                    Biome biome = this.biomeSource.getNoiseBiome(cellX + m, k, cellZ + n);
+                    float o = biome.getDepth();
+                    float p = biome.getScale();
+                    float q;
+                    float r;
+                    if (noiseSettings.isAmplified() && o > 0.0F) {
+                        q = 1.0F + o * 2.0F;
+                        r = 1.0F + p * 4.0F;
                     } else {
-                        v = t;
-                        w = u;
+                        q = o;
+                        r = p;
                     }
 
-                    float z = t > q ? 0.5F : 1.0F;
-                    float ab = z * BIOME_WEIGHTS[r + 2 + (s + 2) * 5] / (v + 2.0F);
-                    g += w * ab;
-                    h += v * ab;
-                    n += ab;
+                    float u = o > l ? 0.5F : 1.0F;
+                    float v = u * BIOME_WEIGHTS[m + 2 + (n + 2) * 5] / (q + 2.0F);
+                    g += r * v;
+                    h += q * v;
+                    i += v;
                 }
             }
 
-            float bb = h / n;
-            float cb = g / n;
-            double db = bb * 0.5F - 0.125F;
-            double eb = cb * 0.9F + 0.1F;
-            d = db * 0.265625;
-            e = 96.0 / eb;
+            float w = h / i;
+            float x = g / i;
+            double y = w * 0.5F - 0.125F;
+            double z = x * 0.9F + 0.1F;
+            d = y * 0.265625;
+            e = 96.0 / z;
         }
 
-        double hb = 684.412 * noiseSettings.noiseSamplingSettings().xzScale();
-        double ib = 684.412 * noiseSettings.noiseSamplingSettings().yScale();
-        double jb = hb / noiseSettings.noiseSamplingSettings().xzFactor();
-        double kb = ib / noiseSettings.noiseSamplingSettings().yFactor();
-        double lb = noiseSettings.randomDensityOffset() ? this.getRandomDensity(i, j) : 0.0;
+        double cb = 684.412 * noiseSettings.noiseSamplingSettings().xzScale();
+        double db = 684.412 * noiseSettings.noiseSamplingSettings().yScale();
+        double eb = cb / noiseSettings.noiseSamplingSettings().xzFactor();
+        double fb = db / noiseSettings.noiseSamplingSettings().yFactor();
+        double gb = noiseSettings.randomDensityOffset() ? this.getRandomDensity(cellX, cellZ) : 0.0;
 
-        for (int mb = 0; mb <= m; mb++) {
-            int nb = mb + l;
-            double ob = this.blendedNoise.sampleAndClampNoise(i, nb, j, hb, ib, jb, kb);
-            double pb = this.computeInitialDensity(nb, d, e, lb) + ob;
-            pb = this.caveNoiseModifier.modifyNoise(pb, nb * this.cellHeight, j * this.cellWidth, i * this.cellWidth);
-            pb = this.applySlide(pb, nb);
-            ds[mb] = pb;
+        for (int hb = 0; hb <= cellCountY; hb++) {
+            int ib = hb + minCellY;
+            double jb = this.blendedNoise.sampleAndClampNoise(cellX, ib, cellZ, cb, db, eb, fb);
+            double kb = this.computeInitialDensity(ib, d, e, gb) + jb;
+            kb = this.caveNoiseModifier.modifyNoise(kb, ib * this.cellHeight, cellZ * this.cellWidth, cellX * this.cellWidth);
+            kb = this.applySlide(kb, ib);
+            noiseValues[hb] = kb;
         }
     }
 
-    private double computeInitialDensity(int i, double d, double e, double f) {
-        double g = 1.0 - i * 2.0 / 32.0 + f;
-        double h = g * this.dimensionDensityFactor + this.dimensionDensityOffset;
-        double j = (h + d) * e;
-        return j * (j > 0.0 ? 4 : 1);
+    /**
+     * Computes an initial density for the noise, which controls the overall style of the terrain.
+     * For example, in the overworld, this density is inversely proportional to the y value, and results in terrain that is solid at the bottom and air at the top.
+     */
+    private double computeInitialDensity(int y, double depth, double scale, double randomDensityOffset) {
+        double d = 1.0 - y * 2.0 / 32.0 + randomDensityOffset;
+        double e = d * this.dimensionDensityFactor + this.dimensionDensityOffset;
+        double f = (e + depth) * scale;
+        return f * (f > 0.0 ? 4 : 1);
     }
 
-    private double applySlide(double d, int i) {
-        int j = Mth.intFloorDiv(this.noiseSettings.minY(), this.cellHeight);
-        int k = i - j;
+    /**
+     * Applies a slide factor to the density noise, which interpolates the edges of the world towards a target value.
+     */
+    private double applySlide(double noise, int y) {
+        int i = Mth.intFloorDiv(this.noiseSettings.minY(), this.cellHeight);
+        int j = y - i;
         if (this.topSlideSize > 0.0) {
-            double e = (this.cellCountY - k - this.topSlideOffset) / this.topSlideSize;
-            d = Mth.clampedLerp(this.topSlideTarget, d, e);
+            double d = (this.cellCountY - j - this.topSlideOffset) / this.topSlideSize;
+            noise = Mth.clampedLerp(this.topSlideTarget, noise, d);
         }
 
         if (this.bottomSlideSize > 0.0) {
-            double f = (k - this.bottomSlideOffset) / this.bottomSlideSize;
-            d = Mth.clampedLerp(this.bottomSlideTarget, d, f);
+            double e = (j - this.bottomSlideOffset) / this.bottomSlideSize;
+            noise = Mth.clampedLerp(this.bottomSlideTarget, noise, e);
         }
 
-        return d;
+        return noise;
     }
 
-    private double getRandomDensity(int i, int j) {
-        double d = this.depthNoise.getValue(i * 200, 10.0, j * 200, 1.0, 0.0, true);
+    private double getRandomDensity(int x, int z) {
+        double d = this.depthNoise.getValue(x * 200, 10.0, z * 200, 1.0, 0.0, true);
         double e;
         if (d < 0.0) {
             e = -d * 0.3;

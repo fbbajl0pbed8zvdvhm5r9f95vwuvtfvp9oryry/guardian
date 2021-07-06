@@ -15,9 +15,9 @@ public class PotionBrewing {
     private static final List<PotionBrewing.Mix<Potion>> POTION_MIXES = Lists.newArrayList();
     private static final List<PotionBrewing.Mix<Item>> CONTAINER_MIXES = Lists.newArrayList();
     private static final List<Ingredient> ALLOWED_CONTAINERS = Lists.newArrayList();
-    private static final Predicate<ItemStack> ALLOWED_CONTAINER = itemStack -> {
+    private static final Predicate<ItemStack> ALLOWED_CONTAINER = input -> {
         for (Ingredient ingredient : ALLOWED_CONTAINERS) {
-            if (ingredient.test(itemStack)) {
+            if (ingredient.test(input)) {
                 return true;
             }
         }
@@ -25,15 +25,15 @@ public class PotionBrewing {
         return false;
     };
 
-    public static boolean isIngredient(ItemStack stack) {
-        return isContainerIngredient(stack) || isPotionIngredient(stack);
+    public static boolean isIngredient(ItemStack input) {
+        return isContainerIngredient(input) || isPotionIngredient(input);
     }
 
-    protected static boolean isContainerIngredient(ItemStack stack) {
+    protected static boolean isContainerIngredient(ItemStack input) {
         int i = 0;
 
         for (int j = CONTAINER_MIXES.size(); i < j; i++) {
-            if (CONTAINER_MIXES.get(i).ingredient.test(stack)) {
+            if (CONTAINER_MIXES.get(i).ingredient.test(input)) {
                 return true;
             }
         }
@@ -41,11 +41,11 @@ public class PotionBrewing {
         return false;
     }
 
-    protected static boolean isPotionIngredient(ItemStack stack) {
+    protected static boolean isPotionIngredient(ItemStack input) {
         int i = 0;
 
         for (int j = POTION_MIXES.size(); i < j; i++) {
-            if (POTION_MIXES.get(i).ingredient.test(stack)) {
+            if (POTION_MIXES.get(i).ingredient.test(input)) {
                 return true;
             }
         }
@@ -186,24 +186,24 @@ public class PotionBrewing {
         addMix(Potions.SLOW_FALLING, Items.REDSTONE, Potions.LONG_SLOW_FALLING);
     }
 
-    private static void addContainerRecipe(Item item, Item item2, Item item3) {
-        if (!(item instanceof PotionItem)) {
-            throw new IllegalArgumentException("Expected a potion, got: " + Registry.ITEM.getKey(item));
+    private static void addContainerRecipe(Item from, Item ingredient, Item to) {
+        if (!(from instanceof PotionItem)) {
+            throw new IllegalArgumentException("Expected a potion, got: " + Registry.ITEM.getKey(from));
         }
 
-        if (!(item3 instanceof PotionItem)) {
-            throw new IllegalArgumentException("Expected a potion, got: " + Registry.ITEM.getKey(item3));
+        if (!(to instanceof PotionItem)) {
+            throw new IllegalArgumentException("Expected a potion, got: " + Registry.ITEM.getKey(to));
         }
 
-        CONTAINER_MIXES.add(new PotionBrewing.Mix<>(item, Ingredient.of(item2), item3));
+        CONTAINER_MIXES.add(new PotionBrewing.Mix<>(from, Ingredient.of(ingredient), to));
     }
 
-    private static void addContainer(Item item) {
-        if (!(item instanceof PotionItem)) {
-            throw new IllegalArgumentException("Expected a potion, got: " + Registry.ITEM.getKey(item));
+    private static void addContainer(Item container) {
+        if (!(container instanceof PotionItem)) {
+            throw new IllegalArgumentException("Expected a potion, got: " + Registry.ITEM.getKey(container));
         }
 
-        ALLOWED_CONTAINERS.add(Ingredient.of(item));
+        ALLOWED_CONTAINERS.add(Ingredient.of(container));
     }
 
     private static void addMix(Potion potionEntry, Item potionIngredient, Potion potionResult) {
@@ -215,10 +215,10 @@ public class PotionBrewing {
         final Ingredient ingredient;
         final T to;
 
-        public Mix(T object, Ingredient ingredient, T object2) {
-            this.from = object;
+        public Mix(T from, Ingredient ingredient, T to) {
+            this.from = from;
             this.ingredient = ingredient;
-            this.to = object2;
+            this.to = to;
         }
     }
 }

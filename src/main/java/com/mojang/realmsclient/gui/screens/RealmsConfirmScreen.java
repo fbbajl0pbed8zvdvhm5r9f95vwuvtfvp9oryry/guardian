@@ -16,11 +16,11 @@ public class RealmsConfirmScreen extends RealmsScreen {
     private final Component title1;
     private final Component title2;
 
-    public RealmsConfirmScreen(BooleanConsumer booleanConsumer, Component component, Component component2) {
+    public RealmsConfirmScreen(BooleanConsumer callback, Component title1, Component title2) {
         super(NarratorChatListener.NO_TITLE);
-        this.callback = booleanConsumer;
-        this.title1 = component;
-        this.title2 = component2;
+        this.callback = callback;
+        this.title1 = title1;
+        this.title2 = title2;
     }
 
     @Override
@@ -30,11 +30,11 @@ public class RealmsConfirmScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.title1, this.width / 2, row(3), 16777215);
-        drawCenteredString(matrixStack, this.font, this.title2, this.width / 2, row(5), 16777215);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, this.title1, this.width / 2, row(3), 16777215);
+        drawCenteredString(poseStack, this.font, this.title2, this.width / 2, row(5), 16777215);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

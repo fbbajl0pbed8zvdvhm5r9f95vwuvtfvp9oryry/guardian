@@ -39,13 +39,13 @@ public class SingleItemRecipeBuilder implements RecipeBuilder {
         return new SingleItemRecipeBuilder(RecipeSerializer.STONECUTTER, ingredient, result, count);
     }
 
-    public SingleItemRecipeBuilder unlockedBy(String string, CriterionTriggerInstance criterionTriggerInstance) {
-        this.advancement.addCriterion(string, criterionTriggerInstance);
+    public SingleItemRecipeBuilder unlockedBy(String criterionName, CriterionTriggerInstance criterionTrigger) {
+        this.advancement.addCriterion(criterionName, criterionTrigger);
         return this;
     }
 
-    public SingleItemRecipeBuilder group(@Nullable String string) {
-        this.group = string;
+    public SingleItemRecipeBuilder group(@Nullable String groupName) {
+        this.group = groupName;
         return this;
     }
 

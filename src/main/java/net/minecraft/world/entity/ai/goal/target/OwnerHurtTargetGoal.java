@@ -11,9 +11,9 @@ public class OwnerHurtTargetGoal extends TargetGoal {
     private LivingEntity ownerLastHurt;
     private int timestamp;
 
-    public OwnerHurtTargetGoal(TamableAnimal tamableAnimal) {
-        super(tamableAnimal, false);
-        this.tameAnimal = tamableAnimal;
+    public OwnerHurtTargetGoal(TamableAnimal tameAnimal) {
+        super(tameAnimal, false);
+        this.tameAnimal = tameAnimal;
         this.setFlags(EnumSet.of(Goal.Flag.TARGET));
     }
 

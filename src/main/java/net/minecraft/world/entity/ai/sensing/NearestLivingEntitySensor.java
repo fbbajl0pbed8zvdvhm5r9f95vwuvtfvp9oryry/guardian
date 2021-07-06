@@ -15,13 +15,13 @@ public class NearestLivingEntitySensor extends Sensor<LivingEntity> {
     @Override
     protected void doTick(ServerLevel level, LivingEntity entity) {
         AABB aABB = entity.getBoundingBox().inflate(16.0, 16.0, 16.0);
-        List<LivingEntity> list = level.getEntitiesOfClass(LivingEntity.class, aABB, livingEntity2 -> livingEntity2 != entity && livingEntity2.isAlive());
+        List<LivingEntity> list = level.getEntitiesOfClass(LivingEntity.class, aABB, matchableEntity -> matchableEntity != entity && matchableEntity.isAlive());
         list.sort(Comparator.comparingDouble(entity::distanceToSqr));
         Brain<?> brain = entity.getBrain();
         brain.setMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES, list);
         brain.setMemory(
             MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
-            list.stream().filter(livingEntity2 -> isEntityTargetable(entity, livingEntity2)).collect(Collectors.toList())
+            list.stream().filter(matchableEntity -> isEntityTargetable(entity, matchableEntity)).collect(Collectors.toList())
         );
     }
 

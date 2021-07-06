@@ -8,7 +8,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.TreeConfigurati
 
 public class DarkOakTreeGrower extends AbstractMegaTreeGrower {
     /**
-     * Get a {@link net.minecraft.world.gen.feature.ConfiguredFeature} of tree
+     * @return a {@link net.minecraft.world.level.levelgen.feature.ConfiguredFeature} of this tree
      */
     @Nullable
     @Override
@@ -17,7 +17,7 @@ public class DarkOakTreeGrower extends AbstractMegaTreeGrower {
     }
 
     /**
-     * Get a {@link net.minecraft.world.gen.feature.ConfiguredFeature} of the huge variant of this tree
+     * @return a {@link net.minecraft.world.level.levelgen.feature.ConfiguredFeature} of the huge variant of this tree
      */
     @Nullable
     @Override

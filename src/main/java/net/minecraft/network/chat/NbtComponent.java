@@ -141,6 +141,9 @@ public abstract class NbtComponent extends BaseComponent implements ContextAware
             return this.posPattern;
         }
 
+        /**
+         * Creates a copy of this component, losing any style or siblings.
+         */
         public NbtComponent.BlockNbtComponent plainCopy() {
             return new NbtComponent.BlockNbtComponent(
                 this.nbtPathPattern, this.compiledNbtPath, this.interpreting, this.posPattern, this.compiledPos, this.separator
@@ -228,6 +231,9 @@ public abstract class NbtComponent extends BaseComponent implements ContextAware
             return this.selectorPattern;
         }
 
+        /**
+         * Creates a copy of this component, losing any style or siblings.
+         */
         public NbtComponent.EntityNbtComponent plainCopy() {
             return new NbtComponent.EntityNbtComponent(
                 this.nbtPathPattern, this.compiledNbtPath, this.interpreting, this.selectorPattern, this.compiledSelector, this.separator
@@ -290,6 +296,9 @@ public abstract class NbtComponent extends BaseComponent implements ContextAware
             return this.id;
         }
 
+        /**
+         * Creates a copy of this component, losing any style or siblings.
+         */
         public NbtComponent.StorageNbtComponent plainCopy() {
             return new NbtComponent.StorageNbtComponent(this.nbtPathPattern, this.compiledNbtPath, this.interpreting, this.id, this.separator);
         }

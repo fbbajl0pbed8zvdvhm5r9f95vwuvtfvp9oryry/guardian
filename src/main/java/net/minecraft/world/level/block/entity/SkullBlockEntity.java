@@ -4,8 +4,10 @@ import com.google.common.collect.Iterables;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.properties.Property;
+import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -22,12 +24,14 @@ public class SkullBlockEntity extends BlockEntity {
     @Nullable
     private static MinecraftSessionService sessionService;
     @Nullable
+    private static Executor mainThreadExecutor;
+    @Nullable
     private GameProfile owner;
     private int mouthTickCount;
     private boolean isMovingMouth;
 
-    public SkullBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.SKULL, blockPos, blockState);
+    public SkullBlockEntity(BlockPos worldPosition, BlockState blockState) {
+        super(BlockEntityType.SKULL, worldPosition, blockState);
     }
 
     public static void setProfileCache(GameProfileCache profileCache) {
@@ -36,6 +40,10 @@ public class SkullBlockEntity extends BlockEntity {
 
     public static void setSessionService(MinecraftSessionService sessionService) {
         SkullBlockEntity.sessionService = sessionService;
+    }
+
+    public static void setMainThreadExecutor(Executor executor) {
+        mainThreadExecutor = executor;
     }
 
     @Override
@@ -51,29 +59,29 @@ public class SkullBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void load(CompoundTag compoundTag) {
-        super.load(compoundTag);
-        if (compoundTag.contains("SkullOwner", 10)) {
-            this.setOwner(NbtUtils.readGameProfile(compoundTag.getCompound("SkullOwner")));
-        } else if (compoundTag.contains("ExtraType", 8)) {
-            String string = compoundTag.getString("ExtraType");
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        if (tag.contains("SkullOwner", 10)) {
+            this.setOwner(NbtUtils.readGameProfile(tag.getCompound("SkullOwner")));
+        } else if (tag.contains("ExtraType", 8)) {
+            String string = tag.getString("ExtraType");
             if (!StringUtil.isNullOrEmpty(string)) {
                 this.setOwner(new GameProfile(null, string));
             }
         }
     }
 
-    public static void dragonHeadAnimation(Level level, BlockPos blockPos, BlockState blockState, SkullBlockEntity skullBlockEntity) {
-        if (level.hasNeighborSignal(blockPos)) {
-            skullBlockEntity.isMovingMouth = true;
-            skullBlockEntity.mouthTickCount++;
+    public static void dragonHeadAnimation(Level level, BlockPos pos, BlockState state, SkullBlockEntity blockEntity) {
+        if (level.hasNeighborSignal(pos)) {
+            blockEntity.isMovingMouth = true;
+            blockEntity.mouthTickCount++;
         } else {
-            skullBlockEntity.isMovingMouth = false;
+            blockEntity.isMovingMouth = false;
         }
     }
 
-    public float getMouthAnimation(float f) {
-        return this.isMovingMouth ? this.mouthTickCount + f : this.mouthTickCount;
+    public float getMouthAnimation(float partialTicks) {
+        return this.isMovingMouth ? this.mouthTickCount + partialTicks : this.mouthTickCount;
     }
 
     @Nullable
@@ -81,26 +89,20 @@ public class SkullBlockEntity extends BlockEntity {
         return this.owner;
     }
 
-    /**
-     * Retrieves packet to send to the client whenever this Tile Entity is resynced via World.notifyBlockUpdate. For modded TE's, this packet comes back to you clientside in {@link #onDataPacket}
-     */
     @Nullable
     @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return new ClientboundBlockEntityDataPacket(this.worldPosition, 4, this.getUpdateTag());
     }
 
-    /**
-     * Get an NBT compound to sync to the client with SPacketChunkData, used for initial loading of the chunk or when many blocks change at once. This compound comes back to you clientside in {@link handleUpdateTag}
-     */
     @Override
     public CompoundTag getUpdateTag() {
         return this.save(new CompoundTag());
     }
 
-    public void setOwner(@Nullable GameProfile playerProfile) {
+    public void setOwner(@Nullable GameProfile owner) {
         synchronized (this) {
-            this.owner = playerProfile;
+            this.owner = owner;
         }
 
         this.updateOwnerProfile();
@@ -119,15 +121,18 @@ public class SkullBlockEntity extends BlockEntity {
             && (!gameProfile.isComplete() || !gameProfile.getProperties().containsKey("textures"))
             && profileCache != null
             && sessionService != null) {
-            profileCache.getAsync(gameProfile.getName(), gameProfilex -> {
-                Property property = Iterables.getFirst(gameProfilex.getProperties().get("textures"), null);
+            profileCache.getAsync(gameProfile.getName(), optional -> Util.backgroundExecutor().execute(() -> Util.ifElse(optional, gameProfilexxx -> {
+                Property property = Iterables.getFirst(gameProfilexxx.getProperties().get("textures"), null);
                 if (property == null) {
-                    gameProfilex = sessionService.fillProfileProperties(gameProfilex, true);
+                    gameProfilexxx = sessionService.fillProfileProperties(gameProfilexxx, true);
                 }
 
-                profileCache.add(gameProfilex);
-                consumer.accept(gameProfilex);
-            });
+                GameProfile gameProfile2 = gameProfilexxx;
+                mainThreadExecutor.execute(() -> {
+                    profileCache.add(gameProfile2);
+                    consumer.accept(gameProfile2);
+                });
+            }, () -> mainThreadExecutor.execute(() -> consumer.accept(gameProfile)))));
         } else {
             consumer.accept(gameProfile);
         }

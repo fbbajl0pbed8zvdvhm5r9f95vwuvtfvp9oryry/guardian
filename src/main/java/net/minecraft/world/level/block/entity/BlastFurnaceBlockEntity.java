@@ -11,8 +11,8 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class BlastFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
-    public BlastFurnaceBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.BLAST_FURNACE, blockPos, blockState, RecipeType.BLASTING);
+    public BlastFurnaceBlockEntity(BlockPos worldPosition, BlockState blockState) {
+        super(BlockEntityType.BLAST_FURNACE, worldPosition, blockState, RecipeType.BLASTING);
     }
 
     @Override

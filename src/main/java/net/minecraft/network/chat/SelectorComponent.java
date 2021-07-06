@@ -73,6 +73,9 @@ public class SelectorComponent extends BaseComponent implements ContextAwareComp
         return this.pattern;
     }
 
+    /**
+     * Creates a copy of this component, losing any style or siblings.
+     */
     public SelectorComponent plainCopy() {
         return new SelectorComponent(this.pattern, this.separator);
     }

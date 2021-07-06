@@ -94,6 +94,15 @@ public class ProcessorMailbox<T> implements ProfilerMeasured, ProcessorHandle<T>
         }
     }
 
+    public void runAll() {
+        try {
+            this.pollUntil(i -> true);
+        } finally {
+            this.setAsIdle();
+            this.registerForExecution();
+        }
+    }
+
     @Override
     public void tell(T task) {
         this.queue.push(task);

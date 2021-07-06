@@ -9,16 +9,16 @@ import net.fabricmc.api.Environment;
 public class UploadTokenCache {
     private static final Long2ObjectMap<String> TOKEN_CACHE = new Long2ObjectOpenHashMap<>();
 
-    public static String get(long l) {
-        return TOKEN_CACHE.get(l);
+    public static String get(long worldId) {
+        return TOKEN_CACHE.get(worldId);
     }
 
-    public static void invalidate(long l) {
-        TOKEN_CACHE.remove(l);
+    public static void invalidate(long worldId) {
+        TOKEN_CACHE.remove(worldId);
     }
 
-    public static void put(long l, String string) {
-        TOKEN_CACHE.put(l, string);
+    public static void put(long worldId, String token) {
+        TOKEN_CACHE.put(worldId, token);
     }
 }
 

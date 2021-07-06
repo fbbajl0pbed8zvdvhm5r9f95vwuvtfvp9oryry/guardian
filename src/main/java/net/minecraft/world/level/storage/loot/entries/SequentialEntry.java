@@ -18,6 +18,9 @@ public class SequentialEntry extends CompositeEntryBase {
         return LootPoolEntries.SEQUENCE;
     }
 
+    /**
+     * Compose the given children into one container.
+     */
     @Override
     protected ComposableEntryContainer compose(ComposableEntryContainer[] entries) {
         switch (entries.length) {

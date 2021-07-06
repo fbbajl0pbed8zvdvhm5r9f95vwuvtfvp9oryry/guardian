@@ -15,20 +15,20 @@ import net.minecraft.world.level.levelgen.placement.FeatureDecorator;
 public interface Decoratable<R> {
     R decorated(ConfiguredDecorator<?> decorator);
 
-    default R rarity(int chance) {
-        return this.decorated(FeatureDecorator.CHANCE.configured(new ChanceDecoratorConfiguration(chance)));
+    default R rarity(int rarity) {
+        return this.decorated(FeatureDecorator.CHANCE.configured(new ChanceDecoratorConfiguration(rarity)));
     }
 
     default R count(IntProvider count) {
         return this.decorated(FeatureDecorator.COUNT.configured(new CountConfiguration(count)));
     }
 
-    default R count(int amount) {
-        return this.count(ConstantInt.of(amount));
+    default R count(int count) {
+        return this.count(ConstantInt.of(count));
     }
 
-    default R countRandom(int max) {
-        return this.count(UniformInt.of(0, max));
+    default R countRandom(int count) {
+        return this.count(UniformInt.of(0, count));
     }
 
     default R rangeUniform(VerticalAnchor minInclusive, VerticalAnchor maxInclusive) {

@@ -15,13 +15,19 @@ public class ClientboundSetBorderSizePacket implements Packet<ClientGamePacketLi
         this.size = buffer.readDouble();
     }
 
+    /**
+     * Writes the raw packet data to the data stream.
+     */
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeDouble(this.size);
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSetBorderSize(this);
+    /**
+     * Passes this Packet on to the PacketListener for processing.
+     */
+    public void handle(ClientGamePacketListener handler) {
+        handler.handleSetBorderSize(this);
     }
 
     public double getSize() {

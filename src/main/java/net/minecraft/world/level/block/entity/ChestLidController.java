@@ -17,12 +17,12 @@ public class ChestLidController {
         }
     }
 
-    public float getOpenness(float f) {
-        return Mth.lerp(f, this.oOpenness, this.openness);
+    public float getOpenness(float partialTicks) {
+        return Mth.lerp(partialTicks, this.oOpenness, this.openness);
     }
 
-    public void shouldBeOpen(boolean bl) {
-        this.shouldBeOpen = bl;
+    public void shouldBeOpen(boolean shouldBeOpen) {
+        this.shouldBeOpen = shouldBeOpen;
     }
 }
 

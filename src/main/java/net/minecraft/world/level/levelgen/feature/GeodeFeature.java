@@ -32,11 +32,11 @@ public class GeodeFeature extends Feature<GeodeConfiguration> {
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<GeodeConfiguration> featurePlaceContext) {
-        GeodeConfiguration geodeConfiguration = featurePlaceContext.config();
-        Random random = featurePlaceContext.random();
-        BlockPos blockPos = featurePlaceContext.origin();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
+    public boolean place(FeaturePlaceContext<GeodeConfiguration> context) {
+        GeodeConfiguration geodeConfiguration = context.config();
+        Random random = context.random();
+        BlockPos blockPos = context.origin();
+        WorldGenLevel worldGenLevel = context.level();
         int i = geodeConfiguration.minGenOffset;
         int j = geodeConfiguration.maxGenOffset;
         List<Pair<BlockPos, Integer>> list = Lists.newLinkedList();

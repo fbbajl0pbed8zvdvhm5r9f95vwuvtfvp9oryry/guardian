@@ -25,15 +25,15 @@ public class PackSelectionModel {
     final Runnable onListChanged;
     private final Consumer<PackRepository> output;
 
-    public PackSelectionModel(Runnable runnable, Function<Pack, ResourceLocation> function, PackRepository packRepository, Consumer<PackRepository> consumer) {
-        this.onListChanged = runnable;
-        this.iconGetter = function;
-        this.repository = packRepository;
-        this.selected = Lists.newArrayList(packRepository.getSelectedPacks());
+    public PackSelectionModel(Runnable onListChanged, Function<Pack, ResourceLocation> iconGetter, PackRepository repository, Consumer<PackRepository> output) {
+        this.onListChanged = onListChanged;
+        this.iconGetter = iconGetter;
+        this.repository = repository;
+        this.selected = Lists.newArrayList(repository.getSelectedPacks());
         Collections.reverse(this.selected);
-        this.unselected = Lists.newArrayList(packRepository.getAvailablePacks());
+        this.unselected = Lists.newArrayList(repository.getAvailablePacks());
         this.unselected.removeAll(this.selected);
-        this.output = consumer;
+        this.output = output;
     }
 
     public Stream<PackSelectionModel.Entry> getUnselected() {

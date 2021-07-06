@@ -10,9 +10,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 public class MapExtendingRecipe extends ShapedRecipe {
-    public MapExtendingRecipe(ResourceLocation resourceLocation) {
+    public MapExtendingRecipe(ResourceLocation id) {
         super(
-            resourceLocation,
+            id,
             "",
             3,
             3,

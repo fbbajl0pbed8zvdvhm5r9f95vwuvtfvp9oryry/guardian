@@ -11,10 +11,10 @@ import net.minecraft.world.level.gameevent.GameEventListener;
 
 public interface EntityBlock {
     @Nullable
-    BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState);
+    BlockEntity newBlockEntity(BlockPos pos, BlockState state);
 
     @Nullable
-    default <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
+    default <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
         return null;
     }
 

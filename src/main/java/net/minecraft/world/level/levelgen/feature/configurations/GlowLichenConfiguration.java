@@ -62,7 +62,7 @@ public class GlowLichenConfiguration implements FeatureConfiguration {
     }
 
     public boolean canBePlacedOn(Block block) {
-        return this.canBePlacedOn.stream().anyMatch(blockState -> blockState.is(block));
+        return this.canBePlacedOn.stream().anyMatch(state -> state.is(block));
     }
 }
 

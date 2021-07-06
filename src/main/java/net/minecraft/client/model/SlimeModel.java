@@ -14,8 +14,8 @@ import net.minecraft.world.entity.Entity;
 public class SlimeModel<T extends Entity> extends HierarchicalModel<T> {
     private final ModelPart root;
 
-    public SlimeModel(ModelPart modelPart) {
-        this.root = modelPart;
+    public SlimeModel(ModelPart root) {
+        this.root = root;
     }
 
     public static LayerDefinition createOuterBodyLayer() {

@@ -40,11 +40,11 @@ public class RecipeButton extends AbstractWidget {
         super(0, 0, 25, 25, TextComponent.EMPTY);
     }
 
-    public void init(RecipeCollection recipeCollection, RecipeBookPage recipeBookPage) {
-        this.collection = recipeCollection;
+    public void init(RecipeCollection collection, RecipeBookPage recipeBookPage) {
+        this.collection = collection;
         this.menu = (RecipeBookMenu<?>)recipeBookPage.getMinecraft().player.containerMenu;
         this.book = recipeBookPage.getRecipeBook();
-        List<Recipe<?>> list = recipeCollection.getRecipes(this.book.isFiltering(this.menu));
+        List<Recipe<?>> list = collection.getRecipes(this.book.isFiltering(this.menu));
 
         for (Recipe<?> recipe : list) {
             if (this.book.willHighlight(recipe)) {
@@ -59,15 +59,15 @@ public class RecipeButton extends AbstractWidget {
         return this.collection;
     }
 
-    public void setPosition(int i, int j) {
-        this.x = i;
-        this.y = j;
+    public void setPosition(int x, int y) {
+        this.x = x;
+        this.y = y;
     }
 
     @Override
-    public void renderButton(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         if (!Screen.hasControlDown()) {
-            this.time += partialTicks;
+            this.time += partialTick;
         }
 
         Minecraft minecraft = Minecraft.getInstance();
@@ -84,18 +84,18 @@ public class RecipeButton extends AbstractWidget {
         }
 
         boolean bl = this.animationTime > 0.0F;
-        PoseStack poseStack = RenderSystem.getModelViewStack();
+        PoseStack poseStack2 = RenderSystem.getModelViewStack();
         if (bl) {
             float f = 1.0F + 0.1F * (float)Math.sin(this.animationTime / 15.0F * (float) Math.PI);
-            poseStack.pushPose();
-            poseStack.translate(this.x + 8, this.y + 12, 0.0);
-            poseStack.scale(f, f, 1.0F);
-            poseStack.translate(-(this.x + 8), -(this.y + 12), 0.0);
+            poseStack2.pushPose();
+            poseStack2.translate(this.x + 8, this.y + 12, 0.0);
+            poseStack2.scale(f, f, 1.0F);
+            poseStack2.translate(-(this.x + 8), -(this.y + 12), 0.0);
             RenderSystem.applyModelViewMatrix();
-            this.animationTime -= partialTicks;
+            this.animationTime -= partialTick;
         }
 
-        this.blit(matrixStack, this.x, this.y, i, j, this.width, this.height);
+        this.blit(poseStack, this.x, this.y, i, j, this.width, this.height);
         List<Recipe<?>> list = this.getOrderedRecipes();
         this.currentIndex = Mth.floor(this.time / 30.0F) % list.size();
         ItemStack itemStack = list.get(this.currentIndex).getResultItem();
@@ -107,7 +107,7 @@ public class RecipeButton extends AbstractWidget {
 
         minecraft.getItemRenderer().renderAndDecorateFakeItem(itemStack, this.x + k, this.y + k);
         if (bl) {
-            poseStack.popPose();
+            poseStack2.popPose();
             RenderSystem.applyModelViewMatrix();
         }
     }

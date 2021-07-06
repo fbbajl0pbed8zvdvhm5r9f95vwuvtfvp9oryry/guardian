@@ -172,7 +172,7 @@ public interface ClientGamePacketListener extends PacketListener {
 
     void handlePlayerInfo(ClientboundPlayerInfoPacket packet);
 
-    void handleRemoveEntity(ClientboundRemoveEntityPacket packet);
+    void handleRemoveEntities(ClientboundRemoveEntitiesPacket clientboundRemoveEntitiesPacket);
 
     void handleRemoveMobEffect(ClientboundRemoveMobEffectPacket packet);
 

@@ -9,7 +9,7 @@ public interface LightChunkGetter {
     @Nullable
     BlockGetter getChunkForLighting(int chunkX, int chunkZ);
 
-    default void onLightUpdate(LightLayer type, SectionPos pos) {
+    default void onLightUpdate(LightLayer layer, SectionPos pos) {
     }
 
     BlockGetter getLevel();

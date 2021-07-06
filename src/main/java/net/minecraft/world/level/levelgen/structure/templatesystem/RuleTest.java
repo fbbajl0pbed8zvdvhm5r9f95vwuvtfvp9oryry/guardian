@@ -5,6 +5,9 @@ import java.util.Random;
 import net.minecraft.core.Registry;
 import net.minecraft.world.level.block.state.BlockState;
 
+/**
+ * Represents a (possibly randomly influenced) predicate of a given block state to be replaced during world generation.
+ */
 public abstract class RuleTest {
     public static final Codec<RuleTest> CODEC = Registry.RULE_TEST.dispatch("predicate_type", RuleTest::getType, RuleTestType::codec);
 

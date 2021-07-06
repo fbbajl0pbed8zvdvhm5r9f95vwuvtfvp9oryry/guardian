@@ -18,15 +18,15 @@ public class BlazeModel<T extends Entity> extends HierarchicalModel<T> {
     private final ModelPart[] upperBodyParts;
     private final ModelPart head;
 
-    public BlazeModel(ModelPart modelPart) {
-        this.root = modelPart;
-        this.head = modelPart.getChild("head");
+    public BlazeModel(ModelPart root) {
+        this.root = root;
+        this.head = root.getChild("head");
         this.upperBodyParts = new ModelPart[12];
-        Arrays.setAll(this.upperBodyParts, i -> modelPart.getChild(getPartName(i)));
+        Arrays.setAll(this.upperBodyParts, index -> root.getChild(getPartName(index)));
     }
 
-    private static String getPartName(int i) {
-        return "part" + i;
+    private static String getPartName(int index) {
+        return "part" + index;
     }
 
     public static LayerDefinition createBodyLayer() {

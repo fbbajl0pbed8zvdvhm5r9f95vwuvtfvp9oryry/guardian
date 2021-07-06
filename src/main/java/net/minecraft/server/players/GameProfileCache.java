@@ -29,6 +29,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -55,7 +56,7 @@ public class GameProfileCache {
      * A map between and
      */
     private final Map<UUID, GameProfileCache.GameProfileInfo> profilesByUUID = Maps.newConcurrentMap();
-    private final Map<String, CompletableFuture<GameProfile>> requests = Maps.newConcurrentMap();
+    private final Map<String, CompletableFuture<Optional<GameProfile>>> requests = Maps.newConcurrentMap();
     private final GameProfileRepository profileRepository;
     private final Gson gson = new GsonBuilder().create();
     private final File file;
@@ -83,8 +84,7 @@ public class GameProfileCache {
         }
     }
 
-    @Nullable
-    private static GameProfile lookupGameProfile(GameProfileRepository profileRepo, String name) {
+    private static Optional<GameProfile> lookupGameProfile(GameProfileRepository profileRepo, String name) {
         final AtomicReference<GameProfile> atomicReference = new AtomicReference<>();
         ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
             @Override
@@ -101,10 +101,10 @@ public class GameProfileCache {
         GameProfile gameProfile = atomicReference.get();
         if (!usesAuthentication() && gameProfile == null) {
             UUID uUID = Player.createPlayerUUID(new GameProfile(null, name));
-            gameProfile = new GameProfile(uUID, name);
+            return Optional.of(new GameProfile(uUID, name));
+        } else {
+            return Optional.ofNullable(gameProfile);
         }
-
-        return gameProfile;
     }
 
     public static void setUsesAuthentication(boolean onlineMode) {
@@ -135,9 +135,8 @@ public class GameProfileCache {
     /**
      * Get a player's GameProfile given their username. Mojang's server's will be contacted if the entry is not cached locally.
      */
-    @Nullable
-    public GameProfile get(String username) {
-        String string = username.toLowerCase(Locale.ROOT);
+    public Optional<GameProfile> get(String name) {
+        String string = name.toLowerCase(Locale.ROOT);
         GameProfileCache.GameProfileInfo gameProfileInfo = this.profilesByName.get(string);
         boolean bl = false;
         if (gameProfileInfo != null && new Date().getTime() >= gameProfileInfo.expirationDate.getTime()) {
@@ -147,14 +146,14 @@ public class GameProfileCache {
             gameProfileInfo = null;
         }
 
-        GameProfile gameProfile;
+        Optional<GameProfile> optional;
         if (gameProfileInfo != null) {
             gameProfileInfo.setLastAccess(this.getNextOperation());
-            gameProfile = gameProfileInfo.getProfile();
+            optional = Optional.of(gameProfileInfo.getProfile());
         } else {
-            gameProfile = lookupGameProfile(this.profileRepository, string);
-            if (gameProfile != null) {
-                this.add(gameProfile);
+            optional = lookupGameProfile(this.profileRepository, string);
+            if (optional.isPresent()) {
+                this.add(optional.get());
                 bl = false;
             }
         }
@@ -163,40 +162,40 @@ public class GameProfileCache {
             this.save();
         }
 
-        return gameProfile;
+        return optional;
     }
 
-    public void getAsync(String string, Consumer<GameProfile> consumer) {
+    public void getAsync(String string, Consumer<Optional<GameProfile>> consumer) {
         if (this.executor == null) {
             throw new IllegalStateException("No executor");
         }
 
-        CompletableFuture<GameProfile> completableFuture = this.requests.get(string);
+        CompletableFuture<Optional<GameProfile>> completableFuture = this.requests.get(string);
         if (completableFuture != null) {
-            this.requests.put(string, completableFuture.whenCompleteAsync((gameProfile, throwable) -> consumer.accept(gameProfile), this.executor));
+            this.requests
+                .put(string, completableFuture.whenCompleteAsync((optional, throwable) -> consumer.accept((Optional<GameProfile>)optional), this.executor));
         } else {
             this.requests
                 .put(
                     string,
-                    CompletableFuture.<GameProfile>supplyAsync(() -> this.get(string), Util.backgroundExecutor())
-                        .whenCompleteAsync((gameProfile, throwable) -> this.requests.remove(string), this.executor)
-                        .whenCompleteAsync((gameProfile, throwable) -> consumer.accept(gameProfile), this.executor)
+                    CompletableFuture.<Optional<GameProfile>>supplyAsync(() -> this.get(string), Util.backgroundExecutor())
+                        .whenCompleteAsync((optional, throwable) -> this.requests.remove(string), this.executor)
+                        .whenCompleteAsync((optional, throwable) -> consumer.accept((Optional<GameProfile>)optional), this.executor)
                 );
         }
     }
 
     /**
-     * Get a player's {@link GameProfile} given their UUID
+     * @param uuid Get a player's {@link GameProfile} given their UUID
      */
-    @Nullable
-    public GameProfile get(UUID uuid) {
+    public Optional<GameProfile> get(UUID uuid) {
         GameProfileCache.GameProfileInfo gameProfileInfo = this.profilesByUUID.get(uuid);
         if (gameProfileInfo == null) {
-            return null;
+            return Optional.empty();
         }
 
         gameProfileInfo.setLastAccess(this.getNextOperation());
-        return gameProfileInfo.getProfile();
+        return Optional.of(gameProfileInfo.getProfile());
     }
 
     public void setExecutor(Executor executor) {
@@ -217,12 +216,7 @@ public class GameProfileCache {
             }
 
             DateFormat dateFormat = createDateFormat();
-            jsonArray.forEach(jsonElement -> {
-                GameProfileCache.GameProfileInfo gameProfileInfo = readGameProfile(jsonElement, dateFormat);
-                if (gameProfileInfo != null) {
-                    list.add(gameProfileInfo);
-                }
-            });
+            jsonArray.forEach(jsonElement -> readGameProfile(jsonElement, dateFormat).ifPresent(list::add));
         } catch (FileNotFoundException var7) {
         } catch (IOException | JsonParseException exception) {
             LOGGER.warn("Failed to load profile cache {}", this.file, exception);
@@ -262,8 +256,7 @@ public class GameProfileCache {
         return jsonObject;
     }
 
-    @Nullable
-    private static GameProfileCache.GameProfileInfo readGameProfile(JsonElement jsonElement, DateFormat dateFormat) {
+    private static Optional<GameProfileCache.GameProfileInfo> readGameProfile(JsonElement jsonElement, DateFormat dateFormat) {
         if (jsonElement.isJsonObject()) {
             JsonObject jsonObject = jsonElement.getAsJsonObject();
             JsonElement jsonElement2 = jsonObject.get("name");
@@ -285,18 +278,18 @@ public class GameProfileCache {
                     try {
                         uUID = UUID.fromString(string);
                     } catch (Throwable throwable) {
-                        return null;
+                        return Optional.empty();
                     }
 
-                    return new GameProfileCache.GameProfileInfo(new GameProfile(uUID, string2), date);
+                    return Optional.of(new GameProfileCache.GameProfileInfo(new GameProfile(uUID, string2), date));
                 } else {
-                    return null;
+                    return Optional.empty();
                 }
             } else {
-                return null;
+                return Optional.empty();
             }
         } else {
-            return null;
+            return Optional.empty();
         }
     }
 

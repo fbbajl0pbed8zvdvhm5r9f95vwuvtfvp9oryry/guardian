@@ -18,6 +18,9 @@ public class CountMultiLayerDecorator extends FeatureDecorator<CountConfiguratio
         super(codec);
     }
 
+    /**
+     * Applies this decorator to the given position, and returns a stream of (potentially multiple) possible decorated positions.
+     */
     public Stream<BlockPos> getPositions(DecorationContext helper, Random random, CountConfiguration config, BlockPos pos) {
         List<BlockPos> list = Lists.newArrayList();
         int i = 0;

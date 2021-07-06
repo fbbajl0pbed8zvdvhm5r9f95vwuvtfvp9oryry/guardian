@@ -12,8 +12,8 @@ public enum RiverLayer implements CastleTransformer {
         return i == riverFilter(east) && i == riverFilter(north) && i == riverFilter(west) && i == riverFilter(south) ? -1 : 7;
     }
 
-    private static int riverFilter(int i) {
-        return i >= 2 ? 2 + (i & 1) : i;
+    private static int riverFilter(int value) {
+        return value >= 2 ? 2 + (value & 1) : value;
     }
 }
 

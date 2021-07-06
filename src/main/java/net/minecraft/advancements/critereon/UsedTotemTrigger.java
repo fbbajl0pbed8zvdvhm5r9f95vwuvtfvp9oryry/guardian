@@ -20,19 +20,19 @@ public class UsedTotemTrigger extends SimpleCriterionTrigger<UsedTotemTrigger.Tr
     }
 
     public void trigger(ServerPlayer player, ItemStack item) {
-        this.trigger(player, triggerInstance -> triggerInstance.matches(item));
+        this.trigger(player, instance -> instance.matches(item));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final ItemPredicate item;
 
-        public TriggerInstance(EntityPredicate.Composite composite, ItemPredicate itemPredicate) {
-            super(UsedTotemTrigger.ID, composite);
-            this.item = itemPredicate;
+        public TriggerInstance(EntityPredicate.Composite player, ItemPredicate item) {
+            super(UsedTotemTrigger.ID, player);
+            this.item = item;
         }
 
-        public static UsedTotemTrigger.TriggerInstance usedTotem(ItemPredicate itemPredicate) {
-            return new UsedTotemTrigger.TriggerInstance(EntityPredicate.Composite.ANY, itemPredicate);
+        public static UsedTotemTrigger.TriggerInstance usedTotem(ItemPredicate item) {
+            return new UsedTotemTrigger.TriggerInstance(EntityPredicate.Composite.ANY, item);
         }
 
         public static UsedTotemTrigger.TriggerInstance usedTotem(ItemLike item) {

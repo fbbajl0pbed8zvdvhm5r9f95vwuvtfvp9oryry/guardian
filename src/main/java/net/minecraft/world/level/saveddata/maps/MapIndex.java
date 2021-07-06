@@ -26,6 +26,11 @@ public class MapIndex extends SavedData {
         return mapIndex;
     }
 
+    /**
+     * Used to save the {@code SavedData} to a {@code CompoundTag}
+     * 
+     * @param compound the {@code CompoundTag} to save the {@code SavedData} to
+     */
     @Override
     public CompoundTag save(CompoundTag compound) {
         for (Entry<String> entry : this.usedAuxIds.object2IntEntrySet()) {

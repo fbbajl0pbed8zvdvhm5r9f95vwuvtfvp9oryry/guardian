@@ -54,6 +54,9 @@ public class DoubleTag extends NumericTag {
         return TYPE;
     }
 
+    /**
+     * Creates a deep copy of the value held by this tag. Primitive and string tage will return the same tag instance while all other objects will return a new tag instance with the copied data.
+     */
     public DoubleTag copy() {
         return this;
     }

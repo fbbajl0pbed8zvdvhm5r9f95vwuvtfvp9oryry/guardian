@@ -54,7 +54,7 @@ public class HoglinSpecificSensor extends Sensor<Hoglin> {
     }
 
     private Optional<BlockPos> findNearestRepellent(ServerLevel level, Hoglin hoglin) {
-        return BlockPos.findClosestMatch(hoglin.blockPosition(), 8, 4, blockPos -> level.getBlockState(blockPos).is(BlockTags.HOGLIN_REPELLENTS));
+        return BlockPos.findClosestMatch(hoglin.blockPosition(), 8, 4, pos -> level.getBlockState(pos).is(BlockTags.HOGLIN_REPELLENTS));
     }
 }
 

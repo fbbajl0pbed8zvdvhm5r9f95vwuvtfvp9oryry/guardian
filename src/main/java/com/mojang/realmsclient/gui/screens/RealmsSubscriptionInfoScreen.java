@@ -9,6 +9,7 @@ import java.text.DateFormat;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
 import java.util.TimeZone;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -37,19 +38,21 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
     private static final Component MONTHS_SUFFIX = new TranslatableComponent("mco.configure.world.subscription.months");
     private static final Component DAY_SUFFIX = new TranslatableComponent("mco.configure.world.subscription.day");
     private static final Component DAYS_SUFFIX = new TranslatableComponent("mco.configure.world.subscription.days");
+    private static final Component UNKNOWN = new TranslatableComponent("mco.configure.world.subscription.unknown");
     private final Screen lastScreen;
     final RealmsServer serverData;
     final Screen mainScreen;
-    private Component daysLeft;
-    private String startDate;
+    private Component daysLeft = UNKNOWN;
+    private Component startDate = UNKNOWN;
+    @Nullable
     private Subscription.SubscriptionType type;
     private static final String PURCHASE_LINK = "https://aka.ms/ExtendJavaRealms";
 
-    public RealmsSubscriptionInfoScreen(Screen screen, RealmsServer realmsServer, Screen screen2) {
+    public RealmsSubscriptionInfoScreen(Screen lastScreen, RealmsServer serverData, Screen mainScreen) {
         super(NarratorChatListener.NO_TITLE);
-        this.lastScreen = screen;
-        this.serverData = realmsServer;
-        this.mainScreen = screen2;
+        this.lastScreen = lastScreen;
+        this.serverData = serverData;
+        this.mainScreen = mainScreen;
     }
 
     @Override
@@ -99,7 +102,7 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
 
     @Override
     public Component getNarrationMessage() {
-        return CommonComponents.joinLines(SUBSCRIPTION_TITLE, SUBSCRIPTION_START_LABEL, new TextComponent(this.startDate), TIME_LEFT_LABEL, this.daysLeft);
+        return CommonComponents.joinLines(SUBSCRIPTION_TITLE, SUBSCRIPTION_START_LABEL, this.startDate, TIME_LEFT_LABEL, this.daysLeft);
     }
 
     private void deleteRealm(boolean bl) {
@@ -125,11 +128,11 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
         this.minecraft.setScreen(this);
     }
 
-    private void getSubscription(long l) {
+    private void getSubscription(long serverId) {
         RealmsClient realmsClient = RealmsClient.create();
 
         try {
-            Subscription subscription = realmsClient.subscriptionFor(l);
+            Subscription subscription = realmsClient.subscriptionFor(serverId);
             this.daysLeft = this.daysLeftPresentation(subscription.daysLeft);
             this.startDate = localPresentation(subscription.startDate);
             this.type = subscription.type;
@@ -139,10 +142,10 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
         }
     }
 
-    private static String localPresentation(long l) {
+    private static Component localPresentation(long l) {
         Calendar calendar = new GregorianCalendar(TimeZone.getDefault());
         calendar.setTimeInMillis(l);
-        return DateFormat.getDateTimeInstance().format(calendar.getTime());
+        return new TextComponent(DateFormat.getDateTimeInstance().format(calendar.getTime()));
     }
 
     @Override
@@ -161,20 +164,20 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
         int i = this.width / 2 - 100;
-        drawCenteredString(matrixStack, this.font, SUBSCRIPTION_TITLE, this.width / 2, 17, 16777215);
-        this.font.draw(matrixStack, SUBSCRIPTION_START_LABEL, i, row(0), 10526880);
-        this.font.draw(matrixStack, this.startDate, i, row(1), 16777215);
+        drawCenteredString(poseStack, this.font, SUBSCRIPTION_TITLE, this.width / 2, 17, 16777215);
+        this.font.draw(poseStack, SUBSCRIPTION_START_LABEL, i, row(0), 10526880);
+        this.font.draw(poseStack, this.startDate, i, row(1), 16777215);
         if (this.type == Subscription.SubscriptionType.NORMAL) {
-            this.font.draw(matrixStack, TIME_LEFT_LABEL, i, row(3), 10526880);
+            this.font.draw(poseStack, TIME_LEFT_LABEL, i, row(3), 10526880);
         } else if (this.type == Subscription.SubscriptionType.RECURRING) {
-            this.font.draw(matrixStack, DAYS_LEFT_LABEL, i, row(3), 10526880);
+            this.font.draw(poseStack, DAYS_LEFT_LABEL, i, row(3), 10526880);
         }
 
-        this.font.draw(matrixStack, this.daysLeft, i, row(4), 16777215);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        this.font.draw(poseStack, this.daysLeft, i, row(4), 16777215);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     private Component daysLeftPresentation(int i) {

@@ -21,18 +21,18 @@ public class SilverfishModel<T extends Entity> extends HierarchicalModel<T> {
     private static final int[][] BODY_SIZES = new int[][]{{3, 2, 2}, {4, 3, 2}, {6, 4, 3}, {3, 3, 3}, {2, 2, 3}, {2, 1, 2}, {1, 1, 2}};
     private static final int[][] BODY_TEXS = new int[][]{{0, 0}, {0, 4}, {0, 9}, {0, 16}, {0, 22}, {11, 0}, {13, 4}};
 
-    public SilverfishModel(ModelPart modelPart) {
-        this.root = modelPart;
-        Arrays.setAll(this.bodyParts, i -> modelPart.getChild(getSegmentName(i)));
-        Arrays.setAll(this.bodyLayers, i -> modelPart.getChild(getLayerName(i)));
+    public SilverfishModel(ModelPart root) {
+        this.root = root;
+        Arrays.setAll(this.bodyParts, index -> root.getChild(getSegmentName(index)));
+        Arrays.setAll(this.bodyLayers, index -> root.getChild(getLayerName(index)));
     }
 
-    private static String getLayerName(int i) {
-        return "layer" + i;
+    private static String getLayerName(int index) {
+        return "layer" + index;
     }
 
-    private static String getSegmentName(int i) {
-        return "segment" + i;
+    private static String getSegmentName(int index) {
+        return "segment" + index;
     }
 
     public static LayerDefinition createBodyLayer() {

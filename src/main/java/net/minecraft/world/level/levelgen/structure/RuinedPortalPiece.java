@@ -150,18 +150,19 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
     public boolean postProcess(
         WorldGenLevel level,
         StructureFeatureManager structureManager,
-        ChunkGenerator chunkGenerator,
+        ChunkGenerator generator,
         Random random,
         BoundingBox box,
         ChunkPos chunkPos,
         BlockPos pos
     ) {
-        if (!box.isInside(this.templatePosition)) {
+        BoundingBox boundingBox = this.template.getBoundingBox(this.placeSettings, this.templatePosition);
+        if (!box.isInside(boundingBox.getCenter())) {
             return true;
         }
 
-        box.encapsulate(this.template.getBoundingBox(this.placeSettings, this.templatePosition));
-        boolean bl = super.postProcess(level, structureManager, chunkGenerator, random, box, chunkPos, pos);
+        box.encapsulate(boundingBox);
+        boolean bl = super.postProcess(level, structureManager, generator, random, box, chunkPos, pos);
         this.spreadNetherrack(random, level);
         this.addNetherrackDripColumnsBelowPortal(random, level);
         if (this.properties.vines || this.properties.overgrown) {
@@ -180,7 +181,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
     }
 
     @Override
-    protected void handleDataMarker(String function, BlockPos pos, ServerLevelAccessor level, Random random, BoundingBox sbb) {
+    protected void handleDataMarker(String marker, BlockPos pos, ServerLevelAccessor level, Random random, BoundingBox box) {
     }
 
     private void maybeAddVines(Random random, LevelAccessor level, BlockPos pos) {

@@ -25,6 +25,9 @@ public class ExplosionCondition implements LootItemCondition {
         return LootItemConditions.SURVIVES_EXPLOSION;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return ImmutableSet.of(LootContextParams.EXPLOSION_RADIUS);

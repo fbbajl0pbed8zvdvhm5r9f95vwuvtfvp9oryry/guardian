@@ -51,17 +51,17 @@ public class NarratorChatListener implements ChatListener {
         }
     }
 
-    public void sayNow(Component component) {
-        this.sayNow(component.getString());
+    public void sayNow(Component message) {
+        this.sayNow(message.getString());
     }
 
-    public void sayNow(String msg) {
+    public void sayNow(String message) {
         NarratorStatus narratorStatus = getStatus();
-        if (narratorStatus != NarratorStatus.OFF && narratorStatus != NarratorStatus.CHAT && !msg.isEmpty()) {
-            this.logNarratedMessage(msg);
+        if (narratorStatus != NarratorStatus.OFF && narratorStatus != NarratorStatus.CHAT && !message.isEmpty()) {
+            this.logNarratedMessage(message);
             if (this.narrator.active()) {
                 this.narrator.clear();
-                this.narrator.say(msg, true);
+                this.narrator.say(message, true);
             }
         }
     }
@@ -70,9 +70,9 @@ public class NarratorChatListener implements ChatListener {
         return Minecraft.getInstance().options.narratorStatus;
     }
 
-    private void logNarratedMessage(String string) {
+    private void logNarratedMessage(String message) {
         if (SharedConstants.IS_RUNNING_IN_IDE) {
-            LOGGER.debug("Narrating: {}", string.replaceAll("\n", "\\\\n"));
+            LOGGER.debug("Narrating: {}", message.replaceAll("\n", "\\\\n"));
         }
     }
 

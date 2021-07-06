@@ -20,7 +20,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 public class ItemEnchantmentArgument implements ArgumentType<Enchantment> {
     private static final Collection<String> EXAMPLES = Arrays.asList("unbreaking", "silk_touch");
     public static final DynamicCommandExceptionType ERROR_UNKNOWN_ENCHANTMENT = new DynamicCommandExceptionType(
-        object -> new TranslatableComponent("enchantment.unknown", object)
+        enchantment -> new TranslatableComponent("enchantment.unknown", enchantment)
     );
 
     public static ItemEnchantmentArgument enchantment() {
@@ -31,14 +31,14 @@ public class ItemEnchantmentArgument implements ArgumentType<Enchantment> {
         return context.getArgument(name, Enchantment.class);
     }
 
-    public Enchantment parse(StringReader stringReader) throws CommandSyntaxException {
-        ResourceLocation resourceLocation = ResourceLocation.read(stringReader);
+    public Enchantment parse(StringReader reader) throws CommandSyntaxException {
+        ResourceLocation resourceLocation = ResourceLocation.read(reader);
         return Registry.ENCHANTMENT.getOptional(resourceLocation).orElseThrow(() -> ERROR_UNKNOWN_ENCHANTMENT.create(resourceLocation));
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return SharedSuggestionProvider.suggestResource(Registry.ENCHANTMENT.keySet(), suggestionsBuilder);
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.suggestResource(Registry.ENCHANTMENT.keySet(), builder);
     }
 
     @Override

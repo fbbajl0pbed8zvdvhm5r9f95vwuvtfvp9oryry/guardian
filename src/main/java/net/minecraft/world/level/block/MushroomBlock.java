@@ -19,9 +19,9 @@ public class MushroomBlock extends BushBlock implements BonemealableBlock {
     protected static final VoxelShape SHAPE = Block.box(5.0, 0.0, 5.0, 11.0, 6.0, 11.0);
     private final Supplier<ConfiguredFeature<?, ?>> featureSupplier;
 
-    public MushroomBlock(BlockBehaviour.Properties properties, Supplier<ConfiguredFeature<?, ?>> supplier) {
+    public MushroomBlock(BlockBehaviour.Properties properties, Supplier<ConfiguredFeature<?, ?>> featureSupplier) {
         super(properties);
-        this.featureSupplier = supplier;
+        this.featureSupplier = featureSupplier;
     }
 
     @Override
@@ -83,7 +83,7 @@ public class MushroomBlock extends BushBlock implements BonemealableBlock {
     }
 
     /**
-     * Whether this IGrowable can grow
+     * @return whether bonemeal can be used on this block
      */
     @Override
     public boolean isValidBonemealTarget(BlockGetter level, BlockPos pos, BlockState state, boolean isClient) {

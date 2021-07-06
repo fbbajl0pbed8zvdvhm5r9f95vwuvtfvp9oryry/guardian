@@ -22,7 +22,7 @@ public class IceBlock extends HalfTransparentBlock {
     }
 
     /**
-     * Spawns the block's drops in the world. By the time this is called the Block has possibly been set to air via Block.removedByPlayer
+     * Called after a player has successfully harvested this block. This method will only be called if the player has used the correct tool and drops should be spawned.
      */
     @Override
     public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity te, ItemStack stack) {
@@ -60,7 +60,7 @@ public class IceBlock extends HalfTransparentBlock {
     }
 
     /**
-     * @deprecated call via {@link IBlockState#getMobilityFlag()} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getPistonPushReaction} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public PushReaction getPistonPushReaction(BlockState state) {

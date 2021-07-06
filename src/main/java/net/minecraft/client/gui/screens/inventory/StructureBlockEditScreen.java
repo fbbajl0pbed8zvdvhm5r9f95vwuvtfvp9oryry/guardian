@@ -70,9 +70,9 @@ public class StructureBlockEditScreen extends Screen {
     private CycleButton<Boolean> toggleBoundingBox;
     private final DecimalFormat decimalFormat = new DecimalFormat("0.0###");
 
-    public StructureBlockEditScreen(StructureBlockEntity structureBlockEntity) {
+    public StructureBlockEditScreen(StructureBlockEntity structure) {
         super(new TranslatableComponent(Blocks.STRUCTURE_BLOCK.getDescriptionId()));
-        this.structure = structureBlockEntity;
+        this.structure = structure;
         this.decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
     }
 
@@ -138,7 +138,7 @@ public class StructureBlockEditScreen extends Screen {
                 .withValues(DEFAULT_MODES, ALL_MODES)
                 .displayOnlyValue()
                 .withInitialValue(this.initialMode)
-                .create(this.width / 2 - 4 - 150, 185, 50, 20, new TextComponent("MODE"), (cycleButton, structureMode) -> {
+                .create(this.width / 2 - 4 - 150, 185, 50, 20, new TextComponent("MODE"), (modeButton, structureMode) -> {
                     this.structure.setMode(structureMode);
                     this.updateMode(structureMode);
                 })
@@ -430,46 +430,46 @@ public class StructureBlockEditScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
         StructureMode structureMode = this.structure.getMode();
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 10, 16777215);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 10, 16777215);
         if (structureMode != StructureMode.DATA) {
-            drawString(matrixStack, this.font, NAME_LABEL, this.width / 2 - 153, 30, 10526880);
-            this.nameEdit.render(matrixStack, mouseX, mouseY, partialTicks);
+            drawString(poseStack, this.font, NAME_LABEL, this.width / 2 - 153, 30, 10526880);
+            this.nameEdit.render(poseStack, mouseX, mouseY, partialTick);
         }
 
         if (structureMode == StructureMode.LOAD || structureMode == StructureMode.SAVE) {
-            drawString(matrixStack, this.font, POSITION_LABEL, this.width / 2 - 153, 70, 10526880);
-            this.posXEdit.render(matrixStack, mouseX, mouseY, partialTicks);
-            this.posYEdit.render(matrixStack, mouseX, mouseY, partialTicks);
-            this.posZEdit.render(matrixStack, mouseX, mouseY, partialTicks);
-            drawString(matrixStack, this.font, INCLUDE_ENTITIES_LABEL, this.width / 2 + 154 - this.font.width(INCLUDE_ENTITIES_LABEL), 150, 10526880);
+            drawString(poseStack, this.font, POSITION_LABEL, this.width / 2 - 153, 70, 10526880);
+            this.posXEdit.render(poseStack, mouseX, mouseY, partialTick);
+            this.posYEdit.render(poseStack, mouseX, mouseY, partialTick);
+            this.posZEdit.render(poseStack, mouseX, mouseY, partialTick);
+            drawString(poseStack, this.font, INCLUDE_ENTITIES_LABEL, this.width / 2 + 154 - this.font.width(INCLUDE_ENTITIES_LABEL), 150, 10526880);
         }
 
         if (structureMode == StructureMode.SAVE) {
-            drawString(matrixStack, this.font, SIZE_LABEL, this.width / 2 - 153, 110, 10526880);
-            this.sizeXEdit.render(matrixStack, mouseX, mouseY, partialTicks);
-            this.sizeYEdit.render(matrixStack, mouseX, mouseY, partialTicks);
-            this.sizeZEdit.render(matrixStack, mouseX, mouseY, partialTicks);
-            drawString(matrixStack, this.font, DETECT_SIZE_LABEL, this.width / 2 + 154 - this.font.width(DETECT_SIZE_LABEL), 110, 10526880);
-            drawString(matrixStack, this.font, SHOW_AIR_LABEL, this.width / 2 + 154 - this.font.width(SHOW_AIR_LABEL), 70, 10526880);
+            drawString(poseStack, this.font, SIZE_LABEL, this.width / 2 - 153, 110, 10526880);
+            this.sizeXEdit.render(poseStack, mouseX, mouseY, partialTick);
+            this.sizeYEdit.render(poseStack, mouseX, mouseY, partialTick);
+            this.sizeZEdit.render(poseStack, mouseX, mouseY, partialTick);
+            drawString(poseStack, this.font, DETECT_SIZE_LABEL, this.width / 2 + 154 - this.font.width(DETECT_SIZE_LABEL), 110, 10526880);
+            drawString(poseStack, this.font, SHOW_AIR_LABEL, this.width / 2 + 154 - this.font.width(SHOW_AIR_LABEL), 70, 10526880);
         }
 
         if (structureMode == StructureMode.LOAD) {
-            drawString(matrixStack, this.font, INTEGRITY_LABEL, this.width / 2 - 153, 110, 10526880);
-            this.integrityEdit.render(matrixStack, mouseX, mouseY, partialTicks);
-            this.seedEdit.render(matrixStack, mouseX, mouseY, partialTicks);
-            drawString(matrixStack, this.font, SHOW_BOUNDING_BOX_LABEL, this.width / 2 + 154 - this.font.width(SHOW_BOUNDING_BOX_LABEL), 70, 10526880);
+            drawString(poseStack, this.font, INTEGRITY_LABEL, this.width / 2 - 153, 110, 10526880);
+            this.integrityEdit.render(poseStack, mouseX, mouseY, partialTick);
+            this.seedEdit.render(poseStack, mouseX, mouseY, partialTick);
+            drawString(poseStack, this.font, SHOW_BOUNDING_BOX_LABEL, this.width / 2 + 154 - this.font.width(SHOW_BOUNDING_BOX_LABEL), 70, 10526880);
         }
 
         if (structureMode == StructureMode.DATA) {
-            drawString(matrixStack, this.font, CUSTOM_DATA_LABEL, this.width / 2 - 153, 110, 10526880);
-            this.dataEdit.render(matrixStack, mouseX, mouseY, partialTicks);
+            drawString(poseStack, this.font, CUSTOM_DATA_LABEL, this.width / 2 - 153, 110, 10526880);
+            this.dataEdit.render(poseStack, mouseX, mouseY, partialTick);
         }
 
-        drawString(matrixStack, this.font, structureMode.getDisplayName(), this.width / 2 - 153, 174, 10526880);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        drawString(poseStack, this.font, structureMode.getDisplayName(), this.width / 2 - 153, 174, 10526880);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     @Override

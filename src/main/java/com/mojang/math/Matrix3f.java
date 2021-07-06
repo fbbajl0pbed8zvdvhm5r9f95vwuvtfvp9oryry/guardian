@@ -69,11 +69,6 @@ public final class Matrix3f {
         this.m22 = matrix.m22;
     }
 
-    /**
-     * Copy constructor for this class.
-     * 
-     * @param other The instance to copy from
-     */
     public Matrix3f(Matrix3f other) {
         this.m00 = other.m00;
         this.m01 = other.m01;
@@ -113,11 +108,11 @@ public final class Matrix3f {
         return Pair.of(i, j);
     }
 
-    private static Quaternion stepJacobi(Matrix3f matrix3f) {
-        Matrix3f matrix3f2 = new Matrix3f();
+    private static Quaternion stepJacobi(Matrix3f matrix) {
+        Matrix3f matrix3f = new Matrix3f();
         Quaternion quaternion = Quaternion.ONE.copy();
-        if (matrix3f.m01 * matrix3f.m01 + matrix3f.m10 * matrix3f.m10 > 1.0E-6F) {
-            Pair<Float, Float> pair = approxGivensQuat(matrix3f.m00, 0.5F * (matrix3f.m01 + matrix3f.m10), matrix3f.m11);
+        if (matrix.m01 * matrix.m01 + matrix.m10 * matrix.m10 > 1.0E-6F) {
+            Pair<Float, Float> pair = approxGivensQuat(matrix.m00, 0.5F * (matrix.m01 + matrix.m10), matrix.m11);
             Float float_ = pair.getFirst();
             Float float_2 = pair.getSecond();
             Quaternion quaternion2 = new Quaternion(0.0F, 0.0F, float_, float_2);
@@ -125,20 +120,20 @@ public final class Matrix3f {
             float g = -2.0F * float_ * float_2;
             float h = float_2 * float_2 + float_ * float_;
             quaternion.mul(quaternion2);
-            matrix3f2.setIdentity();
-            matrix3f2.m00 = f;
-            matrix3f2.m11 = f;
-            matrix3f2.m10 = -g;
-            matrix3f2.m01 = g;
-            matrix3f2.m22 = h;
-            matrix3f.mul(matrix3f2);
-            matrix3f2.transpose();
-            matrix3f2.mul(matrix3f);
-            matrix3f.load(matrix3f2);
+            matrix3f.setIdentity();
+            matrix3f.m00 = f;
+            matrix3f.m11 = f;
+            matrix3f.m10 = -g;
+            matrix3f.m01 = g;
+            matrix3f.m22 = h;
+            matrix.mul(matrix3f);
+            matrix3f.transpose();
+            matrix3f.mul(matrix);
+            matrix.load(matrix3f);
         }
 
-        if (matrix3f.m02 * matrix3f.m02 + matrix3f.m20 * matrix3f.m20 > 1.0E-6F) {
-            Pair<Float, Float> pair2 = approxGivensQuat(matrix3f.m00, 0.5F * (matrix3f.m02 + matrix3f.m20), matrix3f.m22);
+        if (matrix.m02 * matrix.m02 + matrix.m20 * matrix.m20 > 1.0E-6F) {
+            Pair<Float, Float> pair2 = approxGivensQuat(matrix.m00, 0.5F * (matrix.m02 + matrix.m20), matrix.m22);
             float i = -pair2.getFirst();
             Float float_3 = pair2.getSecond();
             Quaternion quaternion3 = new Quaternion(0.0F, i, 0.0F, float_3);
@@ -146,20 +141,20 @@ public final class Matrix3f {
             float k = -2.0F * i * float_3;
             float l = float_3 * float_3 + i * i;
             quaternion.mul(quaternion3);
-            matrix3f2.setIdentity();
-            matrix3f2.m00 = j;
-            matrix3f2.m22 = j;
-            matrix3f2.m20 = k;
-            matrix3f2.m02 = -k;
-            matrix3f2.m11 = l;
-            matrix3f.mul(matrix3f2);
-            matrix3f2.transpose();
-            matrix3f2.mul(matrix3f);
-            matrix3f.load(matrix3f2);
+            matrix3f.setIdentity();
+            matrix3f.m00 = j;
+            matrix3f.m22 = j;
+            matrix3f.m20 = k;
+            matrix3f.m02 = -k;
+            matrix3f.m11 = l;
+            matrix.mul(matrix3f);
+            matrix3f.transpose();
+            matrix3f.mul(matrix);
+            matrix.load(matrix3f);
         }
 
-        if (matrix3f.m12 * matrix3f.m12 + matrix3f.m21 * matrix3f.m21 > 1.0E-6F) {
-            Pair<Float, Float> pair3 = approxGivensQuat(matrix3f.m11, 0.5F * (matrix3f.m12 + matrix3f.m21), matrix3f.m22);
+        if (matrix.m12 * matrix.m12 + matrix.m21 * matrix.m21 > 1.0E-6F) {
+            Pair<Float, Float> pair3 = approxGivensQuat(matrix.m11, 0.5F * (matrix.m12 + matrix.m21), matrix.m22);
             Float float_4 = pair3.getFirst();
             Float float_5 = pair3.getSecond();
             Quaternion quaternion4 = new Quaternion(float_4, 0.0F, 0.0F, float_5);
@@ -167,35 +162,35 @@ public final class Matrix3f {
             float n = -2.0F * float_4 * float_5;
             float o = float_5 * float_5 + float_4 * float_4;
             quaternion.mul(quaternion4);
-            matrix3f2.setIdentity();
-            matrix3f2.m11 = m;
-            matrix3f2.m22 = m;
-            matrix3f2.m21 = -n;
-            matrix3f2.m12 = n;
-            matrix3f2.m00 = o;
-            matrix3f.mul(matrix3f2);
-            matrix3f2.transpose();
-            matrix3f2.mul(matrix3f);
-            matrix3f.load(matrix3f2);
+            matrix3f.setIdentity();
+            matrix3f.m11 = m;
+            matrix3f.m22 = m;
+            matrix3f.m21 = -n;
+            matrix3f.m12 = n;
+            matrix3f.m00 = o;
+            matrix.mul(matrix3f);
+            matrix3f.transpose();
+            matrix3f.mul(matrix);
+            matrix.load(matrix3f);
         }
 
         return quaternion;
     }
 
-    private static void sortSingularValues(Matrix3f matrix3f, Quaternion quaternion) {
-        float f = matrix3f.m00 * matrix3f.m00 + matrix3f.m10 * matrix3f.m10 + matrix3f.m20 * matrix3f.m20;
-        float g = matrix3f.m01 * matrix3f.m01 + matrix3f.m11 * matrix3f.m11 + matrix3f.m21 * matrix3f.m21;
-        float h = matrix3f.m02 * matrix3f.m02 + matrix3f.m12 * matrix3f.m12 + matrix3f.m22 * matrix3f.m22;
+    private static void sortSingularValues(Matrix3f matrix, Quaternion quaternion) {
+        float f = matrix.m00 * matrix.m00 + matrix.m10 * matrix.m10 + matrix.m20 * matrix.m20;
+        float g = matrix.m01 * matrix.m01 + matrix.m11 * matrix.m11 + matrix.m21 * matrix.m21;
+        float h = matrix.m02 * matrix.m02 + matrix.m12 * matrix.m12 + matrix.m22 * matrix.m22;
         if (f < g) {
-            float i = matrix3f.m10;
-            matrix3f.m10 = -matrix3f.m00;
-            matrix3f.m00 = i;
-            i = matrix3f.m11;
-            matrix3f.m11 = -matrix3f.m01;
-            matrix3f.m01 = i;
-            i = matrix3f.m12;
-            matrix3f.m12 = -matrix3f.m02;
-            matrix3f.m02 = i;
+            float i = matrix.m10;
+            matrix.m10 = -matrix.m00;
+            matrix.m00 = i;
+            i = matrix.m11;
+            matrix.m11 = -matrix.m01;
+            matrix.m01 = i;
+            i = matrix.m12;
+            matrix.m12 = -matrix.m02;
+            matrix.m02 = i;
             Quaternion quaternion2 = new Quaternion(0.0F, 0.0F, SQ2, SQ2);
             quaternion.mul(quaternion2);
             i = f;
@@ -204,30 +199,30 @@ public final class Matrix3f {
         }
 
         if (f < h) {
-            float j = matrix3f.m20;
-            matrix3f.m20 = -matrix3f.m00;
-            matrix3f.m00 = j;
-            j = matrix3f.m21;
-            matrix3f.m21 = -matrix3f.m01;
-            matrix3f.m01 = j;
-            j = matrix3f.m22;
-            matrix3f.m22 = -matrix3f.m02;
-            matrix3f.m02 = j;
+            float j = matrix.m20;
+            matrix.m20 = -matrix.m00;
+            matrix.m00 = j;
+            j = matrix.m21;
+            matrix.m21 = -matrix.m01;
+            matrix.m01 = j;
+            j = matrix.m22;
+            matrix.m22 = -matrix.m02;
+            matrix.m02 = j;
             Quaternion quaternion3 = new Quaternion(0.0F, SQ2, 0.0F, SQ2);
             quaternion.mul(quaternion3);
             h = f;
         }
 
         if (g < h) {
-            float k = matrix3f.m20;
-            matrix3f.m20 = -matrix3f.m10;
-            matrix3f.m10 = k;
-            k = matrix3f.m21;
-            matrix3f.m21 = -matrix3f.m11;
-            matrix3f.m11 = k;
-            k = matrix3f.m22;
-            matrix3f.m22 = -matrix3f.m12;
-            matrix3f.m12 = k;
+            float k = matrix.m20;
+            matrix.m20 = -matrix.m10;
+            matrix.m10 = k;
+            k = matrix.m21;
+            matrix.m21 = -matrix.m11;
+            matrix.m11 = k;
+            k = matrix.m22;
+            matrix.m22 = -matrix.m12;
+            matrix.m12 = k;
             Quaternion quaternion4 = new Quaternion(SQ2, 0.0F, 0.0F, SQ2);
             quaternion.mul(quaternion4);
         }
@@ -318,11 +313,11 @@ public final class Matrix3f {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            Matrix3f matrix3f = (Matrix3f)object;
+        } else if (other != null && this.getClass() == other.getClass()) {
+            Matrix3f matrix3f = (Matrix3f)other;
             return Float.compare(matrix3f.m00, this.m00) == 0
                 && Float.compare(matrix3f.m01, this.m01) == 0
                 && Float.compare(matrix3f.m02, this.m02) == 0
@@ -350,8 +345,8 @@ public final class Matrix3f {
         return 31 * i + (this.m22 != 0.0F ? Float.floatToIntBits(this.m22) : 0);
     }
 
-    private static int bufferIndex(int i, int j) {
-        return j * 3 + i;
+    private static int bufferIndex(int x, int y) {
+        return y * 3 + x;
     }
 
     public void load(FloatBuffer buffer) {
@@ -507,26 +502,26 @@ public final class Matrix3f {
         }
     }
 
-    public void set(int i, int j, float value) {
-        if (i == 0) {
-            if (j == 0) {
+    public void set(int x, int y, float value) {
+        if (x == 0) {
+            if (y == 0) {
                 this.m00 = value;
-            } else if (j == 1) {
+            } else if (y == 1) {
                 this.m01 = value;
             } else {
                 this.m02 = value;
             }
-        } else if (i == 1) {
-            if (j == 0) {
+        } else if (x == 1) {
+            if (y == 0) {
                 this.m10 = value;
-            } else if (j == 1) {
+            } else if (y == 1) {
                 this.m11 = value;
             } else {
                 this.m12 = value;
             }
-        } else if (j == 0) {
+        } else if (y == 0) {
             this.m20 = value;
-        } else if (j == 1) {
+        } else if (y == 1) {
             this.m21 = value;
         } else {
             this.m22 = value;

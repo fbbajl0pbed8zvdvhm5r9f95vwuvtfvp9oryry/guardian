@@ -31,28 +31,28 @@ public class SpruceFoliagePlacer extends FoliagePlacer {
     @Override
     protected void createFoliage(
         LevelSimulatedReader level,
-        BiConsumer<BlockPos, BlockState> biConsumer,
+        BiConsumer<BlockPos, BlockState> blockSetter,
         Random random,
         TreeConfiguration config,
-        int i,
-        FoliagePlacer.FoliageAttachment foliageAttachment,
-        int j,
-        int k,
-        int l
+        int maxFreeTreeHeight,
+        FoliagePlacer.FoliageAttachment attachment,
+        int foliageHeight,
+        int foliageRadius,
+        int offset
     ) {
-        BlockPos blockPos = foliageAttachment.pos();
-        int m = random.nextInt(2);
-        int n = 1;
-        int o = 0;
+        BlockPos blockPos = attachment.pos();
+        int i = random.nextInt(2);
+        int j = 1;
+        int k = 0;
 
-        for (int p = l; p >= -j; p--) {
-            this.placeLeavesRow(level, biConsumer, random, config, blockPos, m, p, foliageAttachment.doubleTrunk());
-            if (m >= n) {
-                m = o;
-                o = 1;
-                n = Math.min(n + 1, k + foliageAttachment.radiusOffset());
+        for (int l = offset; l >= -foliageHeight; l--) {
+            this.placeLeavesRow(level, blockSetter, random, config, blockPos, i, l, attachment.doubleTrunk());
+            if (i >= j) {
+                i = k;
+                k = 1;
+                j = Math.min(j + 1, foliageRadius + attachment.radiusOffset());
             } else {
-                m++;
+                i++;
             }
         }
     }
@@ -62,9 +62,13 @@ public class SpruceFoliagePlacer extends FoliagePlacer {
         return Math.max(4, height - this.trunkHeight.sample(random));
     }
 
+    /**
+     * Skips certain positions based on the provided shape, such as rounding corners randomly.
+     * The coordinates are passed in as absolute value, and should be within [0, {@code range}].
+     */
     @Override
-    protected boolean shouldSkipLocation(Random random, int i, int j, int k, int l, boolean bl) {
-        return i == l && k == l && l > 0;
+    protected boolean shouldSkipLocation(Random random, int localX, int localY, int localZ, int range, boolean large) {
+        return localX == range && localZ == range && range > 0;
     }
 }
 

@@ -75,19 +75,25 @@ public abstract class LootPoolEntryContainer implements ComposableEntryContainer
     }
 
     public abstract static class Serializer<T extends LootPoolEntryContainer> implements net.minecraft.world.level.storage.loot.Serializer<T> {
-        public final void serialize(JsonObject jsonObject, T lootPoolEntryContainer, JsonSerializationContext jsonSerializationContext) {
-            if (!ArrayUtils.isEmpty(lootPoolEntryContainer.conditions)) {
-                jsonObject.add("conditions", jsonSerializationContext.serialize(lootPoolEntryContainer.conditions));
+        /**
+         * Serialize the value by putting its data into the JsonObject.
+         */
+        public final void serialize(JsonObject json, T value, JsonSerializationContext serializationContext) {
+            if (!ArrayUtils.isEmpty(value.conditions)) {
+                json.add("conditions", serializationContext.serialize(value.conditions));
             }
 
-            this.serializeCustom(jsonObject, lootPoolEntryContainer, jsonSerializationContext);
+            this.serializeCustom(json, value, serializationContext);
         }
 
-        public final T deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
+        /**
+         * Deserialize a value by reading it from the JsonObject.
+         */
+        public final T deserialize(JsonObject json, JsonDeserializationContext serializationContext) {
             LootItemCondition[] lootItemConditions = GsonHelper.getAsObject(
-                jsonObject, "conditions", new LootItemCondition[0], jsonDeserializationContext, LootItemCondition[].class
+                json, "conditions", new LootItemCondition[0], serializationContext, LootItemCondition[].class
             );
-            return this.deserializeCustom(jsonObject, jsonDeserializationContext, lootItemConditions);
+            return this.deserializeCustom(json, serializationContext, lootItemConditions);
         }
 
         public abstract void serializeCustom(JsonObject object, T context, JsonSerializationContext conditions);

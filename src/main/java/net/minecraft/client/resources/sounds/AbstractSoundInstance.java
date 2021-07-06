@@ -26,13 +26,13 @@ public abstract class AbstractSoundInstance implements SoundInstance {
     protected SoundInstance.Attenuation attenuation = SoundInstance.Attenuation.LINEAR;
     protected boolean relative;
 
-    protected AbstractSoundInstance(SoundEvent soundEvent, SoundSource soundSource) {
-        this(soundEvent.getLocation(), soundSource);
+    protected AbstractSoundInstance(SoundEvent soundEvent, SoundSource source) {
+        this(soundEvent.getLocation(), source);
     }
 
-    protected AbstractSoundInstance(ResourceLocation resourceLocation, SoundSource soundSource) {
-        this.location = resourceLocation;
-        this.source = soundSource;
+    protected AbstractSoundInstance(ResourceLocation location, SoundSource source) {
+        this.location = location;
+        this.source = source;
     }
 
     @Override

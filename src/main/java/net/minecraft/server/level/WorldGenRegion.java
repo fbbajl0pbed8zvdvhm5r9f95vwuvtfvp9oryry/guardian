@@ -177,7 +177,7 @@ public class WorldGenRegion implements WorldGenLevel {
     }
 
     @Override
-    public float getShade(Direction direction, boolean isShade) {
+    public float getShade(Direction direction, boolean shade) {
         return 1.0F;
     }
 
@@ -417,7 +417,7 @@ public class WorldGenRegion implements WorldGenLevel {
     }
 
     @Override
-    public void gameEvent(@Nullable Entity entity, GameEvent gameEvent, BlockPos blockPos) {
+    public void gameEvent(@Nullable Entity entity, GameEvent event, BlockPos pos) {
     }
 
     @Override

@@ -277,9 +277,6 @@ public class Turtle extends Animal {
         return this.isBaby() ? 0.3F : 1.0F;
     }
 
-    /**
-     * Returns new PathNavigateGround instance
-     */
     @Override
     protected PathNavigation createNavigation(Level level) {
         return new Turtle.TurtlePathNavigation(this, level);

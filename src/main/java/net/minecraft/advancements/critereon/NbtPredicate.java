@@ -20,20 +20,20 @@ public class NbtPredicate {
     @Nullable
     private final CompoundTag tag;
 
-    public NbtPredicate(@Nullable CompoundTag compoundTag) {
-        this.tag = compoundTag;
+    public NbtPredicate(@Nullable CompoundTag tag) {
+        this.tag = tag;
     }
 
-    public boolean matches(ItemStack item) {
-        return this == ANY ? true : this.matches(item.getTag());
+    public boolean matches(ItemStack stack) {
+        return this == ANY ? true : this.matches(stack.getTag());
     }
 
     public boolean matches(Entity entity) {
         return this == ANY ? true : this.matches(getEntityTagToCompare(entity));
     }
 
-    public boolean matches(@Nullable Tag nbt) {
-        return nbt == null ? this == ANY : this.tag == null || NbtUtils.compareNbt(this.tag, nbt, true);
+    public boolean matches(@Nullable Tag tag) {
+        return tag == null ? this == ANY : this.tag == null || NbtUtils.compareNbt(this.tag, tag, true);
     }
 
     public JsonElement serializeToJson() {

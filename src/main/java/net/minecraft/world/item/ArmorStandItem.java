@@ -63,14 +63,14 @@ public class ArmorStandItem extends Item {
         }
     }
 
-    private void randomizePose(ArmorStand armorStand, Random rand) {
+    private void randomizePose(ArmorStand armorStand, Random random) {
         Rotations rotations = armorStand.getHeadPose();
-        float f = rand.nextFloat() * 5.0F;
-        float g = rand.nextFloat() * 20.0F - 10.0F;
+        float f = random.nextFloat() * 5.0F;
+        float g = random.nextFloat() * 20.0F - 10.0F;
         Rotations rotations2 = new Rotations(rotations.getX() + f, rotations.getY() + g, rotations.getZ());
         armorStand.setHeadPose(rotations2);
         rotations = armorStand.getBodyPose();
-        f = rand.nextFloat() * 10.0F - 5.0F;
+        f = random.nextFloat() * 10.0F - 5.0F;
         rotations2 = new Rotations(rotations.getX(), rotations.getY() + f, rotations.getZ());
         armorStand.setBodyPose(rotations2);
     }

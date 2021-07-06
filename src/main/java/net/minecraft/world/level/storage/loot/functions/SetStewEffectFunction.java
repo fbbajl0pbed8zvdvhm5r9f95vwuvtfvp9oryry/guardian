@@ -43,6 +43,9 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
         return LootItemFunctions.SET_STEW_EFFECT;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return this.effectDurationMap
@@ -52,6 +55,9 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
             .collect(ImmutableSet.toImmutableSet());
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         if (stack.is(Items.SUSPICIOUS_STEW) && !this.effectDurationMap.isEmpty()) {
@@ -94,24 +100,27 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetStewEffectFunction> {
-        public void serialize(JsonObject jsonObject, SetStewEffectFunction setStewEffectFunction, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, setStewEffectFunction, jsonSerializationContext);
-            if (!setStewEffectFunction.effectDurationMap.isEmpty()) {
+        /**
+         * Serialize the value by putting its data into the JsonObject.
+         */
+        public void serialize(JsonObject json, SetStewEffectFunction value, JsonSerializationContext serializationContext) {
+            super.serialize(json, value, serializationContext);
+            if (!value.effectDurationMap.isEmpty()) {
                 JsonArray jsonArray = new JsonArray();
 
-                for (MobEffect mobEffect : setStewEffectFunction.effectDurationMap.keySet()) {
-                    JsonObject jsonObject2 = new JsonObject();
+                for (MobEffect mobEffect : value.effectDurationMap.keySet()) {
+                    JsonObject jsonObject = new JsonObject();
                     ResourceLocation resourceLocation = Registry.MOB_EFFECT.getKey(mobEffect);
                     if (resourceLocation == null) {
                         throw new IllegalArgumentException("Don't know how to serialize mob effect " + mobEffect);
                     }
 
-                    jsonObject2.add("type", new JsonPrimitive(resourceLocation.toString()));
-                    jsonObject2.add("duration", jsonSerializationContext.serialize(setStewEffectFunction.effectDurationMap.get(mobEffect)));
-                    jsonArray.add(jsonObject2);
+                    jsonObject.add("type", new JsonPrimitive(resourceLocation.toString()));
+                    jsonObject.add("duration", serializationContext.serialize(value.effectDurationMap.get(mobEffect)));
+                    jsonArray.add(jsonObject);
                 }
 
-                jsonObject.add("effects", jsonArray);
+                json.add("effects", jsonArray);
             }
         }
 

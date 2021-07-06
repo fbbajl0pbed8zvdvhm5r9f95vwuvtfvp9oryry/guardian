@@ -27,16 +27,16 @@ public class BoatModel extends ListModel<Boat> {
     private final ModelPart waterPatch;
     private final ImmutableList<ModelPart> parts;
 
-    public BoatModel(ModelPart modelPart) {
-        this.leftPaddle = modelPart.getChild("left_paddle");
-        this.rightPaddle = modelPart.getChild("right_paddle");
-        this.waterPatch = modelPart.getChild("water_patch");
+    public BoatModel(ModelPart root) {
+        this.leftPaddle = root.getChild("left_paddle");
+        this.rightPaddle = root.getChild("right_paddle");
+        this.waterPatch = root.getChild("water_patch");
         this.parts = ImmutableList.of(
-            modelPart.getChild("bottom"),
-            modelPart.getChild("back"),
-            modelPart.getChild("front"),
-            modelPart.getChild("right"),
-            modelPart.getChild("left"),
+            root.getChild("bottom"),
+            root.getChild("back"),
+            root.getChild("front"),
+            root.getChild("right"),
+            root.getChild("left"),
             this.leftPaddle,
             this.rightPaddle
         );
@@ -111,12 +111,12 @@ public class BoatModel extends ListModel<Boat> {
         return this.waterPatch;
     }
 
-    private static void animatePaddle(Boat boat, int i, ModelPart modelPart, float f) {
-        float g = boat.getRowingTime(i, f);
-        modelPart.xRot = Mth.clampedLerp((float) (-Math.PI / 3), (float) (-Math.PI / 12), (Mth.sin(-g) + 1.0F) / 2.0F);
-        modelPart.yRot = Mth.clampedLerp((float) (-Math.PI / 4), (float) (Math.PI / 4), (Mth.sin(-g + 1.0F) + 1.0F) / 2.0F);
-        if (i == 1) {
-            modelPart.yRot = (float) Math.PI - modelPart.yRot;
+    private static void animatePaddle(Boat boat, int side, ModelPart paddle, float limbSwing) {
+        float f = boat.getRowingTime(side, limbSwing);
+        paddle.xRot = Mth.clampedLerp((float) (-Math.PI / 3), (float) (-Math.PI / 12), (Mth.sin(-f) + 1.0F) / 2.0F);
+        paddle.yRot = Mth.clampedLerp((float) (-Math.PI / 4), (float) (Math.PI / 4), (Mth.sin(-f + 1.0F) + 1.0F) / 2.0F);
+        if (side == 1) {
+            paddle.yRot = (float) Math.PI - paddle.yRot;
         }
     }
 }

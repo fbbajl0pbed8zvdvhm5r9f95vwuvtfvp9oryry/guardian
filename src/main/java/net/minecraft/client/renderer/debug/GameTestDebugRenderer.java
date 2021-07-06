@@ -16,8 +16,11 @@ public class GameTestDebugRenderer implements DebugRenderer.SimpleDebugRenderer 
     private static final float PADDING = 0.02F;
     private final Map<BlockPos, GameTestDebugRenderer.Marker> markers = Maps.newHashMap();
 
-    public void addMarker(BlockPos blockPos, int i, String string, int j) {
-        this.markers.put(blockPos, new GameTestDebugRenderer.Marker(i, string, Util.getMillis() + j));
+    /**
+     * @param removeAfter how long after the current time to remove this marker, in milliseconds
+     */
+    public void addMarker(BlockPos pos, int color, String text, int removeAfter) {
+        this.markers.put(pos, new GameTestDebugRenderer.Marker(color, text, Util.getMillis() + removeAfter));
     }
 
     @Override
@@ -26,13 +29,13 @@ public class GameTestDebugRenderer implements DebugRenderer.SimpleDebugRenderer 
     }
 
     @Override
-    public void render(PoseStack matrixStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
         long l = Util.getMillis();
-        this.markers.entrySet().removeIf(entry -> l > entry.getValue().removeAtTime);
+        this.markers.entrySet().removeIf(marker -> l > marker.getValue().removeAtTime);
         this.markers.forEach(this::renderMarker);
     }
 
-    private void renderMarker(BlockPos blockPos, GameTestDebugRenderer.Marker marker) {
+    private void renderMarker(BlockPos pos, GameTestDebugRenderer.Marker marker) {
         RenderSystem.enableBlend();
         RenderSystem.blendFuncSeparate(
             GlStateManager.SourceFactor.SRC_ALPHA,
@@ -42,11 +45,11 @@ public class GameTestDebugRenderer implements DebugRenderer.SimpleDebugRenderer 
         );
         RenderSystem.setShaderColor(0.0F, 1.0F, 0.0F, 0.75F);
         RenderSystem.disableTexture();
-        DebugRenderer.renderFilledBox(blockPos, 0.02F, marker.getR(), marker.getG(), marker.getB(), marker.getA());
+        DebugRenderer.renderFilledBox(pos, 0.02F, marker.getR(), marker.getG(), marker.getB(), marker.getA());
         if (!marker.text.isEmpty()) {
-            double d = blockPos.getX() + 0.5;
-            double e = blockPos.getY() + 1.2;
-            double f = blockPos.getZ() + 0.5;
+            double d = pos.getX() + 0.5;
+            double e = pos.getY() + 1.2;
+            double f = pos.getZ() + 0.5;
             DebugRenderer.renderFloatingText(marker.text, d, e, f, -1, 0.01F, true, 0.0F, true);
         }
 
@@ -60,10 +63,10 @@ public class GameTestDebugRenderer implements DebugRenderer.SimpleDebugRenderer 
         public String text;
         public long removeAtTime;
 
-        public Marker(int i, String string, long l) {
-            this.color = i;
-            this.text = string;
-            this.removeAtTime = l;
+        public Marker(int color, String text, long removeAtTime) {
+            this.color = color;
+            this.text = text;
+            this.removeAtTime = removeAtTime;
         }
 
         public float getR() {

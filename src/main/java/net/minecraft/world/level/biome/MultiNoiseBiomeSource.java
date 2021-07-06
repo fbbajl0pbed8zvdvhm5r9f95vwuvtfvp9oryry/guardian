@@ -141,6 +141,10 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         return this.preset.map(pair -> new MultiNoiseBiomeSource.PresetInstance(pair.getSecond(), pair.getFirst(), this.seed));
     }
 
+    /**
+     * Gets the biome at the given quart positions.
+     * Note that the coordinates passed into this method are 1/4 the scale of block coordinates. The noise biome is then used by the {@link net.minecraft.world.level.biome.BiomeZoomer} to produce a biome for each unique position, whilst only saving the biomes once per each 4x4x4 cube.
+     */
     @Override
     public Biome getNoiseBiome(int x, int y, int z) {
         int i = this.useY ? y : 0;

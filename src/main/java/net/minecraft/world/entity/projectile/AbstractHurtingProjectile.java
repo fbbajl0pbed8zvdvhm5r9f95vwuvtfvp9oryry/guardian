@@ -210,11 +210,11 @@ public abstract class AbstractHurtingProjectile extends Projectile {
     }
 
     @Override
-    public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
-        super.recreateFromPacket(clientboundAddEntityPacket);
-        double d = clientboundAddEntityPacket.getXa();
-        double e = clientboundAddEntityPacket.getYa();
-        double f = clientboundAddEntityPacket.getZa();
+    public void recreateFromPacket(ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        double d = packet.getXa();
+        double e = packet.getYa();
+        double f = packet.getZa();
         double g = Math.sqrt(d * d + e * e + f * f);
         if (g != 0.0) {
             this.xPower = d / g * 0.1;

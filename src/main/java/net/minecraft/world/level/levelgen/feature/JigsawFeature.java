@@ -28,7 +28,7 @@ public class JigsawFeature extends StructureFeature<JigsawConfiguration> {
 
     @Override
     public StructureFeature.StructureStartFactory<JigsawConfiguration> getStartFactory() {
-        return (structureFeature, chunkPos, i, l) -> new JigsawFeature.FeatureStart(this, chunkPos, i, l);
+        return (structureFeature, chunkPos, references, seed) -> new JigsawFeature.FeatureStart(this, chunkPos, references, seed);
     }
 
     public static class FeatureStart extends NoiseAffectingStructureStart<JigsawConfiguration> {
@@ -45,14 +45,14 @@ public class JigsawFeature extends StructureFeature<JigsawConfiguration> {
             StructureManager structureManager,
             ChunkPos chunkPos,
             Biome biome,
-            JigsawConfiguration jigsawConfiguration,
-            LevelHeightAccessor levelHeightAccessor
+            JigsawConfiguration config,
+            LevelHeightAccessor level
         ) {
             BlockPos blockPos = new BlockPos(chunkPos.getMinBlockX(), this.feature.startY, chunkPos.getMinBlockZ());
             Pools.bootstrap();
             JigsawPlacement.addPieces(
                 registryAccess,
-                jigsawConfiguration,
+                config,
                 PoolElementStructurePiece::new,
                 chunkGenerator,
                 structureManager,
@@ -61,7 +61,7 @@ public class JigsawFeature extends StructureFeature<JigsawConfiguration> {
                 this.random,
                 this.feature.doExpansionHack,
                 this.feature.projectStartToHeightmap,
-                levelHeightAccessor
+                level
             );
         }
     }

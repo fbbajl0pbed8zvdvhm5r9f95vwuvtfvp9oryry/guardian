@@ -13,9 +13,9 @@ public class CubeListBuilder {
     private int yTexOffs;
     private boolean mirror;
 
-    public CubeListBuilder texOffs(int i, int j) {
-        this.xTexOffs = i;
-        this.yTexOffs = j;
+    public CubeListBuilder texOffs(int xTexOffs, int yTexOffs) {
+        this.xTexOffs = xTexOffs;
+        this.yTexOffs = yTexOffs;
         return this;
     }
 
@@ -23,50 +23,189 @@ public class CubeListBuilder {
         return this.mirror(true);
     }
 
-    public CubeListBuilder mirror(boolean bl) {
-        this.mirror = bl;
+    public CubeListBuilder mirror(boolean mirror) {
+        this.mirror = mirror;
         return this;
     }
 
-    public CubeListBuilder addBox(String string, float f, float g, float h, int i, int j, int k, CubeDeformation cubeDeformation, int l, int m) {
-        this.texOffs(l, m);
-        this.cubes.add(new CubeDefinition(string, this.xTexOffs, this.yTexOffs, f, g, h, i, j, k, cubeDeformation, this.mirror, 1.0F, 1.0F));
+    public CubeListBuilder addBox(
+        String comment,
+        float originX,
+        float originY,
+        float originZ,
+        int dimensionX,
+        int dimensionY,
+        int dimensionZ,
+        CubeDeformation cubeDeformation,
+        int xTexOffs,
+        int yTexOffs
+    ) {
+        this.texOffs(xTexOffs, yTexOffs);
+        this.cubes
+            .add(
+                new CubeDefinition(
+                    comment,
+                    this.xTexOffs,
+                    this.yTexOffs,
+                    originX,
+                    originY,
+                    originZ,
+                    dimensionX,
+                    dimensionY,
+                    dimensionZ,
+                    cubeDeformation,
+                    this.mirror,
+                    1.0F,
+                    1.0F
+                )
+            );
         return this;
     }
 
-    public CubeListBuilder addBox(String string, float f, float g, float h, int i, int j, int k, int l, int m) {
-        this.texOffs(l, m);
-        this.cubes.add(new CubeDefinition(string, this.xTexOffs, this.yTexOffs, f, g, h, i, j, k, CubeDeformation.NONE, this.mirror, 1.0F, 1.0F));
+    public CubeListBuilder addBox(
+        String comment, float originX, float originY, float originZ, int dimensionX, int dimensionY, int dimensionZ, int xTexOffs, int yTexOffs
+    ) {
+        this.texOffs(xTexOffs, yTexOffs);
+        this.cubes
+            .add(
+                new CubeDefinition(
+                    comment,
+                    this.xTexOffs,
+                    this.yTexOffs,
+                    originX,
+                    originY,
+                    originZ,
+                    dimensionX,
+                    dimensionY,
+                    dimensionZ,
+                    CubeDeformation.NONE,
+                    this.mirror,
+                    1.0F,
+                    1.0F
+                )
+            );
         return this;
     }
 
-    public CubeListBuilder addBox(float f, float g, float h, float i, float j, float k) {
-        this.cubes.add(new CubeDefinition(null, this.xTexOffs, this.yTexOffs, f, g, h, i, j, k, CubeDeformation.NONE, this.mirror, 1.0F, 1.0F));
+    public CubeListBuilder addBox(float originX, float originY, float originZ, float dimensionX, float dimensionY, float dimensionZ) {
+        this.cubes
+            .add(
+                new CubeDefinition(
+                    null,
+                    this.xTexOffs,
+                    this.yTexOffs,
+                    originX,
+                    originY,
+                    originZ,
+                    dimensionX,
+                    dimensionY,
+                    dimensionZ,
+                    CubeDeformation.NONE,
+                    this.mirror,
+                    1.0F,
+                    1.0F
+                )
+            );
         return this;
     }
 
-    public CubeListBuilder addBox(String string, float f, float g, float h, float i, float j, float k) {
-        this.cubes.add(new CubeDefinition(string, this.xTexOffs, this.yTexOffs, f, g, h, i, j, k, CubeDeformation.NONE, this.mirror, 1.0F, 1.0F));
+    public CubeListBuilder addBox(String comment, float originX, float originY, float originZ, float dimensionX, float dimensionY, float dimensionZ) {
+        this.cubes
+            .add(
+                new CubeDefinition(
+                    comment,
+                    this.xTexOffs,
+                    this.yTexOffs,
+                    originX,
+                    originY,
+                    originZ,
+                    dimensionX,
+                    dimensionY,
+                    dimensionZ,
+                    CubeDeformation.NONE,
+                    this.mirror,
+                    1.0F,
+                    1.0F
+                )
+            );
         return this;
     }
 
-    public CubeListBuilder addBox(String string, float f, float g, float h, float i, float j, float k, CubeDeformation cubeDeformation) {
-        this.cubes.add(new CubeDefinition(string, this.xTexOffs, this.yTexOffs, f, g, h, i, j, k, cubeDeformation, this.mirror, 1.0F, 1.0F));
+    public CubeListBuilder addBox(
+        String comment, float originX, float originY, float originZ, float dimensionX, float dimensionY, float dimensionZ, CubeDeformation cubeDeformation
+    ) {
+        this.cubes
+            .add(
+                new CubeDefinition(
+                    comment,
+                    this.xTexOffs,
+                    this.yTexOffs,
+                    originX,
+                    originY,
+                    originZ,
+                    dimensionX,
+                    dimensionY,
+                    dimensionZ,
+                    cubeDeformation,
+                    this.mirror,
+                    1.0F,
+                    1.0F
+                )
+            );
         return this;
     }
 
-    public CubeListBuilder addBox(float f, float g, float h, float i, float j, float k, boolean bl) {
-        this.cubes.add(new CubeDefinition(null, this.xTexOffs, this.yTexOffs, f, g, h, i, j, k, CubeDeformation.NONE, bl, 1.0F, 1.0F));
+    public CubeListBuilder addBox(float originX, float originY, float originZ, float dimensionX, float dimensionY, float dimensionZ, boolean mirror) {
+        this.cubes
+            .add(
+                new CubeDefinition(
+                    null, this.xTexOffs, this.yTexOffs, originX, originY, originZ, dimensionX, dimensionY, dimensionZ, CubeDeformation.NONE, mirror, 1.0F, 1.0F
+                )
+            );
         return this;
     }
 
-    public CubeListBuilder addBox(float f, float g, float h, float i, float j, float k, CubeDeformation cubeDeformation, float l, float m) {
-        this.cubes.add(new CubeDefinition(null, this.xTexOffs, this.yTexOffs, f, g, h, i, j, k, cubeDeformation, this.mirror, l, m));
+    public CubeListBuilder addBox(
+        float originX,
+        float originY,
+        float originZ,
+        float dimensionX,
+        float dimensionY,
+        float dimensionZ,
+        CubeDeformation cubeDeformation,
+        float texScaleU,
+        float texScaleV
+    ) {
+        this.cubes
+            .add(
+                new CubeDefinition(
+                    null,
+                    this.xTexOffs,
+                    this.yTexOffs,
+                    originX,
+                    originY,
+                    originZ,
+                    dimensionX,
+                    dimensionY,
+                    dimensionZ,
+                    cubeDeformation,
+                    this.mirror,
+                    texScaleU,
+                    texScaleV
+                )
+            );
         return this;
     }
 
-    public CubeListBuilder addBox(float f, float g, float h, float i, float j, float k, CubeDeformation cubeDeformation) {
-        this.cubes.add(new CubeDefinition(null, this.xTexOffs, this.yTexOffs, f, g, h, i, j, k, cubeDeformation, this.mirror, 1.0F, 1.0F));
+    public CubeListBuilder addBox(
+        float originX, float originY, float originZ, float dimensionX, float dimensionY, float dimensionZ, CubeDeformation cubeDeformation
+    ) {
+        this.cubes
+            .add(
+                new CubeDefinition(
+                    null, this.xTexOffs, this.yTexOffs, originX, originY, originZ, dimensionX, dimensionY, dimensionZ, cubeDeformation, this.mirror, 1.0F, 1.0F
+                )
+            );
         return this;
     }
 

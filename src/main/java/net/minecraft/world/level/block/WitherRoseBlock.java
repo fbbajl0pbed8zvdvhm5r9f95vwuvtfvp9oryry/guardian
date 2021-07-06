@@ -19,8 +19,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class WitherRoseBlock extends FlowerBlock {
-    public WitherRoseBlock(MobEffect mobEffect, BlockBehaviour.Properties properties) {
-        super(mobEffect, 8, properties);
+    public WitherRoseBlock(MobEffect suspiciousStewEffect, BlockBehaviour.Properties properties) {
+        super(suspiciousStewEffect, 8, properties);
     }
 
     @Override
@@ -29,7 +29,7 @@ public class WitherRoseBlock extends FlowerBlock {
     }
 
     /**
-     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
      */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, Random random) {

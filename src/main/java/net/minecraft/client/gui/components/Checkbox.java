@@ -21,14 +21,14 @@ public class Checkbox extends AbstractButton {
     private boolean selected;
     private final boolean showLabel;
 
-    public Checkbox(int i, int j, int k, int l, Component component, boolean bl) {
-        this(i, j, k, l, component, bl, true);
+    public Checkbox(int x, int y, int width, int height, Component message, boolean selected) {
+        this(x, y, width, height, message, selected, true);
     }
 
-    public Checkbox(int i, int j, int k, int l, Component component, boolean bl, boolean bl2) {
-        super(i, j, k, l, component);
-        this.selected = bl;
-        this.showLabel = bl2;
+    public Checkbox(int x, int y, int width, int height, Component message, boolean selected, boolean showLabel) {
+        super(x, y, width, height, message);
+        this.selected = selected;
+        this.showLabel = showLabel;
     }
 
     @Override
@@ -53,7 +53,7 @@ public class Checkbox extends AbstractButton {
     }
 
     @Override
-    public void renderButton(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
         RenderSystem.setShaderTexture(0, TEXTURE);
         RenderSystem.enableDepthTest();
@@ -62,10 +62,10 @@ public class Checkbox extends AbstractButton {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-        blit(matrixStack, this.x, this.y, this.isFocused() ? 20.0F : 0.0F, this.selected ? 20.0F : 0.0F, 20, this.height, 64, 64);
-        this.renderBg(matrixStack, minecraft, mouseX, mouseY);
+        blit(poseStack, this.x, this.y, this.isFocused() ? 20.0F : 0.0F, this.selected ? 20.0F : 0.0F, 20, this.height, 64, 64);
+        this.renderBg(poseStack, minecraft, mouseX, mouseY);
         if (this.showLabel) {
-            drawString(matrixStack, font, this.getMessage(), this.x + 24, this.y + (this.height - 8) / 2, 14737632 | Mth.ceil(this.alpha * 255.0F) << 24);
+            drawString(poseStack, font, this.getMessage(), this.x + 24, this.y + (this.height - 8) / 2, 14737632 | Mth.ceil(this.alpha * 255.0F) << 24);
         }
     }
 }

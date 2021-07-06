@@ -18,9 +18,9 @@ public class StateSwitchingButton extends AbstractWidget {
     protected int xDiffTex;
     protected int yDiffTex;
 
-    public StateSwitchingButton(int i, int j, int k, int l, boolean bl) {
-        super(i, j, k, l, TextComponent.EMPTY);
-        this.isStateTriggered = bl;
+    public StateSwitchingButton(int x, int y, int width, int height, boolean initialState) {
+        super(x, y, width, height, TextComponent.EMPTY);
+        this.isStateTriggered = initialState;
     }
 
     public void initTextureValues(int xTexStart, int yTexStart, int xDiffTex, int yDiffTex, ResourceLocation resourceLocation) {
@@ -50,7 +50,7 @@ public class StateSwitchingButton extends AbstractWidget {
     }
 
     @Override
-    public void renderButton(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, this.resourceLocation);
         RenderSystem.disableDepthTest();
@@ -64,7 +64,7 @@ public class StateSwitchingButton extends AbstractWidget {
             j += this.yDiffTex;
         }
 
-        this.blit(matrixStack, this.x, this.y, i, j, this.width, this.height);
+        this.blit(poseStack, this.x, this.y, i, j, this.width, this.height);
         RenderSystem.enableDepthTest();
     }
 }

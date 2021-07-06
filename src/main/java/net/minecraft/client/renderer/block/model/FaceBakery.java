@@ -62,16 +62,16 @@ public class FaceBakery {
         return new BakedQuad(is, face.tintIndex, direction, sprite, shade);
     }
 
-    public static BlockFaceUV recomputeUVs(BlockFaceUV blockFaceUV, Direction facing, Transformation modelRotation, ResourceLocation modelLocation) {
+    public static BlockFaceUV recomputeUVs(BlockFaceUV uv, Direction facing, Transformation modelRotation, ResourceLocation modelLocation) {
         Matrix4f matrix4f = BlockMath.getUVLockTransform(modelRotation, facing, () -> "Unable to resolve UVLock for model: " + modelLocation).getMatrix();
-        float f = blockFaceUV.getU(blockFaceUV.getReverseIndex(0));
-        float g = blockFaceUV.getV(blockFaceUV.getReverseIndex(0));
+        float f = uv.getU(uv.getReverseIndex(0));
+        float g = uv.getV(uv.getReverseIndex(0));
         Vector4f vector4f = new Vector4f(f / 16.0F, g / 16.0F, 0.0F, 1.0F);
         vector4f.transform(matrix4f);
         float h = 16.0F * vector4f.x();
         float i = 16.0F * vector4f.y();
-        float j = blockFaceUV.getU(blockFaceUV.getReverseIndex(2));
-        float k = blockFaceUV.getV(blockFaceUV.getReverseIndex(2));
+        float j = uv.getU(uv.getReverseIndex(2));
+        float k = uv.getV(uv.getReverseIndex(2));
         Vector4f vector4f2 = new Vector4f(j / 16.0F, k / 16.0F, 0.0F, 1.0F);
         vector4f2.transform(matrix4f);
         float l = 16.0F * vector4f2.x();
@@ -96,7 +96,7 @@ public class FaceBakery {
             s = i;
         }
 
-        float v = (float)Math.toRadians(blockFaceUV.rotation);
+        float v = (float)Math.toRadians(uv.rotation);
         Vector3f vector3f = new Vector3f(Mth.cos(v), Mth.sin(v), 0.0F);
         Matrix3f matrix3f = new Matrix3f(matrix4f);
         vector3f.transform(matrix3f);
@@ -239,9 +239,9 @@ public class FaceBakery {
         return direction == null ? Direction.UP : direction;
     }
 
-    private void recalculateWinding(int[] vertexData, Direction direction) {
-        int[] is = new int[vertexData.length];
-        System.arraycopy(vertexData, 0, is, 0, vertexData.length);
+    private void recalculateWinding(int[] vertices, Direction direction) {
+        int[] is = new int[vertices.length];
+        System.arraycopy(vertices, 0, is, 0, vertices.length);
         float[] fs = new float[Direction.values().length];
         fs[FaceInfo.Constants.MIN_X] = 999.0F;
         fs[FaceInfo.Constants.MIN_Y] = 999.0F;
@@ -288,9 +288,9 @@ public class FaceBakery {
             float m = fs[vertexInfo.xFace];
             float n = fs[vertexInfo.yFace];
             float o = fs[vertexInfo.zFace];
-            vertexData[l] = Float.floatToRawIntBits(m);
-            vertexData[l + 1] = Float.floatToRawIntBits(n);
-            vertexData[l + 2] = Float.floatToRawIntBits(o);
+            vertices[l] = Float.floatToRawIntBits(m);
+            vertices[l + 1] = Float.floatToRawIntBits(n);
+            vertices[l + 2] = Float.floatToRawIntBits(o);
 
             for (int p = 0; p < 4; p++) {
                 int q = 8 * p;
@@ -298,8 +298,8 @@ public class FaceBakery {
                 float s = Float.intBitsToFloat(is[q + 1]);
                 float t = Float.intBitsToFloat(is[q + 2]);
                 if (Mth.equal(m, r) && Mth.equal(n, s) && Mth.equal(o, t)) {
-                    vertexData[l + 4] = is[q + 4];
-                    vertexData[l + 4 + 1] = is[q + 4 + 1];
+                    vertices[l + 4] = is[q + 4];
+                    vertices[l + 4 + 1] = is[q + 4 + 1];
                 }
             }
         }

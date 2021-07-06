@@ -11,8 +11,8 @@ public class BiomeInitLayer implements C0Transformer {
     private static final int[] ICE_BIOMES = new int[]{12, 12, 12, 30};
     private int[] warmBiomes = WARM_BIOMES;
 
-    public BiomeInitLayer(boolean bl) {
-        if (bl) {
+    public BiomeInitLayer(boolean useLegacyWarmBiomes) {
+        if (useLegacyWarmBiomes) {
             this.warmBiomes = LEGACY_WARM_BIOMES;
         }
     }

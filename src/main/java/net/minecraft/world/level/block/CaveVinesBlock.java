@@ -25,7 +25,7 @@ public class CaveVinesBlock extends GrowingPlantHeadBlock implements Bonemealabl
     }
 
     @Override
-    protected int getBlocksToGrowWhenBonemealed(Random rand) {
+    protected int getBlocksToGrowWhenBonemealed(Random random) {
         return 1;
     }
 
@@ -45,8 +45,8 @@ public class CaveVinesBlock extends GrowingPlantHeadBlock implements Bonemealabl
     }
 
     @Override
-    protected BlockState getGrowIntoState(BlockState blockState, Random random) {
-        return super.getGrowIntoState(blockState, random).setValue(BERRIES, random.nextFloat() < 0.11F);
+    protected BlockState getGrowIntoState(BlockState state, Random random) {
+        return super.getGrowIntoState(state, random).setValue(BERRIES, random.nextFloat() < 0.11F);
     }
 
     @Override

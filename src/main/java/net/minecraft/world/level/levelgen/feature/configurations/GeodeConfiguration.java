@@ -65,7 +65,7 @@ public class GeodeConfiguration implements FeatureConfiguration {
         IntProvider pointOffset,
         int minGenOffset,
         int maxGenOffset,
-        double noiseMUltiplier,
+        double noiseMultiplier,
         int invalidBlocksThreshold
     ) {
         this.geodeBlockSettings = geodeBlockSettings;
@@ -79,7 +79,7 @@ public class GeodeConfiguration implements FeatureConfiguration {
         this.pointOffset = pointOffset;
         this.minGenOffset = minGenOffset;
         this.maxGenOffset = maxGenOffset;
-        this.noiseMultiplier = noiseMUltiplier;
+        this.noiseMultiplier = noiseMultiplier;
         this.invalidBlocksThreshold = invalidBlocksThreshold;
     }
 }

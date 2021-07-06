@@ -24,19 +24,19 @@ public class RotationArgument implements ArgumentType<Coordinates> {
         return context.getArgument(name, Coordinates.class);
     }
 
-    public Coordinates parse(StringReader stringReader) throws CommandSyntaxException {
-        int i = stringReader.getCursor();
-        if (!stringReader.canRead()) {
-            throw ERROR_NOT_COMPLETE.createWithContext(stringReader);
+    public Coordinates parse(StringReader reader) throws CommandSyntaxException {
+        int i = reader.getCursor();
+        if (!reader.canRead()) {
+            throw ERROR_NOT_COMPLETE.createWithContext(reader);
         } else {
-            WorldCoordinate worldCoordinate = WorldCoordinate.parseDouble(stringReader, false);
-            if (stringReader.canRead() && stringReader.peek() == ' ') {
-                stringReader.skip();
-                WorldCoordinate worldCoordinate2 = WorldCoordinate.parseDouble(stringReader, false);
+            WorldCoordinate worldCoordinate = WorldCoordinate.parseDouble(reader, false);
+            if (reader.canRead() && reader.peek() == ' ') {
+                reader.skip();
+                WorldCoordinate worldCoordinate2 = WorldCoordinate.parseDouble(reader, false);
                 return new WorldCoordinates(worldCoordinate2, worldCoordinate, new WorldCoordinate(true, 0.0));
             } else {
-                stringReader.setCursor(i);
-                throw ERROR_NOT_COMPLETE.createWithContext(stringReader);
+                reader.setCursor(i);
+                throw ERROR_NOT_COMPLETE.createWithContext(reader);
             }
         }
     }

@@ -16,8 +16,8 @@ import net.minecraft.world.level.storage.PlayerDataStorage;
 public class IntegratedPlayerList extends PlayerList {
     private CompoundTag playerData;
 
-    public IntegratedPlayerList(IntegratedServer integratedServer, RegistryAccess.RegistryHolder registryHolder, PlayerDataStorage playerDataStorage) {
-        super(integratedServer, registryHolder, playerDataStorage, 8);
+    public IntegratedPlayerList(IntegratedServer server, RegistryAccess.RegistryHolder registryHolder, PlayerDataStorage playerIo) {
+        super(server, registryHolder, playerIo, 8);
         this.setViewDistance(10);
     }
 

@@ -23,10 +23,10 @@ public class InfestedBlock extends Block {
     private static final Map<BlockState, BlockState> HOST_TO_INFESTED_STATES = Maps.newIdentityHashMap();
     private static final Map<BlockState, BlockState> INFESTED_TO_HOST_STATES = Maps.newIdentityHashMap();
 
-    public InfestedBlock(Block block, BlockBehaviour.Properties properties) {
-        super(properties.destroyTime(block.defaultDestroyTime() / 2.0F).explosionResistance(0.75F));
-        this.hostBlock = block;
-        BLOCK_BY_HOST_BLOCK.put(block, this);
+    public InfestedBlock(Block hostBlock, BlockBehaviour.Properties properties) {
+        super(properties.destroyTime(hostBlock.defaultDestroyTime() / 2.0F).explosionResistance(0.75F));
+        this.hostBlock = hostBlock;
+        BLOCK_BY_HOST_BLOCK.put(hostBlock, this);
     }
 
     public Block getHostBlock() {

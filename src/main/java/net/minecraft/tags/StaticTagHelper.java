@@ -23,8 +23,8 @@ public class StaticTagHelper<T> {
         this.directory = directory;
     }
 
-    public Tag.Named<T> bind(String id) {
-        StaticTagHelper.Wrapper<T> wrapper = new StaticTagHelper.Wrapper<>(new ResourceLocation(id));
+    public Tag.Named<T> bind(String name) {
+        StaticTagHelper.Wrapper<T> wrapper = new StaticTagHelper.Wrapper<>(new ResourceLocation(name));
         this.wrappers.add(wrapper);
         return wrapper;
     }
@@ -32,11 +32,11 @@ public class StaticTagHelper<T> {
     public void resetToEmpty() {
         this.source = TagCollection.empty();
         Tag<T> tag = SetTag.empty();
-        this.wrappers.forEach(wrapper -> wrapper.rebind(resourceLocation -> tag));
+        this.wrappers.forEach(wrapper -> wrapper.rebind(name -> tag));
     }
 
-    public void reset(TagContainer supplier) {
-        TagCollection<T> tagCollection = supplier.getOrEmpty(this.key);
+    public void reset(TagContainer container) {
+        TagCollection<T> tagCollection = container.getOrEmpty(this.key);
         this.source = tagCollection;
         this.wrappers.forEach(wrapper -> wrapper.rebind(tagCollection::getTag));
     }
@@ -45,8 +45,8 @@ public class StaticTagHelper<T> {
         return this.source;
     }
 
-    public Set<ResourceLocation> getMissingTags(TagContainer supplier) {
-        TagCollection<T> tagCollection = supplier.getOrEmpty(this.key);
+    public Set<ResourceLocation> getMissingTags(TagContainer container) {
+        TagCollection<T> tagCollection = container.getOrEmpty(this.key);
         Set<ResourceLocation> set = this.wrappers.stream().map(StaticTagHelper.Wrapper::getName).collect(Collectors.toSet());
         ImmutableSet<ResourceLocation> immutableSet = ImmutableSet.copyOf(tagCollection.getAvailableTags());
         return Sets.difference(set, immutableSet);
@@ -86,8 +86,8 @@ public class StaticTagHelper<T> {
             }
         }
 
-        void rebind(Function<ResourceLocation, Tag<T>> idToTagFunction) {
-            this.tag = idToTagFunction.apply(this.name);
+        void rebind(Function<ResourceLocation, Tag<T>> rebinder) {
+            this.tag = rebinder.apply(this.name);
         }
 
         @Override

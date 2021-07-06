@@ -22,13 +22,13 @@ public class CreeperModel<T extends Entity> extends HierarchicalModel<T> {
     private final ModelPart leftFrontLeg;
     private static final int Y_OFFSET = 6;
 
-    public CreeperModel(ModelPart modelPart) {
-        this.root = modelPart;
-        this.head = modelPart.getChild("head");
-        this.leftHindLeg = modelPart.getChild("right_hind_leg");
-        this.rightHindLeg = modelPart.getChild("left_hind_leg");
-        this.leftFrontLeg = modelPart.getChild("right_front_leg");
-        this.rightFrontLeg = modelPart.getChild("left_front_leg");
+    public CreeperModel(ModelPart root) {
+        this.root = root;
+        this.head = root.getChild("head");
+        this.leftHindLeg = root.getChild("right_hind_leg");
+        this.rightHindLeg = root.getChild("left_hind_leg");
+        this.leftFrontLeg = root.getChild("right_front_leg");
+        this.rightFrontLeg = root.getChild("left_front_leg");
     }
 
     public static LayerDefinition createBodyLayer(CubeDeformation cubeDeformation) {

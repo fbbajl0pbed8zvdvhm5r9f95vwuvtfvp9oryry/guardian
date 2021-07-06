@@ -29,6 +29,9 @@ public class MoveControl implements Control {
         this.mob = mob;
     }
 
+    /**
+     * @return If the mob is currently trying to go somewhere
+     */
     public boolean hasWanted() {
         return this.operation == MoveControl.Operation.MOVE_TO;
     }
@@ -119,12 +122,17 @@ public class MoveControl implements Control {
         }
     }
 
-    private boolean isWalkable(float f, float g) {
+    /**
+     * @return true if the mob can walk successfully to a given X and Z
+     */
+    private boolean isWalkable(float relativeX, float relativeZ) {
         PathNavigation pathNavigation = this.mob.getNavigation();
         if (pathNavigation != null) {
             NodeEvaluator nodeEvaluator = pathNavigation.getNodeEvaluator();
             if (nodeEvaluator != null
-                && nodeEvaluator.getBlockPathType(this.mob.level, Mth.floor(this.mob.getX() + f), this.mob.getBlockY(), Mth.floor(this.mob.getZ() + g))
+                && nodeEvaluator.getBlockPathType(
+                        this.mob.level, Mth.floor(this.mob.getX() + relativeX), this.mob.getBlockY(), Mth.floor(this.mob.getZ() + relativeZ)
+                    )
                     != BlockPathTypes.WALKABLE) {
                 return false;
             }

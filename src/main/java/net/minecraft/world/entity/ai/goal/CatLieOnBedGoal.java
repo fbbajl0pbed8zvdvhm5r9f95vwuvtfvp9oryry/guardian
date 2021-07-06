@@ -10,8 +10,8 @@ import net.minecraft.world.level.LevelReader;
 public class CatLieOnBedGoal extends MoveToBlockGoal {
     private final Cat cat;
 
-    public CatLieOnBedGoal(Cat cat, double d, int i) {
-        super(cat, d, i, 6);
+    public CatLieOnBedGoal(Cat cat, double speedModifier, int searchRange) {
+        super(cat, speedModifier, searchRange, 6);
         this.cat = cat;
         this.verticalSearchStart = -2;
         this.setFlags(EnumSet.of(Goal.Flag.JUMP, Goal.Flag.MOVE));

@@ -21,13 +21,13 @@ public class IronGolemModel<T extends IronGolem> extends HierarchicalModel<T> {
     private final ModelPart rightLeg;
     private final ModelPart leftLeg;
 
-    public IronGolemModel(ModelPart modelPart) {
-        this.root = modelPart;
-        this.head = modelPart.getChild("head");
-        this.rightArm = modelPart.getChild("right_arm");
-        this.leftArm = modelPart.getChild("left_arm");
-        this.rightLeg = modelPart.getChild("right_leg");
-        this.leftLeg = modelPart.getChild("left_leg");
+    public IronGolemModel(ModelPart root) {
+        this.root = root;
+        this.head = root.getChild("head");
+        this.rightArm = root.getChild("right_arm");
+        this.leftArm = root.getChild("left_arm");
+        this.rightLeg = root.getChild("right_leg");
+        this.leftLeg = root.getChild("left_leg");
     }
 
     public static LayerDefinition createBodyLayer() {

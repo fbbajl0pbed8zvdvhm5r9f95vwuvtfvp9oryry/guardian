@@ -15,18 +15,15 @@ import org.apache.logging.log4j.Logger;
 public abstract class BlockEntity {
     private static final Logger LOGGER = LogManager.getLogger();
     private final BlockEntityType<?> type;
-    /**
-     * the instance of the world the tile entity is in.
-     */
     @Nullable
     protected Level level;
     protected final BlockPos worldPosition;
     protected boolean remove;
     private BlockState blockState;
 
-    public BlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
-        this.type = blockEntityType;
-        this.worldPosition = blockPos.immutable();
+    public BlockEntity(BlockEntityType<?> type, BlockPos worldPosition, BlockState blockState) {
+        this.type = type;
+        this.worldPosition = worldPosition.immutable();
         this.blockState = blockState;
     }
 
@@ -40,50 +37,50 @@ public abstract class BlockEntity {
     }
 
     /**
-     * Returns true if the worldObj isn't null.
+     * @return whether this BlockEntity's level has been set
      */
     public boolean hasLevel() {
         return this.level != null;
     }
 
-    public void load(CompoundTag compoundTag) {
+    public void load(CompoundTag tag) {
     }
 
-    public CompoundTag save(CompoundTag compound) {
-        return this.saveMetadata(compound);
+    public CompoundTag save(CompoundTag tag) {
+        return this.saveMetadata(tag);
     }
 
-    private CompoundTag saveMetadata(CompoundTag compound) {
+    private CompoundTag saveMetadata(CompoundTag tag) {
         ResourceLocation resourceLocation = BlockEntityType.getKey(this.getType());
         if (resourceLocation == null) {
             throw new RuntimeException(this.getClass() + " is missing a mapping! This is a bug!");
         }
 
-        compound.putString("id", resourceLocation.toString());
-        compound.putInt("x", this.worldPosition.getX());
-        compound.putInt("y", this.worldPosition.getY());
-        compound.putInt("z", this.worldPosition.getZ());
-        return compound;
+        tag.putString("id", resourceLocation.toString());
+        tag.putInt("x", this.worldPosition.getX());
+        tag.putInt("y", this.worldPosition.getY());
+        tag.putInt("z", this.worldPosition.getZ());
+        return tag;
     }
 
     @Nullable
-    public static BlockEntity loadStatic(BlockPos blockPos, BlockState blockState, CompoundTag compoundTag) {
-        String string = compoundTag.getString("id");
+    public static BlockEntity loadStatic(BlockPos pos, BlockState state, CompoundTag tag) {
+        String string = tag.getString("id");
         ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
         if (resourceLocation == null) {
             LOGGER.error("Block entity has invalid type: {}", string);
             return null;
         } else {
-            return Registry.BLOCK_ENTITY_TYPE.getOptional(resourceLocation).map(blockEntityType -> {
+            return Registry.BLOCK_ENTITY_TYPE.getOptional(resourceLocation).map(type -> {
                 try {
-                    return blockEntityType.create(blockPos, blockState);
+                    return type.create(pos, state);
                 } catch (Throwable throwable) {
                     LOGGER.error("Failed to create block entity {}", string, throwable);
                     return null;
                 }
             }).map(blockEntity -> {
                 try {
-                    blockEntity.load(compoundTag);
+                    blockEntity.load(tag);
                     return (BlockEntity)blockEntity;
                 } catch (Throwable throwable) {
                     LOGGER.error("Failed to load data for block entity {}", string, throwable);
@@ -96,19 +93,16 @@ public abstract class BlockEntity {
         }
     }
 
-    /**
-     * For tile entities, ensures the chunk containing the tile entity is saved to disk later - the game won't think it hasn't changed and skip it.
-     */
     public void setChanged() {
         if (this.level != null) {
             setChanged(this.level, this.worldPosition, this.blockState);
         }
     }
 
-    protected static void setChanged(Level level, BlockPos blockPos, BlockState blockState) {
-        level.blockEntityChanged(blockPos);
-        if (!blockState.isAir()) {
-            level.updateNeighbourForOutputSignal(blockPos, blockState.getBlock());
+    protected static void setChanged(Level level, BlockPos pos, BlockState state) {
+        level.blockEntityChanged(pos);
+        if (!state.isAir()) {
+            level.updateNeighbourForOutputSignal(pos, state.getBlock());
         }
     }
 
@@ -120,17 +114,11 @@ public abstract class BlockEntity {
         return this.blockState;
     }
 
-    /**
-     * Retrieves packet to send to the client whenever this Tile Entity is resynced via World.notifyBlockUpdate. For modded TE's, this packet comes back to you clientside in {@link #onDataPacket}
-     */
     @Nullable
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return null;
     }
 
-    /**
-     * Get an NBT compound to sync to the client with SPacketChunkData, used for initial loading of the chunk or when many blocks change at once. This compound comes back to you clientside in {@link handleUpdateTag}
-     */
     public CompoundTag getUpdateTag() {
         return this.saveMetadata(new CompoundTag());
     }
@@ -140,22 +128,19 @@ public abstract class BlockEntity {
     }
 
     /**
-     * invalidates a tile entity
+     * Marks this {@code BlockEntity} as no longer valid (removed from the level).
      */
     public void setRemoved() {
         this.remove = true;
     }
 
     /**
-     * validates a tile entity
+     * Marks this {@code BlockEntity} as valid again (no longer removed from the level).
      */
     public void clearRemoved() {
         this.remove = false;
     }
 
-    /**
-     * See {@link Block#eventReceived} for more information. This must return true serverside before it is called clientside.
-     */
     public boolean triggerEvent(int id, int type) {
         return false;
     }
@@ -168,9 +153,6 @@ public abstract class BlockEntity {
         }
     }
 
-    /**
-     * Checks if players can use this tile entity to access operator (permission level 2) commands either directly or indirectly, such as give or setblock. A similar method exists for entities at {@link net.minecraft.entity.Entity#ignoreItemEntityData()}.<p>For example, {@link net.minecraft.tileentity.TileEntitySign#onlyOpsCanSetNbt() signs} (player right-clicking) and {@link net.minecraft.tileentity.TileEntityCommandBlock#onlyOpsCanSetNbt() command blocks} are considered accessible.</p>@return true if this block entity offers ways for unauthorized players to use restricted commands
-     */
     public boolean onlyOpCanSetNbt() {
         return false;
     }

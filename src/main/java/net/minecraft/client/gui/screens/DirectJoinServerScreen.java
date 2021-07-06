@@ -22,11 +22,11 @@ public class DirectJoinServerScreen extends Screen {
     private final BooleanConsumer callback;
     private final Screen lastScreen;
 
-    public DirectJoinServerScreen(Screen screen, BooleanConsumer booleanConsumer, ServerData serverData) {
+    public DirectJoinServerScreen(Screen lastScreen, BooleanConsumer callback, ServerData serverData) {
         super(new TranslatableComponent("selectServer.direct"));
-        this.lastScreen = screen;
+        this.lastScreen = lastScreen;
         this.serverData = serverData;
-        this.callback = booleanConsumer;
+        this.callback = callback;
     }
 
     @Override
@@ -92,12 +92,12 @@ public class DirectJoinServerScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 20, 16777215);
-        drawString(matrixStack, this.font, ENTER_IP_LABEL, this.width / 2 - 100, 100, 10526880);
-        this.ipEdit.render(matrixStack, mouseX, mouseY, partialTicks);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 20, 16777215);
+        drawString(poseStack, this.font, ENTER_IP_LABEL, this.width / 2 - 100, 100, 10526880);
+        this.ipEdit.render(poseStack, mouseX, mouseY, partialTick);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

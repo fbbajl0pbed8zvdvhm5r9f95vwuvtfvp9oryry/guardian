@@ -15,16 +15,16 @@ public abstract class Property<T extends Comparable<T>> {
     private Integer hashCode;
     private final Codec<T> codec = Codec.STRING
         .comapFlatMap(
-            stringx -> this.getValue(stringx)
+            string -> this.getValue(string)
                 .map(DataResult::success)
-                .orElseGet(() -> DataResult.error("Unable to read property: " + this + " with value: " + stringx)),
+                .orElseGet(() -> DataResult.error("Unable to read property: " + this + " with value: " + string)),
             this::getName
         );
     private final Codec<Property.Value<T>> valueCodec = this.codec.xmap(this::value, Property.Value::value);
 
-    protected Property(String string, Class<T> class_) {
-        this.clazz = class_;
-        this.name = string;
+    protected Property(String name, Class<T> clazz) {
+        this.clazz = clazz;
+        this.name = name;
     }
 
     public Property.Value<T> value(T value) {
@@ -52,7 +52,7 @@ public abstract class Property<T extends Comparable<T>> {
     }
 
     /**
-     * The class of the values of this property
+     * @return the class of the values of this property
      */
     public Class<T> getValueClass() {
         return this.clazz;
@@ -61,7 +61,7 @@ public abstract class Property<T extends Comparable<T>> {
     public abstract Collection<T> getPossibleValues();
 
     /**
-     * Get the name for the given value.
+     * @return the name for the given value.
      */
     public abstract String getName(T value);
 
@@ -73,11 +73,11 @@ public abstract class Property<T extends Comparable<T>> {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         } else {
-            return !(object instanceof Property<?> property) ? false : this.clazz.equals(property.clazz) && this.name.equals(property.name);
+            return !(other instanceof Property<?> property) ? false : this.clazz.equals(property.clazz) && this.name.equals(property.name);
         }
     }
 
@@ -103,13 +103,13 @@ public abstract class Property<T extends Comparable<T>> {
         private final Property<T> property;
         private final T value;
 
-        Value(Property<T> property, T comparable) {
-            if (!property.getPossibleValues().contains(comparable)) {
-                throw new IllegalArgumentException("Value " + comparable + " does not belong to property " + property);
+        Value(Property<T> property, T value) {
+            if (!property.getPossibleValues().contains(value)) {
+                throw new IllegalArgumentException("Value " + value + " does not belong to property " + property);
             }
 
             this.property = property;
-            this.value = comparable;
+            this.value = value;
         }
 
         public Property<T> getProperty() {
@@ -126,11 +126,11 @@ public abstract class Property<T extends Comparable<T>> {
         }
 
         @Override
-        public boolean equals(Object object) {
-            if (this == object) {
+        public boolean equals(Object other) {
+            if (this == other) {
                 return true;
             } else {
-                return !(object instanceof Property.Value<?> value) ? false : this.property == value.property && this.value.equals(value.value);
+                return !(other instanceof Property.Value<?> value) ? false : this.property == value.property && this.value.equals(value.value);
             }
         }
 

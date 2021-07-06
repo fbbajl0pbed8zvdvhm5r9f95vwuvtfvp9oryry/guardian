@@ -38,8 +38,8 @@ public class BeeNestDestroyedTrigger extends SimpleCriterionTrigger<BeeNestDestr
         }
     }
 
-    public void trigger(ServerPlayer serverPlayer, BlockState blockState, ItemStack itemStack, int i) {
-        this.trigger(serverPlayer, triggerInstance -> triggerInstance.matches(blockState, itemStack, i));
+    public void trigger(ServerPlayer player, BlockState state, ItemStack stack, int numBees) {
+        this.trigger(player, instance -> instance.matches(state, stack, numBees));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
@@ -48,24 +48,24 @@ public class BeeNestDestroyedTrigger extends SimpleCriterionTrigger<BeeNestDestr
         private final ItemPredicate item;
         private final MinMaxBounds.Ints numBees;
 
-        public TriggerInstance(EntityPredicate.Composite composite, @Nullable Block block, ItemPredicate itemPredicate, MinMaxBounds.Ints ints) {
-            super(BeeNestDestroyedTrigger.ID, composite);
+        public TriggerInstance(EntityPredicate.Composite player, @Nullable Block block, ItemPredicate item, MinMaxBounds.Ints numBees) {
+            super(BeeNestDestroyedTrigger.ID, player);
             this.block = block;
-            this.item = itemPredicate;
-            this.numBees = ints;
+            this.item = item;
+            this.numBees = numBees;
         }
 
         public static BeeNestDestroyedTrigger.TriggerInstance destroyedBeeNest(
-            Block block, ItemPredicate.Builder itemConditionBuilder, MinMaxBounds.Ints beesContained
+            Block block, ItemPredicate.Builder itemPredicateBuilder, MinMaxBounds.Ints beesContained
         ) {
-            return new BeeNestDestroyedTrigger.TriggerInstance(EntityPredicate.Composite.ANY, block, itemConditionBuilder.build(), beesContained);
+            return new BeeNestDestroyedTrigger.TriggerInstance(EntityPredicate.Composite.ANY, block, itemPredicateBuilder.build(), beesContained);
         }
 
-        public boolean matches(BlockState blockState, ItemStack itemStack, int i) {
-            if (this.block != null && !blockState.is(this.block)) {
+        public boolean matches(BlockState state, ItemStack stack, int numBees) {
+            if (this.block != null && !state.is(this.block)) {
                 return false;
             } else {
-                return !this.item.matches(itemStack) ? false : this.numBees.matches(i);
+                return !this.item.matches(stack) ? false : this.numBees.matches(numBees);
             }
         }
 

@@ -62,7 +62,7 @@ public abstract class StructureStart<C extends FeatureConfiguration> implements 
     }
 
     public abstract void generatePieces(
-        RegistryAccess registry,
+        RegistryAccess registryAccess,
         ChunkGenerator chunkGenerator,
         StructureManager structureManager,
         ChunkPos chunkPos,
@@ -171,9 +171,6 @@ public abstract class StructureStart<C extends FeatureConfiguration> implements 
         this.cachedBoundingBox = null;
     }
 
-    /**
-     * currently only defined for Villages, returns true if Village has more than 2 non-road components
-     */
     public boolean isValid() {
         return !this.pieces.isEmpty();
     }

@@ -32,30 +32,30 @@ public class MegaPineFoliagePlacer extends FoliagePlacer {
     @Override
     protected void createFoliage(
         LevelSimulatedReader level,
-        BiConsumer<BlockPos, BlockState> biConsumer,
+        BiConsumer<BlockPos, BlockState> blockSetter,
         Random random,
         TreeConfiguration config,
-        int i,
-        FoliagePlacer.FoliageAttachment foliageAttachment,
-        int j,
-        int k,
-        int l
+        int maxFreeTreeHeight,
+        FoliagePlacer.FoliageAttachment attachment,
+        int foliageHeight,
+        int foliageRadius,
+        int offset
     ) {
-        BlockPos blockPos = foliageAttachment.pos();
-        int m = 0;
+        BlockPos blockPos = attachment.pos();
+        int i = 0;
 
-        for (int n = blockPos.getY() - j + l; n <= blockPos.getY() + l; n++) {
-            int o = blockPos.getY() - n;
-            int p = k + foliageAttachment.radiusOffset() + Mth.floor((float)o / j * 3.5F);
-            int q;
-            if (o > 0 && p == m && (n & 1) == 0) {
-                q = p + 1;
+        for (int j = blockPos.getY() - foliageHeight + offset; j <= blockPos.getY() + offset; j++) {
+            int k = blockPos.getY() - j;
+            int l = foliageRadius + attachment.radiusOffset() + Mth.floor((float)k / foliageHeight * 3.5F);
+            int m;
+            if (k > 0 && l == i && (j & 1) == 0) {
+                m = l + 1;
             } else {
-                q = p;
+                m = l;
             }
 
-            this.placeLeavesRow(level, biConsumer, random, config, new BlockPos(blockPos.getX(), n, blockPos.getZ()), q, 0, foliageAttachment.doubleTrunk());
-            m = p;
+            this.placeLeavesRow(level, blockSetter, random, config, new BlockPos(blockPos.getX(), j, blockPos.getZ()), m, 0, attachment.doubleTrunk());
+            i = l;
         }
     }
 
@@ -64,9 +64,13 @@ public class MegaPineFoliagePlacer extends FoliagePlacer {
         return this.crownHeight.sample(random);
     }
 
+    /**
+     * Skips certain positions based on the provided shape, such as rounding corners randomly.
+     * The coordinates are passed in as absolute value, and should be within [0, {@code range}].
+     */
     @Override
-    protected boolean shouldSkipLocation(Random random, int i, int j, int k, int l, boolean bl) {
-        return i + k >= 7 ? true : i * i + k * k > l * l;
+    protected boolean shouldSkipLocation(Random random, int localX, int localY, int localZ, int range, boolean large) {
+        return localX + localZ >= 7 ? true : localX * localX + localZ * localZ > range * range;
     }
 }
 

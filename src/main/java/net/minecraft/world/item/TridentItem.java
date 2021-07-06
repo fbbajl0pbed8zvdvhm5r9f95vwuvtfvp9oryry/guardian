@@ -71,7 +71,7 @@ public class TridentItem extends Item implements Vanishable {
                 int j = EnchantmentHelper.getRiptide(stack);
                 if (j <= 0 || player.isInWaterOrRain()) {
                     if (!level.isClientSide) {
-                        stack.hurtAndBreak(1, player, playerx -> playerx.broadcastBreakEvent(entityLiving.getUsedItemHand()));
+                        stack.hurtAndBreak(1, player, contextEntity -> contextEntity.broadcastBreakEvent(entityLiving.getUsedItemHand()));
                         if (j == 0) {
                             ThrownTrident thrownTrident = new ThrownTrident(level, player, stack);
                             thrownTrident.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.5F + j * 0.5F, 1.0F);
@@ -145,7 +145,7 @@ public class TridentItem extends Item implements Vanishable {
      */
     @Override
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        stack.hurtAndBreak(1, attacker, livingEntity -> livingEntity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+        stack.hurtAndBreak(1, attacker, contextEntity -> contextEntity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
         return true;
     }
 
@@ -155,7 +155,7 @@ public class TridentItem extends Item implements Vanishable {
     @Override
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entityLiving) {
         if (state.getDestroySpeed(level, pos) != 0.0) {
-            stack.hurtAndBreak(2, entityLiving, livingEntity -> livingEntity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+            stack.hurtAndBreak(2, entityLiving, contextEntity -> contextEntity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
         }
 
         return true;

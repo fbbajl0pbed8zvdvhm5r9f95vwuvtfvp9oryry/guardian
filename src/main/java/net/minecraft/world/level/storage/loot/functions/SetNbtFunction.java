@@ -28,6 +28,9 @@ public class SetNbtFunction extends LootItemConditionalFunction {
         return LootItemFunctions.SET_NBT;
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         stack.getOrCreateTag().merge(this.tag);
@@ -39,9 +42,12 @@ public class SetNbtFunction extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetNbtFunction> {
-        public void serialize(JsonObject jsonObject, SetNbtFunction setNbtFunction, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, setNbtFunction, jsonSerializationContext);
-            jsonObject.addProperty("tag", setNbtFunction.tag.toString());
+        /**
+         * Serialize the value by putting its data into the JsonObject.
+         */
+        public void serialize(JsonObject json, SetNbtFunction value, JsonSerializationContext serializationContext) {
+            super.serialize(json, value, serializationContext);
+            json.addProperty("tag", value.tag.toString());
         }
 
         public SetNbtFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {

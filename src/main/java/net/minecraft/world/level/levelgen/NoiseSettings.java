@@ -111,8 +111,8 @@ public class NoiseSettings {
             islandNoiseOverride,
             isAmplified
         );
-        guardY(noiseSettings).error().ifPresent(partialResult -> {
-            throw new IllegalStateException(partialResult.message());
+        guardY(noiseSettings).error().ifPresent(result -> {
+            throw new IllegalStateException(result.message());
         });
         return noiseSettings;
     }

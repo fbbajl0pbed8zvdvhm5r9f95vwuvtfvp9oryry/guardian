@@ -383,9 +383,6 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
         return false;
     }
 
-    /**
-     * Returns new PathNavigateGround instance
-     */
     @Override
     protected PathNavigation createNavigation(Level level) {
         return new Strider.StriderPathNavigation(this, level);

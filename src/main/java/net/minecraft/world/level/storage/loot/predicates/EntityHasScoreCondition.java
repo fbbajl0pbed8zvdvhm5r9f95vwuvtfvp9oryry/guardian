@@ -37,6 +37,9 @@ public class EntityHasScoreCondition implements LootItemCondition {
         return LootItemConditions.ENTITY_SCORES;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return Stream.concat(

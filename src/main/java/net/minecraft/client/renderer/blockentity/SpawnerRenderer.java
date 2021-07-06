@@ -17,10 +17,10 @@ public class SpawnerRenderer implements BlockEntityRenderer<SpawnerBlockEntity> 
     }
 
     public void render(
-        SpawnerBlockEntity blockEntity, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay
+        SpawnerBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
     ) {
-        matrixStack.pushPose();
-        matrixStack.translate(0.5, 0.0, 0.5);
+        poseStack.pushPose();
+        poseStack.translate(0.5, 0.0, 0.5);
         BaseSpawner baseSpawner = blockEntity.getSpawner();
         Entity entity = baseSpawner.getOrCreateDisplayEntity(blockEntity.getLevel());
         if (entity != null) {
@@ -30,15 +30,15 @@ public class SpawnerRenderer implements BlockEntityRenderer<SpawnerBlockEntity> 
                 f /= g;
             }
 
-            matrixStack.translate(0.0, 0.4F, 0.0);
-            matrixStack.mulPose(Vector3f.YP.rotationDegrees((float)Mth.lerp(partialTicks, baseSpawner.getoSpin(), baseSpawner.getSpin()) * 10.0F));
-            matrixStack.translate(0.0, -0.2F, 0.0);
-            matrixStack.mulPose(Vector3f.XP.rotationDegrees(-30.0F));
-            matrixStack.scale(f, f, f);
-            Minecraft.getInstance().getEntityRenderDispatcher().render(entity, 0.0, 0.0, 0.0, 0.0F, partialTicks, matrixStack, buffer, combinedLight);
+            poseStack.translate(0.0, 0.4F, 0.0);
+            poseStack.mulPose(Vector3f.YP.rotationDegrees((float)Mth.lerp(partialTick, baseSpawner.getoSpin(), baseSpawner.getSpin()) * 10.0F));
+            poseStack.translate(0.0, -0.2F, 0.0);
+            poseStack.mulPose(Vector3f.XP.rotationDegrees(-30.0F));
+            poseStack.scale(f, f, f);
+            Minecraft.getInstance().getEntityRenderDispatcher().render(entity, 0.0, 0.0, 0.0, 0.0F, partialTick, poseStack, bufferSource, packedLight);
         }
 
-        matrixStack.popPose();
+        poseStack.popPose();
     }
 }
 

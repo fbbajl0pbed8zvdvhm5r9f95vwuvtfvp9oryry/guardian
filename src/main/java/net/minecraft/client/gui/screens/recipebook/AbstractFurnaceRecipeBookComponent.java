@@ -32,12 +32,12 @@ public abstract class AbstractFurnaceRecipeBookComponent extends RecipeBookCompo
     }
 
     @Override
-    public void setupGhostRecipe(Recipe<?> recipe, List<Slot> list) {
+    public void setupGhostRecipe(Recipe<?> recipe, List<Slot> slots) {
         ItemStack itemStack = recipe.getResultItem();
         this.ghostRecipe.setRecipe(recipe);
-        this.ghostRecipe.addIngredient(Ingredient.of(itemStack), list.get(2).x, list.get(2).y);
+        this.ghostRecipe.addIngredient(Ingredient.of(itemStack), slots.get(2).x, slots.get(2).y);
         NonNullList<Ingredient> nonNullList = recipe.getIngredients();
-        Slot slot = list.get(1);
+        Slot slot = slots.get(1);
         if (slot.getItem().isEmpty()) {
             if (this.fuels == null) {
                 this.fuels = Ingredient.of(this.getFuelItems().stream().map(ItemStack::new));
@@ -55,7 +55,7 @@ public abstract class AbstractFurnaceRecipeBookComponent extends RecipeBookCompo
 
             Ingredient ingredient = iterator.next();
             if (!ingredient.isEmpty()) {
-                Slot slot2 = list.get(i);
+                Slot slot2 = slots.get(i);
                 this.ghostRecipe.addIngredient(ingredient, slot2.x, slot2.y);
             }
         }

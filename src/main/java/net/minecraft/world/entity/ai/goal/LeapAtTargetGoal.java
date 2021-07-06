@@ -10,9 +10,9 @@ public class LeapAtTargetGoal extends Goal {
     private LivingEntity target;
     private final float yd;
 
-    public LeapAtTargetGoal(Mob mob, float f) {
+    public LeapAtTargetGoal(Mob mob, float yd) {
         this.mob = mob;
-        this.yd = f;
+        this.yd = yd;
         this.setFlags(EnumSet.of(Goal.Flag.JUMP, Goal.Flag.MOVE));
     }
 

@@ -58,8 +58,8 @@ public enum FaceInfo {
         return BY_FACING[facing.get3DDataValue()];
     }
 
-    FaceInfo(FaceInfo.VertexInfo... vertexInfos) {
-        this.infos = vertexInfos;
+    FaceInfo(FaceInfo.VertexInfo... infos) {
+        this.infos = infos;
     }
 
     public FaceInfo.VertexInfo getVertexInfo(int index) {
@@ -82,10 +82,10 @@ public enum FaceInfo {
         public final int yFace;
         public final int zFace;
 
-        VertexInfo(int i, int j, int k) {
-            this.xFace = i;
-            this.yFace = j;
-            this.zFace = k;
+        VertexInfo(int xFace, int yFace, int zFace) {
+            this.xFace = xFace;
+            this.yFace = yFace;
+            this.zFace = zFace;
         }
     }
 }

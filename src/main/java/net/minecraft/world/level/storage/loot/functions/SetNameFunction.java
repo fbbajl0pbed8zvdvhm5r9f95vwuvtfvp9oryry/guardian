@@ -41,6 +41,9 @@ public class SetNameFunction extends LootItemConditionalFunction {
         return LootItemFunctions.SET_NAME;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return this.resolutionContext != null ? ImmutableSet.of(this.resolutionContext.getParam()) : ImmutableSet.of();
@@ -69,6 +72,9 @@ public class SetNameFunction extends LootItemConditionalFunction {
         return component -> component;
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         if (this.name != null) {
@@ -87,14 +93,17 @@ public class SetNameFunction extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetNameFunction> {
-        public void serialize(JsonObject jsonObject, SetNameFunction setNameFunction, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, setNameFunction, jsonSerializationContext);
-            if (setNameFunction.name != null) {
-                jsonObject.add("name", Component.Serializer.toJsonTree(setNameFunction.name));
+        /**
+         * Serialize the value by putting its data into the JsonObject.
+         */
+        public void serialize(JsonObject json, SetNameFunction value, JsonSerializationContext serializationContext) {
+            super.serialize(json, value, serializationContext);
+            if (value.name != null) {
+                json.add("name", Component.Serializer.toJsonTree(value.name));
             }
 
-            if (setNameFunction.resolutionContext != null) {
-                jsonObject.add("entity", jsonSerializationContext.serialize(setNameFunction.resolutionContext));
+            if (value.resolutionContext != null) {
+                json.add("entity", serializationContext.serialize(value.resolutionContext));
             }
         }
 

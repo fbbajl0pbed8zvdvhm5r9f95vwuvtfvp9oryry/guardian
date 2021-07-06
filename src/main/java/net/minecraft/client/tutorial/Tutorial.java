@@ -93,14 +93,14 @@ public class Tutorial {
         this.instance = this.minecraft.options.tutorialStep.create(this);
     }
 
-    public void addTimedToast(TutorialToast tutorialToast, int i) {
-        this.timedToasts.add(new Tutorial.TimedToast(tutorialToast, i));
-        this.minecraft.getToasts().addToast(tutorialToast);
+    public void addTimedToast(TutorialToast toast, int durationTicks) {
+        this.timedToasts.add(new Tutorial.TimedToast(toast, durationTicks));
+        this.minecraft.getToasts().addToast(toast);
     }
 
-    public void removeTimedToast(TutorialToast tutorialToast) {
-        this.timedToasts.removeIf(timedToast -> timedToast.toast == tutorialToast);
-        tutorialToast.hide();
+    public void removeTimedToast(TutorialToast toast) {
+        this.timedToasts.removeIf(timedToast -> timedToast.toast == toast);
+        toast.hide();
     }
 
     public void tick() {
@@ -150,9 +150,9 @@ public class Tutorial {
         private final int durationTicks;
         private int progress;
 
-        TimedToast(TutorialToast tutorialToast, int i) {
-            this.toast = tutorialToast;
-            this.durationTicks = i;
+        TimedToast(TutorialToast toast, int durationTicks) {
+            this.toast = toast;
+            this.durationTicks = durationTicks;
         }
 
         private boolean updateProgress() {

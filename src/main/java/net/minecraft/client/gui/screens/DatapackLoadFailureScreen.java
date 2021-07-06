@@ -12,9 +12,9 @@ public class DatapackLoadFailureScreen extends Screen {
     private MultiLineLabel message = MultiLineLabel.EMPTY;
     private final Runnable callback;
 
-    public DatapackLoadFailureScreen(Runnable runnable) {
+    public DatapackLoadFailureScreen(Runnable callback) {
         super(new TranslatableComponent("datapackFailure.title"));
-        this.callback = runnable;
+        this.callback = callback;
     }
 
     @Override
@@ -34,10 +34,10 @@ public class DatapackLoadFailureScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        this.message.renderCentered(matrixStack, this.width / 2, 70);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        this.message.renderCentered(poseStack, this.width / 2, 70);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     @Override

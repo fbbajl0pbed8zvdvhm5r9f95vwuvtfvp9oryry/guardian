@@ -7,8 +7,8 @@ import java.util.Optional;
 public class BooleanProperty extends Property<Boolean> {
     private final ImmutableSet<Boolean> values = ImmutableSet.of(true, false);
 
-    protected BooleanProperty(String string) {
-        super(string, Boolean.class);
+    protected BooleanProperty(String name) {
+        super(name, Boolean.class);
     }
 
     @Override
@@ -26,18 +26,18 @@ public class BooleanProperty extends Property<Boolean> {
     }
 
     /**
-     * Get the name for the given value.
+     * @return the name for the given value.
      */
     public String getName(Boolean value) {
         return value.toString();
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
-        } else if (object instanceof BooleanProperty && super.equals(object)) {
-            BooleanProperty booleanProperty = (BooleanProperty)object;
+        } else if (other instanceof BooleanProperty && super.equals(other)) {
+            BooleanProperty booleanProperty = (BooleanProperty)other;
             return this.values.equals(booleanProperty.values);
         } else {
             return false;

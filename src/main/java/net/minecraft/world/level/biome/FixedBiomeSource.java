@@ -37,6 +37,10 @@ public class FixedBiomeSource extends BiomeSource {
         return this;
     }
 
+    /**
+     * Gets the biome at the given quart positions.
+     * Note that the coordinates passed into this method are 1/4 the scale of block coordinates. The noise biome is then used by the {@link net.minecraft.world.level.biome.BiomeZoomer} to produce a biome for each unique position, whilst only saving the biomes once per each 4x4x4 cube.
+     */
     @Override
     public Biome getNoiseBiome(int x, int y, int z) {
         return this.biome.get();
@@ -55,7 +59,7 @@ public class FixedBiomeSource extends BiomeSource {
     }
 
     /**
-     * Returns the set of biomes contained in cube of side length 2 * radius + 1 centered at (xIn, yIn, zIn)
+     * @return The set of all biomes within a distance of {@code radius} blocks from the provided position.
      */
     @Override
     public Set<Biome> getBiomesWithin(int x, int y, int z, int radius) {

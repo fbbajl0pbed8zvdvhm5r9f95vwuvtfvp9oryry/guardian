@@ -76,18 +76,18 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.W
     private List<LevelSummary> cachedList;
 
     public WorldSelectionList(
-        SelectWorldScreen selectWorldScreen,
+        SelectWorldScreen screen,
         Minecraft minecraft,
-        int i,
-        int j,
-        int k,
-        int l,
-        int m,
+        int width,
+        int height,
+        int y0,
+        int y1,
+        int itemHeight,
         Supplier<String> supplier,
         @Nullable WorldSelectionList worldSelectionList
     ) {
-        super(minecraft, i, j, k, l, m);
-        this.screen = selectWorldScreen;
+        super(minecraft, width, height, y0, y1, itemHeight);
+        this.screen = screen;
         if (worldSelectionList != null) {
             this.cachedList = worldSelectionList.cachedList;
         }
@@ -219,7 +219,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.W
 
         @Override
         public void render(
-            PoseStack matrixStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTicks
+            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
         ) {
             String string = this.summary.getLevelName();
             String string2 = this.summary.getLevelId() + " (" + WorldSelectionList.DATE_FORMAT.format(new Date(this.summary.getLastPlayed())) + ")";
@@ -228,37 +228,37 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.W
             }
 
             Component component = this.summary.getInfo();
-            this.minecraft.font.draw(matrixStack, string, left + 32 + 3, top + 1, 16777215);
-            this.minecraft.font.draw(matrixStack, string2, left + 32 + 3, top + 9 + 3, 8421504);
-            this.minecraft.font.draw(matrixStack, component, left + 32 + 3, top + 9 + 9 + 3, 8421504);
+            this.minecraft.font.draw(poseStack, string, left + 32 + 3, top + 1, 16777215);
+            this.minecraft.font.draw(poseStack, string2, left + 32 + 3, top + 9 + 3, 8421504);
+            this.minecraft.font.draw(poseStack, component, left + 32 + 3, top + 9 + 9 + 3, 8421504);
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.setShaderTexture(0, this.icon != null ? this.iconLocation : WorldSelectionList.ICON_MISSING);
             RenderSystem.enableBlend();
-            GuiComponent.blit(matrixStack, left, top, 0.0F, 0.0F, 32, 32, 32, 32);
+            GuiComponent.blit(poseStack, left, top, 0.0F, 0.0F, 32, 32, 32, 32);
             RenderSystem.disableBlend();
             if (this.minecraft.options.touchscreen || isMouseOver) {
                 RenderSystem.setShaderTexture(0, WorldSelectionList.ICON_OVERLAY_LOCATION);
-                GuiComponent.fill(matrixStack, left, top, left + 32, top + 32, -1601138544);
+                GuiComponent.fill(poseStack, left, top, left + 32, top + 32, -1601138544);
                 RenderSystem.setShader(GameRenderer::getPositionTexShader);
                 RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 int i = mouseX - left;
                 boolean bl = i < 32;
                 int j = bl ? 32 : 0;
                 if (this.summary.isLocked()) {
-                    GuiComponent.blit(matrixStack, left, top, 96.0F, j, 32, 32, 256, 256);
+                    GuiComponent.blit(poseStack, left, top, 96.0F, j, 32, 32, 256, 256);
                     if (bl) {
                         this.screen.setToolTip(this.minecraft.font.split(WorldSelectionList.WORLD_LOCKED_TOOLTIP, 175));
                     }
                 } else if (this.summary.isIncompatibleWorldHeight()) {
-                    GuiComponent.blit(matrixStack, left, top, 96.0F, 32.0F, 32, 32, 256, 256);
+                    GuiComponent.blit(poseStack, left, top, 96.0F, 32.0F, 32, 32, 256, 256);
                     if (bl) {
                         this.screen.setToolTip(this.minecraft.font.split(WorldSelectionList.WORLD_PRE_WORLDHEIGHT_TOOLTIP, 175));
                     }
                 } else if (this.summary.markVersionInList()) {
-                    GuiComponent.blit(matrixStack, left, top, 32.0F, j, 32, 32, 256, 256);
+                    GuiComponent.blit(poseStack, left, top, 32.0F, j, 32, 32, 256, 256);
                     if (this.summary.askToOpenWorld()) {
-                        GuiComponent.blit(matrixStack, left, top, 96.0F, j, 32, 32, 256, 256);
+                        GuiComponent.blit(poseStack, left, top, 96.0F, j, 32, 32, 256, 256);
                         if (bl) {
                             this.screen
                                 .setToolTip(
@@ -269,7 +269,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.W
                                 );
                         }
                     } else if (!SharedConstants.getCurrentVersion().isStable()) {
-                        GuiComponent.blit(matrixStack, left, top, 64.0F, j, 32, 32, 256, 256);
+                        GuiComponent.blit(poseStack, left, top, 64.0F, j, 32, 32, 256, 256);
                         if (bl) {
                             this.screen
                                 .setToolTip(
@@ -280,7 +280,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.W
                         }
                     }
                 } else {
-                    GuiComponent.blit(matrixStack, left, top, 0.0F, j, 32, 32, 256, 256);
+                    GuiComponent.blit(poseStack, left, top, 0.0F, j, 32, 32, 256, 256);
                 }
             }
         }

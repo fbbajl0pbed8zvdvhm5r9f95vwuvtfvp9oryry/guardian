@@ -16,11 +16,11 @@ public class RidingMinecartSoundInstance extends AbstractTickableSoundInstance {
     private final AbstractMinecart minecart;
     private final boolean underwaterSound;
 
-    public RidingMinecartSoundInstance(Player player, AbstractMinecart abstractMinecart, boolean bl) {
-        super(bl ? SoundEvents.MINECART_INSIDE_UNDERWATER : SoundEvents.MINECART_INSIDE, SoundSource.NEUTRAL);
+    public RidingMinecartSoundInstance(Player player, AbstractMinecart minecart, boolean underwaterSound) {
+        super(underwaterSound ? SoundEvents.MINECART_INSIDE_UNDERWATER : SoundEvents.MINECART_INSIDE, SoundSource.NEUTRAL);
         this.player = player;
-        this.minecart = abstractMinecart;
-        this.underwaterSound = bl;
+        this.minecart = minecart;
+        this.underwaterSound = underwaterSound;
         this.attenuation = SoundInstance.Attenuation.NONE;
         this.looping = true;
         this.delay = 0;

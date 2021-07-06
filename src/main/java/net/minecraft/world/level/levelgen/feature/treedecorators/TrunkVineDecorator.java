@@ -20,33 +20,35 @@ public class TrunkVineDecorator extends TreeDecorator {
     }
 
     @Override
-    public void place(LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, Random random, List<BlockPos> list, List<BlockPos> list2) {
-        list.forEach(blockPos -> {
+    public void place(
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, Random random, List<BlockPos> logPositions, List<BlockPos> leafPositions
+    ) {
+        logPositions.forEach(pos -> {
             if (random.nextInt(3) > 0) {
-                BlockPos blockPos2 = blockPos.west();
+                BlockPos blockPos = pos.west();
+                if (Feature.isAir(level, blockPos)) {
+                    placeVine(blockSetter, blockPos, VineBlock.EAST);
+                }
+            }
+
+            if (random.nextInt(3) > 0) {
+                BlockPos blockPos2 = pos.east();
                 if (Feature.isAir(level, blockPos2)) {
-                    placeVine(biConsumer, blockPos2, VineBlock.EAST);
+                    placeVine(blockSetter, blockPos2, VineBlock.WEST);
                 }
             }
 
             if (random.nextInt(3) > 0) {
-                BlockPos blockPos3 = blockPos.east();
+                BlockPos blockPos3 = pos.north();
                 if (Feature.isAir(level, blockPos3)) {
-                    placeVine(biConsumer, blockPos3, VineBlock.WEST);
+                    placeVine(blockSetter, blockPos3, VineBlock.SOUTH);
                 }
             }
 
             if (random.nextInt(3) > 0) {
-                BlockPos blockPos4 = blockPos.north();
+                BlockPos blockPos4 = pos.south();
                 if (Feature.isAir(level, blockPos4)) {
-                    placeVine(biConsumer, blockPos4, VineBlock.SOUTH);
-                }
-            }
-
-            if (random.nextInt(3) > 0) {
-                BlockPos blockPos5 = blockPos.south();
-                if (Feature.isAir(level, blockPos5)) {
-                    placeVine(biConsumer, blockPos5, VineBlock.NORTH);
+                    placeVine(blockSetter, blockPos4, VineBlock.NORTH);
                 }
             }
         });

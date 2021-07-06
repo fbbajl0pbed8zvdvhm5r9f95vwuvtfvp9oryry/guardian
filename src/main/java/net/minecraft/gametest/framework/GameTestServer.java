@@ -122,6 +122,9 @@ public class GameTestServer extends MinecraftServer {
         }
     }
 
+    /**
+     * Initialises the server and starts it.
+     */
     @Override
     public boolean initServer() {
         this.setPlayerList(new PlayerList(this, this.registryHolder, this.playerDataStorage, 1) {});
@@ -133,6 +136,9 @@ public class GameTestServer extends MinecraftServer {
         return true;
     }
 
+    /**
+     * Main function called by run() every loop.
+     */
     @Override
     public void tickServer(BooleanSupplier hasTimeLeft) {
         super.tickServer(hasTimeLeft);
@@ -172,12 +178,18 @@ public class GameTestServer extends MinecraftServer {
         return report;
     }
 
+    /**
+     * Directly calls System.exit(0), instantly killing the program.
+     */
     @Override
     public void onServerExit() {
         super.onServerExit();
         System.exit(this.testTracker.getFailedRequiredCount());
     }
 
+    /**
+     * Called on exit from the main run() loop.
+     */
     @Override
     public void onServerCrash(CrashReport report) {
         System.exit(1);
@@ -195,6 +207,9 @@ public class GameTestServer extends MinecraftServer {
         return this.testTracker != null;
     }
 
+    /**
+     * Defaults to false.
+     */
     @Override
     public boolean isHardcore() {
         return false;
@@ -225,16 +240,25 @@ public class GameTestServer extends MinecraftServer {
         return 0;
     }
 
+    /**
+     * Get if native transport should be used. Native transport means linux server performance improvements and optimized packet sending/receiving on linux
+     */
     @Override
     public boolean isEpollEnabled() {
         return false;
     }
 
+    /**
+     * Return whether command blocks are enabled.
+     */
     @Override
     public boolean isCommandBlockEnabled() {
         return true;
     }
 
+    /**
+     * Returns true if this integrated server is open to LAN
+     */
     @Override
     public boolean isPublished() {
         return false;

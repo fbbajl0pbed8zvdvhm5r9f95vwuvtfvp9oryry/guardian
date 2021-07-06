@@ -892,9 +892,9 @@ public class LegacyPackResourcesAdapter implements PackResources {
         return new ResourceLocation(resourceLocation.getNamespace(), resourceLocation.getPath() + ".mcmeta");
     }
 
-    public LegacyPackResourcesAdapter(PackResources packResources, Map<ResourceLocation, ResourceLocation> map) {
-        this.source = packResources;
-        this.patches = map;
+    public LegacyPackResourcesAdapter(PackResources source, Map<ResourceLocation, ResourceLocation> patches) {
+        this.source = source;
+        this.patches = patches;
     }
 
     private ResourceLocation map(ResourceLocation resourceLocation) {

@@ -7,9 +7,9 @@ public class PackMetadataSection {
     private final Component description;
     private final int packFormat;
 
-    public PackMetadataSection(Component component, int i) {
-        this.description = component;
-        this.packFormat = i;
+    public PackMetadataSection(Component description, int packFormat) {
+        this.description = description;
+        this.packFormat = packFormat;
     }
 
     public Component getDescription() {

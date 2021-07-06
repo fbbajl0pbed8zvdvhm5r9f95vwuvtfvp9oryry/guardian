@@ -53,11 +53,11 @@ public class ModelResourceLocation extends ResourceLocation {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
-        } else if (object instanceof ModelResourceLocation && super.equals(object)) {
-            ModelResourceLocation modelResourceLocation = (ModelResourceLocation)object;
+        } else if (other instanceof ModelResourceLocation && super.equals(other)) {
+            ModelResourceLocation modelResourceLocation = (ModelResourceLocation)other;
             return this.variant.equals(modelResourceLocation.variant);
         } else {
             return false;

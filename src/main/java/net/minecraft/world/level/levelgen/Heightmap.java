@@ -110,8 +110,8 @@ public class Heightmap {
         return this.getFirstAvailable(getIndex(x, z)) - 1;
     }
 
-    private int getFirstAvailable(int dataArrayIndex) {
-        return this.data.get(dataArrayIndex) + this.chunk.getMinBuildHeight();
+    private int getFirstAvailable(int index) {
+        return this.data.get(index) + this.chunk.getMinBuildHeight();
     }
 
     private void setHeight(int x, int z, int value) {
@@ -154,9 +154,9 @@ public class Heightmap {
         private final String serializationKey;
         private final Heightmap.Usage usage;
         private final Predicate<BlockState> isOpaque;
-        private static final Map<String, Heightmap.Types> REVERSE_LOOKUP = Util.make(Maps.newHashMap(), hashMap -> {
+        private static final Map<String, Heightmap.Types> REVERSE_LOOKUP = Util.make(Maps.newHashMap(), map -> {
             for (Heightmap.Types types : values()) {
-                hashMap.put(types.serializationKey, types);
+                map.put(types.serializationKey, types);
             }
         });
 

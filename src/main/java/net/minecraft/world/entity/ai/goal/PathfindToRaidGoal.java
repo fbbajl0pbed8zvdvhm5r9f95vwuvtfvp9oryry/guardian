@@ -15,8 +15,8 @@ public class PathfindToRaidGoal<T extends Raider> extends Goal {
     private static final float SPEED_MODIFIER = 1.0F;
     private final T mob;
 
-    public PathfindToRaidGoal(T raider) {
-        this.mob = raider;
+    public PathfindToRaidGoal(T mob) {
+        this.mob = mob;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE));
     }
 

@@ -49,21 +49,19 @@ public class CreateFlatWorldScreen extends Screen {
      */
     private Button deleteLayerButton;
 
-    public CreateFlatWorldScreen(
-        CreateWorldScreen createWorldScreen, Consumer<FlatLevelGeneratorSettings> consumer, FlatLevelGeneratorSettings flatLevelGeneratorSettings
-    ) {
+    public CreateFlatWorldScreen(CreateWorldScreen parent, Consumer<FlatLevelGeneratorSettings> applySettings, FlatLevelGeneratorSettings generator) {
         super(new TranslatableComponent("createWorld.customize.flat.title"));
-        this.parent = createWorldScreen;
-        this.applySettings = consumer;
-        this.generator = flatLevelGeneratorSettings;
+        this.parent = parent;
+        this.applySettings = applySettings;
+        this.generator = generator;
     }
 
     public FlatLevelGeneratorSettings settings() {
         return this.generator;
     }
 
-    public void setConfig(FlatLevelGeneratorSettings flatLevelGeneratorSettings) {
-        this.generator = flatLevelGeneratorSettings;
+    public void setConfig(FlatLevelGeneratorSettings generator) {
+        this.generator = generator;
     }
 
     @Override
@@ -126,14 +124,14 @@ public class CreateFlatWorldScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        this.list.render(matrixStack, mouseX, mouseY, partialTicks);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 8, 16777215);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        this.list.render(poseStack, mouseX, mouseY, partialTick);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 8, 16777215);
         int i = this.width / 2 - 92 - 16;
-        drawString(matrixStack, this.font, this.columnType, i, 32, 16777215);
-        drawString(matrixStack, this.font, this.columnHeight, i + 2 + 213 - this.font.width(this.columnHeight), 32, 16777215);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        drawString(poseStack, this.font, this.columnType, i, 32, 16777215);
+        drawString(poseStack, this.font, this.columnHeight, i + 2 + 213 - this.font.width(this.columnHeight), 32, 16777215);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     @Environment(EnvType.CLIENT)
@@ -186,15 +184,15 @@ public class CreateFlatWorldScreen extends Screen {
         class Entry extends ObjectSelectionList.Entry<CreateFlatWorldScreen.DetailsList.Entry> {
             @Override
             public void render(
-                PoseStack matrixStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTicks
+                PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
             ) {
                 FlatLayerInfo flatLayerInfo = CreateFlatWorldScreen.this.generator
                     .getLayersInfo()
                     .get(CreateFlatWorldScreen.this.generator.getLayersInfo().size() - index - 1);
                 BlockState blockState = flatLayerInfo.getBlockState();
                 ItemStack itemStack = this.getDisplayItem(blockState);
-                this.blitSlot(matrixStack, left, top, itemStack);
-                CreateFlatWorldScreen.this.font.draw(matrixStack, itemStack.getHoverName(), left + 18 + 5, top + 3, 16777215);
+                this.blitSlot(poseStack, left, top, itemStack);
+                CreateFlatWorldScreen.this.font.draw(poseStack, itemStack.getHoverName(), left + 18 + 5, top + 3, 16777215);
                 Component component;
                 if (index == 0) {
                     component = new TranslatableComponent("createWorld.customize.flat.layer.top", flatLayerInfo.getHeight());
@@ -205,15 +203,15 @@ public class CreateFlatWorldScreen extends Screen {
                 }
 
                 CreateFlatWorldScreen.this.font
-                    .draw(matrixStack, component, left + 2 + 213 - CreateFlatWorldScreen.this.font.width(component), top + 3, 16777215);
+                    .draw(poseStack, component, left + 2 + 213 - CreateFlatWorldScreen.this.font.width(component), top + 3, 16777215);
             }
 
-            private ItemStack getDisplayItem(BlockState blockState) {
-                Item item = blockState.getBlock().asItem();
+            private ItemStack getDisplayItem(BlockState state) {
+                Item item = state.getBlock().asItem();
                 if (item == Items.AIR) {
-                    if (blockState.is(Blocks.WATER)) {
+                    if (state.is(Blocks.WATER)) {
                         item = Items.WATER_BUCKET;
-                    } else if (blockState.is(Blocks.LAVA)) {
+                    } else if (state.is(Blocks.LAVA)) {
                         item = Items.LAVA_BUCKET;
                     }
                 }
@@ -240,17 +238,17 @@ public class CreateFlatWorldScreen extends Screen {
                 }
             }
 
-            private void blitSlot(PoseStack poseStack, int i, int j, ItemStack itemStack) {
-                this.blitSlotBg(poseStack, i + 1, j + 1);
-                if (!itemStack.isEmpty()) {
-                    CreateFlatWorldScreen.this.itemRenderer.renderGuiItem(itemStack, i + 2, j + 2);
+            private void blitSlot(PoseStack poseStack, int x, int y, ItemStack stack) {
+                this.blitSlotBg(poseStack, x + 1, y + 1);
+                if (!stack.isEmpty()) {
+                    CreateFlatWorldScreen.this.itemRenderer.renderGuiItem(stack, x + 2, y + 2);
                 }
             }
 
-            private void blitSlotBg(PoseStack poseStack, int i, int j) {
+            private void blitSlotBg(PoseStack poseStack, int x, int y) {
                 RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 RenderSystem.setShaderTexture(0, GuiComponent.STATS_ICON_LOCATION);
-                GuiComponent.blit(poseStack, i, j, CreateFlatWorldScreen.this.getBlitOffset(), 0.0F, 0.0F, 18, 18, 128, 128);
+                GuiComponent.blit(poseStack, x, y, CreateFlatWorldScreen.this.getBlitOffset(), 0.0F, 0.0F, 18, 18, 128, 128);
             }
         }
     }

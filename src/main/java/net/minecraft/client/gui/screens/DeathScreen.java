@@ -25,10 +25,10 @@ public class DeathScreen extends Screen {
     private Component deathScore;
     private final List<Button> exitButtons = Lists.newArrayList();
 
-    public DeathScreen(@Nullable Component component, boolean bl) {
-        super(new TranslatableComponent(bl ? "deathScreen.title.hardcore" : "deathScreen.title"));
-        this.causeOfDeath = component;
-        this.hardcore = bl;
+    public DeathScreen(@Nullable Component causeOfDeath, boolean hardcore) {
+        super(new TranslatableComponent(hardcore ? "deathScreen.title.hardcore" : "deathScreen.title"));
+        this.causeOfDeath = causeOfDeath;
+        this.hardcore = hardcore;
     }
 
     @Override
@@ -112,23 +112,23 @@ public class DeathScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.fillGradient(matrixStack, 0, 0, this.width, this.height, 1615855616, -1602211792);
-        matrixStack.pushPose();
-        matrixStack.scale(2.0F, 2.0F, 2.0F);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2 / 2, 30, 16777215);
-        matrixStack.popPose();
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.fillGradient(poseStack, 0, 0, this.width, this.height, 1615855616, -1602211792);
+        poseStack.pushPose();
+        poseStack.scale(2.0F, 2.0F, 2.0F);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2 / 2, 30, 16777215);
+        poseStack.popPose();
         if (this.causeOfDeath != null) {
-            drawCenteredString(matrixStack, this.font, this.causeOfDeath, this.width / 2, 85, 16777215);
+            drawCenteredString(poseStack, this.font, this.causeOfDeath, this.width / 2, 85, 16777215);
         }
 
-        drawCenteredString(matrixStack, this.font, this.deathScore, this.width / 2, 100, 16777215);
+        drawCenteredString(poseStack, this.font, this.deathScore, this.width / 2, 100, 16777215);
         if (this.causeOfDeath != null && mouseY > 85 && mouseY < 85 + 9) {
             Style style = this.getClickedComponentStyleAt(mouseX);
-            this.renderComponentHoverEffect(matrixStack, style, mouseX, mouseY);
+            this.renderComponentHoverEffect(poseStack, style, mouseX, mouseY);
         }
 
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     @Nullable

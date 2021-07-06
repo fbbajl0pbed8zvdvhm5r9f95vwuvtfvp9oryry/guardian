@@ -27,14 +27,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
     private static final int INGREDIENT_SLOT = 3;
     private static final int FUEL_SLOT = 4;
-    /**
-     * an array of the input slot indices
-     */
     private static final int[] SLOTS_FOR_UP = new int[]{3};
     private static final int[] SLOTS_FOR_DOWN = new int[]{0, 1, 2, 3};
-    /**
-     * an array of the output slot indices
-     */
     private static final int[] SLOTS_FOR_SIDES = new int[]{0, 1, 2, 4};
     public static final int FUEL_USES = 20;
     public static final int DATA_BREW_TIME = 0;
@@ -45,13 +39,7 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
      */
     private NonNullList<ItemStack> items = NonNullList.withSize(5, ItemStack.EMPTY);
     int brewTime;
-    /**
-     * an integer with each bit specifying whether that slot of the stand contains a potion
-     */
     private boolean[] lastPotionCount;
-    /**
-     * used to check if the current ingredient has been removed from the brewing stand during brewing
-     */
     private Item ingredient;
     int fuel;
     protected final ContainerData dataAccess = new ContainerData() {
@@ -84,8 +72,8 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
         }
     };
 
-    public BrewingStandBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.BREWING_STAND, blockPos, blockState);
+    public BrewingStandBlockEntity(BlockPos worldPosition, BlockState state) {
+        super(BlockEntityType.BREWING_STAND, worldPosition, state);
     }
 
     @Override
@@ -112,52 +100,52 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
         return true;
     }
 
-    public static void serverTick(Level level, BlockPos blockPos, BlockState blockState, BrewingStandBlockEntity brewingStandBlockEntity) {
-        ItemStack itemStack = brewingStandBlockEntity.items.get(4);
-        if (brewingStandBlockEntity.fuel <= 0 && itemStack.is(Items.BLAZE_POWDER)) {
-            brewingStandBlockEntity.fuel = 20;
+    public static void serverTick(Level level, BlockPos pos, BlockState state, BrewingStandBlockEntity blockEntity) {
+        ItemStack itemStack = blockEntity.items.get(4);
+        if (blockEntity.fuel <= 0 && itemStack.is(Items.BLAZE_POWDER)) {
+            blockEntity.fuel = 20;
             itemStack.shrink(1);
-            setChanged(level, blockPos, blockState);
+            setChanged(level, pos, state);
         }
 
-        boolean bl = isBrewable(brewingStandBlockEntity.items);
-        boolean bl2 = brewingStandBlockEntity.brewTime > 0;
-        ItemStack itemStack2 = brewingStandBlockEntity.items.get(3);
+        boolean bl = isBrewable(blockEntity.items);
+        boolean bl2 = blockEntity.brewTime > 0;
+        ItemStack itemStack2 = blockEntity.items.get(3);
         if (bl2) {
-            brewingStandBlockEntity.brewTime--;
-            boolean bl3 = brewingStandBlockEntity.brewTime == 0;
+            blockEntity.brewTime--;
+            boolean bl3 = blockEntity.brewTime == 0;
             if (bl3 && bl) {
-                doBrew(level, blockPos, brewingStandBlockEntity.items);
-                setChanged(level, blockPos, blockState);
-            } else if (!bl || !itemStack2.is(brewingStandBlockEntity.ingredient)) {
-                brewingStandBlockEntity.brewTime = 0;
-                setChanged(level, blockPos, blockState);
+                doBrew(level, pos, blockEntity.items);
+                setChanged(level, pos, state);
+            } else if (!bl || !itemStack2.is(blockEntity.ingredient)) {
+                blockEntity.brewTime = 0;
+                setChanged(level, pos, state);
             }
-        } else if (bl && brewingStandBlockEntity.fuel > 0) {
-            brewingStandBlockEntity.fuel--;
-            brewingStandBlockEntity.brewTime = 400;
-            brewingStandBlockEntity.ingredient = itemStack2.getItem();
-            setChanged(level, blockPos, blockState);
+        } else if (bl && blockEntity.fuel > 0) {
+            blockEntity.fuel--;
+            blockEntity.brewTime = 400;
+            blockEntity.ingredient = itemStack2.getItem();
+            setChanged(level, pos, state);
         }
 
-        boolean[] bls = brewingStandBlockEntity.getPotionBits();
-        if (!Arrays.equals(bls, brewingStandBlockEntity.lastPotionCount)) {
-            brewingStandBlockEntity.lastPotionCount = bls;
-            BlockState blockState2 = blockState;
-            if (!(blockState2.getBlock() instanceof BrewingStandBlock)) {
+        boolean[] bls = blockEntity.getPotionBits();
+        if (!Arrays.equals(bls, blockEntity.lastPotionCount)) {
+            blockEntity.lastPotionCount = bls;
+            BlockState blockState = state;
+            if (!(blockState.getBlock() instanceof BrewingStandBlock)) {
                 return;
             }
 
             for (int i = 0; i < BrewingStandBlock.HAS_BOTTLE.length; i++) {
-                blockState2 = blockState2.setValue(BrewingStandBlock.HAS_BOTTLE[i], bls[i]);
+                blockState = blockState.setValue(BrewingStandBlock.HAS_BOTTLE[i], bls[i]);
             }
 
-            level.setBlock(blockPos, blockState2, 2);
+            level.setBlock(pos, blockState, 2);
         }
     }
 
     /**
-     * Creates an array of boolean values, each value represents a potion input slot, value is true if the slot is not null.
+     * @return an array of size 3 where every element represents whether or not the respective slot is not empty
      */
     private boolean[] getPotionBits() {
         boolean[] bls = new boolean[3];
@@ -191,7 +179,7 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
         return false;
     }
 
-    private static void doBrew(Level level, BlockPos blockPos, NonNullList<ItemStack> nonNullList) {
+    private static void doBrew(Level level, BlockPos pos, NonNullList<ItemStack> nonNullList) {
         ItemStack itemStack = nonNullList.get(3);
 
         for (int i = 0; i < 3; i++) {
@@ -204,21 +192,21 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
             if (itemStack.isEmpty()) {
                 itemStack = itemStack2;
             } else {
-                Containers.dropItemStack(level, blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack2);
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), itemStack2);
             }
         }
 
         nonNullList.set(3, itemStack);
-        level.levelEvent(1035, blockPos, 0);
+        level.levelEvent(1035, pos, 0);
     }
 
     @Override
-    public void load(CompoundTag compoundTag) {
-        super.load(compoundTag);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(compoundTag, this.items);
-        this.brewTime = compoundTag.getShort("BrewTime");
-        this.fuel = compoundTag.getByte("Fuel");
+        ContainerHelper.loadAllItems(tag, this.items);
+        this.brewTime = tag.getShort("BrewTime");
+        this.fuel = tag.getByte("Fuel");
     }
 
     @Override

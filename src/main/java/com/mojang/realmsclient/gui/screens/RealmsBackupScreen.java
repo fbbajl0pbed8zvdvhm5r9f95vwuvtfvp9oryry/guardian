@@ -52,11 +52,11 @@ public class RealmsBackupScreen extends RealmsScreen {
     final RealmsServer serverData;
     private static final String UPLOADED_KEY = "Uploaded";
 
-    public RealmsBackupScreen(RealmsConfigureWorldScreen realmsConfigureWorldScreen, RealmsServer realmsServer, int i) {
+    public RealmsBackupScreen(RealmsConfigureWorldScreen lastScreen, RealmsServer serverData, int slotId) {
         super(new TranslatableComponent("mco.configure.world.backup"));
-        this.lastScreen = realmsConfigureWorldScreen;
-        this.serverData = realmsServer;
-        this.slotId = i;
+        this.lastScreen = lastScreen;
+        this.serverData = serverData;
+        this.slotId = slotId;
     }
 
     @Override
@@ -219,20 +219,20 @@ public class RealmsBackupScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         this.toolTip = null;
-        this.renderBackground(matrixStack);
-        this.backupObjectSelectionList.render(matrixStack, mouseX, mouseY, partialTicks);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 12, 16777215);
-        this.font.draw(matrixStack, TITLE, (this.width - 150) / 2 - 90, 20.0F, 10526880);
+        this.renderBackground(poseStack);
+        this.backupObjectSelectionList.render(poseStack, mouseX, mouseY, partialTick);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 12, 16777215);
+        this.font.draw(poseStack, TITLE, (this.width - 150) / 2 - 90, 20.0F, 10526880);
         if (this.noBackups) {
-            this.font.draw(matrixStack, NO_BACKUPS_LABEL, 20.0F, this.height / 2 - 10, 16777215);
+            this.font.draw(poseStack, NO_BACKUPS_LABEL, 20.0F, this.height / 2 - 10, 16777215);
         }
 
         this.downloadButton.active = !this.noBackups;
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        super.render(poseStack, mouseX, mouseY, partialTick);
         if (this.toolTip != null) {
-            this.renderMousehoverTooltip(matrixStack, this.toolTip, mouseX, mouseY);
+            this.renderMousehoverTooltip(poseStack, this.toolTip, mouseX, mouseY);
         }
     }
 
@@ -272,8 +272,8 @@ public class RealmsBackupScreen extends RealmsScreen {
         }
 
         @Override
-        public void renderBackground(PoseStack matrixStack) {
-            RealmsBackupScreen.this.renderBackground(matrixStack);
+        public void renderBackground(PoseStack poseStack) {
+            RealmsBackupScreen.this.renderBackground(poseStack);
         }
 
         @Override
@@ -327,14 +327,14 @@ public class RealmsBackupScreen extends RealmsScreen {
             this.selectInviteListItem(index);
         }
 
-        public void selectInviteListItem(int i) {
-            RealmsBackupScreen.this.selectedBackup = i;
+        public void selectInviteListItem(int index) {
+            RealmsBackupScreen.this.selectedBackup = index;
             RealmsBackupScreen.this.updateButtonStates();
         }
 
-        public void setSelected(@Nullable RealmsBackupScreen.Entry entry) {
-            super.setSelected(entry);
-            RealmsBackupScreen.this.selectedBackup = this.children().indexOf(entry);
+        public void setSelected(@Nullable RealmsBackupScreen.Entry selected) {
+            super.setSelected(selected);
+            RealmsBackupScreen.this.selectedBackup = this.children().indexOf(selected);
             RealmsBackupScreen.this.updateButtonStates();
         }
     }
@@ -349,9 +349,9 @@ public class RealmsBackupScreen extends RealmsScreen {
 
         @Override
         public void render(
-            PoseStack matrixStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTicks
+            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
         ) {
-            this.renderBackupItem(matrixStack, this.backup, left - 40, top, mouseX, mouseY);
+            this.renderBackupItem(poseStack, this.backup, left - 40, top, mouseX, mouseY);
         }
 
         private void renderBackupItem(PoseStack poseStack, Backup backup, int i, int j, int k, int l) {

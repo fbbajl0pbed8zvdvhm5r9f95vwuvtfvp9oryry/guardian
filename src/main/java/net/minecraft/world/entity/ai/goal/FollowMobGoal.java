@@ -10,6 +10,9 @@ import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 
+/**
+ * A goal allowing an mob to follow others. The mob must have Ground or Flying navigation.
+ */
 public class FollowMobGoal extends Goal {
     private final Mob mob;
     private final Predicate<Mob> followPredicate;
@@ -21,13 +24,16 @@ public class FollowMobGoal extends Goal {
     private float oldWaterCost;
     private final float areaSize;
 
-    public FollowMobGoal(Mob mob, double d, float f, float g) {
+    /**
+     * Constructs a goal allowing an mob to follow others. The mob must have Ground or Flying navigation.
+     */
+    public FollowMobGoal(Mob mob, double speedModifier, float stopDistance, float areaSize) {
         this.mob = mob;
-        this.followPredicate = mob2 -> mob2 != null && mob.getClass() != mob2.getClass();
-        this.speedModifier = d;
+        this.followPredicate = followingMob -> followingMob != null && mob.getClass() != followingMob.getClass();
+        this.speedModifier = speedModifier;
         this.navigation = mob.getNavigation();
-        this.stopDistance = f;
-        this.areaSize = g;
+        this.stopDistance = stopDistance;
+        this.areaSize = areaSize;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         if (!(mob.getNavigation() instanceof GroundPathNavigation) && !(mob.getNavigation() instanceof FlyingPathNavigation)) {
             throw new IllegalArgumentException("Unsupported mob type for FollowMobGoal");

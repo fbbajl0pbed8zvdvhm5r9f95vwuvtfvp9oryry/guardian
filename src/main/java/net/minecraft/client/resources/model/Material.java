@@ -20,9 +20,9 @@ public class Material {
     @Nullable
     private RenderType renderType;
 
-    public Material(ResourceLocation resourceLocation, ResourceLocation resourceLocation2) {
-        this.atlasLocation = resourceLocation;
-        this.texture = resourceLocation2;
+    public Material(ResourceLocation atlasLocation, ResourceLocation texture) {
+        this.atlasLocation = atlasLocation;
+        this.texture = texture;
     }
 
     public ResourceLocation atlasLocation() {
@@ -54,11 +54,11 @@ public class Material {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            Material material = (Material)object;
+        } else if (other != null && this.getClass() == other.getClass()) {
+            Material material = (Material)other;
             return this.atlasLocation.equals(material.atlasLocation) && this.texture.equals(material.texture);
         } else {
             return false;

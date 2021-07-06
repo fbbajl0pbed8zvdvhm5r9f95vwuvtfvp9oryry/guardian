@@ -221,11 +221,11 @@ public final class Biome {
     }
 
     public void generate(
-        StructureFeatureManager structureManager, ChunkGenerator chunkGenerator, WorldGenRegion levelGenRegion, long seed, WorldgenRandom random, BlockPos pos
+        StructureFeatureManager structureManager, ChunkGenerator chunkGenerator, WorldGenRegion level, long seed, WorldgenRandom random, BlockPos pos
     ) {
         List<List<Supplier<ConfiguredFeature<?, ?>>>> list = this.generationSettings.features();
-        Registry<ConfiguredFeature<?, ?>> registry = levelGenRegion.registryAccess().registryOrThrow(Registry.CONFIGURED_FEATURE_REGISTRY);
-        Registry<StructureFeature<?>> registry2 = levelGenRegion.registryAccess().registryOrThrow(Registry.STRUCTURE_FEATURE_REGISTRY);
+        Registry<ConfiguredFeature<?, ?>> registry = level.registryAccess().registryOrThrow(Registry.CONFIGURED_FEATURE_REGISTRY);
+        Registry<StructureFeature<?>> registry2 = level.registryAccess().registryOrThrow(Registry.STRUCTURE_FEATURE_REGISTRY);
         int i = GenerationStep.Decoration.values().length;
 
         for (int j = 0; j < i; j++) {
@@ -240,13 +240,13 @@ public final class Biome {
                     Supplier<String> supplier = () -> registry2.getResourceKey(structureFeature).map(Object::toString).orElseGet(structureFeature::toString);
 
                     try {
-                        int p = levelGenRegion.getMinBuildHeight() + 1;
-                        int q = levelGenRegion.getMaxBuildHeight() - 1;
-                        levelGenRegion.setCurrentlyGenerating(supplier);
+                        int p = level.getMinBuildHeight() + 1;
+                        int q = level.getMaxBuildHeight() - 1;
+                        level.setCurrentlyGenerating(supplier);
                         structureManager.startsForFeature(SectionPos.of(pos), structureFeature)
                             .forEach(
                                 structureStart -> structureStart.placeInChunk(
-                                    levelGenRegion, structureManager, chunkGenerator, random, new BoundingBox(n, p, o, n + 15, q, o + 15), new ChunkPos(l, m)
+                                    level, structureManager, chunkGenerator, random, new BoundingBox(n, p, o, n + 15, q, o + 15), new ChunkPos(l, m)
                                 )
                             );
                     } catch (Exception exception) {
@@ -266,8 +266,8 @@ public final class Biome {
                     random.setFeatureSeed(seed, k, j);
 
                     try {
-                        levelGenRegion.setCurrentlyGenerating(supplier3);
-                        configuredFeature.place(levelGenRegion, chunkGenerator, random, pos);
+                        level.setCurrentlyGenerating(supplier3);
+                        configuredFeature.place(level, chunkGenerator, random, pos);
                     } catch (Exception exception2) {
                         CrashReport crashReport2 = CrashReport.forThrowable(exception2, "Feature placement");
                         crashReport2.addCategory("Feature").setDetail("Description", supplier3::get);
@@ -279,7 +279,7 @@ public final class Biome {
             }
         }
 
-        levelGenRegion.setCurrentlyGenerating(null);
+        level.setCurrentlyGenerating(null);
     }
 
     public int getFogColor() {

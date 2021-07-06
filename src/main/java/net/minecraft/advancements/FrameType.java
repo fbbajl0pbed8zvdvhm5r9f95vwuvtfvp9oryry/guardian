@@ -14,11 +14,11 @@ public enum FrameType {
     private final ChatFormatting chatColor;
     private final Component displayName;
 
-    FrameType(String string, int i, ChatFormatting chatFormatting) {
-        this.name = string;
-        this.texture = i;
-        this.chatColor = chatFormatting;
-        this.displayName = new TranslatableComponent("advancements.toast." + string);
+    FrameType(String name, int texture, ChatFormatting chatColor) {
+        this.name = name;
+        this.texture = texture;
+        this.chatColor = chatColor;
+        this.displayName = new TranslatableComponent("advancements.toast." + name);
     }
 
     public String getName() {

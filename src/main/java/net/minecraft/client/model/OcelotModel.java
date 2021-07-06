@@ -45,16 +45,16 @@ public class OcelotModel<T extends Entity> extends AgeableListModel<T> {
     protected final ModelPart body;
     protected int state = 1;
 
-    public OcelotModel(ModelPart modelPart) {
+    public OcelotModel(ModelPart root) {
         super(true, 10.0F, 4.0F);
-        this.head = modelPart.getChild("head");
-        this.body = modelPart.getChild("body");
-        this.tail1 = modelPart.getChild("tail1");
-        this.tail2 = modelPart.getChild("tail2");
-        this.leftHindLeg = modelPart.getChild("left_hind_leg");
-        this.rightHindLeg = modelPart.getChild("right_hind_leg");
-        this.leftFrontLeg = modelPart.getChild("left_front_leg");
-        this.rightFrontLeg = modelPart.getChild("right_front_leg");
+        this.head = root.getChild("head");
+        this.body = root.getChild("body");
+        this.tail1 = root.getChild("tail1");
+        this.tail2 = root.getChild("tail2");
+        this.leftHindLeg = root.getChild("left_hind_leg");
+        this.rightHindLeg = root.getChild("right_hind_leg");
+        this.leftFrontLeg = root.getChild("left_front_leg");
+        this.rightFrontLeg = root.getChild("right_front_leg");
     }
 
     public static MeshDefinition createBodyMesh(CubeDeformation cubeDeformation) {

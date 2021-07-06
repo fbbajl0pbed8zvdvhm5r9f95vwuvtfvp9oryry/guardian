@@ -12,7 +12,7 @@ public class PacketUtils {
 
     /**
      * Ensures that the given packet is handled on the main thread. If the current thread is not the main thread, this method
-     * throws {@link RunningOnDifferentThreadException}, which is caught and ignored in the outer call ({@link Connection#channelRead0}). Additionally it then re-schedules the packet to be handled on the main thread,
+     * throws {@link RunningOnDifferentThreadException}, which is caught and ignored in the outer call ({@link net.minecraft.network.Connection#channelRead0}). Additionally it then re-schedules the packet to be handled on the main thread,
      * which will then end up back here, but this time on the main thread.
      */
     public static <T extends PacketListener> void ensureRunningOnSameThread(Packet<T> packet, T processor, ServerLevel level) throws RunningOnDifferentThreadException {
@@ -21,7 +21,7 @@ public class PacketUtils {
 
     /**
      * Ensures that the given packet is handled on the main thread. If the current thread is not the main thread, this method
-     * throws {@link RunningOnDifferentThreadException}, which is caught and ignored in the outer call ({@link Connection#channelRead0}). Additionally it then re-schedules the packet to be handled on the main thread,
+     * throws {@link RunningOnDifferentThreadException}, which is caught and ignored in the outer call ({@link net.minecraft.network.Connection#channelRead0}). Additionally it then re-schedules the packet to be handled on the main thread,
      * which will then end up back here, but this time on the main thread.
      */
     public static <T extends PacketListener> void ensureRunningOnSameThread(Packet<T> packet, T processor, BlockableEventLoop<?> executor) throws RunningOnDifferentThreadException {

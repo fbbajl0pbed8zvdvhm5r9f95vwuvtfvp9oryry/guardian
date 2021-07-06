@@ -14,12 +14,18 @@ public class SmallDripstoneFeature extends Feature<SmallDripstoneConfiguration> 
         super(codec);
     }
 
+    /**
+     * Places the given feature at the given location.
+     * During world generation, features are provided with a 3x3 region of chunks, centered on the chunk being generated, that they can safely generate into.
+     * 
+     * @param context A context object with a reference to the level and the position the feature is being placed at
+     */
     @Override
-    public boolean place(FeaturePlaceContext<SmallDripstoneConfiguration> featurePlaceContext) {
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
-        Random random = featurePlaceContext.random();
-        SmallDripstoneConfiguration smallDripstoneConfiguration = featurePlaceContext.config();
+    public boolean place(FeaturePlaceContext<SmallDripstoneConfiguration> context) {
+        WorldGenLevel worldGenLevel = context.level();
+        BlockPos blockPos = context.origin();
+        Random random = context.random();
+        SmallDripstoneConfiguration smallDripstoneConfiguration = context.config();
         if (!DripstoneUtils.isEmptyOrWater(worldGenLevel, blockPos)) {
             return false;
         }

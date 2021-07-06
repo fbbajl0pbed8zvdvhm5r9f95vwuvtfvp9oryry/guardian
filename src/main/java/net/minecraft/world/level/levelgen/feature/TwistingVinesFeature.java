@@ -16,17 +16,23 @@ public class TwistingVinesFeature extends Feature<NoneFeatureConfiguration> {
         super(codec);
     }
 
+    /**
+     * Places the given feature at the given location.
+     * During world generation, features are provided with a 3x3 region of chunks, centered on the chunk being generated, that they can safely generate into.
+     * 
+     * @param context A context object with a reference to the level and the position the feature is being placed at
+     */
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> featurePlaceContext) {
-        return place(featurePlaceContext.level(), featurePlaceContext.random(), featurePlaceContext.origin(), 8, 4, 8);
+    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        return place(context.level(), context.random(), context.origin(), 8, 4, 8);
     }
 
-    public static boolean place(LevelAccessor level, Random random, BlockPos pos, int i, int j, int k) {
+    public static boolean place(LevelAccessor level, Random random, BlockPos pos, int verticalOffset, int horizontalOffset, int height) {
         if (isInvalidPlacementLocation(level, pos)) {
             return false;
         }
 
-        placeTwistingVines(level, random, pos, i, j, k);
+        placeTwistingVines(level, random, pos, verticalOffset, horizontalOffset, height);
         return true;
     }
 

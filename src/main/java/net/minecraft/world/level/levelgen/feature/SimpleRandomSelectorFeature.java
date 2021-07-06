@@ -13,12 +13,12 @@ public class SimpleRandomSelectorFeature extends Feature<SimpleRandomFeatureConf
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<SimpleRandomFeatureConfiguration> featurePlaceContext) {
-        Random random = featurePlaceContext.random();
-        SimpleRandomFeatureConfiguration simpleRandomFeatureConfiguration = featurePlaceContext.config();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
-        ChunkGenerator chunkGenerator = featurePlaceContext.chunkGenerator();
+    public boolean place(FeaturePlaceContext<SimpleRandomFeatureConfiguration> context) {
+        Random random = context.random();
+        SimpleRandomFeatureConfiguration simpleRandomFeatureConfiguration = context.config();
+        WorldGenLevel worldGenLevel = context.level();
+        BlockPos blockPos = context.origin();
+        ChunkGenerator chunkGenerator = context.chunkGenerator();
         int i = random.nextInt(simpleRandomFeatureConfiguration.features.size());
         ConfiguredFeature<?, ?> configuredFeature = simpleRandomFeatureConfiguration.features.get(i).get();
         return configuredFeature.place(worldGenLevel, chunkGenerator, random, blockPos);

@@ -11,8 +11,8 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class SmokerBlockEntity extends AbstractFurnaceBlockEntity {
-    public SmokerBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.SMOKER, blockPos, blockState, RecipeType.SMOKING);
+    public SmokerBlockEntity(BlockPos worldPosition, BlockState blockState) {
+        super(BlockEntityType.SMOKER, worldPosition, blockState, RecipeType.SMOKING);
     }
 
     @Override

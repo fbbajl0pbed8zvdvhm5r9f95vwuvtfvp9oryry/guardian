@@ -58,11 +58,11 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
     private boolean checked;
     private final BooleanConsumer callback;
 
-    public RealmsDownloadLatestWorldScreen(Screen screen, WorldDownload worldDownload, String string, BooleanConsumer booleanConsumer) {
+    public RealmsDownloadLatestWorldScreen(Screen lastScreen, WorldDownload worldDownload, String worldName, BooleanConsumer callback) {
         super(NarratorChatListener.NO_TITLE);
-        this.callback = booleanConsumer;
-        this.lastScreen = screen;
-        this.worldName = string;
+        this.callback = callback;
+        this.lastScreen = lastScreen;
+        this.worldName = worldName;
         this.worldDownload = worldDownload;
         this.downloadStatus = new RealmsDownloadLatestWorldScreen.DownloadStatus();
         this.downloadTitle = new TranslatableComponent("mco.download.title");
@@ -146,24 +146,24 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.downloadTitle, this.width / 2, 20, 16777215);
-        drawCenteredString(matrixStack, this.font, this.status, this.width / 2, 50, 16777215);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, this.downloadTitle, this.width / 2, 20, 16777215);
+        drawCenteredString(poseStack, this.font, this.status, this.width / 2, 50, 16777215);
         if (this.showDots) {
-            this.drawDots(matrixStack);
+            this.drawDots(poseStack);
         }
 
         if (this.downloadStatus.bytesWritten != 0L && !this.cancelled) {
-            this.drawProgressBar(matrixStack);
-            this.drawDownloadSpeed(matrixStack);
+            this.drawProgressBar(poseStack);
+            this.drawDownloadSpeed(poseStack);
         }
 
         if (this.errorMessage != null) {
-            drawCenteredString(matrixStack, this.font, this.errorMessage, this.width / 2, 110, 16711680);
+            drawCenteredString(poseStack, this.font, this.errorMessage, this.width / 2, 110, 16711680);
         }
 
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     private void drawDots(PoseStack poseStack) {
@@ -218,10 +218,10 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
         }
     }
 
-    private void drawDownloadSpeed0(PoseStack poseStack, long l) {
-        if (l > 0L) {
+    private void drawDownloadSpeed0(PoseStack poseStack, long bytesPersSecond) {
+        if (bytesPersSecond > 0L) {
             int i = this.font.width(this.progress);
-            String string = "(" + Unit.humanReadable(l) + "/s)";
+            String string = "(" + Unit.humanReadable(bytesPersSecond) + "/s)";
             this.font.draw(poseStack, string, this.width / 2 + i / 2 + 15, 84.0F, 16777215);
         }
     }

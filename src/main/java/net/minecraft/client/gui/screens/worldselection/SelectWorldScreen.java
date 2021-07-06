@@ -25,9 +25,9 @@ public class SelectWorldScreen extends Screen {
     protected EditBox searchBox;
     private WorldSelectionList list;
 
-    public SelectWorldScreen(Screen screen) {
+    public SelectWorldScreen(Screen lastScreen) {
         super(new TranslatableComponent("selectWorld.title"));
-        this.lastScreen = screen;
+        this.lastScreen = lastScreen;
     }
 
     @Override
@@ -121,26 +121,26 @@ public class SelectWorldScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         this.toolTip = null;
-        this.list.render(matrixStack, mouseX, mouseY, partialTicks);
-        this.searchBox.render(matrixStack, mouseX, mouseY, partialTicks);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 8, 16777215);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        this.list.render(poseStack, mouseX, mouseY, partialTick);
+        this.searchBox.render(poseStack, mouseX, mouseY, partialTick);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 8, 16777215);
+        super.render(poseStack, mouseX, mouseY, partialTick);
         if (this.toolTip != null) {
-            this.renderTooltip(matrixStack, this.toolTip, mouseX, mouseY);
+            this.renderTooltip(poseStack, this.toolTip, mouseX, mouseY);
         }
     }
 
-    public void setToolTip(List<FormattedCharSequence> list) {
-        this.toolTip = list;
+    public void setToolTip(List<FormattedCharSequence> toolTip) {
+        this.toolTip = toolTip;
     }
 
-    public void updateButtonStatus(boolean bl) {
-        this.selectButton.active = bl;
-        this.deleteButton.active = bl;
-        this.renameButton.active = bl;
-        this.copyButton.active = bl;
+    public void updateButtonStatus(boolean active) {
+        this.selectButton.active = active;
+        this.deleteButton.active = active;
+        this.renameButton.active = active;
+        this.copyButton.active = active;
     }
 
     @Override

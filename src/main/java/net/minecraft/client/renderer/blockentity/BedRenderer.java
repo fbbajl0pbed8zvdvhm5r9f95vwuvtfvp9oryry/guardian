@@ -70,7 +70,7 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
         return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
-    public void render(BedBlockEntity blockEntity, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay) {
+    public void render(BedBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         Material material = Sheets.BED_TEXTURES[blockEntity.getColor().getId()];
         Level level = blockEntity.getLevel();
         if (level != null) {
@@ -83,36 +83,46 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
                 blockState,
                 level,
                 blockEntity.getBlockPos(),
-                (levelAccessor, blockPos) -> false
+                (levelAccessor, pos) -> false
             );
-            int i = neighborCombineResult.apply(new BrightnessCombiner<>()).get(combinedLight);
+            int i = neighborCombineResult.apply(new BrightnessCombiner<>()).get(packedLight);
             this.renderPiece(
-                matrixStack,
-                buffer,
+                poseStack,
+                bufferSource,
                 blockState.getValue(BedBlock.PART) == BedPart.HEAD ? this.headRoot : this.footRoot,
                 blockState.getValue(BedBlock.FACING),
                 material,
                 i,
-                combinedOverlay,
+                packedOverlay,
                 false
             );
         } else {
-            this.renderPiece(matrixStack, buffer, this.headRoot, Direction.SOUTH, material, combinedLight, combinedOverlay, false);
-            this.renderPiece(matrixStack, buffer, this.footRoot, Direction.SOUTH, material, combinedLight, combinedOverlay, true);
+            this.renderPiece(poseStack, bufferSource, this.headRoot, Direction.SOUTH, material, packedLight, packedOverlay, false);
+            this.renderPiece(poseStack, bufferSource, this.footRoot, Direction.SOUTH, material, packedLight, packedOverlay, true);
         }
     }
 
+    /**
+     * @param foot {@code true} if piece to render is the foot of the bed, {@code false} otherwise or if being rendered by a {@link net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer}
+     */
     private void renderPiece(
-        PoseStack poseStack, MultiBufferSource multiBufferSource, ModelPart modelPart, Direction direction, Material material, int i, int j, boolean bl
+        PoseStack poseStack,
+        MultiBufferSource bufferSource,
+        ModelPart modelPart,
+        Direction direction,
+        Material material,
+        int packedLight,
+        int packedOverlay,
+        boolean foot
     ) {
         poseStack.pushPose();
-        poseStack.translate(0.0, 0.5625, bl ? -1.0 : 0.0);
+        poseStack.translate(0.0, 0.5625, foot ? -1.0 : 0.0);
         poseStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
         poseStack.translate(0.5, 0.5, 0.5);
         poseStack.mulPose(Vector3f.ZP.rotationDegrees(180.0F + direction.toYRot()));
         poseStack.translate(-0.5, -0.5, -0.5);
-        VertexConsumer vertexConsumer = material.buffer(multiBufferSource, RenderType::entitySolid);
-        modelPart.render(poseStack, vertexConsumer, i, j);
+        VertexConsumer vertexConsumer = material.buffer(bufferSource, RenderType::entitySolid);
+        modelPart.render(poseStack, vertexConsumer, packedLight, packedOverlay);
         poseStack.popPose();
     }
 }

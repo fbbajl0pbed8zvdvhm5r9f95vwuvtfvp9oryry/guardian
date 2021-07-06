@@ -21,27 +21,27 @@ public class TameAnimalTrigger extends SimpleCriterionTrigger<TameAnimalTrigger.
 
     public void trigger(ServerPlayer player, Animal entity) {
         LootContext lootContext = EntityPredicate.createContext(player, entity);
-        this.trigger(player, triggerInstance -> triggerInstance.matches(lootContext));
+        this.trigger(player, instance -> instance.matches(lootContext));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final EntityPredicate.Composite entity;
 
-        public TriggerInstance(EntityPredicate.Composite composite, EntityPredicate.Composite composite2) {
-            super(TameAnimalTrigger.ID, composite);
-            this.entity = composite2;
+        public TriggerInstance(EntityPredicate.Composite player, EntityPredicate.Composite entity) {
+            super(TameAnimalTrigger.ID, player);
+            this.entity = entity;
         }
 
         public static TameAnimalTrigger.TriggerInstance tamedAnimal() {
             return new TameAnimalTrigger.TriggerInstance(EntityPredicate.Composite.ANY, EntityPredicate.Composite.ANY);
         }
 
-        public static TameAnimalTrigger.TriggerInstance tamedAnimal(EntityPredicate entityCondition) {
-            return new TameAnimalTrigger.TriggerInstance(EntityPredicate.Composite.ANY, EntityPredicate.Composite.wrap(entityCondition));
+        public static TameAnimalTrigger.TriggerInstance tamedAnimal(EntityPredicate entityPredicate) {
+            return new TameAnimalTrigger.TriggerInstance(EntityPredicate.Composite.ANY, EntityPredicate.Composite.wrap(entityPredicate));
         }
 
-        public boolean matches(LootContext context) {
-            return this.entity.matches(context);
+        public boolean matches(LootContext lootContext) {
+            return this.entity.matches(lootContext);
         }
 
         @Override

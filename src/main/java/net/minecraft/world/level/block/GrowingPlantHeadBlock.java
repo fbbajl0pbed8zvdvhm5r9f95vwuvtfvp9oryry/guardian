@@ -20,9 +20,11 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
     public static final int MAX_AGE = 25;
     private final double growPerTickProbability;
 
-    protected GrowingPlantHeadBlock(BlockBehaviour.Properties properties, Direction direction, VoxelShape voxelShape, boolean bl, double d) {
-        super(properties, direction, voxelShape, bl);
-        this.growPerTickProbability = d;
+    protected GrowingPlantHeadBlock(
+        BlockBehaviour.Properties properties, Direction growthDirection, VoxelShape shape, boolean scheduleFluidTicks, double growPerTickProbability
+    ) {
+        super(properties, growthDirection, shape, scheduleFluidTicks);
+        this.growPerTickProbability = growPerTickProbability;
         this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0));
     }
 
@@ -32,7 +34,7 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
     }
 
     /**
-     * Returns whether or not this block is of a type that needs random ticking. Called for ref-counting purposes by ExtendedBlockStorage in order to broadly cull a chunk from the random chunk update list for efficiency's sake.
+     * @return whether this block needs random ticking.
      */
     @Override
     public boolean isRandomlyTicking(BlockState state) {
@@ -52,8 +54,8 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
         }
     }
 
-    protected BlockState getGrowIntoState(BlockState blockState, Random random) {
-        return blockState.cycle(AGE);
+    protected BlockState getGrowIntoState(BlockState state, Random random) {
+        return state.cycle(AGE);
     }
 
     protected BlockState updateBodyAfterConvertedFromHead(BlockState blockState, BlockState blockState2) {
@@ -61,9 +63,9 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
     }
 
     /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
      * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
+     * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
@@ -88,7 +90,7 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
     }
 
     /**
-     * Whether this IGrowable can grow
+     * @return whether bonemeal can be used on this block
      */
     @Override
     public boolean isValidBonemealTarget(BlockGetter level, BlockPos pos, BlockState state, boolean isClient) {
@@ -114,9 +116,9 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
     }
 
     /**
-     * Used to determine how much to grow the plant when using bonemeal. Kelp always returns 1, where as the nether vines return a random value at least 1.
+     * Used to determine how much to grow the plant when using bonemeal.
      */
-    protected abstract int getBlocksToGrowWhenBonemealed(Random rand);
+    protected abstract int getBlocksToGrowWhenBonemealed(Random random);
 
     protected abstract boolean canGrowInto(BlockState state);
 

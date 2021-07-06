@@ -36,15 +36,15 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
     protected static final VoxelShape SHAPE = Block.box(4.0, 0.0, 4.0, 12.0, 16.0, 12.0);
     private final WoodType type;
 
-    protected SignBlock(BlockBehaviour.Properties properties, WoodType woodType) {
+    protected SignBlock(BlockBehaviour.Properties properties, WoodType type) {
         super(properties);
-        this.type = woodType;
+        this.type = type;
     }
 
     /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
      * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
+     * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
@@ -61,7 +61,7 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
     }
 
     /**
-     * Return true if an entity can be spawned inside the block (used to get the player's bed spawn location)
+     * @return true if an entity can be spawned inside this block
      */
     @Override
     public boolean isPossibleToRespawnInThis() {
@@ -69,8 +69,8 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new SignBlockEntity(blockPos, blockState);
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new SignBlockEntity(pos, state);
     }
 
     @Override

@@ -21,6 +21,9 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 
+/**
+ * During world generation, adjacent chunks may be fully generated (and thus be level chunks), but are often needed in proto chunk form. This wraps a completely generated chunk as a proto chunk.
+ */
 public class ImposterProtoChunk extends ProtoChunk {
     private final LevelChunk wrapped;
 
@@ -61,9 +64,6 @@ public class ImposterProtoChunk extends ProtoChunk {
     public void setBlockEntity(BlockEntity blockEntity) {
     }
 
-    /**
-     * Adds an entity to the chunk.
-     */
     @Override
     public void addEntity(Entity entity) {
     }
@@ -81,27 +81,24 @@ public class ImposterProtoChunk extends ProtoChunk {
     public void setHeightmap(Heightmap.Types type, long[] data) {
     }
 
-    private Heightmap.Types fixType(Heightmap.Types types) {
-        if (types == Heightmap.Types.WORLD_SURFACE_WG) {
+    private Heightmap.Types fixType(Heightmap.Types type) {
+        if (type == Heightmap.Types.WORLD_SURFACE_WG) {
             return Heightmap.Types.WORLD_SURFACE;
         } else {
-            return types == Heightmap.Types.OCEAN_FLOOR_WG ? Heightmap.Types.OCEAN_FLOOR : types;
+            return type == Heightmap.Types.OCEAN_FLOOR_WG ? Heightmap.Types.OCEAN_FLOOR : type;
         }
     }
 
     @Override
-    public int getHeight(Heightmap.Types heightmapType, int x, int z) {
-        return this.wrapped.getHeight(this.fixType(heightmapType), x, z);
+    public int getHeight(Heightmap.Types type, int x, int z) {
+        return this.wrapped.getHeight(this.fixType(type), x, z);
     }
 
     @Override
-    public BlockPos getHeighestPosition(Heightmap.Types types) {
-        return this.wrapped.getHeighestPosition(this.fixType(types));
+    public BlockPos getHeighestPosition(Heightmap.Types type) {
+        return this.wrapped.getHeighestPosition(this.fixType(type));
     }
 
-    /**
-     * Gets a {@link ChunkPos} representing the x and z coordinates of this chunk.
-     */
     @Override
     public ChunkPos getPos() {
         return this.wrapped.getPos();
@@ -132,7 +129,7 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Override
-    public void addReferenceForFeature(StructureFeature<?> structure, long chunkValue) {
+    public void addReferenceForFeature(StructureFeature<?> structure, long reference) {
     }
 
     @Override
@@ -150,7 +147,7 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Override
-    public void setUnsaved(boolean modified) {
+    public void setUnsaved(boolean unsaved) {
     }
 
     @Override
@@ -172,7 +169,7 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Override
-    public void setBlockEntityNbt(CompoundTag nbt) {
+    public void setBlockEntityNbt(CompoundTag tag) {
     }
 
     @Nullable
@@ -207,12 +204,12 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Override
-    public BitSet getCarvingMask(GenerationStep.Carving type) {
+    public BitSet getCarvingMask(GenerationStep.Carving step) {
         throw (UnsupportedOperationException)Util.pauseInIde(new UnsupportedOperationException("Meaningless in this context"));
     }
 
     @Override
-    public BitSet getOrCreateCarvingMask(GenerationStep.Carving type) {
+    public BitSet getOrCreateCarvingMask(GenerationStep.Carving step) {
         throw (UnsupportedOperationException)Util.pauseInIde(new UnsupportedOperationException("Meaningless in this context"));
     }
 

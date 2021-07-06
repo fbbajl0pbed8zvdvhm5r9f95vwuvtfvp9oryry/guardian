@@ -161,8 +161,8 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     int page;
     private int pageCount;
 
-    public LecternBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.LECTERN, blockPos, blockState);
+    public LecternBlockEntity(BlockPos worldPosition, BlockState blockState) {
+        super(BlockEntityType.LECTERN, worldPosition, blockState);
     }
 
     public ItemStack getBook() {
@@ -170,14 +170,14 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     }
 
     /**
-     * True if the item in this lectern is a book or written book. False if it is another item (i.e. an empty stack)
+     * @return whether the ItemStack in this lectern is a book or written book
      */
     public boolean hasBook() {
         return this.book.is(Items.WRITABLE_BOOK) || this.book.is(Items.WRITTEN_BOOK);
     }
 
     /**
-     * Sets the item stack in this lectern. Note that this does not update the block state use {@link LecternBlock#tryPlaceBook} for that.
+     * Sets the ItemStack in this lectern. Note that this does not update the block state, use {@link net.minecraft.world.level.block.LecternBlock#tryPlaceBook} for that.
      */
     public void setBook(ItemStack stack) {
         this.setBook(stack, null);
@@ -190,7 +190,9 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     }
 
     /**
-     * Sets the item stack in this lectern. Note that this does not update the block state use {@link LecternBlock#tryPlaceBook} for that.
+     * Sets the ItemStack in this lectern. Note that this does not update the block state, use {@link net.minecraft.world.level.block.LecternBlock#tryPlaceBook} for that.
+     * 
+     * @param player the player used for resolving the components within the book
      */
     public void setBook(ItemStack stack, @Nullable Player player) {
         this.book = this.resolveBook(stack, player);
@@ -218,7 +220,7 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     }
 
     /**
-     * Resolves the passed book, if it is a book and has not yet been resolved.
+     * Resolves the contents of the passed ItemStack, if it is a book
      */
     private ItemStack resolveBook(ItemStack stack, @Nullable Player player) {
         if (this.level instanceof ServerLevel && stack.is(Items.WRITTEN_BOOK)) {
@@ -229,7 +231,7 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     }
 
     /**
-     * Creates a CommandSource for resolving the contents of a book. If the player is null, a fake commandsource for this lectern is used.
+     * Creates a CommandSourceStack for resolving the contents of a book. If the player is null, a CommandSourceStack with the generic name {@code "Lectern"} is used.
      */
     private CommandSourceStack createCommandSourceStack(@Nullable Player player) {
         String string;
@@ -246,25 +248,22 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
         return new CommandSourceStack(CommandSource.NULL, vec3, Vec2.ZERO, (ServerLevel)this.level, 2, string, component, this.level.getServer(), player);
     }
 
-    /**
-     * Checks if players can use this tile entity to access operator (permission level 2) commands either directly or indirectly, such as give or setblock. A similar method exists for entities at {@link net.minecraft.entity.Entity#ignoreItemEntityData()}.<p>For example, {@link net.minecraft.tileentity.TileEntitySign#onlyOpsCanSetNbt() signs} (player right-clicking) and {@link net.minecraft.tileentity.TileEntityCommandBlock#onlyOpsCanSetNbt() command blocks} are considered accessible.</p>@return true if this block entity offers ways for unauthorized players to use restricted commands
-     */
     @Override
     public boolean onlyOpCanSetNbt() {
         return true;
     }
 
     @Override
-    public void load(CompoundTag compoundTag) {
-        super.load(compoundTag);
-        if (compoundTag.contains("Book", 10)) {
-            this.book = this.resolveBook(ItemStack.of(compoundTag.getCompound("Book")), null);
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        if (tag.contains("Book", 10)) {
+            this.book = this.resolveBook(ItemStack.of(tag.getCompound("Book")), null);
         } else {
             this.book = ItemStack.EMPTY;
         }
 
         this.pageCount = WrittenBookItem.getPageCount(this.book);
-        this.page = Mth.clamp(compoundTag.getInt("Page"), 0, this.pageCount - 1);
+        this.page = Mth.clamp(tag.getInt("Page"), 0, this.pageCount - 1);
     }
 
     @Override

@@ -9,10 +9,10 @@ public final class LazyArea implements Area {
     private final Long2IntLinkedOpenHashMap cache;
     private final int maxCache;
 
-    public LazyArea(Long2IntLinkedOpenHashMap long2IntLinkedOpenHashMap, int i, PixelTransformer pixelTransformer) {
-        this.cache = long2IntLinkedOpenHashMap;
-        this.maxCache = i;
-        this.transformer = pixelTransformer;
+    public LazyArea(Long2IntLinkedOpenHashMap cache, int maxCache, PixelTransformer transformer) {
+        this.cache = cache;
+        this.maxCache = maxCache;
+        this.transformer = transformer;
     }
 
     @Override

@@ -18,6 +18,9 @@ public class EntryGroup extends CompositeEntryBase {
         return LootPoolEntries.GROUP;
     }
 
+    /**
+     * Compose the given children into one container.
+     */
     @Override
     protected ComposableEntryContainer compose(ComposableEntryContainer[] entries) {
         switch (entries.length) {

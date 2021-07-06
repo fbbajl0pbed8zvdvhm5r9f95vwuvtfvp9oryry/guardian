@@ -9,9 +9,9 @@ public final class ModelLayerLocation {
     private final ResourceLocation model;
     private final String layer;
 
-    public ModelLayerLocation(ResourceLocation resourceLocation, String string) {
-        this.model = resourceLocation;
-        this.layer = string;
+    public ModelLayerLocation(ResourceLocation model, String layer) {
+        this.model = model;
+        this.layer = layer;
     }
 
     public ResourceLocation getModel() {
@@ -23,11 +23,11 @@ public final class ModelLayerLocation {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         } else {
-            return !(object instanceof ModelLayerLocation modelLayerLocation)
+            return !(other instanceof ModelLayerLocation modelLayerLocation)
                 ? false
                 : this.model.equals(modelLayerLocation.model) && this.layer.equals(modelLayerLocation.layer);
         }

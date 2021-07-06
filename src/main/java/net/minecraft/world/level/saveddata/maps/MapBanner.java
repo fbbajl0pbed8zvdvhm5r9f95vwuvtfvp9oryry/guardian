@@ -16,22 +16,22 @@ public class MapBanner {
     @Nullable
     private final Component name;
 
-    public MapBanner(BlockPos blockPos, DyeColor dyeColor, @Nullable Component component) {
-        this.pos = blockPos;
-        this.color = dyeColor;
-        this.name = component;
+    public MapBanner(BlockPos pos, DyeColor color, @Nullable Component name) {
+        this.pos = pos;
+        this.color = color;
+        this.name = name;
     }
 
-    public static MapBanner load(CompoundTag nbt) {
-        BlockPos blockPos = NbtUtils.readBlockPos(nbt.getCompound("Pos"));
-        DyeColor dyeColor = DyeColor.byName(nbt.getString("Color"), DyeColor.WHITE);
-        Component component = nbt.contains("Name") ? Component.Serializer.fromJson(nbt.getString("Name")) : null;
+    public static MapBanner load(CompoundTag compoundTag) {
+        BlockPos blockPos = NbtUtils.readBlockPos(compoundTag.getCompound("Pos"));
+        DyeColor dyeColor = DyeColor.byName(compoundTag.getString("Color"), DyeColor.WHITE);
+        Component component = compoundTag.contains("Name") ? Component.Serializer.fromJson(compoundTag.getString("Name")) : null;
         return new MapBanner(blockPos, dyeColor, component);
     }
 
     @Nullable
-    public static MapBanner fromWorld(BlockGetter reader, BlockPos pos) {
-        if (reader.getBlockEntity(pos) instanceof BannerBlockEntity bannerBlockEntity) {
+    public static MapBanner fromWorld(BlockGetter level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof BannerBlockEntity bannerBlockEntity) {
             DyeColor dyeColor = bannerBlockEntity.getBaseColor();
             Component component = bannerBlockEntity.hasCustomName() ? bannerBlockEntity.getCustomName() : null;
             return new MapBanner(pos, dyeColor, component);

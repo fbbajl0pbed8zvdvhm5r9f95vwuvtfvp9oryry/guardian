@@ -24,20 +24,26 @@ public class DefaultedRegistry<T> extends MappedRegistry<T> {
     }
 
     @Override
-    public <V extends T> V registerMapping(int id, ResourceKey<T> name, V instance, Lifecycle lifecycle) {
-        if (this.defaultKey.equals(name.location())) {
-            this.defaultValue = (T)instance;
+    public <V extends T> V registerMapping(int id, ResourceKey<T> key, V value, Lifecycle lifecycle) {
+        if (this.defaultKey.equals(key.location())) {
+            this.defaultValue = (T)value;
         }
 
-        return super.registerMapping(id, name, instance, lifecycle);
+        return super.registerMapping(id, key, value, lifecycle);
     }
 
+    /**
+     * @return the integer ID used to identify the given object
+     */
     @Override
     public int getId(@Nullable T value) {
         int i = super.getId(value);
         return i == -1 ? super.getId(this.defaultValue) : i;
     }
 
+    /**
+     * @return the name used to identify the given object within this registry or {@code null} if the object is not within this registry
+     */
     @Nonnull
     @Override
     public ResourceLocation getKey(T value) {
@@ -53,14 +59,14 @@ public class DefaultedRegistry<T> extends MappedRegistry<T> {
     }
 
     @Override
-    public Optional<T> getOptional(@Nullable ResourceLocation id) {
-        return Optional.ofNullable(super.get(id));
+    public Optional<T> getOptional(@Nullable ResourceLocation name) {
+        return Optional.ofNullable(super.get(name));
     }
 
     @Nonnull
     @Override
-    public T byId(int value) {
-        T object = super.byId(value);
+    public T byId(int id) {
+        T object = super.byId(id);
         return object == null ? this.defaultValue : object;
     }
 

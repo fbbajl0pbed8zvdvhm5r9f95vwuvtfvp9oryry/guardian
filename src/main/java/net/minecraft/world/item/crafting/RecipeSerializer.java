@@ -42,7 +42,7 @@ public interface RecipeSerializer<T extends Recipe<?>> {
     RecipeSerializer<StonecutterRecipe> STONECUTTER = register("stonecutting", new SingleItemRecipe.Serializer<>(StonecutterRecipe::new));
     RecipeSerializer<UpgradeRecipe> SMITHING = register("smithing", new UpgradeRecipe.Serializer());
 
-    T fromJson(ResourceLocation recipeId, JsonObject json);
+    T fromJson(ResourceLocation recipeId, JsonObject serializedRecipe);
 
     T fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer);
 

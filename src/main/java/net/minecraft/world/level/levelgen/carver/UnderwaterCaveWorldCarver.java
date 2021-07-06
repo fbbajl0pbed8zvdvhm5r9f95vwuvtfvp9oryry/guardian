@@ -63,19 +63,26 @@ public class UnderwaterCaveWorldCarver extends CaveWorldCarver {
         return false;
     }
 
+    /**
+     * Carves a single block, replacing it with the appropiate state if possible, and handles replacing exposed dirt with grass.
+     * 
+     * @param pos The position to carve at. The method does not mutate this position.
+     * @param checkPos An additional mutable block position object to be used and modified by the method
+     * @param reachedSurface Set to true if the block carved was the surface, which is checked as being either grass or mycelium
+     */
     protected boolean carveBlock(
-        CarvingContext carvingContext,
-        CaveCarverConfiguration caveCarverConfiguration,
-        ChunkAccess chunkAccess,
-        Function<BlockPos, Biome> function,
-        BitSet bitSet,
+        CarvingContext context,
+        CaveCarverConfiguration config,
+        ChunkAccess chunk,
+        Function<BlockPos, Biome> biomeAccessor,
+        BitSet carvingMask,
         Random random,
-        BlockPos.MutableBlockPos mutableBlockPos,
-        BlockPos.MutableBlockPos mutableBlockPos2,
+        BlockPos.MutableBlockPos pos,
+        BlockPos.MutableBlockPos checkPos,
         Aquifer aquifer,
-        MutableBoolean mutableBoolean
+        MutableBoolean reachedSurface
     ) {
-        return carveBlock(this, chunkAccess, random, mutableBlockPos, mutableBlockPos2, aquifer);
+        return carveBlock(this, chunk, random, pos, checkPos, aquifer);
     }
 
     protected static boolean carveBlock(

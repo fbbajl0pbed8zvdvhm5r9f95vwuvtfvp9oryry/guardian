@@ -11,25 +11,25 @@ public class VisibilitySet {
     private static final int FACINGS = Direction.values().length;
     private final BitSet data = new BitSet(FACINGS * FACINGS);
 
-    public void add(Set<Direction> facing) {
-        for (Direction direction : facing) {
-            for (Direction direction2 : facing) {
+    public void add(Set<Direction> faces) {
+        for (Direction direction : faces) {
+            for (Direction direction2 : faces) {
                 this.set(direction, direction2, true);
             }
         }
     }
 
-    public void set(Direction facing, Direction facing2, boolean value) {
-        this.data.set(facing.ordinal() + facing2.ordinal() * FACINGS, value);
-        this.data.set(facing2.ordinal() + facing.ordinal() * FACINGS, value);
+    public void set(Direction face, Direction otherFace, boolean visible) {
+        this.data.set(face.ordinal() + otherFace.ordinal() * FACINGS, visible);
+        this.data.set(otherFace.ordinal() + face.ordinal() * FACINGS, visible);
     }
 
     public void setAll(boolean visible) {
         this.data.set(0, this.data.size(), visible);
     }
 
-    public boolean visibilityBetween(Direction facing, Direction facing2) {
-        return this.data.get(facing.ordinal() + facing2.ordinal() * FACINGS);
+    public boolean visibilityBetween(Direction face, Direction otherFace) {
+        return this.data.get(face.ordinal() + otherFace.ordinal() * FACINGS);
     }
 
     @Override

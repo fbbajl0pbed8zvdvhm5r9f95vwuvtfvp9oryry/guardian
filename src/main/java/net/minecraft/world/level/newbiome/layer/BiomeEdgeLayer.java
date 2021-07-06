@@ -44,27 +44,27 @@ public enum BiomeEdgeLayer implements CastleTransformer {
         }
     }
 
-    private boolean checkEdge(int[] is, int i) {
-        if (!Layers.isSame(i, 3)) {
+    private boolean checkEdge(int[] value, int edge) {
+        if (!Layers.isSame(edge, 3)) {
             return false;
         }
 
-        is[0] = i;
+        value[0] = edge;
         return true;
     }
 
     /**
      * Creates a border around a biome.
      */
-    private boolean checkEdgeStrict(int[] is, int i, int j, int k, int l, int m, int n, int o) {
-        if (m != n) {
+    private boolean checkEdgeStrict(int[] value, int north, int east, int south, int west, int center, int check, int edge) {
+        if (center != check) {
             return false;
         }
 
-        if (Layers.isSame(i, n) && Layers.isSame(j, n) && Layers.isSame(l, n) && Layers.isSame(k, n)) {
-            is[0] = m;
+        if (Layers.isSame(north, check) && Layers.isSame(east, check) && Layers.isSame(west, check) && Layers.isSame(south, check)) {
+            value[0] = center;
         } else {
-            is[0] = o;
+            value[0] = edge;
         }
 
         return true;

@@ -42,8 +42,8 @@ public class Font {
     private final Function<ResourceLocation, FontSet> fonts;
     private final StringSplitter splitter;
 
-    public Font(Function<ResourceLocation, FontSet> function) {
-        this.fonts = function;
+    public Font(Function<ResourceLocation, FontSet> fonts) {
+        this.fonts = fonts;
         this.splitter = new StringSplitter((i, style) -> this.getFontSet(style.getFont()).getGlyphInfo(i).getAdvance(style.isBold()));
     }
 
@@ -51,32 +51,32 @@ public class Font {
         return this.fonts.apply(fontLocation);
     }
 
-    public int drawShadow(PoseStack matrixStack, String text, float x, float y, int color) {
-        return this.drawInternal(text, x, y, color, matrixStack.last().pose(), true, this.isBidirectional());
+    public int drawShadow(PoseStack poseStack, String text, float x, float y, int color) {
+        return this.drawInternal(text, x, y, color, poseStack.last().pose(), true, this.isBidirectional());
     }
 
-    public int drawShadow(PoseStack matrixStack, String text, float x, float y, int color, boolean transparency) {
-        return this.drawInternal(text, x, y, color, matrixStack.last().pose(), true, transparency);
+    public int drawShadow(PoseStack poseStack, String text, float x, float y, int color, boolean transparent) {
+        return this.drawInternal(text, x, y, color, poseStack.last().pose(), true, transparent);
     }
 
-    public int draw(PoseStack matrixStack, String text, float x, float y, int color) {
-        return this.drawInternal(text, x, y, color, matrixStack.last().pose(), false, this.isBidirectional());
+    public int draw(PoseStack poseStack, String text, float x, float y, int color) {
+        return this.drawInternal(text, x, y, color, poseStack.last().pose(), false, this.isBidirectional());
     }
 
-    public int drawShadow(PoseStack matrixStack, FormattedCharSequence text, float x, float y, int color) {
-        return this.drawInternal(text, x, y, color, matrixStack.last().pose(), true);
+    public int drawShadow(PoseStack poseStack, FormattedCharSequence text, float x, float y, int color) {
+        return this.drawInternal(text, x, y, color, poseStack.last().pose(), true);
     }
 
-    public int drawShadow(PoseStack matrixStack, Component text, float x, float y, int color) {
-        return this.drawInternal(text.getVisualOrderText(), x, y, color, matrixStack.last().pose(), true);
+    public int drawShadow(PoseStack poseStack, Component text, float x, float y, int color) {
+        return this.drawInternal(text.getVisualOrderText(), x, y, color, poseStack.last().pose(), true);
     }
 
-    public int draw(PoseStack poseStack, FormattedCharSequence formattedCharSequence, float f, float g, int i) {
-        return this.drawInternal(formattedCharSequence, f, g, i, poseStack.last().pose(), false);
+    public int draw(PoseStack poseStack, FormattedCharSequence text, float x, float y, int color) {
+        return this.drawInternal(text, x, y, color, poseStack.last().pose(), false);
     }
 
-    public int draw(PoseStack matrixStack, Component text, float x, float y, int color) {
-        return this.drawInternal(text.getVisualOrderText(), x, y, color, matrixStack.last().pose(), false);
+    public int draw(PoseStack poseStack, Component text, float x, float y, int color) {
+        return this.drawInternal(text.getVisualOrderText(), x, y, color, poseStack.last().pose(), false);
     }
 
     /**
@@ -92,13 +92,13 @@ public class Font {
         }
     }
 
-    private int drawInternal(String text, float x, float y, int color, Matrix4f matrix, boolean dropShadow, boolean transparency) {
+    private int drawInternal(String text, float x, float y, int color, Matrix4f matrix, boolean dropShadow, boolean transparent) {
         if (text == null) {
             return 0;
         }
 
         MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
-        int i = this.drawInBatch(text, x, y, color, dropShadow, matrix, bufferSource, false, 0, 15728880, transparency);
+        int i = this.drawInBatch(text, x, y, color, dropShadow, matrix, bufferSource, false, 0, 15728880, transparent);
         bufferSource.endBatch();
         return i;
     }
@@ -119,10 +119,10 @@ public class Font {
         Matrix4f matrix,
         MultiBufferSource buffer,
         boolean transparent,
-        int colorBackground,
+        int backgroundColor,
         int packedLight
     ) {
-        return this.drawInBatch(text, x, y, color, dropShadow, matrix, buffer, transparent, colorBackground, packedLight, this.isBidirectional());
+        return this.drawInBatch(text, x, y, color, dropShadow, matrix, buffer, transparent, backgroundColor, packedLight, this.isBidirectional());
     }
 
     public int drawInBatch(
@@ -133,22 +133,16 @@ public class Font {
         boolean dropShadow,
         Matrix4f matrix,
         MultiBufferSource buffer,
-        boolean transparency,
-        int colorBackground,
+        boolean transparent,
+        int backgroundColor,
         int packedLight,
         boolean bidiFlag
     ) {
-        return this.drawInternal(text, x, y, color, dropShadow, matrix, buffer, transparency, colorBackground, packedLight, bidiFlag);
+        return this.drawInternal(text, x, y, color, dropShadow, matrix, buffer, transparent, backgroundColor, packedLight, bidiFlag);
     }
 
     public int drawInBatch(
-        Component component, float f, float g, int i, boolean bl, Matrix4f matrix4f, MultiBufferSource multiBufferSource, boolean bl2, int j, int k
-    ) {
-        return this.drawInBatch(component.getVisualOrderText(), f, g, i, bl, matrix4f, multiBufferSource, bl2, j, k);
-    }
-
-    public int drawInBatch(
-        FormattedCharSequence processor,
+        Component text,
         float x,
         float y,
         int color,
@@ -156,42 +150,59 @@ public class Font {
         Matrix4f matrix,
         MultiBufferSource buffer,
         boolean transparent,
-        int colorBackground,
+        int backgroundColor,
         int packedLight
     ) {
-        return this.drawInternal(processor, x, y, color, dropShadow, matrix, buffer, transparent, colorBackground, packedLight);
+        return this.drawInBatch(text.getVisualOrderText(), x, y, color, dropShadow, matrix, buffer, transparent, backgroundColor, packedLight);
+    }
+
+    public int drawInBatch(
+        FormattedCharSequence text,
+        float x,
+        float y,
+        int color,
+        boolean dropShadow,
+        Matrix4f matrix,
+        MultiBufferSource buffer,
+        boolean transparent,
+        int backgroundColor,
+        int packedLight
+    ) {
+        return this.drawInternal(text, x, y, color, dropShadow, matrix, buffer, transparent, backgroundColor, packedLight);
     }
 
     public void drawInBatch8xOutline(
-        FormattedCharSequence formattedCharSequence, float f, float g, int i, int j, Matrix4f matrix4f, MultiBufferSource multiBufferSource, int k
+        FormattedCharSequence text, float x, float y, int color, int backgroundColor, Matrix4f matrix, MultiBufferSource buffer, int packedLightCoords
     ) {
-        int l = adjustColor(j);
-        Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(multiBufferSource, 0.0F, 0.0F, l, false, matrix4f, Font.DisplayMode.NORMAL, k);
+        int i = adjustColor(backgroundColor);
+        Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(
+            buffer, 0.0F, 0.0F, i, false, matrix, Font.DisplayMode.NORMAL, packedLightCoords
+        );
 
-        for (int m = -1; m <= 1; m++) {
-            for (int n = -1; n <= 1; n++) {
-                if (m != 0 || n != 0) {
-                    float[] fs = new float[]{f};
-                    int o = m;
-                    int p = n;
-                    formattedCharSequence.accept((lx, style, mx) -> {
+        for (int j = -1; j <= 1; j++) {
+            for (int k = -1; k <= 1; k++) {
+                if (j != 0 || k != 0) {
+                    float[] fs = new float[]{x};
+                    int l = j;
+                    int m = k;
+                    text.accept((lx, style, mx) -> {
                         boolean bl = style.isBold();
                         FontSet fontSet = this.getFontSet(style.getFont());
                         GlyphInfo glyphInfo = fontSet.getGlyphInfo(mx);
-                        stringRenderOutput.x = fs[0] + o * glyphInfo.getShadowOffset();
-                        stringRenderOutput.y = g + p * glyphInfo.getShadowOffset();
+                        stringRenderOutput.x = fs[0] + l * glyphInfo.getShadowOffset();
+                        stringRenderOutput.y = y + m * glyphInfo.getShadowOffset();
                         fs[0] += glyphInfo.getAdvance(bl);
-                        return stringRenderOutput.accept(lx, style.withColor(l), mx);
+                        return stringRenderOutput.accept(lx, style.withColor(i), mx);
                     });
                 }
             }
         }
 
         Font.StringRenderOutput stringRenderOutput2 = new Font.StringRenderOutput(
-            multiBufferSource, f, g, adjustColor(i), false, matrix4f, Font.DisplayMode.POLYGON_OFFSET, k
+            buffer, x, y, adjustColor(color), false, matrix, Font.DisplayMode.POLYGON_OFFSET, packedLightCoords
         );
-        formattedCharSequence.accept(stringRenderOutput2);
-        stringRenderOutput2.finish(0, f);
+        text.accept(stringRenderOutput2);
+        stringRenderOutput2.finish(0, x);
     }
 
     private static int adjustColor(int color) {
@@ -311,44 +322,44 @@ public class Font {
         return Mth.ceil(this.splitter.stringWidth(text));
     }
 
-    public int width(FormattedText properties) {
-        return Mth.ceil(this.splitter.stringWidth(properties));
+    public int width(FormattedText text) {
+        return Mth.ceil(this.splitter.stringWidth(text));
     }
 
-    public int width(FormattedCharSequence formattedCharSequence) {
-        return Mth.ceil(this.splitter.stringWidth(formattedCharSequence));
+    public int width(FormattedCharSequence text) {
+        return Mth.ceil(this.splitter.stringWidth(text));
     }
 
-    public String plainSubstrByWidth(String text, int maxLength, boolean bl) {
-        return bl ? this.splitter.plainTailByWidth(text, maxLength, Style.EMPTY) : this.splitter.plainHeadByWidth(text, maxLength, Style.EMPTY);
+    public String plainSubstrByWidth(String text, int maxWidth, boolean bl) {
+        return bl ? this.splitter.plainTailByWidth(text, maxWidth, Style.EMPTY) : this.splitter.plainHeadByWidth(text, maxWidth, Style.EMPTY);
     }
 
-    public String plainSubstrByWidth(String text, int maxLength) {
-        return this.splitter.plainHeadByWidth(text, maxLength, Style.EMPTY);
+    public String plainSubstrByWidth(String text, int maxWidth) {
+        return this.splitter.plainHeadByWidth(text, maxWidth, Style.EMPTY);
     }
 
-    public FormattedText substrByWidth(FormattedText formattedText, int i) {
-        return this.splitter.headByWidth(formattedText, i, Style.EMPTY);
+    public FormattedText substrByWidth(FormattedText text, int maxWidth) {
+        return this.splitter.headByWidth(text, maxWidth, Style.EMPTY);
     }
 
-    public void drawWordWrap(FormattedText formattedText, int i, int j, int k, int l) {
+    public void drawWordWrap(FormattedText text, int x, int y, int maxWidth, int color) {
         Matrix4f matrix4f = Transformation.identity().getMatrix();
 
-        for (FormattedCharSequence formattedCharSequence : this.split(formattedText, k)) {
-            this.drawInternal(formattedCharSequence, i, j, l, matrix4f, false);
-            j += 9;
+        for (FormattedCharSequence formattedCharSequence : this.split(text, maxWidth)) {
+            this.drawInternal(formattedCharSequence, x, y, color, matrix4f, false);
+            y += 9;
         }
     }
 
     /**
      * Returns the height (in pixels) of the given string if it is wordwrapped to the given max width.
      */
-    public int wordWrapHeight(String str, int maxLength) {
-        return 9 * this.splitter.splitLines(str, maxLength, Style.EMPTY).size();
+    public int wordWrapHeight(String str, int maxWidth) {
+        return 9 * this.splitter.splitLines(str, maxWidth, Style.EMPTY).size();
     }
 
-    public List<FormattedCharSequence> split(FormattedText formattedText, int i) {
-        return Language.getInstance().getVisualOrder(this.splitter.splitLines(formattedText, i, Style.EMPTY));
+    public List<FormattedCharSequence> split(FormattedText text, int maxWidth) {
+        return Language.getInstance().getVisualOrder(this.splitter.splitLines(text, maxWidth, Style.EMPTY));
     }
 
     /**
@@ -394,67 +405,71 @@ public class Font {
             this.effects.add(effect);
         }
 
-        public StringRenderOutput(MultiBufferSource multiBufferSource, float f, float g, int i, boolean bl, Matrix4f matrix4f, boolean bl2, int j) {
-            this(multiBufferSource, f, g, i, bl, matrix4f, bl2 ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL, j);
+        public StringRenderOutput(
+            MultiBufferSource bufferSource, float x, float y, int color, boolean dropShadow, Matrix4f pose, boolean bl, int packedLightCoords
+        ) {
+            this(bufferSource, x, y, color, dropShadow, pose, bl ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL, packedLightCoords);
         }
 
         public StringRenderOutput(
-            MultiBufferSource multiBufferSource, float f, float g, int i, boolean bl, Matrix4f matrix4f, Font.DisplayMode displayMode, int j
+            MultiBufferSource bufferSource, float x, float y, int color, boolean dropShadow, Matrix4f pose, Font.DisplayMode mode, int packedLightCoords
         ) {
-            this.bufferSource = multiBufferSource;
-            this.x = f;
-            this.y = g;
-            this.dropShadow = bl;
-            this.dimFactor = bl ? 0.25F : 1.0F;
-            this.r = (i >> 16 & 0xFF) / 255.0F * this.dimFactor;
-            this.g = (i >> 8 & 0xFF) / 255.0F * this.dimFactor;
-            this.b = (i & 0xFF) / 255.0F * this.dimFactor;
-            this.a = (i >> 24 & 0xFF) / 255.0F;
-            this.pose = matrix4f;
-            this.mode = displayMode;
-            this.packedLightCoords = j;
+            this.bufferSource = bufferSource;
+            this.x = x;
+            this.y = y;
+            this.dropShadow = dropShadow;
+            this.dimFactor = dropShadow ? 0.25F : 1.0F;
+            this.r = (color >> 16 & 0xFF) / 255.0F * this.dimFactor;
+            this.g = (color >> 8 & 0xFF) / 255.0F * this.dimFactor;
+            this.b = (color & 0xFF) / 255.0F * this.dimFactor;
+            this.a = (color >> 24 & 0xFF) / 255.0F;
+            this.pose = pose;
+            this.mode = mode;
+            this.packedLightCoords = packedLightCoords;
         }
 
         @Override
-        public boolean accept(int i, Style style, int j) {
-            FontSet fontSet = Font.this.getFontSet(style.getFont());
-            GlyphInfo glyphInfo = fontSet.getGlyphInfo(j);
-            BakedGlyph bakedGlyph = style.isObfuscated() && j != 32 ? fontSet.getRandomGlyph(glyphInfo) : fontSet.getGlyph(j);
-            boolean bl = style.isBold();
+        public boolean accept(int i, Style lastSpaceStyle, int codePoint) {
+            FontSet fontSet = Font.this.getFontSet(lastSpaceStyle.getFont());
+            GlyphInfo glyphInfo = fontSet.getGlyphInfo(codePoint);
+            BakedGlyph bakedGlyph = lastSpaceStyle.isObfuscated() && codePoint != 32 ? fontSet.getRandomGlyph(glyphInfo) : fontSet.getGlyph(codePoint);
+            boolean bl = lastSpaceStyle.isBold();
             float f = this.a;
-            TextColor textColor = style.getColor();
+            TextColor textColor = lastSpaceStyle.getColor();
             float g;
             float h;
-            float l;
+            float k;
             if (textColor != null) {
-                int k = textColor.getValue();
-                g = (k >> 16 & 0xFF) / 255.0F * this.dimFactor;
-                h = (k >> 8 & 0xFF) / 255.0F * this.dimFactor;
-                l = (k & 0xFF) / 255.0F * this.dimFactor;
+                int j = textColor.getValue();
+                g = (j >> 16 & 0xFF) / 255.0F * this.dimFactor;
+                h = (j >> 8 & 0xFF) / 255.0F * this.dimFactor;
+                k = (j & 0xFF) / 255.0F * this.dimFactor;
             } else {
                 g = this.r;
                 h = this.g;
-                l = this.b;
+                k = this.b;
             }
 
             if (!(bakedGlyph instanceof EmptyGlyph)) {
-                float p = bl ? glyphInfo.getBoldOffset() : 0.0F;
-                float q = this.dropShadow ? glyphInfo.getShadowOffset() : 0.0F;
+                float o = bl ? glyphInfo.getBoldOffset() : 0.0F;
+                float p = this.dropShadow ? glyphInfo.getShadowOffset() : 0.0F;
                 VertexConsumer vertexConsumer = this.bufferSource.getBuffer(bakedGlyph.renderType(this.mode));
-                Font.this.renderChar(bakedGlyph, bl, style.isItalic(), p, this.x + q, this.y + q, this.pose, vertexConsumer, g, h, l, f, this.packedLightCoords);
+                Font.this.renderChar(
+                    bakedGlyph, bl, lastSpaceStyle.isItalic(), o, this.x + p, this.y + p, this.pose, vertexConsumer, g, h, k, f, this.packedLightCoords
+                );
             }
 
-            float r = glyphInfo.getAdvance(bl);
-            float s = this.dropShadow ? 1.0F : 0.0F;
-            if (style.isStrikethrough()) {
-                this.addEffect(new BakedGlyph.Effect(this.x + s - 1.0F, this.y + s + 4.5F, this.x + s + r, this.y + s + 4.5F - 1.0F, 0.01F, g, h, l, f));
+            float q = glyphInfo.getAdvance(bl);
+            float r = this.dropShadow ? 1.0F : 0.0F;
+            if (lastSpaceStyle.isStrikethrough()) {
+                this.addEffect(new BakedGlyph.Effect(this.x + r - 1.0F, this.y + r + 4.5F, this.x + r + q, this.y + r + 4.5F - 1.0F, 0.01F, g, h, k, f));
             }
 
-            if (style.isUnderlined()) {
-                this.addEffect(new BakedGlyph.Effect(this.x + s - 1.0F, this.y + s + 9.0F, this.x + s + r, this.y + s + 9.0F - 1.0F, 0.01F, g, h, l, f));
+            if (lastSpaceStyle.isUnderlined()) {
+                this.addEffect(new BakedGlyph.Effect(this.x + r - 1.0F, this.y + r + 9.0F, this.x + r + q, this.y + r + 9.0F - 1.0F, 0.01F, g, h, k, f));
             }
 
-            this.x += r;
+            this.x += q;
             return true;
         }
 

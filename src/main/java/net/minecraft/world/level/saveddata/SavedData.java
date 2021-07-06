@@ -12,29 +12,39 @@ public abstract class SavedData {
     private static final Logger LOGGER = LogManager.getLogger();
     private boolean dirty;
 
-    public abstract CompoundTag save(CompoundTag compound);
+    /**
+     * Used to save the {@code SavedData} to a {@code CompoundTag}
+     * 
+     * @param compoundTag the {@code CompoundTag} to save the {@code SavedData} to
+     */
+    public abstract CompoundTag save(CompoundTag compoundTag);
 
     /**
-     * Marks this MapDataBase dirty, to be saved to disk when the level next saves.
+     * Marks this {@code SavedData} dirty, to be saved to disk when the level next saves.
      */
     public void setDirty() {
         this.setDirty(true);
     }
 
     /**
-     * Sets the dirty state of this MapDataBase, whether it needs saving to disk.
+     * Sets the dirty state of this {@code SavedData}, whether it needs saving to disk.
      */
-    public void setDirty(boolean isDirty) {
-        this.dirty = isDirty;
+    public void setDirty(boolean dirty) {
+        this.dirty = dirty;
     }
 
     /**
-     * Whether this MapDataBase needs saving to disk.
+     * Whether this {@code SavedData} needs saving to disk.
      */
     public boolean isDirty() {
         return this.dirty;
     }
 
+    /**
+     * Saves the {@code SavedData} to disc
+     * 
+     * @param file the passed {@code java.io.File} to write the {@code SavedData} to
+     */
     public void save(File file) {
         if (this.isDirty()) {
             CompoundTag compoundTag = new CompoundTag();

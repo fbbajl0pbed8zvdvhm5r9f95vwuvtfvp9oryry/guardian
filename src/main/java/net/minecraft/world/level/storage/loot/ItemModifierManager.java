@@ -54,9 +54,9 @@ public class ItemModifierManager extends SimpleJsonResourceReloadListener {
         return this.functions.getOrDefault(functionId, defaultFunction);
     }
 
-    protected void apply(Map<ResourceLocation, JsonElement> map, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+    protected void apply(Map<ResourceLocation, JsonElement> object, ResourceManager resourceManager, ProfilerFiller profiler) {
         Builder<ResourceLocation, LootItemFunction> builder = ImmutableMap.builder();
-        map.forEach((resourceLocation, jsonElement) -> {
+        object.forEach((resourceLocation, jsonElement) -> {
             try {
                 if (jsonElement.isJsonArray()) {
                     LootItemFunction[] lootItemFunctions = GSON.fromJson(jsonElement, LootItemFunction[].class);
@@ -69,11 +69,11 @@ public class ItemModifierManager extends SimpleJsonResourceReloadListener {
                 LOGGER.error("Couldn't parse item modifier {}", resourceLocation, exception);
             }
         });
-        Map<ResourceLocation, LootItemFunction> map2 = builder.build();
+        Map<ResourceLocation, LootItemFunction> map = builder.build();
         ValidationContext validationContext = new ValidationContext(LootContextParamSets.ALL_PARAMS, this.predicateManager::get, this.lootTables::get);
-        map2.forEach((resourceLocation, lootItemFunction) -> lootItemFunction.validate(validationContext));
+        map.forEach((resourceLocation, lootItemFunction) -> lootItemFunction.validate(validationContext));
         validationContext.getProblems().forEach((string, string2) -> LOGGER.warn("Found item modifier validation problem in {}: {}", string, string2));
-        this.functions = map2;
+        this.functions = map;
     }
 
     /**

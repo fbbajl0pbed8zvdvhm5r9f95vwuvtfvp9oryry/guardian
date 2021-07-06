@@ -40,8 +40,8 @@ public class JigsawBlockEntity extends BlockEntity {
     private JigsawBlockEntity.JointType joint = JigsawBlockEntity.JointType.ROLLABLE;
     private String finalState = "minecraft:air";
 
-    public JigsawBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.JIGSAW, blockPos, blockState);
+    public JigsawBlockEntity(BlockPos worldPosition, BlockState blockState) {
+        super(BlockEntityType.JIGSAW, worldPosition, blockState);
     }
 
     public ResourceLocation getName() {
@@ -64,24 +64,24 @@ public class JigsawBlockEntity extends BlockEntity {
         return this.joint;
     }
 
-    public void setName(ResourceLocation resourceLocation) {
-        this.name = resourceLocation;
+    public void setName(ResourceLocation name) {
+        this.name = name;
     }
 
-    public void setTarget(ResourceLocation resourceLocation) {
-        this.target = resourceLocation;
+    public void setTarget(ResourceLocation target) {
+        this.target = target;
     }
 
-    public void setPool(ResourceLocation resourceLocation) {
-        this.pool = resourceLocation;
+    public void setPool(ResourceLocation pool) {
+        this.pool = pool;
     }
 
-    public void setFinalState(String blockName) {
-        this.finalState = blockName;
+    public void setFinalState(String finalState) {
+        this.finalState = finalState;
     }
 
-    public void setJoint(JigsawBlockEntity.JointType jointType) {
-        this.joint = jointType;
+    public void setJoint(JigsawBlockEntity.JointType joint) {
+        this.joint = joint;
     }
 
     @Override
@@ -96,13 +96,13 @@ public class JigsawBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void load(CompoundTag compoundTag) {
-        super.load(compoundTag);
-        this.name = new ResourceLocation(compoundTag.getString("name"));
-        this.target = new ResourceLocation(compoundTag.getString("target"));
-        this.pool = new ResourceLocation(compoundTag.getString("pool"));
-        this.finalState = compoundTag.getString("final_state");
-        this.joint = JigsawBlockEntity.JointType.byName(compoundTag.getString("joint"))
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        this.name = new ResourceLocation(tag.getString("name"));
+        this.target = new ResourceLocation(tag.getString("target"));
+        this.pool = new ResourceLocation(tag.getString("pool"));
+        this.finalState = tag.getString("final_state");
+        this.joint = JigsawBlockEntity.JointType.byName(tag.getString("joint"))
             .orElseGet(
                 () -> JigsawBlock.getFrontFacing(this.getBlockState()).getAxis().isHorizontal()
                     ? JigsawBlockEntity.JointType.ALIGNED
@@ -110,50 +110,36 @@ public class JigsawBlockEntity extends BlockEntity {
             );
     }
 
-    /**
-     * Retrieves packet to send to the client whenever this Tile Entity is resynced via World.notifyBlockUpdate. For modded TE's, this packet comes back to you clientside in {@link #onDataPacket}
-     */
     @Nullable
     @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return new ClientboundBlockEntityDataPacket(this.worldPosition, 12, this.getUpdateTag());
     }
 
-    /**
-     * Get an NBT compound to sync to the client with SPacketChunkData, used for initial loading of the chunk or when many blocks change at once. This compound comes back to you clientside in {@link handleUpdateTag}
-     */
     @Override
     public CompoundTag getUpdateTag() {
         return this.save(new CompoundTag());
     }
 
-    public void generate(ServerLevel serverLevel, int i, boolean bl) {
-        ChunkGenerator chunkGenerator = serverLevel.getChunkSource().getGenerator();
-        StructureManager structureManager = serverLevel.getStructureManager();
-        StructureFeatureManager structureFeatureManager = serverLevel.structureFeatureManager();
-        Random random = serverLevel.getRandom();
+    public void generate(ServerLevel level, int i, boolean bl) {
+        ChunkGenerator chunkGenerator = level.getChunkSource().getGenerator();
+        StructureManager structureManager = level.getStructureManager();
+        StructureFeatureManager structureFeatureManager = level.structureFeatureManager();
+        Random random = level.getRandom();
         BlockPos blockPos = this.getBlockPos();
         List<PoolElementStructurePiece> list = Lists.newArrayList();
         StructureTemplate structureTemplate = new StructureTemplate();
-        structureTemplate.fillFromWorld(serverLevel, blockPos, new Vec3i(1, 1, 1), false, null);
+        structureTemplate.fillFromWorld(level, blockPos, new Vec3i(1, 1, 1), false, null);
         StructurePoolElement structurePoolElement = new SinglePoolElement(structureTemplate);
         PoolElementStructurePiece poolElementStructurePiece = new PoolElementStructurePiece(
             structureManager, structurePoolElement, blockPos, 1, Rotation.NONE, new BoundingBox(blockPos)
         );
         JigsawPlacement.addPieces(
-            serverLevel.registryAccess(),
-            poolElementStructurePiece,
-            i,
-            PoolElementStructurePiece::new,
-            chunkGenerator,
-            structureManager,
-            list,
-            random,
-            serverLevel
+            level.registryAccess(), poolElementStructurePiece, i, PoolElementStructurePiece::new, chunkGenerator, structureManager, list, random, level
         );
 
         for (PoolElementStructurePiece poolElementStructurePiece2 : list) {
-            poolElementStructurePiece2.place(serverLevel, structureFeatureManager, chunkGenerator, random, BoundingBox.infinite(), blockPos, bl);
+            poolElementStructurePiece2.place(level, structureFeatureManager, chunkGenerator, random, BoundingBox.infinite(), blockPos, bl);
         }
     }
 
@@ -163,8 +149,8 @@ public class JigsawBlockEntity extends BlockEntity {
 
         private final String name;
 
-        JointType(String string) {
-            this.name = string;
+        JointType(String name) {
+            this.name = name;
         }
 
         @Override
@@ -172,8 +158,8 @@ public class JigsawBlockEntity extends BlockEntity {
             return this.name;
         }
 
-        public static Optional<JigsawBlockEntity.JointType> byName(String string) {
-            return Arrays.stream(values()).filter(jointType -> jointType.getSerializedName().equals(string)).findFirst();
+        public static Optional<JigsawBlockEntity.JointType> byName(String name) {
+            return Arrays.stream(values()).filter(jointType -> jointType.getSerializedName().equals(name)).findFirst();
         }
 
         public Component getTranslatedName() {

@@ -13,9 +13,9 @@ public class UnderwaterAmbientSoundInstances {
     public static class SubSound extends AbstractTickableSoundInstance {
         private final LocalPlayer player;
 
-        protected SubSound(LocalPlayer localPlayer, SoundEvent soundEvent) {
+        protected SubSound(LocalPlayer player, SoundEvent soundEvent) {
             super(soundEvent, SoundSource.AMBIENT);
-            this.player = localPlayer;
+            this.player = player;
             this.looping = false;
             this.delay = 0;
             this.volume = 1.0F;
@@ -36,9 +36,9 @@ public class UnderwaterAmbientSoundInstances {
         private final LocalPlayer player;
         private int fade;
 
-        public UnderwaterAmbientSoundInstance(LocalPlayer localPlayer) {
+        public UnderwaterAmbientSoundInstance(LocalPlayer player) {
             super(SoundEvents.AMBIENT_UNDERWATER_LOOP, SoundSource.AMBIENT);
-            this.player = localPlayer;
+            this.player = player;
             this.looping = true;
             this.delay = 0;
             this.volume = 1.0F;

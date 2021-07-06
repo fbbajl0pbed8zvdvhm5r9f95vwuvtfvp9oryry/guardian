@@ -37,17 +37,17 @@ public class LiquidBlock extends Block implements BucketPickup {
         Direction.DOWN, Direction.SOUTH, Direction.NORTH, Direction.EAST, Direction.WEST
     );
 
-    protected LiquidBlock(FlowingFluid flowingFluid, BlockBehaviour.Properties properties) {
+    protected LiquidBlock(FlowingFluid fluid, BlockBehaviour.Properties properties) {
         super(properties);
-        this.fluid = flowingFluid;
+        this.fluid = fluid;
         this.stateCache = Lists.newArrayList();
-        this.stateCache.add(flowingFluid.getSource(false));
+        this.stateCache.add(fluid.getSource(false));
 
         for (int i = 1; i < 8; i++) {
-            this.stateCache.add(flowingFluid.getFlowing(8 - i, false));
+            this.stateCache.add(fluid.getFlowing(8 - i, false));
         }
 
-        this.stateCache.add(flowingFluid.getFlowing(8, true));
+        this.stateCache.add(fluid.getFlowing(8, true));
         this.registerDefaultState(this.stateDefinition.any().setValue(LEVEL, 0));
     }
 
@@ -59,7 +59,7 @@ public class LiquidBlock extends Block implements BucketPickup {
     }
 
     /**
-     * Returns whether or not this block is of a type that needs random ticking. Called for ref-counting purposes by ExtendedBlockStorage in order to broadly cull a chunk from the random chunk update list for efficiency's sake.
+     * @return whether this block needs random ticking.
      */
     @Override
     public boolean isRandomlyTicking(BlockState state) {
@@ -97,7 +97,7 @@ public class LiquidBlock extends Block implements BucketPickup {
 
     /**
      * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
-     * @deprecated call via {@link IBlockState#getRenderType()} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getRenderShape} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public RenderShape getRenderShape(BlockState state) {
@@ -122,9 +122,9 @@ public class LiquidBlock extends Block implements BucketPickup {
     }
 
     /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
      * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
+     * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
@@ -176,9 +176,9 @@ public class LiquidBlock extends Block implements BucketPickup {
     }
 
     @Override
-    public ItemStack pickupBlock(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
-        if (blockState.getValue(LEVEL) == 0) {
-            levelAccessor.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 11);
+    public ItemStack pickupBlock(LevelAccessor level, BlockPos pos, BlockState state) {
+        if (state.getValue(LEVEL) == 0) {
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 11);
             return new ItemStack(this.fluid.getBucket());
         } else {
             return ItemStack.EMPTY;

@@ -114,7 +114,7 @@ public class MenuScreens {
             mc.setScreen(screen);
         }
 
-        U create(T abstractContainerMenu, Inventory inventory, Component component);
+        U create(T menu, Inventory inventory, Component title);
     }
 }
 

@@ -17,8 +17,8 @@ public class PatrolSpawner implements CustomSpawner {
     private int nextTick;
 
     @Override
-    public int tick(ServerLevel level, boolean spawnHostiles, boolean spawnPassives) {
-        if (!spawnHostiles) {
+    public int tick(ServerLevel level, boolean spawnEnemies, boolean spawnFriendlies) {
+        if (!spawnEnemies) {
             return 0;
         }
 

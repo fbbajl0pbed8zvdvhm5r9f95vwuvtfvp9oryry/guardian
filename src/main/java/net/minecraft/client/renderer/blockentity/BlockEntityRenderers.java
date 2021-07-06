@@ -14,25 +14,19 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 public class BlockEntityRenderers {
     private static final Map<BlockEntityType<?>, BlockEntityRendererProvider<?>> PROVIDERS = Maps.newHashMap();
 
-    private static <T extends BlockEntity> void register(
-        BlockEntityType<? extends T> blockEntityType, BlockEntityRendererProvider<T> blockEntityRendererProvider
-    ) {
-        PROVIDERS.put(blockEntityType, blockEntityRendererProvider);
+    private static <T extends BlockEntity> void register(BlockEntityType<? extends T> type, BlockEntityRendererProvider<T> renderProvider) {
+        PROVIDERS.put(type, renderProvider);
     }
 
     public static Map<BlockEntityType<?>, BlockEntityRenderer<?>> createEntityRenderers(BlockEntityRendererProvider.Context context) {
         Builder<BlockEntityType<?>, BlockEntityRenderer<?>> builder = ImmutableMap.builder();
-        PROVIDERS.forEach(
-            (blockEntityType, blockEntityRendererProvider) -> {
-                try {
-                    builder.put((BlockEntityType<?>)blockEntityType, blockEntityRendererProvider.create(context));
-                } catch (Exception exception) {
-                    throw new IllegalStateException(
-                        "Failed to create model for " + Registry.BLOCK_ENTITY_TYPE.getKey((BlockEntityType<?>)blockEntityType), exception
-                    );
-                }
+        PROVIDERS.forEach((type, renderProvider) -> {
+            try {
+                builder.put((BlockEntityType<?>)type, renderProvider.create(context));
+            } catch (Exception exception) {
+                throw new IllegalStateException("Failed to create model for " + Registry.BLOCK_ENTITY_TYPE.getKey((BlockEntityType<?>)type), exception);
             }
-        );
+        });
         return builder.build();
     }
 

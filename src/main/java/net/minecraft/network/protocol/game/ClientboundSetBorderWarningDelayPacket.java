@@ -15,13 +15,19 @@ public class ClientboundSetBorderWarningDelayPacket implements Packet<ClientGame
         this.warningDelay = buffer.readVarInt();
     }
 
+    /**
+     * Writes the raw packet data to the data stream.
+     */
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.warningDelay);
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSetBorderWarningDelay(this);
+    /**
+     * Passes this Packet on to the PacketListener for processing.
+     */
+    public void handle(ClientGamePacketListener handler) {
+        handler.handleSetBorderWarningDelay(this);
     }
 
     public int getWarningDelay() {

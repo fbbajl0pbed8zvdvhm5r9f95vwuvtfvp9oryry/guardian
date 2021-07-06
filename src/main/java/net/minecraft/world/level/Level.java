@@ -153,8 +153,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     /**
      * Check if the given BlockPos has valid coordinates
      */
-    public boolean isInWorldBounds(BlockPos blockPos) {
-        return !this.isOutsideBuildHeight(blockPos) && isInWorldBoundsHorizontal(blockPos);
+    public boolean isInWorldBounds(BlockPos pos) {
+        return !this.isOutsideBuildHeight(pos) && isInWorldBoundsHorizontal(pos);
     }
 
     public static boolean isInSpawnableBounds(BlockPos pos) {

@@ -10,9 +10,9 @@ import net.minecraft.world.level.block.state.StateDefinition;
 @FunctionalInterface
 @Environment(EnvType.CLIENT)
 public interface Condition {
-    Condition TRUE = stateDefinition -> blockState -> true;
-    Condition FALSE = stateDefinition -> blockState -> false;
+    Condition TRUE = definition -> state -> true;
+    Condition FALSE = definition -> state -> false;
 
-    Predicate<BlockState> getPredicate(StateDefinition<Block, BlockState> stateDefinition);
+    Predicate<BlockState> getPredicate(StateDefinition<Block, BlockState> definition);
 }
 

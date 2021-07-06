@@ -119,6 +119,9 @@ public class TranslatableComponent extends BaseComponent implements ContextAware
         }
     }
 
+    /**
+     * Creates a copy of this component, losing any style or siblings.
+     */
     public TranslatableComponent plainCopy() {
         return new TranslatableComponent(this.key, this.args);
     }

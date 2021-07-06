@@ -21,12 +21,12 @@ public class ProtectedBlockProcessor extends StructureProcessor {
     public StructureTemplate.StructureBlockInfo processBlock(
         LevelReader level,
         BlockPos blockPos,
-        BlockPos blockPos2,
-        StructureTemplate.StructureBlockInfo structureBlockInfo,
-        StructureTemplate.StructureBlockInfo structureBlockInfo2,
+        BlockPos pos,
+        StructureTemplate.StructureBlockInfo blockInfo,
+        StructureTemplate.StructureBlockInfo relativeBlockInfo,
         StructurePlaceSettings settings
     ) {
-        return Feature.isReplaceable(this.cannotReplace).test(level.getBlockState(structureBlockInfo2.pos)) ? structureBlockInfo2 : null;
+        return Feature.isReplaceable(this.cannotReplace).test(level.getBlockState(relativeBlockInfo.pos)) ? relativeBlockInfo : null;
     }
 
     @Override

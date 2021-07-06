@@ -21,9 +21,9 @@ public abstract class MinMaxBounds<T extends Number> {
     protected final T min;
     protected final T max;
 
-    protected MinMaxBounds(@Nullable T number, @Nullable T number2) {
-        this.min = number;
-        this.max = number2;
+    protected MinMaxBounds(@Nullable T min, @Nullable T max) {
+        this.min = min;
+        this.max = max;
     }
 
     @Nullable
@@ -62,27 +62,27 @@ public abstract class MinMaxBounds<T extends Number> {
     }
 
     protected static <T extends Number, R extends MinMaxBounds<T>> R fromJson(
-        @Nullable JsonElement element, R defaultValue, BiFunction<JsonElement, String, T> biFunction, MinMaxBounds.BoundsFactory<T, R> boundedFactory
+        @Nullable JsonElement json, R defaultValue, BiFunction<JsonElement, String, T> valueFactory, MinMaxBounds.BoundsFactory<T, R> boundedFactory
     ) {
-        if (element == null || element.isJsonNull()) {
+        if (json == null || json.isJsonNull()) {
             return defaultValue;
-        } else if (GsonHelper.isNumberValue(element)) {
-            T number = (T)biFunction.apply(element, "value");
+        } else if (GsonHelper.isNumberValue(json)) {
+            T number = (T)valueFactory.apply(json, "value");
             return boundedFactory.create(number, number);
         } else {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(element, "value");
-            T number2 = jsonObject.has("min") ? biFunction.apply(jsonObject.get("min"), "min") : null;
-            T number3 = jsonObject.has("max") ? biFunction.apply(jsonObject.get("max"), "max") : null;
+            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "value");
+            T number2 = jsonObject.has("min") ? valueFactory.apply(jsonObject.get("min"), "min") : null;
+            T number3 = jsonObject.has("max") ? valueFactory.apply(jsonObject.get("max"), "max") : null;
             return boundedFactory.create(number2, number3);
         }
     }
 
     protected static <T extends Number, R extends MinMaxBounds<T>> R fromReader(
         StringReader reader,
-        MinMaxBounds.BoundsFromReaderFactory<T, R> minMaxReader,
-        Function<String, T> valueFunction,
+        MinMaxBounds.BoundsFromReaderFactory<T, R> boundedFactory,
+        Function<String, T> valueFactory,
         Supplier<DynamicCommandExceptionType> commandExceptionSupplier,
-        Function<T, T> function
+        Function<T, T> formatter
     ) throws CommandSyntaxException {
         if (!reader.canRead()) {
             throw ERROR_EMPTY.createWithContext(reader);
@@ -91,12 +91,12 @@ public abstract class MinMaxBounds<T extends Number> {
         int i = reader.getCursor();
 
         try {
-            T number = (T)optionallyFormat(readNumber(reader, valueFunction, commandExceptionSupplier), function);
+            T number = (T)optionallyFormat(readNumber(reader, valueFactory, commandExceptionSupplier), formatter);
             T number2;
             if (reader.canRead(2) && reader.peek() == '.' && reader.peek(1) == '.') {
                 reader.skip();
                 reader.skip();
-                number2 = (T)optionallyFormat(readNumber(reader, valueFunction, commandExceptionSupplier), function);
+                number2 = (T)optionallyFormat(readNumber(reader, valueFactory, commandExceptionSupplier), formatter);
                 if (number == null && number2 == null) {
                     throw ERROR_EMPTY.createWithContext(reader);
                 }
@@ -107,7 +107,7 @@ public abstract class MinMaxBounds<T extends Number> {
             if (number == null && number2 == null) {
                 throw ERROR_EMPTY.createWithContext(reader);
             } else {
-                return minMaxReader.create(reader, number, number2);
+                return boundedFactory.create(reader, number, number2);
             }
         } catch (CommandSyntaxException commandSyntaxException) {
             reader.setCursor(i);
@@ -147,18 +147,18 @@ public abstract class MinMaxBounds<T extends Number> {
     }
 
     @Nullable
-    private static <T> T optionallyFormat(@Nullable T value, Function<T, T> formatterFunction) {
-        return value == null ? null : formatterFunction.apply(value);
+    private static <T> T optionallyFormat(@Nullable T value, Function<T, T> formatter) {
+        return value == null ? null : formatter.apply(value);
     }
 
     @FunctionalInterface
     protected interface BoundsFactory<T extends Number, R extends MinMaxBounds<T>> {
-        R create(@Nullable T number, @Nullable T number2);
+        R create(@Nullable T min, @Nullable T max);
     }
 
     @FunctionalInterface
     protected interface BoundsFromReaderFactory<T extends Number, R extends MinMaxBounds<T>> {
-        R create(StringReader stringReader, @Nullable T number, @Nullable T number2) throws CommandSyntaxException;
+        R create(StringReader reader, @Nullable T min, @Nullable T max) throws CommandSyntaxException;
     }
 
     public static class Doubles extends MinMaxBounds<Double> {
@@ -166,60 +166,60 @@ public abstract class MinMaxBounds<T extends Number> {
         private final Double minSq;
         private final Double maxSq;
 
-        private static MinMaxBounds.Doubles create(StringReader stringReader, @Nullable Double double_, @Nullable Double double_2) throws CommandSyntaxException {
-            if (double_ != null && double_2 != null && double_ > double_2) {
-                throw ERROR_SWAPPED.createWithContext(stringReader);
+        private static MinMaxBounds.Doubles create(StringReader reader, @Nullable Double min, @Nullable Double max) throws CommandSyntaxException {
+            if (min != null && max != null && min > max) {
+                throw ERROR_SWAPPED.createWithContext(reader);
             } else {
-                return new MinMaxBounds.Doubles(double_, double_2);
+                return new MinMaxBounds.Doubles(min, max);
             }
         }
 
         @Nullable
-        private static Double squareOpt(@Nullable Double double_) {
-            return double_ == null ? null : double_ * double_;
+        private static Double squareOpt(@Nullable Double value) {
+            return value == null ? null : value * value;
         }
 
-        private Doubles(@Nullable Double double_, @Nullable Double double_2) {
-            super(double_, double_2);
-            this.minSq = squareOpt(double_);
-            this.maxSq = squareOpt(double_2);
+        private Doubles(@Nullable Double min, @Nullable Double max) {
+            super(min, max);
+            this.minSq = squareOpt(min);
+            this.maxSq = squareOpt(max);
         }
 
-        public static MinMaxBounds.Doubles exactly(double d) {
-            return new MinMaxBounds.Doubles(d, d);
+        public static MinMaxBounds.Doubles exactly(double value) {
+            return new MinMaxBounds.Doubles(value, value);
         }
 
-        public static MinMaxBounds.Doubles between(double d, double e) {
-            return new MinMaxBounds.Doubles(d, e);
+        public static MinMaxBounds.Doubles between(double min, double max) {
+            return new MinMaxBounds.Doubles(min, max);
         }
 
-        public static MinMaxBounds.Doubles atLeast(double d) {
-            return new MinMaxBounds.Doubles(d, null);
+        public static MinMaxBounds.Doubles atLeast(double min) {
+            return new MinMaxBounds.Doubles(min, null);
         }
 
-        public static MinMaxBounds.Doubles atMost(double d) {
-            return new MinMaxBounds.Doubles(null, d);
+        public static MinMaxBounds.Doubles atMost(double max) {
+            return new MinMaxBounds.Doubles(null, max);
         }
 
-        public boolean matches(double d) {
-            return this.min != null && this.min > d ? false : this.max == null || !(this.max < d);
+        public boolean matches(double value) {
+            return this.min != null && this.min > value ? false : this.max == null || !(this.max < value);
         }
 
-        public boolean matchesSqr(double d) {
-            return this.minSq != null && this.minSq > d ? false : this.maxSq == null || !(this.maxSq < d);
+        public boolean matchesSqr(double value) {
+            return this.minSq != null && this.minSq > value ? false : this.maxSq == null || !(this.maxSq < value);
         }
 
-        public static MinMaxBounds.Doubles fromJson(@Nullable JsonElement jsonElement) {
-            return fromJson(jsonElement, ANY, GsonHelper::convertToDouble, MinMaxBounds.Doubles::new);
+        public static MinMaxBounds.Doubles fromJson(@Nullable JsonElement json) {
+            return fromJson(json, ANY, GsonHelper::convertToDouble, MinMaxBounds.Doubles::new);
         }
 
-        public static MinMaxBounds.Doubles fromReader(StringReader stringReader) throws CommandSyntaxException {
-            return fromReader(stringReader, double_ -> double_);
+        public static MinMaxBounds.Doubles fromReader(StringReader reader) throws CommandSyntaxException {
+            return fromReader(reader, value -> value);
         }
 
-        public static MinMaxBounds.Doubles fromReader(StringReader stringReader, Function<Double, Double> function) throws CommandSyntaxException {
+        public static MinMaxBounds.Doubles fromReader(StringReader reader, Function<Double, Double> formatter) throws CommandSyntaxException {
             return fromReader(
-                stringReader, MinMaxBounds.Doubles::create, Double::parseDouble, CommandSyntaxException.BUILT_IN_EXCEPTIONS::readerInvalidDouble, function
+                reader, MinMaxBounds.Doubles::create, Double::parseDouble, CommandSyntaxException.BUILT_IN_EXCEPTIONS::readerInvalidDouble, formatter
             );
         }
     }
@@ -242,42 +242,42 @@ public abstract class MinMaxBounds<T extends Number> {
             return value == null ? null : value.longValue() * value.longValue();
         }
 
-        private Ints(@Nullable Integer integer, @Nullable Integer integer2) {
-            super(integer, integer2);
-            this.minSq = squareOpt(integer);
-            this.maxSq = squareOpt(integer2);
+        private Ints(@Nullable Integer min, @Nullable Integer max) {
+            super(min, max);
+            this.minSq = squareOpt(min);
+            this.maxSq = squareOpt(max);
         }
 
         public static MinMaxBounds.Ints exactly(int value) {
             return new MinMaxBounds.Ints(value, value);
         }
 
-        public static MinMaxBounds.Ints between(int i, int j) {
-            return new MinMaxBounds.Ints(i, j);
+        public static MinMaxBounds.Ints between(int min, int max) {
+            return new MinMaxBounds.Ints(min, max);
         }
 
-        public static MinMaxBounds.Ints atLeast(int value) {
-            return new MinMaxBounds.Ints(value, null);
+        public static MinMaxBounds.Ints atLeast(int min) {
+            return new MinMaxBounds.Ints(min, null);
         }
 
-        public static MinMaxBounds.Ints atMost(int i) {
-            return new MinMaxBounds.Ints(null, i);
+        public static MinMaxBounds.Ints atMost(int max) {
+            return new MinMaxBounds.Ints(null, max);
         }
 
         public boolean matches(int value) {
             return this.min != null && this.min > value ? false : this.max == null || this.max >= value;
         }
 
-        public boolean matchesSqr(long l) {
-            return this.minSq != null && this.minSq > l ? false : this.maxSq == null || this.maxSq >= l;
+        public boolean matchesSqr(long value) {
+            return this.minSq != null && this.minSq > value ? false : this.maxSq == null || this.maxSq >= value;
         }
 
-        public static MinMaxBounds.Ints fromJson(@Nullable JsonElement element) {
-            return fromJson(element, ANY, GsonHelper::convertToInt, MinMaxBounds.Ints::new);
+        public static MinMaxBounds.Ints fromJson(@Nullable JsonElement json) {
+            return fromJson(json, ANY, GsonHelper::convertToInt, MinMaxBounds.Ints::new);
         }
 
         public static MinMaxBounds.Ints fromReader(StringReader reader) throws CommandSyntaxException {
-            return fromReader(reader, integer -> integer);
+            return fromReader(reader, value -> value);
         }
 
         public static MinMaxBounds.Ints fromReader(StringReader reader, Function<Integer, Integer> valueFunction) throws CommandSyntaxException {

@@ -21,6 +21,9 @@ public class ApplyExplosionDecay extends LootItemConditionalFunction {
         return LootItemFunctions.EXPLOSION_DECAY;
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         Float float_ = context.getParamOrNull(LootContextParams.EXPLOSION_RADIUS);

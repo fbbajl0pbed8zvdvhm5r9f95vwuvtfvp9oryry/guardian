@@ -28,8 +28,8 @@ public class DropperBlock extends DispenserBlock {
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new DropperBlockEntity(blockPos, blockState);
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new DropperBlockEntity(pos, state);
     }
 
     @Override

@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.blockentity;
 
 import com.google.common.collect.ImmutableMap;
-import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -28,7 +27,6 @@ import net.minecraft.world.phys.HitResult;
 @Environment(EnvType.CLIENT)
 public class BlockEntityRenderDispatcher implements ResourceManagerReloadListener {
     private Map<BlockEntityType<?>, BlockEntityRenderer<?>> renderers = ImmutableMap.of();
-    private final BufferBuilder singleRenderBuffer = new BufferBuilder(256);
     private final Font font;
     private final EntityModelSet entityModelSet;
     public Level level;
@@ -36,10 +34,10 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
     public HitResult cameraHitResult;
     private final Supplier<BlockRenderDispatcher> blockRenderDispatcher;
 
-    public BlockEntityRenderDispatcher(Font font, EntityModelSet entityModelSet, Supplier<BlockRenderDispatcher> supplier) {
+    public BlockEntityRenderDispatcher(Font font, EntityModelSet entityModelSet, Supplier<BlockRenderDispatcher> blockRenderDispatcher) {
         this.font = font;
         this.entityModelSet = entityModelSet;
-        this.blockRenderDispatcher = supplier;
+        this.blockRenderDispatcher = blockRenderDispatcher;
     }
 
     @Nullable
@@ -47,28 +45,28 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
         return (BlockEntityRenderer<E>)this.renderers.get(blockEntity.getType());
     }
 
-    public void prepare(Level level, Camera camera, HitResult hitResult) {
+    public void prepare(Level level, Camera camera, HitResult cameraHitResult) {
         if (this.level != level) {
             this.setLevel(level);
         }
 
         this.camera = camera;
-        this.cameraHitResult = hitResult;
+        this.cameraHitResult = cameraHitResult;
     }
 
-    public <E extends BlockEntity> void render(E blockEntity, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer) {
+    public <E extends BlockEntity> void render(E blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource) {
         BlockEntityRenderer<E> blockEntityRenderer = this.getRenderer(blockEntity);
         if (blockEntityRenderer != null) {
             if (blockEntity.hasLevel() && blockEntity.getType().isValid(blockEntity.getBlockState())) {
                 if (blockEntityRenderer.shouldRender(blockEntity, this.camera.getPosition())) {
-                    tryRender(blockEntity, () -> setupAndRender(blockEntityRenderer, blockEntity, partialTicks, matrixStack, buffer));
+                    tryRender(blockEntity, () -> setupAndRender(blockEntityRenderer, blockEntity, partialTick, poseStack, bufferSource));
                 }
             }
         }
     }
 
     private static <T extends BlockEntity> void setupAndRender(
-        BlockEntityRenderer<T> renderer, T blockEntity, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer
+        BlockEntityRenderer<T> renderer, T blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource
     ) {
         Level level = blockEntity.getLevel();
         int i;
@@ -78,25 +76,25 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
             i = 15728880;
         }
 
-        renderer.render(blockEntity, partialTicks, matrixStack, buffer, i, OverlayTexture.NO_OVERLAY);
+        renderer.render(blockEntity, partialTick, poseStack, bufferSource, i, OverlayTexture.NO_OVERLAY);
     }
 
     /**
-     * Returns true if no renderer found, false if render completed
+     * @return {@code true} if no renderer was found; otherwise {@code false} if render completed
      */
-    public <E extends BlockEntity> boolean renderItem(E blockEntity, PoseStack matrixStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay) {
+    public <E extends BlockEntity> boolean renderItem(E blockEntity, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         BlockEntityRenderer<E> blockEntityRenderer = this.getRenderer(blockEntity);
         if (blockEntityRenderer == null) {
             return true;
         }
 
-        tryRender(blockEntity, () -> blockEntityRenderer.render(blockEntity, 0.0F, matrixStack, buffer, combinedLight, combinedOverlay));
+        tryRender(blockEntity, () -> blockEntityRenderer.render(blockEntity, 0.0F, poseStack, bufferSource, packedLight, packedOverlay));
         return false;
     }
 
-    private static void tryRender(BlockEntity blockEntity, Runnable runnable) {
+    private static void tryRender(BlockEntity blockEntity, Runnable renderer) {
         try {
-            runnable.run();
+            renderer.run();
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Rendering Block Entity");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block Entity Details");

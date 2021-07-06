@@ -50,8 +50,8 @@ public enum RecipeBookCategories {
     );
     private final List<ItemStack> itemIcons;
 
-    RecipeBookCategories(ItemStack... itemStacks) {
-        this.itemIcons = ImmutableList.copyOf(itemStacks);
+    RecipeBookCategories(ItemStack... itemIcons) {
+        this.itemIcons = ImmutableList.copyOf(itemIcons);
     }
 
     public static List<RecipeBookCategories> getCategories(RecipeBookType recipeBookType) {

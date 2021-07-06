@@ -15,9 +15,9 @@ public class DolphinJumpGoal extends JumpGoal {
     private final int interval;
     private boolean breached;
 
-    public DolphinJumpGoal(Dolphin dolphin, int i) {
+    public DolphinJumpGoal(Dolphin dolphin, int interval) {
         this.dolphin = dolphin;
-        this.interval = i;
+        this.interval = interval;
     }
 
     /**

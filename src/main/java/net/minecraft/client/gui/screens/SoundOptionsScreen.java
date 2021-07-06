@@ -13,8 +13,8 @@ import net.minecraft.sounds.SoundSource;
 
 @Environment(EnvType.CLIENT)
 public class SoundOptionsScreen extends OptionsSubScreen {
-    public SoundOptionsScreen(Screen screen, Options options) {
-        super(screen, options, new TranslatableComponent("options.sounds.title"));
+    public SoundOptionsScreen(Screen lastScreen, Options options) {
+        super(lastScreen, options, new TranslatableComponent("options.sounds.title"));
     }
 
     @Override
@@ -41,10 +41,10 @@ public class SoundOptionsScreen extends OptionsSubScreen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, 15, 16777215);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 15, 16777215);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

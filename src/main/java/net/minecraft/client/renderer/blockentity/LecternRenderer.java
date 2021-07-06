@@ -22,20 +22,20 @@ public class LecternRenderer implements BlockEntityRenderer<LecternBlockEntity> 
     }
 
     public void render(
-        LecternBlockEntity blockEntity, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay
+        LecternBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
     ) {
         BlockState blockState = blockEntity.getBlockState();
         if (blockState.getValue(LecternBlock.HAS_BOOK)) {
-            matrixStack.pushPose();
-            matrixStack.translate(0.5, 1.0625, 0.5);
+            poseStack.pushPose();
+            poseStack.translate(0.5, 1.0625, 0.5);
             float f = blockState.getValue(LecternBlock.FACING).getClockWise().toYRot();
-            matrixStack.mulPose(Vector3f.YP.rotationDegrees(-f));
-            matrixStack.mulPose(Vector3f.ZP.rotationDegrees(67.5F));
-            matrixStack.translate(0.0, -0.125, 0.0);
+            poseStack.mulPose(Vector3f.YP.rotationDegrees(-f));
+            poseStack.mulPose(Vector3f.ZP.rotationDegrees(67.5F));
+            poseStack.translate(0.0, -0.125, 0.0);
             this.bookModel.setupAnim(0.0F, 0.1F, 0.9F, 1.2F);
-            VertexConsumer vertexConsumer = EnchantTableRenderer.BOOK_LOCATION.buffer(buffer, RenderType::entitySolid);
-            this.bookModel.render(matrixStack, vertexConsumer, combinedLight, combinedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
-            matrixStack.popPose();
+            VertexConsumer vertexConsumer = EnchantTableRenderer.BOOK_LOCATION.buffer(bufferSource, RenderType::entitySolid);
+            this.bookModel.render(poseStack, vertexConsumer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
+            poseStack.popPose();
         }
     }
 }

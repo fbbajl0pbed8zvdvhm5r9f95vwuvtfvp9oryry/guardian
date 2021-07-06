@@ -19,7 +19,7 @@ import net.minecraft.world.scores.Scoreboard;
 public class TeamArgument implements ArgumentType<String> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "123");
     private static final DynamicCommandExceptionType ERROR_TEAM_NOT_FOUND = new DynamicCommandExceptionType(
-        object -> new TranslatableComponent("team.notFound", object)
+        team -> new TranslatableComponent("team.notFound", team)
     );
 
     public static TeamArgument team() {
@@ -37,14 +37,14 @@ public class TeamArgument implements ArgumentType<String> {
         }
     }
 
-    public String parse(StringReader stringReader) throws CommandSyntaxException {
-        return stringReader.readUnquotedString();
+    public String parse(StringReader reader) throws CommandSyntaxException {
+        return reader.readUnquotedString();
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return commandContext.getSource() instanceof SharedSuggestionProvider
-            ? SharedSuggestionProvider.suggest(((SharedSuggestionProvider)commandContext.getSource()).getAllTeams(), suggestionsBuilder)
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+        return context.getSource() instanceof SharedSuggestionProvider
+            ? SharedSuggestionProvider.suggest(((SharedSuggestionProvider)context.getSource()).getAllTeams(), builder)
             : Suggestions.empty();
     }
 

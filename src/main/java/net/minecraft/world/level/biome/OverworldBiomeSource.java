@@ -98,7 +98,7 @@ public class OverworldBiomeSource extends BiomeSource {
     private final Registry<Biome> biomes;
 
     public OverworldBiomeSource(long seed, boolean legacyBiomeInitLayer, boolean largeBiomes, Registry<Biome> biomes) {
-        super(POSSIBLE_BIOMES.stream().map(resourceKey -> () -> biomes.getOrThrow((ResourceKey<Biome>)resourceKey)));
+        super(POSSIBLE_BIOMES.stream().map(key -> () -> biomes.getOrThrow((ResourceKey<Biome>)key)));
         this.seed = seed;
         this.legacyBiomeInitLayer = legacyBiomeInitLayer;
         this.largeBiomes = largeBiomes;
@@ -116,6 +116,10 @@ public class OverworldBiomeSource extends BiomeSource {
         return new OverworldBiomeSource(seed, this.legacyBiomeInitLayer, this.largeBiomes, this.biomes);
     }
 
+    /**
+     * Gets the biome at the given quart positions.
+     * Note that the coordinates passed into this method are 1/4 the scale of block coordinates. The noise biome is then used by the {@link net.minecraft.world.level.biome.BiomeZoomer} to produce a biome for each unique position, whilst only saving the biomes once per each 4x4x4 cube.
+     */
     @Override
     public Biome getNoiseBiome(int x, int y, int z) {
         return this.noiseBiomeLayer.get(this.biomes, x, z);

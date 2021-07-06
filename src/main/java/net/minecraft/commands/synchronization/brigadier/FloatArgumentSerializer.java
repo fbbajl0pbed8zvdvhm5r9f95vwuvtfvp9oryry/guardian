@@ -26,13 +26,13 @@ public class FloatArgumentSerializer implements ArgumentSerializer<FloatArgument
         return FloatArgumentType.floatArg(f, g);
     }
 
-    public void serializeToJson(FloatArgumentType floatArgumentType, JsonObject jsonObject) {
-        if (floatArgumentType.getMinimum() != -Float.MAX_VALUE) {
-            jsonObject.addProperty("min", floatArgumentType.getMinimum());
+    public void serializeToJson(FloatArgumentType argument, JsonObject json) {
+        if (argument.getMinimum() != -Float.MAX_VALUE) {
+            json.addProperty("min", argument.getMinimum());
         }
 
-        if (floatArgumentType.getMaximum() != Float.MAX_VALUE) {
-            jsonObject.addProperty("max", floatArgumentType.getMaximum());
+        if (argument.getMaximum() != Float.MAX_VALUE) {
+            json.addProperty("max", argument.getMaximum());
         }
     }
 }

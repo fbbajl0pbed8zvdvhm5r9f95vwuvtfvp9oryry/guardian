@@ -32,9 +32,9 @@ import net.minecraft.world.phys.HitResult;
 public class BucketItem extends Item implements DispensibleContainerItem {
     private final Fluid content;
 
-    public BucketItem(Fluid fluid, Item.Properties properties) {
+    public BucketItem(Fluid content, Item.Properties properties) {
         super(properties);
-        this.content = fluid;
+        this.content = content;
     }
 
     /**
@@ -97,37 +97,37 @@ public class BucketItem extends Item implements DispensibleContainerItem {
         }
     }
 
-    public static ItemStack getEmptySuccessItem(ItemStack itemStack, Player stack) {
-        return !stack.getAbilities().instabuild ? new ItemStack(Items.BUCKET) : itemStack;
+    public static ItemStack getEmptySuccessItem(ItemStack bucketStack, Player player) {
+        return !player.getAbilities().instabuild ? new ItemStack(Items.BUCKET) : bucketStack;
     }
 
     @Override
-    public void checkExtraContent(@Nullable Player player, Level level, ItemStack itemStack, BlockPos blockPos) {
+    public void checkExtraContent(@Nullable Player player, Level level, ItemStack containerStack, BlockPos pos) {
     }
 
     @Override
-    public boolean emptyContents(@Nullable Player player, Level level, BlockPos blockPos, @Nullable BlockHitResult blockHitResult) {
+    public boolean emptyContents(@Nullable Player player, Level level, BlockPos pos, @Nullable BlockHitResult result) {
         if (!(this.content instanceof FlowingFluid)) {
             return false;
         }
 
-        BlockState blockState = level.getBlockState(blockPos);
+        BlockState blockState = level.getBlockState(pos);
         Block block = blockState.getBlock();
         Material material = blockState.getMaterial();
         boolean bl = blockState.canBeReplaced(this.content);
         boolean bl2 = blockState.isAir()
             || bl
-            || block instanceof LiquidBlockContainer && ((LiquidBlockContainer)block).canPlaceLiquid(level, blockPos, blockState, this.content);
+            || block instanceof LiquidBlockContainer && ((LiquidBlockContainer)block).canPlaceLiquid(level, pos, blockState, this.content);
         if (!bl2) {
-            return blockHitResult != null && this.emptyContents(player, level, blockHitResult.getBlockPos().relative(blockHitResult.getDirection()), null);
+            return result != null && this.emptyContents(player, level, result.getBlockPos().relative(result.getDirection()), null);
         }
 
         if (level.dimensionType().ultraWarm() && this.content.is(FluidTags.WATER)) {
-            int i = blockPos.getX();
-            int j = blockPos.getY();
-            int k = blockPos.getZ();
+            int i = pos.getX();
+            int j = pos.getY();
+            int k = pos.getZ();
             level.playSound(
-                player, blockPos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 2.6F + (level.random.nextFloat() - level.random.nextFloat()) * 0.8F
+                player, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 2.6F + (level.random.nextFloat() - level.random.nextFloat()) * 0.8F
             );
 
             for (int l = 0; l < 8; l++) {
@@ -137,20 +137,20 @@ public class BucketItem extends Item implements DispensibleContainerItem {
             return true;
         } else {
             if (block instanceof LiquidBlockContainer && this.content == Fluids.WATER) {
-                ((LiquidBlockContainer)block).placeLiquid(level, blockPos, blockState, ((FlowingFluid)this.content).getSource(false));
-                this.playEmptySound(player, level, blockPos);
+                ((LiquidBlockContainer)block).placeLiquid(level, pos, blockState, ((FlowingFluid)this.content).getSource(false));
+                this.playEmptySound(player, level, pos);
                 return true;
             }
 
             if (!level.isClientSide && bl && !material.isLiquid()) {
-                level.destroyBlock(blockPos, true);
+                level.destroyBlock(pos, true);
             }
 
-            if (!level.setBlock(blockPos, this.content.defaultFluidState().createLegacyBlock(), 11) && !blockState.getFluidState().isSource()) {
+            if (!level.setBlock(pos, this.content.defaultFluidState().createLegacyBlock(), 11) && !blockState.getFluidState().isSource()) {
                 return false;
             }
 
-            this.playEmptySound(player, level, blockPos);
+            this.playEmptySound(player, level, pos);
             return true;
         }
     }

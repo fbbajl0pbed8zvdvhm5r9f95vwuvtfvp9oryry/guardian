@@ -25,11 +25,10 @@ public class RenderChunkRegion implements BlockAndTintGetter {
     protected final int zLength;
     protected final LevelChunk[][] chunks;
     protected final BlockState[] blockStates;
-    protected final FluidState[] fluidStates;
     protected final Level level;
 
     /**
-     * generates a RenderChunkCache, but returns null if the chunk is empty (contains only air)
+     * @return a new {@code RenderChunkRegion}, or {@code null} if the chunk is empty (only contains air)
      */
     @Nullable
     public static RenderChunkRegion createIfNotEmpty(Level level, BlockPos from, BlockPos to, int padding) {
@@ -55,11 +54,11 @@ public class RenderChunkRegion implements BlockAndTintGetter {
         return new RenderChunkRegion(level, i, j, levelChunks, blockPos, blockPos2);
     }
 
-    public static boolean isAllEmpty(BlockPos blockPos, BlockPos blockPos2, int i, int j, LevelChunk[][] levelChunks) {
-        for (int k = SectionPos.blockToSectionCoord(blockPos.getX()); k <= SectionPos.blockToSectionCoord(blockPos2.getX()); k++) {
-            for (int l = SectionPos.blockToSectionCoord(blockPos.getZ()); l <= SectionPos.blockToSectionCoord(blockPos2.getZ()); l++) {
-                LevelChunk levelChunk = levelChunks[k - i][l - j];
-                if (!levelChunk.isYSpaceEmpty(blockPos.getY(), blockPos2.getY())) {
+    public static boolean isAllEmpty(BlockPos from, BlockPos to, int x, int z, LevelChunk[][] chunks) {
+        for (int i = SectionPos.blockToSectionCoord(from.getX()); i <= SectionPos.blockToSectionCoord(to.getX()); i++) {
+            for (int j = SectionPos.blockToSectionCoord(from.getZ()); j <= SectionPos.blockToSectionCoord(to.getZ()); j++) {
+                LevelChunk levelChunk = chunks[i - x][j - z];
+                if (!levelChunk.isYSpaceEmpty(from.getY(), to.getY())) {
                     return false;
                 }
             }
@@ -68,25 +67,23 @@ public class RenderChunkRegion implements BlockAndTintGetter {
         return true;
     }
 
-    public RenderChunkRegion(Level level, int i, int j, LevelChunk[][] levelChunks, BlockPos blockPos, BlockPos blockPos2) {
+    public RenderChunkRegion(Level level, int centerX, int centerZ, LevelChunk[][] chunks, BlockPos start, BlockPos end) {
         this.level = level;
-        this.centerX = i;
-        this.centerZ = j;
-        this.chunks = levelChunks;
-        this.start = blockPos;
-        this.xLength = blockPos2.getX() - blockPos.getX() + 1;
-        this.yLength = blockPos2.getY() - blockPos.getY() + 1;
-        this.zLength = blockPos2.getZ() - blockPos.getZ() + 1;
+        this.centerX = centerX;
+        this.centerZ = centerZ;
+        this.chunks = chunks;
+        this.start = start;
+        this.xLength = end.getX() - start.getX() + 1;
+        this.yLength = end.getY() - start.getY() + 1;
+        this.zLength = end.getZ() - start.getZ() + 1;
         this.blockStates = new BlockState[this.xLength * this.yLength * this.zLength];
-        this.fluidStates = new FluidState[this.xLength * this.yLength * this.zLength];
 
-        for (BlockPos blockPos3 : BlockPos.betweenClosed(blockPos, blockPos2)) {
-            int k = SectionPos.blockToSectionCoord(blockPos3.getX()) - i;
-            int l = SectionPos.blockToSectionCoord(blockPos3.getZ()) - j;
-            LevelChunk levelChunk = levelChunks[k][l];
-            int m = this.index(blockPos3);
-            this.blockStates[m] = levelChunk.getBlockState(blockPos3);
-            this.fluidStates[m] = levelChunk.getFluidState(blockPos3);
+        for (BlockPos blockPos : BlockPos.betweenClosed(start, end)) {
+            int i = SectionPos.blockToSectionCoord(blockPos.getX()) - centerX;
+            int j = SectionPos.blockToSectionCoord(blockPos.getZ()) - centerZ;
+            LevelChunk levelChunk = chunks[i][j];
+            int k = this.index(blockPos);
+            this.blockStates[k] = levelChunk.getBlockState(blockPos);
         }
     }
 
@@ -108,12 +105,12 @@ public class RenderChunkRegion implements BlockAndTintGetter {
 
     @Override
     public FluidState getFluidState(BlockPos pos) {
-        return this.fluidStates[this.index(pos)];
+        return this.blockStates[this.index(pos)].getFluidState();
     }
 
     @Override
-    public float getShade(Direction direction, boolean isShade) {
-        return this.level.getShade(direction, isShade);
+    public float getShade(Direction direction, boolean shade) {
+        return this.level.getShade(direction, shade);
     }
 
     @Override
@@ -135,8 +132,8 @@ public class RenderChunkRegion implements BlockAndTintGetter {
     }
 
     @Override
-    public int getBlockTint(BlockPos blockPos, ColorResolver colorResolver) {
-        return this.level.getBlockTint(blockPos, colorResolver);
+    public int getBlockTint(BlockPos pos, ColorResolver colorResolver) {
+        return this.level.getBlockTint(pos, colorResolver);
     }
 
     @Override

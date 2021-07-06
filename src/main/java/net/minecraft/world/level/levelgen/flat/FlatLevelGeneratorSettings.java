@@ -53,23 +53,23 @@ public class FlatLevelGeneratorSettings {
         )
         .comapFlatMap(FlatLevelGeneratorSettings::validateHeight, Function.identity())
         .stable();
-    private static final Map<StructureFeature<?>, ConfiguredStructureFeature<?, ?>> STRUCTURE_FEATURES = Util.make(Maps.newHashMap(), hashMap -> {
-        hashMap.put(StructureFeature.MINESHAFT, StructureFeatures.MINESHAFT);
-        hashMap.put(StructureFeature.VILLAGE, StructureFeatures.VILLAGE_PLAINS);
-        hashMap.put(StructureFeature.STRONGHOLD, StructureFeatures.STRONGHOLD);
-        hashMap.put(StructureFeature.SWAMP_HUT, StructureFeatures.SWAMP_HUT);
-        hashMap.put(StructureFeature.DESERT_PYRAMID, StructureFeatures.DESERT_PYRAMID);
-        hashMap.put(StructureFeature.JUNGLE_TEMPLE, StructureFeatures.JUNGLE_TEMPLE);
-        hashMap.put(StructureFeature.IGLOO, StructureFeatures.IGLOO);
-        hashMap.put(StructureFeature.OCEAN_RUIN, StructureFeatures.OCEAN_RUIN_COLD);
-        hashMap.put(StructureFeature.SHIPWRECK, StructureFeatures.SHIPWRECK);
-        hashMap.put(StructureFeature.OCEAN_MONUMENT, StructureFeatures.OCEAN_MONUMENT);
-        hashMap.put(StructureFeature.END_CITY, StructureFeatures.END_CITY);
-        hashMap.put(StructureFeature.WOODLAND_MANSION, StructureFeatures.WOODLAND_MANSION);
-        hashMap.put(StructureFeature.NETHER_BRIDGE, StructureFeatures.NETHER_BRIDGE);
-        hashMap.put(StructureFeature.PILLAGER_OUTPOST, StructureFeatures.PILLAGER_OUTPOST);
-        hashMap.put(StructureFeature.RUINED_PORTAL, StructureFeatures.RUINED_PORTAL_STANDARD);
-        hashMap.put(StructureFeature.BASTION_REMNANT, StructureFeatures.BASTION_REMNANT);
+    private static final Map<StructureFeature<?>, ConfiguredStructureFeature<?, ?>> STRUCTURE_FEATURES = Util.make(Maps.newHashMap(), structureFeatures -> {
+        structureFeatures.put(StructureFeature.MINESHAFT, StructureFeatures.MINESHAFT);
+        structureFeatures.put(StructureFeature.VILLAGE, StructureFeatures.VILLAGE_PLAINS);
+        structureFeatures.put(StructureFeature.STRONGHOLD, StructureFeatures.STRONGHOLD);
+        structureFeatures.put(StructureFeature.SWAMP_HUT, StructureFeatures.SWAMP_HUT);
+        structureFeatures.put(StructureFeature.DESERT_PYRAMID, StructureFeatures.DESERT_PYRAMID);
+        structureFeatures.put(StructureFeature.JUNGLE_TEMPLE, StructureFeatures.JUNGLE_TEMPLE);
+        structureFeatures.put(StructureFeature.IGLOO, StructureFeatures.IGLOO);
+        structureFeatures.put(StructureFeature.OCEAN_RUIN, StructureFeatures.OCEAN_RUIN_COLD);
+        structureFeatures.put(StructureFeature.SHIPWRECK, StructureFeatures.SHIPWRECK);
+        structureFeatures.put(StructureFeature.OCEAN_MONUMENT, StructureFeatures.OCEAN_MONUMENT);
+        structureFeatures.put(StructureFeature.END_CITY, StructureFeatures.END_CITY);
+        structureFeatures.put(StructureFeature.WOODLAND_MANSION, StructureFeatures.WOODLAND_MANSION);
+        structureFeatures.put(StructureFeature.NETHER_BRIDGE, StructureFeatures.NETHER_BRIDGE);
+        structureFeatures.put(StructureFeature.PILLAGER_OUTPOST, StructureFeatures.PILLAGER_OUTPOST);
+        structureFeatures.put(StructureFeature.RUINED_PORTAL, StructureFeatures.RUINED_PORTAL_STANDARD);
+        structureFeatures.put(StructureFeature.BASTION_REMNANT, StructureFeatures.BASTION_REMNANT);
     });
     private final Registry<Biome> biomes;
     private final StructureSettings structureSettings;
@@ -80,31 +80,31 @@ public class FlatLevelGeneratorSettings {
     private boolean decoration;
     private boolean addLakes;
 
-    private static DataResult<FlatLevelGeneratorSettings> validateHeight(FlatLevelGeneratorSettings flatLevelGeneratorSettings) {
-        int i = flatLevelGeneratorSettings.layersInfo.stream().mapToInt(FlatLayerInfo::getHeight).sum();
+    private static DataResult<FlatLevelGeneratorSettings> validateHeight(FlatLevelGeneratorSettings flatSettings) {
+        int i = flatSettings.layersInfo.stream().mapToInt(FlatLayerInfo::getHeight).sum();
         return i > DimensionType.Y_SIZE
-            ? DataResult.error("Sum of layer heights is > " + DimensionType.Y_SIZE, flatLevelGeneratorSettings)
-            : DataResult.success(flatLevelGeneratorSettings);
+            ? DataResult.error("Sum of layer heights is > " + DimensionType.Y_SIZE, flatSettings)
+            : DataResult.success(flatSettings);
     }
 
     private FlatLevelGeneratorSettings(
         Registry<Biome> biomes,
-        StructureSettings settings,
-        List<FlatLayerInfo> layers,
-        boolean hasLakes,
-        boolean hasDecoration,
+        StructureSettings structureSettings,
+        List<FlatLayerInfo> layersInfo,
+        boolean addLakes,
+        boolean decoration,
         Optional<Supplier<Biome>> biome
     ) {
-        this(settings, biomes);
-        if (hasLakes) {
+        this(structureSettings, biomes);
+        if (addLakes) {
             this.setAddLakes();
         }
 
-        if (hasDecoration) {
+        if (decoration) {
             this.setDecoration();
         }
 
-        this.layersInfo.addAll(layers);
+        this.layersInfo.addAll(layersInfo);
         this.updateLayers();
         if (!biome.isPresent()) {
             LOGGER.error("Unknown biome, defaulting to plains");
@@ -114,21 +114,27 @@ public class FlatLevelGeneratorSettings {
         }
     }
 
-    public FlatLevelGeneratorSettings(StructureSettings settings, Registry<Biome> biomes) {
+    public FlatLevelGeneratorSettings(StructureSettings structureSettings, Registry<Biome> biomes) {
         this.biomes = biomes;
-        this.structureSettings = settings;
+        this.structureSettings = structureSettings;
         this.biome = () -> biomes.getOrThrow(Biomes.PLAINS);
         this.layers = Lists.newArrayList();
     }
 
-    public FlatLevelGeneratorSettings withStructureSettings(StructureSettings settings) {
-        return this.withLayers(this.layersInfo, settings);
+    /**
+     * @return A new {@code FlatLevelGeneratorSettings} populated from this one, but with the provided structure settings.
+     */
+    public FlatLevelGeneratorSettings withStructureSettings(StructureSettings structureSettings) {
+        return this.withLayers(this.layersInfo, structureSettings);
     }
 
-    public FlatLevelGeneratorSettings withLayers(List<FlatLayerInfo> flatLayers, StructureSettings settings) {
-        FlatLevelGeneratorSettings flatLevelGeneratorSettings = new FlatLevelGeneratorSettings(settings, this.biomes);
+    /**
+     * @return A new {@code FlatLevelGeneratorSettings} populated from this one, but with the provided layers and structure settings.
+     */
+    public FlatLevelGeneratorSettings withLayers(List<FlatLayerInfo> layersInfo, StructureSettings structureSettings) {
+        FlatLevelGeneratorSettings flatLevelGeneratorSettings = new FlatLevelGeneratorSettings(structureSettings, this.biomes);
 
-        for (FlatLayerInfo flatLayerInfo : flatLayers) {
+        for (FlatLayerInfo flatLayerInfo : layersInfo) {
             flatLevelGeneratorSettings.layersInfo.add(new FlatLayerInfo(flatLayerInfo.getHeight(), flatLayerInfo.getBlockState().getBlock()));
             flatLevelGeneratorSettings.updateLayers();
         }
@@ -237,7 +243,7 @@ public class FlatLevelGeneratorSettings {
             }
         }
 
-        this.voidGen = this.layers.stream().allMatch(blockState -> blockState.is(Blocks.AIR));
+        this.voidGen = this.layers.stream().allMatch(state -> state.is(Blocks.AIR));
     }
 
     public static FlatLevelGeneratorSettings getDefault(Registry<Biome> biomes) {

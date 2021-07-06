@@ -42,7 +42,9 @@ public interface Merchant {
     }
 
     default void openTradingScreen(Player player, Component displayName, int level) {
-        OptionalInt optionalInt = player.openMenu(new SimpleMenuProvider((i, inventory, playerx) -> new MerchantMenu(i, inventory, this), displayName));
+        OptionalInt optionalInt = player.openMenu(
+            new SimpleMenuProvider((containerId, inventory, playerx) -> new MerchantMenu(containerId, inventory, this), displayName)
+        );
         if (optionalInt.isPresent()) {
             MerchantOffers merchantOffers = this.getOffers();
             if (!merchantOffers.isEmpty()) {

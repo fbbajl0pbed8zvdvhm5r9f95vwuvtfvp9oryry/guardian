@@ -22,27 +22,27 @@ public class ShotCrossbowTrigger extends SimpleCriterionTrigger<ShotCrossbowTrig
     }
 
     public void trigger(ServerPlayer shooter, ItemStack stack) {
-        this.trigger(shooter, triggerInstance -> triggerInstance.matches(stack));
+        this.trigger(shooter, instance -> instance.matches(stack));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final ItemPredicate item;
 
-        public TriggerInstance(EntityPredicate.Composite composite, ItemPredicate itemPredicate) {
-            super(ShotCrossbowTrigger.ID, composite);
-            this.item = itemPredicate;
+        public TriggerInstance(EntityPredicate.Composite player, ItemPredicate item) {
+            super(ShotCrossbowTrigger.ID, player);
+            this.item = item;
         }
 
-        public static ShotCrossbowTrigger.TriggerInstance shotCrossbow(ItemPredicate itemPredicate) {
-            return new ShotCrossbowTrigger.TriggerInstance(EntityPredicate.Composite.ANY, itemPredicate);
+        public static ShotCrossbowTrigger.TriggerInstance shotCrossbow(ItemPredicate item) {
+            return new ShotCrossbowTrigger.TriggerInstance(EntityPredicate.Composite.ANY, item);
         }
 
-        public static ShotCrossbowTrigger.TriggerInstance shotCrossbow(ItemLike itemProvider) {
-            return new ShotCrossbowTrigger.TriggerInstance(EntityPredicate.Composite.ANY, ItemPredicate.Builder.item().of(itemProvider).build());
+        public static ShotCrossbowTrigger.TriggerInstance shotCrossbow(ItemLike item) {
+            return new ShotCrossbowTrigger.TriggerInstance(EntityPredicate.Composite.ANY, ItemPredicate.Builder.item().of(item).build());
         }
 
-        public boolean matches(ItemStack stack) {
-            return this.item.matches(stack);
+        public boolean matches(ItemStack item) {
+            return this.item.matches(item);
         }
 
         @Override

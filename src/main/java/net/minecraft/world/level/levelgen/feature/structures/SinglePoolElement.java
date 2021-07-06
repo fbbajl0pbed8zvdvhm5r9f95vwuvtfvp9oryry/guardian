@@ -98,8 +98,8 @@ public class SinglePoolElement extends StructurePoolElement {
     }
 
     @Override
-    public List<StructureTemplate.StructureBlockInfo> getShuffledJigsawBlocks(StructureManager templateManager, BlockPos pos, Rotation rotation, Random random) {
-        StructureTemplate structureTemplate = this.getTemplate(templateManager);
+    public List<StructureTemplate.StructureBlockInfo> getShuffledJigsawBlocks(StructureManager structureManager, BlockPos pos, Rotation rotation, Random random) {
+        StructureTemplate structureTemplate = this.getTemplate(structureManager);
         List<StructureTemplate.StructureBlockInfo> list = structureTemplate.filterBlocks(
             pos, new StructurePlaceSettings().setRotation(rotation), Blocks.JIGSAW, true
         );
@@ -108,40 +108,40 @@ public class SinglePoolElement extends StructurePoolElement {
     }
 
     @Override
-    public BoundingBox getBoundingBox(StructureManager templateManager, BlockPos pos, Rotation rotation) {
-        StructureTemplate structureTemplate = this.getTemplate(templateManager);
+    public BoundingBox getBoundingBox(StructureManager structureManager, BlockPos pos, Rotation rotation) {
+        StructureTemplate structureTemplate = this.getTemplate(structureManager);
         return structureTemplate.getBoundingBox(new StructurePlaceSettings().setRotation(rotation), pos);
     }
 
     @Override
     public boolean place(
         StructureManager structureManager,
-        WorldGenLevel worldGenLevel,
+        WorldGenLevel level,
         StructureFeatureManager structureFeatureManager,
-        ChunkGenerator chunkGenerator,
+        ChunkGenerator generator,
+        BlockPos pos,
         BlockPos blockPos,
-        BlockPos blockPos2,
         Rotation rotation,
-        BoundingBox boundingBox,
+        BoundingBox box,
         Random random,
-        boolean bl
+        boolean keepJigsaws
     ) {
         StructureTemplate structureTemplate = this.getTemplate(structureManager);
-        StructurePlaceSettings structurePlaceSettings = this.getSettings(rotation, boundingBox, bl);
-        if (!structureTemplate.placeInWorld(worldGenLevel, blockPos, blockPos2, structurePlaceSettings, random, 18)) {
+        StructurePlaceSettings structurePlaceSettings = this.getSettings(rotation, box, keepJigsaws);
+        if (!structureTemplate.placeInWorld(level, pos, blockPos, structurePlaceSettings, random, 18)) {
             return false;
         }
 
         for (StructureTemplate.StructureBlockInfo structureBlockInfo : StructureTemplate.processBlockInfos(
-            worldGenLevel, blockPos, blockPos2, structurePlaceSettings, this.getDataMarkers(structureManager, blockPos, rotation, false)
+            level, pos, blockPos, structurePlaceSettings, this.getDataMarkers(structureManager, pos, rotation, false)
         )) {
-            this.handleDataMarker(worldGenLevel, structureBlockInfo, blockPos, rotation, random, boundingBox);
+            this.handleDataMarker(level, structureBlockInfo, pos, rotation, random, box);
         }
 
         return true;
     }
 
-    protected StructurePlaceSettings getSettings(Rotation rotation, BoundingBox boundingBox, boolean bl) {
+    protected StructurePlaceSettings getSettings(Rotation rotation, BoundingBox boundingBox, boolean keepJigsaws) {
         StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings();
         structurePlaceSettings.setBoundingBox(boundingBox);
         structurePlaceSettings.setRotation(rotation);
@@ -149,7 +149,7 @@ public class SinglePoolElement extends StructurePoolElement {
         structurePlaceSettings.setIgnoreEntities(false);
         structurePlaceSettings.addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
         structurePlaceSettings.setFinalizeEntities(true);
-        if (!bl) {
+        if (!keepJigsaws) {
             structurePlaceSettings.addProcessor(JigsawReplacementProcessor.INSTANCE);
         }
 

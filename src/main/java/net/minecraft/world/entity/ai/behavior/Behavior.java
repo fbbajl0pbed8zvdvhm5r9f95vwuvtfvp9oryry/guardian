@@ -15,18 +15,18 @@ public abstract class Behavior<E extends LivingEntity> {
     private final int minDuration;
     private final int maxDuration;
 
-    public Behavior(Map<MemoryModuleType<?>, MemoryStatus> map) {
-        this(map, 60);
+    public Behavior(Map<MemoryModuleType<?>, MemoryStatus> entryCondition) {
+        this(entryCondition, 60);
     }
 
-    public Behavior(Map<MemoryModuleType<?>, MemoryStatus> map, int i) {
-        this(map, i, i);
+    public Behavior(Map<MemoryModuleType<?>, MemoryStatus> entryCondition, int duration) {
+        this(entryCondition, duration, duration);
     }
 
-    public Behavior(Map<MemoryModuleType<?>, MemoryStatus> map, int i, int j) {
-        this.minDuration = i;
-        this.maxDuration = j;
-        this.entryCondition = map;
+    public Behavior(Map<MemoryModuleType<?>, MemoryStatus> entryCondition, int minDuration, int maxDuration) {
+        this.minDuration = minDuration;
+        this.maxDuration = maxDuration;
+        this.entryCondition = entryCondition;
     }
 
     public Behavior.Status getStatus() {

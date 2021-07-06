@@ -78,8 +78,8 @@ public final class ItemTags {
     private ItemTags() {
     }
 
-    private static Tag.Named<Item> bind(String id) {
-        return HELPER.bind(id);
+    private static Tag.Named<Item> bind(String name) {
+        return HELPER.bind(name);
     }
 
     public static TagCollection<Item> getAllTags() {

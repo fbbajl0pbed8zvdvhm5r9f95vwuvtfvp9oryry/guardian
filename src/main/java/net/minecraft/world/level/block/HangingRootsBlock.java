@@ -61,8 +61,10 @@ public class HangingRootsBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     @Override
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
-        if (facing == Direction.UP && !this.canSurvive(state, level, currentPos)) {
+    public BlockState updateShape(
+        BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
+    ) {
+        if (direction == Direction.UP && !this.canSurvive(state, level, currentPos)) {
             return Blocks.AIR.defaultBlockState();
         }
 
@@ -70,7 +72,7 @@ public class HangingRootsBlock extends Block implements SimpleWaterloggedBlock {
             level.getLiquidTicks().scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+        return super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
     }
 
     @Override

@@ -55,22 +55,22 @@ public class ItemPredicate {
 
     public ItemPredicate(
         @Nullable Tag<Item> tag,
-        @Nullable Set<Item> set,
-        MinMaxBounds.Ints ints,
-        MinMaxBounds.Ints ints2,
-        EnchantmentPredicate[] enchantmentPredicates,
-        EnchantmentPredicate[] enchantmentPredicates2,
+        @Nullable Set<Item> items,
+        MinMaxBounds.Ints count,
+        MinMaxBounds.Ints durability,
+        EnchantmentPredicate[] enchantments,
+        EnchantmentPredicate[] storedEnchantments,
         @Nullable Potion potion,
-        NbtPredicate nbtPredicate
+        NbtPredicate nbt
     ) {
         this.tag = tag;
-        this.items = set;
-        this.count = ints;
-        this.durability = ints2;
-        this.enchantments = enchantmentPredicates;
-        this.storedEnchantments = enchantmentPredicates2;
+        this.items = items;
+        this.count = count;
+        this.durability = durability;
+        this.enchantments = enchantments;
+        this.storedEnchantments = storedEnchantments;
         this.potion = potion;
-        this.nbt = nbtPredicate;
+        this.nbt = nbt;
     }
 
     public boolean matches(ItemStack item) {
@@ -126,9 +126,9 @@ public class ItemPredicate {
         return this.potion == null || this.potion == potion;
     }
 
-    public static ItemPredicate fromJson(@Nullable JsonElement element) {
-        if (element != null && !element.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(element, "item");
+    public static ItemPredicate fromJson(@Nullable JsonElement json) {
+        if (json != null && !json.isJsonNull()) {
+            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "item");
             MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(jsonObject.get("count"));
             MinMaxBounds.Ints ints2 = MinMaxBounds.Ints.fromJson(jsonObject.get("durability"));
             if (jsonObject.has("data")) {
@@ -229,9 +229,9 @@ public class ItemPredicate {
         return jsonObject;
     }
 
-    public static ItemPredicate[] fromJsonArray(@Nullable JsonElement element) {
-        if (element != null && !element.isJsonNull()) {
-            JsonArray jsonArray = GsonHelper.convertToJsonArray(element, "items");
+    public static ItemPredicate[] fromJsonArray(@Nullable JsonElement json) {
+        if (json != null && !json.isJsonNull()) {
+            JsonArray jsonArray = GsonHelper.convertToJsonArray(json, "items");
             ItemPredicate[] itemPredicates = new ItemPredicate[jsonArray.size()];
 
             for (int i = 0; i < itemPredicates.length; i++) {
@@ -264,8 +264,8 @@ public class ItemPredicate {
             return new ItemPredicate.Builder();
         }
 
-        public ItemPredicate.Builder of(ItemLike... itemLikes) {
-            this.items = Stream.of(itemLikes).map(ItemLike::asItem).collect(ImmutableSet.toImmutableSet());
+        public ItemPredicate.Builder of(ItemLike... items) {
+            this.items = Stream.of(items).map(ItemLike::asItem).collect(ImmutableSet.toImmutableSet());
             return this;
         }
 
@@ -274,13 +274,13 @@ public class ItemPredicate {
             return this;
         }
 
-        public ItemPredicate.Builder withCount(MinMaxBounds.Ints ints) {
-            this.count = ints;
+        public ItemPredicate.Builder withCount(MinMaxBounds.Ints count) {
+            this.count = count;
             return this;
         }
 
-        public ItemPredicate.Builder hasDurability(MinMaxBounds.Ints ints) {
-            this.durability = ints;
+        public ItemPredicate.Builder hasDurability(MinMaxBounds.Ints durability) {
+            this.durability = durability;
             return this;
         }
 
@@ -294,13 +294,13 @@ public class ItemPredicate {
             return this;
         }
 
-        public ItemPredicate.Builder hasEnchantment(EnchantmentPredicate enchantmentCondition) {
-            this.enchantments.add(enchantmentCondition);
+        public ItemPredicate.Builder hasEnchantment(EnchantmentPredicate enchantment) {
+            this.enchantments.add(enchantment);
             return this;
         }
 
-        public ItemPredicate.Builder hasStoredEnchantment(EnchantmentPredicate enchantmentPredicate) {
-            this.storedEnchantments.add(enchantmentPredicate);
+        public ItemPredicate.Builder hasStoredEnchantment(EnchantmentPredicate storedEnchantment) {
+            this.storedEnchantments.add(storedEnchantment);
             return this;
         }
 

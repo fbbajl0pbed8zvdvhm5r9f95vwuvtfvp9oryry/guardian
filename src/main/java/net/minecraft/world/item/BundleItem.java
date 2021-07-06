@@ -33,34 +33,34 @@ public class BundleItem extends Item {
         super(properties);
     }
 
-    public static float getFullnessDisplay(ItemStack itemStack) {
-        return getContentWeight(itemStack) / 64.0F;
+    public static float getFullnessDisplay(ItemStack stack) {
+        return getContentWeight(stack) / 64.0F;
     }
 
     @Override
-    public boolean overrideStackedOnOther(ItemStack itemStack, Slot slot, ClickAction clickAction, Player player) {
-        if (clickAction != ClickAction.SECONDARY) {
+    public boolean overrideStackedOnOther(ItemStack stack, Slot slot, ClickAction action, Player player) {
+        if (action != ClickAction.SECONDARY) {
             return false;
         }
 
-        ItemStack itemStack2 = slot.getItem();
-        if (itemStack2.isEmpty()) {
-            removeOne(itemStack).ifPresent(itemStack2x -> add(itemStack, slot.safeInsert(itemStack2x)));
-        } else if (itemStack2.getItem().canFitInsideContainerItems()) {
-            int i = (64 - getContentWeight(itemStack)) / getWeight(itemStack2);
-            add(itemStack, slot.safeTake(itemStack2.getCount(), i, player));
+        ItemStack itemStack = slot.getItem();
+        if (itemStack.isEmpty()) {
+            removeOne(stack).ifPresent(insertedStack -> add(stack, slot.safeInsert(insertedStack)));
+        } else if (itemStack.getItem().canFitInsideContainerItems()) {
+            int i = (64 - getContentWeight(stack)) / getWeight(itemStack);
+            add(stack, slot.safeTake(itemStack.getCount(), i, player));
         }
 
         return true;
     }
 
     @Override
-    public boolean overrideOtherStackedOnMe(ItemStack itemStack, ItemStack itemStack2, Slot slot, ClickAction clickAction, Player player, SlotAccess slotAccess) {
-        if (clickAction == ClickAction.SECONDARY && slot.allowModification(player)) {
-            if (itemStack2.isEmpty()) {
-                removeOne(itemStack).ifPresent(slotAccess::set);
+    public boolean overrideOtherStackedOnMe(ItemStack stack, ItemStack other, Slot slot, ClickAction action, Player player, SlotAccess access) {
+        if (action == ClickAction.SECONDARY && slot.allowModification(player)) {
+            if (other.isEmpty()) {
+                removeOne(stack).ifPresent(access::set);
             } else {
-                itemStack2.shrink(add(itemStack, itemStack2));
+                other.shrink(add(stack, other));
             }
 
             return true;
@@ -69,9 +69,12 @@ public class BundleItem extends Item {
         }
     }
 
+    /**
+     * Called to trigger the item's "innate" right click behavior. To handle when this item is used on a Block, see {@link net.minecraft.world.item.Item#useOn}.
+     */
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        ItemStack itemStack = player.getItemInHand(hand);
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
+        ItemStack itemStack = player.getItemInHand(usedHand);
         if (dropContents(itemStack, player)) {
             player.awardStat(Stats.ITEM_USED.get(this));
             return InteractionResultHolder.sidedSuccess(itemStack, level.isClientSide());
@@ -81,48 +84,48 @@ public class BundleItem extends Item {
     }
 
     @Override
-    public boolean isBarVisible(ItemStack itemStack) {
-        return getContentWeight(itemStack) > 0;
+    public boolean isBarVisible(ItemStack stack) {
+        return getContentWeight(stack) > 0;
     }
 
     @Override
-    public int getBarWidth(ItemStack itemStack) {
-        return Math.min(1 + 12 * getContentWeight(itemStack) / 64, 13);
+    public int getBarWidth(ItemStack stack) {
+        return Math.min(1 + 12 * getContentWeight(stack) / 64, 13);
     }
 
     @Override
-    public int getBarColor(ItemStack itemStack) {
+    public int getBarColor(ItemStack stack) {
         return BAR_COLOR;
     }
 
-    private static int add(ItemStack itemStack, ItemStack itemStack2) {
-        if (!itemStack2.isEmpty() && itemStack2.getItem().canFitInsideContainerItems()) {
-            CompoundTag compoundTag = itemStack.getOrCreateTag();
+    private static int add(ItemStack bundleStack, ItemStack insertedStack) {
+        if (!insertedStack.isEmpty() && insertedStack.getItem().canFitInsideContainerItems()) {
+            CompoundTag compoundTag = bundleStack.getOrCreateTag();
             if (!compoundTag.contains("Items")) {
                 compoundTag.put("Items", new ListTag());
             }
 
-            int i = getContentWeight(itemStack);
-            int j = getWeight(itemStack2);
-            int k = Math.min(itemStack2.getCount(), (64 - i) / j);
+            int i = getContentWeight(bundleStack);
+            int j = getWeight(insertedStack);
+            int k = Math.min(insertedStack.getCount(), (64 - i) / j);
             if (k == 0) {
                 return 0;
             }
 
             ListTag listTag = compoundTag.getList("Items", 10);
-            Optional<CompoundTag> optional = getMatchingItem(itemStack2, listTag);
+            Optional<CompoundTag> optional = getMatchingItem(insertedStack, listTag);
             if (optional.isPresent()) {
                 CompoundTag compoundTag2 = optional.get();
-                ItemStack itemStack3 = ItemStack.of(compoundTag2);
-                itemStack3.grow(k);
-                itemStack3.save(compoundTag2);
+                ItemStack itemStack = ItemStack.of(compoundTag2);
+                itemStack.grow(k);
+                itemStack.save(compoundTag2);
                 listTag.remove(compoundTag2);
                 listTag.add(0, compoundTag2);
             } else {
-                ItemStack itemStack4 = itemStack2.copy();
-                itemStack4.setCount(k);
+                ItemStack itemStack2 = insertedStack.copy();
+                itemStack2.setCount(k);
                 CompoundTag compoundTag3 = new CompoundTag();
-                itemStack4.save(compoundTag3);
+                itemStack2.save(compoundTag3);
                 listTag.add(0, compoundTag3);
             }
 
@@ -132,37 +135,37 @@ public class BundleItem extends Item {
         }
     }
 
-    private static Optional<CompoundTag> getMatchingItem(ItemStack itemStack, ListTag listTag) {
-        return itemStack.is(Items.BUNDLE)
+    private static Optional<CompoundTag> getMatchingItem(ItemStack stack, ListTag list) {
+        return stack.is(Items.BUNDLE)
             ? Optional.empty()
-            : listTag.stream()
+            : list.stream()
                 .filter(CompoundTag.class::isInstance)
                 .map(CompoundTag.class::cast)
-                .filter(compoundTag -> ItemStack.isSameItemSameTags(ItemStack.of(compoundTag), itemStack))
+                .filter(compoundTag -> ItemStack.isSameItemSameTags(ItemStack.of(compoundTag), stack))
                 .findFirst();
     }
 
-    private static int getWeight(ItemStack itemStack) {
-        if (itemStack.is(Items.BUNDLE)) {
-            return 4 + getContentWeight(itemStack);
+    private static int getWeight(ItemStack stack) {
+        if (stack.is(Items.BUNDLE)) {
+            return 4 + getContentWeight(stack);
         }
 
-        if ((itemStack.is(Items.BEEHIVE) || itemStack.is(Items.BEE_NEST)) && itemStack.hasTag()) {
-            CompoundTag compoundTag = itemStack.getTagElement("BlockEntityTag");
+        if ((stack.is(Items.BEEHIVE) || stack.is(Items.BEE_NEST)) && stack.hasTag()) {
+            CompoundTag compoundTag = stack.getTagElement("BlockEntityTag");
             if (compoundTag != null && !compoundTag.getList("Bees", 10).isEmpty()) {
                 return 64;
             }
         }
 
-        return 64 / itemStack.getMaxStackSize();
+        return 64 / stack.getMaxStackSize();
     }
 
-    private static int getContentWeight(ItemStack itemStack) {
-        return getContents(itemStack).mapToInt(itemStackx -> getWeight(itemStackx) * itemStackx.getCount()).sum();
+    private static int getContentWeight(ItemStack stack) {
+        return getContents(stack).mapToInt(mappedStack -> getWeight(mappedStack) * mappedStack.getCount()).sum();
     }
 
-    private static Optional<ItemStack> removeOne(ItemStack itemStack) {
-        CompoundTag compoundTag = itemStack.getOrCreateTag();
+    private static Optional<ItemStack> removeOne(ItemStack stack) {
+        CompoundTag compoundTag = stack.getOrCreateTag();
         if (!compoundTag.contains("Items")) {
             return Optional.empty();
         }
@@ -174,17 +177,17 @@ public class BundleItem extends Item {
 
         int i = 0;
         CompoundTag compoundTag2 = listTag.getCompound(0);
-        ItemStack itemStack2 = ItemStack.of(compoundTag2);
+        ItemStack itemStack = ItemStack.of(compoundTag2);
         listTag.remove(0);
         if (listTag.isEmpty()) {
-            itemStack.removeTagKey("Items");
+            stack.removeTagKey("Items");
         }
 
-        return Optional.of(itemStack2);
+        return Optional.of(itemStack);
     }
 
-    private static boolean dropContents(ItemStack itemStack, Player player) {
-        CompoundTag compoundTag = itemStack.getOrCreateTag();
+    private static boolean dropContents(ItemStack stack, Player player) {
+        CompoundTag compoundTag = stack.getOrCreateTag();
         if (!compoundTag.contains("Items")) {
             return false;
         }
@@ -194,17 +197,17 @@ public class BundleItem extends Item {
 
             for (int i = 0; i < listTag.size(); i++) {
                 CompoundTag compoundTag2 = listTag.getCompound(i);
-                ItemStack itemStack2 = ItemStack.of(compoundTag2);
-                player.drop(itemStack2, true);
+                ItemStack itemStack = ItemStack.of(compoundTag2);
+                player.drop(itemStack, true);
             }
         }
 
-        itemStack.removeTagKey("Items");
+        stack.removeTagKey("Items");
         return true;
     }
 
-    private static Stream<ItemStack> getContents(ItemStack itemStack) {
-        CompoundTag compoundTag = itemStack.getTag();
+    private static Stream<ItemStack> getContents(ItemStack stack) {
+        CompoundTag compoundTag = stack.getTag();
         if (compoundTag == null) {
             return Stream.empty();
         }
@@ -214,15 +217,18 @@ public class BundleItem extends Item {
     }
 
     @Override
-    public Optional<TooltipComponent> getTooltipImage(ItemStack itemStack) {
+    public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
         NonNullList<ItemStack> nonNullList = NonNullList.create();
-        getContents(itemStack).forEach(nonNullList::add);
-        return Optional.of(new BundleTooltip(nonNullList, getContentWeight(itemStack)));
+        getContents(stack).forEach(nonNullList::add);
+        return Optional.of(new BundleTooltip(nonNullList, getContentWeight(stack)));
     }
 
+    /**
+     * allows items to add custom lines of information to the mouseover description
+     */
     @Override
-    public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(new TranslatableComponent("item.minecraft.bundle.fullness", getContentWeight(stack), 64).withStyle(ChatFormatting.GRAY));
+    public void appendHoverText(ItemStack stack, Level level, List<Component> tooltipComponents, TooltipFlag isAdvanced) {
+        tooltipComponents.add(new TranslatableComponent("item.minecraft.bundle.fullness", getContentWeight(stack), 64).withStyle(ChatFormatting.GRAY));
     }
 
     @Override

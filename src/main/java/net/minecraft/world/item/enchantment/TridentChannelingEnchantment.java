@@ -3,8 +3,8 @@ package net.minecraft.world.item.enchantment;
 import net.minecraft.world.entity.EquipmentSlot;
 
 public class TridentChannelingEnchantment extends Enchantment {
-    public TridentChannelingEnchantment(Enchantment.Rarity rarity, EquipmentSlot... slots) {
-        super(rarity, EnchantmentCategory.TRIDENT, slots);
+    public TridentChannelingEnchantment(Enchantment.Rarity rarity, EquipmentSlot... applicableSlots) {
+        super(rarity, EnchantmentCategory.TRIDENT, applicableSlots);
     }
 
     /**

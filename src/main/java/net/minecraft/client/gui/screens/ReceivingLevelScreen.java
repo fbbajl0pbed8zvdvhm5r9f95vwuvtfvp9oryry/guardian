@@ -21,10 +21,10 @@ public class ReceivingLevelScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         this.renderDirtBackground(0);
-        drawCenteredString(matrixStack, this.font, DOWNLOADING_TERRAIN_TEXT, this.width / 2, this.height / 2 - 50, 16777215);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        drawCenteredString(poseStack, this.font, DOWNLOADING_TERRAIN_TEXT, this.width / 2, this.height / 2 - 50, 16777215);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     @Override

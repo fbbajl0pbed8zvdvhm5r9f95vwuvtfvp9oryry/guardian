@@ -192,47 +192,47 @@ public class SocialInteractionsScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(PoseStack matrixStack) {
+    public void renderBackground(PoseStack poseStack) {
         int i = this.marginX() + 3;
-        super.renderBackground(matrixStack);
+        super.renderBackground(poseStack);
         RenderSystem.setShaderTexture(0, SOCIAL_INTERACTIONS_LOCATION);
-        this.blit(matrixStack, i, 64, 1, 1, 236, 8);
+        this.blit(poseStack, i, 64, 1, 1, 236, 8);
         int j = this.backgroundUnits();
 
         for (int k = 0; k < j; k++) {
-            this.blit(matrixStack, i, 72 + 16 * k, 1, 10, 236, 16);
+            this.blit(poseStack, i, 72 + 16 * k, 1, 10, 236, 16);
         }
 
-        this.blit(matrixStack, i, 72 + 16 * j, 1, 27, 236, 8);
-        this.blit(matrixStack, i + 10, 76, 243, 1, 12, 12);
+        this.blit(poseStack, i, 72 + 16 * j, 1, 27, 236, 8);
+        this.blit(poseStack, i + 10, 76, 243, 1, 12, 12);
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         this.updateServerLabel(this.minecraft);
-        this.renderBackground(matrixStack);
+        this.renderBackground(poseStack);
         if (this.serverLabel != null) {
-            drawString(matrixStack, this.minecraft.font, this.serverLabel, this.marginX() + 8, 35, -1);
+            drawString(poseStack, this.minecraft.font, this.serverLabel, this.marginX() + 8, 35, -1);
         }
 
         if (!this.socialInteractionsPlayerList.isEmpty()) {
-            this.socialInteractionsPlayerList.render(matrixStack, mouseX, mouseY, partialTicks);
+            this.socialInteractionsPlayerList.render(poseStack, mouseX, mouseY, partialTick);
         } else if (!this.searchBox.getValue().isEmpty()) {
-            drawCenteredString(matrixStack, this.minecraft.font, EMPTY_SEARCH, this.width / 2, (78 + this.listEnd()) / 2, -1);
+            drawCenteredString(poseStack, this.minecraft.font, EMPTY_SEARCH, this.width / 2, (78 + this.listEnd()) / 2, -1);
         } else if (this.page == SocialInteractionsScreen.Page.HIDDEN) {
-            drawCenteredString(matrixStack, this.minecraft.font, EMPTY_HIDDEN, this.width / 2, (78 + this.listEnd()) / 2, -1);
+            drawCenteredString(poseStack, this.minecraft.font, EMPTY_HIDDEN, this.width / 2, (78 + this.listEnd()) / 2, -1);
         } else if (this.page == SocialInteractionsScreen.Page.BLOCKED) {
-            drawCenteredString(matrixStack, this.minecraft.font, EMPTY_BLOCKED, this.width / 2, (78 + this.listEnd()) / 2, -1);
+            drawCenteredString(poseStack, this.minecraft.font, EMPTY_BLOCKED, this.width / 2, (78 + this.listEnd()) / 2, -1);
         }
 
         if (!this.searchBox.isFocused() && this.searchBox.getValue().isEmpty()) {
-            drawString(matrixStack, this.minecraft.font, SEARCH_HINT, this.searchBox.x, this.searchBox.y, -1);
+            drawString(poseStack, this.minecraft.font, SEARCH_HINT, this.searchBox.x, this.searchBox.y, -1);
         } else {
-            this.searchBox.render(matrixStack, mouseX, mouseY, partialTicks);
+            this.searchBox.render(poseStack, mouseX, mouseY, partialTick);
         }
 
         this.blockingHintButton.visible = this.page == SocialInteractionsScreen.Page.BLOCKED;
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        super.render(poseStack, mouseX, mouseY, partialTick);
         if (this.postRenderRunnable != null) {
             this.postRenderRunnable.run();
         }
@@ -262,11 +262,11 @@ public class SocialInteractionsScreen extends Screen {
         return false;
     }
 
-    private void checkSearchStringUpdate(String string) {
-        string = string.toLowerCase(Locale.ROOT);
-        if (!string.equals(this.lastSearch)) {
-            this.socialInteractionsPlayerList.setFilter(string);
-            this.lastSearch = string;
+    private void checkSearchStringUpdate(String newText) {
+        newText = newText.toLowerCase(Locale.ROOT);
+        if (!newText.equals(this.lastSearch)) {
+            this.socialInteractionsPlayerList.setFilter(newText);
+            this.lastSearch = newText;
             this.showPage(this.page);
         }
     }
@@ -296,12 +296,12 @@ public class SocialInteractionsScreen extends Screen {
         this.socialInteractionsPlayerList.addPlayer(playerInfo, this.page);
     }
 
-    public void onRemovePlayer(UUID uUID) {
-        this.socialInteractionsPlayerList.removePlayer(uUID);
+    public void onRemovePlayer(UUID id) {
+        this.socialInteractionsPlayerList.removePlayer(id);
     }
 
-    public void setPostRenderRunnable(@Nullable Runnable runnable) {
-        this.postRenderRunnable = runnable;
+    public void setPostRenderRunnable(@Nullable Runnable poseRenderRunnable) {
+        this.postRenderRunnable = poseRenderRunnable;
     }
 
     @Environment(EnvType.CLIENT)

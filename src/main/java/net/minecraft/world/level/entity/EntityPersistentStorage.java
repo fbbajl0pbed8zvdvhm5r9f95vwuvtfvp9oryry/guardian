@@ -9,7 +9,7 @@ public interface EntityPersistentStorage<T> extends AutoCloseable {
 
     void storeEntities(ChunkEntities<T> entities);
 
-    void flush();
+    void flush(boolean bl);
 
     @Override
     default void close() throws IOException {

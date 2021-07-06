@@ -23,11 +23,11 @@ public class Variant implements ModelState {
     private final boolean uvLock;
     private final int weight;
 
-    public Variant(ResourceLocation resourceLocation, Transformation transformation, boolean bl, int i) {
-        this.modelLocation = resourceLocation;
-        this.rotation = transformation;
-        this.uvLock = bl;
-        this.weight = i;
+    public Variant(ResourceLocation modelLocation, Transformation rotation, boolean uvLock, int weight) {
+        this.modelLocation = modelLocation;
+        this.rotation = rotation;
+        this.uvLock = uvLock;
+        this.weight = weight;
     }
 
     public ResourceLocation getModelLocation() {
@@ -54,11 +54,11 @@ public class Variant implements ModelState {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         } else {
-            return !(object instanceof Variant variant)
+            return !(other instanceof Variant variant)
                 ? false
                 : this.modelLocation.equals(variant.modelLocation)
                     && Objects.equals(this.rotation, variant.rotation)
@@ -86,8 +86,8 @@ public class Variant implements ModelState {
         @VisibleForTesting
         static final int DEFAULT_Y_ROTATION = 0;
 
-        public Variant deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            JsonObject jsonObject = jsonElement.getAsJsonObject();
+        public Variant deserialize(JsonElement json, Type type, JsonDeserializationContext context) throws JsonParseException {
+            JsonObject jsonObject = json.getAsJsonObject();
             ResourceLocation resourceLocation = this.getModel(jsonObject);
             BlockModelRotation blockModelRotation = this.getBlockRotation(jsonObject);
             boolean bl = this.getUvLock(jsonObject);

@@ -105,18 +105,18 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
     }
 
     @Override
-    public void render(T blockEntity, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay) {
+    public void render(T blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         Level level = blockEntity.getLevel();
         boolean bl = level != null;
         BlockState blockState = bl ? blockEntity.getBlockState() : Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH);
         ChestType chestType = blockState.hasProperty(ChestBlock.TYPE) ? blockState.getValue(ChestBlock.TYPE) : ChestType.SINGLE;
         if (blockState.getBlock() instanceof AbstractChestBlock<?> abstractChestBlock) {
             boolean bl2 = chestType != ChestType.SINGLE;
-            matrixStack.pushPose();
+            poseStack.pushPose();
             float f = blockState.getValue(ChestBlock.FACING).toYRot();
-            matrixStack.translate(0.5, 0.5, 0.5);
-            matrixStack.mulPose(Vector3f.YP.rotationDegrees(-f));
-            matrixStack.translate(-0.5, -0.5, -0.5);
+            poseStack.translate(0.5, 0.5, 0.5);
+            poseStack.mulPose(Vector3f.YP.rotationDegrees(-f));
+            poseStack.translate(-0.5, -0.5, -0.5);
             DoubleBlockCombiner.NeighborCombineResult<? extends ChestBlockEntity> neighborCombineResult;
             if (bl) {
                 neighborCombineResult = abstractChestBlock.combine(blockState, level, blockEntity.getBlockPos(), true);
@@ -124,41 +124,41 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
                 neighborCombineResult = DoubleBlockCombiner.Combiner::acceptNone;
             }
 
-            float g = neighborCombineResult.apply(ChestBlock.opennessCombiner(blockEntity)).get(partialTicks);
+            float g = neighborCombineResult.apply(ChestBlock.opennessCombiner(blockEntity)).get(partialTick);
             g = 1.0F - g;
             g = 1.0F - g * g * g;
-            int i = neighborCombineResult.apply(new BrightnessCombiner<>()).applyAsInt(combinedLight);
+            int i = neighborCombineResult.apply(new BrightnessCombiner<>()).applyAsInt(packedLight);
             Material material = Sheets.chooseMaterial(blockEntity, chestType, this.xmasTextures);
-            VertexConsumer vertexConsumer = material.buffer(buffer, RenderType::entityCutout);
+            VertexConsumer vertexConsumer = material.buffer(bufferSource, RenderType::entityCutout);
             if (bl2) {
                 if (chestType == ChestType.LEFT) {
-                    this.render(matrixStack, vertexConsumer, this.doubleLeftLid, this.doubleLeftLock, this.doubleLeftBottom, g, i, combinedOverlay);
+                    this.render(poseStack, vertexConsumer, this.doubleLeftLid, this.doubleLeftLock, this.doubleLeftBottom, g, i, packedOverlay);
                 } else {
-                    this.render(matrixStack, vertexConsumer, this.doubleRightLid, this.doubleRightLock, this.doubleRightBottom, g, i, combinedOverlay);
+                    this.render(poseStack, vertexConsumer, this.doubleRightLid, this.doubleRightLock, this.doubleRightBottom, g, i, packedOverlay);
                 }
             } else {
-                this.render(matrixStack, vertexConsumer, this.lid, this.lock, this.bottom, g, i, combinedOverlay);
+                this.render(poseStack, vertexConsumer, this.lid, this.lock, this.bottom, g, i, packedOverlay);
             }
 
-            matrixStack.popPose();
+            poseStack.popPose();
         }
     }
 
     private void render(
-        PoseStack matrixStack,
-        VertexConsumer buffer,
-        ModelPart chestLid,
-        ModelPart chestLatch,
-        ModelPart chestBottom,
+        PoseStack poseStack,
+        VertexConsumer consumer,
+        ModelPart lidPart,
+        ModelPart lockPart,
+        ModelPart bottomPart,
         float lidAngle,
-        int combinedLight,
-        int combinedOverlay
+        int packedLight,
+        int packedOverlay
     ) {
-        chestLid.xRot = -(lidAngle * (float) (Math.PI / 2));
-        chestLatch.xRot = chestLid.xRot;
-        chestLid.render(matrixStack, buffer, combinedLight, combinedOverlay);
-        chestLatch.render(matrixStack, buffer, combinedLight, combinedOverlay);
-        chestBottom.render(matrixStack, buffer, combinedLight, combinedOverlay);
+        lidPart.xRot = -(lidAngle * (float) (Math.PI / 2));
+        lockPart.xRot = lidPart.xRot;
+        lidPart.render(poseStack, consumer, packedLight, packedOverlay);
+        lockPart.render(poseStack, consumer, packedLight, packedOverlay);
+        bottomPart.render(poseStack, consumer, packedLight, packedOverlay);
     }
 }
 

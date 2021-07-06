@@ -14,8 +14,8 @@ import net.minecraft.world.phys.Vec3;
 public class BreathAirGoal extends Goal {
     private final PathfinderMob mob;
 
-    public BreathAirGoal(PathfinderMob pathfinderMob) {
-        this.mob = pathfinderMob;
+    public BreathAirGoal(PathfinderMob mob) {
+        this.mob = mob;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
     }
 

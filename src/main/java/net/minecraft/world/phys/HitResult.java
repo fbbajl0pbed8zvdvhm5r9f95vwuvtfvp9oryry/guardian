@@ -5,8 +5,8 @@ import net.minecraft.world.entity.Entity;
 public abstract class HitResult {
     protected final Vec3 location;
 
-    protected HitResult(Vec3 vec3) {
-        this.location = vec3;
+    protected HitResult(Vec3 location) {
+        this.location = location;
     }
 
     public double distanceTo(Entity entity) {

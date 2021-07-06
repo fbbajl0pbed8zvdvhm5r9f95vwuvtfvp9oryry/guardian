@@ -13,12 +13,12 @@ public class RecipeBook {
     protected final Set<ResourceLocation> highlight = Sets.newHashSet();
     private final RecipeBookSettings bookSettings = new RecipeBookSettings();
 
-    public void copyOverData(RecipeBook that) {
+    public void copyOverData(RecipeBook other) {
         this.known.clear();
         this.highlight.clear();
-        this.bookSettings.replaceFrom(that.bookSettings);
-        this.known.addAll(that.known);
-        this.highlight.addAll(that.highlight);
+        this.bookSettings.replaceFrom(other.bookSettings);
+        this.known.addAll(other.known);
+        this.highlight.addAll(other.highlight);
     }
 
     public void add(Recipe<?> recipe) {
@@ -27,25 +27,25 @@ public class RecipeBook {
         }
     }
 
-    protected void add(ResourceLocation resourceLocation) {
-        this.known.add(resourceLocation);
+    protected void add(ResourceLocation recipeId) {
+        this.known.add(recipeId);
     }
 
     public boolean contains(@Nullable Recipe<?> recipe) {
         return recipe == null ? false : this.known.contains(recipe.getId());
     }
 
-    public boolean contains(ResourceLocation id) {
-        return this.known.contains(id);
+    public boolean contains(ResourceLocation recipeId) {
+        return this.known.contains(recipeId);
     }
 
     public void remove(Recipe<?> recipe) {
         this.remove(recipe.getId());
     }
 
-    protected void remove(ResourceLocation resourceLocation) {
-        this.known.remove(resourceLocation);
-        this.highlight.remove(resourceLocation);
+    protected void remove(ResourceLocation recipeId) {
+        this.known.remove(recipeId);
+        this.highlight.remove(recipeId);
     }
 
     public boolean willHighlight(Recipe<?> recipe) {
@@ -60,41 +60,41 @@ public class RecipeBook {
         this.addHighlight(recipe.getId());
     }
 
-    protected void addHighlight(ResourceLocation resourceLocation) {
-        this.highlight.add(resourceLocation);
+    protected void addHighlight(ResourceLocation recipeId) {
+        this.highlight.add(recipeId);
     }
 
-    public boolean isOpen(RecipeBookType recipeBookType) {
-        return this.bookSettings.isOpen(recipeBookType);
+    public boolean isOpen(RecipeBookType bookType) {
+        return this.bookSettings.isOpen(bookType);
     }
 
-    public void setOpen(RecipeBookType recipeBookType, boolean bl) {
-        this.bookSettings.setOpen(recipeBookType, bl);
+    public void setOpen(RecipeBookType bookType, boolean open) {
+        this.bookSettings.setOpen(bookType, open);
     }
 
-    public boolean isFiltering(RecipeBookMenu<?> recipeBookMenu) {
-        return this.isFiltering(recipeBookMenu.getRecipeBookType());
+    public boolean isFiltering(RecipeBookMenu<?> bookMenu) {
+        return this.isFiltering(bookMenu.getRecipeBookType());
     }
 
-    public boolean isFiltering(RecipeBookType recipeBookType) {
-        return this.bookSettings.isFiltering(recipeBookType);
+    public boolean isFiltering(RecipeBookType bookType) {
+        return this.bookSettings.isFiltering(bookType);
     }
 
-    public void setFiltering(RecipeBookType recipeBookType, boolean bl) {
-        this.bookSettings.setFiltering(recipeBookType, bl);
+    public void setFiltering(RecipeBookType bookType, boolean filtering) {
+        this.bookSettings.setFiltering(bookType, filtering);
     }
 
-    public void setBookSettings(RecipeBookSettings recipeBookSettings) {
-        this.bookSettings.replaceFrom(recipeBookSettings);
+    public void setBookSettings(RecipeBookSettings settings) {
+        this.bookSettings.replaceFrom(settings);
     }
 
     public RecipeBookSettings getBookSettings() {
         return this.bookSettings.copy();
     }
 
-    public void setBookSetting(RecipeBookType recipeBookType, boolean bl, boolean bl2) {
-        this.bookSettings.setOpen(recipeBookType, bl);
-        this.bookSettings.setFiltering(recipeBookType, bl2);
+    public void setBookSetting(RecipeBookType bookType, boolean open, boolean filtering) {
+        this.bookSettings.setOpen(bookType, open);
+        this.bookSettings.setFiltering(bookType, filtering);
     }
 }
 

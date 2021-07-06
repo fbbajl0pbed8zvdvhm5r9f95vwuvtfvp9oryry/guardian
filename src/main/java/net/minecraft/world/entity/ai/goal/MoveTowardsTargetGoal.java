@@ -15,10 +15,10 @@ public class MoveTowardsTargetGoal extends Goal {
     private final double speedModifier;
     private final float within;
 
-    public MoveTowardsTargetGoal(PathfinderMob pathfinderMob, double d, float f) {
-        this.mob = pathfinderMob;
-        this.speedModifier = d;
-        this.within = f;
+    public MoveTowardsTargetGoal(PathfinderMob mob, double speedModifier, float within) {
+        this.mob = mob;
+        this.speedModifier = speedModifier;
+        this.within = within;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE));
     }
 

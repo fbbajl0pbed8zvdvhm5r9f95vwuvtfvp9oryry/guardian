@@ -37,13 +37,20 @@ public class GlowLichenBlock extends MultifaceBlock implements BonemealableBlock
         builder.add(WATERLOGGED);
     }
 
+    /**
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
+     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
+     * Note that this method should ideally consider only the specific direction passed in.
+     */
     @Override
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+    public BlockState updateShape(
+        BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
+    ) {
         if (state.getValue(WATERLOGGED)) {
             level.getLiquidTicks().scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+        return super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
     }
 
     @Override
@@ -51,19 +58,22 @@ public class GlowLichenBlock extends MultifaceBlock implements BonemealableBlock
         return !useContext.getItemInHand().is(Items.GLOW_LICHEN) || super.canBeReplaced(state, useContext);
     }
 
+    /**
+     * @return whether bonemeal can be used on this block
+     */
     @Override
     public boolean isValidBonemealTarget(BlockGetter level, BlockPos pos, BlockState state, boolean isClient) {
         return Stream.of(DIRECTIONS).anyMatch(direction -> this.canSpread(state, level, pos, direction.getOpposite()));
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, Random rand, BlockPos pos, BlockState state) {
+    public boolean isBonemealSuccess(Level level, Random random, BlockPos pos, BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel level, Random rand, BlockPos pos, BlockState state) {
-        this.spreadFromRandomFaceTowardRandomDirection(state, level, pos, rand);
+    public void performBonemeal(ServerLevel level, Random random, BlockPos pos, BlockState state) {
+        this.spreadFromRandomFaceTowardRandomDirection(state, level, pos, random);
     }
 
     @Override
@@ -72,7 +82,7 @@ public class GlowLichenBlock extends MultifaceBlock implements BonemealableBlock
     }
 
     @Override
-    public boolean propagatesSkylightDown(BlockState state, BlockGetter reader, BlockPos pos) {
+    public boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
         return state.getFluidState().isEmpty();
     }
 }

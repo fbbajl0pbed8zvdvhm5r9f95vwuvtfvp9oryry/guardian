@@ -117,8 +117,8 @@ public class GpuWarnlistManager extends SimplePreparableReloadListener<GpuWarnli
         this.warnings = object.apply();
     }
 
-    private static void compilePatterns(JsonArray jsonArray, List<Pattern> list) {
-        jsonArray.forEach(jsonElement -> list.add(Pattern.compile(jsonElement.getAsString(), 2)));
+    private static void compilePatterns(JsonArray jsonArray, List<Pattern> patterns) {
+        jsonArray.forEach(jsonElement -> patterns.add(Pattern.compile(jsonElement.getAsString(), 2)));
     }
 
     @Nullable
@@ -145,24 +145,24 @@ public class GpuWarnlistManager extends SimplePreparableReloadListener<GpuWarnli
         private final List<Pattern> versionPatterns;
         private final List<Pattern> vendorPatterns;
 
-        Preparations(List<Pattern> list, List<Pattern> list2, List<Pattern> list3) {
-            this.rendererPatterns = list;
-            this.versionPatterns = list2;
-            this.vendorPatterns = list3;
+        Preparations(List<Pattern> rendererPatterns, List<Pattern> versionPatterns, List<Pattern> vendorPatterns) {
+            this.rendererPatterns = rendererPatterns;
+            this.versionPatterns = versionPatterns;
+            this.vendorPatterns = vendorPatterns;
         }
 
-        private static String matchAny(List<Pattern> list, String string) {
-            List<String> list2 = Lists.newArrayList();
+        private static String matchAny(List<Pattern> patterns, String string) {
+            List<String> list = Lists.newArrayList();
 
-            for (Pattern pattern : list) {
+            for (Pattern pattern : patterns) {
                 Matcher matcher = pattern.matcher(string);
 
                 while (matcher.find()) {
-                    list2.add(matcher.group());
+                    list.add(matcher.group());
                 }
             }
 
-            return String.join(", ", list2);
+            return String.join(", ", list);
         }
 
         ImmutableMap<String, String> apply() {

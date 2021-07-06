@@ -21,20 +21,36 @@ public class BakedGlyph {
     private final float up;
     private final float down;
 
+    /**
+     * @param u0 min x coordinate
+     * @param u1 max x coordinate
+     * @param v0 min y coordinate
+     * @param v1 max y coordinate
+     */
     public BakedGlyph(
-        RenderType renderType, RenderType renderType2, RenderType renderType3, float f, float g, float h, float i, float j, float k, float l, float m
+        RenderType normalType,
+        RenderType seeThroughType,
+        RenderType polygonOffsetType,
+        float u0,
+        float u1,
+        float v0,
+        float v1,
+        float left,
+        float right,
+        float up,
+        float down
     ) {
-        this.normalType = renderType;
-        this.seeThroughType = renderType2;
-        this.polygonOffsetType = renderType3;
-        this.u0 = f;
-        this.u1 = g;
-        this.v0 = h;
-        this.v1 = i;
-        this.left = j;
-        this.right = k;
-        this.up = l;
-        this.down = m;
+        this.normalType = normalType;
+        this.seeThroughType = seeThroughType;
+        this.polygonOffsetType = polygonOffsetType;
+        this.u0 = u0;
+        this.u1 = u1;
+        this.v0 = v0;
+        this.v1 = v1;
+        this.left = left;
+        this.right = right;
+        this.up = up;
+        this.down = down;
     }
 
     public void render(
@@ -102,16 +118,16 @@ public class BakedGlyph {
         protected final float b;
         protected final float a;
 
-        public Effect(float f, float g, float h, float i, float j, float k, float l, float m, float n) {
-            this.x0 = f;
-            this.y0 = g;
-            this.x1 = h;
-            this.y1 = i;
-            this.depth = j;
-            this.r = k;
-            this.g = l;
-            this.b = m;
-            this.a = n;
+        public Effect(float x0, float y0, float x1, float y1, float depth, float r, float g, float b, float a) {
+            this.x0 = x0;
+            this.y0 = y0;
+            this.x1 = x1;
+            this.y1 = y1;
+            this.depth = depth;
+            this.r = r;
+            this.g = g;
+            this.b = b;
+            this.a = a;
         }
     }
 }

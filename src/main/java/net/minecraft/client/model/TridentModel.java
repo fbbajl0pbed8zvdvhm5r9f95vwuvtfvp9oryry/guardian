@@ -18,9 +18,9 @@ public class TridentModel extends Model {
     public static final ResourceLocation TEXTURE = new ResourceLocation("textures/entity/trident.png");
     private final ModelPart root;
 
-    public TridentModel(ModelPart modelPart) {
+    public TridentModel(ModelPart root) {
         super(RenderType::entitySolid);
-        this.root = modelPart;
+        this.root = root;
     }
 
     public static LayerDefinition createLayer() {
@@ -39,10 +39,8 @@ public class TridentModel extends Model {
     }
 
     @Override
-    public void renderToBuffer(
-        PoseStack matrixStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha
-    ) {
-        this.root.render(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+        this.root.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
     }
 }
 

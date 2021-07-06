@@ -99,8 +99,8 @@ public class PackResourcesAdapterV4 implements PackResources {
     public static final String NEW_IRON_GOLEM_PATH = "textures/entity/iron_golem/iron_golem.png";
     private final PackResources pack;
 
-    public PackResourcesAdapterV4(PackResources packResources) {
-        this.pack = packResources;
+    public PackResourcesAdapterV4(PackResources pack) {
+        this.pack = pack;
     }
 
     @Override

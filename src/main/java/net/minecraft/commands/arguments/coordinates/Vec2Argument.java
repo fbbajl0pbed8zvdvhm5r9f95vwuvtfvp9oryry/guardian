@@ -23,16 +23,16 @@ public class Vec2Argument implements ArgumentType<Coordinates> {
     public static final SimpleCommandExceptionType ERROR_NOT_COMPLETE = new SimpleCommandExceptionType(new TranslatableComponent("argument.pos2d.incomplete"));
     private final boolean centerCorrect;
 
-    public Vec2Argument(boolean bl) {
-        this.centerCorrect = bl;
+    public Vec2Argument(boolean centerCorrect) {
+        this.centerCorrect = centerCorrect;
     }
 
     public static Vec2Argument vec2() {
         return new Vec2Argument(true);
     }
 
-    public static Vec2Argument vec2(boolean bl) {
-        return new Vec2Argument(bl);
+    public static Vec2Argument vec2(boolean centerCorrect) {
+        return new Vec2Argument(centerCorrect);
     }
 
     public static Vec2 getVec2(CommandContext<CommandSourceStack> context, String name) {
@@ -40,38 +40,38 @@ public class Vec2Argument implements ArgumentType<Coordinates> {
         return new Vec2((float)vec3.x, (float)vec3.z);
     }
 
-    public Coordinates parse(StringReader stringReader) throws CommandSyntaxException {
-        int i = stringReader.getCursor();
-        if (!stringReader.canRead()) {
-            throw ERROR_NOT_COMPLETE.createWithContext(stringReader);
+    public Coordinates parse(StringReader reader) throws CommandSyntaxException {
+        int i = reader.getCursor();
+        if (!reader.canRead()) {
+            throw ERROR_NOT_COMPLETE.createWithContext(reader);
         } else {
-            WorldCoordinate worldCoordinate = WorldCoordinate.parseDouble(stringReader, this.centerCorrect);
-            if (stringReader.canRead() && stringReader.peek() == ' ') {
-                stringReader.skip();
-                WorldCoordinate worldCoordinate2 = WorldCoordinate.parseDouble(stringReader, this.centerCorrect);
+            WorldCoordinate worldCoordinate = WorldCoordinate.parseDouble(reader, this.centerCorrect);
+            if (reader.canRead() && reader.peek() == ' ') {
+                reader.skip();
+                WorldCoordinate worldCoordinate2 = WorldCoordinate.parseDouble(reader, this.centerCorrect);
                 return new WorldCoordinates(worldCoordinate, new WorldCoordinate(true, 0.0), worldCoordinate2);
             } else {
-                stringReader.setCursor(i);
-                throw ERROR_NOT_COMPLETE.createWithContext(stringReader);
+                reader.setCursor(i);
+                throw ERROR_NOT_COMPLETE.createWithContext(reader);
             }
         }
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        if (!(commandContext.getSource() instanceof SharedSuggestionProvider)) {
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+        if (!(context.getSource() instanceof SharedSuggestionProvider)) {
             return Suggestions.empty();
         }
 
-        String string = suggestionsBuilder.getRemaining();
+        String string = builder.getRemaining();
         Collection<SharedSuggestionProvider.TextCoordinates> collection;
         if (!string.isEmpty() && string.charAt(0) == '^') {
             collection = Collections.singleton(SharedSuggestionProvider.TextCoordinates.DEFAULT_LOCAL);
         } else {
-            collection = ((SharedSuggestionProvider)commandContext.getSource()).getAbsoluteCoordinates();
+            collection = ((SharedSuggestionProvider)context.getSource()).getAbsoluteCoordinates();
         }
 
-        return SharedSuggestionProvider.suggest2DCoordinates(string, collection, suggestionsBuilder, Commands.createValidator(this::parse));
+        return SharedSuggestionProvider.suggest2DCoordinates(string, collection, builder, Commands.createValidator(this::parse));
     }
 
     @Override

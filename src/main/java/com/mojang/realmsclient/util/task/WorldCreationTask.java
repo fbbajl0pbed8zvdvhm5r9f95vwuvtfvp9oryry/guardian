@@ -14,11 +14,11 @@ public class WorldCreationTask extends LongRunningTask {
     private final long worldId;
     private final Screen lastScreen;
 
-    public WorldCreationTask(long l, String string, String string2, Screen screen) {
-        this.worldId = l;
-        this.name = string;
-        this.motd = string2;
-        this.lastScreen = screen;
+    public WorldCreationTask(long worldId, String name, String motd, Screen lastScreen) {
+        this.worldId = worldId;
+        this.name = name;
+        this.motd = motd;
+        this.lastScreen = lastScreen;
     }
 
     @Override

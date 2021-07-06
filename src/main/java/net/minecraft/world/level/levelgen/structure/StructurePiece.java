@@ -111,7 +111,7 @@ public abstract class StructurePiece {
     public abstract boolean postProcess(
         WorldGenLevel level,
         StructureFeatureManager structureManager,
-        ChunkGenerator chunkGenerator,
+        ChunkGenerator generator,
         Random random,
         BoundingBox box,
         ChunkPos chunkPos,
@@ -122,9 +122,6 @@ public abstract class StructurePiece {
         return this.boundingBox;
     }
 
-    /**
-     * Returns the component type ID of this component.
-     */
     public int getGenDepth() {
         return this.genDepth;
     }
@@ -210,25 +207,25 @@ public abstract class StructurePiece {
         }
     }
 
-    protected boolean canBeReplaced(LevelReader level, int x, int y, int z, BoundingBox boundingBox) {
+    protected boolean canBeReplaced(LevelReader level, int x, int y, int z, BoundingBox box) {
         return true;
     }
 
-    protected BlockState getBlock(BlockGetter level, int x, int y, int z, BoundingBox boundingbox) {
+    protected BlockState getBlock(BlockGetter level, int x, int y, int z, BoundingBox box) {
         BlockPos blockPos = this.getWorldPos(x, y, z);
-        return !boundingbox.isInside(blockPos) ? Blocks.AIR.defaultBlockState() : level.getBlockState(blockPos);
+        return !box.isInside(blockPos) ? Blocks.AIR.defaultBlockState() : level.getBlockState(blockPos);
     }
 
-    protected boolean isInterior(LevelReader level, int x, int y, int z, BoundingBox boundingbox) {
+    protected boolean isInterior(LevelReader level, int x, int y, int z, BoundingBox box) {
         BlockPos blockPos = this.getWorldPos(x, y + 1, z);
-        return !boundingbox.isInside(blockPos) ? false : blockPos.getY() < level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, blockPos.getX(), blockPos.getZ());
+        return !box.isInside(blockPos) ? false : blockPos.getY() < level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, blockPos.getX(), blockPos.getZ());
     }
 
-    protected void generateAirBox(WorldGenLevel level, BoundingBox structurebb, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
+    protected void generateAirBox(WorldGenLevel level, BoundingBox box, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
         for (int i = minY; i <= maxY; i++) {
             for (int j = minX; j <= maxX; j++) {
                 for (int k = minZ; k <= maxZ; k++) {
-                    this.placeBlock(level, Blocks.AIR.defaultBlockState(), j, i, k, structurebb);
+                    this.placeBlock(level, Blocks.AIR.defaultBlockState(), j, i, k, box);
                 }
             }
         }
@@ -239,7 +236,7 @@ public abstract class StructurePiece {
      */
     protected void generateBox(
         WorldGenLevel level,
-        BoundingBox boundingbox,
+        BoundingBox box,
         int xMin,
         int yMin,
         int zMin,
@@ -253,11 +250,11 @@ public abstract class StructurePiece {
         for (int i = yMin; i <= yMax; i++) {
             for (int j = xMin; j <= xMax; j++) {
                 for (int k = zMin; k <= zMax; k++) {
-                    if (!existingOnly || !this.getBlock(level, j, i, k, boundingbox).isAir()) {
+                    if (!existingOnly || !this.getBlock(level, j, i, k, box).isAir()) {
                         if (i != yMin && i != yMax && j != xMin && j != xMax && k != zMin && k != zMax) {
-                            this.placeBlock(level, insideBlockState, j, i, k, boundingbox);
+                            this.placeBlock(level, insideBlockState, j, i, k, box);
                         } else {
-                            this.placeBlock(level, boundaryBlockState, j, i, k, boundingbox);
+                            this.placeBlock(level, boundaryBlockState, j, i, k, box);
                         }
                     }
                 }
@@ -266,26 +263,16 @@ public abstract class StructurePiece {
     }
 
     protected void generateBox(
-        WorldGenLevel worldGenLevel, BoundingBox boundingBox, BoundingBox boundingBox2, BlockState blockState, BlockState blockState2, boolean bl
+        WorldGenLevel level, BoundingBox boundingBox, BoundingBox box, BlockState boundaryBlockState, BlockState insideBlockState, boolean existingOnly
     ) {
         this.generateBox(
-            worldGenLevel,
-            boundingBox,
-            boundingBox2.minX(),
-            boundingBox2.minY(),
-            boundingBox2.minZ(),
-            boundingBox2.maxX(),
-            boundingBox2.maxY(),
-            boundingBox2.maxZ(),
-            blockState,
-            blockState2,
-            bl
+            level, boundingBox, box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ(), boundaryBlockState, insideBlockState, existingOnly
         );
     }
 
     protected void generateBox(
         WorldGenLevel level,
-        BoundingBox boundingbox,
+        BoundingBox box,
         int minX,
         int minY,
         int minZ,
@@ -299,9 +286,9 @@ public abstract class StructurePiece {
         for (int i = minY; i <= maxY; i++) {
             for (int j = minX; j <= maxX; j++) {
                 for (int k = minZ; k <= maxZ; k++) {
-                    if (!alwaysReplace || !this.getBlock(level, j, i, k, boundingbox).isAir()) {
+                    if (!alwaysReplace || !this.getBlock(level, j, i, k, box).isAir()) {
                         blockselector.next(random, j, i, k, i == minY || i == maxY || j == minX || j == maxX || k == minZ || k == maxZ);
-                        this.placeBlock(level, blockselector.getNext(), j, i, k, boundingbox);
+                        this.placeBlock(level, blockselector.getNext(), j, i, k, box);
                     }
                 }
             }
@@ -309,21 +296,9 @@ public abstract class StructurePiece {
     }
 
     protected void generateBox(
-        WorldGenLevel worldGenLevel, BoundingBox boundingBox, BoundingBox boundingBox2, boolean bl, Random random, StructurePiece.BlockSelector blockSelector
+        WorldGenLevel level, BoundingBox boundingBox, BoundingBox box, boolean alwaysReplace, Random random, StructurePiece.BlockSelector selector
     ) {
-        this.generateBox(
-            worldGenLevel,
-            boundingBox,
-            boundingBox2.minX(),
-            boundingBox2.minY(),
-            boundingBox2.minZ(),
-            boundingBox2.maxX(),
-            boundingBox2.maxY(),
-            boundingBox2.maxZ(),
-            bl,
-            random,
-            blockSelector
-        );
+        this.generateBox(level, boundingBox, box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ(), alwaysReplace, random, selector);
     }
 
     protected void generateMaybeBox(
@@ -359,14 +334,14 @@ public abstract class StructurePiece {
         }
     }
 
-    protected void maybeGenerateBlock(WorldGenLevel level, BoundingBox boundingbox, Random random, float chance, int x, int y, int z, BlockState blockstate) {
+    protected void maybeGenerateBlock(WorldGenLevel level, BoundingBox box, Random random, float chance, int x, int y, int z, BlockState state) {
         if (random.nextFloat() < chance) {
-            this.placeBlock(level, blockstate, x, y, z, boundingbox);
+            this.placeBlock(level, state, x, y, z, box);
         }
     }
 
     protected void generateUpperHalfSphere(
-        WorldGenLevel level, BoundingBox boundingbox, int minX, int minY, int minZ, int maxX, int maxY, int maxZ, BlockState blockstate, boolean excludeAir
+        WorldGenLevel level, BoundingBox box, int minX, int minY, int minZ, int maxX, int maxY, int maxZ, BlockState state, boolean excludeAir
     ) {
         float f = maxX - minX + 1;
         float g = maxY - minY + 1;
@@ -382,10 +357,10 @@ public abstract class StructurePiece {
 
                 for (int o = minZ; o <= maxZ; o++) {
                     float p = (o - j) / (h * 0.5F);
-                    if (!excludeAir || !this.getBlock(level, m, k, o, boundingbox).isAir()) {
+                    if (!excludeAir || !this.getBlock(level, m, k, o, box).isAir()) {
                         float q = n * n + l * l + p * p;
                         if (q <= 1.05F) {
-                            this.placeBlock(level, blockstate, m, k, o, boundingbox);
+                            this.placeBlock(level, state, m, k, o, box);
                         }
                     }
                 }
@@ -393,14 +368,11 @@ public abstract class StructurePiece {
         }
     }
 
-    /**
-     * Replaces air and liquid from given position downwards. Stops when hitting anything else than air or liquid
-     */
-    protected void fillColumnDown(WorldGenLevel level, BlockState blockstate, int x, int y, int z, BoundingBox boundingbox) {
+    protected void fillColumnDown(WorldGenLevel level, BlockState state, int x, int y, int z, BoundingBox box) {
         BlockPos.MutableBlockPos mutableBlockPos = this.getWorldPos(x, y, z);
-        if (boundingbox.isInside(mutableBlockPos)) {
+        if (box.isInside(mutableBlockPos)) {
             while (this.isReplaceableByStructures(level.getBlockState(mutableBlockPos)) && mutableBlockPos.getY() > level.getMinBuildHeight() + 1) {
-                level.setBlock(mutableBlockPos, blockstate, 2);
+                level.setBlock(mutableBlockPos, state, 2);
                 mutableBlockPos.move(Direction.DOWN);
             }
         }
@@ -410,24 +382,21 @@ public abstract class StructurePiece {
         return state.isAir() || state.getMaterial().isLiquid() || state.is(Blocks.GLOW_LICHEN) || state.is(Blocks.SEAGRASS) || state.is(Blocks.TALL_SEAGRASS);
     }
 
-    /**
-     * Adds chest to the structure and sets its contents
-     */
-    protected boolean createChest(WorldGenLevel level, BoundingBox structurebb, Random random, int x, int y, int z, ResourceLocation loot) {
-        return this.createChest(level, structurebb, random, this.getWorldPos(x, y, z), loot, null);
+    protected boolean createChest(WorldGenLevel level, BoundingBox box, Random random, int x, int y, int z, ResourceLocation loot) {
+        return this.createChest(level, box, random, this.getWorldPos(x, y, z), loot, null);
     }
 
-    public static BlockState reorient(BlockGetter level, BlockPos pos, BlockState blockState) {
+    public static BlockState reorient(BlockGetter level, BlockPos pos, BlockState state) {
         Direction direction = null;
 
         for (Direction direction2 : Direction.Plane.HORIZONTAL) {
             BlockPos blockPos = pos.relative(direction2);
-            BlockState blockState2 = level.getBlockState(blockPos);
-            if (blockState2.is(Blocks.CHEST)) {
-                return blockState;
+            BlockState blockState = level.getBlockState(blockPos);
+            if (blockState.is(Blocks.CHEST)) {
+                return state;
             }
 
-            if (blockState2.isSolidRender(level, blockPos)) {
+            if (blockState.isSolidRender(level, blockPos)) {
                 if (direction != null) {
                     direction = null;
                     break;
@@ -438,10 +407,10 @@ public abstract class StructurePiece {
         }
 
         if (direction != null) {
-            return blockState.setValue(HorizontalDirectionalBlock.FACING, direction.getOpposite());
+            return state.setValue(HorizontalDirectionalBlock.FACING, direction.getOpposite());
         }
 
-        Direction direction3 = blockState.getValue(HorizontalDirectionalBlock.FACING);
+        Direction direction3 = state.getValue(HorizontalDirectionalBlock.FACING);
         BlockPos blockPos2 = pos.relative(direction3);
         if (level.getBlockState(blockPos2).isSolidRender(level, blockPos2)) {
             direction3 = direction3.getOpposite();
@@ -458,13 +427,13 @@ public abstract class StructurePiece {
             blockPos2 = pos.relative(direction3);
         }
 
-        return blockState.setValue(HorizontalDirectionalBlock.FACING, direction3);
+        return state.setValue(HorizontalDirectionalBlock.FACING, direction3);
     }
 
     protected boolean createChest(
-        ServerLevelAccessor level, BoundingBox bounds, Random random, BlockPos pos, ResourceLocation resourceLocation, @Nullable BlockState state
+        ServerLevelAccessor level, BoundingBox box, Random random, BlockPos pos, ResourceLocation lootTable, @Nullable BlockState state
     ) {
-        if (bounds.isInside(pos) && !level.getBlockState(pos).is(Blocks.CHEST)) {
+        if (box.isInside(pos) && !level.getBlockState(pos).is(Blocks.CHEST)) {
             if (state == null) {
                 state = reorient(level, pos, Blocks.CHEST.defaultBlockState());
             }
@@ -472,7 +441,7 @@ public abstract class StructurePiece {
             level.setBlock(pos, state, 2);
             BlockEntity blockEntity = level.getBlockEntity(pos);
             if (blockEntity instanceof ChestBlockEntity) {
-                ((ChestBlockEntity)blockEntity).setLootTable(resourceLocation, random.nextLong());
+                ((ChestBlockEntity)blockEntity).setLootTable(lootTable, random.nextLong());
             }
 
             return true;
@@ -481,10 +450,10 @@ public abstract class StructurePiece {
         }
     }
 
-    protected boolean createDispenser(WorldGenLevel level, BoundingBox sbb, Random random, int x, int y, int z, Direction facing, ResourceLocation lootTable) {
+    protected boolean createDispenser(WorldGenLevel level, BoundingBox box, Random random, int x, int y, int z, Direction facing, ResourceLocation lootTable) {
         BlockPos blockPos = this.getWorldPos(x, y, z);
-        if (sbb.isInside(blockPos) && !level.getBlockState(blockPos).is(Blocks.DISPENSER)) {
-            this.placeBlock(level, Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, facing), x, y, z, sbb);
+        if (box.isInside(blockPos) && !level.getBlockState(blockPos).is(Blocks.DISPENSER)) {
+            this.placeBlock(level, Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, facing), x, y, z, box);
             BlockEntity blockEntity = level.getBlockEntity(blockPos);
             if (blockEntity instanceof DispenserBlockEntity) {
                 ((DispenserBlockEntity)blockEntity).setLootTable(lootTable, random.nextLong());
@@ -505,13 +474,13 @@ public abstract class StructurePiece {
         return this.orientation;
     }
 
-    public void setOrientation(@Nullable Direction facing) {
-        this.orientation = facing;
-        if (facing == null) {
+    public void setOrientation(@Nullable Direction orientation) {
+        this.orientation = orientation;
+        if (orientation == null) {
             this.rotation = Rotation.NONE;
             this.mirror = Mirror.NONE;
         } else {
-            switch (facing) {
+            switch (orientation) {
                 case SOUTH:
                     this.mirror = Mirror.LEFT_RIGHT;
                     this.rotation = Rotation.NONE;
@@ -546,9 +515,6 @@ public abstract class StructurePiece {
     protected abstract static class BlockSelector {
         protected BlockState next = Blocks.AIR.defaultBlockState();
 
-        /**
-         * picks Block Ids and Metadata (Silverfish)
-         */
         public abstract void next(Random random, int x, int y, int z, boolean wall);
 
         public BlockState getNext() {

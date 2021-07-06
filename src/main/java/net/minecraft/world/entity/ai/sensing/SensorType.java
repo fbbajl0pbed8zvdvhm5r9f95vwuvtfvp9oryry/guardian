@@ -28,8 +28,8 @@ public class SensorType<U extends Sensor<?>> {
     public static final SensorType<TemptingSensor> GOAT_TEMPTATIONS = register("goat_temptations", () -> new TemptingSensor(GoatAi.getTemptations()));
     private final Supplier<U> factory;
 
-    private SensorType(Supplier<U> supplier) {
-        this.factory = supplier;
+    private SensorType(Supplier<U> factory) {
+        this.factory = factory;
     }
 
     public U create() {

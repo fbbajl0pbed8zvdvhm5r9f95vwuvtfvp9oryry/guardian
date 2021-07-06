@@ -22,11 +22,11 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<BlockStateConfiguration> featurePlaceContext) {
-        BlockPos blockPos = featurePlaceContext.origin();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        Random random = featurePlaceContext.random();
-        BlockStateConfiguration blockStateConfiguration = featurePlaceContext.config();
+    public boolean place(FeaturePlaceContext<BlockStateConfiguration> context) {
+        BlockPos blockPos = context.origin();
+        WorldGenLevel worldGenLevel = context.level();
+        Random random = context.random();
+        BlockStateConfiguration blockStateConfiguration = context.config();
 
         while (blockPos.getY() > worldGenLevel.getMinBuildHeight() + 5 && worldGenLevel.isEmptyBlock(blockPos)) {
             blockPos = blockPos.below();
@@ -128,7 +128,7 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
         }
 
         if (blockStateConfiguration.state.getMaterial() == Material.LAVA) {
-            BaseStoneSource baseStoneSource = featurePlaceContext.chunkGenerator().getBaseStoneSource();
+            BaseStoneSource baseStoneSource = context.chunkGenerator().getBaseStoneSource();
 
             for (int bb = 0; bb < 16; bb++) {
                 for (int cb = 0; cb < 16; cb++) {

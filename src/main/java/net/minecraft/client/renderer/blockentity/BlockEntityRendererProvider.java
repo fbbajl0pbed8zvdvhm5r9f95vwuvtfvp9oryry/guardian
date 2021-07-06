@@ -21,12 +21,10 @@ public interface BlockEntityRendererProvider<T extends BlockEntity> {
         private final EntityModelSet modelSet;
         private final Font font;
 
-        public Context(
-            BlockEntityRenderDispatcher blockEntityRenderDispatcher, BlockRenderDispatcher blockRenderDispatcher, EntityModelSet entityModelSet, Font font
-        ) {
+        public Context(BlockEntityRenderDispatcher blockEntityRenderDispatcher, BlockRenderDispatcher blockRenderDispatcher, EntityModelSet modelSet, Font font) {
             this.blockEntityRenderDispatcher = blockEntityRenderDispatcher;
             this.blockRenderDispatcher = blockRenderDispatcher;
-            this.modelSet = entityModelSet;
+            this.modelSet = modelSet;
             this.font = font;
         }
 
@@ -42,8 +40,8 @@ public interface BlockEntityRendererProvider<T extends BlockEntity> {
             return this.modelSet;
         }
 
-        public ModelPart bakeLayer(ModelLayerLocation modelLayerLocation) {
-            return this.modelSet.bakeLayer(modelLayerLocation);
+        public ModelPart bakeLayer(ModelLayerLocation layerLocation) {
+            return this.modelSet.bakeLayer(layerLocation);
         }
 
         public Font getFont() {

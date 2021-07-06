@@ -41,12 +41,12 @@ public final class MissingTextureAtlasSprite extends TextureAtlasSprite {
         MISSING_TEXTURE_LOCATION, 16, 16, new AnimationMetadataSection(ImmutableList.of(new AnimationFrame(0, -1)), 16, 16, 1, false)
     );
 
-    private MissingTextureAtlasSprite(TextureAtlas textureAtlas, int i, int j, int k, int l, int m) {
-        super(textureAtlas, INFO, i, j, k, l, m, MISSING_IMAGE_DATA.get());
+    private MissingTextureAtlasSprite(TextureAtlas atlas, int mipLevel, int storageX, int storageY, int x, int y) {
+        super(atlas, INFO, mipLevel, storageX, storageY, x, y, MISSING_IMAGE_DATA.get());
     }
 
-    public static MissingTextureAtlasSprite newInstance(TextureAtlas atlasTexture, int mipmapLevel, int atlasWidth, int atlasHeight, int x, int y) {
-        return new MissingTextureAtlasSprite(atlasTexture, mipmapLevel, atlasWidth, atlasHeight, x, y);
+    public static MissingTextureAtlasSprite newInstance(TextureAtlas atlas, int mipLevel, int storageX, int storageY, int x, int y) {
+        return new MissingTextureAtlasSprite(atlas, mipLevel, storageX, storageY, x, y);
     }
 
     public static ResourceLocation getLocation() {

@@ -26,16 +26,16 @@ public class ParrotModel extends HierarchicalModel<Parrot> {
     private final ModelPart leftLeg;
     private final ModelPart rightLeg;
 
-    public ParrotModel(ModelPart modelPart) {
-        this.root = modelPart;
-        this.body = modelPart.getChild("body");
-        this.tail = modelPart.getChild("tail");
-        this.leftWing = modelPart.getChild("left_wing");
-        this.rightWing = modelPart.getChild("right_wing");
-        this.head = modelPart.getChild("head");
+    public ParrotModel(ModelPart root) {
+        this.root = root;
+        this.body = root.getChild("body");
+        this.tail = root.getChild("tail");
+        this.leftWing = root.getChild("left_wing");
+        this.rightWing = root.getChild("right_wing");
+        this.head = root.getChild("head");
         this.feather = this.head.getChild("feather");
-        this.leftLeg = modelPart.getChild("left_leg");
-        this.rightLeg = modelPart.getChild("right_leg");
+        this.leftLeg = root.getChild("left_leg");
+        this.rightLeg = root.getChild("right_leg");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -90,15 +90,25 @@ public class ParrotModel extends HierarchicalModel<Parrot> {
         this.prepare(getState(entity));
     }
 
-    public void renderOnShoulder(PoseStack matrixStack, VertexConsumer buffer, int packedLight, int packedOverlay, float f, float g, float h, float i, int j) {
+    public void renderOnShoulder(
+        PoseStack poseStack,
+        VertexConsumer buffer,
+        int packedLight,
+        int packedOverlay,
+        float limbSwing,
+        float limbSwingAmount,
+        float netHeadYaw,
+        float headPitch,
+        int i
+    ) {
         this.prepare(ParrotModel.State.ON_SHOULDER);
-        this.setupAnim(ParrotModel.State.ON_SHOULDER, j, f, g, 0.0F, h, i);
-        this.root.render(matrixStack, buffer, packedLight, packedOverlay);
+        this.setupAnim(ParrotModel.State.ON_SHOULDER, i, limbSwing, limbSwingAmount, 0.0F, netHeadYaw, headPitch);
+        this.root.render(poseStack, buffer, packedLight, packedOverlay);
     }
 
-    private void setupAnim(ParrotModel.State state, int i, float f, float g, float h, float j, float k) {
-        this.head.xRot = k * (float) (Math.PI / 180.0);
-        this.head.yRot = j * (float) (Math.PI / 180.0);
+    private void setupAnim(ParrotModel.State state, int i, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        this.head.xRot = headPitch * (float) (Math.PI / 180.0);
+        this.head.yRot = netHeadYaw * (float) (Math.PI / 180.0);
         this.head.zRot = 0.0F;
         this.head.x = 0.0F;
         this.body.x = 0.0F;
@@ -109,41 +119,41 @@ public class ParrotModel extends HierarchicalModel<Parrot> {
             case SITTING:
                 break;
             case PARTY:
-                float l = Mth.cos(i);
-                float m = Mth.sin(i);
-                this.head.x = l;
-                this.head.y = 15.69F + m;
+                float f = Mth.cos(i);
+                float g = Mth.sin(i);
+                this.head.x = f;
+                this.head.y = 15.69F + g;
                 this.head.xRot = 0.0F;
                 this.head.yRot = 0.0F;
                 this.head.zRot = Mth.sin(i) * 0.4F;
-                this.body.x = l;
-                this.body.y = 16.5F + m;
-                this.leftWing.zRot = -0.0873F - h;
-                this.leftWing.x = 1.5F + l;
-                this.leftWing.y = 16.94F + m;
-                this.rightWing.zRot = 0.0873F + h;
-                this.rightWing.x = -1.5F + l;
-                this.rightWing.y = 16.94F + m;
-                this.tail.x = l;
-                this.tail.y = 21.07F + m;
+                this.body.x = f;
+                this.body.y = 16.5F + g;
+                this.leftWing.zRot = -0.0873F - ageInTicks;
+                this.leftWing.x = 1.5F + f;
+                this.leftWing.y = 16.94F + g;
+                this.rightWing.zRot = 0.0873F + ageInTicks;
+                this.rightWing.x = -1.5F + f;
+                this.rightWing.y = 16.94F + g;
+                this.tail.x = f;
+                this.tail.y = 21.07F + g;
                 break;
             case STANDING:
-                this.leftLeg.xRot = this.leftLeg.xRot + Mth.cos(f * 0.6662F) * 1.4F * g;
-                this.rightLeg.xRot = this.rightLeg.xRot + Mth.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g;
+                this.leftLeg.xRot = this.leftLeg.xRot + Mth.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount;
+                this.rightLeg.xRot = this.rightLeg.xRot + Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.4F * limbSwingAmount;
             case FLYING:
             case ON_SHOULDER:
             default:
-                float n = h * 0.3F;
-                this.head.y = 15.69F + n;
-                this.tail.xRot = 1.015F + Mth.cos(f * 0.6662F) * 0.3F * g;
-                this.tail.y = 21.07F + n;
-                this.body.y = 16.5F + n;
-                this.leftWing.zRot = -0.0873F - h;
-                this.leftWing.y = 16.94F + n;
-                this.rightWing.zRot = 0.0873F + h;
-                this.rightWing.y = 16.94F + n;
-                this.leftLeg.y = 22.0F + n;
-                this.rightLeg.y = 22.0F + n;
+                float h = ageInTicks * 0.3F;
+                this.head.y = 15.69F + h;
+                this.tail.xRot = 1.015F + Mth.cos(limbSwing * 0.6662F) * 0.3F * limbSwingAmount;
+                this.tail.y = 21.07F + h;
+                this.body.y = 16.5F + h;
+                this.leftWing.zRot = -0.0873F - ageInTicks;
+                this.leftWing.y = 16.94F + h;
+                this.rightWing.zRot = 0.0873F + ageInTicks;
+                this.rightWing.y = 16.94F + h;
+                this.leftLeg.y = 22.0F + h;
+                this.rightLeg.y = 22.0F + h;
         }
     }
 

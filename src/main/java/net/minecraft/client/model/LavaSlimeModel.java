@@ -18,13 +18,13 @@ public class LavaSlimeModel<T extends Slime> extends HierarchicalModel<T> {
     private final ModelPart root;
     private final ModelPart[] bodyCubes = new ModelPart[8];
 
-    public LavaSlimeModel(ModelPart modelPart) {
-        this.root = modelPart;
-        Arrays.setAll(this.bodyCubes, i -> modelPart.getChild(getSegmentName(i)));
+    public LavaSlimeModel(ModelPart root) {
+        this.root = root;
+        Arrays.setAll(this.bodyCubes, index -> root.getChild(getSegmentName(index)));
     }
 
-    private static String getSegmentName(int i) {
-        return "cube" + i;
+    private static String getSegmentName(int index) {
+        return "cube" + index;
     }
 
     public static LayerDefinition createBodyLayer() {

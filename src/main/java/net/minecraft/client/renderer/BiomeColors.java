@@ -10,8 +10,8 @@ import net.minecraft.world.level.biome.Biome;
 @Environment(EnvType.CLIENT)
 public class BiomeColors {
     public static final ColorResolver GRASS_COLOR_RESOLVER = Biome::getGrassColor;
-    public static final ColorResolver FOLIAGE_COLOR_RESOLVER = (biome, d, e) -> biome.getFoliageColor();
-    public static final ColorResolver WATER_COLOR_RESOLVER = (biome, d, e) -> biome.getWaterColor();
+    public static final ColorResolver FOLIAGE_COLOR_RESOLVER = (biome, x, z) -> biome.getFoliageColor();
+    public static final ColorResolver WATER_COLOR_RESOLVER = (biome, x, z) -> biome.getWaterColor();
 
     private static int getAverageColor(BlockAndTintGetter level, BlockPos blockPos, ColorResolver colorResolver) {
         return level.getBlockTint(blockPos, colorResolver);

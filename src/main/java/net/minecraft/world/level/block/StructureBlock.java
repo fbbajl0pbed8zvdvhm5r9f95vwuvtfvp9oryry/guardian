@@ -28,8 +28,8 @@ public class StructureBlock extends BaseEntityBlock implements GameMasterBlock {
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new StructureBlockEntity(blockPos, blockState);
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new StructureBlockEntity(pos, state);
     }
 
     @Override
@@ -43,7 +43,7 @@ public class StructureBlock extends BaseEntityBlock implements GameMasterBlock {
     }
 
     /**
-     * Called by ItemBlocks after a block is set in the world, to allow post-place logic
+     * Called by BlockItem after this block has been placed.
      */
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
@@ -59,7 +59,7 @@ public class StructureBlock extends BaseEntityBlock implements GameMasterBlock {
 
     /**
      * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
-     * @deprecated call via {@link IBlockState#getRenderType()} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getRenderShape} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public RenderShape getRenderShape(BlockState state) {
@@ -87,16 +87,16 @@ public class StructureBlock extends BaseEntityBlock implements GameMasterBlock {
         }
     }
 
-    private void trigger(ServerLevel level, StructureBlockEntity structureBlock) {
-        switch (structureBlock.getMode()) {
+    private void trigger(ServerLevel level, StructureBlockEntity blockEntity) {
+        switch (blockEntity.getMode()) {
             case SAVE:
-                structureBlock.saveStructure(false);
+                blockEntity.saveStructure(false);
                 break;
             case LOAD:
-                structureBlock.loadStructure(level, false);
+                blockEntity.loadStructure(level, false);
                 break;
             case CORNER:
-                structureBlock.unloadStructure();
+                blockEntity.unloadStructure();
             case DATA:
         }
     }

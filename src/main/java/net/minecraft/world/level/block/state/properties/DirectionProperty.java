@@ -9,16 +9,16 @@ import java.util.stream.Collectors;
 import net.minecraft.core.Direction;
 
 public class DirectionProperty extends EnumProperty<Direction> {
-    protected DirectionProperty(String string, Collection<Direction> collection) {
-        super(string, Direction.class, collection);
+    protected DirectionProperty(String name, Collection<Direction> values) {
+        super(name, Direction.class, values);
     }
 
-    public static DirectionProperty create(String string) {
-        return create(string, Predicates.alwaysTrue());
+    public static DirectionProperty create(String name) {
+        return create(name, Predicates.alwaysTrue());
     }
 
     /**
-     * Create a new PropertyDirection with all directions that match the given Predicate
+     * Create a new DirectionProperty with all directions that match the given Predicate
      */
     public static DirectionProperty create(String name, Predicate<Direction> filter) {
         return create(name, Arrays.stream(Direction.values()).filter(filter).collect(Collectors.toList()));
@@ -29,7 +29,7 @@ public class DirectionProperty extends EnumProperty<Direction> {
     }
 
     /**
-     * Create a new PropertyDirection for the given direction values
+     * Create a new DirectionProperty for the given direction values
      */
     public static DirectionProperty create(String name, Collection<Direction> values) {
         return new DirectionProperty(name, values);

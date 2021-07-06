@@ -50,32 +50,29 @@ public class HashMapPalette<T> implements Palette<T> {
         return false;
     }
 
-    /**
-     * Gets the block state by the palette id.
-     */
     @Nullable
     @Override
-    public T valueFor(int indexKey) {
-        return this.values.byId(indexKey);
+    public T valueFor(int id) {
+        return this.values.byId(id);
     }
 
     @Override
-    public void read(FriendlyByteBuf buf) {
+    public void read(FriendlyByteBuf buffer) {
         this.values.clear();
-        int i = buf.readVarInt();
+        int i = buffer.readVarInt();
 
         for (int j = 0; j < i; j++) {
-            this.values.add(this.registry.byId(buf.readVarInt()));
+            this.values.add(this.registry.byId(buffer.readVarInt()));
         }
     }
 
     @Override
-    public void write(FriendlyByteBuf buf) {
+    public void write(FriendlyByteBuf buffer) {
         int i = this.getSize();
-        buf.writeVarInt(i);
+        buffer.writeVarInt(i);
 
         for (int j = 0; j < i; j++) {
-            buf.writeVarInt(this.registry.getId(this.values.byId(j)));
+            buffer.writeVarInt(this.registry.getId(this.values.byId(j)));
         }
     }
 
@@ -96,17 +93,17 @@ public class HashMapPalette<T> implements Palette<T> {
     }
 
     @Override
-    public void read(ListTag nbt) {
+    public void read(ListTag tag) {
         this.values.clear();
 
-        for (int i = 0; i < nbt.size(); i++) {
-            this.values.add(this.reader.apply(nbt.getCompound(i)));
+        for (int i = 0; i < tag.size(); i++) {
+            this.values.add(this.reader.apply(tag.getCompound(i)));
         }
     }
 
-    public void write(ListTag paletteList) {
+    public void write(ListTag tag) {
         for (int i = 0; i < this.getSize(); i++) {
-            paletteList.add(this.writer.apply(this.values.byId(i)));
+            tag.add(this.writer.apply(this.values.byId(i)));
         }
     }
 }

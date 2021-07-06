@@ -181,8 +181,8 @@ public class ServerStatusPinger {
         }
     }
 
-    void onPingFailed(Component component, ServerData serverData) {
-        LOGGER.error("Can't ping {}: {}", serverData.ip, component.getString());
+    void onPingFailed(Component reason, ServerData serverData) {
+        LOGGER.error("Can't ping {}: {}", serverData.ip, reason.getString());
         serverData.motd = CANT_CONNECT_MESSAGE;
         serverData.status = TextComponent.EMPTY;
     }
@@ -198,8 +198,8 @@ public class ServerStatusPinger {
 
                 channel.pipeline().addLast(new SimpleChannelInboundHandler<ByteBuf>() {
                     @Override
-                    public void channelActive(ChannelHandlerContext channelHandlerContext) throws Exception {
-                        super.channelActive(channelHandlerContext);
+                    public void channelActive(ChannelHandlerContext context) throws Exception {
+                        super.channelActive(context);
                         ByteBuf byteBuf = Unpooled.buffer();
 
                         try {
@@ -223,7 +223,7 @@ public class ServerStatusPinger {
                             }
 
                             byteBuf.writeInt(inetSocketAddress.getPort());
-                            channelHandlerContext.channel().writeAndFlush(byteBuf).addListener(ChannelFutureListener.CLOSE_ON_FAILURE);
+                            context.channel().writeAndFlush(byteBuf).addListener(ChannelFutureListener.CLOSE_ON_FAILURE);
                         } finally {
                             byteBuf.release();
                         }

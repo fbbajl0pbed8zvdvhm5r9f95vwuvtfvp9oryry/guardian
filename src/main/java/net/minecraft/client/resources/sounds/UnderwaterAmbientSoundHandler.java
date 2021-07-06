@@ -16,8 +16,8 @@ public class UnderwaterAmbientSoundHandler implements AmbientSoundHandler {
     private final SoundManager soundManager;
     private int tickDelay = 0;
 
-    public UnderwaterAmbientSoundHandler(LocalPlayer localPlayer, SoundManager soundManager) {
-        this.player = localPlayer;
+    public UnderwaterAmbientSoundHandler(LocalPlayer player, SoundManager soundManager) {
+        this.player = player;
         this.soundManager = soundManager;
     }
 

@@ -59,7 +59,7 @@ public class Sheets {
             "red",
             "black"
         )
-        .map(string -> new Material(SHULKER_SHEET, new ResourceLocation("entity/shulker/shulker_" + string)))
+        .map(color -> new Material(SHULKER_SHEET, new ResourceLocation("entity/shulker/shulker_" + color)))
         .collect(ImmutableList.toImmutableList());
     public static final Map<WoodType, Material> SIGN_MATERIALS = WoodType.values().collect(Collectors.toMap(Function.identity(), Sheets::createSignMaterial));
     public static final Map<BannerPattern, Material> BANNER_MATERIALS = Arrays.stream(BannerPattern.values())

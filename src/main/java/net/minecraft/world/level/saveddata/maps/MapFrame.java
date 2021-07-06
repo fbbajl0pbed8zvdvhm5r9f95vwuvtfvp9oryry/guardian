@@ -9,16 +9,16 @@ public class MapFrame {
     private final int rotation;
     private final int entityId;
 
-    public MapFrame(BlockPos blockPos, int i, int j) {
-        this.pos = blockPos;
-        this.rotation = i;
-        this.entityId = j;
+    public MapFrame(BlockPos pos, int rotation, int entityId) {
+        this.pos = pos;
+        this.rotation = rotation;
+        this.entityId = entityId;
     }
 
-    public static MapFrame load(CompoundTag nbt) {
-        BlockPos blockPos = NbtUtils.readBlockPos(nbt.getCompound("Pos"));
-        int i = nbt.getInt("Rotation");
-        int j = nbt.getInt("EntityId");
+    public static MapFrame load(CompoundTag compoundTag) {
+        BlockPos blockPos = NbtUtils.readBlockPos(compoundTag.getCompound("Pos"));
+        int i = compoundTag.getInt("Rotation");
+        int j = compoundTag.getInt("EntityId");
         return new MapFrame(blockPos, i, j);
     }
 

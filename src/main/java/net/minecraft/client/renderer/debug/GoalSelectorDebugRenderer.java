@@ -23,12 +23,12 @@ public class GoalSelectorDebugRenderer implements DebugRenderer.SimpleDebugRende
         this.goalSelectors.clear();
     }
 
-    public void addGoalSelector(int i, List<GoalSelectorDebugRenderer.DebugGoal> list) {
-        this.goalSelectors.put(i, list);
+    public void addGoalSelector(int mobId, List<GoalSelectorDebugRenderer.DebugGoal> goals) {
+        this.goalSelectors.put(mobId, goals);
     }
 
-    public void removeGoalSelector(int i) {
-        this.goalSelectors.remove(i);
+    public void removeGoalSelector(int mobId) {
+        this.goalSelectors.remove(mobId);
     }
 
     public GoalSelectorDebugRenderer(Minecraft minecraft) {
@@ -36,15 +36,15 @@ public class GoalSelectorDebugRenderer implements DebugRenderer.SimpleDebugRende
     }
 
     @Override
-    public void render(PoseStack matrixStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
         Camera camera = this.minecraft.gameRenderer.getMainCamera();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableTexture();
         BlockPos blockPos = new BlockPos(camera.getPosition().x, 0.0, camera.getPosition().z);
-        this.goalSelectors.forEach((integer, list) -> {
-            for (int i = 0; i < list.size(); i++) {
-                GoalSelectorDebugRenderer.DebugGoal debugGoal = list.get(i);
+        this.goalSelectors.forEach((mobId, goals) -> {
+            for (int i = 0; i < goals.size(); i++) {
+                GoalSelectorDebugRenderer.DebugGoal debugGoal = goals.get(i);
                 if (blockPos.closerThan(debugGoal.pos, 160.0)) {
                     double d = debugGoal.pos.getX() + 0.5;
                     double e = debugGoal.pos.getY() + 2.0 + i * 0.25;
@@ -65,11 +65,11 @@ public class GoalSelectorDebugRenderer implements DebugRenderer.SimpleDebugRende
         public final String name;
         public final boolean isRunning;
 
-        public DebugGoal(BlockPos blockPos, int i, String string, boolean bl) {
-            this.pos = blockPos;
-            this.priority = i;
-            this.name = string;
-            this.isRunning = bl;
+        public DebugGoal(BlockPos pos, int priority, String name, boolean isRunning) {
+            this.pos = pos;
+            this.priority = priority;
+            this.name = name;
+            this.isRunning = isRunning;
         }
     }
 }

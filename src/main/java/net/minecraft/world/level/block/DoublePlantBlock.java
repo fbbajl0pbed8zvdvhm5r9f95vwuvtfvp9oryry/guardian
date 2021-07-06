@@ -28,9 +28,9 @@ public class DoublePlantBlock extends BushBlock {
     }
 
     /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
      * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
+     * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
@@ -57,11 +57,12 @@ public class DoublePlantBlock extends BushBlock {
     }
 
     /**
-     * Called by ItemBlocks after a block is set in the world, to allow post-place logic
+     * Called by BlockItem after this block has been placed.
      */
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
-        level.setBlock(pos.above(), this.defaultBlockState().setValue(HALF, DoubleBlockHalf.UPPER), 3);
+        BlockPos blockPos = pos.above();
+        level.setBlock(blockPos, copyWaterloggedFrom(level, blockPos, this.defaultBlockState().setValue(HALF, DoubleBlockHalf.UPPER)), 3);
     }
 
     @Override
@@ -74,13 +75,21 @@ public class DoublePlantBlock extends BushBlock {
         return blockState.is(this) && blockState.getValue(HALF) == DoubleBlockHalf.LOWER;
     }
 
-    public void placeAt(LevelAccessor levelAccessor, BlockState blockState, BlockPos blockPos, int i) {
-        levelAccessor.setBlock(blockPos, blockState.setValue(HALF, DoubleBlockHalf.LOWER), i);
-        levelAccessor.setBlock(blockPos.above(), blockState.setValue(HALF, DoubleBlockHalf.UPPER), i);
+    public static void placeAt(LevelAccessor level, BlockState state, BlockPos pos, int flags) {
+        BlockPos blockPos = pos.above();
+        level.setBlock(pos, copyWaterloggedFrom(level, pos, state.setValue(HALF, DoubleBlockHalf.LOWER)), flags);
+        level.setBlock(blockPos, copyWaterloggedFrom(level, blockPos, state.setValue(HALF, DoubleBlockHalf.UPPER)), flags);
+    }
+
+    public static BlockState copyWaterloggedFrom(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
+        return blockState.hasProperty(BlockStateProperties.WATERLOGGED)
+            ? blockState.setValue(BlockStateProperties.WATERLOGGED, levelReader.isWaterAt(blockPos))
+            : blockState;
     }
 
     /**
-     * Called before the Block is set to air in the world. Called regardless of if the player's tool can actually collect this block
+     * Called before this block is destroyed by a player (regardless of whether the correct tool is used or not).
+     * This method is called before the block has been removed.
      */
     @Override
     public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
@@ -96,7 +105,7 @@ public class DoublePlantBlock extends BushBlock {
     }
 
     /**
-     * Spawns the block's drops in the world. By the time this is called the Block has possibly been set to air via Block.removedByPlayer
+     * Called after a player has successfully harvested this block. This method will only be called if the player has used the correct tool and drops should be spawned.
      */
     @Override
     public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity te, ItemStack stack) {
@@ -132,7 +141,7 @@ public class DoublePlantBlock extends BushBlock {
     }
 
     /**
-     * Return a random long to be passed to {@link IBakedModel#getQuads}, used for random model rotations
+     * Return a random long to be passed to {@link net.minecraft.client.resources.model.BakedModel#getQuads}, used for random model rotations
      */
     @Override
     public long getSeed(BlockState state, BlockPos pos) {

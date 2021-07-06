@@ -11,73 +11,73 @@ import net.minecraft.world.item.CrossbowItem;
 
 @Environment(EnvType.CLIENT)
 public class AnimationUtils {
-    public static void animateCrossbowHold(ModelPart modelPart, ModelPart modelPart2, ModelPart modelPart3, boolean bl) {
-        ModelPart modelPart4 = bl ? modelPart : modelPart2;
-        ModelPart modelPart5 = bl ? modelPart2 : modelPart;
-        modelPart4.yRot = (bl ? -0.3F : 0.3F) + modelPart3.yRot;
-        modelPart5.yRot = (bl ? 0.6F : -0.6F) + modelPart3.yRot;
-        modelPart4.xRot = (float) (-Math.PI / 2) + modelPart3.xRot + 0.1F;
-        modelPart5.xRot = -1.5F + modelPart3.xRot;
+    public static void animateCrossbowHold(ModelPart rightArm, ModelPart leftArm, ModelPart head, boolean rightHanded) {
+        ModelPart modelPart = rightHanded ? rightArm : leftArm;
+        ModelPart modelPart2 = rightHanded ? leftArm : rightArm;
+        modelPart.yRot = (rightHanded ? -0.3F : 0.3F) + head.yRot;
+        modelPart2.yRot = (rightHanded ? 0.6F : -0.6F) + head.yRot;
+        modelPart.xRot = (float) (-Math.PI / 2) + head.xRot + 0.1F;
+        modelPart2.xRot = -1.5F + head.xRot;
     }
 
-    public static void animateCrossbowCharge(ModelPart modelPart, ModelPart modelPart2, LivingEntity livingEntity, boolean bl) {
-        ModelPart modelPart3 = bl ? modelPart : modelPart2;
-        ModelPart modelPart4 = bl ? modelPart2 : modelPart;
-        modelPart3.yRot = bl ? -0.8F : 0.8F;
-        modelPart3.xRot = -0.97079635F;
-        modelPart4.xRot = modelPart3.xRot;
+    public static void animateCrossbowCharge(ModelPart rightArm, ModelPart leftArm, LivingEntity livingEntity, boolean rightHanded) {
+        ModelPart modelPart = rightHanded ? rightArm : leftArm;
+        ModelPart modelPart2 = rightHanded ? leftArm : rightArm;
+        modelPart.yRot = rightHanded ? -0.8F : 0.8F;
+        modelPart.xRot = -0.97079635F;
+        modelPart2.xRot = modelPart.xRot;
         float f = CrossbowItem.getChargeDuration(livingEntity.getUseItem());
         float g = Mth.clamp(livingEntity.getTicksUsingItem(), 0.0F, f);
         float h = g / f;
-        modelPart4.yRot = Mth.lerp(h, 0.4F, 0.85F) * (bl ? 1 : -1);
-        modelPart4.xRot = Mth.lerp(h, modelPart4.xRot, (float) (-Math.PI / 2));
+        modelPart2.yRot = Mth.lerp(h, 0.4F, 0.85F) * (rightHanded ? 1 : -1);
+        modelPart2.xRot = Mth.lerp(h, modelPart2.xRot, (float) (-Math.PI / 2));
     }
 
-    public static <T extends Mob> void swingWeaponDown(ModelPart modelPart, ModelPart modelPart2, T mob, float f, float g) {
-        float h = Mth.sin(f * (float) Math.PI);
-        float i = Mth.sin((1.0F - (1.0F - f) * (1.0F - f)) * (float) Math.PI);
-        modelPart.zRot = 0.0F;
-        modelPart2.zRot = 0.0F;
-        modelPart.yRot = (float) (Math.PI / 20);
-        modelPart2.yRot = (float) (-Math.PI / 20);
+    public static <T extends Mob> void swingWeaponDown(ModelPart rightArm, ModelPart leftArm, T mob, float attackTime, float ageInTicks) {
+        float f = Mth.sin(attackTime * (float) Math.PI);
+        float g = Mth.sin((1.0F - (1.0F - attackTime) * (1.0F - attackTime)) * (float) Math.PI);
+        rightArm.zRot = 0.0F;
+        leftArm.zRot = 0.0F;
+        rightArm.yRot = (float) (Math.PI / 20);
+        leftArm.yRot = (float) (-Math.PI / 20);
         if (mob.getMainArm() == HumanoidArm.RIGHT) {
-            modelPart.xRot = -1.8849558F + Mth.cos(g * 0.09F) * 0.15F;
-            modelPart2.xRot = -0.0F + Mth.cos(g * 0.19F) * 0.5F;
-            modelPart.xRot += h * 2.2F - i * 0.4F;
-            modelPart2.xRot += h * 1.2F - i * 0.4F;
+            rightArm.xRot = -1.8849558F + Mth.cos(ageInTicks * 0.09F) * 0.15F;
+            leftArm.xRot = -0.0F + Mth.cos(ageInTicks * 0.19F) * 0.5F;
+            rightArm.xRot += f * 2.2F - g * 0.4F;
+            leftArm.xRot += f * 1.2F - g * 0.4F;
         } else {
-            modelPart.xRot = -0.0F + Mth.cos(g * 0.19F) * 0.5F;
-            modelPart2.xRot = -1.8849558F + Mth.cos(g * 0.09F) * 0.15F;
-            modelPart.xRot += h * 1.2F - i * 0.4F;
-            modelPart2.xRot += h * 2.2F - i * 0.4F;
+            rightArm.xRot = -0.0F + Mth.cos(ageInTicks * 0.19F) * 0.5F;
+            leftArm.xRot = -1.8849558F + Mth.cos(ageInTicks * 0.09F) * 0.15F;
+            rightArm.xRot += f * 1.2F - g * 0.4F;
+            leftArm.xRot += f * 2.2F - g * 0.4F;
         }
 
-        bobArms(modelPart, modelPart2, g);
+        bobArms(rightArm, leftArm, ageInTicks);
     }
 
-    public static void bobModelPart(ModelPart modelPart, float f, float g) {
-        modelPart.zRot = modelPart.zRot + g * (Mth.cos(f * 0.09F) * 0.05F + 0.05F);
-        modelPart.xRot = modelPart.xRot + g * (Mth.sin(f * 0.067F) * 0.05F);
+    public static void bobModelPart(ModelPart modelPart, float ageInTicks, float multiplier) {
+        modelPart.zRot = modelPart.zRot + multiplier * (Mth.cos(ageInTicks * 0.09F) * 0.05F + 0.05F);
+        modelPart.xRot = modelPart.xRot + multiplier * (Mth.sin(ageInTicks * 0.067F) * 0.05F);
     }
 
-    public static void bobArms(ModelPart modelPart, ModelPart modelPart2, float f) {
-        bobModelPart(modelPart, f, 1.0F);
-        bobModelPart(modelPart2, f, -1.0F);
+    public static void bobArms(ModelPart rightArm, ModelPart leftArm, float ageInTicks) {
+        bobModelPart(rightArm, ageInTicks, 1.0F);
+        bobModelPart(leftArm, ageInTicks, -1.0F);
     }
 
-    public static void animateZombieArms(ModelPart modelPart, ModelPart modelPart2, boolean bl, float f, float g) {
-        float h = Mth.sin(f * (float) Math.PI);
-        float i = Mth.sin((1.0F - (1.0F - f) * (1.0F - f)) * (float) Math.PI);
-        modelPart2.zRot = 0.0F;
-        modelPart.zRot = 0.0F;
-        modelPart2.yRot = -(0.1F - h * 0.6F);
-        modelPart.yRot = 0.1F - h * 0.6F;
-        float j = (float) -Math.PI / (bl ? 1.5F : 2.25F);
-        modelPart2.xRot = j;
-        modelPart.xRot = j;
-        modelPart2.xRot += h * 1.2F - i * 0.4F;
-        modelPart.xRot += h * 1.2F - i * 0.4F;
-        bobArms(modelPart2, modelPart, g);
+    public static void animateZombieArms(ModelPart leftArm, ModelPart rightArm, boolean isAggressive, float attackTime, float ageInTicks) {
+        float f = Mth.sin(attackTime * (float) Math.PI);
+        float g = Mth.sin((1.0F - (1.0F - attackTime) * (1.0F - attackTime)) * (float) Math.PI);
+        rightArm.zRot = 0.0F;
+        leftArm.zRot = 0.0F;
+        rightArm.yRot = -(0.1F - f * 0.6F);
+        leftArm.yRot = 0.1F - f * 0.6F;
+        float h = (float) -Math.PI / (isAggressive ? 1.5F : 2.25F);
+        rightArm.xRot = h;
+        leftArm.xRot = h;
+        rightArm.xRot += f * 1.2F - g * 0.4F;
+        leftArm.xRot += f * 1.2F - g * 0.4F;
+        bobArms(rightArm, leftArm, ageInTicks);
     }
 }
 

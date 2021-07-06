@@ -10,20 +10,17 @@ public interface Palette<T> {
 
     boolean maybeHas(Predicate<T> filter);
 
-    /**
-     * Gets the block state by the palette id.
-     */
     @Nullable
-    T valueFor(int indexKey);
+    T valueFor(int id);
 
-    void read(FriendlyByteBuf buf);
+    void read(FriendlyByteBuf buffer);
 
-    void write(FriendlyByteBuf buf);
+    void write(FriendlyByteBuf buffer);
 
     int getSerializedSize();
 
     int getSize();
 
-    void read(ListTag nbt);
+    void read(ListTag tag);
 }
 

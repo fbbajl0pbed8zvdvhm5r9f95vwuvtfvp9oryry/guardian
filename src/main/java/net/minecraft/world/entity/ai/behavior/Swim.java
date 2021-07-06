@@ -8,9 +8,9 @@ import net.minecraft.world.entity.Mob;
 public class Swim extends Behavior<Mob> {
     private final float chance;
 
-    public Swim(float f) {
+    public Swim(float chance) {
         super(ImmutableMap.of());
-        this.chance = f;
+        this.chance = chance;
     }
 
     protected boolean checkExtraStartConditions(ServerLevel level, Mob owner) {

@@ -49,27 +49,27 @@ public class LocationPredicate {
     private final FluidPredicate fluid;
 
     public LocationPredicate(
-        MinMaxBounds.Doubles doubles,
-        MinMaxBounds.Doubles doubles2,
-        MinMaxBounds.Doubles doubles3,
-        @Nullable ResourceKey<Biome> resourceKey,
-        @Nullable StructureFeature<?> structureFeature,
-        @Nullable ResourceKey<Level> resourceKey2,
-        @Nullable Boolean boolean_,
-        LightPredicate lightPredicate,
-        BlockPredicate blockPredicate,
-        FluidPredicate fluidPredicate
+        MinMaxBounds.Doubles x,
+        MinMaxBounds.Doubles y,
+        MinMaxBounds.Doubles z,
+        @Nullable ResourceKey<Biome> biome,
+        @Nullable StructureFeature<?> feature,
+        @Nullable ResourceKey<Level> dimension,
+        @Nullable Boolean smokey,
+        LightPredicate light,
+        BlockPredicate block,
+        FluidPredicate fluid
     ) {
-        this.x = doubles;
-        this.y = doubles2;
-        this.z = doubles3;
-        this.biome = resourceKey;
-        this.feature = structureFeature;
-        this.dimension = resourceKey2;
-        this.smokey = boolean_;
-        this.light = lightPredicate;
-        this.block = blockPredicate;
-        this.fluid = fluidPredicate;
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        this.biome = biome;
+        this.feature = feature;
+        this.dimension = dimension;
+        this.smokey = smokey;
+        this.light = light;
+        this.block = block;
+        this.fluid = fluid;
     }
 
     public static LocationPredicate inBiome(ResourceKey<Biome> biome) {
@@ -199,9 +199,9 @@ public class LocationPredicate {
         return jsonObject;
     }
 
-    public static LocationPredicate fromJson(@Nullable JsonElement element) {
-        if (element != null && !element.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(element, "location");
+    public static LocationPredicate fromJson(@Nullable JsonElement json) {
+        if (json != null && !json.isJsonNull()) {
+            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "location");
             JsonObject jsonObject2 = GsonHelper.getAsJsonObject(jsonObject, "position", new JsonObject());
             MinMaxBounds.Doubles doubles = MinMaxBounds.Doubles.fromJson(jsonObject2.get("x"));
             MinMaxBounds.Doubles doubles2 = MinMaxBounds.Doubles.fromJson(jsonObject2.get("y"));
@@ -254,18 +254,18 @@ public class LocationPredicate {
             return new LocationPredicate.Builder();
         }
 
-        public LocationPredicate.Builder setX(MinMaxBounds.Doubles doubles) {
-            this.x = doubles;
+        public LocationPredicate.Builder setX(MinMaxBounds.Doubles x) {
+            this.x = x;
             return this;
         }
 
-        public LocationPredicate.Builder setY(MinMaxBounds.Doubles doubles) {
-            this.y = doubles;
+        public LocationPredicate.Builder setY(MinMaxBounds.Doubles y) {
+            this.y = y;
             return this;
         }
 
-        public LocationPredicate.Builder setZ(MinMaxBounds.Doubles doubles) {
-            this.z = doubles;
+        public LocationPredicate.Builder setZ(MinMaxBounds.Doubles z) {
+            this.z = z;
             return this;
         }
 
@@ -274,18 +274,18 @@ public class LocationPredicate {
             return this;
         }
 
-        public LocationPredicate.Builder setFeature(@Nullable StructureFeature<?> structureFeature) {
-            this.feature = structureFeature;
+        public LocationPredicate.Builder setFeature(@Nullable StructureFeature<?> feature) {
+            this.feature = feature;
             return this;
         }
 
-        public LocationPredicate.Builder setDimension(@Nullable ResourceKey<Level> resourceKey) {
-            this.dimension = resourceKey;
+        public LocationPredicate.Builder setDimension(@Nullable ResourceKey<Level> dimension) {
+            this.dimension = dimension;
             return this;
         }
 
-        public LocationPredicate.Builder setLight(LightPredicate lightPredicate) {
-            this.light = lightPredicate;
+        public LocationPredicate.Builder setLight(LightPredicate light) {
+            this.light = light;
             return this;
         }
 
@@ -294,8 +294,8 @@ public class LocationPredicate {
             return this;
         }
 
-        public LocationPredicate.Builder setFluid(FluidPredicate fluidPredicate) {
-            this.fluid = fluidPredicate;
+        public LocationPredicate.Builder setFluid(FluidPredicate fluid) {
+            this.fluid = fluid;
             return this;
         }
 

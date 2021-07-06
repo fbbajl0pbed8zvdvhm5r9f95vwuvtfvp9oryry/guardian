@@ -20,91 +20,91 @@ public class WoodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
     @Override
     public void apply(
         Random random,
-        ChunkAccess chunkAccess,
+        ChunkAccess chunk,
         Biome biome,
-        int i,
-        int j,
-        int k,
-        double d,
-        BlockState blockState,
-        BlockState blockState2,
-        int l,
-        int m,
-        long n,
-        SurfaceBuilderBaseConfiguration surfaceBuilderBaseConfiguration
+        int x,
+        int z,
+        int height,
+        double noise,
+        BlockState defaultBlock,
+        BlockState defaultFluid,
+        int seaLevel,
+        int minSurfaceLevel,
+        long seed,
+        SurfaceBuilderBaseConfiguration config
     ) {
-        int o = i & 15;
-        int p = j & 15;
-        BlockState blockState3 = WHITE_TERRACOTTA;
+        int i = x & 15;
+        int j = z & 15;
+        BlockState blockState = WHITE_TERRACOTTA;
         SurfaceBuilderConfiguration surfaceBuilderConfiguration = biome.getGenerationSettings().getSurfaceBuilderConfig();
-        BlockState blockState4 = surfaceBuilderConfiguration.getUnderMaterial();
-        BlockState blockState5 = surfaceBuilderConfiguration.getTopMaterial();
-        BlockState blockState6 = blockState4;
-        int q = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
-        boolean bl = Math.cos(d / 3.0 * Math.PI) > 0.0;
-        int r = -1;
+        BlockState blockState2 = surfaceBuilderConfiguration.getUnderMaterial();
+        BlockState blockState3 = surfaceBuilderConfiguration.getTopMaterial();
+        BlockState blockState4 = blockState2;
+        int k = (int)(noise / 3.0 + 3.0 + random.nextDouble() * 0.25);
+        boolean bl = Math.cos(noise / 3.0 * Math.PI) > 0.0;
+        int l = -1;
         boolean bl2 = false;
-        int s = 0;
+        int m = 0;
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-        for (int t = k; t >= m; t--) {
-            if (s < 15) {
-                mutableBlockPos.set(o, t, p);
-                BlockState blockState7 = chunkAccess.getBlockState(mutableBlockPos);
-                if (blockState7.isAir()) {
-                    r = -1;
-                } else if (blockState7.is(blockState.getBlock())) {
-                    if (r == -1) {
+        for (int n = height; n >= minSurfaceLevel; n--) {
+            if (m < 15) {
+                mutableBlockPos.set(i, n, j);
+                BlockState blockState5 = chunk.getBlockState(mutableBlockPos);
+                if (blockState5.isAir()) {
+                    l = -1;
+                } else if (blockState5.is(defaultBlock.getBlock())) {
+                    if (l == -1) {
                         bl2 = false;
-                        if (q <= 0) {
-                            blockState3 = Blocks.AIR.defaultBlockState();
-                            blockState6 = blockState;
-                        } else if (t >= l - 4 && t <= l + 1) {
-                            blockState3 = WHITE_TERRACOTTA;
-                            blockState6 = blockState4;
+                        if (k <= 0) {
+                            blockState = Blocks.AIR.defaultBlockState();
+                            blockState4 = defaultBlock;
+                        } else if (n >= seaLevel - 4 && n <= seaLevel + 1) {
+                            blockState = WHITE_TERRACOTTA;
+                            blockState4 = blockState2;
                         }
 
-                        if (t < l && (blockState3 == null || blockState3.isAir())) {
-                            blockState3 = blockState2;
+                        if (n < seaLevel && (blockState == null || blockState.isAir())) {
+                            blockState = defaultFluid;
                         }
 
-                        r = q + Math.max(0, t - l);
-                        if (t < l - 1) {
-                            chunkAccess.setBlockState(mutableBlockPos, blockState6, false);
-                            if (blockState6 == WHITE_TERRACOTTA) {
-                                chunkAccess.setBlockState(mutableBlockPos, ORANGE_TERRACOTTA, false);
+                        l = k + Math.max(0, n - seaLevel);
+                        if (n < seaLevel - 1) {
+                            chunk.setBlockState(mutableBlockPos, blockState4, false);
+                            if (blockState4 == WHITE_TERRACOTTA) {
+                                chunk.setBlockState(mutableBlockPos, ORANGE_TERRACOTTA, false);
                             }
-                        } else if (t > 86 + q * 2) {
+                        } else if (n > 86 + k * 2) {
                             if (bl) {
-                                chunkAccess.setBlockState(mutableBlockPos, Blocks.COARSE_DIRT.defaultBlockState(), false);
+                                chunk.setBlockState(mutableBlockPos, Blocks.COARSE_DIRT.defaultBlockState(), false);
                             } else {
-                                chunkAccess.setBlockState(mutableBlockPos, Blocks.GRASS_BLOCK.defaultBlockState(), false);
+                                chunk.setBlockState(mutableBlockPos, Blocks.GRASS_BLOCK.defaultBlockState(), false);
                             }
-                        } else if (t <= l + 3 + q) {
-                            chunkAccess.setBlockState(mutableBlockPos, blockState5, false);
+                        } else if (n <= seaLevel + 3 + k) {
+                            chunk.setBlockState(mutableBlockPos, blockState3, false);
                             bl2 = true;
                         } else {
-                            BlockState blockState8;
-                            if (t < 64 || t > 127) {
-                                blockState8 = ORANGE_TERRACOTTA;
+                            BlockState blockState6;
+                            if (n < 64 || n > 127) {
+                                blockState6 = ORANGE_TERRACOTTA;
                             } else if (bl) {
-                                blockState8 = TERRACOTTA;
+                                blockState6 = TERRACOTTA;
                             } else {
-                                blockState8 = this.getBand(i, t, j);
+                                blockState6 = this.getBand(x, n, z);
                             }
 
-                            chunkAccess.setBlockState(mutableBlockPos, blockState8, false);
+                            chunk.setBlockState(mutableBlockPos, blockState6, false);
                         }
-                    } else if (r > 0) {
-                        r--;
+                    } else if (l > 0) {
+                        l--;
                         if (bl2) {
-                            chunkAccess.setBlockState(mutableBlockPos, ORANGE_TERRACOTTA, false);
+                            chunk.setBlockState(mutableBlockPos, ORANGE_TERRACOTTA, false);
                         } else {
-                            chunkAccess.setBlockState(mutableBlockPos, this.getBand(i, t, j), false);
+                            chunk.setBlockState(mutableBlockPos, this.getBand(x, n, z), false);
                         }
                     }
 
-                    s++;
+                    m++;
                 }
             }
         }

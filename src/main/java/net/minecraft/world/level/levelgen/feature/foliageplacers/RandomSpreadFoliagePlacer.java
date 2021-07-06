@@ -40,23 +40,26 @@ public class RandomSpreadFoliagePlacer extends FoliagePlacer {
     @Override
     protected void createFoliage(
         LevelSimulatedReader level,
-        BiConsumer<BlockPos, BlockState> biConsumer,
+        BiConsumer<BlockPos, BlockState> blockSetter,
         Random random,
         TreeConfiguration config,
-        int i,
-        FoliagePlacer.FoliageAttachment foliageAttachment,
-        int j,
-        int k,
-        int l
+        int maxFreeTreeHeight,
+        FoliagePlacer.FoliageAttachment attachment,
+        int foliageHeight,
+        int foliageRadius,
+        int offset
     ) {
-        BlockPos blockPos = foliageAttachment.pos();
+        BlockPos blockPos = attachment.pos();
         BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
 
-        for (int m = 0; m < this.leafPlacementAttempts; m++) {
+        for (int i = 0; i < this.leafPlacementAttempts; i++) {
             mutableBlockPos.setWithOffset(
-                blockPos, random.nextInt(k) - random.nextInt(k), random.nextInt(j) - random.nextInt(j), random.nextInt(k) - random.nextInt(k)
+                blockPos,
+                random.nextInt(foliageRadius) - random.nextInt(foliageRadius),
+                random.nextInt(foliageHeight) - random.nextInt(foliageHeight),
+                random.nextInt(foliageRadius) - random.nextInt(foliageRadius)
             );
-            tryPlaceLeaf(level, biConsumer, random, config, mutableBlockPos);
+            tryPlaceLeaf(level, blockSetter, random, config, mutableBlockPos);
         }
     }
 
@@ -65,8 +68,12 @@ public class RandomSpreadFoliagePlacer extends FoliagePlacer {
         return this.foliageHeight.sample(random);
     }
 
+    /**
+     * Skips certain positions based on the provided shape, such as rounding corners randomly.
+     * The coordinates are passed in as absolute value, and should be within [0, {@code range}].
+     */
     @Override
-    protected boolean shouldSkipLocation(Random random, int i, int j, int k, int l, boolean bl) {
+    protected boolean shouldSkipLocation(Random random, int localX, int localY, int localZ, int range, boolean large) {
         return false;
     }
 }

@@ -28,12 +28,12 @@ public class EnchantTableRenderer implements BlockEntityRenderer<EnchantmentTabl
     }
 
     public void render(
-        EnchantmentTableBlockEntity blockEntity, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay
+        EnchantmentTableBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
     ) {
-        matrixStack.pushPose();
-        matrixStack.translate(0.5, 0.75, 0.5);
-        float f = blockEntity.time + partialTicks;
-        matrixStack.translate(0.0, 0.1F + Mth.sin(f * 0.1F) * 0.01F, 0.0);
+        poseStack.pushPose();
+        poseStack.translate(0.5, 0.75, 0.5);
+        float f = blockEntity.time + partialTick;
+        poseStack.translate(0.0, 0.1F + Mth.sin(f * 0.1F) * 0.01F, 0.0);
         float g = blockEntity.rot - blockEntity.oRot;
 
         while (g >= (float) Math.PI) {
@@ -44,17 +44,17 @@ public class EnchantTableRenderer implements BlockEntityRenderer<EnchantmentTabl
             g += (float) (Math.PI * 2);
         }
 
-        float h = blockEntity.oRot + g * partialTicks;
-        matrixStack.mulPose(Vector3f.YP.rotation(-h));
-        matrixStack.mulPose(Vector3f.ZP.rotationDegrees(80.0F));
-        float i = Mth.lerp(partialTicks, blockEntity.oFlip, blockEntity.flip);
+        float h = blockEntity.oRot + g * partialTick;
+        poseStack.mulPose(Vector3f.YP.rotation(-h));
+        poseStack.mulPose(Vector3f.ZP.rotationDegrees(80.0F));
+        float i = Mth.lerp(partialTick, blockEntity.oFlip, blockEntity.flip);
         float j = Mth.frac(i + 0.25F) * 1.6F - 0.3F;
         float k = Mth.frac(i + 0.75F) * 1.6F - 0.3F;
-        float l = Mth.lerp(partialTicks, blockEntity.oOpen, blockEntity.open);
+        float l = Mth.lerp(partialTick, blockEntity.oOpen, blockEntity.open);
         this.bookModel.setupAnim(f, Mth.clamp(j, 0.0F, 1.0F), Mth.clamp(k, 0.0F, 1.0F), l);
-        VertexConsumer vertexConsumer = BOOK_LOCATION.buffer(buffer, RenderType::entitySolid);
-        this.bookModel.render(matrixStack, vertexConsumer, combinedLight, combinedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
-        matrixStack.popPose();
+        VertexConsumer vertexConsumer = BOOK_LOCATION.buffer(bufferSource, RenderType::entitySolid);
+        this.bookModel.render(poseStack, vertexConsumer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
+        poseStack.popPose();
     }
 }
 

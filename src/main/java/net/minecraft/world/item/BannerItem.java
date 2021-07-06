@@ -22,7 +22,7 @@ public class BannerItem extends StandingAndWallBlockItem {
         Validate.isInstanceOf(AbstractBannerBlock.class, block2);
     }
 
-    public static void appendHoverTextFromBannerBlockEntityTag(ItemStack stack, List<Component> tooltip) {
+    public static void appendHoverTextFromBannerBlockEntityTag(ItemStack stack, List<Component> tooltipComponents) {
         CompoundTag compoundTag = stack.getTagElement("BlockEntityTag");
         if (compoundTag != null && compoundTag.contains("Patterns")) {
             ListTag listTag = compoundTag.getList("Patterns", 10);
@@ -32,7 +32,7 @@ public class BannerItem extends StandingAndWallBlockItem {
                 DyeColor dyeColor = DyeColor.byId(compoundTag2.getInt("Color"));
                 BannerPattern bannerPattern = BannerPattern.byHash(compoundTag2.getString("Pattern"));
                 if (bannerPattern != null) {
-                    tooltip.add(
+                    tooltipComponents.add(
                         new TranslatableComponent("block.minecraft.banner." + bannerPattern.getFilename() + "." + dyeColor.getName())
                             .withStyle(ChatFormatting.GRAY)
                     );

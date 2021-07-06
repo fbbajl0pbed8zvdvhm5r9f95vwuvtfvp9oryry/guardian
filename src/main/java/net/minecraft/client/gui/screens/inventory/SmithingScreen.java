@@ -13,16 +13,16 @@ import net.minecraft.world.inventory.SmithingMenu;
 public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
     private static final ResourceLocation SMITHING_LOCATION = new ResourceLocation("textures/gui/container/smithing.png");
 
-    public SmithingScreen(SmithingMenu smithingMenu, Inventory playerInventory, Component title) {
-        super(smithingMenu, playerInventory, title, SMITHING_LOCATION);
+    public SmithingScreen(SmithingMenu menu, Inventory playerInventory, Component title) {
+        super(menu, playerInventory, title, SMITHING_LOCATION);
         this.titleLabelX = 60;
         this.titleLabelY = 18;
     }
 
     @Override
-    protected void renderLabels(PoseStack matrixStack, int x, int y) {
+    protected void renderLabels(PoseStack poseStack, int x, int y) {
         RenderSystem.disableBlend();
-        super.renderLabels(matrixStack, x, y);
+        super.renderLabels(poseStack, x, y);
     }
 }
 

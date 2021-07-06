@@ -31,17 +31,17 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(PoseStack matrixStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
         Camera camera = this.minecraft.gameRenderer.getMainCamera();
         LevelAccessor levelAccessor = this.minecraft.level;
         DimensionType dimensionType = levelAccessor.dimensionType();
         BlockPos blockPos = new BlockPos(camera.getPosition().x, 0.0, camera.getPosition().z);
-        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.lines());
+        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
         if (this.postMainBoxes.containsKey(dimensionType)) {
             for (BoundingBox boundingBox : this.postMainBoxes.get(dimensionType).values()) {
                 if (blockPos.closerThan(boundingBox.getCenter(), 500.0)) {
                     LevelRenderer.renderLineBox(
-                        matrixStack,
+                        poseStack,
                         vertexConsumer,
                         boundingBox.minX() - camX,
                         boundingBox.minY() - camY,
@@ -69,7 +69,7 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
                 if (blockPos.closerThan(boundingBox2.getCenter(), 500.0)) {
                     if (boolean_) {
                         LevelRenderer.renderLineBox(
-                            matrixStack,
+                            poseStack,
                             vertexConsumer,
                             boundingBox2.minX() - camX,
                             boundingBox2.minY() - camY,
@@ -87,7 +87,7 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
                         );
                     } else {
                         LevelRenderer.renderLineBox(
-                            matrixStack,
+                            poseStack,
                             vertexConsumer,
                             boundingBox2.minX() - camX,
                             boundingBox2.minY() - camY,
@@ -109,7 +109,7 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
     }
 
-    public void addBoundingBox(BoundingBox boundingBox, List<BoundingBox> list, List<Boolean> list2, DimensionType dimensionType) {
+    public void addBoundingBox(BoundingBox postMainBox, List<BoundingBox> pieceBoxes, List<Boolean> startPieceFlags, DimensionType dimensionType) {
         if (!this.postMainBoxes.containsKey(dimensionType)) {
             this.postMainBoxes.put(dimensionType, Maps.newHashMap());
         }
@@ -119,13 +119,13 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
             this.startPiecesMap.put(dimensionType, Maps.newHashMap());
         }
 
-        this.postMainBoxes.get(dimensionType).put(boundingBox.toString(), boundingBox);
+        this.postMainBoxes.get(dimensionType).put(postMainBox.toString(), postMainBox);
 
-        for (int i = 0; i < list.size(); i++) {
-            BoundingBox boundingBox2 = list.get(i);
-            Boolean boolean_ = list2.get(i);
-            this.postPiecesBoxes.get(dimensionType).put(boundingBox2.toString(), boundingBox2);
-            this.startPiecesMap.get(dimensionType).put(boundingBox2.toString(), boolean_);
+        for (int i = 0; i < pieceBoxes.size(); i++) {
+            BoundingBox boundingBox = pieceBoxes.get(i);
+            Boolean boolean_ = startPieceFlags.get(i);
+            this.postPiecesBoxes.get(dimensionType).put(boundingBox.toString(), boundingBox);
+            this.startPiecesMap.get(dimensionType).put(boundingBox.toString(), boolean_);
         }
     }
 

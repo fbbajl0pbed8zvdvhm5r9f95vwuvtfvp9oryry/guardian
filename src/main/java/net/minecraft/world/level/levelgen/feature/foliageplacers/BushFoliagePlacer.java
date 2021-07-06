@@ -25,24 +25,24 @@ public class BushFoliagePlacer extends BlobFoliagePlacer {
     @Override
     protected void createFoliage(
         LevelSimulatedReader level,
-        BiConsumer<BlockPos, BlockState> biConsumer,
+        BiConsumer<BlockPos, BlockState> blockSetter,
         Random random,
         TreeConfiguration config,
-        int i,
-        FoliagePlacer.FoliageAttachment foliageAttachment,
-        int j,
-        int k,
-        int l
+        int maxFreeTreeHeight,
+        FoliagePlacer.FoliageAttachment attachment,
+        int foliageHeight,
+        int foliageRadius,
+        int offset
     ) {
-        for (int m = l; m >= l - j; m--) {
-            int n = k + foliageAttachment.radiusOffset() - 1 - m;
-            this.placeLeavesRow(level, biConsumer, random, config, foliageAttachment.pos(), n, m, foliageAttachment.doubleTrunk());
+        for (int i = offset; i >= offset - foliageHeight; i--) {
+            int j = foliageRadius + attachment.radiusOffset() - 1 - i;
+            this.placeLeavesRow(level, blockSetter, random, config, attachment.pos(), j, i, attachment.doubleTrunk());
         }
     }
 
     @Override
-    protected boolean shouldSkipLocation(Random random, int i, int j, int k, int l, boolean bl) {
-        return i == l && k == l && random.nextInt(2) == 0;
+    protected boolean shouldSkipLocation(Random random, int localX, int localY, int localZ, int range, boolean large) {
+        return localX == range && localZ == range && random.nextInt(2) == 0;
     }
 }
 
