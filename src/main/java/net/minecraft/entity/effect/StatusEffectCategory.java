@@ -2,14 +2,14 @@ package net.minecraft.entity.effect;
 
 import net.minecraft.util.Formatting;
 
-public enum StatusEffectType {
+public enum StatusEffectCategory {
     BENEFICIAL(Formatting.BLUE),
     HARMFUL(Formatting.RED),
     NEUTRAL(Formatting.BLUE);
 
     private final Formatting formatting;
 
-    StatusEffectType(Formatting format) {
+    StatusEffectCategory(Formatting format) {
         this.formatting = format;
     }
 

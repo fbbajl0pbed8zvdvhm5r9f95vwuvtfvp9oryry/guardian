@@ -52,31 +52,31 @@ public final class Quaternion {
         this.w = other.w;
     }
 
-    public static Quaternion method_35821(float f, float g, float h) {
+    public static Quaternion fromEulerYxz(float x, float y, float z) {
         Quaternion quaternion = IDENTITY.copy();
-        quaternion.hamiltonProduct(new Quaternion(0.0F, (float)Math.sin(f / 2.0F), 0.0F, (float)Math.cos(f / 2.0F)));
-        quaternion.hamiltonProduct(new Quaternion((float)Math.sin(g / 2.0F), 0.0F, 0.0F, (float)Math.cos(g / 2.0F)));
-        quaternion.hamiltonProduct(new Quaternion(0.0F, 0.0F, (float)Math.sin(h / 2.0F), (float)Math.cos(h / 2.0F)));
+        quaternion.hamiltonProduct(new Quaternion(0.0F, (float)Math.sin(x / 2.0F), 0.0F, (float)Math.cos(x / 2.0F)));
+        quaternion.hamiltonProduct(new Quaternion((float)Math.sin(y / 2.0F), 0.0F, 0.0F, (float)Math.cos(y / 2.0F)));
+        quaternion.hamiltonProduct(new Quaternion(0.0F, 0.0F, (float)Math.sin(z / 2.0F), (float)Math.cos(z / 2.0F)));
         return quaternion;
     }
 
-    public static Quaternion method_35823(Vec3f vec3f) {
-        return method_35825((float)Math.toRadians(vec3f.getX()), (float)Math.toRadians(vec3f.getY()), (float)Math.toRadians(vec3f.getZ()));
+    public static Quaternion fromEulerXyzDegrees(Vec3f vec3f) {
+        return fromEulerXyz((float)Math.toRadians(vec3f.getX()), (float)Math.toRadians(vec3f.getY()), (float)Math.toRadians(vec3f.getZ()));
     }
 
-    public static Quaternion method_35826(Vec3f vec3f) {
-        return method_35825(vec3f.getX(), vec3f.getY(), vec3f.getZ());
+    public static Quaternion fromEulerXyz(Vec3f vec3f) {
+        return fromEulerXyz(vec3f.getX(), vec3f.getY(), vec3f.getZ());
     }
 
-    public static Quaternion method_35825(float f, float g, float h) {
+    public static Quaternion fromEulerXyz(float x, float y, float z) {
         Quaternion quaternion = IDENTITY.copy();
-        quaternion.hamiltonProduct(new Quaternion((float)Math.sin(f / 2.0F), 0.0F, 0.0F, (float)Math.cos(f / 2.0F)));
-        quaternion.hamiltonProduct(new Quaternion(0.0F, (float)Math.sin(g / 2.0F), 0.0F, (float)Math.cos(g / 2.0F)));
-        quaternion.hamiltonProduct(new Quaternion(0.0F, 0.0F, (float)Math.sin(h / 2.0F), (float)Math.cos(h / 2.0F)));
+        quaternion.hamiltonProduct(new Quaternion((float)Math.sin(x / 2.0F), 0.0F, 0.0F, (float)Math.cos(x / 2.0F)));
+        quaternion.hamiltonProduct(new Quaternion(0.0F, (float)Math.sin(y / 2.0F), 0.0F, (float)Math.cos(y / 2.0F)));
+        quaternion.hamiltonProduct(new Quaternion(0.0F, 0.0F, (float)Math.sin(z / 2.0F), (float)Math.cos(z / 2.0F)));
         return quaternion;
     }
 
-    public Vec3f method_35820() {
+    public Vec3f toEulerYxz() {
         float f = this.getW() * this.getW();
         float g = this.getX() * this.getX();
         float h = this.getY() * this.getY();
@@ -93,12 +93,12 @@ public final class Quaternion {
             );
     }
 
-    public Vec3f method_35824() {
-        Vec3f vec3f = this.method_35820();
+    public Vec3f toEulerYxzDegrees() {
+        Vec3f vec3f = this.toEulerYxz();
         return new Vec3f((float)Math.toDegrees(vec3f.getX()), (float)Math.toDegrees(vec3f.getY()), (float)Math.toDegrees(vec3f.getZ()));
     }
 
-    public Vec3f method_35827() {
+    public Vec3f toEulerXyz() {
         float f = this.getW() * this.getW();
         float g = this.getX() * this.getX();
         float h = this.getY() * this.getY();
@@ -115,8 +115,8 @@ public final class Quaternion {
             );
     }
 
-    public Vec3f method_35828() {
-        Vec3f vec3f = this.method_35827();
+    public Vec3f toEulerXyzDegrees() {
+        Vec3f vec3f = this.toEulerXyz();
         return new Vec3f((float)Math.toDegrees(vec3f.getX()), (float)Math.toDegrees(vec3f.getY()), (float)Math.toDegrees(vec3f.getZ()));
     }
 

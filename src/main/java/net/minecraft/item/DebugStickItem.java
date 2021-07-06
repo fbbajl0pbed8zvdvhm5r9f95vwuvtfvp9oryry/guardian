@@ -67,7 +67,7 @@ public class DebugStickItem extends Item {
             return false;
         }
 
-        NbtCompound nbtCompound = stack.getOrCreateSubTag("DebugProperty");
+        NbtCompound nbtCompound = stack.getOrCreateSubNbt("DebugProperty");
         String string2 = nbtCompound.getString(string);
         Property<?> property = stateManager.getProperty(string2);
         if (update) {

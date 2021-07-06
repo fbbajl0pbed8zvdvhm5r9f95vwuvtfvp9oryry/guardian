@@ -1405,7 +1405,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
             return optional;
         } else {
-            if (block instanceof BedBlock && BedBlock.isOverworld(world)) {
+            if (block instanceof BedBlock && BedBlock.isBedWorking(world)) {
                 return BedBlock.findWakeUpPosition(EntityType.PLAYER, world, pos, f);
             }
 

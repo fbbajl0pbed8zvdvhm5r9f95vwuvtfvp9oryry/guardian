@@ -251,7 +251,7 @@ public class ServerConfigHandler {
             Optional<UUID> optional = server.getUserCache().findByName(name).map(GameProfile::getId);
             if (optional.isPresent()) {
                 return optional.get();
-            } else if (!server.isSinglePlayer() && server.isOnlineMode()) {
+            } else if (!server.isSingleplayer() && server.isOnlineMode()) {
                 final List<GameProfile> list = Lists.newArrayList();
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override

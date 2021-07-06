@@ -82,7 +82,7 @@ public class BeehiveBlock extends BlockWithEntity {
                 this.angerNearbyBees(world, pos);
             }
 
-            Criteria.BEE_NEST_DESTROYED.test((ServerPlayerEntity)player, state, stack, beehiveBlockEntity.getBeeCount());
+            Criteria.BEE_NEST_DESTROYED.trigger((ServerPlayerEntity)player, state, stack, beehiveBlockEntity.getBeeCount());
         }
     }
 
@@ -260,12 +260,12 @@ public class BeehiveBlock extends BlockWithEntity {
                 if (bl) {
                     NbtCompound nbtCompound = new NbtCompound();
                     nbtCompound.put("Bees", beehiveBlockEntity.getBees());
-                    itemStack.putSubTag("BlockEntityTag", nbtCompound);
+                    itemStack.setSubNbt("BlockEntityTag", nbtCompound);
                 }
 
                 NbtCompound nbtCompound2 = new NbtCompound();
                 nbtCompound2.putInt("honey_level", i);
-                itemStack.putSubTag("BlockStateTag", nbtCompound2);
+                itemStack.setSubNbt("BlockStateTag", nbtCompound2);
                 ItemEntity itemEntity = new ItemEntity(world, pos.getX(), pos.getY(), pos.getZ(), itemStack);
                 itemEntity.setToDefaultPickupDelay();
                 world.spawnEntity(itemEntity);

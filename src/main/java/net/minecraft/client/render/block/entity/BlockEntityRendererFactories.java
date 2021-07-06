@@ -20,17 +20,13 @@ public class BlockEntityRendererFactories {
 
     public static Map<BlockEntityType<?>, BlockEntityRenderer<?>> reload(BlockEntityRendererFactory.Context args) {
         Builder<BlockEntityType<?>, BlockEntityRenderer<?>> builder = ImmutableMap.builder();
-        FACTORIES.forEach(
-            (blockEntityType, blockEntityRendererFactory) -> {
-                try {
-                    builder.put((BlockEntityType<?>)blockEntityType, blockEntityRendererFactory.create(args));
-                } catch (Exception exception) {
-                    throw new IllegalStateException(
-                        "Failed to create model for " + Registry.BLOCK_ENTITY_TYPE.getId((BlockEntityType<?>)blockEntityType), exception
-                    );
-                }
+        FACTORIES.forEach((type, factory) -> {
+            try {
+                builder.put((BlockEntityType<?>)type, factory.create(args));
+            } catch (Exception exception) {
+                throw new IllegalStateException("Failed to create model for " + Registry.BLOCK_ENTITY_TYPE.getId((BlockEntityType<?>)type), exception);
             }
-        );
+        });
         return builder.build();
     }
 

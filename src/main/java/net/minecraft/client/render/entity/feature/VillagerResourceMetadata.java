@@ -26,7 +26,7 @@ public class VillagerResourceMetadata {
         PARTIAL("partial"),
         FULL("full");
 
-        private static final Map<String, VillagerResourceMetadata.HatType> byName = Arrays.stream(values())
+        private static final Map<String, VillagerResourceMetadata.HatType> BY_NAME = Arrays.stream(values())
             .collect(Collectors.toMap(VillagerResourceMetadata.HatType::getName, hatType -> (VillagerResourceMetadata.HatType)hatType));
         private final String name;
 
@@ -39,7 +39,7 @@ public class VillagerResourceMetadata {
         }
 
         public static VillagerResourceMetadata.HatType from(String name) {
-            return byName.getOrDefault(name, NONE);
+            return BY_NAME.getOrDefault(name, NONE);
         }
     }
 }

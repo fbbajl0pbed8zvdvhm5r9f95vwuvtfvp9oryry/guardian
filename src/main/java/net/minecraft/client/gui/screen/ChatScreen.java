@@ -86,7 +86,7 @@ public class ChatScreen extends Screen {
         }
 
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
-            this.client.openScreen(null);
+            this.client.setScreen(null);
             return true;
         }
 
@@ -96,7 +96,7 @@ public class ChatScreen extends Screen {
                 this.sendMessage(string);
             }
 
-            this.client.openScreen(null);
+            this.client.setScreen(null);
             return true;
         } else if (keyCode == GLFW.GLFW_KEY_UP) {
             this.setChatFromHistory(-1);

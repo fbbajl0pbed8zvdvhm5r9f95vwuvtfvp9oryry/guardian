@@ -2607,7 +2607,7 @@
   "death.attack.dragonBreath.player": "%1$s이(가) %2$s 때문에 드래곤의 숨결에 구워졌습니다",
   "death.attack.drown": "%1$s이(가) 익사했습니다",
   "death.attack.drown.player": "%1$s이(가) %2$s에게서 도망치려다 익사했습니다",
-  "death.attack.dryout": "%1$s이(가) 목마름으로 죽었습니다",
+  "death.attack.dryout": "%1$s이(가) 목이 말라 죽었습니다",
   "death.attack.dryout.player": "%1$s이(가) %2$s에게서 도망치려다 탈수로 죽었습니다.",
   "death.attack.even_more_magic": "%1$s이(가) 더욱 심오한 마법으로 살해당했습니다",
   "death.attack.explosion": "%1$s이(가) 폭파당했습니다",

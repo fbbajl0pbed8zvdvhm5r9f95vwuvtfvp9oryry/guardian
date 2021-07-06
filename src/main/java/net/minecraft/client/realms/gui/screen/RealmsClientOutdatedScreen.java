@@ -33,7 +33,7 @@ public class RealmsClientOutdatedScreen extends RealmsScreen {
 
     @Override
     public void init() {
-        this.addDrawableChild(new ButtonWidget(this.width / 2 - 100, row(12), 200, 20, ScreenTexts.BACK, button -> this.client.openScreen(this.parent)));
+        this.addDrawableChild(new ButtonWidget(this.width / 2 - 100, row(12), 200, 20, ScreenTexts.BACK, button -> this.client.setScreen(this.parent)));
     }
 
     @Override
@@ -55,7 +55,7 @@ public class RealmsClientOutdatedScreen extends RealmsScreen {
             return super.keyPressed(keyCode, scanCode, modifiers);
         }
 
-        this.client.openScreen(this.parent);
+        this.client.setScreen(this.parent);
         return true;
     }
 }

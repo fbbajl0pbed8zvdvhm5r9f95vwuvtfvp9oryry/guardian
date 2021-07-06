@@ -22,7 +22,7 @@ public class OutOfMemoryScreen extends Screen {
                 150,
                 20,
                 new TranslatableText("gui.toTitle"),
-                button -> this.client.openScreen(new TitleScreen())
+                button -> this.client.setScreen(new TitleScreen())
             )
         );
         this.addDrawableChild(
