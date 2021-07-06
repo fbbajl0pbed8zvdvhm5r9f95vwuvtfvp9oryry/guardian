@@ -81,10 +81,10 @@ public class LocationPredicate {
                 return false;
             } else if (this.biome != null && (!bl || this.biome != optional.get())) {
                 return false;
-            } else if (this.feature != null && (!bl || !serverLevel.structureFeatureManager().getStructureAt(blockPos, true, this.feature).isValid())) {
-                return false;
-            } else if (this.smokey == null || bl && this.smokey == CampfireBlock.isSmokeyPos(serverLevel, blockPos)) {
-                if (!this.light.matches(serverLevel, blockPos)) {
+            } else if (this.feature == null || bl && serverLevel.structureFeatureManager().getStructureAt(blockPos, true, this.feature).isValid()) {
+                if (this.smokey != null && (!bl || this.smokey != CampfireBlock.isSmokeyPos(serverLevel, blockPos))) {
+                    return false;
+                } else if (!this.light.matches(serverLevel, blockPos)) {
                     return false;
                 } else if (!this.block.matches(serverLevel, blockPos)) {
                     return false;
