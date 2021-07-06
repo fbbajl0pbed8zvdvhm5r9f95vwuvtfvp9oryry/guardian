@@ -3913,7 +3913,7 @@
   "multiplayer.texturePrompt.failure.line2": "Vsaka funkcionalnost, ki zahteva privzet paket sredstev mogoče nebo delovala, kot bi morala",
   "multiplayer.texturePrompt.line1": "Ta strežnik priporoča uporabo posebnega paketa sredstev.",
   "multiplayer.texturePrompt.line2": "Želiš, da se prenese in namesti avtomatično?",
-  "multiplayer.texturePrompt.serverPrompt": "%s \n\nSporočilo od Strežnika:\n%s",
+  "multiplayer.texturePrompt.serverPrompt": "%s \n\nSporočilo iz Strežnika:\n%s",
   "multiplayer.title": "Igraj večigralski način",
   "multiplayerWarning.check": "Ne prikaži tega zaslona ponovno",
   "multiplayerWarning.header": "Opomba: odprtih je več spletnih iger",
