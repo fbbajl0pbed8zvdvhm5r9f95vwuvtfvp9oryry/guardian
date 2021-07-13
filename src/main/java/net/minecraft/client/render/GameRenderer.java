@@ -65,7 +65,14 @@ public class GameRenderer implements SynchronousResourceReloader, AutoCloseable 
     private static final Identifier NAUSEA_OVERLAY = new Identifier("textures/misc/nausea.png");
     private static final Logger LOGGER = LogManager.getLogger();
     private static final boolean field_32688 = false;
-    public static final float field_32686 = 0.05F;
+    /**
+     * Since the camera is conceptualized as a single point, a depth of {@value}
+     * blocks is used to define a rectangular area to be rendered.
+     * 
+     * @see Camera#getProjection()
+     * @see Matrix4f#viewboxMatrix
+     */
+    public static final float CAMERA_DEPTH = 0.05F;
     private final MinecraftClient client;
     private final ResourceManager resourceManager;
     private final Random random = new Random();
@@ -899,8 +906,8 @@ public class GameRenderer implements SynchronousResourceReloader, AutoCloseable 
                 this.renderWorld(tickDelta, startTime, new MatrixStack());
                 if (this.client.isIntegratedServerRunning() && this.lastWorldIconUpdate < Util.getMeasuringTimeMs() - 1000L) {
                     this.lastWorldIconUpdate = Util.getMeasuringTimeMs();
-                    if (!this.client.getServer().hasIconFile()) {
-                        this.updateWorldIcon();
+                    if (!this.client.getServer().method_3771()) {
+                        this.method_3176();
                     }
                 }
 
@@ -1000,11 +1007,11 @@ public class GameRenderer implements SynchronousResourceReloader, AutoCloseable 
         }
     }
 
-    private void updateWorldIcon() {
+    private void method_3176() {
         if (this.client.worldRenderer.getCompletedChunkCount() > 10
             && this.client.worldRenderer.isTerrainRenderComplete()
-            && !this.client.getServer().hasIconFile()) {
-            NativeImage nativeImage = ScreenshotRecorder.takeScreenshot(
+            && !this.client.getServer().method_3771()) {
+            NativeImage nativeImage = ScreenshotRecorder.method_1663(
                 this.client.getWindow().getFramebufferWidth(), this.client.getWindow().getFramebufferHeight(), this.client.getFramebuffer()
             );
             Util.getIoWorkerExecutor().execute(() -> {
@@ -1022,7 +1029,7 @@ public class GameRenderer implements SynchronousResourceReloader, AutoCloseable 
 
                 try (NativeImage nativeImage2 = new NativeImage(64, 64, false)) {
                     nativeImage.resizeSubRectTo(k, l, i, j, nativeImage2);
-                    nativeImage2.writeFile(this.client.getServer().getIconFile());
+                    nativeImage2.writeFile(this.client.getServer().method_3725());
                 } catch (IOException iOException) {
                     LOGGER.warn("Couldn't save auto screenshot", iOException);
                 } finally {

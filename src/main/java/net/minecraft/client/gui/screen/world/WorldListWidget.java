@@ -104,7 +104,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
             } catch (LevelStorageException levelStorageException) {
                 LOGGER.error("Couldn't load level list", levelStorageException);
                 this.client
-                    .openScreen(new FatalErrorScreen(new TranslatableText("selectWorld.unable_to_load"), new LiteralText(levelStorageException.getMessage())));
+                    .setScreen(new FatalErrorScreen(new TranslatableText("selectWorld.unable_to_load"), new LiteralText(levelStorageException.getMessage())));
                 return;
             }
 
@@ -112,7 +112,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
         }
 
         if (this.levels.isEmpty()) {
-            this.client.openScreen(CreateWorldScreen.create(null));
+            this.client.setScreen(CreateWorldScreen.create(null));
         } else {
             String string = searchTextSupplier.get().toLowerCase(Locale.ROOT);
 
@@ -196,7 +196,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
         }
 
         @Override
-        public Text method_37006() {
+        public Text getNarration() {
             TranslatableText translatableText = new TranslatableText(
                 "narrator.select.world",
                 this.level.getDisplayName(),
@@ -315,8 +315,8 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                     }
 
                     Text text = new TranslatableText(string2, this.level.getVersion(), SharedConstants.getGameVersion().getName());
-                    this.client.openScreen(new BackupPromptScreen(this.screen, (bl, bl2) -> {
-                        if (bl) {
+                    this.client.setScreen(new BackupPromptScreen(this.screen, (backup, eraseCache) -> {
+                        if (backup) {
                             String stringx = this.level.getName();
 
                             try (LevelStorage.Session session = this.client.getLevelStorage().createSession(stringx)) {
@@ -331,7 +331,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                     }, mutableText, text, false));
                 } else if (this.level.isFutureLevel()) {
                     this.client
-                        .openScreen(
+                        .setScreen(
                             new ConfirmScreen(
                                 bl -> {
                                     if (bl) {
@@ -340,16 +340,16 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                                         } catch (Exception exception) {
                                             WorldListWidget.LOGGER.error("Failure to open 'future world'", exception);
                                             this.client
-                                                .openScreen(
+                                                .setScreen(
                                                     new NoticeScreen(
-                                                        () -> this.client.openScreen(this.screen),
+                                                        () -> this.client.setScreen(this.screen),
                                                         new TranslatableText("selectWorld.futureworld.error.title"),
                                                         new TranslatableText("selectWorld.futureworld.error.text")
                                                     )
                                                 );
                                         }
                                     } else {
-                                        this.client.openScreen(this.screen);
+                                        this.client.setScreen(this.screen);
                                     }
                                 },
                                 new TranslatableText("selectWorld.versionQuestion"),
@@ -366,15 +366,15 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
 
         public void deleteIfConfirmed() {
             this.client
-                .openScreen(
+                .setScreen(
                     new ConfirmScreen(
                         confirmed -> {
                             if (confirmed) {
-                                this.client.openScreen(new ProgressScreen(true));
+                                this.client.setScreen(new ProgressScreen(true));
                                 this.delete();
                             }
 
-                            this.client.openScreen(this.screen);
+                            this.client.setScreen(this.screen);
                         },
                         new TranslatableText("selectWorld.deleteQuestion"),
                         new TranslatableText("selectWorld.deleteWarning", this.level.getDisplayName()),
@@ -403,18 +403,18 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
 
             try {
                 LevelStorage.Session session = this.client.getLevelStorage().createSession(string);
-                this.client.openScreen(new EditWorldScreen(bl -> {
+                this.client.setScreen(new EditWorldScreen(edited -> {
                     try {
                         session.close();
                     } catch (IOException iOExceptionx) {
                         WorldListWidget.LOGGER.error("Failed to unlock level {}", string, iOExceptionx);
                     }
 
-                    if (bl) {
+                    if (edited) {
                         WorldListWidget.this.filter(() -> this.screen.searchBox.getText(), true);
                     }
 
-                    this.client.openScreen(this.screen);
+                    this.client.setScreen(this.screen);
                 }, session));
             } catch (IOException iOException) {
                 SystemToast.addWorldAccessFailureToast(this.client, string);
@@ -438,11 +438,11 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                 Path path = CreateWorldScreen.copyDataPack(session.getDirectory(WorldSavePath.DATAPACKS), this.client);
                 if (generatorOptions.isLegacyCustomizedType()) {
                     this.client
-                        .openScreen(
+                        .setScreen(
                             new ConfirmScreen(
-                                bl -> this.client
-                                    .openScreen(
-                                        bl ? new CreateWorldScreen(this.screen, levelInfo, generatorOptions, path, dataPackSettings, impl) : this.screen
+                                confirmed -> this.client
+                                    .setScreen(
+                                        confirmed ? new CreateWorldScreen(this.screen, levelInfo, generatorOptions, path, dataPackSettings, impl) : this.screen
                                     ),
                                 new TranslatableText("selectWorld.recreate.customized.title"),
                                 new TranslatableText("selectWorld.recreate.customized.text"),
@@ -451,14 +451,14 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                             )
                         );
                 } else {
-                    this.client.openScreen(new CreateWorldScreen(this.screen, levelInfo, generatorOptions, path, dataPackSettings, impl));
+                    this.client.setScreen(new CreateWorldScreen(this.screen, levelInfo, generatorOptions, path, dataPackSettings, impl));
                 }
             } catch (Exception exception) {
                 WorldListWidget.LOGGER.error("Unable to recreate world", exception);
                 this.client
-                    .openScreen(
+                    .setScreen(
                         new NoticeScreen(
-                            () -> this.client.openScreen(this.screen),
+                            () -> this.client.setScreen(this.screen),
                             new TranslatableText("selectWorld.recreate.error.title"),
                             new TranslatableText("selectWorld.recreate.error.text")
                         )

@@ -87,6 +87,10 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
             return false;
         }
 
+        if (world.getLightLevel(LightType.BLOCK, pos) > 0) {
+            return false;
+        }
+
         int i = world.toServerWorld().isThundering() ? world.getLightLevel(pos, 10) : world.getLightLevel(pos);
         return i <= random.nextInt(8);
     }

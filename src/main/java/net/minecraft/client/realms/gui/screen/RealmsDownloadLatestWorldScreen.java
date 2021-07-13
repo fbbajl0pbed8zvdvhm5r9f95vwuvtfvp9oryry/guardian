@@ -84,9 +84,9 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
             if (!this.checked && this.getContentLength(this.worldDownload.downloadLink) >= 5368709120L) {
                 Text text = new TranslatableText("mco.download.confirmation.line1", SizeUnit.getUserFriendlyString(5368709120L));
                 Text text2 = new TranslatableText("mco.download.confirmation.line2");
-                this.client.openScreen(new RealmsLongConfirmationScreen(confirmed -> {
+                this.client.setScreen(new RealmsLongConfirmationScreen(confirmed -> {
                     this.checked = true;
-                    this.client.openScreen(this);
+                    this.client.setScreen(this);
                     this.downloadSave();
                 }, RealmsLongConfirmationScreen.Type.Warning, text, text2, false));
             } else {
@@ -142,7 +142,7 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
             this.onBack.accept(true);
         }
 
-        this.client.openScreen(this.parent);
+        this.client.setScreen(this.parent);
     }
 
     @Override

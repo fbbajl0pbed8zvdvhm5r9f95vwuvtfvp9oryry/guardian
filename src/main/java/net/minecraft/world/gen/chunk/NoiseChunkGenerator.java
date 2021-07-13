@@ -16,6 +16,7 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.SpawnGroup;
@@ -66,6 +67,7 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
     );
     private static final BlockState AIR = Blocks.AIR.getDefaultState();
     private static final BlockState[] EMPTY = new BlockState[0];
+    private static final int field_34238 = 16;
     private final int verticalNoiseResolution;
     private final int horizontalNoiseResolution;
     final int noiseSizeX;
@@ -298,27 +300,31 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
         ChunkPos chunkPos = chunk.getPos();
         int i = chunkPos.x;
         int j = chunkPos.z;
-        ChunkRandom chunkRandom = new ChunkRandom();
-        chunkRandom.setTerrainSeed(i, j);
-        ChunkPos chunkPos2 = chunk.getPos();
-        int k = chunkPos2.getStartX();
-        int l = chunkPos2.getStartZ();
-        double d = 0.0625;
-        BlockPos.Mutable mutable = new BlockPos.Mutable();
+        if (!SharedConstants.method_37481(chunkPos.getStartX(), chunkPos.getStartZ())) {
+            ChunkRandom chunkRandom = new ChunkRandom();
+            chunkRandom.setTerrainSeed(i, j);
+            ChunkPos chunkPos2 = chunk.getPos();
+            int k = chunkPos2.getStartX();
+            int l = chunkPos2.getStartZ();
+            double d = 0.0625;
+            BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (int m = 0; m < 16; m++) {
-            for (int n = 0; n < 16; n++) {
-                int o = k + m;
-                int p = l + n;
-                int q = chunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE_WG, m, n) + 1;
-                double e = this.surfaceDepthNoise.sample(o * 0.0625, p * 0.0625, 0.0625, m * 0.0625) * 15.0;
-                int r = this.settings.get().getMinSurfaceLevel();
-                region.getBiome(mutable.set(k + m, q, l + n))
-                    .buildSurface(chunkRandom, chunk, o, p, q, e, this.defaultBlock, this.defaultFluid, this.getSeaLevel(), r, region.getSeed());
+            for (int m = 0; m < 16; m++) {
+                for (int n = 0; n < 16; n++) {
+                    int o = k + m;
+                    int p = l + n;
+                    int q = chunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE_WG, m, n) + 1;
+                    double e = this.surfaceDepthNoise.sample(o * 0.0625, p * 0.0625, 0.0625, m * 0.0625) * 15.0;
+                    mutable.set(k + m, -64, l + n);
+                    int r = this.noiseColumnSampler.method_37766(mutable.getX(), mutable.getY(), mutable.getZ());
+                    int s = r - 16;
+                    Biome biome = region.getBiome(mutable.setY(r));
+                    biome.buildSurface(chunkRandom, chunk, o, p, q, e, this.defaultBlock, this.defaultFluid, this.getSeaLevel(), s, region.getSeed());
+                }
             }
-        }
 
-        this.buildBedrock(chunk, chunkRandom);
+            this.buildBedrock(chunk, chunkRandom);
+        }
     }
 
     private void buildBedrock(Chunk chunk, Random random) {
@@ -440,7 +446,7 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
                                 BlockState blockState = this.getBlockState(
                                     structureWeightSampler, aquiferSampler, doubleFunction.apply(f), doubleFunction2.apply(f), v, r, y, g
                                 );
-                                if (blockState != AIR) {
+                                if (blockState != AIR && !SharedConstants.method_37481(v, y)) {
                                     if (blockState.getLuminance() != 0 && chunk instanceof ProtoChunk) {
                                         mutable.set(v, r, y);
                                         ((ProtoChunk)chunk).addLightSource(mutable);
@@ -559,44 +565,44 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
     }
 
     class NoodleCavesSampler implements WeightSampler {
-        private final NoiseInterpolator field_33646;
-        private final NoiseInterpolator field_33647;
-        private final NoiseInterpolator field_33648;
-        private final NoiseInterpolator field_33649;
+        private final NoiseInterpolator frequencyNoiseInterpolator;
+        private final NoiseInterpolator weightReducingNoiseInterpolator;
+        private final NoiseInterpolator firstWeightNoiseinterpolator;
+        private final NoiseInterpolator secondWeightNoiseInterpolator;
         private double deltaZ;
 
         public NoodleCavesSampler(ChunkPos pos, int minY) {
-            this.field_33646 = new NoiseInterpolator(
+            this.frequencyNoiseInterpolator = new NoiseInterpolator(
                 NoiseChunkGenerator.this.noiseSizeX,
                 NoiseChunkGenerator.this.noiseSizeY,
                 NoiseChunkGenerator.this.noiseSizeZ,
                 pos,
                 minY,
-                NoiseChunkGenerator.this.noodleCavesGenerator::method_36471
+                NoiseChunkGenerator.this.noodleCavesGenerator::sampleFrequencyNoise
             );
-            this.field_33647 = new NoiseInterpolator(
+            this.weightReducingNoiseInterpolator = new NoiseInterpolator(
                 NoiseChunkGenerator.this.noiseSizeX,
                 NoiseChunkGenerator.this.noiseSizeY,
                 NoiseChunkGenerator.this.noiseSizeZ,
                 pos,
                 minY,
-                NoiseChunkGenerator.this.noodleCavesGenerator::method_36474
+                NoiseChunkGenerator.this.noodleCavesGenerator::sampleWeightReducingNoise
             );
-            this.field_33648 = new NoiseInterpolator(
+            this.firstWeightNoiseinterpolator = new NoiseInterpolator(
                 NoiseChunkGenerator.this.noiseSizeX,
                 NoiseChunkGenerator.this.noiseSizeY,
                 NoiseChunkGenerator.this.noiseSizeZ,
                 pos,
                 minY,
-                NoiseChunkGenerator.this.noodleCavesGenerator::method_36475
+                NoiseChunkGenerator.this.noodleCavesGenerator::sampleFirstWeightNoise
             );
-            this.field_33649 = new NoiseInterpolator(
+            this.secondWeightNoiseInterpolator = new NoiseInterpolator(
                 NoiseChunkGenerator.this.noiseSizeX,
                 NoiseChunkGenerator.this.noiseSizeY,
                 NoiseChunkGenerator.this.noiseSizeZ,
                 pos,
                 minY,
-                NoiseChunkGenerator.this.noodleCavesGenerator::method_36476
+                NoiseChunkGenerator.this.noodleCavesGenerator::sampleSecondWeightNoise
             );
         }
 
@@ -607,61 +613,61 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
 
         @Override
         public double sample(double weight, int x, int y, int z) {
-            double d = this.field_33646.sampleNoise(this.deltaZ);
-            double e = this.field_33647.sampleNoise(this.deltaZ);
-            double f = this.field_33648.sampleNoise(this.deltaZ);
-            double g = this.field_33649.sampleNoise(this.deltaZ);
-            return NoiseChunkGenerator.this.noodleCavesGenerator.method_36470(weight, x, y, z, d, e, f, g, NoiseChunkGenerator.this.getMinimumY());
+            double d = this.frequencyNoiseInterpolator.sampleNoise(this.deltaZ);
+            double e = this.weightReducingNoiseInterpolator.sampleNoise(this.deltaZ);
+            double f = this.firstWeightNoiseinterpolator.sampleNoise(this.deltaZ);
+            double g = this.secondWeightNoiseInterpolator.sampleNoise(this.deltaZ);
+            return NoiseChunkGenerator.this.noodleCavesGenerator.sampleWeight(weight, x, y, z, d, e, f, g, NoiseChunkGenerator.this.getMinimumY());
         }
 
-        public void feed(Consumer<NoiseInterpolator> consumer) {
-            consumer.accept(this.field_33646);
-            consumer.accept(this.field_33647);
-            consumer.accept(this.field_33648);
-            consumer.accept(this.field_33649);
+        public void feed(Consumer<NoiseInterpolator> f) {
+            f.accept(this.frequencyNoiseInterpolator);
+            f.accept(this.weightReducingNoiseInterpolator);
+            f.accept(this.firstWeightNoiseinterpolator);
+            f.accept(this.secondWeightNoiseInterpolator);
         }
     }
 
     class OreVeinSource implements BlockSource {
-        private final NoiseInterpolator field_33581;
-        private final NoiseInterpolator field_33582;
-        private final NoiseInterpolator field_33583;
+        private final NoiseInterpolator oreFrequencyNoiseInterpolator;
+        private final NoiseInterpolator firstOrePlacementNoiseInterpolator;
+        private final NoiseInterpolator secondOrePlacementNoiseInterpolator;
         private double deltaZ;
         private final long seed;
         private final ChunkRandom random = new ChunkRandom();
 
         public OreVeinSource(ChunkPos pos, int minY, long seed) {
-            this.field_33581 = new NoiseInterpolator(
+            this.oreFrequencyNoiseInterpolator = new NoiseInterpolator(
                 NoiseChunkGenerator.this.noiseSizeX,
                 NoiseChunkGenerator.this.noiseSizeY,
                 NoiseChunkGenerator.this.noiseSizeZ,
                 pos,
                 minY,
-                NoiseChunkGenerator.this.oreVeinGenerator::method_36401
+                NoiseChunkGenerator.this.oreVeinGenerator::sampleOreFrequencyNoise
             );
-            this.field_33582 = new NoiseInterpolator(
+            this.firstOrePlacementNoiseInterpolator = new NoiseInterpolator(
                 NoiseChunkGenerator.this.noiseSizeX,
                 NoiseChunkGenerator.this.noiseSizeY,
                 NoiseChunkGenerator.this.noiseSizeZ,
                 pos,
                 minY,
-                NoiseChunkGenerator.this.oreVeinGenerator::method_36404
+                NoiseChunkGenerator.this.oreVeinGenerator::sampleFirstOrePlacementNoise
             );
-            this.field_33583 = new NoiseInterpolator(
+            this.secondOrePlacementNoiseInterpolator = new NoiseInterpolator(
                 NoiseChunkGenerator.this.noiseSizeX,
                 NoiseChunkGenerator.this.noiseSizeY,
                 NoiseChunkGenerator.this.noiseSizeZ,
                 pos,
                 minY,
-                NoiseChunkGenerator.this.oreVeinGenerator::method_36405
+                NoiseChunkGenerator.this.oreVeinGenerator::sampleSecondOrePlacementNoise
             );
             this.seed = seed;
         }
 
-        public void feed(Consumer<NoiseInterpolator> consumer) {
-            consumer.accept(this.field_33581);
-            consumer.accept(this.field_33582);
-            consumer.accept(this.field_33583);
+        public void feed(Consumer<NoiseInterpolator> f) {
+            f.accept(this.oreFrequencyNoiseInterpolator);
+            f.accept(this.firstOrePlacementNoiseInterpolator);
+            f.accept(this.secondOrePlacementNoiseInterpolator);
         }
 
         public void setDeltaZ(double deltaZ) {
@@ -670,10 +676,10 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
 
         @Override
         public BlockState sample(int x, int y, int z) {
-            double d = this.field_33581.sampleNoise(this.deltaZ);
-            double e = this.field_33582.sampleNoise(this.deltaZ);
-            double f = this.field_33583.sampleNoise(this.deltaZ);
-            this.random.setGrimstoneSeed(this.seed, x, y, z);
+            double d = this.oreFrequencyNoiseInterpolator.sampleNoise(this.deltaZ);
+            double e = this.firstOrePlacementNoiseInterpolator.sampleNoise(this.deltaZ);
+            double f = this.secondOrePlacementNoiseInterpolator.sampleNoise(this.deltaZ);
+            this.random.setDeepslateSeed(this.seed, x, y, z);
             return NoiseChunkGenerator.this.oreVeinGenerator.sample(this.random, x, y, z, d, e, f);
         }
     }

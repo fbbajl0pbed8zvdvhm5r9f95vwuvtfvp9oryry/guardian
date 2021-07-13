@@ -434,9 +434,9 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     /**
      * The Minecraft client's currently open screen.
      * This field should only be used to get the current screen.
-     * For changing the screen use {@link MinecraftClient#openScreen(Screen)}
+     * For changing the screen, use {@link MinecraftClient#setScreen(Screen)}.
      * 
-     * @see MinecraftClient#openScreen(Screen)
+     * @see MinecraftClient#setScreen(Screen)
      */
     @Nullable
     public Screen currentScreen;
@@ -655,7 +655,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         if (string != null) {
             ConnectScreen.connect(new TitleScreen(), this, new ServerAddress(string, i), null);
         } else {
-            this.openScreen(new TitleScreen(true));
+            this.setScreen(new TitleScreen(true));
         }
     }
 
@@ -762,7 +762,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                     }
 
                     this.cleanUpAfterCrash();
-                    this.openScreen(new OutOfMemoryScreen());
+                    this.setScreen(new OutOfMemoryScreen());
                     System.gc();
                     LOGGER.fatal("Out of memory", outOfMemoryError);
                     bl = true;
@@ -926,11 +926,11 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             }
         }
 
-        Sprite sprite = bakedModel.getSprite();
+        Sprite sprite = bakedModel.getParticleSprite();
 
         for (Block block2 : Registry.BLOCK) {
             for (BlockState blockState2 : block2.getStateManager().getStates()) {
-                Sprite sprite2 = blockModels.getSprite(blockState2);
+                Sprite sprite2 = blockModels.getModelParticleSprite(blockState2);
                 if (!blockState2.isAir() && sprite2 == sprite) {
                     LOGGER.debug("Missing particle icon for: {}", blockState2);
                     bl = true;
@@ -969,18 +969,25 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         if (!chatRestriction.allowsChat(this.isInSingleplayer())) {
             this.inGameHud.setOverlayMessage(chatRestriction.getDescription(), false);
         } else {
-            this.openScreen(new ChatScreen(text));
+            this.setScreen(new ChatScreen(text));
         }
     }
 
     /**
-     * Opens a new screen, changing the current screen if needed.
+     * Sets the current screen to a new screen.
      * 
-     * <p>If the screen being opened is {@code null} and the client is not in game, the title screen will be opened.
-     * If the currently opened screen is {@code null} and player is dead then the death screen will be opened.
-     * Otherwise the currently open screen will be closed.
+     * <p>If the screen being opened is {@code null}:
+     * <ul>
+     * <li>if the client is not in game, the title screen will be opened</li>
+     * <li>if the {@linkplain #player} is dead, the death screen will be opened</li>
+     * </ul>
+     * 
+     * <p>If there is an open screen when the current screen is changed, {@link Screen#removed()}
+     * will be called on it to notify it of the closing.
+     * 
+     * @param screen the new screen, or {@code null} to just close the previous screen
      */
-    public void openScreen(@Nullable Screen screen) {
+    public void setScreen(@Nullable Screen screen) {
         if (SharedConstants.isDevelopment && Thread.currentThread() != this.thread) {
             LOGGER.error("setScreen called from non-game thread");
         }
@@ -1518,10 +1525,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         if (this.currentScreen == null) {
             boolean bl = this.isIntegratedServerRunning() && !this.server.isRemote();
             if (bl) {
-                this.openScreen(new GameMenuScreen(!pause));
+                this.setScreen(new GameMenuScreen(!pause));
                 this.soundManager.pauseAll();
             } else {
-                this.openScreen(new GameMenuScreen(true));
+                this.setScreen(new GameMenuScreen(true));
             }
         }
     }
@@ -1674,12 +1681,12 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
         if (this.currentScreen == null && this.player != null) {
             if (this.player.isDead() && !(this.currentScreen instanceof DeathScreen)) {
-                this.openScreen(null);
+                this.setScreen(null);
             } else if (this.player.isSleeping() && this.world != null) {
-                this.openScreen(new SleepingChatScreen());
+                this.setScreen(new SleepingChatScreen());
             }
         } else if (this.currentScreen != null && this.currentScreen instanceof SleepingChatScreen && !this.player.isSleeping()) {
-            this.openScreen(null);
+            this.setScreen(null);
         }
 
         if (this.currentScreen != null) {
@@ -1820,7 +1827,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                     this.socialInteractionsToast = null;
                 }
 
-                this.openScreen(new SocialInteractionsScreen());
+                this.setScreen(new SocialInteractionsScreen());
             }
         }
 
@@ -1829,12 +1836,12 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 this.player.openRidingInventory();
             } else {
                 this.tutorialManager.onInventoryOpened();
-                this.openScreen(new InventoryScreen(this.player));
+                this.setScreen(new InventoryScreen(this.player));
             }
         }
 
         while (this.options.keyAdvancements.wasPressed()) {
-            this.openScreen(new AdvancementsScreen(this.player.networkHandler.getAdvancementHandler()));
+            this.setScreen(new AdvancementsScreen(this.player.networkHandler.getAdvancementHandler()));
         }
 
         while (this.options.keySwapHands.wasPressed()) {
@@ -1962,7 +1969,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         } catch (IOException iOException) {
             LOGGER.warn("Failed to read level {} data", worldName, iOException);
             SystemToast.addWorldAccessFailureToast(this, worldName);
-            this.openScreen(null);
+            this.setScreen(null);
             return;
         }
 
@@ -1971,7 +1978,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             integratedResourceManager = this.createIntegratedResourceManager(registryTracker, dataPackSettingsGetter, savePropertiesGetter, safeMode, session);
         } catch (Exception exception) {
             LOGGER.warn("Failed to load datapacks, can't proceed with server load", exception);
-            this.openScreen(
+            this.setScreen(
                 new DatapackFailureScreen(
                     () -> this.startIntegratedServer(worldName, registryTracker, dataPackSettingsGetter, savePropertiesGetter, true, worldLoadAction)
                 )
@@ -2038,7 +2045,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             }
 
             LevelLoadingScreen levelLoadingScreen = new LevelLoadingScreen(this.worldGenProgressTracker.get());
-            this.openScreen(levelLoadingScreen);
+            this.setScreen(levelLoadingScreen);
             this.profiler.push("waitForServer");
 
             while (!this.server.isLoading()) {
@@ -2094,7 +2101,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 text2 = new TranslatableText("selectWorld.backupWarning.experimental");
             }
 
-            this.openScreen(new BackupPromptScreen(null, (shouldBackup, eraseCache) -> {
+            this.setScreen(new BackupPromptScreen(null, (shouldBackup, eraseCache) -> {
                 if (shouldBackup) {
                     EditWorldScreen.onBackupConfirm(this.levelStorage, levelName);
                 }
@@ -2102,13 +2109,13 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 onConfirm.run();
             }, text, text2, false));
         } else {
-            this.openScreen(
+            this.setScreen(
                 new ConfirmScreen(
                     bl -> {
                         if (bl) {
                             onConfirm.run();
                         } else {
-                            this.openScreen(null);
+                            this.setScreen(null);
 
                             try (LevelStorage.Session session = this.levelStorage.createSession(levelName)) {
                                 session.deleteSessionLock();
@@ -2227,14 +2234,14 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.soundManager.stopAll();
         this.cameraEntity = null;
         this.integratedServerConnection = null;
-        this.openScreen(screen);
+        this.setScreen(screen);
         this.render(false);
         this.profiler.pop();
     }
 
     public void method_29970(Screen screen) {
         this.profiler.push("forcedTick");
-        this.openScreen(screen);
+        this.setScreen(screen);
         this.render(false);
         this.profiler.pop();
     }
@@ -2371,15 +2378,15 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         NbtCompound nbtCompound = blockEntity.writeNbt(new NbtCompound());
         if (stack.getItem() instanceof SkullItem && nbtCompound.contains("SkullOwner")) {
             NbtCompound nbtCompound2 = nbtCompound.getCompound("SkullOwner");
-            stack.getOrCreateTag().put("SkullOwner", nbtCompound2);
+            stack.getOrCreateNbt().put("SkullOwner", nbtCompound2);
             return stack;
         } else {
-            stack.putSubTag("BlockEntityTag", nbtCompound);
+            stack.setSubNbt("BlockEntityTag", nbtCompound);
             NbtCompound nbtCompound3 = new NbtCompound();
             NbtList nbtList = new NbtList();
             nbtList.add(NbtString.of("\"(+NBT)\""));
             nbtCompound3.put("Lore", nbtList);
-            stack.putSubTag("display", nbtCompound3);
+            stack.setSubNbt("display", nbtCompound3);
             return stack;
         }
     }
@@ -2841,7 +2848,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 } catch (InterruptedException var17) {
                 }
 
-                ScreenshotRecorder.saveScreenshot(directory, "panorama_" + l + ".png", width, height, framebuffer, text -> {});
+                ScreenshotRecorder.method_22690(directory, "panorama_" + l + ".png", width, height, framebuffer, text -> {});
             }
 
             Text text = new LiteralText(directory.getName())

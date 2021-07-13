@@ -26,7 +26,7 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.biome.source.FixedBiomeSource;
-import net.minecraft.world.biome.source.VanillaLayeredBiomeSource;
+import net.minecraft.world.biome.source.MultiNoiseBiomeSource;
 import net.minecraft.world.storage.RegionFile;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -64,7 +64,7 @@ public class AnvilLevelStorage {
         if (saveProperties != null && saveProperties.getGeneratorOptions().isFlatWorld()) {
             biomeSource = new FixedBiomeSource(registry.getOrThrow(BiomeKeys.PLAINS));
         } else {
-            biomeSource = new VanillaLayeredBiomeSource(l, false, false, registry);
+            biomeSource = MultiNoiseBiomeSource.method_35242(registry, l);
         }
 
         convertRegions(impl, new File(file, "region"), list, biomeSource, 0, i, progressListener);

@@ -122,7 +122,7 @@ public class BlockItem extends Item {
 
     private BlockState placeFromTag(BlockPos pos, World world, ItemStack stack, BlockState state) {
         BlockState blockState = state;
-        NbtCompound nbtCompound = stack.getTag();
+        NbtCompound nbtCompound = stack.getNbt();
         if (nbtCompound != null) {
             NbtCompound nbtCompound2 = nbtCompound.getCompound("BlockStateTag");
             StateManager<Block, BlockState> stateManager = blockState.getBlock().getStateManager();
@@ -168,7 +168,7 @@ public class BlockItem extends Item {
             return false;
         }
 
-        NbtCompound nbtCompound = stack.getSubTag("BlockEntityTag");
+        NbtCompound nbtCompound = stack.getSubNbt("BlockEntityTag");
         if (nbtCompound != null) {
             BlockEntity blockEntity = world.getBlockEntity(pos);
             if (blockEntity != null) {
@@ -201,7 +201,7 @@ public class BlockItem extends Item {
     @Override
     public void appendStacks(ItemGroup group, DefaultedList<ItemStack> stacks) {
         if (this.isIn(group)) {
-            this.getBlock().addStacksForDisplay(group, stacks);
+            this.getBlock().appendStacks(group, stacks);
         }
     }
 
@@ -227,7 +227,7 @@ public class BlockItem extends Item {
     @Override
     public void onItemEntityDestroyed(ItemEntity entity) {
         if (this.block instanceof ShulkerBoxBlock) {
-            NbtCompound nbtCompound = entity.getStack().getTag();
+            NbtCompound nbtCompound = entity.getStack().getNbt();
             if (nbtCompound != null) {
                 NbtList nbtList = nbtCompound.getCompound("BlockEntityTag").getList("Items", NbtElement.COMPOUND_TYPE);
                 ItemUsage.spawnItemContents(entity, nbtList.stream().map(NbtCompound.class::cast).map(ItemStack::fromNbt));

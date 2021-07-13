@@ -44,7 +44,7 @@ public class AxisAlignedLinearPosRuleTest extends PosRuleTest {
         float h = Math.abs((blockPos2.getZ() - pivot.getZ()) * direction.getOffsetZ());
         int i = (int)(f + g + h);
         float j = random.nextFloat();
-        return j <= MathHelper.clampedLerp(this.minChance, this.maxChance, MathHelper.getLerpProgress(i, this.minDistance, this.maxDistance));
+        return j <= MathHelper.method_37166(this.minChance, this.maxChance, MathHelper.method_37491(i, this.minDistance, this.maxDistance));
     }
 
     @Override

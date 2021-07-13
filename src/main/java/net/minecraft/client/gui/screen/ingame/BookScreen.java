@@ -52,10 +52,10 @@ public class BookScreen extends Screen {
         }
     };
     public static final Identifier BOOK_TEXTURE = new Identifier("textures/gui/book.png");
-    protected static final int field_32331 = 114;
-    protected static final int field_32332 = 128;
-    protected static final int field_32333 = 192;
-    protected static final int field_32334 = 192;
+    protected static final int MAX_TEXT_WIDTH = 114;
+    protected static final int MAX_TEXT_HEIGHT = 128;
+    protected static final int WIDTH = 192;
+    protected static final int HEIGHT = 192;
     private BookScreen.Contents contents;
     private int pageIndex;
     private List<OrderedText> cachedPage = Collections.emptyList();
@@ -109,7 +109,7 @@ public class BookScreen extends Screen {
     }
 
     protected void addCloseButton() {
-        this.addDrawableChild(new ButtonWidget(this.width / 2 - 100, 196, 200, 20, ScreenTexts.DONE, button -> this.client.openScreen(null)));
+        this.addDrawableChild(new ButtonWidget(this.width / 2 - 100, 196, 200, 20, ScreenTexts.DONE, button -> this.client.setScreen(null)));
     }
 
     protected void addPageButtons() {
@@ -235,7 +235,7 @@ public class BookScreen extends Screen {
     }
 
     protected void closeScreen() {
-        this.client.openScreen(null);
+        this.client.setScreen(null);
     }
 
     @Nullable
@@ -266,25 +266,25 @@ public class BookScreen extends Screen {
 
     static List<String> readPages(NbtCompound nbt) {
         Builder<String> builder = ImmutableList.builder();
-        method_33888(nbt, builder::add);
+        filterPages(nbt, builder::add);
         return builder.build();
     }
 
-    public static void method_33888(NbtCompound nbt, Consumer<String> consumer) {
+    public static void filterPages(NbtCompound nbt, Consumer<String> pageConsumer) {
         NbtList nbtList = nbt.getList("pages", NbtElement.STRING_TYPE).copy();
         IntFunction<String> intFunction;
         if (MinecraftClient.getInstance().shouldFilterText() && nbt.contains("filtered_pages", NbtElement.COMPOUND_TYPE)) {
             NbtCompound nbtCompound = nbt.getCompound("filtered_pages");
-            intFunction = ix -> {
-                String string = String.valueOf(ix);
-                return nbtCompound.contains(string) ? nbtCompound.getString(string) : nbtList.getString(ix);
+            intFunction = page -> {
+                String string = String.valueOf(page);
+                return nbtCompound.contains(string) ? nbtCompound.getString(string) : nbtList.getString(page);
             };
         } else {
             intFunction = nbtList::getString;
         }
 
         for (int i = 0; i < nbtList.size(); i++) {
-            consumer.accept(intFunction.apply(i));
+            pageConsumer.accept(intFunction.apply(i));
         }
     }
 
@@ -316,7 +316,7 @@ public class BookScreen extends Screen {
         }
 
         private static List<String> getPages(ItemStack stack) {
-            NbtCompound nbtCompound = stack.getTag();
+            NbtCompound nbtCompound = stack.getNbt();
             return nbtCompound != null ? BookScreen.readPages(nbtCompound) : ImmutableList.of();
         }
 
@@ -340,7 +340,7 @@ public class BookScreen extends Screen {
         }
 
         private static List<String> getPages(ItemStack stack) {
-            NbtCompound nbtCompound = stack.getTag();
+            NbtCompound nbtCompound = stack.getNbt();
             return nbtCompound != null && WrittenBookItem.isValid(nbtCompound)
                 ? BookScreen.readPages(nbtCompound)
                 : ImmutableList.of(Text.Serializer.toJson(new TranslatableText("book.invalid.tag").formatted(Formatting.DARK_RED)));

@@ -128,7 +128,7 @@ public abstract class PlayerManager {
     public void onPlayerConnect(ClientConnection connection, ServerPlayerEntity player) {
         GameProfile gameProfile = player.getGameProfile();
         UserCache userCache = this.server.getUserCache();
-        GameProfile gameProfile2 = userCache.getByUuid(gameProfile.getId());
+        GameProfile gameProfile2 = userCache.method_14512(gameProfile.getId());
         String string = gameProfile2 == null ? gameProfile.getName() : gameProfile2.getName();
         userCache.add(gameProfile);
         NbtCompound nbtCompound = this.loadPlayerData(player);

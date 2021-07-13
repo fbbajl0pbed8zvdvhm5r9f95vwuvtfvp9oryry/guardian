@@ -68,6 +68,7 @@ import net.minecraft.world.gen.placer.ColumnPlacer;
 import net.minecraft.world.gen.placer.DoublePlantPlacer;
 import net.minecraft.world.gen.placer.SimpleBlockPlacer;
 import net.minecraft.world.gen.stateprovider.ForestFlowerBlockStateProvider;
+import net.minecraft.world.gen.stateprovider.MeadowFlowerProvider;
 import net.minecraft.world.gen.stateprovider.PillarBlockStateProvider;
 import net.minecraft.world.gen.stateprovider.PlainsFlowerBlockStateProvider;
 import net.minecraft.world.gen.stateprovider.RandomizedIntBlockStateProvider;
@@ -328,7 +329,7 @@ public class ConfiguredFeatures {
             .configure(new SingleStateFeatureConfig(ConfiguredFeatures.States.WATER_BLOCK))
             .range(ConfiguredFeatures.Decorators.BOTTOM_TO_TOP)
             .spreadHorizontally()
-            .applyChance(4)
+            .applyChance(16)
     );
     public static final ConfiguredFeature<?, ?> LAKE_LAVA = register(
         "lake_lava",
@@ -540,7 +541,7 @@ public class ConfiguredFeatures {
         Feature.BLOCK_PILE
             .configure(
                 new BlockPileFeatureConfig(
-                    new WeightedBlockStateProvider(method_35926().add(ConfiguredFeatures.States.BLUE_ICE, 1).add(ConfiguredFeatures.States.PACKED_ICE, 5))
+                    new WeightedBlockStateProvider(pool().add(ConfiguredFeatures.States.BLUE_ICE, 1).add(ConfiguredFeatures.States.PACKED_ICE, 5))
                 )
             )
     );
@@ -549,7 +550,7 @@ public class ConfiguredFeatures {
         Feature.BLOCK_PILE
             .configure(
                 new BlockPileFeatureConfig(
-                    new WeightedBlockStateProvider(method_35926().add(ConfiguredFeatures.States.PUMPKIN, 19).add(ConfiguredFeatures.States.JACK_O_LANTERN, 1))
+                    new WeightedBlockStateProvider(pool().add(ConfiguredFeatures.States.PUMPKIN, 19).add(ConfiguredFeatures.States.JACK_O_LANTERN, 1))
                 )
             )
     );
@@ -1063,14 +1064,14 @@ public class ConfiguredFeatures {
         Feature.ORE.configure(new OreFeatureConfig(IRON_ORE_TARGETS, 9)).uniformRange(YOffset.getBottom(), YOffset.fixed(63)).spreadHorizontally().repeat(20)
     );
     public static final ConfiguredFeature<?, ?> PROTOTYPE_ORE_IRON_UPPER = register(
-        "prototype_ore_iron_upper", Feature.ORE.configure(IRON_CONFIG).triangleRange(YOffset.fixed(128), YOffset.fixed(384)).spreadHorizontally().repeat(40)
+        "prototype_ore_iron_upper", Feature.ORE.configure(IRON_CONFIG).triangleRange(YOffset.fixed(112), YOffset.fixed(384)).spreadHorizontally().repeat(40)
     );
     public static final ConfiguredFeature<?, ?> PROTOTYPE_ORE_IRON_MIDDLE = register(
         "prototype_ore_iron_middle", Feature.ORE.configure(IRON_CONFIG).triangleRange(YOffset.fixed(-24), YOffset.fixed(56)).spreadHorizontally().repeat(5)
     );
     public static final ConfiguredFeature<?, ?> PROTOTYPE_ORE_IRON_SMALL = register(
         "prototype_ore_iron_small",
-        Feature.ORE.configure(new OreFeatureConfig(IRON_ORE_TARGETS, 4)).uniformRange(YOffset.getBottom(), YOffset.fixed(64)).spreadHorizontally().repeat(10)
+        Feature.ORE.configure(new OreFeatureConfig(IRON_ORE_TARGETS, 4)).uniformRange(YOffset.getBottom(), YOffset.fixed(72)).spreadHorizontally().repeat(10)
     );
     public static final ConfiguredFeature<?, ?> ORE_GOLD_EXTRA = register(
         "ore_gold_extra",
@@ -1108,7 +1109,7 @@ public class ConfiguredFeatures {
             .configure(new OreFeatureConfig(DIAMOND_ORE_TARGETS, 4, 0.5F))
             .triangleRange(YOffset.aboveBottom(-80), YOffset.aboveBottom(80))
             .spreadHorizontally()
-            .repeat(6)
+            .repeat(7)
     );
     public static final ConfiguredFeature<?, ?> PROTOTYPE_ORE_DIAMOND_LARGE = register(
         "prototype_ore_diamond_large",
@@ -1183,9 +1184,9 @@ public class ConfiguredFeatures {
         "ore_clay",
         Feature.ORE
             .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, ConfiguredFeatures.States.CLAY, 33))
-            .range(ConfiguredFeatures.Decorators.BOTTOM_TO_60)
+            .range(ConfiguredFeatures.Decorators.field_34273)
             .spreadHorizontally()
-            .repeat(15)
+            .repeat(22)
     );
     public static final ConfiguredFeature<?, ?> DRIPSTONE_CLUSTER = register(
         "dripstone_cluster",
@@ -1205,9 +1206,9 @@ public class ConfiguredFeatures {
                     8
                 )
             )
-            .uniformRange(YOffset.getBottom(), YOffset.fixed(59))
+            .range(ConfiguredFeatures.Decorators.field_34273)
             .spreadHorizontally()
-            .repeat(UniformIntProvider.create(10, 20))
+            .repeat(UniformIntProvider.create(20, 40))
     );
     public static final ConfiguredFeature<?, ?> LARGE_DRIPSTONE = register(
         "large_dripstone",
@@ -1225,17 +1226,17 @@ public class ConfiguredFeatures {
                     0.6F
                 )
             )
-            .uniformRange(YOffset.getBottom(), YOffset.fixed(59))
+            .range(ConfiguredFeatures.Decorators.field_34273)
             .spreadHorizontally()
-            .repeat(UniformIntProvider.create(2, 10))
+            .repeat(UniformIntProvider.create(4, 20))
     );
     public static final ConfiguredFeature<?, ?> SMALL_DRIPSTONE = register(
         "small_dripstone",
         Feature.SMALL_DRIPSTONE
             .configure(new SmallDripstoneFeatureConfig(5, 10, 2, 0.2F))
-            .uniformRange(YOffset.getBottom(), YOffset.fixed(59))
+            .range(ConfiguredFeatures.Decorators.field_34273)
             .spreadHorizontally()
-            .repeat(UniformIntProvider.create(40, 120))
+            .repeat(UniformIntProvider.create(80, 127))
     );
     public static final ConfiguredFeature<?, ?> RARE_DRIPSTONE_CLUSTER = register(
         "rare_dripstone_cluster",
@@ -1272,10 +1273,10 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> PROTOTYPE_UNDERWATER_MAGMA = register(
         "prototype_underwater_magma",
         Feature.UNDERWATER_MAGMA
-            .configure(new UnderwaterMagmaFeatureConfig(5, 1, 0.5F))
+            .configure(new UnderwaterMagmaFeatureConfig(5, 5, 1, 0.5F))
             .spreadHorizontally()
-            .uniformRange(YOffset.getBottom(), YOffset.fixed(39))
-            .repeat(UniformIntProvider.create(4, 10))
+            .range(ConfiguredFeatures.Decorators.field_34273)
+            .repeat(UniformIntProvider.create(12, 25))
     );
     public static final ConfiguredFeature<?, ?> GLOW_LICHEN = register(
         "glow_lichen",
@@ -1283,6 +1284,7 @@ public class ConfiguredFeatures {
             .configure(
                 new GlowLichenFeatureConfig(
                     20,
+                    12,
                     false,
                     true,
                     true,
@@ -1309,6 +1311,7 @@ public class ConfiguredFeatures {
             .configure(
                 new GlowLichenFeatureConfig(
                     20,
+                    12,
                     false,
                     true,
                     true,
@@ -1326,8 +1329,8 @@ public class ConfiguredFeatures {
                 )
             )
             .spreadHorizontally()
-            .uniformRange(YOffset.getBottom(), YOffset.fixed(54))
-            .repeat(UniformIntProvider.create(40, 60))
+            .range(ConfiguredFeatures.Decorators.field_34273)
+            .repeat(UniformIntProvider.create(60, 90))
     );
     public static final ConfiguredFeature<?, ?> CRIMSON_FUNGI = register(
         "crimson_fungi",
@@ -1618,7 +1621,7 @@ public class ConfiguredFeatures {
                         new SimpleBlockStateProvider(ConfiguredFeatures.States.OAK_LOG),
                         new BendingTrunkPlacer(4, 2, 0, 3, UniformIntProvider.create(1, 2)),
                         new WeightedBlockStateProvider(
-                            method_35926().add(ConfiguredFeatures.States.AZALEA_LEAVES, 3).add(ConfiguredFeatures.States.FLOWERING_AZALEA_LEAVES, 1)
+                            pool().add(ConfiguredFeatures.States.AZALEA_LEAVES, 3).add(ConfiguredFeatures.States.FLOWERING_AZALEA_LEAVES, 1)
                         ),
                         new SimpleBlockStateProvider(ConfiguredFeatures.States.AZALEA),
                         new RandomSpreadFoliagePlacer(ConstantIntProvider.create(3), ConstantIntProvider.create(0), ConstantIntProvider.create(2), 50),
@@ -1705,6 +1708,14 @@ public class ConfiguredFeatures {
             .decorate(ConfiguredFeatures.Decorators.HEIGHTMAP)
             .spreadHorizontally()
             .decorate(Decorator.COUNT_NOISE.configure(new CountNoiseDecoratorConfig(-0.8, 15, 4)))
+    );
+    public static final ConfiguredFeature<?, ?> FLOWER_MEADOW = register(
+        "flower_meadow",
+        Feature.FLOWER
+            .configure(new RandomPatchFeatureConfig.Builder(MeadowFlowerProvider.INSTANCE, SimpleBlockPlacer.INSTANCE).tries(64).build())
+            .decorate(ConfiguredFeatures.Decorators.SPREAD_32_ABOVE)
+            .decorate(ConfiguredFeatures.Decorators.SQUARE_HEIGHTMAP)
+            .repeat(64)
     );
     private static final ImmutableList<Supplier<ConfiguredFeature<?, ?>>> FOREST_FLOWER_VEGETATION_CONFIGS = ImmutableList.of(
         () -> Feature.RANDOM_PATCH
@@ -1969,16 +1980,16 @@ public class ConfiguredFeatures {
                 )
             )
             .decorate(Decorator.CAVE_SURFACE.configure(new CaveSurfaceDecoratorConfig(VerticalSurfaceType.CEILING, 12)))
-            .range(ConfiguredFeatures.Decorators.BOTTOM_TO_60)
+            .range(ConfiguredFeatures.Decorators.field_34273)
             .spreadHorizontally()
             .applyChance(2)
     );
     private static final WeightedBlockStateProvider RANDOM_BERRIES_CAVE_VINES_BODY_PROVIDER = new WeightedBlockStateProvider(
-        method_35926().add(Blocks.CAVE_VINES_PLANT.getDefaultState(), 4).add(Blocks.CAVE_VINES_PLANT.getDefaultState().with(CaveVines.BERRIES, true), 1)
+        pool().add(Blocks.CAVE_VINES_PLANT.getDefaultState(), 4).add(Blocks.CAVE_VINES_PLANT.getDefaultState().with(CaveVines.BERRIES, true), 1)
     );
     private static final RandomizedIntBlockStateProvider RANDOM_AGE_CAVE_VINES_HEAD_PROVIDER = new RandomizedIntBlockStateProvider(
         new WeightedBlockStateProvider(
-            method_35926().add(Blocks.CAVE_VINES.getDefaultState(), 4).add(Blocks.CAVE_VINES.getDefaultState().with(CaveVines.BERRIES, true), 1)
+            pool().add(Blocks.CAVE_VINES.getDefaultState(), 4).add(Blocks.CAVE_VINES.getDefaultState().with(CaveVines.BERRIES, true), 1)
         ),
         CaveVinesHeadBlock.AGE,
         UniformIntProvider.create(17, 25)
@@ -2016,9 +2027,9 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> CAVE_VINES = register(
         "cave_vines",
         CAVE_VINE.decorate(Decorator.CAVE_SURFACE.configure(new CaveSurfaceDecoratorConfig(VerticalSurfaceType.CEILING, 12)))
-            .range(ConfiguredFeatures.Decorators.BOTTOM_TO_60)
+            .range(ConfiguredFeatures.Decorators.field_34273)
             .spreadHorizontally()
-            .repeat(60)
+            .repeat(90)
     );
     public static final ConfiguredFeature<SimpleBlockFeatureConfig, ?> MOSS_VEGETATION = register(
         "moss_vegetation",
@@ -2026,7 +2037,7 @@ public class ConfiguredFeatures {
             .configure(
                 new SimpleBlockFeatureConfig(
                     new WeightedBlockStateProvider(
-                        method_35926()
+                        pool()
                             .add(Blocks.FLOWERING_AZALEA.getDefaultState(), 4)
                             .add(Blocks.AZALEA.getDefaultState(), 7)
                             .add(Blocks.MOSS_CARPET.getDefaultState(), 25)
@@ -2075,9 +2086,9 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> LUSH_CAVES_VEGETATION = register(
         "lush_caves_vegetation",
         MOSS_PATCH.decorate(Decorator.CAVE_SURFACE.configure(new CaveSurfaceDecoratorConfig(VerticalSurfaceType.FLOOR, 12)))
-            .range(ConfiguredFeatures.Decorators.BOTTOM_TO_60)
+            .range(ConfiguredFeatures.Decorators.field_34273)
             .spreadHorizontally()
-            .repeat(40)
+            .repeat(60)
     );
     public static final ConfiguredFeature<SimpleRandomFeatureConfig, ?> DRIPLEAF = register(
         "dripleaf",
@@ -2135,9 +2146,9 @@ public class ConfiguredFeatures {
         Feature.RANDOM_BOOLEAN_SELECTOR
             .configure(new RandomBooleanFeatureConfig(() -> CLAY_WITH_DRIPLEAVES, () -> CLAY_POOL_WITH_DRIPLEAVES))
             .decorate(Decorator.CAVE_SURFACE.configure(new CaveSurfaceDecoratorConfig(VerticalSurfaceType.FLOOR, 12)))
-            .range(ConfiguredFeatures.Decorators.BOTTOM_TO_60)
+            .range(ConfiguredFeatures.Decorators.field_34273)
             .spreadHorizontally()
-            .repeat(20)
+            .repeat(30)
     );
     public static final ConfiguredFeature<VegetationPatchFeatureConfig, ?> MOSS_PATCH_CEILING = register(
         "moss_patch_ceiling",
@@ -2160,22 +2171,22 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> LUSH_CAVES_CEILING_VEGETATION = register(
         "lush_caves_ceiling_vegetation",
         MOSS_PATCH_CEILING.decorate(Decorator.CAVE_SURFACE.configure(new CaveSurfaceDecoratorConfig(VerticalSurfaceType.CEILING, 12)))
-            .range(ConfiguredFeatures.Decorators.BOTTOM_TO_60)
+            .range(ConfiguredFeatures.Decorators.field_34273)
             .spreadHorizontally()
-            .repeat(40)
+            .repeat(60)
     );
     public static final ConfiguredFeature<?, ?> SPORE_BLOSSOM = register(
         "spore_blossom",
         Feature.SIMPLE_BLOCK
             .configure(new SimpleBlockFeatureConfig(new SimpleBlockStateProvider(ConfiguredFeatures.States.SPORE_BLOSSOM)))
             .decorate(Decorator.CAVE_SURFACE.configure(new CaveSurfaceDecoratorConfig(VerticalSurfaceType.CEILING, 12)))
-            .range(ConfiguredFeatures.Decorators.BOTTOM_TO_60)
+            .range(ConfiguredFeatures.Decorators.field_34273)
             .spreadHorizontally()
-            .repeat(8)
+            .repeat(12)
     );
     public static final ConfiguredFeature<?, ?> CLASSIC_VINES_CAVE_FEATURE = register(
         "classic_vines_cave_feature",
-        Feature.VINES.configure(FeatureConfig.DEFAULT).range(ConfiguredFeatures.Decorators.BOTTOM_TO_60).spreadHorizontally().repeat(127)
+        Feature.VINES.configure(FeatureConfig.DEFAULT).range(ConfiguredFeatures.Decorators.field_34273).spreadHorizontally().repeat(127)
     );
     public static final ConfiguredFeature<?, ?> AMETHYST_GEODE = register(
         "amethyst_geode",
@@ -2216,7 +2227,7 @@ public class ConfiguredFeatures {
             .applyChance(53)
     );
 
-    static DataPool.Builder<BlockState> method_35926() {
+    static DataPool.Builder<BlockState> pool() {
         return DataPool.builder();
     }
 
@@ -2238,7 +2249,7 @@ public class ConfiguredFeatures {
             .configure(
                 new SimpleBlockFeatureConfig(
                     new WeightedBlockStateProvider(
-                        method_35926()
+                        pool()
                             .add(ConfiguredFeatures.States.SMALL_DRIPLEAF_EAST, 1)
                             .add(ConfiguredFeatures.States.SMALL_DRIPLEAF_WEST, 1)
                             .add(ConfiguredFeatures.States.SMALL_DRIPLEAF_NORTH, 1)
@@ -2259,22 +2270,20 @@ public class ConfiguredFeatures {
             .tries(32)
             .build();
         public static final RandomPatchFeatureConfig TAIGA_GRASS_CONFIG = new RandomPatchFeatureConfig.Builder(
-                new WeightedBlockStateProvider(ConfiguredFeatures.method_35926().add(ConfiguredFeatures.States.GRASS, 1).add(ConfiguredFeatures.States.FERN, 4)),
+                new WeightedBlockStateProvider(ConfiguredFeatures.pool().add(ConfiguredFeatures.States.GRASS, 1).add(ConfiguredFeatures.States.FERN, 4)),
                 SimpleBlockPlacer.INSTANCE
             )
             .tries(32)
             .build();
         public static final RandomPatchFeatureConfig LUSH_GRASS_CONFIG = new RandomPatchFeatureConfig.Builder(
-                new WeightedBlockStateProvider(ConfiguredFeatures.method_35926().add(ConfiguredFeatures.States.GRASS, 3).add(ConfiguredFeatures.States.FERN, 1)),
+                new WeightedBlockStateProvider(ConfiguredFeatures.pool().add(ConfiguredFeatures.States.GRASS, 3).add(ConfiguredFeatures.States.FERN, 1)),
                 SimpleBlockPlacer.INSTANCE
             )
             .blacklist(ImmutableSet.of(ConfiguredFeatures.States.PODZOL))
             .tries(32)
             .build();
         public static final RandomPatchFeatureConfig DEFAULT_FLOWER_CONFIG = new RandomPatchFeatureConfig.Builder(
-                new WeightedBlockStateProvider(
-                    ConfiguredFeatures.method_35926().add(ConfiguredFeatures.States.POPPY, 2).add(ConfiguredFeatures.States.DANDELION, 1)
-                ),
+                new WeightedBlockStateProvider(ConfiguredFeatures.pool().add(ConfiguredFeatures.States.POPPY, 2).add(ConfiguredFeatures.States.DANDELION, 1)),
                 SimpleBlockPlacer.INSTANCE
             )
             .tries(64)
@@ -2319,7 +2328,7 @@ public class ConfiguredFeatures {
         );
         public static final BlockPileFeatureConfig CRIMSON_ROOTS_CONFIG = new BlockPileFeatureConfig(
             new WeightedBlockStateProvider(
-                ConfiguredFeatures.method_35926()
+                ConfiguredFeatures.pool()
                     .add(ConfiguredFeatures.States.CRIMSON_ROOTS, 87)
                     .add(ConfiguredFeatures.States.CRIMSON_FUNGUS, 11)
                     .add(ConfiguredFeatures.States.WARPED_FUNGUS, 1)
@@ -2327,7 +2336,7 @@ public class ConfiguredFeatures {
         );
         public static final BlockPileFeatureConfig WARPED_ROOTS_CONFIG = new BlockPileFeatureConfig(
             new WeightedBlockStateProvider(
-                ConfiguredFeatures.method_35926()
+                ConfiguredFeatures.pool()
                     .add(ConfiguredFeatures.States.WARPED_ROOTS, 85)
                     .add(ConfiguredFeatures.States.CRIMSON_ROOTS, 1)
                     .add(ConfiguredFeatures.States.WARPED_FUNGUS, 13)
@@ -2363,7 +2372,7 @@ public class ConfiguredFeatures {
         public static final RangeDecoratorConfig BOTTOM_TO_TOP_OFFSET_4 = new RangeDecoratorConfig(
             UniformHeightProvider.create(YOffset.aboveBottom(4), YOffset.belowTop(4))
         );
-        public static final RangeDecoratorConfig BOTTOM_TO_60 = new RangeDecoratorConfig(UniformHeightProvider.create(YOffset.getBottom(), YOffset.fixed(60)));
+        public static final RangeDecoratorConfig field_34273 = new RangeDecoratorConfig(UniformHeightProvider.create(YOffset.getBottom(), YOffset.fixed(120)));
         public static final ConfiguredDecorator<?> FIRE = Decorator.RANGE.configure(BOTTOM_TO_TOP_OFFSET_4).spreadHorizontally().repeatRandomly(5);
         public static final ConfiguredDecorator<?> SPREAD_32_ABOVE = Decorator.SPREAD_32_ABOVE.configure(NopeDecoratorConfig.INSTANCE);
         public static final ConfiguredDecorator<?> HEIGHTMAP_OCEAN_FLOOR_NO_WATER = HEIGHTMAP_OCEAN_FLOOR.decorate(
@@ -2418,6 +2427,7 @@ public class ConfiguredFeatures {
         protected static final BlockState BLUE_ORCHID = Blocks.BLUE_ORCHID.getDefaultState();
         protected static final BlockState POPPY = Blocks.POPPY.getDefaultState();
         protected static final BlockState DANDELION = Blocks.DANDELION.getDefaultState();
+        protected static final BlockState field_34274 = Blocks.CORNFLOWER.getDefaultState();
         protected static final BlockState DEAD_BUSH = Blocks.DEAD_BUSH.getDefaultState();
         protected static final BlockState MELON = Blocks.MELON.getDefaultState();
         protected static final BlockState PUMPKIN = Blocks.PUMPKIN.getDefaultState();

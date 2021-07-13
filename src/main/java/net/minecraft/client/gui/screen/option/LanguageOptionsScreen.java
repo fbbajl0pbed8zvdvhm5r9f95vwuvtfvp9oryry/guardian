@@ -45,7 +45,7 @@ public class LanguageOptionsScreen extends GameOptionsScreen {
                 this.gameOptions.write();
             }
 
-            this.client.openScreen(this.parent);
+            this.client.setScreen(this.parent);
         }));
         super.init();
     }
@@ -137,7 +137,7 @@ public class LanguageOptionsScreen extends GameOptionsScreen {
             }
 
             @Override
-            public Text method_37006() {
+            public Text getNarration() {
                 return new TranslatableText("narrator.select", this.languageDefinition);
             }
         }

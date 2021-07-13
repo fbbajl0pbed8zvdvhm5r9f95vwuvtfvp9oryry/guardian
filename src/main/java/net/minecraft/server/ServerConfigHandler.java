@@ -247,7 +247,7 @@ public class ServerConfigHandler {
     @Nullable
     public static UUID getPlayerUuidByName(final MinecraftServer server, String name) {
         if (!ChatUtil.isEmpty(name) && name.length() <= 16) {
-            GameProfile gameProfile = server.getUserCache().findByName(name);
+            GameProfile gameProfile = server.getUserCache().method_14515(name);
             if (gameProfile != null && gameProfile.getId() != null) {
                 return gameProfile.getId();
             } else if (!server.isSinglePlayer() && server.isOnlineMode()) {

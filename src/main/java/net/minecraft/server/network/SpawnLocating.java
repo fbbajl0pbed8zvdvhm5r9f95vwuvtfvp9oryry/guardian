@@ -1,6 +1,7 @@
 package net.minecraft.server.network;
 
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.block.BlockState;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.tag.BlockTags;
@@ -52,6 +53,10 @@ public class SpawnLocating {
 
     @Nullable
     public static BlockPos findServerSpawnPoint(ServerWorld world, ChunkPos chunkPos, boolean validSpawnNeeded) {
+        if (SharedConstants.method_37481(chunkPos.getStartX(), chunkPos.getStartZ())) {
+            return null;
+        }
+
         for (int i = chunkPos.getStartX(); i <= chunkPos.getEndX(); i++) {
             for (int j = chunkPos.getStartZ(); j <= chunkPos.getEndZ(); j++) {
                 BlockPos blockPos = findOverworldSpawn(world, i, j, validSpawnNeeded);

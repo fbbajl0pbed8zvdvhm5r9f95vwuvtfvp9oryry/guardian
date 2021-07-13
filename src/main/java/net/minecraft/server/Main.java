@@ -43,6 +43,7 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.dynamic.RegistryOps;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.profiling.jfr.JfrProfiler;
 import net.minecraft.util.registry.DynamicRegistryManager;
 import net.minecraft.util.registry.RegistryKey;
 import net.minecraft.world.GameRules;
@@ -77,7 +78,8 @@ public class Main {
         OptionSpec<String> optionSpec11 = optionParser.accepts("world").withRequiredArg();
         OptionSpec<Integer> optionSpec12 = optionParser.accepts("port").withRequiredArg().ofType(Integer.class).defaultsTo(-1);
         OptionSpec<String> optionSpec13 = optionParser.accepts("serverId").withRequiredArg();
-        OptionSpec<String> optionSpec14 = optionParser.nonOptions();
+        OptionSpec<File> optionSpec14 = optionParser.accepts("jfrProfile").withOptionalArg().ofType(File.class);
+        OptionSpec<String> optionSpec15 = optionParser.nonOptions();
 
         try {
             OptionSet optionSet = optionParser.parse(args);
@@ -87,6 +89,14 @@ public class Main {
             }
 
             CrashReport.initCrashReport();
+            if (optionSet.has(optionSpec14)) {
+                if (optionSet.hasArgument(optionSpec14)) {
+                    JfrProfiler.start(optionSpec14.value(optionSet).toPath(), JfrProfiler.InstanceType.SERVER);
+                } else {
+                    JfrProfiler.start(JfrProfiler.InstanceType.SERVER);
+                }
+            }
+
             Bootstrap.initialize();
             Bootstrap.logMissing();
             Util.startTimerHack();
@@ -211,7 +221,7 @@ public class Main {
                     minecraftDedicatedServerx.setServerPort(optionSet.valueOf(optionSpec12));
                     minecraftDedicatedServerx.setDemo(optionSet.has(optionSpec3));
                     minecraftDedicatedServerx.setServerId(optionSet.valueOf(optionSpec13));
-                    boolean blx = !optionSet.has(optionSpec) && !optionSet.valuesOf(optionSpec14).contains("nogui");
+                    boolean blx = !optionSet.has(optionSpec) && !optionSet.valuesOf(optionSpec15).contains("nogui");
                     if (blx && !GraphicsEnvironment.isHeadless()) {
                         minecraftDedicatedServerx.createGui();
                     }

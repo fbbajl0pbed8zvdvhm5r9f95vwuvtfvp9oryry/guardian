@@ -134,7 +134,7 @@ public class TitleScreen extends Screen {
                 ButtonWidget.WIDGETS_TEXTURE,
                 256,
                 256,
-                button -> this.client.openScreen(new LanguageOptionsScreen(this, this.client.options, this.client.getLanguageManager())),
+                button -> this.client.setScreen(new LanguageOptionsScreen(this, this.client.options, this.client.getLanguageManager())),
                 new TranslatableText("narrator.button.language")
             )
         );
@@ -145,7 +145,7 @@ public class TitleScreen extends Screen {
                 98,
                 20,
                 new TranslatableText("menu.options"),
-                button -> this.client.openScreen(new OptionsScreen(this, this.client.options))
+                button -> this.client.setScreen(new OptionsScreen(this, this.client.options))
             )
         );
         this.addDrawableChild(
@@ -163,7 +163,7 @@ public class TitleScreen extends Screen {
                 ACCESSIBILITY_ICON_TEXTURE,
                 32,
                 64,
-                button -> this.client.openScreen(new AccessibilityOptionsScreen(this, this.client.options)),
+                button -> this.client.setScreen(new AccessibilityOptionsScreen(this, this.client.options)),
                 new TranslatableText("narrator.button.accessibility")
             )
         );
@@ -180,7 +180,7 @@ public class TitleScreen extends Screen {
     private void initWidgetsNormal(int y, int spacingY) {
         this.addDrawableChild(
             new ButtonWidget(
-                this.width / 2 - 100, y, 200, 20, new TranslatableText("menu.singleplayer"), button -> this.client.openScreen(new SelectWorldScreen(this))
+                this.width / 2 - 100, y, 200, 20, new TranslatableText("menu.singleplayer"), button -> this.client.setScreen(new SelectWorldScreen(this))
             )
         );
         boolean bl = this.client.isMultiplayerEnabled();
@@ -202,13 +202,13 @@ public class TitleScreen extends Screen {
                 }
 
                 @Override
-                public void method_37023(Consumer<Text> consumer) {
+                public void supply(Consumer<Text> consumer) {
                     consumer.accept(this.MULTIPLAYER_DISABLED_TEXT);
                 }
             };
         this.addDrawableChild(new ButtonWidget(this.width / 2 - 100, y + spacingY * 1, 200, 20, new TranslatableText("menu.multiplayer"), button -> {
             Screen screen = this.client.options.skipMultiplayerWarning ? new MultiplayerScreen(this) : new MultiplayerWarningScreen(this);
-            this.client.openScreen(screen);
+            this.client.setScreen(screen);
         }, tooltipSupplier)).active = bl;
         this.addDrawableChild(
                 new ButtonWidget(
@@ -242,7 +242,7 @@ public class TitleScreen extends Screen {
                         LevelSummary levelSummary = session.getLevelSummary();
                         if (levelSummary != null) {
                             this.client
-                                .openScreen(
+                                .setScreen(
                                     new ConfirmScreen(
                                         this::onDemoDeletionConfirmed,
                                         new TranslatableText("selectWorld.deleteQuestion"),
@@ -273,7 +273,7 @@ public class TitleScreen extends Screen {
     }
 
     private void switchToRealms() {
-        this.client.openScreen(new RealmsMainScreen(this));
+        this.client.setScreen(new RealmsMainScreen(this));
     }
 
     @Override
@@ -300,17 +300,17 @@ public class TitleScreen extends Screen {
             RenderSystem.setShaderTexture(0, MINECRAFT_TITLE_TEXTURE);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, g);
             if (this.isMinceraft) {
-                this.drawWithOutline(j, 30, (integer, integer2) -> {
-                    this.drawTexture(matrices, integer + 0, integer2, 0, 0, 99, 44);
-                    this.drawTexture(matrices, integer + 99, integer2, 129, 0, 27, 44);
-                    this.drawTexture(matrices, integer + 99 + 26, integer2, 126, 0, 3, 44);
-                    this.drawTexture(matrices, integer + 99 + 26 + 3, integer2, 99, 0, 26, 44);
-                    this.drawTexture(matrices, integer + 155, integer2, 0, 45, 155, 44);
+                this.drawWithOutline(j, 30, (x, y) -> {
+                    this.drawTexture(matrices, x + 0, y, 0, 0, 99, 44);
+                    this.drawTexture(matrices, x + 99, y, 129, 0, 27, 44);
+                    this.drawTexture(matrices, x + 99 + 26, y, 126, 0, 3, 44);
+                    this.drawTexture(matrices, x + 99 + 26 + 3, y, 99, 0, 26, 44);
+                    this.drawTexture(matrices, x + 155, y, 0, 45, 155, 44);
                 });
             } else {
-                this.drawWithOutline(j, 30, (integer, integer2) -> {
-                    this.drawTexture(matrices, integer + 0, integer2, 0, 0, 155, 44);
-                    this.drawTexture(matrices, integer + 155, integer2, 0, 45, 155, 44);
+                this.drawWithOutline(j, 30, (x, y) -> {
+                    this.drawTexture(matrices, x + 0, y, 0, 0, 155, 44);
+                    this.drawTexture(matrices, x + 155, y, 0, 45, 155, 44);
                 });
             }
 
@@ -368,7 +368,7 @@ public class TitleScreen extends Screen {
         }
 
         if (mouseX > this.copyrightTextX && mouseX < this.copyrightTextX + this.copyrightTextWidth && mouseY > this.height - 10 && mouseY < this.height) {
-            this.client.openScreen(new CreditsScreen(false, Runnables.doNothing()));
+            this.client.setScreen(new CreditsScreen(false, Runnables.doNothing()));
         }
 
         return false;
@@ -391,7 +391,7 @@ public class TitleScreen extends Screen {
             }
         }
 
-        this.client.openScreen(this);
+        this.client.setScreen(this);
     }
 }
 

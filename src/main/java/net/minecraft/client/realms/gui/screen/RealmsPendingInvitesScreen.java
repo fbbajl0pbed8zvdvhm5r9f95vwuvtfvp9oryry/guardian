@@ -83,7 +83,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         );
         this.addDrawableChild(
             new ButtonWidget(
-                this.width / 2 - 50, this.height - 32, 100, 20, ScreenTexts.DONE, button -> this.client.openScreen(new RealmsMainScreen(this.parent))
+                this.width / 2 - 50, this.height - 32, 100, 20, ScreenTexts.DONE, button -> this.client.setScreen(new RealmsMainScreen(this.parent))
             )
         );
         this.rejectButton = this.addDrawableChild(
@@ -99,7 +99,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
-            this.client.openScreen(new RealmsMainScreen(this.parent));
+            this.client.setScreen(new RealmsMainScreen(this.parent));
             return true;
         } else {
             return super.keyPressed(keyCode, scanCode, modifiers);
@@ -274,7 +274,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         }
 
         @Override
-        public Text method_37006() {
+        public Text getNarration() {
             Text text = ScreenTexts.joinLines(
                 new LiteralText(this.mPendingInvite.worldName),
                 new LiteralText(this.mPendingInvite.worldOwnerName),

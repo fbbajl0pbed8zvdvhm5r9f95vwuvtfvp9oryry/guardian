@@ -230,7 +230,7 @@ public class BeaconBlockEntityRenderer implements BlockEntityRenderer<BeaconBloc
         return 256;
     }
 
-    public boolean method_33892(BeaconBlockEntity beaconBlockEntity, Vec3d vec3d) {
+    public boolean isInRenderDistance(BeaconBlockEntity beaconBlockEntity, Vec3d vec3d) {
         return Vec3d.ofCenter(beaconBlockEntity.getPos()).multiply(1.0, 0.0, 1.0).isInRange(vec3d.multiply(1.0, 0.0, 1.0), this.getRenderDistance());
     }
 }

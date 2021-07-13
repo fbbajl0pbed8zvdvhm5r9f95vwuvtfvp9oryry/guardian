@@ -5,6 +5,7 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.ByteToMessageDecoder;
 import java.io.IOException;
 import java.util.List;
+import net.minecraft.util.profiling.jfr.event.network.PacketReceivedEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.Marker;
@@ -21,15 +22,28 @@ public class DecoderHandler extends ByteToMessageDecoder {
 
     @Override
     protected void decode(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf, List<Object> list) throws Exception {
-        if (byteBuf.readableBytes() != 0) {
+        int i = byteBuf.readableBytes();
+        if (i != 0) {
             PacketByteBuf packetByteBuf = new PacketByteBuf(byteBuf);
-            int i = packetByteBuf.readVarInt();
+            int j = packetByteBuf.readVarInt();
             Packet<?> packet = channelHandlerContext.channel()
                 .attr(ClientConnection.PROTOCOL_ATTRIBUTE_KEY)
                 .get()
-                .getPacketHandler(this.side, i, packetByteBuf);
+                .getPacketHandler(this.side, j, packetByteBuf);
             if (packet == null) {
-                throw new IOException("Bad packet id " + i);
+                throw new IOException("Bad packet id " + j);
+            }
+
+            PacketReceivedEvent packetReceivedEvent = PacketReceivedEvent.EVENT.get();
+            if (packetReceivedEvent.isEnabled() && packetReceivedEvent.shouldCommit()) {
+                packetReceivedEvent.packetName = channelHandlerContext.channel().attr(ClientConnection.PROTOCOL_ATTRIBUTE_KEY).get().getId()
+                    + "/"
+                    + j
+                    + " ("
+                    + packet.getClass().getSimpleName()
+                    + ")";
+                packetReceivedEvent.commit();
+                packetReceivedEvent.reset();
             }
 
             if (packetByteBuf.readableBytes() > 0) {
@@ -37,13 +51,13 @@ public class DecoderHandler extends ByteToMessageDecoder {
                     "Packet "
                         + channelHandlerContext.channel().attr(ClientConnection.PROTOCOL_ATTRIBUTE_KEY).get().getId()
                         + "/"
-                        + i
+                        + j
                         + " ("
                         + packet.getClass().getSimpleName()
                         + ") was larger than I expected, found "
                         + packetByteBuf.readableBytes()
                         + " bytes extra whilst reading packet "
-                        + i
+                        + j
                 );
             }
 
@@ -53,7 +67,7 @@ public class DecoderHandler extends ByteToMessageDecoder {
                     MARKER,
                     " IN: [{}:{}] {}",
                     channelHandlerContext.channel().attr(ClientConnection.PROTOCOL_ATTRIBUTE_KEY).get(),
-                    i,
+                    j,
                     packet.getClass().getName()
                 );
             }

@@ -7,14 +7,12 @@ import net.minecraft.world.gen.chunk.ChunkGeneratorSettings;
 public class DeepslateBlockSource implements BlockSource {
     private static final int DEFAULT_MIN_Y = -8;
     private static final int MAX_Y = 0;
-    private final ChunkRandom random;
     private final long seed;
     private final BlockState defaultBlock;
     private final BlockState deepslateState;
     private final ChunkGeneratorSettings settings;
 
     public DeepslateBlockSource(long seed, BlockState defaultBlock, BlockState deepslateState, ChunkGeneratorSettings settings) {
-        this.random = new ChunkRandom(seed);
         this.seed = seed;
         this.defaultBlock = defaultBlock;
         this.deepslateState = deepslateState;
@@ -35,9 +33,10 @@ public class DeepslateBlockSource implements BlockSource {
             return this.defaultBlock;
         }
 
-        double d = MathHelper.lerpFromProgress(y, -8.0, 0.0, 1.0, 0.0);
-        this.random.setGrimstoneSeed(this.seed, x, y, z);
-        return this.random.nextFloat() < d ? this.deepslateState : this.defaultBlock;
+        double d = MathHelper.method_37490(y, -8.0F, 0.0F, 1.0F, 0.0F);
+        ChunkRandom chunkRandom = new ChunkRandom();
+        chunkRandom.setDeepslateSeed(this.seed, x, y, z);
+        return chunkRandom.nextFloat() < d ? this.deepslateState : this.defaultBlock;
     }
 }
 

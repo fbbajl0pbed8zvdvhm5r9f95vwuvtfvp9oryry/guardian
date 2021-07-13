@@ -5,8 +5,8 @@ import net.minecraft.util.Util;
 import net.minecraft.util.annotation.Debug;
 
 public class ChunkNibbleArray {
-    public static final int field_31403 = 2048;
-    public static final int field_31404 = 128;
+    public static final int BYTES_LENGTH = 2048;
+    public static final int COPY_BLOCK_SIZE = 128;
     private static final int field_31405 = 4;
     @Nullable
     protected byte[] bytes;
@@ -43,7 +43,7 @@ public class ChunkNibbleArray {
         }
 
         int i = this.divideByTwo(index);
-        return this.isEven(index) ? this.bytes[i] & 15 : this.bytes[i] >> 4 & 15;
+        return this.method_12143(index) ? this.bytes[i] & 15 : this.bytes[i] >> 4 & 15;
     }
 
     private void set(int index, int value) {
@@ -52,15 +52,15 @@ public class ChunkNibbleArray {
         }
 
         int i = this.divideByTwo(index);
-        if (this.isEven(index)) {
+        if (this.method_12143(index)) {
             this.bytes[i] = (byte)(this.bytes[i] & 240 | value & 15);
         } else {
             this.bytes[i] = (byte)(this.bytes[i] & 15 | (value & 15) << 4);
         }
     }
 
-    private boolean isEven(int n) {
-        return (n & 1) == 0;
+    private boolean method_12143(int i) {
+        return (i & 1) == 0;
     }
 
     private int divideByTwo(int n) {

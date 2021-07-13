@@ -32,7 +32,7 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
     private static final ModelIdentifier MAP_FRAME = new ModelIdentifier("item_frame", "map=true");
     private static final ModelIdentifier GLOW_FRAME = new ModelIdentifier("glow_item_frame", "map=false");
     private static final ModelIdentifier MAP_GLOW_FRAME = new ModelIdentifier("glow_item_frame", "map=true");
-    public static final int field_32932 = 5;
+    public static final int GLOW_FRAME_BLOCK_LIGHT = 5;
     public static final int field_32933 = 30;
     private final MinecraftClient client = MinecraftClient.getInstance();
     private final ItemRenderer itemRenderer;

@@ -1404,7 +1404,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
 
         RenderSystem.setupShaderLights(shader);
-        shader.upload();
+        shader.bind();
         GlUniform glUniform = shader.chunkOffset;
         boolean bl2 = false;
 
@@ -1428,7 +1428,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             glUniform.set(Vec3f.ZERO);
         }
 
-        shader.bind();
+        shader.unbind();
         if (bl2) {
             vertexFormat.endDrawing();
         }

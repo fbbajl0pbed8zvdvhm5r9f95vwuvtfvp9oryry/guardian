@@ -190,12 +190,10 @@ public class PresetsScreen extends Screen {
             new ButtonWidget(this.width / 2 - 155, this.height - 28, 150, 20, new TranslatableText("createWorld.customize.presets.select"), button -> {
                 FlatChunkGeneratorConfig flatChunkGeneratorConfig = parsePresetString(registry, this.customPresetField.getText(), this.config);
                 this.parent.setConfig(flatChunkGeneratorConfig);
-                this.client.openScreen(this.parent);
+                this.client.setScreen(this.parent);
             })
         );
-        this.addDrawableChild(
-            new ButtonWidget(this.width / 2 + 5, this.height - 28, 150, 20, ScreenTexts.CANCEL, button -> this.client.openScreen(this.parent))
-        );
+        this.addDrawableChild(new ButtonWidget(this.width / 2 + 5, this.height - 28, 150, 20, ScreenTexts.CANCEL, button -> this.client.setScreen(this.parent)));
         this.updateSelectButton(this.listWidget.getSelectedOrNull() != null);
     }
 
@@ -213,7 +211,7 @@ public class PresetsScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.client.openScreen(this.parent);
+        this.client.setScreen(this.parent);
     }
 
     @Override
@@ -259,7 +257,7 @@ public class PresetsScreen extends Screen {
             new PresetsScreen.SuperflatPreset(
                 icon.asItem(),
                 presetName,
-                registry -> {
+                biomeRegistry -> {
                     Map<StructureFeature<?>, StructureConfig> map = Maps.newHashMap();
 
                     for (StructureFeature<?> structureFeature : structures) {
@@ -269,7 +267,7 @@ public class PresetsScreen extends Screen {
                     StructuresConfig structuresConfig = new StructuresConfig(
                         generateStronghold ? Optional.of(StructuresConfig.DEFAULT_STRONGHOLD) : Optional.empty(), map
                     );
-                    FlatChunkGeneratorConfig flatChunkGeneratorConfig = new FlatChunkGeneratorConfig(structuresConfig, registry);
+                    FlatChunkGeneratorConfig flatChunkGeneratorConfig = new FlatChunkGeneratorConfig(structuresConfig, biomeRegistry);
                     if (generateFeatures) {
                         flatChunkGeneratorConfig.enableFeatures();
                     }
@@ -282,7 +280,7 @@ public class PresetsScreen extends Screen {
                         flatChunkGeneratorConfig.getLayers().add(layers[i]);
                     }
 
-                    flatChunkGeneratorConfig.setBiome(() -> registry.getOrThrow(presetBiome));
+                    flatChunkGeneratorConfig.setBiome(() -> biomeRegistry.getOrThrow(presetBiome));
                     flatChunkGeneratorConfig.updateLayerBlocks();
                     return flatChunkGeneratorConfig.withStructuresConfig(structuresConfig);
                 }
@@ -501,7 +499,7 @@ public class PresetsScreen extends Screen {
             }
 
             @Override
-            public Text method_37006() {
+            public Text getNarration() {
                 return new TranslatableText("narrator.select", this.preset.getName());
             }
         }

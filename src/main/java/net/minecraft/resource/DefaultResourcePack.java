@@ -36,7 +36,7 @@ public class DefaultResourcePack implements ResourcePack, ResourceFactory {
     public static Path resourcePath;
     private static final Logger LOGGER = LogManager.getLogger();
     public static Class<?> resourceClass;
-    private static final Map<ResourceType, FileSystem> typeToFileSystem = Util.make(Maps.newHashMap(), map -> {
+    private static final Map<ResourceType, FileSystem> typeToFileSystem = Util.make(Maps.newHashMap(), hashMap -> {
         synchronized (DefaultResourcePack.class) {
             for (ResourceType resourceType : ResourceType.values()) {
                 URL uRL = DefaultResourcePack.class.getResource("/" + resourceType.getDirectory() + "/.mcassetsroot");
@@ -61,7 +61,7 @@ public class DefaultResourcePack implements ResourcePack, ResourceFactory {
                         fileSystem = FileSystems.newFileSystem(uRI, Collections.emptyMap());
                     }
 
-                    map.put(resourceType, fileSystem);
+                    hashMap.put(resourceType, fileSystem);
                 } catch (URISyntaxException | IOException exception) {
                     LOGGER.error("Couldn't get a list of all vanilla resources", exception);
                 }

@@ -25,7 +25,6 @@ import net.minecraft.util.registry.SimpleRegistry;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeAccessType;
-import net.minecraft.world.biome.source.HorizontalVoronoiBiomeAccessType;
 import net.minecraft.world.biome.source.MultiNoiseBiomeSource;
 import net.minecraft.world.biome.source.TheEndBiomeSource;
 import net.minecraft.world.biome.source.VoronoiBiomeAccessType;
@@ -87,10 +86,10 @@ public class DimensionType {
         true,
         false,
         true,
-        0,
-        256,
-        256,
-        HorizontalVoronoiBiomeAccessType.INSTANCE,
+        -64,
+        384,
+        384,
+        VoronoiBiomeAccessType.INSTANCE,
         BlockTags.INFINIBURN_OVERWORLD.getId(),
         OVERWORLD_ID,
         0.0F
@@ -148,10 +147,10 @@ public class DimensionType {
         true,
         false,
         true,
-        0,
-        256,
-        256,
-        HorizontalVoronoiBiomeAccessType.INSTANCE,
+        -64,
+        384,
+        384,
+        VoronoiBiomeAccessType.INSTANCE,
         BlockTags.INFINIBURN_OVERWORLD.getId(),
         OVERWORLD_ID,
         0.0F

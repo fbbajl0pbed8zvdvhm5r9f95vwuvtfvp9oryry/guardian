@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import net.minecraft.util.registry.Registry;
 import net.minecraft.world.gen.decorator.ConfiguredDecorator;
 
 public class DecoratedFeatureConfig implements FeatureConfig {
@@ -25,7 +24,7 @@ public class DecoratedFeatureConfig implements FeatureConfig {
 
     @Override
     public String toString() {
-        return String.format("< %s [%s | %s] >", this.getClass().getSimpleName(), Registry.FEATURE.getId(this.feature.get().getFeature()), this.decorator);
+        return String.format("< %s [%s | %s] >", this.getClass().getSimpleName(), this.feature.get(), this.decorator);
     }
 
     @Override

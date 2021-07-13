@@ -87,7 +87,7 @@ public class ModelPredicateProviderRegistry {
                 ? ((PlayerEntity)entity).getItemCooldownManager().getCooldownProgress(stack.getItem(), 0.0F)
                 : 0.0F
         );
-        registerCustomModelData((stack, world, entity, seed) -> stack.hasTag() ? stack.getTag().getInt("CustomModelData") : 0.0F);
+        registerCustomModelData((stack, world, entity, seed) -> stack.hasNbt() ? stack.getNbt().getInt("CustomModelData") : 0.0F);
         register(Items.BOW, new Identifier("pull"), (stack, world, entity, seed) -> {
             if (entity == null) {
                 return 0.0F;
@@ -163,7 +163,7 @@ public class ModelPredicateProviderRegistry {
                         ;
                     }
 
-                    BlockPos blockPos = CompassItem.hasLodestone(stack) ? this.getLodestonePos(worldx, stack.getOrCreateTag()) : this.getSpawnPos(worldx);
+                    BlockPos blockPos = CompassItem.hasLodestone(stack) ? this.getLodestonePos(worldx, stack.getOrCreateNbt()) : this.getSpawnPos(worldx);
                     long l = worldx.getTime();
                     if (blockPos != null
                         && !(entity2.getPos().squaredDistanceTo(blockPos.getX() + 0.5, entity2.getPos().getY(), blockPos.getZ() + 0.5) < 1.0E-5F)) {
@@ -288,7 +288,7 @@ public class ModelPredicateProviderRegistry {
             (stack, world, entity, seed) -> entity != null && entity.isUsingItem() && entity.getActiveItem() == stack ? 1.0F : 0.0F
         );
         register(Items.LIGHT, new Identifier("level"), (stack, world, entity, seed) -> {
-            NbtCompound nbtCompound = stack.getSubTag("BlockStateTag");
+            NbtCompound nbtCompound = stack.getSubNbt("BlockStateTag");
 
             try {
                 if (nbtCompound != null) {

@@ -72,14 +72,25 @@ public abstract class ProjectileEntityRenderer<T extends PersistentProjectileEnt
     }
 
     public void method_23153(
-        Matrix4f matrix4f, Matrix3f matrix3f, VertexConsumer vertexConsumer, int i, int j, int k, float f, float g, int l, int m, int n, int o
+        Matrix4f modelMatrix,
+        Matrix3f normalMatrix,
+        VertexConsumer vertexConsumer,
+        int x,
+        int y,
+        int z,
+        float u,
+        float v,
+        int normalX,
+        int normalZ,
+        int normalY,
+        int light
     ) {
-        vertexConsumer.vertex(matrix4f, i, j, k)
+        vertexConsumer.vertex(modelMatrix, x, y, z)
             .color(255, 255, 255, 255)
-            .texture(f, g)
+            .texture(u, v)
             .overlay(OverlayTexture.DEFAULT_UV)
-            .light(o)
-            .normal(matrix3f, l, n, m)
+            .light(light)
+            .normal(normalMatrix, normalX, normalY, normalZ)
             .next();
     }
 }

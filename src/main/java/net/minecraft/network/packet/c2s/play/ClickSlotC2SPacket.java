@@ -37,7 +37,7 @@ public class ClickSlotC2SPacket implements Packet<ServerPlayPacketListener> {
         this.button = buf.readByte();
         this.actionType = buf.readEnumConstant(SlotActionType.class);
         this.modifiedStacks = Int2ObjectMaps.unmodifiable(
-            buf.readMap(Int2ObjectOpenHashMap::new, packetByteBuf -> Integer.valueOf(packetByteBuf.readShort()), PacketByteBuf::readItemStack)
+            buf.readMap(Int2ObjectOpenHashMap::new, bufx -> Integer.valueOf(bufx.readShort()), PacketByteBuf::readItemStack)
         );
         this.stack = buf.readItemStack();
     }

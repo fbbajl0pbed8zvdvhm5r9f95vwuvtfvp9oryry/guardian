@@ -76,7 +76,7 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
                 }
             )
         );
-        this.addDrawableChild(new ButtonWidget(this.width / 2 - 100, row(12), 200, 20, ScreenTexts.BACK, button -> this.client.openScreen(this.parent)));
+        this.addDrawableChild(new ButtonWidget(this.width / 2 - 100, row(12), 200, 20, ScreenTexts.BACK, button -> this.client.setScreen(this.parent)));
         if (this.serverData.expired) {
             this.addDrawableChild(
                 new ButtonWidget(
@@ -89,7 +89,7 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
                         Text text = new TranslatableText("mco.configure.world.delete.question.line1");
                         Text text2 = new TranslatableText("mco.configure.world.delete.question.line2");
                         this.client
-                            .openScreen(
+                            .setScreen(
                                 new RealmsLongConfirmationScreen(this::onDeletionConfirmed, RealmsLongConfirmationScreen.Type.Warning, text, text2, true)
                             );
                     }
@@ -117,13 +117,13 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
                         }
 
                         RealmsSubscriptionInfoScreen.this.client
-                            .execute(() -> RealmsSubscriptionInfoScreen.this.client.openScreen(RealmsSubscriptionInfoScreen.this.mainScreen));
+                            .execute(() -> RealmsSubscriptionInfoScreen.this.client.setScreen(RealmsSubscriptionInfoScreen.this.mainScreen));
                     }
                 })
                 .start();
         }
 
-        this.client.openScreen(this);
+        this.client.setScreen(this);
     }
 
     private void getSubscription(long worldId) {
@@ -136,7 +136,7 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
             this.type = subscription.type;
         } catch (RealmsServiceException realmsServiceException) {
             LOGGER.error("Couldn't get subscription");
-            this.client.openScreen(new RealmsGenericErrorScreen(realmsServiceException, this.parent));
+            this.client.setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.parent));
         }
     }
 
@@ -154,7 +154,7 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
-            this.client.openScreen(this.parent);
+            this.client.setScreen(this.parent);
             return true;
         } else {
             return super.keyPressed(keyCode, scanCode, modifiers);

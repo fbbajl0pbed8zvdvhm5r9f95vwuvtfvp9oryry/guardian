@@ -197,7 +197,7 @@ public class AxolotlEntity extends AnimalEntity implements AngledModelEntity, Bu
             }
         } else {
             entityData = new AxolotlEntity.AxolotlData(
-                AxolotlEntity.Variant.getRandomAll(this.world.random), AxolotlEntity.Variant.getRandomAll(this.world.random)
+                AxolotlEntity.Variant.getRandomNatural(this.world.random), AxolotlEntity.Variant.getRandomNatural(this.world.random)
             );
         }
 
@@ -297,7 +297,7 @@ public class AxolotlEntity extends AnimalEntity implements AngledModelEntity, Bu
         if (axolotlEntity != null) {
             AxolotlEntity.Variant variant;
             if (shouldBabyBeDifferent(this.random)) {
-                variant = AxolotlEntity.Variant.getRandomNatural(this.random);
+                variant = AxolotlEntity.Variant.getRandomUnnatural(this.random);
             } else {
                 variant = this.random.nextBoolean() ? this.getVariant() : ((AxolotlEntity)entity).getVariant();
             }
@@ -401,7 +401,7 @@ public class AxolotlEntity extends AnimalEntity implements AngledModelEntity, Bu
     @Override
     public void copyDataToStack(ItemStack stack) {
         Bucketable.copyDataToStack(this, stack);
-        NbtCompound nbtCompound = stack.getOrCreateTag();
+        NbtCompound nbtCompound = stack.getOrCreateNbt();
         nbtCompound.putInt("Variant", this.getVariant().getId());
         nbtCompound.putInt("Age", this.getBreedingAge());
         Brain<?> brain = this.getBrain();
@@ -640,18 +640,16 @@ public class AxolotlEntity extends AnimalEntity implements AngledModelEntity, Bu
             return this.name;
         }
 
-        public static AxolotlEntity.Variant getRandomAll(Random random) {
+        public static AxolotlEntity.Variant getRandomNatural(Random random) {
             return getRandom(random, true);
         }
 
-        public static AxolotlEntity.Variant getRandomNatural(Random random) {
+        public static AxolotlEntity.Variant getRandomUnnatural(Random random) {
             return getRandom(random, false);
         }
 
-        private static AxolotlEntity.Variant getRandom(Random random, boolean includeUnnatural) {
-            AxolotlEntity.Variant[] variants = Arrays.stream(VARIANTS)
-                .filter(variant -> variant.natural == includeUnnatural)
-                .toArray(AxolotlEntity.Variant[]::new);
+        private static AxolotlEntity.Variant getRandom(Random random, boolean natural) {
+            AxolotlEntity.Variant[] variants = Arrays.stream(VARIANTS).filter(variant -> variant.natural == natural).toArray(AxolotlEntity.Variant[]::new);
             return Util.getRandom(variants, random);
         }
     }

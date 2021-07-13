@@ -51,7 +51,7 @@ public class GameProfileArgumentType implements ArgumentType<GameProfileArgument
 
             String string = stringReader.getString().substring(i, stringReader.getCursor());
             return serverCommandSource -> {
-                GameProfile gameProfile = serverCommandSource.getServer().getUserCache().findByName(string);
+                GameProfile gameProfile = serverCommandSource.getServer().getUserCache().method_14515(string);
                 if (gameProfile == null) {
                     throw UNKNOWN_PLAYER_EXCEPTION.create();
                 } else {

@@ -195,7 +195,7 @@ public class RealmsMainScreen extends RealmsScreen {
             })
         );
         if (realmsGenericErrorScreen != null) {
-            this.client.openScreen(realmsGenericErrorScreen);
+            this.client.setScreen(realmsGenericErrorScreen);
         } else {
             this.connectLock = new ReentrantLock();
             if (checkedClientCompatibility && !hasParentalConsent()) {
@@ -265,7 +265,7 @@ public class RealmsMainScreen extends RealmsScreen {
         );
         this.backButton = this.addDrawableChild(new ButtonWidget(this.width / 2 + 4, this.height - 32, 90, 20, ScreenTexts.BACK, button -> {
             if (!this.justClosedPopup) {
-                this.client.openScreen(this.lastScreen);
+                this.client.setScreen(this.lastScreen);
             }
         }));
         this.renewButton = this.addDrawableChild(
@@ -279,7 +279,7 @@ public class RealmsMainScreen extends RealmsScreen {
             new ButtonWidget(this.width / 2 + 52, this.popupY0() + 137 - 20, 98, 20, new TranslatableText("mco.selectServer.trial"), button -> {
                 if (this.trialsAvailable && !this.createdTrial) {
                     Util.getOperatingSystem().open("https://aka.ms/startjavarealmstrial");
-                    this.client.openScreen(this.lastScreen);
+                    this.client.setScreen(this.lastScreen);
                 }
             })
         );
@@ -501,13 +501,13 @@ public class RealmsMainScreen extends RealmsScreen {
                             RealmsClient.CompatibleVersionResponse compatibleVersionResponse = realmsClient.clientCompatible();
                             if (compatibleVersionResponse == RealmsClient.CompatibleVersionResponse.OUTDATED) {
                                 RealmsMainScreen.realmsGenericErrorScreen = new RealmsClientOutdatedScreen(RealmsMainScreen.this.lastScreen, true);
-                                RealmsMainScreen.this.client.execute(() -> RealmsMainScreen.this.client.openScreen(RealmsMainScreen.realmsGenericErrorScreen));
+                                RealmsMainScreen.this.client.execute(() -> RealmsMainScreen.this.client.setScreen(RealmsMainScreen.realmsGenericErrorScreen));
                                 return;
                             }
 
                             if (compatibleVersionResponse == RealmsClient.CompatibleVersionResponse.OTHER) {
                                 RealmsMainScreen.realmsGenericErrorScreen = new RealmsClientOutdatedScreen(RealmsMainScreen.this.lastScreen, false);
-                                RealmsMainScreen.this.client.execute(() -> RealmsMainScreen.this.client.openScreen(RealmsMainScreen.realmsGenericErrorScreen));
+                                RealmsMainScreen.this.client.execute(() -> RealmsMainScreen.this.client.setScreen(RealmsMainScreen.realmsGenericErrorScreen));
                                 return;
                             }
 
@@ -521,12 +521,12 @@ public class RealmsMainScreen extends RealmsScreen {
                                     new TranslatableText("mco.error.invalid.session.message"),
                                     RealmsMainScreen.this.lastScreen
                                 );
-                                RealmsMainScreen.this.client.execute(() -> RealmsMainScreen.this.client.openScreen(RealmsMainScreen.realmsGenericErrorScreen));
+                                RealmsMainScreen.this.client.execute(() -> RealmsMainScreen.this.client.setScreen(RealmsMainScreen.realmsGenericErrorScreen));
                             } else {
                                 RealmsMainScreen.this.client
                                     .execute(
                                         () -> RealmsMainScreen.this.client
-                                            .openScreen(new RealmsGenericErrorScreen(realmsServiceException, RealmsMainScreen.this.lastScreen))
+                                            .setScreen(new RealmsGenericErrorScreen(realmsServiceException, RealmsMainScreen.this.lastScreen))
                                     );
                             }
                         }
@@ -554,7 +554,7 @@ public class RealmsMainScreen extends RealmsScreen {
                             RealmsMainScreen.LOGGER.info("Realms is not available for this user");
                             RealmsMainScreen.hasParentalConsent = false;
                             RealmsMainScreen.this.client
-                                .execute(() -> RealmsMainScreen.this.client.openScreen(new RealmsParentalConsentScreen(RealmsMainScreen.this.lastScreen)));
+                                .execute(() -> RealmsMainScreen.this.client.setScreen(new RealmsParentalConsentScreen(RealmsMainScreen.this.lastScreen)));
                         }
 
                         RealmsMainScreen.checkedParentalConsent = true;
@@ -563,7 +563,7 @@ public class RealmsMainScreen extends RealmsScreen {
                         RealmsMainScreen.this.client
                             .execute(
                                 () -> RealmsMainScreen.this.client
-                                    .openScreen(new RealmsGenericErrorScreen(realmsServiceException, RealmsMainScreen.this.lastScreen))
+                                    .setScreen(new RealmsGenericErrorScreen(realmsServiceException, RealmsMainScreen.this.lastScreen))
                             );
                     }
                 }
@@ -627,7 +627,7 @@ public class RealmsMainScreen extends RealmsScreen {
     void configureClicked(@Nullable RealmsServer serverData) {
         if (serverData != null && (this.client.getSession().getUuid().equals(serverData.ownerUUID) || overrideConfigure)) {
             this.saveListScrollPosition();
-            this.client.openScreen(new RealmsConfigureWorldScreen(this, serverData.id));
+            this.client.setScreen(new RealmsConfigureWorldScreen(this, serverData.id));
         }
     }
 
@@ -636,7 +636,7 @@ public class RealmsMainScreen extends RealmsScreen {
             this.saveListScrollPosition();
             Text text = new TranslatableText("mco.configure.world.leave.question.line1");
             Text text2 = new TranslatableText("mco.configure.world.leave.question.line2");
-            this.client.openScreen(new RealmsLongConfirmationScreen(this::leaveServer, RealmsLongConfirmationScreen.Type.Info, text, text2, true));
+            this.client.setScreen(new RealmsLongConfirmationScreen(this::leaveServer, RealmsLongConfirmationScreen.Type.Info, text, text2, true));
         }
     }
 
@@ -672,7 +672,7 @@ public class RealmsMainScreen extends RealmsScreen {
                             RealmsMainScreen.LOGGER.error("Couldn't configure world");
                             RealmsMainScreen.this.client
                                 .execute(
-                                    () -> RealmsMainScreen.this.client.openScreen(new RealmsGenericErrorScreen(realmsServiceException, RealmsMainScreen.this))
+                                    () -> RealmsMainScreen.this.client.setScreen(new RealmsGenericErrorScreen(realmsServiceException, RealmsMainScreen.this))
                                 );
                         }
                     }
@@ -680,7 +680,7 @@ public class RealmsMainScreen extends RealmsScreen {
                 .start();
         }
 
-        this.client.openScreen(this);
+        this.client.setScreen(this);
     }
 
     void removeServer(RealmsServer serverData) {
@@ -717,7 +717,7 @@ public class RealmsMainScreen extends RealmsScreen {
         if (this.shouldShowPopup() && this.popupOpenedByUser) {
             this.popupOpenedByUser = false;
         } else {
-            this.client.openScreen(this.lastScreen);
+            this.client.setScreen(this.lastScreen);
         }
     }
 
@@ -941,7 +941,7 @@ public class RealmsMainScreen extends RealmsScreen {
             }
 
             this.dontSetConnectedToRealms = true;
-            this.client.openScreen(new RealmsLongRunningMcoTaskScreen(parent, new RealmsGetServerDetailsTask(this, parent, serverData, this.connectLock)));
+            this.client.setScreen(new RealmsLongRunningMcoTaskScreen(parent, new RealmsGetServerDetailsTask(this, parent, serverData, this.connectLock)));
         }
     }
 
@@ -1150,7 +1150,7 @@ public class RealmsMainScreen extends RealmsScreen {
     }
 
     private void openPendingInvitesScreen(ButtonWidget button) {
-        this.client.openScreen(new RealmsPendingInvitesScreen(this.lastScreen));
+        this.client.setScreen(new RealmsPendingInvitesScreen(this.lastScreen));
     }
 
     @Environment(EnvType.CLIENT)
@@ -1346,7 +1346,7 @@ public class RealmsMainScreen extends RealmsScreen {
                 if (realmsServer != null) {
                     if (realmsServer.state == RealmsServer.State.UNINITIALIZED) {
                         RealmsMainScreen.this.selectedServerId = -1L;
-                        MinecraftClient.getInstance().openScreen(new RealmsCreateRealmScreen(realmsServer, RealmsMainScreen.this));
+                        MinecraftClient.getInstance().setScreen(new RealmsCreateRealmScreen(realmsServer, RealmsMainScreen.this));
                     } else {
                         RealmsMainScreen.this.selectedServerId = realmsServer.id;
                     }
@@ -1395,7 +1395,7 @@ public class RealmsMainScreen extends RealmsScreen {
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             if (this.mServerData.state == RealmsServer.State.UNINITIALIZED) {
                 RealmsMainScreen.this.selectedServerId = -1L;
-                RealmsMainScreen.this.client.openScreen(new RealmsCreateRealmScreen(this.mServerData, RealmsMainScreen.this));
+                RealmsMainScreen.this.client.setScreen(new RealmsCreateRealmScreen(this.mServerData, RealmsMainScreen.this));
             } else {
                 RealmsMainScreen.this.selectedServerId = this.mServerData.id;
             }
@@ -1514,7 +1514,7 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         @Override
-        public Text method_37006() {
+        public Text getNarration() {
             return this.mServerData.state == RealmsServer.State.UNINITIALIZED
                 ? RealmsMainScreen.UNINITIALIZED_BUTTON_NARRATION
                 : new TranslatableText("narrator.select", this.mServerData.name);
@@ -1556,7 +1556,7 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         @Override
-        public Text method_37006() {
+        public Text getNarration() {
             return RealmsMainScreen.TRIAL_NARRATION;
         }
     }

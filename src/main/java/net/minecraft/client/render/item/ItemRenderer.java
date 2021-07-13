@@ -68,10 +68,10 @@ public class ItemRenderer implements SynchronousResourceReloader {
     public float zOffset;
     private final ItemModels models;
     private final TextureManager textureManager;
-    private final ItemColors colorMap;
+    private final ItemColors colors;
     private final BuiltinModelItemRenderer builtinModelItemRenderer;
 
-    public ItemRenderer(TextureManager manager, BakedModelManager bakery, ItemColors colorMap, BuiltinModelItemRenderer builtinModelItemRenderer) {
+    public ItemRenderer(TextureManager manager, BakedModelManager bakery, ItemColors colors, BuiltinModelItemRenderer builtinModelItemRenderer) {
         this.textureManager = manager;
         this.models = new ItemModels(bakery);
         this.builtinModelItemRenderer = builtinModelItemRenderer;
@@ -82,7 +82,7 @@ public class ItemRenderer implements SynchronousResourceReloader {
             }
         }
 
-        this.colorMap = colorMap;
+        this.colors = colors;
     }
 
     public ItemModels getModels() {
@@ -212,7 +212,7 @@ public class ItemRenderer implements SynchronousResourceReloader {
         for (BakedQuad bakedQuad : quads) {
             int i = -1;
             if (bl && bakedQuad.hasColor()) {
-                i = this.colorMap.getColorMultiplier(stack, bakedQuad.getColorIndex());
+                i = this.colors.getColor(stack, bakedQuad.getColorIndex());
             }
 
             float f = (i >> 16 & 0xFF) / 255.0F;
@@ -307,22 +307,22 @@ public class ItemRenderer implements SynchronousResourceReloader {
      * for calculating model overrides.
      */
     public void renderInGuiWithOverrides(ItemStack stack, int x, int y) {
-        this.method_36543(MinecraftClient.getInstance().player, stack, x, y, 0);
+        this.innerRenderInGui(MinecraftClient.getInstance().player, stack, x, y, 0);
     }
 
-    public void renderInGuiWithOverrides(ItemStack stack, int x, int y, int i) {
-        this.method_36543(MinecraftClient.getInstance().player, stack, x, y, i);
+    public void renderInGuiWithOverrides(ItemStack stack, int x, int y, int seed) {
+        this.innerRenderInGui(MinecraftClient.getInstance().player, stack, x, y, seed);
     }
 
-    public void method_36542(ItemStack itemStack, int i, int j, int k, int l) {
-        this.innerRenderInGui(MinecraftClient.getInstance().player, itemStack, i, j, k, l);
+    public void renderInGuiWithOverrides(ItemStack stack, int x, int y, int seed, int depth) {
+        this.innerRenderInGui(MinecraftClient.getInstance().player, stack, x, y, seed, depth);
     }
 
     /**
      * Renders an item in a GUI without an attached entity.
      */
     public void renderInGui(ItemStack stack, int x, int y) {
-        this.method_36543(null, stack, x, y, 0);
+        this.innerRenderInGui(null, stack, x, y, 0);
     }
 
     /**
@@ -330,18 +330,18 @@ public class ItemRenderer implements SynchronousResourceReloader {
      * 
      * <p>The entity is used to calculate model overrides for the item.
      */
-    public void renderInGuiWithOverrides(LivingEntity entity, ItemStack stack, int x, int y, int i) {
-        this.method_36543(entity, stack, x, y, i);
+    public void renderInGuiWithOverrides(LivingEntity entity, ItemStack stack, int x, int y, int seed) {
+        this.innerRenderInGui(entity, stack, x, y, seed);
     }
 
-    private void method_36543(@Nullable LivingEntity livingEntity, ItemStack itemStack, int i, int j, int k) {
-        this.innerRenderInGui(livingEntity, itemStack, i, j, k, 0);
+    private void innerRenderInGui(@Nullable LivingEntity entity, ItemStack stack, int x, int y, int seed) {
+        this.innerRenderInGui(entity, stack, x, y, seed, 0);
     }
 
-    private void innerRenderInGui(@Nullable LivingEntity entity, ItemStack itemStack, int x, int y, int i, int j) {
+    private void innerRenderInGui(@Nullable LivingEntity entity, ItemStack itemStack, int x, int y, int seed, int depth) {
         if (!itemStack.isEmpty()) {
-            BakedModel bakedModel = this.getHeldItemModel(itemStack, null, entity, i);
-            this.zOffset = bakedModel.hasDepth() ? this.zOffset + 50.0F + j : this.zOffset + 50.0F;
+            BakedModel bakedModel = this.getHeldItemModel(itemStack, null, entity, seed);
+            this.zOffset = bakedModel.hasDepth() ? this.zOffset + 50.0F + depth : this.zOffset + 50.0F;
 
             try {
                 this.renderGuiItemModel(itemStack, x, y, bakedModel);
@@ -350,12 +350,12 @@ public class ItemRenderer implements SynchronousResourceReloader {
                 CrashReportSection crashReportSection = crashReport.addElement("Item being rendered");
                 crashReportSection.add("Item Type", () -> String.valueOf(itemStack.getItem()));
                 crashReportSection.add("Item Damage", () -> String.valueOf(itemStack.getDamage()));
-                crashReportSection.add("Item NBT", () -> String.valueOf(itemStack.getTag()));
+                crashReportSection.add("Item NBT", () -> String.valueOf(itemStack.getNbt()));
                 crashReportSection.add("Item Foil", () -> String.valueOf(itemStack.hasGlint()));
                 throw new CrashException(crashReport);
             }
 
-            this.zOffset = bakedModel.hasDepth() ? this.zOffset - 50.0F - j : this.zOffset - 50.0F;
+            this.zOffset = bakedModel.hasDepth() ? this.zOffset - 50.0F - depth : this.zOffset - 50.0F;
         }
     }
 

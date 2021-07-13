@@ -6,7 +6,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.noise.InterpolatedNoiseSampler;
 import net.minecraft.util.math.noise.OctavePerlinNoiseSampler;
 import net.minecraft.util.math.noise.SimplexNoiseSampler;
-import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.biome.source.TheEndBiomeSource;
 import net.minecraft.world.gen.chunk.GenerationShapeConfig;
@@ -91,57 +90,26 @@ public class NoiseColumnSampler {
                 e = 1.0;
             }
         } else {
-            float g = 0.0F;
-            float h = 0.0F;
-            float i = 0.0F;
-            int j = 2;
-            int k = seaLevel;
-            float l = this.biomeSource.getBiomeForNoiseGen(x, k, z).getDepth();
-
-            for (int m = -2; m <= 2; m++) {
-                for (int n = -2; n <= 2; n++) {
-                    Biome biome = this.biomeSource.getBiomeForNoiseGen(x + m, k, z + n);
-                    float o = biome.getDepth();
-                    float p = biome.getScale();
-                    float q;
-                    float r;
-                    if (config.isAmplified() && o > 0.0F) {
-                        q = 1.0F + o * 2.0F;
-                        r = 1.0F + p * 4.0F;
-                    } else {
-                        q = o;
-                        r = p;
-                    }
-
-                    float u = o > l ? 0.5F : 1.0F;
-                    float v = u * BIOME_WEIGHT_TABLE[m + 2 + (n + 2) * 5] / (q + 2.0F);
-                    g += r * v;
-                    h += q * v;
-                    i += v;
-                }
-            }
-
-            float w = h / i;
-            float y = g / i;
-            double ab = w * 0.5F - 0.125F;
-            double bb = y * 0.9F + 0.1F;
-            d = ab * 0.265625;
-            e = 96.0 / bb;
+            int i = x * this.horizontalNoiseResolution >> 2;
+            int j = z * this.horizontalNoiseResolution >> 2;
+            double[] ds = this.biomeSource.method_37612(i, j);
+            d = ds[0];
+            e = ds[1];
         }
 
-        double eb = 684.412 * config.getSampling().getXZScale();
-        double fb = 684.412 * config.getSampling().getYScale();
-        double gb = eb / config.getSampling().getXZFactor();
-        double hb = fb / config.getSampling().getYFactor();
-        double ib = config.hasRandomDensityOffset() ? this.getDensityNoise(x, z) : 0.0;
+        double k = 684.412 * config.getSampling().getXZScale();
+        double l = 684.412 * config.getSampling().getYScale();
+        double m = k / config.getSampling().getXZFactor();
+        double n = l / config.getSampling().getYFactor();
 
-        for (int jb = 0; jb <= noiseSizeY; jb++) {
-            int kb = jb + minY;
-            double lb = this.noise.sample(x, kb, z, eb, fb, gb, hb);
-            double mb = this.getOffset(kb, d, e, ib) + lb;
-            mb = this.field_33653.sample(mb, kb * this.verticalNoiseResolution, z * this.horizontalNoiseResolution, x * this.horizontalNoiseResolution);
-            mb = this.applySlides(mb, kb);
-            buffer[jb] = mb;
+        for (int o = 0; o <= noiseSizeY; o++) {
+            int p = o + minY;
+            double q = p * this.verticalNoiseResolution;
+            double r = this.noise.sample(x, p, z, k, l, m, n);
+            double s = this.getOffset(q, d, e, 0.0) + r;
+            s = this.field_33653.sample(s, x * this.horizontalNoiseResolution, p * this.verticalNoiseResolution, z * this.horizontalNoiseResolution);
+            s = this.applySlides(s, p);
+            buffer[o] = s;
         }
     }
 
@@ -149,11 +117,19 @@ public class NoiseColumnSampler {
      * Calculates an offset for the noise.
      * <p>For example in the overworld, this makes lower y values solid while making higher y values air.
      */
-    private double getOffset(int y, double depth, double scale, double randomDensityOffset) {
-        double d = 1.0 - y * 2.0 / 32.0 + randomDensityOffset;
-        double e = d * this.densityFactor + this.densityOffset;
-        double f = (e + depth) * scale;
-        return f * (f > 0.0 ? 4 : 1);
+    private double getOffset(double d, double e, double f, double g) {
+        double h = method_37765(this.densityFactor, this.densityOffset, d, g);
+        double i = (h + e) * f;
+        return i * (i > 0.0 ? 4 : 1);
+    }
+
+    public static double method_37764(double d, double e, double f) {
+        return method_37765(d, e, f, 0.0);
+    }
+
+    public static double method_37765(double d, double e, double f, double g) {
+        double h = 1.0 - f / 128.0 + g;
+        return h * d + e;
     }
 
     /**
@@ -189,6 +165,44 @@ public class NoiseColumnSampler {
 
         double g = e * 24.575625 - 2.0;
         return g < 0.0 ? g * 0.009486607142857142 : Math.min(g, 1.0) * 0.006640625;
+    }
+
+    protected int method_37766(int i, int j, int k) {
+        int l = Math.floorDiv(i, this.horizontalNoiseResolution);
+        int m = Math.floorDiv(k, this.horizontalNoiseResolution);
+        int n = MathHelper.floorDiv(this.config.getMinimumY(), this.verticalNoiseResolution);
+        int o = MathHelper.floorDiv(this.config.getHeight(), this.verticalNoiseResolution);
+        int p = 2;
+        int q = 1;
+        int r = Integer.MAX_VALUE;
+
+        for (int s = l - 2; s <= l + 2; s += 2) {
+            for (int t = m - 2; t <= m + 2; t += 2) {
+                int u = s * this.horizontalNoiseResolution >> 2;
+                int v = t * this.horizontalNoiseResolution >> 2;
+                double[] ds = this.biomeSource.method_37612(u, v);
+                double d = ds[0];
+                double e = ds[1];
+
+                for (int w = n; w <= n + o; w++) {
+                    int x = w - n;
+                    double f = w * this.verticalNoiseResolution;
+                    double g = -90.0;
+                    double h = this.getOffset(f, d, e, 0.0) + -90.0;
+                    double y = this.applySlides(h, x);
+                    if (this.method_37763(y)) {
+                        r = Math.min(w * this.verticalNoiseResolution, r);
+                        break;
+                    }
+                }
+            }
+        }
+
+        return r;
+    }
+
+    private boolean method_37763(double d) {
+        return d < 50.0;
     }
 }
 

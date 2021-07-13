@@ -63,14 +63,14 @@ public class ExperienceOrbEntityRenderer extends EntityRenderer<ExperienceOrbEnt
     }
 
     private static void method_23171(
-        VertexConsumer vertexConsumer, Matrix4f matrix4f, Matrix3f matrix3f, float f, float g, int i, int j, int k, float h, float l, int m
+        VertexConsumer vertexConsumer, Matrix4f modelMatrix, Matrix3f normalMatrix, float x, float y, int red, int green, int blue, float u, float v, int light
     ) {
-        vertexConsumer.vertex(matrix4f, f, g, 0.0F)
-            .color(i, j, k, 128)
-            .texture(h, l)
+        vertexConsumer.vertex(modelMatrix, x, y, 0.0F)
+            .color(red, green, blue, 128)
+            .texture(u, v)
             .overlay(OverlayTexture.DEFAULT_UV)
-            .light(m)
-            .normal(matrix3f, 0.0F, 1.0F, 0.0F)
+            .light(light)
+            .normal(normalMatrix, 0.0F, 1.0F, 0.0F)
             .next();
     }
 

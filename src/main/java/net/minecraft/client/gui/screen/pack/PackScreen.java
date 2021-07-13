@@ -64,10 +64,10 @@ public class PackScreen extends Screen {
     private ButtonWidget doneButton;
     private final Map<String, Identifier> iconTextures = Maps.newHashMap();
 
-    public PackScreen(Screen parent, ResourcePackManager packManager, Consumer<ResourcePackManager> consumer, File file, Text title) {
+    public PackScreen(Screen parent, ResourcePackManager packManager, Consumer<ResourcePackManager> applier, File file, Text title) {
         super(title);
         this.parent = parent;
-        this.organizer = new ResourcePackOrganizer(this::updatePackLists, this::getPackIconTexture, packManager, consumer);
+        this.organizer = new ResourcePackOrganizer(this::updatePackLists, this::getPackIconTexture, packManager, applier);
         this.file = file;
         this.directoryWatcher = PackScreen.DirectoryWatcher.create(file);
     }
@@ -75,7 +75,7 @@ public class PackScreen extends Screen {
     @Override
     public void onClose() {
         this.organizer.apply();
-        this.client.openScreen(this.parent);
+        this.client.setScreen(this.parent);
         this.closeDirectoryWatcher();
     }
 
@@ -107,7 +107,7 @@ public class PackScreen extends Screen {
                     }
 
                     @Override
-                    public void method_37023(Consumer<Text> consumer) {
+                    public void supply(Consumer<Text> consumer) {
                         consumer.accept(PackScreen.FOLDER_INFO);
                     }
                 }
@@ -193,13 +193,13 @@ public class PackScreen extends Screen {
     @Override
     public void filesDragged(List<Path> paths) {
         String string = paths.stream().map(Path::getFileName).map(Path::toString).collect(Collectors.joining(", "));
-        this.client.openScreen(new ConfirmScreen(bl -> {
-            if (bl) {
+        this.client.setScreen(new ConfirmScreen(confirmed -> {
+            if (confirmed) {
                 copyPacks(this.client, paths, this.file.toPath());
                 this.refresh();
             }
 
-            this.client.openScreen(this);
+            this.client.setScreen(this);
         }, new TranslatableText("pack.dropConfirm"), new LiteralText(string)));
     }
 

@@ -387,18 +387,18 @@ public class ClientConnection extends SimpleChannelInboundHandler<Packet<?>> {
         this.channel.config().setAutoRead(false);
     }
 
-    public void setCompressionThreshold(int compressionThreshold) {
-        if (compressionThreshold >= 0) {
+    public void method_10760(int i) {
+        if (i >= 0) {
             if (this.channel.pipeline().get("decompress") instanceof PacketInflater) {
-                ((PacketInflater)this.channel.pipeline().get("decompress")).setCompressionThreshold(compressionThreshold);
+                ((PacketInflater)this.channel.pipeline().get("decompress")).method_10739(i);
             } else {
-                this.channel.pipeline().addBefore("decoder", "decompress", new PacketInflater(compressionThreshold));
+                this.channel.pipeline().addBefore("decoder", "decompress", new PacketInflater(i));
             }
 
             if (this.channel.pipeline().get("compress") instanceof PacketDeflater) {
-                ((PacketDeflater)this.channel.pipeline().get("compress")).setCompressionThreshold(compressionThreshold);
+                ((PacketDeflater)this.channel.pipeline().get("compress")).setCompressionThreshold(i);
             } else {
-                this.channel.pipeline().addBefore("encoder", "compress", new PacketDeflater(compressionThreshold));
+                this.channel.pipeline().addBefore("encoder", "compress", new PacketDeflater(i));
             }
         } else {
             if (this.channel.pipeline().get("decompress") instanceof PacketInflater) {

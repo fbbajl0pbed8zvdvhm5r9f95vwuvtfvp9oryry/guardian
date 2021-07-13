@@ -101,7 +101,7 @@ public class EntityRenderers {
         register(EntityType.EYE_OF_ENDER, context -> new FlyingItemEntityRenderer<>(context, 1.0F, true));
         register(EntityType.FALLING_BLOCK, FallingBlockEntityRenderer::new);
         register(EntityType.FIREBALL, context -> new FlyingItemEntityRenderer<>(context, 3.0F, true));
-        register(EntityType.FIREWORK_ROCKET, FireworkEntityRenderer::new);
+        register(EntityType.FIREWORK_ROCKET, FireworkRocketEntityRenderer::new);
         register(EntityType.FISHING_BOBBER, FishingBobberEntityRenderer::new);
         register(EntityType.FOX, FoxEntityRenderer::new);
         register(EntityType.FURNACE_MINECART, context -> new MinecartEntityRenderer<>(context, EntityModelLayers.FURNACE_MINECART));

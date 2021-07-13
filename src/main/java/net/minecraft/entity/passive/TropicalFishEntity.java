@@ -134,7 +134,7 @@ public class TropicalFishEntity extends SchoolingFishEntity {
     @Override
     public void copyDataToStack(ItemStack stack) {
         super.copyDataToStack(stack);
-        NbtCompound nbtCompound = stack.getOrCreateTag();
+        NbtCompound nbtCompound = stack.getOrCreateNbt();
         nbtCompound.putInt("BucketVariantTag", this.getVariant());
     }
 

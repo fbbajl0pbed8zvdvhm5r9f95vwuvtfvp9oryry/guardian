@@ -111,9 +111,9 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockLocating;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameRules;
-import net.minecraft.world.PortalUtil;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
@@ -2012,7 +2012,7 @@ public abstract class LivingEntity extends Entity {
     public abstract void equipStack(EquipmentSlot slot, ItemStack stack);
 
     protected void processEquippedStack(ItemStack stack) {
-        NbtCompound nbtCompound = stack.getTag();
+        NbtCompound nbtCompound = stack.getNbt();
         if (nbtCompound != null) {
             stack.getItem().postProcessNbt(nbtCompound);
         }
@@ -2123,6 +2123,15 @@ public abstract class LivingEntity extends Entity {
         return false;
     }
 
+    /**
+     * Allows you to do certain speed and velocity calculations. This is useful for custom vehicle behavior, or custom entity movement. This is not to be confused with AI.
+     * 
+     * <p>See vanilla examples of {@linkplain net.minecraft.entity.passive.HorseBaseEntity#travel
+     * custom horse vehicle} and {@linkplain net.minecraft.entity.mob.FlyingEntity#travel
+     * flying entities}.
+     * 
+     * @param movementInput represents the sidewaysSpeed, upwardSpeed, and forwardSpeed of the entity in that order
+     */
     public void travel(Vec3d movementInput) {
         if (this.canMoveVoluntarily() || this.isLogicalSideForUpdatingMovement()) {
             double d = 0.08;
@@ -2917,7 +2926,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     @Override
-    protected Vec3d positionInPortal(Direction.Axis portalAxis, PortalUtil.Rectangle portalRect) {
+    protected Vec3d positionInPortal(Direction.Axis portalAxis, BlockLocating.Rectangle portalRect) {
         return positionInPortal(super.positionInPortal(portalAxis, portalRect));
     }
 

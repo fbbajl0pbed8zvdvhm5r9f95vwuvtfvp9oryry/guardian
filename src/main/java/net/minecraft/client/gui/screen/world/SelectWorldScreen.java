@@ -67,7 +67,7 @@ public class SelectWorldScreen extends Screen {
                 150,
                 20,
                 new TranslatableText("selectWorld.create"),
-                button -> this.client.openScreen(CreateWorldScreen.create(this))
+                button -> this.client.setScreen(CreateWorldScreen.create(this))
             )
         );
         this.editButton = this.addDrawableChild(
@@ -100,9 +100,7 @@ public class SelectWorldScreen extends Screen {
                 button -> this.levelList.getSelectedAsOptional().ifPresent(WorldListWidget.Entry::recreate)
             )
         );
-        this.addDrawableChild(
-            new ButtonWidget(this.width / 2 + 82, this.height - 28, 72, 20, ScreenTexts.CANCEL, button -> this.client.openScreen(this.parent))
-        );
+        this.addDrawableChild(new ButtonWidget(this.width / 2 + 82, this.height - 28, 72, 20, ScreenTexts.CANCEL, button -> this.client.setScreen(this.parent)));
         this.worldSelected(false);
         this.setInitialFocus(this.searchBox);
     }
@@ -114,7 +112,7 @@ public class SelectWorldScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.client.openScreen(this.parent);
+        this.client.setScreen(this.parent);
     }
 
     @Override

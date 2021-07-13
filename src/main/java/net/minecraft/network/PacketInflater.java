@@ -16,8 +16,8 @@ public class PacketInflater extends ByteToMessageDecoder {
     private final Inflater inflater;
     private int compressionThreshold;
 
-    public PacketInflater(int compressionThreshold) {
-        this.compressionThreshold = compressionThreshold;
+    public PacketInflater(int i) {
+        this.compressionThreshold = i;
         this.inflater = new Inflater();
     }
 
@@ -48,12 +48,12 @@ public class PacketInflater extends ByteToMessageDecoder {
         }
     }
 
-    public int getCompressionThreshold() {
+    public int method_36119() {
         return this.compressionThreshold;
     }
 
-    public void setCompressionThreshold(int compressionThreshold) {
-        this.compressionThreshold = compressionThreshold;
+    public void method_10739(int i) {
+        this.compressionThreshold = i;
     }
 }
 

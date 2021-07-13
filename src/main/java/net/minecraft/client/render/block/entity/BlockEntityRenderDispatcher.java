@@ -28,7 +28,7 @@ import net.minecraft.world.World;
 @Environment(EnvType.CLIENT)
 public class BlockEntityRenderDispatcher implements SynchronousResourceReloader {
     private Map<BlockEntityType<?>, BlockEntityRenderer<?>> renderers = ImmutableMap.of();
-    private final BufferBuilder bufferBuilder = new BufferBuilder(256);
+    private final BufferBuilder field_20988 = new BufferBuilder(256);
     private final TextRenderer textRenderer;
     private final EntityModelLoader entityModelLoader;
     public World world;
@@ -56,12 +56,12 @@ public class BlockEntityRenderDispatcher implements SynchronousResourceReloader 
         this.crosshairTarget = crosshairTarget;
     }
 
-    public <E extends BlockEntity> void render(E blockEntity, float tickDelta, MatrixStack matrix, VertexConsumerProvider vertexConsumerProvider) {
+    public <E extends BlockEntity> void render(E blockEntity, float tickDelta, MatrixStack matrix, VertexConsumerProvider vertexConsumers) {
         BlockEntityRenderer<E> blockEntityRenderer = this.get(blockEntity);
         if (blockEntityRenderer != null) {
             if (blockEntity.hasWorld() && blockEntity.getType().supports(blockEntity.getCachedState())) {
-                if (blockEntityRenderer.method_33892(blockEntity, this.camera.getPos())) {
-                    runReported(blockEntity, () -> render(blockEntityRenderer, blockEntity, tickDelta, matrix, vertexConsumerProvider));
+                if (blockEntityRenderer.isInRenderDistance(blockEntity, this.camera.getPos())) {
+                    runReported(blockEntity, () -> render(blockEntityRenderer, blockEntity, tickDelta, matrix, vertexConsumers));
                 }
             }
         }

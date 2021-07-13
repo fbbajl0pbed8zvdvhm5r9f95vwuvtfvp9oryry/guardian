@@ -94,7 +94,7 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen implements Erra
     private void cancelOrBackButtonClicked() {
         this.aborted = true;
         this.task.abortTask();
-        this.client.openScreen(this.parent);
+        this.client.setScreen(this.parent);
     }
 
     @Override

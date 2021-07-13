@@ -128,7 +128,7 @@ public abstract class MerchantEntity extends PassiveEntity implements InventoryO
         this.ambientSoundChance = -this.getMinAmbientSoundDelay();
         this.afterUsing(offer);
         if (this.customer instanceof ServerPlayerEntity) {
-            Criteria.VILLAGER_TRADE.handle((ServerPlayerEntity)this.customer, this, offer.getSellItem());
+            Criteria.VILLAGER_TRADE.trigger((ServerPlayerEntity)this.customer, this, offer.getSellItem());
         }
     }
 

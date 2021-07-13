@@ -9,6 +9,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.datafixers.DataFixer;
+import com.mojang.datafixers.util.Either;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufOutputStream;
 import io.netty.buffer.Unpooled;
@@ -52,6 +53,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
+import jdk.jfr.FlightRecorder;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
 import net.minecraft.command.DataCommandStorage;
@@ -116,6 +118,10 @@ import net.minecraft.util.profiler.ProfilerTiming;
 import net.minecraft.util.profiler.RecordDumper;
 import net.minecraft.util.profiler.Recorder;
 import net.minecraft.util.profiler.ServerSamplerSource;
+import net.minecraft.util.profiling.jfr.JfrProfileRecorder;
+import net.minecraft.util.profiling.jfr.JfrProfiler;
+import net.minecraft.util.profiling.jfr.event.ticking.ServerTickTimeEvent;
+import net.minecraft.util.profiling.jfr.event.worldgen.WorldLoadFinishedEvent;
 import net.minecraft.util.registry.DynamicRegistryManager;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.util.registry.RegistryKey;
@@ -251,7 +257,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     private long timeReference = Util.getMeasuringTimeMs();
     private long nextTickTimestamp;
     private boolean waitingForNextTick;
-    private boolean iconFilePresent;
+    private boolean field_4577;
     private final ResourcePackManager dataPackManager;
     private final ServerScoreboard scoreboard = new ServerScoreboard(this);
     @Nullable
@@ -362,12 +368,42 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     }
 
     protected void loadWorld() {
+        if (!JfrProfiler.isProfiling()) {
+        }
+
+        boolean bl = false;
+        if (bl) {
+            JfrProfiler.start(JfrProfiler.InstanceType.get(this));
+        }
+
+        WorldLoadFinishedEvent worldLoadFinishedEvent = Util.make(new WorldLoadFinishedEvent(), worldLoadFinishedEventx -> {
+            if (worldLoadFinishedEventx.isEnabled()) {
+                worldLoadFinishedEventx.begin();
+            }
+        });
         this.loadWorldResourcePack();
         this.saveProperties.addServerBrand(this.getServerModName(), this.getModdedStatusMessage().isPresent());
         WorldGenerationProgressListener worldGenerationProgressListener = this.worldGenerationProgressListenerFactory.create(11);
         this.createWorlds(worldGenerationProgressListener);
         this.updateDifficulty();
         this.prepareStartRegion(worldGenerationProgressListener);
+        if (worldLoadFinishedEvent.shouldCommit()) {
+            worldLoadFinishedEvent.commit();
+        }
+
+        if (bl) {
+            Either<Path, IllegalStateException> either = JfrProfiler.stop();
+            either.ifLeft(path -> {
+                LOGGER.info("Dumped flight recorder profiling to {}", path);
+
+                try {
+                    LOGGER.info(JfrProfileRecorder.readProfile(path).collect());
+                } catch (IOException iOException) {
+                    LOGGER.warn("Failed to collect JFR stats", iOException);
+                }
+            });
+            either.ifRight(illegalStateException -> LOGGER.warn("Failed dumping profiling", illegalStateException));
+        }
     }
 
     protected void updateDifficulty() {
@@ -485,7 +521,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
             boolean bl = false;
 
             for (Block block : BlockTags.VALID_SPAWN.values()) {
-                if (biomeSource.getTopMaterials().contains(block.getDefaultState())) {
+                if (biomeSource.method_37614(block.getDefaultState())) {
                     bl = true;
                     break;
                 }
@@ -719,6 +755,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
                 this.metadata
                     .setVersion(new ServerMetadata.Version(SharedConstants.getGameVersion().getName(), SharedConstants.getGameVersion().getProtocolVersion()));
                 this.setFavicon(this.metadata);
+                this.method_37807();
 
                 while (this.running) {
                     long l = Util.getMeasuringTimeMs() - this.timeReference;
@@ -781,6 +818,18 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         }
     }
 
+    private void method_37807() {
+        FlightRecorder.addPeriodicEvent(ServerTickTimeEvent.class, () -> {
+            ServerTickTimeEvent serverTickTimeEvent = ServerTickTimeEvent.EVENT;
+            serverTickTimeEvent.averageTickMs = this.getTickTime();
+            if (serverTickTimeEvent.shouldCommit()) {
+                serverTickTimeEvent.commit();
+            }
+
+            serverTickTimeEvent.reset();
+        });
+    }
+
     private boolean shouldKeepTicking() {
         return this.hasRunningTasks() || Util.getMeasuringTimeMs() < (this.waitingForNextTick ? this.nextTickTimestamp : this.timeReference);
     }
@@ -829,7 +878,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     private void setFavicon(ServerMetadata metadata) {
         File file = this.getFile("server-icon.png");
         if (!file.exists()) {
-            file = this.session.getIconFile();
+            file = this.session.method_27014();
         }
 
         if (file.isFile()) {
@@ -850,13 +899,13 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         }
     }
 
-    public boolean hasIconFile() {
-        this.iconFilePresent = this.iconFilePresent || this.getIconFile().isFile();
-        return this.iconFilePresent;
+    public boolean method_3771() {
+        this.field_4577 = this.field_4577 || this.method_3725().isFile();
+        return this.field_4577;
     }
 
-    public File getIconFile() {
-        return this.session.getIconFile();
+    public File method_3725() {
+        return this.session.method_27014();
     }
 
     public File getRunDirectory() {

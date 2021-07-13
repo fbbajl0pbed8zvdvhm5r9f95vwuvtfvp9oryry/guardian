@@ -31,7 +31,7 @@ public class StrollTask extends Task<PathAwareEntity> {
 
     protected void run(ServerWorld serverWorld, PathAwareEntity pathAwareEntity, long l) {
         Optional<Vec3d> optional = Optional.ofNullable(this.findWalkTarget(pathAwareEntity));
-        pathAwareEntity.getBrain().remember(MemoryModuleType.WALK_TARGET, optional.map(vec3d -> new WalkTarget(vec3d, this.speed, 0)));
+        pathAwareEntity.getBrain().remember(MemoryModuleType.WALK_TARGET, optional.map(pos -> new WalkTarget(pos, this.speed, 0)));
     }
 
     @Nullable

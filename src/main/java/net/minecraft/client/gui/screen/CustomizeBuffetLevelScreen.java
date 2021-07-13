@@ -39,7 +39,7 @@ public class CustomizeBuffetLevelScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.client.openScreen(this.parent);
+        this.client.setScreen(this.parent);
     }
 
     @Override
@@ -49,11 +49,9 @@ public class CustomizeBuffetLevelScreen extends Screen {
         this.addSelectableChild(this.biomeSelectionList);
         this.confirmButton = this.addDrawableChild(new ButtonWidget(this.width / 2 - 155, this.height - 28, 150, 20, ScreenTexts.DONE, button -> {
             this.onDone.accept(this.biome);
-            this.client.openScreen(this.parent);
+            this.client.setScreen(this.parent);
         }));
-        this.addDrawableChild(
-            new ButtonWidget(this.width / 2 + 5, this.height - 28, 150, 20, ScreenTexts.CANCEL, button -> this.client.openScreen(this.parent))
-        );
+        this.addDrawableChild(new ButtonWidget(this.width / 2 + 5, this.height - 28, 150, 20, ScreenTexts.CANCEL, button -> this.client.setScreen(this.parent)));
         this.biomeSelectionList
             .setSelected(
                 this.biomeSelectionList
@@ -127,7 +125,7 @@ public class CustomizeBuffetLevelScreen extends Screen {
             }
 
             @Override
-            public Text method_37006() {
+            public Text getNarration() {
                 return new TranslatableText("narrator.select", this.text);
             }
 

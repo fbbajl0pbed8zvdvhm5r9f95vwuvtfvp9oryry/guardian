@@ -368,6 +368,14 @@ public class RecipesProvider implements DataProvider {
         offerConcretePowderDyeingRecipe(exporter, Blocks.RED_CONCRETE_POWDER, Items.RED_DYE);
         offerConcretePowderDyeingRecipe(exporter, Blocks.WHITE_CONCRETE_POWDER, Items.WHITE_DYE);
         offerConcretePowderDyeingRecipe(exporter, Blocks.YELLOW_CONCRETE_POWDER, Items.YELLOW_DYE);
+        ShapedRecipeJsonFactory.create(Items.BUNDLE)
+            .input('#', Items.RABBIT_HIDE)
+            .input('-', Items.STRING)
+            .pattern("-#-")
+            .pattern("# #")
+            .pattern("###")
+            .criterion("has_string", conditionsFromItem(Items.STRING))
+            .offerTo(exporter);
         ShapedRecipeJsonFactory.create(Items.CANDLE)
             .input('S', Items.STRING)
             .input('H', Items.HONEYCOMB)

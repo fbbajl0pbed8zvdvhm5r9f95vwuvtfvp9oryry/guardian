@@ -47,7 +47,7 @@ public class ConnectScreen extends Screen {
     volatile boolean connectingCancelled;
     final Screen parent;
     private Text status = new TranslatableText("connect.connecting");
-    private long narratorTimer = -1L;
+    private long lastNarrationTime = -1L;
 
     private ConnectScreen(Screen parent) {
         super(NarratorManager.EMPTY);
@@ -58,7 +58,7 @@ public class ConnectScreen extends Screen {
         ConnectScreen connectScreen = new ConnectScreen(screen);
         client.disconnect();
         client.setCurrentServerEntry(info);
-        client.openScreen(connectScreen);
+        client.setScreen(connectScreen);
         connectScreen.connect(client, address);
     }
 
@@ -81,7 +81,7 @@ public class ConnectScreen extends Screen {
 
                     if (!optional.isPresent()) {
                         client.execute(
-                            () -> client.openScreen(
+                            () -> client.setScreen(
                                 new DisconnectedScreen(ConnectScreen.this.parent, ScreenTexts.CONNECT_FAILED, ConnectScreen.BLOCKED_HOST_TEXT)
                             )
                         );
@@ -107,7 +107,7 @@ public class ConnectScreen extends Screen {
                         ? exception.toString()
                         : exception.toString().replaceAll(inetSocketAddress.getHostName() + ":" + inetSocketAddress.getPort(), "");
                     client.execute(
-                        () -> client.openScreen(
+                        () -> client.setScreen(
                             new DisconnectedScreen(
                                 ConnectScreen.this.parent, ScreenTexts.CONNECT_FAILED, new TranslatableText("disconnect.genericReason", string)
                             )
@@ -148,7 +148,7 @@ public class ConnectScreen extends Screen {
                 this.connection.disconnect(new TranslatableText("connect.aborted"));
             }
 
-            this.client.openScreen(this.parent);
+            this.client.setScreen(this.parent);
         }));
     }
 
@@ -156,8 +156,8 @@ public class ConnectScreen extends Screen {
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         this.renderBackground(matrices);
         long l = Util.getMeasuringTimeMs();
-        if (l - this.narratorTimer > 2000L) {
-            this.narratorTimer = l;
+        if (l - this.lastNarrationTime > 2000L) {
+            this.lastNarrationTime = l;
             NarratorManager.INSTANCE.narrate(new TranslatableText("narrator.joining"));
         }
 

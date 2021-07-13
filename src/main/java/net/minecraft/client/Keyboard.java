@@ -241,7 +241,7 @@ public class Keyboard {
                 if (!this.client.player.hasPermissionLevel(2)) {
                     this.debugLog("debug.gamemodes.error");
                 } else {
-                    this.client.openScreen(new GameModeSelectionScreen());
+                    this.client.setScreen(new GameModeSelectionScreen());
                 }
 
                 return true;
@@ -357,7 +357,7 @@ public class Keyboard {
                     if (Screen.hasControlDown()) {
                     }
 
-                    ScreenshotRecorder.saveScreenshot(
+                    ScreenshotRecorder.method_1659(
                         this.client.runDirectory,
                         this.client.getWindow().getFramebufferWidth(),
                         this.client.getWindow().getFramebufferHeight(),

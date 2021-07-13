@@ -62,7 +62,7 @@ public class FilledMapItem extends NetworkSyncedItem {
 
     @Nullable
     public static Integer getMapId(ItemStack stack) {
-        NbtCompound nbtCompound = stack.getTag();
+        NbtCompound nbtCompound = stack.getNbt();
         return nbtCompound != null && nbtCompound.contains("map", NbtElement.NUMBER_TYPE) ? nbtCompound.getInt("map") : null;
     }
 
@@ -74,7 +74,7 @@ public class FilledMapItem extends NetworkSyncedItem {
     }
 
     private static void setMapId(ItemStack stack, int id) {
-        stack.getOrCreateTag().putInt("map", id);
+        stack.getOrCreateNbt().putInt("map", id);
     }
 
     private static void createMapState(
@@ -214,7 +214,7 @@ public class FilledMapItem extends NetworkSyncedItem {
     }
 
     private static boolean hasPositiveDepth(Biome[] biomes, int scale, int x, int z) {
-        return biomes[x * scale + z * scale * 128 * scale].getDepth() >= 0.0F;
+        return true;
     }
 
     public static void fillExplorationMap(ServerWorld world, ItemStack map) {
@@ -271,25 +271,7 @@ public class FilledMapItem extends NetworkSyncedItem {
 
                             int q = 3;
                             MapColor mapColor = MapColor.CLEAR;
-                            if (biome.getDepth() < 0.0F) {
-                                mapColor = MapColor.ORANGE;
-                                if (p > 7 && o % 2 == 0) {
-                                    q = (n + (int)(MathHelper.sin(o + 0.0F) * 7.0F)) / 8 % 5;
-                                    if (q == 3) {
-                                        q = 1;
-                                    } else if (q == 4) {
-                                        q = 0;
-                                    }
-                                } else if (p > 7) {
-                                    mapColor = MapColor.CLEAR;
-                                } else if (p > 5) {
-                                    q = 1;
-                                } else if (p > 3) {
-                                    q = 0;
-                                } else if (p > 1) {
-                                    q = 0;
-                                }
-                            } else if (p > 0) {
+                            if (p > 0) {
                                 mapColor = MapColor.BROWN;
                                 if (p > 3) {
                                     q = 1;
@@ -334,7 +316,7 @@ public class FilledMapItem extends NetworkSyncedItem {
 
     @Override
     public void onCraft(ItemStack stack, World world, PlayerEntity player) {
-        NbtCompound nbtCompound = stack.getTag();
+        NbtCompound nbtCompound = stack.getNbt();
         if (nbtCompound != null && nbtCompound.contains("map_scale_direction", NbtElement.NUMBER_TYPE)) {
             scale(stack, world, nbtCompound.getInt("map_scale_direction"));
             nbtCompound.remove("map_scale_direction");
@@ -384,7 +366,7 @@ public class FilledMapItem extends NetworkSyncedItem {
     }
 
     public static int getMapColor(ItemStack stack) {
-        NbtCompound nbtCompound = stack.getSubTag("display");
+        NbtCompound nbtCompound = stack.getSubNbt("display");
         if (nbtCompound != null && nbtCompound.contains("MapColor", NbtElement.NUMBER_TYPE)) {
             int i = nbtCompound.getInt("MapColor");
             return 0xFF000000 | i & 16777215;

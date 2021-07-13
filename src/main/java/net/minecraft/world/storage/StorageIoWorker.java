@@ -74,7 +74,7 @@ public class StorageIoWorker implements AutoCloseable {
         });
     }
 
-    public CompletableFuture<Void> completeAll() {
+    public CompletableFuture<Void> method_23698() {
         CompletableFuture<Void> completableFuture = this.<CompletableFuture<Void>>run(
                 () -> Either.left(CompletableFuture.allOf(this.results.values().stream().map(result -> result.future).toArray(CompletableFuture[]::new)))
             )

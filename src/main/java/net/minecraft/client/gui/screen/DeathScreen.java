@@ -20,7 +20,7 @@ public class DeathScreen extends Screen {
     private final Text message;
     private final boolean isHardcore;
     private Text scoreText;
-    private final List<ButtonWidget> field_33809 = Lists.newArrayList();
+    private final List<ButtonWidget> buttons = Lists.newArrayList();
 
     public DeathScreen(@Nullable Text message, boolean isHardcore) {
         super(new TranslatableText(isHardcore ? "deathScreen.title.hardcore" : "deathScreen.title"));
@@ -31,8 +31,8 @@ public class DeathScreen extends Screen {
     @Override
     protected void init() {
         this.ticksSinceDeath = 0;
-        this.field_33809.clear();
-        this.field_33809
+        this.buttons.clear();
+        this.buttons
             .add(
                 this.addDrawableChild(
                     new ButtonWidget(
@@ -43,12 +43,12 @@ public class DeathScreen extends Screen {
                         this.isHardcore ? new TranslatableText("deathScreen.spectate") : new TranslatableText("deathScreen.respawn"),
                         button -> {
                             this.client.player.requestRespawn();
-                            this.client.openScreen(null);
+                            this.client.setScreen(null);
                         }
                     )
                 )
             );
-        this.field_33809
+        this.buttons
             .add(
                 this.addDrawableChild(
                     new ButtonWidget(
@@ -68,7 +68,7 @@ public class DeathScreen extends Screen {
                                     new TranslatableText("deathScreen.titleScreen"),
                                     new TranslatableText("deathScreen.respawn")
                                 );
-                                this.client.openScreen(confirmScreen);
+                                this.client.setScreen(confirmScreen);
                                 confirmScreen.disableButtons(20);
                             }
                         }
@@ -76,7 +76,7 @@ public class DeathScreen extends Screen {
                 )
             );
 
-        for (ButtonWidget buttonWidget : this.field_33809) {
+        for (ButtonWidget buttonWidget : this.buttons) {
             buttonWidget.active = false;
         }
 
@@ -95,7 +95,7 @@ public class DeathScreen extends Screen {
             this.quitLevel();
         } else {
             this.client.player.requestRespawn();
-            this.client.openScreen(null);
+            this.client.setScreen(null);
         }
     }
 
@@ -105,7 +105,7 @@ public class DeathScreen extends Screen {
         }
 
         this.client.disconnect(new SaveLevelScreen(new TranslatableText("menu.savingLevel")));
-        this.client.openScreen(new TitleScreen());
+        this.client.setScreen(new TitleScreen());
     }
 
     @Override
@@ -163,7 +163,7 @@ public class DeathScreen extends Screen {
         super.tick();
         this.ticksSinceDeath++;
         if (this.ticksSinceDeath == 20) {
-            for (ButtonWidget buttonWidget : this.field_33809) {
+            for (ButtonWidget buttonWidget : this.buttons) {
                 buttonWidget.active = true;
             }
         }

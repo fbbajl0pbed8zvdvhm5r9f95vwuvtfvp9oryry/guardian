@@ -95,6 +95,7 @@ public class ChunkRegion implements StructureWorldAccess {
         return this.centerPos;
     }
 
+    @Override
     public void method_36972(@Nullable Supplier<String> supplier) {
         this.field_33756 = supplier;
     }

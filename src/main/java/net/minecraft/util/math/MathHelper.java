@@ -1,8 +1,10 @@
 package net.minecraft.util.math;
 
+import java.util.List;
 import java.util.Random;
 import java.util.UUID;
 import java.util.function.IntPredicate;
+import net.minecraft.class_6468;
 import net.minecraft.util.Util;
 import org.apache.commons.lang3.math.NumberUtils;
 
@@ -416,6 +418,10 @@ public class MathHelper {
         return (value - start) / (end - start);
     }
 
+    public static float method_37491(float f, float g, float h) {
+        return (f - g) / (h - g);
+    }
+
     public static boolean method_34945(Vec3d vec3d, Vec3d vec3d2, Box box) {
         double d = (box.minX + box.maxX) * 0.5;
         double e = (box.maxX - box.minX) * 0.5;
@@ -802,8 +808,16 @@ public class MathHelper {
         return clampedLerp(start, end, getLerpProgress(lerpValue, lerpStart, lerpEnd));
     }
 
+    public static float method_37484(float f, float g, float h, float i, float j) {
+        return method_37166(i, j, method_37491(f, g, h));
+    }
+
     public static double lerpFromProgress(double lerpValue, double lerpStart, double lerpEnd, double start, double end) {
         return lerp(getLerpProgress(lerpValue, lerpStart, lerpEnd), start, end);
+    }
+
+    public static float method_37490(float f, float g, float h, float i, float j) {
+        return lerp(method_37491(f, g, h), i, j);
     }
 
     public static double method_34957(double d) {
@@ -832,6 +846,31 @@ public class MathHelper {
 
     public static double magnitude(int x, double y, int z) {
         return Math.sqrt(x * x + y * y + z * z);
+    }
+
+    public static <C> class_6468<C> method_37487(float f, float[] fs, List<class_6468<C>> list, float[] gs) {
+        int i = binarySearch(0, fs.length, ix -> f < fs[ix]) - 1;
+        int j = fs.length - 1;
+        if (i < 0) {
+            return object -> list.get(0).apply(object) + gs[0] * (f - fs[0]);
+        }
+
+        if (i == j) {
+            return object -> list.get(j).apply(object) + gs[j] * (f - fs[j]);
+        }
+
+        float g = fs[i];
+        float h = fs[i + 1];
+        float k = (f - g) / (h - g);
+        class_6468<C> lvt9 = list.get(i);
+        class_6468<C> lvt10 = list.get(i + 1);
+        float l = gs[i];
+        float m = gs[i + 1];
+        return lvt9.method_37749(lvt10, (kx, lx) -> {
+            float mx = l * (h - g) - (lx - kx);
+            float n = -m * (h - g) + (lx - kx);
+            return lerp(k, kx, lx) + k * (1.0F - k) * lerp(k, mx, n);
+        });
     }
 
     static {

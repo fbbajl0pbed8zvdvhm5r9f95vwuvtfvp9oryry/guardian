@@ -3,7 +3,6 @@ package net.minecraft.client.render;
 import java.util.Arrays;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4184$class_6355;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
@@ -159,7 +158,13 @@ public class Camera {
         return this.thirdPerson;
     }
 
-    public class_4184$class_6355 method_36425() {
+    /**
+     * {@return the field of vision of this camera}
+     * 
+     * @see GameRenderer#CAMERA_DEPTH
+     * @see net.minecraft.util.math.Matrix4f#viewboxMatrix
+     */
+    public Camera.Projection getProjection() {
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         double d = (double)minecraftClient.getWindow().getFramebufferWidth() / minecraftClient.getWindow().getFramebufferHeight();
         double e = Math.tan(minecraftClient.options.fov * (float) (Math.PI / 180.0) / 2.0) * 0.05F;
@@ -167,7 +172,7 @@ public class Camera {
         Vec3d vec3d = new Vec3d(this.horizontalPlane).multiply(0.05F);
         Vec3d vec3d2 = new Vec3d(this.diagonalPlane).multiply(f);
         Vec3d vec3d3 = new Vec3d(this.verticalPlane).multiply(e);
-        return new class_4184$class_6355(vec3d, vec3d2, vec3d3);
+        return new Camera.Projection(vec3d, vec3d2, vec3d3);
     }
 
     public CameraSubmersionType getSubmersionType() {
@@ -180,9 +185,11 @@ public class Camera {
             return CameraSubmersionType.WATER;
         }
 
-        class_4184$class_6355 lvt2 = this.method_36425();
+        Camera.Projection projection = this.getProjection();
 
-        for (Vec3d vec3d : Arrays.asList(lvt2.field_33622, lvt2.method_36426(), lvt2.method_36429(), lvt2.method_36430(), lvt2.method_36431())) {
+        for (Vec3d vec3d : Arrays.asList(
+            projection.center, projection.getBottomRight(), projection.getTopRight(), projection.getBottomLeft(), projection.getTopLeft()
+        )) {
             Vec3d vec3d2 = this.pos.add(vec3d);
             BlockPos blockPos = new BlockPos(vec3d2);
             FluidState fluidState2 = this.area.getFluidState(blockPos);
@@ -217,6 +224,50 @@ public class Camera {
         this.area = null;
         this.focusedEntity = null;
         this.ready = false;
+    }
+
+    /**
+     * A projection of a camera. It is a 2-D rectangle in a 3-D volume.
+     * 
+     * @see Camera#getProjection()
+     */
+    @Environment(EnvType.CLIENT)
+    public static class Projection {
+        final Vec3d center;
+        /**
+         * Half of the width (x) of the rectangle.
+         */
+        private final Vec3d x;
+        /**
+         * Half of the height (y) of the rectangle.
+         */
+        private final Vec3d y;
+
+        Projection(Vec3d center, Vec3d x, Vec3d y) {
+            this.center = center;
+            this.x = x;
+            this.y = y;
+        }
+
+        public Vec3d getBottomRight() {
+            return this.center.add(this.y).add(this.x);
+        }
+
+        public Vec3d getTopRight() {
+            return this.center.add(this.y).subtract(this.x);
+        }
+
+        public Vec3d getBottomLeft() {
+            return this.center.subtract(this.y).add(this.x);
+        }
+
+        public Vec3d getTopLeft() {
+            return this.center.subtract(this.y).subtract(this.x);
+        }
+
+        public Vec3d getPosition(float factorX, float factorY) {
+            return this.center.add(this.y.multiply(factorY)).subtract(this.x.multiply(factorX));
+        }
     }
 }
 

@@ -31,13 +31,13 @@ public class EntityChunkDataAccess implements ChunkDataAccess<Entity> {
     private final ServerWorld world;
     private final StorageIoWorker dataLoadWorker;
     private final LongSet emptyChunks = new LongOpenHashSet();
-    private final Executor executor;
+    private final Executor field_27236;
     protected final DataFixer dataFixer;
 
     public EntityChunkDataAccess(ServerWorld world, File chunkFile, DataFixer dataFixer, boolean dsync, Executor executor) {
         this.world = world;
         this.dataFixer = dataFixer;
-        this.executor = executor;
+        this.field_27236 = executor;
         this.dataLoadWorker = new StorageIoWorker(chunkFile, dsync, "entities");
     }
 
@@ -45,14 +45,14 @@ public class EntityChunkDataAccess implements ChunkDataAccess<Entity> {
     public CompletableFuture<ChunkDataList<Entity>> readChunkData(ChunkPos pos) {
         return this.emptyChunks.contains(pos.toLong())
             ? CompletableFuture.completedFuture(emptyDataList(pos))
-            : this.dataLoadWorker.readChunkData(pos).thenApplyAsync(nbtCompound -> {
-                if (nbtCompound == null) {
+            : this.dataLoadWorker.readChunkData(pos).thenApplyAsync(compound -> {
+                if (compound == null) {
                     this.emptyChunks.add(pos.toLong());
                     return emptyDataList(pos);
                 }
 
                 try {
-                    ChunkPos chunkPos2 = getChunkPos(nbtCompound);
+                    ChunkPos chunkPos2 = getChunkPos(compound);
                     if (!Objects.equals(pos, chunkPos2)) {
                         LOGGER.error("Chunk file at {} is in the wrong location. (Expected {}, got {})", pos, pos, chunkPos2);
                     }
@@ -60,11 +60,11 @@ public class EntityChunkDataAccess implements ChunkDataAccess<Entity> {
                     LOGGER.warn("Failed to parse chunk {} position info", pos, exception);
                 }
 
-                NbtCompound nbtCompound2 = this.fixChunkData(nbtCompound);
-                NbtList nbtList = nbtCompound2.getList("Entities", NbtElement.COMPOUND_TYPE);
+                NbtCompound nbtCompound = this.fixChunkData(compound);
+                NbtList nbtList = nbtCompound.getList("Entities", NbtElement.COMPOUND_TYPE);
                 List<Entity> list = EntityType.streamFromNbt(nbtList, this.world).collect(ImmutableList.toImmutableList());
                 return new ChunkDataList<>(pos, list);
-            }, this.executor);
+            }, this.field_27236);
     }
 
     private static ChunkPos getChunkPos(NbtCompound chunkTag) {
@@ -99,8 +99,8 @@ public class EntityChunkDataAccess implements ChunkDataAccess<Entity> {
             nbtCompound.putInt("DataVersion", SharedConstants.getGameVersion().getWorldVersion());
             nbtCompound.put("Entities", nbtList);
             putChunkPos(nbtCompound, chunkPos);
-            this.dataLoadWorker.setResult(chunkPos, nbtCompound).exceptionally(throwable -> {
-                LOGGER.error("Failed to store chunk {}", chunkPos, throwable);
+            this.dataLoadWorker.setResult(chunkPos, nbtCompound).exceptionally(ex -> {
+                LOGGER.error("Failed to store chunk {}", chunkPos, ex);
                 return null;
             });
             this.emptyChunks.remove(chunkPos.toLong());
@@ -108,8 +108,8 @@ public class EntityChunkDataAccess implements ChunkDataAccess<Entity> {
     }
 
     @Override
-    public void awaitAll() {
-        this.dataLoadWorker.completeAll().join();
+    public void method_31758() {
+        this.dataLoadWorker.method_23698().join();
     }
 
     private NbtCompound fixChunkData(NbtCompound chunkTag) {

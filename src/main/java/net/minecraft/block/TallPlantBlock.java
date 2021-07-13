@@ -65,9 +65,9 @@ public class TallPlantBlock extends PlantBlock {
         return blockState.isOf(this) && blockState.get(HALF) == DoubleBlockHalf.LOWER;
     }
 
-    public void placeAt(WorldAccess world, BlockState state, BlockPos pos, int flags) {
-        world.setBlockState(pos, state.with(HALF, DoubleBlockHalf.LOWER), flags);
-        world.setBlockState(pos.up(), state.with(HALF, DoubleBlockHalf.UPPER), flags);
+    public void placeAt(WorldAccess state, BlockState pos, BlockPos flags, int i) {
+        state.setBlockState(flags, pos.with(HALF, DoubleBlockHalf.LOWER), i);
+        state.setBlockState(flags.up(), pos.with(HALF, DoubleBlockHalf.UPPER), i);
     }
 
     @Override

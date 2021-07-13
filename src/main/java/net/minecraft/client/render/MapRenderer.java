@@ -62,10 +62,10 @@ public class MapRenderer implements AutoCloseable {
         private final NativeImageBackedTexture texture;
         private final RenderLayer renderLayer;
 
-        MapTexture(int i, MapState mapState) {
-            this.state = mapState;
+        MapTexture(int id, MapState state) {
+            this.state = state;
             this.texture = new NativeImageBackedTexture(128, 128, true);
-            Identifier identifier = MapRenderer.this.textureManager.registerDynamicTexture("map/" + i, this.texture);
+            Identifier identifier = MapRenderer.this.textureManager.registerDynamicTexture("map/" + id, this.texture);
             this.renderLayer = RenderLayer.getText(identifier);
         }
 

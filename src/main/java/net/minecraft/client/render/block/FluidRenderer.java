@@ -33,9 +33,13 @@ public class FluidRenderer {
     private Sprite waterOverlaySprite;
 
     protected void onResourceReload() {
-        this.lavaSprites[0] = MinecraftClient.getInstance().getBakedModelManager().getBlockModels().getModel(Blocks.LAVA.getDefaultState()).getSprite();
+        this.lavaSprites[0] = MinecraftClient.getInstance().getBakedModelManager().getBlockModels().getModel(Blocks.LAVA.getDefaultState()).getParticleSprite();
         this.lavaSprites[1] = ModelLoader.LAVA_FLOW.getSprite();
-        this.waterSprites[0] = MinecraftClient.getInstance().getBakedModelManager().getBlockModels().getModel(Blocks.WATER.getDefaultState()).getSprite();
+        this.waterSprites[0] = MinecraftClient.getInstance()
+            .getBakedModelManager()
+            .getBlockModels()
+            .getModel(Blocks.WATER.getDefaultState())
+            .getParticleSprite();
         this.waterSprites[1] = ModelLoader.WATER_FLOW.getSprite();
         this.waterOverlaySprite = ModelLoader.WATER_OVERLAY.getSprite();
     }
@@ -66,8 +70,8 @@ public class FluidRenderer {
         return isSideCovered(world, direction.getOpposite(), 1.0F, pos, state);
     }
 
-    public static boolean method_29708(BlockRenderView blockRenderView, BlockPos blockPos, FluidState fluidState, BlockState blockState, Direction direction) {
-        return !isOppositeSideCovered(blockRenderView, blockPos, blockState, direction) && !isSameFluid(blockRenderView, blockPos, direction, fluidState);
+    public static boolean method_29708(BlockRenderView world, BlockPos pos, FluidState state, BlockState blockState, Direction direction) {
+        return !isOppositeSideCovered(world, pos, blockState, direction) && !isSameFluid(world, pos, direction, state);
     }
 
     public boolean render(BlockRenderView world, BlockPos pos, VertexConsumer vertexConsumer, FluidState state) {

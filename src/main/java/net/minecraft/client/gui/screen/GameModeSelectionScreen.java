@@ -125,7 +125,7 @@ public class GameModeSelectionScreen extends Screen {
     private boolean checkForClose() {
         if (!InputUtil.isKeyPressed(this.client.getWindow().getHandle(), GLFW.GLFW_KEY_F3)) {
             this.apply();
-            this.client.openScreen(null);
+            this.client.setScreen(null);
             return true;
         } else {
             return false;
@@ -170,7 +170,7 @@ public class GameModeSelectionScreen extends Screen {
 
         @Override
         public void appendNarrations(NarrationMessageBuilder builder) {
-            this.method_37021(builder);
+            this.appendDefaultNarrations(builder);
         }
 
         @Override

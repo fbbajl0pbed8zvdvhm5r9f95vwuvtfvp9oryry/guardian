@@ -92,7 +92,7 @@ public class SignEditScreen extends Screen {
 
     private void finishEditing() {
         this.sign.markDirty();
-        this.client.openScreen(null);
+        this.client.setScreen(null);
     }
 
     @Override

@@ -675,8 +675,7 @@ public class ClientWorld extends World {
 
     @Override
     public int getColor(BlockPos pos, ColorResolver colorResolver) {
-        BiomeColorCache biomeColorCache = this.colorCache.get(colorResolver);
-        return biomeColorCache.getBiomeColor(pos, () -> this.calculateColor(pos, colorResolver));
+        return this.calculateColor(pos, colorResolver);
     }
 
     public int calculateColor(BlockPos pos, ColorResolver colorResolver) {

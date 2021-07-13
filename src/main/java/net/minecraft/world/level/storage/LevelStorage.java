@@ -388,7 +388,7 @@ public class LevelStorage {
             }
         }
 
-        public File getIconFile() {
+        public File method_27014() {
             this.checkValid();
             return this.directory.resolve("icon.png").toFile();
         }

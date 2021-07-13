@@ -77,7 +77,7 @@ public class UserCache {
     }
 
     @Nullable
-    private static GameProfile findProfileByName(GameProfileRepository repository, String name) {
+    private static GameProfile method_14509(GameProfileRepository gameProfileRepository, String string) {
         final AtomicReference<GameProfile> atomicReference = new AtomicReference<>();
         ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
             @Override
@@ -90,11 +90,11 @@ public class UserCache {
                 atomicReference.set(null);
             }
         };
-        repository.findProfilesByNames(new String[]{name}, Agent.MINECRAFT, profileLookupCallback);
+        gameProfileRepository.findProfilesByNames(new String[]{string}, Agent.MINECRAFT, profileLookupCallback);
         GameProfile gameProfile = atomicReference.get();
         if (!shouldUseRemote() && gameProfile == null) {
-            UUID uUID = PlayerEntity.getUuidFromProfile(new GameProfile(null, name));
-            gameProfile = new GameProfile(uUID, name);
+            UUID uUID = PlayerEntity.getUuidFromProfile(new GameProfile(null, string));
+            gameProfile = new GameProfile(uUID, string);
         }
 
         return gameProfile;
@@ -123,9 +123,9 @@ public class UserCache {
     }
 
     @Nullable
-    public GameProfile findByName(String name) {
-        String string = name.toLowerCase(Locale.ROOT);
-        UserCache.Entry entry = this.byName.get(string);
+    public GameProfile method_14515(String string) {
+        String string2 = string.toLowerCase(Locale.ROOT);
+        UserCache.Entry entry = this.byName.get(string2);
         boolean bl = false;
         if (entry != null && new Date().getTime() >= entry.expirationDate.getTime()) {
             this.byUuid.remove(entry.getProfile().getId());
@@ -139,7 +139,7 @@ public class UserCache {
             entry.setLastAccessed(this.incrementAndGetAccessCount());
             gameProfile = entry.getProfile();
         } else {
-            gameProfile = findProfileByName(this.profileRepository, string);
+            gameProfile = method_14509(this.profileRepository, string2);
             if (gameProfile != null) {
                 this.add(gameProfile);
                 bl = false;
@@ -160,21 +160,21 @@ public class UserCache {
 
         CompletableFuture<GameProfile> completableFuture = this.pendingRequests.get(username);
         if (completableFuture != null) {
-            this.pendingRequests.put(username, completableFuture.whenCompleteAsync((profile, throwable) -> consumer.accept(profile), this.executor));
+            this.pendingRequests.put(username, completableFuture.whenCompleteAsync((gameProfile, throwable) -> consumer.accept(gameProfile), this.executor));
         } else {
             this.pendingRequests
                 .put(
                     username,
-                    CompletableFuture.<GameProfile>supplyAsync(() -> this.findByName(username), Util.getMainWorkerExecutor())
-                        .whenCompleteAsync((profile, throwable) -> this.pendingRequests.remove(username), this.executor)
-                        .whenCompleteAsync((profile, throwable) -> consumer.accept(profile), this.executor)
+                    CompletableFuture.<GameProfile>supplyAsync(() -> this.method_14515(username), Util.getMainWorkerExecutor())
+                        .whenCompleteAsync((gameProfile, throwable) -> this.pendingRequests.remove(username), this.executor)
+                        .whenCompleteAsync((gameProfile, throwable) -> consumer.accept(gameProfile), this.executor)
                 );
         }
     }
 
     @Nullable
-    public GameProfile getByUuid(UUID uuid) {
-        UserCache.Entry entry = this.byUuid.get(uuid);
+    public GameProfile method_14512(UUID uUID) {
+        UserCache.Entry entry = this.byUuid.get(uUID);
         if (entry == null) {
             return null;
         }
@@ -202,7 +202,7 @@ public class UserCache {
 
             DateFormat dateFormat = getDateFormat();
             jsonArray.forEach(json -> {
-                UserCache.Entry entry = entryFromJson(json, dateFormat);
+                UserCache.Entry entry = method_30167(json, dateFormat);
                 if (entry != null) {
                     list.add(entry);
                 }
@@ -241,19 +241,19 @@ public class UserCache {
     }
 
     @Nullable
-    private static UserCache.Entry entryFromJson(JsonElement json, DateFormat dateFormat) {
-        if (json.isJsonObject()) {
-            JsonObject jsonObject = json.getAsJsonObject();
-            JsonElement jsonElement = jsonObject.get("name");
-            JsonElement jsonElement2 = jsonObject.get("uuid");
-            JsonElement jsonElement3 = jsonObject.get("expiresOn");
-            if (jsonElement != null && jsonElement2 != null) {
-                String string = jsonElement2.getAsString();
-                String string2 = jsonElement.getAsString();
+    private static UserCache.Entry method_30167(JsonElement jsonElement, DateFormat dateFormat) {
+        if (jsonElement.isJsonObject()) {
+            JsonObject jsonObject = jsonElement.getAsJsonObject();
+            JsonElement jsonElement2 = jsonObject.get("name");
+            JsonElement jsonElement3 = jsonObject.get("uuid");
+            JsonElement jsonElement4 = jsonObject.get("expiresOn");
+            if (jsonElement2 != null && jsonElement3 != null) {
+                String string = jsonElement3.getAsString();
+                String string2 = jsonElement2.getAsString();
                 Date date = null;
-                if (jsonElement3 != null) {
+                if (jsonElement4 != null) {
                     try {
-                        date = dateFormat.parse(jsonElement3.getAsString());
+                        date = dateFormat.parse(jsonElement4.getAsString());
                     } catch (ParseException var12) {
                     }
                 }

@@ -38,15 +38,15 @@ import net.minecraft.util.math.MathHelper;
 public class LoomScreen extends HandledScreen<LoomScreenHandler> {
     private static final Identifier TEXTURE = new Identifier("textures/gui/container/loom.png");
     private static final int field_32345 = 1;
-    private static final int field_32346 = 4;
-    private static final int field_32347 = 4;
+    private static final int PATTERN_LIST_COLUMNS = 4;
+    private static final int PATTERN_LIST_ROWS = 4;
     private static final int PATTERN_BUTTON_ROW_COUNT = (BannerPattern.COUNT - BannerPattern.HAS_PATTERN_ITEM_COUNT - 1 + 4 - 1) / 4;
-    private static final int field_32348 = 12;
-    private static final int field_32349 = 15;
-    private static final int field_32350 = 14;
-    private static final int field_32351 = 56;
-    private static final int field_32352 = 60;
-    private static final int field_32353 = 13;
+    private static final int SCROLLBAR_WIDTH = 12;
+    private static final int SCROLLBAR_HEIGHT = 15;
+    private static final int PATTERN_ENTRY_SIZE = 14;
+    private static final int SCROLLBAR_AREA_HEIGHT = 56;
+    private static final int PATTERN_LIST_OFFSET_X = 60;
+    private static final int PATTERN_LIST_OFFSET_Y = 13;
     private ModelPart bannerField;
     @Nullable
     private List<Pair<BannerPattern, DyeColor>> bannerPatterns;
@@ -142,7 +142,7 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
                 }
 
                 this.drawTexture(matrices, q, r, 0, s, 14, 14);
-                this.method_22692(o, q, r);
+                this.drawBanner(o, q, r);
             }
         } else if (this.canApplySpecialPattern) {
             int t = i + 60;
@@ -150,20 +150,20 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
             RenderSystem.setShaderTexture(0, TEXTURE);
             this.drawTexture(matrices, t, u, 0, this.backgroundHeight, 14, 14);
             int v = this.handler.getSelectedPattern();
-            this.method_22692(v, t, u);
+            this.drawBanner(v, t, u);
         }
 
         DiffuseLighting.enableGuiDepthLighting();
     }
 
-    private void method_22692(int i, int j, int k) {
+    private void drawBanner(int pattern, int x, int y) {
         ItemStack itemStack = new ItemStack(Items.GRAY_BANNER);
-        NbtCompound nbtCompound = itemStack.getOrCreateSubTag("BlockEntityTag");
-        NbtList nbtList = new BannerPattern.Patterns().add(BannerPattern.BASE, DyeColor.GRAY).add(BannerPattern.values()[i], DyeColor.WHITE).toNbt();
+        NbtCompound nbtCompound = itemStack.getOrCreateSubNbt("BlockEntityTag");
+        NbtList nbtList = new BannerPattern.Patterns().add(BannerPattern.BASE, DyeColor.GRAY).add(BannerPattern.values()[pattern], DyeColor.WHITE).toNbt();
         nbtCompound.put("Patterns", nbtList);
         MatrixStack matrixStack = new MatrixStack();
         matrixStack.push();
-        matrixStack.translate(j + 0.5F, k + 16, 0.0);
+        matrixStack.translate(x + 0.5F, y + 16, 0.0);
         matrixStack.scale(6.0F, -6.0F, 1.0F);
         matrixStack.translate(0.5, 0.5, 0.0);
         matrixStack.translate(0.5, 0.5, 0.5);
@@ -259,7 +259,7 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
         ItemStack itemStack2 = this.handler.getBannerSlot().getStack();
         ItemStack itemStack3 = this.handler.getDyeSlot().getStack();
         ItemStack itemStack4 = this.handler.getPatternSlot().getStack();
-        NbtCompound nbtCompound = itemStack2.getOrCreateSubTag("BlockEntityTag");
+        NbtCompound nbtCompound = itemStack2.getOrCreateSubNbt("BlockEntityTag");
         this.hasTooManyPatterns = nbtCompound.contains("Patterns", NbtElement.LIST_TYPE)
             && !itemStack2.isEmpty()
             && nbtCompound.getList("Patterns", NbtElement.COMPOUND_TYPE).size() >= 6;
