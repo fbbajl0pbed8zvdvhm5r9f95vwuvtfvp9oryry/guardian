@@ -51,7 +51,7 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalConfigurat
     private static final float UNDERWATER_MOSSINESS = 0.8F;
     private static final float JUNGLE_MOSSINESS = 0.8F;
     private static final float SWAMP_MOSSINESS = 0.5F;
-    private static final int MIN_Y = 15;
+    private static final int MIN_Y_INDEX = 15;
 
     public RuinedPortalFeature(Codec<RuinedPortalConfiguration> codec) {
         super(codec);
@@ -76,25 +76,26 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalConfigurat
         BoundingBox boundingBox,
         LevelHeightAccessor levelHeightAccessor
     ) {
-        int k;
+        int k = levelHeightAccessor.getMinBuildHeight() + 15;
+        int l;
         if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.IN_NETHER) {
             if (bl) {
-                k = Mth.randomBetweenInclusive(random, 32, 100);
+                l = Mth.randomBetweenInclusive(random, 32, 100);
             } else if (random.nextFloat() < 0.5F) {
-                k = Mth.randomBetweenInclusive(random, 27, 29);
+                l = Mth.randomBetweenInclusive(random, 27, 29);
             } else {
-                k = Mth.randomBetweenInclusive(random, 29, 100);
+                l = Mth.randomBetweenInclusive(random, 29, 100);
             }
         } else if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.IN_MOUNTAIN) {
-            int n = i - j;
-            k = getRandomWithinInterval(random, 70, n);
+            int o = i - j;
+            l = getRandomWithinInterval(random, 70, o);
         } else if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.UNDERGROUND) {
-            int p = i - j;
-            k = getRandomWithinInterval(random, 15, p);
+            int q = i - j;
+            l = getRandomWithinInterval(random, k, q);
         } else if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.PARTLY_BURIED) {
-            k = i - j + Mth.randomBetweenInclusive(random, 2, 8);
+            l = i - j + Mth.randomBetweenInclusive(random, 2, 8);
         } else {
-            k = i;
+            l = i;
         }
 
         List<BlockPos> list = ImmutableList.of(
@@ -111,22 +112,22 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalConfigurat
             : Heightmap.Types.WORLD_SURFACE_WG;
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-        int t;
-        for (t = k; t > 15; t--) {
-            int u = 0;
-            mutableBlockPos.set(0, t, 0);
+        int u;
+        for (u = l; u > k; u--) {
+            int v = 0;
+            mutableBlockPos.set(0, u, 0);
 
             for (NoiseColumn noiseColumn : list2) {
                 BlockState blockState = noiseColumn.getBlockState(mutableBlockPos);
                 if (types.isOpaque().test(blockState)) {
-                    if (++u == 3) {
-                        return t;
+                    if (++v == 3) {
+                        return u;
                     }
                 }
             }
         }
 
-        return t;
+        return u;
     }
 
     private static int getRandomWithinInterval(Random random, int i, int j) {

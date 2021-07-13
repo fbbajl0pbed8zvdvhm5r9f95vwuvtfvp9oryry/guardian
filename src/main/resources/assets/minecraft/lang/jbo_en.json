@@ -2035,6 +2035,7 @@
   "gui.recipebook.toggleRecipes.craftable": ".i jarco tu'a lo zbajbu",
   "gui.recipebook.toggleRecipes.smeltable": ".i jarco tu'a lo toknu",
   "gui.recipebook.toggleRecipes.smokable": ".i jarco tu'a lo damtoknu",
+  "gui.socialInteractions.search_hint": "sisku...",
   "gui.socialInteractions.status_hidden": "mipri",
   "gui.socialInteractions.tab_all": "ro kantu",
   "gui.socialInteractions.tab_hidden": "mipri",

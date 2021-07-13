@@ -2607,6 +2607,8 @@
   "death.attack.dragonBreath.player": "%1$s werd geroosterd door drakenadem van %2$s",
   "death.attack.drown": "%1$s is verdronken",
   "death.attack.drown.player": "%1$s is verdronken tijdens het vluchten van %2$s",
+  "death.attack.dryout": "%1$s stierf aan uitdroging",
+  "death.attack.dryout.player": "%1$s stierf aan uitdroging om %2$s te ontlopen",
   "death.attack.even_more_magic": "%1$s werd gedood door heel veel magie",
   "death.attack.explosion": "%1$s is opgeblazen",
   "death.attack.explosion.player": "%1$s is opgeblazen door %2$s",

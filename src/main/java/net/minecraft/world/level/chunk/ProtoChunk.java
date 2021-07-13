@@ -461,7 +461,7 @@ public class ProtoChunk implements ChunkAccess {
     }
 
     public BitSet getOrCreateCarvingMask(GenerationStep.Carving carving) {
-        return this.carvingMasks.computeIfAbsent(carving, carvingx -> new BitSet(65536));
+        return this.carvingMasks.computeIfAbsent(carving, carvingx -> new BitSet(98304));
     }
 
     public void setCarvingMask(GenerationStep.Carving carving, BitSet bitSet) {

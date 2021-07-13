@@ -3,7 +3,6 @@ package net.minecraft.world.level.levelgen;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.TheEndBiomeSource;
 import net.minecraft.world.level.levelgen.synth.BlendedNoise;
@@ -80,65 +79,42 @@ public class NoiseSampler {
                 e = 1.0;
             }
         } else {
-            float g = 0.0F;
-            float h = 0.0F;
-            float n = 0.0F;
-            int o = 2;
-            int p = k;
-            float q = this.biomeSource.getNoiseBiome(i, p, j).getDepth();
-
-            for (int r = -2; r <= 2; r++) {
-                for (int s = -2; s <= 2; s++) {
-                    Biome biome = this.biomeSource.getNoiseBiome(i + r, p, j + s);
-                    float t = biome.getDepth();
-                    float u = biome.getScale();
-                    float v;
-                    float w;
-                    if (noiseSettings.isAmplified() && t > 0.0F) {
-                        v = 1.0F + t * 2.0F;
-                        w = 1.0F + u * 4.0F;
-                    } else {
-                        v = t;
-                        w = u;
-                    }
-
-                    float z = t > q ? 0.5F : 1.0F;
-                    float ab = z * BIOME_WEIGHTS[r + 2 + (s + 2) * 5] / (v + 2.0F);
-                    g += w * ab;
-                    h += v * ab;
-                    n += ab;
-                }
-            }
-
-            float bb = h / n;
-            float cb = g / n;
-            double db = bb * 0.5F - 0.125F;
-            double eb = cb * 0.9F + 0.1F;
-            d = db * 0.265625;
-            e = 96.0 / eb;
+            int n = i * this.cellWidth >> 2;
+            int o = j * this.cellWidth >> 2;
+            double[] es = this.biomeSource.getOffsetAndFactor(n, o);
+            d = es[0];
+            e = es[1];
         }
 
-        double hb = 684.412 * noiseSettings.noiseSamplingSettings().xzScale();
-        double ib = 684.412 * noiseSettings.noiseSamplingSettings().yScale();
-        double jb = hb / noiseSettings.noiseSamplingSettings().xzFactor();
-        double kb = ib / noiseSettings.noiseSamplingSettings().yFactor();
-        double lb = noiseSettings.randomDensityOffset() ? this.getRandomDensity(i, j) : 0.0;
+        double p = 684.412 * noiseSettings.noiseSamplingSettings().xzScale();
+        double q = 684.412 * noiseSettings.noiseSamplingSettings().yScale();
+        double r = p / noiseSettings.noiseSamplingSettings().xzFactor();
+        double s = q / noiseSettings.noiseSamplingSettings().yFactor();
 
-        for (int mb = 0; mb <= m; mb++) {
-            int nb = mb + l;
-            double ob = this.blendedNoise.sampleAndClampNoise(i, nb, j, hb, ib, jb, kb);
-            double pb = this.computeInitialDensity(nb, d, e, lb) + ob;
-            pb = this.caveNoiseModifier.modifyNoise(pb, nb * this.cellHeight, j * this.cellWidth, i * this.cellWidth);
-            pb = this.applySlide(pb, nb);
-            ds[mb] = pb;
+        for (int t = 0; t <= m; t++) {
+            int u = t + l;
+            double v = u * this.cellHeight;
+            double w = this.blendedNoise.sampleAndClampNoise(i, u, j, p, q, r, s);
+            double x = this.computeInitialDensity(v, d, e, 0.0) + w;
+            x = this.caveNoiseModifier.modifyNoise(x, i * this.cellWidth, u * this.cellHeight, j * this.cellWidth);
+            x = this.applySlide(x, u);
+            ds[t] = x;
         }
     }
 
-    private double computeInitialDensity(int i, double d, double e, double f) {
-        double g = 1.0 - i * 2.0 / 32.0 + f;
-        double h = g * this.dimensionDensityFactor + this.dimensionDensityOffset;
-        double j = (h + d) * e;
-        return j * (j > 0.0 ? 4 : 1);
+    private double computeInitialDensity(double d, double e, double f, double g) {
+        double h = computeDimensionDensity(this.dimensionDensityFactor, this.dimensionDensityOffset, d, g);
+        double i = (h + e) * f;
+        return i * (i > 0.0 ? 4 : 1);
+    }
+
+    public static double computeDimensionDensity(double d, double e, double f) {
+        return computeDimensionDensity(d, e, f, 0.0);
+    }
+
+    public static double computeDimensionDensity(double d, double e, double f, double g) {
+        double h = 1.0 - f / 128.0 + g;
+        return h * d + e;
     }
 
     private double applySlide(double d, int i) {
@@ -168,6 +144,44 @@ public class NoiseSampler {
 
         double g = e * 24.575625 - 2.0;
         return g < 0.0 ? g * 0.009486607142857142 : Math.min(g, 1.0) * 0.006640625;
+    }
+
+    protected int getPreliminarySurfaceLevel(int i, int j, int k) {
+        int l = Math.floorDiv(i, this.cellWidth);
+        int m = Math.floorDiv(k, this.cellWidth);
+        int n = Mth.intFloorDiv(this.noiseSettings.minY(), this.cellHeight);
+        int o = Mth.intFloorDiv(this.noiseSettings.height(), this.cellHeight);
+        int p = 2;
+        int q = 1;
+        int r = Integer.MAX_VALUE;
+
+        for (int s = l - 2; s <= l + 2; s += 2) {
+            for (int t = m - 2; t <= m + 2; t += 2) {
+                int u = s * this.cellWidth >> 2;
+                int v = t * this.cellWidth >> 2;
+                double[] ds = this.biomeSource.getOffsetAndFactor(u, v);
+                double d = ds[0];
+                double e = ds[1];
+
+                for (int w = n; w <= n + o; w++) {
+                    int x = w - n;
+                    double f = w * this.cellHeight;
+                    double g = -90.0;
+                    double h = this.computeInitialDensity(f, d, e, 0.0) + -90.0;
+                    double y = this.applySlide(h, x);
+                    if (this.isAbovePreliminarySurfaceLevel(y)) {
+                        r = Math.min(w * this.cellHeight, r);
+                        break;
+                    }
+                }
+            }
+        }
+
+        return r;
+    }
+
+    private boolean isAbovePreliminarySurfaceLevel(double d) {
+        return d < 50.0;
     }
 }
 

@@ -530,7 +530,8 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
                             this.structureManager,
                             this.lightEngine,
                             chunkAccess -> this.protoChunkToFullChunk(chunkHolder),
-                            (List<ChunkAccess>)list
+                            (List<ChunkAccess>)list,
+                            false
                         );
                         this.progressListener.onStatusChange(chunkPos, chunkStatus);
                         return completableFuturex;

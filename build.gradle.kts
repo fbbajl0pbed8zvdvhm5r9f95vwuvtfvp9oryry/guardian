@@ -40,7 +40,7 @@ dependencies {
     implementation("org.slf4j:slf4j-api:1.8.0-beta4")
     implementation("org.apache.logging.log4j:log4j-slf4j18-impl:2.14.1")
     implementation("com.ibm.icu:icu4j:66.1")
-    implementation("com.mojang:javabridge:1.1.23")
+    implementation("com.mojang:javabridge:1.2.24")
     implementation("net.sf.jopt-simple:jopt-simple:5.0.3")
     implementation("io.netty:netty-all:4.1.25.Final")
     implementation("com.google.guava:guava:21.0")
