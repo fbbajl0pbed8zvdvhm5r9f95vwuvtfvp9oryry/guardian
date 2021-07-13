@@ -199,10 +199,10 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterConfigurati
         int o = Math.min(m, n);
         return Mth.clampedMap(
             o,
-            0.0,
+            0.0F,
             dripstoneClusterConfiguration.maxDistanceFromEdgeAffectingChanceOfDripstoneColumn,
             dripstoneClusterConfiguration.chanceOfDripstoneColumnAtMaxDistanceFromCenter,
-            1.0
+            1.0F
         );
     }
 

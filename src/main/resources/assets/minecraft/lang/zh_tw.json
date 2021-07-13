@@ -2607,6 +2607,8 @@
   "death.attack.dragonBreath.player": "%1$s 被 %2$s 的龍之吐息烤熟了",
   "death.attack.drown": "%1$s 溺死了",
   "death.attack.drown.player": "%1$s 在試圖逃離 %2$s 時在水中溺斃",
+  "death.attack.dryout": "%1$s 脫水致死",
+  "death.attack.dryout.player": "%1$s 為了逃離 %2$s 的追殺而脫水致死",
   "death.attack.even_more_magic": "%1$s 被深不可測的力量殺死了",
   "death.attack.explosion": "%1$s 被炸飛了",
   "death.attack.explosion.player": "%1$s 被 %2$s 炸死了",

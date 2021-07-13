@@ -9,6 +9,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.datafixers.DataFixer;
+import com.mojang.datafixers.util.Either;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufOutputStream;
 import io.netty.buffer.Unpooled;
@@ -52,6 +53,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
+import jdk.jfr.FlightRecorder;
 import net.minecraft.CrashReport;
 import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
@@ -107,6 +109,10 @@ import net.minecraft.util.profiling.ProfileResults;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.profiling.ResultField;
 import net.minecraft.util.profiling.SingleTickProfiler;
+import net.minecraft.util.profiling.jfr.JfrRecording;
+import net.minecraft.util.profiling.jfr.event.ticking.ServerTickTimeEvent;
+import net.minecraft.util.profiling.jfr.event.worldgen.WorldLoadFinishedEvent;
+import net.minecraft.util.profiling.jfr.parse.JfrStatsParser;
 import net.minecraft.util.profiling.metrics.profiling.ActiveMetricsRecorder;
 import net.minecraft.util.profiling.metrics.profiling.InactiveMetricsRecorder;
 import net.minecraft.util.profiling.metrics.profiling.MetricsRecorder;
@@ -342,12 +348,42 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     protected void loadLevel() {
+        if (!JfrRecording.isRunning()) {
+        }
+
+        boolean bl = false;
+        if (bl) {
+            JfrRecording.start(JfrRecording.Environment.from(this));
+        }
+
+        WorldLoadFinishedEvent worldLoadFinishedEvent = Util.make(new WorldLoadFinishedEvent(), worldLoadFinishedEventx -> {
+            if (worldLoadFinishedEventx.isEnabled()) {
+                worldLoadFinishedEventx.begin();
+            }
+        });
         this.detectBundledResources();
         this.worldData.setModdedInfo(this.getServerModName(), this.getModdedStatus().isPresent());
         ChunkProgressListener chunkProgressListener = this.progressListenerFactory.create(11);
         this.createLevels(chunkProgressListener);
         this.forceDifficulty();
         this.prepareLevels(chunkProgressListener);
+        if (worldLoadFinishedEvent.shouldCommit()) {
+            worldLoadFinishedEvent.commit();
+        }
+
+        if (bl) {
+            Either<Path, IllegalStateException> either = JfrRecording.stop();
+            either.ifLeft(path -> {
+                LOGGER.info("Dumped flight recorder profiling to {}", path);
+
+                try {
+                    LOGGER.info(JfrStatsParser.parse(path).asText());
+                } catch (IOException iOException) {
+                    LOGGER.warn("Failed to collect JFR stats", iOException);
+                }
+            });
+            either.ifRight(illegalStateException -> LOGGER.warn("Failed dumping profiling", illegalStateException));
+        }
     }
 
     protected void forceDifficulty() {
@@ -458,7 +494,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             boolean bl3 = false;
 
             for (Block block : BlockTags.VALID_SPAWN.getValues()) {
-                if (biomeSource.getSurfaceBlocks().contains(block.defaultBlockState())) {
+                if (biomeSource.hasSurfaceBlock(block.defaultBlockState())) {
                     bl3 = true;
                     break;
                 }
@@ -687,6 +723,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                         new ServerStatus.Version(SharedConstants.getCurrentVersion().getName(), SharedConstants.getCurrentVersion().getProtocolVersion())
                     );
                 this.updateStatusIcon(this.status);
+                this.registerJFRhooks();
 
                 while (this.running) {
                     long l = Util.getMillis() - this.nextTickTime;
@@ -747,6 +784,18 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                 this.onServerExit();
             }
         }
+    }
+
+    private void registerJFRhooks() {
+        FlightRecorder.addPeriodicEvent(ServerTickTimeEvent.class, () -> {
+            ServerTickTimeEvent serverTickTimeEvent = ServerTickTimeEvent.EVENT;
+            serverTickTimeEvent.averageTickMs = this.getAverageTickTime();
+            if (serverTickTimeEvent.shouldCommit()) {
+                serverTickTimeEvent.commit();
+            }
+
+            serverTickTimeEvent.reset();
+        });
     }
 
     private boolean haveTime() {

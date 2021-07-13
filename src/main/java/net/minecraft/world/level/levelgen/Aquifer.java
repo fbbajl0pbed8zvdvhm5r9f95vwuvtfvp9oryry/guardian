@@ -190,12 +190,20 @@ public interface Aquifer {
                         double ob = Math.max(0.0, g);
                         double pb = Math.max(0.0, h);
                         double qb = 2.0 * nb * Math.max(kb, Math.max(lb * ob, mb * pb));
-                        e = Math.max(0.0, qb);
+                        float rb = 0.5F;
+                        if (j <= aquiferStatus.fluidLevel
+                            && j <= aquiferStatus2.fluidLevel
+                            && aquiferStatus.fluidLevel != aquiferStatus2.fluidLevel
+                            && Math.abs(this.barrierNoise.getValue(i * 0.5F, j * 0.5F, k * 0.5F)) < 0.3) {
+                            e = 1.0;
+                        } else {
+                            e = Math.max(0.0, qb);
+                        }
                     } else {
                         e = 0.0;
                     }
 
-                    blockState = j >= aquiferStatus.fluidLevel ? Blocks.AIR.defaultBlockState() : aquiferStatus.fluidType;
+                    blockState = j > aquiferStatus.fluidLevel ? Blocks.AIR.defaultBlockState() : aquiferStatus.fluidType;
                 }
 
                 if (d + e <= 0.0) {
@@ -229,9 +237,13 @@ public interface Aquifer {
                 return 1.0;
             }
 
+            if (i > Math.max(aquiferStatus.fluidLevel, aquiferStatus2.fluidLevel) + 1) {
+                return 0.0;
+            }
+
             int j = Math.abs(aquiferStatus.fluidLevel - aquiferStatus2.fluidLevel);
             double e = 0.5 * (aquiferStatus.fluidLevel + aquiferStatus2.fluidLevel);
-            double f = Math.abs(e - i - 0.5);
+            double f = Math.abs(e - i + 0.5);
             return 0.5 * j * d - f;
         }
 
@@ -266,12 +278,12 @@ public interface Aquifer {
         }
 
         private Aquifer.NoiseBasedAquifer.AquiferStatus computeAquifer(int i, int j, int k) {
-            int l = this.noiseGeneratorSettings.seaLevel();
-            if (j > 30) {
+            int l = this.noiseGeneratorSettings.seaLevel() - 1;
+            int m = this.sampler.getPreliminarySurfaceLevel(i, j, k);
+            if (m < l && j > m - 8) {
                 return new Aquifer.NoiseBasedAquifer.AquiferStatus(l, Blocks.WATER.defaultBlockState());
             }
 
-            int m = 64;
             int n = -10;
             int o = 40;
             double d = this.waterLevelNoise.getValue(Math.floorDiv(i, 64), Math.floorDiv(j, 40) / 1.4, Math.floorDiv(k, 64)) * 30.0 + -10.0;
@@ -287,7 +299,7 @@ public interface Aquifer {
                 bl = Math.abs(e) > 0.22F;
             }
 
-            return new Aquifer.NoiseBasedAquifer.AquiferStatus(Math.min(56, q), bl ? Blocks.LAVA.defaultBlockState() : Blocks.WATER.defaultBlockState());
+            return new Aquifer.NoiseBasedAquifer.AquiferStatus(Math.min(m - 8, q), bl ? Blocks.LAVA.defaultBlockState() : Blocks.WATER.defaultBlockState());
         }
 
         static final class AquiferStatus {

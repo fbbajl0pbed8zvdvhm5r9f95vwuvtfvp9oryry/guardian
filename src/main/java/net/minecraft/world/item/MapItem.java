@@ -213,7 +213,7 @@ public class MapItem extends ComplexItem {
     }
 
     private static boolean isLand(Biome[] biomes, int i, int j, int k) {
-        return biomes[j * i + k * i * 128 * i].getDepth() >= 0.0F;
+        return true;
     }
 
     public static void renderBiomePreviewMap(ServerLevel serverLevel, ItemStack itemStack) {
@@ -270,25 +270,7 @@ public class MapItem extends ComplexItem {
 
                             int q = 3;
                             MaterialColor materialColor = MaterialColor.NONE;
-                            if (biome.getDepth() < 0.0F) {
-                                materialColor = MaterialColor.COLOR_ORANGE;
-                                if (p > 7 && o % 2 == 0) {
-                                    q = (n + (int)(Mth.sin(o + 0.0F) * 7.0F)) / 8 % 5;
-                                    if (q == 3) {
-                                        q = 1;
-                                    } else if (q == 4) {
-                                        q = 0;
-                                    }
-                                } else if (p > 7) {
-                                    materialColor = MaterialColor.NONE;
-                                } else if (p > 5) {
-                                    q = 1;
-                                } else if (p > 3) {
-                                    q = 0;
-                                } else if (p > 1) {
-                                    q = 0;
-                                }
-                            } else if (p > 0) {
+                            if (p > 0) {
                                 materialColor = MaterialColor.COLOR_BROWN;
                                 if (p > 3) {
                                     q = 1;
