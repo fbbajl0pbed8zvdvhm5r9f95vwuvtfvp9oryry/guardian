@@ -6,6 +6,7 @@ import io.netty.handler.codec.MessageToByteEncoder;
 import java.io.IOException;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.util.profiling.jfr.event.network.PacketSentEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.Marker;
@@ -42,13 +43,22 @@ public class PacketEncoder extends MessageToByteEncoder<Packet<?>> {
                     int j = friendlyByteBuf.writerIndex() - i;
                     if (j > 2097152) {
                         throw new IllegalArgumentException("Packet too big (is " + j + ", should be less than 2097152): " + packet);
-                    }
-                } catch (Throwable var9) {
-                    LOGGER.error((Object)var9);
-                    if (packet.isSkippable()) {
-                        throw new SkipPacketException(var9);
                     } else {
-                        throw var9;
+                        PacketSentEvent packetSentEvent = (PacketSentEvent)PacketSentEvent.EVENT.get();
+                        if (packetSentEvent.isEnabled() && packetSentEvent.shouldCommit()) {
+                            packetSentEvent.packetName = ((ConnectionProtocol)channelHandlerContext.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get()).getId() + "/" + integer + " (" + packet.getClass().getSimpleName() + ")";
+                            packetSentEvent.bytes = j;
+                            packetSentEvent.commit();
+                            packetSentEvent.reset();
+                        }
+
+                    }
+                } catch (Throwable var10) {
+                    LOGGER.error((Object)var10);
+                    if (packet.isSkippable()) {
+                        throw new SkipPacketException(var10);
+                    } else {
+                        throw var10;
                     }
                 }
             }

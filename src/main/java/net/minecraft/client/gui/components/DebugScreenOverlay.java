@@ -46,6 +46,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.Connection;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.FrameTimer;
 import net.minecraft.util.Mth;
@@ -57,6 +58,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.chunk.ChunkStatus;
@@ -304,7 +306,10 @@ public class DebugScreenOverlay extends GuiComponent {
 
             ServerLevel serverLevel = this.getServerLevel();
             if (serverLevel != null) {
-                NaturalSpawner.SpawnState spawnState = serverLevel.getChunkSource().getLastSpawnState();
+                ServerChunkCache serverChunkCache = serverLevel.getChunkSource();
+                BiomeSource biomeSource = serverChunkCache.getGenerator().getBiomeSource();
+                biomeSource.addMultinoiseDebugInfo(list, blockPos);
+                NaturalSpawner.SpawnState spawnState = serverChunkCache.getLastSpawnState();
                 if (spawnState != null) {
                     Object2IntMap<MobCategory> object2IntMap = spawnState.getMobCategoryCounts();
                     int m = spawnState.getSpawnableChunkCount();

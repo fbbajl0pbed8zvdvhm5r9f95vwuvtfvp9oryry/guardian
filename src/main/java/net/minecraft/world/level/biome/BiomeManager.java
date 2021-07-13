@@ -56,7 +56,7 @@ public class BiomeManager {
         Biome getNoiseBiome(int var1, int var2, int var3);
 
         default Biome getPrimaryBiome(ChunkPos chunkPos) {
-            return this.getNoiseBiome(QuartPos.fromSection(chunkPos.x) + BiomeManager.CHUNK_CENTER_QUART, 0, QuartPos.fromSection(chunkPos.z) + BiomeManager.CHUNK_CENTER_QUART);
+            return this.getNoiseBiome(QuartPos.fromSection(chunkPos.x) + BiomeManager.CHUNK_CENTER_QUART, -16, QuartPos.fromSection(chunkPos.z) + BiomeManager.CHUNK_CENTER_QUART);
         }
     }
 }

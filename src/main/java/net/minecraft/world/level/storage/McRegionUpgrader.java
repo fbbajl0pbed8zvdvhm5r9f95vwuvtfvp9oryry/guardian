@@ -27,7 +27,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.FixedBiomeSource;
-import net.minecraft.world.level.biome.OverworldBiomeSource;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.chunk.storage.OldChunkStorage;
 import net.minecraft.world.level.chunk.storage.RegionFile;
 import org.apache.logging.log4j.LogManager;
@@ -66,7 +66,7 @@ public class McRegionUpgrader {
         if (worldData != null && worldData.worldGenSettings().isFlatWorld()) {
             biomeSource2 = new FixedBiomeSource((Biome)registry.getOrThrow(Biomes.PLAINS));
         } else {
-            biomeSource2 = new OverworldBiomeSource(l, false, false, registry);
+            biomeSource2 = MultiNoiseBiomeSource.overworld(registry, l);
         }
 
         convertRegions(registryHolder, new File(file, "region"), list, (BiomeSource)biomeSource2, 0, i, progressListener);

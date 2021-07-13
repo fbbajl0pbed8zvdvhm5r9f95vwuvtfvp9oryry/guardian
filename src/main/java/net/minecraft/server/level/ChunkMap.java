@@ -535,7 +535,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
                 try {
                     CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completableFuture = chunkStatus.generate(executor, this.level, this.generator, this.structureManager, this.lightEngine, (chunkAccess) -> {
                         return this.protoChunkToFullChunk(chunkHolder);
-                    }, list);
+                    }, list, false);
                     this.progressListener.onStatusChange(chunkPos, chunkStatus);
                     return completableFuture;
                 } catch (Exception var9) {

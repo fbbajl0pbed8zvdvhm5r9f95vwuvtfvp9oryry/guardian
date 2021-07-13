@@ -640,10 +640,7 @@ public class ClientLevel extends Level {
     }
 
     public int getBlockTint(BlockPos blockPos, ColorResolver colorResolver) {
-        BlockTintCache blockTintCache = (BlockTintCache)this.tintCaches.get(colorResolver);
-        return blockTintCache.getColor(blockPos, () -> {
-            return this.calculateBlockTint(blockPos, colorResolver);
-        });
+        return this.calculateBlockTint(blockPos, colorResolver);
     }
 
     public int calculateBlockTint(BlockPos blockPos, ColorResolver colorResolver) {

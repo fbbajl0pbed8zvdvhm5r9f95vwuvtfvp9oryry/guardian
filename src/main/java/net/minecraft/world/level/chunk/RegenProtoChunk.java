@@ -1,0 +1,178 @@
+package net.minecraft.world.level.chunk;
+
+import it.unimi.dsi.fastutil.longs.LongSet;
+import java.util.Map;
+import java.util.stream.Stream;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.feature.StructureFeature;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+
+public class RegenProtoChunk extends ProtoChunk {
+    private final LevelChunk wrapped;
+
+    public RegenProtoChunk(LevelChunk levelChunk) {
+        super(levelChunk.getPos(), UpgradeData.EMPTY, levelChunk.getLevel());
+        this.wrapped = levelChunk;
+    }
+
+    @Nullable
+    public BlockEntity getBlockEntity(BlockPos blockPos) {
+        return this.wrapped.getBlockEntity(blockPos);
+    }
+
+    public BlockState getBlockState(BlockPos blockPos) {
+        return this.wrapped.getBlockState(blockPos);
+    }
+
+    public FluidState getFluidState(BlockPos blockPos) {
+        return this.wrapped.getFluidState(blockPos);
+    }
+
+    public int getMaxLightLevel() {
+        return this.wrapped.getMaxLightLevel();
+    }
+
+    public LevelChunkSection getOrCreateSection(int i) {
+        return this.wrapped.getOrCreateSection(i);
+    }
+
+    @Nullable
+    public BlockState setBlockState(BlockPos blockPos, BlockState blockState, boolean bl) {
+        return this.wrapped.setBlockState(blockPos, blockState, bl);
+    }
+
+    public void setBlockEntity(BlockEntity blockEntity) {
+        this.wrapped.setBlockEntity(blockEntity);
+    }
+
+    public void addEntity(Entity entity) {
+        this.wrapped.addEntity(entity);
+    }
+
+    public LevelChunkSection[] getSections() {
+        return this.wrapped.getSections();
+    }
+
+    public void setHeightmap(Heightmap.Types types, long[] ls) {
+        super.setHeightmap(types, ls);
+    }
+
+    private Heightmap.Types fixType(Heightmap.Types types) {
+        if (types == Heightmap.Types.WORLD_SURFACE_WG) {
+            return Heightmap.Types.WORLD_SURFACE;
+        } else {
+            return types == Heightmap.Types.OCEAN_FLOOR_WG ? Heightmap.Types.OCEAN_FLOOR : types;
+        }
+    }
+
+    public int getHeight(Heightmap.Types types, int i, int j) {
+        return super.getHeight(types, i, j);
+    }
+
+    public BlockPos getHeighestPosition(Heightmap.Types types) {
+        return super.getHeighestPosition(types);
+    }
+
+    public ChunkPos getPos() {
+        return this.wrapped.getPos();
+    }
+
+    @Nullable
+    public StructureStart<?> getStartForFeature(StructureFeature<?> structureFeature) {
+        return this.wrapped.getStartForFeature(structureFeature);
+    }
+
+    public void setStartForFeature(StructureFeature<?> structureFeature, StructureStart<?> structureStart) {
+    }
+
+    public Map<StructureFeature<?>, StructureStart<?>> getAllStarts() {
+        return this.wrapped.getAllStarts();
+    }
+
+    public void setAllStarts(Map<StructureFeature<?>, StructureStart<?>> map) {
+    }
+
+    public LongSet getReferencesForFeature(StructureFeature<?> structureFeature) {
+        return this.wrapped.getReferencesForFeature(structureFeature);
+    }
+
+    public void addReferenceForFeature(StructureFeature<?> structureFeature, long l) {
+    }
+
+    public Map<StructureFeature<?>, LongSet> getAllReferences() {
+        return this.wrapped.getAllReferences();
+    }
+
+    public void setAllReferences(Map<StructureFeature<?>, LongSet> map) {
+    }
+
+    public ChunkBiomeContainer getBiomes() {
+        return this.wrapped.getBiomes();
+    }
+
+    public void setUnsaved(boolean bl) {
+    }
+
+    public boolean isUnsaved() {
+        return false;
+    }
+
+    public ChunkStatus getStatus() {
+        return this.wrapped.getStatus();
+    }
+
+    public void removeBlockEntity(BlockPos blockPos) {
+    }
+
+    public void markPosForPostprocessing(BlockPos blockPos) {
+    }
+
+    public void setBlockEntityNbt(CompoundTag compoundTag) {
+    }
+
+    @Nullable
+    public CompoundTag getBlockEntityNbt(BlockPos blockPos) {
+        return this.wrapped.getBlockEntityNbt(blockPos);
+    }
+
+    @Nullable
+    public CompoundTag getBlockEntityNbtForSaving(BlockPos blockPos) {
+        return this.wrapped.getBlockEntityNbtForSaving(blockPos);
+    }
+
+    public Stream<BlockPos> getLights() {
+        return this.wrapped.getLights();
+    }
+
+    public ProtoTickList<Block> getBlockTicks() {
+        return new ProtoTickList((block) -> {
+            return block.defaultBlockState().isAir();
+        }, this.getPos(), this.wrapped.getLevel());
+    }
+
+    public ProtoTickList<Fluid> getLiquidTicks() {
+        return new ProtoTickList((fluid) -> {
+            return fluid == Fluids.EMPTY;
+        }, this.getPos(), this.wrapped.getLevel());
+    }
+
+    public boolean isLightCorrect() {
+        return this.wrapped.isLightCorrect();
+    }
+
+    public void setLightCorrect(boolean bl) {
+        this.wrapped.setLightCorrect(bl);
+    }
+}
+

@@ -44,6 +44,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.players.GameProfileCache;
 import net.minecraft.util.Mth;
 import net.minecraft.util.datafix.DataFixers;
+import net.minecraft.util.profiling.jfr.JfrRecording;
 import net.minecraft.util.worldupdate.WorldUpgrader;
 import net.minecraft.world.level.DataPackConfig;
 import net.minecraft.world.level.GameRules;
@@ -78,7 +79,8 @@ public class Main {
         OptionSpec<String> optionSpec11 = optionParser.accepts("world").withRequiredArg();
         OptionSpec<Integer> optionSpec12 = optionParser.accepts("port").withRequiredArg().ofType(Integer.class).defaultsTo(-1);
         OptionSpec<String> optionSpec13 = optionParser.accepts("serverId").withRequiredArg();
-        OptionSpec<String> optionSpec14 = optionParser.nonOptions();
+        OptionSpec<File> optionSpec14 = optionParser.accepts("jfrProfile").withOptionalArg().ofType(File.class);
+        OptionSpec<String> optionSpec15 = optionParser.nonOptions();
 
         try {
             OptionSet optionSet = optionParser.parse(strings);
@@ -88,6 +90,14 @@ public class Main {
             }
 
             CrashReport.preload();
+            if (optionSet.has((OptionSpec)optionSpec14)) {
+                if (optionSet.hasArgument((OptionSpec)optionSpec14)) {
+                    JfrRecording.start(((File)optionSpec14.value(optionSet)).toPath(), JfrRecording.Environment.SERVER);
+                } else {
+                    JfrRecording.start(JfrRecording.Environment.SERVER);
+                }
+            }
+
             Bootstrap.bootStrap();
             Bootstrap.validate();
             Util.startTimerHackThread();
@@ -135,8 +145,8 @@ public class Main {
             ServerResources serverResources2;
             try {
                 serverResources2 = (ServerResources)completableFuture.get();
-            } catch (Exception var42) {
-                LOGGER.warn((String)"Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode", (Throwable)var42);
+            } catch (Exception var43) {
+                LOGGER.warn((String)"Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode", (Throwable)var43);
                 packRepository.close();
                 return;
             }
@@ -173,7 +183,7 @@ public class Main {
                 dedicatedServer.setPort((Integer)optionSet.valueOf(optionSpec12));
                 dedicatedServer.setDemo(optionSet.has(optionSpec3));
                 dedicatedServer.setId((String)optionSet.valueOf(optionSpec13));
-                boolean bl = !optionSet.has(optionSpec) && !optionSet.valuesOf(optionSpec14).contains("nogui");
+                boolean bl = !optionSet.has(optionSpec) && !optionSet.valuesOf(optionSpec15).contains("nogui");
                 if (bl && !GraphicsEnvironment.isHeadless()) {
                     dedicatedServer.showGui();
                 }
@@ -187,8 +197,8 @@ public class Main {
             };
             thread.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER));
             Runtime.getRuntime().addShutdownHook(thread);
-        } catch (Exception var43) {
-            LOGGER.fatal((String)"Failed to start the minecraft server", (Throwable)var43);
+        } catch (Exception var44) {
+            LOGGER.fatal((String)"Failed to start the minecraft server", (Throwable)var44);
         }
 
     }

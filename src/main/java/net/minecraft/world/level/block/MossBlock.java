@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import java.util.Optional;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.data.worldgen.Features;
@@ -10,6 +11,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.configurations.VegetationPatchConfiguration;
 
 public class MossBlock extends Block implements BonemealableBlock {
     public MossBlock(BlockBehaviour.Properties properties) {
@@ -25,7 +27,7 @@ public class MossBlock extends Block implements BonemealableBlock {
     }
 
     public void performBonemeal(ServerLevel serverLevel, Random random, BlockPos blockPos, BlockState blockState) {
-        Feature.VEGETATION_PATCH.place(new FeaturePlaceContext(serverLevel, serverLevel.getChunkSource().getGenerator(), random, blockPos.above(), Features.MOSS_PATCH_BONEMEAL.config()));
+        Feature.VEGETATION_PATCH.place(new FeaturePlaceContext(Optional.empty(), serverLevel, serverLevel.getChunkSource().getGenerator(), random, blockPos.above(), (VegetationPatchConfiguration)Features.MOSS_PATCH_BONEMEAL.config()));
     }
 }
 

@@ -1,7 +1,7 @@
 package net.minecraft.world.level.levelgen.feature.configurations;
 
 import com.google.common.collect.Lists;
-import com.mojang.datafixers.util.Function6;
+import com.mojang.datafixers.util.Function7;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -16,6 +16,8 @@ public class GlowLichenConfiguration implements FeatureConfiguration {
     public static final Codec<GlowLichenConfiguration> CODEC = RecordCodecBuilder.create((instance) -> {
         return instance.group(Codec.intRange(1, 64).fieldOf("search_range").orElse(10).forGetter((glowLichenConfiguration) -> {
             return glowLichenConfiguration.searchRange;
+        }), Codec.intRange(0, 128).fieldOf("min_distance_below_surface").orElse(0).forGetter((glowLichenConfiguration) -> {
+            return glowLichenConfiguration.minDistanceBelowSurface;
         }), Codec.BOOL.fieldOf("can_place_on_floor").orElse(false).forGetter((glowLichenConfiguration) -> {
             return glowLichenConfiguration.canPlaceOnFloor;
         }), Codec.BOOL.fieldOf("can_place_on_ceiling").orElse(false).forGetter((glowLichenConfiguration) -> {
@@ -26,9 +28,10 @@ public class GlowLichenConfiguration implements FeatureConfiguration {
             return glowLichenConfiguration.chanceOfSpreading;
         }), BlockState.CODEC.listOf().fieldOf("can_be_placed_on").forGetter((glowLichenConfiguration) -> {
             return new ArrayList(glowLichenConfiguration.canBePlacedOn);
-        })).apply(instance, (Function6)(GlowLichenConfiguration::new));
+        })).apply(instance, (Function7)(GlowLichenConfiguration::new));
     });
     public final int searchRange;
+    public final int minDistanceBelowSurface;
     public final boolean canPlaceOnFloor;
     public final boolean canPlaceOnCeiling;
     public final boolean canPlaceOnWall;
@@ -36,8 +39,9 @@ public class GlowLichenConfiguration implements FeatureConfiguration {
     public final List<BlockState> canBePlacedOn;
     public final List<Direction> validDirections;
 
-    public GlowLichenConfiguration(int i, boolean bl, boolean bl2, boolean bl3, float f, List<BlockState> list) {
+    public GlowLichenConfiguration(int i, int j, boolean bl, boolean bl2, boolean bl3, float f, List<BlockState> list) {
         this.searchRange = i;
+        this.minDistanceBelowSurface = j;
         this.canPlaceOnFloor = bl;
         this.canPlaceOnCeiling = bl2;
         this.canPlaceOnWall = bl3;

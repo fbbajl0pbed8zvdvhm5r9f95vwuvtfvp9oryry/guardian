@@ -29,7 +29,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.components.Widget;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -61,10 +60,8 @@ import org.lwjgl.util.tinyfd.TinyFileDialogs;
 public class WorldGenSettingsComponent implements Widget {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Component CUSTOM_WORLD_DESCRIPTION = new TranslatableComponent("generator.custom");
-    private static final Component AMPLIFIED_HELP_TEXT = new TranslatableComponent("generator.amplified.info");
     private static final Component MAP_FEATURES_INFO = new TranslatableComponent("selectWorld.mapFeatures.info");
     private static final Component SELECT_FILE_PROMPT = new TranslatableComponent("selectWorld.import_worldgen_settings.select_file");
-    private MultiLineLabel amplifiedWorldInfo;
     private Font font;
     private int width;
     private EditBox seedEdit;
@@ -80,7 +77,6 @@ public class WorldGenSettingsComponent implements Widget {
     private OptionalLong seed;
 
     public WorldGenSettingsComponent(RegistryAccess.RegistryHolder registryHolder, WorldGenSettings worldGenSettings, Optional<WorldPreset> optional, OptionalLong optionalLong) {
-        this.amplifiedWorldInfo = MultiLineLabel.EMPTY;
         this.registryHolder = registryHolder;
         this.settings = worldGenSettings;
         this.preset = optional;
@@ -104,9 +100,7 @@ public class WorldGenSettingsComponent implements Widget {
             this.settings = this.settings.withFeaturesToggled();
         }));
         this.featuresButton.visible = false;
-        this.typeButton = (CycleButton)createWorldScreen.addRenderableWidget(CycleButton.builder(WorldPreset::description).withValues((List)WorldPreset.PRESETS.stream().filter(WorldPreset::isVisibleByDefault).collect(Collectors.toList()), WorldPreset.PRESETS).withCustomNarration((cycleButton) -> {
-            return cycleButton.getValue() == WorldPreset.AMPLIFIED ? CommonComponents.joinForNarration(cycleButton.createDefaultNarrationMessage(), AMPLIFIED_HELP_TEXT) : cycleButton.createDefaultNarrationMessage();
-        }).create(j, 100, 150, 20, new TranslatableComponent("selectWorld.mapType"), (cycleButton, worldPreset) -> {
+        this.typeButton = (CycleButton)createWorldScreen.addRenderableWidget(CycleButton.builder(WorldPreset::description).withValues((List)WorldPreset.PRESETS.stream().filter(WorldPreset::isVisibleByDefault).collect(Collectors.toList()), WorldPreset.PRESETS).withCustomNarration(CycleButton::createDefaultNarrationMessage).create(j, 100, 150, 20, new TranslatableComponent("selectWorld.mapType"), (cycleButton, worldPreset) -> {
             this.preset = Optional.of(worldPreset);
             this.settings = worldPreset.create(this.registryHolder, this.settings.seed(), this.settings.generateFeatures(), this.settings.generateBonusChest());
             createWorldScreen.refreshWorldGenSettingsVisibility();
@@ -215,7 +209,6 @@ public class WorldGenSettingsComponent implements Widget {
             }
         }));
         this.importSettingsButton.visible = false;
-        this.amplifiedWorldInfo = MultiLineLabel.create(font, AMPLIFIED_HELP_TEXT, this.typeButton.getWidth());
     }
 
     private void importSettings(RegistryAccess.RegistryHolder registryHolder, WorldGenSettings worldGenSettings) {
@@ -237,14 +230,6 @@ public class WorldGenSettingsComponent implements Widget {
         }
 
         this.seedEdit.render(poseStack, i, j, f);
-        if (this.preset.equals(Optional.of(WorldPreset.AMPLIFIED))) {
-            MultiLineLabel var10000 = this.amplifiedWorldInfo;
-            int var10002 = this.typeButton.x + 2;
-            int var10003 = this.typeButton.y + 22;
-            Objects.requireNonNull(this.font);
-            var10000.renderLeftAligned(poseStack, var10002, var10003, 9, 10526880);
-        }
-
     }
 
     protected void updateSettings(WorldGenSettings worldGenSettings) {

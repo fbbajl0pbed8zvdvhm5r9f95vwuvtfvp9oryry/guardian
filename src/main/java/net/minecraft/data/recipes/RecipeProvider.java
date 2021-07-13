@@ -366,6 +366,7 @@ public class RecipeProvider implements DataProvider {
         concretePowder(consumer, Blocks.RED_CONCRETE_POWDER, Items.RED_DYE);
         concretePowder(consumer, Blocks.WHITE_CONCRETE_POWDER, Items.WHITE_DYE);
         concretePowder(consumer, Blocks.YELLOW_CONCRETE_POWDER, Items.YELLOW_DYE);
+        ShapedRecipeBuilder.shaped(Items.BUNDLE).define('#', (ItemLike)Items.RABBIT_HIDE).define('-', (ItemLike)Items.STRING).pattern("-#-").pattern("# #").pattern("###").unlockedBy("has_string", has((ItemLike)Items.STRING)).save(consumer);
         ShapedRecipeBuilder.shaped(Items.CANDLE).define('S', (ItemLike)Items.STRING).define('H', (ItemLike)Items.HONEYCOMB).pattern("S").pattern("H").unlockedBy("has_string", has((ItemLike)Items.STRING)).unlockedBy("has_honeycomb", has((ItemLike)Items.HONEYCOMB)).save(consumer);
         candle(consumer, Blocks.BLACK_CANDLE, Items.BLACK_DYE);
         candle(consumer, Blocks.BLUE_CANDLE, Items.BLUE_DYE);

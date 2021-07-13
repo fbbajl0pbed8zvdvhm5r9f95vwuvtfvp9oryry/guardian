@@ -13,6 +13,7 @@ import it.unimi.dsi.fastutil.shorts.ShortListIterator;
 import java.util.BitSet;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Objects;
@@ -25,6 +26,7 @@ import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.DefaultedRegistry;
 import net.minecraft.core.Registry;
@@ -331,7 +333,17 @@ public class LevelChunk implements ChunkAccess {
     }
 
     public int getHeight(Heightmap.Types types, int i, int j) {
-        return ((Heightmap)this.heightmaps.get(types)).getFirstAvailable(i & 15, j & 15) - 1;
+        Heightmap heightmap = (Heightmap)this.heightmaps.get(types);
+        if (heightmap == null) {
+            if (SharedConstants.IS_RUNNING_IN_IDE) {
+                LOGGER.error("Unprimed heightmap: " + types + " " + i + " " + j);
+            }
+
+            Heightmap.primeHeightmaps(this, EnumSet.of(types));
+            heightmap = (Heightmap)this.heightmaps.get(types);
+        }
+
+        return heightmap.getFirstAvailable(i & 15, j & 15) - 1;
     }
 
     public BlockPos getHeighestPosition(Heightmap.Types types) {

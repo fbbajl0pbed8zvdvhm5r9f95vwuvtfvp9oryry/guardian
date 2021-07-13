@@ -8,14 +8,14 @@ public class LevelVersion {
     private final int levelDataVersion;
     private final long lastPlayed;
     private final String minecraftVersionName;
-    private final int minecraftVersion;
+    private final DataVersion minecraftVersion;
     private final boolean snapshot;
 
-    public LevelVersion(int i, long l, String string, int j, boolean bl) {
+    private LevelVersion(int i, long l, String string, int j, String string2, boolean bl) {
         this.levelDataVersion = i;
         this.lastPlayed = l;
         this.minecraftVersionName = string;
-        this.minecraftVersion = j;
+        this.minecraftVersion = new DataVersion(j, string2);
         this.snapshot = bl;
     }
 
@@ -23,7 +23,7 @@ public class LevelVersion {
         int i = dynamic.get("version").asInt(0);
         long l = dynamic.get("LastPlayed").asLong(0L);
         OptionalDynamic<?> optionalDynamic = dynamic.get("Version");
-        return optionalDynamic.result().isPresent() ? new LevelVersion(i, l, optionalDynamic.get("Name").asString(SharedConstants.getCurrentVersion().getName()), optionalDynamic.get("Id").asInt(SharedConstants.getCurrentVersion().getWorldVersion()), optionalDynamic.get("Snapshot").asBoolean(!SharedConstants.getCurrentVersion().isStable())) : new LevelVersion(i, l, "", 0, false);
+        return optionalDynamic.result().isPresent() ? new LevelVersion(i, l, optionalDynamic.get("Name").asString(SharedConstants.getCurrentVersion().getName()), optionalDynamic.get("Id").asInt(SharedConstants.getCurrentVersion().getDataVersion().getVersion()), optionalDynamic.get("Series").asString(DataVersion.MAIN_SERIES), optionalDynamic.get("Snapshot").asBoolean(!SharedConstants.getCurrentVersion().isStable())) : new LevelVersion(i, l, "", 0, DataVersion.MAIN_SERIES, false);
     }
 
     public int levelDataVersion() {
@@ -38,7 +38,7 @@ public class LevelVersion {
         return this.minecraftVersionName;
     }
 
-    public int minecraftVersion() {
+    public DataVersion minecraftVersion() {
         return this.minecraftVersion;
     }
 
