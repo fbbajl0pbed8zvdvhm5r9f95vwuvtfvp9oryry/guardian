@@ -229,6 +229,10 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         return !this.isAquifersEnabled() ? Aquifer.createDisabled(this.getSeaLevel(), this.defaultFluid) : Aquifer.create(chunkPos, this.barrierNoise, this.waterLevelNoise, this.lavaNoise, (NoiseGeneratorSettings)this.settings.get(), this.sampler, i * this.cellHeight, j * this.cellHeight);
     }
 
+    protected int getPreliminarySurfaceLevel(ChunkPos chunkPos) {
+        return this.sampler.getPreliminarySurfaceLevel(chunkPos.getMiddleBlockX(), chunkPos.getMiddleBlockZ());
+    }
+
     protected BlockState updateNoiseAndGenerateBaseState(Beardifier beardifier, Aquifer aquifer, BaseStoneSource baseStoneSource, NoiseModifier noiseModifier, int i, int j, int k, double d) {
         double e = Mth.clamp(d / 200.0, -1.0, 1.0);
         e = e / 2.0 - e * e * e / 24.0;
@@ -257,7 +261,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
                     int q = chunkAccess.getHeight(Heightmap.Types.WORLD_SURFACE_WG, m, n) + 1;
                     double e = this.surfaceNoise.getSurfaceNoiseValue((double)o * 0.0625, (double)p * 0.0625, 0.0625, (double)m * 0.0625) * 15.0;
                     mutableBlockPos.set(k + m, -64, l + n);
-                    int r = this.sampler.getPreliminarySurfaceLevel(mutableBlockPos.getX(), mutableBlockPos.getY(), mutableBlockPos.getZ());
+                    int r = this.sampler.getPreliminarySurfaceLevel(mutableBlockPos.getX(), mutableBlockPos.getZ());
                     int s = r - 16;
                     Biome biome = worldGenRegion.getBiome(mutableBlockPos.setY(r));
                     biome.buildSurfaceAt(worldgenRandom, chunkAccess, o, p, q, e, this.defaultBlock, this.defaultFluid, this.getSeaLevel(), s, worldGenRegion.getSeed());

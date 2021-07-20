@@ -322,6 +322,7 @@ public class Features {
     public static final ConfiguredFeature<TreeConfiguration, ?> MEGA_SPRUCE;
     public static final ConfiguredFeature<TreeConfiguration, ?> MEGA_PINE;
     public static final ConfiguredFeature<TreeConfiguration, ?> SUPER_BIRCH_BEES_0002;
+    public static final ConfiguredFeature<TreeConfiguration, ?> SUPER_BIRCH_BEES_05;
     public static final ConfiguredFeature<TreeConfiguration, ?> SWAMP_OAK;
     public static final ConfiguredFeature<TreeConfiguration, ?> JUNGLE_BUSH;
     public static final ConfiguredFeature<TreeConfiguration, ?> AZALEA_TREE;
@@ -334,6 +335,7 @@ public class Features {
     public static final ConfiguredFeature<TreeConfiguration, ?> FANCY_OAK_BEES_0002;
     public static final ConfiguredFeature<TreeConfiguration, ?> FANCY_OAK_BEES_002;
     public static final ConfiguredFeature<TreeConfiguration, ?> FANCY_OAK_BEES_005;
+    public static final ConfiguredFeature<TreeConfiguration, ?> FANCY_OAK_BEES_05;
     public static final ConfiguredFeature<?, ?> FLOWER_WARM;
     public static final ConfiguredFeature<?, ?> FLOWER_DEFAULT;
     public static final ConfiguredFeature<?, ?> FLOWER_FOREST;
@@ -348,6 +350,7 @@ public class Features {
     public static final ConfiguredFeature<?, ?> DARK_FOREST_VEGETATION_RED;
     public static final ConfiguredFeature<?, ?> WARM_OCEAN_VEGETATION;
     public static final ConfiguredFeature<?, ?> FOREST_FLOWER_TREES;
+    public static final ConfiguredFeature<?, ?> MEADOW_TREES;
     public static final ConfiguredFeature<?, ?> TAIGA_VEGETATION;
     public static final ConfiguredFeature<?, ?> TREES_BADLANDS;
     public static final ConfiguredFeature<?, ?> TREES_SNOWY;
@@ -604,6 +607,7 @@ public class Features {
         MEGA_SPRUCE = register("mega_spruce", Feature.TREE.configured((new TreeConfiguration.TreeConfigurationBuilder(new SimpleStateProvider(Features.States.SPRUCE_LOG), new GiantTrunkPlacer(13, 2, 14), new SimpleStateProvider(Features.States.SPRUCE_LEAVES), new SimpleStateProvider(Features.States.SPRUCE_SAPLING), new MegaPineFoliagePlacer(ConstantInt.of(0), ConstantInt.of(0), UniformInt.of(13, 17)), new TwoLayersFeatureSize(1, 1, 2))).decorators(ImmutableList.of(new AlterGroundDecorator(new SimpleStateProvider(Features.States.PODZOL)))).build()));
         MEGA_PINE = register("mega_pine", Feature.TREE.configured((new TreeConfiguration.TreeConfigurationBuilder(new SimpleStateProvider(Features.States.SPRUCE_LOG), new GiantTrunkPlacer(13, 2, 14), new SimpleStateProvider(Features.States.SPRUCE_LEAVES), new SimpleStateProvider(Features.States.SPRUCE_SAPLING), new MegaPineFoliagePlacer(ConstantInt.of(0), ConstantInt.of(0), UniformInt.of(3, 7)), new TwoLayersFeatureSize(1, 1, 2))).decorators(ImmutableList.of(new AlterGroundDecorator(new SimpleStateProvider(Features.States.PODZOL)))).build()));
         SUPER_BIRCH_BEES_0002 = register("super_birch_bees_0002", Feature.TREE.configured((new TreeConfiguration.TreeConfigurationBuilder(new SimpleStateProvider(Features.States.BIRCH_LOG), new StraightTrunkPlacer(5, 2, 6), new SimpleStateProvider(Features.States.BIRCH_LEAVES), new SimpleStateProvider(Features.States.BIRCH_SAPLING), new BlobFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0), 3), new TwoLayersFeatureSize(1, 0, 1))).ignoreVines().decorators(ImmutableList.of(Features.Decorators.BEEHIVE_0002)).build()));
+        SUPER_BIRCH_BEES_05 = register("super_birch_bees_05", Feature.TREE.configured((new TreeConfiguration.TreeConfigurationBuilder(new SimpleStateProvider(Features.States.BIRCH_LOG), new StraightTrunkPlacer(5, 2, 6), new SimpleStateProvider(Features.States.BIRCH_LEAVES), new SimpleStateProvider(Features.States.BIRCH_SAPLING), new BlobFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0), 3), new TwoLayersFeatureSize(1, 0, 1))).ignoreVines().decorators(ImmutableList.of(Features.Decorators.BEEHIVE_05)).build()));
         SWAMP_OAK = register("swamp_oak", Feature.TREE.configured((new TreeConfiguration.TreeConfigurationBuilder(new SimpleStateProvider(Features.States.OAK_LOG), new StraightTrunkPlacer(5, 3, 0), new SimpleStateProvider(Features.States.OAK_LEAVES), new SimpleStateProvider(Features.States.OAK_SAPLING), new BlobFoliagePlacer(ConstantInt.of(3), ConstantInt.of(0), 3), new TwoLayersFeatureSize(1, 0, 1))).decorators(ImmutableList.of(LeaveVineDecorator.INSTANCE)).build()));
         JUNGLE_BUSH = register("jungle_bush", Feature.TREE.configured((new TreeConfiguration.TreeConfigurationBuilder(new SimpleStateProvider(Features.States.JUNGLE_LOG), new StraightTrunkPlacer(1, 0, 0), new SimpleStateProvider(Features.States.OAK_LEAVES), new SimpleStateProvider(Features.States.OAK_SAPLING), new BushFoliagePlacer(ConstantInt.of(2), ConstantInt.of(1), 2), new TwoLayersFeatureSize(0, 0, 0))).build()));
         AZALEA_TREE = register("azalea_tree", Feature.TREE.configured((new TreeConfiguration.TreeConfigurationBuilder(new SimpleStateProvider(Features.States.OAK_LOG), new BendingTrunkPlacer(4, 2, 0, 3, UniformInt.of(1, 2)), new WeightedStateProvider(weightedBlockStateBuilder().add(Features.States.AZALEA_LEAVES, 3).add(Features.States.FLOWERING_AZALEA_LEAVES, 1)), new SimpleStateProvider(Features.States.AZALEA), new RandomSpreadFoliagePlacer(ConstantInt.of(3), ConstantInt.of(0), ConstantInt.of(2), 50), new TwoLayersFeatureSize(1, 0, 1))).dirt(new SimpleStateProvider(Blocks.ROOTED_DIRT.defaultBlockState())).forceDirt().build()));
@@ -616,6 +620,7 @@ public class Features {
         FANCY_OAK_BEES_0002 = register("fancy_oak_bees_0002", Feature.TREE.configured(((TreeConfiguration)FANCY_OAK.config()).withDecorators(ImmutableList.of(Features.Decorators.BEEHIVE_0002))));
         FANCY_OAK_BEES_002 = register("fancy_oak_bees_002", Feature.TREE.configured(((TreeConfiguration)FANCY_OAK.config()).withDecorators(ImmutableList.of(Features.Decorators.BEEHIVE_002))));
         FANCY_OAK_BEES_005 = register("fancy_oak_bees_005", Feature.TREE.configured(((TreeConfiguration)FANCY_OAK.config()).withDecorators(ImmutableList.of(Features.Decorators.BEEHIVE_005))));
+        FANCY_OAK_BEES_05 = register("fancy_oak_bees_05", Feature.TREE.configured(((TreeConfiguration)FANCY_OAK.config()).withDecorators(ImmutableList.of(Features.Decorators.BEEHIVE_05))));
         FLOWER_WARM = register("flower_warm", (ConfiguredFeature)Feature.FLOWER.configured(Features.Configs.DEFAULT_FLOWER_CONFIG).decorated(Features.Decorators.ADD_32).decorated(Features.Decorators.HEIGHTMAP_SQUARE).count(4));
         FLOWER_DEFAULT = register("flower_default", (ConfiguredFeature)Feature.FLOWER.configured(Features.Configs.DEFAULT_FLOWER_CONFIG).decorated(Features.Decorators.ADD_32).decorated(Features.Decorators.HEIGHTMAP_SQUARE).count(2));
         FLOWER_FOREST = register("flower_forest", (ConfiguredFeature)Feature.FLOWER.configured((new RandomPatchConfiguration.GrassConfigurationBuilder(ForestFlowerProvider.INSTANCE, SimpleBlockPlacer.INSTANCE)).tries(64).build()).decorated(Features.Decorators.ADD_32).decorated(Features.Decorators.HEIGHTMAP_SQUARE).count(100));
@@ -644,6 +649,7 @@ public class Features {
             return Feature.CORAL_MUSHROOM.configured(FeatureConfiguration.NONE);
         }))).decorated(Features.Decorators.HEIGHTMAP_TOP_SOLID).squared()).decorated(FeatureDecorator.COUNT_NOISE_BIASED.configured(new NoiseCountFactorDecoratorConfiguration(20, 400.0, 0.0))));
         FOREST_FLOWER_TREES = register("forest_flower_trees", Feature.RANDOM_SELECTOR.configured(new RandomFeatureConfiguration(ImmutableList.of(BIRCH_BEES_002.weighted(0.2F), FANCY_OAK_BEES_002.weighted(0.1F)), OAK_BEES_002)).decorated(Features.Decorators.HEIGHTMAP_WITH_TREE_THRESHOLD_SQUARED).decorated(FeatureDecorator.COUNT_EXTRA.configured(new FrequencyWithExtraChanceDecoratorConfiguration(6, 0.1F, 1))));
+        MEADOW_TREES = register("meadow_trees", (ConfiguredFeature)Feature.RANDOM_SELECTOR.configured(new RandomFeatureConfiguration(ImmutableList.of(FANCY_OAK_BEES_05.weighted(0.5F)), SUPER_BIRCH_BEES_05)).decorated(Features.Decorators.HEIGHTMAP_WITH_TREE_THRESHOLD_SQUARED).rarity(100));
         TAIGA_VEGETATION = register("taiga_vegetation", Feature.RANDOM_SELECTOR.configured(new RandomFeatureConfiguration(ImmutableList.of(PINE.weighted(0.33333334F)), SPRUCE)).decorated(Features.Decorators.HEIGHTMAP_WITH_TREE_THRESHOLD_SQUARED).decorated(FeatureDecorator.COUNT_EXTRA.configured(new FrequencyWithExtraChanceDecoratorConfiguration(10, 0.1F, 1))));
         TREES_BADLANDS = register("trees_badlands", OAK.decorated(Features.Decorators.HEIGHTMAP_WITH_TREE_THRESHOLD_SQUARED).decorated(FeatureDecorator.COUNT_EXTRA.configured(new FrequencyWithExtraChanceDecoratorConfiguration(5, 0.1F, 1))));
         TREES_SNOWY = register("trees_snowy", SPRUCE.decorated(Features.Decorators.HEIGHTMAP_WITH_TREE_THRESHOLD_SQUARED).decorated(FeatureDecorator.COUNT_EXTRA.configured(new FrequencyWithExtraChanceDecoratorConfiguration(0, 0.1F, 1))));
@@ -962,6 +968,7 @@ public class Features {
         public static final BeehiveDecorator BEEHIVE_0002 = new BeehiveDecorator(0.002F);
         public static final BeehiveDecorator BEEHIVE_002 = new BeehiveDecorator(0.02F);
         public static final BeehiveDecorator BEEHIVE_005 = new BeehiveDecorator(0.05F);
+        public static final BeehiveDecorator BEEHIVE_05 = new BeehiveDecorator(0.5F);
         public static final ConfiguredDecorator<HeightmapConfiguration> HEIGHTMAP;
         public static final ConfiguredDecorator<HeightmapConfiguration> HEIGHTMAP_TOP_SOLID;
         public static final ConfiguredDecorator<HeightmapConfiguration> HEIGHTMAP_WORLD_SURFACE;

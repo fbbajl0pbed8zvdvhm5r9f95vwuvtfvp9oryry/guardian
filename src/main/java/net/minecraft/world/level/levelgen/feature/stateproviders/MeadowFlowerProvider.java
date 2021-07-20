@@ -45,7 +45,7 @@ public class MeadowFlowerProvider extends BlockStateProvider {
     }
 
     static {
-        FLOWERS = new BlockState[]{Blocks.TALL_GRASS.defaultBlockState(), Blocks.ALLIUM.defaultBlockState(), Blocks.POPPY.defaultBlockState(), Blocks.AZURE_BLUET.defaultBlockState(), Blocks.DANDELION.defaultBlockState(), Blocks.CORNFLOWER.defaultBlockState(), Blocks.OXEYE_DAISY.defaultBlockState(), Blocks.BLUE_ORCHID.defaultBlockState(), Blocks.GRASS.defaultBlockState()};
+        FLOWERS = new BlockState[]{Blocks.TALL_GRASS.defaultBlockState(), Blocks.ALLIUM.defaultBlockState(), Blocks.POPPY.defaultBlockState(), Blocks.AZURE_BLUET.defaultBlockState(), Blocks.DANDELION.defaultBlockState(), Blocks.CORNFLOWER.defaultBlockState(), Blocks.OXEYE_DAISY.defaultBlockState(), Blocks.GRASS.defaultBlockState()};
         INSTANCE = new MeadowFlowerProvider();
     }
 }

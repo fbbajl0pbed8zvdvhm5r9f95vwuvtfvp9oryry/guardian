@@ -23,6 +23,7 @@ public final class OverworldBiomeBuilder {
     private final ResourceKey<Biome>[][] OCEANS;
     private final ResourceKey<Biome>[][] MIDDLE_BIOMES;
     private final ResourceKey<Biome>[][] MIDDLE_RARE_BIOMES;
+    private final ResourceKey<Biome>[][] PLATEAU_BIOMES;
     private final ResourceKey<Biome>[][] EXTREME_HILLS;
 
     public OverworldBiomeBuilder() {
@@ -30,15 +31,16 @@ public final class OverworldBiomeBuilder {
         this.UNFROZEN_RANGE = Climate.range(this.temperatures[1], this.temperatures[4]);
         this.mushroomFieldsContinentalness = Climate.range(-1.05F, -1.05F);
         this.deepOceanContinentalness = Climate.range(-1.05F, -0.455F);
-        this.oceanContinentalness = Climate.range(-0.455F, -0.17F);
-        this.coastContinentalness = Climate.range(-0.17F, -0.13F);
-        this.inlandContinentalness = Climate.range(-0.13F, 0.55F);
-        this.nearInlandContinentalness = Climate.range(-0.13F, 0.03F);
+        this.oceanContinentalness = Climate.range(-0.455F, -0.2F);
+        this.coastContinentalness = Climate.range(-0.2F, -0.1F);
+        this.inlandContinentalness = Climate.range(-0.1F, 0.55F);
+        this.nearInlandContinentalness = Climate.range(-0.1F, 0.03F);
         this.midInlandContinentalness = Climate.range(0.03F, 0.55F);
         this.farInlandContinentalness = Climate.range(0.55F, 1.0F);
         this.OCEANS = new ResourceKey[][]{{Biomes.DEEP_FROZEN_OCEAN, Biomes.DEEP_COLD_OCEAN, Biomes.DEEP_OCEAN, Biomes.DEEP_LUKEWARM_OCEAN, Biomes.DEEP_WARM_OCEAN}, {Biomes.FROZEN_OCEAN, Biomes.COLD_OCEAN, Biomes.OCEAN, Biomes.LUKEWARM_OCEAN, Biomes.WARM_OCEAN}};
         this.MIDDLE_BIOMES = new ResourceKey[][]{{Biomes.SNOWY_TUNDRA, Biomes.SNOWY_TUNDRA, Biomes.SNOWY_TUNDRA, Biomes.SNOWY_TAIGA, Biomes.GIANT_TREE_TAIGA}, {Biomes.PLAINS, Biomes.PLAINS, Biomes.FOREST, Biomes.TAIGA, Biomes.TAIGA}, {Biomes.PLAINS, Biomes.PLAINS, Biomes.FOREST, Biomes.BIRCH_FOREST, Biomes.DARK_FOREST}, {Biomes.DESERT, Biomes.PLAINS, Biomes.FOREST, Biomes.FOREST, Biomes.JUNGLE}, {Biomes.DESERT, Biomes.DESERT, Biomes.SAVANNA, Biomes.SAVANNA, Biomes.JUNGLE}};
-        this.MIDDLE_RARE_BIOMES = new ResourceKey[][]{{null, null, null, Biomes.GIANT_SPRUCE_TAIGA, null}, {null, null, null, null, null}, {Biomes.SUNFLOWER_PLAINS, Biomes.SUNFLOWER_PLAINS, Biomes.FLOWER_FOREST, Biomes.TALL_BIRCH_FOREST, null}, {null, null, null, null, Biomes.BAMBOO_JUNGLE}, {null, null, null, null, null}};
+        this.MIDDLE_RARE_BIOMES = new ResourceKey[][]{{Biomes.ICE_SPIKES, null, null, Biomes.GIANT_SPRUCE_TAIGA, null}, {null, null, null, null, null}, {Biomes.SUNFLOWER_PLAINS, Biomes.SUNFLOWER_PLAINS, Biomes.FLOWER_FOREST, Biomes.TALL_BIRCH_FOREST, null}, {null, null, null, null, Biomes.BAMBOO_JUNGLE}, {Biomes.ERODED_BADLANDS, null, null, null, null}};
+        this.PLATEAU_BIOMES = new ResourceKey[][]{{null, null, null, null, null}, {null, null, null, null, null}, {Biomes.MEADOW, Biomes.MEADOW, Biomes.MEADOW, Biomes.MEADOW, Biomes.MEADOW}, {Biomes.BADLANDS, Biomes.BADLANDS, Biomes.WOODED_BADLANDS_PLATEAU, Biomes.WOODED_BADLANDS_PLATEAU, Biomes.WOODED_BADLANDS_PLATEAU}, {Biomes.BADLANDS, Biomes.BADLANDS, Biomes.SAVANNA_PLATEAU, Biomes.SAVANNA_PLATEAU, Biomes.WOODED_BADLANDS_PLATEAU}};
         this.EXTREME_HILLS = new ResourceKey[][]{{Biomes.GRAVELLY_MOUNTAINS, Biomes.GRAVELLY_MOUNTAINS, Biomes.MOUNTAINS, Biomes.WOODED_MOUNTAINS, Biomes.WOODED_MOUNTAINS}, {Biomes.GRAVELLY_MOUNTAINS, Biomes.GRAVELLY_MOUNTAINS, Biomes.MOUNTAINS, Biomes.WOODED_MOUNTAINS, Biomes.WOODED_MOUNTAINS}, {Biomes.GRAVELLY_MOUNTAINS, Biomes.MOUNTAINS, Biomes.MOUNTAINS, Biomes.MOUNTAINS, Biomes.WOODED_MOUNTAINS}, {Biomes.MOUNTAINS, Biomes.MOUNTAINS, Biomes.MOUNTAINS, Biomes.MOUNTAINS, Biomes.MOUNTAINS}, {Biomes.MOUNTAINS, Biomes.MOUNTAINS, Biomes.MOUNTAINS, Biomes.MOUNTAINS, Biomes.MOUNTAINS}};
     }
 
@@ -144,10 +146,8 @@ public final class OverworldBiomeBuilder {
     }
 
     private void addMidSlice(ImmutableList.Builder<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> builder, Climate.Parameter parameter) {
-        this.addSurfaceBiome(builder, this.FULL_RANGE, this.FULL_RANGE, this.coastContinentalness, Climate.range(this.erosions[0], this.erosions[1]), parameter, 0.0F, Biomes.STONE_SHORE);
-        this.addSurfaceBiome(builder, this.FROZEN_RANGE, this.FULL_RANGE, this.coastContinentalness, Climate.range(this.erosions[2], this.erosions[3]), parameter, 0.0F, Biomes.SNOWY_BEACH);
-        this.addSurfaceBiome(builder, this.UNFROZEN_RANGE, this.FULL_RANGE, this.coastContinentalness, Climate.range(this.erosions[2], this.erosions[3]), parameter, 0.0F, Biomes.BEACH);
         this.addSurfaceBiome(builder, this.FULL_RANGE, this.FULL_RANGE, Climate.range(this.coastContinentalness, this.inlandContinentalness), this.erosions[5], parameter, 0.0F, Biomes.SWAMP);
+        this.addSurfaceBiome(builder, this.FULL_RANGE, this.FULL_RANGE, this.midInlandContinentalness, this.erosions[4], parameter, 0.0F, Biomes.SWAMP);
 
         for(int i = 0; i < this.temperatures.length; ++i) {
             Climate.Parameter parameter2 = this.temperatures[i];
@@ -159,11 +159,11 @@ public final class OverworldBiomeBuilder {
                 ResourceKey<Biome> resourceKey3 = this.pickSlopeBiome(i, j, parameter);
                 ResourceKey<Biome> resourceKey4 = i == 0 ? this.pickSavannaBiome(i, Biomes.SNOWY_BEACH) : this.pickSavannaBiome(i, Biomes.BEACH);
                 ResourceKey<Biome> resourceKey5 = this.pickSavannaBiome(i, resourceKey2);
+                this.addBeachBiomes(builder, parameter2, parameter3, parameter, resourceKey2);
                 this.addSurfaceBiome(builder, parameter2, parameter3, Climate.range(this.midInlandContinentalness, this.farInlandContinentalness), this.erosions[0], parameter, 0.0F, resourceKey3);
                 this.addSurfaceBiome(builder, parameter2, parameter3, this.nearInlandContinentalness, Climate.range(this.erosions[0], this.erosions[1]), parameter, 0.0F, resourceKey2);
                 this.addSurfaceBiome(builder, parameter2, parameter3, this.midInlandContinentalness, this.erosions[1], parameter, 0.0F, resourceKey);
                 this.addSurfaceBiome(builder, parameter2, parameter3, this.inlandContinentalness, Climate.range(this.erosions[2], this.erosions[3]), parameter, 0.0F, resourceKey2);
-                this.addSurfaceBiome(builder, parameter2, parameter3, this.midInlandContinentalness, this.erosions[4], parameter, 0.0F, resourceKey2);
                 this.addSurfaceBiome(builder, parameter2, parameter3, this.farInlandContinentalness, Climate.range(this.erosions[1], this.erosions[5]), parameter, 0.0F, resourceKey2);
                 this.addSurfaceBiome(builder, parameter2, parameter3, this.coastContinentalness, this.erosions[4], parameter, 0.0F, resourceKey4);
                 this.addSurfaceBiome(builder, parameter2, parameter3, this.nearInlandContinentalness, this.erosions[4], parameter, 0.0F, resourceKey5);
@@ -173,10 +173,8 @@ public final class OverworldBiomeBuilder {
     }
 
     private void addLowSlice(ImmutableList.Builder<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> builder, Climate.Parameter parameter) {
-        this.addSurfaceBiome(builder, this.FULL_RANGE, this.FULL_RANGE, this.coastContinentalness, this.erosions[0], parameter, 0.0F, Biomes.STONE_SHORE);
-        this.addSurfaceBiome(builder, this.FROZEN_RANGE, this.FULL_RANGE, this.coastContinentalness, Climate.range(this.erosions[1], this.erosions[3]), parameter, 0.0F, Biomes.SNOWY_BEACH);
-        this.addSurfaceBiome(builder, this.UNFROZEN_RANGE, this.FULL_RANGE, this.coastContinentalness, Climate.range(this.erosions[1], this.erosions[3]), parameter, 0.0F, Biomes.BEACH);
         this.addSurfaceBiome(builder, this.FULL_RANGE, this.FULL_RANGE, Climate.range(this.coastContinentalness, this.inlandContinentalness), this.erosions[5], parameter, 0.0F, Biomes.SWAMP);
+        this.addSurfaceBiome(builder, this.FULL_RANGE, this.FULL_RANGE, this.midInlandContinentalness, this.erosions[4], parameter, 0.0F, Biomes.SWAMP);
 
         for(int i = 0; i < this.temperatures.length; ++i) {
             Climate.Parameter parameter2 = this.temperatures[i];
@@ -187,8 +185,8 @@ public final class OverworldBiomeBuilder {
                 ResourceKey<Biome> resourceKey2 = this.pickSlopeBiome(i, j, parameter);
                 ResourceKey<Biome> resourceKey3 = i == 0 ? this.pickSavannaBiome(i, Biomes.SNOWY_BEACH) : this.pickSavannaBiome(i, Biomes.BEACH);
                 ResourceKey<Biome> resourceKey4 = this.pickSavannaBiome(i, resourceKey);
+                this.addBeachBiomes(builder, parameter2, parameter3, parameter, resourceKey);
                 this.addSurfaceBiome(builder, parameter2, parameter3, this.inlandContinentalness, Climate.range(this.erosions[1], this.erosions[3]), parameter, 0.0F, resourceKey);
-                this.addSurfaceBiome(builder, parameter2, parameter3, this.midInlandContinentalness, this.erosions[4], parameter, 0.0F, resourceKey);
                 this.addSurfaceBiome(builder, parameter2, parameter3, this.farInlandContinentalness, Climate.range(this.erosions[1], this.erosions[5]), parameter, 0.0F, resourceKey);
                 this.addSurfaceBiome(builder, parameter2, parameter3, this.coastContinentalness, this.erosions[4], parameter, 0.0F, resourceKey3);
                 this.addSurfaceBiome(builder, parameter2, parameter3, this.nearInlandContinentalness, this.erosions[4], parameter, 0.0F, resourceKey4);
@@ -199,7 +197,8 @@ public final class OverworldBiomeBuilder {
     }
 
     private void addValleys(ImmutableList.Builder<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> builder, Climate.Parameter parameter) {
-        this.addSurfaceBiome(builder, this.FULL_RANGE, this.FULL_RANGE, this.coastContinentalness, this.erosions[0], parameter, 0.0F, Biomes.SWAMP);
+        this.addSurfaceBiome(builder, this.FROZEN_RANGE, this.FULL_RANGE, this.coastContinentalness, this.erosions[0], parameter, 0.0F, parameter.max() < 0.0F ? Biomes.STONE_SHORE : Biomes.FROZEN_RIVER);
+        this.addSurfaceBiome(builder, this.UNFROZEN_RANGE, this.FULL_RANGE, this.coastContinentalness, this.erosions[0], parameter, 0.0F, parameter.max() < 0.0F ? Biomes.STONE_SHORE : Biomes.RIVER);
         this.addSurfaceBiome(builder, this.FROZEN_RANGE, this.FULL_RANGE, this.coastContinentalness, Climate.range(this.erosions[1], this.erosions[5]), parameter, 0.0F, Biomes.FROZEN_RIVER);
         this.addSurfaceBiome(builder, this.UNFROZEN_RANGE, this.FULL_RANGE, this.coastContinentalness, Climate.range(this.erosions[1], this.erosions[5]), parameter, 0.0F, Biomes.RIVER);
         this.addSurfaceBiome(builder, this.FROZEN_RANGE, this.FULL_RANGE, this.inlandContinentalness, this.FULL_RANGE, parameter, 0.0F, Biomes.FROZEN_RIVER);
@@ -218,7 +217,14 @@ public final class OverworldBiomeBuilder {
 
     private void addUndergroundBiomes(ImmutableList.Builder<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> builder) {
         this.addUndergroundBiome(builder, this.FULL_RANGE, this.FULL_RANGE, Climate.range(0.8F, 1.0F), this.FULL_RANGE, this.FULL_RANGE, 0.0F, Biomes.DRIPSTONE_CAVES);
-        this.addUndergroundBiome(builder, this.FULL_RANGE, Climate.range(0.6F, 1.0F), this.FULL_RANGE, this.FULL_RANGE, this.FULL_RANGE, 0.0F, Biomes.LUSH_CAVES);
+        this.addUndergroundBiome(builder, this.FULL_RANGE, Climate.range(0.7F, 1.0F), this.FULL_RANGE, this.FULL_RANGE, this.FULL_RANGE, 0.0F, Biomes.LUSH_CAVES);
+    }
+
+    private void addBeachBiomes(ImmutableList.Builder<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> builder, Climate.Parameter parameter, Climate.Parameter parameter2, Climate.Parameter parameter3, ResourceKey<Biome> resourceKey) {
+        ResourceKey<Biome> resourceKey2 = parameter.max() <= this.FROZEN_RANGE.max() ? Biomes.SNOWY_BEACH : Biomes.BEACH;
+        this.addSurfaceBiome(builder, parameter, parameter2, this.coastContinentalness, Climate.range(this.erosions[0], this.erosions[1]), parameter3, 0.0F, parameter3.max() < 0.0F ? Biomes.STONE_SHORE : resourceKey);
+        this.addSurfaceBiome(builder, parameter, parameter2, this.coastContinentalness, this.erosions[2], parameter3, 0.0F, parameter3.max() < 0.0F ? resourceKey2 : resourceKey);
+        this.addSurfaceBiome(builder, parameter, parameter2, this.coastContinentalness, this.erosions[3], parameter3, 0.0F, resourceKey2);
     }
 
     private ResourceKey<Biome> pickMiddleBiome(int i, int j, Climate.Parameter parameter) {
@@ -235,13 +241,8 @@ public final class OverworldBiomeBuilder {
     }
 
     private ResourceKey<Biome> pickPlateauBiome(int i, int j, Climate.Parameter parameter) {
-        if (i < 2) {
-            return this.pickMiddleBiome(0, j, parameter);
-        } else if (i > 2) {
-            return j < 2 ? Biomes.BADLANDS : Biomes.WOODED_BADLANDS_PLATEAU;
-        } else {
-            return Biomes.MEADOW;
-        }
+        ResourceKey<Biome> resourceKey = this.PLATEAU_BIOMES[i][j];
+        return resourceKey == null ? this.pickMiddleBiome(0, j, parameter) : resourceKey;
     }
 
     private ResourceKey<Biome> pickSlopeBiome(int i, int j, Climate.Parameter parameter) {
@@ -262,7 +263,7 @@ public final class OverworldBiomeBuilder {
     }
 
     private void addUndergroundBiome(ImmutableList.Builder<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> builder, Climate.Parameter parameter, Climate.Parameter parameter2, Climate.Parameter parameter3, Climate.Parameter parameter4, Climate.Parameter parameter5, float f, ResourceKey<Biome> resourceKey) {
-        builder.add((Object)Pair.of(Climate.parameters(parameter, parameter2, parameter3, parameter4, Climate.range(0.1F, 0.9F), parameter5, f), resourceKey));
+        builder.add((Object)Pair.of(Climate.parameters(parameter, parameter2, parameter3, parameter4, Climate.range(0.2F, 0.9F), parameter5, f), resourceKey));
     }
 
     private void addDebugBiomesToVisualizeSplinePoints(ImmutableList.Builder<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> builder) {

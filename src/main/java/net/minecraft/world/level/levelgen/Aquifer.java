@@ -254,7 +254,7 @@ public interface Aquifer {
 
         private AquiferStatus computeAquifer(int i, int j, int k) {
             int l = this.noiseGeneratorSettings.seaLevel() - 1;
-            int m = this.sampler.getPreliminarySurfaceLevel(i, j, k);
+            int m = this.sampler.getPreliminarySurfaceLevel(i, k);
             if (m < l && j > m - 8) {
                 return new AquiferStatus(l, Blocks.WATER.defaultBlockState());
             } else {

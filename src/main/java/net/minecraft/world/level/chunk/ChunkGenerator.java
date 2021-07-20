@@ -327,15 +327,21 @@ public abstract class ChunkGenerator {
     }
 
     public void createStructures(RegistryAccess registryAccess, StructureFeatureManager structureFeatureManager, ChunkAccess chunkAccess, StructureManager structureManager, long l) {
-        Biome biome = this.biomeSource.getPrimaryBiome(chunkAccess.getPos());
+        ChunkPos chunkPos = chunkAccess.getPos();
+        int i = this.getPreliminarySurfaceLevel(chunkPos);
+        Biome biome = this.biomeSource.getNoiseBiome(chunkPos, i);
         this.createStructure(StructureFeatures.STRONGHOLD, registryAccess, structureFeatureManager, chunkAccess, structureManager, l, biome);
-        Iterator var8 = biome.getGenerationSettings().structures().iterator();
+        Iterator var10 = biome.getGenerationSettings().structures().iterator();
 
-        while(var8.hasNext()) {
-            Supplier<ConfiguredStructureFeature<?, ?>> supplier = (Supplier)var8.next();
+        while(var10.hasNext()) {
+            Supplier<ConfiguredStructureFeature<?, ?>> supplier = (Supplier)var10.next();
             this.createStructure((ConfiguredStructureFeature)supplier.get(), registryAccess, structureFeatureManager, chunkAccess, structureManager, l, biome);
         }
 
+    }
+
+    protected int getPreliminarySurfaceLevel(ChunkPos chunkPos) {
+        return -64;
     }
 
     private void createStructure(ConfiguredStructureFeature<?, ?> configuredStructureFeature, RegistryAccess registryAccess, StructureFeatureManager structureFeatureManager, ChunkAccess chunkAccess, StructureManager structureManager, long l, Biome biome) {

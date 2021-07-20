@@ -48,15 +48,15 @@ public class BiomeManager {
         return this.noiseBiomeSource.getNoiseBiome(i, j, k);
     }
 
-    public Biome getPrimaryBiomeAtChunk(ChunkPos chunkPos) {
-        return this.noiseBiomeSource.getPrimaryBiome(chunkPos);
+    public Biome getNoiseBiome(ChunkPos chunkPos, int i) {
+        return this.noiseBiomeSource.getNoiseBiome(chunkPos, i);
     }
 
     public interface NoiseBiomeSource {
         Biome getNoiseBiome(int var1, int var2, int var3);
 
-        default Biome getPrimaryBiome(ChunkPos chunkPos) {
-            return this.getNoiseBiome(QuartPos.fromSection(chunkPos.x) + BiomeManager.CHUNK_CENTER_QUART, -16, QuartPos.fromSection(chunkPos.z) + BiomeManager.CHUNK_CENTER_QUART);
+        default Biome getNoiseBiome(ChunkPos chunkPos, int i) {
+            return this.getNoiseBiome(QuartPos.fromSection(chunkPos.x) + BiomeManager.CHUNK_CENTER_QUART, i / 4, QuartPos.fromSection(chunkPos.z) + BiomeManager.CHUNK_CENTER_QUART);
         }
     }
 }

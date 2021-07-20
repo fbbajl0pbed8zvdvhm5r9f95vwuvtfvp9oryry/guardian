@@ -110,10 +110,10 @@ public class MultiNoiseBiomeSource extends BiomeSource {
 
     public static MultiNoiseBiomeSource overworld(Registry<Biome> registry, long l) {
         ImmutableList<Pair<Climate.ParameterPoint, Supplier<Biome>>> immutableList = parameters(registry);
-        NoiseParameters noiseParameters = new NoiseParameters(-9, new double[]{1.0, 1.0, 0.0, 1.0, 1.0, 0.0});
-        NoiseParameters noiseParameters2 = new NoiseParameters(-7, new double[]{1.0, 0.0, 1.0, 0.0, 1.0, 0.0});
+        NoiseParameters noiseParameters = new NoiseParameters(-9, new double[]{1.0, 1.5, 0.0, 0.0, 0.0, 0.0});
+        NoiseParameters noiseParameters2 = new NoiseParameters(-7, new double[]{2.0, 0.0, 0.0, 0.0, 0.0, 0.0});
         NoiseParameters noiseParameters3 = new NoiseParameters(-9, new double[]{1.0, 1.0, 2.0, 2.0, 2.0, 1.0, 1.0, 1.0, 1.0});
-        NoiseParameters noiseParameters4 = new NoiseParameters(-9, new double[]{1.0, 1.0, 0.0, 1.0, 1.0});
+        NoiseParameters noiseParameters4 = new NoiseParameters(-9, new double[]{1.0, 1.2, 0.0, 1.0, 0.0, 0.0});
         NoiseParameters noiseParameters5 = new NoiseParameters(-7, new double[]{1.0, 2.0, 1.0, 0.0, 0.0, 0.0});
         return new MultiNoiseBiomeSource(l, new Climate.ParameterList(immutableList), noiseParameters, noiseParameters2, noiseParameters3, noiseParameters4, noiseParameters5, -16, 48, false, Optional.empty());
     }
