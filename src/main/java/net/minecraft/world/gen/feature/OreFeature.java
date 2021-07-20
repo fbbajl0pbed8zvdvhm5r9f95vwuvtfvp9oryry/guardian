@@ -135,7 +135,7 @@ public class OreFeature extends Feature<OreFeatureConfig> {
                                             if (!bitSet.get(mb)) {
                                                 bitSet.set(mb);
                                                 mutable.set(gb, ib, kb);
-                                                if (structureWorldAccess.method_37368(mutable)) {
+                                                if (structureWorldAccess.canSetBlockStateAt(mutable)) {
                                                     ChunkSection chunkSection = chunkSectionCache.getSection(mutable);
                                                     if (chunkSection != WorldChunk.EMPTY_SECTION) {
                                                         int nb = ChunkSectionPos.getLocalCoord(gb);

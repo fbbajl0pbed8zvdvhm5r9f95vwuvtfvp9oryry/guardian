@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.Random;
 import java.util.UUID;
 import java.util.function.IntPredicate;
-import net.minecraft.class_6468;
 import net.minecraft.util.Util;
+import net.minecraft.util.function.ToFloatFunction;
 import org.apache.commons.lang3.math.NumberUtils;
 
 public class MathHelper {
@@ -848,28 +848,28 @@ public class MathHelper {
         return Math.sqrt(x * x + y * y + z * z);
     }
 
-    public static <C> class_6468<C> method_37487(float f, float[] fs, List<class_6468<C>> list, float[] gs) {
-        int i = binarySearch(0, fs.length, ix -> f < fs[ix]) - 1;
-        int j = fs.length - 1;
+    public static <C> ToFloatFunction<C> getSplineFunction(float x, float[] locations, List<ToFloatFunction<C>> values, float[] derivatives) {
+        int i = binarySearch(0, locations.length, ix -> x < locations[ix]) - 1;
+        int j = locations.length - 1;
         if (i < 0) {
-            return object -> list.get(0).apply(object) + gs[0] * (f - fs[0]);
+            return object -> values.get(0).apply(object) + derivatives[0] * (x - locations[0]);
         }
 
         if (i == j) {
-            return object -> list.get(j).apply(object) + gs[j] * (f - fs[j]);
+            return object -> values.get(j).apply(object) + derivatives[j] * (x - locations[j]);
         }
 
-        float g = fs[i];
-        float h = fs[i + 1];
-        float k = (f - g) / (h - g);
-        class_6468<C> lvt9 = list.get(i);
-        class_6468<C> lvt10 = list.get(i + 1);
-        float l = gs[i];
-        float m = gs[i + 1];
-        return lvt9.method_37749(lvt10, (kx, lx) -> {
-            float mx = l * (h - g) - (lx - kx);
-            float n = -m * (h - g) + (lx - kx);
-            return lerp(k, kx, lx) + k * (1.0F - k) * lerp(k, mx, n);
+        float f = locations[i];
+        float g = locations[i + 1];
+        float h = (x - f) / (g - f);
+        ToFloatFunction<C> toFloatFunction = values.get(i);
+        ToFloatFunction<C> toFloatFunction2 = values.get(i + 1);
+        float k = derivatives[i];
+        float l = derivatives[i + 1];
+        return toFloatFunction.combine(toFloatFunction2, (kx, lx) -> {
+            float m = k * (g - f) - (lx - kx);
+            float n = -l * (g - f) + (lx - kx);
+            return lerp(h, kx, lx) + h * (1.0F - h) * lerp(h, m, n);
         });
     }
 
