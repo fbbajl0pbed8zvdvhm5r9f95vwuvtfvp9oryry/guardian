@@ -196,11 +196,11 @@
         }
       }
     },
-    "minecraft:mountains": {
+    "minecraft:extreme_hills": {
       "trigger": "minecraft:location",
       "conditions": {
         "location": {
-          "biome": "minecraft:mountains"
+          "biome": "minecraft:extreme_hills"
         }
       }
     },
@@ -425,7 +425,7 @@
       "minecraft:mushroom_field_shore"
     ],
     [
-      "minecraft:mountains"
+      "minecraft:extreme_hills"
     ],
     [
       "minecraft:desert_hills"
