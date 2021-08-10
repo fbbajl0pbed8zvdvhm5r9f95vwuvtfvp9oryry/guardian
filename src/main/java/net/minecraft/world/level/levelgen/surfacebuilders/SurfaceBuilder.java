@@ -47,7 +47,9 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
     public static final SurfaceBuilderBaseConfiguration CONFIG_WARPED_FOREST;
     public static final SurfaceBuilderBaseConfiguration CONFIG_BASALT_DELTAS;
     public static final SurfaceBuilderBaseConfiguration CONFIG_GROVE;
+    public static final SurfaceBuilderBaseConfiguration CONFIG_SNOWY_SLOPES;
     public static final SurfaceBuilderBaseConfiguration CONFIG_LOFTY_PEAKS;
+    public static final SurfaceBuilderBaseConfiguration CONFIG_SNOWCAPPED_PEAKS;
     public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> DEFAULT;
     public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> MOUNTAIN;
     public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> SHATTERED_SAVANNA;
@@ -67,6 +69,7 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
     public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> NOPE;
     public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> SNOWY_SLOPES;
     public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> LOFTY_PEAKS;
+    public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> STONY_PEAKS;
     private final Codec<ConfiguredSurfaceBuilder<C>> configuredCodec;
 
     private static <C extends SurfaceBuilderConfiguration, F extends SurfaceBuilder<C>> F register(String string, F surfaceBuilder) {
@@ -129,7 +132,9 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
         CONFIG_WARPED_FOREST = new SurfaceBuilderBaseConfiguration(WARPED_NYLIUM, NETHERRACK, WARPED_WART_BLOCK);
         CONFIG_BASALT_DELTAS = new SurfaceBuilderBaseConfiguration(BLACKSTONE, BASALT, MAGMA);
         CONFIG_GROVE = new SurfaceBuilderBaseConfiguration(SNOW_BLOCK, DIRT, GRAVEL);
+        CONFIG_SNOWY_SLOPES = new SurfaceBuilderBaseConfiguration(SNOW_BLOCK, SNOW_BLOCK, GRAVEL);
         CONFIG_LOFTY_PEAKS = new SurfaceBuilderBaseConfiguration(SNOW_BLOCK, STONE, STONE);
+        CONFIG_SNOWCAPPED_PEAKS = new SurfaceBuilderBaseConfiguration(SNOW_BLOCK, SNOW_BLOCK, STONE);
         DEFAULT = register("default", new DefaultSurfaceBuilder(SurfaceBuilderBaseConfiguration.CODEC));
         MOUNTAIN = register("mountain", new MountainSurfaceBuilder(SurfaceBuilderBaseConfiguration.CODEC));
         SHATTERED_SAVANNA = register("shattered_savanna", new ShatteredSavanaSurfaceBuilder(SurfaceBuilderBaseConfiguration.CODEC));
@@ -149,6 +154,7 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
         NOPE = register("nope", new NopeSurfaceBuilder(SurfaceBuilderBaseConfiguration.CODEC));
         SNOWY_SLOPES = register("snowy_slopes", new SnowySlopesSurfaceBuilder(SurfaceBuilderBaseConfiguration.CODEC));
         LOFTY_PEAKS = register("lofty_peaks", new LoftyPeaksSurfaceBuilder(SurfaceBuilderBaseConfiguration.CODEC));
+        STONY_PEAKS = register("stony_peaks", new StonyPeaksSurfaceBuilder(SurfaceBuilderBaseConfiguration.CODEC));
     }
 }
 

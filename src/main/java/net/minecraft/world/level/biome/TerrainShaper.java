@@ -4,6 +4,9 @@ import net.minecraft.util.Mth;
 
 public final class TerrainShaper {
     public static final float GLOBAL_OFFSET = 0.015F;
+    public static final float COASTAL_CONTINENTALNESS_MIN_THRESHOLD = -0.2F;
+    public static final float COASTAL_CONTINENTALNESS_MAX_THRESHOLD = -0.05F;
+    public static final float COASTAL_WEIRDNESS_ABS_MAX_THRESHOLD = 0.15F;
     static ToFloatFunction<Point> offsetSampler;
     static ToFloatFunction<Point> factorSampler;
 
@@ -21,14 +24,14 @@ public final class TerrainShaper {
         float h = 0.1F;
         float i = -0.15F;
         offsetSampler = Spline.builder(Point::continents).named("offsetSampler").addPoint(-1.1F, 0.044F, 0.0F).addPoint(-1.005F, -0.2222F, 0.0F).addPoint(-0.51F, -0.2222F, 0.0F).addPoint(-0.44F, -0.12F, 0.0F).addPoint(-0.18F, -0.12F, 0.0F).addPoint(-0.16F, spline, 0.0F).addPoint(-0.15F, spline, 0.0F).addPoint(-0.1F, spline2, 0.0F).addPoint(0.25F, spline3, 0.0F).addPoint(1.0F, spline4, 0.0F).build().sampler();
-        factorSampler = Spline.builder(Point::continents).named("Factor-Continents").addPoint(-0.19F, 505.0F, 0.0F).addPoint(-0.15F, getErosionCoast("erosionCoast", 800.0F, true, "ridgeCoast-OldMountains"), 0.0F).addPoint(-0.1F, getErosionCoast("erosionInland", 700.0F, true, "ridgeInland-OldMountains"), 0.0F).addPoint(0.03F, getErosionCoast("erosionMidInland", 650.0F, true, "ridgeInland-OldMountains"), 0.0F).addPoint(0.06F, getErosionCoast("erosionFarInland", 600.0F, false, "ridgeInland-OldMountains"), 0.0F).build().sampler();
+        factorSampler = Spline.builder(Point::continents).named("Factor-Continents").addPoint(-0.19F, 505.0F, 0.0F).addPoint(-0.15F, getErosionCoast("erosionCoast", 800.0F, true, "ridgeCoast-OldMountains"), 0.0F).addPoint(-0.1F, getErosionCoast("erosionInland", 700.0F, true, "ridgeInland-OldMountains"), 0.0F).addPoint(0.03F, getErosionCoast("erosionMidInland", 650.0F, true, "ridgeMidInland-OldMountains"), 0.0F).addPoint(0.06F, getErosionCoast("erosionFarInland", 600.0F, false, "ridgeFarInland-OldMountains"), 0.0F).build().sampler();
     }
 
     private static Spline<Point> getErosionCoast(String string, float f, boolean bl, String string2) {
         Spline.Builder<Point> builder = Spline.builder(Point::erosion).named(string).addPoint(-0.6F, f, 0.0F).addPoint(-0.5F, 342.0F, 0.0F).addPoint(-0.35F, f, 0.0F).addPoint(-0.25F, f, 0.0F).addPoint(-0.1F, 342.0F, 0.0F).addPoint(0.05F, f, 0.0F);
-        Spline<Point> spline = Spline.builder(Point::ridges).named(string2).addPoint(0.45F, f, 0.0F).addPoint(0.6F, 175.0F, 0.0F).build();
+        Spline<Point> spline = Spline.builder(Point::ridges).named(string2).addPoint(0.45F, f, 0.0F).addPoint(0.7F, 175.0F, 0.0F).build();
         if (bl) {
-            Spline<Point> spline2 = Spline.builder(Point::ridges).named("ridgesShattered").addPoint(-0.72F, f, 0.0F).addPoint(-0.69F, 80.0F, 0.0F).build();
+            Spline<Point> spline2 = Spline.builder(Point::ridges).named("ridgesShattered").addPoint(-0.9F, f, 0.0F).addPoint(-0.69F, 80.0F, 0.0F).build();
             builder.addPoint(0.051F, spline, 0.0F).addPoint(0.45F, spline, 0.0F).addPoint(0.51F, spline2, 0.0F).addPoint(0.59F, spline2, 0.0F).addPoint(0.65F, spline, 0.0F);
         } else {
             builder.addPoint(0.051F, spline, 0.0F);
@@ -152,6 +155,16 @@ public final class TerrainShaper {
 
     public Point makePoint(float f, float g, float h) {
         return new Point(f, g, peaksAndValleys(h));
+    }
+
+    public static boolean isCoastal(float f, float g) {
+        if (f < -0.2F) {
+            return false;
+        } else if (f < -0.05F) {
+            return true;
+        } else {
+            return Math.abs(g) < 0.15F;
+        }
     }
 
     public static float peaksAndValleys(float f) {

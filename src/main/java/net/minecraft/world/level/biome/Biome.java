@@ -322,7 +322,8 @@ public final class Biome {
         SWAMP("swamp"),
         MUSHROOM("mushroom"),
         NETHER("nether"),
-        UNDERGROUND("underground");
+        UNDERGROUND("underground"),
+        MOUNTAIN("mountain");
 
         public static final Codec<BiomeCategory> CODEC = StringRepresentable.fromEnum(BiomeCategory::values, BiomeCategory::byName);
         private static final Map<String, BiomeCategory> BY_NAME = (Map)Arrays.stream(values()).collect(Collectors.toMap(BiomeCategory::getName, (biomeCategory) -> {

@@ -34,6 +34,7 @@ public class SurfaceBuilders {
     public static final ConfiguredSurfaceBuilder<SurfaceBuilderBaseConfiguration> GROVE;
     public static final ConfiguredSurfaceBuilder<SurfaceBuilderBaseConfiguration> SNOWCAPPED_PEAKS;
     public static final ConfiguredSurfaceBuilder<SurfaceBuilderBaseConfiguration> LOFTY_PEAKS;
+    public static final ConfiguredSurfaceBuilder<SurfaceBuilderBaseConfiguration> STONY_PEAKS;
     public static final ConfiguredSurfaceBuilder<SurfaceBuilderBaseConfiguration> SNOWY_SLOPES;
 
     private static <SC extends SurfaceBuilderConfiguration> ConfiguredSurfaceBuilder<SC> register(String string, ConfiguredSurfaceBuilder<SC> configuredSurfaceBuilder) {
@@ -65,9 +66,10 @@ public class SurfaceBuilders {
         WARPED_FOREST = register("warped_forest", SurfaceBuilder.NETHER_FOREST.configured(SurfaceBuilder.CONFIG_WARPED_FOREST));
         WOODED_BADLANDS = register("wooded_badlands", SurfaceBuilder.WOODED_BADLANDS.configured(SurfaceBuilder.CONFIG_BADLANDS));
         GROVE = register("grove", SurfaceBuilder.GROVE.configured(SurfaceBuilder.CONFIG_GROVE));
-        SNOWCAPPED_PEAKS = register("snowcapped_peaks", SurfaceBuilder.SNOWCAPPED_PEAKS.configured(SurfaceBuilder.CONFIG_GROVE));
+        SNOWCAPPED_PEAKS = register("snowcapped_peaks", SurfaceBuilder.SNOWCAPPED_PEAKS.configured(SurfaceBuilder.CONFIG_SNOWCAPPED_PEAKS));
         LOFTY_PEAKS = register("lofty_peaks", SurfaceBuilder.LOFTY_PEAKS.configured(SurfaceBuilder.CONFIG_LOFTY_PEAKS));
-        SNOWY_SLOPES = register("snowy_slopes", SurfaceBuilder.SNOWY_SLOPES.configured(SurfaceBuilder.CONFIG_GROVE));
+        STONY_PEAKS = register("stony_peaks", SurfaceBuilder.STONY_PEAKS.configured(SurfaceBuilder.CONFIG_STONE));
+        SNOWY_SLOPES = register("snowy_slopes", SurfaceBuilder.SNOWY_SLOPES.configured(SurfaceBuilder.CONFIG_SNOWY_SLOPES));
     }
 }
 
