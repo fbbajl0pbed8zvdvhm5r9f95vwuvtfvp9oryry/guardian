@@ -62,41 +62,53 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
 
         for (int t = Math.max(k, (int)e + 1); t >= m; t--) {
             mutableBlockPos.set(p, t, q);
-            if (chunkAccess.getBlockState(mutableBlockPos).isAir() && t < (int)e) {
+            BlockState blockState7 = chunkAccess.getBlockState(mutableBlockPos);
+            if (blockState7.is(blockState.getBlock())) {
+                break;
+            }
+
+            if (blockState7.is(Blocks.WATER)) {
+                return;
+            }
+        }
+
+        for (int u = Math.max(k, (int)e + 1); u >= m; u--) {
+            mutableBlockPos.set(p, u, q);
+            if (chunkAccess.getBlockState(mutableBlockPos).isAir() && u < (int)e) {
                 chunkAccess.setBlockState(mutableBlockPos, blockState, false);
             }
 
-            BlockState blockState7 = chunkAccess.getBlockState(mutableBlockPos);
-            if (blockState7.isAir()) {
+            BlockState blockState8 = chunkAccess.getBlockState(mutableBlockPos);
+            if (blockState8.isAir()) {
                 s = -1;
-            } else if (blockState7.is(blockState.getBlock())) {
+            } else if (blockState8.is(blockState.getBlock())) {
                 if (s == -1) {
                     bl2 = false;
                     if (r <= 0) {
                         blockState3 = Blocks.AIR.defaultBlockState();
                         blockState6 = blockState;
-                    } else if (t >= l - 4 && t <= l + 1) {
+                    } else if (u >= l - 4 && u <= l + 1) {
                         blockState3 = WHITE_TERRACOTTA;
                         blockState6 = blockState4;
                     }
 
-                    if (t < l && (blockState3 == null || blockState3.isAir())) {
+                    if (u < l && (blockState3 == null || blockState3.isAir())) {
                         blockState3 = blockState2;
                     }
 
-                    s = r + Math.max(0, t - l);
-                    if (t >= l - 1) {
-                        if (t > l + 3 + r) {
-                            BlockState blockState8;
-                            if (t < 64 || t > 127) {
-                                blockState8 = ORANGE_TERRACOTTA;
+                    s = r + Math.max(0, u - l);
+                    if (u >= l - 1) {
+                        if (u > l + 10 + r) {
+                            BlockState blockState9;
+                            if (u < 64 || u > 127) {
+                                blockState9 = ORANGE_TERRACOTTA;
                             } else if (bl) {
-                                blockState8 = TERRACOTTA;
+                                blockState9 = TERRACOTTA;
                             } else {
-                                blockState8 = this.getBand(i, t, j);
+                                blockState9 = this.getBand(i, u, j);
                             }
 
-                            chunkAccess.setBlockState(mutableBlockPos, blockState8, false);
+                            chunkAccess.setBlockState(mutableBlockPos, blockState9, false);
                         } else {
                             chunkAccess.setBlockState(mutableBlockPos, blockState5, false);
                             bl2 = true;
@@ -127,7 +139,7 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
                     if (bl2) {
                         chunkAccess.setBlockState(mutableBlockPos, ORANGE_TERRACOTTA, false);
                     } else {
-                        chunkAccess.setBlockState(mutableBlockPos, this.getBand(i, t, j), false);
+                        chunkAccess.setBlockState(mutableBlockPos, this.getBand(i, u, j), false);
                     }
                 }
             }

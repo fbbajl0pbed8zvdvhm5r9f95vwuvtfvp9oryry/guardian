@@ -49,6 +49,10 @@ public class DesertPyramidPiece extends ScatteredFeaturePiece {
         ChunkPos chunkPos,
         BlockPos blockPos
     ) {
+        if (!this.updateAverageGroundHeight(worldGenLevel, boundingBox, 0)) {
+            return false;
+        }
+
         this.generateBox(
             worldGenLevel,
             boundingBox,
