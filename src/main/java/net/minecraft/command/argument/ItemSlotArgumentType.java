@@ -21,43 +21,43 @@ import net.minecraft.util.Util;
 public class ItemSlotArgumentType implements ArgumentType<Integer> {
     private static final Collection<String> EXAMPLES = Arrays.asList("container.5", "12", "weapon");
     private static final DynamicCommandExceptionType UNKNOWN_SLOT_EXCEPTION = new DynamicCommandExceptionType(
-        object -> new TranslatableText("slot.unknown", object)
+        name -> new TranslatableText("slot.unknown", name)
     );
-    private static final Map<String, Integer> slotNamesToSlotCommandId = Util.make(Maps.newHashMap(), hashMap -> {
+    private static final Map<String, Integer> SLOT_NAMES_TO_SLOT_COMMAND_ID = Util.make(Maps.newHashMap(), map -> {
         for (int i = 0; i < 54; i++) {
-            hashMap.put("container." + i, i);
+            map.put("container." + i, i);
         }
 
         for (int j = 0; j < 9; j++) {
-            hashMap.put("hotbar." + j, j);
+            map.put("hotbar." + j, j);
         }
 
         for (int k = 0; k < 27; k++) {
-            hashMap.put("inventory." + k, 9 + k);
+            map.put("inventory." + k, 9 + k);
         }
 
         for (int l = 0; l < 27; l++) {
-            hashMap.put("enderchest." + l, 200 + l);
+            map.put("enderchest." + l, 200 + l);
         }
 
         for (int m = 0; m < 8; m++) {
-            hashMap.put("villager." + m, 300 + m);
+            map.put("villager." + m, 300 + m);
         }
 
         for (int n = 0; n < 15; n++) {
-            hashMap.put("horse." + n, 500 + n);
+            map.put("horse." + n, 500 + n);
         }
 
-        hashMap.put("weapon", EquipmentSlot.MAINHAND.getOffsetEntitySlotId(98));
-        hashMap.put("weapon.mainhand", EquipmentSlot.MAINHAND.getOffsetEntitySlotId(98));
-        hashMap.put("weapon.offhand", EquipmentSlot.OFFHAND.getOffsetEntitySlotId(98));
-        hashMap.put("armor.head", EquipmentSlot.HEAD.getOffsetEntitySlotId(100));
-        hashMap.put("armor.chest", EquipmentSlot.CHEST.getOffsetEntitySlotId(100));
-        hashMap.put("armor.legs", EquipmentSlot.LEGS.getOffsetEntitySlotId(100));
-        hashMap.put("armor.feet", EquipmentSlot.FEET.getOffsetEntitySlotId(100));
-        hashMap.put("horse.saddle", 400);
-        hashMap.put("horse.armor", 401);
-        hashMap.put("horse.chest", 499);
+        map.put("weapon", EquipmentSlot.MAINHAND.getOffsetEntitySlotId(98));
+        map.put("weapon.mainhand", EquipmentSlot.MAINHAND.getOffsetEntitySlotId(98));
+        map.put("weapon.offhand", EquipmentSlot.OFFHAND.getOffsetEntitySlotId(98));
+        map.put("armor.head", EquipmentSlot.HEAD.getOffsetEntitySlotId(100));
+        map.put("armor.chest", EquipmentSlot.CHEST.getOffsetEntitySlotId(100));
+        map.put("armor.legs", EquipmentSlot.LEGS.getOffsetEntitySlotId(100));
+        map.put("armor.feet", EquipmentSlot.FEET.getOffsetEntitySlotId(100));
+        map.put("horse.saddle", 400);
+        map.put("horse.armor", 401);
+        map.put("horse.chest", 499);
     });
 
     public static ItemSlotArgumentType itemSlot() {
@@ -70,16 +70,16 @@ public class ItemSlotArgumentType implements ArgumentType<Integer> {
 
     public Integer parse(StringReader stringReader) throws CommandSyntaxException {
         String string = stringReader.readUnquotedString();
-        if (!slotNamesToSlotCommandId.containsKey(string)) {
+        if (!SLOT_NAMES_TO_SLOT_COMMAND_ID.containsKey(string)) {
             throw UNKNOWN_SLOT_EXCEPTION.create(string);
         } else {
-            return slotNamesToSlotCommandId.get(string);
+            return SLOT_NAMES_TO_SLOT_COMMAND_ID.get(string);
         }
     }
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return CommandSource.suggestMatching(slotNamesToSlotCommandId.keySet(), builder);
+        return CommandSource.suggestMatching(SLOT_NAMES_TO_SLOT_COMMAND_ID.keySet(), builder);
     }
 
     @Override

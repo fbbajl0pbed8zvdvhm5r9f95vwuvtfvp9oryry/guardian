@@ -20,6 +20,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_1966$class_6482;
 import net.minecraft.class_6466;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.dynamic.RegistryLookupCodec;
@@ -189,10 +190,10 @@ public class MultiNoiseBiomeSource extends BiomeSource {
 
     public static MultiNoiseBiomeSource createVanillaSource(Registry<Biome> biomeRegistry, long seed) {
         ImmutableList<Pair<MultiNoiseUtil.NoiseHypercube, Supplier<Biome>>> immutableList = createVanillaBiomeEntries(biomeRegistry);
-        MultiNoiseBiomeSource.NoiseParameters noiseParameters = new MultiNoiseBiomeSource.NoiseParameters(-9, 1.0, 1.5, 0.0, 0.0, 0.0, 0.0);
-        MultiNoiseBiomeSource.NoiseParameters noiseParameters2 = new MultiNoiseBiomeSource.NoiseParameters(-7, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+        MultiNoiseBiomeSource.NoiseParameters noiseParameters = new MultiNoiseBiomeSource.NoiseParameters(-9, 1.5, 0.0, 1.0, 0.0, 0.0, 0.0);
+        MultiNoiseBiomeSource.NoiseParameters noiseParameters2 = new MultiNoiseBiomeSource.NoiseParameters(-7, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0);
         MultiNoiseBiomeSource.NoiseParameters noiseParameters3 = new MultiNoiseBiomeSource.NoiseParameters(-9, 1.0, 1.0, 2.0, 2.0, 2.0, 1.0, 1.0, 1.0, 1.0);
-        MultiNoiseBiomeSource.NoiseParameters noiseParameters4 = new MultiNoiseBiomeSource.NoiseParameters(-9, 1.0, 1.2, 0.0, 1.0, 0.0, 0.0);
+        MultiNoiseBiomeSource.NoiseParameters noiseParameters4 = new MultiNoiseBiomeSource.NoiseParameters(-9, 1.0, 1.0, 0.0, 1.0, 1.0);
         MultiNoiseBiomeSource.NoiseParameters noiseParameters5 = new MultiNoiseBiomeSource.NoiseParameters(-7, 1.0, 2.0, 1.0, 0.0, 0.0, 0.0);
         return new MultiNoiseBiomeSource(
             seed,
@@ -258,14 +259,15 @@ public class MultiNoiseBiomeSource extends BiomeSource {
     }
 
     @Override
-    public double[] getTerrainParameters(int x, int z) {
-        double d = x + this.sampleLocationOffsetNoise(x, 0, z);
-        double e = z + this.sampleLocationOffsetNoise(z, x, 0);
+    public class_1966$class_6482 method_37845(int i, int j) {
+        double d = i + this.sampleLocationOffsetNoise(i, 0, j);
+        double e = j + this.sampleLocationOffsetNoise(j, i, 0);
         float f = (float)this.sampleContinentalnessNoise(d, 0.0, e);
         float g = (float)this.sampleWeirdnessNoise(d, 0.0, e);
         float h = (float)this.sampleErosionNoise(d, 0.0, e);
         class_6466.TerrainNoisePoint terrainNoisePoint = this.field_34194.createTerrainNoisePoint(f, h, g);
-        return new double[]{this.field_34194.getOffset(terrainNoisePoint), this.field_34194.getFactor(terrainNoisePoint)};
+        boolean bl = class_6466.method_37848(f, g);
+        return new class_1966$class_6482(this.field_34194.getOffset(terrainNoisePoint), this.field_34194.getFactor(terrainNoisePoint), bl);
     }
 
     public double sampleLocationOffsetNoise(int x, int y, int z) {
@@ -282,7 +284,15 @@ public class MultiNoiseBiomeSource extends BiomeSource {
 
     public double sampleContinentalnessNoise(double x, double y, double z) {
         if (SharedConstants.DEBUG_BIOME_SOURCE) {
-            return SharedConstants.method_37481((int)x * 4, (int)z * 4) ? -1.0 : MathHelper.fractionalPart(x / 2048.0) * 2.0 - 1.0;
+            if (SharedConstants.method_37481((int)x * 4, (int)z * 4)) {
+                return -1.0;
+            }
+
+            double d = MathHelper.fractionalPart(x / 2048.0) * 2.0 - 1.0;
+            return d * d * (d < 0.0 ? -1 : 1);
+        } else if (SharedConstants.field_34289) {
+            double e = x * 0.01;
+            return Math.sin(e + 0.5 * Math.sin(e));
         } else {
             return this.continentalnessNoise.sample(x, y, z);
         }
@@ -290,7 +300,15 @@ public class MultiNoiseBiomeSource extends BiomeSource {
 
     public double sampleErosionNoise(double x, double y, double z) {
         if (SharedConstants.DEBUG_BIOME_SOURCE) {
-            return SharedConstants.method_37481((int)x * 4, (int)z * 4) ? -1.0 : MathHelper.fractionalPart(z / 256.0) * 2.0 - 1.0;
+            if (SharedConstants.method_37481((int)x * 4, (int)z * 4)) {
+                return -1.0;
+            }
+
+            double d = MathHelper.fractionalPart(z / 256.0) * 2.0 - 1.0;
+            return d * d * (d < 0.0 ? -1 : 1);
+        } else if (SharedConstants.field_34289) {
+            double e = z * 0.01;
+            return Math.sin(e + 0.5 * Math.sin(e));
         } else {
             return this.erosionNoise.sample(x, y, z);
         }
@@ -314,15 +332,13 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         int i = BiomeCoords.fromBlock(pos.getX());
         int j = BiomeCoords.fromBlock(pos.getY());
         int k = BiomeCoords.fromBlock(pos.getZ());
-        double d = this.sampleContinentalnessNoise(i, j, k);
-        double e = this.sampleErosionNoise(i, j, k);
+        double d = this.sampleContinentalnessNoise(i, 0.0, k);
+        double e = this.sampleErosionNoise(i, 0.0, k);
         double f = this.sampleTemperatureNoise(i, j, k);
         double g = this.sampleHumidityNoise(i, j, k);
-        double h = this.sampleWeirdnessNoise(i, j, k);
+        double h = this.sampleWeirdnessNoise(i, 0.0, k);
         double l = class_6466.method_37731((float)h);
-        double[] ds = this.getTerrainParameters(i, k);
-        double m = ds[0];
-        double n = ds[1];
+        class_1966$class_6482 lvt18 = this.method_37845(i, k);
         DecimalFormat decimalFormat = new DecimalFormat("0.000");
         info.add(
             "Multinoise C: "
@@ -336,7 +352,15 @@ public class MultiNoiseBiomeSource extends BiomeSource {
                 + " W: "
                 + decimalFormat.format(h)
         );
-        info.add("Terrain PV: " + decimalFormat.format(l) + " O: " + decimalFormat.format(m) + " F: " + decimalFormat.format(n));
+        info.add(
+            "Terrain PV: "
+                + decimalFormat.format(l)
+                + " O: "
+                + decimalFormat.format(lvt18.field_34300)
+                + " F: "
+                + decimalFormat.format(lvt18.field_34301)
+                + (lvt18.field_34302 ? " coast" : "")
+        );
     }
 
     static final class Instance {

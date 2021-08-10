@@ -1,6 +1,8 @@
 package net.minecraft.world.gen;
 
 import javax.annotation.Nullable;
+import net.minecraft.class_1966$class_6482;
+import net.minecraft.class_5818$class_6483;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.noise.InterpolatedNoiseSampler;
@@ -92,9 +94,9 @@ public class NoiseColumnSampler {
         } else {
             int i = x * this.horizontalNoiseResolution >> 2;
             int j = z * this.horizontalNoiseResolution >> 2;
-            double[] ds = this.biomeSource.getTerrainParameters(i, j);
-            d = ds[0];
-            e = ds[1];
+            class_1966$class_6482 lvt14 = this.biomeSource.method_37845(i, j);
+            d = lvt14.field_34300;
+            e = lvt14.field_34301;
         }
 
         double k = 684.412 * config.getSampling().getXZScale();
@@ -167,28 +169,32 @@ public class NoiseColumnSampler {
         return g < 0.0 ? g * 0.009486607142857142 : Math.min(g, 1.0) * 0.006640625;
     }
 
-    protected int method_37766(int i, int j) {
+    protected class_5818$class_6483 method_37849(int i, int j) {
         int k = Math.floorDiv(i, this.horizontalNoiseResolution);
         int l = Math.floorDiv(j, this.horizontalNoiseResolution);
         int m = MathHelper.floorDiv(this.config.getMinimumY(), this.verticalNoiseResolution);
         int n = MathHelper.floorDiv(this.config.getHeight(), this.verticalNoiseResolution);
         int o = 2;
         int p = 1;
+        boolean bl = false;
         int q = Integer.MAX_VALUE;
 
         for (int r = k - 2; r <= k + 2; r += 2) {
             for (int s = l - 2; s <= l + 2; s += 2) {
                 int t = r * this.horizontalNoiseResolution >> 2;
                 int u = s * this.horizontalNoiseResolution >> 2;
-                double[] ds = this.biomeSource.getTerrainParameters(t, u);
-                double d = ds[0];
-                double e = ds[1];
+                class_1966$class_6482 lvt15 = this.biomeSource.method_37845(t, u);
+                double d = lvt15.field_34300;
+                double e = lvt15.field_34301;
+                if (lvt15.field_34302) {
+                    bl = true;
+                }
 
                 for (int v = m; v <= m + n; v++) {
                     int w = v - m;
                     double f = v * this.verticalNoiseResolution;
-                    double g = -90.0;
-                    double h = this.getOffset(f, d, e, 0.0) + -90.0;
+                    double g = -70.0;
+                    double h = this.getOffset(f, d, e, 0.0) + -70.0;
                     double x = this.applySlides(h, w);
                     if (this.method_37763(x)) {
                         q = Math.min(v * this.verticalNoiseResolution, q);
@@ -198,7 +204,11 @@ public class NoiseColumnSampler {
             }
         }
 
-        return q;
+        return new class_5818$class_6483(q, bl);
+    }
+
+    protected int method_37766(int i, int j) {
+        return this.method_37849(i, j).field_34307;
     }
 
     private boolean method_37763(double d) {

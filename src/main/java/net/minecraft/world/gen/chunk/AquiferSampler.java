@@ -1,6 +1,7 @@
 package net.minecraft.world.gen.chunk;
 
 import java.util.Arrays;
+import net.minecraft.class_5818$class_6483;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
@@ -278,27 +279,37 @@ public interface AquiferSampler {
 
         private AquiferSampler.Impl.FluidLevel getFluidLevel(int x, int y, int z) {
             int i = this.settings.getSeaLevel() - 1;
-            int j = this.columnSampler.method_37766(x, z);
+            class_5818$class_6483 lvt7 = this.columnSampler.method_37849(x, z);
+            int j = lvt7.field_34307;
+            boolean bl = lvt7.field_34308;
             if (j < i && y > j - 8) {
                 return new AquiferSampler.Impl.FluidLevel(i, Blocks.WATER.getDefaultState());
             }
 
-            int k = -10;
-            int l = 40;
-            double d = this.fluidLevelNoise.sample(Math.floorDiv(x, 64), Math.floorDiv(y, 40) / 1.4, Math.floorDiv(z, 64)) * 30.0 + -10.0;
-            boolean bl = false;
-            if (Math.abs(d) > 8.0) {
+            int k = 40;
+            int l = Math.floorDiv(y, 40) * 40 + 20;
+            if (l == 60 && bl) {
+                return new AquiferSampler.Impl.FluidLevel(i, Blocks.WATER.getDefaultState());
+            }
+
+            int m = -20;
+            double d = this.fluidLevelNoise.sample(Math.floorDiv(x, 64), Math.floorDiv(y, 40), Math.floorDiv(z, 64)) * 50.0 + -20.0;
+            boolean bl2 = false;
+            if (d > 4.0) {
                 d *= 4.0;
             }
 
-            int m = Math.floorDiv(y, 40) * 40 + 20;
-            int n = m + MathHelper.floor(d);
-            if (m == -20) {
-                double e = this.fluidTypeNoise.sample(Math.floorDiv(x, 64), Math.floorDiv(y, 40) / 1.4, Math.floorDiv(z, 64));
-                bl = Math.abs(e) > 0.22F;
+            if (d < -10.0) {
+                d = -40.0;
             }
 
-            return new AquiferSampler.Impl.FluidLevel(Math.min(j - 8, n), bl ? Blocks.LAVA.getDefaultState() : Blocks.WATER.getDefaultState());
+            int n = l + MathHelper.floor(d);
+            if (l == -20) {
+                double e = this.fluidTypeNoise.sample(Math.floorDiv(x, 64), Math.floorDiv(y, 40) / 1.4, Math.floorDiv(z, 64));
+                bl2 = Math.abs(e) > 0.22F;
+            }
+
+            return new AquiferSampler.Impl.FluidLevel(Math.min(j - 8, n), bl2 ? Blocks.LAVA.getDefaultState() : Blocks.WATER.getDefaultState());
         }
 
         static final class FluidLevel {

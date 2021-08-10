@@ -49,6 +49,10 @@ public class DesertTempleGenerator extends StructurePieceWithDimensions {
         ChunkPos chunkPos,
         BlockPos pos
     ) {
+        if (!this.method_14839(world, boundingBox, 0)) {
+            return false;
+        }
+
         this.fillWithOutline(
             world, boundingBox, 0, -4, 0, this.width - 1, 0, this.depth - 1, Blocks.SANDSTONE.getDefaultState(), Blocks.SANDSTONE.getDefaultState(), false
         );

@@ -327,7 +327,7 @@ public abstract class PlayerManager {
     public NbtCompound loadPlayerData(ServerPlayerEntity player) {
         NbtCompound nbtCompound = this.server.getSaveProperties().getPlayerData();
         NbtCompound nbtCompound2;
-        if (player.getName().getString().equals(this.server.getUserName()) && nbtCompound != null) {
+        if (player.getName().getString().equals(this.server.getSinglePlayerName()) && nbtCompound != null) {
             nbtCompound2 = nbtCompound;
             player.readNbt(nbtCompound2);
             LOGGER.debug("loading single player");

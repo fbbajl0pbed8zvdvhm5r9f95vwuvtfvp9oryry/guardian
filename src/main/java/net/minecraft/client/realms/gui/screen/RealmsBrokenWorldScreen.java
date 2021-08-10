@@ -117,7 +117,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
                         } else {
                             this.client.setScreen(this);
                         }
-                    }, RealmsLongConfirmationScreen.Type.Info, text, text2, true));
+                    }, RealmsLongConfirmationScreen.Type.INFO, text, text2, true));
                 });
             }
 

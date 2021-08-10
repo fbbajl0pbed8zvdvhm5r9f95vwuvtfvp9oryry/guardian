@@ -20,6 +20,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_1966$class_6482;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
@@ -215,14 +216,10 @@ public abstract class BiomeSource implements BiomeAccess.Storage {
         return this.topMaterials.contains(blockState);
     }
 
-    /**
-     * {@return an array containing an {@code offset} and a {@code factor} value
-     * for terrain generation}
-     */
-    public double[] getTerrainParameters(int x, int z) {
+    public class_1966$class_6482 method_37845(int i, int j) {
         double d = 0.03;
         double e = 342.8571468713332;
-        return new double[]{0.03, 342.8571468713332};
+        return new class_1966$class_6482(0.03, 342.8571468713332, false);
     }
 
     public List<List<ConfiguredFeature<?, ?>>> method_37619() {

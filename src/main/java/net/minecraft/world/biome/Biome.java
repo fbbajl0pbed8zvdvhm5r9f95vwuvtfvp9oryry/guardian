@@ -395,7 +395,8 @@ public final class Biome {
         SWAMP("swamp"),
         MUSHROOM("mushroom"),
         NETHER("nether"),
-        UNDERGROUND("underground");
+        UNDERGROUND("underground"),
+        MOUNTAIN("mountain");
 
         public static final Codec<Biome.Category> CODEC = StringIdentifiable.createCodec(Biome.Category::values, Biome.Category::byName);
         private static final Map<String, Biome.Category> BY_NAME = Arrays.stream(values())
