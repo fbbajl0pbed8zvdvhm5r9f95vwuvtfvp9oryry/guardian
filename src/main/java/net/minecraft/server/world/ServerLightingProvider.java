@@ -98,12 +98,12 @@ public class ServerLightingProvider extends LightingProvider implements AutoClos
     }
 
     @Override
-    public void setColumnEnabled(ChunkPos chunkPos, boolean bl) {
+    public void setColumnEnabled(ChunkPos pos, boolean retainData) {
         this.enqueue(
-            chunkPos.x,
-            chunkPos.z,
+            pos.x,
+            pos.z,
             ServerLightingProvider.Stage.PRE_UPDATE,
-            Util.debugRunnable(() -> super.setColumnEnabled(chunkPos, bl), () -> "enableLight " + chunkPos + " " + bl)
+            Util.debugRunnable(() -> super.setColumnEnabled(pos, retainData), () -> "enableLight " + pos + " " + retainData)
         );
     }
 

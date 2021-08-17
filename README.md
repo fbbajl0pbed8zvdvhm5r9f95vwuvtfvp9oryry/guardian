@@ -1,9 +1,9 @@
 # Minecraft
 
-- Minecraft version: `1.18_experimental-snapshot-3`
+- Minecraft version: `1.18_experimental-snapshot-4`
 - Asset index: `https://piston-meta.mojang.com/v1/packages/e5af543d9b3ce1c063a97842c38e50e29f961f00/1.17.json`
 - Mapping type: `yarn`
-- Mapping version: `1.18_experimental-snapshot-3+build.1`
+- Mapping version: `1.18_experimental-snapshot-4+build.4`
 - Decompiler: `org.vineflower:vineflower:1.13.0-a712f4c930`
 
 **DO NOT REDISTRIBUTE**

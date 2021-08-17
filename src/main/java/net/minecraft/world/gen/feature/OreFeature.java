@@ -54,7 +54,7 @@ public class OreFeature extends Feature<OreFeatureConfig> {
     }
 
     protected boolean generateVeinPart(
-        StructureWorldAccess structureWorldAccess,
+        StructureWorldAccess world,
         Random random,
         OreFeatureConfig config,
         double startX,
@@ -108,7 +108,7 @@ public class OreFeature extends Feature<OreFeatureConfig> {
             }
         }
 
-        try (ChunkSectionCache chunkSectionCache = new ChunkSectionCache(structureWorldAccess)) {
+        try (ChunkSectionCache chunkSectionCache = new ChunkSectionCache(world)) {
             for (int s = 0; s < j; s++) {
                 double t = ds[s * 4 + 3];
                 if (!(t < 0.0)) {
@@ -130,12 +130,12 @@ public class OreFeature extends Feature<OreFeatureConfig> {
                                 if (hb * hb + jb * jb < 1.0) {
                                     for (int kb = cb; kb <= fb; kb++) {
                                         double lb = (kb + 0.5 - w) / t;
-                                        if (hb * hb + jb * jb + lb * lb < 1.0 && !structureWorldAccess.isOutOfHeightLimit(ib)) {
+                                        if (hb * hb + jb * jb + lb * lb < 1.0 && !world.isOutOfHeightLimit(ib)) {
                                             int mb = gb - x + (ib - y) * horizontalSize + (kb - z) * horizontalSize * verticalSize;
                                             if (!bitSet.get(mb)) {
                                                 bitSet.set(mb);
                                                 mutable.set(gb, ib, kb);
-                                                if (structureWorldAccess.isValidForSetBlock(mutable)) {
+                                                if (world.isValidForSetBlock(mutable)) {
                                                     ChunkSection chunkSection = chunkSectionCache.getSection(mutable);
                                                     if (chunkSection != WorldChunk.EMPTY_SECTION) {
                                                         int nb = ChunkSectionPos.getLocalCoord(gb);

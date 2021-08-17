@@ -24,24 +24,27 @@ public class DecoderHandler extends ByteToMessageDecoder {
     protected void decode(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf, List<Object> list) throws Exception {
         int i = byteBuf.readableBytes();
         if (i != 0) {
+            int j = byteBuf.readerIndex();
             PacketByteBuf packetByteBuf = new PacketByteBuf(byteBuf);
-            int j = packetByteBuf.readVarInt();
+            int k = packetByteBuf.readVarInt();
             Packet<?> packet = channelHandlerContext.channel()
                 .attr(ClientConnection.PROTOCOL_ATTRIBUTE_KEY)
                 .get()
-                .getPacketHandler(this.side, j, packetByteBuf);
+                .getPacketHandler(this.side, k, packetByteBuf);
+            int l = byteBuf.readerIndex() - j;
             if (packet == null) {
-                throw new IOException("Bad packet id " + j);
+                throw new IOException("Bad packet id " + k);
             }
 
             PacketReceivedEvent packetReceivedEvent = PacketReceivedEvent.EVENT.get();
             if (packetReceivedEvent.isEnabled() && packetReceivedEvent.shouldCommit()) {
                 packetReceivedEvent.packetName = channelHandlerContext.channel().attr(ClientConnection.PROTOCOL_ATTRIBUTE_KEY).get().getId()
                     + "/"
-                    + j
+                    + k
                     + " ("
                     + packet.getClass().getSimpleName()
                     + ")";
+                packetReceivedEvent.bytes = l;
                 packetReceivedEvent.commit();
                 packetReceivedEvent.reset();
             }
@@ -51,13 +54,13 @@ public class DecoderHandler extends ByteToMessageDecoder {
                     "Packet "
                         + channelHandlerContext.channel().attr(ClientConnection.PROTOCOL_ATTRIBUTE_KEY).get().getId()
                         + "/"
-                        + j
+                        + k
                         + " ("
                         + packet.getClass().getSimpleName()
                         + ") was larger than I expected, found "
                         + packetByteBuf.readableBytes()
                         + " bytes extra whilst reading packet "
-                        + j
+                        + k
                 );
             }
 
@@ -67,7 +70,7 @@ public class DecoderHandler extends ByteToMessageDecoder {
                     MARKER,
                     " IN: [{}:{}] {}",
                     channelHandlerContext.channel().attr(ClientConnection.PROTOCOL_ATTRIBUTE_KEY).get(),
-                    j,
+                    k,
                     packet.getClass().getName()
                 );
             }
