@@ -90,7 +90,7 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
                             bl2 = true;
                         } else {
                             BlockState blockState11;
-                            if (u >= 64 && u <= 127) {
+                            if (u >= 64 && u <= 159) {
                                 if (bl) {
                                     blockState11 = TERRACOTTA;
                                 } else {

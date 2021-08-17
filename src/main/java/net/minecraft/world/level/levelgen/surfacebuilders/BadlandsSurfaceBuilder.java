@@ -72,7 +72,7 @@ public class BadlandsSurfaceBuilder extends SurfaceBuilder<SurfaceBuilderBaseCon
                         if (t >= l - 1) {
                             if (t > l + 10 + q) {
                                 BlockState blockState10;
-                                if (t >= 64 && t <= 127) {
+                                if (t >= 64 && t <= 159) {
                                     if (bl) {
                                         blockState10 = TERRACOTTA;
                                     } else {

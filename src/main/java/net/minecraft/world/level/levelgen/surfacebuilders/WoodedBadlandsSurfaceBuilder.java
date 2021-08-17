@@ -55,7 +55,7 @@ public class WoodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
 
                         r = q + Math.max(0, t - l);
                         if (t >= l - 1) {
-                            if (t > 86 + q * 2) {
+                            if (t > 96 + q * 2) {
                                 if (bl) {
                                     chunkAccess.setBlockState(mutableBlockPos, Blocks.COARSE_DIRT.defaultBlockState(), false);
                                 } else {
@@ -63,7 +63,7 @@ public class WoodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
                                 }
                             } else if (t > l + 3 + q) {
                                 BlockState blockState10;
-                                if (t >= 64 && t <= 127) {
+                                if (t >= 64 && t <= 159) {
                                     if (bl) {
                                         blockState10 = TERRACOTTA;
                                     } else {

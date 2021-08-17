@@ -1186,8 +1186,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer != null) {
                 try {
                     writer.close();
-                } catch (Throwable var16) {
-                    var22.addSuppressed(var16);
+                } catch (Throwable var14) {
+                    var22.addSuppressed(var14);
                 }
             }
 
@@ -1204,16 +1204,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             writer2.write(crashReport.getFriendlyReport());
-        } catch (Throwable var21) {
+        } catch (Throwable var20) {
             if (writer2 != null) {
                 try {
                     writer2.close();
-                } catch (Throwable var14) {
-                    var21.addSuppressed(var14);
+                } catch (Throwable var15) {
+                    var20.addSuppressed(var15);
                 }
             }
 
-            throw var21;
+            throw var20;
         }
 
         if (writer2 != null) {
@@ -1229,8 +1229,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer3 != null) {
                 try {
                     writer3.close();
-                } catch (Throwable var11) {
-                    var17.addSuppressed(var11);
+                } catch (Throwable var13) {
+                    var17.addSuppressed(var13);
                 }
             }
 
@@ -1267,16 +1267,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             dumpEntities(writer5, this.getEntities().getAll());
-        } catch (Throwable var20) {
+        } catch (Throwable var21) {
             if (writer5 != null) {
                 try {
                     writer5.close();
-                } catch (Throwable var15) {
-                    var20.addSuppressed(var15);
+                } catch (Throwable var16) {
+                    var21.addSuppressed(var16);
                 }
             }
 
-            throw var20;
+            throw var21;
         }
 
         if (writer5 != null) {
@@ -1292,8 +1292,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer6 != null) {
                 try {
                     writer6.close();
-                } catch (Throwable var13) {
-                    var18.addSuppressed(var13);
+                } catch (Throwable var11) {
+                    var18.addSuppressed(var11);
                 }
             }
 

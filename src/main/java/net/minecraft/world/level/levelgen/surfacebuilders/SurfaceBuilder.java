@@ -13,6 +13,10 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
     private static final BlockState GRASS_BLOCK;
     private static final BlockState PODZOL;
     private static final BlockState GRAVEL;
+    private static final BlockState GRANITE;
+    private static final BlockState DIORITE;
+    private static final BlockState CALCITE;
+    private static final BlockState ANDESITE;
     private static final BlockState STONE;
     private static final BlockState COARSE_DIRT;
     private static final BlockState SAND;
@@ -32,6 +36,10 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
     private static final BlockState SNOW_BLOCK;
     public static final SurfaceBuilderBaseConfiguration CONFIG_PODZOL;
     public static final SurfaceBuilderBaseConfiguration CONFIG_GRAVEL;
+    public static final SurfaceBuilderBaseConfiguration CONFIG_GRANITE;
+    public static final SurfaceBuilderBaseConfiguration CONFIG_ANDESITE;
+    public static final SurfaceBuilderBaseConfiguration CONFIG_DIORITE;
+    public static final SurfaceBuilderBaseConfiguration CONFIG_CALCITE;
     public static final SurfaceBuilderBaseConfiguration CONFIG_GRASS;
     public static final SurfaceBuilderBaseConfiguration CONFIG_STONE;
     public static final SurfaceBuilderBaseConfiguration CONFIG_COARSE_DIRT;
@@ -69,6 +77,7 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
     public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> NOPE;
     public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> SNOWY_SLOPES;
     public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> LOFTY_PEAKS;
+    public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> STRIPED_STONE;
     public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> STONY_PEAKS;
     private final Codec<ConfiguredSurfaceBuilder<C>> configuredCodec;
 
@@ -98,6 +107,10 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
         GRASS_BLOCK = Blocks.GRASS_BLOCK.defaultBlockState();
         PODZOL = Blocks.PODZOL.defaultBlockState();
         GRAVEL = Blocks.GRAVEL.defaultBlockState();
+        GRANITE = Blocks.GRANITE.defaultBlockState();
+        DIORITE = Blocks.DIORITE.defaultBlockState();
+        CALCITE = Blocks.CALCITE.defaultBlockState();
+        ANDESITE = Blocks.ANDESITE.defaultBlockState();
         STONE = Blocks.STONE.defaultBlockState();
         COARSE_DIRT = Blocks.COARSE_DIRT.defaultBlockState();
         SAND = Blocks.SAND.defaultBlockState();
@@ -117,6 +130,10 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
         SNOW_BLOCK = Blocks.SNOW_BLOCK.defaultBlockState();
         CONFIG_PODZOL = new SurfaceBuilderBaseConfiguration(PODZOL, DIRT, GRAVEL);
         CONFIG_GRAVEL = new SurfaceBuilderBaseConfiguration(GRAVEL, GRAVEL, GRAVEL);
+        CONFIG_GRANITE = new SurfaceBuilderBaseConfiguration(GRANITE, GRANITE, GRANITE);
+        CONFIG_ANDESITE = new SurfaceBuilderBaseConfiguration(ANDESITE, ANDESITE, ANDESITE);
+        CONFIG_DIORITE = new SurfaceBuilderBaseConfiguration(DIORITE, DIORITE, DIORITE);
+        CONFIG_CALCITE = new SurfaceBuilderBaseConfiguration(CALCITE, CALCITE, CALCITE);
         CONFIG_GRASS = new SurfaceBuilderBaseConfiguration(GRASS_BLOCK, DIRT, GRAVEL);
         CONFIG_STONE = new SurfaceBuilderBaseConfiguration(STONE, STONE, GRAVEL);
         CONFIG_COARSE_DIRT = new SurfaceBuilderBaseConfiguration(COARSE_DIRT, DIRT, GRAVEL);
@@ -154,7 +171,8 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
         NOPE = register("nope", new NopeSurfaceBuilder(SurfaceBuilderBaseConfiguration.CODEC));
         SNOWY_SLOPES = register("snowy_slopes", new SnowySlopesSurfaceBuilder(SurfaceBuilderBaseConfiguration.CODEC));
         LOFTY_PEAKS = register("lofty_peaks", new LoftyPeaksSurfaceBuilder(SurfaceBuilderBaseConfiguration.CODEC));
-        STONY_PEAKS = register("stony_peaks", new StonyPeaksSurfaceBuilder(SurfaceBuilderBaseConfiguration.CODEC));
+        STRIPED_STONE = register("stone_shore", new StripedStoneSurfaceBuilder(SurfaceBuilderBaseConfiguration.CODEC));
+        STONY_PEAKS = register("stony_peaks", new StonyPeakSurfaceBuilder(SurfaceBuilderBaseConfiguration.CODEC));
     }
 }
 

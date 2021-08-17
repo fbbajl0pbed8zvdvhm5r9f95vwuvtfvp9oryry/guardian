@@ -111,9 +111,9 @@ public class MultiNoiseBiomeSource extends BiomeSource {
     public static MultiNoiseBiomeSource overworld(Registry<Biome> registry, long l) {
         ImmutableList<Pair<Climate.ParameterPoint, Supplier<Biome>>> immutableList = parameters(registry);
         NoiseParameters noiseParameters = new NoiseParameters(-9, new double[]{1.5, 0.0, 1.0, 0.0, 0.0, 0.0});
-        NoiseParameters noiseParameters2 = new NoiseParameters(-7, new double[]{1.0, 0.0, 1.0, 0.0, 1.0, 0.0});
+        NoiseParameters noiseParameters2 = new NoiseParameters(-7, new double[]{1.0, 1.0, 0.0, 0.0, 0.0, 0.0});
         NoiseParameters noiseParameters3 = new NoiseParameters(-9, new double[]{1.0, 1.0, 2.0, 2.0, 2.0, 1.0, 1.0, 1.0, 1.0});
-        NoiseParameters noiseParameters4 = new NoiseParameters(-9, new double[]{1.0, 1.0, 0.0, 1.0, 1.0});
+        NoiseParameters noiseParameters4 = new NoiseParameters(-9, new double[]{1.0, 1.0, 0.0, 1.0, 0.0});
         NoiseParameters noiseParameters5 = new NoiseParameters(-7, new double[]{1.0, 2.0, 1.0, 0.0, 0.0, 0.0});
         return new MultiNoiseBiomeSource(l, new Climate.ParameterList(immutableList), noiseParameters, noiseParameters2, noiseParameters3, noiseParameters4, noiseParameters5, -16, 48, false, Optional.empty());
     }
@@ -240,8 +240,11 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         DecimalFormat decimalFormat = new DecimalFormat("0.000");
         String var10001 = decimalFormat.format(d);
         list.add("Multinoise C: " + var10001 + " E: " + decimalFormat.format(e) + " T: " + decimalFormat.format(f) + " H: " + decimalFormat.format(g) + " W: " + decimalFormat.format(h));
+        OverworldBiomeBuilder overworldBiomeBuilder = new OverworldBiomeBuilder();
+        var10001 = OverworldBiomeBuilder.getDebugStringForPeaksAndValleys(l);
+        list.add("Biome builder PV: " + var10001 + " C: " + overworldBiomeBuilder.getDebugStringForContinentalness(d) + " E: " + overworldBiomeBuilder.getDebugStringForErosion(e) + " T: " + overworldBiomeBuilder.getDebugStringForTemperature(f) + " H: " + overworldBiomeBuilder.getDebugStringForHumidity(g));
         var10001 = decimalFormat.format(l);
-        list.add("Terrain PV: " + var10001 + " O: " + decimalFormat.format(terrainShape.offset) + " F: " + decimalFormat.format(terrainShape.factor) + (terrainShape.coastal ? " coast" : ""));
+        list.add("Terrain PV: " + var10001 + " O: " + decimalFormat.format(terrainShape.offset) + " F: " + (int)terrainShape.factor + (terrainShape.coastal ? " coast" : ""));
     }
 
     static {

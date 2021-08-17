@@ -26,8 +26,10 @@ public class JunglePyramidFeature extends StructureFeature<NoneFeatureConfigurat
         }
 
         public void generatePieces(RegistryAccess registryAccess, ChunkGenerator chunkGenerator, StructureManager structureManager, ChunkPos chunkPos, Biome biome, NoneFeatureConfiguration noneFeatureConfiguration, LevelHeightAccessor levelHeightAccessor) {
-            JunglePyramidPiece junglePyramidPiece = new JunglePyramidPiece(this.random, chunkPos.getMinBlockX(), chunkPos.getMinBlockZ());
-            this.addPiece(junglePyramidPiece);
+            if (StructureFeature.getLowestY(chunkGenerator, 12, 15, chunkPos, levelHeightAccessor) >= chunkGenerator.getSeaLevel()) {
+                JunglePyramidPiece junglePyramidPiece = new JunglePyramidPiece(this.random, chunkPos.getMinBlockX(), chunkPos.getMinBlockZ());
+                this.addPiece(junglePyramidPiece);
+            }
         }
     }
 }

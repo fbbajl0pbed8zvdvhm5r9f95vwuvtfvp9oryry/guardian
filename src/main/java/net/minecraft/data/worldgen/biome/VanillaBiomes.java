@@ -181,7 +181,6 @@ public class VanillaBiomes {
         BiomeDefaultFeatures.addDefaultExtraVegetation(builder2);
         BiomeDefaultFeatures.addDefaultSprings(builder2);
         BiomeDefaultFeatures.addJungleExtraVegetation(builder2);
-        BiomeDefaultFeatures.addSurfaceFreezing(builder2);
         return (new Biome.BiomeBuilder()).precipitation(Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.JUNGLE).temperature(0.95F).downfall(f).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).skyColor(calculateSkyColor(0.95F)).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).mobSpawnSettings(builder.build()).generationSettings(builder2.build()).build();
     }
 
@@ -378,7 +377,6 @@ public class VanillaBiomes {
         BiomeDefaultFeatures.addDefaultMushrooms(builder2);
         BiomeDefaultFeatures.addDefaultExtraVegetation(builder2);
         BiomeDefaultFeatures.addDefaultSprings(builder2);
-        BiomeDefaultFeatures.addSurfaceFreezing(builder2);
         return (new Biome.BiomeBuilder()).precipitation(Biome.Precipitation.NONE).biomeCategory(Biome.BiomeCategory.SAVANNA).temperature(f).downfall(0.0F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).skyColor(calculateSkyColor(f)).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).mobSpawnSettings(builder.build()).generationSettings(builder2.build()).build();
     }
 
@@ -423,7 +421,6 @@ public class VanillaBiomes {
         BiomeDefaultFeatures.addDefaultMushrooms(builder2);
         BiomeDefaultFeatures.addBadlandExtraVegetation(builder2);
         BiomeDefaultFeatures.addDefaultSprings(builder2);
-        BiomeDefaultFeatures.addSurfaceFreezing(builder2);
         return (new Biome.BiomeBuilder()).precipitation(Biome.Precipitation.NONE).biomeCategory(Biome.BiomeCategory.MESA).temperature(2.0F).downfall(0.0F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).skyColor(calculateSkyColor(2.0F)).foliageColorOverride(10387789).grassColorOverride(9470285).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).mobSpawnSettings(builder.build()).generationSettings(builder2.build()).build();
     }
 
@@ -528,7 +525,6 @@ public class VanillaBiomes {
         MobSpawnSettings.Builder builder = (new MobSpawnSettings.Builder()).addSpawn(MobCategory.WATER_AMBIENT, new MobSpawnSettings.SpawnerData(EntityType.PUFFERFISH, 15, 1, 3));
         BiomeDefaultFeatures.warmOceanSpawns(builder, 10, 4);
         BiomeGenerationSettings.Builder builder2 = baseOceanGeneration(SurfaceBuilders.FULL_SAND, false, true, false).addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, Features.WARM_OCEAN_VEGETATION).addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, Features.SEAGRASS_WARM).addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, Features.SEA_PICKLE);
-        BiomeDefaultFeatures.addSurfaceFreezing(builder2);
         return baseOceanBiome(builder, 4445678, 270131, builder2);
     }
 
@@ -538,7 +534,6 @@ public class VanillaBiomes {
         builder.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.DROWNED, 5, 1, 1));
         BiomeGenerationSettings.Builder builder2 = baseOceanGeneration(SurfaceBuilders.FULL_SAND, true, true, false).addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, Features.SEAGRASS_DEEP_WARM);
         BiomeDefaultFeatures.addDefaultSeagrass(builder2);
-        BiomeDefaultFeatures.addSurfaceFreezing(builder2);
         return baseOceanBiome(builder, 4445678, 270131, builder2);
     }
 
@@ -799,7 +794,7 @@ public class VanillaBiomes {
         }
 
         BiomeDefaultFeatures.commonSpawns(builder);
-        BiomeGenerationSettings.Builder builder2 = (new BiomeGenerationSettings.Builder()).surfaceBuilder(bl2 ? SurfaceBuilders.STONE : SurfaceBuilders.DESERT);
+        BiomeGenerationSettings.Builder builder2 = (new BiomeGenerationSettings.Builder()).surfaceBuilder(bl2 ? SurfaceBuilders.STONE_SHORE : SurfaceBuilders.DESERT);
         if (bl2) {
             BiomeDefaultFeatures.addDefaultOverworldLandStructures(builder2);
         } else {
@@ -1045,13 +1040,12 @@ public class VanillaBiomes {
         BiomeDefaultFeatures.addDefaultMonsterRoom(builder2);
         BiomeDefaultFeatures.addPlainGrass(builder2);
         BiomeDefaultFeatures.addDefaultUndergroundVariety(builder2);
-        BiomeDefaultFeatures.addDefaultOres(builder2);
+        BiomeDefaultFeatures.addDefaultOres(builder2, true);
         BiomeDefaultFeatures.addDefaultSoftDisks(builder2);
         BiomeDefaultFeatures.addPlainVegetation(builder2);
         BiomeDefaultFeatures.addDefaultMushrooms(builder2);
         BiomeDefaultFeatures.addDefaultExtraVegetation(builder2);
         BiomeDefaultFeatures.addDefaultSprings(builder2);
-        BiomeDefaultFeatures.addSurfaceFreezing(builder2);
         BiomeDefaultFeatures.addDripstone(builder2);
         return (new Biome.BiomeBuilder()).precipitation(Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.UNDERGROUND).temperature(0.8F).downfall(0.4F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).skyColor(calculateSkyColor(0.8F)).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).mobSpawnSettings(builder.build()).generationSettings(builder2.build()).build();
     }

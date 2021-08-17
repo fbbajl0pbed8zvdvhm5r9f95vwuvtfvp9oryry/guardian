@@ -36,6 +36,7 @@ public class SurfaceBuilders {
     public static final ConfiguredSurfaceBuilder<SurfaceBuilderBaseConfiguration> LOFTY_PEAKS;
     public static final ConfiguredSurfaceBuilder<SurfaceBuilderBaseConfiguration> STONY_PEAKS;
     public static final ConfiguredSurfaceBuilder<SurfaceBuilderBaseConfiguration> SNOWY_SLOPES;
+    public static final ConfiguredSurfaceBuilder<SurfaceBuilderBaseConfiguration> STONE_SHORE;
 
     private static <SC extends SurfaceBuilderConfiguration> ConfiguredSurfaceBuilder<SC> register(String string, ConfiguredSurfaceBuilder<SC> configuredSurfaceBuilder) {
         return (ConfiguredSurfaceBuilder)BuiltinRegistries.register(BuiltinRegistries.CONFIGURED_SURFACE_BUILDER, (String)string, configuredSurfaceBuilder);
@@ -70,6 +71,7 @@ public class SurfaceBuilders {
         LOFTY_PEAKS = register("lofty_peaks", SurfaceBuilder.LOFTY_PEAKS.configured(SurfaceBuilder.CONFIG_LOFTY_PEAKS));
         STONY_PEAKS = register("stony_peaks", SurfaceBuilder.STONY_PEAKS.configured(SurfaceBuilder.CONFIG_STONE));
         SNOWY_SLOPES = register("snowy_slopes", SurfaceBuilder.SNOWY_SLOPES.configured(SurfaceBuilder.CONFIG_SNOWY_SLOPES));
+        STONE_SHORE = register("stone_shore", SurfaceBuilder.STRIPED_STONE.configured(SurfaceBuilder.CONFIG_STONE));
     }
 }
 
