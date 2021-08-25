@@ -158,7 +158,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         MultiNoiseBiomeSource.NoiseParameters noiseParameters = new MultiNoiseBiomeSource.NoiseParameters(-9, 1.5, 0.0, 1.0, 0.0, 0.0, 0.0);
         MultiNoiseBiomeSource.NoiseParameters noiseParameters2 = new MultiNoiseBiomeSource.NoiseParameters(-7, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0);
         MultiNoiseBiomeSource.NoiseParameters noiseParameters3 = new MultiNoiseBiomeSource.NoiseParameters(-9, 1.0, 1.0, 2.0, 2.0, 2.0, 1.0, 1.0, 1.0, 1.0);
-        MultiNoiseBiomeSource.NoiseParameters noiseParameters4 = new MultiNoiseBiomeSource.NoiseParameters(-9, 1.0, 1.0, 0.0, 1.0, 0.0);
+        MultiNoiseBiomeSource.NoiseParameters noiseParameters4 = new MultiNoiseBiomeSource.NoiseParameters(-9, 1.0, 1.0, 0.0, 1.0, 1.0);
         MultiNoiseBiomeSource.NoiseParameters noiseParameters5 = new MultiNoiseBiomeSource.NoiseParameters(-7, 1.0, 2.0, 1.0, 0.0, 0.0, 0.0);
         return new MultiNoiseBiomeSource(
             l,
@@ -230,7 +230,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         float h = (float)this.getErosion(d, 0.0, e);
         TerrainShaper.Point point = this.shaper.makePoint(f, h, g);
         boolean bl = TerrainShaper.isCoastal(f, g);
-        return new BiomeSource.TerrainShape(this.shaper.offset(point), this.shaper.factor(point), bl);
+        return new BiomeSource.TerrainShape(this.shaper.offset(point), this.shaper.factor(point), bl, this.shaper.peaks(point));
     }
 
     public double getOffset(int i, int j, int k) {
@@ -254,7 +254,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
             double g = Mth.frac(d / 2048.0) * 2.0 - 1.0;
             return g * g * (g < 0.0 ? -1 : 1);
         } else if (SharedConstants.DEBUG_GENERATE_STRIPED_TERRAIN_WITHOUT_NOISE) {
-            double h = d * 0.01;
+            double h = d * 0.005;
             return Math.sin(h + 0.5 * Math.sin(h));
         } else {
             return this.continentalnessNoise.getValue(d, e, f);
@@ -270,7 +270,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
             double g = Mth.frac(f / 256.0) * 2.0 - 1.0;
             return g * g * (g < 0.0 ? -1 : 1);
         } else if (SharedConstants.DEBUG_GENERATE_STRIPED_TERRAIN_WITHOUT_NOISE) {
-            double h = f * 0.01;
+            double h = f * 0.005;
             return Math.sin(h + 0.5 * Math.sin(h));
         } else {
             return this.erosionNoise.getValue(d, e, f);
@@ -335,6 +335,8 @@ public class MultiNoiseBiomeSource extends BiomeSource {
                 + decimalFormat.format(terrainShape.offset)
                 + " F: "
                 + (int)terrainShape.factor
+                + " P: "
+                + (int)terrainShape.peaks
                 + (terrainShape.coastal ? " coast" : "")
         );
     }
