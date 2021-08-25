@@ -113,7 +113,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         NoiseParameters noiseParameters = new NoiseParameters(-9, new double[]{1.5, 0.0, 1.0, 0.0, 0.0, 0.0});
         NoiseParameters noiseParameters2 = new NoiseParameters(-7, new double[]{1.0, 1.0, 0.0, 0.0, 0.0, 0.0});
         NoiseParameters noiseParameters3 = new NoiseParameters(-9, new double[]{1.0, 1.0, 2.0, 2.0, 2.0, 1.0, 1.0, 1.0, 1.0});
-        NoiseParameters noiseParameters4 = new NoiseParameters(-9, new double[]{1.0, 1.0, 0.0, 1.0, 0.0});
+        NoiseParameters noiseParameters4 = new NoiseParameters(-9, new double[]{1.0, 1.0, 0.0, 1.0, 1.0});
         NoiseParameters noiseParameters5 = new NoiseParameters(-7, new double[]{1.0, 2.0, 1.0, 0.0, 0.0, 0.0});
         return new MultiNoiseBiomeSource(l, new Climate.ParameterList(immutableList), noiseParameters, noiseParameters2, noiseParameters3, noiseParameters4, noiseParameters5, -16, 48, false, Optional.empty());
     }
@@ -161,7 +161,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         float h = (float)this.getErosion(d, 0.0, e);
         TerrainShaper.Point point = this.shaper.makePoint(f, h, g);
         boolean bl = TerrainShaper.isCoastal(f, g);
-        return new BiomeSource.TerrainShape((double)this.shaper.offset(point), (double)this.shaper.factor(point), bl);
+        return new BiomeSource.TerrainShape((double)this.shaper.offset(point), (double)this.shaper.factor(point), bl, this.shaper.peaks(point));
     }
 
     public double getOffset(int i, int j, int k) {
@@ -186,7 +186,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
                 return h * h * (double)(h < 0.0 ? -1 : 1);
             }
         } else if (SharedConstants.DEBUG_GENERATE_STRIPED_TERRAIN_WITHOUT_NOISE) {
-            h = d * 0.01;
+            h = d * 0.005;
             return Math.sin(h + 0.5 * Math.sin(h));
         } else {
             return this.continentalnessNoise.getValue(d, e, f);
@@ -203,7 +203,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
                 return h * h * (double)(h < 0.0 ? -1 : 1);
             }
         } else if (SharedConstants.DEBUG_GENERATE_STRIPED_TERRAIN_WITHOUT_NOISE) {
-            h = f * 0.01;
+            h = f * 0.005;
             return Math.sin(h + 0.5 * Math.sin(h));
         } else {
             return this.erosionNoise.getValue(d, e, f);
@@ -244,7 +244,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         var10001 = OverworldBiomeBuilder.getDebugStringForPeaksAndValleys(l);
         list.add("Biome builder PV: " + var10001 + " C: " + overworldBiomeBuilder.getDebugStringForContinentalness(d) + " E: " + overworldBiomeBuilder.getDebugStringForErosion(e) + " T: " + overworldBiomeBuilder.getDebugStringForTemperature(f) + " H: " + overworldBiomeBuilder.getDebugStringForHumidity(g));
         var10001 = decimalFormat.format(l);
-        list.add("Terrain PV: " + var10001 + " O: " + decimalFormat.format(terrainShape.offset) + " F: " + (int)terrainShape.factor + (terrainShape.coastal ? " coast" : ""));
+        list.add("Terrain PV: " + var10001 + " O: " + decimalFormat.format(terrainShape.offset) + " F: " + (int)terrainShape.factor + " P: " + (int)terrainShape.peaks + (terrainShape.coastal ? " coast" : ""));
     }
 
     static {
