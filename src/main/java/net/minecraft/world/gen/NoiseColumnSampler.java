@@ -1,10 +1,10 @@
 package net.minecraft.world.gen;
 
 import javax.annotation.Nullable;
-import net.minecraft.class_1966$class_6482;
 import net.minecraft.class_5818$class_6483;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.noise.DoublePerlinNoiseSampler;
 import net.minecraft.util.math.noise.InterpolatedNoiseSampler;
 import net.minecraft.util.math.noise.OctavePerlinNoiseSampler;
 import net.minecraft.util.math.noise.SimplexNoiseSampler;
@@ -38,6 +38,7 @@ public class NoiseColumnSampler {
     @Nullable
     private final SimplexNoiseSampler islandNoise;
     private final OctavePerlinNoiseSampler densityNoise;
+    private final DoublePerlinNoiseSampler field_34344;
     private final double topSlideTarget;
     private final double topSlideSize;
     private final double topSlideOffset;
@@ -76,6 +77,9 @@ public class NoiseColumnSampler {
         this.densityFactor = config.getDensityFactor();
         this.densityOffset = config.getDensityOffset();
         this.weightSampler = weightSampler;
+        this.field_34344 = DoublePerlinNoiseSampler.create(
+            new ChunkRandom(42L), -16, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0
+        );
     }
 
     /**
@@ -83,46 +87,63 @@ public class NoiseColumnSampler {
      */
     public void sampleNoiseColumn(double[] buffer, int x, int z, GenerationShapeConfig config, int seaLevel, int minY, int noiseSizeY) {
         double d;
+        double f;
         double e;
         if (this.islandNoise != null) {
             d = TheEndBiomeSource.getNoiseAt(this.islandNoise, x, z) - 8.0F;
+            e = 0.0;
             if (d > 0.0) {
-                e = 0.25;
+                f = 0.25;
             } else {
-                e = 1.0;
+                f = 1.0;
             }
         } else {
             int i = x * this.horizontalNoiseResolution >> 2;
             int j = z * this.horizontalNoiseResolution >> 2;
-            class_1966$class_6482 lvt14 = this.biomeSource.method_37845(i, j);
-            d = lvt14.field_34300;
-            e = lvt14.field_34301;
+            BiomeSource.TerrainParameters terrainParameters = this.biomeSource.getTerrainParameters(i, j);
+            d = terrainParameters.offset;
+            f = terrainParameters.factor;
+            e = terrainParameters.field_34341;
         }
 
-        double k = 684.412 * config.getSampling().getXZScale();
-        double l = 684.412 * config.getSampling().getYScale();
-        double m = k / config.getSampling().getXZFactor();
-        double n = l / config.getSampling().getYFactor();
+        double m = 684.412 * config.getSampling().getXZScale();
+        double n = 684.412 * config.getSampling().getYScale();
+        double o = m / config.getSampling().getXZFactor();
+        double p = n / config.getSampling().getYFactor();
 
-        for (int o = 0; o <= noiseSizeY; o++) {
-            int p = o + minY;
-            double q = p * this.verticalNoiseResolution;
-            double r = this.noise.sample(x, p, z, k, l, m, n);
-            double s = this.getOffset(q, d, e, 0.0) + r;
-            s = this.weightSampler.sample(s, x * this.horizontalNoiseResolution, p * this.verticalNoiseResolution, z * this.horizontalNoiseResolution);
-            s = this.applySlides(s, p);
-            buffer[o] = s;
+        for (int q = 0; q <= noiseSizeY; q++) {
+            int r = q + minY;
+            double s = x * this.verticalNoiseResolution;
+            double t = r * this.verticalNoiseResolution;
+            double u = z * this.verticalNoiseResolution;
+            double v = this.noise.sample(x, r, z, m, n, o, p);
+            double w = this.method_37873(e, s, u);
+            double y = w / 128.0;
+            double ab = this.getOffset(t, d, f, 0.0, y) + v;
+            ab = this.weightSampler.sample(ab, x * this.horizontalNoiseResolution, r * this.verticalNoiseResolution, z * this.horizontalNoiseResolution);
+            ab = this.applySlides(ab, r);
+            buffer[q] = ab;
         }
+    }
+
+    private double method_37873(double d, double e, double f) {
+        if (d == 0.0) {
+            return 0.0;
+        }
+
+        float g = 3000.0F / this.horizontalNoiseResolution;
+        double h = this.field_34344.sample(e * g, 0.0, f * g);
+        return h > 0.0 ? d * h : d / 2.0 * h;
     }
 
     /**
      * Calculates an offset for the noise.
      * <p>For example in the overworld, this makes lower y values solid while making higher y values air.
      */
-    private double getOffset(double verticalNoiseResolution, double offset, double factor, double d) {
-        double e = getDepth(this.densityFactor, this.densityOffset, verticalNoiseResolution, d);
-        double f = (e + offset) * factor;
-        return f * (f > 0.0 ? 4 : 1);
+    private double getOffset(double verticalNoiseResolution, double offset, double d, double e, double f) {
+        double g = getDepth(this.densityFactor, this.densityOffset, verticalNoiseResolution, e);
+        double h = (g + offset + f) * d;
+        return h * (h > 0.0 ? 4 : 1);
     }
 
     public static double getDepth(double densityFactor, double densityOffset, double height) {
@@ -183,10 +204,10 @@ public class NoiseColumnSampler {
             for (int s = l - 2; s <= l + 2; s += 2) {
                 int t = r * this.horizontalNoiseResolution >> 2;
                 int u = s * this.horizontalNoiseResolution >> 2;
-                class_1966$class_6482 lvt15 = this.biomeSource.method_37845(t, u);
-                double d = lvt15.field_34300;
-                double e = lvt15.field_34301;
-                if (lvt15.field_34302) {
+                BiomeSource.TerrainParameters terrainParameters = this.biomeSource.getTerrainParameters(t, u);
+                double d = terrainParameters.offset;
+                double e = terrainParameters.factor;
+                if (terrainParameters.coast) {
                     bl = true;
                 }
 
@@ -194,9 +215,10 @@ public class NoiseColumnSampler {
                     int w = v - m;
                     double f = v * this.verticalNoiseResolution;
                     double g = -70.0;
-                    double h = this.getOffset(f, d, e, 0.0) + -70.0;
-                    double x = this.applySlides(h, w);
-                    if (this.method_37763(x)) {
+                    double h = 0.0;
+                    double x = this.getOffset(f, d, e, 0.0, 0.0) + -70.0;
+                    double y = this.applySlides(x, w);
+                    if (this.method_37763(y)) {
                         q = Math.min(v * this.verticalNoiseResolution, q);
                         break;
                     }

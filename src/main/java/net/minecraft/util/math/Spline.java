@@ -34,8 +34,8 @@ public final class Spline<C> implements ToFloatFunction<C> {
     }
 
     @Override
-    public float apply(C object) {
-        return MathHelper.getSplineFunction(this.locationFunction.apply(object), this.locations, this.values, this.derivatives).apply(object);
+    public float apply(C x) {
+        return MathHelper.getSplineFunction(this.locationFunction.apply(x), this.locations, this.values, this.derivatives).apply(x);
     }
 
     public static <C> Spline.Builder<C> builder(ToFloatFunction<C> locationFunction) {
@@ -124,7 +124,7 @@ public final class Spline<C> implements ToFloatFunction<C> {
         }
 
         @Override
-        public float apply(C object) {
+        public float apply(C x) {
             return this.value;
         }
 

@@ -1,4 +1,4 @@
-package net.minecraft;
+package net.minecraft.world.gen.surfacebuilder;
 
 import com.mojang.serialization.Codec;
 import java.util.Random;
@@ -7,17 +7,15 @@ import net.minecraft.util.math.noise.DoublePerlinNoiseSampler;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.ChunkRandom;
-import net.minecraft.world.gen.surfacebuilder.SurfaceBuilder;
-import net.minecraft.world.gen.surfacebuilder.TernarySurfaceConfig;
 
-public class class_6485 extends SurfaceBuilder<TernarySurfaceConfig> {
-    private static final float field_34319 = 0.3F;
-    private static final float field_34320 = 0.025F;
-    private long field_34321;
-    private DoublePerlinNoiseSampler field_34322;
-    private DoublePerlinNoiseSampler field_34323;
+public class StoneSurfaceBuilder extends SurfaceBuilder<TernarySurfaceConfig> {
+    private static final float ANDESITE_THRESHOLD = 0.3F;
+    private static final float LAYER_THRESHOLD = 0.025F;
+    private long seed;
+    private DoublePerlinNoiseSampler layerBlockNoise;
+    private DoublePerlinNoiseSampler layerNoise;
 
-    public class_6485(Codec<TernarySurfaceConfig> codec) {
+    public StoneSurfaceBuilder(Codec<TernarySurfaceConfig> codec) {
         super(codec);
     }
 
@@ -36,11 +34,11 @@ public class class_6485 extends SurfaceBuilder<TernarySurfaceConfig> {
         long n,
         TernarySurfaceConfig ternarySurfaceConfig
     ) {
-        double e = this.field_34323.sample(i, j, k);
+        double e = this.layerNoise.sample(i, j, k);
         TernarySurfaceConfig ternarySurfaceConfig2;
         if (e > -0.025F && e < 0.025F) {
-            double f = this.field_34322.sample(i, k, j);
-            ternarySurfaceConfig2 = this.method_37866(f);
+            double f = this.layerBlockNoise.sample(i, k, j);
+            ternarySurfaceConfig2 = this.getLayerBlockConfig(f);
         } else {
             ternarySurfaceConfig2 = SurfaceBuilder.STONE_CONFIG;
         }
@@ -48,16 +46,16 @@ public class class_6485 extends SurfaceBuilder<TernarySurfaceConfig> {
         SurfaceBuilder.DEFAULT.generate(random, chunk, biome, i, j, k, d, blockState, blockState2, l, m, n, ternarySurfaceConfig2);
     }
 
-    protected TernarySurfaceConfig method_37866(double d) {
+    protected TernarySurfaceConfig getLayerBlockConfig(double noise) {
         TernarySurfaceConfig ternarySurfaceConfig;
-        if (d < -0.3F) {
-            ternarySurfaceConfig = SurfaceBuilder.field_34331;
-        } else if (d < 0.0) {
-            ternarySurfaceConfig = SurfaceBuilder.field_34330;
-        } else if (d < 0.3F) {
+        if (noise < -0.3F) {
+            ternarySurfaceConfig = SurfaceBuilder.DIORITE_CONFIG;
+        } else if (noise < 0.0) {
+            ternarySurfaceConfig = SurfaceBuilder.ANDESITE_CONFIG;
+        } else if (noise < 0.3F) {
             ternarySurfaceConfig = SurfaceBuilder.GRAVEL_CONFIG;
         } else {
-            ternarySurfaceConfig = SurfaceBuilder.field_34329;
+            ternarySurfaceConfig = SurfaceBuilder.GRANITE_CONFIG;
         }
 
         return ternarySurfaceConfig;
@@ -65,13 +63,13 @@ public class class_6485 extends SurfaceBuilder<TernarySurfaceConfig> {
 
     @Override
     public void initSeed(long seed) {
-        if (this.field_34321 != seed) {
+        if (this.seed != seed) {
             ChunkRandom chunkRandom = new ChunkRandom(seed);
-            this.field_34323 = DoublePerlinNoiseSampler.create(chunkRandom, -7, 1.0, 1.0, 0.0);
-            this.field_34322 = DoublePerlinNoiseSampler.create(chunkRandom, -8, 1.0);
+            this.layerNoise = DoublePerlinNoiseSampler.create(chunkRandom, -7, 1.0, 1.0, 0.0);
+            this.layerBlockNoise = DoublePerlinNoiseSampler.create(chunkRandom, -8, 1.0);
         }
 
-        this.field_34321 = seed;
+        this.seed = seed;
     }
 }
 

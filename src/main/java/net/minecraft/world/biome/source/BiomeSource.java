@@ -20,7 +20,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_1966$class_6482;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
@@ -216,10 +215,11 @@ public abstract class BiomeSource implements BiomeAccess.Storage {
         return this.topMaterials.contains(blockState);
     }
 
-    public class_1966$class_6482 method_37845(int i, int j) {
+    public BiomeSource.TerrainParameters getTerrainParameters(int x, int z) {
         double d = 0.03;
         double e = 342.8571468713332;
-        return new class_1966$class_6482(0.03, 342.8571468713332, false);
+        float f = 0.0F;
+        return new BiomeSource.TerrainParameters(0.03, 342.8571468713332, false, 0.0F);
     }
 
     public List<List<ConfiguredFeature<?, ?>>> method_37619() {
@@ -234,6 +234,20 @@ public abstract class BiomeSource implements BiomeAccess.Storage {
         Registry.register(Registry.BIOME_SOURCE, "multi_noise", MultiNoiseBiomeSource.CODEC);
         Registry.register(Registry.BIOME_SOURCE, "checkerboard", CheckerboardBiomeSource.CODEC);
         Registry.register(Registry.BIOME_SOURCE, "the_end", TheEndBiomeSource.CODEC);
+    }
+
+    public static class TerrainParameters {
+        public final double offset;
+        public final double factor;
+        public final boolean coast;
+        public final float field_34341;
+
+        TerrainParameters(double d, double e, boolean bl, float f) {
+            this.offset = d;
+            this.factor = e;
+            this.coast = bl;
+            this.field_34341 = f;
+        }
     }
 }
 

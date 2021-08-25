@@ -20,8 +20,6 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_1966$class_6482;
-import net.minecraft.class_6466;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.dynamic.RegistryLookupCodec;
 import net.minecraft.util.math.BlockPos;
@@ -34,6 +32,7 @@ import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.biome.BuiltinBiomes;
 import net.minecraft.world.biome.source.util.MultiNoiseUtil;
 import net.minecraft.world.biome.source.util.VanillaBiomeParameters;
+import net.minecraft.world.biome.source.util.VanillaTerrainParameters;
 import net.minecraft.world.gen.ChunkRandom;
 import net.minecraft.world.gen.NoiseColumnSampler;
 
@@ -95,7 +94,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
     private final DoublePerlinNoiseSampler erosionNoise;
     private final DoublePerlinNoiseSampler weirdnessNoise;
     private final DoublePerlinNoiseSampler locationOffsetNoise;
-    private final class_6466 field_34194 = new class_6466();
+    private final VanillaTerrainParameters terrainParameters = new VanillaTerrainParameters();
     private final MultiNoiseUtil.Entries<Biome> biomeEntries;
     private final boolean threeDimensionalSampling;
     private final int minQuartY;
@@ -193,7 +192,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         MultiNoiseBiomeSource.NoiseParameters noiseParameters = new MultiNoiseBiomeSource.NoiseParameters(-9, 1.5, 0.0, 1.0, 0.0, 0.0, 0.0);
         MultiNoiseBiomeSource.NoiseParameters noiseParameters2 = new MultiNoiseBiomeSource.NoiseParameters(-7, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0);
         MultiNoiseBiomeSource.NoiseParameters noiseParameters3 = new MultiNoiseBiomeSource.NoiseParameters(-9, 1.0, 1.0, 2.0, 2.0, 2.0, 1.0, 1.0, 1.0, 1.0);
-        MultiNoiseBiomeSource.NoiseParameters noiseParameters4 = new MultiNoiseBiomeSource.NoiseParameters(-9, 1.0, 1.0, 0.0, 1.0, 0.0);
+        MultiNoiseBiomeSource.NoiseParameters noiseParameters4 = new MultiNoiseBiomeSource.NoiseParameters(-9, 1.0, 1.0, 0.0, 1.0, 1.0);
         MultiNoiseBiomeSource.NoiseParameters noiseParameters5 = new MultiNoiseBiomeSource.NoiseParameters(-7, 1.0, 2.0, 1.0, 0.0, 0.0, 0.0);
         return new MultiNoiseBiomeSource(
             seed,
@@ -248,7 +247,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         float g = (float)this.sampleContinentalnessNoise(d, 0.0, f);
         float h = (float)this.sampleErosionNoise(d, 0.0, f);
         float i = (float)this.sampleWeirdnessNoise(d, 0.0, f);
-        double j = this.field_34194.getOffset(this.field_34194.createTerrainNoisePoint(g, h, i));
+        double j = this.terrainParameters.getOffset(this.terrainParameters.createTerrainNoisePoint(g, h, i));
         double k = 1.0;
         double l = -0.51875;
         double m = NoiseColumnSampler.getDepth(1.0, -0.51875, biomeY * 4) + j;
@@ -259,15 +258,20 @@ public class MultiNoiseBiomeSource extends BiomeSource {
     }
 
     @Override
-    public class_1966$class_6482 method_37845(int i, int j) {
-        double d = i + this.sampleLocationOffsetNoise(i, 0, j);
-        double e = j + this.sampleLocationOffsetNoise(j, i, 0);
+    public BiomeSource.TerrainParameters getTerrainParameters(int x, int z) {
+        double d = x + this.sampleLocationOffsetNoise(x, 0, z);
+        double e = z + this.sampleLocationOffsetNoise(z, x, 0);
         float f = (float)this.sampleContinentalnessNoise(d, 0.0, e);
         float g = (float)this.sampleWeirdnessNoise(d, 0.0, e);
         float h = (float)this.sampleErosionNoise(d, 0.0, e);
-        class_6466.TerrainNoisePoint terrainNoisePoint = this.field_34194.createTerrainNoisePoint(f, h, g);
-        boolean bl = class_6466.method_37848(f, g);
-        return new class_1966$class_6482(this.field_34194.getOffset(terrainNoisePoint), this.field_34194.getFactor(terrainNoisePoint), bl);
+        VanillaTerrainParameters.TerrainNoisePoint terrainNoisePoint = this.terrainParameters.createTerrainNoisePoint(f, h, g);
+        boolean bl = VanillaTerrainParameters.method_37848(f, g);
+        return new BiomeSource.TerrainParameters(
+            this.terrainParameters.getOffset(terrainNoisePoint),
+            this.terrainParameters.getFactor(terrainNoisePoint),
+            bl,
+            this.terrainParameters.method_37871(terrainNoisePoint)
+        );
     }
 
     public double sampleLocationOffsetNoise(int x, int y, int z) {
@@ -291,7 +295,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
             double d = MathHelper.fractionalPart(x / 2048.0) * 2.0 - 1.0;
             return d * d * (d < 0.0 ? -1 : 1);
         } else if (SharedConstants.field_34289) {
-            double e = x * 0.01;
+            double e = x * 0.005;
             return Math.sin(e + 0.5 * Math.sin(e));
         } else {
             return this.continentalnessNoise.sample(x, y, z);
@@ -307,7 +311,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
             double d = MathHelper.fractionalPart(z / 256.0) * 2.0 - 1.0;
             return d * d * (d < 0.0 ? -1 : 1);
         } else if (SharedConstants.field_34289) {
-            double e = z * 0.01;
+            double e = z * 0.005;
             return Math.sin(e + 0.5 * Math.sin(e));
         } else {
             return this.erosionNoise.sample(x, y, z);
@@ -337,8 +341,8 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         double f = this.sampleTemperatureNoise(i, j, k);
         double g = this.sampleHumidityNoise(i, j, k);
         double h = this.sampleWeirdnessNoise(i, 0.0, k);
-        double l = class_6466.method_37731((float)h);
-        class_1966$class_6482 lvt18 = this.method_37845(i, k);
+        double l = VanillaTerrainParameters.getNormalizedWeirdness((float)h);
+        BiomeSource.TerrainParameters terrainParameters = this.getTerrainParameters(i, k);
         DecimalFormat decimalFormat = new DecimalFormat("0.000");
         info.add(
             "Multinoise C: "
@@ -355,24 +359,26 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         VanillaBiomeParameters vanillaBiomeParameters = new VanillaBiomeParameters();
         info.add(
             "Biome builder PV: "
-                + VanillaBiomeParameters.method_37855(l)
+                + VanillaBiomeParameters.getWeirdnessDescription(l)
                 + " C: "
-                + vanillaBiomeParameters.method_37858(d)
+                + vanillaBiomeParameters.getContinentalnessDescription(d)
                 + " E: "
-                + vanillaBiomeParameters.method_37860(e)
+                + vanillaBiomeParameters.getErosionDescription(e)
                 + " T: "
-                + vanillaBiomeParameters.method_37861(f)
+                + vanillaBiomeParameters.getTemperatureDescription(f)
                 + " H: "
-                + vanillaBiomeParameters.method_37863(g)
+                + vanillaBiomeParameters.getHumidityDescription(g)
         );
         info.add(
             "Terrain PV: "
                 + decimalFormat.format(l)
                 + " O: "
-                + decimalFormat.format(lvt18.field_34300)
+                + decimalFormat.format(terrainParameters.offset)
                 + " F: "
-                + (int)lvt18.field_34301
-                + (lvt18.field_34302 ? " coast" : "")
+                + (int)terrainParameters.factor
+                + " P: "
+                + (int)terrainParameters.field_34341
+                + (terrainParameters.coast ? " coast" : "")
         );
     }
 

@@ -2,12 +2,13 @@ package net.minecraft.world.gen.surfacebuilder;
 
 import com.mojang.serialization.Codec;
 import javax.annotation.Nullable;
-import net.minecraft.class_6473$class_6474;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 
-public class LoftyPeaksSurfaceBuilder extends NewMountainSurfaceBuilder {
-    private final class_6473$class_6474 field_34251 = new class_6473$class_6474(Blocks.STONE.getDefaultState(), true, false, false, true);
+public class LoftyPeaksSurfaceBuilder extends AbstractMountainSurfaceBuilder {
+    private final AbstractMountainSurfaceBuilder.SteepSlopeBlockConfig STEEP_SLOPE_BLOCK_CONFIG = new AbstractMountainSurfaceBuilder.SteepSlopeBlockConfig(
+        Blocks.STONE.getDefaultState(), true, false, false, true
+    );
 
     public LoftyPeaksSurfaceBuilder(Codec<TernarySurfaceConfig> codec) {
         super(codec);
@@ -15,8 +16,8 @@ public class LoftyPeaksSurfaceBuilder extends NewMountainSurfaceBuilder {
 
     @Nullable
     @Override
-    protected class_6473$class_6474 method_37775() {
-        return this.field_34251;
+    protected AbstractMountainSurfaceBuilder.SteepSlopeBlockConfig getSteepSlopeBlockConfig() {
+        return this.STEEP_SLOPE_BLOCK_CONFIG;
     }
 
     @Override
