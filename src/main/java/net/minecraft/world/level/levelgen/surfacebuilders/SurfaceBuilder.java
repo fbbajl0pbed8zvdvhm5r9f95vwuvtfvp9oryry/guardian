@@ -172,7 +172,7 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
         SNOWY_SLOPES = register("snowy_slopes", new SnowySlopesSurfaceBuilder(SurfaceBuilderBaseConfiguration.CODEC));
         LOFTY_PEAKS = register("lofty_peaks", new LoftyPeaksSurfaceBuilder(SurfaceBuilderBaseConfiguration.CODEC));
         STRIPED_STONE = register("stone_shore", new StripedStoneSurfaceBuilder(SurfaceBuilderBaseConfiguration.CODEC));
-        STONY_PEAKS = register("stony_peaks", new StonyPeakSurfaceBuilder(SurfaceBuilderBaseConfiguration.CODEC));
+        STONY_PEAKS = register("stony_peaks", new StonyPeaksSurfaceBuilder(SurfaceBuilderBaseConfiguration.CODEC));
     }
 }
 

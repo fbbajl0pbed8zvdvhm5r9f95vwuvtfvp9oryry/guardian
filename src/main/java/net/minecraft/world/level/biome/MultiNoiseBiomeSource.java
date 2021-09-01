@@ -160,7 +160,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         float g = (float)this.getWeirdness(d, 0.0, e);
         float h = (float)this.getErosion(d, 0.0, e);
         TerrainShaper.Point point = this.shaper.makePoint(f, h, g);
-        boolean bl = TerrainShaper.isCoastal(f, g);
+        boolean bl = TerrainShaper.isNearWater(f, g);
         return new BiomeSource.TerrainShape((double)this.shaper.offset(point), (double)this.shaper.factor(point), bl, this.shaper.peaks(point));
     }
 
@@ -244,7 +244,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         var10001 = OverworldBiomeBuilder.getDebugStringForPeaksAndValleys(l);
         list.add("Biome builder PV: " + var10001 + " C: " + overworldBiomeBuilder.getDebugStringForContinentalness(d) + " E: " + overworldBiomeBuilder.getDebugStringForErosion(e) + " T: " + overworldBiomeBuilder.getDebugStringForTemperature(f) + " H: " + overworldBiomeBuilder.getDebugStringForHumidity(g));
         var10001 = decimalFormat.format(l);
-        list.add("Terrain PV: " + var10001 + " O: " + decimalFormat.format(terrainShape.offset) + " F: " + (int)terrainShape.factor + " P: " + (int)terrainShape.peaks + (terrainShape.coastal ? " coast" : ""));
+        list.add("Terrain PV: " + var10001 + " O: " + decimalFormat.format(terrainShape.offset) + " F: " + (int)terrainShape.factor + " P: " + (int)terrainShape.peaks + (terrainShape.nearWater ? " nearWater" : ""));
     }
 
     static {
