@@ -46,5 +46,14 @@ public class InBedChatScreen extends ChatScreen {
         ClientPacketListener clientPacketListener = this.minecraft.player.connection;
         clientPacketListener.send((Packet)(new ServerboundPlayerCommandPacket(this.minecraft.player, ServerboundPlayerCommandPacket.Action.STOP_SLEEPING)));
     }
+
+    public void onPlayerWokeUp() {
+        if (this.input.getValue().isEmpty()) {
+            this.minecraft.setScreen((Screen)null);
+        } else {
+            this.minecraft.setScreen(new ChatScreen(this.input.getValue()));
+        }
+
+    }
 }
 

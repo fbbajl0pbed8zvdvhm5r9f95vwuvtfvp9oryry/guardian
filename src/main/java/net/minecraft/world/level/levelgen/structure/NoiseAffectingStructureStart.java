@@ -10,7 +10,7 @@ public abstract class NoiseAffectingStructureStart<C extends FeatureConfiguratio
     }
 
     protected BoundingBox createBoundingBox() {
-        return super.createBoundingBox().inflate(12);
+        return super.createBoundingBox().inflatedBy(12);
     }
 }
 

@@ -32,7 +32,7 @@ import net.minecraft.world.level.block.state.properties.Property;
 
 public class BlockPredicateArgument implements ArgumentType<Result> {
     private static final Collection<String> EXAMPLES = Arrays.asList("stone", "minecraft:stone", "stone[foo=bar]", "#stone", "#stone[foo=bar]{baz=nbt}");
-    private static final DynamicCommandExceptionType ERROR_UNKNOWN_TAG = new DynamicCommandExceptionType((object) -> {
+    static final DynamicCommandExceptionType ERROR_UNKNOWN_TAG = new DynamicCommandExceptionType((object) -> {
         return new TranslatableComponent("arguments.block.tag.unknown", new Object[]{object});
     });
 
@@ -41,19 +41,31 @@ public class BlockPredicateArgument implements ArgumentType<Result> {
     }
 
     public Result parse(StringReader stringReader) throws CommandSyntaxException {
-        BlockStateParser blockStateParser = (new BlockStateParser(stringReader, true)).parse(true);
+        final BlockStateParser blockStateParser = (new BlockStateParser(stringReader, true)).parse(true);
         if (blockStateParser.getState() != null) {
-            BlockPredicate blockPredicate = new BlockPredicate(blockStateParser.getState(), blockStateParser.getProperties().keySet(), blockStateParser.getNbt());
-            return (tagContainer) -> {
-                return blockPredicate;
+            final BlockPredicate blockPredicate = new BlockPredicate(blockStateParser.getState(), blockStateParser.getProperties().keySet(), blockStateParser.getNbt());
+            return new Result() {
+                public Predicate<BlockInWorld> create(TagContainer tagContainer) {
+                    return blockPredicate;
+                }
+
+                public boolean requiresNbt() {
+                    return blockPredicate.requiresNbt();
+                }
             };
         } else {
-            ResourceLocation resourceLocation = blockStateParser.getTag();
-            return (tagContainer) -> {
-                Tag<Block> tag = tagContainer.getTagOrThrow(Registry.BLOCK_REGISTRY, resourceLocation, (resourceLocationx) -> {
-                    return ERROR_UNKNOWN_TAG.create(resourceLocationx.toString());
-                });
-                return new TagPredicate(tag, blockStateParser.getVagueProperties(), blockStateParser.getNbt());
+            final ResourceLocation resourceLocation = blockStateParser.getTag();
+            return new Result() {
+                public Predicate<BlockInWorld> create(TagContainer tagContainer) throws CommandSyntaxException {
+                    Tag<Block> tag = tagContainer.getTagOrThrow(Registry.BLOCK_REGISTRY, resourceLocation, (resourceLocationx) -> {
+                        return BlockPredicateArgument.ERROR_UNKNOWN_TAG.create(resourceLocationx.toString());
+                    });
+                    return new TagPredicate(tag, blockStateParser.getVagueProperties(), blockStateParser.getNbt());
+                }
+
+                public boolean requiresNbt() {
+                    return blockStateParser.getNbt() != null;
+                }
             };
         }
     }
@@ -109,14 +121,20 @@ public class BlockPredicateArgument implements ArgumentType<Result> {
                     return true;
                 } else {
                     BlockEntity blockEntity = blockInWorld.getEntity();
-                    return blockEntity != null && NbtUtils.compareNbt(this.nbt, blockEntity.save(new CompoundTag()), true);
+                    return blockEntity != null && NbtUtils.compareNbt(this.nbt, blockEntity.saveWithFullMetadata(), true);
                 }
             }
+        }
+
+        public boolean requiresNbt() {
+            return this.nbt != null;
         }
     }
 
     public interface Result {
         Predicate<BlockInWorld> create(TagContainer var1) throws CommandSyntaxException;
+
+        boolean requiresNbt();
     }
 
     private static class TagPredicate implements Predicate<BlockInWorld> {
@@ -159,7 +177,7 @@ public class BlockPredicateArgument implements ArgumentType<Result> {
                     return true;
                 } else {
                     BlockEntity blockEntity = blockInWorld.getEntity();
-                    return blockEntity != null && NbtUtils.compareNbt(this.nbt, blockEntity.save(new CompoundTag()), true);
+                    return blockEntity != null && NbtUtils.compareNbt(this.nbt, blockEntity.saveWithFullMetadata(), true);
                 }
             }
         }

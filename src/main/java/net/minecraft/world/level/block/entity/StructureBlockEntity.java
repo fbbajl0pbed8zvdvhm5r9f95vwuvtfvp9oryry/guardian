@@ -62,8 +62,8 @@ public class StructureBlockEntity extends BlockEntity {
         this.mode = (StructureMode)blockState.getValue(StructureBlock.MODE);
     }
 
-    public CompoundTag save(CompoundTag compoundTag) {
-        super.save(compoundTag);
+    protected void saveAdditional(CompoundTag compoundTag) {
+        super.saveAdditional(compoundTag);
         compoundTag.putString("name", this.getStructureName());
         compoundTag.putString("author", this.author);
         compoundTag.putString("metadata", this.metaData);
@@ -82,7 +82,6 @@ public class StructureBlockEntity extends BlockEntity {
         compoundTag.putBoolean("showboundingbox", this.showBoundingBox);
         compoundTag.putFloat("integrity", this.integrity);
         compoundTag.putLong("seed", this.seed);
-        return compoundTag;
     }
 
     public void load(CompoundTag compoundTag) {
@@ -142,13 +141,12 @@ public class StructureBlockEntity extends BlockEntity {
         }
     }
 
-    @Nullable
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return new ClientboundBlockEntityDataPacket(this.worldPosition, 7, this.getUpdateTag());
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     public CompoundTag getUpdateTag() {
-        return this.save(new CompoundTag());
+        return this.saveWithoutMetadata();
     }
 
     public boolean usedBy(Player player) {

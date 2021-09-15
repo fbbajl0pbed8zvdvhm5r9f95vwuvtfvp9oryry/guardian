@@ -20,7 +20,6 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.FixedBiomeSource;
-import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.DebugLevelSource;
@@ -34,9 +33,7 @@ import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 public abstract class WorldPreset {
     public static final WorldPreset NORMAL = new WorldPreset("default") {
         protected ChunkGenerator generator(Registry<Biome> registry, Registry<NoiseGeneratorSettings> registry2, long l) {
-            return new NoiseBasedChunkGenerator(MultiNoiseBiomeSource.overworld(registry, l), l, () -> {
-                return (NoiseGeneratorSettings)registry2.getOrThrow(NoiseGeneratorSettings.OVERWORLD);
-            });
+            return WorldGenSettings.makeDefaultOverworld(registry, registry2, l);
         }
     };
     private static final WorldPreset FLAT = new WorldPreset("flat") {

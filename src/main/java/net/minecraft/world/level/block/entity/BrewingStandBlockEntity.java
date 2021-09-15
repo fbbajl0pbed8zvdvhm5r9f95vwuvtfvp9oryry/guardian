@@ -201,12 +201,11 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
         this.fuel = compoundTag.getByte("Fuel");
     }
 
-    public CompoundTag save(CompoundTag compoundTag) {
-        super.save(compoundTag);
+    protected void saveAdditional(CompoundTag compoundTag) {
+        super.saveAdditional(compoundTag);
         compoundTag.putShort("BrewTime", (short)this.brewTime);
         ContainerHelper.saveAllItems(compoundTag, this.items);
         compoundTag.putByte("Fuel", (byte)this.fuel);
-        return compoundTag;
     }
 
     public ItemStack getItem(int i) {

@@ -1,5 +1,6 @@
 package com.mojang.realmsclient.util;
 
+import com.google.common.base.Suppliers;
 import com.google.common.collect.Maps;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
@@ -14,11 +15,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
 import java.nio.IntBuffer;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
@@ -30,6 +30,7 @@ import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.lwjgl.BufferUtils;
 
 @Environment(EnvType.CLIENT)
 public class RealmsTextureManager {
@@ -90,40 +91,39 @@ public class RealmsTextureManager {
                             httpURLConnection.setDoInput(true);
                             httpURLConnection.setDoOutput(false);
                             httpURLConnection.connect();
-                            if (httpURLConnection.getResponseCode() / 100 == 2) {
-                                BufferedImage bufferedImage2;
-                                try {
-                                    bufferedImage2 = ImageIO.read(httpURLConnection.getInputStream());
-                                } catch (Exception var17) {
-                                    RealmsTextureManager.SKIN_FETCH_STATUS.remove(string);
-                                    return;
-                                } finally {
-                                    IOUtils.closeQuietly(httpURLConnection.getInputStream());
-                                }
-
-                                bufferedImage2 = (new SkinProcessor()).process(bufferedImage2);
-                                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-                                ImageIO.write(bufferedImage2, "png", byteArrayOutputStream);
-                                RealmsTextureManager.FETCHED_SKINS.put(string, (new Base64()).encodeToString(byteArrayOutputStream.toByteArray()));
-                                RealmsTextureManager.SKIN_FETCH_STATUS.put(string, true);
+                            if (httpURLConnection.getResponseCode() / 100 != 2) {
+                                RealmsTextureManager.SKIN_FETCH_STATUS.remove(string);
                                 return;
                             }
 
-                            RealmsTextureManager.SKIN_FETCH_STATUS.remove(string);
+                            BufferedImage bufferedImage2;
+                            try {
+                                bufferedImage2 = ImageIO.read(httpURLConnection.getInputStream());
+                            } catch (Exception var17) {
+                                RealmsTextureManager.SKIN_FETCH_STATUS.remove(string);
+                                return;
+                            } finally {
+                                IOUtils.closeQuietly(httpURLConnection.getInputStream());
+                            }
+
+                            bufferedImage2 = (new SkinProcessor()).process(bufferedImage2);
+                            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+                            ImageIO.write(bufferedImage2, "png", byteArrayOutputStream);
+                            RealmsTextureManager.FETCHED_SKINS.put(string, (new Base64()).encodeToString(byteArrayOutputStream.toByteArray()));
+                            RealmsTextureManager.SKIN_FETCH_STATUS.put(string, true);
                         } catch (Exception var19) {
                             RealmsTextureManager.LOGGER.error((String)"Couldn't download http texture", (Throwable)var19);
                             RealmsTextureManager.SKIN_FETCH_STATUS.remove(string);
-                            return;
                         } finally {
                             if (httpURLConnection != null) {
                                 httpURLConnection.disconnect();
                             }
 
                         }
-
                     } else {
                         RealmsTextureManager.SKIN_FETCH_STATUS.put(string, true);
                     }
+
                 }
             };
             thread.setDaemon(true);
@@ -143,34 +143,10 @@ public class RealmsTextureManager {
                 j = GlStateManager._genTexture();
             }
 
-            IntBuffer intBuffer = null;
-            int k = 0;
-            int l = 0;
-
-            try {
-                InputStream inputStream = new ByteArrayInputStream((new Base64()).decode(string2));
-
-                BufferedImage bufferedImage2;
-                try {
-                    bufferedImage2 = ImageIO.read(inputStream);
-                } finally {
-                    IOUtils.closeQuietly((InputStream)inputStream);
-                }
-
-                k = bufferedImage2.getWidth();
-                l = bufferedImage2.getHeight();
-                int[] is = new int[k * l];
-                bufferedImage2.getRGB(0, 0, k, l, is, 0, k);
-                intBuffer = ByteBuffer.allocateDirect(4 * k * l).order(ByteOrder.nativeOrder()).asIntBuffer();
-                intBuffer.put(is);
-                intBuffer.flip();
-            } catch (IOException var13) {
-                var13.printStackTrace();
-            }
-
+            TextureData textureData = RealmsTextureManager.TextureData.load(string2);
             RenderSystem.activeTexture(33984);
             RenderSystem.bindTextureForSetup(j);
-            TextureUtil.initTexture(intBuffer, k, l);
+            TextureUtil.initTexture(textureData.data, textureData.width, textureData.height);
             TEXTURES.put(string, new RealmsTexture(string2, j));
             return j;
         }
@@ -184,6 +160,61 @@ public class RealmsTextureManager {
         public RealmsTexture(String string, int i) {
             this.image = string;
             this.textureId = i;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    private static class TextureData {
+        final int width;
+        final int height;
+        final IntBuffer data;
+        private static final Supplier<TextureData> MISSING = Suppliers.memoize(() -> {
+            int i = true;
+            int j = true;
+            IntBuffer intBuffer = BufferUtils.createIntBuffer(256);
+            int k = -16777216;
+            int l = -524040;
+
+            for(int m = 0; m < 16; ++m) {
+                for(int n = 0; n < 16; ++n) {
+                    if (m < 8 ^ n < 8) {
+                        intBuffer.put(n + m * 16, -524040);
+                    } else {
+                        intBuffer.put(n + m * 16, -16777216);
+                    }
+                }
+            }
+
+            return new TextureData(16, 16, intBuffer);
+        });
+
+        private TextureData(int i, int j, IntBuffer intBuffer) {
+            this.width = i;
+            this.height = j;
+            this.data = intBuffer;
+        }
+
+        public static TextureData load(String string) {
+            try {
+                InputStream inputStream = new ByteArrayInputStream((new Base64()).decode(string));
+                BufferedImage bufferedImage = ImageIO.read(inputStream);
+                if (bufferedImage != null) {
+                    int i = bufferedImage.getWidth();
+                    int j = bufferedImage.getHeight();
+                    int[] is = new int[i * j];
+                    bufferedImage.getRGB(0, 0, i, j, is, 0, i);
+                    IntBuffer intBuffer = BufferUtils.createIntBuffer(i * j);
+                    intBuffer.put(is);
+                    intBuffer.flip();
+                    return new TextureData(i, j, intBuffer);
+                }
+
+                RealmsTextureManager.LOGGER.warn((String)"Unknown image format: {}", (Object)string);
+            } catch (IOException var7) {
+                RealmsTextureManager.LOGGER.warn((String)"Failed to load world image: {}", (Object)string, (Object)var7);
+            }
+
+            return (TextureData)MISSING.get();
         }
     }
 }

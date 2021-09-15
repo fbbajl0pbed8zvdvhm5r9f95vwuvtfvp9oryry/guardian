@@ -143,6 +143,10 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         return i >= 0 && i < this.byId.size() ? this.byId.get(i) : null;
     }
 
+    public int size() {
+        return this.storage.size();
+    }
+
     public Lifecycle lifecycle(T object) {
         return (Lifecycle)this.lifecycles.get(object);
     }

@@ -14,6 +14,8 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -52,12 +54,10 @@ public class GameProfileArgument implements ArgumentType<Result> {
 
             String string = stringReader.getString().substring(i, stringReader.getCursor());
             return (commandSourceStack) -> {
-                GameProfile gameProfile = commandSourceStack.getServer().getProfileCache().get(string);
-                if (gameProfile == null) {
-                    throw ERROR_UNKNOWN_PLAYER.create();
-                } else {
-                    return Collections.singleton(gameProfile);
-                }
+                Optional<GameProfile> optional = commandSourceStack.getServer().getProfileCache().get(string);
+                SimpleCommandExceptionType var10001 = ERROR_UNKNOWN_PLAYER;
+                Objects.requireNonNull(var10001);
+                return Collections.singleton((GameProfile)optional.orElseThrow(var10001::create));
             };
         }
     }

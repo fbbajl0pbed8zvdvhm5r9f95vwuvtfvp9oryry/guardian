@@ -11,64 +11,78 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 import jdk.jfr.consumer.RecordedEvent;
 
-public class PacketStat implements TimeStamped {
-    final Instant timestamp;
-    final String packetName;
-    final int bytes;
+public record PacketStat(Instant timestamp, String packetName, int bytes) implements TimeStamped {
+    public PacketStat(Instant instant, String string, int i) {
+        this.timestamp = instant;
+        this.packetName = string;
+        this.bytes = i;
+    }
 
-    public PacketStat(RecordedEvent recordedEvent) {
-        this.timestamp = recordedEvent.getStartTime();
-        this.packetName = recordedEvent.getString("packetName");
-        this.bytes = recordedEvent.getInt("bytes");
+    public static PacketStat from(RecordedEvent recordedEvent) {
+        return new PacketStat(recordedEvent.getStartTime(), recordedEvent.getString("packetName"), recordedEvent.getInt("bytes"));
+    }
+
+    public static Summary summary(Duration duration, List<PacketStat> list) {
+        IntSummaryStatistics intSummaryStatistics = list.stream().mapToInt((packetStat) -> {
+            return packetStat.bytes;
+        }).summaryStatistics();
+        long l = (long)list.size();
+        long m = intSummaryStatistics.getSum();
+        List<Pair<String, Long>> list2 = ((Map)list.stream().collect(Collectors.groupingBy((packetStat) -> {
+            return packetStat.packetName;
+        }, Collectors.summingLong((packetStat) -> {
+            return (long)packetStat.bytes;
+        })))).entrySet().stream().sorted(Entry.comparingByValue(Comparator.reverseOrder())).limit(5L).map((entry) -> {
+            return Pair.of((String)entry.getKey(), (Long)entry.getValue());
+        }).toList();
+        return new Summary(l, m, list2, duration);
     }
 
     public Instant getTimestamp() {
         return this.timestamp;
     }
 
-    public static class PacketSummary {
-        private final long totalCount;
-        private final long totalSize;
-        private final List<Pair<String, Long>> largestSizeContributors;
-        private final Duration recordingDuration;
+    public Instant timestamp() {
+        return this.timestamp;
+    }
 
-        public PacketSummary(Duration duration, List<PacketStat> list) {
+    public String packetName() {
+        return this.packetName;
+    }
+
+    public int bytes() {
+        return this.bytes;
+    }
+
+    public static record Summary(long totalCount, long totalSize, List<Pair<String, Long>> largestSizeContributors, Duration recordingDuration) {
+        public Summary(long l, long m, List<Pair<String, Long>> list, Duration duration) {
+            this.totalCount = l;
+            this.totalSize = m;
+            this.largestSizeContributors = list;
             this.recordingDuration = duration;
-            IntSummaryStatistics intSummaryStatistics = list.stream().mapToInt((packetStat) -> {
-                return packetStat.bytes;
-            }).summaryStatistics();
-            this.totalSize = intSummaryStatistics.getSum();
-            this.totalCount = (long)list.size();
-            this.largestSizeContributors = (List)((Map)list.stream().collect(Collectors.groupingBy((packetStat) -> {
-                return packetStat.packetName;
-            }, Collectors.summingLong((packetStat) -> {
-                return (long)packetStat.bytes;
-            })))).entrySet().stream().sorted(Entry.comparingByValue(Comparator.reverseOrder())).limit(5L).map((entry) -> {
-                return Pair.of((String)entry.getKey(), (Long)entry.getValue());
-            }).collect(Collectors.toList());
         }
 
-        public long getTotalCount() {
-            return this.totalCount;
-        }
-
-        public double getCountPerSecond() {
+        public double countsPerSecond() {
             return (double)this.totalCount / (double)this.recordingDuration.getSeconds();
         }
 
-        public double getSizePerSecond() {
+        public double sizePerSecond() {
             return (double)this.totalSize / (double)this.recordingDuration.getSeconds();
         }
 
-        public long getTotalSize() {
+        public long totalCount() {
+            return this.totalCount;
+        }
+
+        public long totalSize() {
             return this.totalSize;
         }
 
-        public List<Pair<String, Long>> getLargestSizeContributors() {
+        public List<Pair<String, Long>> largestSizeContributors() {
             return this.largestSizeContributors;
         }
 
-        public Duration getRecordingDuration() {
+        public Duration recordingDuration() {
             return this.recordingDuration;
         }
     }

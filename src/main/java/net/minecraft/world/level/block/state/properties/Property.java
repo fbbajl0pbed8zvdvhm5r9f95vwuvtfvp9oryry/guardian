@@ -95,11 +95,8 @@ public abstract class Property<T extends Comparable<T>> {
         }).setPartial((Object)stateHolder);
     }
 
-    public static final class Value<T extends Comparable<T>> {
-        private final Property<T> property;
-        private final T value;
-
-        Value(Property<T> property, T comparable) {
+    public static record Value<T>(Property<T> property, T value) {
+        public Value(Property<T> property, T comparable) {
             if (!property.getPossibleValues().contains(comparable)) {
                 throw new IllegalArgumentException("Value " + comparable + " does not belong to property " + property);
             } else {
@@ -108,34 +105,17 @@ public abstract class Property<T extends Comparable<T>> {
             }
         }
 
-        public Property<T> getProperty() {
-            return this.property;
-        }
-
-        public T value() {
-            return this.value;
-        }
-
         public String toString() {
             String var10000 = this.property.getName();
             return var10000 + "=" + this.property.getName(this.value);
         }
 
-        public boolean equals(Object object) {
-            if (this == object) {
-                return true;
-            } else if (!(object instanceof Value)) {
-                return false;
-            } else {
-                Value<?> value = (Value)object;
-                return this.property == value.property && this.value.equals(value.value);
-            }
+        public Property<T> property() {
+            return this.property;
         }
 
-        public int hashCode() {
-            int i = this.property.hashCode();
-            i = 31 * i + this.value.hashCode();
-            return i;
+        public T value() {
+            return this.value;
         }
     }
 }

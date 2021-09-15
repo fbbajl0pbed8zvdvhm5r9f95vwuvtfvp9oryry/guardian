@@ -9,14 +9,11 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.data.worldgen.Features;
-import net.minecraft.data.worldgen.StructureFeatures;
 import net.minecraft.resources.RegistryLookupCodec;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
@@ -28,7 +25,6 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.StructureSettings;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.LayerConfiguration;
@@ -49,24 +45,6 @@ public class FlatLevelGeneratorSettings {
             return Optional.of(flatLevelGeneratorSettings.biome);
         })).apply(instance, (Function6)(FlatLevelGeneratorSettings::new));
     }).comapFlatMap(FlatLevelGeneratorSettings::validateHeight, Function.identity()).stable();
-    private static final Map<StructureFeature<?>, ConfiguredStructureFeature<?, ?>> STRUCTURE_FEATURES = (Map)Util.make(Maps.newHashMap(), (hashMap) -> {
-        hashMap.put(StructureFeature.MINESHAFT, StructureFeatures.MINESHAFT);
-        hashMap.put(StructureFeature.VILLAGE, StructureFeatures.VILLAGE_PLAINS);
-        hashMap.put(StructureFeature.STRONGHOLD, StructureFeatures.STRONGHOLD);
-        hashMap.put(StructureFeature.SWAMP_HUT, StructureFeatures.SWAMP_HUT);
-        hashMap.put(StructureFeature.DESERT_PYRAMID, StructureFeatures.DESERT_PYRAMID);
-        hashMap.put(StructureFeature.JUNGLE_TEMPLE, StructureFeatures.JUNGLE_TEMPLE);
-        hashMap.put(StructureFeature.IGLOO, StructureFeatures.IGLOO);
-        hashMap.put(StructureFeature.OCEAN_RUIN, StructureFeatures.OCEAN_RUIN_COLD);
-        hashMap.put(StructureFeature.SHIPWRECK, StructureFeatures.SHIPWRECK);
-        hashMap.put(StructureFeature.OCEAN_MONUMENT, StructureFeatures.OCEAN_MONUMENT);
-        hashMap.put(StructureFeature.END_CITY, StructureFeatures.END_CITY);
-        hashMap.put(StructureFeature.WOODLAND_MANSION, StructureFeatures.WOODLAND_MANSION);
-        hashMap.put(StructureFeature.NETHER_BRIDGE, StructureFeatures.NETHER_BRIDGE);
-        hashMap.put(StructureFeature.PILLAGER_OUTPOST, StructureFeatures.PILLAGER_OUTPOST);
-        hashMap.put(StructureFeature.RUINED_PORTAL, StructureFeatures.RUINED_PORTAL_STANDARD);
-        hashMap.put(StructureFeature.BASTION_REMNANT, StructureFeatures.BASTION_REMNANT);
-    });
     private final Registry<Biome> biomes;
     private final StructureSettings structureSettings;
     private final List<FlatLayerInfo> layersInfo;
@@ -157,16 +135,9 @@ public class FlatLevelGeneratorSettings {
             builder.addFeature(GenerationStep.Decoration.LAKES, Features.LAKE_LAVA);
         }
 
-        Iterator var4 = this.structureSettings.structureConfig().entrySet().iterator();
-
-        while(var4.hasNext()) {
-            Map.Entry<StructureFeature<?>, StructureFeatureConfiguration> entry = (Map.Entry)var4.next();
-            builder.addStructureStart(biomeGenerationSettings.withBiomeConfig((ConfiguredStructureFeature)STRUCTURE_FEATURES.get(entry.getKey())));
-        }
-
         boolean bl = (!this.voidGen || this.biomes.getResourceKey(biome).equals(Optional.of(Biomes.THE_VOID))) && this.decoration;
-        int i;
         List list3;
+        int i;
         if (bl) {
             list3 = biomeGenerationSettings.features();
 

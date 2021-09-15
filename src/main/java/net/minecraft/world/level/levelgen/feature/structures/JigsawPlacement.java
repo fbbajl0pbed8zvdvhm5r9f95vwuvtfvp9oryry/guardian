@@ -8,13 +8,16 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.data.worldgen.Pools;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.JigsawBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -37,7 +40,7 @@ import org.apache.logging.log4j.Logger;
 public class JigsawPlacement {
     static final Logger LOGGER = LogManager.getLogger();
 
-    public static void addPieces(RegistryAccess registryAccess, JigsawConfiguration jigsawConfiguration, PieceFactory pieceFactory, ChunkGenerator chunkGenerator, StructureManager structureManager, BlockPos blockPos, StructurePieceAccessor structurePieceAccessor, Random random, boolean bl, boolean bl2, LevelHeightAccessor levelHeightAccessor) {
+    public static void addPieces(RegistryAccess registryAccess, JigsawConfiguration jigsawConfiguration, PieceFactory pieceFactory, ChunkGenerator chunkGenerator, StructureManager structureManager, BlockPos blockPos, StructurePieceAccessor structurePieceAccessor, Random random, boolean bl, boolean bl2, LevelHeightAccessor levelHeightAccessor, Predicate<Biome> predicate) {
         StructureFeature.bootstrap();
         List<PoolElementStructurePiece> list = Lists.newArrayList();
         Registry<StructureTemplatePool> registry = registryAccess.registryOrThrow(Registry.TEMPLATE_POOL_REGISTRY);
@@ -56,22 +59,24 @@ public class JigsawPlacement {
                 l = blockPos.getY();
             }
 
-            int m = boundingBox.minY() + poolElementStructurePiece.getGroundLevelDelta();
-            poolElementStructurePiece.move(0, l - m, 0);
-            list.add(poolElementStructurePiece);
-            if (jigsawConfiguration.maxDepth() > 0) {
-                int n = true;
-                AABB aABB = new AABB((double)(i - 80), (double)(l - 80), (double)(j - 80), (double)(i + 80 + 1), (double)(l + 80 + 1), (double)(j + 80 + 1));
-                Placer placer = new Placer(registry, jigsawConfiguration.maxDepth(), pieceFactory, chunkGenerator, structureManager, list, random);
-                placer.placing.addLast(new PieceState(poolElementStructurePiece, new MutableObject(Shapes.join(Shapes.create(aABB), Shapes.create(AABB.of(boundingBox)), BooleanOp.ONLY_FIRST)), l + 80, 0));
+            if (predicate.test(chunkGenerator.getNoiseBiome(QuartPos.fromBlock(i), QuartPos.fromBlock(l), QuartPos.fromBlock(j)))) {
+                int m = boundingBox.minY() + poolElementStructurePiece.getGroundLevelDelta();
+                poolElementStructurePiece.move(0, l - m, 0);
+                list.add(poolElementStructurePiece);
+                if (jigsawConfiguration.maxDepth() > 0) {
+                    int n = true;
+                    AABB aABB = new AABB((double)(i - 80), (double)(l - 80), (double)(j - 80), (double)(i + 80 + 1), (double)(l + 80 + 1), (double)(j + 80 + 1));
+                    Placer placer = new Placer(registry, jigsawConfiguration.maxDepth(), pieceFactory, chunkGenerator, structureManager, list, random);
+                    placer.placing.addLast(new PieceState(poolElementStructurePiece, new MutableObject(Shapes.join(Shapes.create(aABB), Shapes.create(AABB.of(boundingBox)), BooleanOp.ONLY_FIRST)), l + 80, 0));
 
-                while(!placer.placing.isEmpty()) {
-                    PieceState pieceState = (PieceState)placer.placing.removeFirst();
-                    placer.tryPlacingChildren(pieceState.piece, pieceState.free, pieceState.boundsTop, pieceState.depth, bl, levelHeightAccessor);
+                    while(!placer.placing.isEmpty()) {
+                        PieceState pieceState = (PieceState)placer.placing.removeFirst();
+                        placer.tryPlacingChildren(pieceState.piece, pieceState.free, pieceState.boundsTop, pieceState.depth, bl, levelHeightAccessor);
+                    }
+
+                    Objects.requireNonNull(structurePieceAccessor);
+                    list.forEach(structurePieceAccessor::addPiece);
                 }
-
-                Objects.requireNonNull(structurePieceAccessor);
-                list.forEach(structurePieceAccessor::addPiece);
             }
         }
     }

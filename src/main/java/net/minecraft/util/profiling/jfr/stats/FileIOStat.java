@@ -1,76 +1,80 @@
 package net.minecraft.util.profiling.jfr.stats;
 
+import com.mojang.datafixers.util.Pair;
 import java.time.Duration;
-import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import org.apache.commons.lang3.tuple.Pair;
 
-public class FileIOStat {
-    final Instant timestamp;
-    final Duration duration;
-    @Nullable
-    final String path;
-    final long bytes;
-
-    public FileIOStat(Instant instant, Duration duration, @Nullable String string, long l) {
-        this.timestamp = instant;
+public record FileIOStat(Duration duration, String path, long bytes) {
+    public FileIOStat(Duration duration, @Nullable String string, long l) {
         this.duration = duration;
         this.path = string;
         this.bytes = l;
     }
 
-    public static class FileIOSummary {
-        private final long totalBytes;
-        private final int counts;
-        private final Duration recordingDuration;
-        private final List<FileIOStat> ioStats;
+    public static Summary summary(Duration duration, List<FileIOStat> list) {
+        long l = list.stream().mapToLong((fileIOStat) -> {
+            return fileIOStat.bytes;
+        }).sum();
+        return new Summary(l, (double)l / (double)duration.getSeconds(), (long)list.size(), (double)list.size() / (double)duration.getSeconds(), (Duration)list.stream().map(FileIOStat::duration).reduce(Duration.ZERO, Duration::plus), ((Map)list.stream().filter((fileIOStat) -> {
+            return fileIOStat.path != null;
+        }).collect(Collectors.groupingBy((fileIOStat) -> {
+            return fileIOStat.path;
+        }, Collectors.summingLong((fileIOStat) -> {
+            return fileIOStat.bytes;
+        })))).entrySet().stream().sorted(Entry.comparingByValue().reversed()).map((entry) -> {
+            return Pair.of((String)entry.getKey(), (Long)entry.getValue());
+        }).limit(10L).toList());
+    }
 
-        public FileIOSummary(Duration duration, List<FileIOStat> list) {
-            this.ioStats = list;
-            this.totalBytes = list.stream().mapToLong((fileIOStat) -> {
-                return fileIOStat.bytes;
-            }).sum();
-            this.counts = list.size();
-            this.recordingDuration = duration;
+    public Duration duration() {
+        return this.duration;
+    }
+
+    @Nullable
+    public String path() {
+        return this.path;
+    }
+
+    public long bytes() {
+        return this.bytes;
+    }
+
+    public static record Summary(long totalBytes, double bytesPerSecond, long counts, double countsPerSecond, Duration timeSpentInIO, List<Pair<String, Long>> topTenContributorsByTotalBytes) {
+        public Summary(long l, double d, long m, double e, Duration duration, List<Pair<String, Long>> list) {
+            this.totalBytes = l;
+            this.bytesPerSecond = d;
+            this.counts = m;
+            this.countsPerSecond = e;
+            this.timeSpentInIO = duration;
+            this.topTenContributorsByTotalBytes = list;
         }
 
-        public long getTotalBytes() {
+        public long totalBytes() {
             return this.totalBytes;
         }
 
-        public int getCounts() {
+        public double bytesPerSecond() {
+            return this.bytesPerSecond;
+        }
+
+        public long counts() {
             return this.counts;
         }
 
-        public double bytesPerSecond() {
-            return (double)this.totalBytes / (double)this.recordingDuration.getSeconds();
-        }
-
         public double countsPerSecond() {
-            return (double)this.counts / (double)this.recordingDuration.getSeconds();
+            return this.countsPerSecond;
         }
 
         public Duration timeSpentInIO() {
-            return (Duration)this.ioStats.stream().map((fileIOStat) -> {
-                return fileIOStat.duration;
-            }).reduce(Duration.ZERO, Duration::plus);
+            return this.timeSpentInIO;
         }
 
-        public Stream<Pair<String, Long>> topContributors() {
-            return ((Map)this.ioStats.stream().filter((fileIOStat) -> {
-                return fileIOStat.path != null;
-            }).collect(Collectors.groupingBy((fileIOStat) -> {
-                return fileIOStat.path;
-            }, Collectors.summingLong((fileIOStat) -> {
-                return fileIOStat.bytes;
-            })))).entrySet().stream().sorted(Entry.comparingByValue().reversed()).map((entry) -> {
-                return Pair.of((String)entry.getKey(), (Long)entry.getValue());
-            });
+        public List<Pair<String, Long>> topTenContributorsByTotalBytes() {
+            return this.topTenContributorsByTotalBytes;
         }
     }
 }

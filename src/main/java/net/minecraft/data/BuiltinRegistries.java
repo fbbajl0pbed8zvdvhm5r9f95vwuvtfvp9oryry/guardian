@@ -64,8 +64,8 @@ public class BuiltinRegistries {
         return ((WritableRegistry)registry).register(ResourceKey.create(registry.key(), resourceLocation), object, Lifecycle.stable());
     }
 
-    public static <V, T extends V> T registerMapping(Registry<V> registry, int i, ResourceKey<V> resourceKey, T object) {
-        return ((WritableRegistry)registry).registerMapping(i, resourceKey, object, Lifecycle.stable());
+    public static <V, T extends V> T registerMapping(Registry<V> registry, ResourceKey<V> resourceKey, T object) {
+        return ((WritableRegistry)registry).register(resourceKey, object, Lifecycle.stable());
     }
 
     public static void bootstrap() {
@@ -82,9 +82,7 @@ public class BuiltinRegistries {
         CONFIGURED_FEATURE = registerSimple(Registry.CONFIGURED_FEATURE_REGISTRY, () -> {
             return Features.OAK;
         });
-        CONFIGURED_STRUCTURE_FEATURE = registerSimple(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY, () -> {
-            return StructureFeatures.MINESHAFT;
-        });
+        CONFIGURED_STRUCTURE_FEATURE = registerSimple(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY, StructureFeatures::bootstrap);
         PROCESSOR_LIST = registerSimple(Registry.PROCESSOR_LIST_REGISTRY, () -> {
             return ProcessorLists.ZOMBIE_PLAINS;
         });

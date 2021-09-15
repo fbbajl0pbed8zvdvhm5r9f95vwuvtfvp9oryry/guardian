@@ -74,8 +74,8 @@ public class GameTestServer extends MinecraftServer {
         this.loadLevel();
         ServerLevel serverLevel = this.overworld();
         serverLevel.setDefaultSpawnPos(this.spawnPos, 0.0F);
-        serverLevel.getLevelData().setRaining(false);
-        serverLevel.getLevelData().setRaining(false);
+        int i = 20000000;
+        serverLevel.setWeatherParameters(20000000, 20000000, false, false);
         return true;
     }
 
@@ -131,7 +131,7 @@ public class GameTestServer extends MinecraftServer {
     }
 
     private void startTests(ServerLevel serverLevel) {
-        Collection<GameTestInfo> collection = GameTestRunner.runTestBatches(this.testBatches, new BlockPos(0, 4, 0), Rotation.NONE, serverLevel, GameTestTicker.SINGLETON, 8);
+        Collection<GameTestInfo> collection = GameTestRunner.runTestBatches(this.testBatches, new BlockPos(0, -60, 0), Rotation.NONE, serverLevel, GameTestTicker.SINGLETON, 8);
         this.testTracker = new MultipleTestTracker(collection);
         LOGGER.info((String)"{} tests are now running!", (Object)this.testTracker.getTotalCount());
     }

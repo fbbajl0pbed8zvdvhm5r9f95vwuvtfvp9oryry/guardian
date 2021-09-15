@@ -100,7 +100,7 @@ public class WorldGenSettingsComponent implements Widget {
             this.settings = this.settings.withFeaturesToggled();
         }));
         this.featuresButton.visible = false;
-        this.typeButton = (CycleButton)createWorldScreen.addRenderableWidget(CycleButton.builder(WorldPreset::description).withValues((List)WorldPreset.PRESETS.stream().filter(WorldPreset::isVisibleByDefault).collect(Collectors.toList()), WorldPreset.PRESETS).withCustomNarration(CycleButton::createDefaultNarrationMessage).create(j, 100, 150, 20, new TranslatableComponent("selectWorld.mapType"), (cycleButton, worldPreset) -> {
+        this.typeButton = (CycleButton)createWorldScreen.addRenderableWidget(CycleButton.builder(WorldPreset::description).withValues((List)WorldPreset.PRESETS.stream().filter(WorldPreset::isVisibleByDefault).collect(Collectors.toList()), WorldPreset.PRESETS).create(j, 100, 150, 20, new TranslatableComponent("selectWorld.mapType"), (cycleButton, worldPreset) -> {
             this.preset = Optional.of(worldPreset);
             this.settings = worldPreset.create(this.registryHolder, this.settings.seed(), this.settings.generateFeatures(), this.settings.generateBonusChest());
             createWorldScreen.refreshWorldGenSettingsVisibility();

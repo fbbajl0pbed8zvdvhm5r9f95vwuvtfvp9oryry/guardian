@@ -3,7 +3,6 @@ package net.minecraft.client.main;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.mojang.authlib.properties.PropertyMap;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.DisplayData;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -24,6 +23,7 @@ import joptsimple.OptionSpec;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
+import net.minecraft.CrashReportCategory;
 import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
@@ -35,6 +35,7 @@ import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.obfuscate.DontObfuscate;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.util.NativeModuleLister;
 import net.minecraft.util.profiling.jfr.JfrRecording;
 import net.minecraft.world.entity.player.Player;
 import org.apache.logging.log4j.LogManager;
@@ -55,7 +56,7 @@ public class Main {
         optionParser.accepts("disableChat");
         optionParser.accepts("fullscreen");
         optionParser.accepts("checkGlErrors");
-        OptionSpec<File> optionSpec = optionParser.accepts("jfrProfile").withOptionalArg().ofType(File.class);
+        OptionSpec<Void> optionSpec = optionParser.accepts("jfrProfile");
         OptionSpec<String> optionSpec2 = optionParser.accepts("server").withRequiredArg();
         OptionSpec<Integer> optionSpec3 = optionParser.accepts("port").withRequiredArg().ofType(Integer.class).defaultsTo(25565);
         OptionSpec<File> optionSpec4 = optionParser.accepts("gameDir").withRequiredArg().ofType(File.class).defaultsTo(new File("."));
@@ -125,11 +126,7 @@ public class Main {
         String string8 = (String)parseArgument(optionSet, optionSpec2);
         Integer integer = (Integer)parseArgument(optionSet, optionSpec3);
         if (optionSet.has((OptionSpec)optionSpec)) {
-            if (optionSet.hasArgument((OptionSpec)optionSpec)) {
-                JfrRecording.start(((File)optionSpec.value(optionSet)).toPath(), JfrRecording.Environment.CLIENT);
-            } else {
-                JfrRecording.start(JfrRecording.Environment.CLIENT);
-            }
+            JfrRecording.start(JfrRecording.Environment.CLIENT);
         }
 
         CrashReport.preload();
@@ -152,7 +149,6 @@ public class Main {
         };
         thread.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER));
         Runtime.getRuntime().addShutdownHook(thread);
-        new RenderPipeline();
 
         final Minecraft minecraft2;
         try {
@@ -166,7 +162,8 @@ public class Main {
             return;
         } catch (Throwable var70) {
             CrashReport crashReport = CrashReport.forThrowable(var70, "Initializing game");
-            crashReport.addCategory("Initialization");
+            CrashReportCategory crashReportCategory = crashReport.addCategory("Initialization");
+            NativeModuleLister.addCrashSection(crashReportCategory);
             Minecraft.fillReport((Minecraft)null, (LanguageManager)null, gameConfig.game.launchVersion, (Options)null, crashReport);
             Minecraft.crash(crashReport);
             return;

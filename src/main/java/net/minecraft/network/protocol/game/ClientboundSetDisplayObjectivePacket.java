@@ -22,7 +22,7 @@ public class ClientboundSetDisplayObjectivePacket implements Packet<ClientGamePa
 
     public ClientboundSetDisplayObjectivePacket(FriendlyByteBuf friendlyByteBuf) {
         this.slot = friendlyByteBuf.readByte();
-        this.objectiveName = friendlyByteBuf.readUtf(16);
+        this.objectiveName = friendlyByteBuf.readUtf();
     }
 
     public void write(FriendlyByteBuf friendlyByteBuf) {

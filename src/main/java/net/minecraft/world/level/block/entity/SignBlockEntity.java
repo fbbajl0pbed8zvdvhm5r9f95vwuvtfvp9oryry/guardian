@@ -46,8 +46,8 @@ public class SignBlockEntity extends BlockEntity {
         this.color = DyeColor.BLACK;
     }
 
-    public CompoundTag save(CompoundTag compoundTag) {
-        super.save(compoundTag);
+    protected void saveAdditional(CompoundTag compoundTag) {
+        super.saveAdditional(compoundTag);
 
         for(int i = 0; i < 4; ++i) {
             Component component = this.messages[i];
@@ -61,7 +61,6 @@ public class SignBlockEntity extends BlockEntity {
 
         compoundTag.putString("Color", this.color.getName());
         compoundTag.putBoolean("GlowingText", this.hasGlowingText);
-        return compoundTag;
     }
 
     public void load(CompoundTag compoundTag) {
@@ -140,13 +139,12 @@ public class SignBlockEntity extends BlockEntity {
         return bl ? this.filteredMessages : this.messages;
     }
 
-    @Nullable
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return new ClientboundBlockEntityDataPacket(this.worldPosition, 9, this.getUpdateTag());
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     public CompoundTag getUpdateTag() {
-        return this.save(new CompoundTag());
+        return this.saveWithoutMetadata();
     }
 
     public boolean onlyOpCanSetNbt() {

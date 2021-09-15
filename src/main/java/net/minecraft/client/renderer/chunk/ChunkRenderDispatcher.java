@@ -116,9 +116,10 @@ public class ChunkRenderDispatcher {
                 ChunkBufferBuilderPack chunkBufferBuilderPack = (ChunkBufferBuilderPack)this.freeBuffers.poll();
                 this.toBatchCount = this.toBatch.size();
                 this.freeBufferCount = this.freeBuffers.size();
-                CompletableFuture.runAsync(() -> {
-                }, this.executor).thenCompose((void_) -> {
+                CompletableFuture.supplyAsync(Util.wrapThreadWithTaskName(chunkCompileTask.name(), () -> {
                     return chunkCompileTask.doTask(chunkBufferBuilderPack);
+                }), this.executor).thenCompose((completableFuture) -> {
+                    return completableFuture;
                 }).whenComplete((chunkTaskResult, throwable) -> {
                     if (throwable != null) {
                         CrashReport crashReport = CrashReport.forThrowable(throwable, "Batching chunks");
@@ -165,14 +166,12 @@ public class ChunkRenderDispatcher {
         return this.camera;
     }
 
-    public boolean uploadAllPendingUploads() {
-        boolean bl;
+    public void uploadAllPendingUploads() {
         Runnable runnable;
-        for(bl = false; (runnable = (Runnable)this.toUpload.poll()) != null; bl = true) {
+        while((runnable = (Runnable)this.toUpload.poll()) != null) {
             runnable.run();
         }
 
-        return bl;
     }
 
     public void rebuildChunkSync(RenderChunk renderChunk) {
@@ -242,7 +241,6 @@ public class ChunkRenderDispatcher {
         private final Set<BlockEntity> globalBlockEntities;
         private final Map<RenderType, VertexBuffer> buffers;
         public AABB bb;
-        private int lastFrame;
         private boolean dirty;
         final BlockPos.MutableBlockPos origin;
         private final BlockPos.MutableBlockPos[] relativeOrigins;
@@ -256,7 +254,6 @@ public class ChunkRenderDispatcher {
             }, (renderType) -> {
                 return new VertexBuffer();
             }));
-            this.lastFrame = -1;
             this.dirty = true;
             this.origin = new BlockPos.MutableBlockPos(-1, -1, -1);
             this.relativeOrigins = (BlockPos.MutableBlockPos[])Util.make(new BlockPos.MutableBlockPos[6], (mutableBlockPoss) -> {
@@ -278,15 +275,6 @@ public class ChunkRenderDispatcher {
                 return true;
             } else {
                 return this.doesChunkExistAt(this.relativeOrigins[Direction.WEST.ordinal()]) && this.doesChunkExistAt(this.relativeOrigins[Direction.NORTH.ordinal()]) && this.doesChunkExistAt(this.relativeOrigins[Direction.EAST.ordinal()]) && this.doesChunkExistAt(this.relativeOrigins[Direction.SOUTH.ordinal()]);
-            }
-        }
-
-        public boolean setFrame(int i) {
-            if (this.lastFrame == i) {
-                return false;
-            } else {
-                this.lastFrame = i;
-                return true;
             }
         }
 
@@ -430,6 +418,10 @@ public class ChunkRenderDispatcher {
                 this.compiledChunk = compiledChunk;
             }
 
+            protected String name() {
+                return "rend_chk_sort";
+            }
+
             public CompletableFuture<ChunkTaskResult> doTask(ChunkBufferBuilderPack chunkBufferBuilderPack) {
                 if (this.isCancelled.get()) {
                     return CompletableFuture.completedFuture(ChunkRenderDispatcher.ChunkTaskResult.CANCELLED);
@@ -489,6 +481,8 @@ public class ChunkRenderDispatcher {
 
             public abstract void cancel();
 
+            protected abstract String name();
+
             public int compareTo(ChunkCompileTask chunkCompileTask) {
                 return Doubles.compare(this.distAtCreation, chunkCompileTask.distAtCreation);
             }
@@ -502,6 +496,10 @@ public class ChunkRenderDispatcher {
             public RebuildTask(double d, @Nullable RenderChunkRegion renderChunkRegion) {
                 super(d);
                 this.region = renderChunkRegion;
+            }
+
+            protected String name() {
+                return "rend_chk_rebuild";
             }
 
             public CompletableFuture<ChunkTaskResult> doTask(ChunkBufferBuilderPack chunkBufferBuilderPack) {
@@ -538,6 +536,7 @@ public class ChunkRenderDispatcher {
                                 return ChunkRenderDispatcher.ChunkTaskResult.CANCELLED;
                             } else {
                                 RenderChunk.this.compiled.set(compiledChunk);
+                                ChunkRenderDispatcher.this.renderer.addRecentlyCompiledChunk(RenderChunk.this);
                                 return ChunkRenderDispatcher.ChunkTaskResult.SUCCESSFUL;
                             }
                         });

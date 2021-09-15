@@ -1,6 +1,7 @@
 package com.mojang.realmsclient.gui;
 
 import com.google.common.annotations.VisibleForTesting;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.realmsclient.client.RealmsClient;
@@ -10,6 +11,7 @@ import com.mojang.realmsclient.dto.RealmsServerPlayerLists;
 import com.mojang.realmsclient.gui.task.RepeatableTask;
 import com.mojang.realmsclient.util.RealmsPersistence;
 import java.time.Duration;
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -110,7 +112,7 @@ public class RealmsDataFetcher {
     }
 
     public synchronized List<RealmsServer> getServers() {
-        return Lists.newArrayList((Iterable)this.servers);
+        return ImmutableList.copyOf((Collection)this.servers);
     }
 
     public synchronized int getPendingInvitesCount() {

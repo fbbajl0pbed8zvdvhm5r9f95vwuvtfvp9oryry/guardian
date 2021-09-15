@@ -1,22 +1,21 @@
 package net.minecraft.util.profiling.jfr;
 
-import com.google.common.collect.ImmutableList;
-import com.mojang.datafixers.util.Either;
+import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.PrintStream;
-import java.net.URISyntaxException;
+import java.io.InputStreamReader;
+import java.io.Reader;
 import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
-import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
+import java.util.List;
 import java.util.Objects;
 import javax.annotation.Nullable;
 import jdk.jfr.Configuration;
@@ -27,6 +26,7 @@ import jdk.jfr.Recording;
 import jdk.jfr.RecordingState;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
+import net.minecraft.server.Bootstrap;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.profiling.jfr.event.network.PacketReceivedEvent;
 import net.minecraft.util.profiling.jfr.event.network.PacketSentEvent;
@@ -34,113 +34,106 @@ import net.minecraft.util.profiling.jfr.event.ticking.ServerTickTimeEvent;
 import net.minecraft.util.profiling.jfr.event.worldgen.ChunkGenerationEvent;
 import net.minecraft.util.profiling.jfr.event.worldgen.WorldLoadFinishedEvent;
 import net.minecraft.util.profiling.jfr.parse.JfrStatsParser;
+import net.minecraft.util.profiling.jfr.parse.JfrStatsResult;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.core.LifeCycle;
+import org.apache.logging.log4j.spi.LoggerContext;
+import org.apache.logging.log4j.util.Supplier;
 
 public class JfrRecording {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     public static final String ROOT_CATEGORY = "Minecraft";
     public static final String WORLD_GEN_CATEGORY = "World Generation";
     public static final String TICK_CATEGORY = "Ticking";
     public static final String NETWORK_CATEGORY = "Network";
-    public static final ImmutableList<Class<? extends Event>> CUSTOM_EVENTS = ImmutableList.of(ChunkGenerationEvent.class, WorldLoadFinishedEvent.class, ServerTickTimeEvent.class, PacketReceivedEvent.class, PacketSentEvent.class);
-    private static final String FLIGHTRECORDER_CONFIG = "/flightrecorder-config.jfc";
-    public static final String DATE_FORMAT = "yyyy-MM-dd-HHmm";
+    public static final List<Class<? extends Event>> CUSTOM_EVENTS = List.of(ChunkGenerationEvent.class, WorldLoadFinishedEvent.class, ServerTickTimeEvent.class, PacketReceivedEvent.class, PacketSentEvent.class);
+    private static final String FLIGHT_RECORDER_CONFIG = "/flightrecorder-config.jfc";
+    private static final DateTimeFormatter DATE_TIME_FORMATTER = (new DateTimeFormatterBuilder()).appendPattern("yyyy-MM-dd-HHmm").toFormatter().withZone(ZoneId.systemDefault());
     @Nullable
-    static Recording recording = null;
+    private static Recording recording;
 
     private JfrRecording() {
     }
 
-    public static boolean start(Path path, Environment environment) {
+    private static boolean start(Reader reader, Environment environment) {
         if (!FlightRecorder.isAvailable()) {
             LOGGER.warn("Flight Recorder not available!");
             return false;
+        } else if (recording != null) {
+            LOGGER.warn("Profiling already in progress");
+            return false;
         } else {
-            boolean bl = FlightRecorder.getFlightRecorder().getRecordings().stream().map(Recording::getState).anyMatch((recordingState) -> {
-                return recordingState.equals(RecordingState.NEW) || recordingState.equals(RecordingState.RUNNING);
-            });
-            if (!bl && recording == null) {
-                if (!Files.exists(path, new LinkOption[0])) {
-                    LOGGER.warn((String)"Could not find flight recorder config at {}", (Object)"/flightrecorder-config.jfc");
-                    return false;
-                } else {
-                    try {
-                        Configuration configuration = Configuration.create(path);
-                        String string = (new SimpleDateFormat("yyyy-MM-dd-HHmm")).format(new Date());
-                        recording = (Recording)Util.make(new Recording(configuration), (recording) -> {
-                            ImmutableList var10000 = CUSTOM_EVENTS;
-                            Objects.requireNonNull(recording);
-                            var10000.forEach(recording::enable);
-                            recording.setDumpOnExit(true);
-                            recording.setToDisk(true);
-                            String var10001 = environment.name().toLowerCase(Locale.ROOT);
-                            recording.setName(var10001 + "-" + SharedConstants.getCurrentVersion().getName() + "-" + string);
-                        });
-                        recording.setDestination(Paths.get(String.format("debug/%s-%s.jfr", environment.name().toLowerCase(Locale.ROOT), string)));
-                        recording.start();
-                        FlightRecorder.addListener(new FlightRecorderListener() {
-                            public void recordingStateChanged(Recording recording) {
-                                if (recording == JfrRecording.recording && JfrRecording.recording.getState() == RecordingState.STOPPED) {
-                                    try {
-                                        Path path = recording.getDestination();
-                                        String var10001 = path.getFileName().toString();
-                                        Path path2 = path.resolveSibling("jfr-report-" + StringUtils.substringBefore(var10001, ".jfr") + ".json");
-                                        Files.write(path2, JfrStatsParser.parse(path).asJson().getBytes(StandardCharsets.UTF_8), new OpenOption[]{StandardOpenOption.CREATE});
-                                    } catch (Throwable var4) {
-                                        System.err.println("Failed to write JSON JFR report");
-                                        var4.printStackTrace(new PrintStream(System.err));
-                                    }
-                                }
-
-                            }
-                        });
-                    } catch (ParseException | IOException var5) {
-                        LOGGER.warn((String)"Failed to start jfr profiling", (Throwable)var5);
-                        return false;
-                    }
-
-                    LOGGER.info((String)"Started flight recorder profiling id({}):name({}) - will dump to {} on exit or stop command", (Object)recording.getId(), recording.getName(), recording.getDestination());
-                    return true;
+            try {
+                Configuration configuration = Configuration.create(reader);
+                String string = DATE_TIME_FORMATTER.format(Instant.now());
+                recording = (Recording)Util.make(new Recording(configuration), (recording) -> {
+                    List var10000 = CUSTOM_EVENTS;
+                    Objects.requireNonNull(recording);
+                    var10000.forEach(recording::enable);
+                    recording.setDumpOnExit(true);
+                    recording.setToDisk(true);
+                    recording.setName("%s-%s-%s".formatted(environment.getDescription(), SharedConstants.getCurrentVersion().getName(), string));
+                });
+                Path path = Paths.get("debug/%s-%s.jfr".formatted(environment.getDescription(), string));
+                if (!Files.exists(path.getParent(), new LinkOption[0])) {
+                    Files.createDirectories(path.getParent());
                 }
-            } else {
-                LOGGER.warn("Profiling already in progress");
+
+                recording.setDestination(path);
+                recording.start();
+                FlightRecorder.addListener(new SummaryReporter(recording, () -> {
+                    recording = null;
+                }));
+            } catch (ParseException | IOException var5) {
+                LOGGER.warn((String)"Failed to start jfr profiling", (Throwable)var5);
                 return false;
             }
+
+            LOGGER.info((String)"Started flight recorder profiling id({}):name({}) - will dump to {} on exit or stop command", (Object)recording.getId(), recording.getName(), recording.getDestination());
+            return true;
         }
     }
 
     public static boolean start(Environment environment) {
-        try {
-            URL uRL = JfrRecording.class.getResource("/flightrecorder-config.jfc");
-            if (uRL == null) {
-                LOGGER.warn((String)"Could not find default flight recorder config at {}", (Object)"/flightrecorder-config.jfc");
-                return false;
-            } else {
-                return start(Paths.get(uRL.toURI()), environment);
-            }
-        } catch (URISyntaxException var2) {
-            LOGGER.warn((String)"Failed to start flight recorder using default config", (Throwable)var2);
+        URL uRL = JfrRecording.class.getResource("/flightrecorder-config.jfc");
+        if (uRL == null) {
+            LOGGER.warn((String)"Could not find default flight recorder config at {}", (Object)"/flightrecorder-config.jfc");
             return false;
+        } else {
+            try {
+                BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(uRL.openStream()));
+
+                boolean var3;
+                try {
+                    var3 = start(bufferedReader, environment);
+                } catch (Throwable var6) {
+                    try {
+                        bufferedReader.close();
+                    } catch (Throwable var5) {
+                        var6.addSuppressed(var5);
+                    }
+
+                    throw var6;
+                }
+
+                bufferedReader.close();
+                return var3;
+            } catch (IOException var7) {
+                LOGGER.warn((String)"Failed to start flight recorder using configuration at {}", (Object)uRL, (Object)var7);
+                return false;
+            }
         }
     }
 
-    public static Either<Path, IllegalStateException> stop() {
-        if (!FlightRecorder.isAvailable()) {
-            return Either.right(new IllegalStateException("Flight recorder is not available"));
+    public static Path stop() {
+        if (recording == null) {
+            throw new IllegalStateException("Not currently profiling");
         } else {
-            boolean bl = FlightRecorder.getFlightRecorder().getRecordings().stream().noneMatch((recording) -> {
-                return recording.getState().equals(RecordingState.RUNNING);
-            });
-            if (!bl && recording != null) {
-                recording.stop();
-                Path path = recording.getDestination();
-                recording = null;
-                return Either.left(path);
-            } else {
-                return Either.right(new IllegalStateException("Not currently profiling"));
-            }
+            Path path = recording.getDestination();
+            recording.stop();
+            return path;
         }
     }
 
@@ -149,11 +142,96 @@ public class JfrRecording {
     }
 
     public static enum Environment {
-        CLIENT,
-        SERVER;
+        CLIENT("client"),
+        SERVER("server");
+
+        private final String description;
+
+        private Environment(String string) {
+            this.description = string;
+        }
 
         public static Environment from(MinecraftServer minecraftServer) {
             return minecraftServer.isDedicatedServer() ? SERVER : CLIENT;
+        }
+
+        String getDescription() {
+            return this.description;
+        }
+    }
+
+    private static class SummaryReporter implements FlightRecorderListener {
+        private final Recording recording;
+        private final Runnable onDeregistration;
+
+        SummaryReporter(Recording recording, Runnable runnable) {
+            this.recording = recording;
+            this.onDeregistration = runnable;
+        }
+
+        public void recordingStateChanged(Recording recording) {
+            if (recording == this.recording && this.recording.getState() == RecordingState.STOPPED && recording.getDestination() != null) {
+                FlightRecorder.removeListener(this);
+                this.onDeregistration.run();
+                Path path = recording.getDestination();
+                infoWithFallback(() -> {
+                    return "Dumped flight recorder profiling to " + path;
+                });
+
+                JfrStatsResult jfrStatsResult2;
+                try {
+                    jfrStatsResult2 = JfrStatsParser.parse(path);
+                } catch (Throwable var6) {
+                    warnWithFallback(() -> {
+                        return "Failed to parse JFR recording";
+                    }, var6);
+                    return;
+                }
+
+                try {
+                    Objects.requireNonNull(jfrStatsResult2);
+                    infoWithFallback(jfrStatsResult2::asJson);
+                    String var10001 = path.getFileName().toString();
+                    Path path2 = path.resolveSibling("jfr-report-" + StringUtils.substringBefore(var10001, ".jfr") + ".json");
+                    Files.writeString(path2, jfrStatsResult2.asJson(), StandardOpenOption.CREATE);
+                    infoWithFallback(() -> {
+                        return "Dumped recording summary to " + path2;
+                    });
+                } catch (Throwable var5) {
+                    warnWithFallback(() -> {
+                        return "Failed to output JFR report";
+                    }, var5);
+                }
+
+            }
+        }
+
+        private static void infoWithFallback(Supplier<String> supplier) {
+            if (log4jIsActive()) {
+                JfrRecording.LOGGER.info(supplier);
+            } else {
+                Bootstrap.realStdoutPrintln((String)supplier.get());
+            }
+
+        }
+
+        private static void warnWithFallback(Supplier<String> supplier, Throwable throwable) {
+            if (log4jIsActive()) {
+                JfrRecording.LOGGER.warn(supplier, throwable);
+            } else {
+                Bootstrap.realStdoutPrintln((String)supplier.get());
+                throwable.printStackTrace(Bootstrap.STDOUT);
+            }
+
+        }
+
+        private static boolean log4jIsActive() {
+            LoggerContext loggerContext = LogManager.getContext();
+            if (loggerContext instanceof LifeCycle lifeCycle) {
+                return !lifeCycle.isStopped();
+            } else {
+                return true;
+            }
         }
     }
 }

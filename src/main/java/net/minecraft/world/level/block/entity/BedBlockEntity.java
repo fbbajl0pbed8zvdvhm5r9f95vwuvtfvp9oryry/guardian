@@ -20,7 +20,7 @@ public class BedBlockEntity extends BlockEntity {
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return new ClientboundBlockEntityDataPacket(this.worldPosition, 11, this.getUpdateTag());
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     public DyeColor getColor() {

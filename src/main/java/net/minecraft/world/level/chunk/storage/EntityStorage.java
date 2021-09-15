@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import java.util.function.Function;
 import net.minecraft.SharedConstants;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntArrayTag;
@@ -17,6 +18,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.util.thread.ProcessorMailbox;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
@@ -32,37 +34,45 @@ public class EntityStorage implements EntityPersistentStorage<Entity> {
     private final ServerLevel level;
     private final IOWorker worker;
     private final LongSet emptyChunks = new LongOpenHashSet();
-    private final Executor mainThreadExecutor;
+    private final ProcessorMailbox<Runnable> entityDeserializerQueue;
     protected final DataFixer fixerUpper;
 
     public EntityStorage(ServerLevel serverLevel, File file, DataFixer dataFixer, boolean bl, Executor executor) {
         this.level = serverLevel;
         this.fixerUpper = dataFixer;
-        this.mainThreadExecutor = executor;
+        this.entityDeserializerQueue = ProcessorMailbox.create(executor, "entity-deserializer");
         this.worker = new IOWorker(file, bl, "entities");
     }
 
     public CompletableFuture<ChunkEntities<Entity>> loadEntities(ChunkPos chunkPos) {
-        return this.emptyChunks.contains(chunkPos.toLong()) ? CompletableFuture.completedFuture(emptyChunk(chunkPos)) : this.worker.loadAsync(chunkPos).thenApplyAsync((compoundTag) -> {
-            if (compoundTag == null) {
-                this.emptyChunks.add(chunkPos.toLong());
-                return emptyChunk(chunkPos);
-            } else {
-                try {
-                    ChunkPos chunkPos2 = readChunkPos(compoundTag);
-                    if (!Objects.equals(chunkPos, chunkPos2)) {
-                        LOGGER.error((String)"Chunk file at {} is in the wrong location. (Expected {}, got {})", (Object)chunkPos, chunkPos, chunkPos2);
+        if (this.emptyChunks.contains(chunkPos.toLong())) {
+            return CompletableFuture.completedFuture(emptyChunk(chunkPos));
+        } else {
+            CompletableFuture var10000 = this.worker.loadAsync(chunkPos);
+            Function var10001 = (compoundTag) -> {
+                if (compoundTag == null) {
+                    this.emptyChunks.add(chunkPos.toLong());
+                    return emptyChunk(chunkPos);
+                } else {
+                    try {
+                        ChunkPos chunkPos2 = readChunkPos(compoundTag);
+                        if (!Objects.equals(chunkPos, chunkPos2)) {
+                            LOGGER.error((String)"Chunk file at {} is in the wrong location. (Expected {}, got {})", (Object)chunkPos, chunkPos, chunkPos2);
+                        }
+                    } catch (Exception var6) {
+                        LOGGER.warn((String)"Failed to parse chunk {} position info", (Object)chunkPos, (Object)var6);
                     }
-                } catch (Exception var6) {
-                    LOGGER.warn((String)"Failed to parse chunk {} position info", (Object)chunkPos, (Object)var6);
-                }
 
-                CompoundTag compoundTag2 = this.upgradeChunkTag(compoundTag);
-                ListTag listTag = compoundTag2.getList("Entities", 10);
-                List<Entity> list = (List)EntityType.loadEntitiesRecursive(listTag, this.level).collect(ImmutableList.toImmutableList());
-                return new ChunkEntities(chunkPos, list);
-            }
-        }, this.mainThreadExecutor);
+                    CompoundTag compoundTag2 = this.upgradeChunkTag(compoundTag);
+                    ListTag listTag = compoundTag2.getList("Entities", 10);
+                    List<Entity> list = (List)EntityType.loadEntitiesRecursive(listTag, this.level).collect(ImmutableList.toImmutableList());
+                    return new ChunkEntities(chunkPos, list);
+                }
+            };
+            ProcessorMailbox var10002 = this.entityDeserializerQueue;
+            Objects.requireNonNull(var10002);
+            return var10000.thenApplyAsync(var10001, var10002::tell);
+        }
     }
 
     private static ChunkPos readChunkPos(CompoundTag compoundTag) {
@@ -106,8 +116,9 @@ public class EntityStorage implements EntityPersistentStorage<Entity> {
         }
     }
 
-    public void flush() {
-        this.worker.synchronize().join();
+    public void flush(boolean bl) {
+        this.worker.synchronize(bl).join();
+        this.entityDeserializerQueue.runAll();
     }
 
     private CompoundTag upgradeChunkTag(CompoundTag compoundTag) {

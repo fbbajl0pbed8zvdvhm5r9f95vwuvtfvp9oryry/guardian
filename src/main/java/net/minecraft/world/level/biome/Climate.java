@@ -1,8 +1,8 @@
 package net.minecraft.world.level.biome;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
-import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Function7;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
@@ -10,42 +10,31 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-import net.minecraft.Util;
+import javax.annotation.Nullable;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 
 public class Climate {
-    private static final int PARAMETER_LENGTH = 7;
+    private static final boolean DEBUG_SLOW_BIOME_SEARCH = false;
+    @VisibleForTesting
+    protected static final int PARAMETER_COUNT = 7;
 
     public static TargetPoint target(float f, float g, float h, float i, float j, float k) {
         return new TargetPoint(f, g, h, i, j, k);
     }
 
     public static ParameterPoint parameters(float f, float g, float h, float i, float j, float k, float l) {
-        return new ParameterPoint(point(f), point(g), point(h), point(i), point(j), point(k), l);
+        return new ParameterPoint(Climate.Parameter.point(f), Climate.Parameter.point(g), Climate.Parameter.point(h), Climate.Parameter.point(i), Climate.Parameter.point(j), Climate.Parameter.point(k), l);
     }
 
     public static ParameterPoint parameters(Parameter parameter, Parameter parameter2, Parameter parameter3, Parameter parameter4, Parameter parameter5, Parameter parameter6, float f) {
         return new ParameterPoint(parameter, parameter2, parameter3, parameter4, parameter5, parameter6, f);
-    }
-
-    public static Parameter point(float f) {
-        return range(f, f);
-    }
-
-    public static Parameter range(float f, float g) {
-        return new Parameter(f, g);
-    }
-
-    public static Parameter range(Parameter parameter, Parameter parameter2) {
-        return new Parameter(parameter.min(), parameter2.max());
     }
 
     public static final class TargetPoint {
@@ -89,7 +78,8 @@ public class Climate {
             return this.weirdness;
         }
 
-        public float[] toArray() {
+        @VisibleForTesting
+        protected float[] toParameterArray() {
             return new float[]{this.temperature, this.humidity, this.continentalness, this.erosion, this.depth, this.weirdness, 0.0F};
         }
     }
@@ -119,7 +109,6 @@ public class Climate {
         private final Parameter depth;
         private final Parameter weirdness;
         private final float offset;
-        private final List<Parameter> parameterSpace;
 
         ParameterPoint(Parameter parameter, Parameter parameter2, Parameter parameter3, Parameter parameter4, Parameter parameter5, Parameter parameter6, float f) {
             this.temperature = parameter;
@@ -129,11 +118,10 @@ public class Climate {
             this.depth = parameter5;
             this.weirdness = parameter6;
             this.offset = f;
-            this.parameterSpace = ImmutableList.of(parameter, parameter2, parameter3, parameter4, parameter5, parameter6, new Parameter(f, f));
         }
 
         public String toString() {
-            return "temp: " + this.temperature + ", hum: " + this.humidity + ", alt: " + this.continentalness + ", str: " + this.erosion + ", depth: " + this.depth + ", weird: " + this.weirdness + ", offset: " + this.offset;
+            return "[temp: " + this.temperature + ", hum: " + this.humidity + ", cont: " + this.continentalness + ", eros: " + this.erosion + ", depth: " + this.depth + ", weird: " + this.weirdness + ", offset: " + this.offset + "]";
         }
 
         public boolean equals(Object object) {
@@ -151,10 +139,10 @@ public class Climate {
                     return false;
                 } else if (!this.depth.equals(parameterPoint.depth)) {
                     return false;
-                } else if (this.weirdness.equals(parameterPoint.weirdness)) {
-                    return true;
+                } else if (!this.weirdness.equals(parameterPoint.weirdness)) {
+                    return false;
                 } else {
-                    return Float.compare(parameterPoint.offset, this.offset) != 0 ? false : false;
+                    return Float.compare(parameterPoint.offset, this.offset) == 0;
                 }
             } else {
                 return false;
@@ -163,10 +151,6 @@ public class Climate {
 
         public int hashCode() {
             return Objects.hash(new Object[]{this.temperature, this.humidity, this.continentalness, this.erosion, this.depth, this.weirdness, this.offset});
-        }
-
-        private float fitness(ParameterPoint parameterPoint) {
-            return Mth.square(this.temperature.distance(parameterPoint.temperature)) + Mth.square(this.humidity.distance(parameterPoint.humidity)) + Mth.square(this.continentalness.distance(parameterPoint.continentalness)) + Mth.square(this.erosion.distance(parameterPoint.erosion)) + Mth.square(this.depth.distance(parameterPoint.depth)) + Mth.square(this.weirdness.distance(parameterPoint.weirdness)) + Mth.square(this.offset - parameterPoint.offset);
         }
 
         float fitness(TargetPoint targetPoint) {
@@ -202,28 +186,40 @@ public class Climate {
         }
 
         protected List<Parameter> parameterSpace() {
-            return this.parameterSpace;
+            return ImmutableList.of(this.temperature, this.humidity, this.continentalness, this.erosion, this.depth, this.weirdness, Climate.Parameter.point(this.offset));
         }
     }
 
     public static final class Parameter {
-        public static final Codec<Parameter> CODEC = Codec.either(Codec.floatRange(-2.0F, 2.0F), Codec.list(Codec.floatRange(-2.0F, 2.0F))).comapFlatMap((either) -> {
-            return (DataResult)either.map((float_) -> {
-                return DataResult.success(new Parameter(float_, float_));
-            }, (list) -> {
-                return Util.fixedSize((List)list, 2).map((listx) -> {
-                    return new Parameter((Float)listx.get(0), (Float)listx.get(1));
-                });
-            });
-        }, (parameter) -> {
-            return parameter.min() == parameter.max() ? Either.left(parameter.min()) : Either.right(ImmutableList.of(parameter.min(), parameter.max()));
-        });
+        public static final Codec<Parameter> CODEC = ExtraCodecs.intervalCodec(Codec.floatRange(-2.0F, 2.0F), "min", "max", (float_, float_2) -> {
+            return float_.compareTo(float_2) > 0 ? DataResult.error("Cannon construct interval, min > max (" + float_ + " > " + float_2 + ")") : DataResult.success(new Parameter(float_, float_2));
+        }, Parameter::min, Parameter::max);
         private final float min;
         private final float max;
 
-        Parameter(float f, float g) {
+        private Parameter(float f, float g) {
             this.min = f;
             this.max = g;
+        }
+
+        public static Parameter point(float f) {
+            return span(f, f);
+        }
+
+        public static Parameter span(float f, float g) {
+            if (f > g) {
+                throw new IllegalArgumentException("min > max: " + f + " " + g);
+            } else {
+                return new Parameter(f, g);
+            }
+        }
+
+        public static Parameter span(Parameter parameter, Parameter parameter2) {
+            if (parameter.min() > parameter2.max()) {
+                throw new IllegalArgumentException("min > max: " + parameter + " " + parameter2);
+            } else {
+                return new Parameter(parameter.min(), parameter2.max());
+            }
         }
 
         public float min() {
@@ -265,9 +261,13 @@ public class Climate {
             return f > 0.0F ? f : Math.max(g, 0.0F);
         }
 
-        public Parameter union(Parameter parameter) {
-            return new Parameter(Math.min(this.min, parameter.min()), Math.max(this.max, parameter.max()));
+        public Parameter span(@Nullable Parameter parameter) {
+            return parameter == null ? this : new Parameter(Math.min(this.min, parameter.min()), Math.max(this.max, parameter.max()));
         }
+    }
+
+    public interface Sampler {
+        TargetPoint sample(int var1, int var2, int var3);
     }
 
     public static class ParameterList<T> {
@@ -287,6 +287,7 @@ public class Climate {
             return this.findBiomeIndex(targetPoint);
         }
 
+        @VisibleForTesting
         public T findBiomeBruteForce(TargetPoint targetPoint, Supplier<T> supplier) {
             float f = Float.MAX_VALUE;
             Supplier<T> supplier2 = supplier;
@@ -305,12 +306,10 @@ public class Climate {
         }
 
         public T findBiomeIndex(TargetPoint targetPoint) {
-            return this.findBiomeIndex(targetPoint, (node, fs) -> {
-                return node.distance(fs);
-            });
+            return this.findBiomeIndex(targetPoint, RTree.Node::distance);
         }
 
-        T findBiomeIndex(TargetPoint targetPoint, DistanceMetric<T> distanceMetric) {
+        protected T findBiomeIndex(TargetPoint targetPoint, DistanceMetric<T> distanceMetric) {
             return this.index.search(targetPoint, distanceMetric);
         }
     }
@@ -318,6 +317,7 @@ public class Climate {
     static final class RTree<T> {
         private static final int CHILDREN_PER_NODE = 10;
         private final Node<T> root;
+        private final ThreadLocal<Leaf<T>> lastResult = new ThreadLocal();
 
         private RTree(Node<T> node) {
             this.root = node;
@@ -331,9 +331,9 @@ public class Climate {
                 if (i != 7) {
                     throw new IllegalStateException("Expecting parameter space to be 7, got " + i);
                 } else {
-                    List<Leaf<T>> list2 = new ArrayList((Collection)list.stream().map((pair) -> {
+                    List<Leaf<T>> list2 = (List)list.stream().map((pair) -> {
                         return new Leaf((ParameterPoint)pair.getFirst(), (Supplier)pair.getSecond());
-                    }).collect(Collectors.toList()));
+                    }).collect(Collectors.toCollection(ArrayList::new));
                     return new RTree(build(i, list2));
                 }
             }
@@ -359,39 +359,48 @@ public class Climate {
             } else {
                 float f = Float.POSITIVE_INFINITY;
                 int j = -1;
+                List<SubTree<T>> list2 = null;
 
-                List list2;
                 for(int k = 0; k < i; ++k) {
-                    sort(list, k, false);
-                    list2 = bucketize(list);
+                    sort(list, i, k, false);
+                    List<SubTree<T>> list3 = bucketize(list);
                     float g = 0.0F;
 
                     SubTree subTree;
-                    for(Iterator var7 = list2.iterator(); var7.hasNext(); g += area(subTree.parameterSpace)) {
-                        subTree = (SubTree)var7.next();
+                    for(Iterator var8 = list3.iterator(); var8.hasNext(); g += cost(subTree.parameterSpace)) {
+                        subTree = (SubTree)var8.next();
                     }
 
                     if (f > g) {
                         f = g;
                         j = k;
+                        list2 = list3;
                     }
                 }
 
-                sort(list, j, false);
-                list2 = bucketize(list);
-                sort(list2, j, true);
+                sort(list2, i, j, true);
                 return new SubTree((List)list2.stream().map((subTreex) -> {
                     return build(i, Arrays.asList(subTreex.children));
                 }).collect(Collectors.toList()));
             }
         }
 
-        private static <T> void sort(List<? extends Node<T>> list, int i, boolean bl) {
-            list.sort(Comparator.comparingDouble((node) -> {
+        private static <T> void sort(List<? extends Node<T>> list, int i, int j, boolean bl) {
+            Comparator<Node<T>> comparator = comparator(j, bl);
+
+            for(int k = 1; k < i; ++k) {
+                comparator = comparator.thenComparing(comparator((j + k) % i, bl));
+            }
+
+            list.sort(comparator);
+        }
+
+        private static <T> Comparator<Node<T>> comparator(int i, boolean bl) {
+            return Comparator.comparingDouble((node) -> {
                 Parameter parameter = node.parameterSpace[i];
                 float f = (parameter.min() + parameter.max()) / 2.0F;
                 return bl ? (double)Math.abs(f) : (double)f;
-            }));
+            });
         }
 
         private static <T> List<SubTree<T>> bucketize(List<? extends Node<T>> list) {
@@ -416,7 +425,7 @@ public class Climate {
             return list2;
         }
 
-        private static float area(Parameter[] parameters) {
+        private static float cost(Parameter[] parameters) {
             float f = 0.0F;
             Parameter[] var2 = parameters;
             int var3 = parameters.length;
@@ -429,24 +438,25 @@ public class Climate {
             return f;
         }
 
-        static List<Parameter> makeEmptyBounds(int i) {
-            return (List)IntStream.range(0, i).mapToObj((ix) -> {
-                return new Parameter(Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY);
-            }).collect(Collectors.toList());
-        }
-
         static <T> List<Parameter> buildParameterSpace(List<? extends Node<T>> list) {
             if (list.isEmpty()) {
                 throw new IllegalArgumentException("SubTree needs at least one child");
             } else {
                 int i = true;
-                List<Parameter> list2 = makeEmptyBounds(7);
+                List<Parameter> list2 = Lists.newArrayList();
 
-                Node node;
-                for(Iterator var3 = list.iterator(); var3.hasNext(); list2 = (List)IntStream.range(0, 7).mapToObj((ix) -> {
-                    return ((Parameter)list2.get(ix)).union(node.parameterSpace[ix]);
-                }).collect(Collectors.toList())) {
-                    node = (Node)var3.next();
+                for(int j = 0; j < 7; ++j) {
+                    list2.add((Object)null);
+                }
+
+                Iterator var6 = list.iterator();
+
+                while(var6.hasNext()) {
+                    Node<T> node = (Node)var6.next();
+
+                    for(int k = 0; k < 7; ++k) {
+                        list2.set(k, node.parameterSpace[k].span((Parameter)list2.get(k)));
+                    }
                 }
 
                 return list2;
@@ -454,13 +464,10 @@ public class Climate {
         }
 
         public T search(TargetPoint targetPoint, DistanceMetric<T> distanceMetric) {
-            float[] fs = targetPoint.toArray();
-            if (fs.length != 7) {
-                throw new IllegalArgumentException(String.format("Target size (%s) does not match expected size (%s)", fs.length, this.root.parameterSpace.length));
-            } else {
-                Leaf<T> leaf = this.root.search(fs, distanceMetric);
-                return leaf.biome.get();
-            }
+            float[] fs = targetPoint.toParameterArray();
+            Leaf<T> leaf = this.root.search(fs, (Leaf)this.lastResult.get(), distanceMetric);
+            this.lastResult.set(leaf);
+            return leaf.biome.get();
         }
 
         abstract static class Node<T> {
@@ -470,7 +477,7 @@ public class Climate {
                 this.parameterSpace = (Parameter[])list.toArray(new Parameter[0]);
             }
 
-            protected abstract Leaf<T> search(float[] var1, DistanceMetric<T> var2);
+            protected abstract Leaf<T> search(float[] var1, @Nullable Leaf<T> var2, DistanceMetric<T> var3);
 
             protected float distance(float[] fs) {
                 float f = 0.0F;
@@ -499,26 +506,26 @@ public class Climate {
                 this.children = (Node[])list2.toArray(new Node[0]);
             }
 
-            protected Leaf<T> search(float[] fs, DistanceMetric<T> distanceMetric) {
-                float f = Float.POSITIVE_INFINITY;
-                Leaf<T> leaf = null;
-                Node[] var5 = this.children;
-                int var6 = var5.length;
+            protected Leaf<T> search(float[] fs, @Nullable Leaf<T> leaf, DistanceMetric<T> distanceMetric) {
+                float f = leaf == null ? Float.POSITIVE_INFINITY : distanceMetric.distance(leaf, fs);
+                Leaf<T> leaf2 = leaf;
+                Node[] var6 = this.children;
+                int var7 = var6.length;
 
-                for(int var7 = 0; var7 < var6; ++var7) {
-                    Node<T> node = var5[var7];
+                for(int var8 = 0; var8 < var7; ++var8) {
+                    Node<T> node = var6[var8];
                     float g = distanceMetric.distance(node, fs);
                     if (f > g) {
-                        Leaf<T> leaf2 = node.search(fs, distanceMetric);
-                        float h = node == leaf2 ? g : distanceMetric.distance(leaf2, fs);
+                        Leaf<T> leaf3 = node.search(fs, (Leaf)null, distanceMetric);
+                        float h = node == leaf3 ? g : distanceMetric.distance(leaf3, fs);
                         if (f > h) {
                             f = h;
-                            leaf = leaf2;
+                            leaf2 = leaf3;
                         }
                     }
                 }
 
-                return leaf;
+                return leaf2;
             }
         }
 
@@ -530,7 +537,7 @@ public class Climate {
                 this.biome = supplier;
             }
 
-            protected Leaf<T> search(float[] fs, DistanceMetric<T> distanceMetric) {
+            protected Leaf<T> search(float[] fs, @Nullable Leaf<T> leaf, DistanceMetric<T> distanceMetric) {
                 return this;
             }
         }

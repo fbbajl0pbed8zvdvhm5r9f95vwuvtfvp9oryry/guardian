@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.data.worldgen.Pools;
@@ -40,10 +41,10 @@ public class JigsawFeature extends StructureFeature<JigsawConfiguration> {
             this.feature = jigsawFeature;
         }
 
-        public void generatePieces(RegistryAccess registryAccess, ChunkGenerator chunkGenerator, StructureManager structureManager, ChunkPos chunkPos, Biome biome, JigsawConfiguration jigsawConfiguration, LevelHeightAccessor levelHeightAccessor) {
+        public void generatePieces(RegistryAccess registryAccess, ChunkGenerator chunkGenerator, StructureManager structureManager, ChunkPos chunkPos, JigsawConfiguration jigsawConfiguration, LevelHeightAccessor levelHeightAccessor, Predicate<Biome> predicate) {
             BlockPos blockPos = new BlockPos(chunkPos.getMinBlockX(), this.feature.startY, chunkPos.getMinBlockZ());
             Pools.bootstrap();
-            JigsawPlacement.addPieces(registryAccess, jigsawConfiguration, PoolElementStructurePiece::new, chunkGenerator, structureManager, blockPos, this, this.random, this.feature.doExpansionHack, this.feature.projectStartToHeightmap, levelHeightAccessor);
+            JigsawPlacement.addPieces(registryAccess, jigsawConfiguration, PoolElementStructurePiece::new, chunkGenerator, structureManager, blockPos, this, this.random, this.feature.doExpansionHack, this.feature.projectStartToHeightmap, levelHeightAccessor, predicate);
         }
     }
 }

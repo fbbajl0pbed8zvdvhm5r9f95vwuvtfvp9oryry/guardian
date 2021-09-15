@@ -1,6 +1,8 @@
 package net.minecraft.world.level.chunk.storage;
 
 import com.google.common.collect.Maps;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.shorts.ShortList;
@@ -22,7 +24,9 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.LongArrayTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.ShortTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
@@ -30,18 +34,20 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ChunkTickList;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.TickList;
-import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.ChunkBiomeContainer;
-import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkSource;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.ImposterProtoChunk;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.chunk.PalettedContainer;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.ProtoTickList;
 import net.minecraft.world.level.chunk.UpgradeData;
@@ -49,7 +55,6 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
@@ -57,19 +62,17 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class ChunkSerializer {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Codec<PalettedContainer<BlockState>> BLOCK_STATE_CODEC;
+    private static final Logger LOGGER;
     public static final String TAG_UPGRADE_DATA = "UpgradeData";
 
-    public static ProtoChunk read(ServerLevel serverLevel, StructureManager structureManager, PoiManager poiManager, ChunkPos chunkPos, CompoundTag compoundTag) {
-        ChunkGenerator chunkGenerator = serverLevel.getChunkSource().getGenerator();
-        BiomeSource biomeSource = chunkGenerator.getBiomeSource();
+    public static ProtoChunk read(ServerLevel serverLevel, PoiManager poiManager, ChunkPos chunkPos, CompoundTag compoundTag) {
         CompoundTag compoundTag2 = compoundTag.getCompound("Level");
         ChunkPos chunkPos2 = new ChunkPos(compoundTag2.getInt("xPos"), compoundTag2.getInt("zPos"));
         if (!Objects.equals(chunkPos, chunkPos2)) {
             LOGGER.error((String)"Chunk file at {} is in the wrong location; relocating. (Expected {}, got {})", (Object)chunkPos, chunkPos, chunkPos2);
         }
 
-        ChunkBiomeContainer chunkBiomeContainer = new ChunkBiomeContainer(serverLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), serverLevel, chunkPos, biomeSource, compoundTag2.contains("Biomes", 11) ? compoundTag2.getIntArray("Biomes") : null);
         UpgradeData upgradeData = compoundTag2.contains("UpgradeData", 10) ? new UpgradeData(compoundTag2.getCompound("UpgradeData"), serverLevel) : UpgradeData.EMPTY;
         ProtoTickList<Block> protoTickList = new ProtoTickList((block) -> {
             return block == null || block.defaultBlockState().isAir();
@@ -88,17 +91,38 @@ public class ChunkSerializer {
             levelLightEngine.retainData(chunkPos, true);
         }
 
+        Registry<Biome> registry = serverLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY);
+        Codec<PalettedContainer<Biome>> codec = PalettedContainer.codec(registry, registry, PalettedContainer.Strategy.SECTION_BIOMES);
+
         for(int j = 0; j < listTag.size(); ++j) {
             CompoundTag compoundTag3 = listTag.getCompound(j);
             int k = compoundTag3.getByte("Y");
-            if (compoundTag3.contains("Palette", 9) && compoundTag3.contains("BlockStates", 12)) {
-                LevelChunkSection levelChunkSection = new LevelChunkSection(k);
-                levelChunkSection.getStates().read(compoundTag3.getList("Palette", 10), compoundTag3.getLongArray("BlockStates"));
-                levelChunkSection.recalcBlockCounts();
-                if (!levelChunkSection.isEmpty()) {
-                    levelChunkSections[serverLevel.getSectionIndexFromSectionY(k)] = levelChunkSection;
+            int l = serverLevel.getSectionIndexFromSectionY(k);
+            if (l >= 0 && l < levelChunkSections.length) {
+                DataResult var10000;
+                Logger var10002;
+                PalettedContainer palettedContainer2;
+                if (compoundTag3.contains("block_states", 10)) {
+                    var10000 = BLOCK_STATE_CODEC.parse(NbtOps.INSTANCE, compoundTag3.getCompound("block_states"));
+                    var10002 = LOGGER;
+                    Objects.requireNonNull(var10002);
+                    palettedContainer2 = (PalettedContainer)var10000.getOrThrow(false, var10002::error);
+                } else {
+                    palettedContainer2 = new PalettedContainer(Block.BLOCK_STATE_REGISTRY, Blocks.AIR.defaultBlockState(), PalettedContainer.Strategy.SECTION_STATES);
                 }
 
+                PalettedContainer palettedContainer4;
+                if (compoundTag3.contains("biomes", 10)) {
+                    var10000 = codec.parse(NbtOps.INSTANCE, compoundTag3.getCompound("biomes"));
+                    var10002 = LOGGER;
+                    Objects.requireNonNull(var10002);
+                    palettedContainer4 = (PalettedContainer)var10000.getOrThrow(false, var10002::error);
+                } else {
+                    palettedContainer4 = new PalettedContainer(registry, (Biome)registry.getOrThrow(Biomes.PLAINS), PalettedContainer.Strategy.SECTION_BIOMES);
+                }
+
+                LevelChunkSection levelChunkSection = new LevelChunkSection(k, palettedContainer2, palettedContainer4);
+                levelChunkSections[l] = levelChunkSection;
                 poiManager.checkConsistencyWithBlocks(chunkPos, levelChunkSection);
             }
 
@@ -113,58 +137,57 @@ public class ChunkSerializer {
             }
         }
 
-        long l = compoundTag2.getLong("InhabitedTime");
+        long m = compoundTag2.getLong("InhabitedTime");
         ChunkStatus.ChunkType chunkType = getChunkTypeFromTag(compoundTag);
         Object chunkAccess2;
         if (chunkType == ChunkStatus.ChunkType.LEVELCHUNK) {
-            ListTag var10000;
             DefaultedRegistry var10001;
-            DefaultedRegistry var10002;
+            ListTag var34;
+            Function var35;
+            DefaultedRegistry var37;
             Object tickList2;
-            Function var36;
             if (compoundTag2.contains("TileTicks", 9)) {
-                var10000 = compoundTag2.getList("TileTicks", 10);
+                var34 = compoundTag2.getList("TileTicks", 10);
                 var10001 = Registry.BLOCK;
                 Objects.requireNonNull(var10001);
-                var36 = var10001::getKey;
-                var10002 = Registry.BLOCK;
-                Objects.requireNonNull(var10002);
-                tickList2 = ChunkTickList.create(var10000, var36, var10002::get);
+                var35 = var10001::getKey;
+                var37 = Registry.BLOCK;
+                Objects.requireNonNull(var37);
+                tickList2 = ChunkTickList.create(var34, var35, var37::get);
             } else {
                 tickList2 = protoTickList;
             }
 
             Object tickList4;
             if (compoundTag2.contains("LiquidTicks", 9)) {
-                var10000 = compoundTag2.getList("LiquidTicks", 10);
+                var34 = compoundTag2.getList("LiquidTicks", 10);
                 var10001 = Registry.FLUID;
                 Objects.requireNonNull(var10001);
-                var36 = var10001::getKey;
-                var10002 = Registry.FLUID;
-                Objects.requireNonNull(var10002);
-                tickList4 = ChunkTickList.create(var10000, var36, var10002::get);
+                var35 = var10001::getKey;
+                var37 = Registry.FLUID;
+                Objects.requireNonNull(var37);
+                tickList4 = ChunkTickList.create(var34, var35, var37::get);
             } else {
                 tickList4 = protoTickList2;
             }
 
-            chunkAccess2 = new LevelChunk(serverLevel.getLevel(), chunkPos, chunkBiomeContainer, upgradeData, (TickList)tickList2, (TickList)tickList4, l, levelChunkSections, (levelChunk) -> {
+            chunkAccess2 = new LevelChunk(serverLevel.getLevel(), chunkPos, upgradeData, (TickList)tickList2, (TickList)tickList4, m, levelChunkSections, (levelChunk) -> {
                 postLoadChunk(serverLevel, compoundTag2, levelChunk);
             });
         } else {
-            ProtoChunk protoChunk = new ProtoChunk(chunkPos, upgradeData, levelChunkSections, protoTickList, protoTickList2, serverLevel);
-            protoChunk.setBiomes(chunkBiomeContainer);
+            ProtoChunk protoChunk = new ProtoChunk(chunkPos, upgradeData, levelChunkSections, protoTickList, protoTickList2, serverLevel, registry);
             chunkAccess2 = protoChunk;
-            protoChunk.setInhabitedTime(l);
+            protoChunk.setInhabitedTime(m);
             protoChunk.setStatus(ChunkStatus.byName(compoundTag2.getString("Status")));
             if (protoChunk.getStatus().isOrAfter(ChunkStatus.FEATURES)) {
                 protoChunk.setLightEngine(levelLightEngine);
             }
 
             if (!bl && protoChunk.getStatus().isOrAfter(ChunkStatus.LIGHT)) {
-                Iterator var42 = BlockPos.betweenClosed(chunkPos.getMinBlockX(), serverLevel.getMinBuildHeight(), chunkPos.getMinBlockZ(), chunkPos.getMaxBlockX(), serverLevel.getMaxBuildHeight() - 1, chunkPos.getMaxBlockZ()).iterator();
+                Iterator var46 = BlockPos.betweenClosed(chunkPos.getMinBlockX(), serverLevel.getMinBuildHeight(), chunkPos.getMinBlockZ(), chunkPos.getMaxBlockX(), serverLevel.getMaxBuildHeight() - 1, chunkPos.getMaxBlockZ()).iterator();
 
-                while(var42.hasNext()) {
-                    BlockPos blockPos = (BlockPos)var42.next();
+                while(var46.hasNext()) {
+                    BlockPos blockPos = (BlockPos)var46.next();
                     if (((ChunkAccess)chunkAccess2).getBlockState(blockPos).getLightEmission() != 0) {
                         protoChunk.addLight(blockPos);
                     }
@@ -175,10 +198,10 @@ public class ChunkSerializer {
         ((ChunkAccess)chunkAccess2).setLightCorrect(bl);
         CompoundTag compoundTag4 = compoundTag2.getCompound("Heightmaps");
         EnumSet<Heightmap.Types> enumSet = EnumSet.noneOf(Heightmap.Types.class);
-        Iterator var44 = ((ChunkAccess)chunkAccess2).getStatus().heightmapsAfter().iterator();
+        Iterator var45 = ((ChunkAccess)chunkAccess2).getStatus().heightmapsAfter().iterator();
 
-        while(var44.hasNext()) {
-            Heightmap.Types types = (Heightmap.Types)var44.next();
+        while(var45.hasNext()) {
+            Heightmap.Types types = (Heightmap.Types)var45.next();
             String string = types.getSerializationKey();
             if (compoundTag4.contains(string, 12)) {
                 ((ChunkAccess)chunkAccess2).setHeightmap(types, compoundTag4.getLongArray(string));
@@ -198,48 +221,48 @@ public class ChunkSerializer {
         ListTag listTag2 = compoundTag2.getList("PostProcessing", 9);
 
         ListTag listTag4;
-        int o;
-        for(int m = 0; m < listTag2.size(); ++m) {
-            listTag4 = listTag2.getList(m);
+        int p;
+        for(int n = 0; n < listTag2.size(); ++n) {
+            listTag4 = listTag2.getList(n);
 
-            for(o = 0; o < listTag4.size(); ++o) {
-                ((ChunkAccess)chunkAccess2).addPackedPostProcess(listTag4.getShort(o), m);
+            for(p = 0; p < listTag4.size(); ++p) {
+                ((ChunkAccess)chunkAccess2).addPackedPostProcess(listTag4.getShort(p), n);
             }
         }
 
         if (chunkType == ChunkStatus.ChunkType.LEVELCHUNK) {
-            return new ImposterProtoChunk((LevelChunk)chunkAccess2);
+            return new ImposterProtoChunk((LevelChunk)chunkAccess2, false);
         } else {
             ProtoChunk protoChunk2 = (ProtoChunk)chunkAccess2;
             listTag4 = compoundTag2.getList("Entities", 10);
 
-            for(o = 0; o < listTag4.size(); ++o) {
-                protoChunk2.addEntity(listTag4.getCompound(o));
+            for(p = 0; p < listTag4.size(); ++p) {
+                protoChunk2.addEntity(listTag4.getCompound(p));
             }
 
             ListTag listTag5 = compoundTag2.getList("TileEntities", 10);
 
             CompoundTag compoundTag7;
-            for(int p = 0; p < listTag5.size(); ++p) {
-                compoundTag7 = listTag5.getCompound(p);
+            for(int q = 0; q < listTag5.size(); ++q) {
+                compoundTag7 = listTag5.getCompound(q);
                 ((ChunkAccess)chunkAccess2).setBlockEntityNbt(compoundTag7);
             }
 
             ListTag listTag6 = compoundTag2.getList("Lights", 9);
 
-            for(int q = 0; q < listTag6.size(); ++q) {
-                ListTag listTag7 = listTag6.getList(q);
+            for(int r = 0; r < listTag6.size(); ++r) {
+                ListTag listTag7 = listTag6.getList(r);
 
-                for(int r = 0; r < listTag7.size(); ++r) {
-                    protoChunk2.addLight(listTag7.getShort(r), q);
+                for(int s = 0; s < listTag7.size(); ++s) {
+                    protoChunk2.addLight(listTag7.getShort(s), r);
                 }
             }
 
             compoundTag7 = compoundTag2.getCompound("CarvingMasks");
-            Iterator var52 = compoundTag7.getAllKeys().iterator();
+            Iterator var55 = compoundTag7.getAllKeys().iterator();
 
-            while(var52.hasNext()) {
-                String string2 = (String)var52.next();
+            while(var55.hasNext()) {
+                String string2 = (String)var55.next();
                 GenerationStep.Carving carving = GenerationStep.Carving.valueOf(string2);
                 protoChunk2.setCarvingMask(carving, BitSet.valueOf(compoundTag7.getByteArray(string2)));
             }
@@ -267,19 +290,27 @@ public class ChunkSerializer {
         LevelChunkSection[] levelChunkSections = chunkAccess.getSections();
         ListTag listTag = new ListTag();
         LevelLightEngine levelLightEngine = serverLevel.getChunkSource().getLightEngine();
+        Registry<Biome> registry = serverLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY);
+        Codec<PalettedContainer<Biome>> codec = PalettedContainer.codec(registry, registry, PalettedContainer.Strategy.SECTION_BIOMES);
         boolean bl = chunkAccess.isLightCorrect();
 
         for(int i = levelLightEngine.getMinLightSection(); i < levelLightEngine.getMaxLightSection(); ++i) {
-            LevelChunkSection levelChunkSection = (LevelChunkSection)Arrays.stream(levelChunkSections).filter((levelChunkSectionx) -> {
-                return levelChunkSectionx != null && SectionPos.blockToSectionCoord(levelChunkSectionx.bottomBlockY()) == i;
-            }).findFirst().orElse(LevelChunk.EMPTY_SECTION);
+            int j = chunkAccess.getSectionIndexFromSectionY(i);
+            boolean bl2 = j >= 0 && j < levelChunkSections.length;
             DataLayer dataLayer = levelLightEngine.getLayerListener(LightLayer.BLOCK).getDataLayerData(SectionPos.of(chunkPos, i));
             DataLayer dataLayer2 = levelLightEngine.getLayerListener(LightLayer.SKY).getDataLayerData(SectionPos.of(chunkPos, i));
-            if (levelChunkSection != LevelChunk.EMPTY_SECTION || dataLayer != null || dataLayer2 != null) {
+            if (bl2 || dataLayer != null || dataLayer2 != null) {
                 CompoundTag compoundTag3 = new CompoundTag();
-                compoundTag3.putByte("Y", (byte)(i & 255));
-                if (levelChunkSection != LevelChunk.EMPTY_SECTION) {
-                    levelChunkSection.getStates().write(compoundTag3, "Palette", "BlockStates");
+                if (bl2) {
+                    LevelChunkSection levelChunkSection = levelChunkSections[j];
+                    DataResult var10002 = BLOCK_STATE_CODEC.encodeStart(NbtOps.INSTANCE, levelChunkSection.getStates());
+                    Logger var10004 = LOGGER;
+                    Objects.requireNonNull(var10004);
+                    compoundTag3.put("block_states", (Tag)var10002.getOrThrow(false, var10004::error));
+                    var10002 = codec.encodeStart(NbtOps.INSTANCE, levelChunkSection.getBiomes());
+                    var10004 = LOGGER;
+                    Objects.requireNonNull(var10004);
+                    compoundTag3.put("biomes", (Tag)var10002.getOrThrow(false, var10004::error));
                 }
 
                 if (dataLayer != null && !dataLayer.isEmpty()) {
@@ -290,7 +321,10 @@ public class ChunkSerializer {
                     compoundTag3.putByteArray("SkyLight", dataLayer2.getData());
                 }
 
-                listTag.add(compoundTag3);
+                if (!compoundTag3.isEmpty()) {
+                    compoundTag3.putByte("Y", (byte)i);
+                    listTag.add(compoundTag3);
+                }
             }
         }
 
@@ -299,17 +333,12 @@ public class ChunkSerializer {
             compoundTag2.putBoolean("isLightOn", true);
         }
 
-        ChunkBiomeContainer chunkBiomeContainer = chunkAccess.getBiomes();
-        if (chunkBiomeContainer != null) {
-            compoundTag2.putIntArray("Biomes", chunkBiomeContainer.writeBiomes());
-        }
-
         ListTag listTag2 = new ListTag();
-        Iterator var21 = chunkAccess.getBlockEntitiesPos().iterator();
+        Iterator var22 = chunkAccess.getBlockEntitiesPos().iterator();
 
         CompoundTag compoundTag6;
-        while(var21.hasNext()) {
-            BlockPos blockPos = (BlockPos)var21.next();
+        while(var22.hasNext()) {
+            BlockPos blockPos = (BlockPos)var22.next();
             compoundTag6 = chunkAccess.getBlockEntityNbtForSaving(blockPos);
             if (compoundTag6 != null) {
                 listTag2.add(compoundTag6);
@@ -324,11 +353,11 @@ public class ChunkSerializer {
             compoundTag2.put("Entities", listTag3);
             compoundTag2.put("Lights", packOffsets(protoChunk.getPackedLights()));
             compoundTag6 = new CompoundTag();
-            GenerationStep.Carving[] var28 = GenerationStep.Carving.values();
-            int var16 = var28.length;
+            GenerationStep.Carving[] var29 = GenerationStep.Carving.values();
+            int var31 = var29.length;
 
-            for(int var17 = 0; var17 < var16; ++var17) {
-                GenerationStep.Carving carving = var28[var17];
+            for(int var33 = 0; var33 < var31; ++var33) {
+                GenerationStep.Carving carving = var29[var33];
                 BitSet bitSet = protoChunk.getCarvingMask(carving);
                 if (bitSet != null) {
                     compoundTag6.putByteArray(carving.toString(), bitSet.toByteArray());
@@ -358,10 +387,10 @@ public class ChunkSerializer {
 
         compoundTag2.put("PostProcessing", packOffsets(chunkAccess.getPostProcessing()));
         compoundTag6 = new CompoundTag();
-        Iterator var29 = chunkAccess.getHeightmaps().iterator();
+        Iterator var30 = chunkAccess.getHeightmaps().iterator();
 
-        while(var29.hasNext()) {
-            Map.Entry<Heightmap.Types, Heightmap> entry = (Map.Entry)var29.next();
+        while(var30.hasNext()) {
+            Map.Entry<Heightmap.Types, Heightmap> entry = (Map.Entry)var30.next();
             if (chunkAccess.getStatus().heightmapsAfter().contains(entry.getKey())) {
                 compoundTag6.put(((Heightmap.Types)entry.getKey()).getSerializationKey(), new LongArrayTag(((Heightmap)entry.getValue()).getRawData()));
             }
@@ -400,7 +429,7 @@ public class ChunkSerializer {
             if (bl) {
                 levelChunk.setBlockEntityNbt(compoundTag2);
             } else {
-                BlockPos blockPos = new BlockPos(compoundTag2.getInt("x"), compoundTag2.getInt("y"), compoundTag2.getInt("z"));
+                BlockPos blockPos = BlockEntity.getPosFromTag(compoundTag2);
                 BlockEntity blockEntity = BlockEntity.loadStatic(blockPos, levelChunk.getBlockState(blockPos), compoundTag2);
                 if (blockEntity != null) {
                     levelChunk.setBlockEntity(blockEntity);
@@ -503,6 +532,11 @@ public class ChunkSerializer {
         }
 
         return listTag;
+    }
+
+    static {
+        BLOCK_STATE_CODEC = PalettedContainer.codec(Block.BLOCK_STATE_REGISTRY, BlockState.CODEC, PalettedContainer.Strategy.SECTION_STATES);
+        LOGGER = LogManager.getLogger();
     }
 }
 

@@ -61,12 +61,6 @@ public class TreeFeature extends Feature<TreeConfiguration> {
         });
     }
 
-    public static boolean isSnow(LevelSimulatedReader levelSimulatedReader, BlockPos blockPos) {
-        return levelSimulatedReader.isStateAtPosition(blockPos, (blockState) -> {
-            return blockState.is(Blocks.SNOW) || blockState.is(Blocks.SNOW_BLOCK);
-        });
-    }
-
     private static boolean isReplaceablePlant(LevelSimulatedReader levelSimulatedReader, BlockPos blockPos) {
         return levelSimulatedReader.isStateAtPosition(blockPos, (blockState) -> {
             Material material = blockState.getMaterial();
@@ -79,7 +73,7 @@ public class TreeFeature extends Feature<TreeConfiguration> {
     }
 
     public static boolean validTreePos(LevelSimulatedReader levelSimulatedReader, BlockPos blockPos) {
-        return isSnow(levelSimulatedReader, blockPos) || isAirOrLeaves(levelSimulatedReader, blockPos) || isReplaceablePlant(levelSimulatedReader, blockPos) || isBlockWater(levelSimulatedReader, blockPos);
+        return isAirOrLeaves(levelSimulatedReader, blockPos) || isReplaceablePlant(levelSimulatedReader, blockPos) || isBlockWater(levelSimulatedReader, blockPos);
     }
 
     private boolean doPlace(WorldGenLevel worldGenLevel, Random random, BlockPos blockPos, BiConsumer<BlockPos, BlockState> biConsumer, BiConsumer<BlockPos, BlockState> biConsumer2, TreeConfiguration treeConfiguration) {

@@ -18,25 +18,31 @@ public class SoundOptionsScreen extends OptionsSubScreen {
     }
 
     protected void init() {
-        int i = 0;
-        this.addRenderableWidget(new VolumeSlider(this.minecraft, this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), SoundSource.MASTER, 310));
-        i += 2;
-        SoundSource[] var2 = SoundSource.values();
-        int var3 = var2.length;
+        int i = this.height / 6 - 12;
+        int j = true;
+        int k = 0;
+        this.addRenderableWidget(new VolumeSlider(this.minecraft, this.width / 2 - 155 + k % 2 * 160, i + 22 * (k >> 1), SoundSource.MASTER, 310));
+        k += 2;
+        SoundSource[] var4 = SoundSource.values();
+        int var5 = var4.length;
 
-        for(int var4 = 0; var4 < var3; ++var4) {
-            SoundSource soundSource = var2[var4];
+        for(int var6 = 0; var6 < var5; ++var6) {
+            SoundSource soundSource = var4[var6];
             if (soundSource != SoundSource.MASTER) {
-                this.addRenderableWidget(new VolumeSlider(this.minecraft, this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), soundSource, 150));
-                ++i;
+                this.addRenderableWidget(new VolumeSlider(this.minecraft, this.width / 2 - 155 + k % 2 * 160, i + 22 * (k >> 1), soundSource, 150));
+                ++k;
             }
         }
 
-        int var10003 = this.width / 2 - 75;
-        int var10004 = this.height / 6 - 12;
-        ++i;
-        this.addRenderableWidget(Option.SHOW_SUBTITLES.createButton(this.options, var10003, var10004 + 24 * (i >> 1), 150));
-        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 6 + 168, 200, 20, CommonComponents.GUI_DONE, (button) -> {
+        if (k % 2 == 1) {
+            ++k;
+        }
+
+        this.addRenderableWidget(Option.AUDIO_DEVICE.createButton(this.options, this.width / 2 - 155, i + 22 * (k >> 1), 310));
+        k += 2;
+        this.addRenderableWidget(Option.SHOW_SUBTITLES.createButton(this.options, this.width / 2 - 75, i + 22 * (k >> 1), 150));
+        k += 2;
+        this.addRenderableWidget(new Button(this.width / 2 - 100, i + 22 * (k >> 1), 200, 20, CommonComponents.GUI_DONE, (button) -> {
             this.minecraft.setScreen(this.lastScreen);
         }));
     }

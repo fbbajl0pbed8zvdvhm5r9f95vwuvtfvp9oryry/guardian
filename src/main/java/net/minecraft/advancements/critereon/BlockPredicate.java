@@ -53,7 +53,7 @@ public class BlockPredicate {
             } else {
                 if (this.nbt != NbtPredicate.ANY) {
                     BlockEntity blockEntity = serverLevel.getBlockEntity(blockPos);
-                    if (blockEntity == null || !this.nbt.matches((net.minecraft.nbt.Tag)blockEntity.save(new CompoundTag()))) {
+                    if (blockEntity == null || !this.nbt.matches((net.minecraft.nbt.Tag)blockEntity.saveWithFullMetadata())) {
                         return false;
                     }
                 }

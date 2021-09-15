@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.state.properties.Property;
 public final class Selector {
     private static final Selector EMPTY = new Selector(ImmutableList.of());
     private static final Comparator<Property.Value<?>> COMPARE_BY_NAME = Comparator.comparing((value) -> {
-        return value.getProperty().getName();
+        return value.property().getName();
     });
     private final List<Property.Value<?>> values;
 

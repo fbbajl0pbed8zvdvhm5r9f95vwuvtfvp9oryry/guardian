@@ -8,25 +8,23 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class ClientboundBlockBreakAckPacket implements Packet<ClientGamePacketListener> {
+public record ClientboundBlockBreakAckPacket(BlockPos pos, BlockState state, ServerboundPlayerActionPacket.Action action, boolean allGood) implements Packet<ClientGamePacketListener> {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final BlockPos pos;
-    private final BlockState state;
-    private final ServerboundPlayerActionPacket.Action action;
-    private final boolean allGood;
 
     public ClientboundBlockBreakAckPacket(BlockPos blockPos, BlockState blockState, ServerboundPlayerActionPacket.Action action, boolean bl, String string) {
-        this.pos = blockPos.immutable();
+        this(blockPos, blockState, action, bl);
+    }
+
+    public ClientboundBlockBreakAckPacket(BlockPos blockPos, BlockState blockState, ServerboundPlayerActionPacket.Action action, boolean bl) {
+        blockPos = blockPos.immutable();
+        this.pos = blockPos;
         this.state = blockState;
         this.action = action;
         this.allGood = bl;
     }
 
     public ClientboundBlockBreakAckPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.pos = friendlyByteBuf.readBlockPos();
-        this.state = (BlockState)Block.BLOCK_STATE_REGISTRY.byId(friendlyByteBuf.readVarInt());
-        this.action = (ServerboundPlayerActionPacket.Action)friendlyByteBuf.readEnum(ServerboundPlayerActionPacket.Action.class);
-        this.allGood = friendlyByteBuf.readBoolean();
+        this(friendlyByteBuf.readBlockPos(), (BlockState)Block.BLOCK_STATE_REGISTRY.byId(friendlyByteBuf.readVarInt()), (ServerboundPlayerActionPacket.Action)friendlyByteBuf.readEnum(ServerboundPlayerActionPacket.Action.class), friendlyByteBuf.readBoolean());
     }
 
     public void write(FriendlyByteBuf friendlyByteBuf) {
@@ -40,20 +38,20 @@ public class ClientboundBlockBreakAckPacket implements Packet<ClientGamePacketLi
         clientGamePacketListener.handleBlockBreakAck(this);
     }
 
-    public BlockState getState() {
-        return this.state;
-    }
-
-    public BlockPos getPos() {
+    public BlockPos pos() {
         return this.pos;
     }
 
-    public boolean allGood() {
-        return this.allGood;
+    public BlockState state() {
+        return this.state;
     }
 
     public ServerboundPlayerActionPacket.Action action() {
         return this.action;
+    }
+
+    public boolean allGood() {
+        return this.allGood;
     }
 }
 

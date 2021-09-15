@@ -2,6 +2,8 @@ package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.List;
+import java.util.function.Predicate;
+import net.minecraft.core.QuartPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.util.random.WeightedEntry;
 import net.minecraft.util.random.WeightedRandomList;
@@ -26,7 +28,7 @@ public class NetherFortressFeature extends StructureFeature<NoneFeatureConfigura
         super(codec);
     }
 
-    protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, BiomeSource biomeSource, long l, WorldgenRandom worldgenRandom, ChunkPos chunkPos, Biome biome, ChunkPos chunkPos2, NoneFeatureConfiguration noneFeatureConfiguration, LevelHeightAccessor levelHeightAccessor) {
+    protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, BiomeSource biomeSource, long l, WorldgenRandom worldgenRandom, ChunkPos chunkPos, ChunkPos chunkPos2, NoneFeatureConfiguration noneFeatureConfiguration, LevelHeightAccessor levelHeightAccessor) {
         return worldgenRandom.nextInt(5) < 2;
     }
 
@@ -47,19 +49,21 @@ public class NetherFortressFeature extends StructureFeature<NoneFeatureConfigura
             super(structureFeature, chunkPos, i, l);
         }
 
-        public void generatePieces(RegistryAccess registryAccess, ChunkGenerator chunkGenerator, StructureManager structureManager, ChunkPos chunkPos, Biome biome, NoneFeatureConfiguration noneFeatureConfiguration, LevelHeightAccessor levelHeightAccessor) {
-            NetherBridgePieces.StartPiece startPiece = new NetherBridgePieces.StartPiece(this.random, chunkPos.getBlockX(2), chunkPos.getBlockZ(2));
-            this.addPiece(startPiece);
-            startPiece.addChildren(startPiece, this, this.random);
-            List<StructurePiece> list = startPiece.pendingChildren;
+        public void generatePieces(RegistryAccess registryAccess, ChunkGenerator chunkGenerator, StructureManager structureManager, ChunkPos chunkPos, NoneFeatureConfiguration noneFeatureConfiguration, LevelHeightAccessor levelHeightAccessor, Predicate<Biome> predicate) {
+            if (predicate.test(chunkGenerator.getNoiseBiome(QuartPos.fromBlock(chunkPos.getMiddleBlockX()), QuartPos.fromBlock(64), QuartPos.fromBlock(chunkPos.getMiddleBlockZ())))) {
+                NetherBridgePieces.StartPiece startPiece = new NetherBridgePieces.StartPiece(this.random, chunkPos.getBlockX(2), chunkPos.getBlockZ(2));
+                this.addPiece(startPiece);
+                startPiece.addChildren(startPiece, this, this.random);
+                List<StructurePiece> list = startPiece.pendingChildren;
 
-            while(!list.isEmpty()) {
-                int i = this.random.nextInt(list.size());
-                StructurePiece structurePiece = (StructurePiece)list.remove(i);
-                structurePiece.addChildren(startPiece, this, this.random);
+                while(!list.isEmpty()) {
+                    int i = this.random.nextInt(list.size());
+                    StructurePiece structurePiece = (StructurePiece)list.remove(i);
+                    structurePiece.addChildren(startPiece, this, this.random);
+                }
+
+                this.moveInsideHeights(this.random, 48, 70);
             }
-
-            this.moveInsideHeights(this.random, 48, 70);
         }
     }
 }

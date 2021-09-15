@@ -47,18 +47,14 @@ public class SmallDripleafBlock extends DoublePlantBlock implements Bonemealable
     @Nullable
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
         BlockState blockState = super.getStateForPlacement(blockPlaceContext);
-        if (blockState != null) {
-            FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
-            return (BlockState)((BlockState)blockState.setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER)).setValue(FACING, blockPlaceContext.getHorizontalDirection().getOpposite());
-        } else {
-            return null;
-        }
+        return blockState != null ? copyWaterloggedFrom(blockPlaceContext.getLevel(), blockPlaceContext.getClickedPos(), (BlockState)blockState.setValue(FACING, blockPlaceContext.getHorizontalDirection().getOpposite())) : null;
     }
 
     public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
         if (!level.isClientSide()) {
-            Direction direction = (Direction)blockState.getValue(FACING);
-            level.setBlock(blockPos.above(), (BlockState)((BlockState)((BlockState)this.defaultBlockState().setValue(HALF, DoubleBlockHalf.UPPER)).setValue(WATERLOGGED, level.isWaterAt(blockPos.above()))).setValue(FACING, direction), 3);
+            BlockPos blockPos2 = blockPos.above();
+            BlockState blockState2 = DoublePlantBlock.copyWaterloggedFrom(level, blockPos2, (BlockState)((BlockState)this.defaultBlockState().setValue(HALF, DoubleBlockHalf.UPPER)).setValue(FACING, (Direction)blockState.getValue(FACING)));
+            level.setBlock(blockPos2, blockState2, 3);
         }
 
     }

@@ -1,17 +1,14 @@
 package net.minecraft.util.profiling.jfr.parse;
 
 import com.mojang.datafixers.util.Pair;
-import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.util.profiling.jfr.serialize.JfrResultJsonSerializer;
-import net.minecraft.util.profiling.jfr.serialize.JfrResultTextSerializer;
 import net.minecraft.util.profiling.jfr.stats.ChunkGenStat;
 import net.minecraft.util.profiling.jfr.stats.CpuLoadStat;
 import net.minecraft.util.profiling.jfr.stats.FileIOStat;
@@ -22,113 +19,87 @@ import net.minecraft.util.profiling.jfr.stats.TickTimeStat;
 import net.minecraft.util.profiling.jfr.stats.TimedStatSummary;
 import net.minecraft.world.level.chunk.ChunkStatus;
 
-public class JfrStatsResult {
-    private final Instant recordingStarted;
-    private final Instant recordingEnded;
-    private final Durations durations;
-    private final List<TickTimeStat> ticktimes;
-    private final List<CpuLoadStat> cpuLoadStats;
-    private final GcHeapStat.HeapSummary heapSummary;
-    private final ThreadAllocationStat.ThreadAllocationSummary threadAllocationSummary;
-    private final PacketStat.PacketSummary receivedPackets;
-    private final PacketStat.PacketSummary sentPackets;
-    private final FileIOStat.FileIOSummary fileWrites;
-    private final FileIOStat.FileIOSummary fileReads;
-    private final List<ChunkGenStat> chunkGenStats;
-
-    public JfrStatsResult(Instant instant, Instant instant2, Durations durations, List<TickTimeStat> list, List<CpuLoadStat> list2, GcHeapStat.HeapSummary heapSummary, ThreadAllocationStat.ThreadAllocationSummary threadAllocationSummary, PacketStat.PacketSummary packetSummary, PacketStat.PacketSummary packetSummary2, FileIOStat.FileIOSummary fileIOSummary, FileIOStat.FileIOSummary fileIOSummary2, List<ChunkGenStat> list3) {
+public record JfrStatsResult(Instant recordingStarted, Instant recordingEnded, Duration recordingDuration, Duration worldCreationDuration, List<TickTimeStat> tickTimes, List<CpuLoadStat> cpuLoadStats, GcHeapStat.Summary heapSummary, ThreadAllocationStat.Summary threadAllocationSummary, PacketStat.Summary receivedPackets, PacketStat.Summary sentPackets, FileIOStat.Summary fileWrites, FileIOStat.Summary fileReads, List<ChunkGenStat> chunkGenStats) {
+    public JfrStatsResult(Instant instant, Instant instant2, Duration duration, @Nullable Duration duration2, List<TickTimeStat> list, List<CpuLoadStat> list2, GcHeapStat.Summary summary, ThreadAllocationStat.Summary summary2, PacketStat.Summary summary3, PacketStat.Summary summary4, FileIOStat.Summary summary5, FileIOStat.Summary summary6, List<ChunkGenStat> list3) {
         this.recordingStarted = instant;
         this.recordingEnded = instant2;
-        this.durations = durations;
-        this.ticktimes = list;
+        this.recordingDuration = duration;
+        this.worldCreationDuration = duration2;
+        this.tickTimes = list;
         this.cpuLoadStats = list2;
-        this.heapSummary = heapSummary;
-        this.threadAllocationSummary = threadAllocationSummary;
-        this.receivedPackets = packetSummary;
-        this.sentPackets = packetSummary2;
-        this.fileWrites = fileIOSummary;
-        this.fileReads = fileIOSummary2;
+        this.heapSummary = summary;
+        this.threadAllocationSummary = summary2;
+        this.receivedPackets = summary3;
+        this.sentPackets = summary4;
+        this.fileWrites = summary5;
+        this.fileReads = summary6;
         this.chunkGenStats = list3;
     }
 
-    public Instant getRecordingStarted() {
-        return this.recordingStarted;
-    }
-
-    public Instant getRecordingEnded() {
-        return this.recordingEnded;
-    }
-
-    public Duration getRecordingDuration() {
-        return Duration.between(this.recordingStarted, this.recordingEnded);
-    }
-
-    public Optional<Duration> getWorldCreationDuration() {
-        return this.durations.getWorldCreationDuration();
-    }
-
-    public List<TickTimeStat> getTicktimes() {
-        return this.ticktimes;
-    }
-
-    public GcHeapStat.HeapSummary getHeapSummary() {
-        return this.heapSummary;
-    }
-
-    public ThreadAllocationStat.ThreadAllocationSummary getThreadAllocationSummary() {
-        return this.threadAllocationSummary;
-    }
-
-    public PacketStat.PacketSummary getReceivedPackets() {
-        return this.receivedPackets;
-    }
-
-    public PacketStat.PacketSummary getSentPackets() {
-        return this.sentPackets;
-    }
-
-    public FileIOStat.FileIOSummary getFileWrites() {
-        return this.fileWrites;
-    }
-
-    public FileIOStat.FileIOSummary getFileReads() {
-        return this.fileReads;
-    }
-
-    public List<Pair<ChunkStatus, TimedStatSummary<ChunkGenStat>>> getChunkGenSummary() {
-        Map<ChunkStatus, List<ChunkGenStat>> map = (Map)this.chunkGenStats.stream().collect(Collectors.groupingBy((chunkGenStat) -> {
-            return chunkGenStat.status;
-        }));
-        return (List)map.entrySet().stream().map((entry) -> {
-            return Pair.of((ChunkStatus)entry.getKey(), new TimedStatSummary((List)entry.getValue()));
+    public List<Pair<ChunkStatus, TimedStatSummary<ChunkGenStat>>> chunkGenSummary() {
+        Map<ChunkStatus, List<ChunkGenStat>> map = (Map)this.chunkGenStats.stream().collect(Collectors.groupingBy(ChunkGenStat::status));
+        return map.entrySet().stream().map((entry) -> {
+            return Pair.of((ChunkStatus)entry.getKey(), TimedStatSummary.summary((List)entry.getValue()));
         }).sorted(Comparator.comparing((pair) -> {
-            return ((TimedStatSummary)pair.getSecond()).totalDuration;
-        }).reversed()).collect(Collectors.toList());
+            return ((TimedStatSummary)pair.getSecond()).totalDuration();
+        }).reversed()).toList();
     }
 
-    public List<CpuLoadStat> getCpuStats() {
-        return this.cpuLoadStats;
-    }
-
-    public String asText() {
-        return (new JfrResultTextSerializer()).format(this);
-    }
-
-    public String asJson() throws IOException {
+    public String asJson() {
         return (new JfrResultJsonSerializer()).format(this);
     }
 
-    public static class Durations {
-        @Nullable
-        private final Duration worldCreationDuration;
+    public Instant recordingStarted() {
+        return this.recordingStarted;
+    }
 
-        public Durations(@Nullable Duration duration) {
-            this.worldCreationDuration = duration;
-        }
+    public Instant recordingEnded() {
+        return this.recordingEnded;
+    }
 
-        Optional<Duration> getWorldCreationDuration() {
-            return Optional.ofNullable(this.worldCreationDuration);
-        }
+    public Duration recordingDuration() {
+        return this.recordingDuration;
+    }
+
+    @Nullable
+    public Duration worldCreationDuration() {
+        return this.worldCreationDuration;
+    }
+
+    public List<TickTimeStat> tickTimes() {
+        return this.tickTimes;
+    }
+
+    public List<CpuLoadStat> cpuLoadStats() {
+        return this.cpuLoadStats;
+    }
+
+    public GcHeapStat.Summary heapSummary() {
+        return this.heapSummary;
+    }
+
+    public ThreadAllocationStat.Summary threadAllocationSummary() {
+        return this.threadAllocationSummary;
+    }
+
+    public PacketStat.Summary receivedPackets() {
+        return this.receivedPackets;
+    }
+
+    public PacketStat.Summary sentPackets() {
+        return this.sentPackets;
+    }
+
+    public FileIOStat.Summary fileWrites() {
+        return this.fileWrites;
+    }
+
+    public FileIOStat.Summary fileReads() {
+        return this.fileReads;
+    }
+
+    public List<ChunkGenStat> chunkGenStats() {
+        return this.chunkGenStats;
     }
 }
 

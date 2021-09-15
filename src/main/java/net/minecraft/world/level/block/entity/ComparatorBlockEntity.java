@@ -11,10 +11,9 @@ public class ComparatorBlockEntity extends BlockEntity {
         super(BlockEntityType.COMPARATOR, blockPos, blockState);
     }
 
-    public CompoundTag save(CompoundTag compoundTag) {
-        super.save(compoundTag);
+    protected void saveAdditional(CompoundTag compoundTag) {
+        super.saveAdditional(compoundTag);
         compoundTag.putInt("OutputSignal", this.output);
-        return compoundTag;
     }
 
     public void load(CompoundTag compoundTag) {

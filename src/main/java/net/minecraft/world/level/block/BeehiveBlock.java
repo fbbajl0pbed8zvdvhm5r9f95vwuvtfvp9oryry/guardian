@@ -28,6 +28,7 @@ import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.WitherSkull;
 import net.minecraft.world.entity.vehicle.MinecartTNT;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -254,7 +255,7 @@ public class BeehiveBlock extends BaseEntityBlock {
                     if (bl) {
                         compoundTag2 = new CompoundTag();
                         compoundTag2.put("Bees", beehiveBlockEntity.writeBees());
-                        itemStack.addTagElement("BlockEntityTag", compoundTag2);
+                        BlockItem.setBlockEntityData(itemStack, BlockEntityType.BEEHIVE, compoundTag2);
                     }
 
                     compoundTag2 = new CompoundTag();

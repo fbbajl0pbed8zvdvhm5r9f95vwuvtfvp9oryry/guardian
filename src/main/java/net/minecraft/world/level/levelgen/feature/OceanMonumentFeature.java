@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import java.util.Iterator;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.core.Direction;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.util.random.WeightedEntry;
@@ -17,6 +18,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -35,32 +37,20 @@ public class OceanMonumentFeature extends StructureFeature<NoneFeatureConfigurat
         return false;
     }
 
-    protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, BiomeSource biomeSource, long l, WorldgenRandom worldgenRandom, ChunkPos chunkPos, Biome biome, ChunkPos chunkPos2, NoneFeatureConfiguration noneFeatureConfiguration, LevelHeightAccessor levelHeightAccessor) {
+    protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, BiomeSource biomeSource, long l, WorldgenRandom worldgenRandom, ChunkPos chunkPos, ChunkPos chunkPos2, NoneFeatureConfiguration noneFeatureConfiguration, LevelHeightAccessor levelHeightAccessor) {
         int i = chunkPos.getBlockX(9);
         int j = chunkPos.getBlockZ(9);
-        Set<Biome> set = biomeSource.getBiomesWithin(i, chunkGenerator.getSeaLevel(), j, 16);
-        Iterator var14 = set.iterator();
+        Set<Biome> set = biomeSource.getBiomesWithin(i, chunkGenerator.getSeaLevel(), j, 29, chunkGenerator.climateSampler());
+        Iterator var13 = set.iterator();
 
-        Biome biome2;
+        Biome biome;
         do {
-            if (!var14.hasNext()) {
-                Set<Biome> set2 = biomeSource.getBiomesWithin(i, chunkGenerator.getSeaLevel(), j, 29);
-                Iterator var18 = set2.iterator();
-
-                Biome biome3;
-                do {
-                    if (!var18.hasNext()) {
-                        return true;
-                    }
-
-                    biome3 = (Biome)var18.next();
-                } while(biome3.getBiomeCategory() == Biome.BiomeCategory.OCEAN || biome3.getBiomeCategory() == Biome.BiomeCategory.RIVER);
-
-                return false;
+            if (!var13.hasNext()) {
+                return true;
             }
 
-            biome2 = (Biome)var14.next();
-        } while(biome2.getGenerationSettings().isValidStart(this));
+            biome = (Biome)var13.next();
+        } while(biome.getBiomeCategory() == Biome.BiomeCategory.OCEAN || biome.getBiomeCategory() == Biome.BiomeCategory.RIVER);
 
         return false;
     }
@@ -84,25 +74,27 @@ public class OceanMonumentFeature extends StructureFeature<NoneFeatureConfigurat
             super(structureFeature, chunkPos, i, l);
         }
 
-        public void generatePieces(RegistryAccess registryAccess, ChunkGenerator chunkGenerator, StructureManager structureManager, ChunkPos chunkPos, Biome biome, NoneFeatureConfiguration noneFeatureConfiguration, LevelHeightAccessor levelHeightAccessor) {
-            this.generatePieces(chunkPos);
+        public void generatePieces(RegistryAccess registryAccess, ChunkGenerator chunkGenerator, StructureManager structureManager, ChunkPos chunkPos, NoneFeatureConfiguration noneFeatureConfiguration, LevelHeightAccessor levelHeightAccessor, Predicate<Biome> predicate) {
+            this.generatePieces(chunkGenerator, levelHeightAccessor, predicate, chunkPos);
         }
 
-        private void generatePieces(ChunkPos chunkPos) {
-            int i = chunkPos.getMinBlockX() - 29;
-            int j = chunkPos.getMinBlockZ() - 29;
-            Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(this.random);
-            this.addPiece(new OceanMonumentPieces.MonumentBuilding(this.random, i, j, direction));
-            this.isCreated = true;
+        private void generatePieces(ChunkGenerator chunkGenerator, LevelHeightAccessor levelHeightAccessor, Predicate<Biome> predicate, ChunkPos chunkPos) {
+            if (StructureFeature.validBiomeOnTop(chunkGenerator, levelHeightAccessor, predicate, Heightmap.Types.OCEAN_FLOOR_WG, chunkPos.getMiddleBlockX(), chunkPos.getMiddleBlockZ())) {
+                int i = chunkPos.getMinBlockX() - 29;
+                int j = chunkPos.getMinBlockZ() - 29;
+                Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(this.random);
+                this.addPiece(new OceanMonumentPieces.MonumentBuilding(this.random, i, j, direction));
+                this.isCreated = true;
+            }
         }
 
-        public void placeInChunk(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
+        public void placeInChunk(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, Predicate<Biome> predicate, BoundingBox boundingBox, ChunkPos chunkPos) {
             if (!this.isCreated) {
                 this.pieces.clear();
-                this.generatePieces(this.getChunkPos());
+                this.generatePieces(chunkGenerator, worldGenLevel, predicate, this.getChunkPos());
             }
 
-            super.placeInChunk(worldGenLevel, structureFeatureManager, chunkGenerator, random, boundingBox, chunkPos);
+            super.placeInChunk(worldGenLevel, structureFeatureManager, chunkGenerator, random, predicate, boundingBox, chunkPos);
         }
     }
 }

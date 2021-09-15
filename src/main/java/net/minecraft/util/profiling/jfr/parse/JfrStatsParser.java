@@ -36,7 +36,7 @@ public class JfrStatsParser {
     private Duration gcTotalDuration;
     private final List<GcHeapStat> gcHeapStats;
     private final List<ThreadAllocationStat> threadAllocationStats;
-    private final List<TickTimeStat> ticktimes;
+    private final List<TickTimeStat> tickTimes;
     @Nullable
     private Duration worldCreationDuration;
 
@@ -52,52 +52,56 @@ public class JfrStatsParser {
         this.gcTotalDuration = Duration.ZERO;
         this.gcHeapStats = Lists.newArrayList();
         this.threadAllocationStats = Lists.newArrayList();
-        this.ticktimes = Lists.newArrayList();
+        this.tickTimes = Lists.newArrayList();
         this.worldCreationDuration = null;
         this.capture(stream);
     }
 
-    public static JfrStatsResult parse(Path path) throws IOException {
-        final RecordingFile recordingFile = new RecordingFile(path);
-
-        JfrStatsResult var4;
+    public static JfrStatsResult parse(Path path) {
         try {
-            Iterator<RecordedEvent> iterator = new Iterator<RecordedEvent>() {
-                public boolean hasNext() {
-                    return recordingFile.hasMoreEvents();
-                }
+            final RecordingFile recordingFile = new RecordingFile(path);
 
-                public RecordedEvent next() {
-                    if (!this.hasNext()) {
-                        throw new NoSuchElementException();
-                    } else {
-                        try {
-                            return recordingFile.readEvent();
-                        } catch (IOException var2) {
-                            throw new UncheckedIOException(var2);
+            JfrStatsResult var4;
+            try {
+                Iterator<RecordedEvent> iterator = new Iterator<RecordedEvent>() {
+                    public boolean hasNext() {
+                        return recordingFile.hasMoreEvents();
+                    }
+
+                    public RecordedEvent next() {
+                        if (!this.hasNext()) {
+                            throw new NoSuchElementException();
+                        } else {
+                            try {
+                                return recordingFile.readEvent();
+                            } catch (IOException var2) {
+                                throw new UncheckedIOException(var2);
+                            }
                         }
                     }
+                };
+                Stream<RecordedEvent> stream = StreamSupport.stream(Spliterators.spliteratorUnknownSize(iterator, 1297), false);
+                var4 = (new JfrStatsParser(stream)).results();
+            } catch (Throwable var6) {
+                try {
+                    recordingFile.close();
+                } catch (Throwable var5) {
+                    var6.addSuppressed(var5);
                 }
-            };
-            Stream<RecordedEvent> stream = StreamSupport.stream(Spliterators.spliteratorUnknownSize(iterator, 1297), false);
-            var4 = (new JfrStatsParser(stream)).results();
-        } catch (Throwable var6) {
-            try {
-                recordingFile.close();
-            } catch (Throwable var5) {
-                var6.addSuppressed(var5);
+
+                throw var6;
             }
 
-            throw var6;
+            recordingFile.close();
+            return var4;
+        } catch (IOException var7) {
+            throw new UncheckedIOException(var7);
         }
-
-        recordingFile.close();
-        return var4;
     }
 
     private JfrStatsResult results() {
         Duration duration = Duration.between(this.recordingStarted, this.recordingEnded);
-        return new JfrStatsResult(this.recordingStarted, this.recordingEnded, new JfrStatsResult.Durations(this.worldCreationDuration), this.ticktimes, this.cpuLoadStat, new GcHeapStat.HeapSummary(duration, this.gcHeapStats, this.gcTotalDuration, this.garbageCollections), new ThreadAllocationStat.ThreadAllocationSummary(this.threadAllocationStats), new PacketStat.PacketSummary(duration, this.receivedPackets), new PacketStat.PacketSummary(duration, this.sentPackets), new FileIOStat.FileIOSummary(duration, this.fileWrites), new FileIOStat.FileIOSummary(duration, this.fileReads), this.chunkGenStats);
+        return new JfrStatsResult(this.recordingStarted, this.recordingEnded, duration, this.worldCreationDuration, this.tickTimes, this.cpuLoadStat, GcHeapStat.summary(duration, this.gcHeapStats, this.gcTotalDuration, this.garbageCollections), ThreadAllocationStat.summary(this.threadAllocationStats), PacketStat.summary(duration, this.receivedPackets), PacketStat.summary(duration, this.sentPackets), FileIOStat.summary(duration, this.fileWrites), FileIOStat.summary(duration, this.fileReads), this.chunkGenStats);
     }
 
     private void capture(Stream<RecordedEvent> stream) {
@@ -112,23 +116,28 @@ public class JfrStatsParser {
 
             switch (recordedEvent.getEventType().getName()) {
                 case "minecraft.ChunkGeneration":
-                    this.chunkGenStats.add(new ChunkGenStat(recordedEvent));
+                    this.chunkGenStats.add(ChunkGenStat.from(recordedEvent));
                     break;
                 case "minecraft.WorldLoadFinishedEvent":
                     this.worldCreationDuration = recordedEvent.getDuration();
                     break;
-                case "jdk.GarbageCollection":
-                    ++this.garbageCollections;
-                    this.gcTotalDuration = this.gcTotalDuration.plus(recordedEvent.getDuration());
+                case "minecraft.ServerTickTime":
+                    this.tickTimes.add(TickTimeStat.from(recordedEvent));
+                    break;
+                case "minecraft.PacketRead":
+                    this.receivedPackets.add(PacketStat.from(recordedEvent));
+                    break;
+                case "minecraft.PacketSent":
+                    this.sentPackets.add(PacketStat.from(recordedEvent));
                     break;
                 case "jdk.ThreadAllocationStatistics":
-                    this.threadAllocationStats.add(new ThreadAllocationStat(recordedEvent));
+                    this.threadAllocationStats.add(ThreadAllocationStat.from(recordedEvent));
                     break;
                 case "jdk.GCHeapSummary":
-                    this.gcHeapStats.add(new GcHeapStat(recordedEvent));
+                    this.gcHeapStats.add(GcHeapStat.from(recordedEvent));
                     break;
                 case "jdk.CPULoad":
-                    this.cpuLoadStat.add(new CpuLoadStat(recordedEvent));
+                    this.cpuLoadStat.add(CpuLoadStat.from(recordedEvent));
                     break;
                 case "jdk.FileWrite":
                     this.appendFileIO(recordedEvent, this.fileWrites, "bytesWritten");
@@ -136,21 +145,16 @@ public class JfrStatsParser {
                 case "jdk.FileRead":
                     this.appendFileIO(recordedEvent, this.fileReads, "bytesRead");
                     break;
-                case "minecraft.ServerTickTime":
-                    this.ticktimes.add(new TickTimeStat(recordedEvent));
-                    break;
-                case "minecraft.PacketRead":
-                    this.receivedPackets.add(new PacketStat(recordedEvent));
-                    break;
-                case "minecraft.PacketSent":
-                    this.sentPackets.add(new PacketStat(recordedEvent));
+                case "jdk.GarbageCollection":
+                    ++this.garbageCollections;
+                    this.gcTotalDuration = this.gcTotalDuration.plus(recordedEvent.getDuration());
             }
 
         });
     }
 
     private void appendFileIO(RecordedEvent recordedEvent, List<FileIOStat> list, String string) {
-        list.add(new FileIOStat(recordedEvent.getStartTime(), recordedEvent.getDuration(), recordedEvent.getString("path"), recordedEvent.getLong(string)));
+        list.add(new FileIOStat(recordedEvent.getDuration(), recordedEvent.getString("path"), recordedEvent.getLong(string)));
     }
 }
 

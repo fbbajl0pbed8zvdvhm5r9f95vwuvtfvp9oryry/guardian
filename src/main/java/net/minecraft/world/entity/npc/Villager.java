@@ -317,6 +317,10 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         return true;
     }
 
+    public boolean isClientSide() {
+        return this.getLevel().isClientSide;
+    }
+
     public void restock() {
         this.updateDemand();
         Iterator var1 = this.getOffers().iterator();

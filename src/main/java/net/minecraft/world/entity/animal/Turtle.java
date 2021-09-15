@@ -655,8 +655,6 @@ public class Turtle extends Animal {
 
         protected PathFinder createPathFinder(int i) {
             this.nodeEvaluator = new AmphibiousNodeEvaluator(true);
-            this.nodeEvaluator.setCanOpenDoors(false);
-            this.nodeEvaluator.setCanPassDoors(false);
             return new PathFinder(this.nodeEvaluator, i);
         }
 

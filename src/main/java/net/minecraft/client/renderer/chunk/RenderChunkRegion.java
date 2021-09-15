@@ -1,6 +1,5 @@
 package net.minecraft.client.renderer.chunk;
 
-import java.util.Iterator;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -20,13 +19,7 @@ import net.minecraft.world.level.material.FluidState;
 public class RenderChunkRegion implements BlockAndTintGetter {
     protected final int centerX;
     protected final int centerZ;
-    protected final BlockPos start;
-    protected final int xLength;
-    protected final int yLength;
-    protected final int zLength;
     protected final LevelChunk[][] chunks;
-    protected final BlockState[] blockStates;
-    protected final FluidState[] fluidStates;
     protected final Level level;
 
     @Nullable
@@ -46,10 +39,7 @@ public class RenderChunkRegion implements BlockAndTintGetter {
         if (isAllEmpty(blockPos, blockPos2, j, k, levelChunks)) {
             return null;
         } else {
-            int p = true;
-            BlockPos blockPos3 = blockPos.offset(-1, -1, -1);
-            BlockPos blockPos4 = blockPos2.offset(1, 1, 1);
-            return new RenderChunkRegion(level, j, k, levelChunks, blockPos3, blockPos4);
+            return new RenderChunkRegion(level, j, k, levelChunks);
         }
     }
 
@@ -66,49 +56,23 @@ public class RenderChunkRegion implements BlockAndTintGetter {
         return true;
     }
 
-    public RenderChunkRegion(Level level, int i, int j, LevelChunk[][] levelChunks, BlockPos blockPos, BlockPos blockPos2) {
+    public RenderChunkRegion(Level level, int i, int j, LevelChunk[][] levelChunks) {
         this.level = level;
         this.centerX = i;
         this.centerZ = j;
         this.chunks = levelChunks;
-        this.start = blockPos;
-        this.xLength = blockPos2.getX() - blockPos.getX() + 1;
-        this.yLength = blockPos2.getY() - blockPos.getY() + 1;
-        this.zLength = blockPos2.getZ() - blockPos.getZ() + 1;
-        this.blockStates = new BlockState[this.xLength * this.yLength * this.zLength];
-        this.fluidStates = new FluidState[this.xLength * this.yLength * this.zLength];
-
-        BlockPos blockPos3;
-        LevelChunk levelChunk;
-        int m;
-        for(Iterator var7 = BlockPos.betweenClosed(blockPos, blockPos2).iterator(); var7.hasNext(); this.fluidStates[m] = levelChunk.getFluidState(blockPos3)) {
-            blockPos3 = (BlockPos)var7.next();
-            int k = SectionPos.blockToSectionCoord(blockPos3.getX()) - i;
-            int l = SectionPos.blockToSectionCoord(blockPos3.getZ()) - j;
-            levelChunk = levelChunks[k][l];
-            m = this.index(blockPos3);
-            this.blockStates[m] = levelChunk.getBlockState(blockPos3);
-        }
-
-    }
-
-    protected final int index(BlockPos blockPos) {
-        return this.index(blockPos.getX(), blockPos.getY(), blockPos.getZ());
-    }
-
-    protected int index(int i, int j, int k) {
-        int l = i - this.start.getX();
-        int m = j - this.start.getY();
-        int n = k - this.start.getZ();
-        return n * this.xLength * this.yLength + m * this.xLength + l;
     }
 
     public BlockState getBlockState(BlockPos blockPos) {
-        return this.blockStates[this.index(blockPos)];
+        int i = SectionPos.blockToSectionCoord(blockPos.getX()) - this.centerX;
+        int j = SectionPos.blockToSectionCoord(blockPos.getZ()) - this.centerZ;
+        return this.chunks[i][j].getBlockState(blockPos);
     }
 
     public FluidState getFluidState(BlockPos blockPos) {
-        return this.fluidStates[this.index(blockPos)];
+        int i = SectionPos.blockToSectionCoord(blockPos.getX()) - this.centerX;
+        int j = SectionPos.blockToSectionCoord(blockPos.getZ()) - this.centerZ;
+        return this.chunks[i][j].getBlockState(blockPos).getFluidState();
     }
 
     public float getShade(Direction direction, boolean bl) {

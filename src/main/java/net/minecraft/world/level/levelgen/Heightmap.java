@@ -15,6 +15,7 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.BitStorage;
 import net.minecraft.util.Mth;
+import net.minecraft.util.SimpleBitStorage;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
@@ -29,9 +30,6 @@ public class Heightmap {
     static final Predicate<BlockState> NOT_AIR = (blockState) -> {
         return !blockState.isAir();
     };
-    static final Predicate<BlockState> NOT_SNOW = (blockState) -> {
-        return !blockState.is(Blocks.SNOW_BLOCK) && !blockState.is(Blocks.SNOW);
-    };
     static final Predicate<BlockState> MATERIAL_MOTION_BLOCKING = (blockState) -> {
         return blockState.getMaterial().blocksMotion();
     };
@@ -43,7 +41,7 @@ public class Heightmap {
         this.isOpaque = types.isOpaque();
         this.chunk = chunkAccess;
         int i = Mth.ceillog2(chunkAccess.getHeight() + 1);
-        this.data = new BitStorage(i, 256);
+        this.data = new SimpleBitStorage(i, 256);
     }
 
     public static void primeHeightmaps(ChunkAccess chunkAccess, Set<Types> set) {
@@ -154,9 +152,6 @@ public class Heightmap {
     public static enum Types implements StringRepresentable {
         WORLD_SURFACE_WG("WORLD_SURFACE_WG", Heightmap.Usage.WORLDGEN, Heightmap.NOT_AIR),
         WORLD_SURFACE("WORLD_SURFACE", Heightmap.Usage.CLIENT, Heightmap.NOT_AIR),
-        WORLD_SURFACE_IGNORE_SNOW("WORLD_SURFACE_IGNORE_SNOW", Heightmap.Usage.LIVE_WORLD, (blockState) -> {
-            return Heightmap.NOT_AIR.test(blockState) && Heightmap.NOT_SNOW.test(blockState);
-        }),
         OCEAN_FLOOR_WG("OCEAN_FLOOR_WG", Heightmap.Usage.WORLDGEN, Heightmap.MATERIAL_MOTION_BLOCKING),
         OCEAN_FLOOR("OCEAN_FLOOR", Heightmap.Usage.LIVE_WORLD, Heightmap.MATERIAL_MOTION_BLOCKING),
         MOTION_BLOCKING("MOTION_BLOCKING", Heightmap.Usage.CLIENT, (blockState) -> {

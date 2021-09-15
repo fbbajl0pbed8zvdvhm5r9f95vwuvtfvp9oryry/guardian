@@ -6,9 +6,9 @@ import net.minecraft.core.Registry;
 public class BlockStateProviderType<P extends BlockStateProvider> {
     public static final BlockStateProviderType<SimpleStateProvider> SIMPLE_STATE_PROVIDER;
     public static final BlockStateProviderType<WeightedStateProvider> WEIGHTED_STATE_PROVIDER;
-    public static final BlockStateProviderType<PlainFlowerProvider> PLAIN_FLOWER_PROVIDER;
-    public static final BlockStateProviderType<ForestFlowerProvider> FOREST_FLOWER_PROVIDER;
-    public static final BlockStateProviderType<MeadowFlowerProvider> MEADOW_FLOWER_PROVIDER;
+    public static final BlockStateProviderType<NoiseThresholdProvider> NOISE_THRESHOLD_PROVIDER;
+    public static final BlockStateProviderType<NoiseProvider> NOISE_PROVIDER;
+    public static final BlockStateProviderType<DualNoiseProvider> DUAL_NOISE_PROVIDER;
     public static final BlockStateProviderType<RotatedBlockProvider> ROTATED_BLOCK_PROVIDER;
     public static final BlockStateProviderType<RandomizedIntStateProvider> RANDOMIZED_INT_STATE_PROVIDER;
     private final Codec<P> codec;
@@ -28,9 +28,9 @@ public class BlockStateProviderType<P extends BlockStateProvider> {
     static {
         SIMPLE_STATE_PROVIDER = register("simple_state_provider", SimpleStateProvider.CODEC);
         WEIGHTED_STATE_PROVIDER = register("weighted_state_provider", WeightedStateProvider.CODEC);
-        PLAIN_FLOWER_PROVIDER = register("plain_flower_provider", PlainFlowerProvider.CODEC);
-        FOREST_FLOWER_PROVIDER = register("forest_flower_provider", ForestFlowerProvider.CODEC);
-        MEADOW_FLOWER_PROVIDER = register("meadow_flower_provider", MeadowFlowerProvider.CODEC);
+        NOISE_THRESHOLD_PROVIDER = register("noise_2d_cutoff_provider", NoiseThresholdProvider.CODEC);
+        NOISE_PROVIDER = register("noise_2d_provider", NoiseProvider.CODEC);
+        DUAL_NOISE_PROVIDER = register("dual_noise_2d_provider", DualNoiseProvider.CODEC);
         ROTATED_BLOCK_PROVIDER = register("rotated_block_provider", RotatedBlockProvider.CODEC);
         RANDOMIZED_INT_STATE_PROVIDER = register("randomized_int_state_provider", RandomizedIntStateProvider.CODEC);
     }

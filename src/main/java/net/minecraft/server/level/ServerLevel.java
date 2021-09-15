@@ -179,13 +179,13 @@ public class ServerLevel extends Level implements WorldGenLevel {
         this.players = Lists.newArrayList();
         this.entityTickList = new EntityTickList();
         Predicate var10004 = (block) -> {
-            return block == null || block.defaultBlockState().isAir();
+            return block.defaultBlockState().isAir();
         };
         DefaultedRegistry var10005 = Registry.BLOCK;
         Objects.requireNonNull(var10005);
         this.blockTicks = new ServerTickList(this, var10004, var10005::getKey, this::tickBlock);
         var10004 = (fluid) -> {
-            return fluid == null || fluid == Fluids.EMPTY;
+            return fluid == Fluids.EMPTY;
         };
         var10005 = Registry.FLUID;
         Objects.requireNonNull(var10005);
@@ -240,7 +240,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     public Biome getUncachedNoiseBiome(int i, int j, int k) {
-        return this.getChunkSource().getGenerator().getBiomeSource().getNoiseBiome(i, j, k);
+        return this.getChunkSource().getGenerator().getNoiseBiome(i, j, k);
     }
 
     public StructureFeatureManager structureFeatureManager() {
@@ -510,7 +510,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
             for(int var21 = 0; var21 < var19; ++var21) {
                 LevelChunkSection levelChunkSection = var17[var21];
-                if (levelChunkSection != LevelChunk.EMPTY_SECTION && levelChunkSection.isRandomlyTicking()) {
+                if (levelChunkSection.isRandomlyTicking()) {
                     int l = levelChunkSection.bottomBlockY();
 
                     for(int m = 0; m < i; ++m) {
@@ -810,7 +810,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     public void unload(LevelChunk levelChunk) {
-        levelChunk.invalidateAllBlockEntities();
+        levelChunk.clearAllBlockEntities();
     }
 
     public void removePlayerImmediately(ServerPlayer serverPlayer, Entity.RemovalReason removalReason) {
@@ -912,15 +912,15 @@ public class ServerLevel extends Level implements WorldGenLevel {
         while(!this.blockEvents.isEmpty()) {
             BlockEventData blockEventData = (BlockEventData)this.blockEvents.removeFirst();
             if (this.doBlockEvent(blockEventData)) {
-                this.server.getPlayerList().broadcast((Player)null, (double)blockEventData.getPos().getX(), (double)blockEventData.getPos().getY(), (double)blockEventData.getPos().getZ(), 64.0, this.dimension(), new ClientboundBlockEventPacket(blockEventData.getPos(), blockEventData.getBlock(), blockEventData.getParamA(), blockEventData.getParamB()));
+                this.server.getPlayerList().broadcast((Player)null, (double)blockEventData.pos().getX(), (double)blockEventData.pos().getY(), (double)blockEventData.pos().getZ(), 64.0, this.dimension(), new ClientboundBlockEventPacket(blockEventData.pos(), blockEventData.block(), blockEventData.paramA(), blockEventData.paramB()));
             }
         }
 
     }
 
     private boolean doBlockEvent(BlockEventData blockEventData) {
-        BlockState blockState = this.getBlockState(blockEventData.getPos());
-        return blockState.is(blockEventData.getBlock()) ? blockState.triggerEvent(this, blockEventData.getPos(), blockEventData.getParamA(), blockEventData.getParamB()) : false;
+        BlockState blockState = this.getBlockState(blockEventData.pos());
+        return blockState.is(blockEventData.block()) ? blockState.triggerEvent(this, blockEventData.pos(), blockEventData.paramA(), blockEventData.paramB()) : false;
     }
 
     public ServerTickList<Block> getBlockTicks() {
@@ -1011,7 +1011,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     public BlockPos findNearestBiome(Biome biome, BlockPos blockPos, int i, int j) {
         return this.getChunkSource().getGenerator().getBiomeSource().findBiomeHorizontal(blockPos.getX(), blockPos.getY(), blockPos.getZ(), i, j, (biome2) -> {
             return biome2 == biome;
-        }, this.random, true);
+        }, this.random, true, this.getChunkSource().getGenerator().climateSampler());
     }
 
     public RecipeManager getRecipeManager() {
@@ -1186,8 +1186,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer != null) {
                 try {
                     writer.close();
-                } catch (Throwable var16) {
-                    var22.addSuppressed(var16);
+                } catch (Throwable var12) {
+                    var22.addSuppressed(var12);
                 }
             }
 
@@ -1204,16 +1204,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             writer2.write(crashReport.getFriendlyReport());
-        } catch (Throwable var19) {
+        } catch (Throwable var20) {
             if (writer2 != null) {
                 try {
                     writer2.close();
-                } catch (Throwable var12) {
-                    var19.addSuppressed(var12);
+                } catch (Throwable var14) {
+                    var20.addSuppressed(var14);
                 }
             }
 
-            throw var19;
+            throw var20;
         }
 
         if (writer2 != null) {
@@ -1229,8 +1229,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer3 != null) {
                 try {
                     writer3.close();
-                } catch (Throwable var11) {
-                    var17.addSuppressed(var11);
+                } catch (Throwable var15) {
+                    var17.addSuppressed(var15);
                 }
             }
 
@@ -1246,16 +1246,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.entityManager.dumpSections(writer4);
-        } catch (Throwable var21) {
+        } catch (Throwable var18) {
             if (writer4 != null) {
                 try {
                     writer4.close();
-                } catch (Throwable var15) {
-                    var21.addSuppressed(var15);
+                } catch (Throwable var11) {
+                    var18.addSuppressed(var11);
                 }
             }
 
-            throw var21;
+            throw var18;
         }
 
         if (writer4 != null) {
@@ -1267,16 +1267,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             dumpEntities(writer5, this.getEntities().getAll());
-        } catch (Throwable var20) {
+        } catch (Throwable var19) {
             if (writer5 != null) {
                 try {
                     writer5.close();
                 } catch (Throwable var13) {
-                    var20.addSuppressed(var13);
+                    var19.addSuppressed(var13);
                 }
             }
 
-            throw var20;
+            throw var19;
         }
 
         if (writer5 != null) {
@@ -1288,16 +1288,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.dumpBlockEntityTickers(writer6);
-        } catch (Throwable var18) {
+        } catch (Throwable var21) {
             if (writer6 != null) {
                 try {
                     writer6.close();
-                } catch (Throwable var14) {
-                    var18.addSuppressed(var14);
+                } catch (Throwable var16) {
+                    var21.addSuppressed(var16);
                 }
             }
 
-            throw var18;
+            throw var21;
         }
 
         if (writer6 != null) {
@@ -1334,7 +1334,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     @VisibleForTesting
     public void clearBlockEvents(BoundingBox boundingBox) {
         this.blockEvents.removeIf((blockEventData) -> {
-            return boundingBox.isInside(blockEventData.getPos());
+            return boundingBox.isInside(blockEventData.pos());
         });
     }
 
@@ -1446,7 +1446,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
     public boolean isPositionTickingWithEntitiesLoaded(BlockPos blockPos) {
         long l = ChunkPos.asLong(blockPos);
-        return this.chunkSource.isPositionTicking(l) && this.areEntitiesLoaded(l);
+        return this.areEntitiesLoaded(l) && this.chunkSource.isPositionTicking(l);
     }
 
     public boolean isPositionEntityTicking(BlockPos blockPos) {

@@ -36,10 +36,9 @@ public class SpawnerBlockEntity extends BlockEntity {
         this.spawner.load(this.level, this.worldPosition, compoundTag);
     }
 
-    public CompoundTag save(CompoundTag compoundTag) {
-        super.save(compoundTag);
-        this.spawner.save(this.level, this.worldPosition, compoundTag);
-        return compoundTag;
+    protected void saveAdditional(CompoundTag compoundTag) {
+        super.saveAdditional(compoundTag);
+        this.spawner.save(compoundTag);
     }
 
     public static void clientTick(Level level, BlockPos blockPos, BlockState blockState, SpawnerBlockEntity spawnerBlockEntity) {
@@ -50,13 +49,12 @@ public class SpawnerBlockEntity extends BlockEntity {
         spawnerBlockEntity.spawner.serverTick((ServerLevel)level, blockPos);
     }
 
-    @Nullable
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return new ClientboundBlockEntityDataPacket(this.worldPosition, 1, this.getUpdateTag());
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     public CompoundTag getUpdateTag() {
-        CompoundTag compoundTag = this.save(new CompoundTag());
+        CompoundTag compoundTag = this.saveWithoutMetadata();
         compoundTag.remove("SpawnPotentials");
         return compoundTag;
     }

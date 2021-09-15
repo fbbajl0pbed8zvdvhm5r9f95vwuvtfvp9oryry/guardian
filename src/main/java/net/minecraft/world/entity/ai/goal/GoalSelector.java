@@ -4,8 +4,8 @@ import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Sets;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.Iterator;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
@@ -53,55 +53,105 @@ public class GoalSelector {
         });
     }
 
+    private static boolean goalContainsAnyFlags(WrappedGoal wrappedGoal, EnumSet<Goal.Flag> enumSet) {
+        Iterator var2 = wrappedGoal.getFlags().iterator();
+
+        Goal.Flag flag;
+        do {
+            if (!var2.hasNext()) {
+                return false;
+            }
+
+            flag = (Goal.Flag)var2.next();
+        } while(!enumSet.contains(flag));
+
+        return true;
+    }
+
+    private static boolean goalCanBeReplacedForAllFlags(WrappedGoal wrappedGoal, Map<Goal.Flag, WrappedGoal> map) {
+        Iterator var2 = wrappedGoal.getFlags().iterator();
+
+        Goal.Flag flag;
+        do {
+            if (!var2.hasNext()) {
+                return true;
+            }
+
+            flag = (Goal.Flag)var2.next();
+        } while(((WrappedGoal)map.getOrDefault(flag, NO_GOAL)).canBeReplacedBy(wrappedGoal));
+
+        return false;
+    }
+
     public void tick() {
         ProfilerFiller profilerFiller = (ProfilerFiller)this.profiler.get();
         profilerFiller.push("goalCleanup");
-        this.getRunningGoals().filter((wrappedGoal) -> {
-            boolean var2;
-            if (wrappedGoal.isRunning()) {
-                Stream var10000 = wrappedGoal.getFlags().stream();
-                EnumSet var10001 = this.disabledFlags;
-                Objects.requireNonNull(var10001);
-                if (!var10000.anyMatch(var10001::contains) && wrappedGoal.canContinueToUse()) {
-                    var2 = false;
-                    return var2;
-                }
-            }
+        Iterator iterator = this.availableGoals.iterator();
 
-            var2 = true;
-            return var2;
-        }).forEach(Goal::stop);
-        this.lockedFlags.forEach((flag, wrappedGoal) -> {
-            if (!wrappedGoal.isRunning()) {
-                this.lockedFlags.remove(flag);
-            }
+        while(true) {
+            WrappedGoal wrappedGoal2;
+            do {
+                do {
+                    if (!iterator.hasNext()) {
+                        iterator = this.lockedFlags.entrySet().iterator();
 
-        });
-        profilerFiller.pop();
-        profilerFiller.push("goalUpdate");
-        this.availableGoals.stream().filter((wrappedGoal) -> {
-            return !wrappedGoal.isRunning();
-        }).filter((wrappedGoal) -> {
-            Stream var10000 = wrappedGoal.getFlags().stream();
-            EnumSet var10001 = this.disabledFlags;
-            Objects.requireNonNull(var10001);
-            return var10000.noneMatch(var10001::contains);
-        }).filter((wrappedGoal) -> {
-            return wrappedGoal.getFlags().stream().allMatch((flag) -> {
-                return ((WrappedGoal)this.lockedFlags.getOrDefault(flag, NO_GOAL)).canBeReplacedBy(wrappedGoal);
-            });
-        }).filter(WrappedGoal::canUse).forEach((wrappedGoal) -> {
-            wrappedGoal.getFlags().forEach((flag) -> {
-                WrappedGoal wrappedGoal2 = (WrappedGoal)this.lockedFlags.getOrDefault(flag, NO_GOAL);
-                wrappedGoal2.stop();
-                this.lockedFlags.put(flag, wrappedGoal);
-            });
-            wrappedGoal.start();
-        });
-        profilerFiller.pop();
-        profilerFiller.push("goalTick");
-        this.getRunningGoals().forEach(WrappedGoal::tick);
-        profilerFiller.pop();
+                        while(iterator.hasNext()) {
+                            Map.Entry<Goal.Flag, WrappedGoal> entry = (Map.Entry)iterator.next();
+                            if (!((WrappedGoal)entry.getValue()).isRunning()) {
+                                iterator.remove();
+                            }
+                        }
+
+                        profilerFiller.pop();
+                        profilerFiller.push("goalUpdate");
+                        iterator = this.availableGoals.iterator();
+
+                        while(true) {
+                            do {
+                                do {
+                                    do {
+                                        do {
+                                            if (!iterator.hasNext()) {
+                                                profilerFiller.pop();
+                                                profilerFiller.push("goalTick");
+                                                iterator = this.availableGoals.iterator();
+
+                                                while(iterator.hasNext()) {
+                                                    wrappedGoal2 = (WrappedGoal)iterator.next();
+                                                    if (wrappedGoal2.isRunning()) {
+                                                        wrappedGoal2.tick();
+                                                    }
+                                                }
+
+                                                profilerFiller.pop();
+                                                return;
+                                            }
+
+                                            wrappedGoal2 = (WrappedGoal)iterator.next();
+                                        } while(wrappedGoal2.isRunning());
+                                    } while(goalContainsAnyFlags(wrappedGoal2, this.disabledFlags));
+                                } while(!goalCanBeReplacedForAllFlags(wrappedGoal2, this.lockedFlags));
+                            } while(!wrappedGoal2.canUse());
+
+                            Iterator var4 = wrappedGoal2.getFlags().iterator();
+
+                            while(var4.hasNext()) {
+                                Goal.Flag flag = (Goal.Flag)var4.next();
+                                WrappedGoal wrappedGoal3 = (WrappedGoal)this.lockedFlags.getOrDefault(flag, NO_GOAL);
+                                wrappedGoal3.stop();
+                                this.lockedFlags.put(flag, wrappedGoal2);
+                            }
+
+                            wrappedGoal2.start();
+                        }
+                    }
+
+                    wrappedGoal2 = (WrappedGoal)iterator.next();
+                } while(!wrappedGoal2.isRunning());
+            } while(!goalContainsAnyFlags(wrappedGoal2, this.disabledFlags) && wrappedGoal2.canContinueToUse());
+
+            wrappedGoal2.stop();
+        }
     }
 
     public Set<WrappedGoal> getAvailableGoals() {

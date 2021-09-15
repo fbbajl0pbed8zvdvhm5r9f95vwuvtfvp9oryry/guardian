@@ -29,7 +29,6 @@ import org.apache.logging.log4j.Logger;
 public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     private static final Logger LOGGER = LogManager.getLogger();
     static final Component WORLD_TEXT = new TranslatableComponent("selectWorld.world");
-    static final Component REQUIRES_CONVERSION_TEXT = new TranslatableComponent("selectWorld.conversion");
     static final Component HARDCORE_TEXT;
     static final Component CHEATS_TEXT;
     private static final DateFormat DATE_FORMAT;
@@ -51,7 +50,9 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     }
 
     private void loadLevelList() throws Exception {
-        this.levelList = (List)this.minecraft.getLevelSource().getLevelList().stream().sorted((levelSummaryx, levelSummary2) -> {
+        this.levelList = (List)this.minecraft.getLevelSource().getLevelList().stream().filter((levelSummaryx) -> {
+            return !levelSummaryx.requiresManualConversion() && !levelSummaryx.isLocked();
+        }).sorted((levelSummaryx, levelSummary2) -> {
             if (levelSummaryx.getLastPlayed() < levelSummary2.getLastPlayed()) {
                 return 1;
             } else {
@@ -181,23 +182,18 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
             this.name = levelSummary.getLevelName();
             String var10001 = levelSummary.getLevelId();
             this.id = var10001 + " (" + RealmsSelectFileToUploadScreen.formatLastPlayed(levelSummary) + ")";
-            if (levelSummary.isRequiresConversion()) {
-                this.info = RealmsSelectFileToUploadScreen.REQUIRES_CONVERSION_TEXT;
+            Object component2;
+            if (levelSummary.isHardcore()) {
+                component2 = RealmsSelectFileToUploadScreen.HARDCORE_TEXT;
             } else {
-                Object component2;
-                if (levelSummary.isHardcore()) {
-                    component2 = RealmsSelectFileToUploadScreen.HARDCORE_TEXT;
-                } else {
-                    component2 = RealmsSelectFileToUploadScreen.gameModeName(levelSummary);
-                }
-
-                if (levelSummary.hasCheats()) {
-                    component2 = ((Component)component2).copy().append(", ").append(RealmsSelectFileToUploadScreen.CHEATS_TEXT);
-                }
-
-                this.info = (Component)component2;
+                component2 = RealmsSelectFileToUploadScreen.gameModeName(levelSummary);
             }
 
+            if (levelSummary.hasCheats()) {
+                component2 = ((Component)component2).copy().append(", ").append(RealmsSelectFileToUploadScreen.CHEATS_TEXT);
+            }
+
+            this.info = (Component)component2;
         }
 
         public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {

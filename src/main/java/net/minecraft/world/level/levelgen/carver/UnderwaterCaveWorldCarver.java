@@ -32,11 +32,12 @@ public class UnderwaterCaveWorldCarver extends CaveWorldCarver {
     }
 
     protected static boolean carveBlock(WorldCarver<?> worldCarver, ChunkAccess chunkAccess, Random random, BlockPos.MutableBlockPos mutableBlockPos, BlockPos.MutableBlockPos mutableBlockPos2, Aquifer aquifer) {
-        if (aquifer.computeState(WorldCarver.STONE_SOURCE, mutableBlockPos.getX(), mutableBlockPos.getY(), mutableBlockPos.getZ(), Double.NEGATIVE_INFINITY).isAir()) {
+        BlockState blockState = aquifer.computeSubstance(mutableBlockPos.getX(), mutableBlockPos.getY(), mutableBlockPos.getZ(), 0.0, Double.NEGATIVE_INFINITY);
+        if (blockState != null && blockState.isAir()) {
             return false;
         } else {
-            BlockState blockState = chunkAccess.getBlockState(mutableBlockPos);
-            if (!worldCarver.canReplaceBlock(blockState)) {
+            BlockState blockState2 = chunkAccess.getBlockState(mutableBlockPos);
+            if (!worldCarver.canReplaceBlock(blockState2)) {
                 return false;
             } else if (mutableBlockPos.getY() == 10) {
                 float f = random.nextFloat();
@@ -55,10 +56,10 @@ public class UnderwaterCaveWorldCarver extends CaveWorldCarver {
                 chunkAccess.setBlockState(mutableBlockPos, WATER.createLegacyBlock(), false);
                 int i = chunkAccess.getPos().x;
                 int j = chunkAccess.getPos().z;
-                UnmodifiableIterator var9 = LiquidBlock.POSSIBLE_FLOW_DIRECTIONS.iterator();
+                UnmodifiableIterator var10 = LiquidBlock.POSSIBLE_FLOW_DIRECTIONS.iterator();
 
-                while(var9.hasNext()) {
-                    Direction direction = (Direction)var9.next();
+                while(var10.hasNext()) {
+                    Direction direction = (Direction)var10.next();
                     mutableBlockPos2.setWithOffset(mutableBlockPos, (Direction)direction);
                     if (SectionPos.blockToSectionCoord(mutableBlockPos2.getX()) != i || SectionPos.blockToSectionCoord(mutableBlockPos2.getZ()) != j || chunkAccess.getBlockState(mutableBlockPos2).isAir()) {
                         chunkAccess.getLiquidTicks().scheduleTick(mutableBlockPos, WATER.getType(), 0);

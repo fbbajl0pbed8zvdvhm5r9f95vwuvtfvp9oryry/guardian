@@ -2,7 +2,6 @@ package net.minecraft.world.level.chunk;
 
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
 import net.minecraft.data.worldgen.biome.Biomes;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.world.level.ChunkPos;
@@ -16,7 +15,7 @@ import net.minecraft.world.level.material.Fluids;
 
 public class EmptyLevelChunk extends LevelChunk {
     public EmptyLevelChunk(Level level, ChunkPos chunkPos) {
-        super((Level)level, (ChunkPos)chunkPos, (ChunkBiomeContainer)(new EmptyChunkBiomeContainer(level)));
+        super(level, chunkPos);
     }
 
     public BlockState getBlockState(BlockPos blockPos) {
@@ -50,9 +49,6 @@ public class EmptyLevelChunk extends LevelChunk {
     public void removeBlockEntity(BlockPos blockPos) {
     }
 
-    public void markUnsaved() {
-    }
-
     public boolean isEmpty() {
         return true;
     }
@@ -65,20 +61,8 @@ public class EmptyLevelChunk extends LevelChunk {
         return ChunkHolder.FullChunkStatus.BORDER;
     }
 
-    private static class EmptyChunkBiomeContainer extends ChunkBiomeContainer {
-        private static final Biome[] EMPTY_BIOMES = new Biome[0];
-
-        public EmptyChunkBiomeContainer(Level level) {
-            super(level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), level, (Biome[])EMPTY_BIOMES);
-        }
-
-        public int[] writeBiomes() {
-            throw new UnsupportedOperationException("Can not write biomes of an empty chunk");
-        }
-
-        public Biome getNoiseBiome(int i, int j, int k) {
-            return Biomes.PLAINS;
-        }
+    public Biome getNoiseBiome(int i, int j, int k) {
+        return Biomes.PLAINS;
     }
 }
 

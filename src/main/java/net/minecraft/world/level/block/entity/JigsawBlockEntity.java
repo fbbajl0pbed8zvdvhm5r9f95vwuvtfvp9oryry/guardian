@@ -6,7 +6,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
@@ -88,14 +87,13 @@ public class JigsawBlockEntity extends BlockEntity {
         this.joint = jointType;
     }
 
-    public CompoundTag save(CompoundTag compoundTag) {
-        super.save(compoundTag);
+    protected void saveAdditional(CompoundTag compoundTag) {
+        super.saveAdditional(compoundTag);
         compoundTag.putString("name", this.name.toString());
         compoundTag.putString("target", this.target.toString());
         compoundTag.putString("pool", this.pool.toString());
         compoundTag.putString("final_state", this.finalState);
         compoundTag.putString("joint", this.joint.getSerializedName());
-        return compoundTag;
     }
 
     public void load(CompoundTag compoundTag) {
@@ -109,13 +107,12 @@ public class JigsawBlockEntity extends BlockEntity {
         });
     }
 
-    @Nullable
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return new ClientboundBlockEntityDataPacket(this.worldPosition, 12, this.getUpdateTag());
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     public CompoundTag getUpdateTag() {
-        return this.save(new CompoundTag());
+        return this.saveWithoutMetadata();
     }
 
     public void generate(ServerLevel serverLevel, int i, boolean bl) {

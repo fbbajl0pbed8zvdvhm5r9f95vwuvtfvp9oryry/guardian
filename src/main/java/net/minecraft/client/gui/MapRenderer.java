@@ -38,7 +38,7 @@ public class MapRenderer implements AutoCloseable {
     }
 
     public void update(int i, MapItemSavedData mapItemSavedData) {
-        this.getOrCreateMapInstance(i, mapItemSavedData).updateTexture();
+        this.getOrCreateMapInstance(i, mapItemSavedData).forceUpload();
     }
 
     public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, MapItemSavedData mapItemSavedData, boolean bl, int j) {
@@ -46,8 +46,13 @@ public class MapRenderer implements AutoCloseable {
     }
 
     private MapInstance getOrCreateMapInstance(int i, MapItemSavedData mapItemSavedData) {
-        return (MapInstance)this.maps.computeIfAbsent(i, (ix) -> {
-            return new MapInstance(ix, mapItemSavedData);
+        return (MapInstance)this.maps.compute(i, (integer, mapInstance) -> {
+            if (mapInstance == null) {
+                return new MapInstance(integer, mapItemSavedData);
+            } else {
+                mapInstance.replaceMapData(mapItemSavedData);
+                return mapInstance;
+            }
         });
     }
 
@@ -72,9 +77,10 @@ public class MapRenderer implements AutoCloseable {
 
     @Environment(EnvType.CLIENT)
     private class MapInstance implements AutoCloseable {
-        private final MapItemSavedData data;
+        private MapItemSavedData data;
         private final DynamicTexture texture;
         private final RenderType renderType;
+        private boolean requiresUpload = true;
 
         MapInstance(int i, MapItemSavedData mapItemSavedData) {
             this.data = mapItemSavedData;
@@ -83,16 +89,21 @@ public class MapRenderer implements AutoCloseable {
             this.renderType = RenderType.text(resourceLocation);
         }
 
-        void updateTexture() {
+        void replaceMapData(MapItemSavedData mapItemSavedData) {
+            boolean bl = this.data != mapItemSavedData;
+            this.data = mapItemSavedData;
+            this.requiresUpload |= bl;
+        }
+
+        public void forceUpload() {
+            this.requiresUpload = true;
+        }
+
+        private void updateTexture() {
             for(int i = 0; i < 128; ++i) {
                 for(int j = 0; j < 128; ++j) {
                     int k = j + i * 128;
-                    int l = this.data.colors[k] & 255;
-                    if (l / 4 == 0) {
-                        this.texture.getPixels().setPixelRGBA(j, i, 0);
-                    } else {
-                        this.texture.getPixels().setPixelRGBA(j, i, MaterialColor.MATERIAL_COLORS[l / 4].calculateRGBColor(l & 3));
-                    }
+                    this.texture.getPixels().setPixelRGBA(j, i, MaterialColor.getColorFromPackedId(this.data.colors[k]));
                 }
             }
 
@@ -100,6 +111,11 @@ public class MapRenderer implements AutoCloseable {
         }
 
         void draw(PoseStack poseStack, MultiBufferSource multiBufferSource, boolean bl, int i) {
+            if (this.requiresUpload) {
+                this.updateTexture();
+                this.requiresUpload = false;
+            }
+
             int j = false;
             int k = false;
             float f = 0.0F;

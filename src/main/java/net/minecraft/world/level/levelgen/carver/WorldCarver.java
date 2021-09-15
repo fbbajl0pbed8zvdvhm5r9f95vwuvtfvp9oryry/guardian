@@ -19,8 +19,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Aquifer;
-import net.minecraft.world.level.levelgen.BaseStoneSource;
-import net.minecraft.world.level.levelgen.SingleBaseStoneSource;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -32,7 +30,6 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
     public static final WorldCarver<CanyonCarverConfiguration> CANYON;
     public static final WorldCarver<CanyonCarverConfiguration> UNDERWATER_CANYON;
     public static final WorldCarver<CaveCarverConfiguration> UNDERWATER_CAVE;
-    protected static final BaseStoneSource STONE_SOURCE;
     protected static final BlockState AIR;
     protected static final BlockState CAVE_AIR;
     protected static final FluidState WATER;
@@ -122,7 +119,6 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
 
     protected boolean carveBlock(CarvingContext carvingContext, C carverConfiguration, ChunkAccess chunkAccess, Function<BlockPos, Biome> function, BitSet bitSet, Random random, BlockPos.MutableBlockPos mutableBlockPos, BlockPos.MutableBlockPos mutableBlockPos2, Aquifer aquifer, MutableBoolean mutableBoolean) {
         BlockState blockState = chunkAccess.getBlockState(mutableBlockPos);
-        chunkAccess.getBlockState(mutableBlockPos2.setWithOffset(mutableBlockPos, (Direction)Direction.UP));
         if (blockState.is(Blocks.GRASS_BLOCK) || blockState.is(Blocks.MYCELIUM)) {
             mutableBoolean.setTrue();
         }
@@ -130,13 +126,13 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         if (!this.canReplaceBlock(blockState) && !isDebugEnabled(carverConfiguration)) {
             return false;
         } else {
-            BlockState blockState3 = this.getCarveState(carvingContext, carverConfiguration, mutableBlockPos, aquifer);
-            if (blockState3 == null) {
+            BlockState blockState2 = this.getCarveState(carvingContext, carverConfiguration, mutableBlockPos, aquifer);
+            if (blockState2 == null) {
                 return false;
             } else {
-                chunkAccess.setBlockState(mutableBlockPos, blockState3, false);
-                if (aquifer.shouldScheduleFluidUpdate() && !blockState3.getFluidState().isEmpty()) {
-                    chunkAccess.getLiquidTicks().scheduleTick(mutableBlockPos, blockState3.getFluidState().getType(), 0);
+                chunkAccess.setBlockState(mutableBlockPos, blockState2, false);
+                if (aquifer.shouldScheduleFluidUpdate() && !blockState2.getFluidState().isEmpty()) {
+                    chunkAccess.getLiquidTicks().scheduleTick(mutableBlockPos, blockState2.getFluidState().getType(), 0);
                 }
 
                 if (mutableBoolean.isTrue()) {
@@ -158,8 +154,8 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         } else if (!carverConfiguration.aquifersEnabled) {
             return isDebugEnabled(carverConfiguration) ? getDebugState(carverConfiguration, AIR) : AIR;
         } else {
-            BlockState blockState = aquifer.computeState(STONE_SOURCE, blockPos.getX(), blockPos.getY(), blockPos.getZ(), 0.0);
-            if (blockState == Blocks.STONE.defaultBlockState()) {
+            BlockState blockState = aquifer.computeSubstance(blockPos.getX(), blockPos.getY(), blockPos.getZ(), 0.0, 0.0);
+            if (blockState == null) {
                 return isDebugEnabled(carverConfiguration) ? carverConfiguration.debugSettings.getBarrierState() : null;
             } else {
                 return isDebugEnabled(carverConfiguration) ? getDebugState(carverConfiguration, blockState) : blockState;
@@ -234,7 +230,6 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         CANYON = register("canyon", new CanyonWorldCarver(CanyonCarverConfiguration.CODEC));
         UNDERWATER_CANYON = register("underwater_canyon", new UnderwaterCanyonWorldCarver(CanyonCarverConfiguration.CODEC));
         UNDERWATER_CAVE = register("underwater_cave", new UnderwaterCaveWorldCarver(CaveCarverConfiguration.CODEC));
-        STONE_SOURCE = new SingleBaseStoneSource(Blocks.STONE.defaultBlockState());
         AIR = Blocks.AIR.defaultBlockState();
         CAVE_AIR = Blocks.CAVE_AIR.defaultBlockState();
         WATER = Fluids.WATER.defaultFluidState();

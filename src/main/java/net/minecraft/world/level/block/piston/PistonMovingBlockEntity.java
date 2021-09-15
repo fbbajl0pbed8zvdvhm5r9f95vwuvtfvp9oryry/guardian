@@ -54,7 +54,7 @@ public class PistonMovingBlockEntity extends BlockEntity {
     }
 
     public CompoundTag getUpdateTag() {
-        return this.save(new CompoundTag());
+        return this.saveWithoutMetadata();
     }
 
     public boolean isExtending() {
@@ -321,14 +321,13 @@ public class PistonMovingBlockEntity extends BlockEntity {
         this.isSourcePiston = compoundTag.getBoolean("source");
     }
 
-    public CompoundTag save(CompoundTag compoundTag) {
-        super.save(compoundTag);
+    protected void saveAdditional(CompoundTag compoundTag) {
+        super.saveAdditional(compoundTag);
         compoundTag.put("blockState", NbtUtils.writeBlockState(this.movedState));
         compoundTag.putInt("facing", this.direction.get3DDataValue());
         compoundTag.putFloat("progress", this.progressO);
         compoundTag.putBoolean("extending", this.extending);
         compoundTag.putBoolean("source", this.isSourcePiston);
-        return compoundTag;
     }
 
     public VoxelShape getCollisionShape(BlockGetter blockGetter, BlockPos blockPos) {

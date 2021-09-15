@@ -110,7 +110,7 @@ public class CloneCommands {
                                 if (predicate.test(blockInWorld)) {
                                     BlockEntity blockEntity = serverLevel.getBlockEntity(blockPos6);
                                     if (blockEntity != null) {
-                                        CompoundTag compoundTag = blockEntity.save(new CompoundTag());
+                                        CompoundTag compoundTag = blockEntity.saveWithoutMetadata();
                                         list2.add(new CloneBlockInfo(blockPos7, blockState, compoundTag));
                                         deque.addLast(blockPos6);
                                     } else if (!blockState.isSolidRender(serverLevel, blockPos6) && !blockState.isCollisionShapeFullBlock(serverLevel, blockPos6)) {
@@ -173,9 +173,6 @@ public class CloneCommands {
                         cloneBlockInfo4 = (CloneBlockInfo)var32.next();
                         BlockEntity blockEntity4 = serverLevel.getBlockEntity(cloneBlockInfo4.pos);
                         if (cloneBlockInfo4.tag != null && blockEntity4 != null) {
-                            cloneBlockInfo4.tag.putInt("x", cloneBlockInfo4.pos.getX());
-                            cloneBlockInfo4.tag.putInt("y", cloneBlockInfo4.pos.getY());
-                            cloneBlockInfo4.tag.putInt("z", cloneBlockInfo4.pos.getZ());
                             blockEntity4.load(cloneBlockInfo4.tag);
                             blockEntity4.setChanged();
                         }

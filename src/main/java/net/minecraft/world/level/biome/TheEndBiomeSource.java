@@ -57,7 +57,7 @@ public class TheEndBiomeSource extends BiomeSource {
         return new TheEndBiomeSource(this.biomes, l, this.end, this.highlands, this.midlands, this.islands, this.barrens);
     }
 
-    public Biome getNoiseBiome(int i, int j, int k) {
+    public Biome getNoiseBiome(int i, int j, int k, Climate.Sampler sampler) {
         int l = i >> 2;
         int m = k >> 2;
         if ((long)l * (long)l + (long)m * (long)m <= 4096L) {

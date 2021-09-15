@@ -125,10 +125,12 @@ import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.protocol.game.ClientboundHorseScreenOpenPacket;
 import net.minecraft.network.protocol.game.ClientboundInitializeBorderPacket;
 import net.minecraft.network.protocol.game.ClientboundKeepAlivePacket;
-import net.minecraft.network.protocol.game.ClientboundLevelChunkPacket;
+import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData;
+import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ClientboundLightUpdatePacket;
+import net.minecraft.network.protocol.game.ClientboundLightUpdatePacketData;
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
 import net.minecraft.network.protocol.game.ClientboundMapItemDataPacket;
 import net.minecraft.network.protocol.game.ClientboundMerchantOffersPacket;
@@ -147,7 +149,7 @@ import net.minecraft.network.protocol.game.ClientboundPlayerInfoPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerLookAtPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundRecipePacket;
-import net.minecraft.network.protocol.game.ClientboundRemoveEntityPacket;
+import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveMobEffectPacket;
 import net.minecraft.network.protocol.game.ClientboundResourcePackPacket;
 import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
@@ -250,25 +252,14 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
-import net.minecraft.world.level.block.entity.BannerBlockEntity;
-import net.minecraft.world.level.block.entity.BeaconBlockEntity;
-import net.minecraft.world.level.block.entity.BedBlockEntity;
-import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import net.minecraft.world.level.block.entity.CommandBlockEntity;
-import net.minecraft.world.level.block.entity.ConduitBlockEntity;
-import net.minecraft.world.level.block.entity.JigsawBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
-import net.minecraft.world.level.block.entity.SkullBlockEntity;
-import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
-import net.minecraft.world.level.block.entity.StructureBlockEntity;
-import net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.WorldBorder;
-import net.minecraft.world.level.chunk.ChunkBiomeContainer;
 import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.PositionSource;
@@ -351,18 +342,18 @@ public class ClientPacketListener implements ClientGamePacketListener {
         List<ResourceKey<Level>> list = Lists.newArrayList((Iterable)clientboundLoginPacket.levels());
         Collections.shuffle(list);
         this.levels = Sets.newLinkedHashSet(list);
-        this.registryAccess = clientboundLoginPacket.registryAccess();
-        ResourceKey<Level> resourceKey = clientboundLoginPacket.getDimension();
-        DimensionType dimensionType = clientboundLoginPacket.getDimensionType();
-        this.serverChunkRadius = clientboundLoginPacket.getChunkRadius();
+        this.registryAccess = clientboundLoginPacket.registryHolder();
+        ResourceKey<Level> resourceKey = clientboundLoginPacket.dimension();
+        DimensionType dimensionType = clientboundLoginPacket.dimensionType();
+        this.serverChunkRadius = clientboundLoginPacket.chunkRadius();
         boolean bl = clientboundLoginPacket.isDebug();
         boolean bl2 = clientboundLoginPacket.isFlat();
-        ClientLevel.ClientLevelData clientLevelData = new ClientLevel.ClientLevelData(Difficulty.NORMAL, clientboundLoginPacket.isHardcore(), bl2);
+        ClientLevel.ClientLevelData clientLevelData = new ClientLevel.ClientLevelData(Difficulty.NORMAL, clientboundLoginPacket.hardcore(), bl2);
         this.levelData = clientLevelData;
         int var10007 = this.serverChunkRadius;
         Minecraft var10008 = this.minecraft;
         Objects.requireNonNull(var10008);
-        this.level = new ClientLevel(this, clientLevelData, resourceKey, dimensionType, var10007, var10008::getProfiler, this.minecraft.levelRenderer, bl, clientboundLoginPacket.getSeed());
+        this.level = new ClientLevel(this, clientLevelData, resourceKey, dimensionType, var10007, var10008::getProfiler, this.minecraft.levelRenderer, bl, clientboundLoginPacket.seed());
         this.minecraft.setLevel(this.level);
         if (this.minecraft.player == null) {
             this.minecraft.player = this.minecraft.gameMode.createPlayer(this.level, new StatsCounter(), new ClientRecipeBook());
@@ -374,16 +365,17 @@ public class ClientPacketListener implements ClientGamePacketListener {
 
         this.minecraft.debugRenderer.clear();
         this.minecraft.player.resetPos();
-        int i = clientboundLoginPacket.getPlayerId();
+        int i = clientboundLoginPacket.playerId();
         this.minecraft.player.setId(i);
         this.level.addPlayer(i, this.minecraft.player);
         this.minecraft.player.input = new KeyboardInput(this.minecraft.options);
         this.minecraft.gameMode.adjustPlayer(this.minecraft.player);
         this.minecraft.cameraEntity = this.minecraft.player;
         this.minecraft.setScreen(new ReceivingLevelScreen());
-        this.minecraft.player.setReducedDebugInfo(clientboundLoginPacket.isReducedDebugInfo());
-        this.minecraft.player.setShowDeathScreen(clientboundLoginPacket.shouldShowDeathScreen());
-        this.minecraft.gameMode.setLocalMode(clientboundLoginPacket.getGameType(), clientboundLoginPacket.getPreviousGameType());
+        this.minecraft.player.setReducedDebugInfo(clientboundLoginPacket.reducedDebugInfo());
+        this.minecraft.player.setShowDeathScreen(clientboundLoginPacket.showDeathScreen());
+        this.minecraft.gameMode.setLocalMode(clientboundLoginPacket.gameType(), clientboundLoginPacket.previousGameType());
+        this.minecraft.options.setServerRenderDistance(clientboundLoginPacket.chunkRadius());
         this.minecraft.options.broadcastOptions();
         this.connection.send(new ServerboundCustomPayloadPacket(ServerboundCustomPayloadPacket.BRAND, (new FriendlyByteBuf(Unpooled.buffer())).writeUtf(ClientBrandRetriever.getClientModName())));
         this.minecraft.getGame().onStartGameSession();
@@ -524,10 +516,11 @@ public class ClientPacketListener implements ClientGamePacketListener {
         }
     }
 
-    public void handleRemoveEntity(ClientboundRemoveEntityPacket clientboundRemoveEntityPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundRemoveEntityPacket, this, (BlockableEventLoop)this.minecraft);
-        int i = clientboundRemoveEntityPacket.getEntityId();
-        this.level.removeEntity(i, Entity.RemovalReason.DISCARDED);
+    public void handleRemoveEntities(ClientboundRemoveEntitiesPacket clientboundRemoveEntitiesPacket) {
+        PacketUtils.ensureRunningOnSameThread(clientboundRemoveEntitiesPacket, this, (BlockableEventLoop)this.minecraft);
+        clientboundRemoveEntitiesPacket.getEntityIds().forEach((i) -> {
+            this.level.removeEntity(i, Entity.RemovalReason.DISCARDED);
+        });
     }
 
     public void handleMovePlayer(ClientboundPlayerPositionPacket clientboundPlayerPositionPacket) {
@@ -610,28 +603,38 @@ public class ClientPacketListener implements ClientGamePacketListener {
         });
     }
 
-    public void handleLevelChunk(ClientboundLevelChunkPacket clientboundLevelChunkPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundLevelChunkPacket, this, (BlockableEventLoop)this.minecraft);
-        int i = clientboundLevelChunkPacket.getX();
-        int j = clientboundLevelChunkPacket.getZ();
-        ChunkBiomeContainer chunkBiomeContainer = new ChunkBiomeContainer(this.registryAccess.registryOrThrow(Registry.BIOME_REGISTRY), this.level, clientboundLevelChunkPacket.getBiomes());
-        LevelChunk levelChunk = this.level.getChunkSource().replaceWithPacketData(i, j, chunkBiomeContainer, clientboundLevelChunkPacket.getReadBuffer(), clientboundLevelChunkPacket.getHeightmaps(), clientboundLevelChunkPacket.getAvailableSections());
+    public void handleLevelChunkWithLight(ClientboundLevelChunkWithLightPacket clientboundLevelChunkWithLightPacket) {
+        PacketUtils.ensureRunningOnSameThread(clientboundLevelChunkWithLightPacket, this, (BlockableEventLoop)this.minecraft);
+        this.updateLevelChunk(clientboundLevelChunkWithLightPacket.getX(), clientboundLevelChunkWithLightPacket.getZ(), clientboundLevelChunkWithLightPacket.getChunkData());
+        this.queueLightUpdate(clientboundLevelChunkWithLightPacket.getX(), clientboundLevelChunkWithLightPacket.getZ(), clientboundLevelChunkWithLightPacket.getLightData());
+    }
 
-        for(int k = this.level.getMinSection(); k < this.level.getMaxSection(); ++k) {
-            this.level.setSectionDirtyWithNeighbors(i, k, j);
-        }
+    private void updateLevelChunk(int i, int j, ClientboundLevelChunkPacketData clientboundLevelChunkPacketData) {
+        this.level.getChunkSource().replaceWithPacketData(i, j, clientboundLevelChunkPacketData.getReadBuffer(), clientboundLevelChunkPacketData.getHeightmaps(), clientboundLevelChunkPacketData.getBlockEntitiesTagsConsumer(i, j));
+    }
 
-        if (levelChunk != null) {
-            Iterator var10 = clientboundLevelChunkPacket.getBlockEntitiesTags().iterator();
-
-            while(var10.hasNext()) {
-                CompoundTag compoundTag = (CompoundTag)var10.next();
-                BlockPos blockPos = new BlockPos(compoundTag.getInt("x"), compoundTag.getInt("y"), compoundTag.getInt("z"));
-                BlockEntity blockEntity = levelChunk.getBlockEntity(blockPos, LevelChunk.EntityCreationType.IMMEDIATE);
-                if (blockEntity != null) {
-                    blockEntity.load(compoundTag);
-                }
+    private void queueLightUpdate(int i, int j, ClientboundLightUpdatePacketData clientboundLightUpdatePacketData) {
+        this.level.queueLightUpdate(() -> {
+            this.applyLightData(i, j, clientboundLightUpdatePacketData);
+            LevelChunk levelChunk = this.level.getChunkSource().getChunk(i, j, false);
+            if (levelChunk != null) {
+                this.enableChunkLight(levelChunk, i, j);
             }
+
+        });
+    }
+
+    private void enableChunkLight(LevelChunk levelChunk, int i, int j) {
+        LevelLightEngine levelLightEngine = this.level.getChunkSource().getLightEngine();
+        LevelChunkSection[] levelChunkSections = levelChunk.getSections();
+        ChunkPos chunkPos = levelChunk.getPos();
+        levelLightEngine.enableLightSources(chunkPos, true);
+
+        for(int k = 0; k < levelChunkSections.length; ++k) {
+            LevelChunkSection levelChunkSection = levelChunkSections[k];
+            int l = this.level.getSectionYFromSectionIndex(k);
+            levelLightEngine.updateSectionStatus(SectionPos.of(chunkPos, l), levelChunkSection.hasOnlyAir());
+            this.level.setSectionDirtyWithNeighbors(i, l, j);
         }
 
     }
@@ -642,14 +645,20 @@ public class ClientPacketListener implements ClientGamePacketListener {
         int j = clientboundForgetLevelChunkPacket.getZ();
         ClientChunkCache clientChunkCache = this.level.getChunkSource();
         clientChunkCache.drop(i, j);
-        LevelLightEngine levelLightEngine = clientChunkCache.getLightEngine();
+        this.queueLightUpdate(clientboundForgetLevelChunkPacket);
+    }
 
-        for(int k = this.level.getMinSection(); k < this.level.getMaxSection(); ++k) {
-            this.level.setSectionDirtyWithNeighbors(i, k, j);
-            levelLightEngine.updateSectionStatus(SectionPos.of(i, k, j), true);
-        }
+    private void queueLightUpdate(ClientboundForgetLevelChunkPacket clientboundForgetLevelChunkPacket) {
+        this.level.queueLightUpdate(() -> {
+            LevelLightEngine levelLightEngine = this.level.getLightEngine();
 
-        levelLightEngine.enableLightSources(new ChunkPos(i, j), false);
+            for(int i = this.level.getMinSection(); i < this.level.getMaxSection(); ++i) {
+                this.level.setSectionDirtyWithNeighbors(clientboundForgetLevelChunkPacket.getX(), i, clientboundForgetLevelChunkPacket.getZ());
+                levelLightEngine.updateSectionStatus(SectionPos.of(clientboundForgetLevelChunkPacket.getX(), i, clientboundForgetLevelChunkPacket.getZ()), true);
+            }
+
+            levelLightEngine.enableLightSources(new ChunkPos(clientboundForgetLevelChunkPacket.getX(), clientboundForgetLevelChunkPacket.getZ()), false);
+        });
     }
 
     public void handleBlockUpdate(ClientboundBlockUpdatePacket clientboundBlockUpdatePacket) {
@@ -996,17 +1005,17 @@ public class ClientPacketListener implements ClientGamePacketListener {
     public void handleBlockEntityData(ClientboundBlockEntityDataPacket clientboundBlockEntityDataPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundBlockEntityDataPacket, this, (BlockableEventLoop)this.minecraft);
         BlockPos blockPos = clientboundBlockEntityDataPacket.getPos();
-        BlockEntity blockEntity = this.minecraft.level.getBlockEntity(blockPos);
-        int i = clientboundBlockEntityDataPacket.getType();
-        boolean bl = i == 2 && blockEntity instanceof CommandBlockEntity;
-        if (i == 1 && blockEntity instanceof SpawnerBlockEntity || bl || i == 3 && blockEntity instanceof BeaconBlockEntity || i == 4 && blockEntity instanceof SkullBlockEntity || i == 6 && blockEntity instanceof BannerBlockEntity || i == 7 && blockEntity instanceof StructureBlockEntity || i == 8 && blockEntity instanceof TheEndGatewayBlockEntity || i == 9 && blockEntity instanceof SignBlockEntity || i == 11 && blockEntity instanceof BedBlockEntity || i == 5 && blockEntity instanceof ConduitBlockEntity || i == 12 && blockEntity instanceof JigsawBlockEntity || i == 13 && blockEntity instanceof CampfireBlockEntity || i == 14 && blockEntity instanceof BeehiveBlockEntity) {
-            blockEntity.load(clientboundBlockEntityDataPacket.getTag());
-        }
+        this.minecraft.level.getBlockEntity(blockPos, clientboundBlockEntityDataPacket.getType()).ifPresent((blockEntity) -> {
+            CompoundTag compoundTag = clientboundBlockEntityDataPacket.getTag();
+            if (compoundTag != null) {
+                blockEntity.load(compoundTag);
+            }
 
-        if (bl && this.minecraft.screen instanceof CommandBlockEditScreen) {
-            ((CommandBlockEditScreen)this.minecraft.screen).updateGui();
-        }
+            if (blockEntity instanceof CommandBlockEntity && this.minecraft.screen instanceof CommandBlockEditScreen) {
+                ((CommandBlockEditScreen)this.minecraft.screen).updateGui();
+            }
 
+        });
     }
 
     public void handleContainerSetData(ClientboundContainerSetDataPacket clientboundContainerSetDataPacket) {
@@ -1938,6 +1947,10 @@ public class ClientPacketListener implements ClientGamePacketListener {
             playerTeam2 = scoreboard.addPlayerTeam(clientboundSetPlayerTeamPacket.getName());
         } else {
             playerTeam2 = scoreboard.getPlayerTeam(clientboundSetPlayerTeamPacket.getName());
+            if (playerTeam2 == null) {
+                LOGGER.warn((String)"Received packet for unknown team {}: team action: {}, player action: {}", (Object)clientboundSetPlayerTeamPacket.getName(), clientboundSetPlayerTeamPacket.getTeamAction(), clientboundSetPlayerTeamPacket.getPlayerAction());
+                return;
+            }
         }
 
         Optional<ClientboundSetPlayerTeamPacket.Parameters> optional = clientboundSetPlayerTeamPacket.getParameters();
@@ -2068,19 +2081,26 @@ public class ClientPacketListener implements ClientGamePacketListener {
         }
     }
 
-    public void handleLightUpdatePacked(ClientboundLightUpdatePacket clientboundLightUpdatePacket) {
+    public void handleLightUpdatePacket(ClientboundLightUpdatePacket clientboundLightUpdatePacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundLightUpdatePacket, this, (BlockableEventLoop)this.minecraft);
         int i = clientboundLightUpdatePacket.getX();
         int j = clientboundLightUpdatePacket.getZ();
+        ClientboundLightUpdatePacketData clientboundLightUpdatePacketData = clientboundLightUpdatePacket.getLightData();
+        this.level.queueLightUpdate(() -> {
+            this.applyLightData(i, j, clientboundLightUpdatePacketData);
+        });
+    }
+
+    private void applyLightData(int i, int j, ClientboundLightUpdatePacketData clientboundLightUpdatePacketData) {
         LevelLightEngine levelLightEngine = this.level.getChunkSource().getLightEngine();
-        BitSet bitSet = clientboundLightUpdatePacket.getSkyYMask();
-        BitSet bitSet2 = clientboundLightUpdatePacket.getEmptySkyYMask();
-        Iterator<byte[]> iterator = clientboundLightUpdatePacket.getSkyUpdates().iterator();
-        this.readSectionList(i, j, levelLightEngine, LightLayer.SKY, bitSet, bitSet2, iterator, clientboundLightUpdatePacket.getTrustEdges());
-        BitSet bitSet3 = clientboundLightUpdatePacket.getBlockYMask();
-        BitSet bitSet4 = clientboundLightUpdatePacket.getEmptyBlockYMask();
-        Iterator<byte[]> iterator2 = clientboundLightUpdatePacket.getBlockUpdates().iterator();
-        this.readSectionList(i, j, levelLightEngine, LightLayer.BLOCK, bitSet3, bitSet4, iterator2, clientboundLightUpdatePacket.getTrustEdges());
+        BitSet bitSet = clientboundLightUpdatePacketData.getSkyYMask();
+        BitSet bitSet2 = clientboundLightUpdatePacketData.getEmptySkyYMask();
+        Iterator<byte[]> iterator = clientboundLightUpdatePacketData.getSkyUpdates().iterator();
+        this.readSectionList(i, j, levelLightEngine, LightLayer.SKY, bitSet, bitSet2, iterator, clientboundLightUpdatePacketData.getTrustEdges());
+        BitSet bitSet3 = clientboundLightUpdatePacketData.getBlockYMask();
+        BitSet bitSet4 = clientboundLightUpdatePacketData.getEmptyBlockYMask();
+        Iterator<byte[]> iterator2 = clientboundLightUpdatePacketData.getBlockUpdates().iterator();
+        this.readSectionList(i, j, levelLightEngine, LightLayer.BLOCK, bitSet3, bitSet4, iterator2, clientboundLightUpdatePacketData.getTrustEdges());
     }
 
     public void handleMerchantOffers(ClientboundMerchantOffersPacket clientboundMerchantOffersPacket) {
@@ -2099,6 +2119,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
     public void handleSetChunkCacheRadius(ClientboundSetChunkCacheRadiusPacket clientboundSetChunkCacheRadiusPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundSetChunkCacheRadiusPacket, this, (BlockableEventLoop)this.minecraft);
         this.serverChunkRadius = clientboundSetChunkCacheRadiusPacket.getRadius();
+        this.minecraft.options.setServerRenderDistance(this.serverChunkRadius);
         this.level.getChunkSource().updateViewRadius(clientboundSetChunkCacheRadiusPacket.getRadius());
     }
 
@@ -2109,7 +2130,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
 
     public void handleBlockBreakAck(ClientboundBlockBreakAckPacket clientboundBlockBreakAckPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundBlockBreakAckPacket, this, (BlockableEventLoop)this.minecraft);
-        this.minecraft.gameMode.handleBlockBreakAck(this.level, clientboundBlockBreakAckPacket.getPos(), clientboundBlockBreakAckPacket.getState(), clientboundBlockBreakAckPacket.action(), clientboundBlockBreakAckPacket.allGood());
+        this.minecraft.gameMode.handleBlockBreakAck(this.level, clientboundBlockBreakAckPacket.pos(), clientboundBlockBreakAckPacket.state(), clientboundBlockBreakAckPacket.action(), clientboundBlockBreakAckPacket.allGood());
     }
 
     private void readSectionList(int i, int j, LevelLightEngine levelLightEngine, LightLayer lightLayer, BitSet bitSet, BitSet bitSet2, Iterator<byte[]> iterator, boolean bl) {

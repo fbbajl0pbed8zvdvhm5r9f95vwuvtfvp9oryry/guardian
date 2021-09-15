@@ -25,29 +25,26 @@ public class PacketDecoder extends ByteToMessageDecoder {
     protected void decode(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf, List<Object> list) throws Exception {
         int i = byteBuf.readableBytes();
         if (i != 0) {
-            int j = byteBuf.readerIndex();
             FriendlyByteBuf friendlyByteBuf = new FriendlyByteBuf(byteBuf);
-            int k = friendlyByteBuf.readVarInt();
-            Packet<?> packet = ((ConnectionProtocol)channelHandlerContext.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get()).createPacket(this.flow, k, friendlyByteBuf);
-            int l = byteBuf.readerIndex() - j;
+            int j = friendlyByteBuf.readVarInt();
+            Packet<?> packet = ((ConnectionProtocol)channelHandlerContext.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get()).createPacket(this.flow, j, friendlyByteBuf);
             if (packet == null) {
-                throw new IOException("Bad packet id " + k);
+                throw new IOException("Bad packet id " + j);
             } else {
-                PacketReceivedEvent packetReceivedEvent = (PacketReceivedEvent)PacketReceivedEvent.EVENT.get();
-                if (packetReceivedEvent.isEnabled() && packetReceivedEvent.shouldCommit()) {
-                    packetReceivedEvent.packetName = ((ConnectionProtocol)channelHandlerContext.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get()).getId() + "/" + k + " (" + packet.getClass().getSimpleName() + ")";
-                    packetReceivedEvent.bytes = l;
+                if (PacketReceivedEvent.TYPE.isEnabled()) {
+                    int k = ((ConnectionProtocol)channelHandlerContext.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get()).getId();
+                    String string = "%d/%d (%s)".formatted(k, j, packet.getClass().getSimpleName());
+                    PacketReceivedEvent packetReceivedEvent = new PacketReceivedEvent(string, channelHandlerContext.channel().remoteAddress(), i);
                     packetReceivedEvent.commit();
-                    packetReceivedEvent.reset();
                 }
 
                 if (friendlyByteBuf.readableBytes() > 0) {
                     int var10002 = ((ConnectionProtocol)channelHandlerContext.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get()).getId();
-                    throw new IOException("Packet " + var10002 + "/" + k + " (" + packet.getClass().getSimpleName() + ") was larger than I expected, found " + friendlyByteBuf.readableBytes() + " bytes extra whilst reading packet " + k);
+                    throw new IOException("Packet " + var10002 + "/" + j + " (" + packet.getClass().getSimpleName() + ") was larger than I expected, found " + friendlyByteBuf.readableBytes() + " bytes extra whilst reading packet " + j);
                 } else {
                     list.add(packet);
                     if (LOGGER.isDebugEnabled()) {
-                        LOGGER.debug((Marker)MARKER, (String)" IN: [{}:{}] {}", channelHandlerContext.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get(), k, packet.getClass().getName());
+                        LOGGER.debug((Marker)MARKER, (String)" IN: [{}:{}] {}", channelHandlerContext.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get(), j, packet.getClass().getName());
                     }
 
                 }

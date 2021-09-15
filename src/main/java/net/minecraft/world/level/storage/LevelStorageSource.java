@@ -48,7 +48,6 @@ import net.minecraft.resources.RegistryLookupCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.DirectoryLock;
 import net.minecraft.util.MemoryReserve;
-import net.minecraft.util.ProgressListener;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.datafix.fixes.References;
@@ -153,8 +152,8 @@ public class LevelStorageSource {
                     boolean bl2;
                     try {
                         bl2 = DirectoryLock.isLocked(file.toPath());
-                    } catch (Exception var12) {
-                        LOGGER.warn((String)"Failed to read {} lock", (Object)file, (Object)var12);
+                    } catch (Exception var10) {
+                        LOGGER.warn((String)"Failed to read {} lock", (Object)file, (Object)var10);
                         continue;
                     }
 
@@ -163,14 +162,11 @@ public class LevelStorageSource {
                         if (levelSummary != null) {
                             list.add(levelSummary);
                         }
-                    } catch (OutOfMemoryError var11) {
+                    } catch (OutOfMemoryError var9) {
                         MemoryReserve.release();
                         System.gc();
-                        String string = String.format("Ran out of memory trying to read summary of \"%s\"", file);
-                        LOGGER.fatal(string);
-                        OutOfMemoryError outOfMemoryError2 = new OutOfMemoryError(string);
-                        outOfMemoryError2.initCause(var11);
-                        throw outOfMemoryError2;
+                        LOGGER.fatal((String)"Ran out of memory trying to read summary of {}", (Object)file);
+                        throw var9;
                     }
                 }
             }
@@ -179,7 +175,7 @@ public class LevelStorageSource {
         }
     }
 
-    int getStorageVersion() {
+    private int getStorageVersion() {
         return 19133;
     }
 
@@ -331,16 +327,6 @@ public class LevelStorageSource {
             return new PlayerDataStorage(this, LevelStorageSource.this.fixerUpper);
         }
 
-        public boolean requiresConversion() {
-            LevelSummary levelSummary = this.getSummary();
-            return levelSummary != null && levelSummary.levelVersion().levelDataVersion() != LevelStorageSource.this.getStorageVersion();
-        }
-
-        public boolean convertLevel(ProgressListener progressListener) {
-            this.checkLock();
-            return McRegionUpgrader.convertLevel(this, progressListener);
-        }
-
         @Nullable
         public LevelSummary getSummary() {
             this.checkLock();
@@ -381,9 +367,8 @@ public class LevelStorageSource {
 
         }
 
-        public File getIconFile() {
-            this.checkLock();
-            return this.levelPath.resolve("icon.png").toFile();
+        public Optional<Path> getIconFile() {
+            return !this.lock.isValid() ? Optional.empty() : Optional.of(this.levelPath.resolve("icon.png"));
         }
 
         public void deleteLevel() throws IOException {

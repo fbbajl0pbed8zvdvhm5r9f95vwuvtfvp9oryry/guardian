@@ -105,9 +105,9 @@ public class UpgradeData {
             boolean bl5 = set.size() == 1;
             ChunkPos chunkPos = levelChunk.getPos();
             int k = chunkPos.getMinBlockX() + (bl5 && (bl4 || bl3) ? 1 : (bl2 ? 0 : 15));
-            int l = chunkPos.getMinBlockX() + (!bl5 || !bl4 && !bl3 ? (bl2 ? 0 : 15) : 14);
+            int l = chunkPos.getMinBlockX() + (bl5 && (bl4 || bl3) ? 14 : (bl2 ? 0 : 15));
             int m = chunkPos.getMinBlockZ() + (!bl5 || !bl && !bl2 ? (bl4 ? 0 : 15) : 1);
-            int n = chunkPos.getMinBlockZ() + (!bl5 || !bl && !bl2 ? (bl4 ? 0 : 15) : 14);
+            int n = chunkPos.getMinBlockZ() + (bl5 && (bl || bl2) ? 14 : (bl4 ? 0 : 15));
             Direction[] directions = Direction.values();
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
             Iterator var18 = BlockPos.betweenClosed(k, level.getMinBuildHeight(), m, l, level.getMaxBuildHeight() - 1, n).iterator();
@@ -143,10 +143,10 @@ public class UpgradeData {
 
         int n;
         for(n = 0; n < this.index.length; ++n) {
-            LevelChunkSection levelChunkSection = levelChunk.getSections()[n];
+            LevelChunkSection levelChunkSection = levelChunk.getSection(n);
             int[] is = this.index[n];
             this.index[n] = null;
-            if (levelChunkSection != null && is != null && is.length > 0) {
+            if (is != null && is.length > 0) {
                 Direction[] directions = Direction.values();
                 PalettedContainer<BlockState> palettedContainer = levelChunkSection.getStates();
                 int[] var11 = is;

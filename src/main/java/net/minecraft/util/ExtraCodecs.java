@@ -1,5 +1,6 @@
 package net.minecraft.util;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Pair;
@@ -7,11 +8,14 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import net.minecraft.Util;
 
 public class ExtraCodecs {
     public static final Codec<Integer> NON_NEGATIVE_INT = intRangeWithMessage(0, Integer.MAX_VALUE, (integer) -> {
@@ -20,9 +24,47 @@ public class ExtraCodecs {
     public static final Codec<Integer> POSITIVE_INT = intRangeWithMessage(1, Integer.MAX_VALUE, (integer) -> {
         return "Value must be positive: " + integer;
     });
+    public static final Codec<Float> POSITIVE_FLOAT = floatRangeMinExclusiveWithMessage(0.0F, Float.MAX_VALUE, (float_) -> {
+        return "Value must be positive: " + float_;
+    });
 
     public static <F, S> Codec<Either<F, S>> xor(Codec<F> codec, Codec<S> codec2) {
         return new XorCodec(codec, codec2);
+    }
+
+    public static <P, I> Codec<I> intervalCodec(Codec<P> codec, String string, String string2, BiFunction<P, P, DataResult<I>> biFunction, Function<I, P> function, Function<I, P> function2) {
+        Codec<I> codec2 = Codec.list(codec).comapFlatMap((list) -> {
+            return Util.fixedSize((List)list, 2).flatMap((listx) -> {
+                P object = listx.get(0);
+                P object2 = listx.get(1);
+                return (DataResult)biFunction.apply(object, object2);
+            });
+        }, (object) -> {
+            return ImmutableList.of(function.apply(object), function2.apply(object));
+        });
+        Codec<I> codec3 = RecordCodecBuilder.create((instance) -> {
+            return instance.group(codec.fieldOf(string).forGetter(Pair::getFirst), codec.fieldOf(string2).forGetter(Pair::getSecond)).apply(instance, (BiFunction)(Pair::of));
+        }).comapFlatMap((pair) -> {
+            return (DataResult)biFunction.apply(pair.getFirst(), pair.getSecond());
+        }, (object) -> {
+            return Pair.of(function.apply(object), function2.apply(object));
+        });
+        Codec<I> codec4 = (new EitherCodec(codec2, codec3)).xmap((either) -> {
+            return either.map((object) -> {
+                return object;
+            }, (object) -> {
+                return object;
+            });
+        }, Either::left);
+        return Codec.either(codec, codec4).comapFlatMap((either) -> {
+            return (DataResult)either.map((object) -> {
+                return (DataResult)biFunction.apply(object, object);
+            }, DataResult::success);
+        }, (object) -> {
+            P object2 = function.apply(object);
+            P object3 = function2.apply(object);
+            return Objects.equals(object2, object3) ? Either.left(object2) : Either.right(object);
+        });
     }
 
     private static <N extends Number & Comparable<N>> Function<N, DataResult<N>> checkRangeWithMessage(N number, N number2, Function<N, String> function) {
@@ -34,6 +76,17 @@ public class ExtraCodecs {
     private static Codec<Integer> intRangeWithMessage(int i, int j, Function<Integer, String> function) {
         Function<Integer, DataResult<Integer>> function2 = checkRangeWithMessage(i, j, function);
         return Codec.INT.flatXmap(function2, function2);
+    }
+
+    private static <N extends Number & Comparable<N>> Function<N, DataResult<N>> checkRangeMinExclusiveWithMessage(N number, N number2, Function<N, String> function) {
+        return (number3) -> {
+            return ((Comparable)number3).compareTo(number) > 0 && ((Comparable)number3).compareTo(number2) <= 0 ? DataResult.success(number3) : DataResult.error((String)function.apply(number3));
+        };
+    }
+
+    private static Codec<Float> floatRangeMinExclusiveWithMessage(float f, float g, Function<Float, String> function) {
+        Function<Float, DataResult<Float>> function2 = checkRangeMinExclusiveWithMessage(f, g, function);
+        return Codec.FLOAT.flatXmap(function2, function2);
     }
 
     public static <T> Function<List<T>, DataResult<List<T>>> nonEmptyListCheck() {
@@ -130,6 +183,59 @@ public class ExtraCodecs {
 
         public String toString() {
             return "XorCodec[" + this.first + ", " + this.second + "]";
+        }
+    }
+
+    private static final class EitherCodec<F, S> implements Codec<Either<F, S>> {
+        private final Codec<F> first;
+        private final Codec<S> second;
+
+        public EitherCodec(Codec<F> codec, Codec<S> codec2) {
+            this.first = codec;
+            this.second = codec2;
+        }
+
+        public <T> DataResult<Pair<Either<F, S>, T>> decode(DynamicOps<T> dynamicOps, T object) {
+            DataResult<Pair<Either<F, S>, T>> dataResult = this.first.decode(dynamicOps, object).map((pair) -> {
+                return pair.mapFirst(Either::left);
+            });
+            if (!dataResult.error().isPresent()) {
+                return dataResult;
+            } else {
+                DataResult<Pair<Either<F, S>, T>> dataResult2 = this.second.decode(dynamicOps, object).map((pair) -> {
+                    return pair.mapFirst(Either::right);
+                });
+                return !dataResult2.error().isPresent() ? dataResult2 : dataResult.apply2((pair, pair2) -> {
+                    return pair2;
+                }, dataResult2);
+            }
+        }
+
+        public <T> DataResult<T> encode(Either<F, S> either, DynamicOps<T> dynamicOps, T object) {
+            return (DataResult)either.map((object2) -> {
+                return this.first.encode(object2, dynamicOps, object);
+            }, (object2) -> {
+                return this.second.encode(object2, dynamicOps, object);
+            });
+        }
+
+        public boolean equals(Object object) {
+            if (this == object) {
+                return true;
+            } else if (object != null && this.getClass() == object.getClass()) {
+                EitherCodec<?, ?> eitherCodec = (EitherCodec)object;
+                return Objects.equals(this.first, eitherCodec.first) && Objects.equals(this.second, eitherCodec.second);
+            } else {
+                return false;
+            }
+        }
+
+        public int hashCode() {
+            return Objects.hash(new Object[]{this.first, this.second});
+        }
+
+        public String toString() {
+            return "EitherCodec[" + this.first + ", " + this.second + "]";
         }
     }
 }

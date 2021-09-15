@@ -2,17 +2,23 @@ package net.minecraft.server.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import java.io.IOException;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.nio.file.Path;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.profiling.jfr.JfrRecording;
-import net.minecraft.util.profiling.jfr.parse.JfrStatsParser;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class JfrCommand {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final SimpleCommandExceptionType START_FAILED = new SimpleCommandExceptionType(new TranslatableComponent("commands.jfr.start.failed"));
+    private static final DynamicCommandExceptionType DUMP_FAILED = new DynamicCommandExceptionType((object) -> {
+        return new TranslatableComponent("commands.jfr.dump.failed", new Object[]{object});
+    });
+
+    private JfrCommand() {
+    }
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("jfr").requires((commandSourceStack) -> {
@@ -24,33 +30,24 @@ public class JfrCommand {
         })));
     }
 
-    private static int startJfr(CommandSourceStack commandSourceStack) {
+    private static int startJfr(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
         JfrRecording.Environment environment = JfrRecording.Environment.from(commandSourceStack.getServer());
-        if (JfrRecording.start(environment)) {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.jfr.started"), false);
-            return 0;
+        if (!JfrRecording.start(environment)) {
+            throw START_FAILED.create();
         } else {
-            commandSourceStack.sendFailure(new TranslatableComponent("commands.jfr.start.failed"));
+            commandSourceStack.sendSuccess(new TranslatableComponent("commands.jfr.started"), false);
             return 1;
         }
     }
 
-    private static int stopJfr(CommandSourceStack commandSourceStack) {
-        return (Integer)JfrRecording.stop().map((path) -> {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.jfr.stopped", new Object[]{path.toString()}), false);
-
-            try {
-                String string = JfrStatsParser.parse(path).asText();
-                LOGGER.info(string);
-            } catch (IOException var3) {
-                LOGGER.warn((String)"Failed to collect stats", (Throwable)var3);
-            }
-
-            return 0;
-        }, (illegalStateException) -> {
-            commandSourceStack.sendFailure(new TranslatableComponent("commands.jfr.dump.failed", new Object[]{illegalStateException.getMessage()}));
+    private static int stopJfr(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
+        try {
+            Path path = JfrRecording.stop();
+            commandSourceStack.sendSuccess(new TranslatableComponent("commands.jfr.stopped", new Object[]{path}), false);
             return 1;
-        });
+        } catch (Throwable var2) {
+            throw DUMP_FAILED.create(var2.getMessage());
+        }
     }
 }
 

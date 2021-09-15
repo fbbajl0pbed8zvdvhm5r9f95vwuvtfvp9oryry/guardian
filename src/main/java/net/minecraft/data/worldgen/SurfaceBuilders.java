@@ -71,7 +71,7 @@ public class SurfaceBuilders {
         LOFTY_PEAKS = register("lofty_peaks", SurfaceBuilder.LOFTY_PEAKS.configured(SurfaceBuilder.CONFIG_LOFTY_PEAKS));
         STONY_PEAKS = register("stony_peaks", SurfaceBuilder.STONY_PEAKS.configured(SurfaceBuilder.CONFIG_STONE));
         SNOWY_SLOPES = register("snowy_slopes", SurfaceBuilder.SNOWY_SLOPES.configured(SurfaceBuilder.CONFIG_SNOWY_SLOPES));
-        STONE_SHORE = register("stone_shore", SurfaceBuilder.STRIPED_STONE.configured(SurfaceBuilder.CONFIG_STONE));
+        STONE_SHORE = register("stone_shore", SurfaceBuilder.STONE_SHORE.configured(SurfaceBuilder.CONFIG_STONE));
     }
 }
 

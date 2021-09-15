@@ -1,27 +1,26 @@
 package net.minecraft.world.level.levelgen.surfacebuilders;
 
 import com.mojang.serialization.Codec;
+import javax.annotation.Nullable;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
-public class StonyPeaksSurfaceBuilder extends StripedStoneSurfaceBuilder {
-    private static final float STRIPE_MATERIAL_THRESHOLD = 0.025F;
-
+public class StonyPeaksSurfaceBuilder extends NoiseMaterialSurfaceBuilder {
     public StonyPeaksSurfaceBuilder(Codec<SurfaceBuilderBaseConfiguration> codec) {
         super(codec);
     }
 
-    protected SurfaceBuilderBaseConfiguration getStripeMaterial(double d) {
-        SurfaceBuilderBaseConfiguration surfaceBuilderBaseConfiguration4;
-        if (d < -0.02500000037252903) {
-            surfaceBuilderBaseConfiguration4 = SurfaceBuilder.CONFIG_CALCITE;
-        } else if (d < 0.0) {
-            surfaceBuilderBaseConfiguration4 = SurfaceBuilder.CONFIG_ANDESITE;
-        } else if (d < 0.02500000037252903) {
-            surfaceBuilderBaseConfiguration4 = SurfaceBuilder.CONFIG_GRAVEL;
-        } else {
-            surfaceBuilderBaseConfiguration4 = SurfaceBuilder.CONFIG_GRANITE;
-        }
+    @Nullable
+    protected NoiseMaterialSurfaceBuilder.SteepMaterial getSteepMaterial() {
+        return null;
+    }
 
-        return surfaceBuilderBaseConfiguration4;
+    protected BlockState getTopMaterial(SurfaceBuilderBaseConfiguration surfaceBuilderBaseConfiguration, int i, int j) {
+        return this.getMaterial(0.015, i, j, Blocks.STONE.defaultBlockState(), Blocks.CALCITE.defaultBlockState(), -0.0125, 0.0125);
+    }
+
+    protected BlockState getMidMaterial(SurfaceBuilderBaseConfiguration surfaceBuilderBaseConfiguration, int i, int j) {
+        return this.getMaterial(0.015, i, j, Blocks.STONE.defaultBlockState(), Blocks.CALCITE.defaultBlockState(), -0.0125, 0.0125);
     }
 }
 

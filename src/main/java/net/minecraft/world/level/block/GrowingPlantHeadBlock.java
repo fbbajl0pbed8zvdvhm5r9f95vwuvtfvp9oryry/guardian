@@ -48,6 +48,14 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
         return (BlockState)blockState.cycle(AGE);
     }
 
+    public BlockState getMaxAgeState(BlockState blockState) {
+        return (BlockState)blockState.setValue(AGE, 25);
+    }
+
+    public boolean isMaxAge(BlockState blockState) {
+        return (Integer)blockState.getValue(AGE) == 25;
+    }
+
     protected BlockState updateBodyAfterConvertedFromHead(BlockState blockState, BlockState blockState2) {
         return blockState2;
     }

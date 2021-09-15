@@ -1,47 +1,86 @@
 package net.minecraft.world.level;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
+import java.util.function.BiFunction;
+import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.random.WeightedEntry;
+import net.minecraft.util.InclusiveRange;
+import net.minecraft.util.random.SimpleWeightedRandomList;
 
-public class SpawnData extends WeightedEntry.IntrusiveBase {
-    public static final int DEFAULT_WEIGHT = 1;
+public record SpawnData(CompoundTag entityToSpawn, Optional<CustomSpawnRules> customSpawnRules) {
+    public static final Codec<SpawnData> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(CompoundTag.CODEC.fieldOf("entity").forGetter((spawnData) -> {
+            return spawnData.entityToSpawn;
+        }), SpawnData.CustomSpawnRules.CODEC.optionalFieldOf("custom_spawn_rules").forGetter((spawnData) -> {
+            return spawnData.customSpawnRules;
+        })).apply(instance, (BiFunction)(SpawnData::new));
+    });
+    public static final Codec<SimpleWeightedRandomList<SpawnData>> LIST_CODEC;
     public static final String DEFAULT_TYPE = "minecraft:pig";
-    public static final String CUSTOM_SPAWN_RULES_TAG = "CustomeSpawnRules";
-    public static final String BLOCK_LIGHT_LIMIT_TAG = "BlockLightLimit";
-    private final CompoundTag tag;
 
     public SpawnData() {
-        super(1);
-        this.tag = new CompoundTag();
-        this.tag.putString("id", "minecraft:pig");
-    }
-
-    public SpawnData(CompoundTag compoundTag) {
-        this(compoundTag.contains("Weight", 99) ? compoundTag.getInt("Weight") : 1, compoundTag.getCompound("Entity"));
-    }
-
-    public SpawnData(int i, CompoundTag compoundTag) {
-        super(i);
-        this.tag = compoundTag;
-        ResourceLocation resourceLocation = ResourceLocation.tryParse(compoundTag.getString("id"));
-        if (resourceLocation != null) {
-            compoundTag.putString("id", resourceLocation.toString());
-        } else {
+        this((CompoundTag)Util.make(new CompoundTag(), (compoundTag) -> {
             compoundTag.putString("id", "minecraft:pig");
+        }), Optional.empty());
+    }
+
+    public SpawnData(CompoundTag compoundTag, Optional<CustomSpawnRules> optional) {
+        ResourceLocation resourceLocation = ResourceLocation.tryParse(compoundTag.getString("id"));
+        compoundTag.putString("id", resourceLocation != null ? resourceLocation.toString() : "minecraft:pig");
+        this.entityToSpawn = compoundTag;
+        this.customSpawnRules = optional;
+    }
+
+    public CompoundTag getEntityToSpawn() {
+        return this.entityToSpawn;
+    }
+
+    public Optional<CustomSpawnRules> getCustomSpawnRules() {
+        return this.customSpawnRules;
+    }
+
+    public CompoundTag entityToSpawn() {
+        return this.entityToSpawn;
+    }
+
+    public Optional<CustomSpawnRules> customSpawnRules() {
+        return this.customSpawnRules;
+    }
+
+    static {
+        LIST_CODEC = SimpleWeightedRandomList.wrappedCodec(CODEC);
+    }
+
+    public static record CustomSpawnRules(InclusiveRange<Integer> blockLightLimit, InclusiveRange<Integer> skyLightLimit) {
+        private static final InclusiveRange<Integer> LIGHT_RANGE = new InclusiveRange(0, 15);
+        public static final Codec<CustomSpawnRules> CODEC = RecordCodecBuilder.create((instance) -> {
+            return instance.group(InclusiveRange.INT.optionalFieldOf("block_light_limit", LIGHT_RANGE).flatXmap(CustomSpawnRules::checkLightBoundaries, CustomSpawnRules::checkLightBoundaries).forGetter((customSpawnRules) -> {
+                return customSpawnRules.blockLightLimit;
+            }), InclusiveRange.INT.optionalFieldOf("sky_light_limit", LIGHT_RANGE).flatXmap(CustomSpawnRules::checkLightBoundaries, CustomSpawnRules::checkLightBoundaries).forGetter((customSpawnRules) -> {
+                return customSpawnRules.skyLightLimit;
+            })).apply(instance, (BiFunction)(CustomSpawnRules::new));
+        });
+
+        public CustomSpawnRules(InclusiveRange<Integer> inclusiveRange, InclusiveRange<Integer> inclusiveRange2) {
+            this.blockLightLimit = inclusiveRange;
+            this.skyLightLimit = inclusiveRange2;
         }
 
-    }
+        private static DataResult<InclusiveRange<Integer>> checkLightBoundaries(InclusiveRange<Integer> inclusiveRange) {
+            return !LIGHT_RANGE.contains(inclusiveRange) ? DataResult.error("Light values must be withing range " + LIGHT_RANGE) : DataResult.success(inclusiveRange);
+        }
 
-    public CompoundTag save() {
-        CompoundTag compoundTag = new CompoundTag();
-        compoundTag.put("Entity", this.tag);
-        compoundTag.putInt("Weight", this.getWeight().asInt());
-        return compoundTag;
-    }
+        public InclusiveRange<Integer> blockLightLimit() {
+            return this.blockLightLimit;
+        }
 
-    public CompoundTag getTag() {
-        return this.tag;
+        public InclusiveRange<Integer> skyLightLimit() {
+            return this.skyLightLimit;
+        }
     }
 }
 

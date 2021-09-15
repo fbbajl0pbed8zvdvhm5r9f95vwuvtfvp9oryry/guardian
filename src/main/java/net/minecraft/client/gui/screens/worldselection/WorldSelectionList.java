@@ -75,6 +75,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
     static final Component SNAPSHOT_TOOLTIP_1;
     static final Component SNAPSHOT_TOOLTIP_2;
     static final Component WORLD_LOCKED_TOOLTIP;
+    static final Component WORLD_REQUIRES_CONVERSION;
     static final Component WORLD_PRE_WORLDHEIGHT_TOOLTIP;
     private final SelectWorldScreen screen;
     @Nullable
@@ -163,6 +164,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
         SNAPSHOT_TOOLTIP_1 = (new TranslatableComponent("selectWorld.tooltip.snapshot1")).withStyle(ChatFormatting.GOLD);
         SNAPSHOT_TOOLTIP_2 = (new TranslatableComponent("selectWorld.tooltip.snapshot2")).withStyle(ChatFormatting.GOLD);
         WORLD_LOCKED_TOOLTIP = (new TranslatableComponent("selectWorld.locked")).withStyle(ChatFormatting.RED);
+        WORLD_REQUIRES_CONVERSION = (new TranslatableComponent("selectWorld.conversion.tooltip")).withStyle(ChatFormatting.RED);
         WORLD_PRE_WORLDHEIGHT_TOOLTIP = (new TranslatableComponent("selectWorld.pre_worldheight")).withStyle(ChatFormatting.RED);
     }
 
@@ -253,6 +255,11 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
                     GuiComponent.blit(poseStack, k, j, 96.0F, (float)q, 32, 32, 256, 256);
                     if (bl2) {
                         this.screen.setToolTip(this.minecraft.font.split(WorldSelectionList.WORLD_LOCKED_TOOLTIP, 175));
+                    }
+                } else if (this.summary.requiresManualConversion()) {
+                    GuiComponent.blit(poseStack, k, j, 96.0F, (float)q, 32, 32, 256, 256);
+                    if (bl2) {
+                        this.screen.setToolTip(this.minecraft.font.split(WorldSelectionList.WORLD_REQUIRES_CONVERSION, 175));
                     }
                 } else if (this.summary.isIncompatibleWorldHeight()) {
                     GuiComponent.blit(poseStack, k, j, 96.0F, 32.0F, 32, 32, 256, 256);

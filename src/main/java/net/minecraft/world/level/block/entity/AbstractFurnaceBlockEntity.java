@@ -226,8 +226,8 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
 
     }
 
-    public CompoundTag save(CompoundTag compoundTag) {
-        super.save(compoundTag);
+    protected void saveAdditional(CompoundTag compoundTag) {
+        super.saveAdditional(compoundTag);
         compoundTag.putShort("BurnTime", (short)this.litTime);
         compoundTag.putShort("CookTime", (short)this.cookingProgress);
         compoundTag.putShort("CookTimeTotal", (short)this.cookingTotalTime);
@@ -237,7 +237,6 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
             compoundTag2.putInt(resourceLocation.toString(), integer);
         });
         compoundTag.put("RecipesUsed", compoundTag2);
-        return compoundTag;
     }
 
     public static void serverTick(Level level, BlockPos blockPos, BlockState blockState, AbstractFurnaceBlockEntity abstractFurnaceBlockEntity) {

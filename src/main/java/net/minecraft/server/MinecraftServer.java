@@ -9,13 +9,10 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.datafixers.DataFixer;
-import com.mojang.datafixers.util.Either;
-import io.netty.buffer.ByteBuf;
-import io.netty.buffer.ByteBufOutputStream;
-import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import java.awt.GraphicsEnvironment;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
@@ -25,12 +22,12 @@ import java.lang.management.ThreadInfo;
 import java.lang.management.ThreadMXBean;
 import java.net.Proxy;
 import java.net.URLEncoder;
-import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.KeyPair;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collection;
@@ -103,6 +100,7 @@ import net.minecraft.util.Crypt;
 import net.minecraft.util.CryptException;
 import net.minecraft.util.FrameTimer;
 import net.minecraft.util.Mth;
+import net.minecraft.util.NativeModuleLister;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.Unit;
 import net.minecraft.util.profiling.EmptyProfileResults;
@@ -113,7 +111,6 @@ import net.minecraft.util.profiling.SingleTickProfiler;
 import net.minecraft.util.profiling.jfr.JfrRecording;
 import net.minecraft.util.profiling.jfr.event.ticking.ServerTickTimeEvent;
 import net.minecraft.util.profiling.jfr.event.worldgen.WorldLoadFinishedEvent;
-import net.minecraft.util.profiling.jfr.parse.JfrStatsParser;
 import net.minecraft.util.profiling.metrics.profiling.ActiveMetricsRecorder;
 import net.minecraft.util.profiling.metrics.profiling.InactiveMetricsRecorder;
 import net.minecraft.util.profiling.metrics.profiling.MetricsRecorder;
@@ -170,7 +167,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTask> implements SnooperPopulator, CommandSource, AutoCloseable {
-    static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final float AVERAGE_TICK_TIME_SMOOTHING = 0.8F;
     private static final int TICK_STATS_SPAN = 100;
     public static final int MS_PER_TICK = 50;
@@ -243,7 +240,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private long nextTickTime;
     private long delayedTasksMaxNextTickTime;
     private boolean mayHaveDelayedTasks;
-    private boolean hasWorldScreenshot;
     private final PackRepository packRepository;
     private final ServerScoreboard scoreboard;
     @Nullable
@@ -329,45 +325,11 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
     protected abstract boolean initServer() throws IOException;
 
-    public static void convertFromRegionFormatIfNeeded(LevelStorageSource.LevelStorageAccess levelStorageAccess) {
-        if (levelStorageAccess.requiresConversion()) {
-            LOGGER.info("Converting map!");
-            levelStorageAccess.convertLevel(new ProgressListener() {
-                private long timeStamp = Util.getMillis();
-
-                public void progressStartNoAbort(Component component) {
-                }
-
-                public void progressStart(Component component) {
-                }
-
-                public void progressStagePercentage(int i) {
-                    if (Util.getMillis() - this.timeStamp >= 1000L) {
-                        this.timeStamp = Util.getMillis();
-                        MinecraftServer.LOGGER.info((String)"Converting... {}%", (Object)i);
-                    }
-
-                }
-
-                public void stop() {
-                }
-
-                public void progressStage(Component component) {
-                }
-            });
-        }
-
-    }
-
     protected void loadLevel() {
-        if (!JfrRecording.isRunning()) {
+        if (FlightRecorder.isAvailable() && !JfrRecording.isRunning()) {
         }
 
         boolean bl = false;
-        if (bl) {
-            JfrRecording.start(JfrRecording.Environment.from(this));
-        }
-
         WorldLoadFinishedEvent worldLoadFinishedEvent = (WorldLoadFinishedEvent)Util.make(new WorldLoadFinishedEvent(), (worldLoadFinishedEventx) -> {
             if (worldLoadFinishedEventx.isEnabled()) {
                 worldLoadFinishedEventx.begin();
@@ -385,20 +347,11 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         }
 
         if (bl) {
-            Either<Path, IllegalStateException> either = JfrRecording.stop();
-            either.ifLeft((path) -> {
-                LOGGER.info((String)"Dumped flight recorder profiling to {}", (Object)path);
-
-                try {
-                    LOGGER.info(JfrStatsParser.parse(path).asText());
-                } catch (IOException var2) {
-                    LOGGER.warn((String)"Failed to collect JFR stats", (Throwable)var2);
-                }
-
-            });
-            either.ifRight((illegalStateException) -> {
-                LOGGER.warn((String)"Failed dumping profiling", (Throwable)illegalStateException);
-            });
+            try {
+                JfrRecording.stop();
+            } catch (Throwable var5) {
+                LOGGER.warn("Failed to stop JFR profiling", var5);
+            }
         }
 
     }
@@ -485,7 +438,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             Random random = new Random(serverLevel.getSeed());
             BlockPos blockPos = biomeSource.findBiomeHorizontal(0, serverLevel.getSeaLevel(), 0, 256, (biome) -> {
                 return biome.getMobSettings().playerSpawnFriendly();
-            }, random);
+            }, random, chunkGenerator.climateSampler());
             ChunkPos chunkPos = blockPos == null ? new ChunkPos(0, 0) : new ChunkPos(blockPos);
             if (blockPos == null) {
                 LOGGER.warn("Unable to find spawn biome");
@@ -644,6 +597,17 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         serverLevelData.setWorldBorder(serverLevel2.getWorldBorder().createSettings());
         this.worldData.setCustomBossEvents(this.getCustomBossEvents().save());
         this.storageSource.saveDataTag(this.registryHolder, this.worldData, this.getPlayerList().getSingleplayerData());
+        if (bl2) {
+            Iterator var7 = this.getAllLevels().iterator();
+
+            while(var7.hasNext()) {
+                ServerLevel serverLevel3 = (ServerLevel)var7.next();
+                LOGGER.info((String)"ThreadedAnvilChunkStorage ({}): All chunks are saved", (Object)serverLevel3.getChunkSource().chunkMap.getStorageName());
+            }
+
+            LOGGER.info("ThreadedAnvilChunkStorage: All dimensions are saved");
+        }
+
         return bl4;
     }
 
@@ -801,13 +765,11 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
     private void registerJFRhooks() {
         FlightRecorder.addPeriodicEvent(ServerTickTimeEvent.class, () -> {
-            ServerTickTimeEvent serverTickTimeEvent = ServerTickTimeEvent.EVENT;
-            serverTickTimeEvent.averageTickMs = this.getAverageTickTime();
+            ServerTickTimeEvent serverTickTimeEvent = new ServerTickTimeEvent(this.getAverageTickTime());
             if (serverTickTimeEvent.shouldCommit()) {
                 serverTickTimeEvent.commit();
             }
 
-            serverTickTimeEvent.reset();
         });
     }
 
@@ -861,36 +823,29 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     private void updateStatusIcon(ServerStatus serverStatus) {
-        File file = this.getFile("server-icon.png");
-        if (!file.exists()) {
-            file = this.storageSource.getIconFile();
+        Optional<File> optional = Optional.of(this.getFile("server-icon.png")).filter(File::isFile);
+        if (!optional.isPresent()) {
+            optional = this.storageSource.getIconFile().map(Path::toFile).filter(File::isFile);
         }
 
-        if (file.isFile()) {
-            ByteBuf byteBuf = Unpooled.buffer();
-
+        optional.ifPresent((file) -> {
             try {
                 BufferedImage bufferedImage = ImageIO.read(file);
                 Validate.validState(bufferedImage.getWidth() == 64, "Must be 64 pixels wide");
                 Validate.validState(bufferedImage.getHeight() == 64, "Must be 64 pixels high");
-                ImageIO.write(bufferedImage, "PNG", new ByteBufOutputStream(byteBuf));
-                ByteBuffer byteBuffer = Base64.getEncoder().encode(byteBuf.nioBuffer());
-                serverStatus.setFavicon("data:image/png;base64," + StandardCharsets.UTF_8.decode(byteBuffer));
-            } catch (Exception var9) {
-                LOGGER.error((String)"Couldn't load server icon", (Throwable)var9);
-            } finally {
-                byteBuf.release();
+                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+                ImageIO.write(bufferedImage, "PNG", byteArrayOutputStream);
+                byte[] bs = Base64.getEncoder().encode(byteArrayOutputStream.toByteArray());
+                String var10001 = new String(bs, StandardCharsets.UTF_8);
+                serverStatus.setFavicon("data:image/png;base64," + var10001);
+            } catch (Exception var5) {
+                LOGGER.error((String)"Couldn't load server icon", (Throwable)var5);
             }
-        }
 
+        });
     }
 
-    public boolean hasWorldScreenshot() {
-        this.hasWorldScreenshot = this.hasWorldScreenshot || this.getWorldScreenshotFile().isFile();
-        return this.hasWorldScreenshot;
-    }
-
-    public File getWorldScreenshotFile() {
+    public Optional<Path> getWorldScreenshotFile() {
         return this.storageSource.getIconFile();
     }
 
@@ -1627,6 +1582,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             this.dumpMiscStats(path.resolve("stats.txt"));
             this.dumpThreads(path.resolve("threads.txt"));
             this.dumpServerProperties(path.resolve("server.properties.txt"));
+            this.dumpNativeModules(path.resolve("modules.txt"));
         } catch (IOException var7) {
             LOGGER.warn((String)"Failed to save debug report", (Throwable)var7);
         }
@@ -1750,6 +1706,60 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             }
 
             throw var10;
+        }
+
+        if (writer != null) {
+            writer.close();
+        }
+
+    }
+
+    private void dumpNativeModules(Path path) throws IOException {
+        Writer writer = Files.newBufferedWriter(path);
+
+        label50: {
+            try {
+                label51: {
+                    ArrayList list2;
+                    try {
+                        list2 = Lists.newArrayList((Iterable)NativeModuleLister.listModules());
+                    } catch (Throwable var7) {
+                        LOGGER.warn("Failed to list native modules", var7);
+                        break label51;
+                    }
+
+                    list2.sort(Comparator.comparing((nativeModuleInfox) -> {
+                        return nativeModuleInfox.name;
+                    }));
+                    Iterator var4 = list2.iterator();
+
+                    while(true) {
+                        if (!var4.hasNext()) {
+                            break label50;
+                        }
+
+                        NativeModuleLister.NativeModuleInfo nativeModuleInfo = (NativeModuleLister.NativeModuleInfo)var4.next();
+                        writer.write(nativeModuleInfo.toString());
+                        writer.write(10);
+                    }
+                }
+            } catch (Throwable var8) {
+                if (writer != null) {
+                    try {
+                        writer.close();
+                    } catch (Throwable var6) {
+                        var8.addSuppressed(var6);
+                    }
+                }
+
+                throw var8;
+            }
+
+            if (writer != null) {
+                writer.close();
+            }
+
+            return;
         }
 
         if (writer != null) {

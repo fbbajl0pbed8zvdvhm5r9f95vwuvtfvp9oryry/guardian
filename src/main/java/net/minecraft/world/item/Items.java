@@ -155,7 +155,7 @@ public class Items {
     public static final Item ACACIA_LEAVES;
     public static final Item DARK_OAK_LEAVES;
     public static final Item AZALEA_LEAVES;
-    public static final Item AZALEA_LEAVES_FLOWERS;
+    public static final Item FLOWERING_AZALEA_LEAVES;
     public static final Item SPONGE;
     public static final Item WET_SPONGE;
     public static final Item GLASS;
@@ -1054,7 +1054,7 @@ public class Items {
     public static final Item CREEPER_BANNER_PATTERN;
     public static final Item SKULL_BANNER_PATTERN;
     public static final Item MOJANG_BANNER_PATTERN;
-    public static final Item GLOBE_BANNER_PATTER;
+    public static final Item GLOBE_BANNER_PATTERN;
     public static final Item PIGLIN_BANNER_PATTERN;
     public static final Item COMPOSTER;
     public static final Item BARREL;
@@ -1117,7 +1117,7 @@ public class Items {
     public static final Item POINTED_DRIPSTONE;
 
     private static <T> Optional<T> ifPart2(T object) {
-        return Optional.of(object);
+        return Optional.empty();
     }
 
     private static Item registerBlock(Block block) {
@@ -1310,7 +1310,7 @@ public class Items {
         ACACIA_LEAVES = registerBlock(Blocks.ACACIA_LEAVES, CreativeModeTab.TAB_DECORATIONS);
         DARK_OAK_LEAVES = registerBlock(Blocks.DARK_OAK_LEAVES, CreativeModeTab.TAB_DECORATIONS);
         AZALEA_LEAVES = registerBlock(Blocks.AZALEA_LEAVES, CreativeModeTab.TAB_DECORATIONS);
-        AZALEA_LEAVES_FLOWERS = registerBlock(Blocks.FLOWERING_AZALEA_LEAVES, CreativeModeTab.TAB_DECORATIONS);
+        FLOWERING_AZALEA_LEAVES = registerBlock(Blocks.FLOWERING_AZALEA_LEAVES, CreativeModeTab.TAB_DECORATIONS);
         SPONGE = registerBlock(Blocks.SPONGE, CreativeModeTab.TAB_BUILDING_BLOCKS);
         WET_SPONGE = registerBlock(Blocks.WET_SPONGE, CreativeModeTab.TAB_BUILDING_BLOCKS);
         GLASS = registerBlock(Blocks.GLASS, CreativeModeTab.TAB_BUILDING_BLOCKS);
@@ -2202,14 +2202,14 @@ public class Items {
         PHANTOM_MEMBRANE = registerItem("phantom_membrane", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_BREWING)));
         NAUTILUS_SHELL = registerItem("nautilus_shell", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         HEART_OF_THE_SEA = registerItem("heart_of_the_sea", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS).rarity(Rarity.UNCOMMON)));
-        CROSSBOW = registerItem((String)"crossbow", new CrossbowItem((new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_COMBAT).durability(326)));
+        CROSSBOW = registerItem((String)"crossbow", new CrossbowItem((new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_COMBAT).durability(465)));
         SUSPICIOUS_STEW = registerItem((String)"suspicious_stew", new SuspiciousStewItem((new Item.Properties()).stacksTo(1).food(Foods.SUSPICIOUS_STEW)));
         LOOM = registerBlock(Blocks.LOOM, CreativeModeTab.TAB_DECORATIONS);
         FLOWER_BANNER_PATTERN = registerItem((String)"flower_banner_pattern", new BannerPatternItem(BannerPattern.FLOWER, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
         CREEPER_BANNER_PATTERN = registerItem((String)"creeper_banner_pattern", new BannerPatternItem(BannerPattern.CREEPER, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC).rarity(Rarity.UNCOMMON)));
         SKULL_BANNER_PATTERN = registerItem((String)"skull_banner_pattern", new BannerPatternItem(BannerPattern.SKULL, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC).rarity(Rarity.UNCOMMON)));
         MOJANG_BANNER_PATTERN = registerItem((String)"mojang_banner_pattern", new BannerPatternItem(BannerPattern.MOJANG, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC).rarity(Rarity.EPIC)));
-        GLOBE_BANNER_PATTER = registerItem((String)"globe_banner_pattern", new BannerPatternItem(BannerPattern.GLOBE, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
+        GLOBE_BANNER_PATTERN = registerItem((String)"globe_banner_pattern", new BannerPatternItem(BannerPattern.GLOBE, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
         PIGLIN_BANNER_PATTERN = registerItem((String)"piglin_banner_pattern", new BannerPatternItem(BannerPattern.PIGLIN, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
         COMPOSTER = registerBlock(Blocks.COMPOSTER, CreativeModeTab.TAB_DECORATIONS);
         BARREL = registerBlock(Blocks.BARREL, CreativeModeTab.TAB_DECORATIONS);

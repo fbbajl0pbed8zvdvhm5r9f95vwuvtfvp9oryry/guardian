@@ -1,22 +1,18 @@
 package net.minecraft.world.level;
 
-import com.google.common.collect.Lists;
-import java.util.Iterator;
-import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import java.util.function.Function;
 import javax.annotation.Nullable;
-import net.minecraft.ResourceLocationException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.StringUtil;
-import net.minecraft.util.random.WeightedRandomList;
+import net.minecraft.util.random.SimpleWeightedRandomList;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -31,55 +27,23 @@ import org.apache.logging.log4j.Logger;
 public abstract class BaseSpawner {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final int EVENT_SPAWN = 1;
-    private static WeightedRandomList<SpawnData> EMPTY_POTENTIALS = WeightedRandomList.create();
     private int spawnDelay = 20;
-    private WeightedRandomList<SpawnData> spawnPotentials;
-    private SpawnData nextSpawnData;
+    private SimpleWeightedRandomList<SpawnData> spawnPotentials = SimpleWeightedRandomList.empty();
+    private SpawnData nextSpawnData = new SpawnData();
     private double spin;
     private double oSpin;
-    private int minSpawnDelay;
-    private int maxSpawnDelay;
-    private int spawnCount;
+    private int minSpawnDelay = 200;
+    private int maxSpawnDelay = 800;
+    private int spawnCount = 4;
     @Nullable
     private Entity displayEntity;
-    private int maxNearbyEntities;
-    private int requiredPlayerRange;
-    private int spawnRange;
-    private final Random random;
-
-    public BaseSpawner() {
-        this.spawnPotentials = EMPTY_POTENTIALS;
-        this.nextSpawnData = new SpawnData();
-        this.minSpawnDelay = 200;
-        this.maxSpawnDelay = 800;
-        this.spawnCount = 4;
-        this.maxNearbyEntities = 6;
-        this.requiredPlayerRange = 16;
-        this.spawnRange = 4;
-        this.random = new Random();
-    }
-
-    @Nullable
-    private ResourceLocation getEntityId(@Nullable Level level, BlockPos blockPos) {
-        String string = this.nextSpawnData.getTag().getString("id");
-
-        try {
-            return StringUtil.isNullOrEmpty(string) ? null : new ResourceLocation(string);
-        } catch (ResourceLocationException var5) {
-            LOGGER.warn((String)"Invalid entity id '{}' at spawner {}:[{},{},{}]", (Object)string, level != null ? level.dimension().location() : "<null>", blockPos.getX(), blockPos.getY(), blockPos.getZ());
-            return null;
-        }
-    }
+    private int maxNearbyEntities = 6;
+    private int requiredPlayerRange = 16;
+    private int spawnRange = 4;
+    private final Random random = new Random();
 
     public void setEntityId(EntityType<?> entityType) {
-        this.nextSpawnData.getTag().putString("id", Registry.ENTITY_TYPE.getKey(entityType).toString());
-    }
-
-    public void setEntityId(EntityType<?> entityType, int i) {
-        this.setEntityId(entityType);
-        CompoundTag compoundTag = new CompoundTag();
-        compoundTag.putInt("BlockLightLimit", i);
-        this.nextSpawnData.getTag().put("CustomeSpawnRules", compoundTag);
+        this.nextSpawnData.getEntityToSpawn().putString("id", Registry.ENTITY_TYPE.getKey(entityType).toString());
     }
 
     private boolean isNearPlayer(Level level, BlockPos blockPos) {
@@ -117,9 +81,9 @@ public abstract class BaseSpawner {
                 boolean bl = false;
 
                 for(int i = 0; i < this.spawnCount; ++i) {
-                    CompoundTag compoundTag = this.nextSpawnData.getTag();
+                    CompoundTag compoundTag = this.nextSpawnData.getEntityToSpawn();
                     Optional<EntityType<?>> optional = EntityType.by(compoundTag);
-                    if (!optional.isPresent()) {
+                    if (optional.isEmpty()) {
                         this.delay(serverLevel, blockPos);
                         return;
                     }
@@ -131,13 +95,13 @@ public abstract class BaseSpawner {
                     double f = j >= 3 ? listTag.getDouble(2) : (double)blockPos.getZ() + (serverLevel.random.nextDouble() - serverLevel.random.nextDouble()) * (double)this.spawnRange + 0.5;
                     if (serverLevel.noCollision(((EntityType)optional.get()).getAABB(d, e, f))) {
                         BlockPos blockPos2 = new BlockPos(d, e, f);
-                        if (compoundTag.contains("CustomeSpawnRules", 10)) {
+                        if (this.nextSpawnData.getCustomSpawnRules().isPresent()) {
                             if (!((EntityType)optional.get()).getCategory().isFriendly() && serverLevel.getDifficulty() == Difficulty.PEACEFUL) {
                                 continue;
                             }
 
-                            CompoundTag compoundTag2 = compoundTag.getCompound("CustomeSpawnRules");
-                            if (compoundTag2.contains("BlockLightLimit", 99) && serverLevel.getBrightness(LightLayer.BLOCK, blockPos2) > compoundTag2.getInt("BlockLightLimit")) {
+                            SpawnData.CustomSpawnRules customSpawnRules = (SpawnData.CustomSpawnRules)this.nextSpawnData.getCustomSpawnRules().get();
+                            if (!customSpawnRules.blockLightLimit().isValueInRange(serverLevel.getBrightness(LightLayer.BLOCK, blockPos2)) || !customSpawnRules.skyLightLimit().isValueInRange(serverLevel.getBrightness(LightLayer.SKY, blockPos2))) {
                                 continue;
                             }
                         } else if (!SpawnPlacements.checkSpawnRules((EntityType)optional.get(), serverLevel, MobSpawnType.SPAWNER, blockPos2, serverLevel.getRandom())) {
@@ -162,11 +126,11 @@ public abstract class BaseSpawner {
                         entity.moveTo(entity.getX(), entity.getY(), entity.getZ(), serverLevel.random.nextFloat() * 360.0F, 0.0F);
                         if (entity instanceof Mob) {
                             Mob mob = (Mob)entity;
-                            if (!mob.checkSpawnRules(serverLevel, MobSpawnType.SPAWNER) || !mob.checkSpawnObstruction(serverLevel)) {
+                            if (this.nextSpawnData.getCustomSpawnRules().isEmpty() && !mob.checkSpawnRules(serverLevel, MobSpawnType.SPAWNER) || !mob.checkSpawnObstruction(serverLevel)) {
                                 continue;
                             }
 
-                            if (this.nextSpawnData.getTag().size() == 1 && this.nextSpawnData.getTag().contains("id", 8)) {
+                            if (this.nextSpawnData.getEntityToSpawn().size() == 1 && this.nextSpawnData.getEntityToSpawn().contains("id", 8)) {
                                 ((Mob)entity).finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(entity.blockPosition()), MobSpawnType.SPAWNER, (SpawnGroupData)null, (CompoundTag)null);
                             }
                         }
@@ -200,30 +164,43 @@ public abstract class BaseSpawner {
             this.spawnDelay = this.minSpawnDelay + this.random.nextInt(this.maxSpawnDelay - this.minSpawnDelay);
         }
 
-        this.spawnPotentials.getRandom(this.random).ifPresent((spawnData) -> {
-            this.setNextSpawnData(level, blockPos, spawnData);
+        this.spawnPotentials.getRandom(this.random).ifPresent((wrapper) -> {
+            this.setNextSpawnData(level, blockPos, (SpawnData)wrapper.getData());
         });
         this.broadcastEvent(level, blockPos, 1);
     }
 
     public void load(@Nullable Level level, BlockPos blockPos, CompoundTag compoundTag) {
         this.spawnDelay = compoundTag.getShort("Delay");
-        List<SpawnData> list = Lists.newArrayList();
-        if (compoundTag.contains("SpawnPotentials", 9)) {
-            ListTag listTag = compoundTag.getList("SpawnPotentials", 10);
-
-            for(int i = 0; i < listTag.size(); ++i) {
-                list.add(new SpawnData(listTag.getCompound(i)));
+        boolean bl = compoundTag.contains("SpawnPotentials", 9);
+        boolean bl2 = compoundTag.contains("SpawnData", 10);
+        if (!bl) {
+            SpawnData spawnData2;
+            if (bl2) {
+                spawnData2 = (SpawnData)SpawnData.CODEC.parse(NbtOps.INSTANCE, compoundTag.getCompound("SpawnData")).resultOrPartial((string) -> {
+                    LOGGER.warn((String)"Invalid SpawnData: {}", (Object)string);
+                }).orElseGet(SpawnData::new);
+            } else {
+                spawnData2 = new SpawnData();
             }
-        }
 
-        this.spawnPotentials = WeightedRandomList.create((List)list);
-        if (compoundTag.contains("SpawnData", 10)) {
-            this.setNextSpawnData(level, blockPos, new SpawnData(1, compoundTag.getCompound("SpawnData")));
-        } else if (!list.isEmpty()) {
-            this.spawnPotentials.getRandom(this.random).ifPresent((spawnData) -> {
-                this.setNextSpawnData(level, blockPos, spawnData);
-            });
+            this.spawnPotentials = SimpleWeightedRandomList.single(spawnData2);
+            this.setNextSpawnData(level, blockPos, spawnData2);
+        } else {
+            ListTag listTag = compoundTag.getList("SpawnPotentials", 10);
+            this.spawnPotentials = (SimpleWeightedRandomList)SpawnData.LIST_CODEC.parse(NbtOps.INSTANCE, listTag).resultOrPartial((string) -> {
+                LOGGER.warn((String)"Invalid SpawnPotentials list: {}", (Object)string);
+            }).orElseGet(SimpleWeightedRandomList::empty);
+            if (bl2) {
+                SpawnData spawnData3 = (SpawnData)SpawnData.CODEC.parse(NbtOps.INSTANCE, compoundTag.getCompound("SpawnData")).resultOrPartial((string) -> {
+                    LOGGER.warn((String)"Invalid SpawnData: {}", (Object)string);
+                }).orElseGet(SpawnData::new);
+                this.setNextSpawnData(level, blockPos, spawnData3);
+            } else {
+                this.spawnPotentials.getRandom(this.random).ifPresent((wrapper) -> {
+                    this.setNextSpawnData(level, blockPos, (SpawnData)wrapper.getData());
+                });
+            }
         }
 
         if (compoundTag.contains("MinSpawnDelay", 99)) {
@@ -244,41 +221,26 @@ public abstract class BaseSpawner {
         this.displayEntity = null;
     }
 
-    public CompoundTag save(@Nullable Level level, BlockPos blockPos, CompoundTag compoundTag) {
-        ResourceLocation resourceLocation = this.getEntityId(level, blockPos);
-        if (resourceLocation == null) {
-            return compoundTag;
-        } else {
-            compoundTag.putShort("Delay", (short)this.spawnDelay);
-            compoundTag.putShort("MinSpawnDelay", (short)this.minSpawnDelay);
-            compoundTag.putShort("MaxSpawnDelay", (short)this.maxSpawnDelay);
-            compoundTag.putShort("SpawnCount", (short)this.spawnCount);
-            compoundTag.putShort("MaxNearbyEntities", (short)this.maxNearbyEntities);
-            compoundTag.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
-            compoundTag.putShort("SpawnRange", (short)this.spawnRange);
-            compoundTag.put("SpawnData", this.nextSpawnData.getTag().copy());
-            ListTag listTag = new ListTag();
-            if (this.spawnPotentials.isEmpty()) {
-                listTag.add(this.nextSpawnData.save());
-            } else {
-                Iterator var6 = this.spawnPotentials.unwrap().iterator();
-
-                while(var6.hasNext()) {
-                    SpawnData spawnData = (SpawnData)var6.next();
-                    listTag.add(spawnData.save());
-                }
-            }
-
-            compoundTag.put("SpawnPotentials", listTag);
-            return compoundTag;
-        }
+    public CompoundTag save(CompoundTag compoundTag) {
+        compoundTag.putShort("Delay", (short)this.spawnDelay);
+        compoundTag.putShort("MinSpawnDelay", (short)this.minSpawnDelay);
+        compoundTag.putShort("MaxSpawnDelay", (short)this.maxSpawnDelay);
+        compoundTag.putShort("SpawnCount", (short)this.spawnCount);
+        compoundTag.putShort("MaxNearbyEntities", (short)this.maxNearbyEntities);
+        compoundTag.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
+        compoundTag.putShort("SpawnRange", (short)this.spawnRange);
+        compoundTag.put("SpawnData", (Tag)SpawnData.CODEC.encodeStart(NbtOps.INSTANCE, this.nextSpawnData).result().orElseThrow(() -> {
+            return new IllegalStateException("Invalid SpawnData");
+        }));
+        compoundTag.put("SpawnPotentials", (Tag)SpawnData.LIST_CODEC.encodeStart(NbtOps.INSTANCE, this.spawnPotentials).result().orElseThrow());
+        return compoundTag;
     }
 
     @Nullable
     public Entity getOrCreateDisplayEntity(Level level) {
         if (this.displayEntity == null) {
-            this.displayEntity = EntityType.loadEntityRecursive(this.nextSpawnData.getTag(), level, Function.identity());
-            if (this.nextSpawnData.getTag().size() == 1 && this.nextSpawnData.getTag().contains("id", 8) && this.displayEntity instanceof Mob) {
+            this.displayEntity = EntityType.loadEntityRecursive(this.nextSpawnData.getEntityToSpawn(), level, Function.identity());
+            if (this.nextSpawnData.getEntityToSpawn().size() == 1 && this.nextSpawnData.getEntityToSpawn().contains("id", 8) && this.displayEntity instanceof Mob) {
             }
         }
 

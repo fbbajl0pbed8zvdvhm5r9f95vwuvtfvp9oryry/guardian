@@ -49,13 +49,12 @@ public class CommandBlockEntity extends BlockEntity {
         super(BlockEntityType.COMMAND_BLOCK, blockPos, blockState);
     }
 
-    public CompoundTag save(CompoundTag compoundTag) {
-        super.save(compoundTag);
+    protected void saveAdditional(CompoundTag compoundTag) {
+        super.saveAdditional(compoundTag);
         this.commandBlock.save(compoundTag);
         compoundTag.putBoolean("powered", this.isPowered());
         compoundTag.putBoolean("conditionMet", this.wasConditionMet());
         compoundTag.putBoolean("auto", this.isAutomatic());
-        return compoundTag;
     }
 
     public void load(CompoundTag compoundTag) {
@@ -70,8 +69,7 @@ public class CommandBlockEntity extends BlockEntity {
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         if (this.isSendToClient()) {
             this.setSendToClient(false);
-            CompoundTag compoundTag = this.save(new CompoundTag());
-            return new ClientboundBlockEntityDataPacket(this.worldPosition, 2, compoundTag);
+            return ClientboundBlockEntityDataPacket.create(this);
         } else {
             return null;
         }

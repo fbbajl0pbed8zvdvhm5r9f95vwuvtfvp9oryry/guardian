@@ -2,11 +2,10 @@ package net.minecraft.world.level.levelgen.surfacebuilders;
 
 import com.mojang.serialization.Codec;
 import java.util.Random;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.BlockColumn;
 
 public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
     private static final BlockState WHITE_TERRACOTTA;
@@ -17,7 +16,7 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
         super(codec);
     }
 
-    public void apply(Random random, ChunkAccess chunkAccess, Biome biome, int i, int j, int k, double d, BlockState blockState, BlockState blockState2, int l, int m, long n, SurfaceBuilderBaseConfiguration surfaceBuilderBaseConfiguration) {
+    public void apply(Random random, BlockColumn blockColumn, Biome biome, int i, int j, int k, double d, BlockState blockState, BlockState blockState2, int l, int m, long n, SurfaceBuilderBaseConfiguration surfaceBuilderBaseConfiguration) {
         double e = 0.0;
         double f = Math.min(Math.abs(d), this.pillarNoise.getValue((double)i * 0.25, (double)j * 0.25, false) * 15.0);
         if (f > 0.0) {
@@ -32,24 +31,20 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
             e += 64.0;
         }
 
-        int p = i & 15;
-        int q = j & 15;
         BlockState blockState3 = WHITE_TERRACOTTA;
         SurfaceBuilderConfiguration surfaceBuilderConfiguration = biome.getGenerationSettings().getSurfaceBuilderConfig();
         BlockState blockState4 = surfaceBuilderConfiguration.getUnderMaterial();
         BlockState blockState5 = surfaceBuilderConfiguration.getTopMaterial();
         BlockState blockState6 = blockState4;
-        int r = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
+        int p = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
         boolean bl = Math.cos(d / 3.0 * Math.PI) > 0.0;
-        int s = -1;
+        int q = -1;
         boolean bl2 = false;
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-        int u;
+        int s;
         BlockState blockState8;
-        for(u = Math.max(k, (int)e + 1); u >= m; --u) {
-            mutableBlockPos.set(p, u, q);
-            blockState8 = chunkAccess.getBlockState(mutableBlockPos);
+        for(s = Math.max(k, (int)e + 1); s >= m; --s) {
+            blockState8 = blockColumn.getBlock(s);
             if (blockState8.is(blockState.getBlock())) {
                 break;
             }
@@ -59,61 +54,60 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
             }
         }
 
-        for(u = Math.max(k, (int)e + 1); u >= m; --u) {
-            mutableBlockPos.set(p, u, q);
-            if (chunkAccess.getBlockState(mutableBlockPos).isAir() && u < (int)e) {
-                chunkAccess.setBlockState(mutableBlockPos, blockState, false);
+        for(s = Math.max(k, (int)e + 1); s >= m; --s) {
+            if (blockColumn.getBlock(s).isAir() && s < (int)e) {
+                blockColumn.setBlock(s, blockState);
             }
 
-            blockState8 = chunkAccess.getBlockState(mutableBlockPos);
+            blockState8 = blockColumn.getBlock(s);
             if (blockState8.isAir()) {
-                s = -1;
+                q = -1;
             } else if (blockState8.is(blockState.getBlock())) {
-                if (s == -1) {
+                if (q == -1) {
                     bl2 = false;
-                    if (r <= 0) {
+                    if (p <= 0) {
                         blockState3 = Blocks.AIR.defaultBlockState();
                         blockState6 = blockState;
-                    } else if (u >= l - 4 && u <= l + 1) {
+                    } else if (s >= l - 4 && s <= l + 1) {
                         blockState3 = WHITE_TERRACOTTA;
                         blockState6 = blockState4;
                     }
 
-                    if (u < l && (blockState3 == null || blockState3.isAir())) {
+                    if (s < l && (blockState3 == null || blockState3.isAir())) {
                         blockState3 = blockState2;
                     }
 
-                    s = r + Math.max(0, u - l);
-                    if (u >= l - 1) {
-                        if (u <= l + 10 + r) {
-                            chunkAccess.setBlockState(mutableBlockPos, blockState5, false);
+                    q = p + Math.max(0, s - l);
+                    if (s >= l - 1) {
+                        if (s <= l + 10 + p) {
+                            blockColumn.setBlock(s, blockState5);
                             bl2 = true;
                         } else {
                             BlockState blockState11;
-                            if (u >= 64 && u <= 159) {
+                            if (s >= 64 && s <= 159) {
                                 if (bl) {
                                     blockState11 = TERRACOTTA;
                                 } else {
-                                    blockState11 = this.getBand(i, u, j);
+                                    blockState11 = this.getBand(i, s, j);
                                 }
                             } else {
                                 blockState11 = ORANGE_TERRACOTTA;
                             }
 
-                            chunkAccess.setBlockState(mutableBlockPos, blockState11, false);
+                            blockColumn.setBlock(s, blockState11);
                         }
                     } else {
-                        chunkAccess.setBlockState(mutableBlockPos, blockState6, false);
+                        blockColumn.setBlock(s, blockState6);
                         if (blockState6.is(Blocks.WHITE_TERRACOTTA) || blockState6.is(Blocks.ORANGE_TERRACOTTA) || blockState6.is(Blocks.MAGENTA_TERRACOTTA) || blockState6.is(Blocks.LIGHT_BLUE_TERRACOTTA) || blockState6.is(Blocks.YELLOW_TERRACOTTA) || blockState6.is(Blocks.LIME_TERRACOTTA) || blockState6.is(Blocks.PINK_TERRACOTTA) || blockState6.is(Blocks.GRAY_TERRACOTTA) || blockState6.is(Blocks.LIGHT_GRAY_TERRACOTTA) || blockState6.is(Blocks.CYAN_TERRACOTTA) || blockState6.is(Blocks.PURPLE_TERRACOTTA) || blockState6.is(Blocks.BLUE_TERRACOTTA) || blockState6.is(Blocks.BROWN_TERRACOTTA) || blockState6.is(Blocks.GREEN_TERRACOTTA) || blockState6.is(Blocks.RED_TERRACOTTA) || blockState6.is(Blocks.BLACK_TERRACOTTA)) {
-                            chunkAccess.setBlockState(mutableBlockPos, ORANGE_TERRACOTTA, false);
+                            blockColumn.setBlock(s, ORANGE_TERRACOTTA);
                         }
                     }
-                } else if (s > 0) {
-                    --s;
+                } else if (q > 0) {
+                    --q;
                     if (bl2) {
-                        chunkAccess.setBlockState(mutableBlockPos, ORANGE_TERRACOTTA, false);
+                        blockColumn.setBlock(s, ORANGE_TERRACOTTA);
                     } else {
-                        chunkAccess.setBlockState(mutableBlockPos, this.getBand(i, u, j), false);
+                        blockColumn.setBlock(s, this.getBand(i, s, j));
                     }
                 }
             }

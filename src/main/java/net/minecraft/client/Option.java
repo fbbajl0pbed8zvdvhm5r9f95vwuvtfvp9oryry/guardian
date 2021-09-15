@@ -15,11 +15,15 @@ import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.renderer.GpuWarnlistManager;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.sounds.SoundEngine;
+import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
@@ -225,6 +229,13 @@ public abstract class Option {
         options.ambientOcclusion = ambientOcclusionStatus;
         Minecraft.getInstance().levelRenderer.allChanged();
     });
+    public static final CycleOption<PrioritizeChunkUpdates> PRIORITIZE_CHUNK_UPDATES = CycleOption.create("options.prioritizeChunkUpdates", (Object[])PrioritizeChunkUpdates.values(), (prioritizeChunkUpdates) -> {
+        return new TranslatableComponent(prioritizeChunkUpdates.getKey());
+    }, (options) -> {
+        return options.prioritizeChunkUpdates;
+    }, (options, option, prioritizeChunkUpdates) -> {
+        options.prioritizeChunkUpdates = prioritizeChunkUpdates;
+    });
     public static final CycleOption<AttackIndicatorStatus> ATTACK_INDICATOR = CycleOption.create("options.attackIndicator", (Object[])AttackIndicatorStatus.values(), (attackIndicatorStatus) -> {
         return new TranslatableComponent(attackIndicatorStatus.getKey());
     }, (options) -> {
@@ -244,6 +255,7 @@ public abstract class Option {
     private static final Component GRAPHICS_TOOLTIP_FANCY;
     public static final CycleOption<GraphicsStatus> GRAPHICS;
     public static final CycleOption GUI_SCALE;
+    public static final CycleOption<String> AUDIO_DEVICE;
     public static final CycleOption<HumanoidArm> MAIN_HAND;
     public static final CycleOption<NarratorStatus> NARRATOR;
     public static final CycleOption<ParticleStatus> PARTICLES;
@@ -274,6 +286,8 @@ public abstract class Option {
     public static final CycleOption<Boolean> VIEW_BOBBING;
     private static final Component ACCESSIBILITY_TOOLTIP_DARK_MOJANG_BACKGROUND;
     public static final CycleOption<Boolean> DARK_MOJANG_STUDIOS_BACKGROUND_COLOR;
+    private static final Component ACCESSIBILITY_TOOLTIP_HIDE_LIGHTNING_FLASHES;
+    public static final CycleOption<Boolean> HIDE_LIGHTNING_FLASH;
     private final Component caption;
 
     public Option(String string) {
@@ -352,6 +366,22 @@ public abstract class Option {
             return options.guiScale;
         }, (options, option, integer) -> {
             options.guiScale = integer;
+        });
+        AUDIO_DEVICE = CycleOption.create("options.audioDevice", () -> {
+            return Stream.concat(Stream.of(""), Minecraft.getInstance().getSoundManager().getAvailableSoundDevices().stream()).toList();
+        }, (string) -> {
+            if ("".equals(string)) {
+                return new TranslatableComponent("options.audioDevice.default");
+            } else {
+                return string.startsWith("OpenAL Soft on ") ? new TextComponent(string.substring(SoundEngine.OPEN_AL_SOFT_PREFIX_LENGTH)) : new TextComponent(string);
+            }
+        }, (options) -> {
+            return options.soundDevice;
+        }, (options, option, string) -> {
+            options.soundDevice = string;
+            SoundManager soundManager = Minecraft.getInstance().getSoundManager();
+            soundManager.reload();
+            soundManager.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
         });
         MAIN_HAND = CycleOption.create("options.mainHand", (Object[])HumanoidArm.values(), HumanoidArm::getName, (options) -> {
             return options.mainHand;
@@ -450,6 +480,7 @@ public abstract class Option {
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft.getWindow() != null) {
                 minecraft.selectMainFont(boolean_);
+                minecraft.resizeDisplay();
             }
 
         });
@@ -519,6 +550,12 @@ public abstract class Option {
             return options.darkMojangStudiosBackground;
         }, (options, option, boolean_) -> {
             options.darkMojangStudiosBackground = boolean_;
+        });
+        ACCESSIBILITY_TOOLTIP_HIDE_LIGHTNING_FLASHES = new TranslatableComponent("options.hideLightningFlashes.tooltip");
+        HIDE_LIGHTNING_FLASH = CycleOption.createOnOff("options.hideLightningFlashes", ACCESSIBILITY_TOOLTIP_HIDE_LIGHTNING_FLASHES, (options) -> {
+            return options.hideLightningFlashes;
+        }, (options, option, boolean_) -> {
+            options.hideLightningFlashes = boolean_;
         });
     }
 }

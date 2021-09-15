@@ -20,6 +20,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -55,10 +56,7 @@ public class DebugLevelSource extends ChunkGenerator {
         return this;
     }
 
-    public void buildSurfaceAndBedrock(WorldGenRegion worldGenRegion, ChunkAccess chunkAccess) {
-    }
-
-    public void applyCarvers(long l, BiomeManager biomeManager, ChunkAccess chunkAccess, GenerationStep.Carving carving) {
+    public void buildSurfaceAndBedrock(WorldGenRegion worldGenRegion, StructureFeatureManager structureFeatureManager, ChunkAccess chunkAccess) {
     }
 
     public void applyBiomeDecoration(WorldGenLevel worldGenLevel, ChunkPos chunkPos, StructureFeatureManager structureFeatureManager) {
@@ -72,9 +70,7 @@ public class DebugLevelSource extends ChunkGenerator {
                 int n = SectionPos.sectionToBlockCoord(j, l);
                 worldGenLevel.setBlock(mutableBlockPos.set(m, 60, n), BARRIER, 2);
                 BlockState blockState = getBlockStateFor(m, n);
-                if (blockState != null) {
-                    worldGenLevel.setBlock(mutableBlockPos.set(m, 70, n), blockState, 2);
-                }
+                worldGenLevel.setBlock(mutableBlockPos.set(m, 70, n), blockState, 2);
             }
         }
 
@@ -106,6 +102,30 @@ public class DebugLevelSource extends ChunkGenerator {
         }
 
         return blockState;
+    }
+
+    public Climate.Sampler climateSampler() {
+        return (i, j, k) -> {
+            return Climate.target(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+        };
+    }
+
+    public void applyCarvers(WorldGenRegion worldGenRegion, long l, BiomeManager biomeManager, StructureFeatureManager structureFeatureManager, ChunkAccess chunkAccess, GenerationStep.Carving carving) {
+    }
+
+    public void spawnOriginalMobs(WorldGenRegion worldGenRegion) {
+    }
+
+    public int getMinY() {
+        return 0;
+    }
+
+    public int getGenDepth() {
+        return 384;
+    }
+
+    public int getSeaLevel() {
+        return 63;
     }
 
     static {

@@ -7,9 +7,14 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.TickList;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,10 +28,12 @@ import net.minecraft.world.level.material.Fluids;
 
 public class ImposterProtoChunk extends ProtoChunk {
     private final LevelChunk wrapped;
+    private final boolean allowWrites;
 
-    public ImposterProtoChunk(LevelChunk levelChunk) {
-        super(levelChunk.getPos(), UpgradeData.EMPTY, levelChunk);
+    public ImposterProtoChunk(LevelChunk levelChunk, boolean bl) {
+        super(levelChunk.getPos(), UpgradeData.EMPTY, levelChunk.levelHeightAccessor, levelChunk.getLevel().registryAccess().registryOrThrow(Registry.BIOME_REGISTRY));
         this.wrapped = levelChunk;
+        this.allowWrites = bl;
     }
 
     @Nullable
@@ -34,7 +41,6 @@ public class ImposterProtoChunk extends ProtoChunk {
         return this.wrapped.getBlockEntity(blockPos);
     }
 
-    @Nullable
     public BlockState getBlockState(BlockPos blockPos) {
         return this.wrapped.getBlockState(blockPos);
     }
@@ -47,18 +53,34 @@ public class ImposterProtoChunk extends ProtoChunk {
         return this.wrapped.getMaxLightLevel();
     }
 
+    public LevelChunkSection getSection(int i) {
+        return this.allowWrites ? this.wrapped.getSection(i) : super.getSection(i);
+    }
+
     @Nullable
     public BlockState setBlockState(BlockPos blockPos, BlockState blockState, boolean bl) {
-        return null;
+        return this.allowWrites ? this.wrapped.setBlockState(blockPos, blockState, bl) : null;
     }
 
     public void setBlockEntity(BlockEntity blockEntity) {
+        if (this.allowWrites) {
+            this.wrapped.setBlockEntity(blockEntity);
+        }
+
     }
 
     public void addEntity(Entity entity) {
+        if (this.allowWrites) {
+            this.wrapped.addEntity(entity);
+        }
+
     }
 
     public void setStatus(ChunkStatus chunkStatus) {
+        if (this.allowWrites) {
+            super.setStatus(chunkStatus);
+        }
+
     }
 
     public LevelChunkSection[] getSections() {
@@ -76,12 +98,20 @@ public class ImposterProtoChunk extends ProtoChunk {
         }
     }
 
+    public Heightmap getOrCreateHeightmapUnprimed(Heightmap.Types types) {
+        return this.wrapped.getOrCreateHeightmapUnprimed(types);
+    }
+
     public int getHeight(Heightmap.Types types, int i, int j) {
         return this.wrapped.getHeight(this.fixType(types), i, j);
     }
 
     public BlockPos getHeighestPosition(Heightmap.Types types) {
         return this.wrapped.getHeighestPosition(this.fixType(types));
+    }
+
+    public Biome getNoiseBiome(int i, int j, int k) {
+        return this.wrapped.getNoiseBiome(i, j, k);
     }
 
     public ChunkPos getPos() {
@@ -117,10 +147,6 @@ public class ImposterProtoChunk extends ProtoChunk {
     public void setAllReferences(Map<StructureFeature<?>, LongSet> map) {
     }
 
-    public ChunkBiomeContainer getBiomes() {
-        return this.wrapped.getBiomes();
-    }
-
     public void setUnsaved(boolean bl) {
     }
 
@@ -151,31 +177,36 @@ public class ImposterProtoChunk extends ProtoChunk {
         return this.wrapped.getBlockEntityNbtForSaving(blockPos);
     }
 
-    public void setBiomes(ChunkBiomeContainer chunkBiomeContainer) {
-    }
-
     public Stream<BlockPos> getLights() {
         return this.wrapped.getLights();
     }
 
-    public ProtoTickList<Block> getBlockTicks() {
+    public TickList<Block> getBlockTicks() {
         return new ProtoTickList((block) -> {
             return block.defaultBlockState().isAir();
         }, this.getPos(), this);
     }
 
-    public ProtoTickList<Fluid> getLiquidTicks() {
+    public TickList<Fluid> getLiquidTicks() {
         return new ProtoTickList((fluid) -> {
             return fluid == Fluids.EMPTY;
         }, this.getPos(), this);
     }
 
     public BitSet getCarvingMask(GenerationStep.Carving carving) {
-        throw (UnsupportedOperationException)Util.pauseInIde(new UnsupportedOperationException("Meaningless in this context"));
+        if (this.allowWrites) {
+            return super.getCarvingMask(carving);
+        } else {
+            throw (UnsupportedOperationException)Util.pauseInIde(new UnsupportedOperationException("Meaningless in this context"));
+        }
     }
 
     public BitSet getOrCreateCarvingMask(GenerationStep.Carving carving) {
-        throw (UnsupportedOperationException)Util.pauseInIde(new UnsupportedOperationException("Meaningless in this context"));
+        if (this.allowWrites) {
+            return super.getOrCreateCarvingMask(carving);
+        } else {
+            throw (UnsupportedOperationException)Util.pauseInIde(new UnsupportedOperationException("Meaningless in this context"));
+        }
     }
 
     public LevelChunk getWrapped() {
@@ -188,6 +219,13 @@ public class ImposterProtoChunk extends ProtoChunk {
 
     public void setLightCorrect(boolean bl) {
         this.wrapped.setLightCorrect(bl);
+    }
+
+    public void fillBiomesFromNoise(BiomeSource biomeSource, Climate.Sampler sampler) {
+        if (this.allowWrites) {
+            this.wrapped.fillBiomesFromNoise(biomeSource, sampler);
+        }
+
     }
 }
 

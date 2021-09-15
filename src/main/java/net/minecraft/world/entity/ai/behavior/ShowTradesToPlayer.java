@@ -58,7 +58,7 @@ public class ShowTradesToPlayer extends Behavior<Villager> {
         if (!this.displayItems.isEmpty()) {
             this.displayCyclingItems(villager);
         } else {
-            villager.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            clearHeldItem(villager);
             this.lookTime = Math.min(this.lookTime, 40);
         }
 
@@ -68,7 +68,7 @@ public class ShowTradesToPlayer extends Behavior<Villager> {
     public void stop(ServerLevel serverLevel, Villager villager, long l) {
         super.stop(serverLevel, villager, l);
         villager.getBrain().eraseMemory(MemoryModuleType.INTERACTION_TARGET);
-        villager.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        clearHeldItem(villager);
         this.playerItemStack = null;
     }
 
@@ -92,7 +92,7 @@ public class ShowTradesToPlayer extends Behavior<Villager> {
     }
 
     private void displayFirstItem(Villager villager) {
-        villager.setItemSlot(EquipmentSlot.MAINHAND, (ItemStack)this.displayItems.get(0));
+        displayAsHeldItem(villager, (ItemStack)this.displayItems.get(0));
     }
 
     private void updateDisplayItems(Villager villager) {
@@ -111,6 +111,16 @@ public class ShowTradesToPlayer extends Behavior<Villager> {
         return ItemStack.isSame(this.playerItemStack, merchantOffer.getCostA()) || ItemStack.isSame(this.playerItemStack, merchantOffer.getCostB());
     }
 
+    private static void clearHeldItem(Villager villager) {
+        villager.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        villager.setDropChance(EquipmentSlot.MAINHAND, 0.085F);
+    }
+
+    private static void displayAsHeldItem(Villager villager, ItemStack itemStack) {
+        villager.setItemSlot(EquipmentSlot.MAINHAND, itemStack);
+        villager.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+    }
+
     private LivingEntity lookAtTarget(Villager villager) {
         Brain<?> brain = villager.getBrain();
         LivingEntity livingEntity = (LivingEntity)brain.getMemory(MemoryModuleType.INTERACTION_TARGET).get();
@@ -126,7 +136,7 @@ public class ShowTradesToPlayer extends Behavior<Villager> {
                 this.displayIndex = 0;
             }
 
-            villager.setItemSlot(EquipmentSlot.MAINHAND, (ItemStack)this.displayItems.get(this.displayIndex));
+            displayAsHeldItem(villager, (ItemStack)this.displayItems.get(this.displayIndex));
         }
 
     }

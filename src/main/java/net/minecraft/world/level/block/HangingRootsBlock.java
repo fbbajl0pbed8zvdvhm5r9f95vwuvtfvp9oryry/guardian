@@ -73,7 +73,7 @@ public class HangingRootsBlock extends Block implements SimpleWaterloggedBlock {
 
     static {
         WATERLOGGED = BlockStateProperties.WATERLOGGED;
-        SHAPE = Block.box(4.0, 9.0, 4.0, 12.0, 16.0, 12.0);
+        SHAPE = Block.box(2.0, 10.0, 2.0, 14.0, 16.0, 14.0);
     }
 }
 

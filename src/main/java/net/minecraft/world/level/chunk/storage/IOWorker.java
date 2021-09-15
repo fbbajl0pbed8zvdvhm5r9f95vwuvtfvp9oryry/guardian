@@ -75,7 +75,7 @@ public class IOWorker implements AutoCloseable {
         });
     }
 
-    public CompletableFuture<Void> synchronize() {
+    public CompletableFuture<Void> synchronize(boolean bl) {
         CompletableFuture<Void> completableFuture = this.submitTask(() -> {
             return Either.left(CompletableFuture.allOf((CompletableFuture[])this.pendingWrites.values().stream().map((pendingStore) -> {
                 return pendingStore.result;
@@ -83,15 +83,19 @@ public class IOWorker implements AutoCloseable {
                 return new CompletableFuture[i];
             })));
         }).thenCompose(Function.identity());
-        return completableFuture.thenCompose((void_) -> {
+        return bl ? completableFuture.thenCompose((void_) -> {
             return this.submitTask(() -> {
                 try {
                     this.storage.flush();
                     return Either.left((Object)null);
                 } catch (Exception var2) {
-                    LOGGER.warn((String)"Failed to synchronized chunks", (Throwable)var2);
+                    LOGGER.warn((String)"Failed to synchronize chunks", (Throwable)var2);
                     return Either.right(var2);
                 }
+            });
+        }) : completableFuture.thenCompose((void_) -> {
+            return this.submitTask(() -> {
+                return Either.left((Object)null);
             });
         });
     }

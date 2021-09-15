@@ -59,8 +59,10 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -248,6 +250,7 @@ public class DebugScreenOverlay extends GuiComponent {
             list.add(String.format("Chunk: %d %d %d in %d %d %d", blockPos.getX() & 15, blockPos.getY() & 15, blockPos.getZ() & 15, SectionPos.blockToSectionCoord(blockPos.getX()), SectionPos.blockToSectionCoord(blockPos.getY()), SectionPos.blockToSectionCoord(blockPos.getZ())));
             list.add(String.format(Locale.ROOT, "Facing: %s (%s) (%.1f / %.1f)", direction, string7, Mth.wrapDegrees(entity.getYRot()), Mth.wrapDegrees(entity.getXRot())));
             LevelChunk levelChunk = this.getClientChunk();
+            int m;
             if (levelChunk.isEmpty()) {
                 list.add("Waiting for chunk...");
             } else {
@@ -260,10 +263,9 @@ public class DebugScreenOverlay extends GuiComponent {
                 Heightmap.Types[] var21 = Heightmap.Types.values();
                 int var22 = var21.length;
 
-                int var23;
                 Heightmap.Types types2;
-                for(var23 = 0; var23 < var22; ++var23) {
-                    types2 = var21[var23];
+                for(m = 0; m < var22; ++m) {
+                    types2 = var21[m];
                     if (types2.sendToClient()) {
                         stringBuilder.append(" ").append((String)HEIGHTMAP_NAMES.get(types2)).append(": ").append(levelChunk.getHeight(types2, blockPos.getX(), blockPos.getZ()));
                     }
@@ -275,8 +277,8 @@ public class DebugScreenOverlay extends GuiComponent {
                 var21 = Heightmap.Types.values();
                 var22 = var21.length;
 
-                for(var23 = 0; var23 < var22; ++var23) {
-                    types2 = var21[var23];
+                for(m = 0; m < var22; ++m) {
+                    types2 = var21[m];
                     if (types2.keepAfterWorldgen()) {
                         stringBuilder.append(" ").append((String)HEIGHTMAP_NAMES.get(types2)).append(": ");
                         if (levelChunk2 != null) {
@@ -307,12 +309,14 @@ public class DebugScreenOverlay extends GuiComponent {
             ServerLevel serverLevel = this.getServerLevel();
             if (serverLevel != null) {
                 ServerChunkCache serverChunkCache = serverLevel.getChunkSource();
-                BiomeSource biomeSource = serverChunkCache.getGenerator().getBiomeSource();
-                biomeSource.addMultinoiseDebugInfo(list, blockPos);
+                ChunkGenerator chunkGenerator = serverChunkCache.getGenerator();
+                Climate.Sampler sampler = chunkGenerator.climateSampler();
+                BiomeSource biomeSource = chunkGenerator.getBiomeSource();
+                biomeSource.addMultinoiseDebugInfo(list, blockPos, sampler);
                 NaturalSpawner.SpawnState spawnState = serverChunkCache.getLastSpawnState();
                 if (spawnState != null) {
                     Object2IntMap<MobCategory> object2IntMap = spawnState.getMobCategoryCounts();
-                    int m = spawnState.getSpawnableChunkCount();
+                    m = spawnState.getSpawnableChunkCount();
                     list.add("SC: " + m + ", " + (String)Stream.of(MobCategory.values()).map((mobCategory) -> {
                         char var10000 = Character.toUpperCase(mobCategory.getName().charAt(0));
                         return "" + var10000 + ": " + object2IntMap.getInt(mobCategory);

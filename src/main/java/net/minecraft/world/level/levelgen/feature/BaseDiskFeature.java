@@ -21,10 +21,10 @@ public class BaseDiskFeature extends Feature<DiskConfiguration> {
         WorldGenLevel worldGenLevel = featurePlaceContext.level();
         boolean bl = false;
         int i = blockPos.getY();
-        int j = i + diskConfiguration.halfHeight;
-        int k = i - diskConfiguration.halfHeight - 1;
-        boolean bl2 = diskConfiguration.state.getBlock() instanceof FallingBlock;
-        int l = diskConfiguration.radius.sample(featurePlaceContext.random());
+        int j = i + diskConfiguration.halfHeight();
+        int k = i - diskConfiguration.halfHeight() - 1;
+        boolean bl2 = diskConfiguration.state().getBlock() instanceof FallingBlock;
+        int l = diskConfiguration.radius().sample(featurePlaceContext.random());
 
         for(int m = blockPos.getX() - l; m <= blockPos.getX() + l; ++m) {
             for(int n = blockPos.getZ() - l; n <= blockPos.getZ() + l; ++n) {
@@ -39,12 +39,12 @@ public class BaseDiskFeature extends Feature<DiskConfiguration> {
                         Block block = blockState.getBlock();
                         boolean bl4 = false;
                         if (q > k) {
-                            Iterator var21 = diskConfiguration.targets.iterator();
+                            Iterator var21 = diskConfiguration.targets().iterator();
 
                             while(var21.hasNext()) {
                                 BlockState blockState2 = (BlockState)var21.next();
                                 if (blockState2.is(block)) {
-                                    worldGenLevel.setBlock(blockPos2, diskConfiguration.state, 2);
+                                    worldGenLevel.setBlock(blockPos2, diskConfiguration.state(), 2);
                                     this.markAboveForPostProcessing(worldGenLevel, blockPos2);
                                     bl = true;
                                     bl4 = true;
@@ -54,7 +54,7 @@ public class BaseDiskFeature extends Feature<DiskConfiguration> {
                         }
 
                         if (bl2 && bl3 && blockState.isAir()) {
-                            BlockState blockState3 = diskConfiguration.state.is(Blocks.RED_SAND) ? Blocks.RED_SANDSTONE.defaultBlockState() : Blocks.SANDSTONE.defaultBlockState();
+                            BlockState blockState3 = diskConfiguration.state().is(Blocks.RED_SAND) ? Blocks.RED_SANDSTONE.defaultBlockState() : Blocks.SANDSTONE.defaultBlockState();
                             worldGenLevel.setBlock(new BlockPos(m, q + 1, n), blockState3, 2);
                         }
 

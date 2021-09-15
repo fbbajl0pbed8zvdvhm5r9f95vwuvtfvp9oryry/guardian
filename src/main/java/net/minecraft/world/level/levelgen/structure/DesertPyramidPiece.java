@@ -42,7 +42,7 @@ public class DesertPyramidPiece extends ScatteredFeaturePiece {
     }
 
     public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
-        if (!this.updateHeightPositionToLowestGroundHeight(worldGenLevel, boundingBox, -random.nextInt(3))) {
+        if (!this.updateHeightPositionToLowestGroundHeight(worldGenLevel, -random.nextInt(3))) {
             return false;
         } else {
             this.generateBox(worldGenLevel, boundingBox, 0, -4, 0, this.width - 1, 0, this.depth - 1, Blocks.SANDSTONE.defaultBlockState(), Blocks.SANDSTONE.defaultBlockState(), false);

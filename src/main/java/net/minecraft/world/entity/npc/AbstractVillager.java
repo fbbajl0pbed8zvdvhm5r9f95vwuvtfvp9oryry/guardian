@@ -202,10 +202,6 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
         return j >= 0 && j < this.inventory.getContainerSize() ? SlotAccess.forContainer(this.inventory, j) : super.getSlot(i);
     }
 
-    public Level getLevel() {
-        return this.level;
-    }
-
     protected abstract void updateTrades();
 
     protected void addOffersFromItemListings(MerchantOffers merchantOffers, VillagerTrades.ItemListing[] itemListings, int i) {
@@ -237,6 +233,10 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
         float g = Mth.lerp(f, this.yBodyRotO, this.yBodyRot) * 0.017453292F;
         Vec3 vec3 = new Vec3(0.0, this.getBoundingBox().getYsize() - 1.0, 0.2);
         return this.getPosition(f).add(vec3.yRot(-g));
+    }
+
+    public boolean isClientSide() {
+        return this.level.isClientSide;
     }
 
     static {

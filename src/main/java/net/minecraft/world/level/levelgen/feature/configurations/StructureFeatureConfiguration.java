@@ -17,7 +17,7 @@ public class StructureFeatureConfiguration {
             return structureFeatureConfiguration.salt;
         })).apply(instance, (Function3)(StructureFeatureConfiguration::new));
     }).comapFlatMap((structureFeatureConfiguration) -> {
-        return structureFeatureConfiguration.spacing <= structureFeatureConfiguration.separation ? DataResult.error("Spacing has to be smaller than separation") : DataResult.success(structureFeatureConfiguration);
+        return structureFeatureConfiguration.spacing <= structureFeatureConfiguration.separation ? DataResult.error("Spacing has to be larger than separation") : DataResult.success(structureFeatureConfiguration);
     }, Function.identity());
     private final int spacing;
     private final int separation;

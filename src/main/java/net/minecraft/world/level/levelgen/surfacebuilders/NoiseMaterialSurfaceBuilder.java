@@ -5,8 +5,7 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.chunk.BlockColumn;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
@@ -18,10 +17,10 @@ public abstract class NoiseMaterialSurfaceBuilder extends DefaultSurfaceBuilder 
         super(codec);
     }
 
-    public void apply(Random random, ChunkAccess chunkAccess, Biome biome, int i, int j, int k, double d, BlockState blockState, BlockState blockState2, int l, int m, long n, SurfaceBuilderBaseConfiguration surfaceBuilderBaseConfiguration) {
+    public void apply(Random random, BlockColumn blockColumn, Biome biome, int i, int j, int k, double d, BlockState blockState, BlockState blockState2, int l, int m, long n, SurfaceBuilderBaseConfiguration surfaceBuilderBaseConfiguration) {
         BlockState blockState5;
         BlockState blockState6;
-        if (this.getSteepMaterial() != null && this.isSteepTerrain(chunkAccess, i, j, this.getSteepMaterial())) {
+        if (this.getSteepMaterial() != null && this.isSteepTerrain(blockColumn, i, j, this.getSteepMaterial())) {
             blockState5 = this.getSteepMaterial().getState();
             blockState6 = this.getSteepMaterial().getState();
         } else {
@@ -29,11 +28,11 @@ public abstract class NoiseMaterialSurfaceBuilder extends DefaultSurfaceBuilder 
             blockState6 = this.getMidMaterial(surfaceBuilderBaseConfiguration, i, j);
         }
 
-        apply(random, chunkAccess, biome, i, j, k, d, blockState, blockState2, blockState5, blockState6, surfaceBuilderBaseConfiguration.getUnderwaterMaterial(), m);
+        this.apply(random, blockColumn, biome, i, j, k, d, blockState, blockState2, blockState5, blockState6, surfaceBuilderBaseConfiguration.getUnderwaterMaterial(), l, m);
     }
 
     protected BlockState getMaterial(double d, int i, int j, BlockState blockState, BlockState blockState2, double e, double f) {
-        double g = this.surfaceNoise.getValue((double)i * d, 100.0, (double)j * d);
+        double g = this.surfaceNoise.getValue((double)i * d, 0.0, (double)j * d);
         BlockState blockState4;
         if (g >= e && g <= f) {
             blockState4 = blockState2;
@@ -53,45 +52,8 @@ public abstract class NoiseMaterialSurfaceBuilder extends DefaultSurfaceBuilder 
         this.seed = l;
     }
 
-    public boolean isSteepTerrain(ChunkAccess chunkAccess, int i, int j, SteepMaterial steepMaterial) {
-        int k = true;
-        int l = true;
-        int m = i & 15;
-        int n = j & 15;
-        int t;
-        int u;
-        int v;
-        int w;
-        int x;
-        if (steepMaterial.hasNorthSlopes() || steepMaterial.hasSouthSlopes()) {
-            t = Math.max(n - 1, 0);
-            u = Math.min(n + 1, 15);
-            v = chunkAccess.getHeight(Heightmap.Types.WORLD_SURFACE_WG, m, t);
-            w = chunkAccess.getHeight(Heightmap.Types.WORLD_SURFACE_WG, m, u);
-            x = v - w;
-            if (steepMaterial.hasSouthSlopes() && x > 3) {
-                return true;
-            }
-
-            if (steepMaterial.hasNorthSlopes() && -x > 3) {
-                return true;
-            }
-        }
-
-        if (!steepMaterial.hasEastSlopes() && !steepMaterial.hasWestSlopes()) {
-            return false;
-        } else {
-            t = Math.max(m - 1, 0);
-            u = Math.min(m + 1, 15);
-            v = chunkAccess.getHeight(Heightmap.Types.WORLD_SURFACE_WG, t, n);
-            w = chunkAccess.getHeight(Heightmap.Types.WORLD_SURFACE_WG, u, n);
-            x = v - w;
-            if (steepMaterial.hasEastSlopes() && x > 3) {
-                return true;
-            } else {
-                return steepMaterial.hasWestSlopes() && -x > 3;
-            }
-        }
+    public boolean isSteepTerrain(BlockColumn blockColumn, int i, int j, SteepMaterial steepMaterial) {
+        return false;
     }
 
     @Nullable

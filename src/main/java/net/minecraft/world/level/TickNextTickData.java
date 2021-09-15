@@ -24,11 +24,16 @@ public class TickNextTickData<T> {
     }
 
     public boolean equals(Object object) {
-        if (!(object instanceof TickNextTickData<?> tickNextTickData)) {
-            return false;
-        } else {
-            return this.pos.equals(tickNextTickData.pos) && this.type == tickNextTickData.type;
+        boolean var10000;
+        if (object instanceof TickNextTickData<?> tickNextTickData) {
+            if (this.pos.equals(tickNextTickData.pos) && this.type == tickNextTickData.type) {
+                var10000 = true;
+                return var10000;
+            }
         }
+
+        var10000 = false;
+        return var10000;
     }
 
     public int hashCode() {

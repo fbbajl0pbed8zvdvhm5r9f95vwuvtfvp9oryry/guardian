@@ -202,14 +202,13 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
         this.page = Mth.clamp((int)compoundTag.getInt("Page"), (int)0, (int)(this.pageCount - 1));
     }
 
-    public CompoundTag save(CompoundTag compoundTag) {
-        super.save(compoundTag);
+    protected void saveAdditional(CompoundTag compoundTag) {
+        super.saveAdditional(compoundTag);
         if (!this.getBook().isEmpty()) {
             compoundTag.put("Book", this.getBook().save(new CompoundTag()));
             compoundTag.putInt("Page", this.page);
         }
 
-        return compoundTag;
     }
 
     public void clearContent() {

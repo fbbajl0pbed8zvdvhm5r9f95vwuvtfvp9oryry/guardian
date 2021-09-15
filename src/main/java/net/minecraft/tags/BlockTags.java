@@ -253,7 +253,7 @@ public final class BlockTags {
         NEEDS_IRON_TOOL = bind("needs_iron_tool");
         NEEDS_STONE_TOOL = bind("needs_stone_tool");
         FEATURES_CANNOT_REPLACE = bind("features_cannot_replace");
-        LAVA_POOL_STONE_CANNOT_REPLACE = bind("lava_pool_stone_replaceables");
+        LAVA_POOL_STONE_CANNOT_REPLACE = bind("lava_pool_stone_cannot_replace");
         GEODE_INVALID_BLOCKS = bind("geode_invalid_blocks");
     }
 }

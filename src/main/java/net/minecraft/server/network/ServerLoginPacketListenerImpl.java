@@ -105,7 +105,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
             this.state = ServerLoginPacketListenerImpl.State.ACCEPTED;
             if (this.server.getCompressionThreshold() >= 0 && !this.connection.isMemoryConnection()) {
                 this.connection.send(new ClientboundLoginCompressionPacket(this.server.getCompressionThreshold()), (channelFuture) -> {
-                    this.connection.setupCompression(this.server.getCompressionThreshold());
+                    this.connection.setupCompression(this.server.getCompressionThreshold(), true);
                 });
             }
 
@@ -121,6 +121,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
                     this.placeNewPlayer(serverPlayer2);
                 }
             } catch (Exception var5) {
+                LOGGER.error((String)"Couldn't place player in world", (Throwable)var5);
                 Component component2 = new TranslatableComponent("multiplayer.disconnect.invalid_player_data");
                 this.connection.send(new ClientboundDisconnectPacket(component2));
                 this.connection.disconnect(component2);

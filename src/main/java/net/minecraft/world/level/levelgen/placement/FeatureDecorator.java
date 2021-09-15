@@ -29,6 +29,7 @@ public abstract class FeatureDecorator<DC extends DecoratorConfiguration> {
     public static final FeatureDecorator<ChanceDecoratorConfiguration> LAVA_LAKE;
     public static final FeatureDecorator<HeightmapConfiguration> HEIGHTMAP;
     public static final FeatureDecorator<HeightmapConfiguration> HEIGHTMAP_SPREAD_DOUBLE;
+    public static final FeatureDecorator<SurfaceRelativeThresholdConfiguration> SURFACE_RELATIVE_THRESHOLD;
     public static final FeatureDecorator<WaterDepthThresholdConfiguration> WATER_DEPTH_THRESHOLD;
     public static final FeatureDecorator<CaveDecoratorConfiguration> CAVE_SURFACE;
     public static final FeatureDecorator<RangeDecoratorConfiguration> RANGE;
@@ -77,6 +78,7 @@ public abstract class FeatureDecorator<DC extends DecoratorConfiguration> {
         LAVA_LAKE = register("lava_lake", new LakeLavaPlacementDecorator(ChanceDecoratorConfiguration.CODEC));
         HEIGHTMAP = register("heightmap", new HeightmapDecorator(HeightmapConfiguration.CODEC));
         HEIGHTMAP_SPREAD_DOUBLE = register("heightmap_spread_double", new HeightmapDoubleDecorator(HeightmapConfiguration.CODEC));
+        SURFACE_RELATIVE_THRESHOLD = register("surface_relative_threshold", new SurfaceRelativeThresholdDecorator(SurfaceRelativeThresholdConfiguration.CODEC));
         WATER_DEPTH_THRESHOLD = register("water_depth_threshold", new WaterDepthThresholdDecorator(WaterDepthThresholdConfiguration.CODEC));
         CAVE_SURFACE = register("cave_surface", new CaveSurfaceDecorator(CaveDecoratorConfiguration.CODEC));
         RANGE = register("range", new RangeDecorator(RangeDecoratorConfiguration.CODEC));

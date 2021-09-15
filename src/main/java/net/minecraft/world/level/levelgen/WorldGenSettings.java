@@ -92,7 +92,7 @@ public class WorldGenSettings {
     }
 
     public static NoiseBasedChunkGenerator makeDefaultOverworld(Registry<Biome> registry, Registry<NoiseGeneratorSettings> registry2, long l) {
-        return new NoiseBasedChunkGenerator(MultiNoiseBiomeSource.overworld(registry, l), l, () -> {
+        return new NoiseBasedChunkGenerator(MultiNoiseBiomeSource.Preset.OVERWORLD.biomeSource(registry), l, () -> {
             return (NoiseGeneratorSettings)registry2.getOrThrow(NoiseGeneratorSettings.OVERWORLD);
         });
     }

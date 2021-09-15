@@ -30,12 +30,12 @@ public class DetectedVersion implements WorldVersion {
 
     private DetectedVersion() {
         this.id = UUID.randomUUID().toString().replaceAll("-", "");
-        this.name = "1.18-experimental-7";
+        this.name = "21w37a";
         this.stable = false;
-        this.worldVersion = new DataVersion(2831, "ccpreview");
+        this.worldVersion = new DataVersion(2834, "main");
         this.protocolVersion = SharedConstants.getProtocolVersion();
         this.resourcePackVersion = 7;
-        this.dataPackVersion = 7;
+        this.dataPackVersion = 8;
         this.buildTime = new Date();
         this.releaseTarget = "1.18";
     }

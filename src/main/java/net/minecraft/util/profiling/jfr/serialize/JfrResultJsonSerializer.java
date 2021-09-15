@@ -8,7 +8,6 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.LongSerializationPolicy;
 import com.mojang.datafixers.util.Pair;
-import java.io.IOException;
 import java.time.Duration;
 import java.util.DoubleSummaryStatistics;
 import java.util.Iterator;
@@ -30,7 +29,7 @@ import net.minecraft.util.profiling.jfr.stats.TickTimeStat;
 import net.minecraft.util.profiling.jfr.stats.TimedStatSummary;
 import net.minecraft.world.level.chunk.ChunkStatus;
 
-public class JfrResultJsonSerializer implements JfrResultSerializer {
+public class JfrResultJsonSerializer {
     private static final String BYTES_PER_SECOND = "bytesPerSecond";
     private static final String COUNT = "count";
     private static final String DURATION_NANOS_TOTAL = "durationNanosTotal";
@@ -42,37 +41,39 @@ public class JfrResultJsonSerializer implements JfrResultSerializer {
         this.gson = (new GsonBuilder()).setPrettyPrinting().setLongSerializationPolicy(LongSerializationPolicy.DEFAULT).create();
     }
 
-    public String format(JfrStatsResult jfrStatsResult) throws IOException {
+    public String format(JfrStatsResult jfrStatsResult) {
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("startedEpoch", (Number)jfrStatsResult.getRecordingStarted().toEpochMilli());
-        jsonObject.addProperty("endedEpoch", (Number)jfrStatsResult.getRecordingEnded().toEpochMilli());
-        jsonObject.addProperty("durationMs", (Number)Duration.between(jfrStatsResult.getRecordingStarted(), jfrStatsResult.getRecordingEnded()).toMillis());
-        jfrStatsResult.getWorldCreationDuration().ifPresent((duration) -> {
+        jsonObject.addProperty("startedEpoch", (Number)jfrStatsResult.recordingStarted().toEpochMilli());
+        jsonObject.addProperty("endedEpoch", (Number)jfrStatsResult.recordingEnded().toEpochMilli());
+        jsonObject.addProperty("durationMs", (Number)jfrStatsResult.recordingDuration().toMillis());
+        Duration duration = jfrStatsResult.worldCreationDuration();
+        if (duration != null) {
             jsonObject.addProperty("worldGenDurationMs", (Number)duration.toMillis());
-        });
-        jsonObject.add("heap", this.heap(jfrStatsResult.getHeapSummary()));
-        jsonObject.add("cpuPercent", this.cpu(jfrStatsResult.getCpuStats()));
+        }
+
+        jsonObject.add("heap", this.heap(jfrStatsResult.heapSummary()));
+        jsonObject.add("cpuPercent", this.cpu(jfrStatsResult.cpuLoadStats()));
         jsonObject.add("network", this.network(jfrStatsResult));
         jsonObject.add("fileIO", this.fileIO(jfrStatsResult));
-        jsonObject.add("serverTick", this.serverTicks(jfrStatsResult.getTicktimes()));
-        jsonObject.add("threadAllocation", this.threadAllocations(jfrStatsResult.getThreadAllocationSummary()));
-        jsonObject.add("chunkGen", this.chunkGen(jfrStatsResult.getChunkGenSummary()));
+        jsonObject.add("serverTick", this.serverTicks(jfrStatsResult.tickTimes()));
+        jsonObject.add("threadAllocation", this.threadAllocations(jfrStatsResult.threadAllocationSummary()));
+        jsonObject.add("chunkGen", this.chunkGen(jfrStatsResult.chunkGenSummary()));
         return this.gson.toJson((JsonElement)jsonObject);
     }
 
-    private JsonElement heap(GcHeapStat.HeapSummary heapSummary) {
+    private JsonElement heap(GcHeapStat.Summary summary) {
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("allocationRateBytesPerSecond", (Number)heapSummary.allocationRateBytesPerSecond);
-        jsonObject.addProperty("gcCount", (Number)heapSummary.totalGCs);
-        jsonObject.addProperty("gcOverHeadPercent", (Number)heapSummary.getGCOverHead());
-        jsonObject.addProperty("gcTotalDurationMs", (Number)heapSummary.gcTotalDuration.toMillis());
+        jsonObject.addProperty("allocationRateBytesPerSecond", (Number)summary.allocationRateBytesPerSecond());
+        jsonObject.addProperty("gcCount", (Number)summary.totalGCs());
+        jsonObject.addProperty("gcOverHeadPercent", (Number)summary.gcOverHead());
+        jsonObject.addProperty("gcTotalDurationMs", (Number)summary.gcTotalDuration().toMillis());
         return jsonObject;
     }
 
     private JsonElement chunkGen(List<Pair<ChunkStatus, TimedStatSummary<ChunkGenStat>>> list) {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("durationNanosTotal", (Number)list.stream().mapToDouble((pairx) -> {
-            return (double)((TimedStatSummary)pairx.getSecond()).totalDuration.toNanos();
+            return (double)((TimedStatSummary)pairx.getSecond()).totalDuration().toNanos();
         }).sum());
         JsonArray jsonArray = (JsonArray)Util.make(new JsonArray(), (jsonArrayx) -> {
             jsonObject.add("status", jsonArrayx);
@@ -86,37 +87,39 @@ public class JfrResultJsonSerializer implements JfrResultSerializer {
             Objects.requireNonNull(jsonArray);
             JsonObject jsonObject2 = (JsonObject)Util.make(var10000, jsonArray::add);
             jsonObject2.addProperty("state", ((ChunkStatus)pair.getFirst()).getName());
-            jsonObject2.addProperty("count", (Number)timedStatSummary.count);
-            jsonObject2.addProperty("durationNanosTotal", (Number)timedStatSummary.totalDuration.toNanos());
-            jsonObject2.addProperty("durationNanosAvg", (Number)(timedStatSummary.totalDuration.toNanos() / (long)timedStatSummary.count));
+            jsonObject2.addProperty("count", (Number)timedStatSummary.count());
+            jsonObject2.addProperty("durationNanosTotal", (Number)timedStatSummary.totalDuration().toNanos());
+            jsonObject2.addProperty("durationNanosAvg", (Number)(timedStatSummary.totalDuration().toNanos() / (long)timedStatSummary.count()));
             JsonObject jsonObject3 = (JsonObject)Util.make(new JsonObject(), (jsonObject2x) -> {
                 jsonObject2.add("durationNanosPercentiles", jsonObject2x);
             });
-            timedStatSummary.percentilesNanos.forEach((integer, double_) -> {
+            timedStatSummary.percentilesNanos().forEach((integer, double_) -> {
                 jsonObject3.addProperty("p" + integer, (Number)double_);
             });
             Function<ChunkGenStat, JsonElement> function = (chunkGenStat) -> {
                 JsonObject jsonObject = new JsonObject();
-                jsonObject.addProperty("durationNanos", (Number)chunkGenStat.duration.toNanos());
-                jsonObject.addProperty("level", chunkGenStat.level);
-                jsonObject.addProperty("blockPosX", (Number)chunkGenStat.blockPos.getX());
-                jsonObject.addProperty("blockPosZ", (Number)chunkGenStat.blockPos.getZ());
+                jsonObject.addProperty("durationNanos", (Number)chunkGenStat.duration().toNanos());
+                jsonObject.addProperty("level", chunkGenStat.level());
+                jsonObject.addProperty("chunkPosX", (Number)chunkGenStat.chunkPos().x);
+                jsonObject.addProperty("chunkPosZ", (Number)chunkGenStat.chunkPos().z);
+                jsonObject.addProperty("worldPosX", (Number)chunkGenStat.worldPos().x);
+                jsonObject.addProperty("worldPosZ", (Number)chunkGenStat.worldPos().z);
                 return jsonObject;
             };
-            jsonObject2.add("fastest", (JsonElement)function.apply((ChunkGenStat)timedStatSummary.fastest));
-            jsonObject2.add("slowest", (JsonElement)function.apply((ChunkGenStat)timedStatSummary.slowest));
-            jsonObject2.add("secondSlowest", (JsonElement)timedStatSummary.secondSlowest.map(function).orElse(JsonNull.INSTANCE));
+            jsonObject2.add("fastest", (JsonElement)function.apply((ChunkGenStat)timedStatSummary.fastest()));
+            jsonObject2.add("slowest", (JsonElement)function.apply((ChunkGenStat)timedStatSummary.slowest()));
+            jsonObject2.add("secondSlowest", (JsonElement)(timedStatSummary.secondSlowest() != null ? (JsonElement)function.apply((ChunkGenStat)timedStatSummary.secondSlowest()) : JsonNull.INSTANCE));
         }
 
         return jsonObject;
     }
 
-    private JsonElement threadAllocations(ThreadAllocationStat.ThreadAllocationSummary threadAllocationSummary) {
+    private JsonElement threadAllocations(ThreadAllocationStat.Summary summary) {
         JsonArray jsonArray = new JsonArray();
-        threadAllocationSummary.allocationsPerSecondByThread.forEach((string, long_) -> {
+        summary.allocationsPerSecondByThread().forEach((string, double_) -> {
             jsonArray.add((JsonElement)Util.make(new JsonObject(), (jsonObject) -> {
                 jsonObject.addProperty("thread", string);
-                jsonObject.addProperty("bytesPerSecond", (Number)long_);
+                jsonObject.addProperty("bytesPerSecond", (Number)double_);
             }));
         });
         return jsonArray;
@@ -127,15 +130,11 @@ public class JfrResultJsonSerializer implements JfrResultSerializer {
             return JsonNull.INSTANCE;
         } else {
             JsonObject jsonObject = new JsonObject();
-            DoubleSummaryStatistics doubleSummaryStatistics = list.stream().mapToDouble((tickTimeStat) -> {
-                return (double)tickTimeStat.currentAverage;
-            }).summaryStatistics();
+            DoubleSummaryStatistics doubleSummaryStatistics = list.stream().mapToDouble(TickTimeStat::currentAverage).summaryStatistics();
             jsonObject.addProperty("minMs", (Number)doubleSummaryStatistics.getMin());
             jsonObject.addProperty("averageMs", (Number)doubleSummaryStatistics.getAverage());
             jsonObject.addProperty("maxMs", (Number)doubleSummaryStatistics.getMax());
-            Percentiles.evaluate(list.stream().mapToDouble((tickTimeStat) -> {
-                return (double)tickTimeStat.currentAverage;
-            }).toArray()).forEach((integer, double_) -> {
+            Percentiles.evaluate(list.stream().mapToDouble(TickTimeStat::currentAverage).toArray()).forEach((integer, double_) -> {
                 jsonObject.addProperty("p" + integer, (Number)double_);
             });
             return jsonObject;
@@ -144,44 +143,44 @@ public class JfrResultJsonSerializer implements JfrResultSerializer {
 
     private JsonElement fileIO(JfrStatsResult jfrStatsResult) {
         JsonObject jsonObject = new JsonObject();
-        jsonObject.add("write", this.fileIoSummary(jfrStatsResult.getFileWrites()));
-        jsonObject.add("read", this.fileIoSummary(jfrStatsResult.getFileReads()));
+        jsonObject.add("write", this.fileIoSummary(jfrStatsResult.fileWrites()));
+        jsonObject.add("read", this.fileIoSummary(jfrStatsResult.fileReads()));
         return jsonObject;
     }
 
-    private JsonElement fileIoSummary(FileIOStat.FileIOSummary fileIOSummary) {
+    private JsonElement fileIoSummary(FileIOStat.Summary summary) {
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("totalBytes", (Number)fileIOSummary.getTotalBytes());
-        jsonObject.addProperty("count", (Number)fileIOSummary.getCounts());
-        jsonObject.addProperty("bytesPerSecond", (Number)fileIOSummary.bytesPerSecond());
-        jsonObject.addProperty("countPerSecond", (Number)fileIOSummary.countsPerSecond());
+        jsonObject.addProperty("totalBytes", (Number)summary.totalBytes());
+        jsonObject.addProperty("count", (Number)summary.counts());
+        jsonObject.addProperty("bytesPerSecond", (Number)summary.bytesPerSecond());
+        jsonObject.addProperty("countPerSecond", (Number)summary.countsPerSecond());
         JsonArray jsonArray = new JsonArray();
         jsonObject.add("topContributors", jsonArray);
-        fileIOSummary.topContributors().limit(10L).forEach((pair) -> {
+        summary.topTenContributorsByTotalBytes().forEach((pair) -> {
             JsonObject jsonObject = new JsonObject();
             jsonArray.add((JsonElement)jsonObject);
-            jsonObject.addProperty("path", (String)pair.getLeft());
-            jsonObject.addProperty("totalBytes", (Number)pair.getRight());
+            jsonObject.addProperty("path", (String)pair.getFirst());
+            jsonObject.addProperty("totalBytes", (Number)pair.getSecond());
         });
         return jsonObject;
     }
 
     private JsonElement network(JfrStatsResult jfrStatsResult) {
         JsonObject jsonObject = new JsonObject();
-        jsonObject.add("sent", this.packets(jfrStatsResult.getSentPackets()));
-        jsonObject.add("received", this.packets(jfrStatsResult.getReceivedPackets()));
+        jsonObject.add("sent", this.packets(jfrStatsResult.sentPackets()));
+        jsonObject.add("received", this.packets(jfrStatsResult.receivedPackets()));
         return jsonObject;
     }
 
-    private JsonElement packets(PacketStat.PacketSummary packetSummary) {
+    private JsonElement packets(PacketStat.Summary summary) {
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("totalBytes", (Number)packetSummary.getTotalSize());
-        jsonObject.addProperty("count", (Number)packetSummary.getTotalCount());
-        jsonObject.addProperty("bytesPerSecond", (Number)packetSummary.getSizePerSecond());
-        jsonObject.addProperty("countPerSecond", (Number)packetSummary.getCountPerSecond());
+        jsonObject.addProperty("totalBytes", (Number)summary.totalSize());
+        jsonObject.addProperty("count", (Number)summary.totalCount());
+        jsonObject.addProperty("bytesPerSecond", (Number)summary.sizePerSecond());
+        jsonObject.addProperty("countPerSecond", (Number)summary.countsPerSecond());
         JsonArray jsonArray = new JsonArray();
         jsonObject.add("topContributors", jsonArray);
-        packetSummary.getLargestSizeContributors().stream().limit(10L).forEach((pair) -> {
+        summary.largestSizeContributors().stream().limit(10L).forEach((pair) -> {
             JsonObject jsonObject = new JsonObject();
             jsonArray.add((JsonElement)jsonObject);
             jsonObject.addProperty("packetName", (String)pair.getFirst());
@@ -200,15 +199,9 @@ public class JfrResultJsonSerializer implements JfrResultSerializer {
             jsonObject.addProperty("max", (Number)doubleSummaryStatistics.getMax());
             return jsonObject;
         };
-        jsonObject.add("jvm", (JsonElement)biFunction.apply(list, (cpuLoadStat) -> {
-            return cpuLoadStat.jvm;
-        }));
-        jsonObject.add("userJvm", (JsonElement)biFunction.apply(list, (cpuLoadStat) -> {
-            return cpuLoadStat.userJvm;
-        }));
-        jsonObject.add("system", (JsonElement)biFunction.apply(list, (cpuLoadStat) -> {
-            return cpuLoadStat.system;
-        }));
+        jsonObject.add("jvm", (JsonElement)biFunction.apply(list, CpuLoadStat::jvm));
+        jsonObject.add("userJvm", (JsonElement)biFunction.apply(list, CpuLoadStat::userJvm));
+        jsonObject.add("system", (JsonElement)biFunction.apply(list, CpuLoadStat::system));
         return jsonObject;
     }
 }

@@ -1,30 +1,36 @@
 package net.minecraft.util.profiling.jfr.event.ticking;
 
 import jdk.jfr.Category;
+import jdk.jfr.Event;
 import jdk.jfr.Label;
 import jdk.jfr.Name;
 import jdk.jfr.Period;
+import jdk.jfr.StackTrace;
 import jdk.jfr.Timespan;
 import net.minecraft.obfuscate.DontObfuscate;
-import net.minecraft.util.profiling.jfr.event.AbstractMinecraftJfrEvent;
 
 @Name("minecraft.ServerTickTime")
 @Label("Server tick time")
 @Category({"Minecraft", "Ticking"})
+@StackTrace(false)
 @Period("1s")
 @DontObfuscate
-public class ServerTickTimeEvent extends AbstractMinecraftJfrEvent {
-    public static final String NAME = "minecraft.ServerTickTime";
-    public static final ServerTickTimeEvent EVENT = new ServerTickTimeEvent();
+public class ServerTickTimeEvent extends Event {
+    public static final String EVENT_NAME = "minecraft.ServerTickTime";
+    @Name("averageTickMs")
     @Label("Average server tick time (ms)")
     @Timespan("MILLISECONDS")
-    public float averageTickMs;
+    public final float averageTickMs;
 
-    private ServerTickTimeEvent() {
+    public ServerTickTimeEvent(float f) {
+        this.averageTickMs = f;
     }
 
-    public void reset() {
-        this.averageTickMs = 0.0F;
+    public static class Fields {
+        public static final String AVERAGE_TICK_MS = "averageTickMs";
+
+        private Fields() {
+        }
     }
 }
 

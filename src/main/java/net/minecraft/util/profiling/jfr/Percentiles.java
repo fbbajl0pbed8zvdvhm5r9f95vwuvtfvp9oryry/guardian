@@ -1,10 +1,12 @@
 package net.minecraft.util.profiling.jfr;
 
-import com.google.common.collect.ImmutableMap;
 import com.google.common.math.Quantiles;
+import it.unimi.dsi.fastutil.ints.Int2DoubleRBTreeMap;
+import it.unimi.dsi.fastutil.ints.Int2DoubleSortedMap;
+import it.unimi.dsi.fastutil.ints.Int2DoubleSortedMaps;
 import java.util.Comparator;
 import java.util.Map;
-import java.util.TreeMap;
+import net.minecraft.Util;
 
 public class Percentiles {
     public static final Quantiles.ScaleAndIndexes DEFAULT_INDEXES = Quantiles.scale(100).indexes(50, 75, 90, 99);
@@ -13,17 +15,18 @@ public class Percentiles {
     }
 
     public static Map<Integer, Double> evaluate(long[] ls) {
-        return (Map)(ls.length == 0 ? ImmutableMap.of() : sorted(DEFAULT_INDEXES.compute(ls)));
+        return ls.length == 0 ? Map.of() : sorted(DEFAULT_INDEXES.compute(ls));
     }
 
     public static Map<Integer, Double> evaluate(double[] ds) {
-        return (Map)(ds.length == 0 ? ImmutableMap.of() : sorted(DEFAULT_INDEXES.compute(ds)));
+        return ds.length == 0 ? Map.of() : sorted(DEFAULT_INDEXES.compute(ds));
     }
 
     private static Map<Integer, Double> sorted(Map<Integer, Double> map) {
-        TreeMap<Integer, Double> treeMap = new TreeMap(Comparator.reverseOrder());
-        treeMap.putAll(map);
-        return treeMap;
+        Int2DoubleSortedMap int2DoubleSortedMap = (Int2DoubleSortedMap)Util.make(new Int2DoubleRBTreeMap(Comparator.reverseOrder()), (int2DoubleRBTreeMap) -> {
+            int2DoubleRBTreeMap.putAll(map);
+        });
+        return Int2DoubleSortedMaps.unmodifiable(int2DoubleSortedMap);
     }
 }
 

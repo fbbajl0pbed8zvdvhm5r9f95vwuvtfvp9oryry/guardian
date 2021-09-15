@@ -66,14 +66,18 @@ public class Options {
     public static final int RENDER_DISTANCE_EXTREME = 32;
     private static final Splitter OPTION_SPLITTER = Splitter.on(':').limit(2);
     private static final float DEFAULT_VOLUME = 1.0F;
+    public static final String DEFAULT_SOUND_DEVICE = "";
     public boolean darkMojangStudiosBackground;
+    public boolean hideLightningFlashes;
     public double sensitivity = 0.5;
     public int renderDistance;
+    private int serverRenderDistance = 0;
     public float entityDistanceScaling = 1.0F;
     public int framerateLimit = 120;
     public CloudStatus renderClouds;
     public GraphicsStatus graphicsMode;
     public AmbientOcclusionStatus ambientOcclusion;
+    public PrioritizeChunkUpdates prioritizeChunkUpdates;
     public List<String> resourcePacks;
     public List<String> incompatibleResourcePacks;
     public ChatVisiblity chatVisibility;
@@ -173,12 +177,14 @@ public class Options {
     public ParticleStatus particles;
     public NarratorStatus narratorStatus;
     public String languageCode;
+    public String soundDevice;
     public boolean syncWrites;
 
     public Options(Minecraft minecraft, File file) {
         this.renderClouds = CloudStatus.FANCY;
         this.graphicsMode = GraphicsStatus.FANCY;
         this.ambientOcclusion = AmbientOcclusionStatus.MAX;
+        this.prioritizeChunkUpdates = PrioritizeChunkUpdates.NONE;
         this.resourcePacks = Lists.newArrayList();
         this.incompatibleResourcePacks = Lists.newArrayList();
         this.chatVisibility = ChatVisiblity.FULL;
@@ -257,6 +263,7 @@ public class Options {
         this.particles = ParticleStatus.ALL;
         this.narratorStatus = NarratorStatus.OFF;
         this.languageCode = "en_us";
+        this.soundDevice = "";
         this.minecraft = minecraft;
         this.optionsFile = new File(file, "options.txt");
         if (minecraft.is64Bit() && Runtime.getRuntime().maxMemory() >= 1000000000L) {
@@ -308,6 +315,7 @@ public class Options {
         this.toggleCrouch = fieldAccess.process("toggleCrouch", this.toggleCrouch);
         this.toggleSprint = fieldAccess.process("toggleSprint", this.toggleSprint);
         this.darkMojangStudiosBackground = fieldAccess.process("darkMojangStudiosBackground", this.darkMojangStudiosBackground);
+        this.hideLightningFlashes = fieldAccess.process("hideLightningFlashes", this.hideLightningFlashes);
         this.sensitivity = fieldAccess.process("mouseSensitivity", this.sensitivity);
         this.fov = fieldAccess.process("fov", (this.fov - 70.0) / 40.0) * 40.0 + 70.0;
         this.screenEffectScale = fieldAccess.process("screenEffectScale", this.screenEffectScale);
@@ -323,6 +331,7 @@ public class Options {
         this.ambientOcclusion = (AmbientOcclusionStatus)fieldAccess.process("ao", this.ambientOcclusion, (Function)(Options::readAmbientOcclusion), (Function)((ambientOcclusionStatus) -> {
             return Integer.toString(ambientOcclusionStatus.getId());
         }));
+        this.prioritizeChunkUpdates = (PrioritizeChunkUpdates)fieldAccess.process("prioritizeChunkUpdates", this.prioritizeChunkUpdates, (IntFunction)(PrioritizeChunkUpdates::byId), (ToIntFunction)(PrioritizeChunkUpdates::getId));
         this.biomeBlendRadius = fieldAccess.process("biomeBlendRadius", this.biomeBlendRadius);
         this.renderClouds = (CloudStatus)fieldAccess.process("renderClouds", this.renderClouds, (Function)(Options::readCloudStatus), (Function)(Options::writeCloudStatus));
         List var10003 = this.resourcePacks;
@@ -337,6 +346,7 @@ public class Options {
         this.incompatibleResourcePacks = (List)fieldAccess.process("incompatibleResourcePacks", var10003, (Function)var10004, (Function)(var10005::toJson));
         this.lastMpIp = fieldAccess.process("lastServer", this.lastMpIp);
         this.languageCode = fieldAccess.process("lang", this.languageCode);
+        this.soundDevice = fieldAccess.process("soundDevice", this.soundDevice);
         this.chatVisibility = (ChatVisiblity)fieldAccess.process("chatVisibility", this.chatVisibility, (IntFunction)(ChatVisiblity::byId), (ToIntFunction)(ChatVisiblity::getId));
         this.chatOpacity = fieldAccess.process("chatOpacity", this.chatOpacity);
         this.chatLineSpacing = fieldAccess.process("chatLineSpacing", this.chatLineSpacing);
@@ -688,7 +698,7 @@ public class Options {
     }
 
     public CloudStatus getCloudsType() {
-        return this.renderDistance >= 4 ? this.renderClouds : CloudStatus.OFF;
+        return this.getEffectiveRenderDistance() >= 4 ? this.renderClouds : CloudStatus.OFF;
     }
 
     public boolean useNativeTransport() {
@@ -784,11 +794,19 @@ public class Options {
     }
 
     public String dumpOptionsForReport() {
-        ImmutableList<Pair<String, String>> immutableList = ImmutableList.builder().add((Object)Pair.of("ao", String.valueOf(this.ambientOcclusion))).add((Object)Pair.of("biomeBlendRadius", String.valueOf(this.biomeBlendRadius))).add((Object)Pair.of("enableVsync", String.valueOf(this.enableVsync))).add((Object)Pair.of("entityDistanceScaling", String.valueOf(this.entityDistanceScaling))).add((Object)Pair.of("entityShadows", String.valueOf(this.entityShadows))).add((Object)Pair.of("forceUnicodeFont", String.valueOf(this.forceUnicodeFont))).add((Object)Pair.of("fov", String.valueOf(this.fov))).add((Object)Pair.of("fovEffectScale", String.valueOf(this.fovEffectScale))).add((Object)Pair.of("fullscreen", String.valueOf(this.fullscreen))).add((Object)Pair.of("fullscreenResolution", String.valueOf(this.fullscreenVideoModeString))).add((Object)Pair.of("gamma", String.valueOf(this.gamma))).add((Object)Pair.of("glDebugVerbosity", String.valueOf(this.glDebugVerbosity))).add((Object)Pair.of("graphicsMode", String.valueOf(this.graphicsMode))).add((Object)Pair.of("guiScale", String.valueOf(this.guiScale))).add((Object)Pair.of("maxFps", String.valueOf(this.framerateLimit))).add((Object)Pair.of("mipmapLevels", String.valueOf(this.mipmapLevels))).add((Object)Pair.of("narrator", String.valueOf(this.narratorStatus))).add((Object)Pair.of("overrideHeight", String.valueOf(this.overrideHeight))).add((Object)Pair.of("overrideWidth", String.valueOf(this.overrideWidth))).add((Object)Pair.of("particles", String.valueOf(this.particles))).add((Object)Pair.of("reducedDebugInfo", String.valueOf(this.reducedDebugInfo))).add((Object)Pair.of("renderClouds", String.valueOf(this.renderClouds))).add((Object)Pair.of("renderDistance", String.valueOf(this.renderDistance))).add((Object)Pair.of("resourcePacks", String.valueOf(this.resourcePacks))).add((Object)Pair.of("screenEffectScale", String.valueOf(this.screenEffectScale))).add((Object)Pair.of("syncChunkWrites", String.valueOf(this.syncWrites))).add((Object)Pair.of("useNativeTransport", String.valueOf(this.useNativeTransport))).build();
+        ImmutableList<Pair<String, String>> immutableList = ImmutableList.builder().add((Object)Pair.of("ao", String.valueOf(this.ambientOcclusion))).add((Object)Pair.of("biomeBlendRadius", String.valueOf(this.biomeBlendRadius))).add((Object)Pair.of("enableVsync", String.valueOf(this.enableVsync))).add((Object)Pair.of("entityDistanceScaling", String.valueOf(this.entityDistanceScaling))).add((Object)Pair.of("entityShadows", String.valueOf(this.entityShadows))).add((Object)Pair.of("forceUnicodeFont", String.valueOf(this.forceUnicodeFont))).add((Object)Pair.of("fov", String.valueOf(this.fov))).add((Object)Pair.of("fovEffectScale", String.valueOf(this.fovEffectScale))).add((Object)Pair.of("prioritizeChunkUpdates", String.valueOf(this.prioritizeChunkUpdates))).add((Object)Pair.of("fullscreen", String.valueOf(this.fullscreen))).add((Object)Pair.of("fullscreenResolution", String.valueOf(this.fullscreenVideoModeString))).add((Object)Pair.of("gamma", String.valueOf(this.gamma))).add((Object)Pair.of("glDebugVerbosity", String.valueOf(this.glDebugVerbosity))).add((Object)Pair.of("graphicsMode", String.valueOf(this.graphicsMode))).add((Object)Pair.of("guiScale", String.valueOf(this.guiScale))).add((Object)Pair.of("maxFps", String.valueOf(this.framerateLimit))).add((Object)Pair.of("mipmapLevels", String.valueOf(this.mipmapLevels))).add((Object)Pair.of("narrator", String.valueOf(this.narratorStatus))).add((Object)Pair.of("overrideHeight", String.valueOf(this.overrideHeight))).add((Object)Pair.of("overrideWidth", String.valueOf(this.overrideWidth))).add((Object)Pair.of("particles", String.valueOf(this.particles))).add((Object)Pair.of("reducedDebugInfo", String.valueOf(this.reducedDebugInfo))).add((Object)Pair.of("renderClouds", String.valueOf(this.renderClouds))).add((Object)Pair.of("renderDistance", String.valueOf(this.renderDistance))).add((Object)Pair.of("resourcePacks", String.valueOf(this.resourcePacks))).add((Object)Pair.of("screenEffectScale", String.valueOf(this.screenEffectScale))).add((Object)Pair.of("syncChunkWrites", String.valueOf(this.syncWrites))).add((Object)Pair.of("useNativeTransport", String.valueOf(this.useNativeTransport))).add((Object)Pair.of("soundDevice", String.valueOf(this.soundDevice))).build();
         return (String)immutableList.stream().map((pair) -> {
             String var10000 = (String)pair.getFirst();
             return var10000 + ": " + (String)pair.getSecond();
         }).collect(Collectors.joining(System.lineSeparator()));
+    }
+
+    public void setServerRenderDistance(int i) {
+        this.serverRenderDistance = i;
+    }
+
+    public int getEffectiveRenderDistance() {
+        return this.serverRenderDistance > 0 ? Math.min(this.renderDistance, this.serverRenderDistance) : this.renderDistance;
     }
 
     @Environment(EnvType.CLIENT)

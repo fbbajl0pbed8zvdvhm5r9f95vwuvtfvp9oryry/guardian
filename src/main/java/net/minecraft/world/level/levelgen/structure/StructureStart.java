@@ -5,6 +5,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Random;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -31,7 +32,7 @@ public abstract class StructureStart<C extends FeatureConfiguration> implements 
     private static final Logger LOGGER = LogManager.getLogger();
     public static final String INVALID_START_ID = "INVALID";
     public static final StructureStart<?> INVALID_START = new StructureStart<MineshaftConfiguration>((StructureFeature)null, new ChunkPos(0, 0), 0, 0L) {
-        public void generatePieces(RegistryAccess registryAccess, ChunkGenerator chunkGenerator, StructureManager structureManager, ChunkPos chunkPos, Biome biome, MineshaftConfiguration mineshaftConfiguration, LevelHeightAccessor levelHeightAccessor) {
+        public void generatePieces(RegistryAccess registryAccess, ChunkGenerator chunkGenerator, StructureManager structureManager, ChunkPos chunkPos, MineshaftConfiguration mineshaftConfiguration, LevelHeightAccessor levelHeightAccessor, Predicate<Biome> predicate) {
         }
 
         public boolean isValid() {
@@ -54,7 +55,7 @@ public abstract class StructureStart<C extends FeatureConfiguration> implements 
         this.random.setLargeFeatureSeed(l, chunkPos.x, chunkPos.z);
     }
 
-    public abstract void generatePieces(RegistryAccess var1, ChunkGenerator var2, StructureManager var3, ChunkPos var4, Biome var5, C var6, LevelHeightAccessor var7);
+    public abstract void generatePieces(RegistryAccess var1, ChunkGenerator var2, StructureManager var3, ChunkPos var4, C var5, LevelHeightAccessor var6, Predicate<Biome> var7);
 
     public final BoundingBox getBoundingBox() {
         if (this.cachedBoundingBox == null) {
@@ -78,7 +79,7 @@ public abstract class StructureStart<C extends FeatureConfiguration> implements 
         return this.pieces;
     }
 
-    public void placeInChunk(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
+    public void placeInChunk(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, Predicate<Biome> predicate, BoundingBox boundingBox, ChunkPos chunkPos) {
         synchronized(this.pieces) {
             if (!this.pieces.isEmpty()) {
                 BoundingBox boundingBox2 = ((StructurePiece)this.pieces.get(0)).boundingBox;
@@ -126,6 +127,7 @@ public abstract class StructureStart<C extends FeatureConfiguration> implements 
         }
     }
 
+    @Deprecated
     protected void moveBelowSeaLevel(int i, int j, Random random, int k) {
         int l = i - k;
         BoundingBox boundingBox = this.getBoundingBox();
@@ -138,6 +140,7 @@ public abstract class StructureStart<C extends FeatureConfiguration> implements 
         this.offsetPiecesVertically(n);
     }
 
+    @Deprecated
     protected void moveInsideHeights(Random random, int i, int j) {
         BoundingBox boundingBox = this.getBoundingBox();
         int k = j - i + 1 - boundingBox.getYSpan();
@@ -152,6 +155,7 @@ public abstract class StructureStart<C extends FeatureConfiguration> implements 
         this.offsetPiecesVertically(n);
     }
 
+    @Deprecated
     protected void offsetPiecesVertically(int i) {
         Iterator var2 = this.pieces.iterator();
 

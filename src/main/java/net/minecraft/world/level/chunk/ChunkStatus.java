@@ -27,7 +27,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureMana
 
 public class ChunkStatus {
     private static final EnumSet<Heightmap.Types> PRE_FEATURES;
-    private static final EnumSet<Heightmap.Types> POST_FEATURES;
+    public static final EnumSet<Heightmap.Types> POST_FEATURES;
     private static final LoadingTask PASSTHROUGH_LOAD_TASK;
     public static final ChunkStatus EMPTY;
     public static final ChunkStatus STRUCTURE_STARTS;
@@ -132,24 +132,21 @@ public class ChunkStatus {
 
     public CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> generate(Executor executor, ServerLevel serverLevel, ChunkGenerator chunkGenerator, StructureManager structureManager, ThreadedLevelLightEngine threadedLevelLightEngine, Function<ChunkAccess, CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> function, List<ChunkAccess> list, boolean bl) {
         ChunkAccess chunkAccess = (ChunkAccess)list.get(list.size() / 2);
-        ChunkGenerationEvent chunkGenerationEvent = new ChunkGenerationEvent();
-        if (chunkGenerationEvent.isEnabled()) {
+        ChunkGenerationEvent chunkGenerationEvent2;
+        if (ChunkGenerationEvent.TYPE.isEnabled()) {
             ChunkPos chunkPos = chunkAccess.getPos();
-            chunkGenerationEvent.targetStatus = this.name;
-            chunkGenerationEvent.level = serverLevel.dimension().toString();
-            chunkGenerationEvent.chunkPosX = chunkPos.x;
-            chunkGenerationEvent.chunkPosZ = chunkPos.z;
-            chunkGenerationEvent.centerBlockPosX = chunkPos.getMiddleBlockX();
-            chunkGenerationEvent.centerBlockPosZ = chunkPos.getMiddleBlockZ();
-            chunkGenerationEvent.begin();
+            chunkGenerationEvent2 = new ChunkGenerationEvent(chunkPos, serverLevel.dimension(), this.name);
+            chunkGenerationEvent2.begin();
+        } else {
+            chunkGenerationEvent2 = null;
         }
 
         CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completableFuture = this.generationTask.doWork(this, executor, serverLevel, chunkGenerator, structureManager, threadedLevelLightEngine, function, list, chunkAccess, bl);
-        return chunkGenerationEvent.shouldCommit() ? completableFuture.thenApply((either) -> {
+        return chunkGenerationEvent2 != null && chunkGenerationEvent2.shouldCommit() ? completableFuture.thenApply((either) -> {
             either.ifLeft((chunkAccess) -> {
-                chunkGenerationEvent.success = true;
+                chunkGenerationEvent2.success = true;
             });
-            chunkGenerationEvent.commit();
+            chunkGenerationEvent2.commit();
             return either;
         }) : completableFuture;
     }
@@ -211,8 +208,19 @@ public class ChunkStatus {
             WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, list, chunkStatus, -1);
             chunkGenerator.createReferences(worldGenRegion, serverLevel.structureFeatureManager().forWorldGenRegion(worldGenRegion), chunkAccess);
         });
-        BIOMES = registerSimple("biomes", STRUCTURE_REFERENCES, 0, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, serverLevel, chunkGenerator, list, chunkAccess) -> {
-            chunkGenerator.createBiomes(serverLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), chunkAccess);
+        BIOMES = register("biomes", STRUCTURE_REFERENCES, 8, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, executor, serverLevel, chunkGenerator, structureManager, threadedLevelLightEngine, function, list, chunkAccess, bl) -> {
+            if (!bl && chunkAccess.getStatus().isOrAfter(chunkStatus)) {
+                return CompletableFuture.completedFuture(Either.left(chunkAccess));
+            } else {
+                WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, list, chunkStatus, -1);
+                return chunkGenerator.createBiomes(executor, serverLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), serverLevel.structureFeatureManager().forWorldGenRegion(worldGenRegion), chunkAccess).thenApply((chunkAccessx) -> {
+                    if (chunkAccessx instanceof ProtoChunk) {
+                        ((ProtoChunk)chunkAccessx).setStatus(chunkStatus);
+                    }
+
+                    return Either.left(chunkAccessx);
+                });
+            }
         });
         NOISE = register("noise", BIOMES, 8, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, executor, serverLevel, chunkGenerator, structureManager, threadedLevelLightEngine, function, list, chunkAccess, bl) -> {
             if (!bl && chunkAccess.getStatus().isOrAfter(chunkStatus)) {
@@ -228,20 +236,23 @@ public class ChunkStatus {
                 });
             }
         });
-        SURFACE = registerSimple("surface", NOISE, 0, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, serverLevel, chunkGenerator, list, chunkAccess) -> {
-            chunkGenerator.buildSurfaceAndBedrock(new WorldGenRegion(serverLevel, list, chunkStatus, 0), chunkAccess);
+        SURFACE = registerSimple("surface", NOISE, 1, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, serverLevel, chunkGenerator, list, chunkAccess) -> {
+            WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, list, chunkStatus, 0);
+            chunkGenerator.buildSurfaceAndBedrock(worldGenRegion, serverLevel.structureFeatureManager().forWorldGenRegion(worldGenRegion), chunkAccess);
         });
-        CARVERS = registerSimple("carvers", SURFACE, 0, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, serverLevel, chunkGenerator, list, chunkAccess) -> {
-            chunkGenerator.applyCarvers(serverLevel.getSeed(), serverLevel.getBiomeManager(), chunkAccess, GenerationStep.Carving.AIR);
+        CARVERS = registerSimple("carvers", SURFACE, 8, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, serverLevel, chunkGenerator, list, chunkAccess) -> {
+            WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, list, chunkStatus, 0);
+            chunkGenerator.applyCarvers(worldGenRegion, serverLevel.getSeed(), serverLevel.getBiomeManager(), serverLevel.structureFeatureManager().forWorldGenRegion(worldGenRegion), chunkAccess, GenerationStep.Carving.AIR);
         });
-        LIQUID_CARVERS = registerSimple("liquid_carvers", CARVERS, 0, POST_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, serverLevel, chunkGenerator, list, chunkAccess) -> {
-            chunkGenerator.applyCarvers(serverLevel.getSeed(), serverLevel.getBiomeManager(), chunkAccess, GenerationStep.Carving.LIQUID);
+        LIQUID_CARVERS = registerSimple("liquid_carvers", CARVERS, 8, POST_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, serverLevel, chunkGenerator, list, chunkAccess) -> {
+            WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, list, chunkStatus, 0);
+            chunkGenerator.applyCarvers(worldGenRegion, serverLevel.getSeed(), serverLevel.getBiomeManager(), serverLevel.structureFeatureManager().forWorldGenRegion(worldGenRegion), chunkAccess, GenerationStep.Carving.LIQUID);
         });
         FEATURES = register("features", LIQUID_CARVERS, 8, POST_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, executor, serverLevel, chunkGenerator, structureManager, threadedLevelLightEngine, function, list, chunkAccess, bl) -> {
             ProtoChunk protoChunk = (ProtoChunk)chunkAccess;
             protoChunk.setLightEngine(threadedLevelLightEngine);
             if (bl || !chunkAccess.getStatus().isOrAfter(chunkStatus)) {
-                Heightmap.primeHeightmaps(chunkAccess, EnumSet.of(Heightmap.Types.MOTION_BLOCKING, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Heightmap.Types.OCEAN_FLOOR, Heightmap.Types.WORLD_SURFACE, Heightmap.Types.WORLD_SURFACE_IGNORE_SNOW));
+                Heightmap.primeHeightmaps(chunkAccess, EnumSet.of(Heightmap.Types.MOTION_BLOCKING, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Heightmap.Types.OCEAN_FLOOR, Heightmap.Types.WORLD_SURFACE));
                 WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, list, chunkStatus, 1);
                 chunkGenerator.applyBiomeDecoration(worldGenRegion, chunkAccess.getPos(), serverLevel.structureFeatureManager().forWorldGenRegion(worldGenRegion));
                 protoChunk.setStatus(chunkStatus);
@@ -264,7 +275,7 @@ public class ChunkStatus {
         }, (chunkStatus, serverLevel, structureManager, threadedLevelLightEngine, function, chunkAccess) -> {
             return (CompletableFuture)function.apply(chunkAccess);
         });
-        STATUS_BY_RANGE = ImmutableList.of(FULL, FEATURES, LIQUID_CARVERS, STRUCTURE_STARTS, STRUCTURE_STARTS, STRUCTURE_STARTS, STRUCTURE_STARTS, STRUCTURE_STARTS, STRUCTURE_STARTS, STRUCTURE_STARTS, STRUCTURE_STARTS);
+        STATUS_BY_RANGE = ImmutableList.of(FULL, FEATURES, LIQUID_CARVERS, BIOMES, STRUCTURE_STARTS, STRUCTURE_STARTS, STRUCTURE_STARTS, STRUCTURE_STARTS, STRUCTURE_STARTS, STRUCTURE_STARTS, STRUCTURE_STARTS);
         RANGE_BY_STATUS = (IntList)Util.make(new IntArrayList(getStatusList().size()), (intArrayList) -> {
             int i = 0;
 
