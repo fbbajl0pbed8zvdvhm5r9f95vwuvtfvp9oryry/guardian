@@ -1996,7 +1996,7 @@
   "chat.coordinates.tooltip": "Klicke zum Teleportieren",
   "chat.copy": "Link kopieren",
   "chat.copy.click": "Klicken, um in die Zwischenablage zu kopieren",
-  "chat.disabled.launcher": "Chat ist durch Launcher-Einstellung deaktiviert. Nachricht kann nicht gesendet werden",
+  "chat.disabled.launcher": "Chat ist durch Launcher‐Einstellung deaktiviert. Nachricht kann nicht gesendet werden.",
   "chat.disabled.options": "Chat ist in den Clienteinstellungen deaktiviert",
   "chat.disabled.profile": "Chat ist durch Kontoeinstellungen nicht erlaubt. Nachricht kann nicht gesendet werden.",
   "chat.editBox": "Chat",

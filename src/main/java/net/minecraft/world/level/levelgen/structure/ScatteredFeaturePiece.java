@@ -66,28 +66,24 @@ public abstract class ScatteredFeaturePiece extends StructurePiece {
         return true;
     }
 
-    protected boolean updateHeightPositionToLowestGroundHeight(LevelAccessor levelAccessor, BoundingBox boundingBox, int i) {
-        if (this.boundingBox.minZ() < -982 && this.boundingBox.maxX() > -982 && this.boundingBox.minZ() < -1140 && this.boundingBox.maxZ() > -1140) {
-            System.out.println();
-        }
-
+    protected boolean updateHeightPositionToLowestGroundHeight(LevelAccessor levelAccessor, int i) {
         if (this.heightPosition >= 0) {
             return true;
         }
 
         int j = levelAccessor.getMaxBuildHeight();
-        int k = 0;
+        boolean bl = false;
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-        for (int l = this.boundingBox.minZ(); l <= this.boundingBox.maxZ(); l++) {
-            for (int m = this.boundingBox.minX(); m <= this.boundingBox.maxX(); m++) {
-                mutableBlockPos.set(m, 0, l);
+        for (int k = this.boundingBox.minZ(); k <= this.boundingBox.maxZ(); k++) {
+            for (int l = this.boundingBox.minX(); l <= this.boundingBox.maxX(); l++) {
+                mutableBlockPos.set(l, 0, k);
                 j = Math.min(j, levelAccessor.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, mutableBlockPos).getY());
-                k++;
+                bl = true;
             }
         }
 
-        if (k == 0) {
+        if (!bl) {
             return false;
         }
 

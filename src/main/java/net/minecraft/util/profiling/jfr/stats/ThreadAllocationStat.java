@@ -10,33 +10,31 @@ import java.util.stream.Collectors;
 import jdk.jfr.consumer.RecordedEvent;
 import jdk.jfr.consumer.RecordedThread;
 
-public class ThreadAllocationStat {
+public record ThreadAllocationStat(Instant timestamp, String threadName, long totalBytes) {
     private static final String UNKNOWN_THREAD = "unknown";
-    final Instant timestamp;
-    final String thread;
-    final long bytes;
 
-    public ThreadAllocationStat(RecordedEvent recordedEvent) {
-        this.timestamp = recordedEvent.getStartTime();
+    public static ThreadAllocationStat from(RecordedEvent recordedEvent) {
         RecordedThread recordedThread = recordedEvent.getThread("thread");
-        this.thread = recordedThread == null ? "unknown" : MoreObjects.firstNonNull(recordedThread.getJavaName(), "unknown");
-        this.bytes = recordedEvent.getLong("allocated");
+        String string = recordedThread == null ? "unknown" : MoreObjects.firstNonNull(recordedThread.getJavaName(), "unknown");
+        return new ThreadAllocationStat(recordedEvent.getStartTime(), string, recordedEvent.getLong("allocated"));
     }
 
-    public static class ThreadAllocationSummary {
-        public final Map<String, Long> allocationsPerSecondByThread = new TreeMap<>();
+    public static ThreadAllocationStat.Summary summary(List<ThreadAllocationStat> list) {
+        Map<String, Double> map = new TreeMap<>();
+        Map<String, List<ThreadAllocationStat>> map2 = list.stream().collect(Collectors.groupingBy(threadAllocationStat -> threadAllocationStat.threadName));
+        map2.forEach((string, listx) -> {
+            if (listx.size() >= 2) {
+                ThreadAllocationStat threadAllocationStat = (ThreadAllocationStat)listx.get(0);
+                ThreadAllocationStat threadAllocationStat2 = (ThreadAllocationStat)listx.get(listx.size() - 1);
+                long l = Duration.between(threadAllocationStat.timestamp, threadAllocationStat2.timestamp).getSeconds();
+                long m = threadAllocationStat2.totalBytes - threadAllocationStat.totalBytes;
+                map.put(string, (double)m / l);
+            }
+        });
+        return new ThreadAllocationStat.Summary(map);
+    }
 
-        public ThreadAllocationSummary(List<ThreadAllocationStat> list) {
-            Map<String, List<ThreadAllocationStat>> map = list.stream().collect(Collectors.groupingBy(threadAllocationStat -> threadAllocationStat.thread));
-            map.forEach((string, listx) -> {
-                if (listx.size() >= 2) {
-                    ThreadAllocationStat threadAllocationStat = (ThreadAllocationStat)listx.get(0);
-                    ThreadAllocationStat threadAllocationStat2 = (ThreadAllocationStat)listx.get(listx.size() - 1);
-                    long l = Duration.between(threadAllocationStat.timestamp, threadAllocationStat2.timestamp).getSeconds();
-                    this.allocationsPerSecondByThread.put(string, (threadAllocationStat2.bytes - threadAllocationStat.bytes) / l);
-                }
-            });
-        }
+    public record Summary(Map<String, Double> allocationsPerSecondByThread) {
     }
 }
 

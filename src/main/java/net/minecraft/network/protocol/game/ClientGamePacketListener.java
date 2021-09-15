@@ -65,7 +65,7 @@ public interface ClientGamePacketListener extends PacketListener {
 
     void handleKeepAlive(ClientboundKeepAlivePacket clientboundKeepAlivePacket);
 
-    void handleLevelChunk(ClientboundLevelChunkPacket clientboundLevelChunkPacket);
+    void handleLevelChunkWithLight(ClientboundLevelChunkWithLightPacket clientboundLevelChunkWithLightPacket);
 
     void handleForgetLevelChunk(ClientboundForgetLevelChunkPacket clientboundForgetLevelChunkPacket);
 
@@ -85,7 +85,7 @@ public interface ClientGamePacketListener extends PacketListener {
 
     void handlePlayerInfo(ClientboundPlayerInfoPacket clientboundPlayerInfoPacket);
 
-    void handleRemoveEntity(ClientboundRemoveEntityPacket clientboundRemoveEntityPacket);
+    void handleRemoveEntities(ClientboundRemoveEntitiesPacket clientboundRemoveEntitiesPacket);
 
     void handleRemoveMobEffect(ClientboundRemoveMobEffectPacket clientboundRemoveMobEffectPacket);
 
@@ -181,7 +181,7 @@ public interface ClientGamePacketListener extends PacketListener {
 
     void handleTagQueryPacket(ClientboundTagQueryPacket clientboundTagQueryPacket);
 
-    void handleLightUpdatePacked(ClientboundLightUpdatePacket clientboundLightUpdatePacket);
+    void handleLightUpdatePacket(ClientboundLightUpdatePacket clientboundLightUpdatePacket);
 
     void handleOpenBook(ClientboundOpenBookPacket clientboundOpenBookPacket);
 

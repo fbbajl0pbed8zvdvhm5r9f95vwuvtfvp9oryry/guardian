@@ -32,7 +32,7 @@ public class BulkSectionAccess implements AutoCloseable {
                         lx -> {
                             ChunkAccess chunkAccess = this.level
                                 .getChunk(SectionPos.blockToSectionCoord(blockPos.getX()), SectionPos.blockToSectionCoord(blockPos.getZ()));
-                            LevelChunkSection levelChunkSection = chunkAccess.getOrCreateSection(i);
+                            LevelChunkSection levelChunkSection = chunkAccess.getSection(i);
                             levelChunkSection.acquire();
                             return levelChunkSection;
                         }
@@ -42,13 +42,13 @@ public class BulkSectionAccess implements AutoCloseable {
 
             return this.lastSection;
         } else {
-            return LevelChunk.EMPTY_SECTION;
+            return null;
         }
     }
 
     public BlockState getBlockState(BlockPos blockPos) {
         LevelChunkSection levelChunkSection = this.getSection(blockPos);
-        if (levelChunkSection == LevelChunk.EMPTY_SECTION) {
+        if (levelChunkSection == null) {
             return Blocks.AIR.defaultBlockState();
         }
 

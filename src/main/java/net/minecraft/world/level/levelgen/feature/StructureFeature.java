@@ -9,8 +9,10 @@ import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
@@ -220,20 +222,16 @@ public abstract class StructureFeature<C extends FeatureConfiguration> {
                         int q = k + j * o;
                         int r = m + j * p;
                         ChunkPos chunkPos = this.getPotentialFeatureChunk(structureFeatureConfiguration, l, worldgenRandom, q, r);
-                        int s = -64;
-                        boolean bl4 = levelReader.getBiomeManager().getNoiseBiome(chunkPos, -64).getGenerationSettings().isValidStart(this);
-                        if (bl4) {
-                            ChunkAccess chunkAccess = levelReader.getChunk(chunkPos.x, chunkPos.z, ChunkStatus.STRUCTURE_STARTS);
-                            StructureStart<?> structureStart = structureFeatureManager.getStartForFeature(SectionPos.bottomOf(chunkAccess), this, chunkAccess);
-                            if (structureStart != null && structureStart.isValid()) {
-                                if (bl && structureStart.canBeReferenced()) {
-                                    structureStart.addReference();
-                                    return structureStart.getLocatePos();
-                                }
+                        ChunkAccess chunkAccess = levelReader.getChunk(chunkPos.x, chunkPos.z, ChunkStatus.STRUCTURE_STARTS);
+                        StructureStart<?> structureStart = structureFeatureManager.getStartForFeature(SectionPos.bottomOf(chunkAccess), this, chunkAccess);
+                        if (structureStart != null && structureStart.isValid()) {
+                            if (bl && structureStart.canBeReferenced()) {
+                                structureStart.addReference();
+                                return structureStart.getLocatePos();
+                            }
 
-                                if (!bl) {
-                                    return structureStart.getLocatePos();
-                                }
+                            if (!bl) {
+                                return structureStart.getLocatePos();
                             }
                         }
 
@@ -285,7 +283,6 @@ public abstract class StructureFeature<C extends FeatureConfiguration> {
         long l,
         WorldgenRandom worldgenRandom,
         ChunkPos chunkPos,
-        Biome biome,
         ChunkPos chunkPos2,
         C featureConfiguration,
         LevelHeightAccessor levelHeightAccessor
@@ -304,19 +301,19 @@ public abstract class StructureFeature<C extends FeatureConfiguration> {
         StructureManager structureManager,
         long l,
         ChunkPos chunkPos,
-        Biome biome,
         int i,
         WorldgenRandom worldgenRandom,
         StructureFeatureConfiguration structureFeatureConfiguration,
         C featureConfiguration,
-        LevelHeightAccessor levelHeightAccessor
+        LevelHeightAccessor levelHeightAccessor,
+        Predicate<Biome> predicate
     ) {
         ChunkPos chunkPos2 = this.getPotentialFeatureChunk(structureFeatureConfiguration, l, worldgenRandom, chunkPos.x, chunkPos.z);
         if (chunkPos.x == chunkPos2.x
             && chunkPos.z == chunkPos2.z
-            && this.isFeatureChunk(chunkGenerator, biomeSource, l, worldgenRandom, chunkPos, biome, chunkPos2, featureConfiguration, levelHeightAccessor)) {
+            && this.isFeatureChunk(chunkGenerator, biomeSource, l, worldgenRandom, chunkPos, chunkPos2, featureConfiguration, levelHeightAccessor)) {
             StructureStart<C> structureStart = this.createStart(chunkPos, i, l);
-            structureStart.generatePieces(registryAccess, chunkGenerator, structureManager, chunkPos, biome, featureConfiguration, levelHeightAccessor);
+            structureStart.generatePieces(registryAccess, chunkGenerator, structureManager, chunkPos, featureConfiguration, levelHeightAccessor, predicate);
             if (structureStart.isValid()) {
                 return structureStart;
             }
@@ -330,11 +327,17 @@ public abstract class StructureFeature<C extends FeatureConfiguration> {
     protected static int getLowestY(ChunkGenerator chunkGenerator, int i, int j, ChunkPos chunkPos, LevelHeightAccessor levelHeightAccessor) {
         int k = chunkPos.getMinBlockX();
         int l = chunkPos.getMinBlockZ();
-        int m = chunkGenerator.getFirstOccupiedHeight(k, l, Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor);
-        int n = chunkGenerator.getFirstOccupiedHeight(k, l + j, Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor);
-        int o = chunkGenerator.getFirstOccupiedHeight(k + i, l, Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor);
-        int p = chunkGenerator.getFirstOccupiedHeight(k + i, l + j, Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor);
-        return Math.min(Math.min(m, n), Math.min(o, p));
+        int[] is = getCornerHeights(chunkGenerator, k, i, l, j, levelHeightAccessor);
+        return Math.min(Math.min(is[0], is[1]), Math.min(is[2], is[3]));
+    }
+
+    protected static int[] getCornerHeights(ChunkGenerator chunkGenerator, int i, int j, int k, int l, LevelHeightAccessor levelHeightAccessor) {
+        return new int[]{
+            chunkGenerator.getFirstOccupiedHeight(i, k, Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor),
+            chunkGenerator.getFirstOccupiedHeight(i, k + l, Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor),
+            chunkGenerator.getFirstOccupiedHeight(i + j, k, Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor),
+            chunkGenerator.getFirstOccupiedHeight(i + j, k + l, Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor)
+        };
     }
 
     public String getFeatureName() {
@@ -351,6 +354,14 @@ public abstract class StructureFeature<C extends FeatureConfiguration> {
 
     public WeightedRandomList<MobSpawnSettings.SpawnerData> getSpecialUndergroundWaterAnimals() {
         return MobSpawnSettings.EMPTY_MOB_LIST;
+    }
+
+    protected static boolean validBiomeOnTop(
+        ChunkGenerator chunkGenerator, LevelHeightAccessor levelHeightAccessor, Predicate<Biome> predicate, Heightmap.Types types, int i, int j
+    ) {
+        int k = chunkGenerator.getFirstOccupiedHeight(i, j, types, levelHeightAccessor);
+        Biome biome = chunkGenerator.getNoiseBiome(QuartPos.fromBlock(i), QuartPos.fromBlock(k), QuartPos.fromBlock(j));
+        return predicate.test(biome);
     }
 
     public interface StructureStartFactory<C extends FeatureConfiguration> {

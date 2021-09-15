@@ -108,7 +108,6 @@ public class WorldGenSettingsComponent implements Widget {
         this.typeButton = createWorldScreen.addRenderableWidget(
             CycleButton.builder(WorldPreset::description)
                 .withValues(WorldPreset.PRESETS.stream().filter(WorldPreset::isVisibleByDefault).collect(Collectors.toList()), WorldPreset.PRESETS)
-                .withCustomNarration(CycleButton::createDefaultNarrationMessage)
                 .create(
                     j,
                     100,

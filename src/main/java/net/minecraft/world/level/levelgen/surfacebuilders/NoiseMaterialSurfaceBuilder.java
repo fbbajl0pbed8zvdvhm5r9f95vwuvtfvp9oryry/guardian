@@ -5,8 +5,7 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.chunk.BlockColumn;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
@@ -21,7 +20,7 @@ public abstract class NoiseMaterialSurfaceBuilder extends DefaultSurfaceBuilder 
     @Override
     public void apply(
         Random random,
-        ChunkAccess chunkAccess,
+        BlockColumn blockColumn,
         Biome biome,
         int i,
         int j,
@@ -36,7 +35,7 @@ public abstract class NoiseMaterialSurfaceBuilder extends DefaultSurfaceBuilder 
     ) {
         BlockState blockState3;
         BlockState blockState4;
-        if (this.getSteepMaterial() != null && this.isSteepTerrain(chunkAccess, i, j, this.getSteepMaterial())) {
+        if (this.getSteepMaterial() != null && this.isSteepTerrain(blockColumn, i, j, this.getSteepMaterial())) {
             blockState3 = this.getSteepMaterial().getState();
             blockState4 = this.getSteepMaterial().getState();
         } else {
@@ -44,9 +43,9 @@ public abstract class NoiseMaterialSurfaceBuilder extends DefaultSurfaceBuilder 
             blockState4 = this.getMidMaterial(surfaceBuilderBaseConfiguration, i, j);
         }
 
-        apply(
+        this.apply(
             random,
-            chunkAccess,
+            blockColumn,
             biome,
             i,
             j,
@@ -57,12 +56,13 @@ public abstract class NoiseMaterialSurfaceBuilder extends DefaultSurfaceBuilder 
             blockState3,
             blockState4,
             surfaceBuilderBaseConfiguration.getUnderwaterMaterial(),
+            l,
             m
         );
     }
 
     protected BlockState getMaterial(double d, int i, int j, BlockState blockState, BlockState blockState2, double e, double f) {
-        double g = this.surfaceNoise.getValue(i * d, 100.0, j * d);
+        double g = this.surfaceNoise.getValue(i * d, 0.0, j * d);
         BlockState blockState3;
         if (g >= e && g <= f) {
             blockState3 = blockState2;
@@ -83,36 +83,8 @@ public abstract class NoiseMaterialSurfaceBuilder extends DefaultSurfaceBuilder 
         this.seed = l;
     }
 
-    public boolean isSteepTerrain(ChunkAccess chunkAccess, int i, int j, NoiseMaterialSurfaceBuilder.SteepMaterial steepMaterial) {
-        int k = 1;
-        int l = 3;
-        int m = i & 15;
-        int n = j & 15;
-        if (steepMaterial.hasNorthSlopes() || steepMaterial.hasSouthSlopes()) {
-            int o = Math.max(n - 1, 0);
-            int p = Math.min(n + 1, 15);
-            int q = chunkAccess.getHeight(Heightmap.Types.WORLD_SURFACE_WG, m, o);
-            int r = chunkAccess.getHeight(Heightmap.Types.WORLD_SURFACE_WG, m, p);
-            int s = q - r;
-            if (steepMaterial.hasSouthSlopes() && s > 3) {
-                return true;
-            }
-
-            if (steepMaterial.hasNorthSlopes() && -s > 3) {
-                return true;
-            }
-        }
-
-        if (!steepMaterial.hasEastSlopes() && !steepMaterial.hasWestSlopes()) {
-            return false;
-        }
-
-        int t = Math.max(m - 1, 0);
-        int u = Math.min(m + 1, 15);
-        int v = chunkAccess.getHeight(Heightmap.Types.WORLD_SURFACE_WG, t, n);
-        int w = chunkAccess.getHeight(Heightmap.Types.WORLD_SURFACE_WG, u, n);
-        int x = v - w;
-        return steepMaterial.hasEastSlopes() && x > 3 ? true : steepMaterial.hasWestSlopes() && -x > 3;
+    public boolean isSteepTerrain(BlockColumn blockColumn, int i, int j, NoiseMaterialSurfaceBuilder.SteepMaterial steepMaterial) {
+        return false;
     }
 
     @Nullable

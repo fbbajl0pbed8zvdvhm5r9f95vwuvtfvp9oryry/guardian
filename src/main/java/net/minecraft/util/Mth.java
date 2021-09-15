@@ -1,12 +1,10 @@
 package net.minecraft.util;
 
-import java.util.List;
 import java.util.Random;
 import java.util.UUID;
 import java.util.function.IntPredicate;
 import net.minecraft.Util;
 import net.minecraft.core.Vec3i;
-import net.minecraft.world.level.biome.ToFloatFunction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.math.NumberUtils;
@@ -779,31 +777,6 @@ public class Mth {
 
     public static double length(int i, double d, int j) {
         return Math.sqrt(i * i + d * d + j * j);
-    }
-
-    public static <C> ToFloatFunction<C> splineInterpolate(float f, float[] fs, List<ToFloatFunction<C>> list, float[] gs) {
-        int i = binarySearch(0, fs.length, ix -> f < fs[ix]) - 1;
-        int j = fs.length - 1;
-        if (i < 0) {
-            return object -> list.get(0).apply(object) + gs[0] * (f - fs[0]);
-        }
-
-        if (i == j) {
-            return object -> list.get(j).apply(object) + gs[j] * (f - fs[j]);
-        }
-
-        float g = fs[i];
-        float h = fs[i + 1];
-        float k = (f - g) / (h - g);
-        ToFloatFunction<C> toFloatFunction = list.get(i);
-        ToFloatFunction<C> toFloatFunction2 = list.get(i + 1);
-        float l = gs[i];
-        float m = gs[i + 1];
-        return toFloatFunction.combine(toFloatFunction2, (kx, lx) -> {
-            float mx = l * (h - g) - (lx - kx);
-            float n = -m * (h - g) + (lx - kx);
-            return lerp(k, kx, lx) + k * (1.0F - k) * lerp(k, mx, n);
-        });
     }
 
     static {

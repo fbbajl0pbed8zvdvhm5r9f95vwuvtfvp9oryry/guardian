@@ -47,15 +47,13 @@ public class SkullBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag save(CompoundTag compoundTag) {
-        super.save(compoundTag);
+    protected void saveAdditional(CompoundTag compoundTag) {
+        super.saveAdditional(compoundTag);
         if (this.owner != null) {
             CompoundTag compoundTag2 = new CompoundTag();
             NbtUtils.writeGameProfile(compoundTag2, this.owner);
             compoundTag.put("SkullOwner", compoundTag2);
         }
-
-        return compoundTag;
     }
 
     @Override
@@ -89,15 +87,13 @@ public class SkullBlockEntity extends BlockEntity {
         return this.owner;
     }
 
-    @Nullable
-    @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return new ClientboundBlockEntityDataPacket(this.worldPosition, 4, this.getUpdateTag());
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
     public CompoundTag getUpdateTag() {
-        return this.save(new CompoundTag());
+        return this.saveWithoutMetadata();
     }
 
     public void setOwner(@Nullable GameProfile gameProfile) {
@@ -121,22 +117,18 @@ public class SkullBlockEntity extends BlockEntity {
             && (!gameProfile.isComplete() || !gameProfile.getProperties().containsKey("textures"))
             && profileCache != null
             && sessionService != null) {
-            profileCache.getAsync(gameProfile.getName(), gameProfilex -> {
-                Runnable runnable = () -> {
-                    GameProfile gameProfile2 = gameProfilex;
-                    Property property = Iterables.getFirst(gameProfile2.getProperties().get("textures"), null);
-                    if (property == null) {
-                        gameProfile2 = sessionService.fillProfileProperties(gameProfile2, true);
-                    }
+            profileCache.getAsync(gameProfile.getName(), optional -> Util.backgroundExecutor().execute(() -> Util.ifElse(optional, gameProfilexxx -> {
+                Property property = Iterables.getFirst(gameProfilexxx.getProperties().get("textures"), null);
+                if (property == null) {
+                    gameProfilexxx = sessionService.fillProfileProperties(gameProfilexxx, true);
+                }
 
-                    GameProfile gameProfile3 = gameProfile2;
-                    mainThreadExecutor.execute(() -> {
-                        profileCache.add(gameProfile3);
-                        consumer.accept(gameProfile3);
-                    });
-                };
-                Util.backgroundExecutor().execute(runnable);
-            });
+                GameProfile gameProfile2 = gameProfilexxx;
+                mainThreadExecutor.execute(() -> {
+                    profileCache.add(gameProfile2);
+                    consumer.accept(gameProfile2);
+                });
+            }, () -> mainThreadExecutor.execute(() -> consumer.accept(gameProfile)))));
         } else {
             consumer.accept(gameProfile);
         }

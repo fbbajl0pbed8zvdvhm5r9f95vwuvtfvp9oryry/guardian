@@ -42,6 +42,7 @@ public class MineShaftPieces {
     private static final int MAX_PILLAR_HEIGHT = 20;
     private static final int MAX_CHAIN_HEIGHT = 50;
     private static final int MAX_DEPTH = 8;
+    public static final int MAGIC_START_Y = 50;
 
     private static MineShaftPieces.MineShaftPiece createRandomShaftPiece(
         StructurePieceAccessor structurePieceAccessor, Random random, int i, int j, int k, @Nullable Direction direction, int l, MineshaftFeature.Type type
@@ -401,7 +402,7 @@ public class MineShaftPieces {
                         worldGenLevel.setBlock(blockPos2, Blocks.SPAWNER.defaultBlockState(), 2);
                         BlockEntity blockEntity = worldGenLevel.getBlockEntity(blockPos2);
                         if (blockEntity instanceof SpawnerBlockEntity) {
-                            ((SpawnerBlockEntity)blockEntity).getSpawner().setEntityId(EntityType.CAVE_SPIDER, 11);
+                            ((SpawnerBlockEntity)blockEntity).getSpawner().setEntityId(EntityType.CAVE_SPIDER);
                         }
                     }
                 }
@@ -1236,19 +1237,6 @@ public class MineShaftPieces {
                 return false;
             }
 
-            this.generateBox(
-                worldGenLevel,
-                boundingBox,
-                this.boundingBox.minX(),
-                this.boundingBox.minY(),
-                this.boundingBox.minZ(),
-                this.boundingBox.maxX(),
-                this.boundingBox.minY(),
-                this.boundingBox.maxZ(),
-                Blocks.DIRT.defaultBlockState(),
-                CAVE_AIR,
-                true
-            );
             this.generateBox(
                 worldGenLevel,
                 boundingBox,

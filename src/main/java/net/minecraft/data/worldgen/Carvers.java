@@ -171,24 +171,6 @@ public class Carvers {
                 )
             )
     );
-    public static final ConfiguredWorldCarver<CanyonCarverConfiguration> PROTOTYPE_CREVICE = register(
-        "prototype_crevice",
-        WorldCarver.CANYON
-            .configured(
-                new CanyonCarverConfiguration(
-                    0.00125F,
-                    UniformHeight.of(VerticalAnchor.absolute(40), VerticalAnchor.absolute(80)),
-                    UniformFloat.of(6.0F, 8.0F),
-                    VerticalAnchor.aboveBottom(8),
-                    true,
-                    CarverDebugSettings.of(false, Blocks.OAK_BUTTON.defaultBlockState()),
-                    UniformFloat.of(-0.125F, 0.125F),
-                    new CanyonCarverConfiguration.CanyonShapeConfiguration(
-                        UniformFloat.of(0.5F, 1.0F), UniformFloat.of(0.0F, 1.0F), 6, UniformFloat.of(0.25F, 1.0F), 0.0F, 5.0F
-                    )
-                )
-            )
-    );
 
     private static <WC extends CarverConfiguration> ConfiguredWorldCarver<WC> register(String string, ConfiguredWorldCarver<WC> configuredWorldCarver) {
         return BuiltinRegistries.register(BuiltinRegistries.CONFIGURED_CARVER, string, configuredWorldCarver);

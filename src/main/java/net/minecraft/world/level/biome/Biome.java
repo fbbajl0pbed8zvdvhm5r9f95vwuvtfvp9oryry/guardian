@@ -30,7 +30,7 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.BlockColumn;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.surfacebuilders.ConfiguredSurfaceBuilder;
 import net.minecraft.world.level.levelgen.synth.PerlinSimplexNoise;
@@ -225,11 +225,11 @@ public final class Biome {
     }
 
     public void buildSurfaceAt(
-        Random random, ChunkAccess chunkAccess, int i, int j, int k, double d, BlockState blockState, BlockState blockState2, int l, int m, long n
+        Random random, BlockColumn blockColumn, int i, int j, int k, double d, BlockState blockState, BlockState blockState2, int l, int m, long n
     ) {
         ConfiguredSurfaceBuilder<?> configuredSurfaceBuilder = this.generationSettings.getSurfaceBuilder().get();
         configuredSurfaceBuilder.initNoise(n);
-        configuredSurfaceBuilder.apply(random, chunkAccess, this, i, j, k, d, blockState, blockState2, l, m, n);
+        configuredSurfaceBuilder.apply(random, blockColumn, this, i, j, k, d, blockState, blockState2, l, m, n);
     }
 
     public final float getDownfall() {

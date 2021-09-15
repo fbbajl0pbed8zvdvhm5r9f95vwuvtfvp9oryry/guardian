@@ -2608,7 +2608,7 @@
   "death.attack.drown": "%1$s druknet",
   "death.attack.drown.player": "%1$s druknet i et forsøk på å rømme fra %2$s",
   "death.attack.dryout": "%1$s døde av dehydrering",
-  "death.attack.dryout.player": "%1$s døde av dehydrering mens de forsøkte å flykte fra %2$s",
+  "death.attack.dryout.player": "%1$s døde av dehydrering i et forsøk på å flykte fra %2$s",
   "death.attack.even_more_magic": "%1$s ble drept av enda mer magi",
   "death.attack.explosion": "%1$s sprengte",
   "death.attack.explosion.player": "%1$s ble sprengt i lufta av %2$s",

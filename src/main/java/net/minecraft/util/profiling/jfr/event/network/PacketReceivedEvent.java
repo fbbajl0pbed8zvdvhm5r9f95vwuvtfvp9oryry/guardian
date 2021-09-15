@@ -1,33 +1,20 @@
 package net.minecraft.util.profiling.jfr.event.network;
 
-import javax.annotation.Nullable;
-import jdk.jfr.Category;
-import jdk.jfr.DataAmount;
+import java.net.SocketAddress;
+import jdk.jfr.EventType;
 import jdk.jfr.Label;
 import jdk.jfr.Name;
 import net.minecraft.obfuscate.DontObfuscate;
-import net.minecraft.util.profiling.jfr.event.AbstractMinecraftJfrEvent;
 
 @Name("minecraft.PacketRead")
-@Label("Packet read")
-@Category({"Minecraft", "Network"})
+@Label("Network packet read")
 @DontObfuscate
-public class PacketReceivedEvent extends AbstractMinecraftJfrEvent {
+public class PacketReceivedEvent extends PacketEvent {
     public static final String NAME = "minecraft.PacketRead";
-    public static final ThreadLocal<PacketReceivedEvent> EVENT = ThreadLocal.withInitial(PacketReceivedEvent::new);
-    @Nullable
-    @Label("Packet name")
-    public String packetName;
-    @Label("Bytes")
-    @DataAmount
-    public int bytes;
+    public static final EventType TYPE = EventType.getEventType(PacketReceivedEvent.class);
 
-    private PacketReceivedEvent() {
-    }
-
-    public void reset() {
-        this.packetName = null;
-        this.bytes = 0;
+    public PacketReceivedEvent(String string, SocketAddress socketAddress, int i) {
+        super(string, socketAddress, i);
     }
 }
 

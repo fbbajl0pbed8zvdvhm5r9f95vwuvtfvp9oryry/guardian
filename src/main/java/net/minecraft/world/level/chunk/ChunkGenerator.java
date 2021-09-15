@@ -1,17 +1,21 @@
 package net.minecraft.world.level.chunk;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
-import java.util.BitSet;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
-import java.util.ListIterator;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
+import java.util.Set;
+import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -19,13 +23,14 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.data.worldgen.StructureFeatures;
 import net.minecraft.network.protocol.game.DebugPackets;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.random.WeightedRandomList;
@@ -36,23 +41,17 @@ import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.MobSpawnSettings;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.levelgen.Aquifer;
-import net.minecraft.world.level.levelgen.BaseStoneSource;
 import net.minecraft.world.level.levelgen.DebugLevelSource;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
-import net.minecraft.world.level.levelgen.SingleBaseStoneSource;
 import net.minecraft.world.level.levelgen.StructureSettings;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
-import net.minecraft.world.level.levelgen.carver.CarvingContext;
-import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
@@ -62,14 +61,13 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 
-public abstract class ChunkGenerator {
+public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
     public static final Codec<ChunkGenerator> CODEC = Registry.CHUNK_GENERATOR.dispatchStable(ChunkGenerator::codec, Function.identity());
     protected final BiomeSource biomeSource;
     protected final BiomeSource runtimeBiomeSource;
     private final StructureSettings settings;
     private final long strongholdSeed;
     private final List<ChunkPos> strongholdPositions = Lists.newArrayList();
-    private final BaseStoneSource defaultBaseStoneSource;
 
     public ChunkGenerator(BiomeSource biomeSource, StructureSettings structureSettings) {
         this(biomeSource, biomeSource, structureSettings, 0L);
@@ -80,7 +78,6 @@ public abstract class ChunkGenerator {
         this.runtimeBiomeSource = biomeSource2;
         this.settings = structureSettings;
         this.strongholdSeed = l;
-        this.defaultBaseStoneSource = new SingleBaseStoneSource(Blocks.STONE.defaultBlockState());
     }
 
     private void generateStrongholds() {
@@ -90,7 +87,7 @@ public abstract class ChunkGenerator {
                 List<Biome> list = Lists.newArrayList();
 
                 for (Biome biome : this.biomeSource.possibleBiomes()) {
-                    if (biome.getGenerationSettings().isValidStart(StructureFeature.STRONGHOLD)) {
+                    if (validStrongholdBiome(biome)) {
                         list.add(biome);
                     }
                 }
@@ -109,7 +106,9 @@ public abstract class ChunkGenerator {
                     int o = (int)Math.round(Math.cos(d) * e);
                     int p = (int)Math.round(Math.sin(d) * e);
                     BlockPos blockPos = this.biomeSource
-                        .findBiomeHorizontal(SectionPos.sectionToBlockCoord(o, 8), 0, SectionPos.sectionToBlockCoord(p, 8), 112, list::contains, random);
+                        .findBiomeHorizontal(
+                            SectionPos.sectionToBlockCoord(o, 8), 0, SectionPos.sectionToBlockCoord(p, 8), 112, list::contains, random, this.climateSampler()
+                        );
                     if (blockPos != null) {
                         o = SectionPos.blockToSectionCoord(blockPos.getX());
                         p = SectionPos.blockToSectionCoord(blockPos.getZ());
@@ -129,52 +128,48 @@ public abstract class ChunkGenerator {
         }
     }
 
+    private static boolean validStrongholdBiome(Biome biome) {
+        Biome.BiomeCategory biomeCategory = biome.getBiomeCategory();
+        return biomeCategory != Biome.BiomeCategory.OCEAN
+            && biomeCategory != Biome.BiomeCategory.RIVER
+            && biomeCategory != Biome.BiomeCategory.BEACH
+            && biomeCategory != Biome.BiomeCategory.SWAMP
+            && biomeCategory != Biome.BiomeCategory.NETHER
+            && biomeCategory != Biome.BiomeCategory.THEEND;
+    }
+
     protected abstract Codec<? extends ChunkGenerator> codec();
 
     public abstract ChunkGenerator withSeed(long l);
 
-    public void createBiomes(Registry<Biome> registry, ChunkAccess chunkAccess) {
-        ChunkPos chunkPos = chunkAccess.getPos();
-        ((ProtoChunk)chunkAccess).setBiomes(new ChunkBiomeContainer(registry, chunkAccess, chunkPos, this.runtimeBiomeSource));
+    public CompletableFuture<ChunkAccess> createBiomes(
+        Executor executor, Registry<Biome> registry, StructureFeatureManager structureFeatureManager, ChunkAccess chunkAccess
+    ) {
+        return CompletableFuture.supplyAsync(Util.wrapThreadWithTaskName("init_biomes", () -> {
+            chunkAccess.fillBiomesFromNoise(this.runtimeBiomeSource, this.climateSampler());
+            return chunkAccess;
+        }), Util.backgroundExecutor());
     }
 
-    public void applyCarvers(long l, BiomeManager biomeManager, ChunkAccess chunkAccess, GenerationStep.Carving carving) {
-        BiomeManager biomeManager2 = biomeManager.withDifferentSource(this.biomeSource);
-        WorldgenRandom worldgenRandom = new WorldgenRandom();
-        int i = 8;
-        ChunkPos chunkPos = chunkAccess.getPos();
-        CarvingContext carvingContext = new CarvingContext(this, chunkAccess);
-        Aquifer aquifer = this.createAquifer(chunkAccess);
-        BitSet bitSet = ((ProtoChunk)chunkAccess).getOrCreateCarvingMask(carving);
+    public abstract Climate.Sampler climateSampler();
 
-        for (int j = -8; j <= 8; j++) {
-            for (int k = -8; k <= 8; k++) {
-                ChunkPos chunkPos2 = new ChunkPos(chunkPos.x + j, chunkPos.z + k);
-                BiomeGenerationSettings biomeGenerationSettings = this.biomeSource
-                    .getNoiseBiome(QuartPos.fromBlock(chunkPos2.getMinBlockX()), 0, QuartPos.fromBlock(chunkPos2.getMinBlockZ()))
-                    .getGenerationSettings();
-                List<Supplier<ConfiguredWorldCarver<?>>> list = biomeGenerationSettings.getCarvers(carving);
-                ListIterator<Supplier<ConfiguredWorldCarver<?>>> listIterator = list.listIterator();
-
-                while (listIterator.hasNext()) {
-                    int m = listIterator.nextIndex();
-                    ConfiguredWorldCarver<?> configuredWorldCarver = listIterator.next().get();
-                    worldgenRandom.setLargeFeatureSeed(l + m, chunkPos2.x, chunkPos2.z);
-                    if (configuredWorldCarver.isStartChunk(worldgenRandom)) {
-                        configuredWorldCarver.carve(carvingContext, chunkAccess, biomeManager2::getBiome, worldgenRandom, aquifer, chunkPos2, bitSet);
-                    }
-                }
-            }
-        }
+    @Override
+    public Biome getNoiseBiome(int i, int j, int k) {
+        return this.getBiomeSource().getNoiseBiome(i, j, k, this.climateSampler());
     }
 
-    protected Aquifer createAquifer(ChunkAccess chunkAccess) {
-        return Aquifer.createDisabled(this.getSeaLevel(), Blocks.WATER.defaultBlockState());
-    }
+    public abstract void applyCarvers(
+        WorldGenRegion worldGenRegion,
+        long l,
+        BiomeManager biomeManager,
+        StructureFeatureManager structureFeatureManager,
+        ChunkAccess chunkAccess,
+        GenerationStep.Carving carving
+    );
 
     @Nullable
     public BlockPos findNearestMapFeature(ServerLevel serverLevel, StructureFeature<?> structureFeature, BlockPos blockPos, int i, boolean bl) {
-        if (!this.biomeSource.canGenerateStructure(structureFeature)) {
+        if (!this.canGenerateStructure(serverLevel, structureFeature)) {
             return null;
         }
 
@@ -207,42 +202,61 @@ public abstract class ChunkGenerator {
         }
     }
 
+    private boolean canGenerateStructure(ServerLevel serverLevel, StructureFeature<?> structureFeature) {
+        ImmutableMultimap<ConfiguredStructureFeature<?, ?>, ResourceKey<Biome>> immutableMultimap = this.settings.structures(structureFeature);
+        if (immutableMultimap.isEmpty()) {
+            return false;
+        }
+
+        Registry<Biome> registry = serverLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY);
+        Set<ResourceKey<Biome>> set = this.runtimeBiomeSource
+            .possibleBiomes()
+            .stream()
+            .flatMap(biome -> registry.getResourceKey(biome).stream())
+            .collect(Collectors.toSet());
+        return immutableMultimap.values().stream().anyMatch(set::contains);
+    }
+
     public void applyBiomeDecoration(WorldGenLevel worldGenLevel, ChunkPos chunkPos, StructureFeatureManager structureFeatureManager) {
         int i = chunkPos.x;
         int j = chunkPos.z;
         int k = chunkPos.getMinBlockX();
         int l = chunkPos.getMinBlockZ();
         if (!SharedConstants.debugVoidTerrain(k, l)) {
+            Registry<Biome> registry = worldGenLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY);
             BlockPos blockPos = new BlockPos(k, worldGenLevel.getMinBuildHeight(), l);
+            int m = SectionPos.blockToSectionCoord(blockPos.getX());
+            int n = SectionPos.blockToSectionCoord(blockPos.getZ());
+            int o = SectionPos.sectionToBlockCoord(m);
+            int p = SectionPos.sectionToBlockCoord(n);
+            int q = worldGenLevel.getMinBuildHeight() + 1;
+            int r = worldGenLevel.getMaxBuildHeight() - 1;
             Map<Integer, List<StructureFeature<?>>> map = Registry.STRUCTURE_FEATURE
                 .stream()
                 .collect(Collectors.groupingBy(structureFeature -> structureFeature.step().ordinal()));
-            List<List<ConfiguredFeature<?, ?>>> list = this.biomeSource.features();
+            ImmutableList<ImmutableList<ConfiguredFeature<?, ?>>> immutableList = this.biomeSource.featuresPerStep();
             WorldgenRandom worldgenRandom = new WorldgenRandom();
-            long m = worldgenRandom.setDecorationSeed(worldGenLevel.getSeed(), k, l);
+            long s = worldgenRandom.setDecorationSeed(worldGenLevel.getSeed(), k, l);
 
             try {
-                Registry<ConfiguredFeature<?, ?>> registry = worldGenLevel.registryAccess().registryOrThrow(Registry.CONFIGURED_FEATURE_REGISTRY);
-                Registry<StructureFeature<?>> registry2 = worldGenLevel.registryAccess().registryOrThrow(Registry.STRUCTURE_FEATURE_REGISTRY);
-                int n = Math.max(GenerationStep.Decoration.values().length, list.size());
+                Registry<ConfiguredFeature<?, ?>> registry2 = worldGenLevel.registryAccess().registryOrThrow(Registry.CONFIGURED_FEATURE_REGISTRY);
+                Registry<StructureFeature<?>> registry3 = worldGenLevel.registryAccess().registryOrThrow(Registry.STRUCTURE_FEATURE_REGISTRY);
+                int t = Math.max(GenerationStep.Decoration.values().length, immutableList.size());
 
-                for (int o = 0; o < n; o++) {
-                    int p = 0;
+                for (int u = 0; u < t; u++) {
+                    int v = 0;
                     if (structureFeatureManager.shouldGenerateFeatures()) {
-                        for (StructureFeature<?> structureFeature : map.getOrDefault(o, Collections.emptyList())) {
-                            worldgenRandom.setFeatureSeed(m, p, o);
-                            int q = SectionPos.blockToSectionCoord(blockPos.getX());
-                            int r = SectionPos.blockToSectionCoord(blockPos.getZ());
-                            int s = SectionPos.sectionToBlockCoord(q);
-                            int t = SectionPos.sectionToBlockCoord(r);
-                            Supplier<String> supplier = () -> registry2.getResourceKey(structureFeature)
+                        for (StructureFeature<?> structureFeature : map.getOrDefault(u, Collections.emptyList())) {
+                            worldgenRandom.setFeatureSeed(s, v, u);
+                            Supplier<String> supplier = () -> registry3.getResourceKey(structureFeature)
                                 .map(Object::toString)
                                 .orElseGet(structureFeature::toString);
 
                             try {
-                                int u = worldGenLevel.getMinBuildHeight() + 1;
-                                int v = worldGenLevel.getMaxBuildHeight() - 1;
+                                ImmutableMultimap<ConfiguredStructureFeature<?, ?>, ResourceKey<Biome>> immutableMultimap = this.settings
+                                    .structures(structureFeature);
                                 worldGenLevel.setCurrentlyGenerating(supplier);
+                                Predicate<Biome> predicate = biome -> this.validBiome(registry, immutableMultimap::containsValue, biome);
                                 structureFeatureManager.startsForFeature(SectionPos.of(blockPos), structureFeature)
                                     .forEach(
                                         structureStart -> structureStart.placeInChunk(
@@ -250,8 +264,9 @@ public abstract class ChunkGenerator {
                                             structureFeatureManager,
                                             this,
                                             worldgenRandom,
-                                            new BoundingBox(s, u, t, s + 15, v, t + 15),
-                                            new ChunkPos(q, r)
+                                            predicate,
+                                            new BoundingBox(o, q, p, o + 15, r, p + 15),
+                                            new ChunkPos(m, n)
                                         )
                                     );
                             } catch (Exception exception) {
@@ -260,16 +275,16 @@ public abstract class ChunkGenerator {
                                 throw new ReportedException(crashReport);
                             }
 
-                            p++;
+                            v++;
                         }
                     }
 
-                    if (list.size() > o) {
-                        for (ConfiguredFeature<?, ?> configuredFeature : list.get(o)) {
-                            Supplier<String> supplier2 = () -> registry.getResourceKey(configuredFeature)
+                    if (immutableList.size() > u) {
+                        for (ConfiguredFeature<?, ?> configuredFeature : immutableList.get(u)) {
+                            Supplier<String> supplier2 = () -> registry2.getResourceKey(configuredFeature)
                                 .map(Object::toString)
                                 .orElseGet(configuredFeature::toString);
-                            worldgenRandom.setFeatureSeed(m, p, o);
+                            worldgenRandom.setFeatureSeed(s, v, u);
 
                             try {
                                 worldGenLevel.setCurrentlyGenerating(supplier2);
@@ -280,7 +295,7 @@ public abstract class ChunkGenerator {
                                 throw new ReportedException(crashReport2);
                             }
 
-                            p++;
+                            v++;
                         }
                     }
                 }
@@ -288,16 +303,15 @@ public abstract class ChunkGenerator {
                 worldGenLevel.setCurrentlyGenerating(null);
             } catch (Exception exception3) {
                 CrashReport crashReport3 = CrashReport.forThrowable(exception3, "Biome decoration");
-                crashReport3.addCategory("Generation").setDetail("CenterX", i).setDetail("CenterZ", j).setDetail("Seed", m);
+                crashReport3.addCategory("Generation").setDetail("CenterX", i).setDetail("CenterZ", j).setDetail("Seed", s);
                 throw new ReportedException(crashReport3);
             }
         }
     }
 
-    public abstract void buildSurfaceAndBedrock(WorldGenRegion worldGenRegion, ChunkAccess chunkAccess);
+    public abstract void buildSurfaceAndBedrock(WorldGenRegion worldGenRegion, StructureFeatureManager structureFeatureManager, ChunkAccess chunkAccess);
 
-    public void spawnOriginalMobs(WorldGenRegion worldGenRegion) {
-    }
+    public abstract void spawnOriginalMobs(WorldGenRegion worldGenRegion);
 
     public StructureSettings getSettings() {
         return this.settings;
@@ -311,9 +325,7 @@ public abstract class ChunkGenerator {
         return this.runtimeBiomeSource;
     }
 
-    public int getGenDepth() {
-        return 384;
-    }
+    public abstract int getGenDepth();
 
     public WeightedRandomList<MobSpawnSettings.SpawnerData> getMobsAt(
         Biome biome, StructureFeatureManager structureFeatureManager, MobCategory mobCategory, BlockPos blockPos
@@ -325,39 +337,70 @@ public abstract class ChunkGenerator {
         RegistryAccess registryAccess, StructureFeatureManager structureFeatureManager, ChunkAccess chunkAccess, StructureManager structureManager, long l
     ) {
         ChunkPos chunkPos = chunkAccess.getPos();
-        int i = this.getPreliminarySurfaceLevel(chunkPos);
-        Biome biome = this.biomeSource.getNoiseBiome(chunkPos, i);
-        this.createStructure(StructureFeatures.STRONGHOLD, registryAccess, structureFeatureManager, chunkAccess, structureManager, l, biome);
-
-        for (Supplier<ConfiguredStructureFeature<?, ?>> supplier : biome.getGenerationSettings().structures()) {
-            this.createStructure(supplier.get(), registryAccess, structureFeatureManager, chunkAccess, structureManager, l, biome);
-        }
-    }
-
-    protected int getPreliminarySurfaceLevel(ChunkPos chunkPos) {
-        return -64;
-    }
-
-    private void createStructure(
-        ConfiguredStructureFeature<?, ?> configuredStructureFeature,
-        RegistryAccess registryAccess,
-        StructureFeatureManager structureFeatureManager,
-        ChunkAccess chunkAccess,
-        StructureManager structureManager,
-        long l,
-        Biome biome
-    ) {
-        ChunkPos chunkPos = chunkAccess.getPos();
         SectionPos sectionPos = SectionPos.bottomOf(chunkAccess);
-        StructureStart<?> structureStart = structureFeatureManager.getStartForFeature(sectionPos, configuredStructureFeature.feature, chunkAccess);
-        int i = structureStart != null ? structureStart.getReferences() : 0;
-        StructureFeatureConfiguration structureFeatureConfiguration = this.settings.getConfig(configuredStructureFeature.feature);
+        StructureFeatureConfiguration structureFeatureConfiguration = this.settings.getConfig(StructureFeature.STRONGHOLD);
         if (structureFeatureConfiguration != null) {
-            StructureStart<?> structureStart2 = configuredStructureFeature.generate(
-                registryAccess, this, this.biomeSource, structureManager, l, chunkPos, biome, i, structureFeatureConfiguration, chunkAccess
-            );
-            structureFeatureManager.setStartForFeature(sectionPos, configuredStructureFeature.feature, structureStart2, chunkAccess);
+            StructureStart<?> structureStart = StructureFeatures.STRONGHOLD
+                .generate(
+                    registryAccess,
+                    this,
+                    this.biomeSource,
+                    structureManager,
+                    l,
+                    chunkPos,
+                    fetchReferences(structureFeatureManager, chunkAccess, sectionPos, StructureFeature.STRONGHOLD),
+                    structureFeatureConfiguration,
+                    chunkAccess,
+                    ChunkGenerator::validStrongholdBiome
+                );
+            structureFeatureManager.setStartForFeature(sectionPos, StructureFeature.STRONGHOLD, structureStart, chunkAccess);
         }
+
+        Registry<Biome> registry = registryAccess.registryOrThrow(Registry.BIOME_REGISTRY);
+
+        label33:
+        for (StructureFeature<?> structureFeature : Registry.STRUCTURE_FEATURE) {
+            StructureFeatureConfiguration structureFeatureConfiguration2 = this.settings.getConfig(structureFeature);
+            if (structureFeatureConfiguration2 != null) {
+                int i = fetchReferences(structureFeatureManager, chunkAccess, sectionPos, structureFeature);
+
+                for (Entry<ConfiguredStructureFeature<?, ?>, Collection<ResourceKey<Biome>>> entry : this.settings
+                    .structures(structureFeature)
+                    .asMap()
+                    .entrySet()) {
+                    StructureStart<?> structureStart2 = entry.getKey()
+                        .generate(
+                            registryAccess,
+                            this,
+                            this.biomeSource,
+                            structureManager,
+                            l,
+                            chunkPos,
+                            i,
+                            structureFeatureConfiguration2,
+                            chunkAccess,
+                            biome -> this.validBiome(registry, entry.getValue()::contains, biome)
+                        );
+                    if (structureStart2.isValid()) {
+                        structureFeatureManager.setStartForFeature(sectionPos, structureFeature, structureStart2, chunkAccess);
+                        continue label33;
+                    }
+                }
+
+                structureFeatureManager.setStartForFeature(sectionPos, structureFeature, StructureStart.INVALID_START, chunkAccess);
+            }
+        }
+    }
+
+    private static int fetchReferences(
+        StructureFeatureManager structureFeatureManager, ChunkAccess chunkAccess, SectionPos sectionPos, StructureFeature<?> structureFeature
+    ) {
+        StructureStart<?> structureStart = structureFeatureManager.getStartForFeature(sectionPos, structureFeature, chunkAccess);
+        return structureStart != null ? structureStart.getReferences() : 0;
+    }
+
+    protected boolean validBiome(Registry<Biome> registry, Predicate<ResourceKey<Biome>> predicate, Biome biome) {
+        return registry.getResourceKey(biome).filter(predicate).isPresent();
     }
 
     public void createReferences(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkAccess chunkAccess) {
@@ -394,13 +437,9 @@ public abstract class ChunkGenerator {
 
     public abstract CompletableFuture<ChunkAccess> fillFromNoise(Executor executor, StructureFeatureManager structureFeatureManager, ChunkAccess chunkAccess);
 
-    public int getSeaLevel() {
-        return 63;
-    }
+    public abstract int getSeaLevel();
 
-    public int getMinY() {
-        return 0;
-    }
+    public abstract int getMinY();
 
     public abstract int getBaseHeight(int i, int j, Heightmap.Types types, LevelHeightAccessor levelHeightAccessor);
 
@@ -417,10 +456,6 @@ public abstract class ChunkGenerator {
     public boolean hasStronghold(ChunkPos chunkPos) {
         this.generateStrongholds();
         return this.strongholdPositions.contains(chunkPos);
-    }
-
-    public BaseStoneSource getBaseStoneSource() {
-        return this.defaultBaseStoneSource;
     }
 
     static {

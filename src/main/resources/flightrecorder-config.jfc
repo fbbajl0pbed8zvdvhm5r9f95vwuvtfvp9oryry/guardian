@@ -5,7 +5,7 @@
      see Window -> Flight Recorder Template Manager.
 -->
 
-<configuration version="2.0" label="Profiling" description="Custom JFR config including Minecraft specific events." provider="Mojang">
+<configuration version="2.0" label="Profiling" description="Custom JFR config for profiling Minecraft when JFR is started by --jfrProfile startup option or through jfr game command." provider="Mojang">
 
     <event name="jdk.ThreadAllocationStatistics">
         <setting name="enabled">true</setting>
@@ -783,32 +783,6 @@
         <setting name="enabled">true</setting>
         <setting name="period">5 s</setting>
     </event>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     <!--
          Contents of the control element is not read by the JVM, it's used

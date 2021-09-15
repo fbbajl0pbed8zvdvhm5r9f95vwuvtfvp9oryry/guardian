@@ -2,15 +2,9 @@ package net.minecraft.util.profiling.jfr.stats;
 
 import jdk.jfr.consumer.RecordedEvent;
 
-public class CpuLoadStat {
-    public final double jvm;
-    public final double userJvm;
-    public final double system;
-
-    public CpuLoadStat(RecordedEvent recordedEvent) {
-        this.jvm = recordedEvent.getFloat("jvmSystem");
-        this.userJvm = recordedEvent.getFloat("jvmUser");
-        this.system = recordedEvent.getFloat("machineTotal");
+public record CpuLoadStat(double jvm, double userJvm, double system) {
+    public static CpuLoadStat from(RecordedEvent recordedEvent) {
+        return new CpuLoadStat(recordedEvent.getFloat("jvmSystem"), recordedEvent.getFloat("jvmUser"), recordedEvent.getFloat("machineTotal"));
     }
 }
 

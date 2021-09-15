@@ -45,21 +45,15 @@ public class PacketEncoder extends MessageToByteEncoder<Packet<?>> {
             int i = friendlyByteBuf.writerIndex();
             packet.write(friendlyByteBuf);
             int j = friendlyByteBuf.writerIndex() - i;
-            if (j > 2097152) {
-                throw new IllegalArgumentException("Packet too big (is " + j + ", should be less than 2097152): " + packet);
+            if (j > 8388608) {
+                throw new IllegalArgumentException("Packet too big (is " + j + ", should be less than 8388608): " + packet);
             }
 
-            PacketSentEvent packetSentEvent = PacketSentEvent.EVENT.get();
-            if (packetSentEvent.isEnabled() && packetSentEvent.shouldCommit()) {
-                packetSentEvent.packetName = channelHandlerContext.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get().getId()
-                    + "/"
-                    + integer
-                    + " ("
-                    + packet.getClass().getSimpleName()
-                    + ")";
-                packetSentEvent.bytes = j;
+            if (PacketSentEvent.TYPE.isEnabled()) {
+                int k = channelHandlerContext.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get().getId();
+                String string = "%d/%d (%s)".formatted(k, integer, packet.getClass().getSimpleName());
+                PacketSentEvent packetSentEvent = new PacketSentEvent(string, channelHandlerContext.channel().remoteAddress(), j);
                 packetSentEvent.commit();
-                packetSentEvent.reset();
             }
         } catch (Throwable throwable) {
             LOGGER.error(throwable);

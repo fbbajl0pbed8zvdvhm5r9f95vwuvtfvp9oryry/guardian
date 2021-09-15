@@ -57,8 +57,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -328,8 +330,10 @@ public class DebugScreenOverlay extends GuiComponent {
         ServerLevel serverLevel = this.getServerLevel();
         if (serverLevel != null) {
             ServerChunkCache serverChunkCache = serverLevel.getChunkSource();
-            BiomeSource biomeSource = serverChunkCache.getGenerator().getBiomeSource();
-            biomeSource.addMultinoiseDebugInfo(list, blockPos);
+            ChunkGenerator chunkGenerator = serverChunkCache.getGenerator();
+            Climate.Sampler sampler = chunkGenerator.climateSampler();
+            BiomeSource biomeSource = chunkGenerator.getBiomeSource();
+            biomeSource.addMultinoiseDebugInfo(list, blockPos, sampler);
             NaturalSpawner.SpawnState spawnState = serverChunkCache.getLastSpawnState();
             if (spawnState != null) {
                 Object2IntMap<MobCategory> object2IntMap = spawnState.getMobCategoryCounts();

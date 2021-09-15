@@ -74,22 +74,22 @@ public class IOWorker implements AutoCloseable {
         });
     }
 
-    public CompletableFuture<Void> synchronize() {
+    public CompletableFuture<Void> synchronize(boolean bl) {
         CompletableFuture<Void> completableFuture = this.<CompletableFuture<Void>>submitTask(
                 () -> Either.left(
                     CompletableFuture.allOf(this.pendingWrites.values().stream().map(pendingStore -> pendingStore.result).toArray(CompletableFuture[]::new))
                 )
             )
             .thenCompose(Function.identity());
-        return completableFuture.thenCompose(void_ -> this.submitTask(() -> {
+        return bl ? completableFuture.thenCompose(void_ -> this.submitTask(() -> {
             try {
                 this.storage.flush();
                 return Either.left(null);
             } catch (Exception exception) {
-                LOGGER.warn("Failed to synchronized chunks", exception);
+                LOGGER.warn("Failed to synchronize chunks", exception);
                 return Either.right(exception);
             }
-        }));
+        })) : completableFuture.thenCompose(void_ -> this.submitTask(() -> Either.left(null)));
     }
 
     private <T> CompletableFuture<T> submitTask(Supplier<Either<T, Exception>> supplier) {

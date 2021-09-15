@@ -27,17 +27,15 @@ public class DataVersion {
     }
 
     public boolean isSameSeries(DataVersion dataVersion) {
-        return this.getSeries().equals(dataVersion.getSeries());
+        return this.getSeries().equals(dataVersion.getSeries()) && this.getVersion() == dataVersion.getVersion();
     }
 
     public boolean isCompatible(DataVersion dataVersion) {
-        return !this.getSeries().equals(dataVersion.getSeries())
-            ? false
-            : this.isInExtendedWorldHeightSegment() == dataVersion.isInExtendedWorldHeightSegment();
+        return !this.isSameSeries(dataVersion) ? false : this.isInExtendedWorldHeightSegment() == dataVersion.isInExtendedWorldHeightSegment();
     }
 
     public boolean isInExtendedWorldHeightSegment() {
-        return false;
+        return this.version > 2692 && this.version <= 2706;
     }
 }
 
