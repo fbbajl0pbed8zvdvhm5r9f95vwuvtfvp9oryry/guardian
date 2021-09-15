@@ -66,7 +66,7 @@ public class VersionedChunkStorage implements AutoCloseable {
     }
 
     public void completeAll() {
-        this.worker.method_23698().join();
+        this.worker.completeAll(true).join();
     }
 
     @Override

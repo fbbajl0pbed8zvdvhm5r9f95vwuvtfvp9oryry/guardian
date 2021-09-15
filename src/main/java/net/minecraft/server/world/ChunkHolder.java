@@ -16,7 +16,6 @@ import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.network.Packet;
-import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChunkDeltaUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.LightUpdateS2CPacket;
@@ -226,7 +225,7 @@ public class ChunkHolder {
                         this.sendPacketToPlayersWatching(new BlockUpdateS2CPacket(blockPos, blockState), false);
                         this.tryUpdateBlockEntityAt(world, blockPos, blockState);
                     } else {
-                        ChunkSection chunkSection = chunk.getSectionArray()[k];
+                        ChunkSection chunkSection = chunk.getSection(k);
                         ChunkDeltaUpdateS2CPacket chunkDeltaUpdateS2CPacket = new ChunkDeltaUpdateS2CPacket(
                             chunkSectionPos, shortSet, chunkSection, this.field_26744
                         );
@@ -251,9 +250,9 @@ public class ChunkHolder {
     private void sendBlockEntityUpdatePacket(World world, BlockPos pos) {
         BlockEntity blockEntity = world.getBlockEntity(pos);
         if (blockEntity != null) {
-            BlockEntityUpdateS2CPacket blockEntityUpdateS2CPacket = blockEntity.toUpdatePacket();
-            if (blockEntityUpdateS2CPacket != null) {
-                this.sendPacketToPlayersWatching(blockEntityUpdateS2CPacket, false);
+            Packet<?> packet = blockEntity.toUpdatePacket();
+            if (packet != null) {
+                this.sendPacketToPlayersWatching(packet, false);
             }
         }
     }

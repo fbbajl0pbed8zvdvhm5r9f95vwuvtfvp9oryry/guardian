@@ -173,32 +173,31 @@ public class FilledMapItem extends NetworkSyncedItem {
                                 }
 
                                 w /= i * i;
-                                double f = (e - d) * 4.0 / (i + 4) + ((o + p & 1) - 0.5) * 0.4;
-                                int cb = 1;
-                                if (f > 0.6) {
-                                    cb = 2;
-                                }
-
-                                if (f < -0.6) {
-                                    cb = 0;
-                                }
-
                                 MapColor mapColor = Iterables.getFirst(Multisets.copyHighestCountFirst(multiset), MapColor.CLEAR);
+                                MapColor.Brightness brightness;
                                 if (mapColor == MapColor.WATER_BLUE) {
-                                    f = w * 0.1 + (o + p & 1) * 0.2;
-                                    cb = 1;
+                                    double f = w * 0.1 + (o + p & 1) * 0.2;
                                     if (f < 0.5) {
-                                        cb = 2;
+                                        brightness = MapColor.Brightness.HIGH;
+                                    } else if (f > 0.9) {
+                                        brightness = MapColor.Brightness.LOW;
+                                    } else {
+                                        brightness = MapColor.Brightness.NORMAL;
                                     }
-
-                                    if (f > 0.9) {
-                                        cb = 0;
+                                } else {
+                                    double g = (e - d) * 4.0 / (i + 4) + ((o + p & 1) - 0.5) * 0.4;
+                                    if (g > 0.6) {
+                                        brightness = MapColor.Brightness.HIGH;
+                                    } else if (g < -0.6) {
+                                        brightness = MapColor.Brightness.LOW;
+                                    } else {
+                                        brightness = MapColor.Brightness.NORMAL;
                                     }
                                 }
 
                                 d = e;
                                 if (p >= 0 && q * q + r * r < n * n && (!bl2 || (o + p & 1) != 0)) {
-                                    bl |= state.putColor(o, p, (byte)(mapColor.id * 4 + cb));
+                                    bl |= state.putColor(o, p, mapColor.getRenderColorByte(brightness));
                                 }
                             }
                         }
@@ -269,19 +268,19 @@ public class FilledMapItem extends NetworkSyncedItem {
                                 p--;
                             }
 
-                            int q = 3;
+                            MapColor.Brightness brightness = MapColor.Brightness.LOWEST;
                             MapColor mapColor = MapColor.CLEAR;
                             if (p > 0) {
                                 mapColor = MapColor.BROWN;
                                 if (p > 3) {
-                                    q = 1;
+                                    brightness = MapColor.Brightness.NORMAL;
                                 } else {
-                                    q = 3;
+                                    brightness = MapColor.Brightness.LOWEST;
                                 }
                             }
 
                             if (mapColor != MapColor.CLEAR) {
-                                mapState.setColor(n, o, (byte)(mapColor.id * 4 + q));
+                                mapState.setColor(n, o, mapColor.getRenderColorByte(brightness));
                             }
                         }
                     }

@@ -1,8 +1,8 @@
 package net.minecraft.world.biome.source.util;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
-import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -14,12 +14,14 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-import net.minecraft.util.Util;
+import javax.annotation.Nullable;
+import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.MathHelper;
 
 public class MultiNoiseUtil {
-    private static final int HYPERCUBE_DIMENSION = 7;
+    private static final boolean field_34477 = false;
+    @VisibleForTesting
+    protected static final int HYPERCUBE_DIMENSION = 7;
 
     public static MultiNoiseUtil.NoiseValuePoint createNoiseValuePoint(
         float temperatureNoise, float humidityNoise, float continentalnessNoise, float erosionNoise, float depth, float weirdnessNoise
@@ -31,12 +33,12 @@ public class MultiNoiseUtil {
         float temperature, float humidity, float continentalness, float erosion, float depth, float weirdness, float offset
     ) {
         return new MultiNoiseUtil.NoiseHypercube(
-            createParameterRange(temperature),
-            createParameterRange(humidity),
-            createParameterRange(continentalness),
-            createParameterRange(erosion),
-            createParameterRange(depth),
-            createParameterRange(weirdness),
+            MultiNoiseUtil.ParameterRange.method_38120(temperature),
+            MultiNoiseUtil.ParameterRange.method_38120(humidity),
+            MultiNoiseUtil.ParameterRange.method_38120(continentalness),
+            MultiNoiseUtil.ParameterRange.method_38120(erosion),
+            MultiNoiseUtil.ParameterRange.method_38120(depth),
+            MultiNoiseUtil.ParameterRange.method_38120(weirdness),
             offset
         );
     }
@@ -51,26 +53,6 @@ public class MultiNoiseUtil {
         float offset
     ) {
         return new MultiNoiseUtil.NoiseHypercube(temperature, humidity, continentalness, erosion, depth, weirdness, offset);
-    }
-
-    public static MultiNoiseUtil.ParameterRange createParameterRange(float point) {
-        return createParameterRange(point, point);
-    }
-
-    public static MultiNoiseUtil.ParameterRange createParameterRange(float min, float max) {
-        return new MultiNoiseUtil.ParameterRange(min, max);
-    }
-
-    /**
-     * Creates a new {@link MultiNoiseUtil.ParameterRange} that combines the parameters.
-     * 
-     * @return the created parameter range.
-     * 
-     * @param min this will be used for the created range's minimum value
-     * @param max this will be used for the created range's maximum value
-     */
-    public static MultiNoiseUtil.ParameterRange combineParameterRange(MultiNoiseUtil.ParameterRange min, MultiNoiseUtil.ParameterRange max) {
-        return new MultiNoiseUtil.ParameterRange(min.getMin(), max.getMax());
     }
 
     public static class Entries<T> {
@@ -90,6 +72,7 @@ public class MultiNoiseUtil {
             return this.getValue(point);
         }
 
+        @VisibleForTesting
         public T getValueSimple(MultiNoiseUtil.NoiseValuePoint point, Supplier<T> defaultValue) {
             float f = Float.MAX_VALUE;
             Supplier<T> supplier = defaultValue;
@@ -106,12 +89,16 @@ public class MultiNoiseUtil {
         }
 
         public T getValue(MultiNoiseUtil.NoiseValuePoint point) {
-            return this.getValue(point, (node, otherParameters) -> node.getSquaredDistance(otherParameters));
+            return this.getValue(point, MultiNoiseUtil.SearchTree.TreeNode::getSquaredDistance);
         }
 
-        T getValue(MultiNoiseUtil.NoiseValuePoint point, MultiNoiseUtil.NodeDistanceFunction<T> distanceFunction) {
+        protected T getValue(MultiNoiseUtil.NoiseValuePoint point, MultiNoiseUtil.NodeDistanceFunction<T> distanceFunction) {
             return this.tree.get(point, distanceFunction);
         }
+    }
+
+    public interface MultiNoiseSampler {
+        MultiNoiseUtil.NoiseValuePoint sample(int i, int j, int k);
     }
 
     interface NodeDistanceFunction<T> {
@@ -150,7 +137,6 @@ public class MultiNoiseUtil {
          * For this, it does not matter whether {@code offset} is positive or negative.
          */
         private final float offset;
-        private final List<MultiNoiseUtil.ParameterRange> parameters;
 
         NoiseHypercube(
             MultiNoiseUtil.ParameterRange temperature,
@@ -168,27 +154,25 @@ public class MultiNoiseUtil {
             this.depth = depth;
             this.weirdness = weirdness;
             this.offset = offset;
-            this.parameters = ImmutableList.of(
-                temperature, humidity, continentalness, erosion, depth, weirdness, new MultiNoiseUtil.ParameterRange(offset, offset)
-            );
         }
 
         @Override
         public String toString() {
-            return "temp: "
+            return "[temp: "
                 + this.temperature
                 + ", hum: "
                 + this.humidity
-                + ", alt: "
+                + ", cont: "
                 + this.continentalness
-                + ", str: "
+                + ", eros: "
                 + this.erosion
                 + ", depth: "
                 + this.depth
                 + ", weird: "
                 + this.weirdness
                 + ", offset: "
-                + this.offset;
+                + this.offset
+                + "]";
         }
 
         @Override
@@ -209,10 +193,8 @@ public class MultiNoiseUtil {
                     return false;
                 } else if (!this.depth.equals(noiseHypercube.depth)) {
                     return false;
-                } else if (this.weirdness.equals(noiseHypercube.weirdness)) {
-                    return true;
                 } else {
-                    return Float.compare(noiseHypercube.offset, this.offset) != 0 ? false : false;
+                    return !this.weirdness.equals(noiseHypercube.weirdness) ? false : Float.compare(noiseHypercube.offset, this.offset) == 0;
                 }
             } else {
                 return false;
@@ -224,16 +206,20 @@ public class MultiNoiseUtil {
             return Objects.hash(this.temperature, this.humidity, this.continentalness, this.erosion, this.depth, this.weirdness, this.offset);
         }
 
-        private float getSquaredDistance(MultiNoiseUtil.NoiseHypercube other) {
-            return MathHelper.square(this.temperature.getDistance(other.temperature))
-                + MathHelper.square(this.humidity.getDistance(other.humidity))
-                + MathHelper.square(this.continentalness.getDistance(other.continentalness))
-                + MathHelper.square(this.erosion.getDistance(other.erosion))
-                + MathHelper.square(this.depth.getDistance(other.depth))
-                + MathHelper.square(this.weirdness.getDistance(other.weirdness))
-                + MathHelper.square(this.offset - other.offset);
-        }
-
+        /**
+         * Calculates the distance from this noise point to another one. The
+         * distance is a squared distance in a multi-dimensional cartesian plane
+         * from a mathematical point of view, with a special parameter that
+         * reduces the calculated distance.
+         * 
+         * <p>For most fields except weight, smaller difference between
+         * two points' fields will lead to smaller distance. For weight,
+         * larger differences lead to smaller distance.
+         * 
+         * <p>This distance is used by the mixed-noise biome layer source. The
+         * layer source calculates an arbitrary noise point, and selects the
+         * biome that offers a closest point to its arbitrary point.
+         */
         float getSquaredDistance(MultiNoiseUtil.NoiseValuePoint point) {
             return MathHelper.square(this.temperature.getDistance(point.temperatureNoise))
                 + MathHelper.square(this.humidity.getDistance(point.humidityNoise))
@@ -273,7 +259,15 @@ public class MultiNoiseUtil {
         }
 
         protected List<MultiNoiseUtil.ParameterRange> getParameters() {
-            return this.parameters;
+            return ImmutableList.of(
+                this.temperature,
+                this.humidity,
+                this.continentalness,
+                this.erosion,
+                this.depth,
+                this.weirdness,
+                MultiNoiseUtil.ParameterRange.method_38120(this.offset)
+            );
         }
     }
 
@@ -318,28 +312,49 @@ public class MultiNoiseUtil {
             return this.weirdnessNoise;
         }
 
-        public float[] getNoiseValueList() {
+        @VisibleForTesting
+        protected float[] getNoiseValueList() {
             return new float[]{this.temperatureNoise, this.humidityNoise, this.continentalnessNoise, this.erosionNoise, this.depth, this.weirdnessNoise, 0.0F};
         }
     }
 
     public static final class ParameterRange {
-        public static final Codec<MultiNoiseUtil.ParameterRange> CODEC = Codec.either(Codec.floatRange(-2.0F, 2.0F), Codec.list(Codec.floatRange(-2.0F, 2.0F)))
-            .comapFlatMap(
-                either -> either.map(
-                    float_ -> DataResult.success(new MultiNoiseUtil.ParameterRange(float_, float_)),
-                    list -> Util.toArray((List<Float>)list, 2).map(listx -> new MultiNoiseUtil.ParameterRange((Float)listx.get(0), (Float)listx.get(1)))
-                ),
-                parameterRange -> parameterRange.getMin() == parameterRange.getMax()
-                    ? Either.left(parameterRange.getMin())
-                    : Either.right(ImmutableList.of(parameterRange.getMin(), parameterRange.getMax()))
-            );
+        public static final Codec<MultiNoiseUtil.ParameterRange> CODEC = Codecs.method_37931(
+            Codec.floatRange(-2.0F, 2.0F),
+            "min",
+            "max",
+            (float_, float_2) -> float_.compareTo(float_2) > 0
+                ? DataResult.error("Cannon construct interval, min > max (" + float_ + " > " + float_2 + ")")
+                : DataResult.success(new MultiNoiseUtil.ParameterRange(float_, float_2)),
+            MultiNoiseUtil.ParameterRange::getMin,
+            MultiNoiseUtil.ParameterRange::getMax
+        );
         private final float min;
         private final float max;
 
-        ParameterRange(float min, float max) {
+        private ParameterRange(float min, float max) {
             this.min = min;
             this.max = max;
+        }
+
+        public static MultiNoiseUtil.ParameterRange method_38120(float f) {
+            return method_38121(f, f);
+        }
+
+        public static MultiNoiseUtil.ParameterRange method_38121(float f, float g) {
+            if (f > g) {
+                throw new IllegalArgumentException("min > max: " + f + " " + g);
+            } else {
+                return new MultiNoiseUtil.ParameterRange(f, g);
+            }
+        }
+
+        public static MultiNoiseUtil.ParameterRange method_38123(MultiNoiseUtil.ParameterRange parameterRange, MultiNoiseUtil.ParameterRange parameterRange2) {
+            if (parameterRange.getMin() > parameterRange2.getMax()) {
+                throw new IllegalArgumentException("min > max: " + parameterRange + " " + parameterRange2);
+            } else {
+                return new MultiNoiseUtil.ParameterRange(parameterRange.getMin(), parameterRange2.getMax());
+            }
         }
 
         public float getMin() {
@@ -384,17 +399,18 @@ public class MultiNoiseUtil {
             return f > 0.0F ? f : Math.max(g, 0.0F);
         }
 
-        public MultiNoiseUtil.ParameterRange combine(MultiNoiseUtil.ParameterRange other) {
-            return new MultiNoiseUtil.ParameterRange(Math.min(this.min, other.getMin()), Math.max(this.max, other.getMax()));
+        public MultiNoiseUtil.ParameterRange combine(@Nullable MultiNoiseUtil.ParameterRange other) {
+            return other == null ? this : new MultiNoiseUtil.ParameterRange(Math.min(this.min, other.getMin()), Math.max(this.max, other.getMax()));
         }
     }
 
     static final class SearchTree<T> {
         private static final int MAX_NODES_FOR_SIMPLE_TREE = 10;
         private final MultiNoiseUtil.SearchTree.TreeNode<T> firstNode;
+        private final ThreadLocal<MultiNoiseUtil.SearchTree.TreeLeafNode<T>> field_34488 = new ThreadLocal<>();
 
-        private SearchTree(MultiNoiseUtil.SearchTree.TreeNode<T> firstNode) {
-            this.firstNode = firstNode;
+        private SearchTree(MultiNoiseUtil.SearchTree.TreeNode<T> treeNode) {
+            this.firstNode = treeNode;
         }
 
         public static <T> MultiNoiseUtil.SearchTree<T> create(List<Pair<MultiNoiseUtil.NoiseHypercube, Supplier<T>>> entries) {
@@ -407,9 +423,9 @@ public class MultiNoiseUtil {
                 throw new IllegalStateException("Expecting parameter space to be 7, got " + i);
             }
 
-            List<MultiNoiseUtil.SearchTree.TreeLeafNode<T>> list = new ArrayList<>(
-                entries.stream().map(entry -> new MultiNoiseUtil.SearchTree.TreeLeafNode<>(entry.getFirst(), entry.getSecond())).collect(Collectors.toList())
-            );
+            List<MultiNoiseUtil.SearchTree.TreeLeafNode<T>> list = entries.stream()
+                .map(entry -> new MultiNoiseUtil.SearchTree.TreeLeafNode<>(entry.getFirst(), entry.getSecond()))
+                .collect(Collectors.toCollection(ArrayList::new));
             return new MultiNoiseUtil.SearchTree<>(createNode(i, list));
         }
 
@@ -426,8 +442,8 @@ public class MultiNoiseUtil {
                 subTree.sort(Comparator.comparingDouble(node -> {
                     float fx = 0.0F;
 
-                    for (int j = 0; j < parameterNumber; j++) {
-                        MultiNoiseUtil.ParameterRange parameterRange = node.parameters[j];
+                    for (int jx = 0; jx < parameterNumber; jx++) {
+                        MultiNoiseUtil.ParameterRange parameterRange = node.parameters[jx];
                         fx += Math.abs((parameterRange.getMin() + parameterRange.getMax()) / 2.0F);
                     }
 
@@ -438,37 +454,46 @@ public class MultiNoiseUtil {
 
             float f = Float.POSITIVE_INFINITY;
             int i = -1;
+            List<MultiNoiseUtil.SearchTree.TreeBranchNode<T>> list = null;
 
             for (int j = 0; j < parameterNumber; j++) {
-                sortTree(subTree, j, false);
-                List<MultiNoiseUtil.SearchTree.TreeBranchNode<T>> list = getBatchedTree(subTree);
+                sortTree(subTree, parameterNumber, j, false);
+                List<MultiNoiseUtil.SearchTree.TreeBranchNode<T>> list2 = getBatchedTree(subTree);
                 float g = 0.0F;
 
-                for (MultiNoiseUtil.SearchTree.TreeBranchNode<T> treeBranchNode : list) {
+                for (MultiNoiseUtil.SearchTree.TreeBranchNode<T> treeBranchNode : list2) {
                     g += getRangeLengthSum(treeBranchNode.parameters);
                 }
 
                 if (f > g) {
                     f = g;
                     i = j;
+                    list = list2;
                 }
             }
 
-            int k = i;
-            sortTree(subTree, k, false);
-            List<MultiNoiseUtil.SearchTree.TreeBranchNode<T>> list2 = getBatchedTree(subTree);
-            sortTree(list2, k, true);
+            sortTree(list, parameterNumber, i, true);
             return new MultiNoiseUtil.SearchTree.TreeBranchNode<>(
-                list2.stream().map(node -> createNode(parameterNumber, Arrays.asList(node.subTree))).collect(Collectors.toList())
+                list.stream().map(node -> createNode(parameterNumber, Arrays.asList(node.subTree))).collect(Collectors.toList())
             );
         }
 
-        private static <T> void sortTree(List<? extends MultiNoiseUtil.SearchTree.TreeNode<T>> subTree, int parameterIndex, boolean abs) {
-            subTree.sort(Comparator.comparingDouble(node -> {
-                MultiNoiseUtil.ParameterRange parameterRange = node.parameters[parameterIndex];
+        private static <T> void sortTree(List<? extends MultiNoiseUtil.SearchTree.TreeNode<T>> subTree, int i, int j, boolean bl) {
+            Comparator<MultiNoiseUtil.SearchTree.TreeNode<T>> comparator = method_38149(j, bl);
+
+            for (int k = 1; k < i; k++) {
+                comparator = comparator.thenComparing(method_38149((j + k) % i, bl));
+            }
+
+            subTree.sort(comparator);
+        }
+
+        private static <T> Comparator<MultiNoiseUtil.SearchTree.TreeNode<T>> method_38149(int i, boolean bl) {
+            return Comparator.comparingDouble(treeNode -> {
+                MultiNoiseUtil.ParameterRange parameterRange = treeNode.parameters[i];
                 float f = (parameterRange.getMin() + parameterRange.getMax()) / 2.0F;
-                return abs ? Math.abs(f) : f;
-            }));
+                return bl ? Math.abs(f) : f;
+            });
         }
 
         private static <T> List<MultiNoiseUtil.SearchTree.TreeBranchNode<T>> getBatchedTree(List<? extends MultiNoiseUtil.SearchTree.TreeNode<T>> nodes) {
@@ -501,23 +526,22 @@ public class MultiNoiseUtil {
             return f;
         }
 
-        static List<MultiNoiseUtil.ParameterRange> createDefaultParameterList(int parameterNumber) {
-            return IntStream.range(0, parameterNumber)
-                .mapToObj(i -> new MultiNoiseUtil.ParameterRange(Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY))
-                .collect(Collectors.toList());
-        }
-
         static <T> List<MultiNoiseUtil.ParameterRange> getEnclosingParameters(List<? extends MultiNoiseUtil.SearchTree.TreeNode<T>> subTree) {
             if (subTree.isEmpty()) {
                 throw new IllegalArgumentException("SubTree needs at least one child");
             }
 
             int i = 7;
-            List<MultiNoiseUtil.ParameterRange> list = createDefaultParameterList(7);
+            List<MultiNoiseUtil.ParameterRange> list = Lists.newArrayList();
+
+            for (int j = 0; j < 7; j++) {
+                list.add(null);
+            }
 
             for (MultiNoiseUtil.SearchTree.TreeNode<T> treeNode : subTree) {
-                List<MultiNoiseUtil.ParameterRange> list2 = list;
-                list = IntStream.range(0, 7).mapToObj(ix -> list2.get(ix).combine(treeNode.parameters[ix])).collect(Collectors.toList());
+                for (int k = 0; k < 7; k++) {
+                    list.set(k, treeNode.parameters[k].combine(list.get(k)));
+                }
             }
 
             return list;
@@ -525,13 +549,8 @@ public class MultiNoiseUtil {
 
         public T get(MultiNoiseUtil.NoiseValuePoint point, MultiNoiseUtil.NodeDistanceFunction<T> distanceFunction) {
             float[] fs = point.getNoiseValueList();
-            if (fs.length != 7) {
-                throw new IllegalArgumentException(
-                    String.format("Target size (%s) does not match expected size (%s)", fs.length, this.firstNode.parameters.length)
-                );
-            }
-
-            MultiNoiseUtil.SearchTree.TreeLeafNode<T> treeLeafNode = this.firstNode.getResultingNode(fs, distanceFunction);
+            MultiNoiseUtil.SearchTree.TreeLeafNode<T> treeLeafNode = this.firstNode.getResultingNode(fs, this.field_34488.get(), distanceFunction);
+            this.field_34488.set(treeLeafNode);
             return treeLeafNode.value.get();
         }
 
@@ -549,24 +568,26 @@ public class MultiNoiseUtil {
 
             @Override
             protected MultiNoiseUtil.SearchTree.TreeLeafNode<T> getResultingNode(
-                float[] otherParameters, MultiNoiseUtil.NodeDistanceFunction<T> distanceFunction
+                float[] otherParameters,
+                @Nullable MultiNoiseUtil.SearchTree.TreeLeafNode<T> treeLeafNode,
+                MultiNoiseUtil.NodeDistanceFunction<T> nodeDistanceFunction
             ) {
-                float f = Float.POSITIVE_INFINITY;
-                MultiNoiseUtil.SearchTree.TreeLeafNode<T> treeLeafNode = null;
+                float f = treeLeafNode == null ? Float.POSITIVE_INFINITY : nodeDistanceFunction.getDistance(treeLeafNode, otherParameters);
+                MultiNoiseUtil.SearchTree.TreeLeafNode<T> treeLeafNode2 = treeLeafNode;
 
                 for (MultiNoiseUtil.SearchTree.TreeNode<T> treeNode : this.subTree) {
-                    float g = distanceFunction.getDistance(treeNode, otherParameters);
+                    float g = nodeDistanceFunction.getDistance(treeNode, otherParameters);
                     if (f > g) {
-                        MultiNoiseUtil.SearchTree.TreeLeafNode<T> treeLeafNode2 = treeNode.getResultingNode(otherParameters, distanceFunction);
-                        float h = treeNode == treeLeafNode2 ? g : distanceFunction.getDistance(treeLeafNode2, otherParameters);
+                        MultiNoiseUtil.SearchTree.TreeLeafNode<T> treeLeafNode3 = treeNode.getResultingNode(otherParameters, null, nodeDistanceFunction);
+                        float h = treeNode == treeLeafNode3 ? g : nodeDistanceFunction.getDistance(treeLeafNode3, otherParameters);
                         if (f > h) {
                             f = h;
-                            treeLeafNode = treeLeafNode2;
+                            treeLeafNode2 = treeLeafNode3;
                         }
                     }
                 }
 
-                return treeLeafNode;
+                return treeLeafNode2;
             }
         }
 
@@ -580,7 +601,9 @@ public class MultiNoiseUtil {
 
             @Override
             protected MultiNoiseUtil.SearchTree.TreeLeafNode<T> getResultingNode(
-                float[] otherParameters, MultiNoiseUtil.NodeDistanceFunction<T> distanceFunction
+                float[] otherParameters,
+                @Nullable MultiNoiseUtil.SearchTree.TreeLeafNode<T> treeLeafNode,
+                MultiNoiseUtil.NodeDistanceFunction<T> nodeDistanceFunction
             ) {
                 return this;
             }
@@ -594,7 +617,9 @@ public class MultiNoiseUtil {
             }
 
             protected abstract MultiNoiseUtil.SearchTree.TreeLeafNode<T> getResultingNode(
-                float[] otherParameters, MultiNoiseUtil.NodeDistanceFunction<T> distanceFunction
+                float[] otherParameters,
+                @Nullable MultiNoiseUtil.SearchTree.TreeLeafNode<T> treeLeafNode,
+                MultiNoiseUtil.NodeDistanceFunction<T> nodeDistanceFunction
             );
 
             protected float getSquaredDistance(float[] otherParameters) {

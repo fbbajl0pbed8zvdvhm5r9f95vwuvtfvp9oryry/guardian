@@ -41,7 +41,6 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.resource.DataPackSettings;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.FileNameUtil;
-import net.minecraft.util.ProgressListener;
 import net.minecraft.util.Util;
 import net.minecraft.util.WorldSavePath;
 import net.minecraft.util.crash.CrashMemoryReserve;
@@ -173,11 +172,8 @@ public class LevelStorage {
                 } catch (OutOfMemoryError outOfMemoryError) {
                     CrashMemoryReserve.releaseMemory();
                     System.gc();
-                    String string = String.format("Ran out of memory trying to read summary of \"%s\"", file);
-                    LOGGER.fatal(string);
-                    OutOfMemoryError outOfMemoryError2 = new OutOfMemoryError(string);
-                    outOfMemoryError2.initCause(outOfMemoryError);
-                    throw outOfMemoryError2;
+                    LOGGER.fatal("Ran out of memory trying to read summary of {}", file);
+                    throw outOfMemoryError;
                 }
             }
         }
@@ -185,7 +181,7 @@ public class LevelStorage {
         return list;
     }
 
-    int getCurrentVersion() {
+    private int getCurrentVersion() {
         return 19133;
     }
 
@@ -339,16 +335,6 @@ public class LevelStorage {
             return new WorldSaveHandler(this, LevelStorage.this.dataFixer);
         }
 
-        public boolean needsConversion() {
-            LevelSummary levelSummary = this.getLevelSummary();
-            return levelSummary != null && levelSummary.getVersionInfo().getLevelFormatVersion() != LevelStorage.this.getCurrentVersion();
-        }
-
-        public boolean convert(ProgressListener progressListener) {
-            this.checkValid();
-            return AnvilLevelStorage.convertLevel(this, progressListener);
-        }
-
         @Nullable
         public LevelSummary getLevelSummary() {
             this.checkValid();
@@ -388,9 +374,8 @@ public class LevelStorage {
             }
         }
 
-        public File method_27014() {
-            this.checkValid();
-            return this.directory.resolve("icon.png").toFile();
+        public Optional<Path> getIconFile() {
+            return !this.lock.isValid() ? Optional.empty() : Optional.of(this.directory.resolve("icon.png"));
         }
 
         public void deleteSessionLock() throws IOException {

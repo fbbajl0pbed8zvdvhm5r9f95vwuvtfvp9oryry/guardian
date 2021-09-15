@@ -2,11 +2,11 @@ package net.minecraft.world.gen.surfacebuilder;
 
 import com.mojang.serialization.Codec;
 import java.util.Random;
+import net.minecraft.class_6557;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.chunk.Chunk;
 
 /**
  * Places the top blocks of a biome during chunk generation.
@@ -16,10 +16,6 @@ public abstract class SurfaceBuilder<C extends SurfaceConfig> {
     private static final BlockState GRASS_BLOCK = Blocks.GRASS_BLOCK.getDefaultState();
     private static final BlockState PODZOL = Blocks.PODZOL.getDefaultState();
     private static final BlockState GRAVEL = Blocks.GRAVEL.getDefaultState();
-    private static final BlockState GRANITE = Blocks.GRANITE.getDefaultState();
-    private static final BlockState DIORITE = Blocks.DIORITE.getDefaultState();
-    private static final BlockState CALCITE = Blocks.CALCITE.getDefaultState();
-    private static final BlockState ANDESITE = Blocks.ANDESITE.getDefaultState();
     private static final BlockState STONE = Blocks.STONE.getDefaultState();
     private static final BlockState COARSE_DIRT = Blocks.COARSE_DIRT.getDefaultState();
     private static final BlockState SAND = Blocks.SAND.getDefaultState();
@@ -39,10 +35,6 @@ public abstract class SurfaceBuilder<C extends SurfaceConfig> {
     private static final BlockState SNOW_BLOCK = Blocks.SNOW_BLOCK.getDefaultState();
     public static final TernarySurfaceConfig PODZOL_CONFIG = new TernarySurfaceConfig(PODZOL, DIRT, GRAVEL);
     public static final TernarySurfaceConfig GRAVEL_CONFIG = new TernarySurfaceConfig(GRAVEL, GRAVEL, GRAVEL);
-    public static final TernarySurfaceConfig GRANITE_CONFIG = new TernarySurfaceConfig(GRANITE, GRANITE, GRANITE);
-    public static final TernarySurfaceConfig ANDESITE_CONFIG = new TernarySurfaceConfig(ANDESITE, ANDESITE, ANDESITE);
-    public static final TernarySurfaceConfig DIORITE_CONFIG = new TernarySurfaceConfig(DIORITE, DIORITE, DIORITE);
-    public static final TernarySurfaceConfig CACLCITE_CONFIG = new TernarySurfaceConfig(CALCITE, CALCITE, CALCITE);
     public static final TernarySurfaceConfig GRASS_CONFIG = new TernarySurfaceConfig(GRASS_BLOCK, DIRT, GRAVEL);
     public static final TernarySurfaceConfig STONE_CONFIG = new TernarySurfaceConfig(STONE, STONE, GRAVEL);
     public static final TernarySurfaceConfig COARSE_DIRT_CONFIG = new TernarySurfaceConfig(COARSE_DIRT, DIRT, GRAVEL);
@@ -98,8 +90,8 @@ public abstract class SurfaceBuilder<C extends SurfaceConfig> {
     public static final SurfaceBuilder<TernarySurfaceConfig> NOPE = register("nope", new NopeSurfaceBuilder(TernarySurfaceConfig.CODEC));
     public static final SurfaceBuilder<TernarySurfaceConfig> SNOWY_SLOPES = register("snowy_slopes", new SnowySlopesSurfaceBuilder(TernarySurfaceConfig.CODEC));
     public static final SurfaceBuilder<TernarySurfaceConfig> LOFTY_PEAKS = register("lofty_peaks", new LoftyPeaksSurfaceBuilder(TernarySurfaceConfig.CODEC));
-    public static final SurfaceBuilder<TernarySurfaceConfig> STONE_SHORE = register("stone_shore", new StoneSurfaceBuilder(TernarySurfaceConfig.CODEC));
     public static final SurfaceBuilder<TernarySurfaceConfig> STONY_PEAKS = register("stony_peaks", new StonyPeaksSurfaceBuilder(TernarySurfaceConfig.CODEC));
+    public static final SurfaceBuilder<TernarySurfaceConfig> STONE_SHORE = register("stone_shore", new StoneShoreSurfaceBuilder(TernarySurfaceConfig.CODEC));
     private final Codec<ConfiguredSurfaceBuilder<C>> codec;
 
     private static <C extends SurfaceConfig, F extends SurfaceBuilder<C>> F register(String id, F surfaceBuilder) {
@@ -134,7 +126,7 @@ public abstract class SurfaceBuilder<C extends SurfaceConfig> {
      */
     public abstract void generate(
         Random random,
-        Chunk chunk,
+        class_6557 chunk,
         Biome biome,
         int x,
         int z,

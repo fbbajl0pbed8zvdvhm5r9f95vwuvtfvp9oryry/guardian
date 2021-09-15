@@ -142,7 +142,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener {
                 this.connection
                     .send(
                         new LoginCompressionS2CPacket(this.server.getNetworkCompressionThreshold()),
-                        channelFuture -> this.connection.method_10760(this.server.getNetworkCompressionThreshold())
+                        channelFuture -> this.connection.setCompressionThreshold(this.server.getNetworkCompressionThreshold(), true)
                     );
             }
 
@@ -158,6 +158,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener {
                     this.addToServer(serverPlayerEntity2);
                 }
             } catch (Exception exception) {
+                LOGGER.error("Couldn't place player in world", exception);
                 Text text2 = new TranslatableText("multiplayer.disconnect.invalid_player_data");
                 this.connection.send(new DisconnectS2CPacket(text2));
                 this.connection.disconnect(text2);

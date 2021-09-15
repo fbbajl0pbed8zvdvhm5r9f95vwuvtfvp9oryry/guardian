@@ -34,9 +34,9 @@ import net.minecraft.entity.ai.NoPenaltySolidTargeting;
 import net.minecraft.entity.ai.NoWaterTargeting;
 import net.minecraft.entity.ai.control.FlightMoveControl;
 import net.minecraft.entity.ai.control.LookControl;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.AnimalMateGoal;
 import net.minecraft.entity.ai.goal.FollowParentGoal;
-import net.minecraft.entity.ai.goal.FollowTargetGoal;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.GoalSelector;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
@@ -189,7 +189,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
         this.goalSelector.add(8, new BeeEntity.BeeWanderAroundGoal());
         this.goalSelector.add(9, new SwimGoal(this));
         this.targetSelector.add(1, new BeeEntity.BeeRevengeGoal(this).setGroupRevenge());
-        this.targetSelector.add(2, new BeeEntity.BeeFollowTargetGoal(this));
+        this.targetSelector.add(2, new BeeEntity.StingTargetGoal(this));
         this.targetSelector.add(3, new UniversalAngerGoal<>(this, true));
     }
 
@@ -672,33 +672,6 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
 
     boolean isWithinDistance(BlockPos pos, int distance) {
         return pos.isWithinDistance(this.getBlockPos(), distance);
-    }
-
-    static class BeeFollowTargetGoal extends FollowTargetGoal<PlayerEntity> {
-        BeeFollowTargetGoal(BeeEntity bee) {
-            super(bee, PlayerEntity.class, 10, true, false, bee::shouldAngerAt);
-        }
-
-        @Override
-        public boolean canStart() {
-            return this.canSting() && super.canStart();
-        }
-
-        @Override
-        public boolean shouldContinue() {
-            boolean bl = this.canSting();
-            if (bl && this.mob.getTarget() != null) {
-                return super.shouldContinue();
-            }
-
-            this.target = null;
-            return false;
-        }
-
-        private boolean canSting() {
-            BeeEntity beeEntity = (BeeEntity)this.mob;
-            return beeEntity.hasAngerTime() && !beeEntity.hasStung();
-        }
     }
 
     class BeeLookControl extends LookControl {
@@ -1296,6 +1269,33 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
         @Override
         public boolean shouldContinue() {
             return super.shouldContinue() && BeeEntity.this.hasAngerTime() && !BeeEntity.this.hasStung();
+        }
+    }
+
+    static class StingTargetGoal extends ActiveTargetGoal<PlayerEntity> {
+        StingTargetGoal(BeeEntity bee) {
+            super(bee, PlayerEntity.class, 10, true, false, bee::shouldAngerAt);
+        }
+
+        @Override
+        public boolean canStart() {
+            return this.canSting() && super.canStart();
+        }
+
+        @Override
+        public boolean shouldContinue() {
+            boolean bl = this.canSting();
+            if (bl && this.mob.getTarget() != null) {
+                return super.shouldContinue();
+            }
+
+            this.target = null;
+            return false;
+        }
+
+        private boolean canSting() {
+            BeeEntity beeEntity = (BeeEntity)this.mob;
+            return beeEntity.hasAngerTime() && !beeEntity.hasStung();
         }
     }
 }

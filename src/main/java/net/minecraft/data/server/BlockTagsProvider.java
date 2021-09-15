@@ -1259,7 +1259,7 @@ public class BlockTagsProvider extends AbstractTagProvider<Block> {
                 Blocks.LIGHTNING_ROD
             );
         this.getOrCreateTagBuilder(BlockTags.FEATURES_CANNOT_REPLACE).add(Blocks.BEDROCK, Blocks.SPAWNER, Blocks.CHEST, Blocks.END_PORTAL_FRAME);
-        this.getOrCreateTagBuilder(BlockTags.LAVA_POOL_STONE_REPLACEABLES)
+        this.getOrCreateTagBuilder(BlockTags.LAVA_POOL_STONE_CANNOT_REPLACE)
             .addTag(BlockTags.FEATURES_CANNOT_REPLACE)
             .addTag(BlockTags.LEAVES)
             .addTag(BlockTags.LOGS);

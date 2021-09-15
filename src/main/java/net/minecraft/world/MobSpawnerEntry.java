@@ -1,47 +1,62 @@
 package net.minecraft.world;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.collection.Weighted;
+import net.minecraft.util.Util;
+import net.minecraft.util.collection.DataPool;
+import net.minecraft.util.dynamic.Range;
 
-public class MobSpawnerEntry extends Weighted.Absent {
-    public static final int DEFAULT_WEIGHT = 1;
+public record MobSpawnerEntry(NbtCompound entity, Optional<MobSpawnerEntry.CustomSpawnRules> customSpawnRules) {
+    public static final Codec<MobSpawnerEntry> CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(
+                NbtCompound.CODEC.fieldOf("entity").forGetter(entry -> entry.entity),
+                MobSpawnerEntry.CustomSpawnRules.CODEC.optionalFieldOf("custom_spawn_rules").forGetter(mobSpawnerEntry -> mobSpawnerEntry.customSpawnRules)
+            )
+            .apply(instance, MobSpawnerEntry::new)
+    );
+    public static final Codec<DataPool<MobSpawnerEntry>> DATA_POOL_CODEC = DataPool.createCodec(CODEC);
     public static final String DEFAULT_ENTITY_ID = "minecraft:pig";
-    public static final String CUSTOM_SPAWN_RULES_KEY = "CustomeSpawnRules";
-    public static final String BLOCK_LIGHT_LIMIT_KEY = "BlockLightLimit";
-    private final NbtCompound entityNbt;
 
     public MobSpawnerEntry() {
-        super(1);
-        this.entityNbt = new NbtCompound();
-        this.entityNbt.putString("id", "minecraft:pig");
+        this(Util.make(new NbtCompound(), nbt -> nbt.putString("id", "minecraft:pig")), Optional.empty());
     }
 
-    public MobSpawnerEntry(NbtCompound nbt) {
-        this(nbt.contains("Weight", NbtElement.NUMBER_TYPE) ? nbt.getInt("Weight") : 1, nbt.getCompound("Entity"));
+    public MobSpawnerEntry {
+        Identifier identifier = Identifier.tryParse(entity.getString("id"));
+        entity.putString("id", identifier != null ? identifier.toString() : "minecraft:pig");
     }
 
-    public MobSpawnerEntry(int weight, NbtCompound entityNbt) {
-        super(weight);
-        this.entityNbt = entityNbt;
-        Identifier identifier = Identifier.tryParse(entityNbt.getString("id"));
-        if (identifier != null) {
-            entityNbt.putString("id", identifier.toString());
-        } else {
-            entityNbt.putString("id", "minecraft:pig");
+    public NbtCompound getNbt() {
+        return this.entity;
+    }
+
+    public Optional<MobSpawnerEntry.CustomSpawnRules> getCustomSpawnRules() {
+        return this.customSpawnRules;
+    }
+
+    public record CustomSpawnRules(Range<Integer> blockLightLimit, Range<Integer> skyLightLimit) {
+        private static final Range<Integer> DEFAULT = new Range<>(0, 15);
+        public static final Codec<MobSpawnerEntry.CustomSpawnRules> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    Range.CODEC
+                        .optionalFieldOf("block_light_limit", DEFAULT)
+                        .flatXmap(MobSpawnerEntry.CustomSpawnRules::validate, MobSpawnerEntry.CustomSpawnRules::validate)
+                        .forGetter(rules -> rules.blockLightLimit),
+                    Range.CODEC
+                        .optionalFieldOf("sky_light_limit", DEFAULT)
+                        .flatXmap(MobSpawnerEntry.CustomSpawnRules::validate, MobSpawnerEntry.CustomSpawnRules::validate)
+                        .forGetter(rules -> rules.skyLightLimit)
+                )
+                .apply(instance, MobSpawnerEntry.CustomSpawnRules::new)
+        );
+
+        private static DataResult<Range<Integer>> validate(Range<Integer> provider) {
+            return !DEFAULT.contains(provider) ? DataResult.error("Light values must be withing range " + DEFAULT) : DataResult.success(provider);
         }
-    }
-
-    public NbtCompound toNbt() {
-        NbtCompound nbtCompound = new NbtCompound();
-        nbtCompound.put("Entity", this.entityNbt);
-        nbtCompound.putInt("Weight", this.getWeight().getValue());
-        return nbtCompound;
-    }
-
-    public NbtCompound getEntityNbt() {
-        return this.entityNbt;
     }
 }
 

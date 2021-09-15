@@ -21,6 +21,7 @@ import net.minecraft.nbt.NbtIntArray;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.thread.TaskExecutor;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -31,13 +32,13 @@ public class EntityChunkDataAccess implements ChunkDataAccess<Entity> {
     private final ServerWorld world;
     private final StorageIoWorker dataLoadWorker;
     private final LongSet emptyChunks = new LongOpenHashSet();
-    private final Executor field_27236;
+    private final TaskExecutor<Runnable> taskExecutor;
     protected final DataFixer dataFixer;
 
     public EntityChunkDataAccess(ServerWorld world, File chunkFile, DataFixer dataFixer, boolean dsync, Executor executor) {
         this.world = world;
         this.dataFixer = dataFixer;
-        this.field_27236 = executor;
+        this.taskExecutor = TaskExecutor.create(executor, "entity-deserializer");
         this.dataLoadWorker = new StorageIoWorker(chunkFile, dsync, "entities");
     }
 
@@ -64,7 +65,7 @@ public class EntityChunkDataAccess implements ChunkDataAccess<Entity> {
                 NbtList nbtList = nbtCompound.getList("Entities", NbtElement.COMPOUND_TYPE);
                 List<Entity> list = EntityType.streamFromNbt(nbtList, this.world).collect(ImmutableList.toImmutableList());
                 return new ChunkDataList<>(pos, list);
-            }, this.field_27236);
+            }, this.taskExecutor::send);
     }
 
     private static ChunkPos getChunkPos(NbtCompound chunkTag) {
@@ -108,8 +109,9 @@ public class EntityChunkDataAccess implements ChunkDataAccess<Entity> {
     }
 
     @Override
-    public void method_31758() {
-        this.dataLoadWorker.method_23698().join();
+    public void awaitAll(boolean sync) {
+        this.dataLoadWorker.completeAll(sync).join();
+        this.taskExecutor.awaitAll();
     }
 
     private NbtCompound fixChunkData(NbtCompound chunkTag) {

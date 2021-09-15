@@ -94,7 +94,7 @@ public class ChunkRegion implements StructureWorldAccess {
         this.levelProperties = world.getLevelProperties();
         this.random = world.getRandom();
         this.dimension = world.getDimension();
-        this.biomeAccess = new BiomeAccess(this, BiomeAccess.hashSeed(this.seed), world.getDimension().getBiomeAccessType());
+        this.biomeAccess = new BiomeAccess(this, BiomeAccess.hashSeed(this.seed));
         this.lowerCorner = chunks.get(0).getPos();
         this.upperCorner = chunks.get(chunks.size() - 1).getPos();
         this.structureAccessor = world.getStructureAccessor().forRegion(this);

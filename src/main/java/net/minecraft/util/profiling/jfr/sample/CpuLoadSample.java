@@ -2,15 +2,9 @@ package net.minecraft.util.profiling.jfr.sample;
 
 import jdk.jfr.consumer.RecordedEvent;
 
-public class CpuLoadSample {
-    public final double jvm;
-    public final double userJvm;
-    public final double system;
-
-    public CpuLoadSample(RecordedEvent event) {
-        this.jvm = event.getFloat("jvmSystem");
-        this.userJvm = event.getFloat("jvmUser");
-        this.system = event.getFloat("machineTotal");
+public record CpuLoadSample(double jvm, double userJvm, double system) {
+    public static CpuLoadSample fromEvent(RecordedEvent event) {
+        return new CpuLoadSample(event.getFloat("jvmSystem"), event.getFloat("jvmUser"), event.getFloat("machineTotal"));
     }
 }
 

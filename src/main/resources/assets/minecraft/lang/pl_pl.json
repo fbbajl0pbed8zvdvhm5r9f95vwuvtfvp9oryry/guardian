@@ -4045,7 +4045,7 @@
   "options.graphics.fancy": "Dokładna",
   "options.graphics.fancy.tooltip": "Dokładna jakość grafiki równoważy wydajność i jakość dla większości urządzeń.\nEfekty pogody, chmury i cząsteczki mogą nie pojawiać się za półprzezroczystymi blokami lub wodą.",
   "options.graphics.fast": "Szybka",
-  "options.graphics.fast.tooltip": "Szybka jakość grafiki zmniejsza widoczność deszczu i śniegu.\nEfekt przeźroczystości niektórych bloków, takich jak liści, jest wyłączony.",
+  "options.graphics.fast.tooltip": "Szybka jakość grafiki zmniejsza widoczność deszczu i śniegu.\nEfekt przezroczystości niektórych bloków, takich jak liście, jest wyłączony.",
   "options.graphics.warning.accept": "Kontynuuj bez wsparcia",
   "options.graphics.warning.cancel": "Wróć",
   "options.graphics.warning.message": "%s jakość grafiki jest nieobsługiwana przez wykrytą kartę graficzną.\n\nMożesz zignorować to ostrzeżenie i kontynuować, jednak po wybraniu opcji „%s jakość”, wsparcie tego komponentu nie będzie świadczone.",

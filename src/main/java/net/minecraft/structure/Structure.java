@@ -102,11 +102,7 @@ public class Structure {
                     BlockEntity blockEntity = world.getBlockEntity(blockPos4);
                     Structure.StructureBlockInfo structureBlockInfo;
                     if (blockEntity != null) {
-                        NbtCompound nbtCompound = blockEntity.writeNbt(new NbtCompound());
-                        nbtCompound.remove("x");
-                        nbtCompound.remove("y");
-                        nbtCompound.remove("z");
-                        structureBlockInfo = new Structure.StructureBlockInfo(blockPos5, blockState, nbtCompound.copy());
+                        structureBlockInfo = new Structure.StructureBlockInfo(blockPos5, blockState, blockEntity.createNbtWithId());
                     } else {
                         structureBlockInfo = new Structure.StructureBlockInfo(blockPos5, blockState, null);
                     }
@@ -252,9 +248,6 @@ public class Structure {
                         if (structureBlockInfo.nbt != null) {
                             BlockEntity blockEntity2 = world.getBlockEntity(blockPos);
                             if (blockEntity2 != null) {
-                                structureBlockInfo.nbt.putInt("x", blockPos.getX());
-                                structureBlockInfo.nbt.putInt("y", blockPos.getY());
-                                structureBlockInfo.nbt.putInt("z", blockPos.getZ());
                                 if (blockEntity2 instanceof LootableContainerBlockEntity) {
                                     structureBlockInfo.nbt.putLong("LootTableSeed", random.nextLong());
                                 }

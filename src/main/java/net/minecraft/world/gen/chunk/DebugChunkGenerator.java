@@ -23,6 +23,7 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.biome.source.BiomeAccess;
 import net.minecraft.world.biome.source.FixedBiomeSource;
+import net.minecraft.world.biome.source.util.MultiNoiseUtil;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.StructureAccessor;
@@ -64,11 +65,7 @@ public class DebugChunkGenerator extends ChunkGenerator {
     }
 
     @Override
-    public void buildSurface(ChunkRegion region, Chunk chunk) {
-    }
-
-    @Override
-    public void carve(long seed, BiomeAccess access, Chunk chunk, GenerationStep.Carver carver) {
+    public void buildSurface(ChunkRegion region, StructureAccessor structureAccessor, Chunk chunk) {
     }
 
     @Override
@@ -83,9 +80,7 @@ public class DebugChunkGenerator extends ChunkGenerator {
                 int n = ChunkSectionPos.getOffsetPos(j, l);
                 world.setBlockState(mutable.set(m, 60, n), BARRIER, Block.NOTIFY_LISTENERS);
                 BlockState blockState = getBlockState(m, n);
-                if (blockState != null) {
-                    world.setBlockState(mutable.set(m, 70, n), blockState, Block.NOTIFY_LISTENERS);
-                }
+                world.setBlockState(mutable.set(m, 70, n), blockState, Block.NOTIFY_LISTENERS);
             }
         }
     }
@@ -119,6 +114,34 @@ public class DebugChunkGenerator extends ChunkGenerator {
         }
 
         return blockState;
+    }
+
+    @Override
+    public MultiNoiseUtil.MultiNoiseSampler method_38276() {
+        return (i, j, k) -> MultiNoiseUtil.createNoiseValuePoint(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+    }
+
+    @Override
+    public void carve(ChunkRegion chunkRegion, long l, BiomeAccess biomeAccess, StructureAccessor structureAccessor, Chunk chunk, GenerationStep.Carver carver) {
+    }
+
+    @Override
+    public void populateEntities(ChunkRegion region) {
+    }
+
+    @Override
+    public int getMinimumY() {
+        return 0;
+    }
+
+    @Override
+    public int getWorldHeight() {
+        return 384;
+    }
+
+    @Override
+    public int getSeaLevel() {
+        return 63;
     }
 }
 

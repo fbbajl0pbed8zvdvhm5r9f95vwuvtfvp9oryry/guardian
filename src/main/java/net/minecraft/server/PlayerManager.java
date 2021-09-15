@@ -128,8 +128,8 @@ public abstract class PlayerManager {
     public void onPlayerConnect(ClientConnection connection, ServerPlayerEntity player) {
         GameProfile gameProfile = player.getGameProfile();
         UserCache userCache = this.server.getUserCache();
-        GameProfile gameProfile2 = userCache.method_14512(gameProfile.getId());
-        String string = gameProfile2 == null ? gameProfile.getName() : gameProfile2.getName();
+        Optional<GameProfile> optional = userCache.getByUuid(gameProfile.getId());
+        String string = optional.map(GameProfile::getName).orElse(gameProfile.getName());
         userCache.add(gameProfile);
         NbtCompound nbtCompound = this.loadPlayerData(player);
         RegistryKey<World> registryKey = nbtCompound != null
@@ -170,14 +170,14 @@ public abstract class PlayerManager {
         serverPlayNetworkHandler.sendPacket(
             new GameJoinS2CPacket(
                 player.getId(),
+                worldProperties.isHardcore(),
                 player.interactionManager.getGameMode(),
                 player.interactionManager.getPreviousGameMode(),
-                BiomeAccess.hashSeed(serverWorld2.getSeed()),
-                worldProperties.isHardcore(),
                 this.server.getWorldRegistryKeys(),
                 this.registryManager,
                 serverWorld2.getDimension(),
                 serverWorld2.getRegistryKey(),
+                BiomeAccess.hashSeed(serverWorld2.getSeed()),
                 this.getMaxPlayerCount(),
                 this.viewDistance,
                 bl2,
@@ -352,7 +352,7 @@ public abstract class PlayerManager {
     }
 
     public void remove(ServerPlayerEntity player) {
-        ServerWorld serverWorld = player.getServerWorld();
+        ServerWorld serverWorld = player.getWorld();
         player.incrementStat(Stats.LEAVE_GAME);
         this.savePlayerData(player);
         if (player.hasVehicle()) {
@@ -438,7 +438,7 @@ public abstract class PlayerManager {
 
     public ServerPlayerEntity respawnPlayer(ServerPlayerEntity player, boolean alive) {
         this.players.remove(player);
-        player.getServerWorld().removePlayer(player, Entity.RemovalReason.DISCARDED);
+        player.getWorld().removePlayer(player, Entity.RemovalReason.DISCARDED);
         BlockPos blockPos = player.getSpawnPointPosition();
         float f = player.getSpawnAngle();
         boolean bl = player.isSpawnPointSet();
@@ -492,11 +492,11 @@ public abstract class PlayerManager {
                 new PlayerRespawnS2CPacket(
                     serverPlayerEntity.world.getDimension(),
                     serverPlayerEntity.world.getRegistryKey(),
-                    BiomeAccess.hashSeed(serverPlayerEntity.getServerWorld().getSeed()),
+                    BiomeAccess.hashSeed(serverPlayerEntity.getWorld().getSeed()),
                     serverPlayerEntity.interactionManager.getGameMode(),
                     serverPlayerEntity.interactionManager.getPreviousGameMode(),
-                    serverPlayerEntity.getServerWorld().isDebugWorld(),
-                    serverPlayerEntity.getServerWorld().isFlat(),
+                    serverPlayerEntity.getWorld().isDebugWorld(),
+                    serverPlayerEntity.getWorld().isFlat(),
                     alive
                 )
             );

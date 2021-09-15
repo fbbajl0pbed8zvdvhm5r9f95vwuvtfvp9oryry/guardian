@@ -1,6 +1,7 @@
 package net.minecraft.entity.mob;
 
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import java.util.UUID;
@@ -15,7 +16,7 @@ import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.TargetPredicate;
-import net.minecraft.entity.ai.goal.FollowTargetGoal;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
@@ -34,12 +35,17 @@ import net.minecraft.entity.damage.ProjectileDamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.projectile.thrown.PotionEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionUtil;
+import net.minecraft.potion.Potions;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -94,7 +100,7 @@ public class EndermanEntity extends HostileEntity implements Angerable {
         this.goalSelector.add(11, new EndermanEntity.PickUpBlockGoal(this));
         this.targetSelector.add(1, new EndermanEntity.TeleportTowardsPlayerGoal(this, this::shouldAngerAt));
         this.targetSelector.add(2, new RevengeGoal(this));
-        this.targetSelector.add(3, new FollowTargetGoal<>(this, EndermiteEntity.class, true, false));
+        this.targetSelector.add(3, new ActiveTargetGoal<>(this, EndermiteEntity.class, true, false));
         this.targetSelector.add(4, new UniversalAngerGoal<>(this, false));
     }
 
@@ -347,21 +353,37 @@ public class EndermanEntity extends HostileEntity implements Angerable {
         }
 
         if (source instanceof ProjectileDamageSource) {
+            Entity entity = source.getSource();
+            boolean bl;
+            if (entity instanceof PotionEntity) {
+                bl = this.damageFromPotion(source, (PotionEntity)entity, amount);
+            } else {
+                bl = false;
+            }
+
             for (int i = 0; i < 64; i++) {
                 if (this.teleportRandomly()) {
                     return true;
                 }
             }
 
-            return false;
+            return bl;
         } else {
-            boolean bl = super.damage(source, amount);
+            boolean bl3 = super.damage(source, amount);
             if (!this.world.isClient() && !(source.getAttacker() instanceof LivingEntity) && this.random.nextInt(10) != 0) {
                 this.teleportRandomly();
             }
 
-            return bl;
+            return bl3;
         }
+    }
+
+    private boolean damageFromPotion(DamageSource source, PotionEntity potion, float amount) {
+        ItemStack itemStack = potion.getStack();
+        Potion potion2 = PotionUtil.getPotion(itemStack);
+        List<StatusEffectInstance> list = PotionUtil.getPotionEffects(itemStack);
+        boolean bl = potion2 == Potions.WATER && list.isEmpty();
+        return bl ? super.damage(source, amount) : false;
     }
 
     public boolean isAngry() {
@@ -499,7 +521,7 @@ public class EndermanEntity extends HostileEntity implements Angerable {
         }
     }
 
-    static class TeleportTowardsPlayerGoal extends FollowTargetGoal<PlayerEntity> {
+    static class TeleportTowardsPlayerGoal extends ActiveTargetGoal<PlayerEntity> {
         private final EndermanEntity enderman;
         private PlayerEntity targetPlayer;
         private int lookAtPlayerWarmup;
@@ -507,8 +529,8 @@ public class EndermanEntity extends HostileEntity implements Angerable {
         private final TargetPredicate staringPlayerPredicate;
         private final TargetPredicate validTargetPredicate = TargetPredicate.createAttackable().ignoreVisibility();
 
-        public TeleportTowardsPlayerGoal(EndermanEntity enderman, @Nullable Predicate<LivingEntity> predicate) {
-            super(enderman, PlayerEntity.class, 10, false, false, predicate);
+        public TeleportTowardsPlayerGoal(EndermanEntity enderman, @Nullable Predicate<LivingEntity> targetPredicate) {
+            super(enderman, PlayerEntity.class, 10, false, false, targetPredicate);
             this.enderman = enderman;
             this.staringPlayerPredicate = TargetPredicate.createAttackable()
                 .setBaseMaxDistance(this.getFollowRange())

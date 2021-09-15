@@ -63,8 +63,10 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.SpawnHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.source.BiomeSource;
+import net.minecraft.world.biome.source.util.MultiNoiseUtil;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.gen.chunk.ChunkGenerator;
 
 @Environment(EnvType.CLIENT)
 public class DebugHud extends DrawableHelper {
@@ -331,8 +333,10 @@ public class DebugHud extends DrawableHelper {
         ServerWorld serverWorld = this.getServerWorld();
         if (serverWorld != null) {
             ServerChunkManager serverChunkManager = serverWorld.getChunkManager();
-            BiomeSource biomeSource = serverChunkManager.getChunkGenerator().getBiomeSource();
-            biomeSource.addDebugInfo(list, blockPos);
+            ChunkGenerator chunkGenerator = serverChunkManager.getChunkGenerator();
+            MultiNoiseUtil.MultiNoiseSampler multiNoiseSampler = chunkGenerator.method_38276();
+            BiomeSource biomeSource = chunkGenerator.getBiomeSource();
+            biomeSource.addDebugInfo(list, blockPos, multiNoiseSampler);
             SpawnHelper.Info info = serverChunkManager.getSpawnInfo();
             if (info != null) {
                 Object2IntMap<SpawnGroup> object2IntMap = info.getGroupToCount();

@@ -11,10 +11,10 @@ import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.AnimalMateGoal;
 import net.minecraft.entity.ai.goal.AttackGoal;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
-import net.minecraft.entity.ai.goal.FollowTargetGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.PounceAtTargetGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
@@ -100,8 +100,8 @@ public class OcelotEntity extends AnimalEntity {
         this.goalSelector.add(9, new AnimalMateGoal(this, 0.8));
         this.goalSelector.add(10, new WanderAroundFarGoal(this, 0.8, 1.0000001E-5F));
         this.goalSelector.add(11, new LookAtEntityGoal(this, PlayerEntity.class, 10.0F));
-        this.targetSelector.add(1, new FollowTargetGoal<>(this, ChickenEntity.class, false));
-        this.targetSelector.add(1, new FollowTargetGoal<>(this, TurtleEntity.class, 10, false, false, TurtleEntity.BABY_TURTLE_ON_LAND_FILTER));
+        this.targetSelector.add(1, new ActiveTargetGoal<>(this, ChickenEntity.class, false));
+        this.targetSelector.add(1, new ActiveTargetGoal<>(this, TurtleEntity.class, 10, false, false, TurtleEntity.BABY_TURTLE_ON_LAND_FILTER));
     }
 
     @Override

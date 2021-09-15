@@ -45,23 +45,24 @@ public class SaveVersion {
     }
 
     public boolean hasSameSeries(SaveVersion other) {
-        return this.getSeries().equals(other.getSeries());
+        return this.getSeries().equals(other.getSeries()) && this.getId() == other.getId();
     }
 
     /**
      * {@return whether this save version can be loaded by the {@code other} version}
      */
     public boolean isAvailableTo(SaveVersion other) {
-        return !this.getSeries().equals(other.getSeries()) ? false : this.hasOldWorldHeight() == other.hasOldWorldHeight();
+        return !this.hasSameSeries(other) ? false : this.hasIncompatibleWorldHeight() == other.hasIncompatibleWorldHeight();
     }
 
     /**
-     * This method always returns {@code false}, but its usage appears to
-     * indicate that it returns if this save version has the old 0 to 255 world
-     * height limit.
+     * {@return if this save version has the new -64 to 319 world height limit}
+     * 
+     * <p>This corresponds to world versions {@code 2693} to {@code 2706}, or
+     * game versions 21w06a to 21w14a.
      */
-    public boolean hasOldWorldHeight() {
-        return false;
+    public boolean hasIncompatibleWorldHeight() {
+        return this.id > 2692 && this.id <= 2706;
     }
 }
 

@@ -1,15 +1,23 @@
 package net.minecraft.server.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import java.io.IOException;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.nio.file.Path;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.profiling.jfr.JfrProfileRecorder;
 import net.minecraft.util.profiling.jfr.JfrProfiler;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class JfrCommand {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final SimpleCommandExceptionType JFR_START_FAILED_EXCEPTION = new SimpleCommandExceptionType(
+        new TranslatableText("commands.jfr.start.failed")
+    );
+    private static final DynamicCommandExceptionType JFR_DUMP_FAILED_EXCEPTION = new DynamicCommandExceptionType(
+        message -> new TranslatableText("commands.jfr.dump.failed", message)
+    );
+
+    private JfrCommand() {
+    }
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
@@ -20,33 +28,24 @@ public class JfrCommand {
         );
     }
 
-    private static int executeStart(ServerCommandSource source) {
+    private static int executeStart(ServerCommandSource source) throws CommandSyntaxException {
         JfrProfiler.InstanceType instanceType = JfrProfiler.InstanceType.get(source.getServer());
-        if (JfrProfiler.start(instanceType)) {
-            source.sendFeedback(new TranslatableText("commands.jfr.started"), false);
-            return 0;
-        } else {
-            source.sendError(new TranslatableText("commands.jfr.start.failed"));
-            return 1;
+        if (!JfrProfiler.start(instanceType)) {
+            throw JFR_START_FAILED_EXCEPTION.create();
         }
+
+        source.sendFeedback(new TranslatableText("commands.jfr.started"), false);
+        return 1;
     }
 
-    private static int executeStop(ServerCommandSource source) {
-        return JfrProfiler.stop().map(path -> {
-            source.sendFeedback(new TranslatableText("commands.jfr.stopped", path.toString()), false);
-
-            try {
-                String string = JfrProfileRecorder.readProfile(path).collect();
-                LOGGER.info(string);
-            } catch (IOException iOException) {
-                LOGGER.warn("Failed to collect stats", iOException);
-            }
-
-            return 0;
-        }, exception -> {
-            source.sendError(new TranslatableText("commands.jfr.dump.failed", exception.getMessage()));
+    private static int executeStop(ServerCommandSource source) throws CommandSyntaxException {
+        try {
+            Path path = JfrProfiler.stop();
+            source.sendFeedback(new TranslatableText("commands.jfr.stopped", path), false);
             return 1;
-        });
+        } catch (Throwable throwable) {
+            throw JFR_DUMP_FAILED_EXCEPTION.create(throwable.getMessage());
+        }
     }
 }
 

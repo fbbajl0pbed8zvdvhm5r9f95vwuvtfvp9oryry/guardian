@@ -180,29 +180,6 @@ public class ConfiguredCarvers {
                 )
             )
     );
-    public static final ConfiguredCarver<RavineCarverConfig> PROTOTYPE_CREVICE = register(
-        "prototype_crevice",
-        Carver.RAVINE
-            .configure(
-                new RavineCarverConfig(
-                    0.00125F,
-                    UniformHeightProvider.create(YOffset.fixed(40), YOffset.fixed(80)),
-                    UniformFloatProvider.create(6.0F, 8.0F),
-                    YOffset.aboveBottom(8),
-                    true,
-                    CarverDebugConfig.create(false, Blocks.OAK_BUTTON.getDefaultState()),
-                    UniformFloatProvider.create(-0.125F, 0.125F),
-                    new RavineCarverConfig.Shape(
-                        UniformFloatProvider.create(0.5F, 1.0F),
-                        UniformFloatProvider.create(0.0F, 1.0F),
-                        6,
-                        UniformFloatProvider.create(0.25F, 1.0F),
-                        0.0F,
-                        5.0F
-                    )
-                )
-            )
-    );
 
     private static <WC extends CarverConfig> ConfiguredCarver<WC> register(String id, ConfiguredCarver<WC> configuredCarver) {
         return BuiltinRegistries.add(BuiltinRegistries.CONFIGURED_CARVER, id, configuredCarver);

@@ -3,12 +3,11 @@ package net.minecraft.world.gen.surfacebuilder;
 import com.mojang.serialization.Codec;
 import java.util.Random;
 import javax.annotation.Nullable;
+import net.minecraft.class_6557;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.noise.DoublePerlinNoiseSampler;
-import net.minecraft.world.Heightmap;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.chunk.Chunk;
-import net.minecraft.world.gen.ChunkRandom;
+import net.minecraft.world.gen.random.ChunkRandom;
 
 public abstract class AbstractMountainSurfaceBuilder extends DefaultSurfaceBuilder {
     private long seed;
@@ -21,7 +20,7 @@ public abstract class AbstractMountainSurfaceBuilder extends DefaultSurfaceBuild
     @Override
     public void generate(
         Random random,
-        Chunk chunk,
+        class_6557 lvt2,
         Biome biome,
         int i,
         int j,
@@ -36,21 +35,21 @@ public abstract class AbstractMountainSurfaceBuilder extends DefaultSurfaceBuild
     ) {
         BlockState blockState3;
         BlockState blockState4;
-        if (this.getSteepSlopeBlockConfig() != null && this.shouldPlaceSteepSlopeBlock(chunk, i, j, this.getSteepSlopeBlockConfig())) {
-            blockState3 = this.getSteepSlopeBlockConfig().getState();
-            blockState4 = this.getSteepSlopeBlockConfig().getState();
+        if (this.getLayerBlockConfig() != null && this.shouldPlaceSteepSlopeBlock(lvt2, i, j, this.getLayerBlockConfig())) {
+            blockState3 = this.getLayerBlockConfig().getState();
+            blockState4 = this.getLayerBlockConfig().getState();
         } else {
             blockState3 = this.getTopMaterial(ternarySurfaceConfig, i, j);
             blockState4 = this.getUnderMaterial(ternarySurfaceConfig, i, j);
         }
 
-        generate(random, chunk, biome, i, j, k, d, blockState, blockState2, blockState3, blockState4, ternarySurfaceConfig.getUnderwaterMaterial(), m);
+        this.generate(random, lvt2, biome, i, j, k, d, blockState, blockState2, blockState3, blockState4, ternarySurfaceConfig.getUnderwaterMaterial(), l, m);
     }
 
     protected BlockState getBlockFromNoise(
         double scale, int x, int z, BlockState outsideRangeState, BlockState insideRangeState, double noiseMin, double noiseMax
     ) {
-        double d = this.noiseSampler.sample(x * scale, 100.0, z * scale);
+        double d = this.noiseSampler.sample(x * scale, 0.0, z * scale);
         BlockState blockState;
         if (d >= noiseMin && d <= noiseMax) {
             blockState = insideRangeState;
@@ -71,40 +70,12 @@ public abstract class AbstractMountainSurfaceBuilder extends DefaultSurfaceBuild
         this.seed = seed;
     }
 
-    public boolean shouldPlaceSteepSlopeBlock(Chunk chunk, int x, int z, AbstractMountainSurfaceBuilder.SteepSlopeBlockConfig config) {
-        int i = 1;
-        int j = 3;
-        int k = x & 15;
-        int l = z & 15;
-        if (config.isNorth() || config.isSouth()) {
-            int m = Math.max(l - 1, 0);
-            int n = Math.min(l + 1, 15);
-            int o = chunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE_WG, k, m);
-            int p = chunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE_WG, k, n);
-            int q = o - p;
-            if (config.isSouth() && q > 3) {
-                return true;
-            }
-
-            if (config.isNorth() && -q > 3) {
-                return true;
-            }
-        }
-
-        if (!config.isEast() && !config.isWest()) {
-            return false;
-        }
-
-        int r = Math.max(k - 1, 0);
-        int s = Math.min(k + 1, 15);
-        int t = chunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE_WG, r, l);
-        int u = chunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE_WG, s, l);
-        int v = t - u;
-        return config.isEast() && v > 3 ? true : config.isWest() && -v > 3;
+    public boolean shouldPlaceSteepSlopeBlock(class_6557 lvt1, int x, int z, AbstractMountainSurfaceBuilder.SteepSlopeBlockConfig config) {
+        return false;
     }
 
     @Nullable
-    protected abstract AbstractMountainSurfaceBuilder.SteepSlopeBlockConfig getSteepSlopeBlockConfig();
+    protected abstract AbstractMountainSurfaceBuilder.SteepSlopeBlockConfig getLayerBlockConfig();
 
     protected abstract BlockState getTopMaterial(TernarySurfaceConfig config, int x, int z);
 

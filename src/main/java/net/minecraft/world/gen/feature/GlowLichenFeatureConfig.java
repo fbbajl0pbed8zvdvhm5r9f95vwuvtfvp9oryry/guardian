@@ -14,10 +14,6 @@ public class GlowLichenFeatureConfig implements FeatureConfig {
     public static final Codec<GlowLichenFeatureConfig> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 Codec.intRange(1, 64).fieldOf("search_range").orElse(10).forGetter(glowLichenFeatureConfig -> glowLichenFeatureConfig.searchRange),
-                Codec.intRange(0, 128)
-                    .fieldOf("min_distance_below_surface")
-                    .orElse(0)
-                    .forGetter(glowLichenFeatureConfig -> glowLichenFeatureConfig.minDistanceBelowSurface),
                 Codec.BOOL.fieldOf("can_place_on_floor").orElse(false).forGetter(glowLichenFeatureConfig -> glowLichenFeatureConfig.placeOnFloor),
                 Codec.BOOL.fieldOf("can_place_on_ceiling").orElse(false).forGetter(glowLichenFeatureConfig -> glowLichenFeatureConfig.placeOnCeiling),
                 Codec.BOOL.fieldOf("can_place_on_wall").orElse(false).forGetter(glowLichenFeatureConfig -> glowLichenFeatureConfig.placeOnWalls),
@@ -30,7 +26,6 @@ public class GlowLichenFeatureConfig implements FeatureConfig {
             .apply(instance, GlowLichenFeatureConfig::new)
     );
     public final int searchRange;
-    public final int minDistanceBelowSurface;
     public final boolean placeOnFloor;
     public final boolean placeOnCeiling;
     public final boolean placeOnWalls;
@@ -39,16 +34,9 @@ public class GlowLichenFeatureConfig implements FeatureConfig {
     public final List<Direction> directions;
 
     public GlowLichenFeatureConfig(
-        int searchRange,
-        int minDistanceBelowSurface,
-        boolean placeOnFloor,
-        boolean placeOnCeiling,
-        boolean placeOnWalls,
-        float spreadChance,
-        List<BlockState> canPlaceOn
+        int searchRange, boolean placeOnFloor, boolean placeOnCeiling, boolean placeOnWalls, float spreadChance, List<BlockState> canPlaceOn
     ) {
         this.searchRange = searchRange;
-        this.minDistanceBelowSurface = minDistanceBelowSurface;
         this.placeOnFloor = placeOnFloor;
         this.placeOnCeiling = placeOnCeiling;
         this.placeOnWalls = placeOnWalls;

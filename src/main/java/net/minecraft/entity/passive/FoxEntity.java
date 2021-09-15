@@ -31,12 +31,12 @@ import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.ai.control.LookControl;
 import net.minecraft.entity.ai.control.MoveControl;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.AnimalMateGoal;
 import net.minecraft.entity.ai.goal.DiveJumpingGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.EscapeSunlightGoal;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
-import net.minecraft.entity.ai.goal.FollowTargetGoal;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.MoveToTargetPosGoal;
@@ -133,11 +133,11 @@ public class FoxEntity extends AnimalEntity {
 
     @Override
     protected void initGoals() {
-        this.followChickenAndRabbitGoal = new FollowTargetGoal<>(
+        this.followChickenAndRabbitGoal = new ActiveTargetGoal<>(
             this, AnimalEntity.class, 10, false, false, entity -> entity instanceof ChickenEntity || entity instanceof RabbitEntity
         );
-        this.followBabyTurtleGoal = new FollowTargetGoal<>(this, TurtleEntity.class, 10, false, false, TurtleEntity.BABY_TURTLE_ON_LAND_FILTER);
-        this.followFishGoal = new FollowTargetGoal<>(this, FishEntity.class, 20, false, false, entity -> entity instanceof SchoolingFishEntity);
+        this.followBabyTurtleGoal = new ActiveTargetGoal<>(this, TurtleEntity.class, 10, false, false, TurtleEntity.BABY_TURTLE_ON_LAND_FILTER);
+        this.followFishGoal = new ActiveTargetGoal<>(this, FishEntity.class, 20, false, false, entity -> entity instanceof SchoolingFishEntity);
         this.goalSelector.add(0, new FoxEntity.FoxSwimGoal());
         this.goalSelector.add(1, new FoxEntity.StopWanderingGoal());
         this.goalSelector.add(2, new FoxEntity.EscapeWhenNotAggressiveGoal(2.2));
@@ -786,7 +786,7 @@ public class FoxEntity extends AnimalEntity {
         }
     }
 
-    class DefendFriendGoal extends FollowTargetGoal<LivingEntity> {
+    class DefendFriendGoal extends ActiveTargetGoal<LivingEntity> {
         @Nullable
         private LivingEntity offender;
         private LivingEntity friend;

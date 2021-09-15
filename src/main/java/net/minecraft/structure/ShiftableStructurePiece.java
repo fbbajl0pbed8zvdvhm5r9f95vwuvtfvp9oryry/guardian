@@ -66,33 +66,29 @@ public abstract class ShiftableStructurePiece extends StructurePiece {
         return true;
     }
 
-    protected boolean adjustToMinHeight(WorldAccess world, BlockBox boundingBox, int deltaY) {
-        if (this.boundingBox.getMinZ() < -982 && this.boundingBox.getMaxX() > -982 && this.boundingBox.getMinZ() < -1140 && this.boundingBox.getMaxZ() > -1140) {
-            System.out.println();
-        }
-
+    protected boolean adjustToMinHeight(WorldAccess world, int i) {
         if (this.hPos >= 0) {
             return true;
         }
 
-        int i = world.getTopY();
-        int j = 0;
+        int j = world.getTopY();
+        boolean bl = false;
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 
         for (int k = this.boundingBox.getMinZ(); k <= this.boundingBox.getMaxZ(); k++) {
             for (int l = this.boundingBox.getMinX(); l <= this.boundingBox.getMaxX(); l++) {
                 mutable.set(l, 0, k);
-                i = Math.min(i, world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, mutable).getY());
-                j++;
+                j = Math.min(j, world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, mutable).getY());
+                bl = true;
             }
         }
 
-        if (j == 0) {
+        if (!bl) {
             return false;
         }
 
-        this.hPos = i;
-        this.boundingBox.move(0, this.hPos - this.boundingBox.getMinY() + deltaY, 0);
+        this.hPos = j;
+        this.boundingBox.move(0, this.hPos - this.boundingBox.getMinY() + i, 0);
         return true;
     }
 }

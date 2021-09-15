@@ -57,9 +57,9 @@ public class ServerTickScheduler<T> implements TickScheduler<T> {
         Iterator<ScheduledTick<T>> iterator = this.scheduledTickActionsInOrder.iterator();
         this.world.getProfiler().push("cleaning");
 
-        while (i > 0 && iterator.hasNext()) {
+        while (iterator.hasNext()) {
             ScheduledTick<T> scheduledTick = iterator.next();
-            if (scheduledTick.time > this.world.getTime()) {
+            if (i-- == 0 || scheduledTick.time > this.world.getTime()) {
                 break;
             }
 
@@ -67,7 +67,6 @@ public class ServerTickScheduler<T> implements TickScheduler<T> {
                 iterator.remove();
                 this.scheduledTickActions.remove(scheduledTick);
                 this.currentTickActions.add(scheduledTick);
-                i--;
             }
         }
 
@@ -75,18 +74,15 @@ public class ServerTickScheduler<T> implements TickScheduler<T> {
 
         ScheduledTick<T> scheduledTick2;
         while ((scheduledTick2 = this.currentTickActions.poll()) != null) {
-            if (this.world.method_37117(scheduledTick2.pos)) {
-                try {
-                    this.consumedTickActions.add(scheduledTick2);
-                    this.tickConsumer.accept(scheduledTick2);
-                } catch (Throwable throwable) {
-                    CrashReport crashReport = CrashReport.create(throwable, "Exception while ticking");
-                    CrashReportSection crashReportSection = crashReport.addElement("Block being ticked");
-                    CrashReportSection.addBlockInfo(crashReportSection, this.world, scheduledTick2.pos, null);
-                    throw new CrashException(crashReport);
-                }
-            } else {
-                this.schedule(scheduledTick2.pos, scheduledTick2.getObject(), 0);
+            this.consumedTickActions.add(scheduledTick2);
+
+            try {
+                this.tickConsumer.accept(scheduledTick2);
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.create(throwable, "Exception while ticking");
+                CrashReportSection crashReportSection = crashReport.addElement("Block being ticked");
+                CrashReportSection.addBlockInfo(crashReportSection, this.world, scheduledTick2.pos, null);
+                throw new CrashException(crashReport);
             }
         }
 

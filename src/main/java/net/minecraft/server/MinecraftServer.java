@@ -9,13 +9,10 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.datafixers.DataFixer;
-import com.mojang.datafixers.util.Either;
-import io.netty.buffer.ByteBuf;
-import io.netty.buffer.ByteBufOutputStream;
-import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import java.awt.GraphicsEnvironment;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
@@ -25,7 +22,6 @@ import java.lang.management.ThreadInfo;
 import java.lang.management.ThreadMXBean;
 import java.net.Proxy;
 import java.net.URLEncoder;
-import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -95,12 +91,12 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.MetricsData;
-import net.minecraft.util.ProgressListener;
 import net.minecraft.util.SystemDetails;
 import net.minecraft.util.TickDurationMonitor;
 import net.minecraft.util.Unit;
 import net.minecraft.util.UserCache;
 import net.minecraft.util.Util;
+import net.minecraft.util.WinNativeModuleUtil;
 import net.minecraft.util.WorldSavePath;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -118,7 +114,6 @@ import net.minecraft.util.profiler.ProfilerTiming;
 import net.minecraft.util.profiler.RecordDumper;
 import net.minecraft.util.profiler.Recorder;
 import net.minecraft.util.profiler.ServerSamplerSource;
-import net.minecraft.util.profiling.jfr.JfrProfileRecorder;
 import net.minecraft.util.profiling.jfr.JfrProfiler;
 import net.minecraft.util.profiling.jfr.event.ticking.ServerTickTimeEvent;
 import net.minecraft.util.profiling.jfr.event.worldgen.WorldLoadFinishedEvent;
@@ -182,7 +177,7 @@ import org.apache.logging.log4j.Logger;
  * @see net.minecraft.server.integrated.IntegratedServer
  */
 public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask> implements SnooperListener, CommandOutput, AutoCloseable {
-    static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final float field_33212 = 0.8F;
     private static final int field_33213 = 100;
     public static final int field_33206 = 50;
@@ -257,7 +252,6 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     private long timeReference = Util.getMeasuringTimeMs();
     private long nextTickTimestamp;
     private boolean waitingForNextTick;
-    private boolean field_4577;
     private final ResourcePackManager dataPackManager;
     private final ServerScoreboard scoreboard = new ServerScoreboard(this);
     @Nullable
@@ -334,48 +328,11 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
      */
     protected abstract boolean setupServer() throws IOException;
 
-    public static void convertLevel(LevelStorage.Session session) {
-        if (session.needsConversion()) {
-            LOGGER.info("Converting map!");
-            session.convert(new ProgressListener() {
-                private long lastProgressUpdate = Util.getMeasuringTimeMs();
-
-                @Override
-                public void setTitle(Text title) {
-                }
-
-                @Override
-                public void setTitleAndTask(Text title) {
-                }
-
-                @Override
-                public void progressStagePercentage(int percentage) {
-                    if (Util.getMeasuringTimeMs() - this.lastProgressUpdate >= 1000L) {
-                        this.lastProgressUpdate = Util.getMeasuringTimeMs();
-                        MinecraftServer.LOGGER.info("Converting... {}%", percentage);
-                    }
-                }
-
-                @Override
-                public void setDone() {
-                }
-
-                @Override
-                public void setTask(Text task) {
-                }
-            });
-        }
-    }
-
     protected void loadWorld() {
-        if (!JfrProfiler.isProfiling()) {
+        if (FlightRecorder.isAvailable() && !JfrProfiler.isProfiling()) {
         }
 
         boolean bl = false;
-        if (bl) {
-            JfrProfiler.start(JfrProfiler.InstanceType.get(this));
-        }
-
         WorldLoadFinishedEvent worldLoadFinishedEvent = Util.make(new WorldLoadFinishedEvent(), worldLoadFinishedEventx -> {
             if (worldLoadFinishedEventx.isEnabled()) {
                 worldLoadFinishedEventx.begin();
@@ -392,17 +349,11 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         }
 
         if (bl) {
-            Either<Path, IllegalStateException> either = JfrProfiler.stop();
-            either.ifLeft(path -> {
-                LOGGER.info("Dumped flight recorder profiling to {}", path);
-
-                try {
-                    LOGGER.info(JfrProfileRecorder.readProfile(path).collect());
-                } catch (IOException iOException) {
-                    LOGGER.warn("Failed to collect JFR stats", iOException);
-                }
-            });
-            either.ifRight(illegalStateException -> LOGGER.warn("Failed dumping profiling", illegalStateException));
+            try {
+                JfrProfiler.stop();
+            } catch (Throwable throwable) {
+                LOGGER.warn("Failed to stop JFR profiling", throwable);
+            }
         }
     }
 
@@ -512,7 +463,9 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
             ChunkGenerator chunkGenerator = world.getChunkManager().getChunkGenerator();
             BiomeSource biomeSource = chunkGenerator.getBiomeSource();
             Random random = new Random(world.getSeed());
-            BlockPos blockPos = biomeSource.locateBiome(0, world.getSeaLevel(), 0, 256, biome -> biome.getSpawnSettings().isPlayerSpawnFriendly(), random);
+            BlockPos blockPos = biomeSource.locateBiome(
+                0, world.getSeaLevel(), 0, 256, biome -> biome.getSpawnSettings().isPlayerSpawnFriendly(), random, chunkGenerator.method_38276()
+            );
             ChunkPos chunkPos = blockPos == null ? new ChunkPos(0, 0) : new ChunkPos(blockPos);
             if (blockPos == null) {
                 LOGGER.warn("Unable to find spawn biome");
@@ -521,7 +474,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
             boolean bl = false;
 
             for (Block block : BlockTags.VALID_SPAWN.values()) {
-                if (biomeSource.method_37614(block.getDefaultState())) {
+                if (biomeSource.method_38113(block.getDefaultState())) {
                     bl = true;
                     break;
                 }
@@ -671,6 +624,14 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         serverWorldProperties.setWorldBorder(serverWorld2.getWorldBorder().write());
         this.saveProperties.setCustomBossEvents(this.getBossBarManager().toNbt());
         this.session.backupLevelDataFile(this.registryManager, this.saveProperties, this.getPlayerManager().getUserData());
+        if (flush) {
+            for (ServerWorld serverWorld3 : this.getWorlds()) {
+                LOGGER.info("ThreadedAnvilChunkStorage ({}): All chunks are saved", serverWorld3.getChunkManager().threadedAnvilChunkStorage.method_37476());
+            }
+
+            LOGGER.info("ThreadedAnvilChunkStorage: All dimensions are saved");
+        }
+
         return bl;
     }
 
@@ -755,7 +716,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
                 this.metadata
                     .setVersion(new ServerMetadata.Version(SharedConstants.getGameVersion().getName(), SharedConstants.getGameVersion().getProtocolVersion()));
                 this.setFavicon(this.metadata);
-                this.method_37807();
+                this.method_38582();
 
                 while (this.running) {
                     long l = Util.getMeasuringTimeMs() - this.timeReference;
@@ -818,15 +779,12 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         }
     }
 
-    private void method_37807() {
+    private void method_38582() {
         FlightRecorder.addPeriodicEvent(ServerTickTimeEvent.class, () -> {
-            ServerTickTimeEvent serverTickTimeEvent = ServerTickTimeEvent.EVENT;
-            serverTickTimeEvent.averageTickMs = this.getTickTime();
+            ServerTickTimeEvent serverTickTimeEvent = new ServerTickTimeEvent(this.getTickTime());
             if (serverTickTimeEvent.shouldCommit()) {
                 serverTickTimeEvent.commit();
             }
-
-            serverTickTimeEvent.reset();
         });
     }
 
@@ -876,36 +834,28 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     }
 
     private void setFavicon(ServerMetadata metadata) {
-        File file = this.getFile("server-icon.png");
-        if (!file.exists()) {
-            file = this.session.method_27014();
+        Optional<File> optional = Optional.of(this.getFile("server-icon.png")).filter(File::isFile);
+        if (!optional.isPresent()) {
+            optional = this.session.getIconFile().map(Path::toFile).filter(File::isFile);
         }
 
-        if (file.isFile()) {
-            ByteBuf byteBuf = Unpooled.buffer();
-
+        optional.ifPresent(file -> {
             try {
                 BufferedImage bufferedImage = ImageIO.read(file);
                 Validate.validState(bufferedImage.getWidth() == 64, "Must be 64 pixels wide");
                 Validate.validState(bufferedImage.getHeight() == 64, "Must be 64 pixels high");
-                ImageIO.write(bufferedImage, "PNG", new ByteBufOutputStream(byteBuf));
-                ByteBuffer byteBuffer = Base64.getEncoder().encode(byteBuf.nioBuffer());
-                metadata.setFavicon("data:image/png;base64," + StandardCharsets.UTF_8.decode(byteBuffer));
+                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+                ImageIO.write(bufferedImage, "PNG", byteArrayOutputStream);
+                byte[] bs = Base64.getEncoder().encode(byteArrayOutputStream.toByteArray());
+                metadata.setFavicon("data:image/png;base64," + new String(bs, StandardCharsets.UTF_8));
             } catch (Exception exception) {
                 LOGGER.error("Couldn't load server icon", exception);
-            } finally {
-                byteBuf.release();
             }
-        }
+        });
     }
 
-    public boolean method_3771() {
-        this.field_4577 = this.field_4577 || this.method_3725().isFile();
-        return this.field_4577;
-    }
-
-    public File method_3725() {
-        return this.session.method_27014();
+    public Optional<Path> getIconFile() {
+        return this.session.getIconFile();
     }
 
     public File getRunDirectory() {
@@ -1210,7 +1160,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     }
 
     private void sendDifficulty(ServerPlayerEntity player) {
-        WorldProperties worldProperties = player.getServerWorld().getLevelProperties();
+        WorldProperties worldProperties = player.getWorld().getLevelProperties();
         player.networkHandler.sendPacket(new DifficultyS2CPacket(worldProperties.getDifficulty(), worldProperties.isDifficultyLocked()));
     }
 
@@ -1745,6 +1695,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
             this.dumpStats(path.resolve("stats.txt"));
             this.dumpThreads(path.resolve("threads.txt"));
             this.dumpProperties(path.resolve("server.properties.txt"));
+            this.dumpNativeModules(path.resolve("modules.txt"));
         } catch (IOException iOException) {
             LOGGER.warn("Failed to save debug report", iOException);
         }
@@ -1796,6 +1747,25 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         try (Writer writer = Files.newBufferedWriter(path)) {
             for (ThreadInfo threadInfo : threadInfos) {
                 writer.write(threadInfo.toString());
+                writer.write(10);
+            }
+        }
+    }
+
+    private void dumpNativeModules(Path path) throws IOException {
+        try (Writer writer = Files.newBufferedWriter(path)) {
+            List<WinNativeModuleUtil.NativeModule> list;
+            try {
+                list = Lists.newArrayList(WinNativeModuleUtil.collectNativeModules());
+            } catch (Throwable throwable) {
+                LOGGER.warn("Failed to list native modules", throwable);
+                return;
+            }
+
+            list.sort(Comparator.comparing(module -> module.path));
+
+            for (WinNativeModuleUtil.NativeModule nativeModule : list) {
+                writer.write(nativeModule.toString());
                 writer.write(10);
             }
         }

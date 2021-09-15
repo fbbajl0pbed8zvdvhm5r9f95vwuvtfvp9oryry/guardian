@@ -113,18 +113,21 @@ public class LevelSummary implements Comparable<LevelSummary> {
     }
 
     /**
-     * Returns whether the level is from a version before the world height was changed to -64 to 320.
+     * Returns whether the level is from a version after the world height was changed to -64 to 320.
      * 
-     * <p>This includes world versions {@code 2692} and earlier (21w05b and earlier).
+     * <p>This corresponds to world versions {@code 2693} to {@code 2706}, or
+     * game versions 21w06a to 21w14a.
      */
-    public boolean isPreWorldHeightChangeVersion() {
-        boolean bl = this.versionInfo.getVersion().hasOldWorldHeight();
-        boolean bl2 = SharedConstants.getGameVersion().getSaveVersion().hasOldWorldHeight();
-        return bl != bl2;
+    public boolean hasIncompatibleWorldHeight() {
+        return this.versionInfo.getVersion().hasIncompatibleWorldHeight();
     }
 
     public boolean isUnavailable() {
-        return this.isLocked() ? true : !this.versionInfo.getVersion().isAvailableTo(SharedConstants.getGameVersion().getSaveVersion());
+        return !this.isLocked() && !this.requiresConversion() ? !this.isVersionAvailable() : true;
+    }
+
+    public boolean isVersionAvailable() {
+        return this.versionInfo.getVersion().isAvailableTo(SharedConstants.getGameVersion().getSaveVersion());
     }
 
     public Text getDetails() {
@@ -140,16 +143,16 @@ public class LevelSummary implements Comparable<LevelSummary> {
             return new TranslatableText("selectWorld.locked").formatted(Formatting.RED);
         }
 
-        if (this.isPreWorldHeightChangeVersion()) {
+        if (this.requiresConversion()) {
+            return new TranslatableText("selectWorld.conversion").formatted(Formatting.RED);
+        }
+
+        if (this.hasIncompatibleWorldHeight()) {
             return new TranslatableText("selectWorld.pre_worldheight").formatted(Formatting.RED);
         }
 
         if (!this.versionInfo.getVersion().hasSameSeries(SharedConstants.getGameVersion().getSaveVersion())) {
             return new TranslatableText("selectWorld.incompatible_series").formatted(Formatting.RED);
-        }
-
-        if (this.requiresConversion()) {
-            return new TranslatableText("selectWorld.conversion");
         }
 
         MutableText mutableText = this.isHardcore()

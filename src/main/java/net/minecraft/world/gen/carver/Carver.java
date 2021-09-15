@@ -21,8 +21,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.Chunk;
-import net.minecraft.world.gen.BlockSource;
-import net.minecraft.world.gen.DefaultBlockSource;
 import net.minecraft.world.gen.chunk.AquiferSampler;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 
@@ -34,7 +32,6 @@ public abstract class Carver<C extends CarverConfig> {
         "underwater_canyon", new UnderwaterCanyonCarver(RavineCarverConfig.RAVINE_CODEC)
     );
     public static final Carver<CaveCarverConfig> UNDERWATER_CAVE = register("underwater_cave", new UnderwaterCaveCarver(CaveCarverConfig.CAVE_CODEC));
-    protected static final BlockSource STONE_SOURCE = new DefaultBlockSource(Blocks.STONE.getDefaultState());
     protected static final BlockState AIR = Blocks.AIR.getDefaultState();
     protected static final BlockState CAVE_AIR = Blocks.CAVE_AIR.getDefaultState();
     protected static final FluidState WATER = Fluids.WATER.getDefaultState();
@@ -191,7 +188,6 @@ public abstract class Carver<C extends CarverConfig> {
         MutableBoolean foundSurface
     ) {
         BlockState blockState = chunk.getBlockState(pos);
-        BlockState blockState2 = chunk.getBlockState(downPos.set(pos, Direction.UP));
         if (blockState.isOf(Blocks.GRASS_BLOCK) || blockState.isOf(Blocks.MYCELIUM)) {
             foundSurface.setTrue();
         }
@@ -200,14 +196,14 @@ public abstract class Carver<C extends CarverConfig> {
             return false;
         }
 
-        BlockState blockState3 = this.getState(context, config, pos, sampler);
-        if (blockState3 == null) {
+        BlockState blockState2 = this.getState(context, config, pos, sampler);
+        if (blockState2 == null) {
             return false;
         }
 
-        chunk.setBlockState(pos, blockState3, false);
-        if (sampler.needsFluidTick() && !blockState3.getFluidState().isEmpty()) {
-            chunk.getFluidTickScheduler().schedule(pos, blockState3.getFluidState().getFluid(), 0);
+        chunk.setBlockState(pos, blockState2, false);
+        if (sampler.needsFluidTick() && !blockState2.getFluidState().isEmpty()) {
+            chunk.getFluidTickScheduler().schedule(pos, blockState2.getFluidState().getFluid(), 0);
         }
 
         if (foundSurface.isTrue()) {
@@ -227,8 +223,8 @@ public abstract class Carver<C extends CarverConfig> {
         } else if (!config.aquifers) {
             return isDebug(config) ? getDebugState(config, AIR) : AIR;
         } else {
-            BlockState blockState = sampler.apply(STONE_SOURCE, pos.getX(), pos.getY(), pos.getZ(), 0.0);
-            if (blockState == Blocks.STONE.getDefaultState()) {
+            BlockState blockState = sampler.apply(pos.getX(), pos.getY(), pos.getZ(), 0.0, 0.0);
+            if (blockState == null) {
                 return isDebug(config) ? config.debugConfig.getBarrierState() : null;
             } else {
                 return isDebug(config) ? getDebugState(config, blockState) : blockState;

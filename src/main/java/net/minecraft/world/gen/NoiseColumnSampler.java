@@ -1,240 +1,594 @@
 package net.minecraft.world.gen;
 
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.minecraft.class_5818$class_6483;
-import net.minecraft.util.Util;
+import net.minecraft.SharedConstants;
+import net.minecraft.class_6568;
+import net.minecraft.class_6576;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.noise.DoublePerlinNoiseSampler;
 import net.minecraft.util.math.noise.InterpolatedNoiseSampler;
+import net.minecraft.util.math.noise.NoiseSampler;
 import net.minecraft.util.math.noise.OctavePerlinNoiseSampler;
+import net.minecraft.util.math.noise.OctaveSimplexNoiseSampler;
 import net.minecraft.util.math.noise.SimplexNoiseSampler;
-import net.minecraft.world.biome.source.BiomeSource;
+import net.minecraft.world.biome.source.BiomeCoords;
 import net.minecraft.world.biome.source.TheEndBiomeSource;
+import net.minecraft.world.biome.source.VanillaLayeredBiomeSource;
+import net.minecraft.world.biome.source.util.MultiNoiseUtil;
+import net.minecraft.world.biome.source.util.VanillaTerrainParameters;
+import net.minecraft.world.gen.chunk.AquiferSampler;
 import net.minecraft.world.gen.chunk.GenerationShapeConfig;
-import net.minecraft.world.gen.chunk.WeightSampler;
+import net.minecraft.world.gen.random.AbstractRandom;
+import net.minecraft.world.gen.random.AtomicSimpleRandom;
+import net.minecraft.world.gen.random.BlockPosRandomDeriver;
 
 /**
  * Samples noise values for use in chunk generation.
  */
-public class NoiseColumnSampler {
-    private static final int field_31470 = 32;
-    /**
-     * Table of weights used to weight faraway biomes less than nearby biomes.
-     */
-    private static final float[] BIOME_WEIGHT_TABLE = Util.make(new float[25], array -> {
-        for (int i = -2; i <= 2; i++) {
-            for (int j = -2; j <= 2; j++) {
-                float f = 10.0F / MathHelper.sqrt(i * i + j * j + 0.2F);
-                array[i + 2 + (j + 2) * 5] = f;
-            }
-        }
-    });
-    private final BiomeSource biomeSource;
-    private final int horizontalNoiseResolution;
+public class NoiseColumnSampler implements MultiNoiseUtil.MultiNoiseSampler {
+    private static final float field_34658 = 1.0F;
+    private static final float field_34668 = 0.08F;
+    private static final float field_34669 = 0.4F;
+    private static final double field_34670 = 1.5;
+    private static final int field_34671 = 20;
+    private static final double field_34672 = 0.2;
+    private static final float field_34673 = 0.7F;
+    private static final float field_34674 = 0.1F;
+    private static final float field_34675 = 0.3F;
+    private static final float field_34676 = 0.6F;
+    private static final float field_34677 = 0.02F;
+    private static final float field_34678 = -0.3F;
+    private static final double field_34679 = 1.5;
     private final int verticalNoiseResolution;
     private final int noiseSizeY;
     private final GenerationShapeConfig config;
-    private final InterpolatedNoiseSampler noise;
+    private final class_6568.class_6572 noise;
     @Nullable
     private final SimplexNoiseSampler islandNoise;
-    private final OctavePerlinNoiseSampler densityNoise;
-    private final DoublePerlinNoiseSampler field_34344;
-    private final double topSlideTarget;
-    private final double topSlideSize;
-    private final double topSlideOffset;
-    private final double bottomSlideTarget;
-    private final double bottomSlideSize;
-    private final double bottomSlideOffset;
+    private final DoublePerlinNoiseSampler field_34681;
     private final double densityFactor;
     private final double densityOffset;
-    private final WeightSampler weightSampler;
+    private final int field_34682;
+    private final DoublePerlinNoiseSampler field_34683;
+    private final DoublePerlinNoiseSampler field_34684;
+    private final DoublePerlinNoiseSampler field_34685;
+    private final BlockPosRandomDeriver field_34686;
+    private final NoiseSampler field_34632;
+    private final DoublePerlinNoiseSampler field_34633;
+    private final DoublePerlinNoiseSampler field_34634;
+    private final DoublePerlinNoiseSampler field_34635;
+    private final DoublePerlinNoiseSampler field_34636;
+    private final DoublePerlinNoiseSampler field_34637;
+    private final DoublePerlinNoiseSampler field_34638;
+    private final DoublePerlinNoiseSampler field_34639;
+    private final DoublePerlinNoiseSampler field_34640;
+    private final DoublePerlinNoiseSampler field_34641;
+    private final DoublePerlinNoiseSampler field_34642;
+    private final DoublePerlinNoiseSampler field_34643;
+    private final DoublePerlinNoiseSampler field_34644;
+    private final DoublePerlinNoiseSampler field_34645;
+    private final DoublePerlinNoiseSampler field_34646;
+    private final DoublePerlinNoiseSampler field_34647;
+    private final DoublePerlinNoiseSampler field_34648;
+    private final DoublePerlinNoiseSampler field_34649;
+    private final DoublePerlinNoiseSampler field_34650;
+    private final DoublePerlinNoiseSampler field_34651;
+    private final DoublePerlinNoiseSampler field_34652;
+    private final DoublePerlinNoiseSampler field_34653;
+    private final DoublePerlinNoiseSampler field_34654;
+    private final VanillaTerrainParameters field_34655 = new VanillaTerrainParameters();
+    private final DoublePerlinNoiseSampler field_34656;
+    private final class_6568.class_6571 field_34657;
+    private final class_6568.class_6571 field_34659;
+    private final class_6568.class_6571 field_34660;
+    private final class_6568.class_6571 field_34661;
+    private final BlockPosRandomDeriver field_34662;
+    private final class_6568.class_6571 field_34663;
+    private final class_6568.class_6571 field_34664;
+    private final class_6568.class_6571 field_34665;
+    private final class_6568.class_6571 field_34666;
+    private final boolean field_34667;
 
     public NoiseColumnSampler(
-        BiomeSource biomeSource,
+        int i,
         int horizontalNoiseResolution,
         int verticalNoiseResolution,
-        int noiseSizeY,
-        GenerationShapeConfig config,
-        InterpolatedNoiseSampler noise,
-        @Nullable SimplexNoiseSampler islandNoise,
-        OctavePerlinNoiseSampler densityNoise,
-        WeightSampler weightSampler
+        GenerationShapeConfig generationShapeConfig,
+        VanillaLayeredBiomeSource vanillaLayeredBiomeSource,
+        boolean bl,
+        long l
     ) {
-        this.horizontalNoiseResolution = horizontalNoiseResolution;
-        this.verticalNoiseResolution = verticalNoiseResolution;
-        this.biomeSource = biomeSource;
-        this.noiseSizeY = noiseSizeY;
-        this.config = config;
-        this.noise = noise;
-        this.islandNoise = islandNoise;
-        this.densityNoise = densityNoise;
-        this.topSlideTarget = config.getTopSlide().getTarget();
-        this.topSlideSize = config.getTopSlide().getSize();
-        this.topSlideOffset = config.getTopSlide().getOffset();
-        this.bottomSlideTarget = config.getBottomSlide().getTarget();
-        this.bottomSlideSize = config.getBottomSlide().getSize();
-        this.bottomSlideOffset = config.getBottomSlide().getOffset();
-        this.densityFactor = config.getDensityFactor();
-        this.densityOffset = config.getDensityOffset();
-        this.weightSampler = weightSampler;
-        this.field_34344 = DoublePerlinNoiseSampler.create(
-            new ChunkRandom(42L), -16, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0
+        this.verticalNoiseResolution = horizontalNoiseResolution;
+        this.noiseSizeY = verticalNoiseResolution;
+        this.config = generationShapeConfig;
+        this.densityFactor = generationShapeConfig.getDensityFactor();
+        this.densityOffset = generationShapeConfig.getDensityOffset();
+        int j = generationShapeConfig.getMinimumY();
+        this.field_34682 = MathHelper.floorDiv(j, horizontalNoiseResolution);
+        AbstractRandom abstractRandom = new AtomicSimpleRandom(l);
+        AbstractRandom abstractRandom2 = new AtomicSimpleRandom(l);
+        AbstractRandom abstractRandom3 = generationShapeConfig.method_38413() ? abstractRandom2 : abstractRandom.derive();
+        this.noise = new InterpolatedNoiseSampler(abstractRandom3, generationShapeConfig.getSampling(), i, horizontalNoiseResolution);
+        this.field_34632 = generationShapeConfig.hasSimplexSurfaceNoise()
+            ? new OctaveSimplexNoiseSampler(abstractRandom2, IntStream.rangeClosed(-3, 0))
+            : new OctavePerlinNoiseSampler(abstractRandom2, IntStream.rangeClosed(-3, 0));
+        if (generationShapeConfig.hasIslandNoiseOverride()) {
+            AbstractRandom abstractRandom4 = new AtomicSimpleRandom(l);
+            abstractRandom4.skip(17292);
+            this.islandNoise = new SimplexNoiseSampler(abstractRandom4);
+        } else {
+            this.islandNoise = null;
+        }
+
+        AbstractRandom abstractRandom5 = abstractRandom.derive();
+        this.field_34683 = DoublePerlinNoiseSampler.create(abstractRandom5.derive(), -3, 1.0);
+        this.field_34684 = DoublePerlinNoiseSampler.create(abstractRandom5.derive(), -3, 0.2, 2.0, 1.0);
+        this.field_34685 = DoublePerlinNoiseSampler.create(abstractRandom5.derive(), -1, 1.0, 0.0);
+        this.field_34686 = abstractRandom5.createBlockPosRandomDeriver();
+        abstractRandom5 = abstractRandom.derive();
+        this.field_34634 = DoublePerlinNoiseSampler.create(abstractRandom5.derive(), -7, 1.0, 1.0);
+        this.field_34635 = DoublePerlinNoiseSampler.create(abstractRandom5.derive(), -8, 1.0);
+        this.field_34636 = DoublePerlinNoiseSampler.create(abstractRandom5.derive(), -8, 1.0);
+        this.field_34637 = DoublePerlinNoiseSampler.create(abstractRandom5.derive(), -7, 1.0);
+        this.field_34638 = DoublePerlinNoiseSampler.create(abstractRandom5.derive(), -8, 1.0);
+        this.field_34639 = DoublePerlinNoiseSampler.create(abstractRandom5.derive(), -11, 1.0);
+        this.field_34640 = DoublePerlinNoiseSampler.create(abstractRandom5.derive(), -11, 1.0);
+        this.field_34641 = DoublePerlinNoiseSampler.create(abstractRandom5.derive(), -7, 1.0);
+        this.field_34642 = DoublePerlinNoiseSampler.create(abstractRandom5.derive(), -7, 1.0);
+        this.field_34643 = DoublePerlinNoiseSampler.create(abstractRandom5.derive(), -11, 1.0);
+        this.field_34644 = DoublePerlinNoiseSampler.create(abstractRandom5.derive(), -8, 1.0);
+        this.field_34645 = DoublePerlinNoiseSampler.create(abstractRandom5.derive(), -5, 1.0);
+        this.field_34646 = DoublePerlinNoiseSampler.create(abstractRandom5.derive(), -8, 1.0);
+        this.field_34647 = DoublePerlinNoiseSampler.create(abstractRandom5.derive(), -7, 0.4, 0.5, 1.0);
+        this.field_34633 = DoublePerlinNoiseSampler.create(abstractRandom5.derive(), -8, 1.0);
+        this.field_34648 = DoublePerlinNoiseSampler.create(abstractRandom5.derive(), -8, 0.5, 1.0, 2.0, 1.0, 2.0, 1.0, 0.0, 2.0, 0.0);
+        this.field_34667 = bl;
+        this.field_34649 = DoublePerlinNoiseSampler.method_38476(new AtomicSimpleRandom(l), vanillaLayeredBiomeSource.method_38365());
+        this.field_34650 = DoublePerlinNoiseSampler.method_38476(new AtomicSimpleRandom(l + 1L), vanillaLayeredBiomeSource.method_38367());
+        this.field_34651 = DoublePerlinNoiseSampler.method_38476(new AtomicSimpleRandom(l + 2L), vanillaLayeredBiomeSource.method_38368());
+        this.field_34652 = DoublePerlinNoiseSampler.method_38476(new AtomicSimpleRandom(l + 3L), vanillaLayeredBiomeSource.method_38369());
+        this.field_34653 = DoublePerlinNoiseSampler.method_38476(new AtomicSimpleRandom(l + 4L), vanillaLayeredBiomeSource.method_38370());
+        this.field_34654 = DoublePerlinNoiseSampler.method_38476(new AtomicSimpleRandom(l + 5L), vanillaLayeredBiomeSource.method_38371());
+        this.field_34657 = lvt1 -> lvt1.method_38344(
+            (ix, jx, kx) -> this.method_38380(ix, jx, kx, lvt1.method_38360(BiomeCoords.fromBlock(ix), BiomeCoords.fromBlock(kx)))
+        );
+        int k = Stream.of(NoiseColumnSampler.VeinType.values()).mapToInt(veinType -> veinType.minY).min().orElse(j);
+        int m = Stream.of(NoiseColumnSampler.VeinType.values()).mapToInt(veinType -> veinType.maxY).max().orElse(j);
+        float f = 4.0F;
+        AbstractRandom abstractRandom7 = abstractRandom.derive();
+        this.field_34659 = method_38379(k, m, 0, 1.5, abstractRandom7.derive(), -8, 1.0);
+        this.field_34660 = method_38379(k, m, 0, 4.0, abstractRandom7.derive(), -7, 1.0);
+        this.field_34661 = method_38379(k, m, 0, 4.0, abstractRandom7.derive(), -7, 1.0);
+        this.field_34656 = DoublePerlinNoiseSampler.create(abstractRandom7.derive(), -5, 1.0);
+        this.field_34662 = abstractRandom7.createBlockPosRandomDeriver();
+        double d = 2.6666666666666665;
+        AbstractRandom abstractRandom8 = abstractRandom.derive();
+        int n = j + 4;
+        int o = j + generationShapeConfig.getHeight();
+        this.field_34663 = method_38379(n, o, -1, 1.0, abstractRandom8.derive(), -8, 1.0);
+        this.field_34664 = method_38379(n, o, 0, 1.0, abstractRandom8.derive(), -8, 1.0);
+        this.field_34665 = method_38379(n, o, 0, 2.6666666666666665, abstractRandom8.derive(), -7, 1.0);
+        this.field_34666 = method_38379(n, o, 0, 2.6666666666666665, abstractRandom8.derive(), -7, 1.0);
+        this.field_34681 = DoublePerlinNoiseSampler.create(
+            abstractRandom.derive(), -16, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0
         );
     }
 
-    /**
-     * Samples the noise for the given column and stores it in the buffer parameter.
-     */
-    public void sampleNoiseColumn(double[] buffer, int x, int z, GenerationShapeConfig config, int seaLevel, int minY, int noiseSizeY) {
-        double d;
-        double f;
-        double e;
-        if (this.islandNoise != null) {
-            d = TheEndBiomeSource.getNoiseAt(this.islandNoise, x, z) - 8.0F;
-            e = 0.0;
-            if (d > 0.0) {
-                f = 0.25;
-            } else {
-                f = 1.0;
-            }
-        } else {
-            int i = x * this.horizontalNoiseResolution >> 2;
-            int j = z * this.horizontalNoiseResolution >> 2;
-            BiomeSource.TerrainParameters terrainParameters = this.biomeSource.getTerrainParameters(i, j);
-            d = terrainParameters.offset;
-            f = terrainParameters.factor;
-            e = terrainParameters.field_34341;
-        }
-
-        double m = 684.412 * config.getSampling().getXZScale();
-        double n = 684.412 * config.getSampling().getYScale();
-        double o = m / config.getSampling().getXZFactor();
-        double p = n / config.getSampling().getYFactor();
-
-        for (int q = 0; q <= noiseSizeY; q++) {
-            int r = q + minY;
-            double s = x * this.verticalNoiseResolution;
-            double t = r * this.verticalNoiseResolution;
-            double u = z * this.verticalNoiseResolution;
-            double v = this.noise.sample(x, r, z, m, n, o, p);
-            double w = this.method_37873(e, s, u);
-            double y = w / 128.0;
-            double ab = this.getOffset(t, d, f, 0.0, y) + v;
-            ab = this.weightSampler.sample(ab, x * this.horizontalNoiseResolution, r * this.verticalNoiseResolution, z * this.horizontalNoiseResolution);
-            ab = this.applySlides(ab, r);
-            buffer[q] = ab;
-        }
+    private static class_6568.class_6571 method_38379(int i, int j, int k, double d, AbstractRandom abstractRandom, int l, double... ds) {
+        DoublePerlinNoiseSampler doublePerlinNoiseSampler = DoublePerlinNoiseSampler.create(abstractRandom, l, ds);
+        class_6568.class_6572 lvt9 = (lx, m, n) -> m <= j && m >= i ? doublePerlinNoiseSampler.sample(lx * d, m * d, n * d) : k;
+        return lvt1 -> lvt1.method_38344(lvt9);
     }
 
-    private double method_37873(double d, double e, double f) {
+    private double method_38380(int i, int j, int k, class_6576 record) {
+        double d = this.noise.sample(i, j, k);
+        boolean bl = !this.field_34667;
+        return this.method_38381(i, j, k, record, d, bl);
+    }
+
+    private double method_38381(int i, int j, int k, class_6576 record, double d, boolean bl) {
+        double e;
+        if (this.densityFactor == 0.0 && this.densityOffset == -0.030078125) {
+            e = 0.0;
+        } else {
+            double f = this.method_38409(record.comp_79(), i, k);
+            double g = this.getDepth(j);
+            double h = (g + record.comp_77() + f) * record.comp_78();
+            e = h * (h > 0.0 ? 4 : 1);
+        }
+
+        double m = e + d;
+        double n = 1.5625;
+        double x;
+        double y;
+        double w;
+        if (!bl && !(m < -64.0)) {
+            double r = m - 1.5625;
+            boolean bl2 = r < 0.0;
+            double s = this.method_38398(i, j, k);
+            double t = this.method_38411(i, j, k);
+            double u = this.method_38408(i, j, k);
+            double v = Math.min(s, u + t);
+            if (bl2) {
+                w = m;
+                x = v * 5.0;
+                y = -64.0;
+            } else {
+                double z = this.method_38405(i, j, k);
+                if (z > 64.0) {
+                    w = 64.0;
+                } else {
+                    double bb = this.field_34648.sample(i, j / 1.5, k);
+                    double cb = MathHelper.clamp(bb + 0.27, -1.0, 1.0);
+                    double db = r * 1.28;
+                    double eb = cb + MathHelper.clampedLerp(0.5, 0.0, db);
+                    w = eb + z;
+                }
+
+                double gb = this.method_38410(i, j, k);
+                x = Math.min(v, gb + t);
+                y = this.method_38402(i, j, k);
+            }
+        } else {
+            w = m;
+            x = 64.0;
+            y = -64.0;
+        }
+
+        double jb = Math.max(Math.min(w, x), y);
+        jb = this.applySlides(jb, j / this.verticalNoiseResolution);
+        return MathHelper.clamp(jb, -64.0, 64.0);
+    }
+
+    private double method_38409(double d, double e, double f) {
         if (d == 0.0) {
             return 0.0;
         }
 
-        float g = 3000.0F / this.horizontalNoiseResolution;
-        double h = this.field_34344.sample(e * g, 0.0, f * g);
+        float g = 1500.0F;
+        double h = this.field_34681.sample(e * 1500.0, 0.0, f * 1500.0);
         return h > 0.0 ? d * h : d / 2.0 * h;
     }
 
-    /**
-     * Calculates an offset for the noise.
-     * <p>For example in the overworld, this makes lower y values solid while making higher y values air.
-     */
-    private double getOffset(double verticalNoiseResolution, double offset, double d, double e, double f) {
-        double g = getDepth(this.densityFactor, this.densityOffset, verticalNoiseResolution, e);
-        double h = (g + offset + f) * d;
-        return h * (h > 0.0 ? 4 : 1);
-    }
-
-    public static double getDepth(double densityFactor, double densityOffset, double height) {
-        return getDepth(densityFactor, densityOffset, height, 0.0);
-    }
-
-    public static double getDepth(double densityFactor, double densityOffset, double height, double offset) {
-        double d = 1.0 - height / 128.0 + offset;
-        return d * densityFactor + densityOffset;
+    private double getDepth(double d) {
+        double e = 1.0 - d / 128.0;
+        return e * this.densityFactor + this.densityOffset;
     }
 
     /**
      * Interpolates the noise at the top and bottom of the world.
      */
     private double applySlides(double noise, int y) {
-        int i = MathHelper.floorDiv(this.config.getMinimumY(), this.verticalNoiseResolution);
-        int j = y - i;
-        if (this.topSlideSize > 0.0) {
-            double d = (this.noiseSizeY - j - this.topSlideOffset) / this.topSlideSize;
-            noise = MathHelper.clampedLerp(this.topSlideTarget, noise, d);
-        }
-
-        if (this.bottomSlideSize > 0.0) {
-            double e = (j - this.bottomSlideOffset) / this.bottomSlideSize;
-            noise = MathHelper.clampedLerp(this.bottomSlideTarget, noise, e);
-        }
-
-        return noise;
+        int i = y - this.field_34682;
+        noise = this.config.getTopSlide().method_38414(noise, this.noiseSizeY - i);
+        return this.config.getBottomSlide().method_38414(noise, i);
     }
 
-    /**
-     * Applies a random change to the density to subtly vary the height of the terrain.
-     */
-    private double getDensityNoise(int x, int z) {
-        double d = this.densityNoise.sample(x * 200, 10.0, z * 200, 1.0, 0.0, true);
-        double e;
-        if (d < 0.0) {
-            e = -d * 0.3;
-        } else {
-            e = d;
-        }
+    protected class_6568.class_6569 method_38390(class_6568 lvt1, class_6568.class_6572 lvt2, boolean bl) {
+        class_6568.class_6573 lvt4 = this.field_34657.instantiate(lvt1);
+        class_6568.class_6573 lvt5 = bl ? this.field_34663.instantiate(lvt1) : () -> -1.0;
+        class_6568.class_6573 lvt6 = bl ? this.field_34664.instantiate(lvt1) : () -> 0.0;
+        class_6568.class_6573 lvt7 = bl ? this.field_34665.instantiate(lvt1) : () -> 0.0;
+        class_6568.class_6573 lvt8 = bl ? this.field_34666.instantiate(lvt1) : () -> 0.0;
+        return (i, j, k) -> {
+            double d = lvt4.sample();
+            double e = d;
+            e = MathHelper.clamp(e * 0.64, -1.0, 1.0);
+            e = e / 2.0 - e * e * e / 24.0;
+            if (lvt5.sample() >= 0.0) {
+                double f = 0.05;
+                double g = 0.1;
+                double h = MathHelper.clampedLerpFromProgress(lvt6.sample(), -1.0, 1.0, 0.05, 0.1);
+                double l = Math.abs(1.5 * lvt7.sample()) - h;
+                double m = Math.abs(1.5 * lvt8.sample()) - h;
+                e = Math.min(e, Math.max(l, m));
+            }
 
-        double g = e * 24.575625 - 2.0;
-        return g < 0.0 ? g * 0.009486607142857142 : Math.min(g, 1.0) * 0.006640625;
+            e += lvt2.sample(i, j, k);
+            return lvt1.method_38354().apply(i, j, k, d, e);
+        };
     }
 
-    protected class_5818$class_6483 method_37849(int i, int j) {
-        int k = Math.floorDiv(i, this.horizontalNoiseResolution);
-        int l = Math.floorDiv(j, this.horizontalNoiseResolution);
-        int m = MathHelper.floorDiv(this.config.getMinimumY(), this.verticalNoiseResolution);
-        int n = MathHelper.floorDiv(this.config.getHeight(), this.verticalNoiseResolution);
-        int o = 2;
-        int p = 1;
-        boolean bl = false;
-        int q = Integer.MAX_VALUE;
+    protected class_6568.class_6569 method_38391(class_6568 lvt1, boolean bl) {
+        if (!bl) {
+            return (i, j, k) -> null;
+        }
 
-        for (int r = k - 2; r <= k + 2; r += 2) {
-            for (int s = l - 2; s <= l + 2; s += 2) {
-                int t = r * this.horizontalNoiseResolution >> 2;
-                int u = s * this.horizontalNoiseResolution >> 2;
-                BiomeSource.TerrainParameters terrainParameters = this.biomeSource.getTerrainParameters(t, u);
-                double d = terrainParameters.offset;
-                double e = terrainParameters.factor;
-                if (terrainParameters.coast) {
-                    bl = true;
-                }
+        class_6568.class_6573 lvt3 = this.field_34659.instantiate(lvt1);
+        class_6568.class_6573 lvt4 = this.field_34660.instantiate(lvt1);
+        class_6568.class_6573 lvt5 = this.field_34661.instantiate(lvt1);
+        BlockState blockState = null;
+        return (i, j, k) -> {
+            AbstractRandom abstractRandom = this.field_34662.createRandom(i, j, k);
+            double d = lvt3.sample();
+            NoiseColumnSampler.VeinType veinType = this.method_38397(d, j);
+            if (veinType == null) {
+                return blockState;
+            }
 
-                for (int v = m; v <= m + n; v++) {
-                    int w = v - m;
-                    double f = v * this.verticalNoiseResolution;
-                    double g = -70.0;
-                    double h = 0.0;
-                    double x = this.getOffset(f, d, e, 0.0, 0.0) + -70.0;
-                    double y = this.applySlides(x, w);
-                    if (this.method_37763(y)) {
-                        q = Math.min(v * this.verticalNoiseResolution, q);
-                        break;
-                    }
+            if (abstractRandom.nextFloat() > 0.7F) {
+                return blockState;
+            }
+
+            if (this.method_38374(lvt4.sample(), lvt5.sample())) {
+                double e = MathHelper.clampedLerpFromProgress(Math.abs(d), 0.4F, 0.6F, 0.1F, 0.3F);
+                if (abstractRandom.nextFloat() < e && this.field_34656.sample(i, j, k) > -0.3F) {
+                    return abstractRandom.nextFloat() < 0.02F ? veinType.rawBlock : veinType.ore;
+                } else {
+                    return veinType.stone;
                 }
+            } else {
+                return blockState;
+            }
+        };
+    }
+
+    protected int method_38383(int i, int j, class_6576 record) {
+        for (int k = this.field_34682 + this.noiseSizeY; k >= this.field_34682; k--) {
+            int l = k * this.verticalNoiseResolution;
+            double d = -0.703125;
+            double e = this.method_38381(i, l, j, record, -0.703125, true);
+            if (e > 0.390625) {
+                return l;
             }
         }
 
-        return new class_5818$class_6483(q, bl);
+        return Integer.MAX_VALUE;
     }
 
-    protected int method_37766(int i, int j) {
-        return this.method_37849(i, j).field_34307;
+    protected AquiferSampler method_38389(class_6568 lvt1, int i, int j, int k, int l, AquiferSampler.class_6565 lvt6, boolean bl) {
+        if (!bl) {
+            return AquiferSampler.seaLevel(lvt6);
+        }
+
+        int m = ChunkSectionPos.getSectionCoord(i);
+        int n = ChunkSectionPos.getSectionCoord(j);
+        return AquiferSampler.aquifer(
+            lvt1,
+            new ChunkPos(m, n),
+            this.field_34683,
+            this.field_34684,
+            this.field_34685,
+            this.field_34686,
+            this,
+            k * this.verticalNoiseResolution,
+            l * this.verticalNoiseResolution,
+            lvt6
+        );
     }
 
-    private boolean method_37763(double d) {
-        return d < 50.0;
+    protected NoiseSampler method_38372() {
+        return this.field_34632;
+    }
+
+    @Override
+    public MultiNoiseUtil.NoiseValuePoint sample(int i, int j, int k) {
+        double d = i + this.method_38377(i, 0, k);
+        double e = k + this.method_38377(k, i, 0);
+        float f = (float)this.method_38401(d, 0.0, e);
+        float g = (float)this.method_38404(d, 0.0, e);
+        float h = (float)this.method_38407(d, 0.0, e);
+        double l = this.field_34655.getOffset(this.field_34655.createTerrainNoisePoint(f, g, h));
+        return this.method_38378(i, j, k, d, e, f, g, h, l);
+    }
+
+    protected MultiNoiseUtil.NoiseValuePoint method_38378(int i, int j, int k, double d, double e, float f, float g, float h, double l) {
+        double m = j + this.method_38377(j, k, i);
+        double n = this.getDepth(BiomeCoords.toBlock(j)) + l;
+        return MultiNoiseUtil.createNoiseValuePoint((float)this.method_38375(d, m, e), (float)this.method_38396(d, m, e), f, g, (float)n, h);
+    }
+
+    public class_6576 method_38376(int i, int j, float f, float g, float h) {
+        if (this.islandNoise != null) {
+            double d = TheEndBiomeSource.getNoiseAt(this.islandNoise, i / 8, j / 8) - 8.0F;
+            double e;
+            if (d > 0.0) {
+                e = 0.001953125;
+            } else {
+                e = 0.0078125;
+            }
+
+            return new class_6576(d, e, 0.0);
+        } else {
+            VanillaTerrainParameters.TerrainNoisePoint terrainNoisePoint = this.field_34655.createTerrainNoisePoint(f, h, g);
+            return new class_6576(
+                this.field_34655.getOffset(terrainNoisePoint), this.field_34655.getFactor(terrainNoisePoint), this.field_34655.method_38221(terrainNoisePoint)
+            );
+        }
+    }
+
+    public double method_38377(int i, int j, int k) {
+        return this.field_34654.sample(i, j, k) * 4.0;
+    }
+
+    public double method_38375(double d, double e, double f) {
+        return this.field_34649.sample(d, e, f);
+    }
+
+    public double method_38396(double d, double e, double f) {
+        return this.field_34650.sample(d, e, f);
+    }
+
+    public double method_38401(double d, double e, double f) {
+        if (SharedConstants.DEBUG_BIOME_SOURCE) {
+            if (SharedConstants.method_37896((int)d * 4, (int)f * 4)) {
+                return -1.0;
+            }
+
+            double g = MathHelper.fractionalPart(d / 2048.0) * 2.0 - 1.0;
+            return g * g * (g < 0.0 ? -1 : 1);
+        } else if (SharedConstants.field_34372) {
+            double h = d * 0.005;
+            return Math.sin(h + 0.5 * Math.sin(h));
+        } else {
+            return this.field_34651.sample(d, e, f);
+        }
+    }
+
+    public double method_38404(double d, double e, double f) {
+        if (SharedConstants.DEBUG_BIOME_SOURCE) {
+            if (SharedConstants.method_37896((int)d * 4, (int)f * 4)) {
+                return -1.0;
+            }
+
+            double g = MathHelper.fractionalPart(f / 256.0) * 2.0 - 1.0;
+            return g * g * (g < 0.0 ? -1 : 1);
+        } else if (SharedConstants.field_34372) {
+            double h = f * 0.005;
+            return Math.sin(h + 0.5 * Math.sin(h));
+        } else {
+            return this.field_34652.sample(d, e, f);
+        }
+    }
+
+    public double method_38407(double d, double e, double f) {
+        return this.field_34653.sample(d, e, f);
+    }
+
+    private double method_38398(int i, int j, int k) {
+        double d = 0.75;
+        double e = 0.5;
+        double f = 0.37;
+        double g = this.field_34647.sample(i * 0.75, j * 0.5, k * 0.75) + 0.37;
+        int l = -10;
+        double h = (j - -10) / 40.0;
+        double m = 0.3;
+        return g + MathHelper.clampedLerp(0.3, 0.0, h);
+    }
+
+    private double method_38402(int i, int j, int k) {
+        double d = 0.0;
+        double e = 2.0;
+        double f = NoiseHelper.lerpFromProgress(this.field_34635, i, j, k, 0.0, 2.0);
+        double g = 0.0;
+        double h = 1.1;
+        double l = NoiseHelper.lerpFromProgress(this.field_34636, i, j, k, 0.0, 1.1);
+        l = Math.pow(l, 3.0);
+        double m = 25.0;
+        double n = 0.3;
+        double o = this.field_34634.sample(i * 25.0, j * 0.3, k * 25.0);
+        o = l * (o * 2.0 - f);
+        return o > 0.03 ? o : Double.NEGATIVE_INFINITY;
+    }
+
+    private double method_38405(int i, int j, int k) {
+        double d = this.field_34633.sample(i, j * 8, k);
+        return MathHelper.square(d) * 4.0;
+    }
+
+    private double method_38408(int i, int j, int k) {
+        double d = this.field_34643.sample(i * 2, j, k * 2);
+        double e = NoiseColumnSampler.CaveScaler.scaleTunnels(d);
+        double f = 0.065;
+        double g = 0.088;
+        double h = NoiseHelper.lerpFromProgress(this.field_34644, i, j, k, 0.065, 0.088);
+        double l = method_38393(this.field_34641, i, j, k, e);
+        double m = Math.abs(e * l) - h;
+        double n = method_38393(this.field_34642, i, j, k, e);
+        double o = Math.abs(e * n) - h;
+        return method_38395(Math.max(m, o));
+    }
+
+    private double method_38410(int i, int j, int k) {
+        double d = this.field_34639.sample(i * 2, j, k * 2);
+        double e = NoiseColumnSampler.CaveScaler.scaleCaves(d);
+        double f = 0.6;
+        double g = 1.3;
+        double h = NoiseHelper.lerpFromProgress(this.field_34640, i * 2, j, k * 2, 0.6, 1.3);
+        double l = method_38393(this.field_34637, i, j, k, e);
+        double m = 0.083;
+        double n = Math.abs(e * l) - 0.083 * h;
+        int o = this.field_34682;
+        int p = 8;
+        double q = NoiseHelper.lerpFromProgress(this.field_34638, i, 0.0, k, o, 8.0);
+        double r = Math.abs(q - j / 8.0) - 1.0 * h;
+        r = r * r * r;
+        return method_38395(Math.max(r, n));
+    }
+
+    private double method_38411(int i, int j, int k) {
+        double d = NoiseHelper.lerpFromProgress(this.field_34646, i, j, k, 0.0, 0.1);
+        return (0.4 - Math.abs(this.field_34645.sample(i, j, k))) * d;
+    }
+
+    private static double method_38395(double d) {
+        return MathHelper.clamp(d, -1.0, 1.0);
+    }
+
+    private static double method_38393(DoublePerlinNoiseSampler doublePerlinNoiseSampler, double d, double e, double f, double g) {
+        return doublePerlinNoiseSampler.sample(d / g, e / g, f / g);
+    }
+
+    private boolean method_38374(double d, double e) {
+        double f = Math.abs(1.0 * d) - 0.08F;
+        double g = Math.abs(1.0 * e) - 0.08F;
+        return Math.max(f, g) < 0.0;
+    }
+
+    @Nullable
+    private NoiseColumnSampler.VeinType method_38397(double d, int i) {
+        NoiseColumnSampler.VeinType veinType = d > 0.0 ? NoiseColumnSampler.VeinType.COPPER : NoiseColumnSampler.VeinType.IRON;
+        int j = veinType.maxY - i;
+        int k = i - veinType.minY;
+        if (k >= 0 && j >= 0) {
+            int l = Math.min(j, k);
+            double e = MathHelper.clampedLerpFromProgress(l, 0.0, 20.0, -0.2, 0.0);
+            return Math.abs(d) + e < 0.4F ? null : veinType;
+        } else {
+            return null;
+        }
+    }
+
+    static final class CaveScaler {
+        private CaveScaler() {
+        }
+
+        static double scaleCaves(double value) {
+            if (value < -0.75) {
+                return 0.5;
+            } else if (value < -0.5) {
+                return 0.75;
+            } else if (value < 0.5) {
+                return 1.0;
+            } else {
+                return value < 0.75 ? 2.0 : 3.0;
+            }
+        }
+
+        static double scaleTunnels(double value) {
+            if (value < -0.5) {
+                return 0.75;
+            } else if (value < 0.0) {
+                return 1.0;
+            } else {
+                return value < 0.5 ? 1.5 : 2.0;
+            }
+        }
+    }
+
+    enum VeinType {
+        COPPER(Blocks.COPPER_ORE.getDefaultState(), Blocks.RAW_COPPER_BLOCK.getDefaultState(), Blocks.GRANITE.getDefaultState(), 0, 50),
+        IRON(Blocks.DEEPSLATE_IRON_ORE.getDefaultState(), Blocks.RAW_IRON_BLOCK.getDefaultState(), Blocks.TUFF.getDefaultState(), -60, -8);
+
+        final BlockState ore;
+        final BlockState rawBlock;
+        final BlockState stone;
+        final int minY;
+        final int maxY;
+
+        VeinType(BlockState ore, BlockState rawBlock, BlockState stone, int minY, int maxY) {
+            this.ore = ore;
+            this.rawBlock = rawBlock;
+            this.stone = stone;
+            this.minY = minY;
+            this.maxY = maxY;
+        }
     }
 }
 

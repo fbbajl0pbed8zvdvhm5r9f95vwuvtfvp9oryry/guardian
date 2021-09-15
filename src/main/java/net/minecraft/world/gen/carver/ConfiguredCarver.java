@@ -44,7 +44,7 @@ public class ConfiguredCarver<WC extends CarverConfig> {
         ChunkPos pos,
         BitSet carvingMask
     ) {
-        return SharedConstants.method_37481(chunk.getPos().getStartX(), chunk.getPos().getStartZ())
+        return SharedConstants.method_37896(chunk.getPos().getStartX(), chunk.getPos().getStartZ())
             ? false
             : this.carver.carve(context, this.config, chunk, posToBiome, random, aquiferSampler, pos, carvingMask);
     }

@@ -1,16 +1,18 @@
 package net.minecraft.util.profiling.jfr.event.worldgen;
 
 import jdk.jfr.Category;
+import jdk.jfr.Event;
 import jdk.jfr.Label;
 import jdk.jfr.Name;
+import jdk.jfr.StackTrace;
 import net.minecraft.obfuscate.DontObfuscate;
-import net.minecraft.util.profiling.jfr.event.StackTracelessEvent;
 
 @Name("minecraft.WorldLoadFinishedEvent")
-@Label("WorldLoadFinished")
+@Label("World create/load duration")
 @Category({"Minecraft", "World Generation"})
+@StackTrace(false)
 @DontObfuscate
-public class WorldLoadFinishedEvent extends StackTracelessEvent {
-    public static final String NAME = "minecraft.WorldLoadFinishedEvent";
+public class WorldLoadFinishedEvent extends Event {
+    public static final String EVENT_NAME = "minecraft.WorldLoadFinishedEvent";
 }
 

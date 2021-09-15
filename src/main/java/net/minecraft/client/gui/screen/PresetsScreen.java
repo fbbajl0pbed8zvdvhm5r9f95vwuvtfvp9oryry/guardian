@@ -304,7 +304,7 @@ public class PresetsScreen extends Screen {
         addPreset(
             new TranslatableText("createWorld.customize.preset.tunnelers_dream"),
             Blocks.STONE,
-            BiomeKeys.EXTREME_HILLS,
+            BiomeKeys.MOUNTAINS,
             Arrays.asList(StructureFeature.MINESHAFT),
             true,
             true,

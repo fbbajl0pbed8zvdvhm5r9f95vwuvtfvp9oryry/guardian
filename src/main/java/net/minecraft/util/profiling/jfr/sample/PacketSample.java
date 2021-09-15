@@ -10,15 +10,24 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 import jdk.jfr.consumer.RecordedEvent;
 
-public class PacketSample implements TimedSample {
-    final Instant time;
-    final String packetName;
-    final int bytes;
+public record PacketSample(Instant time, String packetName, int bytes) implements TimedSample {
+    public static PacketSample fromEvent(RecordedEvent event) {
+        return new PacketSample(event.getStartTime(), event.getString("packetName"), event.getInt("bytes"));
+    }
 
-    public PacketSample(RecordedEvent event) {
-        this.time = event.getStartTime();
-        this.packetName = event.getString("packetName");
-        this.bytes = event.getInt("bytes");
+    public static PacketSample.Statistics toStatistics(Duration duration, List<PacketSample> samples) {
+        IntSummaryStatistics intSummaryStatistics = samples.stream().mapToInt(sample -> sample.bytes).summaryStatistics();
+        long l = samples.size();
+        long m = intSummaryStatistics.getSum();
+        List<Pair<String, Long>> list = samples.stream()
+            .collect(Collectors.groupingBy(sample -> sample.packetName, Collectors.summingLong(sample -> sample.bytes)))
+            .entrySet()
+            .stream()
+            .sorted(Entry.comparingByValue(Comparator.reverseOrder()))
+            .limit(5L)
+            .map(entry -> Pair.of(entry.getKey(), entry.getValue()))
+            .toList();
+        return new PacketSample.Statistics(l, m, list, duration);
     }
 
     @Override
@@ -26,49 +35,13 @@ public class PacketSample implements TimedSample {
         return this.time;
     }
 
-    public static class Statistics {
-        private final long count;
-        private final long totalBytes;
-        private final List<Pair<String, Long>> topContributors;
-        private final Duration duration;
-
-        public Statistics(Duration duration, List<PacketSample> samples) {
-            this.duration = duration;
-            IntSummaryStatistics intSummaryStatistics = samples.stream().mapToInt(sample -> sample.bytes).summaryStatistics();
-            this.totalBytes = intSummaryStatistics.getSum();
-            this.count = samples.size();
-            this.topContributors = samples.stream()
-                .collect(Collectors.groupingBy(sample -> sample.packetName, Collectors.summingLong(sample -> sample.bytes)))
-                .entrySet()
-                .stream()
-                .sorted(Entry.comparingByValue(Comparator.reverseOrder()))
-                .limit(5L)
-                .map(entry -> Pair.of(entry.getKey(), entry.getValue()))
-                .collect(Collectors.toList());
-        }
-
-        public long getCount() {
-            return this.count;
-        }
-
+    public record Statistics(long count, long totalBytes, List<Pair<String, Long>> topContributors, Duration duration) {
         public double getCountPerSecond() {
             return (double)this.count / this.duration.getSeconds();
         }
 
         public double getBytesPerSecond() {
             return (double)this.totalBytes / this.duration.getSeconds();
-        }
-
-        public long getTotalBytes() {
-            return this.totalBytes;
-        }
-
-        public List<Pair<String, Long>> getTopContributors() {
-            return this.topContributors;
-        }
-
-        public Duration getDuration() {
-            return this.duration;
         }
     }
 }

@@ -1,31 +1,37 @@
 package net.minecraft.network.packet.s2c.play;
 
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntList;
 import net.minecraft.network.Packet;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 
 public class EntitiesDestroyS2CPacket implements Packet<ClientPlayPacketListener> {
-    private final int field_33690;
+    private final IntList entityIds;
 
-    public EntitiesDestroyS2CPacket(int i) {
-        this.field_33690 = i;
+    public EntitiesDestroyS2CPacket(IntList entityIds) {
+        this.entityIds = new IntArrayList(entityIds);
+    }
+
+    public EntitiesDestroyS2CPacket(int... entityIds) {
+        this.entityIds = new IntArrayList(entityIds);
     }
 
     public EntitiesDestroyS2CPacket(PacketByteBuf buf) {
-        this.field_33690 = buf.readVarInt();
+        this.entityIds = buf.readIntList();
     }
 
     @Override
     public void write(PacketByteBuf buf) {
-        buf.writeVarInt(this.field_33690);
+        buf.writeIntList(this.entityIds);
     }
 
     public void apply(ClientPlayPacketListener clientPlayPacketListener) {
         clientPlayPacketListener.onEntitiesDestroy(this);
     }
 
-    public int method_36548() {
-        return this.field_33690;
+    public IntList getEntityIds() {
+        return this.entityIds;
     }
 }
 

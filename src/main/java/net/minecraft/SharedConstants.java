@@ -11,28 +11,27 @@ public class SharedConstants {
     @Deprecated
     public static final boolean IS_DEVELOPMENT_VERSION = true;
     @Deprecated
-    public static final int WORLD_VERSION = 2831;
+    public static final int WORLD_VERSION = 2834;
     @Deprecated
-    public static final String field_34062 = "ccpreview";
+    public static final String CURRENT_SERIES = "main";
     @Deprecated
-    public static final String VERSION_NAME = "1.18-experimental-7";
+    public static final String VERSION_NAME = "21w37a";
     @Deprecated
     public static final String RELEASE_TARGET = "1.18";
     @Deprecated
-    public static final int RELEASE_TARGET_PROTOCOL_VERSION = 756;
+    public static final int RELEASE_TARGET_PROTOCOL_VERSION = 757;
     @Deprecated
-    public static final int field_29736 = 47;
-    public static final int SNBT_TOO_OLD_THRESHOLD = 2678;
+    public static final int field_29736 = 41;
+    public static final boolean field_34374 = true;
+    public static final int SNBT_TOO_OLD_THRESHOLD = 2830;
     private static final int field_29708 = 30;
     @Deprecated
-    public static final int field_29738 = 7;
+    public static final int RESOURCE_PACK_VERSION = 7;
     @Deprecated
-    public static final int field_29739 = 7;
+    public static final int DATA_PACK_VERSION = 8;
     public static final String DATA_VERSION_KEY = "DataVersion";
-    public static final boolean field_33711 = true;
-    public static final boolean field_33712 = true;
+    public static final boolean field_33712 = false;
     public static final boolean field_29741 = true;
-    public static final boolean field_29742 = true;
     public static final boolean field_33556 = true;
     public static final boolean field_29743 = false;
     public static final boolean field_29744 = false;
@@ -77,13 +76,13 @@ public class SharedConstants {
     public static final boolean field_29699 = false;
     public static final boolean field_29700 = false;
     public static final boolean field_33554 = false;
-    public static final boolean field_34288 = false;
+    public static final boolean field_34368 = false;
     public static final boolean field_29701 = false;
     public static final boolean field_29710 = false;
-    public static final boolean field_34059 = false;
-    public static final boolean field_34060 = false;
+    public static final boolean field_34369 = false;
+    public static final boolean field_34370 = false;
     public static boolean DEBUG_BIOME_SOURCE = false;
-    public static boolean field_34289 = false;
+    public static boolean field_34372 = false;
     public static final boolean field_29711 = false;
     public static final boolean field_29712 = false;
     public static final boolean field_29713 = false;
@@ -94,9 +93,6 @@ public class SharedConstants {
     public static final boolean field_29718 = false;
     public static final boolean field_33555 = false;
     public static final boolean field_33640 = false;
-    public static final String CHASE_SERVER_DEFAULT_HOST = "localhost";
-    public static final int CHASE_SERVER_DEFAULT_PORT = 10000;
-    public static final int CHASE_SYNC_INTERVAL = 100;
     public static final int DEFAULT_PORT = 25565;
     public static final boolean field_29720 = false;
     public static final boolean field_29721 = false;
@@ -166,10 +162,10 @@ public class SharedConstants {
     }
 
     public static int getProtocolVersion() {
-        return 1073741871;
+        return 1073741865;
     }
 
-    public static boolean method_37481(int x, int z) {
+    public static boolean method_37896(int x, int z) {
         return !DEBUG_BIOME_SOURCE ? false : x > 8192 || x < 0 || z > 1024 || z < 0;
     }
 

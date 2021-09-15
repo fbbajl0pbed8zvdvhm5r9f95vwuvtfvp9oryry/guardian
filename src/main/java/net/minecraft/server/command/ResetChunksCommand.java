@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.util.Unit;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -16,34 +15,37 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.thread.TaskExecutor;
-import net.minecraft.world.biome.source.util.VanillaTerrainParameters;
+import net.minecraft.world.Heightmap;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.ReadOnlyChunk;
-import net.minecraft.world.chunk.RegeneratingChunk;
 import net.minecraft.world.chunk.WorldChunk;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class ResetChunksCommand {
+    private static final Logger LOGGER = LogManager.getLogger();
+
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
             CommandManager.literal("resetchunks")
                 .requires(source -> source.hasPermissionLevel(2))
+                .executes(context -> executeResetChunks(context.getSource(), 0))
                 .then(
-                    CommandManager.argument("radius", IntegerArgumentType.integer(0, 8))
-                        .executes(context -> executeResetChunks(context.getSource(), IntegerArgumentType.getInteger(context, "radius")))
+                    CommandManager.argument("range", IntegerArgumentType.integer(0, 5))
+                        .executes(context -> executeResetChunks(context.getSource(), IntegerArgumentType.getInteger(context, "range")))
                 )
         );
     }
 
-    private static int executeResetChunks(ServerCommandSource source, int radius) throws CommandSyntaxException {
+    private static int executeResetChunks(ServerCommandSource source, int radius) {
         ServerWorld serverWorld = source.getWorld();
         ServerChunkManager serverChunkManager = serverWorld.getChunkManager();
+        serverChunkManager.threadedAnvilChunkStorage.method_37904();
         Vec3d vec3d = source.getPosition();
-        VanillaTerrainParameters.init();
-        ChunkPos chunkPos = new ChunkPos(MathHelper.floor(vec3d.getX() / 16.0), MathHelper.floor(vec3d.getZ() / 16.0));
+        ChunkPos chunkPos = new ChunkPos(new BlockPos(vec3d));
 
         for (int i = chunkPos.z - radius; i <= chunkPos.z + radius; i++) {
             for (int j = chunkPos.x - radius; j <= chunkPos.x + radius; j++) {
@@ -71,15 +73,16 @@ public class ResetChunksCommand {
                 for (int o = chunkPos.x - radius; o <= chunkPos.x + radius; o++) {
                     ChunkPos chunkPos3 = new ChunkPos(o, n);
                     List<Chunk> list = Lists.newArrayList();
+                    int p = Math.max(1, chunkStatus.getTaskMargin());
 
-                    for (int p = chunkPos3.z - 8; p <= chunkPos3.z + 8; p++) {
-                        for (int q = chunkPos3.x - 8; q <= chunkPos3.x + 8; q++) {
-                            Chunk chunk = serverChunkManager.getChunk(q, p, chunkStatus.getPrevious(), true);
+                    for (int q = chunkPos3.z - p; q <= chunkPos3.z + p; q++) {
+                        for (int r = chunkPos3.x - p; r <= chunkPos3.x + p; r++) {
+                            Chunk chunk = serverChunkManager.getChunk(r, q, chunkStatus.getPrevious(), true);
                             Chunk chunk2;
                             if (chunk instanceof ReadOnlyChunk) {
-                                chunk2 = new RegeneratingChunk(((ReadOnlyChunk)chunk).getWrappedChunk());
+                                chunk2 = new ReadOnlyChunk(((ReadOnlyChunk)chunk).getWrappedChunk(), true);
                             } else if (chunk instanceof WorldChunk) {
-                                chunk2 = new RegeneratingChunk((WorldChunk)chunk);
+                                chunk2 = new ReadOnlyChunk((WorldChunk)chunk, true);
                             } else {
                                 chunk2 = chunk;
                             }
@@ -101,21 +104,27 @@ public class ResetChunksCommand {
                                 list,
                                 true
                             )
-                            .thenApply(either -> Unit.INSTANCE),
+                            .thenApply(either -> {
+                                if (chunkStatus == ChunkStatus.NOISE) {
+                                    either.left().ifPresent(chunkx -> Heightmap.populateHeightmaps(chunkx, ChunkStatus.POST_CARVER_HEIGHTMAPS));
+                                }
+
+                                return Unit.INSTANCE;
+                            }),
                         taskExecutor::send
                     );
                 }
             }
 
             source.getServer().runTasks(completableFuture::isDone);
-            System.out.println(chunkStatus.getId() + " took " + (System.currentTimeMillis() - m) + " ms");
+            LOGGER.debug(chunkStatus.getId() + " took " + (System.currentTimeMillis() - m) + " ms");
         }
 
-        long r = System.currentTimeMillis();
+        long s = System.currentTimeMillis();
 
-        for (int s = chunkPos.z - radius; s <= chunkPos.z + radius; s++) {
-            for (int t = chunkPos.x - radius; t <= chunkPos.x + radius; t++) {
-                ChunkPos chunkPos4 = new ChunkPos(t, s);
+        for (int t = chunkPos.z - radius; t <= chunkPos.z + radius; t++) {
+            for (int u = chunkPos.x - radius; u <= chunkPos.x + radius; u++) {
+                ChunkPos chunkPos4 = new ChunkPos(u, t);
 
                 for (BlockPos blockPos2 : BlockPos.iterate(
                     chunkPos4.getStartX(), serverWorld.getBottomY(), chunkPos4.getStartZ(), chunkPos4.getEndX(), serverWorld.getTopY() - 1, chunkPos4.getEndZ()
@@ -125,9 +134,11 @@ public class ResetChunksCommand {
             }
         }
 
-        System.out.println("blockChanged took " + (System.currentTimeMillis() - r) + " ms");
-        long u = System.currentTimeMillis() - l;
-        source.sendFeedback(new LiteralText("Chunks have been reset. This took " + u + " ms for " + k + " chunks, or " + u / k + " ms/chunk"), true);
+        LOGGER.debug("blockChanged took " + (System.currentTimeMillis() - s) + " ms");
+        long v = System.currentTimeMillis() - l;
+        source.sendFeedback(
+            new LiteralText(String.format("%d chunks have been reset. This took %d ms for %d chunks, or %02f ms per chunk", k, v, k, (float)v / k)), true
+        );
         return 1;
     }
 }

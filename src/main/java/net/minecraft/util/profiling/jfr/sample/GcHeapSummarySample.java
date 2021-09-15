@@ -7,52 +7,38 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import jdk.jfr.consumer.RecordedEvent;
 
-public class GcHeapSummarySample {
-    final Instant time;
-    private final int gcId;
-    final long heapUsed;
-    final GcHeapSummarySample.SummaryType summaryType;
-
-    public GcHeapSummarySample(RecordedEvent event) {
-        this.time = event.getStartTime();
-        this.gcId = event.getInt("gcId");
-        this.heapUsed = event.getLong("heapUsed");
-        this.summaryType = event.getString("when").equalsIgnoreCase("before gc")
-            ? GcHeapSummarySample.SummaryType.BEFORE_GC
-            : GcHeapSummarySample.SummaryType.AFTER_GC;
+public record GcHeapSummarySample(Instant time, long heapUsed, GcHeapSummarySample.SummaryType summaryType) {
+    public static GcHeapSummarySample fromEvent(RecordedEvent event) {
+        return new GcHeapSummarySample(
+            event.getStartTime(),
+            event.getLong("heapUsed"),
+            event.getString("when").equalsIgnoreCase("before gc") ? GcHeapSummarySample.SummaryType.BEFORE_GC : GcHeapSummarySample.SummaryType.AFTER_GC
+        );
     }
 
-    public static class Statistics {
-        public final double allocatedBytesPerSecond;
-        public final int count;
-        public final Duration gcDuration;
-        private final Duration duration;
+    public static GcHeapSummarySample.Statistics toStatistics(Duration duration, List<GcHeapSummarySample> samples, Duration gcDuration, int count) {
+        return new GcHeapSummarySample.Statistics(duration, gcDuration, count, getAllocatedBytesPerSecond(samples));
+    }
 
-        public Statistics(Duration duration, List<GcHeapSummarySample> samples, Duration gcDuration, int count) {
-            this.duration = duration;
-            this.gcDuration = gcDuration;
-            this.count = count;
-            this.allocatedBytesPerSecond = getAllocatedBytesPerSecond(samples);
+    private static double getAllocatedBytesPerSecond(List<GcHeapSummarySample> samples) {
+        long l = 0L;
+        Map<GcHeapSummarySample.SummaryType, List<GcHeapSummarySample>> map = samples.stream()
+            .collect(Collectors.groupingBy(gcHeapSummarySamplex -> gcHeapSummarySamplex.summaryType));
+        List<GcHeapSummarySample> list = map.get(GcHeapSummarySample.SummaryType.BEFORE_GC);
+        List<GcHeapSummarySample> list2 = map.get(GcHeapSummarySample.SummaryType.AFTER_GC);
+
+        for (int i = 1; i < list.size(); i++) {
+            GcHeapSummarySample gcHeapSummarySample = list.get(i);
+            GcHeapSummarySample gcHeapSummarySample2 = list2.get(i - 1);
+            l += gcHeapSummarySample.heapUsed - gcHeapSummarySample2.heapUsed;
         }
 
-        private static double getAllocatedBytesPerSecond(List<GcHeapSummarySample> samples) {
-            long l = 0L;
-            Map<GcHeapSummarySample.SummaryType, List<GcHeapSummarySample>> map = samples.stream()
-                .collect(Collectors.groupingBy(gcHeapSummarySamplex -> gcHeapSummarySamplex.summaryType));
-            List<GcHeapSummarySample> list = map.get(GcHeapSummarySample.SummaryType.BEFORE_GC);
-            List<GcHeapSummarySample> list2 = map.get(GcHeapSummarySample.SummaryType.AFTER_GC);
+        Duration duration = Duration.between(samples.get(1).time, samples.get(samples.size() - 1).time);
+        return (double)l / duration.getSeconds();
+    }
 
-            for (int i = 1; i < list.size(); i++) {
-                GcHeapSummarySample gcHeapSummarySample = list.get(i);
-                GcHeapSummarySample gcHeapSummarySample2 = list2.get(i - 1);
-                l += gcHeapSummarySample.heapUsed - gcHeapSummarySample2.heapUsed;
-            }
-
-            Duration duration = Duration.between(samples.get(1).time, samples.get(samples.size() - 1).time);
-            return (double)l / duration.getSeconds();
-        }
-
-        public float gcDurationRatio() {
+    public record Statistics(Duration duration, Duration gcDuration, int count, double allocatedBytesPerSecond) {
+        public float getGcDurationRatio() {
             return (float)this.gcDuration.toMillis() / (float)this.duration.toMillis();
         }
     }

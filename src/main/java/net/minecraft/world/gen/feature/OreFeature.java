@@ -12,7 +12,6 @@ import net.minecraft.world.ChunkSectionCache;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.chunk.ChunkSection;
-import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
 public class OreFeature extends Feature<OreFeatureConfig> {
@@ -137,7 +136,7 @@ public class OreFeature extends Feature<OreFeatureConfig> {
                                                 mutable.set(gb, ib, kb);
                                                 if (world.isValidForSetBlock(mutable)) {
                                                     ChunkSection chunkSection = chunkSectionCache.getSection(mutable);
-                                                    if (chunkSection != WorldChunk.EMPTY_SECTION) {
+                                                    if (chunkSection != null) {
                                                         int nb = ChunkSectionPos.getLocalCoord(gb);
                                                         int ob = ChunkSectionPos.getLocalCoord(ib);
                                                         int pb = ChunkSectionPos.getLocalCoord(kb);

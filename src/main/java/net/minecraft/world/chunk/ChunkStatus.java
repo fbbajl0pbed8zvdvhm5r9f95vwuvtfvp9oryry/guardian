@@ -28,7 +28,7 @@ import net.minecraft.world.gen.chunk.ChunkGenerator;
 
 public class ChunkStatus {
     private static final EnumSet<Heightmap.Type> PRE_CARVER_HEIGHTMAPS = EnumSet.of(Heightmap.Type.OCEAN_FLOOR_WG, Heightmap.Type.WORLD_SURFACE_WG);
-    private static final EnumSet<Heightmap.Type> POST_CARVER_HEIGHTMAPS = EnumSet.of(
+    public static final EnumSet<Heightmap.Type> POST_CARVER_HEIGHTMAPS = EnumSet.of(
         Heightmap.Type.OCEAN_FLOOR, Heightmap.Type.WORLD_SURFACE, Heightmap.Type.MOTION_BLOCKING, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES
     );
     /**
@@ -78,12 +78,26 @@ public class ChunkStatus {
     public static final ChunkStatus BIOMES = register(
         "biomes",
         STRUCTURE_REFERENCES,
-        0,
+        8,
         PRE_CARVER_HEIGHTMAPS,
         ChunkStatus.ChunkType.PROTOCHUNK,
-        (chunkStatus, serverWorld, chunkGenerator, list, chunk) -> chunkGenerator.populateBiomes(
-            serverWorld.getRegistryManager().get(Registry.BIOME_KEY), chunk
-        )
+        (chunkStatus, executor, serverWorld, chunkGenerator, structureManager, serverLightingProvider, function, list, chunk, bl) -> {
+            if (!bl && chunk.getStatus().isAtLeast(chunkStatus)) {
+                return CompletableFuture.completedFuture(Either.left(chunk));
+            }
+
+            ChunkRegion chunkRegion = new ChunkRegion(serverWorld, list, chunkStatus, -1);
+            return chunkGenerator.populateBiomes(
+                    executor, serverWorld.getRegistryManager().get(Registry.BIOME_KEY), serverWorld.getStructureAccessor().forRegion(chunkRegion), chunk
+                )
+                .thenApply(chunkx -> {
+                    if (chunkx instanceof ProtoChunk) {
+                        ((ProtoChunk)chunkx).setStatus(chunkStatus);
+                    }
+
+                    return Either.left(chunkx);
+                });
+        }
     );
     public static final ChunkStatus NOISE = register(
         "noise",
@@ -91,13 +105,13 @@ public class ChunkStatus {
         8,
         PRE_CARVER_HEIGHTMAPS,
         ChunkStatus.ChunkType.PROTOCHUNK,
-        (chunkStatus, executor, world, chunkGenerator, structureManager, serverLightingProvider, function, list, chunk, bl) -> {
+        (chunkStatus, executor, serverWorld, chunkGenerator, structureManager, serverLightingProvider, function, list, chunk, bl) -> {
             if (!bl && chunk.getStatus().isAtLeast(chunkStatus)) {
                 return CompletableFuture.completedFuture(Either.left(chunk));
             }
 
-            ChunkRegion chunkRegion = new ChunkRegion(world, list, chunkStatus, 0);
-            return chunkGenerator.populateNoise(executor, world.getStructureAccessor().forRegion(chunkRegion), chunk).thenApply(chunkx -> {
+            ChunkRegion chunkRegion = new ChunkRegion(serverWorld, list, chunkStatus, 0);
+            return chunkGenerator.populateNoise(executor, serverWorld.getStructureAccessor().forRegion(chunkRegion), chunk).thenApply(chunkx -> {
                 if (chunkx instanceof ProtoChunk) {
                     ((ProtoChunk)chunkx).setStatus(chunkStatus);
                 }
@@ -107,32 +121,46 @@ public class ChunkStatus {
         }
     );
     public static final ChunkStatus SURFACE = register(
-        "surface",
-        NOISE,
-        0,
-        PRE_CARVER_HEIGHTMAPS,
-        ChunkStatus.ChunkType.PROTOCHUNK,
-        (chunkStatus, serverWorld, chunkGenerator, list, chunk) -> chunkGenerator.buildSurface(new ChunkRegion(serverWorld, list, chunkStatus, 0), chunk)
+        "surface", NOISE, 1, PRE_CARVER_HEIGHTMAPS, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, serverWorld, chunkGenerator, list, chunk) -> {
+            ChunkRegion chunkRegion = new ChunkRegion(serverWorld, list, chunkStatus, 0);
+            chunkGenerator.buildSurface(chunkRegion, serverWorld.getStructureAccessor().forRegion(chunkRegion), chunk);
+        }
     );
     public static final ChunkStatus CARVERS = register(
         "carvers",
         SURFACE,
-        0,
+        8,
         PRE_CARVER_HEIGHTMAPS,
         ChunkStatus.ChunkType.PROTOCHUNK,
-        (chunkStatus, serverWorld, chunkGenerator, list, chunk) -> chunkGenerator.carve(
-            serverWorld.getSeed(), serverWorld.getBiomeAccess(), chunk, GenerationStep.Carver.AIR
-        )
+        (chunkStatus, serverWorld, chunkGenerator, list, chunk) -> {
+            ChunkRegion chunkRegion = new ChunkRegion(serverWorld, list, chunkStatus, 0);
+            chunkGenerator.carve(
+                chunkRegion,
+                serverWorld.getSeed(),
+                serverWorld.getBiomeAccess(),
+                serverWorld.getStructureAccessor().forRegion(chunkRegion),
+                chunk,
+                GenerationStep.Carver.AIR
+            );
+        }
     );
     public static final ChunkStatus LIQUID_CARVERS = register(
         "liquid_carvers",
         CARVERS,
-        0,
+        8,
         POST_CARVER_HEIGHTMAPS,
         ChunkStatus.ChunkType.PROTOCHUNK,
-        (chunkStatus, serverWorld, chunkGenerator, list, chunk) -> chunkGenerator.carve(
-            serverWorld.getSeed(), serverWorld.getBiomeAccess(), chunk, GenerationStep.Carver.LIQUID
-        )
+        (chunkStatus, serverWorld, chunkGenerator, list, chunk) -> {
+            ChunkRegion chunkRegion = new ChunkRegion(serverWorld, list, chunkStatus, 0);
+            chunkGenerator.carve(
+                chunkRegion,
+                serverWorld.getSeed(),
+                serverWorld.getBiomeAccess(),
+                serverWorld.getStructureAccessor().forRegion(chunkRegion),
+                chunk,
+                GenerationStep.Carver.LIQUID
+            );
+        }
     );
     public static final ChunkStatus FEATURES = register(
         "features",
@@ -140,23 +168,19 @@ public class ChunkStatus {
         8,
         POST_CARVER_HEIGHTMAPS,
         ChunkStatus.ChunkType.PROTOCHUNK,
-        (status, executor, serverWorld, chunkGenerator, structureManager, lightingProvider, function, list, chunk, bl) -> {
+        (targetStatus, executor, serverWorld, chunkGenerator, structureManager, serverLightingProvider, function, list, chunk, bl) -> {
             ProtoChunk protoChunk = (ProtoChunk)chunk;
-            protoChunk.setLightingProvider(lightingProvider);
-            if (bl || !chunk.getStatus().isAtLeast(status)) {
+            protoChunk.setLightingProvider(serverLightingProvider);
+            if (bl || !chunk.getStatus().isAtLeast(targetStatus)) {
                 Heightmap.populateHeightmaps(
                     chunk,
                     EnumSet.of(
-                        Heightmap.Type.MOTION_BLOCKING,
-                        Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
-                        Heightmap.Type.OCEAN_FLOOR,
-                        Heightmap.Type.WORLD_SURFACE,
-                        Heightmap.Type.WORLD_SURFACE_IGNORE_SNOW
+                        Heightmap.Type.MOTION_BLOCKING, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, Heightmap.Type.OCEAN_FLOOR, Heightmap.Type.WORLD_SURFACE
                     )
                 );
-                ChunkRegion chunkRegion = new ChunkRegion(serverWorld, list, status, 1);
+                ChunkRegion chunkRegion = new ChunkRegion(serverWorld, list, targetStatus, 1);
                 chunkGenerator.generateFeatures(chunkRegion, chunk.getPos(), serverWorld.getStructureAccessor().forRegion(chunkRegion));
-                protoChunk.setStatus(status);
+                protoChunk.setStatus(targetStatus);
             }
 
             return CompletableFuture.completedFuture(Either.left(chunk));
@@ -168,10 +192,10 @@ public class ChunkStatus {
         1,
         POST_CARVER_HEIGHTMAPS,
         ChunkStatus.ChunkType.PROTOCHUNK,
-        (targetStatus, executor, serverWorld, chunkGenerator, structureManager, serverLightingProvider, function, list, chunk, bl) -> getLightingFuture(
-            targetStatus, serverLightingProvider, chunk
+        (status, executor, serverWorld, chunkGenerator, structureManager, serverLightingProvider, function, list, chunk, bl) -> getLightingFuture(
+            status, serverLightingProvider, chunk
         ),
-        (status, world, structureManager, lightingProvider, function, chunk) -> getLightingFuture(status, lightingProvider, chunk)
+        (chunkStatus, serverWorld, structureManager, serverLightingProvider, function, chunk) -> getLightingFuture(chunkStatus, serverLightingProvider, chunk)
     );
     public static final ChunkStatus SPAWN = register(
         "spawn",
@@ -190,14 +214,14 @@ public class ChunkStatus {
         0,
         POST_CARVER_HEIGHTMAPS,
         ChunkStatus.ChunkType.LEVELCHUNK,
-        (targetStatus, executor, serverWorld, chunkGenerator, structureManager, serverLightingProvider, function, list, chunk, bl) -> function.apply(chunk),
-        (status, world, structureManager, lightingProvider, convertCallback, chunk) -> convertCallback.apply(chunk)
+        (status, executor, serverWorld, chunkGenerator, structureManager, serverLightingProvider, function, list, chunk, bl) -> function.apply(chunk),
+        (chunkStatus, serverWorld, structureManager, serverLightingProvider, function, chunk) -> function.apply(chunk)
     );
     private static final List<ChunkStatus> DISTANCE_TO_STATUS = ImmutableList.of(
         FULL,
         FEATURES,
         LIQUID_CARVERS,
-        STRUCTURE_STARTS,
+        BIOMES,
         STRUCTURE_STARTS,
         STRUCTURE_STARTS,
         STRUCTURE_STARTS,
@@ -346,21 +370,18 @@ public class ChunkStatus {
         boolean bl
     ) {
         Chunk chunk = chunks.get(chunks.size() / 2);
-        ChunkGenerationEvent chunkGenerationEvent = new ChunkGenerationEvent();
-        if (chunkGenerationEvent.isEnabled()) {
+        ChunkGenerationEvent chunkGenerationEvent;
+        if (ChunkGenerationEvent.TYPE.isEnabled()) {
             ChunkPos chunkPos = chunk.getPos();
-            chunkGenerationEvent.targetStatus = this.id;
-            chunkGenerationEvent.level = world.getRegistryKey().toString();
-            chunkGenerationEvent.chunkPosX = chunkPos.x;
-            chunkGenerationEvent.chunkPosZ = chunkPos.z;
-            chunkGenerationEvent.centerBlockPosX = chunkPos.getCenterX();
-            chunkGenerationEvent.centerBlockPosZ = chunkPos.getCenterZ();
+            chunkGenerationEvent = new ChunkGenerationEvent(chunkPos, world.getRegistryKey(), this.id);
             chunkGenerationEvent.begin();
+        } else {
+            chunkGenerationEvent = null;
         }
 
         CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> completableFuture = this.generationTask
             .doWork(this, executor, world, generator, structureManager, lightingProvider, fullChunkConverter, chunks, chunk, bl);
-        return chunkGenerationEvent.shouldCommit() ? completableFuture.thenApply(either -> {
+        return chunkGenerationEvent != null && chunkGenerationEvent.shouldCommit() ? completableFuture.thenApply(either -> {
             either.ifLeft(chunkx -> chunkGenerationEvent.success = true);
             chunkGenerationEvent.commit();
             return either;

@@ -139,7 +139,7 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
     @Override
     public void onCompression(LoginCompressionS2CPacket packet) {
         if (!this.connection.isLocal()) {
-            this.connection.method_10760(packet.getCompressionThreshold());
+            this.connection.setCompressionThreshold(packet.getCompressionThreshold(), false);
         }
     }
 

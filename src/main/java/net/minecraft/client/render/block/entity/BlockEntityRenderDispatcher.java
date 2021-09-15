@@ -9,7 +9,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
@@ -29,7 +28,6 @@ import net.minecraft.world.World;
 @Environment(EnvType.CLIENT)
 public class BlockEntityRenderDispatcher implements SynchronousResourceReloader {
     private Map<BlockEntityType<?>, BlockEntityRenderer<?>> renderers = ImmutableMap.of();
-    private final BufferBuilder field_20988 = new BufferBuilder(256);
     private final TextRenderer textRenderer;
     private final EntityModelLoader entityModelLoader;
     public World world;
@@ -57,12 +55,12 @@ public class BlockEntityRenderDispatcher implements SynchronousResourceReloader 
         this.crosshairTarget = crosshairTarget;
     }
 
-    public <E extends BlockEntity> void render(E blockEntity, float tickDelta, MatrixStack matrix, VertexConsumerProvider vertexConsumers) {
+    public <E extends BlockEntity> void render(E blockEntity, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers) {
         BlockEntityRenderer<E> blockEntityRenderer = this.get(blockEntity);
         if (blockEntityRenderer != null) {
             if (blockEntity.hasWorld() && blockEntity.getType().supports(blockEntity.getCachedState())) {
                 if (blockEntityRenderer.isInRenderDistance(blockEntity, this.camera.getPos())) {
-                    runReported(blockEntity, () -> render(blockEntityRenderer, blockEntity, tickDelta, matrix, vertexConsumers));
+                    runReported(blockEntity, () -> render(blockEntityRenderer, blockEntity, tickDelta, matrices, vertexConsumers));
                 }
             }
         }

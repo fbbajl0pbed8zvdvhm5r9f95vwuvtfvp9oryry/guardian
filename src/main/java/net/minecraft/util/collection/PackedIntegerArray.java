@@ -1,11 +1,14 @@
 package net.minecraft.util.collection;
 
 import java.util.function.IntConsumer;
+import java.util.stream.IntStream;
 import javax.annotation.Nullable;
+import net.minecraft.class_6490;
 import net.minecraft.util.Util;
 import org.apache.commons.lang3.Validate;
+import org.apache.commons.lang3.mutable.MutableInt;
 
-public class PackedIntegerArray {
+public class PackedIntegerArray implements class_6490 {
     /**
      * Magic constants for faster integer division by a constant.
      * 
@@ -221,8 +224,14 @@ public class PackedIntegerArray {
     private final int indexOffset;
     private final int indexShift;
 
+    public PackedIntegerArray(int i, int j, IntStream intStream) {
+        this(i, j);
+        MutableInt mutableInt = new MutableInt();
+        intStream.forEach(ix -> this.method_15210(mutableInt.getAndIncrement(), ix));
+    }
+
     public PackedIntegerArray(int elementBits, int size) {
-        this(elementBits, size, null);
+        this(elementBits, size, (long[])null);
     }
 
     public PackedIntegerArray(int elementBits, int size, @Nullable long[] storage) {
@@ -255,7 +264,7 @@ public class PackedIntegerArray {
         return (int)(index * l + m >> 32 >> this.indexShift);
     }
 
-    public int setAndGetOldValue(int index, int value) {
+    public int method_15214(int index, int value) {
         Validate.inclusiveBetween(0L, this.size - 1, index);
         Validate.inclusiveBetween(0L, this.maxValue, value);
         int i = this.getStorageIndex(index);
@@ -266,7 +275,7 @@ public class PackedIntegerArray {
         return k;
     }
 
-    public void set(int index, int value) {
+    public void method_15210(int index, int value) {
         Validate.inclusiveBetween(0L, this.size - 1, index);
         Validate.inclusiveBetween(0L, this.maxValue, value);
         int i = this.getStorageIndex(index);
@@ -275,7 +284,7 @@ public class PackedIntegerArray {
         this.storage[i] = l & ~(this.maxValue << j) | (value & this.maxValue) << j;
     }
 
-    public int get(int index) {
+    public int method_15211(int index) {
         Validate.inclusiveBetween(0L, this.size - 1, index);
         int i = this.getStorageIndex(index);
         long l = this.storage[i];
@@ -283,19 +292,22 @@ public class PackedIntegerArray {
         return (int)(l >> j & this.maxValue);
     }
 
+    @Override
     public long[] getStorage() {
         return this.storage;
     }
 
+    @Override
     public int getSize() {
         return this.size;
     }
 
+    @Override
     public int getElementBits() {
         return this.elementBits;
     }
 
-    public void forEach(IntConsumer consumer) {
+    public void method_21739(IntConsumer consumer) {
         int i = 0;
 
         for (long l : this.storage) {

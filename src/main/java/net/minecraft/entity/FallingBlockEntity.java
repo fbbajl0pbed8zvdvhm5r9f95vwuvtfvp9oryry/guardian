@@ -164,13 +164,10 @@ public class FallingBlockEntity extends Entity {
                                     if (this.blockEntityData != null && this.block.hasBlockEntity()) {
                                         BlockEntity blockEntity = this.world.getBlockEntity(blockPos2);
                                         if (blockEntity != null) {
-                                            NbtCompound nbtCompound = blockEntity.writeNbt(new NbtCompound());
+                                            NbtCompound nbtCompound = blockEntity.createNbt();
 
                                             for (String string : this.blockEntityData.getKeys()) {
-                                                NbtElement nbtElement = this.blockEntityData.get(string);
-                                                if (!"x".equals(string) && !"y".equals(string) && !"z".equals(string)) {
-                                                    nbtCompound.put(string, nbtElement.copy());
-                                                }
+                                                nbtCompound.put(string, this.blockEntityData.get(string).copy());
                                             }
 
                                             try {
@@ -295,10 +292,6 @@ public class FallingBlockEntity extends Entity {
         if (this.block.isAir()) {
             this.block = Blocks.SAND.getDefaultState();
         }
-    }
-
-    public World getWorldClient() {
-        return this.world;
     }
 
     public void setHurtEntities(float fallHurtAmount, int fallHurtMax) {

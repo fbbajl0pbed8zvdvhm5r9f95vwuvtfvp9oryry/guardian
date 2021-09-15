@@ -44,7 +44,7 @@ public class JfrProfileRecorder {
         this.handleEvents(events);
     }
 
-    public static JfrProfile readProfile(Path path) throws IOException {
+    public static JfrProfile readProfile(Path path) {
         try (final RecordingFile recordingFile = new RecordingFile(path)) {
             Iterator<RecordedEvent> iterator = new Iterator<RecordedEvent>() {
                 @Override
@@ -66,6 +66,8 @@ public class JfrProfileRecorder {
             };
             Stream<RecordedEvent> stream = StreamSupport.stream(Spliterators.spliteratorUnknownSize(iterator, 1297), false);
             return new JfrProfileRecorder(stream).createProfile();
+        } catch (IOException iOException) {
+            throw new UncheckedIOException(iOException);
         }
     }
 
@@ -74,15 +76,16 @@ public class JfrProfileRecorder {
         return new JfrProfile(
             this.startTime,
             this.endTime,
-            new JfrProfile.OptionalDuration(this.worldGenDuration),
+            duration,
+            this.worldGenDuration,
             this.serverTickTimeSamples,
             this.cpuLoadSamples,
-            new GcHeapSummarySample.Statistics(duration, this.gcHeapSummarySamples, this.gcDuration, this.gcCount),
-            new ThreadAllocationStatisticsSample.AllocationMap(this.threadAllocationStatisticsSamples),
-            new PacketSample.Statistics(duration, this.packetReadSamples),
-            new PacketSample.Statistics(duration, this.packetSentSamples),
-            new FileIoSample.Statistics(duration, this.fileWriteSamples),
-            new FileIoSample.Statistics(duration, this.fileReadSamples),
+            GcHeapSummarySample.toStatistics(duration, this.gcHeapSummarySamples, this.gcDuration, this.gcCount),
+            ThreadAllocationStatisticsSample.toAllocationMap(this.threadAllocationStatisticsSamples),
+            PacketSample.toStatistics(duration, this.packetReadSamples),
+            PacketSample.toStatistics(duration, this.packetSentSamples),
+            FileIoSample.toStatistics(duration, this.fileWriteSamples),
+            FileIoSample.toStatistics(duration, this.fileReadSamples),
             this.chunkGenerationSamples
         );
     }
@@ -99,23 +102,28 @@ public class JfrProfileRecorder {
 
             switch (event.getEventType().getName()) {
                 case "minecraft.ChunkGeneration":
-                    this.chunkGenerationSamples.add(new ChunkGenerationSample(event));
+                    this.chunkGenerationSamples.add(ChunkGenerationSample.fromEvent(event));
                     break;
                 case "minecraft.WorldLoadFinishedEvent":
                     this.worldGenDuration = event.getDuration();
                     break;
-                case "jdk.GarbageCollection":
-                    this.gcCount++;
-                    this.gcDuration = this.gcDuration.plus(event.getDuration());
+                case "minecraft.ServerTickTime":
+                    this.serverTickTimeSamples.add(ServerTickTimeSample.fromEvent(event));
+                    break;
+                case "minecraft.PacketRead":
+                    this.packetReadSamples.add(PacketSample.fromEvent(event));
+                    break;
+                case "minecraft.PacketSent":
+                    this.packetSentSamples.add(PacketSample.fromEvent(event));
                     break;
                 case "jdk.ThreadAllocationStatistics":
-                    this.threadAllocationStatisticsSamples.add(new ThreadAllocationStatisticsSample(event));
+                    this.threadAllocationStatisticsSamples.add(ThreadAllocationStatisticsSample.fromEvent(event));
                     break;
                 case "jdk.GCHeapSummary":
-                    this.gcHeapSummarySamples.add(new GcHeapSummarySample(event));
+                    this.gcHeapSummarySamples.add(GcHeapSummarySample.fromEvent(event));
                     break;
                 case "jdk.CPULoad":
-                    this.cpuLoadSamples.add(new CpuLoadSample(event));
+                    this.cpuLoadSamples.add(CpuLoadSample.fromEvent(event));
                     break;
                 case "jdk.FileWrite":
                     this.addFileIoSample(event, this.fileWriteSamples, "bytesWritten");
@@ -123,20 +131,15 @@ public class JfrProfileRecorder {
                 case "jdk.FileRead":
                     this.addFileIoSample(event, this.fileReadSamples, "bytesRead");
                     break;
-                case "minecraft.ServerTickTime":
-                    this.serverTickTimeSamples.add(new ServerTickTimeSample(event));
-                    break;
-                case "minecraft.PacketRead":
-                    this.packetReadSamples.add(new PacketSample(event));
-                    break;
-                case "minecraft.PacketSent":
-                    this.packetSentSamples.add(new PacketSample(event));
+                case "jdk.GarbageCollection":
+                    this.gcCount++;
+                    this.gcDuration = this.gcDuration.plus(event.getDuration());
             }
         });
     }
 
     private void addFileIoSample(RecordedEvent event, List<FileIoSample> samples, String bytesKey) {
-        samples.add(new FileIoSample(event.getStartTime(), event.getDuration(), event.getString("path"), event.getLong(bytesKey)));
+        samples.add(new FileIoSample(event.getDuration(), event.getString("path"), event.getLong(bytesKey)));
     }
 }
 

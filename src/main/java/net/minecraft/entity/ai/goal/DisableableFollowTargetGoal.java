@@ -5,7 +5,10 @@ import javax.annotation.Nullable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.raid.RaiderEntity;
 
-public class DisableableFollowTargetGoal<T extends LivingEntity> extends FollowTargetGoal<T> {
+/**
+ * An active target goal that can be disabled so that it cannot start.
+ */
+public class DisableableFollowTargetGoal<T extends LivingEntity> extends ActiveTargetGoal<T> {
     private boolean enabled = true;
 
     public DisableableFollowTargetGoal(

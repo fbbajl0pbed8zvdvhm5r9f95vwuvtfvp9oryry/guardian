@@ -50,6 +50,14 @@ public abstract class AbstractPlantStemBlock extends AbstractPlantPartBlock impl
         return state.cycle(AGE);
     }
 
+    public BlockState withMaxAge(BlockState state) {
+        return state.with(AGE, 25);
+    }
+
+    public boolean hasMaxAge(BlockState state) {
+        return state.get(AGE) == 25;
+    }
+
     protected BlockState copyState(BlockState from, BlockState to) {
         return to;
     }

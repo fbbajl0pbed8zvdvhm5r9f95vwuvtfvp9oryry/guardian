@@ -32,7 +32,7 @@ public class MapRenderer implements AutoCloseable {
     }
 
     public void updateTexture(int id, MapState state) {
-        this.getMapTexture(id, state).updateTexture();
+        this.getMapTexture(id, state).setNeedsUpdate();
     }
 
     public void draw(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int id, MapState state, boolean hidePlayerIcons, int light) {
@@ -40,7 +40,14 @@ public class MapRenderer implements AutoCloseable {
     }
 
     private MapRenderer.MapTexture getMapTexture(int id, MapState state) {
-        return this.mapTextures.computeIfAbsent(id, i -> new MapRenderer.MapTexture(i, state));
+        return this.mapTextures.compute(id, (integer, mapTexture) -> {
+            if (mapTexture == null) {
+                return new MapRenderer.MapTexture(integer, state);
+            }
+
+            mapTexture.setState(state);
+            return (MapRenderer.MapTexture)mapTexture;
+        });
     }
 
     public void clearStateTextures() {
@@ -58,9 +65,10 @@ public class MapRenderer implements AutoCloseable {
 
     @Environment(EnvType.CLIENT)
     class MapTexture implements AutoCloseable {
-        private final MapState state;
+        private MapState state;
         private final NativeImageBackedTexture texture;
         private final RenderLayer renderLayer;
+        private boolean needsUpdate = true;
 
         MapTexture(int id, MapState state) {
             this.state = state;
@@ -69,16 +77,21 @@ public class MapRenderer implements AutoCloseable {
             this.renderLayer = RenderLayer.getText(identifier);
         }
 
-        void updateTexture() {
+        void setState(MapState state) {
+            boolean bl = this.state != state;
+            this.state = state;
+            this.needsUpdate |= bl;
+        }
+
+        public void setNeedsUpdate() {
+            this.needsUpdate = true;
+        }
+
+        private void updateTexture() {
             for (int i = 0; i < 128; i++) {
                 for (int j = 0; j < 128; j++) {
                     int k = j + i * 128;
-                    int l = this.state.colors[k] & 255;
-                    if (l / 4 == 0) {
-                        this.texture.getImage().setColor(j, i, 0);
-                    } else {
-                        this.texture.getImage().setColor(j, i, MapColor.COLORS[l / 4].getRenderColor(l & 3));
-                    }
+                    this.texture.getImage().setColor(j, i, MapColor.getRenderColor(this.state.colors[k]));
                 }
             }
 
@@ -86,6 +99,11 @@ public class MapRenderer implements AutoCloseable {
         }
 
         void draw(MatrixStack matrices, VertexConsumerProvider vertexConsumers, boolean hidePlayerIcons, int light) {
+            if (this.needsUpdate) {
+                this.updateTexture();
+                this.needsUpdate = false;
+            }
+
             int i = 0;
             int j = 0;
             float f = 0.0F;

@@ -122,7 +122,7 @@ public class GeneratorOptions {
         Registry<Biome> biomeRegistry, Registry<ChunkGeneratorSettings> chunkGeneratorSettingsRegistry, long seed
     ) {
         return new NoiseChunkGenerator(
-            MultiNoiseBiomeSource.createVanillaSource(biomeRegistry, seed),
+            MultiNoiseBiomeSource.Preset.OVERWORLD.getBiomeSource(biomeRegistry),
             seed,
             () -> chunkGeneratorSettingsRegistry.getOrThrow(ChunkGeneratorSettings.OVERWORLD)
         );

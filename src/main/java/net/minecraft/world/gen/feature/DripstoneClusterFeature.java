@@ -191,7 +191,7 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterFeatureConf
         int i = radiusX - Math.abs(localX);
         int j = radiusZ - Math.abs(localZ);
         int k = Math.min(i, j);
-        return MathHelper.method_37484(
+        return MathHelper.clampedLerpFromProgress(
             k, 0.0F, config.maxDistanceFromCenterAffectingChanceOfDripstoneColumn, config.chanceOfDripstoneColumnAtMaxDistanceFromCenter, 1.0F
         );
     }

@@ -71,7 +71,7 @@ public class StateManager<O, S extends State<O, S>> {
         MapCodec<S> mapCodec, Supplier<S> supplier, String string, Property<T> property
     ) {
         return Codec.mapPair(mapCodec, property.getValueCodec().fieldOf(string).setPartial(() -> property.createValue(supplier.get())))
-            .xmap(pair -> pair.getFirst().with(property, pair.getSecond().getValue()), state -> Pair.of((S)state, property.createValue(state)));
+            .xmap(pair -> pair.getFirst().with(property, pair.getSecond().value()), state -> Pair.of((S)state, property.createValue(state)));
     }
 
     public ImmutableList<S> getStates() {

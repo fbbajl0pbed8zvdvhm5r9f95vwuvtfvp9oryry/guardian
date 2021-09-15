@@ -12,7 +12,7 @@ public class GroveSurfaceBuilder extends AbstractMountainSurfaceBuilder {
 
     @Nullable
     @Override
-    protected AbstractMountainSurfaceBuilder.SteepSlopeBlockConfig getSteepSlopeBlockConfig() {
+    protected AbstractMountainSurfaceBuilder.SteepSlopeBlockConfig getLayerBlockConfig() {
         return null;
     }
 

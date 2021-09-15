@@ -11,8 +11,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.carver.ConfiguredCarvers;
 import net.minecraft.world.gen.feature.ConfiguredFeatures;
-import net.minecraft.world.gen.feature.ConfiguredStructureFeature;
-import net.minecraft.world.gen.feature.ConfiguredStructureFeatures;
 import net.minecraft.world.gen.feature.DefaultBiomeFeatures;
 import net.minecraft.world.gen.surfacebuilder.ConfiguredSurfaceBuilder;
 import net.minecraft.world.gen.surfacebuilder.ConfiguredSurfaceBuilders;
@@ -40,8 +38,6 @@ public class DefaultBiomeCreator {
         }
 
         GenerationSettings.Builder builder2 = new GenerationSettings.Builder().surfaceBuilder(ConfiguredSurfaceBuilders.GIANT_TREE_TAIGA);
-        DefaultBiomeFeatures.addDefaultUndergroundStructures(builder2);
-        builder2.structureFeature(ConfiguredStructureFeatures.RUINED_PORTAL);
         DefaultBiomeFeatures.addLandCarvers(builder2);
         DefaultBiomeFeatures.addDefaultLakes(builder2);
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
@@ -83,8 +79,6 @@ public class DefaultBiomeCreator {
         DefaultBiomeFeatures.addFarmAnimals(builder);
         DefaultBiomeFeatures.addBatsAndMonsters(builder);
         GenerationSettings.Builder builder2 = new GenerationSettings.Builder().surfaceBuilder(ConfiguredSurfaceBuilders.GRASS);
-        DefaultBiomeFeatures.addDefaultUndergroundStructures(builder2);
-        builder2.structureFeature(ConfiguredStructureFeatures.RUINED_PORTAL);
         DefaultBiomeFeatures.addLandCarvers(builder2);
         DefaultBiomeFeatures.addDefaultLakes(builder2);
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
@@ -181,12 +175,6 @@ public class DefaultBiomeCreator {
 
     private static Biome createJungleFeatures(float depth, boolean bamboo, boolean edge, boolean unmodified, SpawnSettings.Builder builder) {
         GenerationSettings.Builder builder2 = new GenerationSettings.Builder().surfaceBuilder(ConfiguredSurfaceBuilders.GRASS);
-        if (unmodified) {
-            builder2.structureFeature(ConfiguredStructureFeatures.JUNGLE_PYRAMID);
-        }
-
-        DefaultBiomeFeatures.addDefaultUndergroundStructures(builder2);
-        builder2.structureFeature(ConfiguredStructureFeatures.RUINED_PORTAL_JUNGLE);
         DefaultBiomeFeatures.addLandCarvers(builder2);
         DefaultBiomeFeatures.addDefaultLakes(builder2);
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
@@ -239,8 +227,6 @@ public class DefaultBiomeCreator {
         builder.spawn(SpawnGroup.CREATURE, new SpawnSettings.SpawnEntry(EntityType.LLAMA, 5, 4, 6));
         DefaultBiomeFeatures.addBatsAndMonsters(builder);
         GenerationSettings.Builder builder2 = new GenerationSettings.Builder().surfaceBuilder(surfaceBuilder);
-        DefaultBiomeFeatures.addDefaultUndergroundStructures(builder2);
-        builder2.structureFeature(ConfiguredStructureFeatures.RUINED_PORTAL_MOUNTAIN);
         DefaultBiomeFeatures.addLandCarvers(builder2);
         DefaultBiomeFeatures.addDefaultLakes(builder2);
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
@@ -281,25 +267,14 @@ public class DefaultBiomeCreator {
             .build();
     }
 
-    public static Biome createDesert(boolean villages, boolean pyramids, boolean fossils) {
+    public static Biome createDesert(boolean villages) {
         SpawnSettings.Builder builder = new SpawnSettings.Builder();
         DefaultBiomeFeatures.addDesertMobs(builder);
         GenerationSettings.Builder builder2 = new GenerationSettings.Builder().surfaceBuilder(ConfiguredSurfaceBuilders.DESERT);
         if (villages) {
-            builder2.structureFeature(ConfiguredStructureFeatures.VILLAGE_DESERT);
-            builder2.structureFeature(ConfiguredStructureFeatures.PILLAGER_OUTPOST);
-        }
-
-        if (pyramids) {
-            builder2.structureFeature(ConfiguredStructureFeatures.DESERT_PYRAMID);
-        }
-
-        if (fossils) {
             DefaultBiomeFeatures.addFossils(builder2);
         }
 
-        DefaultBiomeFeatures.addDefaultUndergroundStructures(builder2);
-        builder2.structureFeature(ConfiguredStructureFeatures.RUINED_PORTAL_DESERT);
         DefaultBiomeFeatures.addLandCarvers(builder2);
         DefaultBiomeFeatures.addDesertLakes(builder2);
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
@@ -342,12 +317,6 @@ public class DefaultBiomeCreator {
         }
 
         GenerationSettings.Builder builder2 = new GenerationSettings.Builder().surfaceBuilder(ConfiguredSurfaceBuilders.GRASS);
-        if (!sunflower) {
-            builder2.structureFeature(ConfiguredStructureFeatures.VILLAGE_PLAINS).structureFeature(ConfiguredStructureFeatures.PILLAGER_OUTPOST);
-        }
-
-        DefaultBiomeFeatures.addDefaultUndergroundStructures(builder2);
-        builder2.structureFeature(ConfiguredStructureFeatures.RUINED_PORTAL);
         DefaultBiomeFeatures.addLandCarvers(builder2);
         DefaultBiomeFeatures.addDefaultLakes(builder2);
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
@@ -417,16 +386,13 @@ public class DefaultBiomeCreator {
     }
 
     public static Biome createEndMidlands() {
-        GenerationSettings.Builder builder = new GenerationSettings.Builder()
-            .surfaceBuilder(ConfiguredSurfaceBuilders.END)
-            .structureFeature(ConfiguredStructureFeatures.END_CITY);
+        GenerationSettings.Builder builder = new GenerationSettings.Builder().surfaceBuilder(ConfiguredSurfaceBuilders.END);
         return composeEndSpawnSettings(builder);
     }
 
     public static Biome createEndHighlands() {
         GenerationSettings.Builder builder = new GenerationSettings.Builder()
             .surfaceBuilder(ConfiguredSurfaceBuilders.END)
-            .structureFeature(ConfiguredStructureFeatures.END_CITY)
             .feature(GenerationStep.Feature.SURFACE_STRUCTURES, ConfiguredFeatures.END_GATEWAY)
             .feature(GenerationStep.Feature.VEGETAL_DECORATION, ConfiguredFeatures.CHORUS_PLANT);
         return composeEndSpawnSettings(builder);
@@ -443,8 +409,6 @@ public class DefaultBiomeCreator {
         SpawnSettings.Builder builder = new SpawnSettings.Builder();
         DefaultBiomeFeatures.addMushroomMobs(builder);
         GenerationSettings.Builder builder2 = new GenerationSettings.Builder().surfaceBuilder(ConfiguredSurfaceBuilders.MYCELIUM);
-        DefaultBiomeFeatures.addDefaultUndergroundStructures(builder2);
-        builder2.structureFeature(ConfiguredStructureFeatures.RUINED_PORTAL);
         DefaultBiomeFeatures.addLandCarvers(builder2);
         DefaultBiomeFeatures.addDefaultLakes(builder2);
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
@@ -476,27 +440,21 @@ public class DefaultBiomeCreator {
             .build();
     }
 
-    private static Biome composeSavannaGenerationSettings(float depth, boolean mountains, boolean shattered, SpawnSettings.Builder builder) {
+    private static Biome composeSavannaGenerationSettings(float depth, boolean mountains, SpawnSettings.Builder builder) {
         GenerationSettings.Builder builder2 = new GenerationSettings.Builder()
-            .surfaceBuilder(shattered ? ConfiguredSurfaceBuilders.SHATTERED_SAVANNA : ConfiguredSurfaceBuilders.GRASS);
-        if (!mountains && !shattered) {
-            builder2.structureFeature(ConfiguredStructureFeatures.VILLAGE_SAVANNA).structureFeature(ConfiguredStructureFeatures.PILLAGER_OUTPOST);
-        }
-
-        DefaultBiomeFeatures.addDefaultUndergroundStructures(builder2);
-        builder2.structureFeature(mountains ? ConfiguredStructureFeatures.RUINED_PORTAL_MOUNTAIN : ConfiguredStructureFeatures.RUINED_PORTAL);
+            .surfaceBuilder(mountains ? ConfiguredSurfaceBuilders.SHATTERED_SAVANNA : ConfiguredSurfaceBuilders.GRASS);
         DefaultBiomeFeatures.addLandCarvers(builder2);
         DefaultBiomeFeatures.addDesertLakes(builder2);
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
         DefaultBiomeFeatures.addDungeons(builder2);
-        if (!shattered) {
+        if (!mountains) {
             DefaultBiomeFeatures.addSavannaTallGrass(builder2);
         }
 
         DefaultBiomeFeatures.addMineables(builder2);
         DefaultBiomeFeatures.addDefaultOres(builder2);
         DefaultBiomeFeatures.addDefaultDisks(builder2);
-        if (shattered) {
+        if (mountains) {
             DefaultBiomeFeatures.addExtraSavannaTrees(builder2);
             DefaultBiomeFeatures.addDefaultFlowers(builder2);
             DefaultBiomeFeatures.addShatteredSavannaGrass(builder2);
@@ -528,9 +486,9 @@ public class DefaultBiomeCreator {
             .build();
     }
 
-    public static Biome createSavanna(float depth, boolean mountains, boolean shattered) {
+    public static Biome createSavanna(float depth, boolean mountains) {
         SpawnSettings.Builder builder = createSavannaSpawnSettings();
-        return composeSavannaGenerationSettings(depth, mountains, shattered, builder);
+        return composeSavannaGenerationSettings(depth, mountains, builder);
     }
 
     private static SpawnSettings.Builder createSavannaSpawnSettings() {
@@ -545,15 +503,13 @@ public class DefaultBiomeCreator {
     public static Biome createSavannaPlateau() {
         SpawnSettings.Builder builder = createSavannaSpawnSettings();
         builder.spawn(SpawnGroup.CREATURE, new SpawnSettings.SpawnEntry(EntityType.LLAMA, 8, 4, 4));
-        return composeSavannaGenerationSettings(1.0F, true, false, builder);
+        return composeSavannaGenerationSettings(1.0F, false, builder);
     }
 
-    private static Biome createBadlands(ConfiguredSurfaceBuilder<TernarySurfaceConfig> surfaceBuilder, boolean mountains, boolean plateau) {
+    private static Biome createBadlands(ConfiguredSurfaceBuilder<TernarySurfaceConfig> surfaceBuilder, boolean mountains) {
         SpawnSettings.Builder builder = new SpawnSettings.Builder();
         DefaultBiomeFeatures.addBatsAndMonsters(builder);
         GenerationSettings.Builder builder2 = new GenerationSettings.Builder().surfaceBuilder(surfaceBuilder);
-        DefaultBiomeFeatures.addBadlandsUndergroundStructures(builder2);
-        builder2.structureFeature(mountains ? ConfiguredStructureFeatures.RUINED_PORTAL_MOUNTAIN : ConfiguredStructureFeatures.RUINED_PORTAL);
         DefaultBiomeFeatures.addLandCarvers(builder2);
         DefaultBiomeFeatures.addDesertLakes(builder2);
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
@@ -562,7 +518,7 @@ public class DefaultBiomeCreator {
         DefaultBiomeFeatures.addDefaultOres(builder2);
         DefaultBiomeFeatures.addExtraGoldOre(builder2);
         DefaultBiomeFeatures.addDefaultDisks(builder2);
-        if (plateau) {
+        if (mountains) {
             DefaultBiomeFeatures.addBadlandsPlateauTrees(builder2);
         }
 
@@ -591,16 +547,16 @@ public class DefaultBiomeCreator {
             .build();
     }
 
-    public static Biome createNormalBadlands(boolean mountains) {
-        return createBadlands(ConfiguredSurfaceBuilders.BADLANDS, mountains, false);
+    public static Biome createNormalBadlands() {
+        return createBadlands(ConfiguredSurfaceBuilders.BADLANDS, false);
     }
 
     public static Biome createWoodedBadlandsPlateau() {
-        return createBadlands(ConfiguredSurfaceBuilders.WOODED_BADLANDS, true, true);
+        return createBadlands(ConfiguredSurfaceBuilders.WOODED_BADLANDS, true);
     }
 
     public static Biome createErodedBadlands() {
-        return createBadlands(ConfiguredSurfaceBuilders.ERODED_BADLANDS, true, false);
+        return createBadlands(ConfiguredSurfaceBuilders.ERODED_BADLANDS, false);
     }
 
     private static Biome createOcean(SpawnSettings.Builder spawnSettings, int waterColor, int waterFogColor, GenerationSettings.Builder builder) {
@@ -623,30 +579,8 @@ public class DefaultBiomeCreator {
             .build();
     }
 
-    private static GenerationSettings.Builder createOceanGenerationSettings(
-        ConfiguredSurfaceBuilder<TernarySurfaceConfig> surfaceBuilder, boolean deep, boolean warm, boolean bl
-    ) {
+    private static GenerationSettings.Builder createOceanGenerationSettings(ConfiguredSurfaceBuilder<TernarySurfaceConfig> surfaceBuilder) {
         GenerationSettings.Builder builder = new GenerationSettings.Builder().surfaceBuilder(surfaceBuilder);
-        ConfiguredStructureFeature<?, ?> configuredStructureFeature = warm
-            ? ConfiguredStructureFeatures.OCEAN_RUIN_WARM
-            : ConfiguredStructureFeatures.OCEAN_RUIN_COLD;
-        if (bl) {
-            if (deep) {
-                builder.structureFeature(ConfiguredStructureFeatures.MONUMENT);
-            }
-
-            DefaultBiomeFeatures.addOceanStructures(builder);
-            builder.structureFeature(configuredStructureFeature);
-        } else {
-            builder.structureFeature(configuredStructureFeature);
-            if (deep) {
-                builder.structureFeature(ConfiguredStructureFeatures.MONUMENT);
-            }
-
-            DefaultBiomeFeatures.addOceanStructures(builder);
-        }
-
-        builder.structureFeature(ConfiguredStructureFeatures.RUINED_PORTAL_OCEAN);
         DefaultBiomeFeatures.addOceanCarvers(builder);
         DefaultBiomeFeatures.addDefaultLakes(builder);
         DefaultBiomeFeatures.addAmethystGeodes(builder);
@@ -668,7 +602,7 @@ public class DefaultBiomeCreator {
         DefaultBiomeFeatures.addOceanMobs(builder, 3, 4, 15);
         builder.spawn(SpawnGroup.WATER_AMBIENT, new SpawnSettings.SpawnEntry(EntityType.SALMON, 15, 1, 5));
         boolean bl = !deep;
-        GenerationSettings.Builder builder2 = createOceanGenerationSettings(ConfiguredSurfaceBuilders.GRASS, deep, false, bl);
+        GenerationSettings.Builder builder2 = createOceanGenerationSettings(ConfiguredSurfaceBuilders.GRASS);
         builder2.feature(GenerationStep.Feature.VEGETAL_DECORATION, deep ? ConfiguredFeatures.SEAGRASS_DEEP_COLD : ConfiguredFeatures.SEAGRASS_COLD);
         DefaultBiomeFeatures.addSeagrassOnStone(builder2);
         DefaultBiomeFeatures.addKelp(builder2);
@@ -680,7 +614,7 @@ public class DefaultBiomeCreator {
         SpawnSettings.Builder builder = new SpawnSettings.Builder();
         DefaultBiomeFeatures.addOceanMobs(builder, 1, 4, 10);
         builder.spawn(SpawnGroup.WATER_CREATURE, new SpawnSettings.SpawnEntry(EntityType.DOLPHIN, 1, 1, 2));
-        GenerationSettings.Builder builder2 = createOceanGenerationSettings(ConfiguredSurfaceBuilders.GRASS, deep, false, true);
+        GenerationSettings.Builder builder2 = createOceanGenerationSettings(ConfiguredSurfaceBuilders.GRASS);
         builder2.feature(GenerationStep.Feature.VEGETAL_DECORATION, deep ? ConfiguredFeatures.SEAGRASS_DEEP : ConfiguredFeatures.SEAGRASS_NORMAL);
         DefaultBiomeFeatures.addSeagrassOnStone(builder2);
         DefaultBiomeFeatures.addKelp(builder2);
@@ -699,7 +633,7 @@ public class DefaultBiomeCreator {
         builder.spawn(SpawnGroup.WATER_AMBIENT, new SpawnSettings.SpawnEntry(EntityType.PUFFERFISH, 5, 1, 3))
             .spawn(SpawnGroup.WATER_AMBIENT, new SpawnSettings.SpawnEntry(EntityType.TROPICAL_FISH, 25, 8, 8))
             .spawn(SpawnGroup.WATER_CREATURE, new SpawnSettings.SpawnEntry(EntityType.DOLPHIN, 2, 1, 2));
-        GenerationSettings.Builder builder2 = createOceanGenerationSettings(ConfiguredSurfaceBuilders.OCEAN_SAND, deep, true, false);
+        GenerationSettings.Builder builder2 = createOceanGenerationSettings(ConfiguredSurfaceBuilders.OCEAN_SAND);
         builder2.feature(GenerationStep.Feature.VEGETAL_DECORATION, deep ? ConfiguredFeatures.SEAGRASS_DEEP_WARM : ConfiguredFeatures.SEAGRASS_WARM);
         if (deep) {
             DefaultBiomeFeatures.addSeagrassOnStone(builder2);
@@ -714,7 +648,7 @@ public class DefaultBiomeCreator {
         SpawnSettings.Builder builder = new SpawnSettings.Builder()
             .spawn(SpawnGroup.WATER_AMBIENT, new SpawnSettings.SpawnEntry(EntityType.PUFFERFISH, 15, 1, 3));
         DefaultBiomeFeatures.addWarmOceanMobs(builder, 10, 4);
-        GenerationSettings.Builder builder2 = createOceanGenerationSettings(ConfiguredSurfaceBuilders.FULL_SAND, false, true, false)
+        GenerationSettings.Builder builder2 = createOceanGenerationSettings(ConfiguredSurfaceBuilders.FULL_SAND)
             .feature(GenerationStep.Feature.VEGETAL_DECORATION, ConfiguredFeatures.WARM_OCEAN_VEGETATION)
             .feature(GenerationStep.Feature.VEGETAL_DECORATION, ConfiguredFeatures.SEAGRASS_WARM)
             .feature(GenerationStep.Feature.VEGETAL_DECORATION, ConfiguredFeatures.SEA_PICKLE);
@@ -724,8 +658,7 @@ public class DefaultBiomeCreator {
     public static Biome createDeepWarmOcean() {
         SpawnSettings.Builder builder = new SpawnSettings.Builder();
         DefaultBiomeFeatures.addWarmOceanMobs(builder, 5, 1);
-        builder.spawn(SpawnGroup.MONSTER, new SpawnSettings.SpawnEntry(EntityType.DROWNED, 5, 1, 1));
-        GenerationSettings.Builder builder2 = createOceanGenerationSettings(ConfiguredSurfaceBuilders.FULL_SAND, true, true, false)
+        GenerationSettings.Builder builder2 = createOceanGenerationSettings(ConfiguredSurfaceBuilders.FULL_SAND)
             .feature(GenerationStep.Feature.VEGETAL_DECORATION, ConfiguredFeatures.SEAGRASS_DEEP_WARM);
         DefaultBiomeFeatures.addSeagrassOnStone(builder2);
         return createOcean(builder, 4445678, 270131, builder2);
@@ -740,13 +673,6 @@ public class DefaultBiomeCreator {
         builder.spawn(SpawnGroup.MONSTER, new SpawnSettings.SpawnEntry(EntityType.DROWNED, 5, 1, 1));
         float f = monument ? 0.5F : 0.0F;
         GenerationSettings.Builder builder2 = new GenerationSettings.Builder().surfaceBuilder(ConfiguredSurfaceBuilders.FROZEN_OCEAN);
-        builder2.structureFeature(ConfiguredStructureFeatures.OCEAN_RUIN_COLD);
-        if (monument) {
-            builder2.structureFeature(ConfiguredStructureFeatures.MONUMENT);
-        }
-
-        DefaultBiomeFeatures.addOceanStructures(builder2);
-        builder2.structureFeature(ConfiguredStructureFeatures.RUINED_PORTAL_OCEAN);
         DefaultBiomeFeatures.addOceanCarvers(builder2);
         DefaultBiomeFeatures.addDefaultLakes(builder2);
         DefaultBiomeFeatures.addIcebergs(builder2);
@@ -785,8 +711,6 @@ public class DefaultBiomeCreator {
 
     private static Biome createForest(boolean flower, SpawnSettings.Builder builder) {
         GenerationSettings.Builder builder2 = new GenerationSettings.Builder().surfaceBuilder(ConfiguredSurfaceBuilders.GRASS);
-        DefaultBiomeFeatures.addDefaultUndergroundStructures(builder2);
-        builder2.structureFeature(ConfiguredStructureFeatures.RUINED_PORTAL);
         DefaultBiomeFeatures.addLandCarvers(builder2);
         DefaultBiomeFeatures.addDefaultLakes(builder2);
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
@@ -852,7 +776,7 @@ public class DefaultBiomeCreator {
         return createForest(true, builder);
     }
 
-    public static Biome createTaiga(boolean cold, boolean mountains, boolean villages, boolean igloos) {
+    public static Biome createTaiga(boolean cold, boolean mountains) {
         SpawnSettings.Builder builder = new SpawnSettings.Builder();
         DefaultBiomeFeatures.addFarmAnimals(builder);
         builder.spawn(SpawnGroup.CREATURE, new SpawnSettings.SpawnEntry(EntityType.WOLF, 8, 4, 4))
@@ -865,17 +789,6 @@ public class DefaultBiomeCreator {
         DefaultBiomeFeatures.addBatsAndMonsters(builder);
         float f = cold ? -0.5F : 0.25F;
         GenerationSettings.Builder builder2 = new GenerationSettings.Builder().surfaceBuilder(ConfiguredSurfaceBuilders.GRASS);
-        if (villages) {
-            builder2.structureFeature(ConfiguredStructureFeatures.VILLAGE_TAIGA);
-            builder2.structureFeature(ConfiguredStructureFeatures.PILLAGER_OUTPOST);
-        }
-
-        if (igloos) {
-            builder2.structureFeature(ConfiguredStructureFeatures.IGLOO);
-        }
-
-        DefaultBiomeFeatures.addDefaultUndergroundStructures(builder2);
-        builder2.structureFeature(mountains ? ConfiguredStructureFeatures.RUINED_PORTAL_MOUNTAIN : ConfiguredStructureFeatures.RUINED_PORTAL);
         DefaultBiomeFeatures.addLandCarvers(builder2);
         DefaultBiomeFeatures.addDefaultLakes(builder2);
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
@@ -921,9 +834,6 @@ public class DefaultBiomeCreator {
         DefaultBiomeFeatures.addFarmAnimals(builder);
         DefaultBiomeFeatures.addBatsAndMonsters(builder);
         GenerationSettings.Builder builder2 = new GenerationSettings.Builder().surfaceBuilder(ConfiguredSurfaceBuilders.GRASS);
-        builder2.structureFeature(ConfiguredStructureFeatures.MANSION);
-        DefaultBiomeFeatures.addDefaultUndergroundStructures(builder2);
-        builder2.structureFeature(ConfiguredStructureFeatures.RUINED_PORTAL);
         DefaultBiomeFeatures.addLandCarvers(builder2);
         DefaultBiomeFeatures.addDefaultLakes(builder2);
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
@@ -967,12 +877,6 @@ public class DefaultBiomeCreator {
         DefaultBiomeFeatures.addBatsAndMonsters(builder);
         builder.spawn(SpawnGroup.MONSTER, new SpawnSettings.SpawnEntry(EntityType.SLIME, 1, 1, 1));
         GenerationSettings.Builder builder2 = new GenerationSettings.Builder().surfaceBuilder(ConfiguredSurfaceBuilders.SWAMP);
-        if (!hills) {
-            builder2.structureFeature(ConfiguredStructureFeatures.SWAMP_HUT);
-        }
-
-        builder2.structureFeature(ConfiguredStructureFeatures.MINESHAFT);
-        builder2.structureFeature(ConfiguredStructureFeatures.RUINED_PORTAL_SWAMP);
         DefaultBiomeFeatures.addLandCarvers(builder2);
         DefaultBiomeFeatures.addFossils(builder2);
         DefaultBiomeFeatures.addDefaultLakes(builder2);
@@ -1011,21 +915,11 @@ public class DefaultBiomeCreator {
             .build();
     }
 
-    public static Biome createSnowyTundra(boolean iceSpikes, boolean mountains) {
+    public static Biome createSnowyTundra(boolean iceSpikes) {
         SpawnSettings.Builder builder = new SpawnSettings.Builder().creatureSpawnProbability(0.07F);
         DefaultBiomeFeatures.addSnowyMobs(builder);
         GenerationSettings.Builder builder2 = new GenerationSettings.Builder()
             .surfaceBuilder(iceSpikes ? ConfiguredSurfaceBuilders.ICE_SPIKES : ConfiguredSurfaceBuilders.GRASS);
-        if (!iceSpikes && !mountains) {
-            builder2.structureFeature(ConfiguredStructureFeatures.VILLAGE_SNOWY).structureFeature(ConfiguredStructureFeatures.IGLOO);
-        }
-
-        DefaultBiomeFeatures.addDefaultUndergroundStructures(builder2);
-        if (!iceSpikes && !mountains) {
-            builder2.structureFeature(ConfiguredStructureFeatures.PILLAGER_OUTPOST);
-        }
-
-        builder2.structureFeature(mountains ? ConfiguredStructureFeatures.RUINED_PORTAL_MOUNTAIN : ConfiguredStructureFeatures.RUINED_PORTAL);
         DefaultBiomeFeatures.addLandCarvers(builder2);
         DefaultBiomeFeatures.addDefaultLakes(builder2);
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
@@ -1071,8 +965,6 @@ public class DefaultBiomeCreator {
         DefaultBiomeFeatures.addBatsAndMonsters(builder);
         builder.spawn(SpawnGroup.MONSTER, new SpawnSettings.SpawnEntry(EntityType.DROWNED, frozen ? 1 : 100, 1, 1));
         GenerationSettings.Builder builder2 = new GenerationSettings.Builder().surfaceBuilder(ConfiguredSurfaceBuilders.GRASS);
-        builder2.structureFeature(ConfiguredStructureFeatures.MINESHAFT);
-        builder2.structureFeature(ConfiguredStructureFeatures.RUINED_PORTAL);
         DefaultBiomeFeatures.addLandCarvers(builder2);
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
         DefaultBiomeFeatures.addDungeons(builder2);
@@ -1118,15 +1010,6 @@ public class DefaultBiomeCreator {
         DefaultBiomeFeatures.addBatsAndMonsters(builder);
         GenerationSettings.Builder builder2 = new GenerationSettings.Builder()
             .surfaceBuilder(mountains ? ConfiguredSurfaceBuilders.STONE_SHORE : ConfiguredSurfaceBuilders.DESERT);
-        if (mountains) {
-            DefaultBiomeFeatures.addDefaultUndergroundStructures(builder2);
-        } else {
-            builder2.structureFeature(ConfiguredStructureFeatures.MINESHAFT);
-            builder2.structureFeature(ConfiguredStructureFeatures.BURIED_TREASURE);
-            builder2.structureFeature(ConfiguredStructureFeatures.SHIPWRECK_BEACHED);
-        }
-
-        builder2.structureFeature(mountains ? ConfiguredStructureFeatures.RUINED_PORTAL_MOUNTAIN : ConfiguredStructureFeatures.RUINED_PORTAL);
         DefaultBiomeFeatures.addLandCarvers(builder2);
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
         DefaultBiomeFeatures.addDungeons(builder2);
@@ -1191,9 +1074,6 @@ public class DefaultBiomeCreator {
             .build();
         GenerationSettings.Builder builder = new GenerationSettings.Builder()
             .surfaceBuilder(ConfiguredSurfaceBuilders.NETHER)
-            .structureFeature(ConfiguredStructureFeatures.RUINED_PORTAL_NETHER)
-            .structureFeature(ConfiguredStructureFeatures.FORTRESS)
-            .structureFeature(ConfiguredStructureFeatures.BASTION_REMNANT)
             .carver(GenerationStep.Carver.AIR, ConfiguredCarvers.NETHER_CAVE)
             .feature(GenerationStep.Feature.VEGETAL_DECORATION, ConfiguredFeatures.SPRING_LAVA);
         DefaultBiomeFeatures.addDefaultMushrooms(builder);
@@ -1244,10 +1124,6 @@ public class DefaultBiomeCreator {
             .build();
         GenerationSettings.Builder builder = new GenerationSettings.Builder()
             .surfaceBuilder(ConfiguredSurfaceBuilders.SOUL_SAND_VALLEY)
-            .structureFeature(ConfiguredStructureFeatures.FORTRESS)
-            .structureFeature(ConfiguredStructureFeatures.NETHER_FOSSIL)
-            .structureFeature(ConfiguredStructureFeatures.RUINED_PORTAL_NETHER)
-            .structureFeature(ConfiguredStructureFeatures.BASTION_REMNANT)
             .carver(GenerationStep.Carver.AIR, ConfiguredCarvers.NETHER_CAVE)
             .feature(GenerationStep.Feature.VEGETAL_DECORATION, ConfiguredFeatures.SPRING_LAVA)
             .feature(GenerationStep.Feature.LOCAL_MODIFICATIONS, ConfiguredFeatures.BASALT_PILLAR)
@@ -1292,9 +1168,7 @@ public class DefaultBiomeCreator {
             .build();
         GenerationSettings.Builder builder = new GenerationSettings.Builder()
             .surfaceBuilder(ConfiguredSurfaceBuilders.BASALT_DELTAS)
-            .structureFeature(ConfiguredStructureFeatures.RUINED_PORTAL_NETHER)
             .carver(GenerationStep.Carver.AIR, ConfiguredCarvers.NETHER_CAVE)
-            .structureFeature(ConfiguredStructureFeatures.FORTRESS)
             .feature(GenerationStep.Feature.SURFACE_STRUCTURES, ConfiguredFeatures.DELTA)
             .feature(GenerationStep.Feature.VEGETAL_DECORATION, ConfiguredFeatures.SPRING_LAVA_DOUBLE)
             .feature(GenerationStep.Feature.SURFACE_STRUCTURES, ConfiguredFeatures.SMALL_BASALT_COLUMNS)
@@ -1345,10 +1219,7 @@ public class DefaultBiomeCreator {
             .build();
         GenerationSettings.Builder builder = new GenerationSettings.Builder()
             .surfaceBuilder(ConfiguredSurfaceBuilders.CRIMSON_FOREST)
-            .structureFeature(ConfiguredStructureFeatures.RUINED_PORTAL_NETHER)
             .carver(GenerationStep.Carver.AIR, ConfiguredCarvers.NETHER_CAVE)
-            .structureFeature(ConfiguredStructureFeatures.FORTRESS)
-            .structureFeature(ConfiguredStructureFeatures.BASTION_REMNANT)
             .feature(GenerationStep.Feature.VEGETAL_DECORATION, ConfiguredFeatures.SPRING_LAVA);
         DefaultBiomeFeatures.addDefaultMushrooms(builder);
         builder.feature(GenerationStep.Feature.UNDERGROUND_DECORATION, ConfiguredFeatures.SPRING_OPEN)
@@ -1392,9 +1263,6 @@ public class DefaultBiomeCreator {
             .build();
         GenerationSettings.Builder builder = new GenerationSettings.Builder()
             .surfaceBuilder(ConfiguredSurfaceBuilders.WARPED_FOREST)
-            .structureFeature(ConfiguredStructureFeatures.FORTRESS)
-            .structureFeature(ConfiguredStructureFeatures.BASTION_REMNANT)
-            .structureFeature(ConfiguredStructureFeatures.RUINED_PORTAL_NETHER)
             .carver(GenerationStep.Carver.AIR, ConfiguredCarvers.NETHER_CAVE)
             .feature(GenerationStep.Feature.VEGETAL_DECORATION, ConfiguredFeatures.SPRING_LAVA);
         DefaultBiomeFeatures.addDefaultMushrooms(builder);
@@ -1440,10 +1308,6 @@ public class DefaultBiomeCreator {
             .spawn(SpawnGroup.CREATURE, new SpawnSettings.SpawnEntry(EntityType.RABBIT, 2, 2, 6))
             .spawn(SpawnGroup.CREATURE, new SpawnSettings.SpawnEntry(EntityType.SHEEP, 2, 2, 4));
         DefaultBiomeFeatures.addBatsAndMonsters(builder2);
-        DefaultBiomeFeatures.addDefaultUndergroundStructures(builder);
-        builder.structureFeature(ConfiguredStructureFeatures.RUINED_PORTAL_MOUNTAIN);
-        builder.structureFeature(ConfiguredStructureFeatures.VILLAGE_PLAINS);
-        builder.structureFeature(ConfiguredStructureFeatures.PILLAGER_OUTPOST);
         DefaultBiomeFeatures.addLandCarvers(builder);
         DefaultBiomeFeatures.addDefaultLakes(builder);
         DefaultBiomeFeatures.addAmethystGeodes(builder);
@@ -1481,9 +1345,6 @@ public class DefaultBiomeCreator {
         SpawnSettings.Builder builder2 = new SpawnSettings.Builder();
         builder2.spawn(SpawnGroup.CREATURE, new SpawnSettings.SpawnEntry(EntityType.GOAT, 5, 1, 3));
         DefaultBiomeFeatures.addBatsAndMonsters(builder2);
-        DefaultBiomeFeatures.addDefaultUndergroundStructures(builder);
-        builder.structureFeature(ConfiguredStructureFeatures.RUINED_PORTAL_MOUNTAIN);
-        builder.structureFeature(ConfiguredStructureFeatures.PILLAGER_OUTPOST);
         DefaultBiomeFeatures.addLandCarvers(builder);
         DefaultBiomeFeatures.addDefaultLakes(builder);
         DefaultBiomeFeatures.addAmethystGeodes(builder);
@@ -1519,9 +1380,6 @@ public class DefaultBiomeCreator {
         SpawnSettings.Builder builder2 = new SpawnSettings.Builder();
         builder2.spawn(SpawnGroup.CREATURE, new SpawnSettings.SpawnEntry(EntityType.GOAT, 5, 1, 3));
         DefaultBiomeFeatures.addBatsAndMonsters(builder2);
-        DefaultBiomeFeatures.addDefaultUndergroundStructures(builder);
-        builder.structureFeature(ConfiguredStructureFeatures.RUINED_PORTAL_MOUNTAIN);
-        builder.structureFeature(ConfiguredStructureFeatures.PILLAGER_OUTPOST);
         DefaultBiomeFeatures.addLandCarvers(builder);
         DefaultBiomeFeatures.addDefaultLakes(builder);
         DefaultBiomeFeatures.addAmethystGeodes(builder);
@@ -1557,9 +1415,6 @@ public class DefaultBiomeCreator {
         SpawnSettings.Builder builder2 = new SpawnSettings.Builder();
         builder2.spawn(SpawnGroup.CREATURE, new SpawnSettings.SpawnEntry(EntityType.GOAT, 5, 1, 3));
         DefaultBiomeFeatures.addBatsAndMonsters(builder2);
-        DefaultBiomeFeatures.addDefaultUndergroundStructures(builder);
-        builder.structureFeature(ConfiguredStructureFeatures.RUINED_PORTAL_MOUNTAIN);
-        builder.structureFeature(ConfiguredStructureFeatures.PILLAGER_OUTPOST);
         DefaultBiomeFeatures.addLandCarvers(builder);
         DefaultBiomeFeatures.addDefaultLakes(builder);
         DefaultBiomeFeatures.addAmethystGeodes(builder);
@@ -1595,10 +1450,6 @@ public class DefaultBiomeCreator {
         builder2.spawn(SpawnGroup.CREATURE, new SpawnSettings.SpawnEntry(EntityType.RABBIT, 4, 2, 3))
             .spawn(SpawnGroup.CREATURE, new SpawnSettings.SpawnEntry(EntityType.GOAT, 5, 1, 3));
         DefaultBiomeFeatures.addBatsAndMonsters(builder2);
-        DefaultBiomeFeatures.addDefaultUndergroundStructures(builder);
-        builder.structureFeature(ConfiguredStructureFeatures.RUINED_PORTAL_MOUNTAIN);
-        builder.structureFeature(ConfiguredStructureFeatures.PILLAGER_OUTPOST);
-        builder.structureFeature(ConfiguredStructureFeatures.IGLOO);
         DefaultBiomeFeatures.addLandCarvers(builder);
         DefaultBiomeFeatures.addDefaultLakes(builder);
         DefaultBiomeFeatures.addAmethystGeodes(builder);
@@ -1638,9 +1489,6 @@ public class DefaultBiomeCreator {
             .spawn(SpawnGroup.CREATURE, new SpawnSettings.SpawnEntry(EntityType.RABBIT, 4, 2, 3))
             .spawn(SpawnGroup.CREATURE, new SpawnSettings.SpawnEntry(EntityType.FOX, 8, 2, 4));
         DefaultBiomeFeatures.addBatsAndMonsters(builder2);
-        DefaultBiomeFeatures.addDefaultUndergroundStructures(builder);
-        builder.structureFeature(ConfiguredStructureFeatures.RUINED_PORTAL);
-        builder.structureFeature(ConfiguredStructureFeatures.PILLAGER_OUTPOST);
         DefaultBiomeFeatures.addLandCarvers(builder);
         DefaultBiomeFeatures.addDefaultLakes(builder);
         DefaultBiomeFeatures.addAmethystGeodes(builder);
@@ -1675,11 +1523,9 @@ public class DefaultBiomeCreator {
 
     public static Biome createLushCaves() {
         SpawnSettings.Builder builder = new SpawnSettings.Builder();
-        builder.spawn(SpawnGroup.UNDERGROUND_WATER_CREATURE, new SpawnSettings.SpawnEntry(EntityType.AXOLOTL, 10, 4, 6));
+        builder.spawn(SpawnGroup.AXOLOTLS, new SpawnSettings.SpawnEntry(EntityType.AXOLOTL, 10, 4, 6));
         DefaultBiomeFeatures.addBatsAndMonsters(builder);
         GenerationSettings.Builder builder2 = new GenerationSettings.Builder().surfaceBuilder(ConfiguredSurfaceBuilders.GRASS);
-        DefaultBiomeFeatures.addDefaultUndergroundStructures(builder2);
-        builder2.structureFeature(ConfiguredStructureFeatures.RUINED_PORTAL);
         DefaultBiomeFeatures.addLandCarvers(builder2);
         DefaultBiomeFeatures.addDefaultLakes(builder2);
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
@@ -1706,8 +1552,6 @@ public class DefaultBiomeCreator {
         SpawnSettings.Builder builder = new SpawnSettings.Builder();
         DefaultBiomeFeatures.addBatsAndMonsters(builder);
         GenerationSettings.Builder builder2 = new GenerationSettings.Builder().surfaceBuilder(ConfiguredSurfaceBuilders.STONE);
-        DefaultBiomeFeatures.addDefaultUndergroundStructures(builder2);
-        builder2.structureFeature(ConfiguredStructureFeatures.RUINED_PORTAL);
         DefaultBiomeFeatures.addLandCarvers(builder2);
         DefaultBiomeFeatures.addDefaultLakes(builder2);
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
@@ -1738,30 +1582,6 @@ public class DefaultBiomeCreator {
             .spawnSettings(builder.build())
             .generationSettings(builder2.build())
             .build();
-    }
-
-    public static Biome createMeadow() {
-        return composeMeadowSettings();
-    }
-
-    public static Biome createGrove() {
-        return composeGroveSettings();
-    }
-
-    public static Biome createSnowySlopes() {
-        return composeSnowySlopesSettings();
-    }
-
-    public static Biome createSnowcappedPeaks() {
-        return composeSnowcappedPeaksSettings();
-    }
-
-    public static Biome createLoftyPeaks() {
-        return composeLoftyPeaksSettings();
-    }
-
-    public static Biome createStonyPeaks() {
-        return composeStonyPeaksSettings();
     }
 }
 

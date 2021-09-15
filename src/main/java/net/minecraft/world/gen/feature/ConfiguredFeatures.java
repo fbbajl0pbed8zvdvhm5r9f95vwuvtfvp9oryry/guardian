@@ -4,7 +4,9 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import java.util.OptionalInt;
 import java.util.function.Supplier;
-import net.minecraft.block.BigDripleafBlock;
+import net.minecraft.class_6578;
+import net.minecraft.class_6580;
+import net.minecraft.class_6581;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CaveVines;
@@ -12,7 +14,6 @@ import net.minecraft.block.CaveVinesHeadBlock;
 import net.minecraft.block.MushroomBlock;
 import net.minecraft.block.SmallDripleafBlock;
 import net.minecraft.block.SweetBerryBushBlock;
-import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.property.Properties;
@@ -20,6 +21,7 @@ import net.minecraft.structure.processor.StructureProcessorLists;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.collection.DataPool;
+import net.minecraft.util.dynamic.Range;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.VerticalSurfaceType;
 import net.minecraft.util.math.floatprovider.ClampedNormalFloatProvider;
@@ -29,6 +31,7 @@ import net.minecraft.util.math.intprovider.ClampedIntProvider;
 import net.minecraft.util.math.intprovider.ConstantIntProvider;
 import net.minecraft.util.math.intprovider.IntProvider;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
+import net.minecraft.util.math.noise.DoublePerlinNoiseSampler;
 import net.minecraft.util.registry.BuiltinRegistries;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.Heightmap;
@@ -48,6 +51,7 @@ import net.minecraft.world.gen.decorator.DecoratorConfig;
 import net.minecraft.world.gen.decorator.HeightmapDecoratorConfig;
 import net.minecraft.world.gen.decorator.NopeDecoratorConfig;
 import net.minecraft.world.gen.decorator.RangeDecoratorConfig;
+import net.minecraft.world.gen.decorator.SurfaceRelativeThresholdDecoratorConfig;
 import net.minecraft.world.gen.decorator.WaterDepthThresholdDecoratorConfig;
 import net.minecraft.world.gen.feature.size.ThreeLayersFeatureSize;
 import net.minecraft.world.gen.feature.size.TwoLayersFeatureSize;
@@ -67,12 +71,9 @@ import net.minecraft.world.gen.heightprovider.VeryBiasedToBottomHeightProvider;
 import net.minecraft.world.gen.placer.ColumnPlacer;
 import net.minecraft.world.gen.placer.DoublePlantPlacer;
 import net.minecraft.world.gen.placer.SimpleBlockPlacer;
-import net.minecraft.world.gen.stateprovider.ForestFlowerBlockStateProvider;
-import net.minecraft.world.gen.stateprovider.MeadowFlowerProvider;
+import net.minecraft.world.gen.stateprovider.BlockStateProvider;
 import net.minecraft.world.gen.stateprovider.PillarBlockStateProvider;
-import net.minecraft.world.gen.stateprovider.PlainsFlowerBlockStateProvider;
 import net.minecraft.world.gen.stateprovider.RandomizedIntBlockStateProvider;
-import net.minecraft.world.gen.stateprovider.SimpleBlockStateProvider;
 import net.minecraft.world.gen.stateprovider.WeightedBlockStateProvider;
 import net.minecraft.world.gen.treedecorator.AlterGroundTreeDecorator;
 import net.minecraft.world.gen.treedecorator.BeehiveTreeDecorator;
@@ -119,10 +120,7 @@ public class ConfiguredFeatures {
         Feature.DELTA_FEATURE
             .configure(
                 new DeltaFeatureConfig(
-                    ConfiguredFeatures.States.LAVA_BLOCK,
-                    ConfiguredFeatures.States.MAGMA_BLOCK,
-                    UniformIntProvider.create(3, 7),
-                    UniformIntProvider.create(0, 2)
+                    Blocks.LAVA.getDefaultState(), Blocks.MAGMA_BLOCK.getDefaultState(), UniformIntProvider.create(3, 7), UniformIntProvider.create(0, 2)
                 )
             )
             .decorate(Decorator.COUNT_MULTILAYER.configure(new CountConfig(40)))
@@ -142,7 +140,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> BASALT_BLOBS = register(
         "basalt_blobs",
         Feature.NETHERRACK_REPLACE_BLOBS
-            .configure(new ReplaceBlobsFeatureConfig(ConfiguredFeatures.States.NETHERRACK, ConfiguredFeatures.States.BASALT, UniformIntProvider.create(3, 7)))
+            .configure(new ReplaceBlobsFeatureConfig(Blocks.NETHERRACK.getDefaultState(), Blocks.BASALT.getDefaultState(), UniformIntProvider.create(3, 7)))
             .range(ConfiguredFeatures.Decorators.BOTTOM_TO_TOP)
             .spreadHorizontally()
             .repeat(75)
@@ -150,9 +148,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> BLACKSTONE_BLOBS = register(
         "blackstone_blobs",
         Feature.NETHERRACK_REPLACE_BLOBS
-            .configure(
-                new ReplaceBlobsFeatureConfig(ConfiguredFeatures.States.NETHERRACK, ConfiguredFeatures.States.BLACKSTONE, UniformIntProvider.create(3, 7))
-            )
+            .configure(new ReplaceBlobsFeatureConfig(Blocks.NETHERRACK.getDefaultState(), Blocks.BLACKSTONE.getDefaultState(), UniformIntProvider.create(3, 7)))
             .range(ConfiguredFeatures.Decorators.BOTTOM_TO_TOP)
             .spreadHorizontally()
             .repeat(25)
@@ -236,17 +232,17 @@ public class ConfiguredFeatures {
         Feature.ICE_PATCH
             .configure(
                 new DiskFeatureConfig(
-                    ConfiguredFeatures.States.PACKED_ICE,
+                    Blocks.PACKED_ICE.getDefaultState(),
                     UniformIntProvider.create(2, 3),
                     1,
                     ImmutableList.of(
-                        ConfiguredFeatures.States.DIRT,
-                        ConfiguredFeatures.States.GRASS_BLOCK,
-                        ConfiguredFeatures.States.PODZOL,
-                        ConfiguredFeatures.States.COARSE_DIRT,
-                        ConfiguredFeatures.States.MYCELIUM,
-                        ConfiguredFeatures.States.SNOW_BLOCK,
-                        ConfiguredFeatures.States.ICE
+                        Blocks.DIRT.getDefaultState(),
+                        Blocks.GRASS_BLOCK.getDefaultState(),
+                        Blocks.PODZOL.getDefaultState(),
+                        Blocks.COARSE_DIRT.getDefaultState(),
+                        Blocks.MYCELIUM.getDefaultState(),
+                        Blocks.SNOW_BLOCK.getDefaultState(),
+                        Blocks.ICE.getDefaultState()
                     )
                 )
             )
@@ -256,7 +252,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> FOREST_ROCK = register(
         "forest_rock",
         Feature.FOREST_ROCK
-            .configure(new SingleStateFeatureConfig(ConfiguredFeatures.States.MOSSY_COBBLESTONE))
+            .configure(new SingleStateFeatureConfig(Blocks.MOSSY_COBBLESTONE.getDefaultState()))
             .decorate(ConfiguredFeatures.Decorators.SQUARE_HEIGHTMAP)
             .repeatRandomly(2)
     );
@@ -265,10 +261,10 @@ public class ConfiguredFeatures {
         Feature.SIMPLE_BLOCK
             .configure(
                 new SimpleBlockFeatureConfig(
-                    new SimpleBlockStateProvider(ConfiguredFeatures.States.SEAGRASS),
-                    ImmutableList.of(ConfiguredFeatures.States.STONE),
-                    ImmutableList.of(ConfiguredFeatures.States.WATER_BLOCK),
-                    ImmutableList.of(ConfiguredFeatures.States.WATER_BLOCK)
+                    BlockStateProvider.of(Blocks.SEAGRASS),
+                    ImmutableList.of(Blocks.STONE.getDefaultState()),
+                    ImmutableList.of(Blocks.WATER.getDefaultState()),
+                    ImmutableList.of(Blocks.WATER.getDefaultState())
                 )
             )
             .applyChance(10)
@@ -277,14 +273,14 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> ICEBERG_PACKED = register(
         "iceberg_packed",
         Feature.ICEBERG
-            .configure(new SingleStateFeatureConfig(ConfiguredFeatures.States.PACKED_ICE))
+            .configure(new SingleStateFeatureConfig(Blocks.PACKED_ICE.getDefaultState()))
             .decorate(Decorator.ICEBERG.configure(NopeDecoratorConfig.INSTANCE))
             .applyChance(16)
     );
     public static final ConfiguredFeature<?, ?> ICEBERG_BLUE = register(
         "iceberg_blue",
         Feature.ICEBERG
-            .configure(new SingleStateFeatureConfig(ConfiguredFeatures.States.BLUE_ICE))
+            .configure(new SingleStateFeatureConfig(Blocks.BLUE_ICE.getDefaultState()))
             .decorate(Decorator.ICEBERG.configure(NopeDecoratorConfig.INSTANCE))
             .applyChance(200)
     );
@@ -326,7 +322,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> LAKE_WATER = register(
         "lake_water",
         Feature.LAKE
-            .configure(new SingleStateFeatureConfig(ConfiguredFeatures.States.WATER_BLOCK))
+            .configure(new SingleStateFeatureConfig(Blocks.WATER.getDefaultState()))
             .range(ConfiguredFeatures.Decorators.BOTTOM_TO_TOP)
             .spreadHorizontally()
             .applyChance(32)
@@ -334,7 +330,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> LAKE_LAVA = register(
         "lake_lava",
         Feature.LAKE
-            .configure(new SingleStateFeatureConfig(ConfiguredFeatures.States.LAVA_BLOCK))
+            .configure(new SingleStateFeatureConfig(Blocks.LAVA.getDefaultState()))
             .decorate(Decorator.LAVA_LAKE.configure(new ChanceDecoratorConfig(80)))
             .range(new RangeDecoratorConfig(BiasedToBottomHeightProvider.create(YOffset.getBottom(), YOffset.getTop(), 8)))
             .spreadHorizontally()
@@ -345,10 +341,10 @@ public class ConfiguredFeatures {
         Feature.DISK
             .configure(
                 new DiskFeatureConfig(
-                    ConfiguredFeatures.States.CLAY,
+                    Blocks.CLAY.getDefaultState(),
                     UniformIntProvider.create(2, 3),
                     1,
-                    ImmutableList.of(ConfiguredFeatures.States.DIRT, ConfiguredFeatures.States.CLAY)
+                    ImmutableList.of(Blocks.DIRT.getDefaultState(), Blocks.CLAY.getDefaultState())
                 )
             )
             .decorate(ConfiguredFeatures.Decorators.SQUARE_TOP_SOLID_HEIGHTMAP)
@@ -358,10 +354,10 @@ public class ConfiguredFeatures {
         Feature.DISK
             .configure(
                 new DiskFeatureConfig(
-                    ConfiguredFeatures.States.GRAVEL,
+                    Blocks.GRAVEL.getDefaultState(),
                     UniformIntProvider.create(2, 5),
                     2,
-                    ImmutableList.of(ConfiguredFeatures.States.DIRT, ConfiguredFeatures.States.GRASS_BLOCK)
+                    ImmutableList.of(Blocks.DIRT.getDefaultState(), Blocks.GRASS_BLOCK.getDefaultState())
                 )
             )
             .decorate(ConfiguredFeatures.Decorators.SQUARE_TOP_SOLID_HEIGHTMAP)
@@ -371,10 +367,10 @@ public class ConfiguredFeatures {
         Feature.DISK
             .configure(
                 new DiskFeatureConfig(
-                    ConfiguredFeatures.States.SAND,
+                    Blocks.SAND.getDefaultState(),
                     UniformIntProvider.create(2, 6),
                     2,
-                    ImmutableList.of(ConfiguredFeatures.States.DIRT, ConfiguredFeatures.States.GRASS_BLOCK)
+                    ImmutableList.of(Blocks.DIRT.getDefaultState(), Blocks.GRASS_BLOCK.getDefaultState())
                 )
             )
             .decorate(ConfiguredFeatures.Decorators.SQUARE_TOP_SOLID_HEIGHTMAP)
@@ -464,7 +460,7 @@ public class ConfiguredFeatures {
         Feature.SPRING_FEATURE
             .configure(
                 new SpringFeatureConfig(
-                    ConfiguredFeatures.States.LAVA_FLUID,
+                    Fluids.LAVA.getDefaultState(),
                     true,
                     4,
                     1,
@@ -494,7 +490,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> SPRING_OPEN = register(
         "spring_open",
         Feature.SPRING_FEATURE
-            .configure(new SpringFeatureConfig(ConfiguredFeatures.States.LAVA_FLUID, false, 4, 1, ImmutableSet.of(Blocks.NETHERRACK)))
+            .configure(new SpringFeatureConfig(Fluids.LAVA.getDefaultState(), false, 4, 1, ImmutableSet.of(Blocks.NETHERRACK)))
             .range(ConfiguredFeatures.Decorators.BOTTOM_TO_TOP_OFFSET_4)
             .spreadHorizontally()
             .repeat(8)
@@ -504,7 +500,7 @@ public class ConfiguredFeatures {
         Feature.SPRING_FEATURE
             .configure(
                 new SpringFeatureConfig(
-                    ConfiguredFeatures.States.WATER_FLUID, true, 4, 1, ImmutableSet.of(Blocks.STONE, Blocks.GRANITE, Blocks.DIORITE, Blocks.ANDESITE)
+                    Fluids.WATER.getDefaultState(), true, 4, 1, ImmutableSet.of(Blocks.STONE, Blocks.GRANITE, Blocks.DIORITE, Blocks.ANDESITE)
                 )
             )
             .range(new RangeDecoratorConfig(BiasedToBottomHeightProvider.create(YOffset.getBottom(), YOffset.belowTop(8), 8)))
@@ -516,7 +512,7 @@ public class ConfiguredFeatures {
         Feature.SPRING_FEATURE
             .configure(
                 new SpringFeatureConfig(
-                    ConfiguredFeatures.States.WATER_FLUID,
+                    Fluids.WATER.getDefaultState(),
                     true,
                     4,
                     1,
@@ -543,17 +539,17 @@ public class ConfiguredFeatures {
         "pile_hay", Feature.BLOCK_PILE.configure(new BlockPileFeatureConfig(new PillarBlockStateProvider(Blocks.HAY_BLOCK)))
     );
     public static final ConfiguredFeature<?, ?> PILE_MELON = register(
-        "pile_melon", Feature.BLOCK_PILE.configure(new BlockPileFeatureConfig(new SimpleBlockStateProvider(ConfiguredFeatures.States.MELON)))
+        "pile_melon", Feature.BLOCK_PILE.configure(new BlockPileFeatureConfig(BlockStateProvider.of(Blocks.MELON)))
     );
     public static final ConfiguredFeature<?, ?> PILE_SNOW = register(
-        "pile_snow", Feature.BLOCK_PILE.configure(new BlockPileFeatureConfig(new SimpleBlockStateProvider(ConfiguredFeatures.States.SNOW)))
+        "pile_snow", Feature.BLOCK_PILE.configure(new BlockPileFeatureConfig(BlockStateProvider.of(Blocks.SNOW)))
     );
     public static final ConfiguredFeature<?, ?> PILE_ICE = register(
         "pile_ice",
         Feature.BLOCK_PILE
             .configure(
                 new BlockPileFeatureConfig(
-                    new WeightedBlockStateProvider(pool().add(ConfiguredFeatures.States.BLUE_ICE, 1).add(ConfiguredFeatures.States.PACKED_ICE, 5))
+                    new WeightedBlockStateProvider(pool().add(Blocks.BLUE_ICE.getDefaultState(), 1).add(Blocks.PACKED_ICE.getDefaultState(), 5))
                 )
             )
     );
@@ -562,7 +558,7 @@ public class ConfiguredFeatures {
         Feature.BLOCK_PILE
             .configure(
                 new BlockPileFeatureConfig(
-                    new WeightedBlockStateProvider(pool().add(ConfiguredFeatures.States.PUMPKIN, 19).add(ConfiguredFeatures.States.JACK_O_LANTERN, 1))
+                    new WeightedBlockStateProvider(pool().add(Blocks.PUMPKIN.getDefaultState(), 19).add(Blocks.JACK_O_LANTERN.getDefaultState(), 1))
                 )
             )
     );
@@ -570,9 +566,9 @@ public class ConfiguredFeatures {
         "patch_fire",
         Feature.RANDOM_PATCH
             .configure(
-                new RandomPatchFeatureConfig.Builder(new SimpleBlockStateProvider(ConfiguredFeatures.States.FIRE), SimpleBlockPlacer.INSTANCE)
+                new RandomPatchFeatureConfig.Builder(BlockStateProvider.of(Blocks.FIRE), SimpleBlockPlacer.INSTANCE)
                     .tries(64)
-                    .whitelist(ImmutableSet.of(ConfiguredFeatures.States.NETHERRACK.getBlock()))
+                    .whitelist(ImmutableSet.of(Blocks.NETHERRACK))
                     .cannotProject()
                     .build()
             )
@@ -582,9 +578,9 @@ public class ConfiguredFeatures {
         "patch_soul_fire",
         Feature.RANDOM_PATCH
             .configure(
-                new RandomPatchFeatureConfig.Builder(new SimpleBlockStateProvider(ConfiguredFeatures.States.SOUL_FIRE), new SimpleBlockPlacer())
+                new RandomPatchFeatureConfig.Builder(BlockStateProvider.of(Blocks.SOUL_FIRE), new SimpleBlockPlacer())
                     .tries(64)
-                    .whitelist(ImmutableSet.of(ConfiguredFeatures.States.SOUL_SOIL.getBlock()))
+                    .whitelist(ImmutableSet.of(Blocks.SOUL_SOIL))
                     .cannotProject()
                     .build()
             )
@@ -594,7 +590,7 @@ public class ConfiguredFeatures {
         "patch_brown_mushroom",
         Feature.RANDOM_PATCH
             .configure(
-                new RandomPatchFeatureConfig.Builder(new SimpleBlockStateProvider(ConfiguredFeatures.States.BROWN_MUSHROOM), SimpleBlockPlacer.INSTANCE)
+                new RandomPatchFeatureConfig.Builder(BlockStateProvider.of(Blocks.BROWN_MUSHROOM), SimpleBlockPlacer.INSTANCE)
                     .tries(64)
                     .cannotProject()
                     .build()
@@ -604,32 +600,21 @@ public class ConfiguredFeatures {
         "patch_red_mushroom",
         Feature.RANDOM_PATCH
             .configure(
-                new RandomPatchFeatureConfig.Builder(new SimpleBlockStateProvider(ConfiguredFeatures.States.RED_MUSHROOM), SimpleBlockPlacer.INSTANCE)
-                    .tries(64)
-                    .cannotProject()
-                    .build()
+                new RandomPatchFeatureConfig.Builder(BlockStateProvider.of(Blocks.RED_MUSHROOM), SimpleBlockPlacer.INSTANCE).tries(64).cannotProject().build()
             )
     );
     public static final ConfiguredFeature<?, ?> PATCH_CRIMSON_ROOTS = register(
         "patch_crimson_roots",
         Feature.RANDOM_PATCH
             .configure(
-                new RandomPatchFeatureConfig.Builder(new SimpleBlockStateProvider(ConfiguredFeatures.States.CRIMSON_ROOTS), new SimpleBlockPlacer())
-                    .tries(64)
-                    .cannotProject()
-                    .build()
+                new RandomPatchFeatureConfig.Builder(BlockStateProvider.of(Blocks.CRIMSON_ROOTS), new SimpleBlockPlacer()).tries(64).cannotProject().build()
             )
             .range(ConfiguredFeatures.Decorators.BOTTOM_TO_TOP)
     );
     public static final ConfiguredFeature<?, ?> PATCH_SUNFLOWER = register(
         "patch_sunflower",
         Feature.RANDOM_PATCH
-            .configure(
-                new RandomPatchFeatureConfig.Builder(new SimpleBlockStateProvider(ConfiguredFeatures.States.SUNFLOWER), new DoublePlantPlacer())
-                    .tries(64)
-                    .cannotProject()
-                    .build()
-            )
+            .configure(new RandomPatchFeatureConfig.Builder(BlockStateProvider.of(Blocks.SUNFLOWER), new DoublePlantPlacer()).tries(64).cannotProject().build())
             .decorate(ConfiguredFeatures.Decorators.SPREAD_32_ABOVE)
             .decorate(ConfiguredFeatures.Decorators.SQUARE_HEIGHTMAP)
             .repeat(10)
@@ -638,9 +623,9 @@ public class ConfiguredFeatures {
         "patch_pumpkin",
         Feature.RANDOM_PATCH
             .configure(
-                new RandomPatchFeatureConfig.Builder(new SimpleBlockStateProvider(ConfiguredFeatures.States.PUMPKIN), SimpleBlockPlacer.INSTANCE)
+                new RandomPatchFeatureConfig.Builder(BlockStateProvider.of(Blocks.PUMPKIN), SimpleBlockPlacer.INSTANCE)
                     .tries(64)
-                    .whitelist(ImmutableSet.of(ConfiguredFeatures.States.GRASS_BLOCK.getBlock()))
+                    .whitelist(ImmutableSet.of(Blocks.GRASS_BLOCK))
                     .cannotProject()
                     .build()
             )
@@ -725,9 +710,9 @@ public class ConfiguredFeatures {
         "patch_melon",
         Feature.RANDOM_PATCH
             .configure(
-                new RandomPatchFeatureConfig.Builder(new SimpleBlockStateProvider(ConfiguredFeatures.States.MELON), SimpleBlockPlacer.INSTANCE)
+                new RandomPatchFeatureConfig.Builder(BlockStateProvider.of(Blocks.MELON), SimpleBlockPlacer.INSTANCE)
                     .tries(64)
-                    .whitelist(ImmutableSet.of(ConfiguredFeatures.States.GRASS_BLOCK.getBlock()))
+                    .whitelist(ImmutableSet.of(Blocks.GRASS_BLOCK))
                     .canReplace()
                     .cannotProject()
                     .build()
@@ -743,11 +728,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> PATCH_WATERLILLY = register(
         "patch_waterlilly",
         Feature.RANDOM_PATCH
-            .configure(
-                new RandomPatchFeatureConfig.Builder(new SimpleBlockStateProvider(ConfiguredFeatures.States.LILY_PAD), SimpleBlockPlacer.INSTANCE)
-                    .tries(10)
-                    .build()
-            )
+            .configure(new RandomPatchFeatureConfig.Builder(BlockStateProvider.of(Blocks.LILY_PAD), SimpleBlockPlacer.INSTANCE).tries(10).build())
             .decorate(ConfiguredFeatures.Decorators.SQUARE_HEIGHTMAP_SPREAD_DOUBLE)
             .repeat(4)
     );
@@ -772,10 +753,7 @@ public class ConfiguredFeatures {
         "patch_large_fern",
         Feature.RANDOM_PATCH
             .configure(
-                new RandomPatchFeatureConfig.Builder(new SimpleBlockStateProvider(ConfiguredFeatures.States.LARGE_FERN), new DoublePlantPlacer())
-                    .tries(64)
-                    .cannotProject()
-                    .build()
+                new RandomPatchFeatureConfig.Builder(BlockStateProvider.of(Blocks.LARGE_FERN), new DoublePlantPlacer()).tries(64).cannotProject().build()
             )
             .decorate(ConfiguredFeatures.Decorators.SPREAD_32_ABOVE)
             .decorate(ConfiguredFeatures.Decorators.SQUARE_HEIGHTMAP)
@@ -785,9 +763,7 @@ public class ConfiguredFeatures {
         "patch_cactus",
         Feature.RANDOM_PATCH
             .configure(
-                new RandomPatchFeatureConfig.Builder(
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.CACTUS), new ColumnPlacer(BiasedToBottomIntProvider.create(1, 3))
-                    )
+                new RandomPatchFeatureConfig.Builder(BlockStateProvider.of(Blocks.CACTUS), new ColumnPlacer(BiasedToBottomIntProvider.create(1, 3)))
                     .tries(10)
                     .cannotProject()
                     .build()
@@ -850,47 +826,47 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> BROWN_MUSHROOM_SWAMP = register("brown_mushroom_swamp", BROWN_MUSHROOM_TAIGA.repeat(8));
     public static final ConfiguredFeature<?, ?> RED_MUSHROOM_SWAMP = register("red_mushroom_swamp", RED_MUSHROOM_TAIGA.repeat(8));
     public static final ImmutableList<OreFeatureConfig.Target> IRON_ORE_TARGETS = ImmutableList.of(
-        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.STONE_ORE_REPLACEABLES, ConfiguredFeatures.States.IRON_ORE),
-        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.DEEPSLATE_ORE_REPLACEABLES, ConfiguredFeatures.States.DEEPSLATE_IRON_ORE)
+        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.STONE_ORE_REPLACEABLES, Blocks.IRON_ORE.getDefaultState()),
+        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.DEEPSLATE_ORE_REPLACEABLES, Blocks.DEEPSLATE_IRON_ORE.getDefaultState())
     );
     public static final ImmutableList<OreFeatureConfig.Target> REDSTONE_ORE_TARGETS = ImmutableList.of(
-        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.STONE_ORE_REPLACEABLES, ConfiguredFeatures.States.REDSTONE_ORE),
-        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.DEEPSLATE_ORE_REPLACEABLES, ConfiguredFeatures.States.DEEPSLATE_REDSTONE_ORE)
+        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.STONE_ORE_REPLACEABLES, Blocks.REDSTONE_ORE.getDefaultState()),
+        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.DEEPSLATE_ORE_REPLACEABLES, Blocks.DEEPSLATE_REDSTONE_ORE.getDefaultState())
     );
     public static final ImmutableList<OreFeatureConfig.Target> GOLD_ORE_TARGETS = ImmutableList.of(
-        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.STONE_ORE_REPLACEABLES, ConfiguredFeatures.States.GOLD_ORE),
-        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.DEEPSLATE_ORE_REPLACEABLES, ConfiguredFeatures.States.DEEPSLATE_GOLD_ORE)
+        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.STONE_ORE_REPLACEABLES, Blocks.GOLD_ORE.getDefaultState()),
+        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.DEEPSLATE_ORE_REPLACEABLES, Blocks.DEEPSLATE_GOLD_ORE.getDefaultState())
     );
     public static final ImmutableList<OreFeatureConfig.Target> DIAMOND_ORE_TARGETS = ImmutableList.of(
-        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.STONE_ORE_REPLACEABLES, ConfiguredFeatures.States.DIAMOND_ORE),
-        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.DEEPSLATE_ORE_REPLACEABLES, ConfiguredFeatures.States.DEEPSLATE_DIAMOND_ORE)
+        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.STONE_ORE_REPLACEABLES, Blocks.DIAMOND_ORE.getDefaultState()),
+        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.DEEPSLATE_ORE_REPLACEABLES, Blocks.DEEPSLATE_DIAMOND_ORE.getDefaultState())
     );
     public static final ImmutableList<OreFeatureConfig.Target> LAPIS_ORE_TARGETS = ImmutableList.of(
-        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.STONE_ORE_REPLACEABLES, ConfiguredFeatures.States.LAPIS_ORE),
-        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.DEEPSLATE_ORE_REPLACEABLES, ConfiguredFeatures.States.DEEPSLATE_LAPIS_ORE)
+        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.STONE_ORE_REPLACEABLES, Blocks.LAPIS_ORE.getDefaultState()),
+        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.DEEPSLATE_ORE_REPLACEABLES, Blocks.DEEPSLATE_LAPIS_ORE.getDefaultState())
     );
     public static final ImmutableList<OreFeatureConfig.Target> EMERALD_ORE_TARGETS = ImmutableList.of(
-        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.STONE_ORE_REPLACEABLES, ConfiguredFeatures.States.EMERALD_ORE),
-        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.DEEPSLATE_ORE_REPLACEABLES, ConfiguredFeatures.States.DEEPSLATE_EMERALD_ORE)
+        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.STONE_ORE_REPLACEABLES, Blocks.EMERALD_ORE.getDefaultState()),
+        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.DEEPSLATE_ORE_REPLACEABLES, Blocks.DEEPSLATE_EMERALD_ORE.getDefaultState())
     );
     public static final ImmutableList<OreFeatureConfig.Target> COPPER_ORE_TARGETS = ImmutableList.of(
-        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.STONE_ORE_REPLACEABLES, ConfiguredFeatures.States.COPPER_ORE),
-        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.DEEPSLATE_ORE_REPLACEABLES, ConfiguredFeatures.States.DEEPSLATE_COPPER_ORE)
+        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.STONE_ORE_REPLACEABLES, Blocks.COPPER_ORE.getDefaultState()),
+        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.DEEPSLATE_ORE_REPLACEABLES, Blocks.DEEPSLATE_COPPER_ORE.getDefaultState())
     );
     public static final ImmutableList<OreFeatureConfig.Target> COAL_ORE_TARGETS = ImmutableList.of(
-        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.STONE_ORE_REPLACEABLES, ConfiguredFeatures.States.COAL_ORE),
-        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.DEEPSLATE_ORE_REPLACEABLES, ConfiguredFeatures.States.DEEPSLATE_COAL_ORE)
+        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.STONE_ORE_REPLACEABLES, Blocks.COAL_ORE.getDefaultState()),
+        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.DEEPSLATE_ORE_REPLACEABLES, Blocks.DEEPSLATE_COAL_ORE.getDefaultState())
     );
     public static final ImmutableList<OreFeatureConfig.Target> INFESTED_TARGETS = ImmutableList.of(
-        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.STONE_ORE_REPLACEABLES, ConfiguredFeatures.States.INFESTED_STONE),
-        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.DEEPSLATE_ORE_REPLACEABLES, ConfiguredFeatures.States.INFESTED_DEEPSLATE)
+        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.STONE_ORE_REPLACEABLES, Blocks.INFESTED_STONE.getDefaultState()),
+        OreFeatureConfig.createTarget(OreFeatureConfig.Rules.DEEPSLATE_ORE_REPLACEABLES, Blocks.INFESTED_DEEPSLATE.getDefaultState())
     );
     public static final OreFeatureConfig IRON_CONFIG = new OreFeatureConfig(IRON_ORE_TARGETS, 9);
     public static final OreFeatureConfig REDSTONE_CONFIG = new OreFeatureConfig(REDSTONE_ORE_TARGETS, 8);
     public static final ConfiguredFeature<?, ?> ORE_MAGMA = register(
         "ore_magma",
         Feature.ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.NETHERRACK, ConfiguredFeatures.States.MAGMA_BLOCK, 33))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.NETHERRACK, Blocks.MAGMA_BLOCK.getDefaultState(), 33))
             .uniformRange(YOffset.fixed(27), YOffset.fixed(36))
             .spreadHorizontally()
             .repeat(4)
@@ -898,7 +874,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> ORE_SOUL_SAND = register(
         "ore_soul_sand",
         Feature.ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.NETHERRACK, ConfiguredFeatures.States.SOUL_SAND, 12))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.NETHERRACK, Blocks.SOUL_SAND.getDefaultState(), 12))
             .uniformRange(YOffset.getBottom(), YOffset.fixed(31))
             .spreadHorizontally()
             .repeat(12)
@@ -906,7 +882,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> ORE_GOLD_DELTAS = register(
         "ore_gold_deltas",
         Feature.ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.NETHERRACK, ConfiguredFeatures.States.NETHER_GOLD_ORE, 10))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.NETHERRACK, Blocks.NETHER_GOLD_ORE.getDefaultState(), 10))
             .range(ConfiguredFeatures.Decorators.BOTTOM_TO_TOP_OFFSET_10)
             .spreadHorizontally()
             .repeat(20)
@@ -914,7 +890,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> ORE_QUARTZ_DELTAS = register(
         "ore_quartz_deltas",
         Feature.ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.NETHERRACK, ConfiguredFeatures.States.NETHER_QUARTZ_ORE, 14))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.NETHERRACK, Blocks.NETHER_QUARTZ_ORE.getDefaultState(), 14))
             .range(ConfiguredFeatures.Decorators.BOTTOM_TO_TOP_OFFSET_10)
             .spreadHorizontally()
             .repeat(32)
@@ -922,7 +898,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> ORE_GOLD_NETHER = register(
         "ore_gold_nether",
         Feature.ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.NETHERRACK, ConfiguredFeatures.States.NETHER_GOLD_ORE, 10))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.NETHERRACK, Blocks.NETHER_GOLD_ORE.getDefaultState(), 10))
             .range(ConfiguredFeatures.Decorators.BOTTOM_TO_TOP_OFFSET_10)
             .spreadHorizontally()
             .repeat(10)
@@ -930,7 +906,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> ORE_QUARTZ_NETHER = register(
         "ore_quartz_nether",
         Feature.ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.NETHERRACK, ConfiguredFeatures.States.NETHER_QUARTZ_ORE, 14))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.NETHERRACK, Blocks.NETHER_QUARTZ_ORE.getDefaultState(), 14))
             .range(ConfiguredFeatures.Decorators.BOTTOM_TO_TOP_OFFSET_10)
             .spreadHorizontally()
             .repeat(16)
@@ -938,7 +914,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> ORE_GRAVEL_NETHER = register(
         "ore_gravel_nether",
         Feature.ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.NETHERRACK, ConfiguredFeatures.States.GRAVEL, 33))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.NETHERRACK, Blocks.GRAVEL.getDefaultState(), 33))
             .uniformRange(YOffset.fixed(5), YOffset.fixed(41))
             .spreadHorizontally()
             .repeat(2)
@@ -946,7 +922,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> ORE_BLACKSTONE = register(
         "ore_blackstone",
         Feature.ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.NETHERRACK, ConfiguredFeatures.States.BLACKSTONE, 33))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.NETHERRACK, Blocks.BLACKSTONE.getDefaultState(), 33))
             .uniformRange(YOffset.fixed(5), YOffset.fixed(31))
             .spreadHorizontally()
             .repeat(2)
@@ -954,7 +930,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> ORE_DIRT = register(
         "ore_dirt",
         Feature.ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, ConfiguredFeatures.States.DIRT, 33))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, Blocks.DIRT.getDefaultState(), 33))
             .uniformRange(YOffset.fixed(0), YOffset.getTop())
             .spreadHorizontally()
             .repeat(10)
@@ -962,7 +938,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> PROTOTYPE_ORE_DIRT = register(
         "prototype_ore_dirt",
         Feature.ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, ConfiguredFeatures.States.DIRT, 33))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, Blocks.DIRT.getDefaultState(), 33))
             .uniformRange(YOffset.fixed(0), YOffset.getTop())
             .spreadHorizontally()
             .repeat(15)
@@ -970,7 +946,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> ORE_GRAVEL = register(
         "ore_gravel",
         Feature.ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, ConfiguredFeatures.States.GRAVEL, 33))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, Blocks.GRAVEL.getDefaultState(), 33))
             .uniformRange(YOffset.fixed(0), YOffset.getTop())
             .spreadHorizontally()
             .repeat(8)
@@ -978,7 +954,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> PROTOTYPE_ORE_GRAVEL = register(
         "prototype_ore_gravel",
         Feature.ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, ConfiguredFeatures.States.GRAVEL, 33))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, Blocks.GRAVEL.getDefaultState(), 33))
             .uniformRange(YOffset.fixed(0), YOffset.getTop())
             .spreadHorizontally()
             .repeat(12)
@@ -986,7 +962,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> ORE_GRANITE = register(
         "ore_granite",
         Feature.ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, ConfiguredFeatures.States.GRANITE, 33))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, Blocks.GRANITE.getDefaultState(), 33))
             .uniformRange(YOffset.fixed(0), YOffset.fixed(79))
             .spreadHorizontally()
             .repeat(10)
@@ -994,7 +970,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> PROTOTYPE_ORE_GRANITE_UPPER = register(
         "prototype_ore_granite_upper",
         Feature.ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, ConfiguredFeatures.States.GRANITE, 64))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, Blocks.GRANITE.getDefaultState(), 64))
             .uniformRange(YOffset.fixed(64), YOffset.fixed(128))
             .spreadHorizontally()
             .applyChance(6)
@@ -1002,7 +978,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> PROTOTYPE_ORE_GRANITE_LOWER = register(
         "prototype_ore_granite_lower",
         Feature.ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, ConfiguredFeatures.States.GRANITE, 64))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, Blocks.GRANITE.getDefaultState(), 64))
             .uniformRange(YOffset.fixed(0), YOffset.fixed(60))
             .spreadHorizontally()
             .repeat(2)
@@ -1010,7 +986,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> ORE_DIORITE = register(
         "ore_diorite",
         Feature.ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, ConfiguredFeatures.States.DIORITE, 33))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, Blocks.DIORITE.getDefaultState(), 33))
             .uniformRange(YOffset.fixed(0), YOffset.fixed(79))
             .spreadHorizontally()
             .repeat(10)
@@ -1018,7 +994,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> PROTOTYPE_ORE_DIORITE_UPPER = register(
         "prototype_ore_diorite_upper",
         Feature.ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, ConfiguredFeatures.States.DIORITE, 64))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, Blocks.DIORITE.getDefaultState(), 64))
             .uniformRange(YOffset.fixed(64), YOffset.fixed(128))
             .spreadHorizontally()
             .applyChance(6)
@@ -1026,7 +1002,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> PROTOTYPE_ORE_DIORITE_LOWER = register(
         "prototype_ore_diorite_lower",
         Feature.ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, ConfiguredFeatures.States.DIORITE, 64))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, Blocks.DIORITE.getDefaultState(), 64))
             .uniformRange(YOffset.fixed(0), YOffset.fixed(60))
             .spreadHorizontally()
             .repeat(2)
@@ -1034,7 +1010,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> ORE_ANDESITE = register(
         "ore_andesite",
         Feature.ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, ConfiguredFeatures.States.ANDESITE, 33))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, Blocks.ANDESITE.getDefaultState(), 33))
             .uniformRange(YOffset.fixed(0), YOffset.fixed(79))
             .spreadHorizontally()
             .repeat(10)
@@ -1042,7 +1018,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> PROTOTYPE_ORE_ANDESITE_UPPER = register(
         "prototype_ore_andesite_upper",
         Feature.ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, ConfiguredFeatures.States.ANDESITE, 64))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, Blocks.ANDESITE.getDefaultState(), 64))
             .uniformRange(YOffset.fixed(64), YOffset.fixed(128))
             .spreadHorizontally()
             .applyChance(6)
@@ -1050,7 +1026,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> PROTOTYPE_ORE_ANDESITE_LOWER = register(
         "prototype_ore_andesite_lower",
         Feature.ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, ConfiguredFeatures.States.ANDESITE, 64))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, Blocks.ANDESITE.getDefaultState(), 64))
             .uniformRange(YOffset.fixed(0), YOffset.fixed(60))
             .spreadHorizontally()
             .repeat(2)
@@ -1058,7 +1034,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> ORE_TUFF = register(
         "ore_tuff",
         Feature.ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, ConfiguredFeatures.States.TUFF, 33))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, Blocks.TUFF.getDefaultState(), 33))
             .uniformRange(YOffset.fixed(0), YOffset.fixed(16))
             .spreadHorizontally()
             .repeat(1)
@@ -1066,7 +1042,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> PROTOTYPE_ORE_TUFF = register(
         "prototype_ore_tuff",
         Feature.ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, ConfiguredFeatures.States.TUFF, 64))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, Blocks.TUFF.getDefaultState(), 64))
             .uniformRange(YOffset.getBottom(), YOffset.fixed(0))
             .spreadHorizontally()
             .repeat(2)
@@ -1074,7 +1050,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> ORE_DEEPSLATE = register(
         "ore_deepslate",
         Feature.ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, ConfiguredFeatures.States.DEEPSLATE, 64))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, Blocks.DEEPSLATE.getDefaultState(), 64))
             .uniformRange(YOffset.fixed(0), YOffset.fixed(16))
             .spreadHorizontally()
             .repeat(2)
@@ -1137,7 +1113,7 @@ public class ConfiguredFeatures {
     );
     public static final ConfiguredFeature<?, ?> ORE_DIAMOND = register(
         "ore_diamond",
-        Feature.ORE.configure(new OreFeatureConfig(DIAMOND_ORE_TARGETS, 8)).uniformRange(YOffset.getBottom(), YOffset.fixed(16)).spreadHorizontally()
+        Feature.ORE.configure(new OreFeatureConfig(DIAMOND_ORE_TARGETS, 8)).uniformRange(YOffset.getBottom(), YOffset.fixed(15)).spreadHorizontally()
     );
     public static final ConfiguredFeature<?, ?> PROTOTYPE_ORE_DIAMOND = register(
         "prototype_ore_diamond",
@@ -1184,7 +1160,7 @@ public class ConfiguredFeatures {
             .configure(new EmeraldOreFeatureConfig(EMERALD_ORE_TARGETS))
             .uniformRange(YOffset.fixed(4), YOffset.fixed(31))
             .spreadHorizontally()
-            .repeat(UniformIntProvider.create(6, 24))
+            .repeat(UniformIntProvider.create(3, 8))
     );
     public static final ConfiguredFeature<?, ?> PROTOTYPE_ORE_EMERALD = register(
         "prototype_ore_emerald",
@@ -1197,14 +1173,14 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> ORE_DEBRIS_LARGE = register(
         "ore_debris_large",
         Feature.SCATTERED_ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_NETHER, ConfiguredFeatures.States.ANCIENT_DEBRIS, 3, 1.0F))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_NETHER, Blocks.ANCIENT_DEBRIS.getDefaultState(), 3, 1.0F))
             .triangleRange(YOffset.fixed(8), YOffset.fixed(24))
             .spreadHorizontally()
     );
     public static final ConfiguredFeature<?, ?> ORE_DEBRIS_SMALL = register(
         "ore_debris_small",
         Feature.SCATTERED_ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_NETHER, ConfiguredFeatures.States.ANCIENT_DEBRIS, 2, 1.0F))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_NETHER, Blocks.ANCIENT_DEBRIS.getDefaultState(), 2, 1.0F))
             .range(ConfiguredFeatures.Decorators.BOTTOM_TO_TOP_OFFSET_8)
             .spreadHorizontally()
     );
@@ -1223,7 +1199,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> ORE_CLAY = register(
         "ore_clay",
         Feature.ORE
-            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, ConfiguredFeatures.States.CLAY, 33))
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, Blocks.CLAY.getDefaultState(), 33))
             .range(ConfiguredFeatures.Decorators.BOTTOM_TO_120)
             .spreadHorizontally()
             .repeat(22)
@@ -1313,7 +1289,11 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> PROTOTYPE_UNDERWATER_MAGMA = register(
         "prototype_underwater_magma",
         Feature.UNDERWATER_MAGMA
-            .configure(new UnderwaterMagmaFeatureConfig(1, 5, 1, 0.5F))
+            .configure(new UnderwaterMagmaFeatureConfig(5, 1, 0.5F))
+            .decorate(
+                Decorator.SURFACE_RELATIVE_THRESHOLD
+                    .configure(new SurfaceRelativeThresholdDecoratorConfig(Heightmap.Type.OCEAN_FLOOR_WG, Integer.MIN_VALUE, -2))
+            )
             .spreadHorizontally()
             .range(ConfiguredFeatures.Decorators.BOTTOM_TO_120)
             .repeat(UniformIntProvider.create(18, 30))
@@ -1324,7 +1304,6 @@ public class ConfiguredFeatures {
             .configure(
                 new GlowLichenFeatureConfig(
                     20,
-                    12,
                     false,
                     true,
                     true,
@@ -1341,6 +1320,10 @@ public class ConfiguredFeatures {
                     )
                 )
             )
+            .decorate(
+                Decorator.SURFACE_RELATIVE_THRESHOLD
+                    .configure(new SurfaceRelativeThresholdDecoratorConfig(Heightmap.Type.OCEAN_FLOOR_WG, Integer.MIN_VALUE, -13))
+            )
             .spreadHorizontally()
             .uniformRange(YOffset.getBottom(), YOffset.fixed(54))
             .repeat(UniformIntProvider.create(20, 30))
@@ -1351,7 +1334,6 @@ public class ConfiguredFeatures {
             .configure(
                 new GlowLichenFeatureConfig(
                     20,
-                    12,
                     false,
                     true,
                     true,
@@ -1367,6 +1349,10 @@ public class ConfiguredFeatures {
                         Blocks.DEEPSLATE.getDefaultState()
                     )
                 )
+            )
+            .decorate(
+                Decorator.SURFACE_RELATIVE_THRESHOLD
+                    .configure(new SurfaceRelativeThresholdDecoratorConfig(Heightmap.Type.OCEAN_FLOOR_WG, Integer.MIN_VALUE, -13))
             )
             .spreadHorizontally()
             .range(ConfiguredFeatures.Decorators.BOTTOM_TO_120)
@@ -1395,8 +1381,8 @@ public class ConfiguredFeatures {
         Feature.HUGE_BROWN_MUSHROOM
             .configure(
                 new HugeMushroomFeatureConfig(
-                    new SimpleBlockStateProvider(ConfiguredFeatures.States.BROWN_MUSHROOM_BLOCK),
-                    new SimpleBlockStateProvider(ConfiguredFeatures.States.MUSHROOM_STEM),
+                    BlockStateProvider.of(Blocks.BROWN_MUSHROOM_BLOCK.getDefaultState().with(MushroomBlock.UP, true).with(MushroomBlock.DOWN, false)),
+                    BlockStateProvider.of(Blocks.MUSHROOM_STEM.getDefaultState().with(MushroomBlock.UP, false).with(MushroomBlock.DOWN, false)),
                     3
                 )
             )
@@ -1406,8 +1392,8 @@ public class ConfiguredFeatures {
         Feature.HUGE_RED_MUSHROOM
             .configure(
                 new HugeMushroomFeatureConfig(
-                    new SimpleBlockStateProvider(ConfiguredFeatures.States.RED_MUSHROOM_BLOCK),
-                    new SimpleBlockStateProvider(ConfiguredFeatures.States.MUSHROOM_STEM),
+                    BlockStateProvider.of(Blocks.RED_MUSHROOM_BLOCK.getDefaultState().with(MushroomBlock.DOWN, false)),
+                    BlockStateProvider.of(Blocks.MUSHROOM_STEM.getDefaultState().with(MushroomBlock.UP, false).with(MushroomBlock.DOWN, false)),
                     2
                 )
             )
@@ -1417,10 +1403,10 @@ public class ConfiguredFeatures {
         Feature.TREE
             .configure(
                 new TreeFeatureConfig.Builder(
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.OAK_LOG),
+                        BlockStateProvider.of(Blocks.OAK_LOG),
                         new StraightTrunkPlacer(4, 2, 0),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.OAK_LEAVES),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.OAK_SAPLING),
+                        BlockStateProvider.of(Blocks.OAK_LEAVES),
+                        BlockStateProvider.of(Blocks.OAK_SAPLING),
                         new BlobFoliagePlacer(ConstantIntProvider.create(2), ConstantIntProvider.create(0), 3),
                         new TwoLayersFeatureSize(1, 0, 1)
                     )
@@ -1433,10 +1419,10 @@ public class ConfiguredFeatures {
         Feature.TREE
             .configure(
                 new TreeFeatureConfig.Builder(
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.DARK_OAK_LOG),
+                        BlockStateProvider.of(Blocks.DARK_OAK_LOG),
                         new DarkOakTrunkPlacer(6, 2, 1),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.DARK_OAK_LEAVES),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.DARK_OAK_SAPLING),
+                        BlockStateProvider.of(Blocks.DARK_OAK_LEAVES),
+                        BlockStateProvider.of(Blocks.DARK_OAK_SAPLING),
                         new DarkOakFoliagePlacer(ConstantIntProvider.create(0), ConstantIntProvider.create(0)),
                         new ThreeLayersFeatureSize(1, 1, 0, 1, 2, OptionalInt.empty())
                     )
@@ -1449,10 +1435,10 @@ public class ConfiguredFeatures {
         Feature.TREE
             .configure(
                 new TreeFeatureConfig.Builder(
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.BIRCH_LOG),
+                        BlockStateProvider.of(Blocks.BIRCH_LOG),
                         new StraightTrunkPlacer(5, 2, 0),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.BIRCH_LEAVES),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.BIRCH_SAPLING),
+                        BlockStateProvider.of(Blocks.BIRCH_LEAVES),
+                        BlockStateProvider.of(Blocks.BIRCH_SAPLING),
                         new BlobFoliagePlacer(ConstantIntProvider.create(2), ConstantIntProvider.create(0), 3),
                         new TwoLayersFeatureSize(1, 0, 1)
                     )
@@ -1465,10 +1451,10 @@ public class ConfiguredFeatures {
         Feature.TREE
             .configure(
                 new TreeFeatureConfig.Builder(
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.ACACIA_LOG),
+                        BlockStateProvider.of(Blocks.ACACIA_LOG),
                         new ForkingTrunkPlacer(5, 2, 2),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.ACACIA_LEAVES),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.ACACIA_SAPLING),
+                        BlockStateProvider.of(Blocks.ACACIA_LEAVES),
+                        BlockStateProvider.of(Blocks.ACACIA_SAPLING),
                         new AcaciaFoliagePlacer(ConstantIntProvider.create(2), ConstantIntProvider.create(0)),
                         new TwoLayersFeatureSize(1, 0, 2)
                     )
@@ -1481,10 +1467,10 @@ public class ConfiguredFeatures {
         Feature.TREE
             .configure(
                 new TreeFeatureConfig.Builder(
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.SPRUCE_LOG),
+                        BlockStateProvider.of(Blocks.SPRUCE_LOG),
                         new StraightTrunkPlacer(5, 2, 1),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.SPRUCE_LEAVES),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.SPRUCE_SAPLING),
+                        BlockStateProvider.of(Blocks.SPRUCE_LEAVES),
+                        BlockStateProvider.of(Blocks.SPRUCE_SAPLING),
                         new SpruceFoliagePlacer(UniformIntProvider.create(2, 3), UniformIntProvider.create(0, 2), UniformIntProvider.create(1, 2)),
                         new TwoLayersFeatureSize(2, 0, 2)
                     )
@@ -1497,10 +1483,10 @@ public class ConfiguredFeatures {
         Feature.TREE
             .configure(
                 new TreeFeatureConfig.Builder(
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.SPRUCE_LOG),
+                        BlockStateProvider.of(Blocks.SPRUCE_LOG),
                         new StraightTrunkPlacer(6, 4, 0),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.SPRUCE_LEAVES),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.SPRUCE_SAPLING),
+                        BlockStateProvider.of(Blocks.SPRUCE_LEAVES),
+                        BlockStateProvider.of(Blocks.SPRUCE_SAPLING),
                         new PineFoliagePlacer(ConstantIntProvider.create(1), ConstantIntProvider.create(1), UniformIntProvider.create(3, 4)),
                         new TwoLayersFeatureSize(2, 0, 2)
                     )
@@ -1513,10 +1499,10 @@ public class ConfiguredFeatures {
         Feature.TREE
             .configure(
                 new TreeFeatureConfig.Builder(
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.JUNGLE_LOG),
+                        BlockStateProvider.of(Blocks.JUNGLE_LOG),
                         new StraightTrunkPlacer(4, 8, 0),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.JUNGLE_LEAVES),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.JUNGLE_SAPLING),
+                        BlockStateProvider.of(Blocks.JUNGLE_LEAVES),
+                        BlockStateProvider.of(Blocks.JUNGLE_SAPLING),
                         new BlobFoliagePlacer(ConstantIntProvider.create(2), ConstantIntProvider.create(0), 3),
                         new TwoLayersFeatureSize(1, 0, 1)
                     )
@@ -1530,10 +1516,10 @@ public class ConfiguredFeatures {
         Feature.TREE
             .configure(
                 new TreeFeatureConfig.Builder(
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.OAK_LOG),
+                        BlockStateProvider.of(Blocks.OAK_LOG),
                         new LargeOakTrunkPlacer(3, 11, 0),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.OAK_LEAVES),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.OAK_SAPLING),
+                        BlockStateProvider.of(Blocks.OAK_LEAVES),
+                        BlockStateProvider.of(Blocks.OAK_SAPLING),
                         new LargeOakFoliagePlacer(ConstantIntProvider.create(2), ConstantIntProvider.create(4), 4),
                         new TwoLayersFeatureSize(0, 0, 0, OptionalInt.of(4))
                     )
@@ -1546,10 +1532,10 @@ public class ConfiguredFeatures {
         Feature.TREE
             .configure(
                 new TreeFeatureConfig.Builder(
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.JUNGLE_LOG),
+                        BlockStateProvider.of(Blocks.JUNGLE_LOG),
                         new StraightTrunkPlacer(4, 8, 0),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.JUNGLE_LEAVES),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.JUNGLE_SAPLING),
+                        BlockStateProvider.of(Blocks.JUNGLE_LEAVES),
+                        BlockStateProvider.of(Blocks.JUNGLE_SAPLING),
                         new BlobFoliagePlacer(ConstantIntProvider.create(2), ConstantIntProvider.create(0), 3),
                         new TwoLayersFeatureSize(1, 0, 1)
                     )
@@ -1562,10 +1548,10 @@ public class ConfiguredFeatures {
         Feature.TREE
             .configure(
                 new TreeFeatureConfig.Builder(
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.JUNGLE_LOG),
+                        BlockStateProvider.of(Blocks.JUNGLE_LOG),
                         new MegaJungleTrunkPlacer(10, 2, 19),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.JUNGLE_LEAVES),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.JUNGLE_SAPLING),
+                        BlockStateProvider.of(Blocks.JUNGLE_LEAVES),
+                        BlockStateProvider.of(Blocks.JUNGLE_SAPLING),
                         new JungleFoliagePlacer(ConstantIntProvider.create(2), ConstantIntProvider.create(0), 2),
                         new TwoLayersFeatureSize(1, 1, 2)
                     )
@@ -1578,14 +1564,14 @@ public class ConfiguredFeatures {
         Feature.TREE
             .configure(
                 new TreeFeatureConfig.Builder(
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.SPRUCE_LOG),
+                        BlockStateProvider.of(Blocks.SPRUCE_LOG),
                         new GiantTrunkPlacer(13, 2, 14),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.SPRUCE_LEAVES),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.SPRUCE_SAPLING),
+                        BlockStateProvider.of(Blocks.SPRUCE_LEAVES),
+                        BlockStateProvider.of(Blocks.SPRUCE_SAPLING),
                         new MegaPineFoliagePlacer(ConstantIntProvider.create(0), ConstantIntProvider.create(0), UniformIntProvider.create(13, 17)),
                         new TwoLayersFeatureSize(1, 1, 2)
                     )
-                    .decorators(ImmutableList.of(new AlterGroundTreeDecorator(new SimpleBlockStateProvider(ConfiguredFeatures.States.PODZOL))))
+                    .decorators(ImmutableList.of(new AlterGroundTreeDecorator(BlockStateProvider.of(Blocks.PODZOL))))
                     .build()
             )
     );
@@ -1594,14 +1580,14 @@ public class ConfiguredFeatures {
         Feature.TREE
             .configure(
                 new TreeFeatureConfig.Builder(
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.SPRUCE_LOG),
+                        BlockStateProvider.of(Blocks.SPRUCE_LOG),
                         new GiantTrunkPlacer(13, 2, 14),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.SPRUCE_LEAVES),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.SPRUCE_SAPLING),
+                        BlockStateProvider.of(Blocks.SPRUCE_LEAVES),
+                        BlockStateProvider.of(Blocks.SPRUCE_SAPLING),
                         new MegaPineFoliagePlacer(ConstantIntProvider.create(0), ConstantIntProvider.create(0), UniformIntProvider.create(3, 7)),
                         new TwoLayersFeatureSize(1, 1, 2)
                     )
-                    .decorators(ImmutableList.of(new AlterGroundTreeDecorator(new SimpleBlockStateProvider(ConfiguredFeatures.States.PODZOL))))
+                    .decorators(ImmutableList.of(new AlterGroundTreeDecorator(BlockStateProvider.of(Blocks.PODZOL))))
                     .build()
             )
     );
@@ -1610,10 +1596,10 @@ public class ConfiguredFeatures {
         Feature.TREE
             .configure(
                 new TreeFeatureConfig.Builder(
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.BIRCH_LOG),
+                        BlockStateProvider.of(Blocks.BIRCH_LOG),
                         new StraightTrunkPlacer(5, 2, 6),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.BIRCH_LEAVES),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.BIRCH_SAPLING),
+                        BlockStateProvider.of(Blocks.BIRCH_LEAVES),
+                        BlockStateProvider.of(Blocks.BIRCH_SAPLING),
                         new BlobFoliagePlacer(ConstantIntProvider.create(2), ConstantIntProvider.create(0), 3),
                         new TwoLayersFeatureSize(1, 0, 1)
                     )
@@ -1627,10 +1613,10 @@ public class ConfiguredFeatures {
         Feature.TREE
             .configure(
                 new TreeFeatureConfig.Builder(
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.BIRCH_LOG),
+                        BlockStateProvider.of(Blocks.BIRCH_LOG),
                         new StraightTrunkPlacer(5, 2, 6),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.BIRCH_LEAVES),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.BIRCH_SAPLING),
+                        BlockStateProvider.of(Blocks.BIRCH_LEAVES),
+                        BlockStateProvider.of(Blocks.BIRCH_SAPLING),
                         new BlobFoliagePlacer(ConstantIntProvider.create(2), ConstantIntProvider.create(0), 3),
                         new TwoLayersFeatureSize(1, 0, 1)
                     )
@@ -1644,10 +1630,10 @@ public class ConfiguredFeatures {
         Feature.TREE
             .configure(
                 new TreeFeatureConfig.Builder(
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.OAK_LOG),
+                        BlockStateProvider.of(Blocks.OAK_LOG),
                         new StraightTrunkPlacer(5, 3, 0),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.OAK_LEAVES),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.OAK_SAPLING),
+                        BlockStateProvider.of(Blocks.OAK_LEAVES),
+                        BlockStateProvider.of(Blocks.OAK_SAPLING),
                         new BlobFoliagePlacer(ConstantIntProvider.create(3), ConstantIntProvider.create(0), 3),
                         new TwoLayersFeatureSize(1, 0, 1)
                     )
@@ -1660,10 +1646,10 @@ public class ConfiguredFeatures {
         Feature.TREE
             .configure(
                 new TreeFeatureConfig.Builder(
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.JUNGLE_LOG),
+                        BlockStateProvider.of(Blocks.JUNGLE_LOG),
                         new StraightTrunkPlacer(1, 0, 0),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.OAK_LEAVES),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.OAK_SAPLING),
+                        BlockStateProvider.of(Blocks.OAK_LEAVES),
+                        BlockStateProvider.of(Blocks.OAK_SAPLING),
                         new BushFoliagePlacer(ConstantIntProvider.create(2), ConstantIntProvider.create(1), 2),
                         new TwoLayersFeatureSize(0, 0, 0)
                     )
@@ -1675,16 +1661,16 @@ public class ConfiguredFeatures {
         Feature.TREE
             .configure(
                 new TreeFeatureConfig.Builder(
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.OAK_LOG),
+                        BlockStateProvider.of(Blocks.OAK_LOG),
                         new BendingTrunkPlacer(4, 2, 0, 3, UniformIntProvider.create(1, 2)),
                         new WeightedBlockStateProvider(
-                            pool().add(ConfiguredFeatures.States.AZALEA_LEAVES, 3).add(ConfiguredFeatures.States.FLOWERING_AZALEA_LEAVES, 1)
+                            pool().add(Blocks.AZALEA_LEAVES.getDefaultState(), 3).add(Blocks.FLOWERING_AZALEA_LEAVES.getDefaultState(), 1)
                         ),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.AZALEA),
+                        BlockStateProvider.of(Blocks.AZALEA),
                         new RandomSpreadFoliagePlacer(ConstantIntProvider.create(3), ConstantIntProvider.create(0), ConstantIntProvider.create(2), 50),
                         new TwoLayersFeatureSize(1, 0, 1)
                     )
-                    .dirtProvider(new SimpleBlockStateProvider(Blocks.ROOTED_DIRT.getDefaultState()))
+                    .dirtProvider(BlockStateProvider.of(Blocks.ROOTED_DIRT))
                     .forceDirt()
                     .build()
             )
@@ -1743,7 +1729,31 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> FLOWER_FOREST = register(
         "flower_forest",
         Feature.FLOWER
-            .configure(new RandomPatchFeatureConfig.Builder(ForestFlowerBlockStateProvider.INSTANCE, SimpleBlockPlacer.INSTANCE).tries(64).build())
+            .configure(
+                new RandomPatchFeatureConfig.Builder(
+                        new class_6580(
+                            2345L,
+                            new DoublePerlinNoiseSampler.NoiseParameters(0, 1.0),
+                            0.020833334F,
+                            ImmutableList.of(
+                                Blocks.DANDELION.getDefaultState(),
+                                Blocks.POPPY.getDefaultState(),
+                                Blocks.ALLIUM.getDefaultState(),
+                                Blocks.AZURE_BLUET.getDefaultState(),
+                                Blocks.RED_TULIP.getDefaultState(),
+                                Blocks.ORANGE_TULIP.getDefaultState(),
+                                Blocks.WHITE_TULIP.getDefaultState(),
+                                Blocks.PINK_TULIP.getDefaultState(),
+                                Blocks.OXEYE_DAISY.getDefaultState(),
+                                Blocks.CORNFLOWER.getDefaultState(),
+                                Blocks.LILY_OF_THE_VALLEY.getDefaultState()
+                            )
+                        ),
+                        SimpleBlockPlacer.INSTANCE
+                    )
+                    .tries(64)
+                    .build()
+            )
             .decorate(ConfiguredFeatures.Decorators.SPREAD_32_ABOVE)
             .decorate(ConfiguredFeatures.Decorators.SQUARE_HEIGHTMAP)
             .repeat(100)
@@ -1751,17 +1761,40 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> FLOWER_SWAMP = register(
         "flower_swamp",
         Feature.FLOWER
-            .configure(
-                new RandomPatchFeatureConfig.Builder(new SimpleBlockStateProvider(ConfiguredFeatures.States.BLUE_ORCHID), SimpleBlockPlacer.INSTANCE)
-                    .tries(64)
-                    .build()
-            )
+            .configure(new RandomPatchFeatureConfig.Builder(BlockStateProvider.of(Blocks.BLUE_ORCHID), SimpleBlockPlacer.INSTANCE).tries(64).build())
             .decorate(ConfiguredFeatures.Decorators.SPREAD_32_ABOVE)
             .decorate(ConfiguredFeatures.Decorators.SQUARE_HEIGHTMAP)
     );
     public static final ConfiguredFeature<?, ?> FLOWER_PLAIN = register(
         "flower_plain",
-        Feature.FLOWER.configure(new RandomPatchFeatureConfig.Builder(PlainsFlowerBlockStateProvider.INSTANCE, SimpleBlockPlacer.INSTANCE).tries(64).build())
+        Feature.FLOWER
+            .configure(
+                new RandomPatchFeatureConfig.Builder(
+                        new class_6581(
+                            2345L,
+                            new DoublePerlinNoiseSampler.NoiseParameters(0, 1.0),
+                            0.005F,
+                            -0.8F,
+                            0.33333334F,
+                            Blocks.DANDELION.getDefaultState(),
+                            ImmutableList.of(
+                                Blocks.ORANGE_TULIP.getDefaultState(),
+                                Blocks.RED_TULIP.getDefaultState(),
+                                Blocks.PINK_TULIP.getDefaultState(),
+                                Blocks.WHITE_TULIP.getDefaultState()
+                            ),
+                            ImmutableList.of(
+                                Blocks.POPPY.getDefaultState(),
+                                Blocks.AZURE_BLUET.getDefaultState(),
+                                Blocks.OXEYE_DAISY.getDefaultState(),
+                                Blocks.CORNFLOWER.getDefaultState()
+                            )
+                        ),
+                        SimpleBlockPlacer.INSTANCE
+                    )
+                    .tries(64)
+                    .build()
+            )
     );
     public static final ConfiguredFeature<?, ?> FLOWER_PLAIN_DECORATED = register(
         "flower_plain_decorated",
@@ -1773,39 +1806,44 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> FLOWER_MEADOW = register(
         "flower_meadow",
         Feature.FLOWER
-            .configure(new RandomPatchFeatureConfig.Builder(MeadowFlowerProvider.INSTANCE, SimpleBlockPlacer.INSTANCE).tries(64).build())
+            .configure(
+                new RandomPatchFeatureConfig.Builder(
+                        new class_6578(
+                            new Range<>(1, 3),
+                            new DoublePerlinNoiseSampler.NoiseParameters(-10, 1.0),
+                            1.0F,
+                            2345L,
+                            new DoublePerlinNoiseSampler.NoiseParameters(-3, 1.0),
+                            1.0F,
+                            ImmutableList.of(
+                                Blocks.TALL_GRASS.getDefaultState(),
+                                Blocks.ALLIUM.getDefaultState(),
+                                Blocks.POPPY.getDefaultState(),
+                                Blocks.AZURE_BLUET.getDefaultState(),
+                                Blocks.DANDELION.getDefaultState(),
+                                Blocks.CORNFLOWER.getDefaultState(),
+                                Blocks.OXEYE_DAISY.getDefaultState(),
+                                Blocks.GRASS.getDefaultState()
+                            )
+                        ),
+                        SimpleBlockPlacer.INSTANCE
+                    )
+                    .tries(64)
+                    .build()
+            )
             .decorate(ConfiguredFeatures.Decorators.SPREAD_32_ABOVE)
             .decorate(ConfiguredFeatures.Decorators.SQUARE_HEIGHTMAP)
             .repeat(64)
     );
     private static final ImmutableList<Supplier<ConfiguredFeature<?, ?>>> FOREST_FLOWER_VEGETATION_CONFIGS = ImmutableList.of(
         () -> Feature.RANDOM_PATCH
-            .configure(
-                new RandomPatchFeatureConfig.Builder(new SimpleBlockStateProvider(ConfiguredFeatures.States.LILAC), new DoublePlantPlacer())
-                    .tries(64)
-                    .cannotProject()
-                    .build()
-            ),
+            .configure(new RandomPatchFeatureConfig.Builder(BlockStateProvider.of(Blocks.LILAC), new DoublePlantPlacer()).tries(64).cannotProject().build()),
         () -> Feature.RANDOM_PATCH
-            .configure(
-                new RandomPatchFeatureConfig.Builder(new SimpleBlockStateProvider(ConfiguredFeatures.States.ROSE_BUSH), new DoublePlantPlacer())
-                    .tries(64)
-                    .cannotProject()
-                    .build()
-            ),
+            .configure(new RandomPatchFeatureConfig.Builder(BlockStateProvider.of(Blocks.ROSE_BUSH), new DoublePlantPlacer()).tries(64).cannotProject().build()),
         () -> Feature.RANDOM_PATCH
-            .configure(
-                new RandomPatchFeatureConfig.Builder(new SimpleBlockStateProvider(ConfiguredFeatures.States.PEONY), new DoublePlantPlacer())
-                    .tries(64)
-                    .cannotProject()
-                    .build()
-            ),
+            .configure(new RandomPatchFeatureConfig.Builder(BlockStateProvider.of(Blocks.PEONY), new DoublePlantPlacer()).tries(64).cannotProject().build()),
         () -> Feature.NO_BONEMEAL_FLOWER
-            .configure(
-                new RandomPatchFeatureConfig.Builder(new SimpleBlockStateProvider(ConfiguredFeatures.States.LILY_OF_THE_VALLEY), SimpleBlockPlacer.INSTANCE)
-                    .tries(64)
-                    .build()
-            )
+            .configure(new RandomPatchFeatureConfig.Builder(BlockStateProvider.of(Blocks.LILY_OF_THE_VALLEY), SimpleBlockPlacer.INSTANCE).tries(64).build())
     );
     public static final ConfiguredFeature<?, ?> FOREST_FLOWER_VEGETATION_COMMON = register(
         "forest_flower_vegetation_common",
@@ -2037,12 +2075,12 @@ public class ConfiguredFeatures {
                     3,
                     3,
                     BlockTags.LUSH_GROUND_REPLACEABLE.getId(),
-                    new SimpleBlockStateProvider(Blocks.ROOTED_DIRT.getDefaultState()),
+                    BlockStateProvider.of(Blocks.ROOTED_DIRT),
                     20,
                     100,
                     3,
                     2,
-                    new SimpleBlockStateProvider(Blocks.HANGING_ROOTS.getDefaultState()),
+                    BlockStateProvider.of(Blocks.HANGING_ROOTS),
                     20,
                     2
                 )
@@ -2121,7 +2159,7 @@ public class ConfiguredFeatures {
             .configure(
                 new VegetationPatchFeatureConfig(
                     BlockTags.MOSS_REPLACEABLE.getId(),
-                    new SimpleBlockStateProvider(Blocks.MOSS_BLOCK.getDefaultState()),
+                    BlockStateProvider.of(Blocks.MOSS_BLOCK),
                     () -> MOSS_VEGETATION,
                     VerticalSurfaceType.FLOOR,
                     ConstantIntProvider.create(1),
@@ -2139,7 +2177,7 @@ public class ConfiguredFeatures {
             .configure(
                 new VegetationPatchFeatureConfig(
                     BlockTags.MOSS_REPLACEABLE.getId(),
-                    new SimpleBlockStateProvider(Blocks.MOSS_BLOCK.getDefaultState()),
+                    BlockStateProvider.of(Blocks.MOSS_BLOCK),
                     () -> MOSS_VEGETATION,
                     VerticalSurfaceType.FLOOR,
                     ConstantIntProvider.create(1),
@@ -2179,7 +2217,7 @@ public class ConfiguredFeatures {
             .configure(
                 new VegetationPatchFeatureConfig(
                     BlockTags.LUSH_GROUND_REPLACEABLE.getId(),
-                    new SimpleBlockStateProvider(Blocks.CLAY.getDefaultState()),
+                    BlockStateProvider.of(Blocks.CLAY),
                     () -> DRIPLEAF,
                     VerticalSurfaceType.FLOOR,
                     ConstantIntProvider.create(3),
@@ -2197,7 +2235,7 @@ public class ConfiguredFeatures {
             .configure(
                 new VegetationPatchFeatureConfig(
                     BlockTags.LUSH_GROUND_REPLACEABLE.getId(),
-                    new SimpleBlockStateProvider(Blocks.CLAY.getDefaultState()),
+                    BlockStateProvider.of(Blocks.CLAY),
                     () -> DRIPLEAF,
                     VerticalSurfaceType.FLOOR,
                     ConstantIntProvider.create(3),
@@ -2224,7 +2262,7 @@ public class ConfiguredFeatures {
             .configure(
                 new VegetationPatchFeatureConfig(
                     BlockTags.MOSS_REPLACEABLE.getId(),
-                    new SimpleBlockStateProvider(Blocks.MOSS_BLOCK.getDefaultState()),
+                    BlockStateProvider.of(Blocks.MOSS_BLOCK),
                     () -> CAVE_VINE_IN_MOSS,
                     VerticalSurfaceType.CEILING,
                     UniformIntProvider.create(1, 2),
@@ -2246,7 +2284,7 @@ public class ConfiguredFeatures {
     public static final ConfiguredFeature<?, ?> SPORE_BLOSSOM = register(
         "spore_blossom",
         Feature.SIMPLE_BLOCK
-            .configure(new SimpleBlockFeatureConfig(new SimpleBlockStateProvider(ConfiguredFeatures.States.SPORE_BLOSSOM)))
+            .configure(new SimpleBlockFeatureConfig(BlockStateProvider.of(Blocks.SPORE_BLOSSOM)))
             .decorate(Decorator.CAVE_SURFACE.configure(new CaveSurfaceDecoratorConfig(VerticalSurfaceType.CEILING, 12)))
             .range(ConfiguredFeatures.Decorators.BOTTOM_TO_120)
             .spreadHorizontally()
@@ -2262,11 +2300,11 @@ public class ConfiguredFeatures {
             .configure(
                 new GeodeFeatureConfig(
                     new GeodeLayerConfig(
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.AIR),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.AMETHYST_BLOCK),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.BUDDING_AMETHYST),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.CALCITE),
-                        new SimpleBlockStateProvider(ConfiguredFeatures.States.SMOOTH_BASALT),
+                        BlockStateProvider.of(Blocks.AIR),
+                        BlockStateProvider.of(Blocks.AMETHYST_BLOCK),
+                        BlockStateProvider.of(Blocks.BUDDING_AMETHYST),
+                        BlockStateProvider.of(Blocks.CALCITE),
+                        BlockStateProvider.of(Blocks.SMOOTH_BASALT),
                         ImmutableList.of(
                             Blocks.SMALL_AMETHYST_BUD.getDefaultState(),
                             Blocks.MEDIUM_AMETHYST_BUD.getDefaultState(),
@@ -2305,8 +2343,8 @@ public class ConfiguredFeatures {
                 new GrowingPlantFeatureConfig(
                     DataPool.<IntProvider>builder().add(UniformIntProvider.create(1, 5), 2).add(ConstantIntProvider.create(1), 1).build(),
                     Direction.UP,
-                    new SimpleBlockStateProvider(Blocks.BIG_DRIPLEAF_STEM.getDefaultState().with(Properties.HORIZONTAL_FACING, blockDirection)),
-                    new SimpleBlockStateProvider(Blocks.BIG_DRIPLEAF.getDefaultState().with(Properties.HORIZONTAL_FACING, blockDirection)),
+                    BlockStateProvider.of(Blocks.BIG_DRIPLEAF_STEM.getDefaultState().with(Properties.HORIZONTAL_FACING, blockDirection)),
+                    BlockStateProvider.of(Blocks.BIG_DRIPLEAF.getDefaultState().with(Properties.HORIZONTAL_FACING, blockDirection)),
                     true
                 )
             );
@@ -2318,10 +2356,10 @@ public class ConfiguredFeatures {
                 new SimpleBlockFeatureConfig(
                     new WeightedBlockStateProvider(
                         pool()
-                            .add(ConfiguredFeatures.States.SMALL_DRIPLEAF_EAST, 1)
-                            .add(ConfiguredFeatures.States.SMALL_DRIPLEAF_WEST, 1)
-                            .add(ConfiguredFeatures.States.SMALL_DRIPLEAF_NORTH, 1)
-                            .add(ConfiguredFeatures.States.SMALL_DRIPLEAF_SOUTH, 1)
+                            .add(Blocks.SMALL_DRIPLEAF.getDefaultState().with(SmallDripleafBlock.FACING, Direction.EAST), 1)
+                            .add(Blocks.SMALL_DRIPLEAF.getDefaultState().with(SmallDripleafBlock.FACING, Direction.WEST), 1)
+                            .add(Blocks.SMALL_DRIPLEAF.getDefaultState().with(SmallDripleafBlock.FACING, Direction.NORTH), 1)
+                            .add(Blocks.SMALL_DRIPLEAF.getDefaultState().with(SmallDripleafBlock.FACING, Direction.SOUTH), 1)
                     )
                 )
             );
@@ -2333,49 +2371,49 @@ public class ConfiguredFeatures {
 
     public static final class Configs {
         public static final RandomPatchFeatureConfig GRASS_CONFIG = new RandomPatchFeatureConfig.Builder(
-                new SimpleBlockStateProvider(ConfiguredFeatures.States.GRASS), SimpleBlockPlacer.INSTANCE
+                BlockStateProvider.of(Blocks.GRASS), SimpleBlockPlacer.INSTANCE
             )
             .tries(32)
             .build();
         public static final RandomPatchFeatureConfig TAIGA_GRASS_CONFIG = new RandomPatchFeatureConfig.Builder(
-                new WeightedBlockStateProvider(ConfiguredFeatures.pool().add(ConfiguredFeatures.States.GRASS, 1).add(ConfiguredFeatures.States.FERN, 4)),
+                new WeightedBlockStateProvider(ConfiguredFeatures.pool().add(Blocks.GRASS.getDefaultState(), 1).add(Blocks.FERN.getDefaultState(), 4)),
                 SimpleBlockPlacer.INSTANCE
             )
             .tries(32)
             .build();
         public static final RandomPatchFeatureConfig LUSH_GRASS_CONFIG = new RandomPatchFeatureConfig.Builder(
-                new WeightedBlockStateProvider(ConfiguredFeatures.pool().add(ConfiguredFeatures.States.GRASS, 3).add(ConfiguredFeatures.States.FERN, 1)),
+                new WeightedBlockStateProvider(ConfiguredFeatures.pool().add(Blocks.GRASS.getDefaultState(), 3).add(Blocks.FERN.getDefaultState(), 1)),
                 SimpleBlockPlacer.INSTANCE
             )
-            .blacklist(ImmutableSet.of(ConfiguredFeatures.States.PODZOL))
+            .blacklist(ImmutableSet.of(Blocks.PODZOL.getDefaultState()))
             .tries(32)
             .build();
         public static final RandomPatchFeatureConfig DEFAULT_FLOWER_CONFIG = new RandomPatchFeatureConfig.Builder(
-                new WeightedBlockStateProvider(ConfiguredFeatures.pool().add(ConfiguredFeatures.States.POPPY, 2).add(ConfiguredFeatures.States.DANDELION, 1)),
+                new WeightedBlockStateProvider(ConfiguredFeatures.pool().add(Blocks.POPPY.getDefaultState(), 2).add(Blocks.DANDELION.getDefaultState(), 1)),
                 SimpleBlockPlacer.INSTANCE
             )
             .tries(64)
             .build();
         public static final RandomPatchFeatureConfig DEAD_BUSH_CONFIG = new RandomPatchFeatureConfig.Builder(
-                new SimpleBlockStateProvider(ConfiguredFeatures.States.DEAD_BUSH), SimpleBlockPlacer.INSTANCE
+                BlockStateProvider.of(Blocks.DEAD_BUSH), SimpleBlockPlacer.INSTANCE
             )
             .tries(4)
             .build();
         public static final RandomPatchFeatureConfig SWEET_BERRY_BUSH_CONFIG = new RandomPatchFeatureConfig.Builder(
-                new SimpleBlockStateProvider(ConfiguredFeatures.States.SWEET_BERRY_BUSH), SimpleBlockPlacer.INSTANCE
+                BlockStateProvider.of(Blocks.SWEET_BERRY_BUSH.getDefaultState().with(SweetBerryBushBlock.AGE, 3)), SimpleBlockPlacer.INSTANCE
             )
             .tries(64)
-            .whitelist(ImmutableSet.of(ConfiguredFeatures.States.GRASS_BLOCK.getBlock()))
+            .whitelist(ImmutableSet.of(Blocks.GRASS_BLOCK))
             .cannotProject()
             .build();
         public static final RandomPatchFeatureConfig TALL_GRASS_CONFIG = new RandomPatchFeatureConfig.Builder(
-                new SimpleBlockStateProvider(ConfiguredFeatures.States.TALL_GRASS), new DoublePlantPlacer()
+                BlockStateProvider.of(Blocks.TALL_GRASS), new DoublePlantPlacer()
             )
             .tries(64)
             .cannotProject()
             .build();
         public static final RandomPatchFeatureConfig SUGAR_CANE_CONFIG = new RandomPatchFeatureConfig.Builder(
-                new SimpleBlockStateProvider(ConfiguredFeatures.States.SUGAR_CANE), new ColumnPlacer(BiasedToBottomIntProvider.create(2, 4))
+                BlockStateProvider.of(Blocks.SUGAR_CANE), new ColumnPlacer(BiasedToBottomIntProvider.create(2, 4))
             )
             .tries(20)
             .spreadX(4)
@@ -2385,38 +2423,36 @@ public class ConfiguredFeatures {
             .needsWater()
             .build();
         public static final SpringFeatureConfig LAVA_SPRING_CONFIG = new SpringFeatureConfig(
-            ConfiguredFeatures.States.LAVA_FLUID,
+            Fluids.LAVA.getDefaultState(),
             true,
             4,
             1,
             ImmutableSet.of(Blocks.STONE, Blocks.GRANITE, Blocks.DIORITE, Blocks.ANDESITE, Blocks.DEEPSLATE, Blocks.TUFF)
         );
         public static final SpringFeatureConfig ENCLOSED_NETHER_SPRING_CONFIG = new SpringFeatureConfig(
-            ConfiguredFeatures.States.LAVA_FLUID, false, 5, 0, ImmutableSet.of(Blocks.NETHERRACK)
+            Fluids.LAVA.getDefaultState(), false, 5, 0, ImmutableSet.of(Blocks.NETHERRACK)
         );
         public static final BlockPileFeatureConfig CRIMSON_ROOTS_CONFIG = new BlockPileFeatureConfig(
             new WeightedBlockStateProvider(
                 ConfiguredFeatures.pool()
-                    .add(ConfiguredFeatures.States.CRIMSON_ROOTS, 87)
-                    .add(ConfiguredFeatures.States.CRIMSON_FUNGUS, 11)
-                    .add(ConfiguredFeatures.States.WARPED_FUNGUS, 1)
+                    .add(Blocks.CRIMSON_ROOTS.getDefaultState(), 87)
+                    .add(Blocks.CRIMSON_FUNGUS.getDefaultState(), 11)
+                    .add(Blocks.WARPED_FUNGUS.getDefaultState(), 1)
             )
         );
         public static final BlockPileFeatureConfig WARPED_ROOTS_CONFIG = new BlockPileFeatureConfig(
             new WeightedBlockStateProvider(
                 ConfiguredFeatures.pool()
-                    .add(ConfiguredFeatures.States.WARPED_ROOTS, 85)
-                    .add(ConfiguredFeatures.States.CRIMSON_ROOTS, 1)
-                    .add(ConfiguredFeatures.States.WARPED_FUNGUS, 13)
-                    .add(ConfiguredFeatures.States.CRIMSON_FUNGUS, 1)
+                    .add(Blocks.WARPED_ROOTS.getDefaultState(), 85)
+                    .add(Blocks.CRIMSON_ROOTS.getDefaultState(), 1)
+                    .add(Blocks.WARPED_FUNGUS.getDefaultState(), 13)
+                    .add(Blocks.CRIMSON_FUNGUS.getDefaultState(), 1)
             )
         );
-        public static final BlockPileFeatureConfig NETHER_SPROUTS_CONFIG = new BlockPileFeatureConfig(
-            new SimpleBlockStateProvider(ConfiguredFeatures.States.NETHER_SPROUTS)
-        );
+        public static final BlockPileFeatureConfig NETHER_SPROUTS_CONFIG = new BlockPileFeatureConfig(BlockStateProvider.of(Blocks.NETHER_SPROUTS));
     }
 
-    protected static final class Decorators {
+    static final class Decorators {
         public static final BeehiveTreeDecorator VERY_RARE_BEEHIVES_TREES = new BeehiveTreeDecorator(0.002F);
         public static final BeehiveTreeDecorator REGULAR_BEEHIVES_TREES = new BeehiveTreeDecorator(0.02F);
         public static final BeehiveTreeDecorator MORE_BEEHIVES_TREES = new BeehiveTreeDecorator(0.05F);
@@ -2454,132 +2490,9 @@ public class ConfiguredFeatures {
         public static final ConfiguredDecorator<?> DARK_OAK_TREE_HEIGHTMAP = HEIGHTMAP_OCEAN_FLOOR_NO_WATER.decorate(
             Decorator.DARK_OAK_TREE.configure(DecoratorConfig.DEFAULT)
         );
-    }
 
-    public static final class States {
-        protected static final BlockState GRASS = Blocks.GRASS.getDefaultState();
-        protected static final BlockState FERN = Blocks.FERN.getDefaultState();
-        protected static final BlockState PODZOL = Blocks.PODZOL.getDefaultState();
-        protected static final BlockState COARSE_DIRT = Blocks.COARSE_DIRT.getDefaultState();
-        protected static final BlockState MYCELIUM = Blocks.MYCELIUM.getDefaultState();
-        protected static final BlockState SNOW_BLOCK = Blocks.SNOW_BLOCK.getDefaultState();
-        protected static final BlockState ICE = Blocks.ICE.getDefaultState();
-        protected static final BlockState OAK_LOG = Blocks.OAK_LOG.getDefaultState();
-        protected static final BlockState OAK_LEAVES = Blocks.OAK_LEAVES.getDefaultState();
-        protected static final BlockState OAK_SAPLING = Blocks.OAK_SAPLING.getDefaultState();
-        protected static final BlockState JUNGLE_LOG = Blocks.JUNGLE_LOG.getDefaultState();
-        protected static final BlockState JUNGLE_LEAVES = Blocks.JUNGLE_LEAVES.getDefaultState();
-        protected static final BlockState JUNGLE_SAPLING = Blocks.JUNGLE_SAPLING.getDefaultState();
-        protected static final BlockState SPRUCE_LOG = Blocks.SPRUCE_LOG.getDefaultState();
-        protected static final BlockState SPRUCE_LEAVES = Blocks.SPRUCE_LEAVES.getDefaultState();
-        protected static final BlockState SPRUCE_SAPLING = Blocks.SPRUCE_SAPLING.getDefaultState();
-        protected static final BlockState ACACIA_LOG = Blocks.ACACIA_LOG.getDefaultState();
-        protected static final BlockState ACACIA_LEAVES = Blocks.ACACIA_LEAVES.getDefaultState();
-        protected static final BlockState ACACIA_SAPLING = Blocks.ACACIA_SAPLING.getDefaultState();
-        protected static final BlockState BIRCH_LOG = Blocks.BIRCH_LOG.getDefaultState();
-        protected static final BlockState BIRCH_LEAVES = Blocks.BIRCH_LEAVES.getDefaultState();
-        protected static final BlockState BIRCH_SAPLING = Blocks.BIRCH_SAPLING.getDefaultState();
-        protected static final BlockState DARK_OAK_LOG = Blocks.DARK_OAK_LOG.getDefaultState();
-        protected static final BlockState DARK_OAK_LEAVES = Blocks.DARK_OAK_LEAVES.getDefaultState();
-        protected static final BlockState DARK_OAK_SAPLING = Blocks.DARK_OAK_SAPLING.getDefaultState();
-        protected static final BlockState GRASS_BLOCK = Blocks.GRASS_BLOCK.getDefaultState();
-        protected static final BlockState LARGE_FERN = Blocks.LARGE_FERN.getDefaultState();
-        protected static final BlockState TALL_GRASS = Blocks.TALL_GRASS.getDefaultState();
-        protected static final BlockState LILAC = Blocks.LILAC.getDefaultState();
-        protected static final BlockState ROSE_BUSH = Blocks.ROSE_BUSH.getDefaultState();
-        protected static final BlockState PEONY = Blocks.PEONY.getDefaultState();
-        protected static final BlockState BROWN_MUSHROOM = Blocks.BROWN_MUSHROOM.getDefaultState();
-        protected static final BlockState RED_MUSHROOM = Blocks.RED_MUSHROOM.getDefaultState();
-        protected static final BlockState PACKED_ICE = Blocks.PACKED_ICE.getDefaultState();
-        protected static final BlockState BLUE_ICE = Blocks.BLUE_ICE.getDefaultState();
-        protected static final BlockState LILY_OF_THE_VALLEY = Blocks.LILY_OF_THE_VALLEY.getDefaultState();
-        protected static final BlockState BLUE_ORCHID = Blocks.BLUE_ORCHID.getDefaultState();
-        protected static final BlockState POPPY = Blocks.POPPY.getDefaultState();
-        protected static final BlockState DANDELION = Blocks.DANDELION.getDefaultState();
-        protected static final BlockState CORNFLOWER = Blocks.CORNFLOWER.getDefaultState();
-        protected static final BlockState DEAD_BUSH = Blocks.DEAD_BUSH.getDefaultState();
-        protected static final BlockState MELON = Blocks.MELON.getDefaultState();
-        protected static final BlockState PUMPKIN = Blocks.PUMPKIN.getDefaultState();
-        protected static final BlockState SWEET_BERRY_BUSH = Blocks.SWEET_BERRY_BUSH.getDefaultState().with(SweetBerryBushBlock.AGE, 3);
-        protected static final BlockState FIRE = Blocks.FIRE.getDefaultState();
-        protected static final BlockState SOUL_FIRE = Blocks.SOUL_FIRE.getDefaultState();
-        protected static final BlockState NETHERRACK = Blocks.NETHERRACK.getDefaultState();
-        protected static final BlockState SOUL_SOIL = Blocks.SOUL_SOIL.getDefaultState();
-        protected static final BlockState CRIMSON_ROOTS = Blocks.CRIMSON_ROOTS.getDefaultState();
-        protected static final BlockState LILY_PAD = Blocks.LILY_PAD.getDefaultState();
-        protected static final BlockState SNOW = Blocks.SNOW.getDefaultState();
-        protected static final BlockState JACK_O_LANTERN = Blocks.JACK_O_LANTERN.getDefaultState();
-        protected static final BlockState SUNFLOWER = Blocks.SUNFLOWER.getDefaultState();
-        protected static final BlockState CACTUS = Blocks.CACTUS.getDefaultState();
-        protected static final BlockState SUGAR_CANE = Blocks.SUGAR_CANE.getDefaultState();
-        protected static final BlockState RED_MUSHROOM_BLOCK = Blocks.RED_MUSHROOM_BLOCK.getDefaultState().with(MushroomBlock.DOWN, false);
-        protected static final BlockState BROWN_MUSHROOM_BLOCK = Blocks.BROWN_MUSHROOM_BLOCK
-            .getDefaultState()
-            .with(MushroomBlock.UP, true)
-            .with(MushroomBlock.DOWN, false);
-        protected static final BlockState MUSHROOM_STEM = Blocks.MUSHROOM_STEM.getDefaultState().with(MushroomBlock.UP, false).with(MushroomBlock.DOWN, false);
-        protected static final FluidState WATER_FLUID = Fluids.WATER.getDefaultState();
-        protected static final FluidState LAVA_FLUID = Fluids.LAVA.getDefaultState();
-        protected static final BlockState WATER_BLOCK = Blocks.WATER.getDefaultState();
-        protected static final BlockState LAVA_BLOCK = Blocks.LAVA.getDefaultState();
-        protected static final BlockState DIRT = Blocks.DIRT.getDefaultState();
-        protected static final BlockState GRAVEL = Blocks.GRAVEL.getDefaultState();
-        protected static final BlockState GRANITE = Blocks.GRANITE.getDefaultState();
-        protected static final BlockState DIORITE = Blocks.DIORITE.getDefaultState();
-        protected static final BlockState ANDESITE = Blocks.ANDESITE.getDefaultState();
-        protected static final BlockState COAL_ORE = Blocks.COAL_ORE.getDefaultState();
-        protected static final BlockState DEEPSLATE_COAL_ORE = Blocks.DEEPSLATE_COAL_ORE.getDefaultState();
-        protected static final BlockState COPPER_ORE = Blocks.COPPER_ORE.getDefaultState();
-        protected static final BlockState DEEPSLATE_COPPER_ORE = Blocks.DEEPSLATE_COPPER_ORE.getDefaultState();
-        protected static final BlockState IRON_ORE = Blocks.IRON_ORE.getDefaultState();
-        protected static final BlockState DEEPSLATE_IRON_ORE = Blocks.DEEPSLATE_IRON_ORE.getDefaultState();
-        protected static final BlockState GOLD_ORE = Blocks.GOLD_ORE.getDefaultState();
-        protected static final BlockState DEEPSLATE_GOLD_ORE = Blocks.DEEPSLATE_GOLD_ORE.getDefaultState();
-        protected static final BlockState REDSTONE_ORE = Blocks.REDSTONE_ORE.getDefaultState();
-        protected static final BlockState DEEPSLATE_REDSTONE_ORE = Blocks.DEEPSLATE_REDSTONE_ORE.getDefaultState();
-        protected static final BlockState DIAMOND_ORE = Blocks.DIAMOND_ORE.getDefaultState();
-        protected static final BlockState DEEPSLATE_DIAMOND_ORE = Blocks.DEEPSLATE_DIAMOND_ORE.getDefaultState();
-        protected static final BlockState LAPIS_ORE = Blocks.LAPIS_ORE.getDefaultState();
-        protected static final BlockState DEEPSLATE_LAPIS_ORE = Blocks.DEEPSLATE_LAPIS_ORE.getDefaultState();
-        protected static final BlockState STONE = Blocks.STONE.getDefaultState();
-        protected static final BlockState EMERALD_ORE = Blocks.EMERALD_ORE.getDefaultState();
-        protected static final BlockState DEEPSLATE_EMERALD_ORE = Blocks.DEEPSLATE_EMERALD_ORE.getDefaultState();
-        protected static final BlockState INFESTED_STONE = Blocks.INFESTED_STONE.getDefaultState();
-        protected static final BlockState INFESTED_DEEPSLATE = Blocks.INFESTED_DEEPSLATE.getDefaultState();
-        protected static final BlockState SAND = Blocks.SAND.getDefaultState();
-        protected static final BlockState CLAY = Blocks.CLAY.getDefaultState();
-        protected static final BlockState MOSSY_COBBLESTONE = Blocks.MOSSY_COBBLESTONE.getDefaultState();
-        protected static final BlockState SEAGRASS = Blocks.SEAGRASS.getDefaultState();
-        protected static final BlockState MAGMA_BLOCK = Blocks.MAGMA_BLOCK.getDefaultState();
-        protected static final BlockState SOUL_SAND = Blocks.SOUL_SAND.getDefaultState();
-        protected static final BlockState NETHER_GOLD_ORE = Blocks.NETHER_GOLD_ORE.getDefaultState();
-        protected static final BlockState NETHER_QUARTZ_ORE = Blocks.NETHER_QUARTZ_ORE.getDefaultState();
-        protected static final BlockState BLACKSTONE = Blocks.BLACKSTONE.getDefaultState();
-        protected static final BlockState ANCIENT_DEBRIS = Blocks.ANCIENT_DEBRIS.getDefaultState();
-        protected static final BlockState BASALT = Blocks.BASALT.getDefaultState();
-        protected static final BlockState CRIMSON_FUNGUS = Blocks.CRIMSON_FUNGUS.getDefaultState();
-        protected static final BlockState WARPED_FUNGUS = Blocks.WARPED_FUNGUS.getDefaultState();
-        protected static final BlockState WARPED_ROOTS = Blocks.WARPED_ROOTS.getDefaultState();
-        protected static final BlockState NETHER_SPROUTS = Blocks.NETHER_SPROUTS.getDefaultState();
-        protected static final BlockState AIR = Blocks.AIR.getDefaultState();
-        protected static final BlockState AMETHYST_BLOCK = Blocks.AMETHYST_BLOCK.getDefaultState();
-        protected static final BlockState BUDDING_AMETHYST = Blocks.BUDDING_AMETHYST.getDefaultState();
-        protected static final BlockState CALCITE = Blocks.CALCITE.getDefaultState();
-        protected static final BlockState SMOOTH_BASALT = Blocks.SMOOTH_BASALT.getDefaultState();
-        protected static final BlockState TUFF = Blocks.TUFF.getDefaultState();
-        protected static final BlockState SPORE_BLOSSOM = Blocks.SPORE_BLOSSOM.getDefaultState();
-        protected static final BlockState SMALL_DRIPLEAF_EAST = Blocks.SMALL_DRIPLEAF.getDefaultState().with(SmallDripleafBlock.FACING, Direction.EAST);
-        protected static final BlockState SMALL_DRIPLEAF_WEST = Blocks.SMALL_DRIPLEAF.getDefaultState().with(SmallDripleafBlock.FACING, Direction.WEST);
-        protected static final BlockState SMALL_DRIPLEAF_NORTH = Blocks.SMALL_DRIPLEAF.getDefaultState().with(SmallDripleafBlock.FACING, Direction.NORTH);
-        protected static final BlockState SMALL_DRIPLEAF_SOUTH = Blocks.SMALL_DRIPLEAF.getDefaultState().with(SmallDripleafBlock.FACING, Direction.SOUTH);
-        protected static final BlockState BIG_DRIPLEAF_EAST = Blocks.BIG_DRIPLEAF.getDefaultState().with(BigDripleafBlock.FACING, Direction.EAST);
-        protected static final BlockState BIG_DRIPLEAF_WEST = Blocks.BIG_DRIPLEAF.getDefaultState().with(BigDripleafBlock.FACING, Direction.WEST);
-        protected static final BlockState BIG_DRIPLEAF_NORTH = Blocks.BIG_DRIPLEAF.getDefaultState().with(BigDripleafBlock.FACING, Direction.NORTH);
-        protected static final BlockState BIG_DIRPLEAF_SOUTH = Blocks.BIG_DRIPLEAF.getDefaultState().with(BigDripleafBlock.FACING, Direction.SOUTH);
-        protected static final BlockState DEEPSLATE = Blocks.DEEPSLATE.getDefaultState();
-        protected static final BlockState AZALEA_LEAVES = Blocks.AZALEA_LEAVES.getDefaultState();
-        protected static final BlockState FLOWERING_AZALEA_LEAVES = Blocks.FLOWERING_AZALEA_LEAVES.getDefaultState();
-        protected static final BlockState AZALEA = Blocks.AZALEA.getDefaultState();
+        private Decorators() {
+        }
     }
 }
 

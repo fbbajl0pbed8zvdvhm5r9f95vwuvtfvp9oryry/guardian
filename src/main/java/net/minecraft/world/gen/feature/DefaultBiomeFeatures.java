@@ -8,21 +8,6 @@ import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.carver.ConfiguredCarvers;
 
 public class DefaultBiomeFeatures {
-    public static void addBadlandsUndergroundStructures(GenerationSettings.Builder builder) {
-        builder.structureFeature(ConfiguredStructureFeatures.MINESHAFT_MESA);
-        builder.structureFeature(ConfiguredStructureFeatures.STRONGHOLD);
-    }
-
-    public static void addDefaultUndergroundStructures(GenerationSettings.Builder builder) {
-        builder.structureFeature(ConfiguredStructureFeatures.MINESHAFT);
-        builder.structureFeature(ConfiguredStructureFeatures.STRONGHOLD);
-    }
-
-    public static void addOceanStructures(GenerationSettings.Builder builder) {
-        builder.structureFeature(ConfiguredStructureFeatures.MINESHAFT);
-        builder.structureFeature(ConfiguredStructureFeatures.SHIPWRECK);
-    }
-
     public static void addLandCarvers(GenerationSettings.Builder builder) {
         builder.carver(GenerationStep.Carver.AIR, ConfiguredCarvers.PROTOTYPE_CAVE);
         builder.carver(GenerationStep.Carver.AIR, ConfiguredCarvers.PROTOTYPE_CAVE_EXTRA_UNDERGROUND);
@@ -414,6 +399,7 @@ public class DefaultBiomeFeatures {
         builder.spawn(SpawnGroup.WATER_CREATURE, new SpawnSettings.SpawnEntry(EntityType.SQUID, squidWeight, squidMinGroupSize, 4));
         builder.spawn(SpawnGroup.WATER_AMBIENT, new SpawnSettings.SpawnEntry(EntityType.TROPICAL_FISH, 25, 8, 8));
         builder.spawn(SpawnGroup.WATER_CREATURE, new SpawnSettings.SpawnEntry(EntityType.DOLPHIN, 2, 1, 2));
+        builder.spawn(SpawnGroup.MONSTER, new SpawnSettings.SpawnEntry(EntityType.DROWNED, 5, 1, 1));
         addBatsAndMonsters(builder);
     }
 

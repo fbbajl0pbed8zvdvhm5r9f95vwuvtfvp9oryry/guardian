@@ -2,11 +2,10 @@ package net.minecraft.world.gen.surfacebuilder;
 
 import com.mojang.serialization.Codec;
 import java.util.Random;
+import net.minecraft.class_6557;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.chunk.Chunk;
 
 public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
     private static final BlockState WHITE_TERRACOTTA = Blocks.WHITE_TERRACOTTA.getDefaultState();
@@ -20,7 +19,7 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
     @Override
     public void generate(
         Random random,
-        Chunk chunk,
+        class_6557 lvt2,
         Biome biome,
         int i,
         int j,
@@ -47,22 +46,18 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
             e += 64.0;
         }
 
-        int p = i & 15;
-        int q = j & 15;
         BlockState blockState3 = WHITE_TERRACOTTA;
         SurfaceConfig surfaceConfig = biome.getGenerationSettings().getSurfaceConfig();
         BlockState blockState4 = surfaceConfig.getUnderMaterial();
         BlockState blockState5 = surfaceConfig.getTopMaterial();
         BlockState blockState6 = blockState4;
-        int r = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
+        int p = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
         boolean bl = Math.cos(d / 3.0 * Math.PI) > 0.0;
-        int s = -1;
+        int q = -1;
         boolean bl2 = false;
-        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (int t = Math.max(k, (int)e + 1); t >= m; t--) {
-            mutable.set(p, t, q);
-            BlockState blockState7 = chunk.getBlockState(mutable);
+        for (int r = Math.max(k, (int)e + 1); r >= m; r--) {
+            BlockState blockState7 = lvt2.getState(r);
             if (blockState7.isOf(blockState.getBlock())) {
                 break;
             }
@@ -72,49 +67,48 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
             }
         }
 
-        for (int u = Math.max(k, (int)e + 1); u >= m; u--) {
-            mutable.set(p, u, q);
-            if (chunk.getBlockState(mutable).isAir() && u < (int)e) {
-                chunk.setBlockState(mutable, blockState, false);
+        for (int s = Math.max(k, (int)e + 1); s >= m; s--) {
+            if (lvt2.getState(s).isAir() && s < (int)e) {
+                lvt2.method_38092(s, blockState);
             }
 
-            BlockState blockState8 = chunk.getBlockState(mutable);
+            BlockState blockState8 = lvt2.getState(s);
             if (blockState8.isAir()) {
-                s = -1;
+                q = -1;
             } else if (blockState8.isOf(blockState.getBlock())) {
-                if (s == -1) {
+                if (q == -1) {
                     bl2 = false;
-                    if (r <= 0) {
+                    if (p <= 0) {
                         blockState3 = Blocks.AIR.getDefaultState();
                         blockState6 = blockState;
-                    } else if (u >= l - 4 && u <= l + 1) {
+                    } else if (s >= l - 4 && s <= l + 1) {
                         blockState3 = WHITE_TERRACOTTA;
                         blockState6 = blockState4;
                     }
 
-                    if (u < l && (blockState3 == null || blockState3.isAir())) {
+                    if (s < l && (blockState3 == null || blockState3.isAir())) {
                         blockState3 = blockState2;
                     }
 
-                    s = r + Math.max(0, u - l);
-                    if (u >= l - 1) {
-                        if (u > l + 10 + r) {
+                    q = p + Math.max(0, s - l);
+                    if (s >= l - 1) {
+                        if (s > l + 10 + p) {
                             BlockState blockState9;
-                            if (u < 64 || u > 159) {
+                            if (s < 64 || s > 159) {
                                 blockState9 = ORANGE_TERRACOTTA;
                             } else if (bl) {
                                 blockState9 = TERRACOTTA;
                             } else {
-                                blockState9 = this.calculateLayerBlockState(i, u, j);
+                                blockState9 = this.calculateLayerBlockState(i, s, j);
                             }
 
-                            chunk.setBlockState(mutable, blockState9, false);
+                            lvt2.method_38092(s, blockState9);
                         } else {
-                            chunk.setBlockState(mutable, blockState5, false);
+                            lvt2.method_38092(s, blockState5);
                             bl2 = true;
                         }
                     } else {
-                        chunk.setBlockState(mutable, blockState6, false);
+                        lvt2.method_38092(s, blockState6);
                         if (blockState6.isOf(Blocks.WHITE_TERRACOTTA)
                             || blockState6.isOf(Blocks.ORANGE_TERRACOTTA)
                             || blockState6.isOf(Blocks.MAGENTA_TERRACOTTA)
@@ -131,15 +125,15 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
                             || blockState6.isOf(Blocks.GREEN_TERRACOTTA)
                             || blockState6.isOf(Blocks.RED_TERRACOTTA)
                             || blockState6.isOf(Blocks.BLACK_TERRACOTTA)) {
-                            chunk.setBlockState(mutable, ORANGE_TERRACOTTA, false);
+                            lvt2.method_38092(s, ORANGE_TERRACOTTA);
                         }
                     }
-                } else if (s > 0) {
-                    s--;
+                } else if (q > 0) {
+                    q--;
                     if (bl2) {
-                        chunk.setBlockState(mutable, ORANGE_TERRACOTTA, false);
+                        lvt2.method_38092(s, ORANGE_TERRACOTTA);
                     } else {
-                        chunk.setBlockState(mutable, this.calculateLayerBlockState(i, u, j), false);
+                        lvt2.method_38092(s, this.calculateLayerBlockState(i, s, j));
                     }
                 }
             }

@@ -5,8 +5,11 @@ import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Queues;
 import com.google.common.collect.Sets;
+import com.google.gson.JsonElement;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.JsonOps;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ByteMap;
@@ -19,7 +22,6 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
 import java.io.File;
 import java.io.IOException;
 import java.io.Writer;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -48,7 +50,6 @@ import net.minecraft.network.packet.s2c.play.ChunkDataS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChunkRenderDistanceCenterS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityAttachS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityPassengersSetS2CPacket;
-import net.minecraft.network.packet.s2c.play.LightUpdateS2CPacket;
 import net.minecraft.server.WorldGenerationProgressListener;
 import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.network.EntityTrackerEntry;
@@ -65,6 +66,7 @@ import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.util.thread.MessageListener;
 import net.minecraft.util.thread.TaskExecutor;
 import net.minecraft.util.thread.ThreadExecutor;
@@ -79,12 +81,12 @@ import net.minecraft.world.chunk.ProtoChunk;
 import net.minecraft.world.chunk.ReadOnlyChunk;
 import net.minecraft.world.chunk.UpgradeData;
 import net.minecraft.world.chunk.WorldChunk;
-import net.minecraft.world.entity.EntityLike;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.level.storage.LevelStorage;
 import net.minecraft.world.poi.PointOfInterestStorage;
 import net.minecraft.world.storage.VersionedChunkStorage;
 import org.apache.commons.lang3.mutable.MutableBoolean;
+import org.apache.commons.lang3.mutable.MutableObject;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -108,7 +110,7 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
     final ServerWorld world;
     private final ServerLightingProvider lightingProvider;
     private final ThreadExecutor<Runnable> mainThreadExecutor;
-    private final ChunkGenerator chunkGenerator;
+    private ChunkGenerator chunkGenerator;
     private final Supplier<PersistentStateManager> persistentStateManagerFactory;
     private final PointOfInterestStorage pointOfInterestStorage;
     final LongSet unloadedChunks = new LongOpenHashSet();
@@ -121,7 +123,7 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
     private final ThreadedAnvilChunkStorage.TicketManager ticketManager;
     private final AtomicInteger totalChunksLoadedCount = new AtomicInteger();
     private final StructureManager structureManager;
-    private final File field_17707;
+    private final String saveDir;
     private final PlayerChunkWatchingManager playerChunkWatchingManager = new PlayerChunkWatchingManager();
     private final Int2ObjectMap<ThreadedAnvilChunkStorage.EntityTracker> entityTrackers = new Int2ObjectOpenHashMap<>();
     private final Long2ByteMap chunkToType = new Long2ByteOpenHashMap();
@@ -145,7 +147,8 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
     ) {
         super(new File(session.getWorldDirectory(world.getRegistryKey()), "region"), dataFixer, dsync);
         this.structureManager = structureManager;
-        this.field_17707 = session.getWorldDirectory(world.getRegistryKey());
+        File file = session.getWorldDirectory(world.getRegistryKey());
+        this.saveDir = file.getName();
         this.world = world;
         this.chunkGenerator = chunkGenerator;
         this.mainThreadExecutor = mainThreadExecutor;
@@ -162,8 +165,18 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
         );
         this.ticketManager = new ThreadedAnvilChunkStorage.TicketManager(executor, mainThreadExecutor);
         this.persistentStateManagerFactory = persistentStateManagerFactory;
-        this.pointOfInterestStorage = new PointOfInterestStorage(new File(this.field_17707, "poi"), dataFixer, dsync, world);
+        this.pointOfInterestStorage = new PointOfInterestStorage(new File(file, "poi"), dataFixer, dsync, world);
         this.setViewDistance(viewDistance);
+    }
+
+    protected ChunkGenerator method_37897() {
+        return this.chunkGenerator;
+    }
+
+    public void method_37904() {
+        DataResult<JsonElement> dataResult = ChunkGenerator.CODEC.encodeStart(JsonOps.INSTANCE, this.chunkGenerator);
+        DataResult<ChunkGenerator> dataResult2 = dataResult.flatMap(jsonElement -> ChunkGenerator.CODEC.parse(JsonOps.INSTANCE, jsonElement));
+        dataResult2.result().ifPresent(chunkGenerator -> this.chunkGenerator = chunkGenerator);
     }
 
     private static double getSquaredDistance(ChunkPos pos, Entity entity) {
@@ -174,29 +187,60 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
         return f * f + g * g;
     }
 
-    private static int getChebyshevDistance(ChunkPos pos, ServerPlayerEntity player, boolean useWatchedPosition) {
-        int i;
+    private static boolean method_37901(ChunkPos chunkPos, ServerPlayerEntity serverPlayerEntity, boolean bl, int i) {
         int j;
-        if (useWatchedPosition) {
-            ChunkSectionPos chunkSectionPos = player.getWatchedSection();
-            i = chunkSectionPos.getSectionX();
-            j = chunkSectionPos.getSectionZ();
+        int k;
+        if (bl) {
+            ChunkSectionPos chunkSectionPos = serverPlayerEntity.getWatchedSection();
+            j = chunkSectionPos.getSectionX();
+            k = chunkSectionPos.getSectionZ();
         } else {
-            i = ChunkSectionPos.getSectionCoord(player.getBlockX());
-            j = ChunkSectionPos.getSectionCoord(player.getBlockZ());
+            j = ChunkSectionPos.getSectionCoord(serverPlayerEntity.getBlockX());
+            k = ChunkSectionPos.getSectionCoord(serverPlayerEntity.getBlockZ());
         }
 
-        return getChebyshevDistance(pos, i, j);
+        return method_37899(chunkPos, j, k, i);
     }
 
-    private static int getChebyshevDistance(ChunkPos chunkPos, Entity entity) {
-        return getChebyshevDistance(chunkPos, ChunkSectionPos.getSectionCoord(entity.getBlockX()), ChunkSectionPos.getSectionCoord(entity.getBlockZ()));
+    private static boolean method_37899(ChunkPos chunkPos, int i, int j, int k) {
+        int l = chunkPos.x;
+        int m = chunkPos.z;
+        return method_37898(l, m, i, j, k);
     }
 
-    private static int getChebyshevDistance(ChunkPos pos, int x, int z) {
-        int i = pos.x - x;
-        int j = pos.z - z;
-        return Math.max(Math.abs(i), Math.abs(j));
+    public static boolean method_37898(int i, int j, int k, int l, int m) {
+        int n = i - k;
+        int o = j - l;
+        int p = m * m + m;
+        int q = n * n + o * o;
+        return q <= p;
+    }
+
+    private static boolean method_37906(ChunkPos chunkPos, ServerPlayerEntity serverPlayerEntity, boolean bl, int i) {
+        int j;
+        int k;
+        if (bl) {
+            ChunkSectionPos chunkSectionPos = serverPlayerEntity.getWatchedSection();
+            j = chunkSectionPos.getSectionX();
+            k = chunkSectionPos.getSectionZ();
+        } else {
+            j = ChunkSectionPos.getSectionCoord(serverPlayerEntity.getBlockX());
+            k = ChunkSectionPos.getSectionCoord(serverPlayerEntity.getBlockZ());
+        }
+
+        return method_37905(chunkPos.x, chunkPos.z, j, k, i);
+    }
+
+    private static boolean method_37905(int i, int j, int k, int l, int m) {
+        if (!method_37898(i, j, k, l, m)) {
+            return false;
+        } else if (!method_37898(i + 1, j, k, l, m)) {
+            return true;
+        } else if (!method_37898(i, j + 1, k, l, m)) {
+            return true;
+        } else {
+            return !method_37898(i - 1, j, k, l, m) ? true : !method_37898(i, j - 1, k, l, m);
+        }
     }
 
     protected ServerLightingProvider getLightingProvider() {
@@ -368,7 +412,6 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
 
             this.unloadChunks(() -> true);
             this.completeAll();
-            LOGGER.info("ThreadedAnvilChunkStorage ({}): All chunks are saved", this.field_17707.getName());
         } else {
             this.chunkHolders.values().stream().filter(ChunkHolder::isAccessible).forEach(chunkHolder -> {
                 Chunk chunk = chunkHolder.getSavingFuture().getNow(null);
@@ -458,7 +501,7 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
         }
 
         if (requiredStatus == ChunkStatus.LIGHT) {
-            this.ticketManager.addTicketWithLevel(ChunkTicketType.LIGHT, chunkPos, 33 + ChunkStatus.getDistanceFromFull(ChunkStatus.FEATURES), chunkPos);
+            this.ticketManager.addTicketWithLevel(ChunkTicketType.LIGHT, chunkPos, 33 + ChunkStatus.getDistanceFromFull(ChunkStatus.LIGHT), chunkPos);
         }
 
         Optional<Chunk> optional = holder.getChunkAt(requiredStatus.getPrevious(), this).getNow(ChunkHolder.UNLOADED_CHUNK).left();
@@ -483,7 +526,7 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
                         boolean bl = nbtCompound.contains("Level", NbtElement.COMPOUND_TYPE)
                             && nbtCompound.getCompound("Level").contains("Status", NbtElement.STRING_TYPE);
                         if (bl) {
-                            Chunk chunk = ChunkSerializer.deserialize(this.world, this.structureManager, this.pointOfInterestStorage, pos, nbtCompound);
+                            Chunk chunk = ChunkSerializer.deserialize(this.world, this.pointOfInterestStorage, pos, nbtCompound);
                             this.method_27053(pos, chunk.getStatus().getChunkType());
                             return Either.left(chunk);
                         }
@@ -503,7 +546,7 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
                 }
 
                 this.method_27054(pos);
-                return Either.left(new ProtoChunk(pos, UpgradeData.NO_UPGRADE_DATA, this.world));
+                return Either.left(new ProtoChunk(pos, UpgradeData.NO_UPGRADE_DATA, this.world, this.world.getRegistryManager().get(Registry.BIOME_KEY)));
             },
             this.mainThreadExecutor
         );
@@ -563,7 +606,7 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
         this.mainThreadExecutor
             .send(
                 Util.debugRunnable(
-                    () -> this.ticketManager.removeTicketWithLevel(ChunkTicketType.LIGHT, pos, 33 + ChunkStatus.getDistanceFromFull(ChunkStatus.FEATURES), pos),
+                    () -> this.ticketManager.removeTicketWithLevel(ChunkTicketType.LIGHT, pos, 33 + ChunkStatus.getDistanceFromFull(ChunkStatus.LIGHT), pos),
                     () -> "release light ticket " + pos
                 )
             );
@@ -598,7 +641,7 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
                     worldChunk = ((ReadOnlyChunk)protoChunk).getWrappedChunk();
                 } else {
                     worldChunk = new WorldChunk(this.world, protoChunk, worldChunkx -> method_31413(this.world, protoChunk.getEntities()));
-                    chunkHolder.setCompletedChunk(new ReadOnlyChunk(worldChunk));
+                    chunkHolder.setCompletedChunk(new ReadOnlyChunk(worldChunk, false));
                 }
 
                 worldChunk.setLevelTypeProvider(() -> ChunkHolder.getLevelType(chunkHolder.getLevel()));
@@ -621,11 +664,17 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
             worldChunk.runPostProcessing();
             return Either.left(worldChunk);
         }), runnable -> this.mainExecutor.send(ChunkTaskPrioritySystem.createMessage(holder, runnable)));
-        completableFuture2.thenAcceptAsync(either -> either.ifLeft(worldChunk -> {
-            this.totalChunksLoadedCount.getAndIncrement();
-            Packet<?>[] packets = new Packet[2];
-            this.getPlayersWatchingChunk(chunkPos, false).forEach(serverPlayerEntity -> this.sendChunkDataPackets(serverPlayerEntity, packets, worldChunk));
-        }), runnable -> this.mainExecutor.send(ChunkTaskPrioritySystem.createMessage(holder, runnable)));
+        completableFuture2.thenAcceptAsync(
+            either -> either.ifLeft(
+                worldChunk -> {
+                    this.totalChunksLoadedCount.getAndIncrement();
+                    MutableObject<ChunkDataS2CPacket> mutableObject = new MutableObject<>();
+                    this.getPlayersWatchingChunk(chunkPos, false)
+                        .forEach(serverPlayerEntity -> this.sendChunkDataPackets(serverPlayerEntity, mutableObject, worldChunk));
+                }
+            ),
+            runnable -> this.mainExecutor.send(ChunkTaskPrioritySystem.createMessage(holder, runnable))
+        );
         return completableFuture2;
     }
 
@@ -705,25 +754,26 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
 
             for (ChunkHolder chunkHolder : this.currentChunkHolders.values()) {
                 ChunkPos chunkPos = chunkHolder.getPos();
-                Packet<?>[] packets = new Packet[2];
+                MutableObject<ChunkDataS2CPacket> mutableObject = new MutableObject<>();
                 this.getPlayersWatchingChunk(chunkPos, false).forEach(serverPlayerEntity -> {
-                    int jx = getChebyshevDistance(chunkPos, serverPlayerEntity, true);
-                    boolean bl = jx <= j;
-                    boolean bl2 = jx <= this.watchDistance;
-                    this.sendWatchPackets(serverPlayerEntity, chunkPos, packets, bl, bl2);
+                    boolean bl = method_37901(chunkPos, serverPlayerEntity, true, j);
+                    boolean bl2 = method_37901(chunkPos, serverPlayerEntity, true, this.watchDistance);
+                    this.sendWatchPackets(serverPlayerEntity, chunkPos, mutableObject, bl, bl2);
                 });
             }
         }
     }
 
-    protected void sendWatchPackets(ServerPlayerEntity player, ChunkPos pos, Packet<?>[] packets, boolean withinMaxWatchDistance, boolean withinViewDistance) {
+    protected void sendWatchPackets(
+        ServerPlayerEntity player, ChunkPos pos, MutableObject<ChunkDataS2CPacket> mutableObject, boolean withinMaxWatchDistance, boolean withinViewDistance
+    ) {
         if (player.world == this.world) {
             if (withinViewDistance && !withinMaxWatchDistance) {
                 ChunkHolder chunkHolder = this.getChunkHolder(pos.toLong());
                 if (chunkHolder != null) {
                     WorldChunk worldChunk = chunkHolder.getWorldChunk();
                     if (worldChunk != null) {
-                        this.sendChunkDataPackets(player, packets, worldChunk);
+                        this.sendChunkDataPackets(player, mutableObject, worldChunk);
                     }
 
                     DebugInfoSender.sendChunkWatchingChange(this.world, pos);
@@ -804,22 +854,16 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
     }
 
     boolean isTooFarFromPlayersToSpawnMobs(ChunkPos chunkPos) {
-        long l = chunkPos.toLong();
-        return !this.ticketManager.method_20800(l)
-            ? true
-            : this.playerChunkWatchingManager
-                .getPlayersWatchingChunk(l)
-                .noneMatch(serverPlayerEntity -> !serverPlayerEntity.isSpectator() && getSquaredDistance(chunkPos, serverPlayerEntity) < 16384.0);
+        return this.method_37907(chunkPos).findAny().isEmpty();
     }
 
-    public List<EntityLike> getMobSpawnablePlayers(ChunkPos chunkPos) {
+    public Stream<ServerPlayerEntity> method_37907(ChunkPos chunkPos) {
         long l = chunkPos.toLong();
         return !this.ticketManager.method_20800(l)
-            ? Collections.emptyList()
+            ? Stream.empty()
             : this.playerChunkWatchingManager
                 .getPlayersWatchingChunk(l)
-                .filter(player -> !player.isSpectator() && getSquaredDistance(chunkPos, player) < 16384.0)
-                .collect(Collectors.toList());
+                .filter(serverPlayerEntity -> !serverPlayerEntity.isSpectator() && getSquaredDistance(chunkPos, serverPlayerEntity) < 16384.0);
     }
 
     private boolean doesNotGenerateChunks(ServerPlayerEntity player) {
@@ -847,8 +891,10 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
 
         for (int k = i - this.watchDistance; k <= i + this.watchDistance; k++) {
             for (int l = j - this.watchDistance; l <= j + this.watchDistance; l++) {
-                ChunkPos chunkPos = new ChunkPos(k, l);
-                this.sendWatchPackets(player, chunkPos, new Packet[2], !added, added);
+                if (method_37898(k, l, i, j, this.watchDistance)) {
+                    ChunkPos chunkPos = new ChunkPos(k, l);
+                    this.sendWatchPackets(player, chunkPos, new MutableObject<>(), !added, added);
+                }
             }
         }
     }
@@ -922,27 +968,31 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
             for (int s = o; s <= q; s++) {
                 for (int t = p; t <= r; t++) {
                     ChunkPos chunkPos = new ChunkPos(s, t);
-                    boolean bl4 = getChebyshevDistance(chunkPos, k, n) <= this.watchDistance;
-                    boolean bl5 = getChebyshevDistance(chunkPos, i, j) <= this.watchDistance;
-                    this.sendWatchPackets(player, chunkPos, new Packet[2], bl4, bl5);
+                    boolean bl4 = method_37899(chunkPos, k, n, this.watchDistance);
+                    boolean bl5 = method_37899(chunkPos, i, j, this.watchDistance);
+                    this.sendWatchPackets(player, chunkPos, new MutableObject<>(), bl4, bl5);
                 }
             }
         } else {
             for (int u = k - this.watchDistance; u <= k + this.watchDistance; u++) {
                 for (int v = n - this.watchDistance; v <= n + this.watchDistance; v++) {
-                    ChunkPos chunkPos2 = new ChunkPos(u, v);
-                    boolean bl6 = true;
-                    boolean bl7 = false;
-                    this.sendWatchPackets(player, chunkPos2, new Packet[2], true, false);
+                    if (method_37898(u, v, k, n, this.watchDistance)) {
+                        ChunkPos chunkPos2 = new ChunkPos(u, v);
+                        boolean bl6 = true;
+                        boolean bl7 = false;
+                        this.sendWatchPackets(player, chunkPos2, new MutableObject<>(), true, false);
+                    }
                 }
             }
 
             for (int w = i - this.watchDistance; w <= i + this.watchDistance; w++) {
                 for (int x = j - this.watchDistance; x <= j + this.watchDistance; x++) {
-                    ChunkPos chunkPos3 = new ChunkPos(w, x);
-                    boolean bl8 = false;
-                    boolean bl9 = true;
-                    this.sendWatchPackets(player, chunkPos3, new Packet[2], false, true);
+                    if (method_37898(w, x, i, j, this.watchDistance)) {
+                        ChunkPos chunkPos3 = new ChunkPos(w, x);
+                        boolean bl8 = false;
+                        boolean bl9 = true;
+                        this.sendWatchPackets(player, chunkPos3, new MutableObject<>(), false, true);
+                    }
                 }
             }
         }
@@ -951,8 +1001,15 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
     @Override
     public Stream<ServerPlayerEntity> getPlayersWatchingChunk(ChunkPos chunkPos, boolean onlyOnWatchDistanceEdge) {
         return this.playerChunkWatchingManager.getPlayersWatchingChunk(chunkPos.toLong()).filter(serverPlayerEntity -> {
-            int i = getChebyshevDistance(chunkPos, serverPlayerEntity, true);
-            return i > this.watchDistance ? false : !onlyOnWatchDistanceEdge || i == this.watchDistance;
+            if (onlyOnWatchDistanceEdge) {
+                if (method_37906(chunkPos, serverPlayerEntity, true, this.watchDistance)) {
+                    return true;
+                }
+            } else if (method_37901(chunkPos, serverPlayerEntity, true, this.watchDistance)) {
+                return true;
+            }
+
+            return false;
         });
     }
 
@@ -1048,13 +1105,12 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
         }
     }
 
-    private void sendChunkDataPackets(ServerPlayerEntity player, Packet<?>[] packets, WorldChunk chunk) {
-        if (packets[0] == null) {
-            packets[0] = new ChunkDataS2CPacket(chunk);
-            packets[1] = new LightUpdateS2CPacket(chunk.getPos(), this.lightingProvider, null, null, true);
+    private void sendChunkDataPackets(ServerPlayerEntity player, MutableObject<ChunkDataS2CPacket> mutableObject, WorldChunk chunk) {
+        if (mutableObject.getValue() == null) {
+            mutableObject.setValue(new ChunkDataS2CPacket(chunk, this.lightingProvider, null, null, true));
         }
 
-        player.sendInitialChunkPackets(chunk.getPos(), packets[0], packets[1]);
+        player.sendInitialChunkPackets(chunk.getPos(), mutableObject.getValue());
         DebugInfoSender.sendChunkWatchingChange(this.world, chunk.getPos());
         List<Entity> list = Lists.newArrayList();
         List<Entity> list2 = Lists.newArrayList();
@@ -1088,6 +1144,10 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
 
     protected PointOfInterestStorage getPointOfInterestStorage() {
         return this.pointOfInterestStorage;
+    }
+
+    public String method_37476() {
+        return this.saveDir;
     }
 
     public CompletableFuture<Void> enableTickSchedulers(WorldChunk chunk) {
@@ -1175,8 +1235,10 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
         public void updateTrackedStatus(ServerPlayerEntity player) {
             if (player != this.entity) {
                 Vec3d vec3d = player.getPos().subtract(this.entry.getLastPos());
-                int i = Math.min(this.getMaxTrackDistance(), (ThreadedAnvilChunkStorage.this.watchDistance - 1) * 16);
-                boolean bl = vec3d.x >= -i && vec3d.x <= i && vec3d.z >= -i && vec3d.z <= i && this.entity.canBeSpectated(player);
+                double d = Math.min(this.getMaxTrackDistance(), (ThreadedAnvilChunkStorage.this.watchDistance - 1) * 16);
+                double e = vec3d.x * vec3d.x + vec3d.z * vec3d.z;
+                double f = d * d;
+                boolean bl = e <= f && this.entity.canBeSpectated(player);
                 if (bl) {
                     if (this.listeners.add(player.networkHandler)) {
                         this.entry.startTracking(player);

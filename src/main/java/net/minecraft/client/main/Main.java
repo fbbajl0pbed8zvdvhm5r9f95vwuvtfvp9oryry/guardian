@@ -4,7 +4,6 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.authlib.properties.PropertyMap.Serializer;
-import com.mojang.blaze3d.systems.RenderCallStorage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.File;
 import java.net.Authenticator;
@@ -35,7 +34,9 @@ import net.minecraft.obfuscate.DontObfuscate;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.util.JsonHelper;
 import net.minecraft.util.Util;
+import net.minecraft.util.WinNativeModuleUtil;
 import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
 import net.minecraft.util.profiling.jfr.JfrProfiler;
 import org.apache.logging.log4j.LogManager;
@@ -56,7 +57,7 @@ public class Main {
         optionParser.accepts("disableChat");
         optionParser.accepts("fullscreen");
         optionParser.accepts("checkGlErrors");
-        OptionSpec<File> optionSpec = optionParser.accepts("jfrProfile").withOptionalArg().ofType(File.class);
+        OptionSpec<Void> optionSpec = optionParser.accepts("jfrProfile");
         OptionSpec<String> optionSpec2 = optionParser.accepts("server").withRequiredArg();
         OptionSpec<Integer> optionSpec3 = optionParser.accepts("port").withRequiredArg().ofType(Integer.class).defaultsTo(25565);
         OptionSpec<File> optionSpec4 = optionParser.accepts("gameDir").withRequiredArg().ofType(File.class).defaultsTo(new File("."));
@@ -129,11 +130,7 @@ public class Main {
         String string8 = getOption(optionSet, optionSpec2);
         Integer integer = getOption(optionSet, optionSpec3);
         if (optionSet.has(optionSpec)) {
-            if (optionSet.hasArgument(optionSpec)) {
-                JfrProfiler.start(optionSpec.value(optionSet).toPath(), JfrProfiler.InstanceType.CLIENT);
-            } else {
-                JfrProfiler.start(JfrProfiler.InstanceType.CLIENT);
-            }
+            JfrProfiler.start(JfrProfiler.InstanceType.CLIENT);
         }
 
         CrashReport.initCrashReport();
@@ -162,7 +159,6 @@ public class Main {
         };
         thread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
         Runtime.getRuntime().addShutdownHook(thread);
-        new RenderCallStorage();
 
         final MinecraftClient minecraftClient;
         try {
@@ -176,7 +172,8 @@ public class Main {
             return;
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Initializing game");
-            crashReport.addElement("Initialization");
+            CrashReportSection crashReportSection = crashReport.addElement("Initialization");
+            WinNativeModuleUtil.addDetailTo(crashReportSection);
             MinecraftClient.addSystemDetailsToCrashReport(null, null, runArgs.game.version, null, crashReport);
             MinecraftClient.printCrashReport(crashReport);
             return;

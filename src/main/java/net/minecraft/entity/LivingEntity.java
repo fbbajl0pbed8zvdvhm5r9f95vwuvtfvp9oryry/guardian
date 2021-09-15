@@ -336,8 +336,12 @@ public abstract class LivingEntity extends Entity {
 
         super.baseTick();
         this.world.getProfiler().push("livingEntityBaseTick");
-        boolean bl = this instanceof PlayerEntity;
+        if (this.isFireImmune() || this.world.isClient) {
+            this.extinguish();
+        }
+
         if (this.isAlive()) {
+            boolean bl = this instanceof PlayerEntity;
             if (this.isInsideWall()) {
                 this.damage(DamageSource.IN_WALL, 1.0F);
             } else if (bl && !this.world.getWorldBorder().contains(this.getBoundingBox())) {
@@ -349,17 +353,13 @@ public abstract class LivingEntity extends Entity {
                     }
                 }
             }
-        }
 
-        if (this.isFireImmune() || this.world.isClient) {
-            this.extinguish();
-        }
-
-        boolean bl2 = bl && ((PlayerEntity)this).getAbilities().invulnerable;
-        if (this.isAlive()) {
             if (this.isSubmergedIn(FluidTags.WATER)
                 && !this.world.getBlockState(new BlockPos(this.getX(), this.getEyeY(), this.getZ())).isOf(Blocks.BUBBLE_COLUMN)) {
-                if (!this.canBreatheInWater() && !StatusEffectUtil.hasWaterBreathing(this) && !bl2) {
+                boolean bl2 = !this.canBreatheInWater()
+                    && !StatusEffectUtil.hasWaterBreathing(this)
+                    && (!bl || !((PlayerEntity)this).getAbilities().invulnerable);
+                if (bl2) {
                     this.setAir(this.getNextAirUnderwater(this.getAir()));
                     if (this.getAir() == -20) {
                         this.setAir(0);
@@ -1380,6 +1380,10 @@ public abstract class LivingEntity extends Entity {
 
             if (this.isSleeping()) {
                 this.wakeUp();
+            }
+
+            if (!this.world.isClient && this.hasCustomName()) {
+                LOGGER.info("Named entity {} died: {}", this, this.getDamageTracker().getDeathMessage().getString());
             }
 
             this.dead = true;
@@ -2721,6 +2725,11 @@ public abstract class LivingEntity extends Entity {
                 bl = true;
                 int i = this.roll + 1;
                 if (!this.world.isClient && i % 10 == 0) {
+                    int j = i / 10;
+                    if (j % 2 == 0) {
+                        itemStack.damage(1, this, player -> player.sendEquipmentBreakStatus(EquipmentSlot.CHEST));
+                    }
+
                     this.emitGameEvent(GameEvent.ELYTRA_FREE_FALL);
                 }
             } else {
@@ -3474,6 +3483,8 @@ public abstract class LivingEntity extends Entity {
         this.updateTrackedPosition(d, e, f);
         this.bodyYaw = packet.getHeadYaw() * 360 / 256.0F;
         this.headYaw = packet.getHeadYaw() * 360 / 256.0F;
+        this.prevBodyYaw = this.bodyYaw;
+        this.prevHeadYaw = this.headYaw;
         this.setId(packet.getId());
         this.setUuid(packet.getUuid());
         this.updatePositionAndAngles(d, e, f, g, h);

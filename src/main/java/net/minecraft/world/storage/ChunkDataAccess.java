@@ -9,7 +9,7 @@ public interface ChunkDataAccess<T> extends AutoCloseable {
 
     void writeChunkData(ChunkDataList<T> dataList);
 
-    void method_31758();
+    void awaitAll(boolean sync);
 
     @Override
     default void close() throws IOException {

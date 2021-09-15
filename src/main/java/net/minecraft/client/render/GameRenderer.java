@@ -7,6 +7,8 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Pair;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -41,6 +43,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.resource.ResourceFactory;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.SynchronousResourceReloader;
+import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashException;
@@ -88,6 +91,7 @@ public class GameRenderer implements SynchronousResourceReloader, AutoCloseable 
     private boolean renderHand = true;
     private boolean blockOutlineEnabled = true;
     private long lastWorldIconUpdate;
+    private boolean hasWorldIcon;
     private long lastWindowFocusedTime = Util.getMeasuringTimeMs();
     private final LightmapTextureManager lightmapTextureManager;
     private final OverlayTexture overlayTexture = new OverlayTexture();
@@ -904,13 +908,7 @@ public class GameRenderer implements SynchronousResourceReloader, AutoCloseable 
             if (tick && this.client.world != null) {
                 this.client.getProfiler().push("level");
                 this.renderWorld(tickDelta, startTime, new MatrixStack());
-                if (this.client.isIntegratedServerRunning() && this.lastWorldIconUpdate < Util.getMeasuringTimeMs() - 1000L) {
-                    this.lastWorldIconUpdate = Util.getMeasuringTimeMs();
-                    if (!this.client.getServer().method_3771()) {
-                        this.method_3176();
-                    }
-                }
-
+                this.updateWorldIcon();
                 this.client.worldRenderer.drawEntityOutlinesFramebuffer();
                 if (this.shader != null && this.shadersEnabled) {
                     RenderSystem.disableBlend();
@@ -1007,13 +1005,28 @@ public class GameRenderer implements SynchronousResourceReloader, AutoCloseable 
         }
     }
 
-    private void method_3176() {
-        if (this.client.worldRenderer.getCompletedChunkCount() > 10
-            && this.client.worldRenderer.isTerrainRenderComplete()
-            && !this.client.getServer().method_3771()) {
-            NativeImage nativeImage = ScreenshotRecorder.method_1663(
-                this.client.getWindow().getFramebufferWidth(), this.client.getWindow().getFramebufferHeight(), this.client.getFramebuffer()
-            );
+    private void updateWorldIcon() {
+        if (!this.hasWorldIcon && this.client.isInSingleplayer()) {
+            long l = Util.getMeasuringTimeMs();
+            if (l - this.lastWorldIconUpdate >= 1000L) {
+                this.lastWorldIconUpdate = l;
+                IntegratedServer integratedServer = this.client.getServer();
+                if (integratedServer != null && !integratedServer.isStopped()) {
+                    integratedServer.getIconFile().ifPresent(path -> {
+                        if (Files.isRegularFile(path)) {
+                            this.hasWorldIcon = true;
+                        } else {
+                            this.updateWorldIcon(path);
+                        }
+                    });
+                }
+            }
+        }
+    }
+
+    private void updateWorldIcon(Path path) {
+        if (this.client.worldRenderer.getCompletedChunkCount() > 10 && this.client.worldRenderer.isTerrainRenderComplete()) {
+            NativeImage nativeImage = ScreenshotRecorder.takeScreenshot(this.client.getFramebuffer());
             Util.getIoWorkerExecutor().execute(() -> {
                 int i = nativeImage.getWidth();
                 int j = nativeImage.getHeight();
@@ -1029,7 +1042,7 @@ public class GameRenderer implements SynchronousResourceReloader, AutoCloseable 
 
                 try (NativeImage nativeImage2 = new NativeImage(64, 64, false)) {
                     nativeImage.resizeSubRectTo(k, l, i, j, nativeImage2);
-                    nativeImage2.writeTo(this.client.getServer().method_3725());
+                    nativeImage2.writeTo(path);
                 } catch (IOException iOException) {
                     LOGGER.warn("Couldn't save auto screenshot", iOException);
                 } finally {
@@ -1068,7 +1081,7 @@ public class GameRenderer implements SynchronousResourceReloader, AutoCloseable 
         return bl;
     }
 
-    public void renderWorld(float tickDelta, long limitTime, MatrixStack matrix) {
+    public void renderWorld(float tickDelta, long limitTime, MatrixStack matrices) {
         this.lightmapTextureManager.update(tickDelta);
         if (this.client.getCameraEntity() == null) {
             this.client.setCameraEntity(this.client.player);
@@ -1079,7 +1092,7 @@ public class GameRenderer implements SynchronousResourceReloader, AutoCloseable 
         boolean bl = this.shouldRenderBlockOutline();
         this.client.getProfiler().swap("camera");
         Camera camera = this.camera;
-        this.viewDistance = this.client.options.viewDistance * 16;
+        this.viewDistance = this.client.options.getViewDistance() * 16;
         MatrixStack matrixStack = new MatrixStack();
         double d = this.getFov(camera, tickDelta, true);
         matrixStack.peek().getModel().multiply(this.getBasicProjectionMatrix(d));
@@ -1110,14 +1123,14 @@ public class GameRenderer implements SynchronousResourceReloader, AutoCloseable 
             this.client.options.getPerspective().isFrontView(),
             tickDelta
         );
-        matrix.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(camera.getPitch()));
-        matrix.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(camera.getYaw() + 180.0F));
-        this.client.worldRenderer.setupFrustum(matrix, camera.getPos(), this.getBasicProjectionMatrix(Math.max(d, this.client.options.fov)));
-        this.client.worldRenderer.render(matrix, tickDelta, limitTime, bl, camera, this, this.lightmapTextureManager, matrix4f);
+        matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(camera.getPitch()));
+        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(camera.getYaw() + 180.0F));
+        this.client.worldRenderer.setupFrustum(matrices, camera.getPos(), this.getBasicProjectionMatrix(Math.max(d, this.client.options.fov)));
+        this.client.worldRenderer.render(matrices, tickDelta, limitTime, bl, camera, this, this.lightmapTextureManager, matrix4f);
         this.client.getProfiler().swap("hand");
         if (this.renderHand) {
             RenderSystem.clear(256, MinecraftClient.IS_SYSTEM_MAC);
-            this.renderHand(matrix, camera, tickDelta);
+            this.renderHand(matrices, camera, tickDelta);
         }
 
         this.client.getProfiler().pop();
@@ -1127,6 +1140,7 @@ public class GameRenderer implements SynchronousResourceReloader, AutoCloseable 
         this.floatingItem = null;
         this.mapRenderer.clearStateTextures();
         this.camera.reset();
+        this.hasWorldIcon = false;
     }
 
     public MapRenderer getMapRenderer() {

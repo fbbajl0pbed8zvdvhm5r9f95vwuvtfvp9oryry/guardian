@@ -27,7 +27,7 @@ public abstract class Property<T extends Comparable<T>> {
             value -> this.parse(value).map(DataResult::success).orElseGet(() -> DataResult.error("Unable to read property: " + this + " with value: " + value)),
             this::name
         );
-    private final Codec<Property.Value<T>> valueCodec = this.codec.xmap(this::createValue, Property.Value::getValue);
+    private final Codec<Property.Value<T>> valueCodec = this.codec.xmap(this::createValue, Property.Value::value);
 
     protected Property(String name, Class<T> type) {
         this.type = type;
@@ -112,45 +112,16 @@ public abstract class Property<T extends Comparable<T>> {
         return dataResult.<S>map(comparable -> state.with(this, comparable)).setPartial(state);
     }
 
-    public static final class Value<T extends Comparable<T>> {
-        private final Property<T> property;
-        private final T value;
-
-        Value(Property<T> property, T value) {
+    public record Value<T>(Property<T> property, T value) {
+        public Value {
             if (!property.getValues().contains(value)) {
                 throw new IllegalArgumentException("Value " + value + " does not belong to property " + property);
             }
-
-            this.property = property;
-            this.value = value;
-        }
-
-        public Property<T> getProperty() {
-            return this.property;
-        }
-
-        public T getValue() {
-            return this.value;
         }
 
         @Override
         public String toString() {
             return this.property.getName() + "=" + this.property.name(this.value);
-        }
-
-        @Override
-        public boolean equals(Object o) {
-            if (this == o) {
-                return true;
-            } else {
-                return !(o instanceof Property.Value<?> value) ? false : this.property == value.property && this.value.equals(value.value);
-            }
-        }
-
-        @Override
-        public int hashCode() {
-            int i = this.property.hashCode();
-            return 31 * i + this.value.hashCode();
         }
     }
 }

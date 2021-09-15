@@ -16,7 +16,7 @@ public class SnowySlopesSurfaceBuilder extends AbstractMountainSurfaceBuilder {
 
     @Nullable
     @Override
-    protected AbstractMountainSurfaceBuilder.SteepSlopeBlockConfig getSteepSlopeBlockConfig() {
+    protected AbstractMountainSurfaceBuilder.SteepSlopeBlockConfig getLayerBlockConfig() {
         return this.STEEP_SLOPE_BLOCK_CONFIG;
     }
 

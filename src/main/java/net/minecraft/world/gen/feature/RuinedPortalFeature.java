@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import net.minecraft.block.BlockState;
 import net.minecraft.structure.RuinedPortalStructurePiece;
@@ -25,6 +26,7 @@ import net.minecraft.util.registry.DynamicRegistryManager;
 import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.source.BiomeCoords;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.VerticalBlockSample;
 
@@ -50,7 +52,7 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalFeatureCon
     private static final float field_31508 = 0.8F;
     private static final float field_31509 = 0.8F;
     private static final float field_31510 = 0.5F;
-    private static final int field_34240 = 15;
+    private static final int field_31511 = 15;
 
     public RuinedPortalFeature(Codec<RuinedPortalFeatureConfig> codec) {
         super(codec);
@@ -109,15 +111,13 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalFeatureCon
         Heightmap.Type type = verticalPlacement == RuinedPortalStructurePiece.VerticalPlacement.ON_OCEAN_FLOOR
             ? Heightmap.Type.OCEAN_FLOOR_WG
             : Heightmap.Type.WORLD_SURFACE_WG;
-        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
         int s;
         for (s = j; s > i; s--) {
             int t = 0;
-            mutable.set(0, s, 0);
 
             for (VerticalBlockSample verticalBlockSample : list2) {
-                BlockState blockState = verticalBlockSample.getState(mutable);
+                BlockState blockState = verticalBlockSample.getState(s);
                 if (type.getBlockPredicate().test(blockState) && ++t == 3) {
                     return s;
                 }
@@ -141,9 +141,9 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalFeatureCon
             ChunkGenerator chunkGenerator,
             StructureManager structureManager,
             ChunkPos chunkPos,
-            Biome biome,
             RuinedPortalFeatureConfig ruinedPortalFeatureConfig,
-            HeightLimitView heightLimitView
+            HeightLimitView heightLimitView,
+            Predicate<Biome> predicate
         ) {
             RuinedPortalStructurePiece.Properties properties = new RuinedPortalStructurePiece.Properties();
             RuinedPortalStructurePiece.VerticalPlacement verticalPlacement;
@@ -210,17 +210,28 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalFeatureCon
                 this.random, chunkGenerator, verticalPlacement, properties.airPocket, k, blockBox.getBlockCountY(), blockBox, heightLimitView
             );
             BlockPos blockPos4 = new BlockPos(blockPos2.getX(), l, blockPos2.getZ());
-            if (ruinedPortalFeatureConfig.portalType == RuinedPortalFeature.Type.MOUNTAIN
-                || ruinedPortalFeatureConfig.portalType == RuinedPortalFeature.Type.OCEAN
-                || ruinedPortalFeatureConfig.portalType == RuinedPortalFeature.Type.STANDARD) {
-                properties.cold = RuinedPortalFeature.isColdAt(blockPos4, biome);
-            }
-
-            this.addPiece(
-                new RuinedPortalStructurePiece(
-                    structureManager, blockPos4, verticalPlacement, properties, identifier, structure, blockRotation, blockMirror, blockPos
+            if (predicate.test(
+                chunkGenerator.getBiomeForNoiseGen(
+                    BiomeCoords.fromBlock(blockPos4.getX()), BiomeCoords.fromBlock(blockPos4.getY()), BiomeCoords.fromBlock(blockPos4.getZ())
                 )
-            );
+            )) {
+                if (ruinedPortalFeatureConfig.portalType == RuinedPortalFeature.Type.MOUNTAIN
+                    || ruinedPortalFeatureConfig.portalType == RuinedPortalFeature.Type.OCEAN
+                    || ruinedPortalFeatureConfig.portalType == RuinedPortalFeature.Type.STANDARD) {
+                    properties.cold = RuinedPortalFeature.isColdAt(
+                        blockPos4,
+                        chunkGenerator.getBiomeForNoiseGen(
+                            BiomeCoords.fromBlock(blockPos4.getX()), BiomeCoords.fromBlock(blockPos4.getY()), BiomeCoords.fromBlock(blockPos4.getZ())
+                        )
+                    );
+                }
+
+                this.addPiece(
+                    new RuinedPortalStructurePiece(
+                        structureManager, blockPos4, verticalPlacement, properties, identifier, structure, blockRotation, blockMirror, blockPos
+                    )
+                );
+            }
         }
     }
 

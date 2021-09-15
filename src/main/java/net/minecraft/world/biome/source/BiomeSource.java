@@ -5,8 +5,7 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import com.google.common.collect.ImmutableSet.Builder;
-import com.mojang.datafixers.util.Pair;
+import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.serialization.Codec;
 import java.util.Collections;
 import java.util.List;
@@ -20,19 +19,19 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_6496;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.source.util.MultiNoiseUtil;
 import net.minecraft.world.gen.feature.ConfiguredFeature;
-import net.minecraft.world.gen.feature.StructureFeature;
 
-public abstract class BiomeSource implements BiomeAccess.Storage {
+public abstract class BiomeSource {
     public static final Codec<BiomeSource> CODEC = Registry.BIOME_SOURCE.dispatchStable(BiomeSource::getCodec, Function.identity());
-    private final ImmutableSet<StructureFeature<?>> structureFeatures;
     private final ImmutableSet<BlockState> topMaterials;
     private final List<Biome> biomes;
-    private final ImmutableList<List<ConfiguredFeature<?, ?>>> field_34162;
+    private final ImmutableList<ImmutableList<ConfiguredFeature<?, ?>>> field_34469;
 
     protected BiomeSource(Stream<Supplier<Biome>> stream) {
         this(stream.map(Supplier::get).collect(ImmutableList.toImmutableList()));
@@ -40,88 +39,61 @@ public abstract class BiomeSource implements BiomeAccess.Storage {
 
     protected BiomeSource(List<Biome> list) {
         this.biomes = list;
-        Builder<StructureFeature<?>> builder = ImmutableSet.builder();
 
-        for (StructureFeature<?> structureFeature : Registry.STRUCTURE_FEATURE) {
-            if (list.stream().anyMatch(biome -> biome.getGenerationSettings().hasStructureFeature(structureFeature))) {
-                builder.add(structureFeature);
-            }
+        record class_6543(int comp_68, ConfiguredFeature<?, ?> comp_69) {
         }
 
-        this.structureFeatures = builder.build();
-        Builder<BlockState> builder2 = ImmutableSet.builder();
-
-        for (Biome biome : list) {
-            builder2.add(biome.getGenerationSettings().getSurfaceConfig().getTopMaterial());
-        }
-
-        this.topMaterials = builder2.build();
-        Map<Pair<Integer, ConfiguredFeature<?, ?>>, Set<Pair<Integer, ConfiguredFeature<?, ?>>>> map = Maps.newHashMap();
+        this.topMaterials = list.stream()
+            .map(biome -> biome.getGenerationSettings().getSurfaceConfig().getTopMaterial())
+            .collect(ImmutableSet.toImmutableSet());
+        Map<class_6543, Set<class_6543>> map = Maps.newHashMap();
         int i = 0;
 
-        for (Biome biome2 : list) {
-            List<Pair<Integer, ConfiguredFeature<?, ?>>> list2 = Lists.newArrayList();
-            List<List<Supplier<ConfiguredFeature<?, ?>>>> list3 = biome2.getGenerationSettings().getFeatures();
+        for (Biome biome : list) {
+            List<class_6543> list2 = Lists.newArrayList();
+            List<List<Supplier<ConfiguredFeature<?, ?>>>> list3 = biome.getGenerationSettings().getFeatures();
             i = Math.max(i, list3.size());
 
             for (int j = 0; j < list3.size(); j++) {
                 for (Supplier<ConfiguredFeature<?, ?>> supplier : list3.get(j)) {
-                    ConfiguredFeature<?, ?> configuredFeature = supplier.get();
-                    list2.add(Pair.of(j, configuredFeature));
+                    list2.add(new class_6543(j, supplier.get()));
                 }
             }
 
-            for (int k = 0; k < list2.size() - 1; k++) {
-                map.computeIfAbsent(list2.get(k), pair -> Sets.newHashSet()).add(list2.get(k + 1));
+            for (int k = 0; k < list2.size(); k++) {
+                Set<class_6543> set = map.computeIfAbsent(list2.get(k), record -> Sets.newHashSet());
+                if (k < list2.size() - 1) {
+                    set.add(list2.get(k + 1));
+                }
             }
         }
 
-        Set<Pair<Integer, ConfiguredFeature<?, ?>>> set = Sets.newHashSet();
-        Set<Pair<Integer, ConfiguredFeature<?, ?>>> set2 = Sets.newHashSet();
-        List<Pair<Integer, ConfiguredFeature<?, ?>>> list5 = Lists.newArrayList();
+        Set<class_6543> set2 = Sets.newHashSet();
+        Set<class_6543> set3 = Sets.newHashSet();
+        List<class_6543> list4 = Lists.newArrayList();
 
-        for (Pair<Integer, ConfiguredFeature<?, ?>> pair : map.keySet()) {
-            if (!set2.isEmpty()) {
-                throw new IllegalStateException("DFS bork");
+        for (class_6543 record : map.keySet()) {
+            if (!set3.isEmpty()) {
+                throw new IllegalStateException("You somehow broke the universe; DFS bork (iteration finished with non-empty in-progress vertex set");
             }
 
-            if (!set.contains(pair) && method_37618(map, set, set2, list5, pair)) {
-                throw new IllegalStateException("Feature order cycle found: " + set2.stream().map(Object::toString).collect(Collectors.joining(", ")));
+            if (!set2.contains(record) && class_6496.method_37951(map, set2, set3, list4::add, record)) {
+                Collections.reverse(list4);
+                throw new IllegalStateException(
+                    "Feature order cycle found: " + list4.stream().filter(set3::contains).map(Object::toString).collect(Collectors.joining(", "))
+                );
             }
         }
 
-        Collections.reverse(list5);
-        com.google.common.collect.ImmutableList.Builder<List<ConfiguredFeature<?, ?>>> builder3 = ImmutableList.builder();
+        Collections.reverse(list4);
+        Builder<ImmutableList<ConfiguredFeature<?, ?>>> builder = ImmutableList.builder();
 
         for (int l = 0; l < i; l++) {
             int m = l;
-            builder3.add(list5.stream().filter(pair -> pair.getFirst() == m).map(Pair::getSecond).collect(Collectors.toList()));
+            builder.add(list4.stream().filter(record -> record.comp_68() == m).map(class_6543::comp_69).collect(ImmutableList.toImmutableList()));
         }
 
-        this.field_34162 = builder3.build();
-    }
-
-    private static <T> boolean method_37618(Map<T, Set<T>> map, Set<T> set, Set<T> set2, List<T> list, T object) {
-        if (set.contains(object)) {
-            return false;
-        }
-
-        if (set2.contains(object)) {
-            return true;
-        }
-
-        set2.add(object);
-
-        for (T object2 : map.getOrDefault(object, ImmutableSet.of())) {
-            if (method_37618(map, set, set2, list, object2)) {
-                return true;
-            }
-        }
-
-        set2.remove(object);
-        set.add(object);
-        list.add(object);
-        return false;
+        this.field_34469 = builder.build();
     }
 
     protected abstract Codec<? extends BiomeSource> getCodec();
@@ -132,7 +104,7 @@ public abstract class BiomeSource implements BiomeAccess.Storage {
         return this.biomes;
     }
 
-    public Set<Biome> getBiomesInArea(int x, int y, int z, int radius) {
+    public Set<Biome> getBiomesInArea(int x, int y, int z, int radius, MultiNoiseUtil.MultiNoiseSampler multiNoiseSampler) {
         int i = BiomeCoords.fromBlock(x - radius);
         int j = BiomeCoords.fromBlock(y - radius);
         int k = BiomeCoords.fromBlock(z - radius);
@@ -150,7 +122,7 @@ public abstract class BiomeSource implements BiomeAccess.Storage {
                     int u = i + s;
                     int v = j + t;
                     int w = k + r;
-                    set.add(this.getBiomeForNoiseGen(u, v, w));
+                    set.add(this.method_38109(u, v, w, multiNoiseSampler));
                 }
             }
         }
@@ -159,12 +131,14 @@ public abstract class BiomeSource implements BiomeAccess.Storage {
     }
 
     @Nullable
-    public BlockPos locateBiome(int x, int y, int z, int radius, Predicate<Biome> predicate, Random random) {
-        return this.locateBiome(x, y, z, radius, 1, predicate, random, false);
+    public BlockPos locateBiome(int x, int y, int z, int radius, Predicate<Biome> predicate, Random random, MultiNoiseUtil.MultiNoiseSampler multiNoiseSampler) {
+        return this.locateBiome(x, y, z, radius, 1, predicate, random, false, multiNoiseSampler);
     }
 
     @Nullable
-    public BlockPos locateBiome(int x, int y, int z, int radius, int i, Predicate<Biome> predicate, Random random, boolean bl) {
+    public BlockPos locateBiome(
+        int x, int y, int z, int radius, int i, Predicate<Biome> predicate, Random random, boolean bl, MultiNoiseUtil.MultiNoiseSampler multiNoiseSampler
+    ) {
         int j = BiomeCoords.fromBlock(x);
         int k = BiomeCoords.fromBlock(z);
         int l = BiomeCoords.fromBlock(radius);
@@ -188,7 +162,7 @@ public abstract class BiomeSource implements BiomeAccess.Storage {
 
                     int s = j + r;
                     int t = k + q;
-                    if (predicate.test(this.getBiomeForNoiseGen(s, m, t))) {
+                    if (predicate.test(this.method_38109(s, m, t, multiNoiseSampler))) {
                         if (blockPos == null || random.nextInt(n + 1) == 0) {
                             blockPos = new BlockPos(BiomeCoords.toBlock(s), y, BiomeCoords.toBlock(t));
                             if (bl) {
@@ -207,26 +181,17 @@ public abstract class BiomeSource implements BiomeAccess.Storage {
         return blockPos;
     }
 
-    public boolean hasStructureFeature(StructureFeature<?> feature) {
-        return this.structureFeatures.contains(feature);
-    }
+    public abstract Biome method_38109(int i, int j, int k, MultiNoiseUtil.MultiNoiseSampler multiNoiseSampler);
 
-    public boolean method_37614(BlockState blockState) {
+    public boolean method_38113(BlockState blockState) {
         return this.topMaterials.contains(blockState);
     }
 
-    public BiomeSource.TerrainParameters getTerrainParameters(int x, int z) {
-        double d = 0.03;
-        double e = 342.8571468713332;
-        float f = 0.0F;
-        return new BiomeSource.TerrainParameters(0.03, 342.8571468713332, false, 0.0F);
+    public void addDebugInfo(List<String> info, BlockPos pos, MultiNoiseUtil.MultiNoiseSampler multiNoiseSampler) {
     }
 
-    public List<List<ConfiguredFeature<?, ?>>> method_37619() {
-        return this.field_34162;
-    }
-
-    public void addDebugInfo(List<String> info, BlockPos pos) {
+    public ImmutableList<ImmutableList<ConfiguredFeature<?, ?>>> method_38115() {
+        return this.field_34469;
     }
 
     static {
@@ -234,20 +199,6 @@ public abstract class BiomeSource implements BiomeAccess.Storage {
         Registry.register(Registry.BIOME_SOURCE, "multi_noise", MultiNoiseBiomeSource.CODEC);
         Registry.register(Registry.BIOME_SOURCE, "checkerboard", CheckerboardBiomeSource.CODEC);
         Registry.register(Registry.BIOME_SOURCE, "the_end", TheEndBiomeSource.CODEC);
-    }
-
-    public static class TerrainParameters {
-        public final double offset;
-        public final double factor;
-        public final boolean coast;
-        public final float field_34341;
-
-        TerrainParameters(double d, double e, boolean bl, float f) {
-            this.offset = d;
-            this.factor = e;
-            this.coast = bl;
-            this.field_34341 = f;
-        }
     }
 }
 

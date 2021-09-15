@@ -78,7 +78,7 @@ public class Main {
         OptionSpec<String> optionSpec11 = optionParser.accepts("world").withRequiredArg();
         OptionSpec<Integer> optionSpec12 = optionParser.accepts("port").withRequiredArg().ofType(Integer.class).defaultsTo(-1);
         OptionSpec<String> optionSpec13 = optionParser.accepts("serverId").withRequiredArg();
-        OptionSpec<File> optionSpec14 = optionParser.accepts("jfrProfile").withOptionalArg().ofType(File.class);
+        OptionSpec<Void> optionSpec14 = optionParser.accepts("jfrProfile");
         OptionSpec<String> optionSpec15 = optionParser.nonOptions();
 
         try {
@@ -90,11 +90,7 @@ public class Main {
 
             CrashReport.initCrashReport();
             if (optionSet.has(optionSpec14)) {
-                if (optionSet.hasArgument(optionSpec14)) {
-                    JfrProfiler.start(optionSpec14.value(optionSet).toPath(), JfrProfiler.InstanceType.SERVER);
-                } else {
-                    JfrProfiler.start(JfrProfiler.InstanceType.SERVER);
-                }
+                JfrProfiler.start(JfrProfiler.InstanceType.SERVER);
             }
 
             Bootstrap.initialize();
@@ -124,11 +120,22 @@ public class Main {
             String string = Optional.ofNullable(optionSet.valueOf(optionSpec11)).orElse(serverPropertiesLoader.getPropertiesHandler().levelName);
             LevelStorage levelStorage = LevelStorage.create(file.toPath());
             LevelStorage.Session session = levelStorage.createSession(string);
-            MinecraftServer.convertLevel(session);
             LevelSummary levelSummary = session.getLevelSummary();
-            if (levelSummary != null && levelSummary.isPreWorldHeightChangeVersion()) {
-                LOGGER.info("Loading of worlds with extended height is disabled.");
-                return;
+            if (levelSummary != null) {
+                if (levelSummary.hasIncompatibleWorldHeight()) {
+                    LOGGER.info("Loading of worlds with extended height is disabled.");
+                    return;
+                }
+
+                if (levelSummary.requiresConversion()) {
+                    LOGGER.info("This world must be opened in an older version (like 1.6.4) to be safely converted");
+                    return;
+                }
+
+                if (!levelSummary.isVersionAvailable()) {
+                    LOGGER.info("This world was created by an incompatible version.");
+                    return;
+                }
             }
 
             DataPackSettings dataPackSettings = session.getDataPackSettings();

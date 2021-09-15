@@ -66,7 +66,7 @@ public class EditWorldScreen extends Screen {
         this.client.keyboard.setRepeatEvents(true);
         ButtonWidget buttonWidget = this.addDrawableChild(
             new ButtonWidget(this.width / 2 - 100, this.height / 4 + 0 + 5, 200, 20, new TranslatableText("selectWorld.edit.resetIcon"), button -> {
-                FileUtils.deleteQuietly(this.storageSession.method_27014());
+                this.storageSession.getIconFile().ifPresent(path -> FileUtils.deleteQuietly(path.toFile()));
                 button.active = false;
             })
         );
@@ -167,7 +167,7 @@ public class EditWorldScreen extends Screen {
         this.addDrawableChild(
             new ButtonWidget(this.width / 2 + 2, this.height / 4 + 144 + 5, 98, 20, ScreenTexts.CANCEL, button -> this.callback.accept(false))
         );
-        buttonWidget.active = this.storageSession.method_27014().isFile();
+        buttonWidget.active = this.storageSession.getIconFile().filter(path -> Files.isRegularFile(path)).isPresent();
         LevelSummary levelSummary = this.storageSession.getLevelSummary();
         String string = levelSummary == null ? "" : levelSummary.getDisplayName();
         this.levelNameTextField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 38, 200, 20, new TranslatableText("selectWorld.enterName"));

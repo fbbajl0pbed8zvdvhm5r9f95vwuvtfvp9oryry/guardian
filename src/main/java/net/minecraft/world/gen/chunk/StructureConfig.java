@@ -21,7 +21,7 @@ public class StructureConfig {
         )
         .comapFlatMap(
             config -> config.spacing <= config.separation
-                ? DataResult.error("Spacing has to be smaller than separation")
+                ? DataResult.error("Spacing has to be larger than separation")
                 : DataResult.success((StructureConfig)config),
             Function.identity()
         );

@@ -11,10 +11,10 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.RangedAttackMob;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.AnimalMateGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.FollowParentGoal;
-import net.minecraft.entity.ai.goal.FollowTargetGoal;
 import net.minecraft.entity.ai.goal.FormCaravanGoal;
 import net.minecraft.entity.ai.goal.HorseBondWithPlayerGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
@@ -495,7 +495,7 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
         return new Vec3d(0.0, 0.75 * this.getStandingEyeHeight(), this.getWidth() * 0.5);
     }
 
-    static class ChaseWolvesGoal extends FollowTargetGoal<WolfEntity> {
+    static class ChaseWolvesGoal extends ActiveTargetGoal<WolfEntity> {
         public ChaseWolvesGoal(LlamaEntity llama) {
             super(llama, WolfEntity.class, 16, false, true, wolf -> !((WolfEntity)wolf).isTamed());
         }

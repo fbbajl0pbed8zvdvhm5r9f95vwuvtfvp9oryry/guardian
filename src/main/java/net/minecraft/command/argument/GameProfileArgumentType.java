@@ -13,6 +13,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.EntitySelector;
@@ -51,12 +52,8 @@ public class GameProfileArgumentType implements ArgumentType<GameProfileArgument
 
             String string = stringReader.getString().substring(i, stringReader.getCursor());
             return source -> {
-                GameProfile gameProfile = source.getServer().getUserCache().method_14515(string);
-                if (gameProfile == null) {
-                    throw UNKNOWN_PLAYER_EXCEPTION.create();
-                } else {
-                    return Collections.singleton(gameProfile);
-                }
+                Optional<GameProfile> optional = source.getServer().getUserCache().findByName(string);
+                return Collections.singleton(optional.orElseThrow(UNKNOWN_PLAYER_EXCEPTION::create));
             };
         }
     }

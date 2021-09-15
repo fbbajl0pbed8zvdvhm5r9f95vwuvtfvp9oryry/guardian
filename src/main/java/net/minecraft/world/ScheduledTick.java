@@ -24,8 +24,8 @@ public class ScheduledTick<T> {
     }
 
     @Override
-    public boolean equals(Object o) {
-        return !(o instanceof ScheduledTick<?> scheduledTick) ? false : this.pos.equals(scheduledTick.pos) && this.object == scheduledTick.object;
+    public boolean equals(Object object) {
+        return object instanceof ScheduledTick<?> scheduledTick && this.pos.equals(scheduledTick.pos) && this.object == scheduledTick.object;
     }
 
     @Override

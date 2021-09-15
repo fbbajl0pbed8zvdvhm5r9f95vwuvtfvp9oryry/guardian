@@ -105,7 +105,6 @@ public class MoreOptionsDialog implements Drawable {
         this.mapTypeButton = parent.addDrawableChild(
             CyclingButtonWidget.builder(GeneratorType::getTranslationKey)
                 .values(GeneratorType.VALUES.stream().filter(GeneratorType::isNotDebug).collect(Collectors.toList()), GeneratorType.VALUES)
-                .narration(CyclingButtonWidget::getGenericNarrationMessage)
                 .build(
                     j,
                     100,

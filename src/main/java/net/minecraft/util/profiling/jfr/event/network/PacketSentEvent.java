@@ -1,33 +1,20 @@
 package net.minecraft.util.profiling.jfr.event.network;
 
-import javax.annotation.Nullable;
-import jdk.jfr.Category;
-import jdk.jfr.DataAmount;
+import java.net.SocketAddress;
+import jdk.jfr.EventType;
 import jdk.jfr.Label;
 import jdk.jfr.Name;
 import net.minecraft.obfuscate.DontObfuscate;
-import net.minecraft.util.profiling.jfr.event.StackTracelessEvent;
 
 @Name("minecraft.PacketSent")
-@Label("Packet sent")
-@Category({"Minecraft", "Network"})
+@Label("Network packet sent")
 @DontObfuscate
-public class PacketSentEvent extends StackTracelessEvent {
+public class PacketSentEvent extends PacketEvent {
     public static final String NAME = "minecraft.PacketSent";
-    public static final ThreadLocal<PacketSentEvent> EVENT = ThreadLocal.withInitial(PacketSentEvent::new);
-    @Nullable
-    @Label("Packet name")
-    public String packetName;
-    @Label("Bytes")
-    @DataAmount
-    public int bytes;
+    public static final EventType TYPE = EventType.getEventType(PacketSentEvent.class);
 
-    private PacketSentEvent() {
-    }
-
-    public void reset() {
-        this.packetName = null;
-        this.bytes = 0;
+    public PacketSentEvent(String string, SocketAddress socketAddress, int i) {
+        super(string, socketAddress, i);
     }
 }
 

@@ -1,8 +1,9 @@
 package net.minecraft.resource;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import com.google.common.collect.ImmutableMap.Builder;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -11,7 +12,8 @@ import java.io.UncheckedIOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
-import java.nio.file.FileSystem;
+import java.nio.file.FileSystemAlreadyExistsException;
+import java.nio.file.FileSystemNotFoundException;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
@@ -36,40 +38,52 @@ public class DefaultResourcePack implements ResourcePack, ResourceFactory {
     public static Path resourcePath;
     private static final Logger LOGGER = LogManager.getLogger();
     public static Class<?> resourceClass;
-    private static final Map<ResourceType, FileSystem> TYPE_TO_FILE_SYSTEM = Util.make(Maps.newHashMap(), hashMap -> {
+    private static final Map<ResourceType, Path> TYPE_TO_FILE_SYSTEM = Util.make(() -> {
         synchronized (DefaultResourcePack.class) {
+            Builder<ResourceType, Path> builder = ImmutableMap.builder();
+
             for (ResourceType resourceType : ResourceType.values()) {
-                URL uRL = DefaultResourcePack.class.getResource("/" + resourceType.getDirectory() + "/.mcassetsroot");
-
-                try {
-                    URI uRI = uRL.toURI();
-                    String string = uRI.getScheme();
-                    FileSystem fileSystem;
-                    if ("jar".equals(string)) {
-                        try {
-                            fileSystem = FileSystems.getFileSystem(uRI);
-                        } catch (Throwable throwable) {
-                            LOGGER.warn("Unable to create a jar-filesystem for: {}: {}", uRI, throwable.toString());
-                            fileSystem = FileSystems.newFileSystem(uRI, Collections.emptyMap());
-                        }
-                    } else {
-                        if ("file".equals(string)) {
-                            continue;
+                String string = "/" + resourceType.getDirectory() + "/.mcassetsroot";
+                URL uRL = DefaultResourcePack.class.getResource(string);
+                if (uRL == null) {
+                    LOGGER.error("File {} does not exist in classpath", string);
+                } else {
+                    try {
+                        URI uRI = uRL.toURI();
+                        String string2 = uRI.getScheme();
+                        if (!"jar".equals(string2) && !"file".equals(string2)) {
+                            LOGGER.warn("Assets URL '{}' uses unexpected schema", uRI);
                         }
 
-                        LOGGER.warn("Creating empty filesystem for: {}", uRI);
-                        fileSystem = FileSystems.newFileSystem(uRI, Collections.emptyMap());
+                        Path path = getPath(uRI);
+                        builder.put(resourceType, path.getParent());
+                    } catch (Exception exception) {
+                        LOGGER.error("Couldn't resolve path to vanilla assets", exception);
                     }
-
-                    hashMap.put(resourceType, fileSystem);
-                } catch (URISyntaxException | IOException exception) {
-                    LOGGER.error("Couldn't get a list of all vanilla resources", exception);
                 }
             }
+
+            return builder.build();
         }
     });
     public final PackResourceMetadata metadata;
     public final Set<String> namespaces;
+
+    private static Path getPath(URI uri) throws IOException {
+        try {
+            return Paths.get(uri);
+        } catch (FileSystemNotFoundException var3) {
+        } catch (Throwable throwable) {
+            LOGGER.warn("Unable to get path for: {}", uri, throwable);
+        }
+
+        try {
+            FileSystems.newFileSystem(uri, Collections.emptyMap());
+        } catch (FileSystemAlreadyExistsException var2) {
+        }
+
+        return Paths.get(uri);
+    }
 
     public DefaultResourcePack(PackResourceMetadata metadata, String... namespaces) {
         this.metadata = metadata;
@@ -108,7 +122,7 @@ public class DefaultResourcePack implements ResourcePack, ResourceFactory {
         if (resourcePath != null) {
             try {
                 getIdentifiers(set, maxDepth, namespace, resourcePath.resolve(type.getDirectory()), prefix, pathFilter);
-            } catch (IOException var15) {
+            } catch (IOException var13) {
             }
 
             if (type == ResourceType.CLIENT_RESOURCES) {
@@ -116,7 +130,7 @@ public class DefaultResourcePack implements ResourcePack, ResourceFactory {
 
                 try {
                     enumeration = resourceClass.getClassLoader().getResources(type.getDirectory() + "/");
-                } catch (IOException var14) {
+                } catch (IOException var12) {
                 }
 
                 while (enumeration != null && enumeration.hasMoreElements()) {
@@ -125,33 +139,22 @@ public class DefaultResourcePack implements ResourcePack, ResourceFactory {
                         if ("file".equals(uRI.getScheme())) {
                             getIdentifiers(set, maxDepth, namespace, Paths.get(uRI), prefix, pathFilter);
                         }
-                    } catch (URISyntaxException | IOException var13) {
+                    } catch (URISyntaxException | IOException var11) {
                     }
                 }
             }
         }
 
         try {
-            URL uRL = DefaultResourcePack.class.getResource("/" + type.getDirectory() + "/.mcassetsroot");
-            if (uRL == null) {
-                LOGGER.error("Couldn't find .mcassetsroot, cannot load vanilla resources");
-                return set;
-            }
-
-            URI uRI2 = uRL.toURI();
-            if ("file".equals(uRI2.getScheme())) {
-                URL uRL2 = new URL(uRL.toString().substring(0, uRL.toString().length() - ".mcassetsroot".length()));
-                Path path = Paths.get(uRL2.toURI());
+            Path path = TYPE_TO_FILE_SYSTEM.get(type);
+            if (path != null) {
                 getIdentifiers(set, maxDepth, namespace, path, prefix, pathFilter);
-            } else if ("jar".equals(uRI2.getScheme())) {
-                Path path2 = TYPE_TO_FILE_SYSTEM.get(type).getPath("/" + type.getDirectory());
-                getIdentifiers(set, maxDepth, "minecraft", path2, prefix, pathFilter);
             } else {
-                LOGGER.error("Unsupported scheme {} trying to list vanilla resources (NYI?)", uRI2);
+                LOGGER.error("Can't access assets root for type: {}", type);
             }
-        } catch (FileNotFoundException | NoSuchFileException var11) {
-        } catch (URISyntaxException | IOException exception) {
-            LOGGER.error("Couldn't get a list of all vanilla resources", exception);
+        } catch (FileNotFoundException | NoSuchFileException var9) {
+        } catch (IOException iOException) {
+            LOGGER.error("Couldn't get a list of all vanilla resources", iOException);
         }
 
         return set;

@@ -20,7 +20,6 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.biome.source.FixedBiomeSource;
-import net.minecraft.world.biome.source.MultiNoiseBiomeSource;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.GeneratorOptions;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
@@ -35,11 +34,7 @@ public abstract class GeneratorType {
     public static final GeneratorType DEFAULT = new GeneratorType("default") {
         @Override
         protected ChunkGenerator getChunkGenerator(Registry<Biome> biomeRegistry, Registry<ChunkGeneratorSettings> chunkGeneratorSettingsRegistry, long seed) {
-            return new NoiseChunkGenerator(
-                MultiNoiseBiomeSource.createVanillaSource(biomeRegistry, seed),
-                seed,
-                () -> chunkGeneratorSettingsRegistry.getOrThrow(ChunkGeneratorSettings.OVERWORLD)
-            );
+            return GeneratorOptions.createOverworldGenerator(biomeRegistry, chunkGeneratorSettingsRegistry, seed);
         }
     };
     private static final GeneratorType FLAT = new GeneratorType("flat") {

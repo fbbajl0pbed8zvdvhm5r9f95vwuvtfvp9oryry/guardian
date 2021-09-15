@@ -1,28 +1,29 @@
 package net.minecraft.world.gen.surfacebuilder;
 
 import com.mojang.serialization.Codec;
+import javax.annotation.Nullable;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 
-public class StonyPeaksSurfaceBuilder extends StoneSurfaceBuilder {
-    private static final float field_34318 = 0.025F;
-
+public class StonyPeaksSurfaceBuilder extends AbstractMountainSurfaceBuilder {
     public StonyPeaksSurfaceBuilder(Codec<TernarySurfaceConfig> codec) {
         super(codec);
     }
 
+    @Nullable
     @Override
-    protected TernarySurfaceConfig getLayerBlockConfig(double noise) {
-        TernarySurfaceConfig ternarySurfaceConfig;
-        if (noise < -0.025F) {
-            ternarySurfaceConfig = SurfaceBuilder.CACLCITE_CONFIG;
-        } else if (noise < 0.0) {
-            ternarySurfaceConfig = SurfaceBuilder.ANDESITE_CONFIG;
-        } else if (noise < 0.025F) {
-            ternarySurfaceConfig = SurfaceBuilder.GRAVEL_CONFIG;
-        } else {
-            ternarySurfaceConfig = SurfaceBuilder.GRANITE_CONFIG;
-        }
+    protected AbstractMountainSurfaceBuilder.SteepSlopeBlockConfig getLayerBlockConfig() {
+        return null;
+    }
 
-        return ternarySurfaceConfig;
+    @Override
+    protected BlockState getTopMaterial(TernarySurfaceConfig config, int x, int z) {
+        return this.getBlockFromNoise(0.015, x, z, Blocks.STONE.getDefaultState(), Blocks.CALCITE.getDefaultState(), -0.0125, 0.0125);
+    }
+
+    @Override
+    protected BlockState getUnderMaterial(TernarySurfaceConfig config, int x, int z) {
+        return this.getBlockFromNoise(0.015, x, z, Blocks.STONE.getDefaultState(), Blocks.CALCITE.getDefaultState(), -0.0125, 0.0125);
     }
 }
 

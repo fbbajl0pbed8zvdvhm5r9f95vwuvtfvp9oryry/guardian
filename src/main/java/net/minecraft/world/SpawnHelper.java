@@ -28,7 +28,6 @@ import net.minecraft.util.annotation.Debug;
 import net.minecraft.util.collection.Pool;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.GravityField;
 import net.minecraft.util.math.MathHelper;
@@ -36,7 +35,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.SpawnSettings;
-import net.minecraft.world.biome.source.DirectBiomeAccessType;
+import net.minecraft.world.biome.source.BiomeCoords;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.StructureAccessor;
@@ -69,15 +68,14 @@ public final class SpawnHelper {
                 SpawnGroup spawnGroup = entity.getType().getSpawnGroup();
                 if (spawnGroup != SpawnGroup.MISC) {
                     BlockPos blockPos = entity.getBlockPos();
-                    long l = ChunkPos.toLong(ChunkSectionPos.getSectionCoord(blockPos.getX()), ChunkSectionPos.getSectionCoord(blockPos.getZ()));
-                    chunkSource.query(l, worldChunk -> {
+                    chunkSource.query(ChunkPos.toLong(blockPos), worldChunk -> {
                         SpawnSettings.SpawnDensity spawnDensity = getBiomeDirectly(blockPos, worldChunk).getSpawnSettings().getSpawnDensity(entity.getType());
                         if (spawnDensity != null) {
                             gravityField.addPoint(entity.getBlockPos(), spawnDensity.getMass());
                         }
 
                         if (entity instanceof MobEntity) {
-                            spawnDensityCapper.increaseDensity(l, spawnGroup);
+                            spawnDensityCapper.increaseDensity(worldChunk.getPos(), spawnGroup);
                         }
 
                         object2IntOpenHashMap.addTo(spawnGroup, 1);
@@ -90,7 +88,7 @@ public final class SpawnHelper {
     }
 
     static Biome getBiomeDirectly(BlockPos pos, Chunk chunk) {
-        return DirectBiomeAccessType.INSTANCE.getBiome(0L, pos.getX(), pos.getY(), pos.getZ(), chunk.getBiomeArray());
+        return chunk.getBiomeForNoiseGen(BiomeCoords.fromBlock(pos.getX()), BiomeCoords.fromBlock(pos.getY()), BiomeCoords.fromBlock(pos.getZ()));
     }
 
     public static void spawn(ServerWorld world, WorldChunk chunk, SpawnHelper.Info info, boolean spawnAnimals, boolean spawnMonsters, boolean rareSpawn) {
@@ -456,8 +454,6 @@ public final class SpawnHelper {
         @Nullable
         private EntityType<?> cachedEntityType;
         private double cachedDensityMass;
-        @Nullable
-        private Biome cachedBiome;
 
         Info(int spawningChunkCount, Object2IntOpenHashMap<SpawnGroup> groupToCount, GravityField densityField, SpawnDensityCapper densityCapper) {
             this.spawningChunkCount = spawningChunkCount;
@@ -473,8 +469,7 @@ public final class SpawnHelper {
         private boolean test(EntityType<?> type, BlockPos pos, Chunk chunk) {
             this.cachedPos = pos;
             this.cachedEntityType = type;
-            Biome biome = this.cachedBiome = SpawnHelper.getBiomeDirectly(pos, chunk);
-            SpawnSettings.SpawnDensity spawnDensity = biome.getSpawnSettings().getSpawnDensity(type);
+            SpawnSettings.SpawnDensity spawnDensity = SpawnHelper.getBiomeDirectly(pos, chunk).getSpawnSettings().getSpawnDensity(type);
             if (spawnDensity == null) {
                 this.cachedDensityMass = 0.0;
                 return true;
@@ -495,10 +490,8 @@ public final class SpawnHelper {
             double d;
             if (blockPos.equals(this.cachedPos) && entityType == this.cachedEntityType) {
                 d = this.cachedDensityMass;
-                Biome biome = this.cachedBiome;
             } else {
-                Biome biome2 = SpawnHelper.getBiomeDirectly(blockPos, chunk);
-                SpawnSettings.SpawnDensity spawnDensity = biome2.getSpawnSettings().getSpawnDensity(entityType);
+                SpawnSettings.SpawnDensity spawnDensity = SpawnHelper.getBiomeDirectly(blockPos, chunk).getSpawnSettings().getSpawnDensity(entityType);
                 if (spawnDensity != null) {
                     d = spawnDensity.getMass();
                 } else {
@@ -509,7 +502,7 @@ public final class SpawnHelper {
             this.densityField.addPoint(blockPos, d);
             SpawnGroup spawnGroup = entityType.getSpawnGroup();
             this.groupToCount.addTo(spawnGroup, 1);
-            this.densityCapper.increaseDensity(new ChunkPos(blockPos).toLong(), spawnGroup);
+            this.densityCapper.increaseDensity(new ChunkPos(blockPos), spawnGroup);
         }
 
         public int getSpawningChunkCount() {
@@ -520,13 +513,9 @@ public final class SpawnHelper {
             return this.groupToCountView;
         }
 
-        boolean isBelowCap(SpawnGroup spawnGroup, ChunkPos chunkPos) {
-            if (!this.densityCapper.canSpawn(spawnGroup, chunkPos)) {
-                return false;
-            }
-
-            int i = spawnGroup.getCapacity() * this.spawningChunkCount / SpawnHelper.CHUNK_AREA;
-            return this.groupToCount.getInt(spawnGroup) < i;
+        boolean isBelowCap(SpawnGroup group, ChunkPos chunkPos) {
+            int i = group.getCapacity() * this.spawningChunkCount / SpawnHelper.CHUNK_AREA;
+            return this.groupToCount.getInt(group) >= i ? false : this.densityCapper.canSpawn(group, chunkPos);
         }
     }
 

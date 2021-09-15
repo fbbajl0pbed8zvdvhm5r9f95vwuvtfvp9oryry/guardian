@@ -24,10 +24,8 @@ import net.minecraft.util.registry.RegistryKey;
 import net.minecraft.util.registry.SimpleRegistry;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.source.BiomeAccessType;
 import net.minecraft.world.biome.source.MultiNoiseBiomeSource;
 import net.minecraft.world.biome.source.TheEndBiomeSource;
-import net.minecraft.world.biome.source.VoronoiBiomeAccessType;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.ChunkGeneratorSettings;
 import net.minecraft.world.gen.chunk.NoiseChunkGenerator;
@@ -89,7 +87,6 @@ public class DimensionType {
         -64,
         384,
         384,
-        VoronoiBiomeAccessType.INSTANCE,
         BlockTags.INFINIBURN_OVERWORLD.getId(),
         OVERWORLD_ID,
         0.0F
@@ -109,7 +106,6 @@ public class DimensionType {
         0,
         256,
         128,
-        VoronoiBiomeAccessType.INSTANCE,
         BlockTags.INFINIBURN_NETHER.getId(),
         THE_NETHER_ID,
         0.1F
@@ -129,7 +125,6 @@ public class DimensionType {
         0,
         256,
         256,
-        VoronoiBiomeAccessType.INSTANCE,
         BlockTags.INFINIBURN_END.getId(),
         THE_END_ID,
         0.0F
@@ -150,7 +145,6 @@ public class DimensionType {
         -64,
         384,
         384,
-        VoronoiBiomeAccessType.INSTANCE,
         BlockTags.INFINIBURN_OVERWORLD.getId(),
         OVERWORLD_ID,
         0.0F
@@ -170,7 +164,6 @@ public class DimensionType {
     private final int minimumY;
     private final int height;
     private final int logicalHeight;
-    private final BiomeAccessType biomeAccessType;
     private final Identifier infiniburn;
     private final Identifier skyProperties;
     private final float ambientLight;
@@ -223,7 +216,6 @@ public class DimensionType {
             minimumY,
             height,
             logicalHeight,
-            VoronoiBiomeAccessType.INSTANCE,
             infiniburn,
             skyProperties,
             ambientLight
@@ -245,10 +237,9 @@ public class DimensionType {
         int minimumY,
         int height,
         int logicalHeight,
-        BiomeAccessType biomeAccessType,
+        Identifier identifier,
         Identifier infiniburn,
-        Identifier skyProperties,
-        float ambientLight
+        float f
     ) {
         DimensionType dimensionType = new DimensionType(
             fixedTime,
@@ -265,10 +256,9 @@ public class DimensionType {
             minimumY,
             height,
             logicalHeight,
-            biomeAccessType,
+            identifier,
             infiniburn,
-            skyProperties,
-            ambientLight
+            f
         );
         checkHeight(dimensionType).error().ifPresent(partialResult -> {
             throw new IllegalStateException(partialResult.message());
@@ -292,10 +282,9 @@ public class DimensionType {
         int minimumY,
         int height,
         int logicalHeight,
-        BiomeAccessType biomeAccessType,
+        Identifier identifier,
         Identifier infiniburn,
-        Identifier skyProperties,
-        float ambientLight
+        float f
     ) {
         this.fixedTime = fixedTime;
         this.hasSkyLight = hasSkylight;
@@ -311,11 +300,10 @@ public class DimensionType {
         this.minimumY = minimumY;
         this.height = height;
         this.logicalHeight = logicalHeight;
-        this.biomeAccessType = biomeAccessType;
-        this.infiniburn = infiniburn;
-        this.skyProperties = skyProperties;
-        this.ambientLight = ambientLight;
-        this.brightnessByLightLevel = computeBrightnessByLightLevel(ambientLight);
+        this.infiniburn = identifier;
+        this.skyProperties = infiniburn;
+        this.ambientLight = f;
+        this.brightnessByLightLevel = computeBrightnessByLightLevel(f);
     }
 
     private static float[] computeBrightnessByLightLevel(float ambientLight) {
@@ -370,7 +358,7 @@ public class DimensionType {
         Registry<Biome> biomeRegistry, Registry<ChunkGeneratorSettings> chunkGeneratorSettingsRegistry, long seed
     ) {
         return new NoiseChunkGenerator(
-            MultiNoiseBiomeSource.Preset.NETHER.getBiomeSource(biomeRegistry, seed),
+            MultiNoiseBiomeSource.Preset.NETHER.getBiomeSource(biomeRegistry),
             seed,
             () -> chunkGeneratorSettingsRegistry.getOrThrow(ChunkGeneratorSettings.NETHER)
         );
@@ -472,10 +460,6 @@ public class DimensionType {
         return this.hasEnderDragonFight;
     }
 
-    public BiomeAccessType getBiomeAccessType() {
-        return this.biomeAccessType;
-    }
-
     public boolean hasFixedTime() {
         return this.fixedTime.isPresent();
     }
@@ -528,7 +512,6 @@ public class DimensionType {
                 && this.logicalHeight == dimensionType.logicalHeight
                 && Float.compare(dimensionType.ambientLight, this.ambientLight) == 0
                 && this.fixedTime.equals(dimensionType.fixedTime)
-                && this.biomeAccessType.equals(dimensionType.biomeAccessType)
                 && this.infiniburn.equals(dimensionType.infiniburn)
                 && this.skyProperties.equals(dimensionType.skyProperties);
     }

@@ -53,7 +53,7 @@ public class SpawnLocating {
 
     @Nullable
     public static BlockPos findServerSpawnPoint(ServerWorld world, ChunkPos chunkPos, boolean validSpawnNeeded) {
-        if (SharedConstants.method_37481(chunkPos.getStartX(), chunkPos.getStartZ())) {
+        if (SharedConstants.method_37896(chunkPos.getStartX(), chunkPos.getStartZ())) {
             return null;
         }
 

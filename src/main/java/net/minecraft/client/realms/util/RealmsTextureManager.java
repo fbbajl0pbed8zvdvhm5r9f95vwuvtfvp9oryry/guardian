@@ -1,5 +1,6 @@
 package net.minecraft.client.realms.util;
 
+import com.google.common.base.Suppliers;
 import com.google.common.collect.Maps;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
@@ -14,11 +15,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
 import java.nio.IntBuffer;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
@@ -30,6 +30,7 @@ import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.lwjgl.BufferUtils;
 
 @Environment(EnvType.CLIENT)
 public class RealmsTextureManager {
@@ -142,34 +143,10 @@ public class RealmsTextureManager {
             i = GlStateManager._genTexture();
         }
 
-        IntBuffer intBuffer = null;
-        int k = 0;
-        int l = 0;
-
-        try {
-            InputStream inputStream = new ByteArrayInputStream(new Base64().decode(image));
-
-            BufferedImage bufferedImage;
-            try {
-                bufferedImage = ImageIO.read(inputStream);
-            } finally {
-                IOUtils.closeQuietly(inputStream);
-            }
-
-            k = bufferedImage.getWidth();
-            l = bufferedImage.getHeight();
-            int[] is = new int[k * l];
-            bufferedImage.getRGB(0, 0, k, l, is, 0, k);
-            intBuffer = ByteBuffer.allocateDirect(4 * k * l).order(ByteOrder.nativeOrder()).asIntBuffer();
-            intBuffer.put(is);
-            intBuffer.flip();
-        } catch (IOException iOException) {
-            iOException.printStackTrace();
-        }
-
+        RealmsTextureManager.RealmsTextureImage realmsTextureImage = RealmsTextureManager.RealmsTextureImage.fromBase64(image);
         RenderSystem.activeTexture(33984);
         RenderSystem.bindTextureForSetup(i);
-        TextureUtil.initTexture(intBuffer, k, l);
+        TextureUtil.initTexture(realmsTextureImage.buffer, realmsTextureImage.width, realmsTextureImage.height);
         TEXTURES.put(id, new RealmsTextureManager.RealmsTexture(image, i));
         return i;
     }
@@ -182,6 +159,61 @@ public class RealmsTextureManager {
         public RealmsTexture(String image, int textureId) {
             this.image = image;
             this.textureId = textureId;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class RealmsTextureImage {
+        final int width;
+        final int height;
+        final IntBuffer buffer;
+        private static final Supplier<RealmsTextureManager.RealmsTextureImage> FALLBACK = Suppliers.memoize(() -> {
+            int i = 16;
+            int j = 16;
+            IntBuffer intBuffer = BufferUtils.createIntBuffer(256);
+            int k = -16777216;
+            int l = -524040;
+
+            for (int m = 0; m < 16; m++) {
+                for (int n = 0; n < 16; n++) {
+                    if (m < 8 ^ n < 8) {
+                        intBuffer.put(n + m * 16, -524040);
+                    } else {
+                        intBuffer.put(n + m * 16, -16777216);
+                    }
+                }
+            }
+
+            return new RealmsTextureManager.RealmsTextureImage(16, 16, intBuffer);
+        });
+
+        private RealmsTextureImage(int width, int height, IntBuffer buffer) {
+            this.width = width;
+            this.height = height;
+            this.buffer = buffer;
+        }
+
+        public static RealmsTextureManager.RealmsTextureImage fromBase64(String string) {
+            try {
+                InputStream inputStream = new ByteArrayInputStream(new Base64().decode(string));
+                BufferedImage bufferedImage = ImageIO.read(inputStream);
+                if (bufferedImage != null) {
+                    int i = bufferedImage.getWidth();
+                    int j = bufferedImage.getHeight();
+                    int[] is = new int[i * j];
+                    bufferedImage.getRGB(0, 0, i, j, is, 0, i);
+                    IntBuffer intBuffer = BufferUtils.createIntBuffer(i * j);
+                    intBuffer.put(is);
+                    intBuffer.flip();
+                    return new RealmsTextureManager.RealmsTextureImage(i, j, intBuffer);
+                }
+
+                RealmsTextureManager.LOGGER.warn("Unknown image format: {}", string);
+            } catch (IOException iOException) {
+                RealmsTextureManager.LOGGER.warn("Failed to load world image: {}", string, iOException);
+            }
+
+            return FALLBACK.get();
         }
     }
 }

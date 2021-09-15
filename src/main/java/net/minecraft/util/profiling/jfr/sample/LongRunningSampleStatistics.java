@@ -4,31 +4,25 @@ import java.time.Duration;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
-import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import net.minecraft.util.math.Quantiles;
 
-public class LongRunningSampleStatistics<T extends LongRunningSample> {
-    public static final int[] QUANTILES = new int[]{50, 75, 90, 99};
-    public final T fastestSample;
-    public final T slowestSample;
-    public final Optional<T> secondSlowestSample;
-    public final int count;
-    public final Map<Integer, Double> quantiles;
-    public final Duration totalDuration;
-
-    public LongRunningSampleStatistics(List<T> samples) {
+public record LongRunningSampleStatistics<T>(
+    T fastestSample, T slowestSample, @Nullable T secondSlowestSample, int count, Map<Integer, Double> quantiles, Duration totalDuration
+) {
+    public static <T extends LongRunningSample> LongRunningSampleStatistics<T> fromSamples(List<T> samples) {
         if (samples.isEmpty()) {
             throw new IllegalArgumentException("No values");
         }
 
-        List<T> list = samples.stream().sorted(Comparator.comparing(LongRunningSample::getDuration)).collect(Collectors.toList());
-        this.totalDuration = list.stream().map(LongRunningSample::getDuration).reduce(Duration::plus).orElse(Duration.ZERO);
-        this.fastestSample = list.get(0);
-        this.slowestSample = list.get(list.size() - 1);
-        this.secondSlowestSample = list.size() > 1 ? Optional.of(list.get(list.size() - 2)) : Optional.empty();
-        this.count = list.size();
-        this.quantiles = Quantiles.create(list.stream().mapToLong(sample -> sample.getDuration().toNanos()).toArray());
+        List<T> list = samples.stream().sorted(Comparator.comparing(LongRunningSample::duration)).toList();
+        Duration duration = list.stream().map(LongRunningSample::duration).reduce(Duration::plus).orElse(Duration.ZERO);
+        T longRunningSample = (T)list.get(0);
+        T longRunningSample2 = (T)list.get(list.size() - 1);
+        T longRunningSample3 = list.size() > 1 ? list.get(list.size() - 2) : null;
+        int i = list.size();
+        Map<Integer, Double> map = Quantiles.create(list.stream().mapToLong(sample -> sample.duration().toNanos()).toArray());
+        return new LongRunningSampleStatistics<>(longRunningSample, longRunningSample2, longRunningSample3, i, map, duration);
     }
 }
 

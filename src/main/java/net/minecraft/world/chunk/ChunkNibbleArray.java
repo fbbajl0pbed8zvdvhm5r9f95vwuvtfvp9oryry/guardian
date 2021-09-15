@@ -14,9 +14,10 @@ import net.minecraft.util.annotation.Debug;
  * <p>The nibbles are stored in an X-Z-Y major order; in the backing array,
  * the indices increases by first increasing X, then Z, and finally Y.
  */
-public class ChunkNibbleArray {
-    public static final int BYTES_LENGTH = 2048;
+public final class ChunkNibbleArray {
+    public static final int COPY_TIMES = 16;
     public static final int COPY_BLOCK_SIZE = 128;
+    public static final int BYTES_LENGTH = 2048;
     private static final int NIBBLE_BITS = 4;
     @Nullable
     protected byte[] bytes;
@@ -27,7 +28,7 @@ public class ChunkNibbleArray {
     public ChunkNibbleArray(byte[] bytes) {
         this.bytes = bytes;
         if (bytes.length != 2048) {
-            throw (IllegalArgumentException)Util.throwOrPause(new IllegalArgumentException("ChunkNibbleArrays should be 2048 bytes not: " + bytes.length));
+            throw (IllegalArgumentException)Util.throwOrPause(new IllegalArgumentException("DataLayer should be 2048 bytes not: " + bytes.length));
         }
     }
 
@@ -39,7 +40,7 @@ public class ChunkNibbleArray {
      * {@return the integer value of a nibble, in {@code [0, 15]}}
      */
     public int get(int x, int y, int z) {
-        return this.get(this.getIndex(x, y, z));
+        return this.get(getIndex(x, y, z));
     }
 
     /**
@@ -49,11 +50,11 @@ public class ChunkNibbleArray {
      * (value is outside of {@code [0, 15]}), the extraneous bits are discarded.
      */
     public void set(int x, int y, int z, int value) {
-        this.set(this.getIndex(x, y, z), value);
+        this.set(getIndex(x, y, z), value);
     }
 
-    protected int getIndex(int x, int y, int z) {
-        return y << 8 | z << 4 | x;
+    private static int getIndex(int i, int x, int y) {
+        return x << 8 | y << 4 | i;
     }
 
     private int get(int index) {
@@ -61,8 +62,9 @@ public class ChunkNibbleArray {
             return 0;
         }
 
-        int i = this.getArrayIndex(index);
-        return this.occupiesSmallerBits(index) ? this.bytes[i] & 15 : this.bytes[i] >> 4 & 15;
+        int i = getArrayIndex(index);
+        int j = occupiesSmallerBits(index);
+        return this.bytes[i] >> 4 * j & 15;
     }
 
     private void set(int index, int value) {
@@ -70,26 +72,23 @@ public class ChunkNibbleArray {
             this.bytes = new byte[2048];
         }
 
-        int i = this.getArrayIndex(index);
-        if (this.occupiesSmallerBits(index)) {
-            this.bytes[i] = (byte)(this.bytes[i] & 240 | value & 15);
-        } else {
-            this.bytes[i] = (byte)(this.bytes[i] & 15 | (value & 15) << 4);
-        }
+        int i = getArrayIndex(index);
+        int j = occupiesSmallerBits(index);
+        int k = ~(15 << 4 * j);
+        int l = (value & 15) << 4 * j;
+        this.bytes[i] = (byte)(this.bytes[i] & k | l);
     }
 
     /**
      * {@return if the nibble at {@code n} is stored in the less
      * significant (smaller) 4 bits of the byte in the backing array}
-     * 
-     * @param n the index of the nibble, not the array index
      */
-    private boolean occupiesSmallerBits(int n) {
-        return (n & 1) == 0;
+    private static int occupiesSmallerBits(int i) {
+        return i & 1;
     }
 
-    private int getArrayIndex(int n) {
-        return n >> 1;
+    private static int getArrayIndex(int i) {
+        return i >> 1;
     }
 
     public byte[] asByteArray() {

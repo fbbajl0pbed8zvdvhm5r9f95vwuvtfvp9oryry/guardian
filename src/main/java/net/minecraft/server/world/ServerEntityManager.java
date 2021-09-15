@@ -326,13 +326,15 @@ public class ServerEntityManager<T extends EntityLike> implements AutoCloseable 
         LongSet longSet = this.getLoadedChunks();
 
         while (!longSet.isEmpty()) {
-            this.dataAccess.method_31758();
+            this.dataAccess.awaitAll(false);
             this.loadChunks();
             longSet.removeIf(pos -> {
                 boolean bl = this.trackingStatuses.get(pos) == EntityTrackingStatus.HIDDEN;
                 return bl ? this.unload(pos) : this.trySave(pos, entityLike -> {});
             });
         }
+
+        this.dataAccess.awaitAll(true);
     }
 
     @Override

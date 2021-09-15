@@ -10,33 +10,31 @@ import java.util.stream.Collectors;
 import jdk.jfr.consumer.RecordedEvent;
 import jdk.jfr.consumer.RecordedThread;
 
-public class ThreadAllocationStatisticsSample {
+public record ThreadAllocationStatisticsSample(Instant time, String threadName, long allocated) {
     private static final String UNKNOWN = "unknown";
-    final Instant time;
-    final String threadName;
-    final long allocated;
 
-    public ThreadAllocationStatisticsSample(RecordedEvent event) {
-        this.time = event.getStartTime();
+    public static ThreadAllocationStatisticsSample fromEvent(RecordedEvent event) {
         RecordedThread recordedThread = event.getThread("thread");
-        this.threadName = recordedThread == null ? "unknown" : MoreObjects.firstNonNull(recordedThread.getJavaName(), "unknown");
-        this.allocated = event.getLong("allocated");
+        String string = recordedThread == null ? "unknown" : MoreObjects.firstNonNull(recordedThread.getJavaName(), "unknown");
+        return new ThreadAllocationStatisticsSample(event.getStartTime(), string, event.getLong("allocated"));
     }
 
-    public static class AllocationMap {
-        public final Map<String, Long> allocations = new TreeMap<>();
+    public static ThreadAllocationStatisticsSample.AllocationMap toAllocationMap(List<ThreadAllocationStatisticsSample> samples) {
+        Map<String, Double> map = new TreeMap<>();
+        Map<String, List<ThreadAllocationStatisticsSample>> map2 = samples.stream().collect(Collectors.groupingBy(sample -> sample.threadName));
+        map2.forEach((threadName, groupedSamples) -> {
+            if (groupedSamples.size() >= 2) {
+                ThreadAllocationStatisticsSample threadAllocationStatisticsSample = groupedSamples.get(0);
+                ThreadAllocationStatisticsSample threadAllocationStatisticsSample2 = groupedSamples.get(groupedSamples.size() - 1);
+                long l = Duration.between(threadAllocationStatisticsSample.time, threadAllocationStatisticsSample2.time).getSeconds();
+                long m = threadAllocationStatisticsSample2.allocated - threadAllocationStatisticsSample.allocated;
+                map.put(threadName, (double)m / l);
+            }
+        });
+        return new ThreadAllocationStatisticsSample.AllocationMap(map);
+    }
 
-        public AllocationMap(List<ThreadAllocationStatisticsSample> samples) {
-            Map<String, List<ThreadAllocationStatisticsSample>> map = samples.stream().collect(Collectors.groupingBy(sample -> sample.threadName));
-            map.forEach((threadName, groupedSamples) -> {
-                if (groupedSamples.size() >= 2) {
-                    ThreadAllocationStatisticsSample threadAllocationStatisticsSample = groupedSamples.get(0);
-                    ThreadAllocationStatisticsSample threadAllocationStatisticsSample2 = groupedSamples.get(groupedSamples.size() - 1);
-                    long l = Duration.between(threadAllocationStatisticsSample.time, threadAllocationStatisticsSample2.time).getSeconds();
-                    this.allocations.put(threadName, (threadAllocationStatisticsSample2.allocated - threadAllocationStatisticsSample.allocated) / l);
-                }
-            });
-        }
+    public record AllocationMap(Map<String, Double> allocations) {
     }
 }
 

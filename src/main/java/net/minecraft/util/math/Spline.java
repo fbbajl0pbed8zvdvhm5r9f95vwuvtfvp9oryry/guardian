@@ -2,40 +2,58 @@ package net.minecraft.util.math;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
+import com.google.common.primitives.Floats;
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import it.unimi.dsi.fastutil.floats.FloatList;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import javax.annotation.Nullable;
+import net.minecraft.util.annotation.Debug;
 import net.minecraft.util.function.ToFloatFunction;
 
 public final class Spline<C> implements ToFloatFunction<C> {
-    final ToFloatFunction<C> locationFunction;
-    final float[] locations;
-    final List<ToFloatFunction<C>> values;
-    final float[] derivatives;
-    String name;
+    private final ToFloatFunction<C> locationFunction;
+    private final float[] locations;
+    private final List<ToFloatFunction<C>> values;
+    private final float[] derivatives;
 
-    Spline(String name, ToFloatFunction<C> locationFunction, float[] locations, List<ToFloatFunction<C>> values, float[] derivatives) {
-        this.name = name;
-        if (locations.length == values.size() && locations.length == derivatives.length) {
-            this.locationFunction = locationFunction;
-            this.locations = locations;
-            this.values = values;
-            this.derivatives = derivatives;
+    Spline(ToFloatFunction<C> toFloatFunction, float[] fs, List<ToFloatFunction<C>> list, float[] gs) {
+        if (fs.length == list.size() && fs.length == gs.length) {
+            this.locationFunction = toFloatFunction;
+            this.locations = fs;
+            this.values = list;
+            this.derivatives = gs;
         } else {
-            throw new IllegalArgumentException("All lengths must be equal, got: " + locations.length + " " + values.size() + " " + derivatives.length);
+            throw new IllegalArgumentException("All lengths must be equal, got: " + fs.length + " " + list.size() + " " + gs.length);
         }
-    }
-
-    public Spline<C> getThis() {
-        return this;
     }
 
     @Override
     public float apply(C x) {
-        return MathHelper.getSplineFunction(this.locationFunction.apply(x), this.locations, this.values, this.derivatives).apply(x);
+        float f = this.locationFunction.apply(x);
+        int i = MathHelper.binarySearch(0, this.locations.length, ix -> f < this.locations[ix]) - 1;
+        int j = this.locations.length - 1;
+        if (i < 0) {
+            return this.values.get(0).apply(x) + this.derivatives[0] * (f - this.locations[0]);
+        }
+
+        if (i == j) {
+            return this.values.get(j).apply(x) + this.derivatives[j] * (f - this.locations[j]);
+        }
+
+        float g = this.locations[i];
+        float h = this.locations[i + 1];
+        float k = (f - g) / (h - g);
+        ToFloatFunction<C> toFloatFunction = this.values.get(i);
+        ToFloatFunction<C> toFloatFunction2 = this.values.get(i + 1);
+        float l = this.derivatives[i];
+        float m = this.derivatives[i + 1];
+        float n = toFloatFunction.apply(x);
+        float o = toFloatFunction2.apply(x);
+        float p = l * (h - g) - (o - n);
+        float q = -m * (h - g) + (o - n);
+        return MathHelper.lerp(k, n, o) + k * (1.0F - k) * MathHelper.lerp(k, p, q);
     }
 
     public static <C> Spline.Builder<C> builder(ToFloatFunction<C> locationFunction) {
@@ -44,14 +62,34 @@ public final class Spline<C> implements ToFloatFunction<C> {
 
     private String getListAsString(float[] locations) {
         return "["
-            + IntStream.range(0, locations.length).mapToDouble(i -> locations[i]).mapToObj(d -> String.format("%.2f", d)).collect(Collectors.joining(", "))
+            + IntStream.range(0, locations.length).mapToDouble(i -> locations[i]).mapToObj(d -> String.format("%.3f", d)).collect(Collectors.joining(", "))
             + "]";
+    }
+
+    @Debug
+    protected ToFloatFunction<C> method_37914() {
+        return this.locationFunction;
+    }
+
+    @Debug
+    public List<Float> method_37921() {
+        return Collections.unmodifiableList(Floats.asList(this.locations));
+    }
+
+    @Debug
+    public ToFloatFunction<C> method_37917(int i) {
+        return this.values.get(i);
+    }
+
+    @Debug
+    public float method_37922(int i) {
+        return this.derivatives[i];
     }
 
     @Override
     public String toString() {
-        return "Spline{name="
-            + this.name
+        return "Spline{coordinate="
+            + this.locationFunction
             + ", locations="
             + this.getListAsString(this.locations)
             + ", derivatives="
@@ -66,17 +104,9 @@ public final class Spline<C> implements ToFloatFunction<C> {
         private final FloatList locations = new FloatArrayList();
         private final List<ToFloatFunction<C>> values = Lists.newArrayList();
         private final FloatList derivatives = new FloatArrayList();
-        @Nullable
-        private Float lastLocation = null;
-        private String name = null;
 
-        public Builder(ToFloatFunction<C> locationFunction) {
+        protected Builder(ToFloatFunction<C> locationFunction) {
             this.locationFunction = locationFunction;
-        }
-
-        public Spline.Builder<C> setName(String name) {
-            this.name = name;
-            return this;
         }
 
         public Spline.Builder<C> add(float location, float value, float derivative) {
@@ -88,36 +118,31 @@ public final class Spline<C> implements ToFloatFunction<C> {
         }
 
         public Spline.Builder<C> add(float location, Spline<C> value, float derivative) {
-            return this.addSplinePoint(location, value.getThis(), derivative);
+            return this.addSplinePoint(location, value, derivative);
         }
 
         private Spline.Builder<C> addSplinePoint(float location, ToFloatFunction<C> value, float derivative) {
-            if (this.lastLocation != null && location <= this.lastLocation) {
-                throw new IllegalArgumentException("The way things are right now, we depend on registration in descending order");
+            if (!this.locations.isEmpty() && location <= this.locations.getFloat(this.locations.size() - 1)) {
+                throw new IllegalArgumentException("Please register points in ascending order");
             }
 
             this.locations.add(location);
             this.values.add(value);
             this.derivatives.add(derivative);
-            this.lastLocation = location;
             return this;
         }
 
         public Spline<C> build() {
-            if (this.name == null) {
-                throw new IllegalStateException("Splines require a name");
-            } else if (this.locations.isEmpty()) {
+            if (this.locations.isEmpty()) {
                 throw new IllegalStateException("No elements added");
             } else {
-                return new Spline<>(
-                    this.name, this.locationFunction, this.locations.toFloatArray(), ImmutableList.copyOf(this.values), this.derivatives.toFloatArray()
-                );
+                return new Spline<>(this.locationFunction, this.locations.toFloatArray(), ImmutableList.copyOf(this.values), this.derivatives.toFloatArray());
             }
         }
     }
 
     static class FixedFloatFunction<C> implements ToFloatFunction<C> {
-        private float value;
+        private final float value;
 
         public FixedFloatFunction(float value) {
             this.value = value;
@@ -130,12 +155,8 @@ public final class Spline<C> implements ToFloatFunction<C> {
 
         @Override
         public String toString() {
-            return String.format("k=%.2f", this.value);
+            return String.format("k=%.3f", this.value);
         }
-    }
-
-    public interface FloatBinaryOperator {
-        float combine(float a, float b);
     }
 }
 

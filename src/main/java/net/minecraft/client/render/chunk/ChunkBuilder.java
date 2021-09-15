@@ -13,6 +13,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
@@ -114,8 +115,8 @@ public class ChunkBuilder {
                 BlockBufferBuilderStorage blockBufferBuilderStorage = this.threadBuffers.poll();
                 this.queuedTaskCount = this.rebuildQueue.size();
                 this.bufferCount = this.threadBuffers.size();
-                CompletableFuture.runAsync(() -> {}, this.executor)
-                    .thenCompose(void_ -> task.run(blockBufferBuilderStorage))
+                CompletableFuture.supplyAsync(Util.debugSupplier(task.getName(), () -> task.run(blockBufferBuilderStorage)), this.executor)
+                    .thenCompose(completableFuture -> (CompletionStage<ChunkBuilder.Result>)completableFuture)
                     .whenComplete((result, throwable) -> {
                         if (throwable != null) {
                             CrashReport crashReport = CrashReport.create(throwable, "Batching chunks");
@@ -162,14 +163,11 @@ public class ChunkBuilder {
         return this.cameraPosition;
     }
 
-    public boolean upload() {
-        boolean bl;
+    public void upload() {
         Runnable runnable;
-        for (bl = false; (runnable = this.uploadQueue.poll()) != null; bl = true) {
+        while ((runnable = this.uploadQueue.poll()) != null) {
             runnable.run();
         }
-
-        return bl;
     }
 
     public void rebuild(ChunkBuilder.BuiltChunk chunk) {
@@ -231,7 +229,6 @@ public class ChunkBuilder {
             .stream()
             .collect(Collectors.toMap(renderLayer -> (RenderLayer)renderLayer, renderLayer -> new VertexBuffer()));
         public Box boundingBox;
-        private int rebuildFrame = -1;
         private boolean needsRebuild = true;
         final BlockPos.Mutable origin = new BlockPos.Mutable(-1, -1, -1);
         private final BlockPos.Mutable[] neighborPositions = Util.make(new BlockPos.Mutable[6], mutables -> {
@@ -259,15 +256,6 @@ public class ChunkBuilder {
                     && this.isChunkNonEmpty(this.neighborPositions[Direction.NORTH.ordinal()])
                     && this.isChunkNonEmpty(this.neighborPositions[Direction.EAST.ordinal()])
                     && this.isChunkNonEmpty(this.neighborPositions[Direction.SOUTH.ordinal()]);
-        }
-
-        public boolean setRebuildFrame(int frame) {
-            if (this.rebuildFrame == frame) {
-                return false;
-            }
-
-            this.rebuildFrame = frame;
-            return true;
         }
 
         public VertexBuffer getBuffer(RenderLayer layer) {
@@ -407,6 +395,11 @@ public class ChunkBuilder {
             }
 
             @Override
+            protected String getName() {
+                return "rend_chk_rebuild";
+            }
+
+            @Override
             public CompletableFuture<ChunkBuilder.Result> run(BlockBufferBuilderStorage buffers) {
                 if (this.cancelled.get()) {
                     return CompletableFuture.completedFuture(ChunkBuilder.Result.CANCELLED);
@@ -447,6 +440,7 @@ public class ChunkBuilder {
                     }
 
                     BuiltChunk.this.data.set(chunkData);
+                    ChunkBuilder.this.worldRenderer.method_38550(BuiltChunk.this);
                     return ChunkBuilder.Result.SUCCESSFUL;
                 });
             }
@@ -553,6 +547,11 @@ public class ChunkBuilder {
             }
 
             @Override
+            protected String getName() {
+                return "rend_chk_sort";
+            }
+
+            @Override
             public CompletableFuture<ChunkBuilder.Result> run(BlockBufferBuilderStorage buffers) {
                 if (this.cancelled.get()) {
                     return CompletableFuture.completedFuture(ChunkBuilder.Result.CANCELLED);
@@ -617,6 +616,8 @@ public class ChunkBuilder {
             public abstract CompletableFuture<ChunkBuilder.Result> run(BlockBufferBuilderStorage buffers);
 
             public abstract void cancel();
+
+            protected abstract String getName();
 
             public int compareTo(ChunkBuilder.BuiltChunk.Task task) {
                 return Doubles.compare(this.distance, task.distance);

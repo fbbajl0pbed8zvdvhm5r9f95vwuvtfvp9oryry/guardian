@@ -494,7 +494,7 @@ public class PiglinBrain {
         }
 
         Optional<LivingEntity> optional = LookTargetUtil.getEntity(piglin, MemoryModuleType.ANGRY_AT);
-        if (optional.isPresent() && Sensor.testAttackableTargetPredicate(piglin, optional.get())) {
+        if (optional.isPresent() && Sensor.testAttackableTargetPredicateIgnoreVisibility(piglin, optional.get())) {
             return optional;
         }
 
@@ -566,7 +566,7 @@ public class PiglinBrain {
             });
             if (piglin.isBaby()) {
                 brain.remember(MemoryModuleType.AVOID_TARGET, attacker, 100L);
-                if (Sensor.testAttackableTargetPredicate(piglin, attacker)) {
+                if (Sensor.testAttackableTargetPredicateIgnoreVisibility(piglin, attacker)) {
                     angerAtCloserTargets(piglin, attacker);
                 }
             } else if (attacker.getType() == EntityType.HOGLIN && hasOutnumberedHoglins(piglin)) {
@@ -580,7 +580,7 @@ public class PiglinBrain {
 
     protected static void tryRevenge(AbstractPiglinEntity piglin, LivingEntity target) {
         if (!piglin.getBrain().hasActivity(Activity.AVOID)) {
-            if (Sensor.testAttackableTargetPredicate(piglin, target)) {
+            if (Sensor.testAttackableTargetPredicateIgnoreVisibility(piglin, target)) {
                 if (!LookTargetUtil.isNewTargetTooFar(piglin, target, 4.0)) {
                     if (target.getType() == EntityType.PLAYER && piglin.world.getGameRules().getBoolean(GameRules.UNIVERSAL_ANGER)) {
                         becomeAngryWithPlayer(piglin, target);
@@ -684,7 +684,7 @@ public class PiglinBrain {
     }
 
     protected static void becomeAngryWith(AbstractPiglinEntity piglin, LivingEntity target) {
-        if (Sensor.testAttackableTargetPredicate(piglin, target)) {
+        if (Sensor.testAttackableTargetPredicateIgnoreVisibility(piglin, target)) {
             piglin.getBrain().forget(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
             piglin.getBrain().remember(MemoryModuleType.ANGRY_AT, target.getUuid(), 600L);
             if (target.getType() == EntityType.HOGLIN && piglin.canHunt()) {

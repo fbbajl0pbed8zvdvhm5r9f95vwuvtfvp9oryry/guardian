@@ -43,6 +43,7 @@ public class MineshaftGenerator {
     private static final int field_31554 = 20;
     private static final int field_31555 = 50;
     private static final int field_31556 = 8;
+    public static final int field_34729 = 50;
 
     private static MineshaftGenerator.MineshaftPart pickPiece(
         StructurePiecesHolder structurePiecesHolder,
@@ -407,7 +408,7 @@ public class MineshaftGenerator {
                         world.setBlockState(blockPos, Blocks.SPAWNER.getDefaultState(), Block.NOTIFY_LISTENERS);
                         BlockEntity blockEntity = world.getBlockEntity(blockPos);
                         if (blockEntity instanceof MobSpawnerBlockEntity) {
-                            ((MobSpawnerBlockEntity)blockEntity).getLogic().setEntityAndLightLimit(EntityType.CAVE_SPIDER, 11);
+                            ((MobSpawnerBlockEntity)blockEntity).getLogic().setEntityId(EntityType.CAVE_SPIDER);
                         }
                     }
                 }
@@ -1235,19 +1236,6 @@ public class MineshaftGenerator {
                 return false;
             }
 
-            this.fillWithOutline(
-                world,
-                boundingBox,
-                this.boundingBox.getMinX(),
-                this.boundingBox.getMinY(),
-                this.boundingBox.getMinZ(),
-                this.boundingBox.getMaxX(),
-                this.boundingBox.getMinY(),
-                this.boundingBox.getMaxZ(),
-                Blocks.DIRT.getDefaultState(),
-                AIR,
-                true
-            );
             this.fillWithOutline(
                 world,
                 boundingBox,

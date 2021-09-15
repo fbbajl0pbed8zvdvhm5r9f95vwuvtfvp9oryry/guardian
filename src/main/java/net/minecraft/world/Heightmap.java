@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.minecraft.class_6490;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
@@ -25,9 +26,8 @@ import org.apache.logging.log4j.Logger;
 public class Heightmap {
     private static final Logger LOGGER = LogManager.getLogger();
     static final Predicate<BlockState> NOT_AIR = state -> !state.isAir();
-    static final Predicate<BlockState> NOT_SNOW = state -> !state.isOf(Blocks.SNOW_BLOCK) && !state.isOf(Blocks.SNOW);
     static final Predicate<BlockState> SUFFOCATES = state -> state.getMaterial().blocksMovement();
-    private final PackedIntegerArray storage;
+    private final class_6490 storage;
     private final Predicate<BlockState> blockPredicate;
     private final Chunk chunk;
 
@@ -146,9 +146,6 @@ public class Heightmap {
     public enum Type implements StringIdentifiable {
         WORLD_SURFACE_WG("WORLD_SURFACE_WG", Heightmap.Purpose.WORLDGEN, Heightmap.NOT_AIR),
         WORLD_SURFACE("WORLD_SURFACE", Heightmap.Purpose.CLIENT, Heightmap.NOT_AIR),
-        WORLD_SURFACE_IGNORE_SNOW(
-            "WORLD_SURFACE_IGNORE_SNOW", Heightmap.Purpose.LIVE_WORLD, blockState -> Heightmap.NOT_AIR.test(blockState) && Heightmap.NOT_SNOW.test(blockState)
-        ),
         OCEAN_FLOOR_WG("OCEAN_FLOOR_WG", Heightmap.Purpose.WORLDGEN, Heightmap.SUFFOCATES),
         OCEAN_FLOOR("OCEAN_FLOOR", Heightmap.Purpose.LIVE_WORLD, Heightmap.SUFFOCATES),
         MOTION_BLOCKING(

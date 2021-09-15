@@ -1,11 +1,9 @@
 package net.minecraft.util.math;
 
-import java.util.List;
 import java.util.Random;
 import java.util.UUID;
 import java.util.function.IntPredicate;
 import net.minecraft.util.Util;
-import net.minecraft.util.function.ToFloatFunction;
 import org.apache.commons.lang3.math.NumberUtils;
 
 public class MathHelper {
@@ -429,8 +427,8 @@ public class MathHelper {
         return (value - start) / (end - start);
     }
 
-    public static float method_37491(float f, float g, float h) {
-        return (f - g) / (h - g);
+    public static float getLerpProgress(float value, float start, float end) {
+        return (value - start) / (end - start);
     }
 
     public static boolean method_34945(Vec3d vec3d, Vec3d vec3d2, Box box) {
@@ -819,16 +817,16 @@ public class MathHelper {
         return clampedLerp(start, end, getLerpProgress(lerpValue, lerpStart, lerpEnd));
     }
 
-    public static float method_37484(float f, float g, float h, float i, float j) {
-        return clampedLerp(i, j, method_37491(f, g, h));
+    public static float clampedLerpFromProgress(float lerpValue, float lerpStart, float lerpEnd, float start, float end) {
+        return clampedLerp(start, end, getLerpProgress(lerpValue, lerpStart, lerpEnd));
     }
 
     public static double lerpFromProgress(double lerpValue, double lerpStart, double lerpEnd, double start, double end) {
         return lerp(getLerpProgress(lerpValue, lerpStart, lerpEnd), start, end);
     }
 
-    public static float method_37490(float f, float g, float h, float i, float j) {
-        return lerp(method_37491(f, g, h), i, j);
+    public static float lerpFromProgress(float lerpValue, float lerpStart, float lerpEnd, float start, float end) {
+        return lerp(getLerpProgress(lerpValue, lerpStart, lerpEnd), start, end);
     }
 
     public static double method_34957(double d) {
@@ -867,31 +865,6 @@ public class MathHelper {
 
     public static double magnitude(int x, double y, int z) {
         return Math.sqrt(x * x + y * y + z * z);
-    }
-
-    public static <C> ToFloatFunction<C> getSplineFunction(float x, float[] locations, List<ToFloatFunction<C>> values, float[] derivatives) {
-        int i = binarySearch(0, locations.length, ix -> x < locations[ix]) - 1;
-        int j = locations.length - 1;
-        if (i < 0) {
-            return object -> values.get(0).apply(object) + derivatives[0] * (x - locations[0]);
-        }
-
-        if (i == j) {
-            return object -> values.get(j).apply(object) + derivatives[j] * (x - locations[j]);
-        }
-
-        float f = locations[i];
-        float g = locations[i + 1];
-        float h = (x - f) / (g - f);
-        ToFloatFunction<C> toFloatFunction = values.get(i);
-        ToFloatFunction<C> toFloatFunction2 = values.get(i + 1);
-        float k = derivatives[i];
-        float l = derivatives[i + 1];
-        return toFloatFunction.combine(toFloatFunction2, (kx, lx) -> {
-            float m = k * (g - f) - (lx - kx);
-            float n = -l * (g - f) + (lx - kx);
-            return lerp(h, kx, lx) + h * (1.0F - h) * lerp(h, m, n);
-        });
     }
 
     static {

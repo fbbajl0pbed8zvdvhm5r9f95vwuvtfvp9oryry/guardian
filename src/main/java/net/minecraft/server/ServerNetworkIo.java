@@ -181,7 +181,7 @@ public class ServerNetworkIo {
         return this.server;
     }
 
-    public List<ClientConnection> method_37482() {
+    public List<ClientConnection> getConnections() {
         return this.connections;
     }
 
