@@ -18,7 +18,7 @@ public class LevelSummary implements Comparable<LevelSummary> {
     private final LevelSettings settings;
     private final LevelVersion levelVersion;
     private final String levelId;
-    private final boolean requiresConversion;
+    private final boolean requiresManualConversion;
     private final boolean locked;
     private final File icon;
     @Nullable
@@ -30,7 +30,7 @@ public class LevelSummary implements Comparable<LevelSummary> {
         this.levelId = string;
         this.locked = bl2;
         this.icon = file;
-        this.requiresConversion = bl;
+        this.requiresManualConversion = bl;
     }
 
     public String getLevelId() {
@@ -45,8 +45,8 @@ public class LevelSummary implements Comparable<LevelSummary> {
         return this.icon;
     }
 
-    public boolean isRequiresConversion() {
-        return this.requiresConversion;
+    public boolean requiresManualConversion() {
+        return this.requiresManualConversion;
     }
 
     public long getLastPlayed() {
@@ -111,13 +111,15 @@ public class LevelSummary implements Comparable<LevelSummary> {
     }
 
     public boolean isIncompatibleWorldHeight() {
-        boolean bl = this.levelVersion.minecraftVersion().isInExtendedWorldHeightSegment();
-        boolean bl2 = SharedConstants.getCurrentVersion().getDataVersion().isInExtendedWorldHeightSegment();
-        return bl != bl2;
+        return this.levelVersion.minecraftVersion().isInExtendedWorldHeightSegment();
     }
 
     public boolean isDisabled() {
-        return this.isLocked() ? true : !this.levelVersion.minecraftVersion().isCompatible(SharedConstants.getCurrentVersion().getDataVersion());
+        return !this.isLocked() && !this.requiresManualConversion() ? !this.isCompatible() : true;
+    }
+
+    public boolean isCompatible() {
+        return this.levelVersion.minecraftVersion().isCompatible(SharedConstants.getCurrentVersion().getDataVersion());
     }
 
     public Component getInfo() {
@@ -133,16 +135,16 @@ public class LevelSummary implements Comparable<LevelSummary> {
             return new TranslatableComponent("selectWorld.locked").withStyle(ChatFormatting.RED);
         }
 
+        if (this.requiresManualConversion()) {
+            return new TranslatableComponent("selectWorld.conversion").withStyle(ChatFormatting.RED);
+        }
+
         if (this.isIncompatibleWorldHeight()) {
             return new TranslatableComponent("selectWorld.pre_worldheight").withStyle(ChatFormatting.RED);
         }
 
         if (!this.levelVersion.minecraftVersion().isSameSeries(SharedConstants.getCurrentVersion().getDataVersion())) {
             return new TranslatableComponent("selectWorld.incompatible_series").withStyle(ChatFormatting.RED);
-        }
-
-        if (this.isRequiresConversion()) {
-            return new TranslatableComponent("selectWorld.conversion");
         }
 
         MutableComponent mutableComponent = this.isHardcore()

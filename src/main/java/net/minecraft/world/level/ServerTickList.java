@@ -54,9 +54,9 @@ public class ServerTickList<T> implements TickList<T> {
         Iterator<TickNextTickData<T>> iterator = this.tickNextTickList.iterator();
         this.level.getProfiler().push("cleaning");
 
-        while (i > 0 && iterator.hasNext()) {
+        while (iterator.hasNext()) {
             TickNextTickData<T> tickNextTickData = iterator.next();
-            if (tickNextTickData.triggerTick > this.level.getGameTime()) {
+            if (i-- == 0 || tickNextTickData.triggerTick > this.level.getGameTime()) {
                 break;
             }
 
@@ -64,7 +64,6 @@ public class ServerTickList<T> implements TickList<T> {
                 iterator.remove();
                 this.tickNextTickSet.remove(tickNextTickData);
                 this.currentlyTicking.add(tickNextTickData);
-                i--;
             }
         }
 
@@ -72,18 +71,15 @@ public class ServerTickList<T> implements TickList<T> {
 
         TickNextTickData<T> tickNextTickData2;
         while ((tickNextTickData2 = this.currentlyTicking.poll()) != null) {
-            if (this.level.isPositionTickingWithEntitiesLoaded(tickNextTickData2.pos)) {
-                try {
-                    this.alreadyTicked.add(tickNextTickData2);
-                    this.ticker.accept(tickNextTickData2);
-                } catch (Throwable throwable) {
-                    CrashReport crashReport = CrashReport.forThrowable(throwable, "Exception while ticking");
-                    CrashReportCategory crashReportCategory = crashReport.addCategory("Block being ticked");
-                    CrashReportCategory.populateBlockDetails(crashReportCategory, this.level, tickNextTickData2.pos, null);
-                    throw new ReportedException(crashReport);
-                }
-            } else {
-                this.scheduleTick(tickNextTickData2.pos, tickNextTickData2.getType(), 0);
+            this.alreadyTicked.add(tickNextTickData2);
+
+            try {
+                this.ticker.accept(tickNextTickData2);
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.forThrowable(throwable, "Exception while ticking");
+                CrashReportCategory crashReportCategory = crashReport.addCategory("Block being ticked");
+                CrashReportCategory.populateBlockDetails(crashReportCategory, this.level, tickNextTickData2.pos, null);
+                throw new ReportedException(crashReport);
             }
         }
 

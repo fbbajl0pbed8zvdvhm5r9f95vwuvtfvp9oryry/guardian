@@ -172,32 +172,31 @@ public class MapItem extends ComplexItem {
                                 }
 
                                 w /= i * i;
-                                double f = (e - d) * 4.0 / (i + 4) + ((o + p & 1) - 0.5) * 0.4;
-                                int cb = 1;
-                                if (f > 0.6) {
-                                    cb = 2;
-                                }
-
-                                if (f < -0.6) {
-                                    cb = 0;
-                                }
-
                                 MaterialColor materialColor = Iterables.getFirst(Multisets.copyHighestCountFirst(multiset), MaterialColor.NONE);
+                                MaterialColor.Brightness brightness;
                                 if (materialColor == MaterialColor.WATER) {
-                                    f = w * 0.1 + (o + p & 1) * 0.2;
-                                    cb = 1;
+                                    double f = w * 0.1 + (o + p & 1) * 0.2;
                                     if (f < 0.5) {
-                                        cb = 2;
+                                        brightness = MaterialColor.Brightness.HIGH;
+                                    } else if (f > 0.9) {
+                                        brightness = MaterialColor.Brightness.LOW;
+                                    } else {
+                                        brightness = MaterialColor.Brightness.NORMAL;
                                     }
-
-                                    if (f > 0.9) {
-                                        cb = 0;
+                                } else {
+                                    double g = (e - d) * 4.0 / (i + 4) + ((o + p & 1) - 0.5) * 0.4;
+                                    if (g > 0.6) {
+                                        brightness = MaterialColor.Brightness.HIGH;
+                                    } else if (g < -0.6) {
+                                        brightness = MaterialColor.Brightness.LOW;
+                                    } else {
+                                        brightness = MaterialColor.Brightness.NORMAL;
                                     }
                                 }
 
                                 d = e;
                                 if (p >= 0 && q * q + r * r < n * n && (!bl2 || (o + p & 1) != 0)) {
-                                    bl |= mapItemSavedData.updateColor(o, p, (byte)(materialColor.id * 4 + cb));
+                                    bl |= mapItemSavedData.updateColor(o, p, materialColor.getPackedId(brightness));
                                 }
                             }
                         }
@@ -268,19 +267,19 @@ public class MapItem extends ComplexItem {
                                 p--;
                             }
 
-                            int q = 3;
+                            MaterialColor.Brightness brightness = MaterialColor.Brightness.LOWEST;
                             MaterialColor materialColor = MaterialColor.NONE;
                             if (p > 0) {
                                 materialColor = MaterialColor.COLOR_BROWN;
                                 if (p > 3) {
-                                    q = 1;
+                                    brightness = MaterialColor.Brightness.NORMAL;
                                 } else {
-                                    q = 3;
+                                    brightness = MaterialColor.Brightness.LOWEST;
                                 }
                             }
 
                             if (materialColor != MaterialColor.NONE) {
-                                mapItemSavedData.setColor(n, o, (byte)(materialColor.id * 4 + q));
+                                mapItemSavedData.setColor(n, o, materialColor.getPackedId(brightness));
                             }
                         }
                     }

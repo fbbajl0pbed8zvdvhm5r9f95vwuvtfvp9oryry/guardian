@@ -17,7 +17,6 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundLightUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket;
@@ -217,7 +216,7 @@ public class ChunkHolder {
                         this.broadcast(new ClientboundBlockUpdatePacket(blockPos, blockState), false);
                         this.broadcastBlockEntityIfNeeded(level, blockPos, blockState);
                     } else {
-                        LevelChunkSection levelChunkSection = levelChunk.getSections()[k];
+                        LevelChunkSection levelChunkSection = levelChunk.getSection(k);
                         ClientboundSectionBlocksUpdatePacket clientboundSectionBlocksUpdatePacket = new ClientboundSectionBlocksUpdatePacket(
                             sectionPos, shortSet, levelChunkSection, this.resendLight
                         );
@@ -244,9 +243,9 @@ public class ChunkHolder {
     private void broadcastBlockEntity(Level level, BlockPos blockPos) {
         BlockEntity blockEntity = level.getBlockEntity(blockPos);
         if (blockEntity != null) {
-            ClientboundBlockEntityDataPacket clientboundBlockEntityDataPacket = blockEntity.getUpdatePacket();
-            if (clientboundBlockEntityDataPacket != null) {
-                this.broadcast(clientboundBlockEntityDataPacket, false);
+            Packet<?> packet = blockEntity.getUpdatePacket();
+            if (packet != null) {
+                this.broadcast(packet, false);
             }
         }
     }

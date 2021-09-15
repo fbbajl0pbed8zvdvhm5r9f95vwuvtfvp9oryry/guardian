@@ -47,7 +47,7 @@ import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.protocol.game.ClientboundHorseScreenOpenPacket;
 import net.minecraft.network.protocol.game.ClientboundInitializeBorderPacket;
 import net.minecraft.network.protocol.game.ClientboundKeepAlivePacket;
-import net.minecraft.network.protocol.game.ClientboundLevelChunkPacket;
+import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ClientboundLightUpdatePacket;
@@ -69,7 +69,7 @@ import net.minecraft.network.protocol.game.ClientboundPlayerInfoPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerLookAtPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundRecipePacket;
-import net.minecraft.network.protocol.game.ClientboundRemoveEntityPacket;
+import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveMobEffectPacket;
 import net.minecraft.network.protocol.game.ClientboundResourcePackPacket;
 import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
@@ -229,7 +229,7 @@ public enum ConnectionProtocol {
                     .addPacket(ClientboundHorseScreenOpenPacket.class, ClientboundHorseScreenOpenPacket::new)
                     .addPacket(ClientboundInitializeBorderPacket.class, ClientboundInitializeBorderPacket::new)
                     .addPacket(ClientboundKeepAlivePacket.class, ClientboundKeepAlivePacket::new)
-                    .addPacket(ClientboundLevelChunkPacket.class, ClientboundLevelChunkPacket::new)
+                    .addPacket(ClientboundLevelChunkWithLightPacket.class, ClientboundLevelChunkWithLightPacket::new)
                     .addPacket(ClientboundLevelEventPacket.class, ClientboundLevelEventPacket::new)
                     .addPacket(ClientboundLevelParticlesPacket.class, ClientboundLevelParticlesPacket::new)
                     .addPacket(ClientboundLightUpdatePacket.class, ClientboundLightUpdatePacket::new)
@@ -253,7 +253,7 @@ public enum ConnectionProtocol {
                     .addPacket(ClientboundPlayerLookAtPacket.class, ClientboundPlayerLookAtPacket::new)
                     .addPacket(ClientboundPlayerPositionPacket.class, ClientboundPlayerPositionPacket::new)
                     .addPacket(ClientboundRecipePacket.class, ClientboundRecipePacket::new)
-                    .addPacket(ClientboundRemoveEntityPacket.class, ClientboundRemoveEntityPacket::new)
+                    .addPacket(ClientboundRemoveEntitiesPacket.class, ClientboundRemoveEntitiesPacket::new)
                     .addPacket(ClientboundRemoveMobEffectPacket.class, ClientboundRemoveMobEffectPacket::new)
                     .addPacket(ClientboundResourcePackPacket.class, ClientboundResourcePackPacket::new)
                     .addPacket(ClientboundRespawnPacket.class, ClientboundRespawnPacket::new)

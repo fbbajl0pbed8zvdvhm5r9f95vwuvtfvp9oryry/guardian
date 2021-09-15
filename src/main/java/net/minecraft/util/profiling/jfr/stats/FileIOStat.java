@@ -1,71 +1,41 @@
 package net.minecraft.util.profiling.jfr.stats;
 
+import com.mojang.datafixers.util.Pair;
 import java.time.Duration;
-import java.time.Instant;
 import java.util.List;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import org.apache.commons.lang3.tuple.Pair;
 
-public class FileIOStat {
-    final Instant timestamp;
-    final Duration duration;
-    @Nullable
-    final String path;
-    final long bytes;
-
-    public FileIOStat(Instant instant, Duration duration, @Nullable String string, long l) {
-        this.timestamp = instant;
-        this.duration = duration;
-        this.path = string;
-        this.bytes = l;
-    }
-
-    public static class FileIOSummary {
-        private final long totalBytes;
-        private final int counts;
-        private final Duration recordingDuration;
-        private final List<FileIOStat> ioStats;
-
-        public FileIOSummary(Duration duration, List<FileIOStat> list) {
-            this.ioStats = list;
-            this.totalBytes = list.stream().mapToLong(fileIOStat -> fileIOStat.bytes).sum();
-            this.counts = list.size();
-            this.recordingDuration = duration;
-        }
-
-        public long getTotalBytes() {
-            return this.totalBytes;
-        }
-
-        public int getCounts() {
-            return this.counts;
-        }
-
-        public double bytesPerSecond() {
-            return (double)this.totalBytes / this.recordingDuration.getSeconds();
-        }
-
-        public double countsPerSecond() {
-            return (double)this.counts / this.recordingDuration.getSeconds();
-        }
-
-        public Duration timeSpentInIO() {
-            return this.ioStats.stream().map(fileIOStat -> fileIOStat.duration).reduce(Duration.ZERO, Duration::plus);
-        }
-
-        public Stream<Pair<String, Long>> topContributors() {
-            return this.ioStats
-                .stream()
+public record FileIOStat(Duration duration, @Nullable String path, long bytes) {
+    public static FileIOStat.Summary summary(Duration duration, List<FileIOStat> list) {
+        long l = list.stream().mapToLong(fileIOStat -> fileIOStat.bytes).sum();
+        return new FileIOStat.Summary(
+            l,
+            (double)l / duration.getSeconds(),
+            list.size(),
+            (double)list.size() / duration.getSeconds(),
+            list.stream().map(FileIOStat::duration).reduce(Duration.ZERO, Duration::plus),
+            list.stream()
                 .filter(fileIOStat -> fileIOStat.path != null)
                 .collect(Collectors.groupingBy(fileIOStat -> fileIOStat.path, Collectors.summingLong(fileIOStat -> fileIOStat.bytes)))
                 .entrySet()
                 .stream()
                 .sorted(Entry.<String, Long>comparingByValue().reversed())
-                .map(entry -> Pair.of(entry.getKey(), entry.getValue()));
-        }
+                .map(entry -> Pair.of(entry.getKey(), entry.getValue()))
+                .limit(10L)
+                .toList()
+        );
+    }
+
+    public record Summary(
+        long totalBytes,
+        double bytesPerSecond,
+        long counts,
+        double countsPerSecond,
+        Duration timeSpentInIO,
+        List<Pair<String, Long>> topTenContributorsByTotalBytes
+    ) {
     }
 }
 

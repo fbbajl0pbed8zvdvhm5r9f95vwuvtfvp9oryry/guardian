@@ -76,7 +76,7 @@ public class Main {
         OptionSpec<String> optionSpec11 = optionParser.accepts("world").withRequiredArg();
         OptionSpec<Integer> optionSpec12 = optionParser.accepts("port").withRequiredArg().ofType(Integer.class).defaultsTo(-1);
         OptionSpec<String> optionSpec13 = optionParser.accepts("serverId").withRequiredArg();
-        OptionSpec<File> optionSpec14 = optionParser.accepts("jfrProfile").withOptionalArg().ofType(File.class);
+        OptionSpec<Void> optionSpec14 = optionParser.accepts("jfrProfile");
         OptionSpec<String> optionSpec15 = optionParser.nonOptions();
 
         try {
@@ -88,11 +88,7 @@ public class Main {
 
             CrashReport.preload();
             if (optionSet.has(optionSpec14)) {
-                if (optionSet.hasArgument(optionSpec14)) {
-                    JfrRecording.start(optionSpec14.value(optionSet).toPath(), JfrRecording.Environment.SERVER);
-                } else {
-                    JfrRecording.start(JfrRecording.Environment.SERVER);
-                }
+                JfrRecording.start(JfrRecording.Environment.SERVER);
             }
 
             Bootstrap.bootStrap();
@@ -122,11 +118,22 @@ public class Main {
             String string = Optional.ofNullable(optionSet.valueOf(optionSpec11)).orElse(dedicatedServerSettings.getProperties().levelName);
             LevelStorageSource levelStorageSource = LevelStorageSource.createDefault(file.toPath());
             LevelStorageSource.LevelStorageAccess levelStorageAccess = levelStorageSource.createAccess(string);
-            MinecraftServer.convertFromRegionFormatIfNeeded(levelStorageAccess);
             LevelSummary levelSummary = levelStorageAccess.getSummary();
-            if (levelSummary != null && levelSummary.isIncompatibleWorldHeight()) {
-                LOGGER.info("Loading of worlds with extended height is disabled.");
-                return;
+            if (levelSummary != null) {
+                if (levelSummary.isIncompatibleWorldHeight()) {
+                    LOGGER.info("Loading of worlds with extended height is disabled.");
+                    return;
+                }
+
+                if (levelSummary.requiresManualConversion()) {
+                    LOGGER.info("This world must be opened in an older version (like 1.6.4) to be safely converted");
+                    return;
+                }
+
+                if (!levelSummary.isCompatible()) {
+                    LOGGER.info("This world was created by an incompatible version.");
+                    return;
+                }
             }
 
             DataPackConfig dataPackConfig = levelStorageAccess.getDataPacks();

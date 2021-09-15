@@ -13,6 +13,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.FloatTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.game.ClientboundSetEntityLinkPacket;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -79,6 +80,7 @@ public abstract class Mob extends LivingEntity {
     public static final float MAX_ENCHANTED_WEAPON_CHANCE = 0.25F;
     public static final String LEASH_TAG = "Leash";
     private static final int PICKUP_REACH = 1;
+    public static final float DEFAULT_EQUIPMENT_DROP_CHANCE = 0.085F;
     public int ambientSoundTime;
     protected int xpReward;
     protected LookControl lookControl;
@@ -1244,7 +1246,7 @@ public abstract class Mob extends LivingEntity {
                     return;
                 }
             } else if (this.leashInfoTag.contains("X", 99) && this.leashInfoTag.contains("Y", 99) && this.leashInfoTag.contains("Z", 99)) {
-                BlockPos blockPos = new BlockPos(this.leashInfoTag.getInt("X"), this.leashInfoTag.getInt("Y"), this.leashInfoTag.getInt("Z"));
+                BlockPos blockPos = NbtUtils.readBlockPos(this.leashInfoTag);
                 this.setLeashedTo(LeashFenceKnotEntity.getOrCreateKnot(this.level, blockPos), true);
                 return;
             }

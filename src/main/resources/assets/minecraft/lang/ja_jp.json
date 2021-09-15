@@ -2608,7 +2608,7 @@
   "death.attack.drown": "%1$sは溺れ死んだ",
   "death.attack.drown.player": "%1$sは%2$sから逃れようとして溺れ死んだ",
   "death.attack.dryout": "%1$sは脱水で死んだ",
-  "death.attack.dryout.player": "%1$sは%2$sから逃れようとして渇いて死んだ",
+  "death.attack.dryout.player": "%1$sは%2$sから逃れようとして脱水で死んだ",
   "death.attack.even_more_magic": "%1$sは魔法の奔流で殺された",
   "death.attack.explosion": "%1$sは爆発に巻き込まれた",
   "death.attack.explosion.player": "%1$sは%2$sに爆破された",

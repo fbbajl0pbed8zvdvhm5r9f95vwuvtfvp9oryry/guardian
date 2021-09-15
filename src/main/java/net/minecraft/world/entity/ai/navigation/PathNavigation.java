@@ -218,17 +218,14 @@ public abstract class PathNavigation {
             DebugPackets.sendPathFindingPacket(this.level, this.mob, this.path, this.maxDistanceToWaypoint);
             if (!this.isDone()) {
                 Vec3 vec33 = this.path.getNextEntityPos(this.mob);
-                BlockPos blockPos = new BlockPos(vec33);
-                this.mob
-                    .getMoveControl()
-                    .setWantedPosition(
-                        vec33.x,
-                        this.level.getBlockState(blockPos.below()).isAir() ? vec33.y : WalkNodeEvaluator.getFloorLevel(this.level, blockPos),
-                        vec33.z,
-                        this.speedModifier
-                    );
+                this.mob.getMoveControl().setWantedPosition(vec33.x, this.getGroundY(vec33), vec33.z, this.speedModifier);
             }
         }
+    }
+
+    protected double getGroundY(Vec3 vec3) {
+        BlockPos blockPos = new BlockPos(vec3);
+        return this.level.getBlockState(blockPos.below()).isAir() ? vec3.y : WalkNodeEvaluator.getFloorLevel(this.level, blockPos);
     }
 
     protected void followThePath() {
@@ -254,6 +251,10 @@ public abstract class PathNavigation {
         Vec3 vec32 = Vec3.atBottomCenterOf(this.path.getNextNodePos());
         if (!vec3.closerThan(vec32, 2.0)) {
             return false;
+        }
+
+        if (this.canMoveDirectly(vec3, this.path.getNextEntityPos(this.mob))) {
+            return true;
         }
 
         Vec3 vec33 = Vec3.atBottomCenterOf(this.path.getNodePos(this.path.getNextNodeIndex() + 1));
@@ -341,7 +342,9 @@ public abstract class PathNavigation {
         }
     }
 
-    protected abstract boolean canMoveDirectly(Vec3 vec3, Vec3 vec32, int i, int j, int k);
+    protected boolean canMoveDirectly(Vec3 vec3, Vec3 vec32) {
+        return false;
+    }
 
     public boolean isStableDestination(BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.below();

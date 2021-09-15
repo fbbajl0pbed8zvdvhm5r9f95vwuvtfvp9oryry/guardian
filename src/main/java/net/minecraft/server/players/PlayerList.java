@@ -126,8 +126,8 @@ public abstract class PlayerList {
     public void placeNewPlayer(Connection connection, ServerPlayer serverPlayer) {
         GameProfile gameProfile = serverPlayer.getGameProfile();
         GameProfileCache gameProfileCache = this.server.getProfileCache();
-        GameProfile gameProfile2 = gameProfileCache.get(gameProfile.getId());
-        String string = gameProfile2 == null ? gameProfile.getName() : gameProfile2.getName();
+        Optional<GameProfile> optional = gameProfileCache.get(gameProfile.getId());
+        String string = optional.map(GameProfile::getName).orElse(gameProfile.getName());
         gameProfileCache.add(gameProfile);
         CompoundTag compoundTag = this.load(serverPlayer);
         ResourceKey<Level> resourceKey = compoundTag != null
@@ -166,14 +166,14 @@ public abstract class PlayerList {
         serverGamePacketListenerImpl.send(
             new ClientboundLoginPacket(
                 serverPlayer.getId(),
+                levelData.isHardcore(),
                 serverPlayer.gameMode.getGameModeForPlayer(),
                 serverPlayer.gameMode.getPreviousGameModeForPlayer(),
-                BiomeManager.obfuscateSeed(serverLevel2.getSeed()),
-                levelData.isHardcore(),
                 this.server.levelKeys(),
                 this.registryHolder,
                 serverLevel2.dimensionType(),
                 serverLevel2.dimension(),
+                BiomeManager.obfuscateSeed(serverLevel2.getSeed()),
                 this.getMaxPlayers(),
                 this.viewDistance,
                 bl2,

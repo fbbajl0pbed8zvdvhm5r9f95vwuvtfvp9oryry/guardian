@@ -36,7 +36,7 @@ public class JfrStatsParser {
     private Duration gcTotalDuration = Duration.ZERO;
     private final List<GcHeapStat> gcHeapStats = Lists.newArrayList();
     private final List<ThreadAllocationStat> threadAllocationStats = Lists.newArrayList();
-    private final List<TickTimeStat> ticktimes = Lists.newArrayList();
+    private final List<TickTimeStat> tickTimes = Lists.newArrayList();
     @Nullable
     private Duration worldCreationDuration = null;
 
@@ -44,8 +44,7 @@ public class JfrStatsParser {
         this.capture(stream);
     }
 
-    public static JfrStatsResult parse(Path path) throws IOException {
-        JfrStatsResult var4;
+    public static JfrStatsResult parse(Path path) {
         try (final RecordingFile recordingFile = new RecordingFile(path)) {
             Iterator<RecordedEvent> iterator = new Iterator<RecordedEvent>() {
                 @Override
@@ -60,16 +59,16 @@ public class JfrStatsParser {
 
                     try {
                         return recordingFile.readEvent();
-                    } catch (IOException iOException) {
-                        throw new UncheckedIOException(iOException);
+                    } catch (IOException iOExceptionx) {
+                        throw new UncheckedIOException(iOExceptionx);
                     }
                 }
             };
             Stream<RecordedEvent> stream = StreamSupport.stream(Spliterators.spliteratorUnknownSize(iterator, 1297), false);
-            var4 = new JfrStatsParser(stream).results();
+            return new JfrStatsParser(stream).results();
+        } catch (IOException iOException) {
+            throw new UncheckedIOException(iOException);
         }
-
-        return var4;
     }
 
     private JfrStatsResult results() {
@@ -77,15 +76,16 @@ public class JfrStatsParser {
         return new JfrStatsResult(
             this.recordingStarted,
             this.recordingEnded,
-            new JfrStatsResult.Durations(this.worldCreationDuration),
-            this.ticktimes,
+            duration,
+            this.worldCreationDuration,
+            this.tickTimes,
             this.cpuLoadStat,
-            new GcHeapStat.HeapSummary(duration, this.gcHeapStats, this.gcTotalDuration, this.garbageCollections),
-            new ThreadAllocationStat.ThreadAllocationSummary(this.threadAllocationStats),
-            new PacketStat.PacketSummary(duration, this.receivedPackets),
-            new PacketStat.PacketSummary(duration, this.sentPackets),
-            new FileIOStat.FileIOSummary(duration, this.fileWrites),
-            new FileIOStat.FileIOSummary(duration, this.fileReads),
+            GcHeapStat.summary(duration, this.gcHeapStats, this.gcTotalDuration, this.garbageCollections),
+            ThreadAllocationStat.summary(this.threadAllocationStats),
+            PacketStat.summary(duration, this.receivedPackets),
+            PacketStat.summary(duration, this.sentPackets),
+            FileIOStat.summary(duration, this.fileWrites),
+            FileIOStat.summary(duration, this.fileReads),
             this.chunkGenStats
         );
     }
@@ -102,23 +102,28 @@ public class JfrStatsParser {
 
             switch (recordedEvent.getEventType().getName()) {
                 case "minecraft.ChunkGeneration":
-                    this.chunkGenStats.add(new ChunkGenStat(recordedEvent));
+                    this.chunkGenStats.add(ChunkGenStat.from(recordedEvent));
                     break;
                 case "minecraft.WorldLoadFinishedEvent":
                     this.worldCreationDuration = recordedEvent.getDuration();
                     break;
-                case "jdk.GarbageCollection":
-                    this.garbageCollections++;
-                    this.gcTotalDuration = this.gcTotalDuration.plus(recordedEvent.getDuration());
+                case "minecraft.ServerTickTime":
+                    this.tickTimes.add(TickTimeStat.from(recordedEvent));
+                    break;
+                case "minecraft.PacketRead":
+                    this.receivedPackets.add(PacketStat.from(recordedEvent));
+                    break;
+                case "minecraft.PacketSent":
+                    this.sentPackets.add(PacketStat.from(recordedEvent));
                     break;
                 case "jdk.ThreadAllocationStatistics":
-                    this.threadAllocationStats.add(new ThreadAllocationStat(recordedEvent));
+                    this.threadAllocationStats.add(ThreadAllocationStat.from(recordedEvent));
                     break;
                 case "jdk.GCHeapSummary":
-                    this.gcHeapStats.add(new GcHeapStat(recordedEvent));
+                    this.gcHeapStats.add(GcHeapStat.from(recordedEvent));
                     break;
                 case "jdk.CPULoad":
-                    this.cpuLoadStat.add(new CpuLoadStat(recordedEvent));
+                    this.cpuLoadStat.add(CpuLoadStat.from(recordedEvent));
                     break;
                 case "jdk.FileWrite":
                     this.appendFileIO(recordedEvent, this.fileWrites, "bytesWritten");
@@ -126,20 +131,15 @@ public class JfrStatsParser {
                 case "jdk.FileRead":
                     this.appendFileIO(recordedEvent, this.fileReads, "bytesRead");
                     break;
-                case "minecraft.ServerTickTime":
-                    this.ticktimes.add(new TickTimeStat(recordedEvent));
-                    break;
-                case "minecraft.PacketRead":
-                    this.receivedPackets.add(new PacketStat(recordedEvent));
-                    break;
-                case "minecraft.PacketSent":
-                    this.sentPackets.add(new PacketStat(recordedEvent));
+                case "jdk.GarbageCollection":
+                    this.garbageCollections++;
+                    this.gcTotalDuration = this.gcTotalDuration.plus(recordedEvent.getDuration());
             }
         });
     }
 
     private void appendFileIO(RecordedEvent recordedEvent, List<FileIOStat> list, String string) {
-        list.add(new FileIOStat(recordedEvent.getStartTime(), recordedEvent.getDuration(), recordedEvent.getString("path"), recordedEvent.getLong(string)));
+        list.add(new FileIOStat(recordedEvent.getDuration(), recordedEvent.getString("path"), recordedEvent.getLong(string)));
     }
 }
 

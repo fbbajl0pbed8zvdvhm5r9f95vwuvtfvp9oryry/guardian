@@ -51,7 +51,7 @@ public class DesertPyramidPiece extends ScatteredFeaturePiece {
         ChunkPos chunkPos,
         BlockPos blockPos
     ) {
-        if (!this.updateHeightPositionToLowestGroundHeight(worldGenLevel, boundingBox, -random.nextInt(3))) {
+        if (!this.updateHeightPositionToLowestGroundHeight(worldGenLevel, -random.nextInt(3))) {
             return false;
         }
 

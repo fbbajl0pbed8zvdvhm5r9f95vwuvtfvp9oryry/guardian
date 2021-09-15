@@ -7,21 +7,6 @@ import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.levelgen.GenerationStep;
 
 public class BiomeDefaultFeatures {
-    public static void addDefaultOverworldLandMesaStructures(BiomeGenerationSettings.Builder builder) {
-        builder.addStructureStart(StructureFeatures.MINESHAFT_MESA);
-        builder.addStructureStart(StructureFeatures.STRONGHOLD);
-    }
-
-    public static void addDefaultOverworldLandStructures(BiomeGenerationSettings.Builder builder) {
-        builder.addStructureStart(StructureFeatures.MINESHAFT);
-        builder.addStructureStart(StructureFeatures.STRONGHOLD);
-    }
-
-    public static void addDefaultOverworldOceanStructures(BiomeGenerationSettings.Builder builder) {
-        builder.addStructureStart(StructureFeatures.MINESHAFT);
-        builder.addStructureStart(StructureFeatures.SHIPWRECK);
-    }
-
     public static void addDefaultCarvers(BiomeGenerationSettings.Builder builder) {
         builder.addCarver(GenerationStep.Carving.AIR, Carvers.PROTOTYPE_CAVE);
         builder.addCarver(GenerationStep.Carving.AIR, Carvers.PROTOTYPE_CAVE_EXTRA_UNDERGROUND);
@@ -410,6 +395,7 @@ public class BiomeDefaultFeatures {
         builder.addSpawn(MobCategory.WATER_CREATURE, new MobSpawnSettings.SpawnerData(EntityType.SQUID, i, j, 4));
         builder.addSpawn(MobCategory.WATER_AMBIENT, new MobSpawnSettings.SpawnerData(EntityType.TROPICAL_FISH, 25, 8, 8));
         builder.addSpawn(MobCategory.WATER_CREATURE, new MobSpawnSettings.SpawnerData(EntityType.DOLPHIN, 2, 1, 2));
+        builder.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.DROWNED, 5, 1, 1));
         commonSpawns(builder);
     }
 

@@ -11,28 +11,27 @@ public class SharedConstants {
     @Deprecated
     public static final boolean SNAPSHOT = true;
     @Deprecated
-    public static final int WORLD_VERSION = 2831;
+    public static final int WORLD_VERSION = 2834;
     @Deprecated
-    public static final String SERIES = "ccpreview";
+    public static final String SERIES = "main";
     @Deprecated
-    public static final String VERSION_STRING = "1.18-experimental-7";
+    public static final String VERSION_STRING = "21w37a";
     @Deprecated
     public static final String RELEASE_TARGET = "1.18";
     @Deprecated
-    public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 756;
+    public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 757;
     @Deprecated
-    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 47;
-    public static final int SNBT_NAG_VERSION = 2678;
+    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 41;
+    public static final boolean INCOMPATIBLE_WITH_ALL_OTHER_VERSIONS = true;
+    public static final int SNBT_NAG_VERSION = 2830;
     private static final int SNAPSHOT_PROTOCOL_BIT = 30;
     @Deprecated
     public static final int RESOURCE_PACK_FORMAT = 7;
     @Deprecated
-    public static final int DATA_PACK_FORMAT = 7;
+    public static final int DATA_PACK_FORMAT = 8;
     public static final String DATA_VERSION_TAG = "DataVersion";
-    public static final boolean CNC_PART_2 = true;
-    public static final boolean CNC_PART_2_ITEMS_AND_BLOCKS = true;
+    public static final boolean CNC_PART_2_ITEMS_AND_BLOCKS = false;
     public static final boolean NEW_WORLD_GENERATION = true;
-    public static final boolean EXTENDED_WORLD_HEIGHT = true;
     public static final boolean AQUIFER_ENABLED_CARVERS = true;
     public static final boolean USE_NEW_RENDERSYSTEM = false;
     public static final boolean MULTITHREADED_RENDERING = false;
@@ -81,9 +80,9 @@ public class SharedConstants {
     public static final boolean DEBUG_SMALL_SPAWN = false;
     public static final boolean DEBUG_DISABLE_LIQUID_SPREADING = false;
     public static final boolean DEBUG_AQUIFERS = false;
-    public static final boolean JFR_PROFILING_ENABLE_WORLD_CREATION = false;
-    public static boolean DEBUG_GENERATE_SQUARE_TERRAIN_WITHOUT_NOISE = false;
-    public static boolean DEBUG_GENERATE_STRIPED_TERRAIN_WITHOUT_NOISE = false;
+    public static final boolean DEBUG_JFR_PROFILING_ENABLE_LEVEL_LOADING = false;
+    public static boolean debugGenerateSquareTerrainWithoutNoise = false;
+    public static boolean debugGenerateStripedTerrainWithoutNoise = false;
     public static final boolean DEBUG_ONLY_GENERATE_HALF_THE_WORLD = false;
     public static final boolean DEBUG_DISABLE_FLUID_GENERATION = false;
     public static final boolean DEBUG_DISABLE_AQUIFERS = false;
@@ -94,9 +93,6 @@ public class SharedConstants {
     public static final boolean DEBUG_DISABLE_FEATURES = false;
     public static final boolean DEBUG_DISABLE_ORE_VEINS = false;
     public static final boolean DEBUG_DISABLE_NOODLE_CAVES = false;
-    public static final String DEBUG_CHASE_DEFAULT_HOST = "localhost";
-    public static final int DEBUG_CHASE_DEFAULT_PORT = 10000;
-    public static final int DEBUG_CHASE_BROADCAST_INTERVAL_MS = 100;
     public static final int DEFAULT_MINECRAFT_PORT = 25565;
     public static final boolean INGAME_DEBUG_OUTPUT = false;
     public static final boolean DEBUG_SUBTITLES = false;
@@ -163,11 +159,11 @@ public class SharedConstants {
     }
 
     public static int getProtocolVersion() {
-        return 1073741871;
+        return 1073741865;
     }
 
     public static boolean debugVoidTerrain(int i, int j) {
-        return !DEBUG_GENERATE_SQUARE_TERRAIN_WITHOUT_NOISE ? false : i > 8192 || i < 0 || j > 1024 || j < 0;
+        return !debugGenerateSquareTerrainWithoutNoise ? false : i > 8192 || i < 0 || j > 1024 || j < 0;
     }
 
     static {
