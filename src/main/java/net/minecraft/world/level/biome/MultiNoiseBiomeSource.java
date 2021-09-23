@@ -97,37 +97,40 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         int j = QuartPos.fromBlock(blockPos.getY());
         int k = QuartPos.fromBlock(blockPos.getZ());
         Climate.TargetPoint targetPoint = sampler.sample(i, j, k);
-        double d = TerrainShaper.peaksAndValleys(targetPoint.weirdness());
+        float f = Climate.unquantizeCoord(targetPoint.continentalness());
+        float g = Climate.unquantizeCoord(targetPoint.erosion());
+        float h = Climate.unquantizeCoord(targetPoint.temperature());
+        float l = Climate.unquantizeCoord(targetPoint.humidity());
+        float m = Climate.unquantizeCoord(targetPoint.weirdness());
+        double d = TerrainShaper.peaksAndValleys(m);
         DecimalFormat decimalFormat = new DecimalFormat("0.000");
         list.add(
             "Multinoise C: "
-                + decimalFormat.format(targetPoint.continentalness())
+                + decimalFormat.format(f)
                 + " E: "
-                + decimalFormat.format(targetPoint.erosion())
+                + decimalFormat.format(g)
                 + " T: "
-                + decimalFormat.format(targetPoint.temperature())
+                + decimalFormat.format(h)
                 + " H: "
-                + decimalFormat.format(targetPoint.humidity())
+                + decimalFormat.format(l)
                 + " W: "
-                + decimalFormat.format(targetPoint.weirdness())
+                + decimalFormat.format(m)
         );
         OverworldBiomeBuilder overworldBiomeBuilder = new OverworldBiomeBuilder();
         list.add(
             "Biome builder PV: "
                 + OverworldBiomeBuilder.getDebugStringForPeaksAndValleys(d)
                 + " C: "
-                + overworldBiomeBuilder.getDebugStringForContinentalness(targetPoint.continentalness())
+                + overworldBiomeBuilder.getDebugStringForContinentalness(f)
                 + " E: "
-                + overworldBiomeBuilder.getDebugStringForErosion(targetPoint.erosion())
+                + overworldBiomeBuilder.getDebugStringForErosion(g)
                 + " T: "
-                + overworldBiomeBuilder.getDebugStringForTemperature(targetPoint.temperature())
+                + overworldBiomeBuilder.getDebugStringForTemperature(h)
                 + " H: "
-                + overworldBiomeBuilder.getDebugStringForHumidity(targetPoint.humidity())
+                + overworldBiomeBuilder.getDebugStringForHumidity(l)
         );
         if (sampler instanceof NoiseSampler noiseSampler) {
-            TerrainInfo terrainInfo = noiseSampler.terrainInfo(
-                blockPos.getX(), blockPos.getZ(), targetPoint.continentalness(), targetPoint.weirdness(), targetPoint.erosion()
-            );
+            TerrainInfo terrainInfo = noiseSampler.terrainInfo(blockPos.getX(), blockPos.getZ(), f, m, g);
             list.add(
                 "Terrain PV: "
                     + decimalFormat.format(d)

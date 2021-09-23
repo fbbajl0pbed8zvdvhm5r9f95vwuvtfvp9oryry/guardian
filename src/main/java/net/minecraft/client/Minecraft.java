@@ -10,8 +10,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.exceptions.AuthenticationException;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
-import com.mojang.authlib.minecraft.OfflineSocialInteractions;
-import com.mojang.authlib.minecraft.SocialInteractionsService;
+import com.mojang.authlib.minecraft.UserApiService;
 import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import com.mojang.blaze3d.pipeline.MainTarget;
@@ -317,7 +316,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final SplashManager splashManager;
     private final GpuWarnlistManager gpuWarnlistManager;
     private final MinecraftSessionService minecraftSessionService;
-    private final SocialInteractionsService socialInteractionsService;
+    private final UserApiService userApiService;
     private final SkinManager skinManager;
     private final ModelManager modelManager;
     private final BlockRenderDispatcher blockRenderer;
@@ -329,6 +328,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final PlayerSocialManager playerSocialManager;
     private final EntityModelSet entityModels;
     private final BlockEntityRenderDispatcher blockEntityRenderDispatcher;
+    private final UUID deviceSessionId = UUID.randomUUID();
     @Nullable
     public MultiPlayerGameMode gameMode;
     @Nullable
@@ -342,6 +342,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     @Nullable
     private Connection pendingConnection;
     private boolean isLocalServer;
+    @Nullable
+    private ClientTelemetryManager telemetryManager;
     @Nullable
     public Entity cameraEntity;
     @Nullable
@@ -402,7 +404,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.proxy = gameConfig.user.proxy;
         YggdrasilAuthenticationService yggdrasilAuthenticationService = new YggdrasilAuthenticationService(this.proxy);
         this.minecraftSessionService = yggdrasilAuthenticationService.createMinecraftSessionService();
-        this.socialInteractionsService = this.createSocialInteractions(yggdrasilAuthenticationService, gameConfig);
+        this.userApiService = this.createUserApiService(yggdrasilAuthenticationService, gameConfig);
         this.user = gameConfig.user.user;
         LOGGER.info("Setting user: {}", this.user.getName());
         LOGGER.debug("(Session ID is {})", this.user.getSessionId());
@@ -511,7 +513,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.renderBuffers = new RenderBuffers();
         this.gameRenderer = new GameRenderer(this, this.resourceManager, this.renderBuffers);
         this.resourceManager.registerReloadListener(this.gameRenderer);
-        this.playerSocialManager = new PlayerSocialManager(this, this.socialInteractionsService);
+        this.playerSocialManager = new PlayerSocialManager(this, this.userApiService);
         this.blockRenderer = new BlockRenderDispatcher(this.modelManager.getBlockModelShaper(), blockEntityWithoutLevelRenderer, this.blockColors);
         this.resourceManager.registerReloadListener(this.blockRenderer);
         this.levelRenderer = new LevelRenderer(this, this.renderBuffers);
@@ -583,7 +585,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     private String createTitle() {
         StringBuilder stringBuilder = new StringBuilder("Minecraft");
-        if (this.isProbablyModded()) {
+        if (isProbablyModded()) {
             stringBuilder.append("*");
         }
 
@@ -606,16 +608,16 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return stringBuilder.toString();
     }
 
-    private SocialInteractionsService createSocialInteractions(YggdrasilAuthenticationService yggdrasilAuthenticationService, GameConfig gameConfig) {
+    private UserApiService createUserApiService(YggdrasilAuthenticationService yggdrasilAuthenticationService, GameConfig gameConfig) {
         try {
-            return yggdrasilAuthenticationService.createSocialInteractionsService(gameConfig.user.user.getAccessToken());
+            return yggdrasilAuthenticationService.createUserApiService(gameConfig.user.user.getAccessToken());
         } catch (AuthenticationException authenticationException) {
             LOGGER.error("Failed to verify authentication", authenticationException);
-            return new OfflineSocialInteractions();
+            return UserApiService.OFFLINE;
         }
     }
 
-    public boolean isProbablyModded() {
+    public static boolean isProbablyModded() {
         return !"vanilla".equals(ClientBrandRetriever.getClientModName()) || Minecraft.class.getSigners() == null;
     }
 
@@ -654,6 +656,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     public void run() {
         this.gameThread = Thread.currentThread();
+        if (Runtime.getRuntime().availableProcessors() > 4) {
+            this.gameThread.setPriority(10);
+        }
 
         try {
             boolean bl = false;
@@ -1827,6 +1832,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
     }
 
+    public ClientTelemetryManager createTelemetryManager() {
+        return new ClientTelemetryManager(this, this.userApiService, this.user.getXuid(), this.user.getClientId(), this.deviceSessionId);
+    }
+
     public void loadLevel(String string) {
         this.doLoadLevel(string, RegistryAccess.builtin(), Minecraft::loadDataPacks, Minecraft::loadWorldData, false, Minecraft.ExperimentalDialogType.BACKUP);
     }
@@ -2144,11 +2153,11 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     public boolean allowsMultiplayer() {
-        return this.allowsMultiplayer && this.socialInteractionsService.serversAllowed();
+        return this.allowsMultiplayer && this.userApiService.serversAllowed();
     }
 
     public boolean allowsRealms() {
-        return this.socialInteractionsService.realmsAllowed();
+        return this.userApiService.realmsAllowed();
     }
 
     public boolean isBlocked(UUID uUID) {
@@ -2163,7 +2172,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         } else if (!this.allowsChat) {
             return Minecraft.ChatStatus.DISABLED_BY_LAUNCHER;
         } else {
-            return !this.socialInteractionsService.chatAllowed() ? Minecraft.ChatStatus.DISABLED_BY_PROFILE : Minecraft.ChatStatus.ENABLED;
+            return !this.userApiService.chatAllowed() ? Minecraft.ChatStatus.DISABLED_BY_PROFILE : Minecraft.ChatStatus.ENABLED;
         }
     }
 
