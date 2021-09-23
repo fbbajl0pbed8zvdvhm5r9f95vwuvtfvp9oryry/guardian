@@ -14,7 +14,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
@@ -32,6 +31,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.templatesystem.AlwaysTrueTest;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlackstoneReplaceProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockAgeProcessor;
@@ -81,8 +81,10 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
         this.properties = properties;
     }
 
-    public RuinedPortalPiece(ServerLevel serverLevel, CompoundTag compoundTag) {
-        super(StructurePieceType.RUINED_PORTAL, compoundTag, serverLevel, resourceLocation -> makeSettings(serverLevel, compoundTag, resourceLocation));
+    public RuinedPortalPiece(StructureManager structureManager, CompoundTag compoundTag) {
+        super(
+            StructurePieceType.RUINED_PORTAL, compoundTag, structureManager, resourceLocation -> makeSettings(structureManager, compoundTag, resourceLocation)
+        );
         this.verticalPlacement = RuinedPortalPiece.VerticalPlacement.byName(compoundTag.getString("VerticalPlacement"));
         this.properties = RuinedPortalPiece.Properties.CODEC
             .parse(new Dynamic<>(NbtOps.INSTANCE, compoundTag.get("Properties")))
@@ -90,8 +92,8 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
     }
 
     @Override
-    protected void addAdditionalSaveData(ServerLevel serverLevel, CompoundTag compoundTag) {
-        super.addAdditionalSaveData(serverLevel, compoundTag);
+    protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
+        super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
         compoundTag.putString("Rotation", this.placeSettings.getRotation().name());
         compoundTag.putString("Mirror", this.placeSettings.getMirror().name());
         compoundTag.putString("VerticalPlacement", this.verticalPlacement.getName());
@@ -101,8 +103,8 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
             .ifPresent(tag -> compoundTag.put("Properties", tag));
     }
 
-    private static StructurePlaceSettings makeSettings(ServerLevel serverLevel, CompoundTag compoundTag, ResourceLocation resourceLocation) {
-        StructureTemplate structureTemplate = serverLevel.getStructureManager().getOrCreate(resourceLocation);
+    private static StructurePlaceSettings makeSettings(StructureManager structureManager, CompoundTag compoundTag, ResourceLocation resourceLocation) {
+        StructureTemplate structureTemplate = structureManager.getOrCreate(resourceLocation);
         BlockPos blockPos = new BlockPos(structureTemplate.getSize().getX() / 2, 0, structureTemplate.getSize().getZ() / 2);
         return makeSettings(
             Mirror.valueOf(compoundTag.getString("Mirror")),
@@ -149,7 +151,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
     }
 
     @Override
-    public boolean postProcess(
+    public void postProcess(
         WorldGenLevel worldGenLevel,
         StructureFeatureManager structureFeatureManager,
         ChunkGenerator chunkGenerator,
@@ -159,27 +161,23 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
         BlockPos blockPos
     ) {
         BoundingBox boundingBox2 = this.template.getBoundingBox(this.placeSettings, this.templatePosition);
-        if (!boundingBox.isInside(boundingBox2.getCenter())) {
-            return true;
+        if (boundingBox.isInside(boundingBox2.getCenter())) {
+            boundingBox.encapsulate(boundingBox2);
+            super.postProcess(worldGenLevel, structureFeatureManager, chunkGenerator, random, boundingBox, chunkPos, blockPos);
+            this.spreadNetherrack(random, worldGenLevel);
+            this.addNetherrackDripColumnsBelowPortal(random, worldGenLevel);
+            if (this.properties.vines || this.properties.overgrown) {
+                BlockPos.betweenClosedStream(this.getBoundingBox()).forEach(blockPosx -> {
+                    if (this.properties.vines) {
+                        this.maybeAddVines(random, worldGenLevel, blockPosx);
+                    }
+
+                    if (this.properties.overgrown) {
+                        this.maybeAddLeavesAbove(random, worldGenLevel, blockPosx);
+                    }
+                });
+            }
         }
-
-        boundingBox.encapsulate(boundingBox2);
-        boolean bl = super.postProcess(worldGenLevel, structureFeatureManager, chunkGenerator, random, boundingBox, chunkPos, blockPos);
-        this.spreadNetherrack(random, worldGenLevel);
-        this.addNetherrackDripColumnsBelowPortal(random, worldGenLevel);
-        if (this.properties.vines || this.properties.overgrown) {
-            BlockPos.betweenClosedStream(this.getBoundingBox()).forEach(blockPosx -> {
-                if (this.properties.vines) {
-                    this.maybeAddVines(random, worldGenLevel, blockPosx);
-                }
-
-                if (this.properties.overgrown) {
-                    this.maybeAddLeavesAbove(random, worldGenLevel, blockPosx);
-                }
-            });
-        }
-
-        return bl;
     }
 
     @Override
@@ -321,7 +319,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
         public Properties() {
         }
 
-        public <T> Properties(boolean bl, float f, boolean bl2, boolean bl3, boolean bl4, boolean bl5) {
+        public Properties(boolean bl, float f, boolean bl2, boolean bl3, boolean bl4, boolean bl5) {
             this.cold = bl;
             this.mossiness = f;
             this.airPocket = bl2;

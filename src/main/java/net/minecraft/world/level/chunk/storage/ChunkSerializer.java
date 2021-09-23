@@ -50,6 +50,7 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
@@ -200,7 +201,7 @@ public class ChunkSerializer {
 
         Heightmap.primeHeightmaps(chunkAccess, enumSet);
         CompoundTag compoundTag5 = compoundTag2.getCompound("Structures");
-        chunkAccess.setAllStarts(unpackStructureStart(serverLevel, compoundTag5, serverLevel.getSeed()));
+        chunkAccess.setAllStarts(unpackStructureStart(StructurePieceSerializationContext.fromLevel(serverLevel), compoundTag5, serverLevel.getSeed()));
         chunkAccess.setAllReferences(unpackStructureReferences(chunkPos, compoundTag5));
         if (compoundTag2.getBoolean("shouldSave")) {
             chunkAccess.setUnsaved(true);
@@ -368,7 +369,10 @@ public class ChunkSerializer {
         }
 
         compoundTag2.put("Heightmaps", compoundTag6);
-        compoundTag2.put("Structures", packStructureData(serverLevel, chunkPos, chunkAccess.getAllStarts(), chunkAccess.getAllReferences()));
+        compoundTag2.put(
+            "Structures",
+            packStructureData(StructurePieceSerializationContext.fromLevel(serverLevel), chunkPos, chunkAccess.getAllStarts(), chunkAccess.getAllReferences())
+        );
         return compoundTag;
     }
 
@@ -409,13 +413,16 @@ public class ChunkSerializer {
     }
 
     private static CompoundTag packStructureData(
-        ServerLevel serverLevel, ChunkPos chunkPos, Map<StructureFeature<?>, StructureStart<?>> map, Map<StructureFeature<?>, LongSet> map2
+        StructurePieceSerializationContext structurePieceSerializationContext,
+        ChunkPos chunkPos,
+        Map<StructureFeature<?>, StructureStart<?>> map,
+        Map<StructureFeature<?>, LongSet> map2
     ) {
         CompoundTag compoundTag = new CompoundTag();
         CompoundTag compoundTag2 = new CompoundTag();
 
         for (Entry<StructureFeature<?>, StructureStart<?>> entry : map.entrySet()) {
-            compoundTag2.put(entry.getKey().getFeatureName(), entry.getValue().createTag(serverLevel, chunkPos));
+            compoundTag2.put(entry.getKey().getFeatureName(), entry.getValue().createTag(structurePieceSerializationContext, chunkPos));
         }
 
         compoundTag.put("Starts", compoundTag2);
@@ -429,7 +436,9 @@ public class ChunkSerializer {
         return compoundTag;
     }
 
-    private static Map<StructureFeature<?>, StructureStart<?>> unpackStructureStart(ServerLevel serverLevel, CompoundTag compoundTag, long l) {
+    private static Map<StructureFeature<?>, StructureStart<?>> unpackStructureStart(
+        StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag, long l
+    ) {
         Map<StructureFeature<?>, StructureStart<?>> map = Maps.newHashMap();
         CompoundTag compoundTag2 = compoundTag.getCompound("Starts");
 
@@ -439,7 +448,7 @@ public class ChunkSerializer {
             if (structureFeature == null) {
                 LOGGER.error("Unknown structure start: {}", string2);
             } else {
-                StructureStart<?> structureStart = StructureFeature.loadStaticStart(serverLevel, compoundTag2.getCompound(string), l);
+                StructureStart<?> structureStart = StructureFeature.loadStaticStart(structurePieceSerializationContext, compoundTag2.getCompound(string), l);
                 if (structureStart != null) {
                     map.put(structureFeature, structureStart);
                 }

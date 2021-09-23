@@ -306,20 +306,25 @@ public interface Aquifer {
         public Aquifer.FluidStatus computeFluid(int i, int j, int k) {
             Aquifer.FluidStatus fluidStatus = this.globalFluidPicker.computeFluid(i, j, k);
             int l = Integer.MAX_VALUE;
-            int m = j + 6;
+            int m = j + 12;
+            int n = j - 12;
             boolean bl = false;
 
             for (int[] is : SURFACE_SAMPLING_OFFSETS_IN_CHUNKS) {
-                int n = i + SectionPos.sectionToBlockCoord(is[0]);
-                int o = k + SectionPos.sectionToBlockCoord(is[1]);
-                int p = this.sampler
-                    .getPreliminarySurfaceLevel(n, o, this.noiseChunk.terrainInfoWide(this.sampler, QuartPos.fromBlock(n), QuartPos.fromBlock(o)));
-                int q = p + 8;
+                int o = i + SectionPos.sectionToBlockCoord(is[0]);
+                int p = k + SectionPos.sectionToBlockCoord(is[1]);
+                int q = this.sampler
+                    .getPreliminarySurfaceLevel(o, p, this.noiseChunk.terrainInfoWide(this.sampler, QuartPos.fromBlock(o), QuartPos.fromBlock(p)));
+                int r = q + 8;
                 boolean bl2 = is[0] == 0 && is[1] == 0;
-                boolean bl3 = m > q;
+                if (bl2 && n > r) {
+                    return fluidStatus;
+                }
+
+                boolean bl3 = m > r;
                 if (bl3 || bl2) {
-                    Aquifer.FluidStatus fluidStatus2 = this.globalFluidPicker.computeFluid(n, q, o);
-                    if (!fluidStatus2.at(q).isAir()) {
+                    Aquifer.FluidStatus fluidStatus2 = this.globalFluidPicker.computeFluid(o, r, p);
+                    if (!fluidStatus2.at(r).isAir()) {
                         if (bl2) {
                             bl = true;
                         }
@@ -330,12 +335,7 @@ public interface Aquifer {
                     }
                 }
 
-                l = Math.min(l, p);
-            }
-
-            int r = j - 6;
-            if (r > l) {
-                return fluidStatus;
+                l = Math.min(l, q);
             }
 
             int s = 40;
