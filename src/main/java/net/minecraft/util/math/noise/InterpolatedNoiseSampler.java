@@ -6,7 +6,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.gen.chunk.NoiseSamplingConfig;
 import net.minecraft.world.gen.random.AbstractRandom;
 
-public class InterpolatedNoiseSampler implements class_6568.class_6572 {
+public class InterpolatedNoiseSampler implements class_6568.ColumnSampler {
     private final OctavePerlinNoiseSampler lowerInterpolatedNoise;
     private final OctavePerlinNoiseSampler upperInterpolatedNoise;
     private final OctavePerlinNoiseSampler interpolationNoise;
@@ -48,25 +48,25 @@ public class InterpolatedNoiseSampler implements class_6568.class_6572 {
     }
 
     @Override
-    public double sample(int i, int j, int k) {
-        int l = Math.floorDiv(i, this.field_34756);
-        int m = Math.floorDiv(j, this.field_34757);
-        int n = Math.floorDiv(k, this.field_34756);
+    public double calculateNoise(int x, int y, int z) {
+        int i = Math.floorDiv(x, this.field_34756);
+        int j = Math.floorDiv(y, this.field_34757);
+        int k = Math.floorDiv(z, this.field_34756);
         double d = 0.0;
         double e = 0.0;
         double f = 0.0;
         boolean bl = true;
         double g = 1.0;
 
-        for (int o = 0; o < 8; o++) {
-            PerlinNoiseSampler perlinNoiseSampler = this.interpolationNoise.getOctave(o);
+        for (int l = 0; l < 8; l++) {
+            PerlinNoiseSampler perlinNoiseSampler = this.interpolationNoise.getOctave(l);
             if (perlinNoiseSampler != null) {
                 f += perlinNoiseSampler.sample(
-                        OctavePerlinNoiseSampler.maintainPrecision(l * this.field_34754 * g),
-                        OctavePerlinNoiseSampler.maintainPrecision(m * this.field_34755 * g),
-                        OctavePerlinNoiseSampler.maintainPrecision(n * this.field_34754 * g),
+                        OctavePerlinNoiseSampler.maintainPrecision(i * this.field_34754 * g),
+                        OctavePerlinNoiseSampler.maintainPrecision(j * this.field_34755 * g),
+                        OctavePerlinNoiseSampler.maintainPrecision(k * this.field_34754 * g),
                         this.field_34755 * g,
-                        m * this.field_34755 * g
+                        j * this.field_34755 * g
                     )
                     / g;
             }
@@ -79,22 +79,22 @@ public class InterpolatedNoiseSampler implements class_6568.class_6572 {
         boolean bl3 = h <= 0.0;
         g = 1.0;
 
-        for (int p = 0; p < 16; p++) {
-            double q = OctavePerlinNoiseSampler.maintainPrecision(l * this.field_34752 * g);
-            double r = OctavePerlinNoiseSampler.maintainPrecision(m * this.field_34753 * g);
-            double s = OctavePerlinNoiseSampler.maintainPrecision(n * this.field_34752 * g);
-            double t = this.field_34753 * g;
+        for (int m = 0; m < 16; m++) {
+            double n = OctavePerlinNoiseSampler.maintainPrecision(i * this.field_34752 * g);
+            double o = OctavePerlinNoiseSampler.maintainPrecision(j * this.field_34753 * g);
+            double p = OctavePerlinNoiseSampler.maintainPrecision(k * this.field_34752 * g);
+            double q = this.field_34753 * g;
             if (!bl2) {
-                PerlinNoiseSampler perlinNoiseSampler2 = this.lowerInterpolatedNoise.getOctave(p);
+                PerlinNoiseSampler perlinNoiseSampler2 = this.lowerInterpolatedNoise.getOctave(m);
                 if (perlinNoiseSampler2 != null) {
-                    d += perlinNoiseSampler2.sample(q, r, s, t, m * t) / g;
+                    d += perlinNoiseSampler2.sample(n, o, p, q, j * q) / g;
                 }
             }
 
             if (!bl3) {
-                PerlinNoiseSampler perlinNoiseSampler3 = this.upperInterpolatedNoise.getOctave(p);
+                PerlinNoiseSampler perlinNoiseSampler3 = this.upperInterpolatedNoise.getOctave(m);
                 if (perlinNoiseSampler3 != null) {
-                    e += perlinNoiseSampler3.sample(q, r, s, t, m * t) / g;
+                    e += perlinNoiseSampler3.sample(n, o, p, q, j * q) / g;
                 }
             }
 

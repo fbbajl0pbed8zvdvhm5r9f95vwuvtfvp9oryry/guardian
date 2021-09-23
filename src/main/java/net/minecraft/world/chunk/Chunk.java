@@ -359,7 +359,7 @@ public abstract class Chunk implements BlockView, BiomeAccess.Storage, Structure
         int m,
         int n,
         NoiseColumnSampler noiseColumnSampler,
-        Supplier<class_6568.class_6572> supplier,
+        Supplier<class_6568.ColumnSampler> supplier,
         Supplier<ChunkGeneratorSettings> supplier2,
         AquiferSampler.class_6565 lvt10
     ) {

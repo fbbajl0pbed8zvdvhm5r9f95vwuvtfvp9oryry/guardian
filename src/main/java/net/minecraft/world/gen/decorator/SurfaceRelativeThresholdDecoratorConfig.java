@@ -9,24 +9,24 @@ public class SurfaceRelativeThresholdDecoratorConfig implements DecoratorConfig 
         instance -> instance.group(
                 Heightmap.Type.CODEC
                     .fieldOf("heightmap")
-                    .forGetter(surfaceRelativeThresholdDecoratorConfig -> surfaceRelativeThresholdDecoratorConfig.field_34722),
+                    .forGetter(surfaceRelativeThresholdDecoratorConfig -> surfaceRelativeThresholdDecoratorConfig.heightmap),
                 Codec.INT
                     .optionalFieldOf("min_inclusive", Integer.MIN_VALUE)
-                    .forGetter(surfaceRelativeThresholdDecoratorConfig -> surfaceRelativeThresholdDecoratorConfig.field_34723),
+                    .forGetter(surfaceRelativeThresholdDecoratorConfig -> surfaceRelativeThresholdDecoratorConfig.min),
                 Codec.INT
                     .optionalFieldOf("max_inclusive", Integer.MAX_VALUE)
-                    .forGetter(surfaceRelativeThresholdDecoratorConfig -> surfaceRelativeThresholdDecoratorConfig.field_34724)
+                    .forGetter(surfaceRelativeThresholdDecoratorConfig -> surfaceRelativeThresholdDecoratorConfig.max)
             )
             .apply(instance, SurfaceRelativeThresholdDecoratorConfig::new)
     );
-    public final Heightmap.Type field_34722;
-    public final int field_34723;
-    public final int field_34724;
+    public final Heightmap.Type heightmap;
+    public final int min;
+    public final int max;
 
-    public SurfaceRelativeThresholdDecoratorConfig(Heightmap.Type type, int i, int j) {
-        this.field_34722 = type;
-        this.field_34723 = i;
-        this.field_34724 = j;
+    public SurfaceRelativeThresholdDecoratorConfig(Heightmap.Type heightmap, int min, int max) {
+        this.heightmap = heightmap;
+        this.min = min;
+        this.max = max;
     }
 }
 

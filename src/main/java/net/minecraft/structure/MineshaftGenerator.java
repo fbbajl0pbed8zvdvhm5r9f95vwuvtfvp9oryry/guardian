@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
+import net.minecraft.class_6625;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -20,7 +21,6 @@ import net.minecraft.loot.LootTables;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
@@ -103,17 +103,17 @@ public class MineshaftGenerator {
         private boolean hasSpawner;
         private final int length;
 
-        public MineshaftCorridor(ServerWorld world, NbtCompound nbt) {
-            super(StructurePieceType.MINESHAFT_CORRIDOR, nbt);
-            this.hasRails = nbt.getBoolean("hr");
-            this.hasCobwebs = nbt.getBoolean("sc");
-            this.hasSpawner = nbt.getBoolean("hps");
-            this.length = nbt.getInt("Num");
+        public MineshaftCorridor(NbtCompound nbtCompound) {
+            super(StructurePieceType.MINESHAFT_CORRIDOR, nbtCompound);
+            this.hasRails = nbtCompound.getBoolean("hr");
+            this.hasCobwebs = nbtCompound.getBoolean("sc");
+            this.hasSpawner = nbtCompound.getBoolean("hps");
+            this.length = nbtCompound.getInt("Num");
         }
 
         @Override
-        protected void writeNbt(ServerWorld world, NbtCompound nbt) {
-            super.writeNbt(world, nbt);
+        protected void writeNbt(class_6625 record, NbtCompound nbt) {
+            super.writeNbt(record, nbt);
             nbt.putBoolean("hr", this.hasRails);
             nbt.putBoolean("sc", this.hasCobwebs);
             nbt.putBoolean("hps", this.hasSpawner);
@@ -355,7 +355,7 @@ public class MineshaftGenerator {
         }
 
         @Override
-        public boolean generate(
+        public void generate(
             StructureWorldAccess world,
             StructureAccessor structureAccessor,
             ChunkGenerator chunkGenerator,
@@ -364,82 +364,78 @@ public class MineshaftGenerator {
             ChunkPos chunkPos,
             BlockPos pos
         ) {
-            if (this.method_33999(world, boundingBox)) {
-                return false;
-            }
-
-            int i = 0;
-            int j = 2;
-            int k = 0;
-            int l = 2;
-            int m = this.length * 5 - 1;
-            BlockState blockState = this.mineshaftType.getPlanks();
-            this.fillWithOutline(world, boundingBox, 0, 0, 0, 2, 1, m, AIR, AIR, false);
-            this.fillWithOutlineUnderSeaLevel(world, boundingBox, random, 0.8F, 0, 2, 0, 2, 2, m, AIR, AIR, false, false);
-            if (this.hasCobwebs) {
-                this.fillWithOutlineUnderSeaLevel(world, boundingBox, random, 0.6F, 0, 0, 0, 2, 1, m, Blocks.COBWEB.getDefaultState(), AIR, false, true);
-            }
-
-            for (int n = 0; n < this.length; n++) {
-                int o = 2 + n * 5;
-                this.generateSupports(world, boundingBox, 0, 0, o, 2, 2, random);
-                this.addCobwebsUnderground(world, boundingBox, random, 0.1F, 0, 2, o - 1);
-                this.addCobwebsUnderground(world, boundingBox, random, 0.1F, 2, 2, o - 1);
-                this.addCobwebsUnderground(world, boundingBox, random, 0.1F, 0, 2, o + 1);
-                this.addCobwebsUnderground(world, boundingBox, random, 0.1F, 2, 2, o + 1);
-                this.addCobwebsUnderground(world, boundingBox, random, 0.05F, 0, 2, o - 2);
-                this.addCobwebsUnderground(world, boundingBox, random, 0.05F, 2, 2, o - 2);
-                this.addCobwebsUnderground(world, boundingBox, random, 0.05F, 0, 2, o + 2);
-                this.addCobwebsUnderground(world, boundingBox, random, 0.05F, 2, 2, o + 2);
-                if (random.nextInt(100) == 0) {
-                    this.addChest(world, boundingBox, random, 2, 0, o - 1, LootTables.ABANDONED_MINESHAFT_CHEST);
+            if (!this.method_33999(world, boundingBox)) {
+                int i = 0;
+                int j = 2;
+                int k = 0;
+                int l = 2;
+                int m = this.length * 5 - 1;
+                BlockState blockState = this.mineshaftType.getPlanks();
+                this.fillWithOutline(world, boundingBox, 0, 0, 0, 2, 1, m, AIR, AIR, false);
+                this.fillWithOutlineUnderSeaLevel(world, boundingBox, random, 0.8F, 0, 2, 0, 2, 2, m, AIR, AIR, false, false);
+                if (this.hasCobwebs) {
+                    this.fillWithOutlineUnderSeaLevel(world, boundingBox, random, 0.6F, 0, 0, 0, 2, 1, m, Blocks.COBWEB.getDefaultState(), AIR, false, true);
                 }
 
-                if (random.nextInt(100) == 0) {
-                    this.addChest(world, boundingBox, random, 0, 0, o + 1, LootTables.ABANDONED_MINESHAFT_CHEST);
+                for (int n = 0; n < this.length; n++) {
+                    int o = 2 + n * 5;
+                    this.generateSupports(world, boundingBox, 0, 0, o, 2, 2, random);
+                    this.addCobwebsUnderground(world, boundingBox, random, 0.1F, 0, 2, o - 1);
+                    this.addCobwebsUnderground(world, boundingBox, random, 0.1F, 2, 2, o - 1);
+                    this.addCobwebsUnderground(world, boundingBox, random, 0.1F, 0, 2, o + 1);
+                    this.addCobwebsUnderground(world, boundingBox, random, 0.1F, 2, 2, o + 1);
+                    this.addCobwebsUnderground(world, boundingBox, random, 0.05F, 0, 2, o - 2);
+                    this.addCobwebsUnderground(world, boundingBox, random, 0.05F, 2, 2, o - 2);
+                    this.addCobwebsUnderground(world, boundingBox, random, 0.05F, 0, 2, o + 2);
+                    this.addCobwebsUnderground(world, boundingBox, random, 0.05F, 2, 2, o + 2);
+                    if (random.nextInt(100) == 0) {
+                        this.addChest(world, boundingBox, random, 2, 0, o - 1, LootTables.ABANDONED_MINESHAFT_CHEST);
+                    }
+
+                    if (random.nextInt(100) == 0) {
+                        this.addChest(world, boundingBox, random, 0, 0, o + 1, LootTables.ABANDONED_MINESHAFT_CHEST);
+                    }
+
+                    if (this.hasCobwebs && !this.hasSpawner) {
+                        int p = 1;
+                        int q = o - 1 + random.nextInt(3);
+                        BlockPos blockPos = this.offsetPos(1, 0, q);
+                        if (boundingBox.contains(blockPos) && this.isUnderSeaLevel(world, 1, 0, q, boundingBox)) {
+                            this.hasSpawner = true;
+                            world.setBlockState(blockPos, Blocks.SPAWNER.getDefaultState(), Block.NOTIFY_LISTENERS);
+                            BlockEntity blockEntity = world.getBlockEntity(blockPos);
+                            if (blockEntity instanceof MobSpawnerBlockEntity) {
+                                ((MobSpawnerBlockEntity)blockEntity).getLogic().setEntityId(EntityType.CAVE_SPIDER);
+                            }
+                        }
+                    }
                 }
 
-                if (this.hasCobwebs && !this.hasSpawner) {
-                    int p = 1;
-                    int q = o - 1 + random.nextInt(3);
-                    BlockPos blockPos = this.offsetPos(1, 0, q);
-                    if (boundingBox.contains(blockPos) && this.isUnderSeaLevel(world, 1, 0, q, boundingBox)) {
-                        this.hasSpawner = true;
-                        world.setBlockState(blockPos, Blocks.SPAWNER.getDefaultState(), Block.NOTIFY_LISTENERS);
-                        BlockEntity blockEntity = world.getBlockEntity(blockPos);
-                        if (blockEntity instanceof MobSpawnerBlockEntity) {
-                            ((MobSpawnerBlockEntity)blockEntity).getLogic().setEntityId(EntityType.CAVE_SPIDER);
+                for (int r = 0; r <= 2; r++) {
+                    for (int s = 0; s <= m; s++) {
+                        this.method_33880(world, boundingBox, blockState, r, -1, s);
+                    }
+                }
+
+                int t = 2;
+                this.fillSupportBeam(world, boundingBox, 0, -1, 2);
+                if (this.length > 1) {
+                    int u = m - 2;
+                    this.fillSupportBeam(world, boundingBox, 0, -1, u);
+                }
+
+                if (this.hasRails) {
+                    BlockState blockState2 = Blocks.RAIL.getDefaultState().with(RailBlock.SHAPE, RailShape.NORTH_SOUTH);
+
+                    for (int v = 0; v <= m; v++) {
+                        BlockState blockState3 = this.getBlockAt(world, 1, -1, v, boundingBox);
+                        if (!blockState3.isAir() && blockState3.isOpaqueFullCube(world, this.offsetPos(1, -1, v))) {
+                            float f = this.isUnderSeaLevel(world, 1, 0, v, boundingBox) ? 0.7F : 0.9F;
+                            this.addBlockWithRandomThreshold(world, boundingBox, random, f, 1, 0, v, blockState2);
                         }
                     }
                 }
             }
-
-            for (int r = 0; r <= 2; r++) {
-                for (int s = 0; s <= m; s++) {
-                    this.method_33880(world, boundingBox, blockState, r, -1, s);
-                }
-            }
-
-            int t = 2;
-            this.fillSupportBeam(world, boundingBox, 0, -1, 2);
-            if (this.length > 1) {
-                int u = m - 2;
-                this.fillSupportBeam(world, boundingBox, 0, -1, u);
-            }
-
-            if (this.hasRails) {
-                BlockState blockState2 = Blocks.RAIL.getDefaultState().with(RailBlock.SHAPE, RailShape.NORTH_SOUTH);
-
-                for (int v = 0; v <= m; v++) {
-                    BlockState blockState3 = this.getBlockAt(world, 1, -1, v, boundingBox);
-                    if (!blockState3.isAir() && blockState3.isOpaqueFullCube(world, this.offsetPos(1, -1, v))) {
-                        float f = this.isUnderSeaLevel(world, 1, 0, v, boundingBox) ? 0.7F : 0.9F;
-                        this.addBlockWithRandomThreshold(world, boundingBox, random, f, 1, 0, v, blockState2);
-                    }
-                }
-            }
-
-            return true;
         }
 
         private void fillSupportBeam(StructureWorldAccess world, BlockBox box, int x, int y, int z) {
@@ -585,15 +581,15 @@ public class MineshaftGenerator {
         private final Direction direction;
         private final boolean twoFloors;
 
-        public MineshaftCrossing(ServerWorld world, NbtCompound nbt) {
-            super(StructurePieceType.MINESHAFT_CROSSING, nbt);
-            this.twoFloors = nbt.getBoolean("tf");
-            this.direction = Direction.fromHorizontal(nbt.getInt("D"));
+        public MineshaftCrossing(NbtCompound nbtCompound) {
+            super(StructurePieceType.MINESHAFT_CROSSING, nbtCompound);
+            this.twoFloors = nbtCompound.getBoolean("tf");
+            this.direction = Direction.fromHorizontal(nbtCompound.getInt("D"));
         }
 
         @Override
-        protected void writeNbt(ServerWorld world, NbtCompound nbt) {
-            super.writeNbt(world, nbt);
+        protected void writeNbt(class_6625 record, NbtCompound nbt) {
+            super.writeNbt(record, nbt);
             nbt.putBoolean("tf", this.twoFloors);
             nbt.putInt("D", this.direction.getHorizontal());
         }
@@ -812,7 +808,7 @@ public class MineshaftGenerator {
         }
 
         @Override
-        public boolean generate(
+        public void generate(
             StructureWorldAccess world,
             StructureAccessor structureAccessor,
             ChunkGenerator chunkGenerator,
@@ -821,127 +817,123 @@ public class MineshaftGenerator {
             ChunkPos chunkPos,
             BlockPos pos
         ) {
-            if (this.method_33999(world, boundingBox)) {
-                return false;
-            }
+            if (!this.method_33999(world, boundingBox)) {
+                BlockState blockState = this.mineshaftType.getPlanks();
+                if (this.twoFloors) {
+                    this.fillWithOutline(
+                        world,
+                        boundingBox,
+                        this.boundingBox.getMinX() + 1,
+                        this.boundingBox.getMinY(),
+                        this.boundingBox.getMinZ(),
+                        this.boundingBox.getMaxX() - 1,
+                        this.boundingBox.getMinY() + 3 - 1,
+                        this.boundingBox.getMaxZ(),
+                        AIR,
+                        AIR,
+                        false
+                    );
+                    this.fillWithOutline(
+                        world,
+                        boundingBox,
+                        this.boundingBox.getMinX(),
+                        this.boundingBox.getMinY(),
+                        this.boundingBox.getMinZ() + 1,
+                        this.boundingBox.getMaxX(),
+                        this.boundingBox.getMinY() + 3 - 1,
+                        this.boundingBox.getMaxZ() - 1,
+                        AIR,
+                        AIR,
+                        false
+                    );
+                    this.fillWithOutline(
+                        world,
+                        boundingBox,
+                        this.boundingBox.getMinX() + 1,
+                        this.boundingBox.getMaxY() - 2,
+                        this.boundingBox.getMinZ(),
+                        this.boundingBox.getMaxX() - 1,
+                        this.boundingBox.getMaxY(),
+                        this.boundingBox.getMaxZ(),
+                        AIR,
+                        AIR,
+                        false
+                    );
+                    this.fillWithOutline(
+                        world,
+                        boundingBox,
+                        this.boundingBox.getMinX(),
+                        this.boundingBox.getMaxY() - 2,
+                        this.boundingBox.getMinZ() + 1,
+                        this.boundingBox.getMaxX(),
+                        this.boundingBox.getMaxY(),
+                        this.boundingBox.getMaxZ() - 1,
+                        AIR,
+                        AIR,
+                        false
+                    );
+                    this.fillWithOutline(
+                        world,
+                        boundingBox,
+                        this.boundingBox.getMinX() + 1,
+                        this.boundingBox.getMinY() + 3,
+                        this.boundingBox.getMinZ() + 1,
+                        this.boundingBox.getMaxX() - 1,
+                        this.boundingBox.getMinY() + 3,
+                        this.boundingBox.getMaxZ() - 1,
+                        AIR,
+                        AIR,
+                        false
+                    );
+                } else {
+                    this.fillWithOutline(
+                        world,
+                        boundingBox,
+                        this.boundingBox.getMinX() + 1,
+                        this.boundingBox.getMinY(),
+                        this.boundingBox.getMinZ(),
+                        this.boundingBox.getMaxX() - 1,
+                        this.boundingBox.getMaxY(),
+                        this.boundingBox.getMaxZ(),
+                        AIR,
+                        AIR,
+                        false
+                    );
+                    this.fillWithOutline(
+                        world,
+                        boundingBox,
+                        this.boundingBox.getMinX(),
+                        this.boundingBox.getMinY(),
+                        this.boundingBox.getMinZ() + 1,
+                        this.boundingBox.getMaxX(),
+                        this.boundingBox.getMaxY(),
+                        this.boundingBox.getMaxZ() - 1,
+                        AIR,
+                        AIR,
+                        false
+                    );
+                }
 
-            BlockState blockState = this.mineshaftType.getPlanks();
-            if (this.twoFloors) {
-                this.fillWithOutline(
-                    world,
-                    boundingBox,
-                    this.boundingBox.getMinX() + 1,
-                    this.boundingBox.getMinY(),
-                    this.boundingBox.getMinZ(),
-                    this.boundingBox.getMaxX() - 1,
-                    this.boundingBox.getMinY() + 3 - 1,
-                    this.boundingBox.getMaxZ(),
-                    AIR,
-                    AIR,
-                    false
+                this.generateCrossingPillar(
+                    world, boundingBox, this.boundingBox.getMinX() + 1, this.boundingBox.getMinY(), this.boundingBox.getMinZ() + 1, this.boundingBox.getMaxY()
                 );
-                this.fillWithOutline(
-                    world,
-                    boundingBox,
-                    this.boundingBox.getMinX(),
-                    this.boundingBox.getMinY(),
-                    this.boundingBox.getMinZ() + 1,
-                    this.boundingBox.getMaxX(),
-                    this.boundingBox.getMinY() + 3 - 1,
-                    this.boundingBox.getMaxZ() - 1,
-                    AIR,
-                    AIR,
-                    false
+                this.generateCrossingPillar(
+                    world, boundingBox, this.boundingBox.getMinX() + 1, this.boundingBox.getMinY(), this.boundingBox.getMaxZ() - 1, this.boundingBox.getMaxY()
                 );
-                this.fillWithOutline(
-                    world,
-                    boundingBox,
-                    this.boundingBox.getMinX() + 1,
-                    this.boundingBox.getMaxY() - 2,
-                    this.boundingBox.getMinZ(),
-                    this.boundingBox.getMaxX() - 1,
-                    this.boundingBox.getMaxY(),
-                    this.boundingBox.getMaxZ(),
-                    AIR,
-                    AIR,
-                    false
+                this.generateCrossingPillar(
+                    world, boundingBox, this.boundingBox.getMaxX() - 1, this.boundingBox.getMinY(), this.boundingBox.getMinZ() + 1, this.boundingBox.getMaxY()
                 );
-                this.fillWithOutline(
-                    world,
-                    boundingBox,
-                    this.boundingBox.getMinX(),
-                    this.boundingBox.getMaxY() - 2,
-                    this.boundingBox.getMinZ() + 1,
-                    this.boundingBox.getMaxX(),
-                    this.boundingBox.getMaxY(),
-                    this.boundingBox.getMaxZ() - 1,
-                    AIR,
-                    AIR,
-                    false
+                this.generateCrossingPillar(
+                    world, boundingBox, this.boundingBox.getMaxX() - 1, this.boundingBox.getMinY(), this.boundingBox.getMaxZ() - 1, this.boundingBox.getMaxY()
                 );
-                this.fillWithOutline(
-                    world,
-                    boundingBox,
-                    this.boundingBox.getMinX() + 1,
-                    this.boundingBox.getMinY() + 3,
-                    this.boundingBox.getMinZ() + 1,
-                    this.boundingBox.getMaxX() - 1,
-                    this.boundingBox.getMinY() + 3,
-                    this.boundingBox.getMaxZ() - 1,
-                    AIR,
-                    AIR,
-                    false
-                );
-            } else {
-                this.fillWithOutline(
-                    world,
-                    boundingBox,
-                    this.boundingBox.getMinX() + 1,
-                    this.boundingBox.getMinY(),
-                    this.boundingBox.getMinZ(),
-                    this.boundingBox.getMaxX() - 1,
-                    this.boundingBox.getMaxY(),
-                    this.boundingBox.getMaxZ(),
-                    AIR,
-                    AIR,
-                    false
-                );
-                this.fillWithOutline(
-                    world,
-                    boundingBox,
-                    this.boundingBox.getMinX(),
-                    this.boundingBox.getMinY(),
-                    this.boundingBox.getMinZ() + 1,
-                    this.boundingBox.getMaxX(),
-                    this.boundingBox.getMaxY(),
-                    this.boundingBox.getMaxZ() - 1,
-                    AIR,
-                    AIR,
-                    false
-                );
-            }
+                int i = this.boundingBox.getMinY() - 1;
 
-            this.generateCrossingPillar(
-                world, boundingBox, this.boundingBox.getMinX() + 1, this.boundingBox.getMinY(), this.boundingBox.getMinZ() + 1, this.boundingBox.getMaxY()
-            );
-            this.generateCrossingPillar(
-                world, boundingBox, this.boundingBox.getMinX() + 1, this.boundingBox.getMinY(), this.boundingBox.getMaxZ() - 1, this.boundingBox.getMaxY()
-            );
-            this.generateCrossingPillar(
-                world, boundingBox, this.boundingBox.getMaxX() - 1, this.boundingBox.getMinY(), this.boundingBox.getMinZ() + 1, this.boundingBox.getMaxY()
-            );
-            this.generateCrossingPillar(
-                world, boundingBox, this.boundingBox.getMaxX() - 1, this.boundingBox.getMinY(), this.boundingBox.getMaxZ() - 1, this.boundingBox.getMaxY()
-            );
-            int i = this.boundingBox.getMinY() - 1;
-
-            for (int j = this.boundingBox.getMinX(); j <= this.boundingBox.getMaxX(); j++) {
-                for (int k = this.boundingBox.getMinZ(); k <= this.boundingBox.getMaxZ(); k++) {
-                    this.method_33880(world, boundingBox, blockState, j, i, k);
+                for (int j = this.boundingBox.getMinX(); j <= this.boundingBox.getMaxX(); j++) {
+                    for (int k = this.boundingBox.getMinZ(); k <= this.boundingBox.getMaxZ(); k++) {
+                        this.method_33880(world, boundingBox, blockState, j, i, k);
+                    }
                 }
             }
-
-            return true;
         }
 
         private void generateCrossingPillar(StructureWorldAccess world, BlockBox boundingBox, int x, int minY, int z, int maxY) {
@@ -974,7 +966,7 @@ public class MineshaftGenerator {
         }
 
         @Override
-        protected void writeNbt(ServerWorld world, NbtCompound nbt) {
+        protected void writeNbt(class_6625 record, NbtCompound nbt) {
             nbt.putInt("MST", this.mineshaftType.ordinal());
         }
 
@@ -1060,11 +1052,11 @@ public class MineshaftGenerator {
             this.mineshaftType = type;
         }
 
-        public MineshaftRoom(ServerWorld world, NbtCompound nbt) {
-            super(StructurePieceType.MINESHAFT_ROOM, nbt);
+        public MineshaftRoom(NbtCompound nbtCompound) {
+            super(StructurePieceType.MINESHAFT_ROOM, nbtCompound);
             BlockBox.CODEC
                 .listOf()
-                .parse(NbtOps.INSTANCE, nbt.getList("Entrances", NbtElement.INT_ARRAY_TYPE))
+                .parse(NbtOps.INSTANCE, nbtCompound.getList("Entrances", NbtElement.INT_ARRAY_TYPE))
                 .resultOrPartial(MineshaftGenerator.LOGGER::error)
                 .ifPresent(this.entrances::addAll);
         }
@@ -1223,7 +1215,7 @@ public class MineshaftGenerator {
         }
 
         @Override
-        public boolean generate(
+        public void generate(
             StructureWorldAccess world,
             StructureAccessor structureAccessor,
             ChunkGenerator chunkGenerator,
@@ -1232,53 +1224,50 @@ public class MineshaftGenerator {
             ChunkPos chunkPos,
             BlockPos pos
         ) {
-            if (this.method_33999(world, boundingBox)) {
-                return false;
-            }
-
-            this.fillWithOutline(
-                world,
-                boundingBox,
-                this.boundingBox.getMinX(),
-                this.boundingBox.getMinY() + 1,
-                this.boundingBox.getMinZ(),
-                this.boundingBox.getMaxX(),
-                Math.min(this.boundingBox.getMinY() + 3, this.boundingBox.getMaxY()),
-                this.boundingBox.getMaxZ(),
-                AIR,
-                AIR,
-                false
-            );
-
-            for (BlockBox blockBox : this.entrances) {
+            if (!this.method_33999(world, boundingBox)) {
                 this.fillWithOutline(
                     world,
                     boundingBox,
-                    blockBox.getMinX(),
-                    blockBox.getMaxY() - 2,
-                    blockBox.getMinZ(),
-                    blockBox.getMaxX(),
-                    blockBox.getMaxY(),
-                    blockBox.getMaxZ(),
+                    this.boundingBox.getMinX(),
+                    this.boundingBox.getMinY() + 1,
+                    this.boundingBox.getMinZ(),
+                    this.boundingBox.getMaxX(),
+                    Math.min(this.boundingBox.getMinY() + 3, this.boundingBox.getMaxY()),
+                    this.boundingBox.getMaxZ(),
                     AIR,
                     AIR,
                     false
                 );
-            }
 
-            this.fillHalfEllipsoid(
-                world,
-                boundingBox,
-                this.boundingBox.getMinX(),
-                this.boundingBox.getMinY() + 4,
-                this.boundingBox.getMinZ(),
-                this.boundingBox.getMaxX(),
-                this.boundingBox.getMaxY(),
-                this.boundingBox.getMaxZ(),
-                AIR,
-                false
-            );
-            return true;
+                for (BlockBox blockBox : this.entrances) {
+                    this.fillWithOutline(
+                        world,
+                        boundingBox,
+                        blockBox.getMinX(),
+                        blockBox.getMaxY() - 2,
+                        blockBox.getMinZ(),
+                        blockBox.getMaxX(),
+                        blockBox.getMaxY(),
+                        blockBox.getMaxZ(),
+                        AIR,
+                        AIR,
+                        false
+                    );
+                }
+
+                this.fillHalfEllipsoid(
+                    world,
+                    boundingBox,
+                    this.boundingBox.getMinX(),
+                    this.boundingBox.getMinY() + 4,
+                    this.boundingBox.getMinZ(),
+                    this.boundingBox.getMaxX(),
+                    this.boundingBox.getMaxY(),
+                    this.boundingBox.getMaxZ(),
+                    AIR,
+                    false
+                );
+            }
         }
 
         @Override
@@ -1291,8 +1280,8 @@ public class MineshaftGenerator {
         }
 
         @Override
-        protected void writeNbt(ServerWorld world, NbtCompound nbt) {
-            super.writeNbt(world, nbt);
+        protected void writeNbt(class_6625 record, NbtCompound nbt) {
+            super.writeNbt(record, nbt);
             BlockBox.CODEC
                 .listOf()
                 .encodeStart(NbtOps.INSTANCE, this.entrances)
@@ -1307,8 +1296,8 @@ public class MineshaftGenerator {
             this.setOrientation(orientation);
         }
 
-        public MineshaftStairs(ServerWorld world, NbtCompound nbt) {
-            super(StructurePieceType.MINESHAFT_STAIRS, nbt);
+        public MineshaftStairs(NbtCompound nbtCompound) {
+            super(StructurePieceType.MINESHAFT_STAIRS, nbtCompound);
         }
 
         @Nullable
@@ -1382,7 +1371,7 @@ public class MineshaftGenerator {
         }
 
         @Override
-        public boolean generate(
+        public void generate(
             StructureWorldAccess world,
             StructureAccessor structureAccessor,
             ChunkGenerator chunkGenerator,
@@ -1391,18 +1380,14 @@ public class MineshaftGenerator {
             ChunkPos chunkPos,
             BlockPos pos
         ) {
-            if (this.method_33999(world, boundingBox)) {
-                return false;
+            if (!this.method_33999(world, boundingBox)) {
+                this.fillWithOutline(world, boundingBox, 0, 5, 0, 2, 7, 1, AIR, AIR, false);
+                this.fillWithOutline(world, boundingBox, 0, 0, 7, 2, 2, 8, AIR, AIR, false);
+
+                for (int i = 0; i < 5; i++) {
+                    this.fillWithOutline(world, boundingBox, 0, 5 - i - (i < 4 ? 1 : 0), 2 + i, 2, 7 - i, 2 + i, AIR, AIR, false);
+                }
             }
-
-            this.fillWithOutline(world, boundingBox, 0, 5, 0, 2, 7, 1, AIR, AIR, false);
-            this.fillWithOutline(world, boundingBox, 0, 0, 7, 2, 2, 8, AIR, AIR, false);
-
-            for (int i = 0; i < 5; i++) {
-                this.fillWithOutline(world, boundingBox, 0, 5 - i - (i < 4 ? 1 : 0), 2 + i, 2, 7 - i, 2 + i, AIR, AIR, false);
-            }
-
-            return true;
         }
     }
 }

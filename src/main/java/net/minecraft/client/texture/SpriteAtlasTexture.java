@@ -106,8 +106,8 @@ public class SpriteAtlasTexture extends AbstractTexture implements TextureTickLi
                     info.getId(),
                     info.getWidth(),
                     info.getHeight(),
-                    MathHelper.log2(k),
-                    MathHelper.log2(l)
+                    MathHelper.floorLog2(k),
+                    MathHelper.floorLog2(l)
                 );
                 k = l;
             }
@@ -116,7 +116,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements TextureTickLi
         }
 
         int m = Math.min(j, k);
-        int n = MathHelper.log2(m);
+        int n = MathHelper.floorLog2(m);
         int o;
         if (n < mipmapLevel) {
             LOGGER.warn("{}: dropping miplevel from {} to {}, because of minimum power of two: {}", this.id, mipmapLevel, n, m);

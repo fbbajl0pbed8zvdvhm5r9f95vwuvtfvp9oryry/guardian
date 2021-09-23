@@ -157,7 +157,7 @@ public abstract class ChunkGenerator implements BiomeAccess.Storage {
 
     @Override
     public Biome getBiomeForNoiseGen(int biomeX, int biomeY, int biomeZ) {
-        return this.getBiomeSource().method_38109(biomeX, biomeY, biomeZ, this.method_38276());
+        return this.getBiomeSource().getBiome(biomeX, biomeY, biomeZ, this.method_38276());
     }
 
     /**
@@ -180,12 +180,8 @@ public abstract class ChunkGenerator implements BiomeAccess.Storage {
      * @param skipExistingChunks whether only structures that are not referenced by generated chunks (chunks past the STRUCTURE_STARTS stage) are returned, excluding strongholds
      */
     @Nullable
-    public BlockPos locateStructure(ServerWorld world, StructureFeature<?> feature, BlockPos center, int radius, boolean skipExistingChunks) {
-        if (!this.method_38263(world, feature)) {
-            return null;
-        }
-
-        if (feature == StructureFeature.STRONGHOLD) {
+    public BlockPos locateStructure(ServerWorld serverWorld, StructureFeature<?> structureFeature, BlockPos center, int radius, boolean skipExistingChunks) {
+        if (structureFeature == StructureFeature.STRONGHOLD) {
             this.generateStrongholdPositions();
             BlockPos blockPos = null;
             double d = Double.MAX_VALUE;
@@ -205,23 +201,25 @@ public abstract class ChunkGenerator implements BiomeAccess.Storage {
 
             return blockPos;
         } else {
-            StructureConfig structureConfig = this.structuresConfig.getForType(feature);
-            return structureConfig == null
-                ? null
-                : feature.locateStructure(world, world.getStructureAccessor(), center, radius, skipExistingChunks, world.getSeed(), structureConfig);
+            StructureConfig structureConfig = this.structuresConfig.getForType(structureFeature);
+            ImmutableMultimap<ConfiguredStructureFeature<?, ?>, RegistryKey<Biome>> immutableMultimap = this.structuresConfig
+                .getConfiguredStructureFeature(structureFeature);
+            if (structureConfig != null && !immutableMultimap.isEmpty()) {
+                Registry<Biome> registry = serverWorld.getRegistryManager().get(Registry.BIOME_KEY);
+                Set<RegistryKey<Biome>> set = this.biomeSource
+                    .getBiomes()
+                    .stream()
+                    .flatMap(biome -> registry.getKey(biome).stream())
+                    .collect(Collectors.toSet());
+                return immutableMultimap.values().stream().noneMatch(set::contains)
+                    ? null
+                    : structureFeature.locateStructure(
+                        serverWorld, serverWorld.getStructureAccessor(), center, radius, skipExistingChunks, serverWorld.getSeed(), structureConfig
+                    );
+            } else {
+                return null;
+            }
         }
-    }
-
-    private boolean method_38263(ServerWorld serverWorld, StructureFeature<?> structureFeature) {
-        ImmutableMultimap<ConfiguredStructureFeature<?, ?>, RegistryKey<Biome>> immutableMultimap = this.structuresConfig
-            .getConfiguredStructureFeature(structureFeature);
-        if (immutableMultimap.isEmpty()) {
-            return false;
-        }
-
-        Registry<Biome> registry = serverWorld.getRegistryManager().get(Registry.BIOME_KEY);
-        Set<RegistryKey<Biome>> set = this.biomeSource.getBiomes().stream().flatMap(biome -> registry.getKey(biome).stream()).collect(Collectors.toSet());
-        return immutableMultimap.values().stream().anyMatch(set::contains);
     }
 
     public void generateFeatures(StructureWorldAccess world, ChunkPos pos, StructureAccessor structureAccessor) {
@@ -230,7 +228,6 @@ public abstract class ChunkGenerator implements BiomeAccess.Storage {
         int k = pos.getStartX();
         int l = pos.getStartZ();
         if (!SharedConstants.method_37896(k, l)) {
-            Registry<Biome> registry = world.getRegistryManager().get(Registry.BIOME_KEY);
             BlockPos blockPos = new BlockPos(k, world.getBottomY(), l);
             int m = ChunkSectionPos.getSectionCoord(blockPos.getX());
             int n = ChunkSectionPos.getSectionCoord(blockPos.getZ());
@@ -246,8 +243,8 @@ public abstract class ChunkGenerator implements BiomeAccess.Storage {
             long s = chunkRandom.setPopulationSeed(world.getSeed(), k, l);
 
             try {
-                Registry<ConfiguredFeature<?, ?>> registry2 = world.getRegistryManager().get(Registry.CONFIGURED_FEATURE_KEY);
-                Registry<StructureFeature<?>> registry3 = world.getRegistryManager().get(Registry.STRUCTURE_FEATURE_KEY);
+                Registry<ConfiguredFeature<?, ?>> registry = world.getRegistryManager().get(Registry.CONFIGURED_FEATURE_KEY);
+                Registry<StructureFeature<?>> registry2 = world.getRegistryManager().get(Registry.STRUCTURE_FEATURE_KEY);
                 int t = Math.max(GenerationStep.Feature.values().length, immutableList.size());
 
                 for (int u = 0; u < t; u++) {
@@ -255,23 +252,14 @@ public abstract class ChunkGenerator implements BiomeAccess.Storage {
                     if (structureAccessor.shouldGenerateStructures()) {
                         for (StructureFeature<?> structureFeature : map.getOrDefault(u, Collections.emptyList())) {
                             chunkRandom.setDecoratorSeed(s, v, u);
-                            Supplier<String> supplier = () -> registry3.getKey(structureFeature).map(Object::toString).orElseGet(structureFeature::toString);
+                            Supplier<String> supplier = () -> registry2.getKey(structureFeature).map(Object::toString).orElseGet(structureFeature::toString);
 
                             try {
-                                ImmutableMultimap<ConfiguredStructureFeature<?, ?>, RegistryKey<Biome>> immutableMultimap = this.structuresConfig
-                                    .getConfiguredStructureFeature(structureFeature);
                                 world.method_36972(supplier);
-                                Predicate<Biome> predicate = biome -> this.method_38274(registry, immutableMultimap::containsValue, biome);
                                 structureAccessor.getStructuresWithChildren(ChunkSectionPos.from(blockPos), structureFeature)
                                     .forEach(
                                         structureStart -> structureStart.generateStructure(
-                                            world,
-                                            structureAccessor,
-                                            this,
-                                            chunkRandom,
-                                            predicate,
-                                            new BlockBox(o, q, p, o + 15, r, p + 15),
-                                            new ChunkPos(m, n)
+                                            world, structureAccessor, this, chunkRandom, new BlockBox(o, q, p, o + 15, r, p + 15), new ChunkPos(m, n)
                                         )
                                     );
                             } catch (Exception exception) {
@@ -286,7 +274,7 @@ public abstract class ChunkGenerator implements BiomeAccess.Storage {
 
                     if (immutableList.size() > u) {
                         for (ConfiguredFeature<?, ?> configuredFeature : immutableList.get(u)) {
-                            Supplier<String> supplier2 = () -> registry2.getKey(configuredFeature).map(Object::toString).orElseGet(configuredFeature::toString);
+                            Supplier<String> supplier2 = () -> registry.getKey(configuredFeature).map(Object::toString).orElseGet(configuredFeature::toString);
                             chunkRandom.setDecoratorSeed(s, v, u);
 
                             try {
@@ -365,36 +353,38 @@ public abstract class ChunkGenerator implements BiomeAccess.Storage {
 
         Registry<Biome> registry = registryManager.get(Registry.BIOME_KEY);
 
-        label33:
+        label39:
         for (StructureFeature<?> structureFeature : Registry.STRUCTURE_FEATURE) {
-            StructureConfig structureConfig2 = this.structuresConfig.getForType(structureFeature);
-            if (structureConfig2 != null) {
-                int i = method_38264(structureAccessor, chunk, chunkSectionPos, structureFeature);
+            if (structureFeature != StructureFeature.STRONGHOLD) {
+                StructureConfig structureConfig2 = this.structuresConfig.getForType(structureFeature);
+                if (structureConfig2 != null) {
+                    int i = method_38264(structureAccessor, chunk, chunkSectionPos, structureFeature);
 
-                for (Entry<ConfiguredStructureFeature<?, ?>, Collection<RegistryKey<Biome>>> entry : this.structuresConfig
-                    .getConfiguredStructureFeature(structureFeature)
-                    .asMap()
-                    .entrySet()) {
-                    StructureStart<?> structureStart2 = entry.getKey()
-                        .tryPlaceStart(
-                            registryManager,
-                            this,
-                            this.populationSource,
-                            structureManager,
-                            worldSeed,
-                            chunkPos,
-                            i,
-                            structureConfig2,
-                            chunk,
-                            biome -> this.method_38274(registry, entry.getValue()::contains, biome)
-                        );
-                    if (structureStart2.hasChildren()) {
-                        structureAccessor.setStructureStart(chunkSectionPos, structureFeature, structureStart2, chunk);
-                        continue label33;
+                    for (Entry<ConfiguredStructureFeature<?, ?>, Collection<RegistryKey<Biome>>> entry : this.structuresConfig
+                        .getConfiguredStructureFeature(structureFeature)
+                        .asMap()
+                        .entrySet()) {
+                        StructureStart<?> structureStart2 = entry.getKey()
+                            .tryPlaceStart(
+                                registryManager,
+                                this,
+                                this.populationSource,
+                                structureManager,
+                                worldSeed,
+                                chunkPos,
+                                i,
+                                structureConfig2,
+                                chunk,
+                                biome -> this.method_38274(registry, entry.getValue()::contains, biome)
+                            );
+                        if (structureStart2.hasChildren()) {
+                            structureAccessor.setStructureStart(chunkSectionPos, structureFeature, structureStart2, chunk);
+                            continue label39;
+                        }
                     }
-                }
 
-                structureAccessor.setStructureStart(chunkSectionPos, structureFeature, StructureStart.DEFAULT, chunk);
+                    structureAccessor.setStructureStart(chunkSectionPos, structureFeature, StructureStart.DEFAULT, chunk);
+                }
             }
         }
     }

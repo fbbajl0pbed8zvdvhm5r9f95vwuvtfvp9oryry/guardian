@@ -80,6 +80,7 @@ import net.minecraft.client.sound.PassiveBeeSoundInstance;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.sound.SoundInstance;
 import net.minecraft.client.toast.RecipeToast;
+import net.minecraft.client.util.telemetry.TelemetrySender;
 import net.minecraft.client.world.ClientChunkManager;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.command.CommandSource;
@@ -302,14 +303,16 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
     private final UUID sessionId = UUID.randomUUID();
     private Set<RegistryKey<World>> worldKeys;
     private DynamicRegistryManager registryManager = DynamicRegistryManager.create();
+    private final TelemetrySender telemetrySender;
 
-    public ClientPlayNetworkHandler(MinecraftClient client, Screen screen, ClientConnection connection, GameProfile profile) {
+    public ClientPlayNetworkHandler(MinecraftClient client, Screen screen, ClientConnection connection, GameProfile profile, TelemetrySender telemetrySender) {
         this.client = client;
         this.loginScreen = screen;
         this.connection = connection;
         this.profile = profile;
         this.advancementHandler = new ClientAdvancementManager(client);
         this.commandSource = new ClientCommandSource(this, client);
+        this.telemetrySender = telemetrySender;
     }
 
     public ClientCommandSource getCommandSource() {
@@ -376,6 +379,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                 )
             );
         this.client.getGame().onStartGameSession();
+        this.telemetrySender.setGameModeAndSend(packet.gameMode(), packet.hardcore());
     }
 
     @Override
@@ -685,6 +689,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
     @Override
     public void onDisconnected(Text reason) {
         this.client.disconnect();
+        this.telemetrySender.send();
         if (this.loginScreen != null) {
             if (this.loginScreen instanceof RealmsScreen) {
                 this.client.setScreen(new DisconnectedRealmsScreen(this.loginScreen, DISCONNECT_LOST_TEXT, reason));
@@ -1781,7 +1786,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         try {
             packetByteBuf = packet.getData();
             if (CustomPayloadS2CPacket.BRAND.equals(identifier)) {
-                this.client.player.setServerBrand(packetByteBuf.readString());
+                String string = packetByteBuf.readString();
+                this.client.player.setServerBrand(string);
+                this.telemetrySender.setServerBrandAndSend(string);
             } else if (CustomPayloadS2CPacket.DEBUG_PATH.equals(identifier)) {
                 int i = packetByteBuf.readInt();
                 float f = packetByteBuf.readFloat();
@@ -1844,9 +1851,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                 }
             } else if (CustomPayloadS2CPacket.DEBUG_POI_ADDED.equals(identifier)) {
                 BlockPos blockPos2 = packetByteBuf.readBlockPos();
-                String string = packetByteBuf.readString();
+                String string2 = packetByteBuf.readString();
                 int q = packetByteBuf.readInt();
-                VillageDebugRenderer.PointOfInterest pointOfInterest = new VillageDebugRenderer.PointOfInterest(blockPos2, string, q);
+                VillageDebugRenderer.PointOfInterest pointOfInterest = new VillageDebugRenderer.PointOfInterest(blockPos2, string2, q);
                 this.client.debugRenderer.villageDebugRenderer.addPointOfInterest(pointOfInterest);
             } else if (CustomPayloadS2CPacket.DEBUG_POI_REMOVED.equals(identifier)) {
                 BlockPos blockPos3 = packetByteBuf.readBlockPos();
@@ -1864,8 +1871,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                 for (int u = 0; u < t; u++) {
                     int v = packetByteBuf.readInt();
                     boolean bl = packetByteBuf.readBoolean();
-                    String string2 = packetByteBuf.readString(255);
-                    list3.add(new GoalSelectorDebugRenderer.GoalSelector(blockPos5, v, string2, bl));
+                    String string3 = packetByteBuf.readString(255);
+                    list3.add(new GoalSelectorDebugRenderer.GoalSelector(blockPos5, v, string3, bl));
                 }
 
                 this.client.debugRenderer.goalSelectorDebugRenderer.setGoalSelectorList(s, list3);
@@ -1885,12 +1892,12 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                 Position position = new PositionImpl(d, e, g);
                 UUID uUID = packetByteBuf.readUuid();
                 int y = packetByteBuf.readInt();
-                String string3 = packetByteBuf.readString();
                 String string4 = packetByteBuf.readString();
+                String string5 = packetByteBuf.readString();
                 int z = packetByteBuf.readInt();
                 float h = packetByteBuf.readFloat();
                 float ab = packetByteBuf.readFloat();
-                String string5 = packetByteBuf.readString();
+                String string6 = packetByteBuf.readString();
                 boolean bl2 = packetByteBuf.readBoolean();
                 Path path2;
                 if (bl2) {
@@ -1900,26 +1907,26 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                 }
 
                 boolean bl3 = packetByteBuf.readBoolean();
-                VillageDebugRenderer.Brain brain = new VillageDebugRenderer.Brain(uUID, y, string3, string4, z, h, ab, position, string5, path2, bl3);
+                VillageDebugRenderer.Brain brain = new VillageDebugRenderer.Brain(uUID, y, string4, string5, z, h, ab, position, string6, path2, bl3);
                 int bb = packetByteBuf.readVarInt();
 
                 for (int cb = 0; cb < bb; cb++) {
-                    String string6 = packetByteBuf.readString();
-                    brain.possibleActivities.add(string6);
+                    String string7 = packetByteBuf.readString();
+                    brain.possibleActivities.add(string7);
                 }
 
                 int db = packetByteBuf.readVarInt();
 
                 for (int eb = 0; eb < db; eb++) {
-                    String string7 = packetByteBuf.readString();
-                    brain.runningTasks.add(string7);
+                    String string8 = packetByteBuf.readString();
+                    brain.runningTasks.add(string8);
                 }
 
                 int fb = packetByteBuf.readVarInt();
 
                 for (int gb = 0; gb < fb; gb++) {
-                    String string8 = packetByteBuf.readString();
-                    brain.memories.add(string8);
+                    String string9 = packetByteBuf.readString();
+                    brain.memories.add(string9);
                 }
 
                 int hb = packetByteBuf.readVarInt();
@@ -1939,8 +1946,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                 int lb = packetByteBuf.readVarInt();
 
                 for (int mb = 0; mb < lb; mb++) {
-                    String string9 = packetByteBuf.readString();
-                    brain.gossips.add(string9);
+                    String string10 = packetByteBuf.readString();
+                    brain.gossips.add(string10);
                 }
 
                 this.client.debugRenderer.villageDebugRenderer.addBrain(brain);
@@ -1974,8 +1981,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                 int sb = packetByteBuf.readVarInt();
 
                 for (int tb = 0; tb < sb; tb++) {
-                    String string10 = packetByteBuf.readString();
-                    bee.labels.add(string10);
+                    String string11 = packetByteBuf.readString();
+                    bee.labels.add(string11);
                 }
 
                 int ub = packetByteBuf.readVarInt();
@@ -1988,20 +1995,20 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                 this.client.debugRenderer.beeDebugRenderer.addBee(bee);
             } else if (CustomPayloadS2CPacket.DEBUG_HIVE.equals(identifier)) {
                 BlockPos blockPos11 = packetByteBuf.readBlockPos();
-                String string11 = packetByteBuf.readString();
+                String string12 = packetByteBuf.readString();
                 int wb = packetByteBuf.readInt();
                 int xb = packetByteBuf.readInt();
                 boolean bl7 = packetByteBuf.readBoolean();
-                BeeDebugRenderer.Hive hive = new BeeDebugRenderer.Hive(blockPos11, string11, wb, xb, bl7, this.world.getTime());
+                BeeDebugRenderer.Hive hive = new BeeDebugRenderer.Hive(blockPos11, string12, wb, xb, bl7, this.world.getTime());
                 this.client.debugRenderer.beeDebugRenderer.addHive(hive);
             } else if (CustomPayloadS2CPacket.DEBUG_GAME_TEST_CLEAR.equals(identifier)) {
                 this.client.debugRenderer.gameTestDebugRenderer.clear();
             } else if (CustomPayloadS2CPacket.DEBUG_GAME_TEST_ADD_MARKER.equals(identifier)) {
                 BlockPos blockPos12 = packetByteBuf.readBlockPos();
                 int yb = packetByteBuf.readInt();
-                String string12 = packetByteBuf.readString();
+                String string13 = packetByteBuf.readString();
                 int zb = packetByteBuf.readInt();
-                this.client.debugRenderer.gameTestDebugRenderer.addMarker(blockPos12, yb, string12, zb);
+                this.client.debugRenderer.gameTestDebugRenderer.addMarker(blockPos12, yb, string13, zb);
             } else if (CustomPayloadS2CPacket.DEBUG_GAME_EVENT.equals(identifier)) {
                 GameEvent gameEvent = Registry.GAME_EVENT.get(new Identifier(packetByteBuf.readString()));
                 BlockPos blockPos13 = packetByteBuf.readBlockPos();

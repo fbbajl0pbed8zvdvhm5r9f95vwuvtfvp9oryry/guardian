@@ -4,7 +4,7 @@ import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.MessageToByteEncoder;
 import java.io.IOException;
-import net.minecraft.util.profiling.jfr.event.network.PacketSentEvent;
+import net.minecraft.util.profiling.jfr.FlightProfiler;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.Marker;
@@ -51,12 +51,9 @@ public class PacketEncoder extends MessageToByteEncoder<Packet<?>> {
                 throw new IllegalArgumentException("Packet too big (is " + j + ", should be less than 8388608): " + packet);
             }
 
-            if (PacketSentEvent.TYPE.isEnabled()) {
-                int k = channelHandlerContext.channel().attr(ClientConnection.PROTOCOL_ATTRIBUTE_KEY).get().getId();
-                String string = "%d/%d (%s)".formatted(k, integer, packet.getClass().getSimpleName());
-                PacketSentEvent packetSentEvent = new PacketSentEvent(string, channelHandlerContext.channel().remoteAddress(), j);
-                packetSentEvent.commit();
-            }
+            int k = channelHandlerContext.channel().attr(ClientConnection.PROTOCOL_ATTRIBUTE_KEY).get().getId();
+            FlightProfiler.INSTANCE
+                .onPacketSent(() -> "%d/%d (%s)".formatted(k, integer, packet.getClass().getSimpleName()), channelHandlerContext.channel().remoteAddress(), j);
         } catch (Throwable throwable) {
             LOGGER.error(throwable);
             if (packet.isWritingErrorSkippable()) {

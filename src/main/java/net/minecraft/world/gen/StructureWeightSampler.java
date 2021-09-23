@@ -19,7 +19,7 @@ import net.minecraft.world.gen.feature.StructureFeature;
 /**
  * Applies weights to noise values if they are near structures, placing terrain under them and hollowing out the space above them.
  */
-public class StructureWeightSampler implements class_6568.class_6572 {
+public class StructureWeightSampler implements class_6568.ColumnSampler {
     public static final int field_31461 = 12;
     private static final int field_31462 = 24;
     private static final float[] STRUCTURE_WEIGHT_TABLE = Util.make(new float[13824], array -> {
@@ -73,20 +73,20 @@ public class StructureWeightSampler implements class_6568.class_6572 {
     }
 
     @Override
-    public double sample(int i, int j, int k) {
+    public double calculateNoise(int x, int y, int z) {
         double d = 0.0;
 
         while (this.pieceIterator.hasNext()) {
             StructurePiece structurePiece = this.pieceIterator.next();
             BlockBox blockBox = structurePiece.getBoundingBox();
-            int l = Math.max(0, Math.max(blockBox.getMinX() - i, i - blockBox.getMaxX()));
-            int m = j - (blockBox.getMinY() + (structurePiece instanceof PoolStructurePiece ? ((PoolStructurePiece)structurePiece).getGroundLevelDelta() : 0));
-            int n = Math.max(0, Math.max(blockBox.getMinZ() - k, k - blockBox.getMaxZ()));
+            int i = Math.max(0, Math.max(blockBox.getMinX() - x, x - blockBox.getMaxX()));
+            int j = y - (blockBox.getMinY() + (structurePiece instanceof PoolStructurePiece ? ((PoolStructurePiece)structurePiece).getGroundLevelDelta() : 0));
+            int k = Math.max(0, Math.max(blockBox.getMinZ() - z, z - blockBox.getMaxZ()));
             StructureWeightType structureWeightType = structurePiece.method_33882();
             if (structureWeightType == StructureWeightType.BURY) {
-                d += getMagnitudeWeight(l, m, n);
+                d += getMagnitudeWeight(i, j, k);
             } else if (structureWeightType == StructureWeightType.BEARD) {
-                d += getStructureWeight(l, m, n) * 0.8;
+                d += getStructureWeight(i, j, k) * 0.8;
             }
         }
 
@@ -94,10 +94,10 @@ public class StructureWeightSampler implements class_6568.class_6572 {
 
         while (this.junctionIterator.hasNext()) {
             JigsawJunction jigsawJunction = this.junctionIterator.next();
-            int o = i - jigsawJunction.getSourceX();
-            int p = j - jigsawJunction.getSourceGroundY();
-            int q = k - jigsawJunction.getSourceZ();
-            d += getStructureWeight(o, p, q) * 0.4;
+            int l = x - jigsawJunction.getSourceX();
+            int m = y - jigsawJunction.getSourceGroundY();
+            int n = z - jigsawJunction.getSourceZ();
+            d += getStructureWeight(l, m, n) * 0.4;
         }
 
         this.junctionIterator.back(this.junctions.size());

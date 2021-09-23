@@ -27,7 +27,7 @@ import net.minecraft.util.Util;
 public class Codecs {
     public static final Codec<Integer> NONNEGATIVE_INT = rangedInt(0, Integer.MAX_VALUE, v -> "Value must be non-negative: " + v);
     public static final Codec<Integer> POSITIVE_INT = rangedInt(1, Integer.MAX_VALUE, v -> "Value must be positive: " + v);
-    public static final Codec<Float> field_34387 = method_37928(0.0F, Float.MAX_VALUE, float_ -> "Value must be positive: " + float_);
+    public static final Codec<Float> POSITIVE_FLOAT = method_37928(0.0F, Float.MAX_VALUE, float_ -> "Value must be positive: " + float_);
 
     /**
      * Returns an exclusive-or codec for {@link Either} instances.
@@ -51,26 +51,32 @@ public class Codecs {
         return new Codecs.Xor<>(first, second);
     }
 
-    public static <P, I> Codec<I> method_37931(
-        Codec<P> codec, String string, String string2, BiFunction<P, P, DataResult<I>> biFunction, Function<I, P> function, Function<I, P> function2
+    public static <P, I> Codec<I> createCodecForPairObject(
+        Codec<P> codec,
+        String leftFieldName,
+        String rightFieldName,
+        BiFunction<P, P, DataResult<I>> combineFunction,
+        Function<I, P> leftFunction,
+        Function<I, P> rightFunction
     ) {
         Codec<I> codec2 = Codec.list(codec).comapFlatMap(list -> Util.toArray((List<P>)list, 2).flatMap(listx -> {
             P object = (P)listx.get(0);
             P object2 = (P)listx.get(1);
-            return biFunction.apply(object, object2);
-        }), object -> ImmutableList.of(function.apply((I)object), function2.apply((I)object)));
+            return combineFunction.apply(object, object2);
+        }), object -> ImmutableList.of(leftFunction.apply((I)object), rightFunction.apply((I)object)));
         Codec<I> codec3 = RecordCodecBuilder.<Pair>create(
-                instance -> instance.group(codec.fieldOf(string).forGetter(Pair::getFirst), codec.fieldOf(string2).forGetter(Pair::getSecond))
+                instance -> instance.group(codec.fieldOf(leftFieldName).forGetter(Pair::getFirst), codec.fieldOf(rightFieldName).forGetter(Pair::getSecond))
                     .apply(instance, Pair::of)
             )
             .comapFlatMap(
-                pair -> biFunction.apply((P)pair.getFirst(), (P)pair.getSecond()), object -> Pair.of(function.apply((I)object), function2.apply((I)object))
+                pair -> combineFunction.apply((P)pair.getFirst(), (P)pair.getSecond()),
+                object -> Pair.of(leftFunction.apply((I)object), rightFunction.apply((I)object))
             );
         Codec<I> codec4 = new Codecs.class_6495<>(codec2, codec3).xmap(either -> either.map(object -> (I)object, object -> (I)object), Either::left);
         return Codec.either(codec, codec4)
-            .comapFlatMap(either -> either.map(object -> biFunction.apply((P)object, (P)object), DataResult::success), object -> {
-                P object2 = function.apply((I)object);
-                P object3 = function2.apply((I)object);
+            .comapFlatMap(either -> either.map(object -> combineFunction.apply((P)object, (P)object), DataResult::success), object -> {
+                P object2 = leftFunction.apply((I)object);
+                P object3 = rightFunction.apply((I)object);
                 return Objects.equals(object2, object3) ? Either.left(object2) : Either.right((I)object);
             });
     }

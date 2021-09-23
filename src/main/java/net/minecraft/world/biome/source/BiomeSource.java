@@ -40,7 +40,7 @@ public abstract class BiomeSource {
     protected BiomeSource(List<Biome> list) {
         this.biomes = list;
 
-        record class_6543(int comp_68, ConfiguredFeature<?, ?> comp_69) {
+        record class_6543(int step, ConfiguredFeature<?, ?> feature) {
         }
 
         this.topMaterials = list.stream()
@@ -90,7 +90,7 @@ public abstract class BiomeSource {
 
         for (int l = 0; l < i; l++) {
             int m = l;
-            builder.add(list4.stream().filter(record -> record.comp_68() == m).map(class_6543::comp_69).collect(ImmutableList.toImmutableList()));
+            builder.add(list4.stream().filter(record -> record.step() == m).map(class_6543::feature).collect(ImmutableList.toImmutableList()));
         }
 
         this.field_34469 = builder.build();
@@ -122,7 +122,7 @@ public abstract class BiomeSource {
                     int u = i + s;
                     int v = j + t;
                     int w = k + r;
-                    set.add(this.method_38109(u, v, w, multiNoiseSampler));
+                    set.add(this.getBiome(u, v, w, multiNoiseSampler));
                 }
             }
         }
@@ -131,13 +131,13 @@ public abstract class BiomeSource {
     }
 
     @Nullable
-    public BlockPos locateBiome(int x, int y, int z, int radius, Predicate<Biome> predicate, Random random, MultiNoiseUtil.MultiNoiseSampler multiNoiseSampler) {
-        return this.locateBiome(x, y, z, radius, 1, predicate, random, false, multiNoiseSampler);
+    public BlockPos locateBiome(int x, int y, int z, int radius, Predicate<Biome> predicate, Random random, MultiNoiseUtil.MultiNoiseSampler noiseSampler) {
+        return this.locateBiome(x, y, z, radius, 1, predicate, random, false, noiseSampler);
     }
 
     @Nullable
     public BlockPos locateBiome(
-        int x, int y, int z, int radius, int i, Predicate<Biome> predicate, Random random, boolean bl, MultiNoiseUtil.MultiNoiseSampler multiNoiseSampler
+        int x, int y, int z, int radius, int i, Predicate<Biome> predicate, Random random, boolean bl, MultiNoiseUtil.MultiNoiseSampler noiseSampler
     ) {
         int j = BiomeCoords.fromBlock(x);
         int k = BiomeCoords.fromBlock(z);
@@ -162,7 +162,7 @@ public abstract class BiomeSource {
 
                     int s = j + r;
                     int t = k + q;
-                    if (predicate.test(this.method_38109(s, m, t, multiNoiseSampler))) {
+                    if (predicate.test(this.getBiome(s, m, t, noiseSampler))) {
                         if (blockPos == null || random.nextInt(n + 1) == 0) {
                             blockPos = new BlockPos(BiomeCoords.toBlock(s), y, BiomeCoords.toBlock(t));
                             if (bl) {
@@ -181,13 +181,13 @@ public abstract class BiomeSource {
         return blockPos;
     }
 
-    public abstract Biome method_38109(int i, int j, int k, MultiNoiseUtil.MultiNoiseSampler multiNoiseSampler);
+    public abstract Biome getBiome(int x, int y, int z, MultiNoiseUtil.MultiNoiseSampler noiseSampler);
 
     public boolean method_38113(BlockState blockState) {
         return this.topMaterials.contains(blockState);
     }
 
-    public void addDebugInfo(List<String> info, BlockPos pos, MultiNoiseUtil.MultiNoiseSampler multiNoiseSampler) {
+    public void addDebugInfo(List<String> info, BlockPos pos, MultiNoiseUtil.MultiNoiseSampler noiseSampler) {
     }
 
     public ImmutableList<ImmutableList<ConfiguredFeature<?, ?>>> method_38115() {

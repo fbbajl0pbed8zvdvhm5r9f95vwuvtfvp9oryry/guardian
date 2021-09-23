@@ -10,8 +10,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.exceptions.AuthenticationException;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
-import com.mojang.authlib.minecraft.OfflineSocialInteractions;
-import com.mojang.authlib.minecraft.SocialInteractionsService;
+import com.mojang.authlib.minecraft.UserApiService;
 import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import com.mojang.blaze3d.platform.GlDebugInfo;
@@ -167,6 +166,7 @@ import net.minecraft.client.util.Session;
 import net.minecraft.client.util.Window;
 import net.minecraft.client.util.WindowProvider;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.util.telemetry.TelemetrySender;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.datafixer.Schemas;
 import net.minecraft.entity.Entity;
@@ -376,7 +376,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private final SplashTextResourceSupplier splashTextLoader;
     private final VideoWarningManager videoWarningManager;
     private final MinecraftSessionService sessionService;
-    private final SocialInteractionsService socialInteractionsService;
+    private final UserApiService userApiService;
     private final PlayerSkinProvider skinProvider;
     private final BakedModelManager bakedModelManager;
     private final BlockRenderManager blockRenderManager;
@@ -388,6 +388,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private final SocialInteractionsManager socialInteractionsManager;
     private final EntityModelLoader entityModelLoader;
     private final BlockEntityRenderDispatcher blockEntityRenderDispatcher;
+    private final UUID deviceSessionId = UUID.randomUUID();
     @Nullable
     public ClientPlayerInteractionManager interactionManager;
     /**
@@ -415,6 +416,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     @Nullable
     private ClientConnection integratedServerConnection;
     private boolean integratedServerRunning;
+    @Nullable
+    private TelemetrySender telemetrySender;
     @Nullable
     public Entity cameraEntity;
     @Nullable
@@ -489,7 +492,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.networkProxy = args.network.netProxy;
         YggdrasilAuthenticationService yggdrasilAuthenticationService = new YggdrasilAuthenticationService(this.networkProxy);
         this.sessionService = yggdrasilAuthenticationService.createMinecraftSessionService();
-        this.socialInteractionsService = this.createSocialInteractionsService(yggdrasilAuthenticationService, args);
+        this.userApiService = this.createSocialInteractionsService(yggdrasilAuthenticationService, args);
         this.session = args.network.session;
         LOGGER.info("Setting user: {}", this.session.getUsername());
         LOGGER.debug("(Session ID is {})", this.session.getSessionId());
@@ -594,7 +597,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.bufferBuilders = new BufferBuilderStorage();
         this.gameRenderer = new GameRenderer(this, this.resourceManager, this.bufferBuilders);
         this.resourceManager.registerReloader(this.gameRenderer);
-        this.socialInteractionsManager = new SocialInteractionsManager(this, this.socialInteractionsService);
+        this.socialInteractionsManager = new SocialInteractionsManager(this, this.userApiService);
         this.blockRenderManager = new BlockRenderManager(this.bakedModelManager.getBlockModels(), builtinModelItemRenderer, this.blockColors);
         this.resourceManager.registerReloader(this.blockRenderManager);
         this.worldRenderer = new WorldRenderer(this, this.bufferBuilders);
@@ -666,7 +669,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
     private String getWindowTitle() {
         StringBuilder stringBuilder = new StringBuilder("Minecraft");
-        if (this.isModded()) {
+        if (isModded()) {
             stringBuilder.append("*");
         }
 
@@ -689,12 +692,12 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return stringBuilder.toString();
     }
 
-    private SocialInteractionsService createSocialInteractionsService(YggdrasilAuthenticationService yggdrasilAuthenticationService, RunArgs runArgs) {
+    private UserApiService createSocialInteractionsService(YggdrasilAuthenticationService yggdrasilAuthenticationService, RunArgs runArgs) {
         try {
-            return yggdrasilAuthenticationService.createSocialInteractionsService(runArgs.network.session.getAccessToken());
+            return yggdrasilAuthenticationService.createUserApiService(runArgs.network.session.getAccessToken());
         } catch (AuthenticationException authenticationException) {
             LOGGER.error("Failed to verify authentication", authenticationException);
-            return new OfflineSocialInteractions();
+            return UserApiService.OFFLINE;
         }
     }
 
@@ -703,7 +706,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
      * 
      * <p>This checks the client's brand and if the MinecraftClient's class is still signed.
      */
-    public boolean isModded() {
+    public static boolean isModded() {
         return !"vanilla".equals(ClientBrandRetriever.getClientModName()) || MinecraftClient.class.getSigners() == null;
     }
 
@@ -737,6 +740,9 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
     public void run() {
         this.thread = Thread.currentThread();
+        if (Runtime.getRuntime().availableProcessors() > 4) {
+            this.thread.setPriority(10);
+        }
 
         try {
             boolean bl = false;
@@ -1921,6 +1927,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
     }
 
+    public TelemetrySender createTelemetrySender() {
+        return new TelemetrySender(this, this.userApiService, this.session.getXuid(), this.session.getClientId(), this.deviceSessionId);
+    }
+
     public void startIntegratedServer(String worldName) {
         this.startIntegratedServer(
             worldName,
@@ -2254,11 +2264,11 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     }
 
     public boolean isMultiplayerEnabled() {
-        return this.multiplayerEnabled && this.socialInteractionsService.serversAllowed();
+        return this.multiplayerEnabled && this.userApiService.serversAllowed();
     }
 
     public boolean isRealmsEnabled() {
-        return this.socialInteractionsService.realmsAllowed();
+        return this.userApiService.realmsAllowed();
     }
 
     /**
@@ -2279,9 +2289,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         } else if (!this.onlineChatEnabled) {
             return MinecraftClient.ChatRestriction.DISABLED_BY_LAUNCHER;
         } else {
-            return !this.socialInteractionsService.chatAllowed()
-                ? MinecraftClient.ChatRestriction.DISABLED_BY_PROFILE
-                : MinecraftClient.ChatRestriction.ENABLED;
+            return !this.userApiService.chatAllowed() ? MinecraftClient.ChatRestriction.DISABLED_BY_PROFILE : MinecraftClient.ChatRestriction.ENABLED;
         }
     }
 

@@ -13,9 +13,9 @@ public class SurfaceRelativeThresholdDecorator extends Decorator<SurfaceRelative
     public Stream<BlockPos> getPositions(
         DecoratorContext decoratorContext, Random random, SurfaceRelativeThresholdDecoratorConfig surfaceRelativeThresholdDecoratorConfig, BlockPos blockPos
     ) {
-        long l = decoratorContext.getTopY(surfaceRelativeThresholdDecoratorConfig.field_34722, blockPos.getX(), blockPos.getZ());
-        long m = l + surfaceRelativeThresholdDecoratorConfig.field_34723;
-        long n = l + surfaceRelativeThresholdDecoratorConfig.field_34724;
+        long l = decoratorContext.getTopY(surfaceRelativeThresholdDecoratorConfig.heightmap, blockPos.getX(), blockPos.getZ());
+        long m = l + surfaceRelativeThresholdDecoratorConfig.min;
+        long n = l + surfaceRelativeThresholdDecoratorConfig.max;
         return blockPos.getY() >= m && blockPos.getY() <= n ? Stream.of(blockPos) : Stream.of();
     }
 }

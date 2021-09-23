@@ -316,20 +316,25 @@ public interface AquiferSampler {
         public AquiferSampler.FluidLevel computeFluid(int i, int y, int j) {
             AquiferSampler.FluidLevel fluidLevel = this.field_34580.getFluidLevel(i, y, j);
             int k = Integer.MAX_VALUE;
-            int l = y + 6;
+            int l = y + 12;
+            int m = y - 12;
             boolean bl = false;
 
             for (int[] is : field_34581) {
-                int m = i + ChunkSectionPos.getBlockCoord(is[0]);
-                int n = j + ChunkSectionPos.getBlockCoord(is[1]);
-                int o = this.columnSampler
-                    .method_38383(m, n, this.field_34578.method_38353(this.columnSampler, BiomeCoords.fromBlock(m), BiomeCoords.fromBlock(n)));
-                int p = o + 8;
+                int n = i + ChunkSectionPos.getBlockCoord(is[0]);
+                int o = j + ChunkSectionPos.getBlockCoord(is[1]);
+                int p = this.columnSampler
+                    .method_38383(n, o, this.field_34578.method_38353(this.columnSampler, BiomeCoords.fromBlock(n), BiomeCoords.fromBlock(o)));
+                int q = p + 8;
                 boolean bl2 = is[0] == 0 && is[1] == 0;
-                boolean bl3 = l > p;
+                if (bl2 && m > q) {
+                    return fluidLevel;
+                }
+
+                boolean bl3 = l > q;
                 if (bl3 || bl2) {
-                    AquiferSampler.FluidLevel fluidLevel2 = this.field_34580.getFluidLevel(m, p, n);
-                    if (!fluidLevel2.method_38318(p).isAir()) {
+                    AquiferSampler.FluidLevel fluidLevel2 = this.field_34580.getFluidLevel(n, q, o);
+                    if (!fluidLevel2.method_38318(q).isAir()) {
                         if (bl2) {
                             bl = true;
                         }
@@ -340,12 +345,7 @@ public interface AquiferSampler {
                     }
                 }
 
-                k = Math.min(k, o);
-            }
-
-            int q = y - 6;
-            if (q > k) {
-                return fluidLevel;
+                k = Math.min(k, p);
             }
 
             int r = 40;
