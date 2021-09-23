@@ -19,8 +19,8 @@ import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ThreadedLevelLightEngine;
 import net.minecraft.server.level.WorldGenRegion;
-import net.minecraft.util.profiling.jfr.event.worldgen.ChunkGenerationEvent;
-import net.minecraft.world.level.ChunkPos;
+import net.minecraft.util.profiling.jfr.JvmProfiler;
+import net.minecraft.util.profiling.jfr.callback.ProfiledDuration;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
@@ -132,21 +132,10 @@ public class ChunkStatus {
 
     public CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> generate(Executor executor, ServerLevel serverLevel, ChunkGenerator chunkGenerator, StructureManager structureManager, ThreadedLevelLightEngine threadedLevelLightEngine, Function<ChunkAccess, CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> function, List<ChunkAccess> list, boolean bl) {
         ChunkAccess chunkAccess = (ChunkAccess)list.get(list.size() / 2);
-        ChunkGenerationEvent chunkGenerationEvent2;
-        if (ChunkGenerationEvent.TYPE.isEnabled()) {
-            ChunkPos chunkPos = chunkAccess.getPos();
-            chunkGenerationEvent2 = new ChunkGenerationEvent(chunkPos, serverLevel.dimension(), this.name);
-            chunkGenerationEvent2.begin();
-        } else {
-            chunkGenerationEvent2 = null;
-        }
-
+        ProfiledDuration profiledDuration = JvmProfiler.INSTANCE.onChunkGenerate(chunkAccess.getPos(), serverLevel.dimension(), this.name);
         CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completableFuture = this.generationTask.doWork(this, executor, serverLevel, chunkGenerator, structureManager, threadedLevelLightEngine, function, list, chunkAccess, bl);
-        return chunkGenerationEvent2 != null && chunkGenerationEvent2.shouldCommit() ? completableFuture.thenApply((either) -> {
-            either.ifLeft((chunkAccess) -> {
-                chunkGenerationEvent2.success = true;
-            });
-            chunkGenerationEvent2.commit();
+        return profiledDuration != null ? completableFuture.thenApply((either) -> {
+            profiledDuration.finish();
             return either;
         }) : completableFuture;
     }

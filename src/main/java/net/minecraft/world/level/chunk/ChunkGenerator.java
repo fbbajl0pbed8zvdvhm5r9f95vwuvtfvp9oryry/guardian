@@ -163,9 +163,7 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
 
     @Nullable
     public BlockPos findNearestMapFeature(ServerLevel serverLevel, StructureFeature<?> structureFeature, BlockPos blockPos, int i, boolean bl) {
-        if (!this.canGenerateStructure(serverLevel, structureFeature)) {
-            return null;
-        } else if (structureFeature == StructureFeature.STRONGHOLD) {
+        if (structureFeature == StructureFeature.STRONGHOLD) {
             this.generateStrongholds();
             BlockPos blockPos2 = null;
             double d = Double.MAX_VALUE;
@@ -188,22 +186,18 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
             return blockPos2;
         } else {
             StructureFeatureConfiguration structureFeatureConfiguration = this.settings.getConfig(structureFeature);
-            return structureFeatureConfiguration == null ? null : structureFeature.getNearestGeneratedFeature(serverLevel, serverLevel.structureFeatureManager(), blockPos, i, bl, serverLevel.getSeed(), structureFeatureConfiguration);
-        }
-    }
-
-    private boolean canGenerateStructure(ServerLevel serverLevel, StructureFeature<?> structureFeature) {
-        ImmutableMultimap<ConfiguredStructureFeature<?, ?>, ResourceKey<Biome>> immutableMultimap = this.settings.structures(structureFeature);
-        if (immutableMultimap.isEmpty()) {
-            return false;
-        } else {
-            Registry<Biome> registry = serverLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY);
-            Set<ResourceKey<Biome>> set = (Set)this.runtimeBiomeSource.possibleBiomes().stream().flatMap((biome) -> {
-                return registry.getResourceKey(biome).stream();
-            }).collect(Collectors.toSet());
-            Stream var10000 = immutableMultimap.values().stream();
-            Objects.requireNonNull(set);
-            return var10000.anyMatch(set::contains);
+            ImmutableMultimap<ConfiguredStructureFeature<?, ?>, ResourceKey<Biome>> immutableMultimap = this.settings.structures(structureFeature);
+            if (structureFeatureConfiguration != null && !immutableMultimap.isEmpty()) {
+                Registry<Biome> registry = serverLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY);
+                Set<ResourceKey<Biome>> set = (Set)this.runtimeBiomeSource.possibleBiomes().stream().flatMap((biome) -> {
+                    return registry.getResourceKey(biome).stream();
+                }).collect(Collectors.toSet());
+                Stream var10000 = immutableMultimap.values().stream();
+                Objects.requireNonNull(set);
+                return var10000.noneMatch(set::contains) ? null : structureFeature.getNearestGeneratedFeature(serverLevel, serverLevel.structureFeatureManager(), blockPos, i, bl, serverLevel.getSeed(), structureFeatureConfiguration);
+            } else {
+                return null;
+            }
         }
     }
 
@@ -213,7 +207,6 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
         int k = chunkPos.getMinBlockX();
         int l = chunkPos.getMinBlockZ();
         if (!SharedConstants.debugVoidTerrain(k, l)) {
-            Registry<Biome> registry = worldGenLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY);
             BlockPos blockPos = new BlockPos(k, worldGenLevel.getMinBuildHeight(), l);
             int m = SectionPos.blockToSectionCoord(blockPos.getX());
             int n = SectionPos.blockToSectionCoord(blockPos.getZ());
@@ -229,8 +222,8 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
             long s = worldgenRandom.setDecorationSeed(worldGenLevel.getSeed(), k, l);
 
             try {
-                Registry<ConfiguredFeature<?, ?>> registry2 = worldGenLevel.registryAccess().registryOrThrow(Registry.CONFIGURED_FEATURE_REGISTRY);
-                Registry<StructureFeature<?>> registry3 = worldGenLevel.registryAccess().registryOrThrow(Registry.STRUCTURE_FEATURE_REGISTRY);
+                Registry<ConfiguredFeature<?, ?>> registry = worldGenLevel.registryAccess().registryOrThrow(Registry.CONFIGURED_FEATURE_REGISTRY);
+                Registry<StructureFeature<?>> registry2 = worldGenLevel.registryAccess().registryOrThrow(Registry.STRUCTURE_FEATURE_REGISTRY);
                 int t = Math.max(GenerationStep.Decoration.values().length, immutableList.size());
 
                 for(int u = 0; u < t; ++u) {
@@ -239,27 +232,22 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
                     if (structureFeatureManager.shouldGenerateFeatures()) {
                         List<StructureFeature<?>> list = (List)map.getOrDefault(u, Collections.emptyList());
 
-                        for(Iterator var27 = list.iterator(); var27.hasNext(); ++v) {
-                            StructureFeature<?> structureFeature = (StructureFeature)var27.next();
+                        for(Iterator var26 = list.iterator(); var26.hasNext(); ++v) {
+                            StructureFeature<?> structureFeature = (StructureFeature)var26.next();
                             worldgenRandom.setFeatureSeed(s, v, u);
                             Supplier<String> supplier = () -> {
-                                Optional var10000 = registry3.getResourceKey(structureFeature).map(Object::toString);
+                                Optional var10000 = registry2.getResourceKey(structureFeature).map(Object::toString);
                                 Objects.requireNonNull(structureFeature);
                                 return (String)var10000.orElseGet(structureFeature::toString);
                             };
 
                             try {
-                                ImmutableMultimap<ConfiguredStructureFeature<?, ?>, ResourceKey<Biome>> immutableMultimap = this.settings.structures(structureFeature);
                                 worldGenLevel.setCurrentlyGenerating(supplier);
-                                Predicate<Biome> predicate = (biome) -> {
-                                    Objects.requireNonNull(immutableMultimap);
-                                    return this.validBiome(registry, immutableMultimap::containsValue, biome);
-                                };
                                 structureFeatureManager.startsForFeature(SectionPos.of(blockPos), structureFeature).forEach((structureStart) -> {
-                                    structureStart.placeInChunk(worldGenLevel, structureFeatureManager, this, worldgenRandom, predicate, new BoundingBox(o, q, p, o + 15, r, p + 15), new ChunkPos(m, n));
+                                    structureStart.placeInChunk(worldGenLevel, structureFeatureManager, this, worldgenRandom, new BoundingBox(o, q, p, o + 15, r, p + 15), new ChunkPos(m, n));
                                 });
-                            } catch (Exception var32) {
-                                CrashReport crashReport = CrashReport.forThrowable(var32, "Feature placement");
+                            } catch (Exception var31) {
+                                CrashReport crashReport = CrashReport.forThrowable(var31, "Feature placement");
                                 var10000 = crashReport.addCategory("Feature");
                                 Objects.requireNonNull(supplier);
                                 var10000.setDetail("Description", supplier::get);
@@ -269,10 +257,10 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
                     }
 
                     if (immutableList.size() > u) {
-                        for(UnmodifiableIterator var36 = ((ImmutableList)immutableList.get(u)).iterator(); var36.hasNext(); ++v) {
-                            ConfiguredFeature<?, ?> configuredFeature = (ConfiguredFeature)var36.next();
+                        for(UnmodifiableIterator var35 = ((ImmutableList)immutableList.get(u)).iterator(); var35.hasNext(); ++v) {
+                            ConfiguredFeature<?, ?> configuredFeature = (ConfiguredFeature)var35.next();
                             Supplier<String> supplier2 = () -> {
-                                Optional var10000 = registry2.getResourceKey(configuredFeature).map(Object::toString);
+                                Optional var10000 = registry.getResourceKey(configuredFeature).map(Object::toString);
                                 Objects.requireNonNull(configuredFeature);
                                 return (String)var10000.orElseGet(configuredFeature::toString);
                             };
@@ -281,8 +269,8 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
                             try {
                                 worldGenLevel.setCurrentlyGenerating(supplier2);
                                 configuredFeature.placeWithBiomeCheck(Optional.of(configuredFeature), worldGenLevel, this, worldgenRandom, blockPos);
-                            } catch (Exception var33) {
-                                CrashReport crashReport2 = CrashReport.forThrowable(var33, "Feature placement");
+                            } catch (Exception var32) {
+                                CrashReport crashReport2 = CrashReport.forThrowable(var32, "Feature placement");
                                 var10000 = crashReport2.addCategory("Feature");
                                 Objects.requireNonNull(supplier2);
                                 var10000.setDetail("Description", supplier2::get);
@@ -293,8 +281,8 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
                 }
 
                 worldGenLevel.setCurrentlyGenerating((Supplier)null);
-            } catch (Exception var34) {
-                CrashReport crashReport3 = CrashReport.forThrowable(var34, "Biome decoration");
+            } catch (Exception var33) {
+                CrashReport crashReport3 = CrashReport.forThrowable(var33, "Biome decoration");
                 crashReport3.addCategory("Generation").setDetail("CenterX", (Object)i).setDetail("CenterZ", (Object)j).setDetail("Seed", (Object)s);
                 throw new ReportedException(crashReport3);
             }
@@ -336,16 +324,19 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
         Iterator var11 = Registry.STRUCTURE_FEATURE.iterator();
 
         while(true) {
-            label31:
+            label37:
             while(true) {
                 StructureFeature structureFeature;
                 StructureFeatureConfiguration structureFeatureConfiguration2;
                 do {
-                    if (!var11.hasNext()) {
-                        return;
-                    }
+                    do {
+                        if (!var11.hasNext()) {
+                            return;
+                        }
 
-                    structureFeature = (StructureFeature)var11.next();
+                        structureFeature = (StructureFeature)var11.next();
+                    } while(structureFeature == StructureFeature.STRONGHOLD);
+
                     structureFeatureConfiguration2 = this.settings.getConfig(structureFeature);
                 } while(structureFeatureConfiguration2 == null);
 
@@ -361,7 +352,7 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
                     });
                     if (structureStart2.isValid()) {
                         structureFeatureManager.setStartForFeature(sectionPos, structureFeature, structureStart2, chunkAccess);
-                        continue label31;
+                        continue label37;
                     }
                 }
 

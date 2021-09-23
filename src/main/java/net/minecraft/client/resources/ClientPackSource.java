@@ -2,10 +2,10 @@ package net.minecraft.client.resources;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.google.common.hash.Hashing;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
-import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Iterator;
 import java.util.List;
@@ -42,7 +42,6 @@ import net.minecraft.server.packs.repository.PackCompatibility;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.repository.RepositorySource;
 import net.minecraft.util.HttpUtil;
-import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.comparator.LastModifiedFileComparator;
 import org.apache.commons.io.filefilter.IOFileFilter;
@@ -112,7 +111,7 @@ public class ClientPackSource implements RepositorySource {
     }
 
     public CompletableFuture<?> downloadAndSelectResourcePack(String string, String string2, boolean bl) {
-        String string3 = DigestUtils.sha1Hex(string);
+        String string3 = Hashing.sha1().hashString(string, StandardCharsets.UTF_8).toString();
         String string4 = SHA1.matcher(string2).matches() ? string2 : "";
         this.downloadLock.lock();
 
@@ -206,35 +205,20 @@ public class ClientPackSource implements RepositorySource {
 
     private boolean checkHash(String string, File file) {
         try {
-            FileInputStream fileInputStream = new FileInputStream(file);
-
-            String string3;
-            try {
-                string3 = DigestUtils.sha1Hex((InputStream)fileInputStream);
-            } catch (Throwable var8) {
-                try {
-                    fileInputStream.close();
-                } catch (Throwable var7) {
-                    var8.addSuppressed(var7);
-                }
-
-                throw var8;
-            }
-
-            fileInputStream.close();
+            String string2 = com.google.common.io.Files.asByteSource(file).hash(Hashing.sha1()).toString();
             if (string.isEmpty()) {
                 LOGGER.info((String)"Found file {} without verification hash", (Object)file);
                 return true;
             }
 
-            if (string3.toLowerCase(Locale.ROOT).equals(string.toLowerCase(Locale.ROOT))) {
+            if (string2.toLowerCase(Locale.ROOT).equals(string.toLowerCase(Locale.ROOT))) {
                 LOGGER.info((String)"Found file {} matching requested hash {}", (Object)file, (Object)string);
                 return true;
             }
 
-            LOGGER.warn((String)"File {} had wrong hash (expected {}, found {}).", (Object)file, string, string3);
-        } catch (IOException var9) {
-            LOGGER.warn((String)"File {} couldn't be hashed.", (Object)file, (Object)var9);
+            LOGGER.warn((String)"File {} had wrong hash (expected {}, found {}).", (Object)file, string, string2);
+        } catch (IOException var4) {
+            LOGGER.warn((String)"File {} couldn't be hashed.", (Object)file, (Object)var4);
         }
 
         return false;

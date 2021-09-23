@@ -1,23 +1,24 @@
 package net.minecraft.util.profiling.jfr.stats;
 
+import java.time.Duration;
 import java.time.Instant;
 import jdk.jfr.consumer.RecordedEvent;
 
-public record TickTimeStat(Instant timestamp, float currentAverage) {
-    public TickTimeStat(Instant instant, float f) {
+public record TickTimeStat(Instant timestamp, Duration currentAverage) {
+    public TickTimeStat(Instant instant, Duration duration) {
         this.timestamp = instant;
-        this.currentAverage = f;
+        this.currentAverage = duration;
     }
 
     public static TickTimeStat from(RecordedEvent recordedEvent) {
-        return new TickTimeStat(recordedEvent.getStartTime(), recordedEvent.getFloat("averageTickMs"));
+        return new TickTimeStat(recordedEvent.getStartTime(), recordedEvent.getDuration("averageTickDuration"));
     }
 
     public Instant timestamp() {
         return this.timestamp;
     }
 
-    public float currentAverage() {
+    public Duration currentAverage() {
         return this.currentAverage;
     }
 }

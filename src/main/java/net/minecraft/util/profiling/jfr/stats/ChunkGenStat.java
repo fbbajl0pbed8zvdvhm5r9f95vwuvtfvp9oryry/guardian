@@ -6,18 +6,17 @@ import net.minecraft.server.level.ColumnPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkStatus;
 
-public record ChunkGenStat(Duration duration, ChunkPos chunkPos, ColumnPos worldPos, ChunkStatus status, boolean success, String level) implements TimedStat {
-    public ChunkGenStat(Duration duration, ChunkPos chunkPos, ColumnPos columnPos, ChunkStatus chunkStatus, boolean bl, String string) {
+public record ChunkGenStat(Duration duration, ChunkPos chunkPos, ColumnPos worldPos, ChunkStatus status, String level) implements TimedStat {
+    public ChunkGenStat(Duration duration, ChunkPos chunkPos, ColumnPos columnPos, ChunkStatus chunkStatus, String string) {
         this.duration = duration;
         this.chunkPos = chunkPos;
         this.worldPos = columnPos;
         this.status = chunkStatus;
-        this.success = bl;
         this.level = string;
     }
 
     public static ChunkGenStat from(RecordedEvent recordedEvent) {
-        return new ChunkGenStat(recordedEvent.getDuration(), new ChunkPos(recordedEvent.getInt("chunkPosX"), recordedEvent.getInt("chunkPosX")), new ColumnPos(recordedEvent.getInt("worldPosX"), recordedEvent.getInt("worldPosZ")), ChunkStatus.byName(recordedEvent.getString("status")), recordedEvent.getBoolean("success"), recordedEvent.getString("level"));
+        return new ChunkGenStat(recordedEvent.getDuration(), new ChunkPos(recordedEvent.getInt("chunkPosX"), recordedEvent.getInt("chunkPosX")), new ColumnPos(recordedEvent.getInt("worldPosX"), recordedEvent.getInt("worldPosZ")), ChunkStatus.byName(recordedEvent.getString("status")), recordedEvent.getString("level"));
     }
 
     public Duration duration() {
@@ -34,10 +33,6 @@ public record ChunkGenStat(Duration duration, ChunkPos chunkPos, ColumnPos world
 
     public ChunkStatus status() {
         return this.status;
-    }
-
-    public boolean success() {
-        return this.success;
     }
 
     public String level() {

@@ -813,7 +813,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         return this.visibleChunkMap.size();
     }
 
-    protected net.minecraft.server.level.DistanceManager getDistanceManager() {
+    public net.minecraft.server.level.DistanceManager getDistanceManager() {
         return this.distanceManager;
     }
 
@@ -822,20 +822,22 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     }
 
     void dumpChunks(Writer writer) throws IOException {
-        CsvOutput csvOutput = CsvOutput.builder().addColumn("x").addColumn("z").addColumn("level").addColumn("in_memory").addColumn("status").addColumn("full_status").addColumn("accessible_ready").addColumn("ticking_ready").addColumn("entity_ticking_ready").addColumn("ticket").addColumn("spawning").addColumn("block_entity_count").build(writer);
-        ObjectBidirectionalIterator var3 = this.visibleChunkMap.long2ObjectEntrySet().iterator();
+        CsvOutput csvOutput = CsvOutput.builder().addColumn("x").addColumn("z").addColumn("level").addColumn("in_memory").addColumn("status").addColumn("full_status").addColumn("accessible_ready").addColumn("ticking_ready").addColumn("entity_ticking_ready").addColumn("ticket").addColumn("spawning").addColumn("block_entity_count").addColumn("ticking_ticket").addColumn("ticking_level").build(writer);
+        TickingTracker tickingTracker = this.distanceManager.tickingTracker();
+        ObjectBidirectionalIterator var4 = this.visibleChunkMap.long2ObjectEntrySet().iterator();
 
-        while(var3.hasNext()) {
-            Long2ObjectMap.Entry<ChunkHolder> entry = (Long2ObjectMap.Entry)var3.next();
-            ChunkPos chunkPos = new ChunkPos(entry.getLongKey());
+        while(var4.hasNext()) {
+            Long2ObjectMap.Entry<ChunkHolder> entry = (Long2ObjectMap.Entry)var4.next();
+            long l = entry.getLongKey();
+            ChunkPos chunkPos = new ChunkPos(l);
             ChunkHolder chunkHolder = (ChunkHolder)entry.getValue();
             Optional<ChunkAccess> optional = Optional.ofNullable(chunkHolder.getLastAvailable());
             Optional<LevelChunk> optional2 = optional.flatMap((chunkAccess) -> {
                 return chunkAccess instanceof LevelChunk ? Optional.of((LevelChunk)chunkAccess) : Optional.empty();
             });
-            csvOutput.writeRow(chunkPos.x, chunkPos.z, chunkHolder.getTicketLevel(), optional.isPresent(), optional.map(ChunkAccess::getStatus).orElse((Object)null), optional2.map(LevelChunk::getFullStatus).orElse((Object)null), printFuture(chunkHolder.getFullChunkFuture()), printFuture(chunkHolder.getTickingChunkFuture()), printFuture(chunkHolder.getEntityTickingChunkFuture()), this.distanceManager.getTicketDebugString(entry.getLongKey()), !this.noPlayersCloseForSpawning(chunkPos), optional2.map((levelChunk) -> {
+            csvOutput.writeRow(chunkPos.x, chunkPos.z, chunkHolder.getTicketLevel(), optional.isPresent(), optional.map(ChunkAccess::getStatus).orElse((Object)null), optional2.map(LevelChunk::getFullStatus).orElse((Object)null), printFuture(chunkHolder.getFullChunkFuture()), printFuture(chunkHolder.getTickingChunkFuture()), printFuture(chunkHolder.getEntityTickingChunkFuture()), this.distanceManager.getTicketDebugString(l), !this.noPlayersCloseForSpawning(chunkPos), optional2.map((levelChunk) -> {
                 return levelChunk.getBlockEntities().size();
-            }).orElse(0));
+            }).orElse(0), tickingTracker.getTicketDebugString(l), tickingTracker.getLevel(l));
         }
 
     }

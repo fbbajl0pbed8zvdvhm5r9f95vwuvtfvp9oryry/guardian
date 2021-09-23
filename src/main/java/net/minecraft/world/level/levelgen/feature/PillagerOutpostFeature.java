@@ -14,14 +14,10 @@ import net.minecraft.world.level.levelgen.feature.configurations.JigsawConfigura
 import net.minecraft.world.level.levelgen.feature.configurations.StructureFeatureConfiguration;
 
 public class PillagerOutpostFeature extends JigsawFeature {
-    private static final WeightedRandomList<MobSpawnSettings.SpawnerData> OUTPOST_ENEMIES;
+    public static final WeightedRandomList<MobSpawnSettings.SpawnerData> OUTPOST_ENEMIES;
 
     public PillagerOutpostFeature(Codec<JigsawConfiguration> codec) {
         super(codec, 0, true, true);
-    }
-
-    public WeightedRandomList<MobSpawnSettings.SpawnerData> getSpecialEnemies() {
-        return OUTPOST_ENEMIES;
     }
 
     protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, BiomeSource biomeSource, long l, WorldgenRandom worldgenRandom, ChunkPos chunkPos, ChunkPos chunkPos2, JigsawConfiguration jigsawConfiguration, LevelHeightAccessor levelHeightAccessor) {

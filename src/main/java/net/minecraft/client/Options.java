@@ -71,6 +71,7 @@ public class Options {
     public boolean hideLightningFlashes;
     public double sensitivity = 0.5;
     public int renderDistance;
+    public int simulationDistance;
     private int serverRenderDistance = 0;
     public float entityDistanceScaling = 1.0F;
     public int framerateLimit = 120;
@@ -268,11 +269,14 @@ public class Options {
         this.optionsFile = new File(file, "options.txt");
         if (minecraft.is64Bit() && Runtime.getRuntime().maxMemory() >= 1000000000L) {
             Option.RENDER_DISTANCE.setMaxValue(32.0F);
+            Option.SIMULATION_DISTANCE.setMaxValue(32.0F);
         } else {
             Option.RENDER_DISTANCE.setMaxValue(16.0F);
+            Option.SIMULATION_DISTANCE.setMaxValue(16.0F);
         }
 
         this.renderDistance = minecraft.is64Bit() ? 12 : 8;
+        this.simulationDistance = minecraft.is64Bit() ? 12 : 8;
         this.syncWrites = Util.getPlatform() == Util.OS.WINDOWS;
         this.load();
     }
@@ -322,6 +326,7 @@ public class Options {
         this.fovEffectScale = fieldAccess.process("fovEffectScale", this.fovEffectScale);
         this.gamma = fieldAccess.process("gamma", this.gamma);
         this.renderDistance = fieldAccess.process("renderDistance", this.renderDistance);
+        this.simulationDistance = fieldAccess.process("simulationDistance", this.simulationDistance);
         this.entityDistanceScaling = fieldAccess.process("entityDistanceScaling", this.entityDistanceScaling);
         this.guiScale = fieldAccess.process("guiScale", this.guiScale);
         this.particles = (ParticleStatus)fieldAccess.process("particles", this.particles, (IntFunction)(ParticleStatus::byId), (ToIntFunction)(ParticleStatus::getId));
@@ -794,7 +799,7 @@ public class Options {
     }
 
     public String dumpOptionsForReport() {
-        ImmutableList<Pair<String, String>> immutableList = ImmutableList.builder().add((Object)Pair.of("ao", String.valueOf(this.ambientOcclusion))).add((Object)Pair.of("biomeBlendRadius", String.valueOf(this.biomeBlendRadius))).add((Object)Pair.of("enableVsync", String.valueOf(this.enableVsync))).add((Object)Pair.of("entityDistanceScaling", String.valueOf(this.entityDistanceScaling))).add((Object)Pair.of("entityShadows", String.valueOf(this.entityShadows))).add((Object)Pair.of("forceUnicodeFont", String.valueOf(this.forceUnicodeFont))).add((Object)Pair.of("fov", String.valueOf(this.fov))).add((Object)Pair.of("fovEffectScale", String.valueOf(this.fovEffectScale))).add((Object)Pair.of("prioritizeChunkUpdates", String.valueOf(this.prioritizeChunkUpdates))).add((Object)Pair.of("fullscreen", String.valueOf(this.fullscreen))).add((Object)Pair.of("fullscreenResolution", String.valueOf(this.fullscreenVideoModeString))).add((Object)Pair.of("gamma", String.valueOf(this.gamma))).add((Object)Pair.of("glDebugVerbosity", String.valueOf(this.glDebugVerbosity))).add((Object)Pair.of("graphicsMode", String.valueOf(this.graphicsMode))).add((Object)Pair.of("guiScale", String.valueOf(this.guiScale))).add((Object)Pair.of("maxFps", String.valueOf(this.framerateLimit))).add((Object)Pair.of("mipmapLevels", String.valueOf(this.mipmapLevels))).add((Object)Pair.of("narrator", String.valueOf(this.narratorStatus))).add((Object)Pair.of("overrideHeight", String.valueOf(this.overrideHeight))).add((Object)Pair.of("overrideWidth", String.valueOf(this.overrideWidth))).add((Object)Pair.of("particles", String.valueOf(this.particles))).add((Object)Pair.of("reducedDebugInfo", String.valueOf(this.reducedDebugInfo))).add((Object)Pair.of("renderClouds", String.valueOf(this.renderClouds))).add((Object)Pair.of("renderDistance", String.valueOf(this.renderDistance))).add((Object)Pair.of("resourcePacks", String.valueOf(this.resourcePacks))).add((Object)Pair.of("screenEffectScale", String.valueOf(this.screenEffectScale))).add((Object)Pair.of("syncChunkWrites", String.valueOf(this.syncWrites))).add((Object)Pair.of("useNativeTransport", String.valueOf(this.useNativeTransport))).add((Object)Pair.of("soundDevice", String.valueOf(this.soundDevice))).build();
+        ImmutableList<Pair<String, String>> immutableList = ImmutableList.builder().add((Object)Pair.of("ao", String.valueOf(this.ambientOcclusion))).add((Object)Pair.of("biomeBlendRadius", String.valueOf(this.biomeBlendRadius))).add((Object)Pair.of("enableVsync", String.valueOf(this.enableVsync))).add((Object)Pair.of("entityDistanceScaling", String.valueOf(this.entityDistanceScaling))).add((Object)Pair.of("entityShadows", String.valueOf(this.entityShadows))).add((Object)Pair.of("forceUnicodeFont", String.valueOf(this.forceUnicodeFont))).add((Object)Pair.of("fov", String.valueOf(this.fov))).add((Object)Pair.of("fovEffectScale", String.valueOf(this.fovEffectScale))).add((Object)Pair.of("prioritizeChunkUpdates", String.valueOf(this.prioritizeChunkUpdates))).add((Object)Pair.of("fullscreen", String.valueOf(this.fullscreen))).add((Object)Pair.of("fullscreenResolution", String.valueOf(this.fullscreenVideoModeString))).add((Object)Pair.of("gamma", String.valueOf(this.gamma))).add((Object)Pair.of("glDebugVerbosity", String.valueOf(this.glDebugVerbosity))).add((Object)Pair.of("graphicsMode", String.valueOf(this.graphicsMode))).add((Object)Pair.of("guiScale", String.valueOf(this.guiScale))).add((Object)Pair.of("maxFps", String.valueOf(this.framerateLimit))).add((Object)Pair.of("mipmapLevels", String.valueOf(this.mipmapLevels))).add((Object)Pair.of("narrator", String.valueOf(this.narratorStatus))).add((Object)Pair.of("overrideHeight", String.valueOf(this.overrideHeight))).add((Object)Pair.of("overrideWidth", String.valueOf(this.overrideWidth))).add((Object)Pair.of("particles", String.valueOf(this.particles))).add((Object)Pair.of("reducedDebugInfo", String.valueOf(this.reducedDebugInfo))).add((Object)Pair.of("renderClouds", String.valueOf(this.renderClouds))).add((Object)Pair.of("renderDistance", String.valueOf(this.renderDistance))).add((Object)Pair.of("simulationDistance", String.valueOf(this.simulationDistance))).add((Object)Pair.of("resourcePacks", String.valueOf(this.resourcePacks))).add((Object)Pair.of("screenEffectScale", String.valueOf(this.screenEffectScale))).add((Object)Pair.of("syncChunkWrites", String.valueOf(this.syncWrites))).add((Object)Pair.of("useNativeTransport", String.valueOf(this.useNativeTransport))).add((Object)Pair.of("soundDevice", String.valueOf(this.soundDevice))).build();
         return (String)immutableList.stream().map((pair) -> {
             String var10000 = (String)pair.getFirst();
             return var10000 + ": " + (String)pair.getSecond();

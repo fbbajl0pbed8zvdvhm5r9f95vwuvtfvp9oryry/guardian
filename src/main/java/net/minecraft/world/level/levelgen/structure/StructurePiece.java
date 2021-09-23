@@ -3,9 +3,11 @@ package net.minecraft.world.level.levelgen.structure;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.serialization.DataResult;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,7 +15,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelReader;
@@ -34,6 +35,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.NoiseEffect;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.material.FluidState;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -76,7 +78,7 @@ public abstract class StructurePiece {
         return Direction.Plane.HORIZONTAL.getRandomDirection(random);
     }
 
-    public final CompoundTag createTag(ServerLevel serverLevel) {
+    public final CompoundTag createTag(StructurePieceSerializationContext structurePieceSerializationContext) {
         CompoundTag compoundTag = new CompoundTag();
         compoundTag.putString("id", Registry.STRUCTURE_PIECE.getKey(this.getType()).toString());
         DataResult var10000 = BoundingBox.CODEC.encodeStart(NbtOps.INSTANCE, this.boundingBox);
@@ -88,11 +90,11 @@ public abstract class StructurePiece {
         Direction direction = this.getOrientation();
         compoundTag.putInt("O", direction == null ? -1 : direction.get2DDataValue());
         compoundTag.putInt("GD", this.genDepth);
-        this.addAdditionalSaveData(serverLevel, compoundTag);
+        this.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
         return compoundTag;
     }
 
-    protected abstract void addAdditionalSaveData(ServerLevel var1, CompoundTag var2);
+    protected abstract void addAdditionalSaveData(StructurePieceSerializationContext var1, CompoundTag var2);
 
     public NoiseEffect getNoiseEffect() {
         return NoiseEffect.BEARD;
@@ -101,7 +103,7 @@ public abstract class StructurePiece {
     public void addChildren(StructurePiece structurePiece, StructurePieceAccessor structurePieceAccessor, Random random) {
     }
 
-    public abstract boolean postProcess(WorldGenLevel var1, StructureFeatureManager var2, ChunkGenerator var3, Random var4, BoundingBox var5, ChunkPos var6, BlockPos var7);
+    public abstract void postProcess(WorldGenLevel var1, StructureFeatureManager var2, ChunkGenerator var3, Random var4, BoundingBox var5, ChunkPos var6, BlockPos var7);
 
     public BoundingBox getBoundingBox() {
         return this.boundingBox;
@@ -412,6 +414,30 @@ public abstract class StructurePiece {
 
     public void move(int i, int j, int k) {
         this.boundingBox.move(i, j, k);
+    }
+
+    public static BoundingBox createBoundingBox(Stream<StructurePiece> stream) {
+        Stream var10000 = stream.map(StructurePiece::getBoundingBox);
+        Objects.requireNonNull(var10000);
+        return (BoundingBox)BoundingBox.encapsulatingBoxes(var10000::iterator).orElseThrow(() -> {
+            return new IllegalStateException("Unable to calculate boundingbox without pieces");
+        });
+    }
+
+    @Nullable
+    public static StructurePiece findCollisionPiece(List<StructurePiece> list, BoundingBox boundingBox) {
+        Iterator var2 = list.iterator();
+
+        StructurePiece structurePiece;
+        do {
+            if (!var2.hasNext()) {
+                return null;
+            }
+
+            structurePiece = (StructurePiece)var2.next();
+        } while(!structurePiece.getBoundingBox().intersects(boundingBox));
+
+        return structurePiece;
     }
 
     @Nullable

@@ -8,7 +8,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureFeatureManager;
@@ -31,6 +30,7 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.NoiseEffect;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class StrongholdPieces {
@@ -213,14 +213,14 @@ public class StrongholdPieces {
             this.rightChild = random.nextInt(2) == 0;
         }
 
-        public Straight(ServerLevel serverLevel, CompoundTag compoundTag) {
+        public Straight(CompoundTag compoundTag) {
             super(StructurePieceType.STRONGHOLD_STRAIGHT, compoundTag);
             this.leftChild = compoundTag.getBoolean("Left");
             this.rightChild = compoundTag.getBoolean("Right");
         }
 
-        protected void addAdditionalSaveData(ServerLevel serverLevel, CompoundTag compoundTag) {
-            super.addAdditionalSaveData(serverLevel, compoundTag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
+            super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
             compoundTag.putBoolean("Left", this.leftChild);
             compoundTag.putBoolean("Right", this.rightChild);
         }
@@ -242,7 +242,7 @@ public class StrongholdPieces {
             return isOkBox(boundingBox) && structurePieceAccessor.findCollisionPiece(boundingBox) == null ? new Straight(l, random, boundingBox, direction) : null;
         }
 
-        public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
+        public void postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
             this.generateBox(worldGenLevel, boundingBox, 0, 0, 0, 4, 4, 6, true, random, StrongholdPieces.SMOOTH_STONE_SELECTOR);
             this.generateSmallDoor(worldGenLevel, random, boundingBox, this.entryDoor, 1, 1, 0);
             this.generateSmallDoor(worldGenLevel, random, boundingBox, StrongholdPieces.StrongholdPiece.SmallDoorType.OPENING, 1, 1, 6);
@@ -260,7 +260,6 @@ public class StrongholdPieces {
                 this.generateBox(worldGenLevel, boundingBox, 4, 1, 2, 4, 3, 4, CAVE_AIR, CAVE_AIR, false);
             }
 
-            return true;
         }
     }
 
@@ -275,7 +274,7 @@ public class StrongholdPieces {
             this.entryDoor = this.randomSmallDoor(random);
         }
 
-        public PrisonHall(ServerLevel serverLevel, CompoundTag compoundTag) {
+        public PrisonHall(CompoundTag compoundTag) {
             super(StructurePieceType.STRONGHOLD_PRISON_HALL, compoundTag);
         }
 
@@ -288,7 +287,7 @@ public class StrongholdPieces {
             return isOkBox(boundingBox) && structurePieceAccessor.findCollisionPiece(boundingBox) == null ? new PrisonHall(l, random, boundingBox, direction) : null;
         }
 
-        public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
+        public void postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
             this.generateBox(worldGenLevel, boundingBox, 0, 0, 0, 8, 4, 10, true, random, StrongholdPieces.SMOOTH_STONE_SELECTOR);
             this.generateSmallDoor(worldGenLevel, random, boundingBox, this.entryDoor, 1, 1, 0);
             this.generateBox(worldGenLevel, boundingBox, 1, 1, 10, 3, 3, 10, CAVE_AIR, CAVE_AIR, false);
@@ -314,7 +313,6 @@ public class StrongholdPieces {
             this.placeBlock(worldGenLevel, blockState2, 4, 2, 2, boundingBox);
             this.placeBlock(worldGenLevel, blockState, 4, 1, 8, boundingBox);
             this.placeBlock(worldGenLevel, blockState2, 4, 2, 8, boundingBox);
-            return true;
         }
     }
 
@@ -325,7 +323,7 @@ public class StrongholdPieces {
             this.entryDoor = this.randomSmallDoor(random);
         }
 
-        public LeftTurn(ServerLevel serverLevel, CompoundTag compoundTag) {
+        public LeftTurn(CompoundTag compoundTag) {
             super(StructurePieceType.STRONGHOLD_LEFT_TURN, compoundTag);
         }
 
@@ -344,7 +342,7 @@ public class StrongholdPieces {
             return isOkBox(boundingBox) && structurePieceAccessor.findCollisionPiece(boundingBox) == null ? new LeftTurn(l, random, boundingBox, direction) : null;
         }
 
-        public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
+        public void postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
             this.generateBox(worldGenLevel, boundingBox, 0, 0, 0, 4, 4, 4, true, random, StrongholdPieces.SMOOTH_STONE_SELECTOR);
             this.generateSmallDoor(worldGenLevel, random, boundingBox, this.entryDoor, 1, 1, 0);
             Direction direction = this.getOrientation();
@@ -354,7 +352,6 @@ public class StrongholdPieces {
                 this.generateBox(worldGenLevel, boundingBox, 0, 1, 1, 0, 3, 3, CAVE_AIR, CAVE_AIR, false);
             }
 
-            return true;
         }
     }
 
@@ -365,7 +362,7 @@ public class StrongholdPieces {
             this.entryDoor = this.randomSmallDoor(random);
         }
 
-        public RightTurn(ServerLevel serverLevel, CompoundTag compoundTag) {
+        public RightTurn(CompoundTag compoundTag) {
             super(StructurePieceType.STRONGHOLD_RIGHT_TURN, compoundTag);
         }
 
@@ -384,7 +381,7 @@ public class StrongholdPieces {
             return isOkBox(boundingBox) && structurePieceAccessor.findCollisionPiece(boundingBox) == null ? new RightTurn(l, random, boundingBox, direction) : null;
         }
 
-        public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
+        public void postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
             this.generateBox(worldGenLevel, boundingBox, 0, 0, 0, 4, 4, 4, true, random, StrongholdPieces.SMOOTH_STONE_SELECTOR);
             this.generateSmallDoor(worldGenLevel, random, boundingBox, this.entryDoor, 1, 1, 0);
             Direction direction = this.getOrientation();
@@ -394,7 +391,6 @@ public class StrongholdPieces {
                 this.generateBox(worldGenLevel, boundingBox, 4, 1, 1, 4, 3, 3, CAVE_AIR, CAVE_AIR, false);
             }
 
-            return true;
         }
     }
 
@@ -411,13 +407,13 @@ public class StrongholdPieces {
             this.type = random.nextInt(5);
         }
 
-        public RoomCrossing(ServerLevel serverLevel, CompoundTag compoundTag) {
+        public RoomCrossing(CompoundTag compoundTag) {
             super(StructurePieceType.STRONGHOLD_ROOM_CROSSING, compoundTag);
             this.type = compoundTag.getInt("Type");
         }
 
-        protected void addAdditionalSaveData(ServerLevel serverLevel, CompoundTag compoundTag) {
-            super.addAdditionalSaveData(serverLevel, compoundTag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
+            super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
             compoundTag.putInt("Type", this.type);
         }
 
@@ -432,7 +428,7 @@ public class StrongholdPieces {
             return isOkBox(boundingBox) && structurePieceAccessor.findCollisionPiece(boundingBox) == null ? new RoomCrossing(l, random, boundingBox, direction) : null;
         }
 
-        public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
+        public void postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
             this.generateBox(worldGenLevel, boundingBox, 0, 0, 0, 10, 6, 10, true, random, StrongholdPieces.SMOOTH_STONE_SELECTOR);
             this.generateSmallDoor(worldGenLevel, random, boundingBox, this.entryDoor, 4, 1, 0);
             this.generateBox(worldGenLevel, boundingBox, 4, 1, 10, 6, 3, 10, CAVE_AIR, CAVE_AIR, false);
@@ -519,7 +515,6 @@ public class StrongholdPieces {
                     this.createChest(worldGenLevel, boundingBox, random, 3, 4, 8, BuiltInLootTables.STRONGHOLD_CROSSING);
             }
 
-            return true;
         }
     }
 
@@ -534,7 +529,7 @@ public class StrongholdPieces {
             this.entryDoor = this.randomSmallDoor(random);
         }
 
-        public StraightStairsDown(ServerLevel serverLevel, CompoundTag compoundTag) {
+        public StraightStairsDown(CompoundTag compoundTag) {
             super(StructurePieceType.STRONGHOLD_STRAIGHT_STAIRS_DOWN, compoundTag);
         }
 
@@ -547,7 +542,7 @@ public class StrongholdPieces {
             return isOkBox(boundingBox) && structurePieceAccessor.findCollisionPiece(boundingBox) == null ? new StraightStairsDown(l, random, boundingBox, direction) : null;
         }
 
-        public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
+        public void postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
             this.generateBox(worldGenLevel, boundingBox, 0, 0, 0, 4, 10, 7, true, random, StrongholdPieces.SMOOTH_STONE_SELECTOR);
             this.generateSmallDoor(worldGenLevel, random, boundingBox, this.entryDoor, 1, 7, 0);
             this.generateSmallDoor(worldGenLevel, random, boundingBox, StrongholdPieces.StrongholdPiece.SmallDoorType.OPENING, 1, 1, 7);
@@ -564,7 +559,6 @@ public class StrongholdPieces {
                 }
             }
 
-            return true;
         }
     }
 
@@ -593,12 +587,12 @@ public class StrongholdPieces {
             this.isSource = compoundTag.getBoolean("Source");
         }
 
-        public StairsDown(ServerLevel serverLevel, CompoundTag compoundTag) {
+        public StairsDown(CompoundTag compoundTag) {
             this(StructurePieceType.STRONGHOLD_STAIRS_DOWN, compoundTag);
         }
 
-        protected void addAdditionalSaveData(ServerLevel serverLevel, CompoundTag compoundTag) {
-            super.addAdditionalSaveData(serverLevel, compoundTag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
+            super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
             compoundTag.putBoolean("Source", this.isSource);
         }
 
@@ -615,7 +609,7 @@ public class StrongholdPieces {
             return isOkBox(boundingBox) && structurePieceAccessor.findCollisionPiece(boundingBox) == null ? new StairsDown(l, random, boundingBox, direction) : null;
         }
 
-        public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
+        public void postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
             this.generateBox(worldGenLevel, boundingBox, 0, 0, 0, 4, 10, 4, true, random, StrongholdPieces.SMOOTH_STONE_SELECTOR);
             this.generateSmallDoor(worldGenLevel, random, boundingBox, this.entryDoor, 1, 7, 0);
             this.generateSmallDoor(worldGenLevel, random, boundingBox, StrongholdPieces.StrongholdPiece.SmallDoorType.OPENING, 1, 1, 4);
@@ -636,7 +630,6 @@ public class StrongholdPieces {
             this.placeBlock(worldGenLevel, Blocks.SMOOTH_STONE_SLAB.defaultBlockState(), 1, 2, 1, boundingBox);
             this.placeBlock(worldGenLevel, Blocks.STONE_BRICKS.defaultBlockState(), 1, 1, 2, boundingBox);
             this.placeBlock(worldGenLevel, Blocks.SMOOTH_STONE_SLAB.defaultBlockState(), 1, 1, 3, boundingBox);
-            return true;
         }
     }
 
@@ -659,7 +652,7 @@ public class StrongholdPieces {
             this.rightHigh = random.nextInt(3) > 0;
         }
 
-        public FiveCrossing(ServerLevel serverLevel, CompoundTag compoundTag) {
+        public FiveCrossing(CompoundTag compoundTag) {
             super(StructurePieceType.STRONGHOLD_FIVE_CROSSING, compoundTag);
             this.leftLow = compoundTag.getBoolean("leftLow");
             this.leftHigh = compoundTag.getBoolean("leftHigh");
@@ -667,8 +660,8 @@ public class StrongholdPieces {
             this.rightHigh = compoundTag.getBoolean("rightHigh");
         }
 
-        protected void addAdditionalSaveData(ServerLevel serverLevel, CompoundTag compoundTag) {
-            super.addAdditionalSaveData(serverLevel, compoundTag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
+            super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
             compoundTag.putBoolean("leftLow", this.leftLow);
             compoundTag.putBoolean("leftHigh", this.leftHigh);
             compoundTag.putBoolean("rightLow", this.rightLow);
@@ -708,7 +701,7 @@ public class StrongholdPieces {
             return isOkBox(boundingBox) && structurePieceAccessor.findCollisionPiece(boundingBox) == null ? new FiveCrossing(l, random, boundingBox, direction) : null;
         }
 
-        public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
+        public void postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
             this.generateBox(worldGenLevel, boundingBox, 0, 0, 0, 9, 8, 10, true, random, StrongholdPieces.SMOOTH_STONE_SELECTOR);
             this.generateSmallDoor(worldGenLevel, random, boundingBox, this.entryDoor, 4, 3, 0);
             if (this.leftLow) {
@@ -742,7 +735,6 @@ public class StrongholdPieces {
             this.generateBox(worldGenLevel, boundingBox, 8, 5, 7, 8, 5, 9, Blocks.SMOOTH_STONE_SLAB.defaultBlockState(), Blocks.SMOOTH_STONE_SLAB.defaultBlockState(), false);
             this.generateBox(worldGenLevel, boundingBox, 5, 5, 7, 7, 5, 9, (BlockState)Blocks.SMOOTH_STONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.DOUBLE), (BlockState)Blocks.SMOOTH_STONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.DOUBLE), false);
             this.placeBlock(worldGenLevel, (BlockState)Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, Direction.SOUTH), 6, 5, 6, boundingBox);
-            return true;
         }
     }
 
@@ -758,13 +750,13 @@ public class StrongholdPieces {
             this.entryDoor = this.randomSmallDoor(random);
         }
 
-        public ChestCorridor(ServerLevel serverLevel, CompoundTag compoundTag) {
+        public ChestCorridor(CompoundTag compoundTag) {
             super(StructurePieceType.STRONGHOLD_CHEST_CORRIDOR, compoundTag);
             this.hasPlacedChest = compoundTag.getBoolean("Chest");
         }
 
-        protected void addAdditionalSaveData(ServerLevel serverLevel, CompoundTag compoundTag) {
-            super.addAdditionalSaveData(serverLevel, compoundTag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
+            super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
             compoundTag.putBoolean("Chest", this.hasPlacedChest);
         }
 
@@ -777,7 +769,7 @@ public class StrongholdPieces {
             return isOkBox(boundingBox) && structurePieceAccessor.findCollisionPiece(boundingBox) == null ? new ChestCorridor(l, random, boundingBox, direction) : null;
         }
 
-        public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
+        public void postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
             this.generateBox(worldGenLevel, boundingBox, 0, 0, 0, 4, 4, 6, true, random, StrongholdPieces.SMOOTH_STONE_SELECTOR);
             this.generateSmallDoor(worldGenLevel, random, boundingBox, this.entryDoor, 1, 1, 0);
             this.generateSmallDoor(worldGenLevel, random, boundingBox, StrongholdPieces.StrongholdPiece.SmallDoorType.OPENING, 1, 1, 6);
@@ -796,7 +788,6 @@ public class StrongholdPieces {
                 this.createChest(worldGenLevel, boundingBox, random, 3, 2, 3, BuiltInLootTables.STRONGHOLD_CORRIDOR);
             }
 
-            return true;
         }
     }
 
@@ -814,13 +805,13 @@ public class StrongholdPieces {
             this.isTall = boundingBox.getYSpan() > 6;
         }
 
-        public Library(ServerLevel serverLevel, CompoundTag compoundTag) {
+        public Library(CompoundTag compoundTag) {
             super(StructurePieceType.STRONGHOLD_LIBRARY, compoundTag);
             this.isTall = compoundTag.getBoolean("Tall");
         }
 
-        protected void addAdditionalSaveData(ServerLevel serverLevel, CompoundTag compoundTag) {
-            super.addAdditionalSaveData(serverLevel, compoundTag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
+            super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
             compoundTag.putBoolean("Tall", this.isTall);
         }
 
@@ -836,7 +827,7 @@ public class StrongholdPieces {
             return new Library(l, random, boundingBox, direction);
         }
 
-        public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
+        public void postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
             int i = 11;
             if (!this.isTall) {
                 i = 6;
@@ -940,7 +931,6 @@ public class StrongholdPieces {
                 this.createChest(worldGenLevel, boundingBox, random, 12, 8, 1, BuiltInLootTables.STRONGHOLD_LIBRARY);
             }
 
-            return true;
         }
     }
 
@@ -955,13 +945,13 @@ public class StrongholdPieces {
             this.setOrientation(direction);
         }
 
-        public PortalRoom(ServerLevel serverLevel, CompoundTag compoundTag) {
+        public PortalRoom(CompoundTag compoundTag) {
             super(StructurePieceType.STRONGHOLD_PORTAL_ROOM, compoundTag);
             this.hasPlacedSpawner = compoundTag.getBoolean("Mob");
         }
 
-        protected void addAdditionalSaveData(ServerLevel serverLevel, CompoundTag compoundTag) {
-            super.addAdditionalSaveData(serverLevel, compoundTag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
+            super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
             compoundTag.putBoolean("Mob", this.hasPlacedSpawner);
         }
 
@@ -977,7 +967,7 @@ public class StrongholdPieces {
             return isOkBox(boundingBox) && structurePieceAccessor.findCollisionPiece(boundingBox) == null ? new PortalRoom(l, boundingBox, direction) : null;
         }
 
-        public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
+        public void postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
             this.generateBox(worldGenLevel, boundingBox, 0, 0, 0, 10, 7, 15, false, random, StrongholdPieces.SMOOTH_STONE_SELECTOR);
             this.generateSmallDoor(worldGenLevel, random, boundingBox, StrongholdPieces.StrongholdPiece.SmallDoorType.GRATES, 4, 1, 0);
             int i = 6;
@@ -1064,7 +1054,6 @@ public class StrongholdPieces {
                 }
             }
 
-            return true;
         }
     }
 
@@ -1086,7 +1075,7 @@ public class StrongholdPieces {
             return NoiseEffect.BURY;
         }
 
-        protected void addAdditionalSaveData(ServerLevel serverLevel, CompoundTag compoundTag) {
+        protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
             compoundTag.putString("EntryDoor", this.entryDoor.name());
         }
 
@@ -1228,7 +1217,7 @@ public class StrongholdPieces {
             super(StructurePieceType.STRONGHOLD_START, 0, i, j, getRandomHorizontalDirection(random));
         }
 
-        public StartPiece(ServerLevel serverLevel, CompoundTag compoundTag) {
+        public StartPiece(CompoundTag compoundTag) {
             super(StructurePieceType.STRONGHOLD_START, compoundTag);
         }
 
@@ -1246,13 +1235,13 @@ public class StrongholdPieces {
             this.steps = direction != Direction.NORTH && direction != Direction.SOUTH ? boundingBox.getXSpan() : boundingBox.getZSpan();
         }
 
-        public FillerCorridor(ServerLevel serverLevel, CompoundTag compoundTag) {
+        public FillerCorridor(CompoundTag compoundTag) {
             super(StructurePieceType.STRONGHOLD_FILLER_CORRIDOR, compoundTag);
             this.steps = compoundTag.getInt("Steps");
         }
 
-        protected void addAdditionalSaveData(ServerLevel serverLevel, CompoundTag compoundTag) {
-            super.addAdditionalSaveData(serverLevel, compoundTag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
+            super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
             compoundTag.putInt("Steps", this.steps);
         }
 
@@ -1276,7 +1265,7 @@ public class StrongholdPieces {
             }
         }
 
-        public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
+        public void postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
             for(int i = 0; i < this.steps; ++i) {
                 this.placeBlock(worldGenLevel, Blocks.STONE_BRICKS.defaultBlockState(), 0, 0, i, boundingBox);
                 this.placeBlock(worldGenLevel, Blocks.STONE_BRICKS.defaultBlockState(), 1, 0, i, boundingBox);
@@ -1299,7 +1288,6 @@ public class StrongholdPieces {
                 this.placeBlock(worldGenLevel, Blocks.STONE_BRICKS.defaultBlockState(), 4, 4, i, boundingBox);
             }
 
-            return true;
         }
     }
 

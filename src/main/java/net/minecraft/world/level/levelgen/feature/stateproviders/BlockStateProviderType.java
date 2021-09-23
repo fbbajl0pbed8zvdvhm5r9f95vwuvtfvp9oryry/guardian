@@ -28,9 +28,9 @@ public class BlockStateProviderType<P extends BlockStateProvider> {
     static {
         SIMPLE_STATE_PROVIDER = register("simple_state_provider", SimpleStateProvider.CODEC);
         WEIGHTED_STATE_PROVIDER = register("weighted_state_provider", WeightedStateProvider.CODEC);
-        NOISE_THRESHOLD_PROVIDER = register("noise_2d_cutoff_provider", NoiseThresholdProvider.CODEC);
-        NOISE_PROVIDER = register("noise_2d_provider", NoiseProvider.CODEC);
-        DUAL_NOISE_PROVIDER = register("dual_noise_2d_provider", DualNoiseProvider.CODEC);
+        NOISE_THRESHOLD_PROVIDER = register("noise_threshold_provider", NoiseThresholdProvider.CODEC);
+        NOISE_PROVIDER = register("noise_provider", NoiseProvider.CODEC);
+        DUAL_NOISE_PROVIDER = register("dual_noise_provider", DualNoiseProvider.CODEC);
         ROTATED_BLOCK_PROVIDER = register("rotated_block_provider", RotatedBlockProvider.CODEC);
         RANDOMIZED_INT_STATE_PROVIDER = register("randomized_int_state_provider", RandomizedIntStateProvider.CODEC);
     }

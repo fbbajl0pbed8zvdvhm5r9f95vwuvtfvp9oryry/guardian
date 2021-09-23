@@ -525,13 +525,13 @@ public final class NativeImage implements AutoCloseable {
                 LOGGER.warn((String)"Dropping image height from {} to {} to fit the size into 32-bit signed int", (Object)this.getHeight(), (Object)i);
             }
 
-            if (STBImageWrite.nstbi_write_png_to_func(writeCallback.address(), 0L, this.getWidth(), i, this.format.components(), this.pixels, 0) != 0) {
-                writeCallback.throwIfException();
-                var4 = true;
+            if (STBImageWrite.nstbi_write_png_to_func(writeCallback.address(), 0L, this.getWidth(), i, this.format.components(), this.pixels, 0) == 0) {
+                var4 = false;
                 return var4;
             }
 
-            var4 = false;
+            writeCallback.throwIfException();
+            var4 = true;
         } finally {
             writeCallback.free();
         }

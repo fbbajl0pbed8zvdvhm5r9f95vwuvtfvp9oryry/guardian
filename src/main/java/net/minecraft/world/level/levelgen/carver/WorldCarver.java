@@ -77,41 +77,37 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
             int t = Math.min(Mth.floor(e + h) + 1, carvingContext.getMinGenY() + carvingContext.getGenDepth() - 8);
             int u = Math.max(Mth.floor(f - g) - p - 1, 0);
             int v = Math.min(Mth.floor(f + g) - p, 15);
-            if (!carverConfiguration.aquifersEnabled && this.hasDisallowedLiquid(chunkAccess, q, r, s, t, u, v)) {
-                return false;
-            } else {
-                boolean bl = false;
-                BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-                BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos();
+            boolean bl = false;
+            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+            BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos();
 
-                for(int w = q; w <= r; ++w) {
-                    int x = chunkPos.getBlockX(w);
-                    double y = ((double)x + 0.5 - d) / g;
+            for(int w = q; w <= r; ++w) {
+                int x = chunkPos.getBlockX(w);
+                double y = ((double)x + 0.5 - d) / g;
 
-                    for(int z = u; z <= v; ++z) {
-                        int ab = chunkPos.getBlockZ(z);
-                        double bb = ((double)ab + 0.5 - f) / g;
-                        if (!(y * y + bb * bb >= 1.0)) {
-                            MutableBoolean mutableBoolean = new MutableBoolean(false);
+                for(int z = u; z <= v; ++z) {
+                    int ab = chunkPos.getBlockZ(z);
+                    double bb = ((double)ab + 0.5 - f) / g;
+                    if (!(y * y + bb * bb >= 1.0)) {
+                        MutableBoolean mutableBoolean = new MutableBoolean(false);
 
-                            for(int cb = t; cb > s; --cb) {
-                                double db = ((double)cb - 0.5 - e) / h;
-                                if (!carveSkipChecker.shouldSkip(carvingContext, y, db, bb, cb)) {
-                                    int eb = cb - carvingContext.getMinGenY();
-                                    int fb = w | z << 4 | eb << 8;
-                                    if (!bitSet.get(fb) || isDebugEnabled(carverConfiguration)) {
-                                        bitSet.set(fb);
-                                        mutableBlockPos.set(x, cb, ab);
-                                        bl |= this.carveBlock(carvingContext, carverConfiguration, chunkAccess, function, bitSet, random, mutableBlockPos, mutableBlockPos2, aquifer, mutableBoolean);
-                                    }
+                        for(int cb = t; cb > s; --cb) {
+                            double db = ((double)cb - 0.5 - e) / h;
+                            if (!carveSkipChecker.shouldSkip(carvingContext, y, db, bb, cb)) {
+                                int eb = cb - carvingContext.getMinGenY();
+                                int fb = w | z << 4 | eb << 8;
+                                if (!bitSet.get(fb) || isDebugEnabled(carverConfiguration)) {
+                                    bitSet.set(fb);
+                                    mutableBlockPos.set(x, cb, ab);
+                                    bl |= this.carveBlock(carvingContext, carverConfiguration, chunkAccess, function, bitSet, random, mutableBlockPos, mutableBlockPos2, aquifer, mutableBoolean);
                                 }
                             }
                         }
                     }
                 }
-
-                return bl;
             }
+
+            return bl;
         } else {
             return false;
         }
@@ -151,8 +147,6 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
     private BlockState getCarveState(CarvingContext carvingContext, C carverConfiguration, BlockPos blockPos, Aquifer aquifer) {
         if (blockPos.getY() <= carverConfiguration.lavaLevel.resolveY(carvingContext)) {
             return LAVA.createLegacyBlock();
-        } else if (!carverConfiguration.aquifersEnabled) {
-            return isDebugEnabled(carverConfiguration) ? getDebugState(carverConfiguration, AIR) : AIR;
         } else {
             BlockState blockState = aquifer.computeSubstance(blockPos.getX(), blockPos.getY(), blockPos.getZ(), 0.0, 0.0);
             if (blockState == null) {

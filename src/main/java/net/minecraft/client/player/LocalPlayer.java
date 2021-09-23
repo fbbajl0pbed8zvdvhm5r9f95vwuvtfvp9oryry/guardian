@@ -672,7 +672,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         boolean bl8;
         if (this.isSprinting()) {
             bl8 = !this.input.hasForwardImpulse() || !bl5;
-            boolean bl7 = bl8 || this.horizontalCollision || this.isInWater() && !this.isUnderWater();
+            boolean bl7 = bl8 || this.horizontalCollision && !this.minorHorizontalCollision || this.isInWater() && !this.isUnderWater();
             if (this.isSwimming()) {
                 if (!this.onGround && !this.input.shiftKeyDown && bl8 || !this.isInWater()) {
                     this.setSprinting(false);

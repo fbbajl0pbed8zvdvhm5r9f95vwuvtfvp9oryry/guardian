@@ -55,9 +55,9 @@ public class ServerTickList<T> implements TickList<T> {
             this.level.getProfiler().push("cleaning");
 
             TickNextTickData tickNextTickData2;
-            while(iterator.hasNext()) {
+            while(i > 0 && iterator.hasNext()) {
                 tickNextTickData2 = (TickNextTickData)iterator.next();
-                if (i-- == 0 || tickNextTickData2.triggerTick > this.level.getGameTime()) {
+                if (tickNextTickData2.triggerTick > this.level.getGameTime()) {
                     break;
                 }
 
@@ -65,6 +65,7 @@ public class ServerTickList<T> implements TickList<T> {
                     iterator.remove();
                     this.tickNextTickSet.remove(tickNextTickData2);
                     this.currentlyTicking.add(tickNextTickData2);
+                    --i;
                 }
             }
 

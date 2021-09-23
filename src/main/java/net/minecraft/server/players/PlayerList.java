@@ -115,6 +115,7 @@ public abstract class PlayerList {
     private final RegistryAccess.RegistryHolder registryHolder;
     protected final int maxPlayers;
     private int viewDistance;
+    private int simulationDistance;
     private boolean allowCheatsForAllPlayers;
     private static final boolean ALLOW_LOGOUTIVATOR = false;
     private int sendAllPlayerInfoIn;
@@ -738,6 +739,10 @@ public abstract class PlayerList {
         return this.viewDistance;
     }
 
+    public int getSimulationDistance() {
+        return this.simulationDistance;
+    }
+
     public MinecraftServer getServer() {
         return this.server;
     }
@@ -826,6 +831,19 @@ public abstract class PlayerList {
             ServerLevel serverLevel = (ServerLevel)var2.next();
             if (serverLevel != null) {
                 serverLevel.getChunkSource().setViewDistance(i);
+            }
+        }
+
+    }
+
+    public void setSimulationDistance(int i) {
+        this.simulationDistance = i;
+        Iterator var2 = this.server.getAllLevels().iterator();
+
+        while(var2.hasNext()) {
+            ServerLevel serverLevel = (ServerLevel)var2.next();
+            if (serverLevel != null) {
+                serverLevel.getChunkSource().setSimulationDistance(i);
             }
         }
 

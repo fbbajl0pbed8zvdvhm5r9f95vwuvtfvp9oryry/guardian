@@ -13,7 +13,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.MinecartChest;
 import net.minecraft.world.level.BlockGetter;
@@ -34,6 +33,7 @@ import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.MineshaftFeature;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -92,14 +92,14 @@ public class MineShaftPieces {
         private final Direction direction;
         private final boolean isTwoFloored;
 
-        public MineShaftCrossing(ServerLevel serverLevel, CompoundTag compoundTag) {
+        public MineShaftCrossing(CompoundTag compoundTag) {
             super(StructurePieceType.MINE_SHAFT_CROSSING, compoundTag);
             this.isTwoFloored = compoundTag.getBoolean("tf");
             this.direction = Direction.from2DDataValue(compoundTag.getInt("D"));
         }
 
-        protected void addAdditionalSaveData(ServerLevel serverLevel, CompoundTag compoundTag) {
-            super.addAdditionalSaveData(serverLevel, compoundTag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
+            super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
             compoundTag.putBoolean("tf", this.isTwoFloored);
             compoundTag.putInt("D", this.direction.get2DDataValue());
         }
@@ -184,10 +184,8 @@ public class MineShaftPieces {
 
         }
 
-        public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
-            if (this.edgesLiquid(worldGenLevel, boundingBox)) {
-                return false;
-            } else {
+        public void postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
+            if (!this.edgesLiquid(worldGenLevel, boundingBox)) {
                 BlockState blockState = this.type.getPlanksState();
                 if (this.isTwoFloored) {
                     this.generateBox(worldGenLevel, boundingBox, this.boundingBox.minX() + 1, this.boundingBox.minY(), this.boundingBox.minZ(), this.boundingBox.maxX() - 1, this.boundingBox.minY() + 3 - 1, this.boundingBox.maxZ(), CAVE_AIR, CAVE_AIR, false);
@@ -212,7 +210,6 @@ public class MineShaftPieces {
                     }
                 }
 
-                return true;
             }
         }
 
@@ -230,7 +227,7 @@ public class MineShaftPieces {
             this.setOrientation(direction);
         }
 
-        public MineShaftStairs(ServerLevel serverLevel, CompoundTag compoundTag) {
+        public MineShaftStairs(CompoundTag compoundTag) {
             super(StructurePieceType.MINE_SHAFT_STAIRS, compoundTag);
         }
 
@@ -278,10 +275,8 @@ public class MineShaftPieces {
 
         }
 
-        public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
-            if (this.edgesLiquid(worldGenLevel, boundingBox)) {
-                return false;
-            } else {
+        public void postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
+            if (!this.edgesLiquid(worldGenLevel, boundingBox)) {
                 this.generateBox(worldGenLevel, boundingBox, 0, 5, 0, 2, 7, 1, CAVE_AIR, CAVE_AIR, false);
                 this.generateBox(worldGenLevel, boundingBox, 0, 0, 7, 2, 2, 8, CAVE_AIR, CAVE_AIR, false);
 
@@ -289,7 +284,6 @@ public class MineShaftPieces {
                     this.generateBox(worldGenLevel, boundingBox, 0, 5 - i - (i < 4 ? 1 : 0), 2 + i, 2, 7 - i, 2 + i, CAVE_AIR, CAVE_AIR, false);
                 }
 
-                return true;
             }
         }
     }
@@ -300,7 +294,7 @@ public class MineShaftPieces {
         private boolean hasPlacedSpider;
         private final int numSections;
 
-        public MineShaftCorridor(ServerLevel serverLevel, CompoundTag compoundTag) {
+        public MineShaftCorridor(CompoundTag compoundTag) {
             super(StructurePieceType.MINE_SHAFT_CORRIDOR, compoundTag);
             this.hasRails = compoundTag.getBoolean("hr");
             this.spiderCorridor = compoundTag.getBoolean("sc");
@@ -308,8 +302,8 @@ public class MineShaftPieces {
             this.numSections = compoundTag.getInt("Num");
         }
 
-        protected void addAdditionalSaveData(ServerLevel serverLevel, CompoundTag compoundTag) {
-            super.addAdditionalSaveData(serverLevel, compoundTag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
+            super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
             compoundTag.putBoolean("hr", this.hasRails);
             compoundTag.putBoolean("sc", this.spiderCorridor);
             compoundTag.putBoolean("hps", this.hasPlacedSpider);
@@ -443,10 +437,8 @@ public class MineShaftPieces {
             }
         }
 
-        public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
-            if (this.edgesLiquid(worldGenLevel, boundingBox)) {
-                return false;
-            } else {
+        public void postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
+            if (!this.edgesLiquid(worldGenLevel, boundingBox)) {
                 int i = false;
                 int j = true;
                 int k = false;
@@ -520,7 +512,6 @@ public class MineShaftPieces {
                     }
                 }
 
-                return true;
             }
         }
 
@@ -676,7 +667,7 @@ public class MineShaftPieces {
             return !blockState.is(this.type.getPlanksState().getBlock()) && !blockState.is(this.type.getWoodState().getBlock()) && !blockState.is(this.type.getFenceState().getBlock()) && !blockState.is(Blocks.CHAIN);
         }
 
-        protected void addAdditionalSaveData(ServerLevel serverLevel, CompoundTag compoundTag) {
+        protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
             compoundTag.putInt("MST", this.type.ordinal());
         }
 
@@ -760,15 +751,15 @@ public class MineShaftPieces {
             this.type = type;
         }
 
-        public MineShaftRoom(ServerLevel serverLevel, CompoundTag compoundTag) {
+        public MineShaftRoom(CompoundTag compoundTag) {
             super(StructurePieceType.MINE_SHAFT_ROOM, compoundTag);
             DataResult var10000 = BoundingBox.CODEC.listOf().parse(NbtOps.INSTANCE, compoundTag.getList("Entrances", 11));
             Logger var10001 = MineShaftPieces.LOGGER;
             Objects.requireNonNull(var10001);
-            Optional var3 = var10000.resultOrPartial(var10001::error);
-            List var4 = this.childEntranceBoxes;
-            Objects.requireNonNull(var4);
-            var3.ifPresent(var4::addAll);
+            Optional var2 = var10000.resultOrPartial(var10001::error);
+            List var3 = this.childEntranceBoxes;
+            Objects.requireNonNull(var3);
+            var2.ifPresent(var3::addAll);
         }
 
         public void addChildren(StructurePiece structurePiece, StructurePieceAccessor structurePieceAccessor, Random random) {
@@ -835,10 +826,8 @@ public class MineShaftPieces {
 
         }
 
-        public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
-            if (this.edgesLiquid(worldGenLevel, boundingBox)) {
-                return false;
-            } else {
+        public void postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
+            if (!this.edgesLiquid(worldGenLevel, boundingBox)) {
                 this.generateBox(worldGenLevel, boundingBox, this.boundingBox.minX(), this.boundingBox.minY() + 1, this.boundingBox.minZ(), this.boundingBox.maxX(), Math.min(this.boundingBox.minY() + 3, this.boundingBox.maxY()), this.boundingBox.maxZ(), CAVE_AIR, CAVE_AIR, false);
                 Iterator var8 = this.childEntranceBoxes.iterator();
 
@@ -848,7 +837,6 @@ public class MineShaftPieces {
                 }
 
                 this.generateUpperHalfSphere(worldGenLevel, boundingBox, this.boundingBox.minX(), this.boundingBox.minY() + 4, this.boundingBox.minZ(), this.boundingBox.maxX(), this.boundingBox.maxY(), this.boundingBox.maxZ(), CAVE_AIR, false);
-                return true;
             }
         }
 
@@ -863,8 +851,8 @@ public class MineShaftPieces {
 
         }
 
-        protected void addAdditionalSaveData(ServerLevel serverLevel, CompoundTag compoundTag) {
-            super.addAdditionalSaveData(serverLevel, compoundTag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
+            super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
             DataResult var10000 = BoundingBox.CODEC.listOf().encodeStart(NbtOps.INSTANCE, this.childEntranceBoxes);
             Logger var10001 = MineShaftPieces.LOGGER;
             Objects.requireNonNull(var10001);

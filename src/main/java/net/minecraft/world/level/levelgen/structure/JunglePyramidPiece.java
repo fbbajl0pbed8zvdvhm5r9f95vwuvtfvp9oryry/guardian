@@ -4,7 +4,6 @@ import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -22,6 +21,7 @@ import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.RedstoneSide;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class JunglePyramidPiece extends ScatteredFeaturePiece {
@@ -37,7 +37,7 @@ public class JunglePyramidPiece extends ScatteredFeaturePiece {
         super(StructurePieceType.JUNGLE_PYRAMID_PIECE, i, 64, j, 12, 10, 15, getRandomHorizontalDirection(random));
     }
 
-    public JunglePyramidPiece(ServerLevel serverLevel, CompoundTag compoundTag) {
+    public JunglePyramidPiece(CompoundTag compoundTag) {
         super(StructurePieceType.JUNGLE_PYRAMID_PIECE, compoundTag);
         this.placedMainChest = compoundTag.getBoolean("placedMainChest");
         this.placedHiddenChest = compoundTag.getBoolean("placedHiddenChest");
@@ -45,18 +45,16 @@ public class JunglePyramidPiece extends ScatteredFeaturePiece {
         this.placedTrap2 = compoundTag.getBoolean("placedTrap2");
     }
 
-    protected void addAdditionalSaveData(ServerLevel serverLevel, CompoundTag compoundTag) {
-        super.addAdditionalSaveData(serverLevel, compoundTag);
+    protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
+        super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
         compoundTag.putBoolean("placedMainChest", this.placedMainChest);
         compoundTag.putBoolean("placedHiddenChest", this.placedHiddenChest);
         compoundTag.putBoolean("placedTrap1", this.placedTrap1);
         compoundTag.putBoolean("placedTrap2", this.placedTrap2);
     }
 
-    public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
-        if (!this.updateAverageGroundHeight(worldGenLevel, boundingBox, 0)) {
-            return false;
-        } else {
+    public void postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
+        if (this.updateAverageGroundHeight(worldGenLevel, boundingBox, 0)) {
             this.generateBox(worldGenLevel, boundingBox, 0, -4, 0, this.width - 1, 0, this.depth - 1, false, random, STONE_SELECTOR);
             this.generateBox(worldGenLevel, boundingBox, 2, 1, 2, 9, 2, 2, false, random, STONE_SELECTOR);
             this.generateBox(worldGenLevel, boundingBox, 2, 1, 12, 9, 2, 12, false, random, STONE_SELECTOR);
@@ -231,7 +229,6 @@ public class JunglePyramidPiece extends ScatteredFeaturePiece {
                 this.placedHiddenChest = this.createChest(worldGenLevel, boundingBox, random, 9, -3, 10, BuiltInLootTables.JUNGLE_TEMPLE);
             }
 
-            return true;
         }
     }
 

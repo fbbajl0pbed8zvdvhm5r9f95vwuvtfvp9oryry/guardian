@@ -2,18 +2,13 @@ package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.Iterator;
-import java.util.Random;
 import java.util.Set;
-import java.util.function.Predicate;
 import net.minecraft.core.Direction;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.util.random.WeightedEntry;
 import net.minecraft.util.random.WeightedRandomList;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.StructureFeatureManager;
-import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.MobSpawnSettings;
@@ -21,16 +16,17 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.OceanMonumentPieces;
-import net.minecraft.world.level.levelgen.structure.StructureStart;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.pieces.PieceGenerator;
+import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 
 public class OceanMonumentFeature extends StructureFeature<NoneFeatureConfiguration> {
-    private static final WeightedRandomList<MobSpawnSettings.SpawnerData> MONUMENT_ENEMIES;
+    public static final WeightedRandomList<MobSpawnSettings.SpawnerData> MONUMENT_ENEMIES;
 
     public OceanMonumentFeature(Codec<NoneFeatureConfiguration> codec) {
-        super(codec);
+        super(codec, OceanMonumentFeature::generatePieces);
     }
 
     protected boolean linearSeparation() {
@@ -55,47 +51,39 @@ public class OceanMonumentFeature extends StructureFeature<NoneFeatureConfigurat
         return false;
     }
 
-    public StructureFeature.StructureStartFactory<NoneFeatureConfiguration> getStartFactory() {
-        return OceanMonumentStart::new;
+    private static StructurePiece createTopPiece(ChunkPos chunkPos, WorldgenRandom worldgenRandom) {
+        int i = chunkPos.getMinBlockX() - 29;
+        int j = chunkPos.getMinBlockZ() - 29;
+        Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(worldgenRandom);
+        return new OceanMonumentPieces.MonumentBuilding(worldgenRandom, i, j, direction);
     }
 
-    public WeightedRandomList<MobSpawnSettings.SpawnerData> getSpecialEnemies() {
-        return MONUMENT_ENEMIES;
+    private static void generatePieces(StructurePiecesBuilder structurePiecesBuilder, NoneFeatureConfiguration noneFeatureConfiguration, PieceGenerator.Context context) {
+        generatePieces(structurePiecesBuilder, context);
+    }
+
+    private static void generatePieces(StructurePiecesBuilder structurePiecesBuilder, PieceGenerator.Context context) {
+        if (context.validBiomeOnTop(Heightmap.Types.OCEAN_FLOOR_WG)) {
+            structurePiecesBuilder.addPiece(createTopPiece(context.chunkPos(), context.random()));
+        }
+
+    }
+
+    public static PiecesContainer regeneratePiecesAfterLoad(ChunkPos chunkPos, long l, PiecesContainer piecesContainer) {
+        if (piecesContainer.isEmpty()) {
+            return piecesContainer;
+        } else {
+            WorldgenRandom worldgenRandom = new WorldgenRandom();
+            worldgenRandom.setLargeFeatureSeed(l, chunkPos.x, chunkPos.z);
+            StructurePiece structurePiece = createTopPiece(chunkPos, worldgenRandom);
+            StructurePiecesBuilder structurePiecesBuilder = new StructurePiecesBuilder();
+            structurePiecesBuilder.addPiece(structurePiece);
+            return structurePiecesBuilder.build();
+        }
     }
 
     static {
         MONUMENT_ENEMIES = WeightedRandomList.create((WeightedEntry[])(new MobSpawnSettings.SpawnerData(EntityType.GUARDIAN, 1, 2, 4)));
-    }
-
-    public static class OceanMonumentStart extends StructureStart<NoneFeatureConfiguration> {
-        private boolean isCreated;
-
-        public OceanMonumentStart(StructureFeature<NoneFeatureConfiguration> structureFeature, ChunkPos chunkPos, int i, long l) {
-            super(structureFeature, chunkPos, i, l);
-        }
-
-        public void generatePieces(RegistryAccess registryAccess, ChunkGenerator chunkGenerator, StructureManager structureManager, ChunkPos chunkPos, NoneFeatureConfiguration noneFeatureConfiguration, LevelHeightAccessor levelHeightAccessor, Predicate<Biome> predicate) {
-            this.generatePieces(chunkGenerator, levelHeightAccessor, predicate, chunkPos);
-        }
-
-        private void generatePieces(ChunkGenerator chunkGenerator, LevelHeightAccessor levelHeightAccessor, Predicate<Biome> predicate, ChunkPos chunkPos) {
-            if (StructureFeature.validBiomeOnTop(chunkGenerator, levelHeightAccessor, predicate, Heightmap.Types.OCEAN_FLOOR_WG, chunkPos.getMiddleBlockX(), chunkPos.getMiddleBlockZ())) {
-                int i = chunkPos.getMinBlockX() - 29;
-                int j = chunkPos.getMinBlockZ() - 29;
-                Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(this.random);
-                this.addPiece(new OceanMonumentPieces.MonumentBuilding(this.random, i, j, direction));
-                this.isCreated = true;
-            }
-        }
-
-        public void placeInChunk(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, Predicate<Biome> predicate, BoundingBox boundingBox, ChunkPos chunkPos) {
-            if (!this.isCreated) {
-                this.pieces.clear();
-                this.generatePieces(chunkGenerator, worldGenLevel, predicate, this.getChunkPos());
-            }
-
-            super.placeInChunk(worldGenLevel, structureFeatureManager, chunkGenerator, random, predicate, boundingBox, chunkPos);
-        }
     }
 }
 

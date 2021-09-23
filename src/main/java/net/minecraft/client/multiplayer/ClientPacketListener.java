@@ -33,6 +33,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.ClientRecipeBook;
+import net.minecraft.client.ClientTelemetryManager;
 import net.minecraft.client.DebugQueryHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -302,8 +303,9 @@ public class ClientPacketListener implements ClientGamePacketListener {
     private final UUID id;
     private Set<ResourceKey<Level>> levels;
     private RegistryAccess registryAccess;
+    private final ClientTelemetryManager telemetryManager;
 
-    public ClientPacketListener(Minecraft minecraft, Screen screen, Connection connection, GameProfile gameProfile) {
+    public ClientPacketListener(Minecraft minecraft, Screen screen, Connection connection, GameProfile gameProfile, ClientTelemetryManager clientTelemetryManager) {
         this.tags = TagContainer.EMPTY;
         this.debugQueryHandler = new DebugQueryHandler(this);
         this.serverChunkRadius = 3;
@@ -318,6 +320,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
         this.localGameProfile = gameProfile;
         this.advancements = new ClientAdvancements(minecraft);
         this.suggestionsProvider = new ClientSuggestionProvider(this, minecraft);
+        this.telemetryManager = clientTelemetryManager;
     }
 
     public ClientSuggestionProvider getSuggestionsProvider() {
@@ -379,6 +382,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
         this.minecraft.options.broadcastOptions();
         this.connection.send(new ServerboundCustomPayloadPacket(ServerboundCustomPayloadPacket.BRAND, (new FriendlyByteBuf(Unpooled.buffer())).writeUtf(ClientBrandRetriever.getClientModName())));
         this.minecraft.getGame().onStartGameSession();
+        this.telemetryManager.onPlayerInfoReceived(clientboundLoginPacket.gameType(), clientboundLoginPacket.hardcore());
     }
 
     public void handleAddEntity(ClientboundAddEntityPacket clientboundAddEntityPacket) {
@@ -672,6 +676,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
 
     public void onDisconnect(Component component) {
         this.minecraft.clearLevel();
+        this.telemetryManager.onDisconnect();
         if (this.callbackScreen != null) {
             if (this.callbackScreen instanceof RealmsScreen) {
                 this.minecraft.setScreen(new DisconnectedRealmsScreen(this.callbackScreen, GENERIC_DISCONNECT_MESSAGE, component));
@@ -1643,7 +1648,9 @@ public class ClientPacketListener implements ClientGamePacketListener {
         try {
             friendlyByteBuf = clientboundCustomPayloadPacket.getData();
             if (ClientboundCustomPayloadPacket.BRAND.equals(resourceLocation)) {
-                this.minecraft.player.setServerBrand(friendlyByteBuf.readUtf());
+                String string = friendlyByteBuf.readUtf();
+                this.minecraft.player.setServerBrand(string);
+                this.telemetryManager.onServerBrandReceived(string);
             } else {
                 int w;
                 if (ClientboundCustomPayloadPacket.DEBUG_PATHFINDING_PACKET.equals(resourceLocation)) {
@@ -1690,12 +1697,12 @@ public class ClientPacketListener implements ClientGamePacketListener {
                             }
                         } else {
                             BlockPos blockPos12;
-                            String string11;
+                            String string12;
                             if (ClientboundCustomPayloadPacket.DEBUG_POI_ADDED_PACKET.equals(resourceLocation)) {
                                 blockPos12 = friendlyByteBuf.readBlockPos();
-                                string11 = friendlyByteBuf.readUtf();
+                                string12 = friendlyByteBuf.readUtf();
                                 ac = friendlyByteBuf.readInt();
-                                BrainDebugRenderer.PoiInfo poiInfo = new BrainDebugRenderer.PoiInfo(blockPos12, string11, ac);
+                                BrainDebugRenderer.PoiInfo poiInfo = new BrainDebugRenderer.PoiInfo(blockPos12, string12, ac);
                                 this.minecraft.debugRenderer.brainDebugRenderer.addPoi(poiInfo);
                             } else if (ClientboundCustomPayloadPacket.DEBUG_POI_REMOVED_PACKET.equals(resourceLocation)) {
                                 blockPos12 = friendlyByteBuf.readBlockPos();
@@ -1713,8 +1720,8 @@ public class ClientPacketListener implements ClientGamePacketListener {
                                 for(int u = 0; u < ac; ++u) {
                                     v = friendlyByteBuf.readInt();
                                     boolean bl = friendlyByteBuf.readBoolean();
-                                    String string2 = friendlyByteBuf.readUtf(255);
-                                    list3.add(new GoalSelectorDebugRenderer.DebugGoal(blockPos12, v, string2, bl));
+                                    String string3 = friendlyByteBuf.readUtf(255);
+                                    list3.add(new GoalSelectorDebugRenderer.DebugGoal(blockPos12, v, string3, bl));
                                 }
 
                                 this.minecraft.debugRenderer.goalSelectorRenderer.addGoalSelector(yb, list3);
@@ -1742,12 +1749,12 @@ public class ClientPacketListener implements ClientGamePacketListener {
                                     position2 = new PositionImpl(nb, ob, pb);
                                     uUID2 = friendlyByteBuf.readUUID();
                                     qb = friendlyByteBuf.readInt();
-                                    String string3 = friendlyByteBuf.readUtf();
                                     String string4 = friendlyByteBuf.readUtf();
+                                    String string5 = friendlyByteBuf.readUtf();
                                     int z = friendlyByteBuf.readInt();
                                     float h = friendlyByteBuf.readFloat();
                                     float ab = friendlyByteBuf.readFloat();
-                                    String string5 = friendlyByteBuf.readUtf();
+                                    String string6 = friendlyByteBuf.readUtf();
                                     boolean bl2 = friendlyByteBuf.readBoolean();
                                     Path path3;
                                     if (bl2) {
@@ -1757,29 +1764,29 @@ public class ClientPacketListener implements ClientGamePacketListener {
                                     }
 
                                     boolean bl3 = friendlyByteBuf.readBoolean();
-                                    BrainDebugRenderer.BrainDump brainDump = new BrainDebugRenderer.BrainDump(uUID2, qb, string3, string4, z, h, ab, position2, string5, path3, bl3);
+                                    BrainDebugRenderer.BrainDump brainDump = new BrainDebugRenderer.BrainDump(uUID2, qb, string4, string5, z, h, ab, position2, string6, path3, bl3);
                                     vb = friendlyByteBuf.readVarInt();
 
                                     int db;
                                     for(db = 0; db < vb; ++db) {
-                                        String string6 = friendlyByteBuf.readUtf();
-                                        brainDump.activities.add(string6);
+                                        String string7 = friendlyByteBuf.readUtf();
+                                        brainDump.activities.add(string7);
                                     }
 
                                     db = friendlyByteBuf.readVarInt();
 
                                     int fb;
                                     for(fb = 0; fb < db; ++fb) {
-                                        String string7 = friendlyByteBuf.readUtf();
-                                        brainDump.behaviors.add(string7);
+                                        String string8 = friendlyByteBuf.readUtf();
+                                        brainDump.behaviors.add(string8);
                                     }
 
                                     fb = friendlyByteBuf.readVarInt();
 
                                     int hb;
                                     for(hb = 0; hb < fb; ++hb) {
-                                        String string8 = friendlyByteBuf.readUtf();
-                                        brainDump.memories.add(string8);
+                                        String string9 = friendlyByteBuf.readUtf();
+                                        brainDump.memories.add(string9);
                                     }
 
                                     hb = friendlyByteBuf.readVarInt();
@@ -1801,8 +1808,8 @@ public class ClientPacketListener implements ClientGamePacketListener {
                                     lb = friendlyByteBuf.readVarInt();
 
                                     for(int mb = 0; mb < lb; ++mb) {
-                                        String string9 = friendlyByteBuf.readUtf();
-                                        brainDump.gossips.add(string9);
+                                        String string10 = friendlyByteBuf.readUtf();
+                                        brainDump.gossips.add(string10);
                                     }
 
                                     this.minecraft.debugRenderer.brainDebugRenderer.addOrUpdateBrainDump(brainDump);
@@ -1837,8 +1844,8 @@ public class ClientPacketListener implements ClientGamePacketListener {
 
                                     int ub;
                                     for(ub = 0; ub < sb; ++ub) {
-                                        String string10 = friendlyByteBuf.readUtf();
-                                        beeInfo.goals.add(string10);
+                                        String string11 = friendlyByteBuf.readUtf();
+                                        beeInfo.goals.add(string11);
                                     }
 
                                     ub = friendlyByteBuf.readVarInt();
@@ -1853,20 +1860,20 @@ public class ClientPacketListener implements ClientGamePacketListener {
                                     int zb;
                                     if (ClientboundCustomPayloadPacket.DEBUG_HIVE.equals(resourceLocation)) {
                                         blockPos12 = friendlyByteBuf.readBlockPos();
-                                        string11 = friendlyByteBuf.readUtf();
+                                        string12 = friendlyByteBuf.readUtf();
                                         ac = friendlyByteBuf.readInt();
                                         zb = friendlyByteBuf.readInt();
                                         boolean bl7 = friendlyByteBuf.readBoolean();
-                                        BeeDebugRenderer.HiveInfo hiveInfo = new BeeDebugRenderer.HiveInfo(blockPos12, string11, ac, zb, bl7, this.level.getGameTime());
+                                        BeeDebugRenderer.HiveInfo hiveInfo = new BeeDebugRenderer.HiveInfo(blockPos12, string12, ac, zb, bl7, this.level.getGameTime());
                                         this.minecraft.debugRenderer.beeDebugRenderer.addOrUpdateHiveInfo(hiveInfo);
                                     } else if (ClientboundCustomPayloadPacket.DEBUG_GAME_TEST_CLEAR.equals(resourceLocation)) {
                                         this.minecraft.debugRenderer.gameTestDebugRenderer.clear();
                                     } else if (ClientboundCustomPayloadPacket.DEBUG_GAME_TEST_ADD_MARKER.equals(resourceLocation)) {
                                         blockPos12 = friendlyByteBuf.readBlockPos();
                                         yb = friendlyByteBuf.readInt();
-                                        String string12 = friendlyByteBuf.readUtf();
+                                        String string13 = friendlyByteBuf.readUtf();
                                         zb = friendlyByteBuf.readInt();
-                                        this.minecraft.debugRenderer.gameTestDebugRenderer.addMarker(blockPos12, yb, string12, zb);
+                                        this.minecraft.debugRenderer.gameTestDebugRenderer.addMarker(blockPos12, yb, string13, zb);
                                     } else if (ClientboundCustomPayloadPacket.DEBUG_GAME_EVENT.equals(resourceLocation)) {
                                         GameEvent gameEvent = (GameEvent)Registry.GAME_EVENT.get(new ResourceLocation(friendlyByteBuf.readUtf()));
                                         BlockPos blockPos13 = friendlyByteBuf.readBlockPos();

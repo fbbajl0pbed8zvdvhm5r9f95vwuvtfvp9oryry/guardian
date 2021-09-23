@@ -82,20 +82,16 @@ public class TreeFeature extends Feature<TreeConfiguration> {
         int k = i - j;
         int l = treeConfiguration.foliagePlacer.foliageRadius(random, k);
         if (blockPos.getY() >= worldGenLevel.getMinBuildHeight() + 1 && blockPos.getY() + i + 1 <= worldGenLevel.getMaxBuildHeight()) {
-            if (!treeConfiguration.saplingProvider.getState(random, blockPos).canSurvive(worldGenLevel, blockPos)) {
-                return false;
+            OptionalInt optionalInt = treeConfiguration.minimumSize.minClippedHeight();
+            int m = this.getMaxFreeTreeHeight(worldGenLevel, i, blockPos, treeConfiguration);
+            if (m >= i || optionalInt.isPresent() && m >= optionalInt.getAsInt()) {
+                List<FoliagePlacer.FoliageAttachment> list = treeConfiguration.trunkPlacer.placeTrunk(worldGenLevel, biConsumer, random, m, blockPos, treeConfiguration);
+                list.forEach((foliageAttachment) -> {
+                    treeConfiguration.foliagePlacer.createFoliage(worldGenLevel, biConsumer2, random, treeConfiguration, m, foliageAttachment, j, l);
+                });
+                return true;
             } else {
-                OptionalInt optionalInt = treeConfiguration.minimumSize.minClippedHeight();
-                int m = this.getMaxFreeTreeHeight(worldGenLevel, i, blockPos, treeConfiguration);
-                if (m >= i || optionalInt.isPresent() && m >= optionalInt.getAsInt()) {
-                    List<FoliagePlacer.FoliageAttachment> list = treeConfiguration.trunkPlacer.placeTrunk(worldGenLevel, biConsumer, random, m, blockPos, treeConfiguration);
-                    list.forEach((foliageAttachment) -> {
-                        treeConfiguration.foliagePlacer.createFoliage(worldGenLevel, biConsumer2, random, treeConfiguration, m, foliageAttachment, j, l);
-                    });
-                    return true;
-                } else {
-                    return false;
-                }
+                return false;
             }
         } else {
             return false;

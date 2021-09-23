@@ -260,24 +260,28 @@ public interface Aquifer {
         public FluidStatus computeFluid(int i, int j, int k) {
             FluidStatus fluidStatus = this.globalFluidPicker.computeFluid(i, j, k);
             int l = Integer.MAX_VALUE;
-            int m = j + 6;
+            int m = j + 12;
+            int n = j - 12;
             boolean bl = false;
-            int[][] var8 = SURFACE_SAMPLING_OFFSETS_IN_CHUNKS;
-            int var9 = var8.length;
+            int[][] var9 = SURFACE_SAMPLING_OFFSETS_IN_CHUNKS;
+            int t = var9.length;
 
-            int t;
-            int v;
-            for(t = 0; t < var9; ++t) {
-                int[] is = var8[t];
-                v = i + SectionPos.sectionToBlockCoord(is[0]);
-                int o = k + SectionPos.sectionToBlockCoord(is[1]);
-                int p = this.sampler.getPreliminarySurfaceLevel(v, o, this.noiseChunk.terrainInfoWide(this.sampler, QuartPos.fromBlock(v), QuartPos.fromBlock(o)));
-                int q = p + 8;
+            int u;
+            for(u = 0; u < t; ++u) {
+                int[] is = var9[u];
+                int o = i + SectionPos.sectionToBlockCoord(is[0]);
+                int p = k + SectionPos.sectionToBlockCoord(is[1]);
+                int q = this.sampler.getPreliminarySurfaceLevel(o, p, this.noiseChunk.terrainInfoWide(this.sampler, QuartPos.fromBlock(o), QuartPos.fromBlock(p)));
+                int r = q + 8;
                 boolean bl2 = is[0] == 0 && is[1] == 0;
-                boolean bl3 = m > q;
+                if (bl2 && n > r) {
+                    return fluidStatus;
+                }
+
+                boolean bl3 = m > r;
                 if (bl3 || bl2) {
-                    FluidStatus fluidStatus2 = this.globalFluidPicker.computeFluid(v, q, o);
-                    if (!fluidStatus2.at(q).isAir()) {
+                    FluidStatus fluidStatus2 = this.globalFluidPicker.computeFluid(o, r, p);
+                    if (!fluidStatus2.at(r).isAir()) {
                         if (bl2) {
                             bl = true;
                         }
@@ -288,51 +292,46 @@ public interface Aquifer {
                     }
                 }
 
-                l = Math.min(l, p);
+                l = Math.min(l, q);
             }
 
-            int r = j - 6;
-            if (r > l) {
-                return fluidStatus;
+            int s = true;
+            t = Math.floorDiv(i, 64);
+            u = Math.floorDiv(j, 40);
+            int v = Math.floorDiv(k, 64);
+            int w = true;
+            int x = true;
+            double d = this.waterLevelNoise.getValue((double)t, (double)u / 1.4, (double)v) * 50.0 + -20.0;
+            int y = u * 40 + 20;
+            if (bl && y >= l - 30 && y < fluidStatus.fluidLevel) {
+                if (d > -12.0) {
+                    return fluidStatus;
+                }
+
+                if (d > -20.0) {
+                    return new FluidStatus(l - 12 + (int)d, Blocks.WATER.defaultBlockState());
+                }
+
+                d = -40.0;
             } else {
-                int s = true;
-                t = Math.floorDiv(i, 64);
-                int u = Math.floorDiv(j, 40);
-                v = Math.floorDiv(k, 64);
-                int w = true;
-                int x = true;
-                double d = this.waterLevelNoise.getValue((double)t, (double)u / 1.4, (double)v) * 50.0 + -20.0;
-                int y = u * 40 + 20;
-                if (bl && y >= l - 30 && y < fluidStatus.fluidLevel) {
-                    if (d > -12.0) {
-                        return fluidStatus;
-                    }
+                if (d > 4.0) {
+                    d *= 4.0;
+                }
 
-                    if (d > -20.0) {
-                        return new FluidStatus(l - 12 + (int)d, Blocks.WATER.defaultBlockState());
-                    }
-
+                if (d < -10.0) {
                     d = -40.0;
-                } else {
-                    if (d > 4.0) {
-                        d *= 4.0;
-                    }
-
-                    if (d < -10.0) {
-                        d = -40.0;
-                    }
                 }
-
-                int z = y + Mth.floor(d);
-                int ab = Math.min(l, z);
-                boolean bl4 = false;
-                if (y == -20 && !bl) {
-                    double e = this.lavaNoise.getValue((double)t, (double)u / 1.4, (double)v);
-                    bl4 = Math.abs(e) > 0.2199999988079071;
-                }
-
-                return new FluidStatus(ab, bl4 ? Blocks.LAVA.defaultBlockState() : fluidStatus.fluidType);
             }
+
+            int z = y + Mth.floor(d);
+            int ab = Math.min(l, z);
+            boolean bl4 = false;
+            if (y == -20 && !bl) {
+                double e = this.lavaNoise.getValue((double)t, (double)u / 1.4, (double)v);
+                bl4 = Math.abs(e) > 0.2199999988079071;
+            }
+
+            return new FluidStatus(ab, bl4 ? Blocks.LAVA.defaultBlockState() : fluidStatus.fluidType);
         }
     }
 
