@@ -41,7 +41,7 @@ public class NoiseSampler implements Climate.Sampler {
     private final NoiseChunk.NoiseFiller blendedNoise;
     @Nullable
     private final SimplexNoise islandNoise;
-    private final NormalNoise mountainPeakNoise;
+    private final NormalNoise jaggedNoise;
     private final double dimensionDensityFactor;
     private final double dimensionDensityOffset;
     private final int minCellY;
@@ -137,6 +137,9 @@ public class NoiseSampler implements Climate.Sampler {
         this.erosionNoise = NormalNoise.create(new SimpleRandomSource(l + 3L), noiseOctaves.erosion());
         this.weirdnessNoise = NormalNoise.create(new SimpleRandomSource(l + 4L), noiseOctaves.weirdness());
         this.offsetNoise = NormalNoise.create(new SimpleRandomSource(l + 5L), noiseOctaves.shift());
+        this.jaggedNoise = NormalNoise.create(
+            new SimpleRandomSource(l + 6L), -16, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0
+        );
         this.baseNoise = noiseChunk -> noiseChunk.createNoiseInterpolator(
             (ix, jx, kx) -> this.calculateBaseNoise(ix, jx, kx, noiseChunk.terrainInfo(QuartPos.fromBlock(ix), QuartPos.fromBlock(kx)))
         );
@@ -157,7 +160,6 @@ public class NoiseSampler implements Climate.Sampler {
         this.noodleThickness = yLimitedInterpolatableNoise(p, q, 0, 1.0, randomSource8.fork(), -8, 1.0);
         this.noodleRidgeA = yLimitedInterpolatableNoise(p, q, 0, 2.6666666666666665, randomSource8.fork(), -7, 1.0);
         this.noodleRidgeB = yLimitedInterpolatableNoise(p, q, 0, 2.6666666666666665, randomSource8.fork(), -7, 1.0);
-        this.mountainPeakNoise = NormalNoise.create(randomSource.fork(), -16, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0);
     }
 
     private static NoiseChunk.InterpolatableNoise yLimitedInterpolatableNoise(int i, int j, int k, double d, RandomSource randomSource, int l, double... ds) {
@@ -177,7 +179,7 @@ public class NoiseSampler implements Climate.Sampler {
         if (this.dimensionDensityFactor == 0.0 && this.dimensionDensityOffset == -0.030078125) {
             e = 0.0;
         } else {
-            double f = this.samplePeakNoise(terrainInfo.peaks(), i, k);
+            double f = this.sampleJaggedNoise(terrainInfo.jaggedness(), i, k);
             double g = this.computeDimensionDensity(j);
             double h = (g + terrainInfo.offset() + f) * terrainInfo.factor();
             e = h * (h > 0.0 ? 4 : 1);
@@ -226,13 +228,13 @@ public class NoiseSampler implements Climate.Sampler {
         return Mth.clamp(jb, -64.0, 64.0);
     }
 
-    private double samplePeakNoise(double d, double e, double f) {
+    private double sampleJaggedNoise(double d, double e, double f) {
         if (d == 0.0) {
             return 0.0;
         }
 
         float g = 1500.0F;
-        double h = this.mountainPeakNoise.getValue(e * 1500.0, 0.0, f * 1500.0);
+        double h = this.jaggedNoise.getValue(e * 1500.0, 0.0, f * 1500.0);
         return h > 0.0 ? d * h : d / 2.0 * h;
     }
 
@@ -374,7 +376,7 @@ public class NoiseSampler implements Climate.Sampler {
             return new TerrainInfo(d, e, 0.0);
         } else {
             TerrainShaper.Point point = this.shaper.makePoint(f, h, g);
-            return new TerrainInfo(this.shaper.offset(point), this.shaper.factor(point), this.shaper.peaks(point));
+            return new TerrainInfo(this.shaper.offset(point), this.shaper.factor(point), this.shaper.jaggedness(point));
         }
     }
 
