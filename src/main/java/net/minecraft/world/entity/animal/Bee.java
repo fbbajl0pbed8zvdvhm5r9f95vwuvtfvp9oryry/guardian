@@ -117,6 +117,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
     public static final String TAG_FLOWER_POS = "FlowerPos";
     public static final String TAG_HIVE_POS = "HivePos";
     private static final UniformInt PERSISTENT_ANGER_TIME;
+    @Nullable
     private UUID persistentAngerTarget;
     private float rollAmount;
     private float rollAmountO;
@@ -389,6 +390,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         this.entityData.set(DATA_REMAINING_ANGER_TIME, i);
     }
 
+    @Nullable
     public UUID getPersistentAngerTarget() {
         return this.persistentAngerTarget;
     }
@@ -655,6 +657,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         private int successfulPollinatingTicks;
         private int lastSoundPlayedTick;
         private boolean pollinating;
+        @Nullable
         private Vec3 hoverPos;
         private int pollinatingTicks;
         private static final int MAX_POLLINATING_TICKS = 600;
@@ -729,6 +732,10 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
             this.pollinating = false;
             Bee.this.navigation.stop();
             Bee.this.remainingCooldownBeforeLocatingNewFlower = 200;
+        }
+
+        public boolean requiresUpdateEveryTick() {
+            return true;
         }
 
         public void tick() {
@@ -962,7 +969,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         public void tick() {
             if (Bee.this.hivePos != null) {
                 ++this.travellingTicks;
-                if (this.travellingTicks > 600) {
+                if (this.travellingTicks > this.adjustedTickDelay(600)) {
                     this.dropAndBlacklistHive();
                 } else if (!Bee.this.navigation.isInProgress()) {
                     if (!Bee.this.closerThan(Bee.this.hivePos, 16)) {
@@ -1068,7 +1075,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         public void tick() {
             if (Bee.this.savedFlowerPos != null) {
                 ++this.travellingTicks;
-                if (this.travellingTicks > 600) {
+                if (this.travellingTicks > this.adjustedTickDelay(600)) {
                     Bee.this.savedFlowerPos = null;
                 } else if (!Bee.this.navigation.isInProgress()) {
                     if (Bee.this.isTooFarAway(Bee.this.savedFlowerPos)) {
@@ -1107,7 +1114,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         }
 
         public void tick() {
-            if (Bee.this.random.nextInt(30) == 0) {
+            if (Bee.this.random.nextInt(this.adjustedTickDelay(30)) == 0) {
                 for(int i = 1; i <= 2; ++i) {
                     BlockPos blockPos = Bee.this.blockPosition().below(i);
                     BlockState blockState = Bee.this.level.getBlockState(blockPos);

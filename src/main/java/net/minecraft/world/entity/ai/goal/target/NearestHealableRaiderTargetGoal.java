@@ -35,7 +35,7 @@ public class NearestHealableRaiderTargetGoal<T extends LivingEntity> extends Nea
     }
 
     public void start() {
-        this.cooldown = 200;
+        this.cooldown = reducedTickDelay(200);
         super.start();
     }
 }

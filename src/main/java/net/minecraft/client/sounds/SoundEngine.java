@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -46,7 +47,7 @@ public class SoundEngine {
     private static final float VOLUME_MAX = 1.0F;
     private static final int MIN_SOURCE_LIFETIME = 20;
     private static final Set<ResourceLocation> ONLY_WARN_ONCE = Sets.newHashSet();
-    private static final long DEFAULT_DEVICE_CHECK_INTERVAL = 1000L;
+    private static final long DEFAULT_DEVICE_CHECK_INTERVAL_MS = 1000L;
     public static final String MISSING_SOUND = "FOR THE DEBUG!";
     public static final String OPEN_AL_SOFT_PREFIX = "OpenAL Soft on ";
     public static final int OPEN_AL_SOFT_PREFIX_LENGTH = "OpenAL Soft on ".length();
@@ -60,6 +61,7 @@ public class SoundEngine {
     private final ChannelAccess channelAccess;
     private int tickCount;
     private long lastDeviceCheckTime;
+    private final AtomicReference<DeviceCheckState> devicePoolState;
     private final Map<SoundInstance, ChannelAccess.ChannelHandle> instanceToChannel;
     private final Multimap<SoundSource, SoundInstance> instanceBySource;
     private final List<TickableSoundInstance> tickingSounds;
@@ -73,6 +75,7 @@ public class SoundEngine {
         this.listener = this.library.getListener();
         this.executor = new SoundEngineExecutor();
         this.channelAccess = new ChannelAccess(this.library, this.executor);
+        this.devicePoolState = new AtomicReference(SoundEngine.DeviceCheckState.NO_CHANGE);
         this.instanceToChannel = Maps.newHashMap();
         this.instanceBySource = HashMultimap.create();
         this.tickingSounds = Lists.newArrayList();
@@ -198,22 +201,27 @@ public class SoundEngine {
         } else {
             long l = Util.getMillis();
             boolean bl = l - this.lastDeviceCheckTime >= 1000L;
-            if (!bl) {
-                return false;
-            } else {
+            if (bl) {
                 this.lastDeviceCheckTime = l;
-                if ("".equals(this.options.soundDevice)) {
-                    if (this.library.hasDefaultDeviceChanged()) {
-                        LOGGER.info("System default audio device has changed!");
-                        return true;
-                    }
-                } else if (!this.library.getCurrentDeviceName().equals(this.options.soundDevice) && this.library.getAvailableSoundDevices().contains(this.options.soundDevice)) {
-                    LOGGER.info("Preferred audio device has become available!");
-                    return true;
-                }
+                if (this.devicePoolState.compareAndSet(SoundEngine.DeviceCheckState.NO_CHANGE, SoundEngine.DeviceCheckState.ONGOING)) {
+                    String string = this.options.soundDevice;
+                    Util.ioPool().execute(() -> {
+                        if ("".equals(string)) {
+                            if (this.library.hasDefaultDeviceChanged()) {
+                                LOGGER.info("System default audio device has changed!");
+                                this.devicePoolState.compareAndSet(SoundEngine.DeviceCheckState.ONGOING, SoundEngine.DeviceCheckState.CHANGE_DETECTED);
+                            }
+                        } else if (!this.library.getCurrentDeviceName().equals(string) && this.library.getAvailableSoundDevices().contains(string)) {
+                            LOGGER.info("Preferred audio device has become available!");
+                            this.devicePoolState.compareAndSet(SoundEngine.DeviceCheckState.ONGOING, SoundEngine.DeviceCheckState.CHANGE_DETECTED);
+                        }
 
-                return false;
+                        this.devicePoolState.compareAndSet(SoundEngine.DeviceCheckState.ONGOING, SoundEngine.DeviceCheckState.NO_CHANGE);
+                    });
+                }
             }
+
+            return this.devicePoolState.compareAndSet(SoundEngine.DeviceCheckState.CHANGE_DETECTED, SoundEngine.DeviceCheckState.NO_CHANGE);
         }
     }
 
@@ -518,6 +526,13 @@ public class SoundEngine {
 
     public List<String> getAvailableSoundDevices() {
         return this.library.getAvailableSoundDevices();
+    }
+
+    @Environment(EnvType.CLIENT)
+    private static enum DeviceCheckState {
+        ONGOING,
+        CHANGE_DETECTED,
+        NO_CHANGE;
     }
 }
 

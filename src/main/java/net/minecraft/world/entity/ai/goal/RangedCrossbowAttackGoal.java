@@ -60,6 +60,10 @@ public class RangedCrossbowAttackGoal<T extends Monster & RangedAttackMob & Cros
 
     }
 
+    public boolean requiresUpdateEveryTick() {
+        return true;
+    }
+
     public void tick() {
         LivingEntity livingEntity = this.mob.getTarget();
         if (livingEntity != null) {

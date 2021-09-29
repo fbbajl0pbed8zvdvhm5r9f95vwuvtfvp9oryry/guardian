@@ -29,6 +29,10 @@ public class RandomLookAroundGoal extends Goal {
         this.lookTime = 20 + this.mob.getRandom().nextInt(20);
     }
 
+    public boolean requiresUpdateEveryTick() {
+        return true;
+    }
+
     public void tick() {
         --this.lookTime;
         this.mob.getLookControl().setLookAt(this.mob.getX() + this.relX, this.mob.getEyeY(), this.mob.getZ() + this.relZ);

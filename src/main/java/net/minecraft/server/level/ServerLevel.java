@@ -1189,8 +1189,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer != null) {
                 try {
                     writer.close();
-                } catch (Throwable var15) {
-                    var22.addSuppressed(var15);
+                } catch (Throwable var12) {
+                    var22.addSuppressed(var12);
                 }
             }
 
@@ -1207,16 +1207,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             writer2.write(crashReport.getFriendlyReport());
-        } catch (Throwable var19) {
+        } catch (Throwable var21) {
             if (writer2 != null) {
                 try {
                     writer2.close();
-                } catch (Throwable var14) {
-                    var19.addSuppressed(var14);
+                } catch (Throwable var15) {
+                    var21.addSuppressed(var15);
                 }
             }
 
-            throw var19;
+            throw var21;
         }
 
         if (writer2 != null) {
@@ -1228,16 +1228,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             chunkMap.dumpChunks(writer3);
-        } catch (Throwable var20) {
+        } catch (Throwable var18) {
             if (writer3 != null) {
                 try {
                     writer3.close();
-                } catch (Throwable var13) {
-                    var20.addSuppressed(var13);
+                } catch (Throwable var11) {
+                    var18.addSuppressed(var11);
                 }
             }
 
-            throw var20;
+            throw var18;
         }
 
         if (writer3 != null) {
@@ -1249,16 +1249,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.entityManager.dumpSections(writer4);
-        } catch (Throwable var21) {
+        } catch (Throwable var20) {
             if (writer4 != null) {
                 try {
                     writer4.close();
                 } catch (Throwable var16) {
-                    var21.addSuppressed(var16);
+                    var20.addSuppressed(var16);
                 }
             }
 
-            throw var21;
+            throw var20;
         }
 
         if (writer4 != null) {
@@ -1270,16 +1270,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             dumpEntities(writer5, this.getEntities().getAll());
-        } catch (Throwable var17) {
+        } catch (Throwable var19) {
             if (writer5 != null) {
                 try {
                     writer5.close();
-                } catch (Throwable var11) {
-                    var17.addSuppressed(var11);
+                } catch (Throwable var13) {
+                    var19.addSuppressed(var13);
                 }
             }
 
-            throw var17;
+            throw var19;
         }
 
         if (writer5 != null) {
@@ -1291,16 +1291,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.dumpBlockEntityTickers(writer6);
-        } catch (Throwable var18) {
+        } catch (Throwable var17) {
             if (writer6 != null) {
                 try {
                     writer6.close();
-                } catch (Throwable var12) {
-                    var18.addSuppressed(var12);
+                } catch (Throwable var14) {
+                    var17.addSuppressed(var14);
                 }
             }
 
-            throw var18;
+            throw var17;
         }
 
         if (writer6 != null) {
@@ -1373,7 +1373,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
         return this.dragonFight;
     }
 
-    public Stream<? extends StructureStart<?>> startsForFeature(SectionPos sectionPos, StructureFeature<?> structureFeature) {
+    public List<? extends StructureStart<?>> startsForFeature(SectionPos sectionPos, StructureFeature<?> structureFeature) {
         return this.structureFeatureManager().startsForFeature(sectionPos, structureFeature);
     }
 

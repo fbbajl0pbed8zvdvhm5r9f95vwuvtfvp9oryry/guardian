@@ -40,6 +40,7 @@ public class TextComponentTagVisitor implements TagVisitor {
     private Component result;
 
     public TextComponentTagVisitor(String string, int i) {
+        this.result = TextComponent.EMPTY;
         this.indentation = string;
         this.depth = i;
     }

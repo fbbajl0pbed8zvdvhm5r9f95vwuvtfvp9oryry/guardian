@@ -394,6 +394,10 @@ public class Slime extends Mob implements Enemy {
             return (this.slime.isInWater() || this.slime.isInLava()) && this.slime.getMoveControl() instanceof SlimeMoveControl;
         }
 
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
         public void tick() {
             if (this.slime.getRandom().nextFloat() < 0.8F) {
                 this.slime.getJumpControl().jump();
@@ -422,7 +426,7 @@ public class Slime extends Mob implements Enemy {
         }
 
         public void start() {
-            this.growTiredTimer = 300;
+            this.growTiredTimer = reducedTickDelay(300);
             super.start();
         }
 
@@ -437,8 +441,16 @@ public class Slime extends Mob implements Enemy {
             }
         }
 
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
         public void tick() {
-            this.slime.lookAt(this.slime.getTarget(), 10.0F, 10.0F);
+            LivingEntity livingEntity = this.slime.getTarget();
+            if (livingEntity != null) {
+                this.slime.lookAt(livingEntity, 10.0F, 10.0F);
+            }
+
             ((SlimeMoveControl)this.slime.getMoveControl()).setDirection(this.slime.getYRot(), this.slime.isDealsDamage());
         }
     }
@@ -459,7 +471,7 @@ public class Slime extends Mob implements Enemy {
 
         public void tick() {
             if (--this.nextRandomizeTime <= 0) {
-                this.nextRandomizeTime = 40 + this.slime.getRandom().nextInt(60);
+                this.nextRandomizeTime = this.adjustedTickDelay(40 + this.slime.getRandom().nextInt(60));
                 this.chosenDegrees = (float)this.slime.getRandom().nextInt(360);
             }
 

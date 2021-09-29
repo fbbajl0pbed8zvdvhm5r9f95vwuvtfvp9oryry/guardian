@@ -42,6 +42,7 @@ public class SnbtPrinterTagVisitor implements TagVisitor {
     }
 
     public SnbtPrinterTagVisitor(String string, int i, List<String> list) {
+        this.result = "";
         this.indentation = string;
         this.depth = i;
         this.path = list;

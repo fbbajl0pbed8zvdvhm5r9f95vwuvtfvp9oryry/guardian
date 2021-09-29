@@ -8,6 +8,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -317,53 +318,73 @@ public class ServerChunkCache extends ChunkSource {
 
     private void tickChunks() {
         long l = this.level.getGameTime();
-        long m = l - this.lastInhabitedUpdate;
         this.lastInhabitedUpdate = l;
-        LevelData levelData = this.level.getLevelData();
         boolean bl = this.level.isDebug();
-        boolean bl2 = this.level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING);
-        if (!bl) {
-            this.level.getProfiler().push("pollingChunks");
+        if (bl) {
+            this.chunkMap.tick();
+        } else {
+            LevelData levelData = this.level.getLevelData();
+            ProfilerFiller profilerFiller = this.level.getProfiler();
+            profilerFiller.push("pollingChunks");
             int i = this.level.getGameRules().getInt(GameRules.RULE_RANDOMTICKING);
-            boolean bl3 = levelData.getGameTime() % 400L == 0L;
-            this.level.getProfiler().push("naturalSpawnCount");
+            boolean bl2 = levelData.getGameTime() % 400L == 0L;
+            profilerFiller.push("naturalSpawnCount");
             int j = this.distanceManager.getNaturalSpawnChunkCount();
             NaturalSpawner.SpawnState spawnState = NaturalSpawner.createState(j, this.level.getAllEntities(), this::getFullChunk, new LocalMobCapCalculator(this.chunkMap));
             this.lastSpawnState = spawnState;
-            this.level.getProfiler().pop();
-            List<ChunkHolder> list = Lists.newArrayList(this.chunkMap.getChunks());
-            Collections.shuffle(list);
-            list.forEach((chunkHolder) -> {
-                Optional<LevelChunk> optional = ((Either)chunkHolder.getTickingChunkFuture().getNow(ChunkHolder.UNLOADED_LEVEL_CHUNK)).left();
-                if (optional.isPresent()) {
-                    LevelChunk levelChunk = (LevelChunk)optional.get();
-                    ChunkPos chunkPos = levelChunk.getPos();
-                    if (this.level.isPositionEntityTicking(chunkPos) && !this.chunkMap.noPlayersCloseForSpawning(chunkPos)) {
-                        levelChunk.setInhabitedTime(levelChunk.getInhabitedTime() + m);
-                        if (bl2 && (this.spawnEnemies || this.spawnFriendlies) && this.level.getWorldBorder().isWithinBounds(chunkPos)) {
-                            NaturalSpawner.spawnForChunk(this.level, levelChunk, spawnState, this.spawnFriendlies, this.spawnEnemies, bl3);
-                        }
+            profilerFiller.popPush("filteringLoadedChunks");
+            List<ChunkAndHolder> list = Lists.newArrayListWithCapacity(j);
+            Iterator var11 = this.chunkMap.getChunks().iterator();
 
-                        this.level.tickChunk(levelChunk, i);
-                    }
+            while(var11.hasNext()) {
+                ChunkHolder chunkHolder = (ChunkHolder)var11.next();
+                LevelChunk levelChunk = chunkHolder.getTickingChunk();
+                if (levelChunk != null) {
+                    list.add(new ChunkAndHolder(levelChunk, chunkHolder));
                 }
-            });
-            this.level.getProfiler().push("customSpawners");
-            if (bl2) {
-                this.level.tickCustomSpawners(this.spawnEnemies, this.spawnFriendlies);
             }
 
-            this.level.getProfiler().popPush("broadcast");
-            list.forEach((chunkHolder) -> {
-                Optional var10000 = ((Either)chunkHolder.getTickingChunkFuture().getNow(ChunkHolder.UNLOADED_LEVEL_CHUNK)).left();
-                Objects.requireNonNull(chunkHolder);
-                var10000.ifPresent(chunkHolder::broadcastChanges);
-            });
-            this.level.getProfiler().pop();
-            this.level.getProfiler().pop();
-        }
+            profilerFiller.popPush("spawnAndTick");
+            boolean bl3 = this.level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING);
+            long m = l - this.lastInhabitedUpdate;
+            Collections.shuffle(list);
+            Iterator var14 = list.iterator();
 
-        this.chunkMap.tick();
+            while(true) {
+                LevelChunk levelChunk2;
+                ChunkPos chunkPos;
+                do {
+                    do {
+                        if (!var14.hasNext()) {
+                            profilerFiller.popPush("customSpawners");
+                            if (bl3) {
+                                this.level.tickCustomSpawners(this.spawnEnemies, this.spawnFriendlies);
+                            }
+
+                            profilerFiller.popPush("broadcast");
+                            list.forEach((chunkAndHolderx) -> {
+                                chunkAndHolderx.holder.broadcastChanges(chunkAndHolderx.chunk);
+                            });
+                            profilerFiller.pop();
+                            profilerFiller.pop();
+                            this.chunkMap.tick();
+                            return;
+                        }
+
+                        ChunkAndHolder chunkAndHolder = (ChunkAndHolder)var14.next();
+                        levelChunk2 = chunkAndHolder.chunk;
+                        chunkPos = levelChunk2.getPos();
+                    } while(!this.level.isPositionEntityTicking(chunkPos));
+                } while(!this.chunkMap.anyPlayerCloseEnoughForSpawning(chunkPos));
+
+                levelChunk2.incrementInhabitedTime(m);
+                if (bl3 && (this.spawnEnemies || this.spawnFriendlies) && this.level.getWorldBorder().isWithinBounds(chunkPos)) {
+                    NaturalSpawner.spawnForChunk(this.level, levelChunk2, spawnState, this.spawnFriendlies, this.spawnEnemies, bl2);
+                }
+
+                this.level.tickChunk(levelChunk2, i);
+            }
+        }
     }
 
     private void getFullChunk(long l, Consumer<LevelChunk> consumer) {
@@ -507,6 +528,21 @@ public class ServerChunkCache extends ChunkSource {
                 ServerChunkCache.this.lightEngine.tryScheduleUpdate();
                 return super.pollTask();
             }
+        }
+    }
+
+    private static record ChunkAndHolder(LevelChunk chunk, ChunkHolder holder) {
+        ChunkAndHolder(LevelChunk levelChunk, ChunkHolder chunkHolder) {
+            this.chunk = levelChunk;
+            this.holder = chunkHolder;
+        }
+
+        public LevelChunk chunk() {
+            return this.chunk;
+        }
+
+        public ChunkHolder holder() {
+            return this.holder;
         }
     }
 }

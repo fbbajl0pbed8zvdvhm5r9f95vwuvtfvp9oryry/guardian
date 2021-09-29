@@ -43,6 +43,14 @@ public class WrappedGoal extends Goal {
         }
     }
 
+    public boolean requiresUpdateEveryTick() {
+        return this.goal.requiresUpdateEveryTick();
+    }
+
+    protected int adjustedTickDelay(int i) {
+        return this.goal.adjustedTickDelay(i);
+    }
+
     public void tick() {
         this.goal.tick();
     }

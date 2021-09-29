@@ -16,7 +16,7 @@ public class IpBanListEntry extends BanListEntry<String> {
     }
 
     public Component getDisplayName() {
-        return new TextComponent((String)this.getUser());
+        return new TextComponent(String.valueOf(this.getUser()));
     }
 
     public IpBanListEntry(JsonObject jsonObject) {

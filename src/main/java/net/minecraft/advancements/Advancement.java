@@ -29,7 +29,9 @@ import net.minecraft.world.level.ItemLike;
 import org.apache.commons.lang3.ArrayUtils;
 
 public class Advancement {
+    @Nullable
     private final Advancement parent;
+    @Nullable
     private final DisplayInfo display;
     private final AdvancementRewards rewards;
     private final ResourceLocation id;
@@ -130,11 +132,15 @@ public class Advancement {
     }
 
     public static class Builder {
+        @Nullable
         private ResourceLocation parentId;
+        @Nullable
         private Advancement parent;
+        @Nullable
         private DisplayInfo display;
         private AdvancementRewards rewards;
         private Map<String, Criterion> criteria;
+        @Nullable
         private String[][] requirements;
         private RequirementsStrategy requirementsStrategy;
 
@@ -295,6 +301,10 @@ public class Advancement {
         }
 
         public void serializeToNetwork(FriendlyByteBuf friendlyByteBuf) {
+            if (this.requirements == null) {
+                this.requirements = this.requirementsStrategy.createRequirements(this.criteria.keySet());
+            }
+
             if (this.parentId == null) {
                 friendlyByteBuf.writeBoolean(false);
             } else {

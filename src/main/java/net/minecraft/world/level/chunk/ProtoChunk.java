@@ -3,7 +3,6 @@ package net.minecraft.world.level.chunk;
 import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import it.unimi.dsi.fastutil.shorts.ShortList;
-import java.util.BitSet;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Iterator;
@@ -39,7 +38,7 @@ public class ProtoChunk extends ChunkAccess {
     private volatile ChunkStatus status;
     private final List<CompoundTag> entities;
     private final List<BlockPos> lights;
-    private final Map<GenerationStep.Carving, BitSet> carvingMasks;
+    private final Map<GenerationStep.Carving, CarvingMask> carvingMasks;
 
     public ProtoChunk(ChunkPos chunkPos, UpgradeData upgradeData, LevelHeightAccessor levelHeightAccessor, Registry<Biome> registry) {
         this(chunkPos, upgradeData, (LevelChunkSection[])null, new ProtoTickList((block) -> {
@@ -246,18 +245,18 @@ public class ProtoChunk extends ChunkAccess {
     }
 
     @Nullable
-    public BitSet getCarvingMask(GenerationStep.Carving carving) {
-        return (BitSet)this.carvingMasks.get(carving);
+    public CarvingMask getCarvingMask(GenerationStep.Carving carving) {
+        return (CarvingMask)this.carvingMasks.get(carving);
     }
 
-    public BitSet getOrCreateCarvingMask(GenerationStep.Carving carving) {
-        return (BitSet)this.carvingMasks.computeIfAbsent(carving, (carvingx) -> {
-            return new BitSet(98304);
+    public CarvingMask getOrCreateCarvingMask(GenerationStep.Carving carving) {
+        return (CarvingMask)this.carvingMasks.computeIfAbsent(carving, (carvingx) -> {
+            return new CarvingMask(this.getHeight(), this.getMinBuildHeight());
         });
     }
 
-    public void setCarvingMask(GenerationStep.Carving carving, BitSet bitSet) {
-        this.carvingMasks.put(carving, bitSet);
+    public void setCarvingMask(GenerationStep.Carving carving, CarvingMask carvingMask) {
+        this.carvingMasks.put(carving, carvingMask);
     }
 
     public void setLightEngine(LevelLightEngine levelLightEngine) {

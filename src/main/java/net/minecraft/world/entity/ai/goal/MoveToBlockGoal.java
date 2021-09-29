@@ -45,7 +45,7 @@ public abstract class MoveToBlockGoal extends Goal {
     }
 
     protected int nextStartTick(PathfinderMob pathfinderMob) {
-        return 200 + pathfinderMob.getRandom().nextInt(200);
+        return reducedTickDelay(200 + pathfinderMob.getRandom().nextInt(200));
     }
 
     public boolean canContinueToUse() {
@@ -68,6 +68,10 @@ public abstract class MoveToBlockGoal extends Goal {
 
     protected BlockPos getMoveToTarget() {
         return this.blockPos.above();
+    }
+
+    public boolean requiresUpdateEveryTick() {
+        return true;
     }
 
     public void tick() {

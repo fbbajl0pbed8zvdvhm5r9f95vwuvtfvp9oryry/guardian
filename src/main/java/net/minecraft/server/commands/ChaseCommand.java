@@ -19,7 +19,7 @@ import net.minecraft.world.level.Level;
 
 public class ChaseCommand {
     private static final String DEFAULT_CONNECT_HOST = "localhost";
-    private static final String DEFAULT_BIND_ADDRESS = "localhost";
+    private static final String DEFAULT_BIND_ADDRESS = "0.0.0.0";
     private static final int DEFAULT_PORT = 10000;
     private static final int BROADCAST_INTERVAL_MS = 100;
     public static BiMap<String, ResourceKey<Level>> DIMENSION_NAMES;
@@ -40,7 +40,7 @@ public class ChaseCommand {
         })).then(Commands.argument("port", IntegerArgumentType.integer(1024, 65535)).executes((commandContext) -> {
             return lead((CommandSourceStack)commandContext.getSource(), StringArgumentType.getString(commandContext, "bind_address"), IntegerArgumentType.getInteger(commandContext, "port"));
         })))).executes((commandContext) -> {
-            return lead((CommandSourceStack)commandContext.getSource(), "localhost", 10000);
+            return lead((CommandSourceStack)commandContext.getSource(), "0.0.0.0", 10000);
         }))).then(Commands.literal("stop").executes((commandContext) -> {
             return stop((CommandSourceStack)commandContext.getSource());
         })));

@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Queue;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -105,7 +106,9 @@ public class ServerTickList<T> implements TickList<T> {
     public List<TickNextTickData<T>> fetchTicksInArea(BoundingBox boundingBox, boolean bl, boolean bl2) {
         List<TickNextTickData<T>> list = this.fetchTicksInArea((List)null, this.tickNextTickList, boundingBox, bl);
         if (bl && list != null) {
-            this.tickNextTickSet.removeAll(list);
+            Set var10001 = this.tickNextTickSet;
+            Objects.requireNonNull(var10001);
+            list.forEach(var10001::remove);
         }
 
         list = this.fetchTicksInArea(list, this.currentlyTicking, boundingBox, bl);

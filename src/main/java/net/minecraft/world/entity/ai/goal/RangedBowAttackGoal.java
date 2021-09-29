@@ -57,6 +57,10 @@ public class RangedBowAttackGoal<T extends Monster & RangedAttackMob> extends Go
         this.mob.stopUsingItem();
     }
 
+    public boolean requiresUpdateEveryTick() {
+        return true;
+    }
+
     public void tick() {
         LivingEntity livingEntity = this.mob.getTarget();
         if (livingEntity != null) {

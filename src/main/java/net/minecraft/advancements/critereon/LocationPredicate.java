@@ -64,6 +64,10 @@ public class LocationPredicate {
         return new LocationPredicate(MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, (ResourceKey)null, structureFeature, (ResourceKey)null, (Boolean)null, LightPredicate.ANY, BlockPredicate.ANY, FluidPredicate.ANY);
     }
 
+    public static LocationPredicate atYLocation(MinMaxBounds.Doubles doubles) {
+        return new LocationPredicate(MinMaxBounds.Doubles.ANY, doubles, MinMaxBounds.Doubles.ANY, (ResourceKey)null, (StructureFeature)null, (ResourceKey)null, (Boolean)null, LightPredicate.ANY, BlockPredicate.ANY, FluidPredicate.ANY);
+    }
+
     public boolean matches(ServerLevel serverLevel, double d, double e, double f) {
         if (!this.x.matches(d)) {
             return false;
@@ -81,7 +85,7 @@ public class LocationPredicate {
                 return false;
             } else if (this.biome != null && (!bl || this.biome != optional.get())) {
                 return false;
-            } else if (this.feature == null || bl && serverLevel.structureFeatureManager().getStructureAt(blockPos, true, this.feature).isValid()) {
+            } else if (this.feature == null || bl && serverLevel.structureFeatureManager().getStructureWithPieceAt(blockPos, this.feature).isValid()) {
                 if (this.smokey == null || bl && this.smokey == CampfireBlock.isSmokeyPos(serverLevel, blockPos)) {
                     if (!this.light.matches(serverLevel, blockPos)) {
                         return false;

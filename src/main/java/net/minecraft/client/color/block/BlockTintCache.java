@@ -81,11 +81,11 @@ public class BlockTintCache {
 
         CacheData cacheData2;
         CacheData cacheData3;
-        label125: {
+        label126: {
             try {
                 cacheData2 = (CacheData)this.cache.get(l);
                 if (cacheData2 == null) {
-                    break label125;
+                    break label126;
                 }
 
                 cacheData3 = cacheData2;
@@ -98,25 +98,26 @@ public class BlockTintCache {
 
         this.lock.writeLock().lock();
 
+        CacheData var7;
         try {
             cacheData2 = (CacheData)this.cache.get(l);
-            if (cacheData2 == null) {
-                cacheData3 = new CacheData();
-                if (this.cache.size() >= 256) {
-                    this.cache.removeFirst();
-                }
-
-                this.cache.put(l, cacheData3);
-                CacheData var7 = cacheData3;
-                return var7;
+            if (cacheData2 != null) {
+                cacheData3 = cacheData2;
+                return cacheData3;
             }
 
-            cacheData3 = cacheData2;
+            cacheData3 = new CacheData();
+            if (this.cache.size() >= 256) {
+                this.cache.removeFirst();
+            }
+
+            this.cache.put(l, cacheData3);
+            var7 = cacheData3;
         } finally {
             this.lock.writeLock().unlock();
         }
 
-        return cacheData3;
+        return var7;
     }
 
     @Environment(EnvType.CLIENT)
@@ -132,7 +133,7 @@ public class BlockTintCache {
 
     @Environment(EnvType.CLIENT)
     static class CacheData {
-        private Int2ObjectArrayMap<int[]> cache = new Int2ObjectArrayMap(16);
+        private final Int2ObjectArrayMap<int[]> cache = new Int2ObjectArrayMap(16);
         private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
         private static final int BLOCKS_PER_LAYER = Mth.square(16);
 

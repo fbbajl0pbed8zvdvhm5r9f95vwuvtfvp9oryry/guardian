@@ -28,12 +28,14 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final GameType gamemode;
     public final String levelName;
     public final int serverPort;
+    @Nullable
     public final Boolean announcePlayerAchievements;
     public final boolean enableQuery;
     public final int queryPort;
     public final boolean enableRcon;
     public final int rconPort;
     public final String rconPassword;
+    @Nullable
     public final String resourcePackHash;
     public final String resourcePackSha1;
     public final boolean hardcore;

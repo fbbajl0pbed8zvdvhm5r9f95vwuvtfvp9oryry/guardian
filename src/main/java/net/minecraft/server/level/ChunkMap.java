@@ -43,7 +43,6 @@ import java.util.function.IntFunction;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
@@ -835,7 +834,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
             Optional<LevelChunk> optional2 = optional.flatMap((chunkAccess) -> {
                 return chunkAccess instanceof LevelChunk ? Optional.of((LevelChunk)chunkAccess) : Optional.empty();
             });
-            csvOutput.writeRow(chunkPos.x, chunkPos.z, chunkHolder.getTicketLevel(), optional.isPresent(), optional.map(ChunkAccess::getStatus).orElse((Object)null), optional2.map(LevelChunk::getFullStatus).orElse((Object)null), printFuture(chunkHolder.getFullChunkFuture()), printFuture(chunkHolder.getTickingChunkFuture()), printFuture(chunkHolder.getEntityTickingChunkFuture()), this.distanceManager.getTicketDebugString(l), !this.noPlayersCloseForSpawning(chunkPos), optional2.map((levelChunk) -> {
+            csvOutput.writeRow(chunkPos.x, chunkPos.z, chunkHolder.getTicketLevel(), optional.isPresent(), optional.map(ChunkAccess::getStatus).orElse((Object)null), optional2.map(LevelChunk::getFullStatus).orElse((Object)null), printFuture(chunkHolder.getFullChunkFuture()), printFuture(chunkHolder.getTickingChunkFuture()), printFuture(chunkHolder.getEntityTickingChunkFuture()), this.distanceManager.getTicketDebugString(l), this.anyPlayerCloseEnoughForSpawning(chunkPos), optional2.map((levelChunk) -> {
                 return levelChunk.getBlockEntities().size();
             }).orElse(0), tickingTracker.getTicketDebugString(l), tickingTracker.getLevel(l));
         }
@@ -863,15 +862,52 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         return compoundTag == null ? null : this.upgradeChunkTag(this.level.dimension(), this.overworldDataStorage, compoundTag);
     }
 
-    boolean noPlayersCloseForSpawning(ChunkPos chunkPos) {
-        return this.getPlayersCloseForSpawning(chunkPos).findAny().isEmpty();
+    boolean anyPlayerCloseEnoughForSpawning(ChunkPos chunkPos) {
+        long l = chunkPos.toLong();
+        if (!this.distanceManager.hasPlayersNearby(l)) {
+            return false;
+        } else {
+            Iterator var4 = this.playerMap.getPlayers(l).iterator();
+
+            ServerPlayer serverPlayer;
+            do {
+                if (!var4.hasNext()) {
+                    return false;
+                }
+
+                serverPlayer = (ServerPlayer)var4.next();
+            } while(!this.playerIsCloseEnoughForSpawning(serverPlayer, chunkPos));
+
+            return true;
+        }
     }
 
-    public Stream<ServerPlayer> getPlayersCloseForSpawning(ChunkPos chunkPos) {
+    public List<ServerPlayer> getPlayersCloseForSpawning(ChunkPos chunkPos) {
         long l = chunkPos.toLong();
-        return !this.distanceManager.hasPlayersNearby(l) ? Stream.empty() : this.playerMap.getPlayers(l).filter((serverPlayer) -> {
-            return !serverPlayer.isSpectator() && euclideanDistanceSquared(chunkPos, serverPlayer) < 16384.0;
-        });
+        if (!this.distanceManager.hasPlayersNearby(l)) {
+            return List.of();
+        } else {
+            ImmutableList.Builder<ServerPlayer> builder = ImmutableList.builder();
+            Iterator var5 = this.playerMap.getPlayers(l).iterator();
+
+            while(var5.hasNext()) {
+                ServerPlayer serverPlayer = (ServerPlayer)var5.next();
+                if (this.playerIsCloseEnoughForSpawning(serverPlayer, chunkPos)) {
+                    builder.add((Object)serverPlayer);
+                }
+            }
+
+            return builder.build();
+        }
+    }
+
+    private boolean playerIsCloseEnoughForSpawning(ServerPlayer serverPlayer, ChunkPos chunkPos) {
+        if (serverPlayer.isSpectator()) {
+            return false;
+        } else {
+            double d = euclideanDistanceSquared(chunkPos, serverPlayer);
+            return d < 16384.0;
+        }
     }
 
     private boolean skipPlayer(ServerPlayer serverPlayer) {
@@ -1006,18 +1042,23 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
 
     }
 
-    public Stream<ServerPlayer> getPlayers(ChunkPos chunkPos, boolean bl) {
-        return this.playerMap.getPlayers(chunkPos.toLong()).filter((serverPlayer) -> {
-            if (bl) {
-                if (isChunkOnEuclideanBorder(chunkPos, serverPlayer, true, this.viewDistance)) {
-                    return true;
-                }
-            } else if (isChunkInEuclideanRange(chunkPos, serverPlayer, true, this.viewDistance)) {
-                return true;
-            }
+    public List<ServerPlayer> getPlayers(ChunkPos chunkPos, boolean bl) {
+        Set<ServerPlayer> set = this.playerMap.getPlayers(chunkPos.toLong());
+        ImmutableList.Builder<ServerPlayer> builder = ImmutableList.builder();
+        Iterator var5 = set.iterator();
 
-            return false;
-        });
+        while(true) {
+            ServerPlayer serverPlayer;
+            do {
+                if (!var5.hasNext()) {
+                    return builder.build();
+                }
+
+                serverPlayer = (ServerPlayer)var5.next();
+            } while((!bl || !isChunkOnEuclideanBorder(chunkPos, serverPlayer, true, this.viewDistance)) && (bl || !isChunkInEuclideanRange(chunkPos, serverPlayer, true, this.viewDistance)));
+
+            builder.add((Object)serverPlayer);
+        }
     }
 
     protected void addEntity(Entity entity) {

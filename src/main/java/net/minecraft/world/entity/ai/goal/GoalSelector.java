@@ -113,17 +113,7 @@ public class GoalSelector {
                                         do {
                                             if (!iterator.hasNext()) {
                                                 profilerFiller.pop();
-                                                profilerFiller.push("goalTick");
-                                                iterator = this.availableGoals.iterator();
-
-                                                while(iterator.hasNext()) {
-                                                    wrappedGoal2 = (WrappedGoal)iterator.next();
-                                                    if (wrappedGoal2.isRunning()) {
-                                                        wrappedGoal2.tick();
-                                                    }
-                                                }
-
-                                                profilerFiller.pop();
+                                                this.tickRunningGoals(true);
                                                 return;
                                             }
 
@@ -151,6 +141,28 @@ public class GoalSelector {
             } while(!goalContainsAnyFlags(wrappedGoal2, this.disabledFlags) && wrappedGoal2.canContinueToUse());
 
             wrappedGoal2.stop();
+        }
+    }
+
+    public void tickRunningGoals(boolean bl) {
+        ProfilerFiller profilerFiller = (ProfilerFiller)this.profiler.get();
+        profilerFiller.push("goalTick");
+        Iterator var3 = this.availableGoals.iterator();
+
+        while(true) {
+            WrappedGoal wrappedGoal;
+            do {
+                do {
+                    if (!var3.hasNext()) {
+                        profilerFiller.pop();
+                        return;
+                    }
+
+                    wrappedGoal = (WrappedGoal)var3.next();
+                } while(!wrappedGoal.isRunning());
+            } while(!bl && !wrappedGoal.requiresUpdateEveryTick());
+
+            wrappedGoal.tick();
         }
     }
 

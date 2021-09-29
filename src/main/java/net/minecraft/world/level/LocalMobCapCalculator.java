@@ -23,7 +23,7 @@ public class LocalMobCapCalculator {
 
     private List<ServerPlayer> getPlayersNear(ChunkPos chunkPos) {
         return (List)this.playersNearChunk.computeIfAbsent(chunkPos.toLong(), (l) -> {
-            return this.chunkMap.getPlayersCloseForSpawning(chunkPos).toList();
+            return this.chunkMap.getPlayersCloseForSpawning(chunkPos);
         });
     }
 

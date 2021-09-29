@@ -40,7 +40,9 @@ import net.minecraft.client.gui.components.DebugScreenOverlay;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.gui.components.SubtitleOverlay;
 import net.minecraft.client.gui.components.spectator.SpectatorGui;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -204,7 +206,7 @@ public class Gui extends GuiComponent {
         }
 
         if (this.minecraft.gameMode.getPlayerMode() == GameType.SPECTATOR) {
-            this.spectatorGui.renderHotbar(poseStack, f);
+            this.spectatorGui.renderHotbar(poseStack);
         } else if (!this.minecraft.options.hideGui) {
             this.renderHotbar(f, poseStack);
         }
@@ -452,59 +454,74 @@ public class Gui extends GuiComponent {
     }
 
     protected void renderEffects(PoseStack poseStack) {
-        Collection<MobEffectInstance> collection = this.minecraft.player.getActiveEffects();
-        if (!collection.isEmpty()) {
-            RenderSystem.enableBlend();
-            int i = 0;
-            int j = 0;
-            MobEffectTextureManager mobEffectTextureManager = this.minecraft.getMobEffectTextures();
-            List<Runnable> list = Lists.newArrayListWithExpectedSize(collection.size());
-            RenderSystem.setShaderTexture(0, AbstractContainerScreen.INVENTORY_LOCATION);
-            Iterator var7 = Ordering.natural().reverse().sortedCopy(collection).iterator();
+        Collection collection;
+        label40: {
+            collection = this.minecraft.player.getActiveEffects();
+            if (!collection.isEmpty()) {
+                Screen var4 = this.minecraft.screen;
+                if (!(var4 instanceof EffectRenderingInventoryScreen)) {
+                    break label40;
+                }
 
-            while(var7.hasNext()) {
-                MobEffectInstance mobEffectInstance = (MobEffectInstance)var7.next();
-                MobEffect mobEffect = mobEffectInstance.getEffect();
-                if (mobEffectInstance.showIcon()) {
-                    int k = this.screenWidth;
-                    int l = 1;
-                    if (this.minecraft.isDemo()) {
-                        l += 15;
-                    }
-
-                    if (mobEffect.isBeneficial()) {
-                        ++i;
-                        k -= 25 * i;
-                    } else {
-                        ++j;
-                        k -= 25 * j;
-                        l += 26;
-                    }
-
-                    RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-                    float f = 1.0F;
-                    if (mobEffectInstance.isAmbient()) {
-                        this.blit(poseStack, k, l, 165, 166, 24, 24);
-                    } else {
-                        this.blit(poseStack, k, l, 141, 166, 24, 24);
-                        if (mobEffectInstance.getDuration() <= 200) {
-                            int m = 10 - mobEffectInstance.getDuration() / 20;
-                            f = Mth.clamp((float)mobEffectInstance.getDuration() / 10.0F / 5.0F * 0.5F, 0.0F, 0.5F) + Mth.cos((float)mobEffectInstance.getDuration() * 3.1415927F / 5.0F) * Mth.clamp((float)m / 10.0F * 0.25F, 0.0F, 0.25F);
-                        }
-                    }
-
-                    TextureAtlasSprite textureAtlasSprite = mobEffectTextureManager.get(mobEffect);
-                    list.add(() -> {
-                        RenderSystem.setShaderTexture(0, textureAtlasSprite.atlas().location());
-                        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, f);
-                        blit(poseStack, k + 3, l + 3, this.getBlitOffset(), 18, 18, textureAtlasSprite);
-                    });
+                EffectRenderingInventoryScreen effectRenderingInventoryScreen = (EffectRenderingInventoryScreen)var4;
+                if (!effectRenderingInventoryScreen.canSeeEffects()) {
+                    break label40;
                 }
             }
 
-            list.forEach(Runnable::run);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            return;
         }
+
+        RenderSystem.enableBlend();
+        int i = 0;
+        int j = 0;
+        MobEffectTextureManager mobEffectTextureManager = this.minecraft.getMobEffectTextures();
+        List<Runnable> list = Lists.newArrayListWithExpectedSize(collection.size());
+        RenderSystem.setShaderTexture(0, AbstractContainerScreen.INVENTORY_LOCATION);
+        Iterator var7 = Ordering.natural().reverse().sortedCopy(collection).iterator();
+
+        while(var7.hasNext()) {
+            MobEffectInstance mobEffectInstance = (MobEffectInstance)var7.next();
+            MobEffect mobEffect = mobEffectInstance.getEffect();
+            if (mobEffectInstance.showIcon()) {
+                int k = this.screenWidth;
+                int l = 1;
+                if (this.minecraft.isDemo()) {
+                    l += 15;
+                }
+
+                if (mobEffect.isBeneficial()) {
+                    ++i;
+                    k -= 25 * i;
+                } else {
+                    ++j;
+                    k -= 25 * j;
+                    l += 26;
+                }
+
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+                float f = 1.0F;
+                if (mobEffectInstance.isAmbient()) {
+                    this.blit(poseStack, k, l, 165, 166, 24, 24);
+                } else {
+                    this.blit(poseStack, k, l, 141, 166, 24, 24);
+                    if (mobEffectInstance.getDuration() <= 200) {
+                        int m = 10 - mobEffectInstance.getDuration() / 20;
+                        f = Mth.clamp((float)mobEffectInstance.getDuration() / 10.0F / 5.0F * 0.5F, 0.0F, 0.5F) + Mth.cos((float)mobEffectInstance.getDuration() * 3.1415927F / 5.0F) * Mth.clamp((float)m / 10.0F * 0.25F, 0.0F, 0.25F);
+                    }
+                }
+
+                TextureAtlasSprite textureAtlasSprite = mobEffectTextureManager.get(mobEffect);
+                list.add(() -> {
+                    RenderSystem.setShaderTexture(0, textureAtlasSprite.atlas().location());
+                    RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, f);
+                    blit(poseStack, k + 3, l + 3, this.getBlitOffset(), 18, 18, textureAtlasSprite);
+                });
+            }
+        }
+
+        list.forEach(Runnable::run);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     private void renderHotbar(float f, PoseStack poseStack) {

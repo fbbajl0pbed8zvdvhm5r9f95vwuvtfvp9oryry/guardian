@@ -156,7 +156,9 @@ public abstract class StateHolder<O, S> {
             return stateHolder.owner;
         }, (object) -> {
             S stateHolder = (StateHolder)function.apply(object);
-            return stateHolder.getValues().isEmpty() ? Codec.unit((Object)stateHolder) : stateHolder.propertiesCodec.fieldOf("Properties").codec();
+            return stateHolder.getValues().isEmpty() ? Codec.unit((Object)stateHolder) : stateHolder.propertiesCodec.codec().optionalFieldOf("Properties").xmap((optional) -> {
+                return (StateHolder)optional.orElse(stateHolder);
+            }, Optional::of).codec();
         });
     }
 }

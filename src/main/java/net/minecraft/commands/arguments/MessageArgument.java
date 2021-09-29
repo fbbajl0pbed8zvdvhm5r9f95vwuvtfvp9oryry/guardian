@@ -74,7 +74,7 @@ public class MessageArgument implements ArgumentType<Message> {
                 }
 
                 if (i < this.text.length()) {
-                    mutableComponent.append(this.text.substring(i, this.text.length()));
+                    mutableComponent.append(this.text.substring(i));
                 }
 
                 return mutableComponent;
@@ -117,7 +117,7 @@ public class MessageArgument implements ArgumentType<Message> {
                             }
                         }
 
-                        return new Message(string, (Part[])list.toArray(new Part[list.size()]));
+                        return new Message(string, (Part[])list.toArray(new Part[0]));
                     }
 
                     list.add(new Part(j - i, stringReader.getCursor() - i, entitySelector2));

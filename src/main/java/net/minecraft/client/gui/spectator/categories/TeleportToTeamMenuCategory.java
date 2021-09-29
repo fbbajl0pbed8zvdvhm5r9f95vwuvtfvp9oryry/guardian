@@ -77,7 +77,7 @@ public class TeleportToTeamMenuCategory implements SpectatorMenuCategory, Specta
     }
 
     @Environment(EnvType.CLIENT)
-    class TeamSelectionItem implements SpectatorMenuItem {
+    static class TeamSelectionItem implements SpectatorMenuItem {
         private final PlayerTeam team;
         private final ResourceLocation location;
         private final List<PlayerInfo> players;
@@ -85,10 +85,10 @@ public class TeleportToTeamMenuCategory implements SpectatorMenuCategory, Specta
         public TeamSelectionItem(PlayerTeam playerTeam) {
             this.team = playerTeam;
             this.players = Lists.newArrayList();
-            Iterator var3 = playerTeam.getPlayers().iterator();
+            Iterator var2 = playerTeam.getPlayers().iterator();
 
-            while(var3.hasNext()) {
-                String string = (String)var3.next();
+            while(var2.hasNext()) {
+                String string = (String)var2.next();
                 PlayerInfo playerInfo = Minecraft.getInstance().getConnection().getPlayerInfo(string);
                 if (playerInfo != null) {
                     this.players.add(playerInfo);

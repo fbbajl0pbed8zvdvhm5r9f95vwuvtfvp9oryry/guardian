@@ -25,10 +25,12 @@ public class Painting extends HangingEntity {
 
     public Painting(EntityType<? extends Painting> entityType, Level level) {
         super(entityType, level);
+        this.motive = Motive.KEBAB;
     }
 
     public Painting(Level level, BlockPos blockPos, Direction direction) {
         super(EntityType.PAINTING, level, blockPos);
+        this.motive = Motive.KEBAB;
         List<Motive> list = Lists.newArrayList();
         int i = 0;
         Iterator iterator = Registry.MOTIVE.iterator();
@@ -83,11 +85,11 @@ public class Painting extends HangingEntity {
     }
 
     public int getWidth() {
-        return this.motive == null ? 1 : this.motive.getWidth();
+        return this.motive.getWidth();
     }
 
     public int getHeight() {
-        return this.motive == null ? 1 : this.motive.getHeight();
+        return this.motive.getHeight();
     }
 
     public void dropItem(@Nullable Entity entity) {

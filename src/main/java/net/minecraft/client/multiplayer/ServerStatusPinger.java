@@ -45,7 +45,6 @@ import net.minecraft.network.protocol.status.ServerStatus;
 import net.minecraft.network.protocol.status.ServerboundPingRequestPacket;
 import net.minecraft.network.protocol.status.ServerboundStatusRequestPacket;
 import net.minecraft.util.Mth;
-import org.apache.commons.lang3.ArrayUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -96,17 +95,18 @@ public class ServerStatusPinger {
                         if (serverStatus.getPlayers() != null) {
                             serverData.status = ServerStatusPinger.formatPlayerCount(serverStatus.getPlayers().getNumPlayers(), serverStatus.getPlayers().getMaxPlayers());
                             List<Component> list = Lists.newArrayList();
-                            if (ArrayUtils.isNotEmpty((Object[])serverStatus.getPlayers().getSample())) {
-                                GameProfile[] var4 = serverStatus.getPlayers().getSample();
-                                int var5 = var4.length;
+                            GameProfile[] gameProfiles = serverStatus.getPlayers().getSample();
+                            if (gameProfiles != null && gameProfiles.length > 0) {
+                                GameProfile[] var5 = gameProfiles;
+                                int var6 = gameProfiles.length;
 
-                                for(int var6 = 0; var6 < var5; ++var6) {
-                                    GameProfile gameProfile = var4[var6];
+                                for(int var7 = 0; var7 < var6; ++var7) {
+                                    GameProfile gameProfile = var5[var7];
                                     list.add(new TextComponent(gameProfile.getName()));
                                 }
 
-                                if (serverStatus.getPlayers().getSample().length < serverStatus.getPlayers().getNumPlayers()) {
-                                    list.add(new TranslatableComponent("multiplayer.status.and_more", new Object[]{serverStatus.getPlayers().getNumPlayers() - serverStatus.getPlayers().getSample().length}));
+                                if (gameProfiles.length < serverStatus.getPlayers().getNumPlayers()) {
+                                    list.add(new TranslatableComponent("multiplayer.status.and_more", new Object[]{serverStatus.getPlayers().getNumPlayers() - gameProfiles.length}));
                                 }
 
                                 serverData.playerList = list;

@@ -52,7 +52,7 @@ public final class TerrainShaper {
     @VisibleForDebug
     public CubicSpline<Point> factorSampler;
     @VisibleForDebug
-    public CubicSpline<Point> peakNoiseBlockAmplitudeSampler;
+    public CubicSpline<Point> jaggednessSampler;
 
     public TerrainShaper() {
         CubicSpline<Point> cubicSpline = buildErosionOffsetSpline(-0.15F, 0.0F, 0.0F, 0.1F, 0.0F, -0.03F, false, false);
@@ -65,7 +65,42 @@ public final class TerrainShaper {
         float i = -0.15F;
         this.offsetSampler = CubicSpline.builder(CONTINENTS_EXTRACTOR).addPoint(-1.1F, 0.044F, 0.0F).addPoint(-1.02F, -0.2222F, 0.0F).addPoint(-0.51F, -0.2222F, 0.0F).addPoint(-0.44F, -0.12F, 0.0F).addPoint(-0.18F, -0.12F, 0.0F).addPoint(-0.16F, cubicSpline, 0.0F).addPoint(-0.15F, cubicSpline, 0.0F).addPoint(-0.1F, cubicSpline2, 0.0F).addPoint(0.25F, cubicSpline3, 0.0F).addPoint(1.0F, cubicSpline4, 0.0F).build();
         this.factorSampler = CubicSpline.builder(CONTINENTS_EXTRACTOR).addPoint(-0.19F, 3.95F, 0.0F).addPoint(-0.15F, getErosionFactor(6.25F, true), 0.0F).addPoint(-0.1F, getErosionFactor(5.47F, true), 0.0F).addPoint(0.03F, getErosionFactor(5.08F, true), 0.0F).addPoint(0.06F, getErosionFactor(4.69F, false), 0.0F).build();
-        this.peakNoiseBlockAmplitudeSampler = CubicSpline.builder(CONTINENTS_EXTRACTOR).addPoint(0.1F, 0.0F, 0.0F).addPoint(0.2F, CubicSpline.builder(EROSION_EXTRACTOR).addPoint(-0.8F, CubicSpline.builder(RIDGES_EXTRACTOR).addPoint(-1.0F, 0.0F, 0.0F).addPoint(0.2F, 0.0F, 0.0F).addPoint(1.0F, CubicSpline.builder(WEIRDNESS_EXTRACTOR).addPoint(-0.01F, 0.625F, 0.0F).addPoint(0.01F, 0.15625F, 0.0F).build(), 0.0F).build(), 0.0F).addPoint(-0.4F, 0.0F, 0.0F).build(), 0.0F).build();
+        float j = 0.65F;
+        this.jaggednessSampler = CubicSpline.builder(CONTINENTS_EXTRACTOR).addPoint(-0.11F, 0.0F, 0.0F).addPoint(0.03F, this.buildErosionJaggednessSpline(1.0F, 0.5F, 0.0F, 0.0F), 0.0F).addPoint(0.65F, this.buildErosionJaggednessSpline(1.0F, 1.0F, 1.0F, 0.0F), 0.0F).build();
+    }
+
+    private CubicSpline<Point> buildErosionJaggednessSpline(float f, float g, float h, float i) {
+        float j = -0.5775F;
+        CubicSpline<Point> cubicSpline = this.buildRidgeJaggednessSpline(f, h);
+        CubicSpline<Point> cubicSpline2 = this.buildRidgeJaggednessSpline(g, i);
+        return CubicSpline.builder(EROSION_EXTRACTOR).addPoint(-1.0F, cubicSpline, 0.0F).addPoint(-0.78F, cubicSpline2, 0.0F).addPoint(-0.5775F, cubicSpline2, 0.0F).addPoint(-0.375F, 0.0F, 0.0F).build();
+    }
+
+    private CubicSpline<Point> buildRidgeJaggednessSpline(float f, float g) {
+        float h = peaksAndValleys(0.4F);
+        float i = peaksAndValleys(0.56666666F);
+        float j = (h + i) / 2.0F;
+        CubicSpline.Builder<Point> builder = CubicSpline.builder(RIDGES_EXTRACTOR);
+        builder.addPoint(h, 0.0F, 0.0F);
+        if (g > 0.0F) {
+            builder.addPoint(j, this.buildWeirdnessJaggednessSpline(g), 0.0F);
+        } else {
+            builder.addPoint(j, 0.0F, 0.0F);
+        }
+
+        if (f > 0.0F) {
+            builder.addPoint(1.0F, this.buildWeirdnessJaggednessSpline(f), 0.0F);
+        } else {
+            builder.addPoint(1.0F, 0.0F, 0.0F);
+        }
+
+        return builder.build();
+    }
+
+    private CubicSpline<Point> buildWeirdnessJaggednessSpline(float f) {
+        float g = 0.63F * f;
+        float h = 0.3F * f;
+        return CubicSpline.builder(WEIRDNESS_EXTRACTOR).addPoint(-0.01F, g, 0.0F).addPoint(0.01F, h, 0.0F).build();
     }
 
     private static CubicSpline<Point> getErosionFactor(float f, boolean bl) {
@@ -215,8 +250,8 @@ public final class TerrainShaper {
         return this.factorSampler.apply(point);
     }
 
-    public float peaks(Point point) {
-        return this.peakNoiseBlockAmplitudeSampler.apply(point);
+    public float jaggedness(Point point) {
+        return this.jaggednessSampler.apply(point);
     }
 
     public Point makePoint(float f, float g, float h) {

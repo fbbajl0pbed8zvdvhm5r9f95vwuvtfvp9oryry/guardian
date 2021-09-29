@@ -76,7 +76,6 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
     static final Component SNAPSHOT_TOOLTIP_2;
     static final Component WORLD_LOCKED_TOOLTIP;
     static final Component WORLD_REQUIRES_CONVERSION;
-    static final Component WORLD_PRE_WORLDHEIGHT_TOOLTIP;
     private final SelectWorldScreen screen;
     @Nullable
     private List<LevelSummary> cachedList;
@@ -165,7 +164,6 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
         SNAPSHOT_TOOLTIP_2 = (new TranslatableComponent("selectWorld.tooltip.snapshot2")).withStyle(ChatFormatting.GOLD);
         WORLD_LOCKED_TOOLTIP = (new TranslatableComponent("selectWorld.locked")).withStyle(ChatFormatting.RED);
         WORLD_REQUIRES_CONVERSION = (new TranslatableComponent("selectWorld.conversion.tooltip")).withStyle(ChatFormatting.RED);
-        WORLD_PRE_WORLDHEIGHT_TOOLTIP = (new TranslatableComponent("selectWorld.pre_worldheight")).withStyle(ChatFormatting.RED);
     }
 
     @Environment(EnvType.CLIENT)
@@ -182,6 +180,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
         private final SelectWorldScreen screen;
         final LevelSummary summary;
         private final ResourceLocation iconLocation;
+        @Nullable
         private File iconFile;
         @Nullable
         private final DynamicTexture icon;
@@ -204,16 +203,14 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
 
         public Component getNarration() {
             TranslatableComponent translatableComponent = new TranslatableComponent("narrator.select.world", new Object[]{this.summary.getLevelName(), new Date(this.summary.getLastPlayed()), this.summary.isHardcore() ? new TranslatableComponent("gameMode.hardcore") : new TranslatableComponent("gameMode." + this.summary.getGameMode().getName()), this.summary.hasCheats() ? new TranslatableComponent("selectWorld.cheats") : TextComponent.EMPTY, this.summary.getWorldVersionName()});
-            Object component3;
+            Object component2;
             if (this.summary.isLocked()) {
-                component3 = CommonComponents.joinForNarration(translatableComponent, WorldSelectionList.WORLD_LOCKED_TOOLTIP);
-            } else if (this.summary.isIncompatibleWorldHeight()) {
-                component3 = CommonComponents.joinForNarration(translatableComponent, WorldSelectionList.WORLD_PRE_WORLDHEIGHT_TOOLTIP);
+                component2 = CommonComponents.joinForNarration(translatableComponent, WorldSelectionList.WORLD_LOCKED_TOOLTIP);
             } else {
-                component3 = translatableComponent;
+                component2 = translatableComponent;
             }
 
-            return new TranslatableComponent("narrator.select", new Object[]{component3});
+            return new TranslatableComponent("narrator.select", new Object[]{component2});
         }
 
         public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
@@ -260,11 +257,6 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
                     GuiComponent.blit(poseStack, k, j, 96.0F, (float)q, 32, 32, 256, 256);
                     if (bl2) {
                         this.screen.setToolTip(this.minecraft.font.split(WorldSelectionList.WORLD_REQUIRES_CONVERSION, 175));
-                    }
-                } else if (this.summary.isIncompatibleWorldHeight()) {
-                    GuiComponent.blit(poseStack, k, j, 96.0F, 32.0F, 32, 32, 256, 256);
-                    if (bl2) {
-                        this.screen.setToolTip(this.minecraft.font.split(WorldSelectionList.WORLD_PRE_WORLDHEIGHT_TOOLTIP, 175));
                     }
                 } else if (this.summary.markVersionInList()) {
                     GuiComponent.blit(poseStack, k, j, 32.0F, (float)q, 32, 32, 256, 256);

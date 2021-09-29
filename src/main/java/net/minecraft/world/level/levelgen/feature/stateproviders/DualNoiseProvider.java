@@ -43,7 +43,7 @@ public class DualNoiseProvider extends NoiseProvider {
 
     public BlockState getState(Random random, BlockPos blockPos) {
         double d = this.getSlowNoiseValue(blockPos);
-        int i = (int)Mth.map(d, -1.0, 1.0, (double)(Integer)this.variety.minInclusive(), (double)((Integer)this.variety.maxInclusive() + 1));
+        int i = (int)Mth.clampedMap(d, -1.0, 1.0, (double)(Integer)this.variety.minInclusive(), (double)((Integer)this.variety.maxInclusive() + 1));
         List<BlockState> list = Lists.newArrayListWithCapacity(i);
 
         for(int j = 0; j < i; ++j) {

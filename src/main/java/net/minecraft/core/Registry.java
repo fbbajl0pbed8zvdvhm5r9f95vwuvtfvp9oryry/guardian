@@ -63,6 +63,7 @@ import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.PositionSourceType;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicateType;
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.level.levelgen.carver.WorldCarver;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
@@ -70,7 +71,6 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
-import net.minecraft.world.level.levelgen.feature.blockplacers.BlockPlacerType;
 import net.minecraft.world.level.levelgen.feature.featuresize.FeatureSizeType;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProviderType;
@@ -189,6 +189,8 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
     public static final Registry<IntProviderType<?>> INT_PROVIDER_TYPES;
     public static final ResourceKey<Registry<HeightProviderType<?>>> HEIGHT_PROVIDER_TYPE_REGISTRY;
     public static final Registry<HeightProviderType<?>> HEIGHT_PROVIDER_TYPES;
+    public static final ResourceKey<Registry<BlockPredicateType<?>>> BLOCK_PREDICATE_TYPE_REGISTRY;
+    public static final Registry<BlockPredicateType<?>> BLOCK_PREDICATE_TYPES;
     public static final ResourceKey<Registry<NoiseGeneratorSettings>> NOISE_GENERATOR_SETTINGS_REGISTRY;
     public static final ResourceKey<Registry<ConfiguredSurfaceBuilder<?>>> CONFIGURED_SURFACE_BUILDER_REGISTRY;
     public static final ResourceKey<Registry<ConfiguredWorldCarver<?>>> CONFIGURED_CARVER_REGISTRY;
@@ -210,7 +212,6 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
     public static final ResourceKey<Registry<FeatureDecorator<?>>> DECORATOR_REGISTRY;
     public static final Registry<FeatureDecorator<?>> DECORATOR;
     public static final ResourceKey<Registry<BlockStateProviderType<?>>> BLOCK_STATE_PROVIDER_TYPE_REGISTRY;
-    public static final ResourceKey<Registry<BlockPlacerType<?>>> BLOCK_PLACER_TYPE_REGISTRY;
     public static final ResourceKey<Registry<FoliagePlacerType<?>>> FOLIAGE_PLACER_TYPE_REGISTRY;
     public static final ResourceKey<Registry<TrunkPlacerType<?>>> TRUNK_PLACER_TYPE_REGISTRY;
     public static final ResourceKey<Registry<TreeDecoratorType<?>>> TREE_DECORATOR_TYPE_REGISTRY;
@@ -220,7 +221,6 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
     public static final ResourceKey<Registry<StructureProcessorType<?>>> STRUCTURE_PROCESSOR_REGISTRY;
     public static final ResourceKey<Registry<StructurePoolElementType<?>>> STRUCTURE_POOL_ELEMENT_REGISTRY;
     public static final Registry<BlockStateProviderType<?>> BLOCKSTATE_PROVIDER_TYPES;
-    public static final Registry<BlockPlacerType<?>> BLOCK_PLACER_TYPES;
     public static final Registry<FoliagePlacerType<?>> FOLIAGE_PLACER_TYPES;
     public static final Registry<TrunkPlacerType<?>> TRUNK_PLACER_TYPES;
     public static final Registry<TreeDecoratorType<?>> TREE_DECORATOR_TYPES;
@@ -535,6 +535,10 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
         HEIGHT_PROVIDER_TYPES = registerSimple(HEIGHT_PROVIDER_TYPE_REGISTRY, () -> {
             return HeightProviderType.CONSTANT;
         });
+        BLOCK_PREDICATE_TYPE_REGISTRY = createRegistryKey("block_predicate_type");
+        BLOCK_PREDICATE_TYPES = registerSimple(BLOCK_PREDICATE_TYPE_REGISTRY, () -> {
+            return BlockPredicateType.NOT;
+        });
         NOISE_GENERATOR_SETTINGS_REGISTRY = createRegistryKey("worldgen/noise_settings");
         CONFIGURED_SURFACE_BUILDER_REGISTRY = createRegistryKey("worldgen/configured_surface_builder");
         CONFIGURED_CARVER_REGISTRY = createRegistryKey("worldgen/configured_carver");
@@ -568,7 +572,6 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
             return FeatureDecorator.NOPE;
         });
         BLOCK_STATE_PROVIDER_TYPE_REGISTRY = createRegistryKey("worldgen/block_state_provider_type");
-        BLOCK_PLACER_TYPE_REGISTRY = createRegistryKey("worldgen/block_placer_type");
         FOLIAGE_PLACER_TYPE_REGISTRY = createRegistryKey("worldgen/foliage_placer_type");
         TRUNK_PLACER_TYPE_REGISTRY = createRegistryKey("worldgen/trunk_placer_type");
         TREE_DECORATOR_TYPE_REGISTRY = createRegistryKey("worldgen/tree_decorator_type");
@@ -579,9 +582,6 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
         STRUCTURE_POOL_ELEMENT_REGISTRY = createRegistryKey("worldgen/structure_pool_element");
         BLOCKSTATE_PROVIDER_TYPES = registerSimple(BLOCK_STATE_PROVIDER_TYPE_REGISTRY, () -> {
             return BlockStateProviderType.SIMPLE_STATE_PROVIDER;
-        });
-        BLOCK_PLACER_TYPES = registerSimple(BLOCK_PLACER_TYPE_REGISTRY, () -> {
-            return BlockPlacerType.SIMPLE_BLOCK_PLACER;
         });
         FOLIAGE_PLACER_TYPES = registerSimple(FOLIAGE_PLACER_TYPE_REGISTRY, () -> {
             return FoliagePlacerType.BLOB_FOLIAGE_PLACER;

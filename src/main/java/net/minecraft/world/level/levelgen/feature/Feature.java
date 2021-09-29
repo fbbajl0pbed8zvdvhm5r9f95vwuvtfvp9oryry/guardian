@@ -15,6 +15,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.feature.configurations.BlockColumnConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockPileConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.ColumnFeatureConfiguration;
@@ -27,7 +28,6 @@ import net.minecraft.world.level.levelgen.feature.configurations.EndGatewayConfi
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.GeodeConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.GlowLichenConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.GrowingPlantConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.HugeMushroomFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.LargeDripstoneConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.LayerConfiguration;
@@ -52,8 +52,8 @@ import net.minecraft.world.level.levelgen.feature.configurations.VegetationPatch
 public abstract class Feature<FC extends FeatureConfiguration> {
     public static final Feature<NoneFeatureConfiguration> NO_OP;
     public static final Feature<TreeConfiguration> TREE;
-    public static final AbstractFlowerFeature<RandomPatchConfiguration> FLOWER;
-    public static final AbstractFlowerFeature<RandomPatchConfiguration> NO_BONEMEAL_FLOWER;
+    public static final Feature<RandomPatchConfiguration> FLOWER;
+    public static final Feature<RandomPatchConfiguration> NO_BONEMEAL_FLOWER;
     public static final Feature<RandomPatchConfiguration> RANDOM_PATCH;
     public static final Feature<BlockPileConfiguration> BLOCK_PILE;
     public static final Feature<SpringConfiguration> SPRING;
@@ -68,7 +68,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     public static final Feature<NoneFeatureConfiguration> GLOWSTONE_BLOB;
     public static final Feature<NoneFeatureConfiguration> FREEZE_TOP_LAYER;
     public static final Feature<NoneFeatureConfiguration> VINES;
-    public static final Feature<GrowingPlantConfiguration> GROWING_PLANT;
+    public static final Feature<BlockColumnConfiguration> BLOCK_COLUMN;
     public static final Feature<VegetationPatchConfiguration> VEGETATION_PATCH;
     public static final Feature<VegetationPatchConfiguration> WATERLOGGED_VEGETATION_PATCH;
     public static final Feature<RootSystemConfiguration> ROOT_SYSTEM;
@@ -209,8 +209,8 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     static {
         NO_OP = register("no_op", new NoOpFeature(NoneFeatureConfiguration.CODEC));
         TREE = register("tree", new TreeFeature(TreeConfiguration.CODEC));
-        FLOWER = (AbstractFlowerFeature)register("flower", new DefaultFlowerFeature(RandomPatchConfiguration.CODEC));
-        NO_BONEMEAL_FLOWER = (AbstractFlowerFeature)register("no_bonemeal_flower", new DefaultFlowerFeature(RandomPatchConfiguration.CODEC));
+        FLOWER = register("flower", new RandomPatchFeature(RandomPatchConfiguration.CODEC));
+        NO_BONEMEAL_FLOWER = register("no_bonemeal_flower", new RandomPatchFeature(RandomPatchConfiguration.CODEC));
         RANDOM_PATCH = register("random_patch", new RandomPatchFeature(RandomPatchConfiguration.CODEC));
         BLOCK_PILE = register("block_pile", new BlockPileFeature(BlockPileConfiguration.CODEC));
         SPRING = register("spring_feature", new SpringFeature(SpringConfiguration.CODEC));
@@ -225,7 +225,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         GLOWSTONE_BLOB = register("glowstone_blob", new GlowstoneFeature(NoneFeatureConfiguration.CODEC));
         FREEZE_TOP_LAYER = register("freeze_top_layer", new SnowAndFreezeFeature(NoneFeatureConfiguration.CODEC));
         VINES = register("vines", new VinesFeature(NoneFeatureConfiguration.CODEC));
-        GROWING_PLANT = register("growing_plant", new GrowingPlantFeature(GrowingPlantConfiguration.CODEC));
+        BLOCK_COLUMN = register("block_column", new BlockColumnFeature(BlockColumnConfiguration.CODEC));
         VEGETATION_PATCH = register("vegetation_patch", new VegetationPatchFeature(VegetationPatchConfiguration.CODEC));
         WATERLOGGED_VEGETATION_PATCH = register("waterlogged_vegetation_patch", new WaterloggedVegetationPatchFeature(VegetationPatchConfiguration.CODEC));
         ROOT_SYSTEM = register("root_system", new RootSystemFeature(RootSystemConfiguration.CODEC));

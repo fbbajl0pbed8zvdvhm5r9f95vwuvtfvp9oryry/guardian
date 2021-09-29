@@ -34,6 +34,7 @@ public class Bat extends AmbientCreature {
     private static final EntityDataAccessor<Byte> DATA_ID_FLAGS;
     private static final int FLAG_RESTING = 1;
     private static final TargetingConditions BAT_RESTING_TARGETING;
+    @Nullable
     private BlockPos targetPosition;
 
     public Bat(EntityType<? extends Bat> entityType, Level level) {

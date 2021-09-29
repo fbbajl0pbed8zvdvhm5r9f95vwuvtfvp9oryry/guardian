@@ -1,10 +1,10 @@
 package net.minecraft.world.level.levelgen;
 
-public record TerrainInfo(double offset, double factor, double peaks) {
+public record TerrainInfo(double offset, double factor, double jaggedness) {
     public TerrainInfo(double d, double e, double f) {
         this.offset = d;
         this.factor = e;
-        this.peaks = f;
+        this.jaggedness = f;
     }
 
     public double offset() {
@@ -15,8 +15,8 @@ public record TerrainInfo(double offset, double factor, double peaks) {
         return this.factor;
     }
 
-    public double peaks() {
-        return this.peaks;
+    public double jaggedness() {
+        return this.jaggedness;
     }
 }
 

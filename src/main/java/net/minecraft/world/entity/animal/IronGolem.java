@@ -61,6 +61,7 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
     private int offerFlowerTick;
     private static final UniformInt PERSISTENT_ANGER_TIME;
     private int remainingPersistentAngerTime;
+    @Nullable
     private UUID persistentAngerTarget;
 
     public IronGolem(EntityType<? extends IronGolem> entityType, Level level) {
@@ -168,6 +169,7 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
         this.persistentAngerTarget = uUID;
     }
 
+    @Nullable
     public UUID getPersistentAngerTarget() {
         return this.persistentAngerTarget;
     }

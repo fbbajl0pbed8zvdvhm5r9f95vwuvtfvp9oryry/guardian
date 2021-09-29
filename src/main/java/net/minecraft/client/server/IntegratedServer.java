@@ -46,7 +46,9 @@ public class IntegratedServer extends MinecraftServer {
     private int publishedPort = -1;
     @Nullable
     private GameType publishedGameType;
+    @Nullable
     private LanServerPinger lanPinger;
+    @Nullable
     private UUID uuid;
     private int previousSimulationDistance = 0;
 
@@ -173,6 +175,7 @@ public class IntegratedServer extends MinecraftServer {
 
     public boolean publishServer(@Nullable GameType gameType, boolean bl, int i) {
         try {
+            this.minecraft.prepareForMultiplayer();
             this.getConnection().startTcpServerListener((InetAddress)null, i);
             LOGGER.info((String)"Started serving on {}", (Object)i);
             this.publishedPort = i;

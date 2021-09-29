@@ -45,6 +45,7 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
     private int playFirstAngerSoundIn;
     private static final UniformInt PERSISTENT_ANGER_TIME;
     private int remainingPersistentAngerTime;
+    @Nullable
     private UUID persistentAngerTarget;
     private static final int ALERT_RANGE_Y = 10;
     private static final UniformInt ALERT_INTERVAL;
@@ -210,6 +211,7 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
         this.getAttribute(Attributes.SPAWN_REINFORCEMENTS_CHANCE).setBaseValue(0.0);
     }
 
+    @Nullable
     public UUID getPersistentAngerTarget() {
         return this.persistentAngerTarget;
     }

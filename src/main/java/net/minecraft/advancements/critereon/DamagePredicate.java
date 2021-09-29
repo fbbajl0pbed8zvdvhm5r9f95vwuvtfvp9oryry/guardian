@@ -13,6 +13,7 @@ public class DamagePredicate {
     private final MinMaxBounds.Doubles dealtDamage;
     private final MinMaxBounds.Doubles takenDamage;
     private final EntityPredicate sourceEntity;
+    @Nullable
     private final Boolean blocked;
     private final DamageSourcePredicate type;
 
@@ -83,6 +84,7 @@ public class DamagePredicate {
         private MinMaxBounds.Doubles dealtDamage;
         private MinMaxBounds.Doubles takenDamage;
         private EntityPredicate sourceEntity;
+        @Nullable
         private Boolean blocked;
         private DamageSourcePredicate type;
 

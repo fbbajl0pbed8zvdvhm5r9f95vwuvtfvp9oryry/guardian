@@ -88,6 +88,10 @@ public abstract class DoorInteractGoal extends Goal {
         this.doorOpenDirZ = (float)((double)this.doorPos.getZ() + 0.5 - this.mob.getZ());
     }
 
+    public boolean requiresUpdateEveryTick() {
+        return true;
+    }
+
     public void tick() {
         float f = (float)((double)this.doorPos.getX() + 0.5 - this.mob.getX());
         float g = (float)((double)this.doorPos.getZ() + 0.5 - this.mob.getZ());

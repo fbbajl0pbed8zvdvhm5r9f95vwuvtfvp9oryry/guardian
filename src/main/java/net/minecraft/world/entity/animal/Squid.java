@@ -229,7 +229,7 @@ public class Squid extends WaterAnimal {
             int i = this.squid.getNoActionTime();
             if (i > 100) {
                 this.squid.setMovementVector(0.0F, 0.0F, 0.0F);
-            } else if (this.squid.getRandom().nextInt(50) == 0 || !this.squid.wasTouchingWater || !this.squid.hasMovementVector()) {
+            } else if (this.squid.getRandom().nextInt(reducedTickDelay(50)) == 0 || !this.squid.wasTouchingWater || !this.squid.hasMovementVector()) {
                 float f = this.squid.getRandom().nextFloat() * 6.2831855F;
                 float g = Mth.cos(f) * 0.2F;
                 float h = -0.1F + this.squid.getRandom().nextFloat() * 0.2F;
@@ -260,6 +260,10 @@ public class Squid extends WaterAnimal {
 
         public void start() {
             this.fleeTicks = 0;
+        }
+
+        public boolean requiresUpdateEveryTick() {
+            return true;
         }
 
         public void tick() {

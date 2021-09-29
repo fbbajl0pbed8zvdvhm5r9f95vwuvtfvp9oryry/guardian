@@ -749,7 +749,7 @@ public class Fox extends Animal {
         }
 
         public void start() {
-            this.countdown = 40;
+            this.countdown = this.adjustedTickDelay(40);
         }
 
         public void stop() {
@@ -855,15 +855,17 @@ public class Fox extends Animal {
 
         public void tick() {
             LivingEntity livingEntity = Fox.this.getTarget();
-            Fox.this.getLookControl().setLookAt(livingEntity, (float)Fox.this.getMaxHeadYRot(), (float)Fox.this.getMaxHeadXRot());
-            if (Fox.this.distanceToSqr(livingEntity) <= 36.0) {
-                Fox.this.setIsInterested(true);
-                Fox.this.setIsCrouching(true);
-                Fox.this.getNavigation().stop();
-            } else {
-                Fox.this.getNavigation().moveTo((Entity)livingEntity, 1.5);
-            }
+            if (livingEntity != null) {
+                Fox.this.getLookControl().setLookAt(livingEntity, (float)Fox.this.getMaxHeadYRot(), (float)Fox.this.getMaxHeadXRot());
+                if (Fox.this.distanceToSqr(livingEntity) <= 36.0) {
+                    Fox.this.setIsInterested(true);
+                    Fox.this.setIsCrouching(true);
+                    Fox.this.getNavigation().stop();
+                } else {
+                    Fox.this.getNavigation().moveTo((Entity)livingEntity, 1.5);
+                }
 
+            }
         }
     }
 
@@ -911,9 +913,12 @@ public class Fox extends Animal {
             Fox.this.setIsPouncing(true);
             Fox.this.setIsInterested(false);
             LivingEntity livingEntity = Fox.this.getTarget();
-            Fox.this.getLookControl().setLookAt(livingEntity, 60.0F, 30.0F);
-            Vec3 vec3 = (new Vec3(livingEntity.getX() - Fox.this.getX(), livingEntity.getY() - Fox.this.getY(), livingEntity.getZ() - Fox.this.getZ())).normalize();
-            Fox.this.setDeltaMovement(Fox.this.getDeltaMovement().add(vec3.x * 0.8, 0.9, vec3.z * 0.8));
+            if (livingEntity != null) {
+                Fox.this.getLookControl().setLookAt(livingEntity, 60.0F, 30.0F);
+                Vec3 vec3 = (new Vec3(livingEntity.getX() - Fox.this.getX(), livingEntity.getY() - Fox.this.getY(), livingEntity.getZ() - Fox.this.getZ())).normalize();
+                Fox.this.setDeltaMovement(Fox.this.getDeltaMovement().add(vec3.x * 0.8, 0.9, vec3.z * 0.8));
+            }
+
             Fox.this.getNavigation().stop();
         }
 
@@ -954,7 +959,7 @@ public class Fox extends Animal {
     }
 
     class SeekShelterGoal extends FleeSunGoal {
-        private int interval = 100;
+        private int interval = reducedTickDelay(100);
 
         public SeekShelterGoal(double d) {
             super(Fox.this, d);
@@ -1009,12 +1014,12 @@ public class Fox extends Animal {
     }
 
     private class SleepGoal extends FoxBehaviorGoal {
-        private static final int WAIT_TIME_BEFORE_SLEEP = 140;
+        private static final int WAIT_TIME_BEFORE_SLEEP = reducedTickDelay(140);
         private int countdown;
 
         public SleepGoal() {
             super();
-            this.countdown = Fox.this.random.nextInt(140);
+            this.countdown = Fox.this.random.nextInt(WAIT_TIME_BEFORE_SLEEP);
             this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
         }
 
@@ -1040,7 +1045,7 @@ public class Fox extends Animal {
         }
 
         public void stop() {
-            this.countdown = Fox.this.random.nextInt(140);
+            this.countdown = Fox.this.random.nextInt(WAIT_TIME_BEFORE_SLEEP);
             Fox.this.clearStates();
         }
 
@@ -1191,7 +1196,7 @@ public class Fox extends Animal {
             } else if (Fox.this.getTarget() == null && Fox.this.getLastHurtByMob() == null) {
                 if (!Fox.this.canMove()) {
                     return false;
-                } else if (Fox.this.getRandom().nextInt(10) != 0) {
+                } else if (Fox.this.getRandom().nextInt(reducedTickDelay(10)) != 0) {
                     return false;
                 } else {
                     List<ItemEntity> list = Fox.this.level.getEntitiesOfClass(ItemEntity.class, Fox.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Fox.ALLOWED_ITEMS);
@@ -1278,13 +1283,14 @@ public class Fox extends Animal {
             double d = 6.283185307179586 * Fox.this.getRandom().nextDouble();
             this.relX = Math.cos(d);
             this.relZ = Math.sin(d);
-            this.lookTime = 80 + Fox.this.getRandom().nextInt(20);
+            this.lookTime = this.adjustedTickDelay(80 + Fox.this.getRandom().nextInt(20));
         }
     }
 
     class DefendTrustedTargetGoal extends NearestAttackableTargetGoal<LivingEntity> {
         @Nullable
         private LivingEntity trustedLastHurtBy;
+        @Nullable
         private LivingEntity trustedLastHurt;
         private int timestamp;
 

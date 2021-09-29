@@ -1300,8 +1300,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             } catch (Throwable var22) {
                 try {
                     fileZipper.close();
-                } catch (Throwable var20) {
-                    var22.addSuppressed(var20);
+                } catch (Throwable var19) {
+                    var22.addSuppressed(var19);
                 }
 
                 throw var22;
@@ -1318,8 +1318,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
                     try {
                         FileUtils.forceDelete(path4.toFile());
-                    } catch (IOException var19) {
-                        LOGGER.warn((String)"Failed to delete temporary profiling result {}", (Object)path4, (Object)var19);
+                    } catch (IOException var20) {
+                        LOGGER.warn((String)"Failed to delete temporary profiling result {}", (Object)path4, (Object)var20);
                     }
                 }
 
@@ -2146,6 +2146,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             clientPacketListener.cleanup();
         }
 
+        this.playerSocialManager.stopOnlineMode();
         IntegratedServer integratedServer = this.singleplayerServer;
         this.singleplayerServer = null;
         this.gameRenderer.resetData();
@@ -2914,6 +2915,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     public boolean isTextFilteringEnabled() {
         return false;
+    }
+
+    public void prepareForMultiplayer() {
+        this.playerSocialManager.startOnlineMode();
     }
 
     static {

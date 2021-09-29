@@ -225,7 +225,9 @@ public class EntityPredicate {
         private EntityPredicate vehicle;
         private EntityPredicate passenger;
         private EntityPredicate targetedEntity;
+        @Nullable
         private String team;
+        @Nullable
         private ResourceLocation catType;
 
         public Builder() {

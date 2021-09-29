@@ -17,6 +17,10 @@ public class FloatGoal extends Goal {
         return this.mob.isInWater() && this.mob.getFluidHeight(FluidTags.WATER) > this.mob.getFluidJumpThreshold() || this.mob.isInLava();
     }
 
+    public boolean requiresUpdateEveryTick() {
+        return true;
+    }
+
     public void tick() {
         if (this.mob.getRandom().nextFloat() < 0.8F) {
             this.mob.getJumpControl().jump();

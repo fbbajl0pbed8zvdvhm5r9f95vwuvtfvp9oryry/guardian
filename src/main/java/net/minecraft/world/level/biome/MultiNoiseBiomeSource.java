@@ -97,7 +97,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         if (sampler instanceof NoiseSampler noiseSampler) {
             TerrainInfo terrainInfo = noiseSampler.terrainInfo(blockPos.getX(), blockPos.getZ(), f, m, g);
             var10001 = decimalFormat.format(d);
-            list.add("Terrain PV: " + var10001 + " O: " + decimalFormat.format(terrainInfo.offset()) + " F: " + decimalFormat.format(terrainInfo.factor()) + " P: " + decimalFormat.format(terrainInfo.peaks()));
+            list.add("Terrain PV: " + var10001 + " O: " + decimalFormat.format(terrainInfo.offset()) + " F: " + decimalFormat.format(terrainInfo.factor()) + " JA: " + decimalFormat.format(terrainInfo.jaggedness()));
         }
     }
 

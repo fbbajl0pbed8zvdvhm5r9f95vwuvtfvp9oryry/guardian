@@ -5,8 +5,10 @@ import com.google.common.collect.Sets;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.UserApiService;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -20,6 +22,8 @@ public class PlayerSocialManager {
     private final Set<UUID> hiddenPlayers = Sets.newHashSet();
     private final UserApiService service;
     private final Map<String, UUID> discoveredNamesToUUID = Maps.newHashMap();
+    private boolean onlineMode;
+    private CompletableFuture<?> pendingBlockListRefresh = CompletableFuture.completedFuture((Object)null);
 
     public PlayerSocialManager(Minecraft minecraft, UserApiService userApiService) {
         this.minecraft = minecraft;
@@ -42,8 +46,25 @@ public class PlayerSocialManager {
         return this.hiddenPlayers.contains(uUID);
     }
 
+    public void startOnlineMode() {
+        this.onlineMode = true;
+        CompletableFuture var10001 = this.pendingBlockListRefresh;
+        UserApiService var10002 = this.service;
+        Objects.requireNonNull(var10002);
+        this.pendingBlockListRefresh = var10001.thenRunAsync(var10002::refreshBlockList, Util.ioPool());
+    }
+
+    public void stopOnlineMode() {
+        this.onlineMode = false;
+    }
+
     public boolean isBlocked(UUID uUID) {
-        return this.service.isBlockedPlayer(uUID);
+        if (!this.onlineMode) {
+            return false;
+        } else {
+            this.pendingBlockListRefresh.join();
+            return this.service.isBlockedPlayer(uUID);
+        }
     }
 
     public Set<UUID> getHiddenPlayers() {

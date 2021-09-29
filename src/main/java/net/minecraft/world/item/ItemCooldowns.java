@@ -56,7 +56,7 @@ public class ItemCooldowns {
     protected void onCooldownEnded(Item item) {
     }
 
-    private class CooldownInstance {
+    private static class CooldownInstance {
         final int startTime;
         final int endTime;
 

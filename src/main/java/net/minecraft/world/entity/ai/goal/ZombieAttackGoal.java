@@ -21,6 +21,10 @@ public class ZombieAttackGoal extends MeleeAttackGoal {
         this.zombie.setAggressive(false);
     }
 
+    public boolean requiresUpdateEveryTick() {
+        return true;
+    }
+
     public void tick() {
         super.tick();
         ++this.raiseArmTicks;

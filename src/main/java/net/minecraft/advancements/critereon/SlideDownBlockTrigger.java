@@ -48,6 +48,7 @@ public class SlideDownBlockTrigger extends SimpleCriterionTrigger<TriggerInstanc
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
+        @Nullable
         private final Block block;
         private final StatePropertiesPredicate state;
 

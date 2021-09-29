@@ -57,7 +57,9 @@ public class Ocelot extends Animal {
     public static final double SPRINT_SPEED_MOD = 1.33;
     private static final Ingredient TEMPT_INGREDIENT;
     private static final EntityDataAccessor<Boolean> DATA_TRUSTING;
+    @Nullable
     private OcelotAvoidEntityGoal<Player> ocelotAvoidPlayersGoal;
+    @Nullable
     private OcelotTemptGoal temptGoal;
 
     public Ocelot(EntityType<? extends Ocelot> entityType, Level level) {

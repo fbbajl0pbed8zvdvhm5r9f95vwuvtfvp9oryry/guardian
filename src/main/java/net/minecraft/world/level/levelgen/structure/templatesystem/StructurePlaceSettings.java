@@ -21,7 +21,6 @@ public class StructurePlaceSettings {
     private boolean keepLiquids;
     @Nullable
     private Random random;
-    @Nullable
     private int palette;
     private final List<StructureProcessor> processors;
     private boolean knownShape;

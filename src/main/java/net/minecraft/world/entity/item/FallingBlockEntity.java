@@ -2,6 +2,7 @@ package net.minecraft.world.entity.item;
 
 import java.util.Iterator;
 import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -49,6 +50,7 @@ public class FallingBlockEntity extends Entity {
     private boolean hurtEntities;
     private int fallDamageMax;
     private float fallDamagePerDistance;
+    @Nullable
     public CompoundTag blockData;
     protected static final EntityDataAccessor<BlockPos> DATA_START_POS;
 

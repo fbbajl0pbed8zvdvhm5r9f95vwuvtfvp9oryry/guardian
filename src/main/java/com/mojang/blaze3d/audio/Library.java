@@ -177,7 +177,7 @@ public class Library {
         return string;
     }
 
-    public boolean hasDefaultDeviceChanged() {
+    public synchronized boolean hasDefaultDeviceChanged() {
         String string = getDefaultDeviceName();
         if (Objects.equals(this.defaultDeviceName, string)) {
             return false;

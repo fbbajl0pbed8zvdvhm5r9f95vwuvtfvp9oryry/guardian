@@ -76,7 +76,8 @@ public class StateDefinition<O, S extends StateHolder<O, S>> {
     }
 
     private static <S extends StateHolder<?, S>, T extends Comparable<T>> MapCodec<S> appendPropertyCodec(MapCodec<S> mapCodec, Supplier<S> supplier, String string, Property<T> property) {
-        return Codec.mapPair(mapCodec, property.valueCodec().fieldOf(string).setPartial(() -> {
+        return Codec.mapPair(mapCodec, property.valueCodec().fieldOf(string).orElseGet((stringx) -> {
+        }, () -> {
             return property.value((StateHolder)supplier.get());
         })).xmap((pair) -> {
             return (StateHolder)((StateHolder)pair.getFirst()).setValue(property, ((Property.Value)pair.getSecond()).value());

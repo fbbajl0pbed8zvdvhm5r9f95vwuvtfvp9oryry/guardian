@@ -165,6 +165,10 @@ public class Blaze extends Monster {
             this.lastSeen = 0;
         }
 
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
         public void tick() {
             --this.attackTime;
             LivingEntity livingEntity = this.blaze.getTarget();

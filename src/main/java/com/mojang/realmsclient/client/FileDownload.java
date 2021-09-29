@@ -19,6 +19,7 @@ import java.util.Iterator;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -51,9 +52,12 @@ public class FileDownload {
     volatile boolean finished;
     volatile boolean error;
     volatile boolean extracting;
+    @Nullable
     private volatile File tempFile;
     volatile File resourcePackPath;
+    @Nullable
     private volatile HttpGet request;
+    @Nullable
     private Thread currentThread;
     private final RequestConfig requestConfig = RequestConfig.custom().setSocketTimeout(120000).setConnectTimeout(120000).build();
     private static final String[] INVALID_FILE_NAMES = new String[]{"CON", "COM", "PRN", "AUX", "CLOCK$", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"};
@@ -96,12 +100,12 @@ public class FileDownload {
                 CloseableHttpClient closeableHttpClient = null;
                 boolean var90 = false;
 
-                label1409: {
+                label1408: {
                     CloseableHttpResponse httpResponse4;
                     FileOutputStream outputStream4;
                     DownloadCountingOutputStream downloadCountingOutputStream4;
                     ResourcePackProgressListener resourcePackProgressListener3;
-                    label1403: {
+                    label1402: {
                         try {
                             var90 = true;
                             this.tempFile = File.createTempFile("backup", ".tar.gz");
@@ -113,7 +117,7 @@ public class FileDownload {
                                 this.error = true;
                                 this.request.abort();
                                 var90 = false;
-                                break label1409;
+                                break label1408;
                             }
 
                             outputStream4 = new FileOutputStream(this.tempFile);
@@ -122,7 +126,7 @@ public class FileDownload {
                             downloadCountingOutputStream4.setListener(progressListener);
                             IOUtils.copy((InputStream)httpResponse4.getEntity().getContent(), (OutputStream)downloadCountingOutputStream4);
                             var90 = false;
-                            break label1403;
+                            break label1402;
                         } catch (Exception var103) {
                             LOGGER.error((String)"Caught exception while downloading: {}", (Object)var103.getMessage());
                             this.error = true;
@@ -369,15 +373,16 @@ public class FileDownload {
         return string;
     }
 
-    void untarGzipArchive(String string, File file, LevelStorageSource levelStorageSource) throws IOException {
+    void untarGzipArchive(String string, @Nullable File file, LevelStorageSource levelStorageSource) throws IOException {
         Pattern pattern = Pattern.compile(".*-([0-9]+)$");
         int i = 1;
         char[] var7 = SharedConstants.ILLEGAL_FILE_CHARACTERS;
         int var8 = var7.length;
 
+        int j;
         for(int var9 = 0; var9 < var8; ++var9) {
-            char c = var7[var9];
-            string = string.replace(c, '_');
+            j = var7[var9];
+            string = string.replace((char)j, '_');
         }
 
         if (StringUtils.isEmpty(string)) {
@@ -394,8 +399,9 @@ public class FileDownload {
                 if (levelSummary.getLevelId().toLowerCase(Locale.ROOT).startsWith(string.toLowerCase(Locale.ROOT))) {
                     Matcher matcher = pattern.matcher(levelSummary.getLevelId());
                     if (matcher.matches()) {
-                        if (Integer.valueOf(matcher.group(1)) > i) {
-                            i = Integer.valueOf(matcher.group(1));
+                        j = Integer.parseInt(matcher.group(1));
+                        if (j > i) {
+                            i = j;
                         }
                     } else {
                         ++i;
@@ -432,7 +438,7 @@ public class FileDownload {
 
         LevelStorageSource.LevelStorageAccess levelStorageAccess2;
         Path path2;
-        label453: {
+        label454: {
             try {
                 var32 = true;
                 file2.mkdir();
@@ -463,7 +469,7 @@ public class FileDownload {
                 }
 
                 var32 = false;
-                break label453;
+                break label454;
             } catch (Exception var44) {
                 LOGGER.error((String)"Error extracting world", (Throwable)var44);
                 this.error = true;
@@ -632,7 +638,8 @@ public class FileDownload {
     }
 
     @Environment(EnvType.CLIENT)
-    class DownloadCountingOutputStream extends CountingOutputStream {
+    static class DownloadCountingOutputStream extends CountingOutputStream {
+        @Nullable
         private ActionListener listener;
 
         public DownloadCountingOutputStream(OutputStream outputStream) {

@@ -1,21 +1,17 @@
 package net.minecraft.world.level.levelgen.carver;
 
 import com.mojang.serialization.Codec;
-import java.util.BitSet;
 import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.chunk.CarvingMask;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Aquifer;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class CanyonWorldCarver extends WorldCarver<CanyonCarverConfiguration> {
-    private static final Logger LOGGER = LogManager.getLogger();
-
     public CanyonWorldCarver(Codec<CanyonCarverConfiguration> codec) {
         super(codec);
     }
@@ -24,7 +20,7 @@ public class CanyonWorldCarver extends WorldCarver<CanyonCarverConfiguration> {
         return random.nextFloat() <= canyonCarverConfiguration.probability;
     }
 
-    public boolean carve(CarvingContext carvingContext, CanyonCarverConfiguration canyonCarverConfiguration, ChunkAccess chunkAccess, Function<BlockPos, Biome> function, Random random, Aquifer aquifer, ChunkPos chunkPos, BitSet bitSet) {
+    public boolean carve(CarvingContext carvingContext, CanyonCarverConfiguration canyonCarverConfiguration, ChunkAccess chunkAccess, Function<BlockPos, Biome> function, Random random, Aquifer aquifer, ChunkPos chunkPos, CarvingMask carvingMask) {
         int i = (this.getRange() * 2 - 1) * 16;
         double d = (double)chunkPos.getBlockX(random.nextInt(16));
         int j = canyonCarverConfiguration.y.sample(random, carvingContext);
@@ -35,11 +31,11 @@ public class CanyonWorldCarver extends WorldCarver<CanyonCarverConfiguration> {
         float k = canyonCarverConfiguration.shape.thickness.sample(random);
         int l = (int)((float)i * canyonCarverConfiguration.shape.distanceFactor.sample(random));
         int m = false;
-        this.doCarve(carvingContext, canyonCarverConfiguration, chunkAccess, function, random.nextLong(), aquifer, d, (double)j, e, k, f, g, 0, l, h, bitSet);
+        this.doCarve(carvingContext, canyonCarverConfiguration, chunkAccess, function, random.nextLong(), aquifer, d, (double)j, e, k, f, g, 0, l, h, carvingMask);
         return true;
     }
 
-    private void doCarve(CarvingContext carvingContext, CanyonCarverConfiguration canyonCarverConfiguration, ChunkAccess chunkAccess, Function<BlockPos, Biome> function, long l, Aquifer aquifer, double d, double e, double f, float g, float h, float i, int j, int k, double m, BitSet bitSet) {
+    private void doCarve(CarvingContext carvingContext, CanyonCarverConfiguration canyonCarverConfiguration, ChunkAccess chunkAccess, Function<BlockPos, Biome> function, long l, Aquifer aquifer, double d, double e, double f, float g, float h, float i, int j, int k, double m, CarvingMask carvingMask) {
         Random random = new Random(l);
         float[] fs = this.initWidthFactors(carvingContext, canyonCarverConfiguration, random);
         float n = 0.0F;
@@ -67,7 +63,7 @@ public class CanyonWorldCarver extends WorldCarver<CanyonCarverConfiguration> {
                     return;
                 }
 
-                this.carveEllipsoid(carvingContext, canyonCarverConfiguration, chunkAccess, function, l, aquifer, d, e, f, q, r, bitSet, (carvingContextx, dx, ex, fx, ix) -> {
+                this.carveEllipsoid(carvingContext, canyonCarverConfiguration, chunkAccess, function, aquifer, d, e, f, q, r, carvingMask, (carvingContextx, dx, ex, fx, ix) -> {
                     return this.shouldSkip(carvingContextx, fs, dx, ex, fx, ix);
                 });
             }

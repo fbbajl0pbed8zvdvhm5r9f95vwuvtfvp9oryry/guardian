@@ -45,7 +45,7 @@ public class RunAroundLikeCrazyGoal extends Goal {
     }
 
     public void tick() {
-        if (!this.horse.isTamed() && this.horse.getRandom().nextInt(50) == 0) {
+        if (!this.horse.isTamed() && this.horse.getRandom().nextInt(this.adjustedTickDelay(50)) == 0) {
             Entity entity = (Entity)this.horse.getPassengers().get(0);
             if (entity == null) {
                 return;

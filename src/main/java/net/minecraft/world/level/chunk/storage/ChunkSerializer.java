@@ -8,7 +8,6 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.shorts.ShortList;
 import it.unimi.dsi.fastutil.shorts.ShortListIterator;
 import java.util.Arrays;
-import java.util.BitSet;
 import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.Locale;
@@ -40,6 +39,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.CarvingMask;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkSource;
 import net.minecraft.world.level.chunk.ChunkStatus;
@@ -265,7 +265,7 @@ public class ChunkSerializer {
             while(var55.hasNext()) {
                 String string2 = (String)var55.next();
                 GenerationStep.Carving carving = GenerationStep.Carving.valueOf(string2);
-                protoChunk2.setCarvingMask(carving, BitSet.valueOf(compoundTag7.getByteArray(string2)));
+                protoChunk2.setCarvingMask(carving, new CarvingMask(compoundTag7.getLongArray(string2), ((ChunkAccess)chunkAccess2).getMinBuildHeight()));
             }
 
             return protoChunk2;
@@ -359,9 +359,9 @@ public class ChunkSerializer {
 
             for(int var33 = 0; var33 < var31; ++var33) {
                 GenerationStep.Carving carving = var29[var33];
-                BitSet bitSet = protoChunk.getCarvingMask(carving);
-                if (bitSet != null) {
-                    compoundTag6.putByteArray(carving.toString(), bitSet.toByteArray());
+                CarvingMask carvingMask = protoChunk.getCarvingMask(carving);
+                if (carvingMask != null) {
+                    compoundTag6.putLongArray(carving.toString(), carvingMask.toArray());
                 }
             }
 

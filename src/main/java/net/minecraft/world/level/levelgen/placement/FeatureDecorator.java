@@ -29,13 +29,12 @@ public abstract class FeatureDecorator<DC extends DecoratorConfiguration> {
     public static final FeatureDecorator<FrequencyWithExtraChanceDecoratorConfiguration> COUNT_EXTRA;
     public static final FeatureDecorator<ChanceDecoratorConfiguration> LAVA_LAKE;
     public static final FeatureDecorator<HeightmapConfiguration> HEIGHTMAP;
-    public static final FeatureDecorator<HeightmapConfiguration> HEIGHTMAP_SPREAD_DOUBLE;
     public static final FeatureDecorator<SurfaceRelativeThresholdConfiguration> SURFACE_RELATIVE_THRESHOLD;
     public static final FeatureDecorator<WaterDepthThresholdConfiguration> WATER_DEPTH_THRESHOLD;
     public static final FeatureDecorator<CaveDecoratorConfiguration> CAVE_SURFACE;
     public static final FeatureDecorator<RangeDecoratorConfiguration> RANGE;
-    public static final FeatureDecorator<NoneDecoratorConfiguration> SPREAD_32_ABOVE;
     public static final FeatureDecorator<NoneDecoratorConfiguration> END_GATEWAY;
+    public static final FeatureDecorator<EnvironmentScanConfiguration> ENVIRONMENT_SCAN;
     public static final FeatureDecorator<SingleBlockStateConfiguration> BLOCK_SURVIVES_FILTER;
     public static final FeatureDecorator<BlockFilterConfiguration> BLOCK_FILTER;
     private final Codec<ConfiguredDecorator<DC>> configuredCodec;
@@ -80,13 +79,12 @@ public abstract class FeatureDecorator<DC extends DecoratorConfiguration> {
         COUNT_EXTRA = register("count_extra", new CountWithExtraChanceDecorator(FrequencyWithExtraChanceDecoratorConfiguration.CODEC));
         LAVA_LAKE = register("lava_lake", new LakeLavaPlacementDecorator(ChanceDecoratorConfiguration.CODEC));
         HEIGHTMAP = register("heightmap", new HeightmapDecorator(HeightmapConfiguration.CODEC));
-        HEIGHTMAP_SPREAD_DOUBLE = register("heightmap_spread_double", new HeightmapDoubleDecorator(HeightmapConfiguration.CODEC));
         SURFACE_RELATIVE_THRESHOLD = register("surface_relative_threshold", new SurfaceRelativeThresholdDecorator(SurfaceRelativeThresholdConfiguration.CODEC));
         WATER_DEPTH_THRESHOLD = register("water_depth_threshold", new WaterDepthThresholdDecorator(WaterDepthThresholdConfiguration.CODEC));
         CAVE_SURFACE = register("cave_surface", new CaveSurfaceDecorator(CaveDecoratorConfiguration.CODEC));
         RANGE = register("range", new RangeDecorator(RangeDecoratorConfiguration.CODEC));
-        SPREAD_32_ABOVE = register("spread_32_above", new Spread32Decorator(NoneDecoratorConfiguration.CODEC));
         END_GATEWAY = register("end_gateway", new EndGatewayPlacementDecorator(NoneDecoratorConfiguration.CODEC));
+        ENVIRONMENT_SCAN = register("environment_scan", new EnvironmentScanDecorator(EnvironmentScanConfiguration.CODEC));
         BLOCK_SURVIVES_FILTER = register("block_survives_filter", new BlockSurvivesFilterDecorator(SingleBlockStateConfiguration.CODEC));
         BLOCK_FILTER = register("block_filter", new BlockFilterDecorator(BlockFilterConfiguration.CODEC));
     }
