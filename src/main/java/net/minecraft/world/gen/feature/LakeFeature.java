@@ -36,7 +36,7 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
         }
 
         blockPos = blockPos.down(4);
-        if (structureWorldAccess.getStructures(ChunkSectionPos.from(blockPos), StructureFeature.VILLAGE).findAny().isPresent()) {
+        if (!structureWorldAccess.getStructures(ChunkSectionPos.from(blockPos), StructureFeature.VILLAGE).isEmpty()) {
             return false;
         }
 

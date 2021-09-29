@@ -6,10 +6,10 @@ import com.google.common.collect.ImmutableMap.Builder;
 import com.mojang.serialization.Codec;
 import java.util.Comparator;
 import java.util.Random;
-import net.minecraft.class_6557;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.noise.OctavePerlinNoiseSampler;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.gen.chunk.BlockColumn;
 import net.minecraft.world.gen.random.ChunkRandom;
 
 public abstract class AbstractNetherSurfaceBuilder extends SurfaceBuilder<TernarySurfaceConfig> {
@@ -24,7 +24,7 @@ public abstract class AbstractNetherSurfaceBuilder extends SurfaceBuilder<Ternar
 
     public void generate(
         Random random,
-        class_6557 lvt2,
+        BlockColumn blockColumn,
         Biome biome,
         int i,
         int j,
@@ -44,22 +44,22 @@ public abstract class AbstractNetherSurfaceBuilder extends SurfaceBuilder<Ternar
         boolean bl = this.shoreNoise.sample(i * 0.03125, 109.0, j * 0.03125) * 75.0 + random.nextDouble() > 0.0;
         BlockState blockState3 = this.underLavaNoises.entrySet().stream().max(Comparator.comparing(entry -> entry.getValue().sample(i, l, j))).get().getKey();
         BlockState blockState4 = this.surfaceNoises.entrySet().stream().max(Comparator.comparing(entry -> entry.getValue().sample(i, l, j))).get().getKey();
-        BlockState blockState5 = lvt2.getState(128);
+        BlockState blockState5 = blockColumn.getState(128);
 
         for (int r = 127; r >= m; r--) {
-            BlockState blockState6 = lvt2.getState(r);
+            BlockState blockState6 = blockColumn.getState(r);
             if (blockState5.isOf(blockState.getBlock()) && (blockState6.isAir() || blockState6 == blockState2)) {
-                for (int s = 0; s < p && lvt2.getState(r + s).isOf(blockState.getBlock()); s++) {
-                    lvt2.method_38092(r + s, blockState3);
+                for (int s = 0; s < p && blockColumn.getState(r + s).isOf(blockState.getBlock()); s++) {
+                    blockColumn.setState(r + s, blockState3);
                 }
             }
 
             if ((blockState5.isAir() || blockState5 == blockState2) && blockState6.isOf(blockState.getBlock())) {
-                for (int t = 0; t < q && lvt2.getState(r - t).isOf(blockState.getBlock()); t++) {
+                for (int t = 0; t < q && blockColumn.getState(r - t).isOf(blockState.getBlock()); t++) {
                     if (bl && r >= o - 4 && r <= o + 1) {
-                        lvt2.method_38092(r - t, this.getLavaShoreState());
+                        blockColumn.setState(r - t, this.getLavaShoreState());
                     } else {
-                        lvt2.method_38092(r - t, blockState4);
+                        blockColumn.setState(r - t, blockState4);
                     }
                 }
             }

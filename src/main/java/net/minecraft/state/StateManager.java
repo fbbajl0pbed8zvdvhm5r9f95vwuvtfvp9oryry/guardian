@@ -70,7 +70,7 @@ public class StateManager<O, S extends State<O, S>> {
     private static <S extends State<?, S>, T extends Comparable<T>> MapCodec<S> addFieldToMapCodec(
         MapCodec<S> mapCodec, Supplier<S> defaultStateGetter, String key, Property<T> property
     ) {
-        return Codec.mapPair(mapCodec, property.getValueCodec().fieldOf(key).setPartial(() -> property.createValue(defaultStateGetter.get())))
+        return Codec.mapPair(mapCodec, property.getValueCodec().fieldOf(key).orElseGet(string -> {}, () -> property.createValue(defaultStateGetter.get())))
             .xmap(pair -> pair.getFirst().with(property, pair.getSecond().value()), state -> Pair.of((S)state, property.createValue(state)));
     }
 

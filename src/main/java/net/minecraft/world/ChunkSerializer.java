@@ -6,7 +6,6 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.shorts.ShortList;
 import java.util.Arrays;
-import java.util.BitSet;
 import java.util.EnumSet;
 import java.util.Locale;
 import java.util.Map;
@@ -15,6 +14,7 @@ import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.class_6625;
+import net.minecraft.class_6643;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -245,7 +245,7 @@ public class ChunkSerializer {
 
         for (String string2 : nbtCompound7.getKeys()) {
             GenerationStep.Carver carver = GenerationStep.Carver.valueOf(string2);
-            protoChunk2.setCarvingMask(carver, BitSet.valueOf(nbtCompound7.getByteArray(string2)));
+            protoChunk2.setCarvingMask(carver, new class_6643(nbtCompound7.getLongArray(string2), chunk.getBottomY()));
         }
 
         return protoChunk2;
@@ -326,9 +326,9 @@ public class ChunkSerializer {
             NbtCompound nbtCompound5 = new NbtCompound();
 
             for (GenerationStep.Carver carver : GenerationStep.Carver.values()) {
-                BitSet bitSet = protoChunk.getCarvingMask(carver);
-                if (bitSet != null) {
-                    nbtCompound5.putByteArray(carver.toString(), bitSet.toByteArray());
+                class_6643 lvt20 = protoChunk.getCarvingMask(carver);
+                if (lvt20 != null) {
+                    nbtCompound5.putLongArray(carver.toString(), lvt20.method_38864());
                 }
             }
 

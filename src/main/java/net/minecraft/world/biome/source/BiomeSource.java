@@ -19,8 +19,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_6496;
 import net.minecraft.block.BlockState;
+import net.minecraft.util.TopologicalSorts;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
@@ -77,7 +77,7 @@ public abstract class BiomeSource {
                 throw new IllegalStateException("You somehow broke the universe; DFS bork (iteration finished with non-empty in-progress vertex set");
             }
 
-            if (!set2.contains(record) && class_6496.method_37951(map, set2, set3, list4::add, record)) {
+            if (!set2.contains(record) && TopologicalSorts.sort(map, set2, set3, list4::add, record)) {
                 Collections.reverse(list4);
                 throw new IllegalStateException(
                     "Feature order cycle found: " + list4.stream().filter(set3::contains).map(Object::toString).collect(Collectors.joining(", "))

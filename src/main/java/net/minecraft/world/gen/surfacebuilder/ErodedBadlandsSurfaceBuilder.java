@@ -2,10 +2,10 @@ package net.minecraft.world.gen.surfacebuilder;
 
 import com.mojang.serialization.Codec;
 import java.util.Random;
-import net.minecraft.class_6557;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.gen.chunk.BlockColumn;
 
 public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
     private static final BlockState WHITE_TERRACOTTA = Blocks.WHITE_TERRACOTTA.getDefaultState();
@@ -19,7 +19,7 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
     @Override
     public void generate(
         Random random,
-        class_6557 lvt2,
+        BlockColumn blockColumn,
         Biome biome,
         int i,
         int j,
@@ -57,7 +57,7 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
         boolean bl2 = false;
 
         for (int r = Math.max(k, (int)e + 1); r >= m; r--) {
-            BlockState blockState7 = lvt2.getState(r);
+            BlockState blockState7 = blockColumn.getState(r);
             if (blockState7.isOf(blockState.getBlock())) {
                 break;
             }
@@ -68,11 +68,11 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
         }
 
         for (int s = Math.max(k, (int)e + 1); s >= m; s--) {
-            if (lvt2.getState(s).isAir() && s < (int)e) {
-                lvt2.method_38092(s, blockState);
+            if (blockColumn.getState(s).isAir() && s < (int)e) {
+                blockColumn.setState(s, blockState);
             }
 
-            BlockState blockState8 = lvt2.getState(s);
+            BlockState blockState8 = blockColumn.getState(s);
             if (blockState8.isAir()) {
                 q = -1;
             } else if (blockState8.isOf(blockState.getBlock())) {
@@ -102,13 +102,13 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
                                 blockState9 = this.calculateLayerBlockState(i, s, j);
                             }
 
-                            lvt2.method_38092(s, blockState9);
+                            blockColumn.setState(s, blockState9);
                         } else {
-                            lvt2.method_38092(s, blockState5);
+                            blockColumn.setState(s, blockState5);
                             bl2 = true;
                         }
                     } else {
-                        lvt2.method_38092(s, blockState6);
+                        blockColumn.setState(s, blockState6);
                         if (blockState6.isOf(Blocks.WHITE_TERRACOTTA)
                             || blockState6.isOf(Blocks.ORANGE_TERRACOTTA)
                             || blockState6.isOf(Blocks.MAGENTA_TERRACOTTA)
@@ -125,15 +125,15 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
                             || blockState6.isOf(Blocks.GREEN_TERRACOTTA)
                             || blockState6.isOf(Blocks.RED_TERRACOTTA)
                             || blockState6.isOf(Blocks.BLACK_TERRACOTTA)) {
-                            lvt2.method_38092(s, ORANGE_TERRACOTTA);
+                            blockColumn.setState(s, ORANGE_TERRACOTTA);
                         }
                     }
                 } else if (q > 0) {
                     q--;
                     if (bl2) {
-                        lvt2.method_38092(s, ORANGE_TERRACOTTA);
+                        blockColumn.setState(s, ORANGE_TERRACOTTA);
                     } else {
-                        lvt2.method_38092(s, this.calculateLayerBlockState(i, s, j));
+                        blockColumn.setState(s, this.calculateLayerBlockState(i, s, j));
                     }
                 }
             }

@@ -9,7 +9,7 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 class class_4700$class_6598 {
-    private Int2ObjectArrayMap<int[]> field_34796 = new Int2ObjectArrayMap<>(16);
+    private final Int2ObjectArrayMap<int[]> field_34796 = new Int2ObjectArrayMap<>(16);
     private final ReentrantReadWriteLock field_34797 = new ReentrantReadWriteLock();
     private static final int field_34798 = MathHelper.square(16);
 

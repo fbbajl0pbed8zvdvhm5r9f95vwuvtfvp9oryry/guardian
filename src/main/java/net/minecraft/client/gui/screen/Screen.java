@@ -74,6 +74,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     private final List<Drawable> drawables = Lists.newArrayList();
     public boolean passEvents;
     protected TextRenderer textRenderer;
+    @Nullable
     private URI clickedLink;
     private static final long SCREEN_INIT_NARRATION_DELAY = TimeUnit.SECONDS.toMillis(2L);
     private static final long NARRATOR_MODE_CHANGE_DELAY = SCREEN_INIT_NARRATION_DELAY;
@@ -266,7 +267,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
 
             for (int v = 0; v < components.size(); v++) {
                 TooltipComponent tooltipComponent3 = components.get(v);
-                tooltipComponent3.drawItems(this.textRenderer, l, t, matrices, this.itemRenderer, 400, this.client.getTextureManager());
+                tooltipComponent3.drawItems(this.textRenderer, l, t, matrices, this.itemRenderer, 400);
                 t += tooltipComponent3.getHeight() + (v == 0 ? 2 : 0);
             }
 
