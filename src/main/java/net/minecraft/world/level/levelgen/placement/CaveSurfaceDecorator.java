@@ -24,12 +24,12 @@ public class CaveSurfaceDecorator extends FeatureDecorator<CaveDecoratorConfigur
             BlockBehaviour.BlockStateBase::isAir,
             blockState -> blockState.getMaterial().isSolid()
         );
-        if (!optional.isPresent()) {
+        if (optional.isEmpty()) {
             return Stream.of();
         }
 
         OptionalInt optionalInt = caveDecoratorConfiguration.surface == CaveSurface.CEILING ? optional.get().getCeiling() : optional.get().getFloor();
-        return !optionalInt.isPresent() ? Stream.of() : Stream.of(blockPos.atY(optionalInt.getAsInt() - caveDecoratorConfiguration.surface.getY()));
+        return optionalInt.isEmpty() ? Stream.of() : Stream.of(blockPos.atY(optionalInt.getAsInt() - caveDecoratorConfiguration.surface.getY()));
     }
 }
 

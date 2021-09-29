@@ -110,11 +110,16 @@ public class GoalSelector {
         }
 
         profilerFiller.pop();
+        this.tickRunningGoals(true);
+    }
+
+    public void tickRunningGoals(boolean bl) {
+        ProfilerFiller profilerFiller = this.profiler.get();
         profilerFiller.push("goalTick");
 
-        for (WrappedGoal wrappedGoal4 : this.availableGoals) {
-            if (wrappedGoal4.isRunning()) {
-                wrappedGoal4.tick();
+        for (WrappedGoal wrappedGoal : this.availableGoals) {
+            if (wrappedGoal.isRunning() && (bl || wrappedGoal.requiresUpdateEveryTick())) {
+                wrappedGoal.tick();
             }
         }
 

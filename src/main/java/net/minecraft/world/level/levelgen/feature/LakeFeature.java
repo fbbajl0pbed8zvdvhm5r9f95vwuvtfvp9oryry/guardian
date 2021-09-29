@@ -35,7 +35,7 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
         }
 
         blockPos = blockPos.below(4);
-        if (worldGenLevel.startsForFeature(SectionPos.of(blockPos), StructureFeature.VILLAGE).findAny().isPresent()) {
+        if (!worldGenLevel.startsForFeature(SectionPos.of(blockPos), StructureFeature.VILLAGE).isEmpty()) {
             return false;
         }
 
