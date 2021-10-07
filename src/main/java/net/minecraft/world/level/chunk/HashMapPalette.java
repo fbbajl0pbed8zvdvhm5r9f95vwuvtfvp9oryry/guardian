@@ -29,8 +29,8 @@ public class HashMapPalette<T> implements Palette<T> {
         this.values = CrudeIncrementalIntIdentityHashBiMap.create(1 << i);
     }
 
-    public static <A> Palette<A> create(int i, IdMap<A> idMap, PaletteResize<A> paletteResize) {
-        return new HashMapPalette(idMap, i, paletteResize);
+    public static <A> Palette<A> create(int i, IdMap<A> idMap, PaletteResize<A> paletteResize, List<A> list) {
+        return new HashMapPalette(idMap, i, paletteResize, list);
     }
 
     public int idFor(T object) {

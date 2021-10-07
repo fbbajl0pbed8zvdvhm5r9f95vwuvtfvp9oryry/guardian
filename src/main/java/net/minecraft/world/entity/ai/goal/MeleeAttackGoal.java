@@ -84,6 +84,10 @@ public class MeleeAttackGoal extends Goal {
         this.mob.getNavigation().stop();
     }
 
+    public boolean requiresUpdateEveryTick() {
+        return true;
+    }
+
     public void tick() {
         LivingEntity livingEntity = this.mob.getTarget();
         if (livingEntity != null) {

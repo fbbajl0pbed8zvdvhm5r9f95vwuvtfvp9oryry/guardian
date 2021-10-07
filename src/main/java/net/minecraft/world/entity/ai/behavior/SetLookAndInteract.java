@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
@@ -9,6 +8,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
+import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 
 public class SetLookAndInteract extends Behavior<LivingEntity> {
     private final EntityType<?> type;
@@ -33,19 +33,19 @@ public class SetLookAndInteract extends Behavior<LivingEntity> {
     }
 
     public boolean checkExtraStartConditions(ServerLevel serverLevel, LivingEntity livingEntity) {
-        return this.selfFilter.test(livingEntity) && this.getVisibleEntities(livingEntity).stream().anyMatch(this::isMatchingTarget);
+        return this.selfFilter.test(livingEntity) && this.getVisibleEntities(livingEntity).contains(this::isMatchingTarget);
     }
 
     public void start(ServerLevel serverLevel, LivingEntity livingEntity, long l) {
         super.start(serverLevel, livingEntity, l);
         Brain<?> brain = livingEntity.getBrain();
-        brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).ifPresent((list) -> {
-            list.stream().filter((livingEntity2) -> {
-                return livingEntity2.distanceToSqr(livingEntity) <= (double)this.interactionRangeSqr;
-            }).filter(this::isMatchingTarget).findFirst().ifPresent((livingEntityx) -> {
-                brain.setMemory(MemoryModuleType.INTERACTION_TARGET, (Object)livingEntityx);
-                brain.setMemory(MemoryModuleType.LOOK_TARGET, (Object)(new EntityTracker(livingEntityx, true)));
+        brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).flatMap((nearestVisibleLivingEntities) -> {
+            return nearestVisibleLivingEntities.findClosest((livingEntity2) -> {
+                return livingEntity2.distanceToSqr(livingEntity) <= (double)this.interactionRangeSqr && this.isMatchingTarget(livingEntity2);
             });
+        }).ifPresent((livingEntityx) -> {
+            brain.setMemory(MemoryModuleType.INTERACTION_TARGET, (Object)livingEntityx);
+            brain.setMemory(MemoryModuleType.LOOK_TARGET, (Object)(new EntityTracker(livingEntityx, true)));
         });
     }
 
@@ -53,8 +53,8 @@ public class SetLookAndInteract extends Behavior<LivingEntity> {
         return this.type.equals(livingEntity.getType()) && this.targetFilter.test(livingEntity);
     }
 
-    private List<LivingEntity> getVisibleEntities(LivingEntity livingEntity) {
-        return (List)livingEntity.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).get();
+    private NearestVisibleLivingEntities getVisibleEntities(LivingEntity livingEntity) {
+        return (NearestVisibleLivingEntities)livingEntity.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).get();
     }
 }
 

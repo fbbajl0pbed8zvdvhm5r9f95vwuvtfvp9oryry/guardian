@@ -13,14 +13,14 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
 
-public record ClientboundLoginPacket(int playerId, boolean hardcore, GameType gameType, GameType previousGameType, Set<ResourceKey<Level>> levels, RegistryAccess.RegistryHolder registryHolder, DimensionType dimensionType, ResourceKey<Level> dimension, long seed, int maxPlayers, int chunkRadius, boolean reducedDebugInfo, boolean showDeathScreen, boolean isDebug, boolean isFlat) implements Packet {
+public record ClientboundLoginPacket(int playerId, boolean hardcore, GameType gameType, GameType previousGameType, Set<ResourceKey<Level>> levels, RegistryAccess.RegistryHolder registryHolder, DimensionType dimensionType, ResourceKey<Level> dimension, long seed, int maxPlayers, int chunkRadius, int simulationDistance, boolean reducedDebugInfo, boolean showDeathScreen, boolean isDebug, boolean isFlat) implements Packet {
     public ClientboundLoginPacket(FriendlyByteBuf friendlyByteBuf) {
         this(friendlyByteBuf.readInt(), friendlyByteBuf.readBoolean(), GameType.byId(friendlyByteBuf.readByte()), GameType.byNullableId(friendlyByteBuf.readByte()), (Set)friendlyByteBuf.readCollection(Sets::newHashSetWithExpectedSize, (friendlyByteBufx) -> {
             return ResourceKey.create(Registry.DIMENSION_REGISTRY, friendlyByteBufx.readResourceLocation());
-        }), (RegistryAccess.RegistryHolder)friendlyByteBuf.readWithCodec(RegistryAccess.RegistryHolder.NETWORK_CODEC), (DimensionType)((Supplier)friendlyByteBuf.readWithCodec(DimensionType.CODEC)).get(), ResourceKey.create(Registry.DIMENSION_REGISTRY, friendlyByteBuf.readResourceLocation()), friendlyByteBuf.readLong(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean());
+        }), (RegistryAccess.RegistryHolder)friendlyByteBuf.readWithCodec(RegistryAccess.RegistryHolder.NETWORK_CODEC), (DimensionType)((Supplier)friendlyByteBuf.readWithCodec(DimensionType.CODEC)).get(), ResourceKey.create(Registry.DIMENSION_REGISTRY, friendlyByteBuf.readResourceLocation()), friendlyByteBuf.readLong(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean());
     }
 
-    public ClientboundLoginPacket(int i, boolean bl, GameType gameType, @Nullable GameType gameType2, Set<ResourceKey<Level>> set, RegistryAccess.RegistryHolder registryHolder, DimensionType dimensionType, ResourceKey<Level> resourceKey, long l, int j, int k, boolean bl2, boolean bl3, boolean bl4, boolean bl5) {
+    public ClientboundLoginPacket(int i, boolean bl, GameType gameType, @Nullable GameType gameType2, Set<ResourceKey<Level>> set, RegistryAccess.RegistryHolder registryHolder, DimensionType dimensionType, ResourceKey<Level> resourceKey, long l, int j, int k, int m, boolean bl2, boolean bl3, boolean bl4, boolean bl5) {
         this.playerId = i;
         this.hardcore = bl;
         this.gameType = gameType;
@@ -32,6 +32,7 @@ public record ClientboundLoginPacket(int playerId, boolean hardcore, GameType ga
         this.seed = l;
         this.maxPlayers = j;
         this.chunkRadius = k;
+        this.simulationDistance = m;
         this.reducedDebugInfo = bl2;
         this.showDeathScreen = bl3;
         this.isDebug = bl4;
@@ -54,6 +55,7 @@ public record ClientboundLoginPacket(int playerId, boolean hardcore, GameType ga
         friendlyByteBuf.writeLong(this.seed);
         friendlyByteBuf.writeVarInt(this.maxPlayers);
         friendlyByteBuf.writeVarInt(this.chunkRadius);
+        friendlyByteBuf.writeVarInt(this.simulationDistance);
         friendlyByteBuf.writeBoolean(this.reducedDebugInfo);
         friendlyByteBuf.writeBoolean(this.showDeathScreen);
         friendlyByteBuf.writeBoolean(this.isDebug);
@@ -107,6 +109,10 @@ public record ClientboundLoginPacket(int playerId, boolean hardcore, GameType ga
 
     public int chunkRadius() {
         return this.chunkRadius;
+    }
+
+    public int simulationDistance() {
+        return this.simulationDistance;
     }
 
     public boolean reducedDebugInfo() {

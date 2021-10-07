@@ -12,6 +12,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import net.minecraft.world.entity.monster.hoglin.Hoglin;
 import net.minecraft.world.entity.monster.piglin.Piglin;
 
@@ -26,20 +27,22 @@ public class HoglinSpecificSensor extends Sensor<Hoglin> {
         Optional<Piglin> optional = Optional.empty();
         int i = 0;
         List<Hoglin> list = Lists.newArrayList();
-        List<LivingEntity> list2 = (List)brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).orElse(Lists.newArrayList());
-        Iterator var8 = list2.iterator();
+        NearestVisibleLivingEntities nearestVisibleLivingEntities = (NearestVisibleLivingEntities)brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).orElse(NearestVisibleLivingEntities.empty());
+        Iterator var8 = nearestVisibleLivingEntities.findAll((livingEntityx) -> {
+            return !livingEntityx.isBaby() && (livingEntityx instanceof Piglin || livingEntityx instanceof Hoglin);
+        }).iterator();
 
         while(var8.hasNext()) {
             LivingEntity livingEntity = (LivingEntity)var8.next();
-            if (livingEntity instanceof Piglin && !livingEntity.isBaby()) {
+            if (livingEntity instanceof Piglin piglin) {
                 ++i;
-                if (!optional.isPresent()) {
-                    optional = Optional.of((Piglin)livingEntity);
+                if (optional.isEmpty()) {
+                    optional = Optional.of(piglin);
                 }
             }
 
-            if (livingEntity instanceof Hoglin && !livingEntity.isBaby()) {
-                list.add((Hoglin)livingEntity);
+            if (livingEntity instanceof Hoglin hoglin2) {
+                list.add(hoglin2);
             }
         }
 

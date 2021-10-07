@@ -14,8 +14,8 @@ public class SmoothSwimmingLookControl extends LookControl {
     }
 
     public void tick() {
-        if (this.hasWanted) {
-            this.hasWanted = false;
+        if (this.lookAtCooldown > 0) {
+            --this.lookAtCooldown;
             this.getYRotD().ifPresent((float_) -> {
                 this.mob.yHeadRot = this.rotateTowards(this.mob.yHeadRot, float_ + 20.0F, this.yMaxRotSpeed);
             });

@@ -10,6 +10,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -396,12 +397,16 @@ public class ChunkRenderDispatcher {
 
         void updateGlobalBlockEntities(Set<BlockEntity> set) {
             Set<BlockEntity> set2 = Sets.newHashSet((Iterable)set);
-            Set<BlockEntity> set3 = Sets.newHashSet((Iterable)this.globalBlockEntities);
-            set2.removeAll(this.globalBlockEntities);
-            set3.removeAll(set);
-            this.globalBlockEntities.clear();
-            this.globalBlockEntities.addAll(set);
-            ChunkRenderDispatcher.this.renderer.updateGlobalBlockEntities(set3, set2);
+            HashSet set4;
+            synchronized(this.globalBlockEntities) {
+                set4 = Sets.newHashSet((Iterable)this.globalBlockEntities);
+                set2.removeAll(this.globalBlockEntities);
+                set4.removeAll(set);
+                this.globalBlockEntities.clear();
+                this.globalBlockEntities.addAll(set);
+            }
+
+            ChunkRenderDispatcher.this.renderer.updateGlobalBlockEntities(set4, set2);
         }
 
         public void compileSync() {

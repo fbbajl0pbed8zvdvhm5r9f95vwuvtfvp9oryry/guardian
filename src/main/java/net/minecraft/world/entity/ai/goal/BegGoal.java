@@ -44,16 +44,12 @@ public class BegGoal extends Goal {
 
     public void start() {
         this.wolf.setIsInterested(true);
-        this.lookTime = 40 + this.wolf.getRandom().nextInt(40);
+        this.lookTime = this.adjustedTickDelay(40 + this.wolf.getRandom().nextInt(40));
     }
 
     public void stop() {
         this.wolf.setIsInterested(false);
         this.player = null;
-    }
-
-    public boolean requiresUpdateEveryTick() {
-        return true;
     }
 
     public void tick() {

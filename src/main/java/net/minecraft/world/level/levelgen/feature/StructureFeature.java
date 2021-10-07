@@ -28,6 +28,8 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.LegacyRandomSource;
+import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.JigsawConfiguration;
@@ -156,7 +158,7 @@ public class StructureFeature<C extends FeatureConfiguration> {
         int m = SectionPos.blockToSectionCoord(blockPos.getZ());
         int n = 0;
 
-        for(WorldgenRandom worldgenRandom = new WorldgenRandom(); n <= i; ++n) {
+        for(WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(RandomSupport.seedUniquifier())); n <= i; ++n) {
             for(int o = -n; o <= n; ++o) {
                 boolean bl2 = o == -n || o == n;
 
@@ -225,7 +227,7 @@ public class StructureFeature<C extends FeatureConfiguration> {
         ChunkPos chunkPos2 = this.getPotentialFeatureChunk(structureFeatureConfiguration, l, worldgenRandom, chunkPos.x, chunkPos.z);
         if (chunkPos.x == chunkPos2.x && chunkPos.z == chunkPos2.z && this.isFeatureChunk(chunkGenerator, biomeSource, l, worldgenRandom, chunkPos, chunkPos2, featureConfiguration, levelHeightAccessor)) {
             StructurePiecesBuilder structurePiecesBuilder = new StructurePiecesBuilder();
-            this.pieceGenerator.generatePieces(structurePiecesBuilder, featureConfiguration, new PieceGenerator.Context(registryAccess, chunkGenerator, structureManager, chunkPos, predicate, levelHeightAccessor, (WorldgenRandom)Util.make(new WorldgenRandom(), (worldgenRandomx) -> {
+            this.pieceGenerator.generatePieces(structurePiecesBuilder, featureConfiguration, new PieceGenerator.Context(registryAccess, chunkGenerator, structureManager, chunkPos, predicate, levelHeightAccessor, (WorldgenRandom)Util.make(new WorldgenRandom(new LegacyRandomSource(RandomSupport.seedUniquifier())), (worldgenRandomx) -> {
                 worldgenRandomx.setLargeFeatureSeed(l, chunkPos.x, chunkPos.z);
             }), l));
             StructureStart<C> structureStart = new StructureStart(this, chunkPos, i, structurePiecesBuilder.build());

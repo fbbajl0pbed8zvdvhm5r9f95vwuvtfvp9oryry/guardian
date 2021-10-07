@@ -438,6 +438,10 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         }
     }
 
+    public boolean shouldTickDeath(Entity entity) {
+        return true;
+    }
+
     public Explosion explode(@Nullable Entity entity, double d, double e, double f, float g, Explosion.BlockInteraction blockInteraction) {
         return this.explode(entity, (DamageSource)null, (ExplosionDamageCalculator)null, d, e, f, g, false, blockInteraction);
     }
@@ -556,15 +560,15 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
                 list.add(entity);
             }
 
-            if (entity instanceof EnderDragon) {
-                EnderDragonPart[] var4 = ((EnderDragon)entity).getSubEntities();
-                int var5 = var4.length;
+            if (entity instanceof EnderDragon enderDragon) {
+                EnderDragonPart[] var5 = enderDragon.getSubEntities();
+                int var6 = var5.length;
 
-                for(int var6 = 0; var6 < var5; ++var6) {
-                    EnderDragonPart enderDragonPart = var4[var6];
-                    T entity2 = (Entity)entityTypeTest.tryCast(enderDragonPart);
-                    if (entity2 != null && predicate.test(entity2)) {
-                        list.add(entity2);
+                for(int var7 = 0; var7 < var6; ++var7) {
+                    EnderDragonPart enderDragonPart = var5[var7];
+                    T entity3 = (Entity)entityTypeTest.tryCast(enderDragonPart);
+                    if (entity3 != null && predicate.test(entity3)) {
+                        list.add(entity3);
                     }
                 }
             }

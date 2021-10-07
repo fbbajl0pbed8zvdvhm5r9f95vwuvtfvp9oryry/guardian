@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.ListIterator;
 import java.util.Objects;
 import java.util.OptionalInt;
-import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -69,6 +68,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
     private static final BlockState AIR;
     private static final BlockState[] EMPTY_COLUMN;
     private static final int HOW_FAR_BELOW_PRELIMINARY_SURFACE_LEVEL_TO_BUILD_SURFACE = 8;
+    private static final int BEDROCK_LAYER_HEIGHT = 5;
     private final int cellHeight;
     private final int cellWidth;
     private final int cellCountX;
@@ -99,20 +99,33 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         this.cellCountX = 16 / this.cellWidth;
         this.cellCountY = noiseSettings.height() / this.cellHeight;
         this.cellCountZ = 16 / this.cellWidth;
-        this.sampler = new NoiseSampler(this.cellWidth, this.cellHeight, this.cellCountY, noiseSettings, noiseGeneratorSettings.noiseOctaves(), noiseGeneratorSettings.isNoiseCavesEnabled(), l);
+        this.sampler = new NoiseSampler(this.cellWidth, this.cellHeight, this.cellCountY, noiseSettings, noiseGeneratorSettings.noiseOctaves(), noiseGeneratorSettings.isNoiseCavesEnabled(), l, noiseGeneratorSettings.getRandomSource());
         ImmutableList.Builder<WorldGenMaterialRule> builder = ImmutableList.builder();
+        RandomSource randomSource = noiseGeneratorSettings.createRandomSource(l);
+        int i = noiseGeneratorSettings.getBedrockFloorPosition();
+        int k;
+        if (i > -5 && i < this.height) {
+            k = this.getMinY() + i;
+            builder.add((Object)(new VerticalGradientRule(randomSource.forkPositional(), Blocks.BEDROCK.defaultBlockState(), (BlockState)null, k, k + 5)));
+        }
+
+        k = noiseGeneratorSettings.getBedrockRoofPosition();
+        if (k > -5 && k < this.height) {
+            int m = this.getMinY() + this.height - 1 + k;
+            builder.add((Object)(new VerticalGradientRule(randomSource.forkPositional(), (BlockState)null, Blocks.BEDROCK.defaultBlockState(), m - 5, m)));
+        }
+
         builder.add((Object)(NoiseChunk::updateNoiseAndGenerateBaseState));
         builder.add((Object)(NoiseChunk::oreVeinify));
         if (noiseGeneratorSettings.isDeepslateEnabled()) {
-            SimpleRandomSource simpleRandomSource = new SimpleRandomSource(l);
-            builder.add((Object)(new DepthBasedRule(simpleRandomSource.forkPositional(), Blocks.DEEPSLATE.defaultBlockState())));
+            builder.add((Object)(new VerticalGradientRule(randomSource.forkPositional(), Blocks.DEEPSLATE.defaultBlockState(), (BlockState)null, -8, 0)));
         }
 
         this.materialRule = new MaterialRuleList(builder.build());
         Aquifer.FluidStatus fluidStatus = new Aquifer.FluidStatus(-54, Blocks.LAVA.defaultBlockState());
         Aquifer.FluidStatus fluidStatus2 = new Aquifer.FluidStatus(noiseGeneratorSettings.seaLevel(), noiseGeneratorSettings.getDefaultFluid());
         Aquifer.FluidStatus fluidStatus3 = new Aquifer.FluidStatus(noiseGeneratorSettings.noiseSettings().minY() - 1, Blocks.AIR.defaultBlockState());
-        this.globalFluidPicker = (i, j, k) -> {
+        this.globalFluidPicker = (ix, j, kx) -> {
             return j < -54 ? fluidStatus : fluidStatus2;
         };
     }
@@ -222,12 +235,12 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         return OptionalInt.empty();
     }
 
-    public void buildSurfaceAndBedrock(WorldGenRegion worldGenRegion, StructureFeatureManager structureFeatureManager, final ChunkAccess chunkAccess) {
+    public void buildSurface(WorldGenRegion worldGenRegion, StructureFeatureManager structureFeatureManager, final ChunkAccess chunkAccess) {
         ChunkPos chunkPos = chunkAccess.getPos();
         int i = chunkPos.x;
         int j = chunkPos.z;
         if (!SharedConstants.debugVoidTerrain(chunkPos.getMinBlockX(), chunkPos.getMinBlockZ())) {
-            WorldgenRandom worldgenRandom = new WorldgenRandom();
+            WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(RandomSupport.seedUniquifier()));
             worldgenRandom.setBaseChunkSeed(i, j);
             final ChunkPos chunkPos2 = chunkAccess.getPos();
             int k = chunkPos2.getMinBlockX();
@@ -271,50 +284,6 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
                 }
             }
 
-            this.setBedrock(chunkAccess, worldgenRandom);
-        }
-    }
-
-    private void setBedrock(ChunkAccess chunkAccess, Random random) {
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        int i = chunkAccess.getPos().getMinBlockX();
-        int j = chunkAccess.getPos().getMinBlockZ();
-        NoiseGeneratorSettings noiseGeneratorSettings = (NoiseGeneratorSettings)this.settings.get();
-        int k = noiseGeneratorSettings.noiseSettings().minY();
-        int l = k + noiseGeneratorSettings.getBedrockFloorPosition();
-        int m = this.height - 1 + k - noiseGeneratorSettings.getBedrockRoofPosition();
-        int n = true;
-        int o = chunkAccess.getMinBuildHeight();
-        int p = chunkAccess.getMaxBuildHeight();
-        boolean bl = m + 5 - 1 >= o && m < p;
-        boolean bl2 = l + 5 - 1 >= o && l < p;
-        if (bl || bl2) {
-            Iterator var15 = BlockPos.betweenClosed(i, 0, j, i + 15, 0, j + 15).iterator();
-
-            while(true) {
-                BlockPos blockPos;
-                int r;
-                do {
-                    if (!var15.hasNext()) {
-                        return;
-                    }
-
-                    blockPos = (BlockPos)var15.next();
-                    if (bl) {
-                        for(r = 0; r < 5; ++r) {
-                            if (r <= random.nextInt(5)) {
-                                chunkAccess.setBlockState(mutableBlockPos.set(blockPos.getX(), m - r, blockPos.getZ()), Blocks.BEDROCK.defaultBlockState(), false);
-                            }
-                        }
-                    }
-                } while(!bl2);
-
-                for(r = 4; r >= 0; --r) {
-                    if (r <= random.nextInt(5)) {
-                        chunkAccess.setBlockState(mutableBlockPos.set(blockPos.getX(), l + r, blockPos.getZ()), Blocks.BEDROCK.defaultBlockState(), false);
-                    }
-                }
-            }
         }
     }
 
@@ -322,7 +291,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         BiomeManager biomeManager2 = biomeManager.withDifferentSource((ix, jx, kx) -> {
             return this.biomeSource.getNoiseBiome(ix, jx, kx, this.climateSampler());
         });
-        WorldgenRandom worldgenRandom = new WorldgenRandom();
+        WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(RandomSupport.seedUniquifier()));
         int i = true;
         ChunkPos chunkPos = chunkAccess.getPos();
         CarvingContext carvingContext = new CarvingContext(this, chunkAccess);
@@ -523,7 +492,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         if (!((NoiseGeneratorSettings)this.settings.get()).disableMobGeneration()) {
             ChunkPos chunkPos = worldGenRegion.getCenter();
             Biome biome = worldGenRegion.getBiome(chunkPos.getWorldPosition());
-            WorldgenRandom worldgenRandom = new WorldgenRandom();
+            WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(RandomSupport.seedUniquifier()));
             worldgenRandom.setDecorationSeed(worldGenRegion.getSeed(), chunkPos.getMinBlockX(), chunkPos.getMinBlockZ());
             NaturalSpawner.spawnMobsForChunkGeneration(worldGenRegion, biome, chunkPos, worldgenRandom);
         }

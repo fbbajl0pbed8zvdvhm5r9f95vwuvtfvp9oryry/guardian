@@ -11,7 +11,6 @@ import net.minecraft.world.level.levelgen.feature.configurations.HeightmapConfig
 import net.minecraft.world.level.levelgen.feature.configurations.NoiseDependantDecoratorConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneDecoratorConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.RangeDecoratorConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.SingleBlockStateConfiguration;
 import net.minecraft.world.level.levelgen.placement.nether.CountMultiLayerDecorator;
 
 public abstract class FeatureDecorator<DC extends DecoratorConfiguration> {
@@ -35,7 +34,6 @@ public abstract class FeatureDecorator<DC extends DecoratorConfiguration> {
     public static final FeatureDecorator<RangeDecoratorConfiguration> RANGE;
     public static final FeatureDecorator<NoneDecoratorConfiguration> END_GATEWAY;
     public static final FeatureDecorator<EnvironmentScanConfiguration> ENVIRONMENT_SCAN;
-    public static final FeatureDecorator<SingleBlockStateConfiguration> BLOCK_SURVIVES_FILTER;
     public static final FeatureDecorator<BlockFilterConfiguration> BLOCK_FILTER;
     private final Codec<ConfiguredDecorator<DC>> configuredCodec;
 
@@ -85,7 +83,6 @@ public abstract class FeatureDecorator<DC extends DecoratorConfiguration> {
         RANGE = register("range", new RangeDecorator(RangeDecoratorConfiguration.CODEC));
         END_GATEWAY = register("end_gateway", new EndGatewayPlacementDecorator(NoneDecoratorConfiguration.CODEC));
         ENVIRONMENT_SCAN = register("environment_scan", new EnvironmentScanDecorator(EnvironmentScanConfiguration.CODEC));
-        BLOCK_SURVIVES_FILTER = register("block_survives_filter", new BlockSurvivesFilterDecorator(SingleBlockStateConfiguration.CODEC));
         BLOCK_FILTER = register("block_filter", new BlockFilterDecorator(BlockFilterConfiguration.CODEC));
     }
 }

@@ -31,7 +31,7 @@ public class MemoryModuleType<U> {
     public static final MemoryModuleType<GlobalPos> MEETING_POINT;
     public static final MemoryModuleType<List<GlobalPos>> SECONDARY_JOB_SITE;
     public static final MemoryModuleType<List<LivingEntity>> NEAREST_LIVING_ENTITIES;
-    public static final MemoryModuleType<List<LivingEntity>> NEAREST_VISIBLE_LIVING_ENTITIES;
+    public static final MemoryModuleType<NearestVisibleLivingEntities> NEAREST_VISIBLE_LIVING_ENTITIES;
     public static final MemoryModuleType<List<LivingEntity>> VISIBLE_VILLAGER_BABIES;
     public static final MemoryModuleType<List<Player>> NEAREST_PLAYERS;
     public static final MemoryModuleType<Player> NEAREST_VISIBLE_PLAYER;

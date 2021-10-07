@@ -179,6 +179,7 @@ import net.minecraft.network.protocol.game.ClientboundSetObjectivePacket;
 import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket;
 import net.minecraft.network.protocol.game.ClientboundSetScorePacket;
+import net.minecraft.network.protocol.game.ClientboundSetSimulationDistancePacket;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
@@ -297,6 +298,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
     private TagContainer tags;
     private final DebugQueryHandler debugQueryHandler;
     private int serverChunkRadius;
+    private int serverSimulationDistance;
     private final Random random;
     private CommandDispatcher<SharedSuggestionProvider> commands;
     private final RecipeManager recipeManager;
@@ -309,6 +311,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
         this.tags = TagContainer.EMPTY;
         this.debugQueryHandler = new DebugQueryHandler(this);
         this.serverChunkRadius = 3;
+        this.serverSimulationDistance = 3;
         this.random = new Random();
         this.commands = new CommandDispatcher();
         this.recipeManager = new RecipeManager();
@@ -349,14 +352,16 @@ public class ClientPacketListener implements ClientGamePacketListener {
         ResourceKey<Level> resourceKey = clientboundLoginPacket.dimension();
         DimensionType dimensionType = clientboundLoginPacket.dimensionType();
         this.serverChunkRadius = clientboundLoginPacket.chunkRadius();
+        this.serverSimulationDistance = clientboundLoginPacket.simulationDistance();
         boolean bl = clientboundLoginPacket.isDebug();
         boolean bl2 = clientboundLoginPacket.isFlat();
         ClientLevel.ClientLevelData clientLevelData = new ClientLevel.ClientLevelData(Difficulty.NORMAL, clientboundLoginPacket.hardcore(), bl2);
         this.levelData = clientLevelData;
         int var10007 = this.serverChunkRadius;
-        Minecraft var10008 = this.minecraft;
-        Objects.requireNonNull(var10008);
-        this.level = new ClientLevel(this, clientLevelData, resourceKey, dimensionType, var10007, var10008::getProfiler, this.minecraft.levelRenderer, bl, clientboundLoginPacket.seed());
+        int var10008 = this.serverSimulationDistance;
+        Minecraft var10009 = this.minecraft;
+        Objects.requireNonNull(var10009);
+        this.level = new ClientLevel(this, clientLevelData, resourceKey, dimensionType, var10007, var10008, var10009::getProfiler, this.minecraft.levelRenderer, bl, clientboundLoginPacket.seed());
         this.minecraft.setLevel(this.level);
         if (this.minecraft.player == null) {
             this.minecraft.player = this.minecraft.gameMode.createPlayer(this.level, new StatsCounter(), new ClientRecipeBook());
@@ -883,9 +888,10 @@ public class ClientPacketListener implements ClientGamePacketListener {
             ClientLevel.ClientLevelData clientLevelData = new ClientLevel.ClientLevelData(this.levelData.getDifficulty(), this.levelData.isHardcore(), bl2);
             this.levelData = clientLevelData;
             int var10007 = this.serverChunkRadius;
-            Minecraft var10008 = this.minecraft;
-            Objects.requireNonNull(var10008);
-            this.level = new ClientLevel(this, clientLevelData, resourceKey, dimensionType, var10007, var10008::getProfiler, this.minecraft.levelRenderer, bl, clientboundRespawnPacket.getSeed());
+            int var10008 = this.serverSimulationDistance;
+            Minecraft var10009 = this.minecraft;
+            Objects.requireNonNull(var10009);
+            this.level = new ClientLevel(this, clientLevelData, resourceKey, dimensionType, var10007, var10008, var10009::getProfiler, this.minecraft.levelRenderer, bl, clientboundRespawnPacket.getSeed());
             this.level.setScoreboard(scoreboard);
             this.level.addMapData(map);
             this.minecraft.setLevel(this.level);
@@ -2128,6 +2134,12 @@ public class ClientPacketListener implements ClientGamePacketListener {
         this.serverChunkRadius = clientboundSetChunkCacheRadiusPacket.getRadius();
         this.minecraft.options.setServerRenderDistance(this.serverChunkRadius);
         this.level.getChunkSource().updateViewRadius(clientboundSetChunkCacheRadiusPacket.getRadius());
+    }
+
+    public void handleSetSimulationDistance(ClientboundSetSimulationDistancePacket clientboundSetSimulationDistancePacket) {
+        PacketUtils.ensureRunningOnSameThread(clientboundSetSimulationDistancePacket, this, (BlockableEventLoop)this.minecraft);
+        this.serverSimulationDistance = clientboundSetSimulationDistancePacket.simulationDistance();
+        this.level.setServerSimulationDistance(this.serverSimulationDistance);
     }
 
     public void handleSetChunkCacheCenter(ClientboundSetChunkCacheCenterPacket clientboundSetChunkCacheCenterPacket) {

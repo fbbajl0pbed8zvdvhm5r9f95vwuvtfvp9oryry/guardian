@@ -46,7 +46,8 @@ public class NoiseSampler implements Climate.Sampler {
     private final double dimensionDensityOffset;
     private final int minCellY;
     private final NormalNoise barrierNoise;
-    private final NormalNoise waterLevelNoise;
+    private final NormalNoise fluidLevelFloodednessNoise;
+    private final NormalNoise fluidLevelSpreadNoise;
     private final NormalNoise lavaNoise;
     private final PositionalRandomFactory aquiferPositionalRandomFactory;
     private final SurfaceNoise surfaceNoise;
@@ -85,7 +86,7 @@ public class NoiseSampler implements Climate.Sampler {
     private final NoiseChunk.InterpolatableNoise noodleRidgeB;
     private final boolean isNoiseCavesEnabled;
 
-    public NoiseSampler(int i, int j, int k, NoiseSettings noiseSettings, NoiseOctaves noiseOctaves, boolean bl, long l) {
+    public NoiseSampler(int i, int j, int k, NoiseSettings noiseSettings, NoiseOctaves noiseOctaves, boolean bl, long l, WorldgenRandom.Algorithm algorithm) {
         this.cellHeight = j;
         this.cellCountY = k;
         this.noiseSettings = noiseSettings;
@@ -93,24 +94,26 @@ public class NoiseSampler implements Climate.Sampler {
         this.dimensionDensityOffset = noiseSettings.densityOffset();
         int m = noiseSettings.minY();
         this.minCellY = Mth.intFloorDiv(m, j);
-        RandomSource randomSource = new SimpleRandomSource(l);
-        RandomSource randomSource2 = new SimpleRandomSource(l);
+        RandomSource randomSource = algorithm.newInstance(l);
+        RandomSource randomSource2 = algorithm.newInstance(l);
         RandomSource randomSource3 = noiseSettings.useLegacyRandom() ? randomSource2 : randomSource.fork();
-        this.blendedNoise = new BlendedNoise((RandomSource)randomSource3, noiseSettings.noiseSamplingSettings(), i, j);
+        this.blendedNoise = new BlendedNoise(randomSource3, noiseSettings.noiseSamplingSettings(), i, j);
         this.surfaceNoise = (SurfaceNoise)(noiseSettings.useSimplexSurfaceNoise() ? new PerlinSimplexNoise(randomSource2, IntStream.rangeClosed(-3, 0)) : new PerlinNoise(randomSource2, IntStream.rangeClosed(-3, 0)));
+        RandomSource randomSource6;
         if (noiseSettings.islandNoiseOverride()) {
-            RandomSource randomSource4 = new SimpleRandomSource(l);
-            randomSource4.consumeCount(17292);
-            this.islandNoise = new SimplexNoise(randomSource4);
+            randomSource6 = algorithm.newInstance(l);
+            randomSource6.consumeCount(17292);
+            this.islandNoise = new SimplexNoise(randomSource6);
         } else {
             this.islandNoise = null;
         }
 
-        RandomSource randomSource6 = randomSource.fork();
+        randomSource6 = randomSource.fork();
         this.barrierNoise = NormalNoise.create(randomSource6.fork(), -3, (double[])(1.0));
-        this.waterLevelNoise = NormalNoise.create(randomSource6.fork(), -3, (double[])(0.2, 2.0, 1.0));
+        this.fluidLevelFloodednessNoise = NormalNoise.create(randomSource6.fork(), -7, (double[])(1.0));
         this.lavaNoise = NormalNoise.create(randomSource6.fork(), -1, (double[])(1.0, 0.0));
         this.aquiferPositionalRandomFactory = randomSource6.forkPositional();
+        this.fluidLevelSpreadNoise = NormalNoise.create(randomSource6.fork(), -4, (double[])(1.0));
         randomSource6 = randomSource.fork();
         this.pillarNoiseSource = NormalNoise.create(randomSource6.fork(), -7, (double[])(1.0, 1.0));
         this.pillarRarenessModulator = NormalNoise.create(randomSource6.fork(), -8, (double[])(1.0));
@@ -129,13 +132,13 @@ public class NoiseSampler implements Climate.Sampler {
         this.layerNoiseSource = NormalNoise.create(randomSource6.fork(), -8, (double[])(1.0));
         this.cheeseNoiseSource = NormalNoise.create(randomSource6.fork(), -8, (double[])(0.5, 1.0, 2.0, 1.0, 2.0, 1.0, 0.0, 2.0, 0.0));
         this.isNoiseCavesEnabled = bl;
-        this.temperatureNoise = NormalNoise.create(new SimpleRandomSource(l), noiseOctaves.temperature());
-        this.humidityNoise = NormalNoise.create(new SimpleRandomSource(l + 1L), noiseOctaves.humidity());
-        this.continentalnessNoise = NormalNoise.create(new SimpleRandomSource(l + 2L), noiseOctaves.continentalness());
-        this.erosionNoise = NormalNoise.create(new SimpleRandomSource(l + 3L), noiseOctaves.erosion());
-        this.weirdnessNoise = NormalNoise.create(new SimpleRandomSource(l + 4L), noiseOctaves.weirdness());
-        this.offsetNoise = NormalNoise.create(new SimpleRandomSource(l + 5L), noiseOctaves.shift());
-        this.jaggedNoise = NormalNoise.create(new SimpleRandomSource(l + 6L), -16, (double[])(1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0));
+        this.temperatureNoise = NormalNoise.create(algorithm.newInstance(l), noiseOctaves.temperature());
+        this.humidityNoise = NormalNoise.create(algorithm.newInstance(l + 1L), noiseOctaves.humidity());
+        this.continentalnessNoise = NormalNoise.create(algorithm.newInstance(l + 2L), noiseOctaves.continentalness());
+        this.erosionNoise = NormalNoise.create(algorithm.newInstance(l + 3L), noiseOctaves.erosion());
+        this.weirdnessNoise = NormalNoise.create(algorithm.newInstance(l + 4L), noiseOctaves.weirdness());
+        this.offsetNoise = NormalNoise.create(algorithm.newInstance(l + 5L), noiseOctaves.shift());
+        this.jaggedNoise = NormalNoise.create(algorithm.newInstance(l + 6L), -16, (double[])(1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0));
         this.baseNoise = (noiseChunk) -> {
             return noiseChunk.createNoiseInterpolator((i, j, k) -> {
                 return this.calculateBaseNoise(i, j, k, noiseChunk.terrainInfo(QuartPos.fromBlock(i), QuartPos.fromBlock(k)));
@@ -344,7 +347,7 @@ public class NoiseSampler implements Climate.Sampler {
         } else {
             int m = SectionPos.blockToSectionCoord(i);
             int n = SectionPos.blockToSectionCoord(j);
-            return Aquifer.create(noiseChunk, new ChunkPos(m, n), this.barrierNoise, this.waterLevelNoise, this.lavaNoise, this.aquiferPositionalRandomFactory, this, k * this.cellHeight, l * this.cellHeight, fluidPicker);
+            return Aquifer.create(noiseChunk, new ChunkPos(m, n), this.barrierNoise, this.fluidLevelFloodednessNoise, this.fluidLevelSpreadNoise, this.lavaNoise, this.aquiferPositionalRandomFactory, this, k * this.cellHeight, l * this.cellHeight, fluidPicker);
         }
     }
 
@@ -390,11 +393,11 @@ public class NoiseSampler implements Climate.Sampler {
     }
 
     public double getTemperature(double d, double e, double f) {
-        return this.temperatureNoise.getValue(d, e, f);
+        return this.temperatureNoise.getValue(d, 0.0, f);
     }
 
     public double getHumidity(double d, double e, double f) {
-        return this.humidityNoise.getValue(d, e, f);
+        return this.humidityNoise.getValue(d, 0.0, f);
     }
 
     public double getContinentalness(double d, double e, double f) {

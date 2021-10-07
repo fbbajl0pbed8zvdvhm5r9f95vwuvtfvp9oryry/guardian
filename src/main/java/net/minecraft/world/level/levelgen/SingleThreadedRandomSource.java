@@ -1,15 +1,12 @@
 package net.minecraft.world.level.levelgen;
 
-import net.minecraft.util.Mth;
-
 public class SingleThreadedRandomSource implements BitRandomSource {
     private static final int MODULUS_BITS = 48;
     private static final long MODULUS_MASK = 281474976710655L;
     private static final long MULTIPLIER = 25214903917L;
     private static final long INCREMENT = 11L;
     private long seed;
-    private double nextNextGaussian;
-    private boolean haveNextNextGaussian;
+    private final MarsagliaPolarGaussian gaussianSource = new MarsagliaPolarGaussian(this);
 
     public SingleThreadedRandomSource(long l) {
         this.setSeed(l);
@@ -17,6 +14,10 @@ public class SingleThreadedRandomSource implements BitRandomSource {
 
     public RandomSource fork() {
         return new SingleThreadedRandomSource(this.nextLong());
+    }
+
+    public PositionalRandomFactory forkPositional() {
+        return new LegacyRandomSource.LegacyPositionalRandomFactory(this.nextLong());
     }
 
     public void setSeed(long l) {
@@ -30,26 +31,7 @@ public class SingleThreadedRandomSource implements BitRandomSource {
     }
 
     public double nextGaussian() {
-        if (this.haveNextNextGaussian) {
-            this.haveNextNextGaussian = false;
-            return this.nextNextGaussian;
-        } else {
-            double d;
-            double e;
-            double f;
-            do {
-                do {
-                    d = 2.0 * this.nextDouble() - 1.0;
-                    e = 2.0 * this.nextDouble() - 1.0;
-                    f = Mth.square(d) + Mth.square(e);
-                } while(f >= 1.0);
-            } while(f == 0.0);
-
-            double g = Math.sqrt(-2.0 * Math.log(f) / f);
-            this.nextNextGaussian = e * g;
-            this.haveNextNextGaussian = true;
-            return d * g;
-        }
+        return this.gaussianSource.nextGaussian();
     }
 }
 

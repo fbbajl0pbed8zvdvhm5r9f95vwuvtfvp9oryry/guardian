@@ -1,16 +1,15 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Stream;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
+import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import net.minecraft.world.entity.animal.Animal;
 
 public class AnimalMakeLove extends Behavior<Animal> {
@@ -79,13 +78,20 @@ public class AnimalMakeLove extends Behavior<Animal> {
     }
 
     private Optional<? extends Animal> findValidBreedPartner(Animal animal) {
-        Stream var10000 = ((List)animal.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).get()).stream().filter((livingEntity) -> {
-            return livingEntity.getType() == this.partnerType;
-        }).map((livingEntity) -> {
-            return (Animal)livingEntity;
+        Optional var10000 = ((NearestVisibleLivingEntities)animal.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).get()).findClosest((livingEntity) -> {
+            boolean var10000;
+            if (livingEntity.getType() == this.partnerType && livingEntity instanceof Animal animal2) {
+                if (animal.canMate(animal2)) {
+                    var10000 = true;
+                    return var10000;
+                }
+            }
+
+            var10000 = false;
+            return var10000;
         });
-        Objects.requireNonNull(animal);
-        return var10000.filter(animal::canMate).findFirst();
+        Objects.requireNonNull(Animal.class);
+        return var10000.map(Animal.class::cast);
     }
 }
 

@@ -113,8 +113,9 @@ public class ClientLevel extends Level {
     });
     private final ClientChunkCache chunkSource;
     private final Deque<Runnable> lightUpdateQueue = Queues.newArrayDeque();
+    private int serverSimulationDistance;
 
-    public ClientLevel(ClientPacketListener clientPacketListener, ClientLevelData clientLevelData, ResourceKey<Level> resourceKey, DimensionType dimensionType, int i, Supplier<ProfilerFiller> supplier, LevelRenderer levelRenderer, boolean bl, long l) {
+    public ClientLevel(ClientPacketListener clientPacketListener, ClientLevelData clientLevelData, ResourceKey<Level> resourceKey, DimensionType dimensionType, int i, int j, Supplier<ProfilerFiller> supplier, LevelRenderer levelRenderer, boolean bl, long l) {
         super(clientLevelData, resourceKey, dimensionType, supplier, true, bl, l);
         this.connection = clientPacketListener;
         this.chunkSource = new ClientChunkCache(this, i);
@@ -122,6 +123,7 @@ public class ClientLevel extends Level {
         this.levelRenderer = levelRenderer;
         this.effects = DimensionSpecialEffects.forType(dimensionType);
         this.setDefaultSpawnPos(new BlockPos(8, 64, 8), 0.0F);
+        this.serverSimulationDistance = j;
         this.updateSkyBrightness();
         this.prepareWeather();
     }
@@ -198,6 +200,10 @@ public class ClientLevel extends Level {
         });
         profilerFiller.pop();
         this.tickBlockEntities();
+    }
+
+    public boolean shouldTickDeath(Entity entity) {
+        return entity.chunkPosition().getChessboardDistance(this.minecraft.player.chunkPosition()) <= this.serverSimulationDistance;
     }
 
     public void tickNonPassenger(Entity entity) {
@@ -748,6 +754,14 @@ public class ClientLevel extends Level {
 
     public void addDestroyBlockEffect(BlockPos blockPos, BlockState blockState) {
         this.minecraft.particleEngine.destroy(blockPos, blockState);
+    }
+
+    public void setServerSimulationDistance(int i) {
+        this.serverSimulationDistance = i;
+    }
+
+    public int getServerSimulationDistance() {
+        return this.serverSimulationDistance;
     }
 
     @Environment(EnvType.CLIENT)

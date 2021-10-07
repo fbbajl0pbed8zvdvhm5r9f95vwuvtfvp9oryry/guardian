@@ -83,8 +83,11 @@ public class TargetingConditions {
                     }
                 }
 
-                if (this.checkLineOfSight && livingEntity instanceof Mob && !((Mob)livingEntity).getSensing().hasLineOfSight(livingEntity2)) {
-                    return false;
+                if (this.checkLineOfSight && livingEntity instanceof Mob) {
+                    Mob mob = (Mob)livingEntity;
+                    if (!mob.getSensing().hasLineOfSight(livingEntity2)) {
+                        return false;
+                    }
                 }
             }
 

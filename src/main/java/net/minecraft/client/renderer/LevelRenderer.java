@@ -774,7 +774,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
     public String getEntityStatistics() {
         int var10000 = this.renderedEntities;
-        return "E: " + var10000 + "/" + this.level.getEntityCount() + ", B: " + this.culledEntities + ", SD: " + this.minecraft.options.simulationDistance;
+        return "E: " + var10000 + "/" + this.level.getEntityCount() + ", B: " + this.culledEntities + ", SD: " + this.level.getServerSimulationDistance();
     }
 
     private void setupRender(Camera camera, Frustum frustum, boolean bl, boolean bl2) {

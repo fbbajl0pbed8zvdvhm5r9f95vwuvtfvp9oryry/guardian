@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
@@ -10,6 +9,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
+import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 
 public class SocializeAtBell extends Behavior<LivingEntity> {
@@ -22,23 +22,21 @@ public class SocializeAtBell extends Behavior<LivingEntity> {
     protected boolean checkExtraStartConditions(ServerLevel serverLevel, LivingEntity livingEntity) {
         Brain<?> brain = livingEntity.getBrain();
         Optional<GlobalPos> optional = brain.getMemory(MemoryModuleType.MEETING_POINT);
-        return serverLevel.getRandom().nextInt(100) == 0 && optional.isPresent() && serverLevel.dimension() == ((GlobalPos)optional.get()).dimension() && ((GlobalPos)optional.get()).pos().closerThan(livingEntity.position(), 4.0) && ((List)brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).get()).stream().anyMatch((livingEntityx) -> {
+        return serverLevel.getRandom().nextInt(100) == 0 && optional.isPresent() && serverLevel.dimension() == ((GlobalPos)optional.get()).dimension() && ((GlobalPos)optional.get()).pos().closerThan(livingEntity.position(), 4.0) && ((NearestVisibleLivingEntities)brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).get()).contains((livingEntityx) -> {
             return EntityType.VILLAGER.equals(livingEntityx.getType());
         });
     }
 
     protected void start(ServerLevel serverLevel, LivingEntity livingEntity, long l) {
         Brain<?> brain = livingEntity.getBrain();
-        brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).ifPresent((list) -> {
-            list.stream().filter((livingEntityx) -> {
-                return EntityType.VILLAGER.equals(livingEntityx.getType());
-            }).filter((livingEntity2) -> {
-                return livingEntity2.distanceToSqr(livingEntity) <= 32.0;
-            }).findFirst().ifPresent((livingEntityx) -> {
-                brain.setMemory(MemoryModuleType.INTERACTION_TARGET, (Object)livingEntityx);
-                brain.setMemory(MemoryModuleType.LOOK_TARGET, (Object)(new EntityTracker(livingEntityx, true)));
-                brain.setMemory(MemoryModuleType.WALK_TARGET, (Object)(new WalkTarget(new EntityTracker(livingEntityx, false), 0.3F, 1)));
+        brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).flatMap((nearestVisibleLivingEntities) -> {
+            return nearestVisibleLivingEntities.findClosest((livingEntity2) -> {
+                return EntityType.VILLAGER.equals(livingEntity2.getType()) && livingEntity2.distanceToSqr(livingEntity) <= 32.0;
             });
+        }).ifPresent((livingEntityx) -> {
+            brain.setMemory(MemoryModuleType.INTERACTION_TARGET, (Object)livingEntityx);
+            brain.setMemory(MemoryModuleType.LOOK_TARGET, (Object)(new EntityTracker(livingEntityx, true)));
+            brain.setMemory(MemoryModuleType.WALK_TARGET, (Object)(new WalkTarget(new EntityTracker(livingEntityx, false), 0.3F, 1)));
         });
     }
 }

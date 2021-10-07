@@ -10,10 +10,13 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
+import org.apache.commons.lang3.mutable.MutableDouble;
 
 public interface Aquifer {
-    static Aquifer create(NoiseChunk noiseChunk, ChunkPos chunkPos, NormalNoise normalNoise, NormalNoise normalNoise2, NormalNoise normalNoise3, PositionalRandomFactory positionalRandomFactory, NoiseSampler noiseSampler, int i, int j, FluidPicker fluidPicker) {
-        return new NoiseBasedAquifer(noiseChunk, chunkPos, normalNoise, normalNoise2, normalNoise3, positionalRandomFactory, noiseSampler, i, j, fluidPicker);
+    int EMPTY_FLUID_LEVEL = -4096;
+
+    static Aquifer create(NoiseChunk noiseChunk, ChunkPos chunkPos, NormalNoise normalNoise, NormalNoise normalNoise2, NormalNoise normalNoise3, NormalNoise normalNoise4, PositionalRandomFactory positionalRandomFactory, NoiseSampler noiseSampler, int i, int j, FluidPicker fluidPicker) {
+        return new NoiseBasedAquifer(noiseChunk, chunkPos, normalNoise, normalNoise2, normalNoise3, normalNoise4, positionalRandomFactory, noiseSampler, i, j, fluidPicker);
     }
 
     static Aquifer createDisabled(final FluidPicker fluidPicker) {
@@ -46,7 +49,8 @@ public interface Aquifer {
         private static final int Z_SPACING = 16;
         private final NoiseChunk noiseChunk;
         private final NormalNoise barrierNoise;
-        private final NormalNoise waterLevelNoise;
+        private final NormalNoise fluidLevelFloodednessNoise;
+        private final NormalNoise fluidLevelSpreadNoise;
         private final NormalNoise lavaNoise;
         private final PositionalRandomFactory positionalRandomFactory;
         private final FluidStatus[] aquiferCache;
@@ -61,11 +65,12 @@ public interface Aquifer {
         private final int gridSizeZ;
         private static final int[][] SURFACE_SAMPLING_OFFSETS_IN_CHUNKS = new int[][]{{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}, {3, 0}, {-3, 0}, {0, 3}, {0, -3}, {2, 2}, {2, -2}, {-2, 2}, {-2, 2}};
 
-        NoiseBasedAquifer(NoiseChunk noiseChunk, ChunkPos chunkPos, NormalNoise normalNoise, NormalNoise normalNoise2, NormalNoise normalNoise3, PositionalRandomFactory positionalRandomFactory, NoiseSampler noiseSampler, int i, int j, FluidPicker fluidPicker) {
+        NoiseBasedAquifer(NoiseChunk noiseChunk, ChunkPos chunkPos, NormalNoise normalNoise, NormalNoise normalNoise2, NormalNoise normalNoise3, NormalNoise normalNoise4, PositionalRandomFactory positionalRandomFactory, NoiseSampler noiseSampler, int i, int j, FluidPicker fluidPicker) {
             this.noiseChunk = noiseChunk;
             this.barrierNoise = normalNoise;
-            this.waterLevelNoise = normalNoise2;
-            this.lavaNoise = normalNoise3;
+            this.fluidLevelFloodednessNoise = normalNoise2;
+            this.fluidLevelSpreadNoise = normalNoise3;
+            this.lavaNoise = normalNoise4;
             this.positionalRandomFactory = positionalRandomFactory;
             this.sampler = noiseSampler;
             this.minGridX = this.gridX(chunkPos.getMinBlockX()) - 1;
@@ -98,12 +103,12 @@ public interface Aquifer {
             } else {
                 if (e <= 0.0) {
                     FluidStatus fluidStatus = this.globalFluidPicker.computeFluid(i, j, k);
-                    double vb;
+                    double sb;
                     BlockState blockState2;
                     boolean bl2;
                     if (fluidStatus.at(j).is(Blocks.LAVA)) {
                         blockState2 = Blocks.LAVA.defaultBlockState();
-                        vb = 0.0;
+                        sb = 0.0;
                         bl2 = false;
                     } else {
                         int l = Math.floorDiv(i - 5, 16);
@@ -127,24 +132,19 @@ public interface Aquifer {
                                 double ib = this.similarity(p, q);
                                 bl2 = g > 0.0;
                                 if (fluidStatus2.at(j).is(Blocks.WATER) && this.globalFluidPicker.computeFluid(i, j - 1, k).at(j - 1).is(Blocks.LAVA)) {
-                                    vb = 1.0;
+                                    sb = 1.0;
                                 } else if (g > -1.0) {
-                                    double kb = 1.0 + (this.barrierNoise.getValue((double)i, (double)j, (double)k) + 0.05) / 4.0;
-                                    double lb = this.calculatePressure(j, kb, fluidStatus2, fluidStatus3);
-                                    double mb = this.calculatePressure(j, kb, fluidStatus2, fluidStatus4);
-                                    double nb = this.calculatePressure(j, kb, fluidStatus3, fluidStatus4);
-                                    double ob = Math.max(0.0, g);
-                                    double pb = Math.max(0.0, h);
-                                    double qb = Math.max(0.0, ib);
-                                    double rb = 2.0 * ob * Math.max(lb, Math.max(mb * pb, nb * qb));
-                                    float sb = 0.5F;
-                                    if (j <= fluidStatus2.fluidLevel && j <= fluidStatus3.fluidLevel && fluidStatus2.fluidLevel != fluidStatus3.fluidLevel && Math.abs(this.barrierNoise.getValue((double)((float)i * 0.5F), (double)((float)j * 0.5F), (double)((float)k * 0.5F))) < 0.3) {
-                                        vb = 1.0;
-                                    } else {
-                                        vb = Math.max(0.0, rb);
-                                    }
+                                    MutableDouble mutableDouble = new MutableDouble(Double.NaN);
+                                    double kb = this.calculatePressure(i, j, k, mutableDouble, fluidStatus2, fluidStatus3);
+                                    double lb = this.calculatePressure(i, j, k, mutableDouble, fluidStatus2, fluidStatus4);
+                                    double mb = this.calculatePressure(i, j, k, mutableDouble, fluidStatus3, fluidStatus4);
+                                    double nb = Math.max(0.0, g);
+                                    double ob = Math.max(0.0, h);
+                                    double pb = Math.max(0.0, ib);
+                                    double qb = 2.0 * nb * Math.max(kb, Math.max(lb * ob, mb * pb));
+                                    sb = Math.max(0.0, qb);
                                 } else {
-                                    vb = 0.0;
+                                    sb = 0.0;
                                 }
 
                                 blockState2 = fluidStatus2.at(j);
@@ -194,7 +194,7 @@ public interface Aquifer {
                         }
                     }
 
-                    if (e + vb <= 0.0) {
+                    if (e + sb <= 0.0) {
                         this.shouldScheduleFluidUpdate = bl2;
                         return blockState2;
                     }
@@ -214,16 +214,58 @@ public interface Aquifer {
             return 1.0 - (double)Math.abs(j - i) / 25.0;
         }
 
-        private double calculatePressure(int i, double d, FluidStatus fluidStatus, FluidStatus fluidStatus2) {
-            BlockState blockState = fluidStatus.at(i);
-            BlockState blockState2 = fluidStatus2.at(i);
-            if ((!blockState.is(Blocks.LAVA) || !blockState2.is(Blocks.WATER)) && (!blockState.is(Blocks.WATER) || !blockState2.is(Blocks.LAVA))) {
-                int j = Math.abs(fluidStatus.fluidLevel - fluidStatus2.fluidLevel);
-                double e = 0.5 * (double)(fluidStatus.fluidLevel + fluidStatus2.fluidLevel);
-                double f = Math.abs(e - (double)i - 0.5);
-                return 0.5 * (double)j * d - f;
-            } else {
+        private double calculatePressure(int i, int j, int k, MutableDouble mutableDouble, FluidStatus fluidStatus, FluidStatus fluidStatus2) {
+            BlockState blockState = fluidStatus.at(j);
+            BlockState blockState2 = fluidStatus2.at(j);
+            if (blockState.is(Blocks.LAVA) && blockState2.is(Blocks.WATER) || blockState.is(Blocks.WATER) && blockState2.is(Blocks.LAVA)) {
                 return 1.0;
+            } else {
+                int l = Math.abs(fluidStatus.fluidLevel - fluidStatus2.fluidLevel);
+                if (l == 0) {
+                    return 0.0;
+                } else {
+                    double d = 0.5 * (double)(fluidStatus.fluidLevel + fluidStatus2.fluidLevel);
+                    double e = (double)j + 0.5 - d;
+                    double f = (double)l / 2.0;
+                    double g = 0.0;
+                    double h = 2.5;
+                    double m = 1.5;
+                    double n = 3.0;
+                    double o = 10.0;
+                    double p = 3.0;
+                    double q = f - Math.abs(e);
+                    double x;
+                    double w;
+                    if (e > 0.0) {
+                        x = 0.0 + q;
+                        if (x > 0.0) {
+                            w = x / 1.5;
+                        } else {
+                            w = x / 2.5;
+                        }
+                    } else {
+                        x = 3.0 + q;
+                        if (x > 0.0) {
+                            w = x / 3.0;
+                        } else {
+                            w = x / 10.0;
+                        }
+                    }
+
+                    if (!(w < -2.0) && !(w > 2.0)) {
+                        x = mutableDouble.getValue();
+                        if (Double.isNaN(x)) {
+                            double y = 0.5;
+                            double z = this.barrierNoise.getValue((double)i, (double)j * 0.5, (double)k);
+                            mutableDouble.setValue(z);
+                            return z + w;
+                        } else {
+                            return x + w;
+                        }
+                    } else {
+                        return w;
+                    }
+                }
             }
         }
 
@@ -264,11 +306,10 @@ public interface Aquifer {
             int n = j - 12;
             boolean bl = false;
             int[][] var9 = SURFACE_SAMPLING_OFFSETS_IN_CHUNKS;
-            int t = var9.length;
+            int var10 = var9.length;
 
-            int u;
-            for(u = 0; u < t; ++u) {
-                int[] is = var9[u];
+            for(int var11 = 0; var11 < var10; ++var11) {
+                int[] is = var9[var11];
                 int o = i + SectionPos.sectionToBlockCoord(is[0]);
                 int p = k + SectionPos.sectionToBlockCoord(is[1]);
                 int q = this.sampler.getPreliminarySurfaceLevel(o, p, this.noiseChunk.terrainInfoWide(this.sampler, QuartPos.fromBlock(o), QuartPos.fromBlock(p)));
@@ -295,43 +336,50 @@ public interface Aquifer {
                 l = Math.min(l, q);
             }
 
-            int s = true;
-            t = Math.floorDiv(i, 64);
-            u = Math.floorDiv(j, 40);
-            int v = Math.floorDiv(k, 64);
-            int w = true;
-            int x = true;
-            double d = this.waterLevelNoise.getValue((double)t, (double)u / 1.4, (double)v) * 50.0 + -20.0;
-            int y = u * 40 + 20;
-            if (bl && y >= l - 30 && y < fluidStatus.fluidLevel) {
-                if (d > -12.0) {
-                    return fluidStatus;
-                }
-
-                if (d > -20.0) {
-                    return new FluidStatus(l - 12 + (int)d, Blocks.WATER.defaultBlockState());
-                }
-
-                d = -40.0;
+            int s = l + 8 - j;
+            int t = true;
+            double d = bl ? Mth.clampedMap((double)s, 0.0, 64.0, 1.0, 0.0) : 0.0;
+            double e = 0.67;
+            double f = Mth.clamp(this.fluidLevelFloodednessNoise.getValue((double)i, (double)j * 0.67, (double)k), -1.0, 1.0);
+            double g = Mth.map(d, 1.0, 0.0, -0.3, 0.8);
+            if (f > g) {
+                return fluidStatus;
             } else {
-                if (d > 4.0) {
-                    d *= 4.0;
+                double h = Mth.map(d, 1.0, 0.0, -0.8, 0.4);
+                if (f <= h) {
+                    return new FluidStatus(-4096, fluidStatus.fluidType);
+                } else {
+                    int u = true;
+                    int v = true;
+                    int w = Math.floorDiv(i, 16);
+                    int x = Math.floorDiv(j, 40);
+                    int y = Math.floorDiv(k, 16);
+                    int z = x * 40 + 20;
+                    int ab = true;
+                    double bb = this.fluidLevelSpreadNoise.getValue((double)w, (double)x / 1.4, (double)y) * 10.0;
+                    int cb = Mth.quantize(bb, 3);
+                    int db = z + cb;
+                    int eb = Math.min(l, db);
+                    BlockState blockState = this.getFluidType(i, j, k, fluidStatus, db);
+                    return new FluidStatus(eb, blockState);
                 }
+            }
+        }
 
-                if (d < -10.0) {
-                    d = -40.0;
+        private BlockState getFluidType(int i, int j, int k, FluidStatus fluidStatus, int l) {
+            if (l <= -10) {
+                int m = true;
+                int n = true;
+                int o = Math.floorDiv(i, 64);
+                int p = Math.floorDiv(j, 40);
+                int q = Math.floorDiv(k, 64);
+                double d = this.lavaNoise.getValue((double)o, (double)p, (double)q);
+                if (Math.abs(d) > 0.22) {
+                    return Blocks.LAVA.defaultBlockState();
                 }
             }
 
-            int z = y + Mth.floor(d);
-            int ab = Math.min(l, z);
-            boolean bl4 = false;
-            if (y == -20 && !bl) {
-                double e = this.lavaNoise.getValue((double)t, (double)u / 1.4, (double)v);
-                bl4 = Math.abs(e) > 0.2199999988079071;
-            }
-
-            return new FluidStatus(ab, bl4 ? Blocks.LAVA.defaultBlockState() : fluidStatus.fluidType);
+            return fluidStatus.fluidType;
         }
     }
 

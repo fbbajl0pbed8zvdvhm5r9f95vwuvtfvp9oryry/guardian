@@ -1,15 +1,12 @@
 package net.minecraft.world.entity.ai.sensing;
 
 import com.google.common.collect.ImmutableSet;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Stream;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 
 public abstract class NearestVisibleLivingEntitySensor extends Sensor<LivingEntity> {
     protected abstract boolean isMatchingEntity(LivingEntity var1, LivingEntity var2);
@@ -25,16 +22,14 @@ public abstract class NearestVisibleLivingEntitySensor extends Sensor<LivingEnti
     }
 
     private Optional<LivingEntity> getNearestEntity(LivingEntity livingEntity) {
-        return this.getVisibleEntities(livingEntity).flatMap((list) -> {
-            Stream var10000 = list.stream().filter((livingEntity2) -> {
+        return this.getVisibleEntities(livingEntity).flatMap((nearestVisibleLivingEntities) -> {
+            return nearestVisibleLivingEntities.findClosest((livingEntity2) -> {
                 return this.isMatchingEntity(livingEntity, livingEntity2);
             });
-            Objects.requireNonNull(livingEntity);
-            return var10000.min(Comparator.comparingDouble(livingEntity::distanceToSqr));
         });
     }
 
-    protected Optional<List<LivingEntity>> getVisibleEntities(LivingEntity livingEntity) {
+    protected Optional<NearestVisibleLivingEntities> getVisibleEntities(LivingEntity livingEntity) {
         return livingEntity.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
     }
 }

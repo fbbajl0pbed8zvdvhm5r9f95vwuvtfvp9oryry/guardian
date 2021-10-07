@@ -8,6 +8,7 @@ import it.unimi.dsi.fastutil.floats.FloatList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -64,7 +65,7 @@ public final class CubicSpline<C> implements ToFloatFunction<C> {
         Stream var10000 = IntStream.range(0, fs.length).mapToDouble((i) -> {
             return (double)fs[i];
         }).mapToObj((d) -> {
-            return String.format("%.3f", d);
+            return String.format(Locale.ROOT, "%.3f", d);
         });
         return "[" + (String)var10000.collect(Collectors.joining(", ")) + "]";
     }
@@ -148,7 +149,7 @@ public final class CubicSpline<C> implements ToFloatFunction<C> {
         }
 
         public String toString() {
-            return String.format("k=%.3f", this.value);
+            return String.format(Locale.ROOT, "k=%.3f", this.value);
         }
     }
 }

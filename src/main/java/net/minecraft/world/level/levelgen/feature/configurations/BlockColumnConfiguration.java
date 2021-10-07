@@ -5,20 +5,23 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.function.BiFunction;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.valueproviders.IntProvider;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
-public record BlockColumnConfiguration(List<Layer> layers, Direction direction, boolean allowWater, boolean prioritizeTip) implements FeatureConfiguration {
+public record BlockColumnConfiguration(List<Layer> layers, Direction direction, BlockPredicate allowedPlacement, boolean prioritizeTip) implements FeatureConfiguration {
     public static final Codec<BlockColumnConfiguration> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(BlockColumnConfiguration.Layer.CODEC.listOf().fieldOf("layers").forGetter(BlockColumnConfiguration::layers), Direction.CODEC.fieldOf("direction").forGetter(BlockColumnConfiguration::direction), Codec.BOOL.fieldOf("allow_water").forGetter(BlockColumnConfiguration::allowWater), Codec.BOOL.fieldOf("prioritize_tip").forGetter(BlockColumnConfiguration::prioritizeTip)).apply(instance, (Function4)(BlockColumnConfiguration::new));
+        return instance.group(BlockColumnConfiguration.Layer.CODEC.listOf().fieldOf("layers").forGetter(BlockColumnConfiguration::layers), Direction.CODEC.fieldOf("direction").forGetter(BlockColumnConfiguration::direction), BlockPredicate.CODEC.fieldOf("allowed_placement").forGetter(BlockColumnConfiguration::allowedPlacement), Codec.BOOL.fieldOf("prioritize_tip").forGetter(BlockColumnConfiguration::prioritizeTip)).apply(instance, (Function4)(BlockColumnConfiguration::new));
     });
 
-    public BlockColumnConfiguration(List<Layer> list, Direction direction, boolean bl, boolean bl2) {
+    public BlockColumnConfiguration(List<Layer> list, Direction direction, BlockPredicate blockPredicate, boolean bl) {
         this.layers = list;
         this.direction = direction;
-        this.allowWater = bl;
-        this.prioritizeTip = bl2;
+        this.allowedPlacement = blockPredicate;
+        this.prioritizeTip = bl;
     }
 
     public static Layer layer(IntProvider intProvider, BlockStateProvider blockStateProvider) {
@@ -26,7 +29,7 @@ public record BlockColumnConfiguration(List<Layer> layers, Direction direction, 
     }
 
     public static BlockColumnConfiguration simple(IntProvider intProvider, BlockStateProvider blockStateProvider) {
-        return new BlockColumnConfiguration(List.of(layer(intProvider, blockStateProvider)), Direction.UP, false, false);
+        return new BlockColumnConfiguration(List.of(layer(intProvider, blockStateProvider)), Direction.UP, BlockPredicate.matchesBlock(Blocks.AIR, BlockPos.ZERO), false);
     }
 
     public List<Layer> layers() {
@@ -37,8 +40,8 @@ public record BlockColumnConfiguration(List<Layer> layers, Direction direction, 
         return this.direction;
     }
 
-    public boolean allowWater() {
-        return this.allowWater;
+    public BlockPredicate allowedPlacement() {
+        return this.allowedPlacement;
     }
 
     public boolean prioritizeTip() {

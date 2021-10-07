@@ -14,6 +14,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.monster.WitherSkeleton;
 import net.minecraft.world.entity.monster.hoglin.Hoglin;
@@ -44,56 +45,56 @@ public class PiglinSpecificSensor extends Sensor<LivingEntity> {
         int i = 0;
         List<AbstractPiglin> list = Lists.newArrayList();
         List<AbstractPiglin> list2 = Lists.newArrayList();
-        List<LivingEntity> list3 = (List)brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).orElse(ImmutableList.of());
-        Iterator var15 = list3.iterator();
+        NearestVisibleLivingEntities nearestVisibleLivingEntities = (NearestVisibleLivingEntities)brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).orElse(NearestVisibleLivingEntities.empty());
+        Iterator var15 = nearestVisibleLivingEntities.findAll((livingEntityx) -> {
+            return true;
+        }).iterator();
 
         while(true) {
             while(true) {
                 while(var15.hasNext()) {
                     LivingEntity livingEntity2 = (LivingEntity)var15.next();
                     if (livingEntity2 instanceof Hoglin hoglin) {
-                        if (hoglin.isBaby() && !optional3.isPresent()) {
+                        if (hoglin.isBaby() && optional3.isEmpty()) {
                             optional3 = Optional.of(hoglin);
                         } else if (hoglin.isAdult()) {
                             ++i;
-                            if (!optional2.isPresent() && hoglin.canBeHunted()) {
+                            if (optional2.isEmpty() && hoglin.canBeHunted()) {
                                 optional2 = Optional.of(hoglin);
                             }
                         }
-                    } else if (livingEntity2 instanceof PiglinBrute) {
-                        list.add((PiglinBrute)livingEntity2);
-                    } else if (livingEntity2 instanceof Piglin) {
-                        Piglin piglin = (Piglin)livingEntity2;
-                        if (piglin.isBaby() && !optional4.isPresent()) {
+                    } else if (livingEntity2 instanceof PiglinBrute piglinBrute) {
+                        list.add(piglinBrute);
+                    } else if (livingEntity2 instanceof Piglin piglin) {
+                        if (piglin.isBaby() && optional4.isEmpty()) {
                             optional4 = Optional.of(piglin);
                         } else if (piglin.isAdult()) {
                             list.add(piglin);
                         }
-                    } else if (livingEntity2 instanceof Player) {
-                        Player player = (Player)livingEntity2;
-                        if (!optional6.isPresent() && livingEntity.canAttack(livingEntity2) && !PiglinAi.isWearingGold(player)) {
+                    } else if (livingEntity2 instanceof Player player) {
+                        if (optional6.isEmpty() && !PiglinAi.isWearingGold(player) && livingEntity.canAttack(livingEntity2)) {
                             optional6 = Optional.of(player);
                         }
 
-                        if (!optional7.isPresent() && !player.isSpectator() && PiglinAi.isPlayerHoldingLovedItem(player)) {
+                        if (optional7.isEmpty() && !player.isSpectator() && PiglinAi.isPlayerHoldingLovedItem(player)) {
                             optional7 = Optional.of(player);
                         }
-                    } else if (optional.isPresent() || !(livingEntity2 instanceof WitherSkeleton) && !(livingEntity2 instanceof WitherBoss)) {
-                        if (!optional5.isPresent() && PiglinAi.isZombified(livingEntity2.getType())) {
-                            optional5 = Optional.of(livingEntity2);
-                        }
-                    } else {
+                    } else if (optional.isEmpty() && (livingEntity2 instanceof WitherSkeleton || livingEntity2 instanceof WitherBoss)) {
                         optional = Optional.of((Mob)livingEntity2);
+                    } else if (optional5.isEmpty() && PiglinAi.isZombified(livingEntity2.getType())) {
+                        optional5 = Optional.of(livingEntity2);
                     }
                 }
 
-                List<LivingEntity> list4 = (List)brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).orElse(ImmutableList.of());
-                Iterator var19 = list4.iterator();
+                List<LivingEntity> list3 = (List)brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).orElse(ImmutableList.of());
+                Iterator var23 = list3.iterator();
 
-                while(var19.hasNext()) {
-                    LivingEntity livingEntity3 = (LivingEntity)var19.next();
-                    if (livingEntity3 instanceof AbstractPiglin && ((AbstractPiglin)livingEntity3).isAdult()) {
-                        list2.add((AbstractPiglin)livingEntity3);
+                while(var23.hasNext()) {
+                    LivingEntity livingEntity3 = (LivingEntity)var23.next();
+                    if (livingEntity3 instanceof AbstractPiglin abstractPiglin) {
+                        if (abstractPiglin.isAdult()) {
+                            list2.add(abstractPiglin);
+                        }
                     }
                 }
 
