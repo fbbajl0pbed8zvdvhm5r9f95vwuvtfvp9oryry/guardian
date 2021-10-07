@@ -24,6 +24,7 @@ public record ClientboundLoginPacket(
     long seed,
     int maxPlayers,
     int chunkRadius,
+    int simulationDistance,
     boolean reducedDebugInfo,
     boolean showDeathScreen,
     boolean isDebug,
@@ -42,6 +43,7 @@ public record ClientboundLoginPacket(
             friendlyByteBuf.readWithCodec(DimensionType.CODEC).get(),
             ResourceKey.create(Registry.DIMENSION_REGISTRY, friendlyByteBuf.readResourceLocation()),
             friendlyByteBuf.readLong(),
+            friendlyByteBuf.readVarInt(),
             friendlyByteBuf.readVarInt(),
             friendlyByteBuf.readVarInt(),
             friendlyByteBuf.readBoolean(),
@@ -64,6 +66,7 @@ public record ClientboundLoginPacket(
         friendlyByteBuf.writeLong(this.seed);
         friendlyByteBuf.writeVarInt(this.maxPlayers);
         friendlyByteBuf.writeVarInt(this.chunkRadius);
+        friendlyByteBuf.writeVarInt(this.simulationDistance);
         friendlyByteBuf.writeBoolean(this.reducedDebugInfo);
         friendlyByteBuf.writeBoolean(this.showDeathScreen);
         friendlyByteBuf.writeBoolean(this.isDebug);

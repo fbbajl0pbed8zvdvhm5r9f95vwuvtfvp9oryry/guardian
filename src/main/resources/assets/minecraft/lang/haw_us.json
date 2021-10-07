@@ -3634,6 +3634,7 @@
   "options.fullscreen.resolution": "Ka hoʻopiʻi kiʻekiʻe",
   "options.fullscreen.unavailable": "ʻAʻole i loaʻa kahi hōʻike",
   "options.gamma": "ʻĀlohilohi",
+  "options.gamma.default": "Paʻamau",
   "options.gamma.max": "ʻĀlohilohi",
   "options.gamma.min": "Pouli",
   "options.generic_value": "%s: %s",

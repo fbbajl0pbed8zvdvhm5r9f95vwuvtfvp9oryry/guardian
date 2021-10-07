@@ -211,8 +211,8 @@ public class MapItem extends ComplexItem {
         return !fluidState.isEmpty() && !blockState.isFaceSturdy(level, blockPos, Direction.UP) ? fluidState.createLegacyBlock() : blockState;
     }
 
-    private static boolean isLand(Biome[] biomes, int i, int j, int k) {
-        return true;
+    private static boolean isBiomeWatery(boolean[] bls, int i, int j, int k) {
+        return bls[j * i + k * i * 128 * i];
     }
 
     public static void renderBiomePreviewMap(ServerLevel serverLevel, ItemStack itemStack) {
@@ -222,54 +222,81 @@ public class MapItem extends ComplexItem {
                 int i = 1 << mapItemSavedData.scale;
                 int j = mapItemSavedData.x;
                 int k = mapItemSavedData.z;
-                Biome[] biomes = new Biome[128 * i * 128 * i];
+                boolean[] bls = new boolean[128 * i * 128 * i];
 
                 for (int l = 0; l < 128 * i; l++) {
                     for (int m = 0; m < 128 * i; m++) {
-                        biomes[l * 128 * i + m] = serverLevel.getBiome(new BlockPos((j / i - 64) * i + m, 0, (k / i - 64) * i + l));
+                        Biome.BiomeCategory biomeCategory = serverLevel.getBiome(new BlockPos((j / i - 64) * i + m, 0, (k / i - 64) * i + l))
+                            .getBiomeCategory();
+                        bls[l * 128 * i + m] = biomeCategory == Biome.BiomeCategory.OCEAN
+                            || biomeCategory == Biome.BiomeCategory.RIVER
+                            || biomeCategory == Biome.BiomeCategory.SWAMP;
                     }
                 }
 
                 for (int n = 0; n < 128; n++) {
                     for (int o = 0; o < 128; o++) {
                         if (n > 0 && o > 0 && n < 127 && o < 127) {
-                            Biome biome = biomes[n * i + o * i * 128 * i];
                             int p = 8;
-                            if (isLand(biomes, i, n - 1, o - 1)) {
+                            if (!isBiomeWatery(bls, i, n - 1, o - 1)) {
                                 p--;
                             }
 
-                            if (isLand(biomes, i, n - 1, o + 1)) {
+                            if (!isBiomeWatery(bls, i, n - 1, o + 1)) {
                                 p--;
                             }
 
-                            if (isLand(biomes, i, n - 1, o)) {
+                            if (!isBiomeWatery(bls, i, n - 1, o)) {
                                 p--;
                             }
 
-                            if (isLand(biomes, i, n + 1, o - 1)) {
+                            if (!isBiomeWatery(bls, i, n + 1, o - 1)) {
                                 p--;
                             }
 
-                            if (isLand(biomes, i, n + 1, o + 1)) {
+                            if (!isBiomeWatery(bls, i, n + 1, o + 1)) {
                                 p--;
                             }
 
-                            if (isLand(biomes, i, n + 1, o)) {
+                            if (!isBiomeWatery(bls, i, n + 1, o)) {
                                 p--;
                             }
 
-                            if (isLand(biomes, i, n, o - 1)) {
+                            if (!isBiomeWatery(bls, i, n, o - 1)) {
                                 p--;
                             }
 
-                            if (isLand(biomes, i, n, o + 1)) {
+                            if (!isBiomeWatery(bls, i, n, o + 1)) {
                                 p--;
                             }
 
                             MaterialColor.Brightness brightness = MaterialColor.Brightness.LOWEST;
                             MaterialColor materialColor = MaterialColor.NONE;
-                            if (p > 0) {
+                            if (isBiomeWatery(bls, i, n, o)) {
+                                materialColor = MaterialColor.COLOR_ORANGE;
+                                if (p > 7 && o % 2 == 0) {
+                                    switch ((n + (int)(Mth.sin(o + 0.0F) * 7.0F)) / 8 % 5) {
+                                        case 0:
+                                        case 4:
+                                            brightness = MaterialColor.Brightness.LOW;
+                                            break;
+                                        case 1:
+                                        case 3:
+                                            brightness = MaterialColor.Brightness.NORMAL;
+                                            break;
+                                        case 2:
+                                            brightness = MaterialColor.Brightness.HIGH;
+                                    }
+                                } else if (p > 7) {
+                                    materialColor = MaterialColor.NONE;
+                                } else if (p > 5) {
+                                    brightness = MaterialColor.Brightness.NORMAL;
+                                } else if (p > 3) {
+                                    brightness = MaterialColor.Brightness.LOW;
+                                } else if (p > 1) {
+                                    brightness = MaterialColor.Brightness.LOW;
+                                }
+                            } else if (p > 0) {
                                 materialColor = MaterialColor.COLOR_BROWN;
                                 if (p > 3) {
                                     brightness = MaterialColor.Brightness.NORMAL;

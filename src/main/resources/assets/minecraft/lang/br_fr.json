@@ -3290,6 +3290,7 @@
   "options.fullscreen.resolution": "Diarunusted er skramm a-bezh",
   "options.fullscreen.unavailable": "Arventenn dihegerz",
   "options.gamma": "Lintr",
+  "options.gamma.default": "Dre ziouer",
   "options.gamma.max": "Sklaer",
   "options.gamma.min": "Teñval",
   "options.generic_value": "%s: %s",

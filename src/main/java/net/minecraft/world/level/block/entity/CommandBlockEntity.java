@@ -1,10 +1,8 @@
 package net.minecraft.world.level.block.entity;
 
-import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.BaseCommandBlock;
 import net.minecraft.world.level.block.Block;
@@ -18,7 +16,6 @@ public class CommandBlockEntity extends BlockEntity {
     private boolean powered;
     private boolean auto;
     private boolean conditionMet;
-    private boolean sendToClient;
     private final BaseCommandBlock commandBlock = new BaseCommandBlock() {
         @Override
         public void setCommand(String string) {
@@ -78,16 +75,6 @@ public class CommandBlockEntity extends BlockEntity {
         this.powered = compoundTag.getBoolean("powered");
         this.conditionMet = compoundTag.getBoolean("conditionMet");
         this.setAutomatic(compoundTag.getBoolean("auto"));
-    }
-
-    @Nullable
-    public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        if (this.isSendToClient()) {
-            this.setSendToClient(false);
-            return ClientboundBlockEntityDataPacket.create(this);
-        } else {
-            return null;
-        }
     }
 
     @Override
@@ -151,14 +138,6 @@ public class CommandBlockEntity extends BlockEntity {
         }
 
         return this.conditionMet;
-    }
-
-    public boolean isSendToClient() {
-        return this.sendToClient;
-    }
-
-    public void setSendToClient(boolean bl) {
-        this.sendToClient = bl;
     }
 
     public CommandBlockEntity.Mode getMode() {
