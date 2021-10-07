@@ -226,7 +226,7 @@ public class PackedIntegerArray implements PaletteStorage {
     public PackedIntegerArray(int elementBits, int size, IntStream values) {
         this(elementBits, size);
         MutableInt mutableInt = new MutableInt();
-        values.forEach(value -> this.method_15210(mutableInt.getAndIncrement(), value));
+        values.forEach(value -> this.set(mutableInt.getAndIncrement(), value));
     }
 
     public PackedIntegerArray(int elementBits, int size) {
@@ -261,7 +261,8 @@ public class PackedIntegerArray implements PaletteStorage {
         return (int)(index * l + m >> 32 >> this.indexShift);
     }
 
-    public int method_15214(int index, int value) {
+    @Override
+    public int swap(int index, int value) {
         Validate.inclusiveBetween(0L, this.size - 1, index);
         Validate.inclusiveBetween(0L, this.maxValue, value);
         int i = this.getStorageIndex(index);
@@ -272,7 +273,8 @@ public class PackedIntegerArray implements PaletteStorage {
         return k;
     }
 
-    public void method_15210(int index, int value) {
+    @Override
+    public void set(int index, int value) {
         Validate.inclusiveBetween(0L, this.size - 1, index);
         Validate.inclusiveBetween(0L, this.maxValue, value);
         int i = this.getStorageIndex(index);
@@ -281,7 +283,8 @@ public class PackedIntegerArray implements PaletteStorage {
         this.data[i] = l & ~(this.maxValue << j) | (value & this.maxValue) << j;
     }
 
-    public int method_15211(int index) {
+    @Override
+    public int get(int index) {
         Validate.inclusiveBetween(0L, this.size - 1, index);
         int i = this.getStorageIndex(index);
         long l = this.data[i];
@@ -304,12 +307,13 @@ public class PackedIntegerArray implements PaletteStorage {
         return this.elementBits;
     }
 
-    public void method_21739(IntConsumer consumer) {
+    @Override
+    public void forEach(IntConsumer action) {
         int i = 0;
 
         for (long l : this.data) {
             for (int j = 0; j < this.elementsPerLong; j++) {
-                consumer.accept((int)(l & this.maxValue));
+                action.accept((int)(l & this.maxValue));
                 l >>= this.elementBits;
                 if (++i >= this.size) {
                     return;

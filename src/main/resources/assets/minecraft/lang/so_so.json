@@ -2250,6 +2250,7 @@
   "options.fullscreen.resolution": "Buuxa shaashadda xalinta",
   "options.fullscreen.unavailable": "Dejinta lama heli karo",
   "options.gamma": "Nuurkii",
+  "options.gamma.default": "Fulin la'aan",
   "options.gamma.max": "Iftiin",
   "options.gamma.min": "Niyadda",
   "options.generic_value": "%s: %s",

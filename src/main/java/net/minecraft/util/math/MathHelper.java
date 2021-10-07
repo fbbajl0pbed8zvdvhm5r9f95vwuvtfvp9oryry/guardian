@@ -916,6 +916,13 @@ public class MathHelper {
         return Math.sqrt(x * x + y * y + z * z);
     }
 
+    /**
+     * {@return {@code a} rounded down to the nearest multiple of {@code b}}
+     */
+    public static int roundDownToMultiple(double a, int i) {
+        return floor(a / i) * i;
+    }
+
     static {
         for (int i = 0; i < 257; i++) {
             double d = i / 256.0;

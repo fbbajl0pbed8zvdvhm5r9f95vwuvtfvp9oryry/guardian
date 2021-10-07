@@ -3644,6 +3644,7 @@
   "options.fullscreen.resolution": "Fullskíggjaloysn",
   "options.fullscreen.unavailable": "Stillingar ikki tøkir",
   "options.gamma": "Bjartleiki",
+  "options.gamma.default": "Standard",
   "options.gamma.max": "Bjart",
   "options.gamma.min": "Dimt",
   "options.generic_value": "%s: %s",

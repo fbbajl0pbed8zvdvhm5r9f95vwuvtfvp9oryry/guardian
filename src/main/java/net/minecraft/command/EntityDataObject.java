@@ -25,10 +25,10 @@ public class EntityDataObject implements DataCommandObject {
     private static final SimpleCommandExceptionType INVALID_ENTITY_EXCEPTION = new SimpleCommandExceptionType(
         new TranslatableText("commands.data.entity.invalid")
     );
-    public static final Function<String, DataCommand.ObjectType> TYPE_FACTORY = string -> new DataCommand.ObjectType() {
+    public static final Function<String, DataCommand.ObjectType> TYPE_FACTORY = argumentName -> new DataCommand.ObjectType() {
         @Override
         public DataCommandObject getObject(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
-            return new EntityDataObject(EntityArgumentType.getEntity(context, string));
+            return new EntityDataObject(EntityArgumentType.getEntity(context, argumentName));
         }
 
         @Override
@@ -36,7 +36,7 @@ public class EntityDataObject implements DataCommandObject {
             ArgumentBuilder<ServerCommandSource, ?> argument,
             Function<ArgumentBuilder<ServerCommandSource, ?>, ArgumentBuilder<ServerCommandSource, ?>> argumentAdder
         ) {
-            return argument.then(CommandManager.literal("entity").then(argumentAdder.apply(CommandManager.argument(string, EntityArgumentType.entity()))));
+            return argument.then(CommandManager.literal("entity").then(argumentAdder.apply(CommandManager.argument(argumentName, EntityArgumentType.entity()))));
         }
     };
     private final Entity entity;

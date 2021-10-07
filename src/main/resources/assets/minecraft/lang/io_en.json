@@ -3567,6 +3567,7 @@
   "options.fullscreen.resolution": "Rezolvo plenskrena",
   "options.fullscreen.unavailable": "Ajusto nedisponebla",
   "options.gamma": "Lumozeso",
+  "options.gamma.default": "Originala",
   "options.gamma.max": "Brilanta",
   "options.gamma.min": "Neklara",
   "options.generic_value": "%s: %s",

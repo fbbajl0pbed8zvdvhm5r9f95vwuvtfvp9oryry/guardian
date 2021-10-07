@@ -10,8 +10,7 @@ public class AtomicSimpleRandom implements BaseSimpleRandom {
     private static final long MULTIPLIER = 25214903917L;
     private static final long INCREMENT = 11L;
     private final AtomicLong seed = new AtomicLong();
-    private double nextNextGaussian;
-    private boolean hasNextGaussian;
+    private final GaussianGenerator gaussianGenerator = new GaussianGenerator(this);
 
     public AtomicSimpleRandom(long seed) {
         this.setSeed(seed);
@@ -23,17 +22,23 @@ public class AtomicSimpleRandom implements BaseSimpleRandom {
     }
 
     @Override
+    public net.minecraft.world.gen.random.RandomDeriver createBlockPosRandomDeriver() {
+        return new AtomicSimpleRandom.RandomDeriver(this.nextLong());
+    }
+
+    @Override
     public void setSeed(long seed) {
         if (!this.seed.compareAndSet(this.seed.get(), (seed ^ 25214903917L) & 281474976710655L)) {
-            throw LockHelper.crash("SimpleRandomSource", null);
+            throw LockHelper.crash("LegacyRandomSource", null);
         }
     }
 
-    public int method_33651(int bits) {
+    @Override
+    public int next(int bits) {
         long l = this.seed.get();
         long m = l * 25214903917L + 11L & 281474976710655L;
         if (!this.seed.compareAndSet(l, m)) {
-            throw LockHelper.crash("SimpleRandomSource", null);
+            throw LockHelper.crash("LegacyRandomSource", null);
         } else {
             return (int)(m >> 48 - bits);
         }
@@ -41,24 +46,28 @@ public class AtomicSimpleRandom implements BaseSimpleRandom {
 
     @Override
     public double nextGaussian() {
-        if (this.hasNextGaussian) {
-            this.hasNextGaussian = false;
-            return this.nextNextGaussian;
+        return this.gaussianGenerator.next();
+    }
+
+    public static class RandomDeriver implements net.minecraft.world.gen.random.RandomDeriver {
+        private final long seed;
+
+        public RandomDeriver(long seed) {
+            this.seed = seed;
         }
 
-        double d;
-        double e;
-        double f;
-        do {
-            d = 2.0 * this.nextDouble() - 1.0;
-            e = 2.0 * this.nextDouble() - 1.0;
-            f = MathHelper.square(d) + MathHelper.square(e);
-        } while (f >= 1.0 || f == 0.0);
+        @Override
+        public AbstractRandom createRandom(int x, int y, int z) {
+            long l = MathHelper.hashCode(x, y, z);
+            long m = l ^ this.seed;
+            return new AtomicSimpleRandom(m);
+        }
 
-        double g = Math.sqrt(-2.0 * Math.log(f) / f);
-        this.nextNextGaussian = e * g;
-        this.hasNextGaussian = true;
-        return d * g;
+        @Override
+        public AbstractRandom createRandom(String string) {
+            int i = string.hashCode();
+            return new AtomicSimpleRandom(i ^ this.seed);
+        }
     }
 }
 

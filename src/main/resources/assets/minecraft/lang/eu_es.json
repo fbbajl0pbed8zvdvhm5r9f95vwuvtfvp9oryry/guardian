@@ -4033,6 +4033,7 @@
   "options.fullscreen.resolution": "Pantaila osoko bereizmena",
   "options.fullscreen.unavailable": "Konfigurazio ez-erabilgarria",
   "options.gamma": "Distira",
+  "options.gamma.default": "Lehenetsia",
   "options.gamma.max": "Distiratsua",
   "options.gamma.min": "Iluna",
   "options.generic_value": "%s: %s",

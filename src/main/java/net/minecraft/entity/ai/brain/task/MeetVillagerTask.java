@@ -40,27 +40,23 @@ public class MeetVillagerTask extends Task<LivingEntity> {
             && optional.isPresent()
             && world.getRegistryKey() == optional.get().getDimension()
             && optional.get().getPos().isWithinDistance(entity.getPos(), 4.0)
-            && brain.getOptionalMemory(MemoryModuleType.VISIBLE_MOBS)
-                .get()
-                .stream()
-                .anyMatch(livingEntity -> EntityType.VILLAGER.equals(livingEntity.getType()));
+            && brain.getOptionalMemory(MemoryModuleType.VISIBLE_MOBS).get().method_38981(livingEntity -> EntityType.VILLAGER.equals(livingEntity.getType()));
     }
 
     @Override
     protected void run(ServerWorld world, LivingEntity entity, long time) {
         Brain<?> brain = entity.getBrain();
         brain.getOptionalMemory(MemoryModuleType.VISIBLE_MOBS)
-            .ifPresent(
-                list -> list.stream()
-                    .filter(livingEntity -> EntityType.VILLAGER.equals(livingEntity.getType()))
-                    .filter(livingEntity2 -> livingEntity2.squaredDistanceTo(entity) <= 32.0)
-                    .findFirst()
-                    .ifPresent(livingEntity -> {
-                        brain.remember(MemoryModuleType.INTERACTION_TARGET, livingEntity);
-                        brain.remember(MemoryModuleType.LOOK_TARGET, new EntityLookTarget(livingEntity, true));
-                        brain.remember(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityLookTarget(livingEntity, false), 0.3F, 1));
-                    })
-            );
+            .flatMap(
+                lvt1 -> lvt1.method_38975(
+                    livingEntity2 -> EntityType.VILLAGER.equals(livingEntity2.getType()) && livingEntity2.squaredDistanceTo(entity) <= 32.0
+                )
+            )
+            .ifPresent(livingEntity -> {
+                brain.remember(MemoryModuleType.INTERACTION_TARGET, livingEntity);
+                brain.remember(MemoryModuleType.LOOK_TARGET, new EntityLookTarget(livingEntity, true));
+                brain.remember(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityLookTarget(livingEntity, false), 0.3F, 1));
+            });
     }
 }
 

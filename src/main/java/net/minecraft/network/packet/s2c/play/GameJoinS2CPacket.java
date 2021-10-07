@@ -25,6 +25,7 @@ public record GameJoinS2CPacket(
     long sha256Seed,
     int maxPlayers,
     int viewDistance,
+    int simulationDistance,
     boolean reducedDebugInfo,
     boolean showDeathScreen,
     boolean debugWorld,
@@ -41,6 +42,7 @@ public record GameJoinS2CPacket(
             buf.decode(DimensionType.REGISTRY_CODEC).get(),
             RegistryKey.of(Registry.WORLD_KEY, buf.readIdentifier()),
             buf.readLong(),
+            buf.readVarInt(),
             buf.readVarInt(),
             buf.readVarInt(),
             buf.readBoolean(),
@@ -63,6 +65,7 @@ public record GameJoinS2CPacket(
         buf.writeLong(this.sha256Seed);
         buf.writeVarInt(this.maxPlayers);
         buf.writeVarInt(this.viewDistance);
+        buf.writeVarInt(this.simulationDistance);
         buf.writeBoolean(this.reducedDebugInfo);
         buf.writeBoolean(this.showDeathScreen);
         buf.writeBoolean(this.debugWorld);

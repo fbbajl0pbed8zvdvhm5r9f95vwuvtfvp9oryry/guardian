@@ -85,12 +85,11 @@ public class PalettedContainer<T> implements PaletteResizeListener<T> {
         PalettedContainer.PaletteProvider paletteProvider,
         PalettedContainer.DataProvider<T> dataProvider,
         PaletteStorage storage,
-        List<T> entries
+        List<T> list
     ) {
         this.idList = idList;
         this.paletteProvider = paletteProvider;
-        Palette<T> palette = dataProvider.factory().create(dataProvider.bits(), idList, this);
-        entries.forEach(palette::index);
+        Palette<T> palette = dataProvider.factory().create(dataProvider.bits(), idList, this, list);
         this.data = new PalettedContainer.Data<>(dataProvider, storage, palette);
     }
 
@@ -223,8 +222,7 @@ public class PalettedContainer<T> implements PaletteResizeListener<T> {
             if (dataProvider.factory() == PalettedContainer.PaletteProvider.ID_LIST) {
                 Palette<T> palette = new BiMapPalette<>(idList, j, (ix, object) -> 0, list);
                 PackedIntegerArray packedIntegerArray = new PackedIntegerArray(j, provider.getContainerSize(), ls);
-                IntStream intStream = IntStream.range(0, packedIntegerArray.getSize())
-                    .map(ix -> idList.getRawId(palette.get(packedIntegerArray.method_15211(ix))));
+                IntStream intStream = IntStream.range(0, packedIntegerArray.getSize()).map(ix -> idList.getRawId(palette.get(packedIntegerArray.get(ix))));
                 paletteStorage = new PackedIntegerArray(dataProvider.bits(), i, intStream);
             } else {
                 paletteStorage = new PackedIntegerArray(dataProvider.bits(), i, ls);
@@ -356,7 +354,7 @@ public class PalettedContainer<T> implements PaletteResizeListener<T> {
     record DataProvider<T>(Palette.Factory factory, int bits) {
         public PalettedContainer.Data<T> createData(IndexedIterable<T> idList, PaletteResizeListener<T> listener, int size, @Nullable long[] storage) {
             PaletteStorage paletteStorage = this.bits == 0 ? new EmptyPaletteStorage(size) : new PackedIntegerArray(this.bits, size, storage);
-            Palette<T> palette = this.factory.create(this.bits, idList, listener);
+            Palette<T> palette = this.factory.create(this.bits, idList, listener, List.of());
             return new PalettedContainer.Data<>(this, paletteStorage, palette);
         }
     }

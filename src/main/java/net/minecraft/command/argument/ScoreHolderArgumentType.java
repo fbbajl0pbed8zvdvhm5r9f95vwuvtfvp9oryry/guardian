@@ -39,7 +39,7 @@ public class ScoreHolderArgumentType implements ArgumentType<ScoreHolderArgument
     private static final SimpleCommandExceptionType EMPTY_SCORE_HOLDER_EXCEPTION = new SimpleCommandExceptionType(
         new TranslatableText("argument.scoreHolder.empty")
     );
-    private static final byte field_32470 = 1;
+    private static final byte MULTIPLE_TYPE_MASK = 1;
     final boolean multiple;
 
     public ScoreHolderArgumentType(boolean multiple) {
@@ -93,8 +93,8 @@ public class ScoreHolderArgumentType implements ArgumentType<ScoreHolderArgument
 
             String string = stringReader.getString().substring(i, stringReader.getCursor());
             if (string.equals("*")) {
-                return (serverCommandSource, supplier) -> {
-                    Collection<String> collectionx = supplier.get();
+                return (source, players) -> {
+                    Collection<String> collectionx = players.get();
                     if (collectionx.isEmpty()) {
                         throw EMPTY_SCORE_HOLDER_EXCEPTION.create();
                     } else {
@@ -104,7 +104,7 @@ public class ScoreHolderArgumentType implements ArgumentType<ScoreHolderArgument
             }
 
             Collection<String> collection = Collections.singleton(string);
-            return (serverCommandSource, supplier) -> collection;
+            return (source, players) -> collection;
         }
     }
 
@@ -115,7 +115,7 @@ public class ScoreHolderArgumentType implements ArgumentType<ScoreHolderArgument
 
     @FunctionalInterface
     public interface ScoreHolder {
-        Collection<String> getNames(ServerCommandSource source, Supplier<Collection<String>> supplier) throws CommandSyntaxException;
+        Collection<String> getNames(ServerCommandSource source, Supplier<Collection<String>> players) throws CommandSyntaxException;
     }
 
     public static class SelectorScoreHolder implements ScoreHolderArgumentType.ScoreHolder {
@@ -126,7 +126,7 @@ public class ScoreHolderArgumentType implements ArgumentType<ScoreHolderArgument
         }
 
         @Override
-        public Collection<String> getNames(ServerCommandSource source, Supplier<Collection<String>> supplier) throws CommandSyntaxException {
+        public Collection<String> getNames(ServerCommandSource source, Supplier<Collection<String>> players) throws CommandSyntaxException {
             List<? extends Entity> list = this.selector.getEntities(source);
             if (list.isEmpty()) {
                 throw EntityArgumentType.ENTITY_NOT_FOUND_EXCEPTION.create();
