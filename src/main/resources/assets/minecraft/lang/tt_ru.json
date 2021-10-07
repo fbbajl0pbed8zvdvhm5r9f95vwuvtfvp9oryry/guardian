@@ -4040,6 +4040,7 @@
   "options.fullscreen.resolution": "Тулы экран ачыклыгы",
   "options.fullscreen.unavailable": "Көйләү ябык",
   "options.gamma": "Яктылык",
+  "options.gamma.default": "Гадәттәге",
   "options.gamma.max": "Якты",
   "options.gamma.min": "Тонык",
   "options.generic_value": "%s: %s",

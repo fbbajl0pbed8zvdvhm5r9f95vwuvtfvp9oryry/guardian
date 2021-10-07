@@ -2790,6 +2790,7 @@
   "options.fullscreen": "vidnyselclu",
   "options.fullscreen.current": "cabna",
   "options.gamma": "vidni co",
+  "options.gamma.default": "fadni",
   "options.gamma.max": "carmi",
   "options.gamma.min": "kandi",
   "options.generic_value": "%s:%s",

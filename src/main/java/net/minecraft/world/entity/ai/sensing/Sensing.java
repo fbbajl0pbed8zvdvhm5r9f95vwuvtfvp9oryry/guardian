@@ -1,14 +1,14 @@
 package net.minecraft.world.entity.ai.sensing;
 
-import com.google.common.collect.Lists;
-import java.util.List;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import it.unimi.dsi.fastutil.ints.IntSet;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 
 public class Sensing {
     private final Mob mob;
-    private final List<Entity> seen = Lists.newArrayList();
-    private final List<Entity> unseen = Lists.newArrayList();
+    private final IntSet seen = new IntOpenHashSet();
+    private final IntSet unseen = new IntOpenHashSet();
 
     public Sensing(Mob mob) {
         this.mob = mob;
@@ -20,11 +20,12 @@ public class Sensing {
     }
 
     public boolean hasLineOfSight(Entity entity) {
-        if (this.seen.contains(entity)) {
+        int i = entity.getId();
+        if (this.seen.contains(i)) {
             return true;
         }
 
-        if (this.unseen.contains(entity)) {
+        if (this.unseen.contains(i)) {
             return false;
         }
 
@@ -32,9 +33,9 @@ public class Sensing {
         boolean bl = this.mob.hasLineOfSight(entity);
         this.mob.level.getProfiler().pop();
         if (bl) {
-            this.seen.add(entity);
+            this.seen.add(i);
         } else {
-            this.unseen.add(entity);
+            this.unseen.add(i);
         }
 
         return bl;

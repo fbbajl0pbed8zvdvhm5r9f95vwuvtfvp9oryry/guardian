@@ -41,25 +41,23 @@ public class SocializeAtBell extends Behavior<LivingEntity> {
             && optional.get().pos().closerThan(livingEntity.position(), 4.0)
             && brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
                 .get()
-                .stream()
-                .anyMatch(livingEntityx -> EntityType.VILLAGER.equals(livingEntityx.getType()));
+                .contains(livingEntityx -> EntityType.VILLAGER.equals(livingEntityx.getType()));
     }
 
     @Override
     protected void start(ServerLevel serverLevel, LivingEntity livingEntity, long l) {
         Brain<?> brain = livingEntity.getBrain();
         brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
-            .ifPresent(
-                list -> list.stream()
-                    .filter(livingEntityxx -> EntityType.VILLAGER.equals(livingEntityxx.getType()))
-                    .filter(livingEntity2 -> livingEntity2.distanceToSqr(livingEntity) <= 32.0)
-                    .findFirst()
-                    .ifPresent(livingEntityxx -> {
-                        brain.setMemory(MemoryModuleType.INTERACTION_TARGET, livingEntityxx);
-                        brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(livingEntityxx, true));
-                        brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(livingEntityxx, false), 0.3F, 1));
-                    })
-            );
+            .flatMap(
+                nearestVisibleLivingEntities -> nearestVisibleLivingEntities.findClosest(
+                    livingEntity2 -> EntityType.VILLAGER.equals(livingEntity2.getType()) && livingEntity2.distanceToSqr(livingEntity) <= 32.0
+                )
+            )
+            .ifPresent(livingEntityx -> {
+                brain.setMemory(MemoryModuleType.INTERACTION_TARGET, livingEntityx);
+                brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(livingEntityx, true));
+                brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(livingEntityx, false), 0.3F, 1));
+            });
     }
 }
 

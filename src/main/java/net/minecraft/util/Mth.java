@@ -787,6 +787,10 @@ public class Mth {
         return Math.sqrt(i * i + d * d + j * j);
     }
 
+    public static int quantize(double d, int i) {
+        return floor(d / i) * i;
+    }
+
     static {
         for (int i = 0; i < 257; i++) {
             double d = i / 256.0;
