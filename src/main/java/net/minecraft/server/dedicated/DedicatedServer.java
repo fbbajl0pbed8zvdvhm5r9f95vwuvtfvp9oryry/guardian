@@ -18,7 +18,6 @@ import java.nio.file.Path;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
@@ -299,7 +298,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
 
     @Override
     public SystemReport fillServerSystemReport(SystemReport systemReport) {
-        systemReport.setDetail("Is Modded", () -> this.getModdedStatus().orElse("Unknown (can't tell)"));
+        systemReport.setDetail("Is Modded", () -> this.getModdedStatus().fullDescription());
         systemReport.setDetail("Type", () -> "Dedicated Server (map_server.txt)");
         return systemReport;
     }
@@ -322,12 +321,6 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
             writer.write(String.format("use-native=%s%n", dedicatedServerProperties.useNativeTransport));
             writer.write(String.format("rate-limit=%d%n", dedicatedServerProperties.rateLimitPacketsPerSecond));
         }
-    }
-
-    @Override
-    public Optional<String> getModdedStatus() {
-        String string = this.getServerModName();
-        return !"vanilla".equals(string) ? Optional.of("Definitely; Server brand changed to '" + string + "'") : Optional.empty();
     }
 
     @Override

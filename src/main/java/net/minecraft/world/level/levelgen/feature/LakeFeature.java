@@ -4,9 +4,7 @@ import com.mojang.serialization.Codec;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
-import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
@@ -107,31 +105,13 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
             }
         }
 
-        for (int y = 0; y < 16; y++) {
-            for (int z = 0; z < 16; z++) {
-                for (int ab = 4; ab < 8; ab++) {
-                    if (bls[(y * 16 + z) * 8 + ab]) {
-                        BlockPos blockPos3 = blockPos.offset(y, ab - 1, z);
-                        if (isDirt(worldGenLevel.getBlockState(blockPos3)) && worldGenLevel.getBrightness(LightLayer.SKY, blockPos.offset(y, ab, z)) > 0) {
-                            Biome biome = worldGenLevel.getBiome(blockPos3);
-                            if (biome.getGenerationSettings().getSurfaceBuilderConfig().getTopMaterial().is(Blocks.MYCELIUM)) {
-                                worldGenLevel.setBlock(blockPos3, Blocks.MYCELIUM.defaultBlockState(), 2);
-                            } else {
-                                worldGenLevel.setBlock(blockPos3, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
         if (blockStateConfiguration.state.getMaterial() == Material.WATER) {
-            for (int bb = 0; bb < 16; bb++) {
-                for (int cb = 0; cb < 16; cb++) {
-                    int db = 4;
-                    BlockPos blockPos4 = blockPos.offset(bb, 4, cb);
-                    if (worldGenLevel.getBiome(blockPos4).shouldFreeze(worldGenLevel, blockPos4, false)) {
-                        worldGenLevel.setBlock(blockPos4, Blocks.ICE.defaultBlockState(), 2);
+            for (int y = 0; y < 16; y++) {
+                for (int z = 0; z < 16; z++) {
+                    int ab = 4;
+                    BlockPos blockPos3 = blockPos.offset(y, 4, z);
+                    if (worldGenLevel.getBiome(blockPos3).shouldFreeze(worldGenLevel, blockPos3, false)) {
+                        worldGenLevel.setBlock(blockPos3, Blocks.ICE.defaultBlockState(), 2);
                     }
                 }
             }
