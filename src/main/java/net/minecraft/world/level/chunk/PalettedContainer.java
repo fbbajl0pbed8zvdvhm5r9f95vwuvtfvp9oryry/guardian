@@ -19,6 +19,7 @@ import net.minecraft.core.IdMap;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.BitStorage;
 import net.minecraft.util.DebugBuffer;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.util.SimpleBitStorage;
 import net.minecraft.util.ThreadingDetector;
@@ -49,9 +50,9 @@ public class PalettedContainer<T> implements PaletteResize<T> {
         this.lock.release();
     }
 
-    public static <T> Codec<PalettedContainer<T>> codec(IdMap<T> idMap, Codec<T> codec, Strategy strategy) {
+    public static <T> Codec<PalettedContainer<T>> codec(IdMap<T> idMap, Codec<T> codec, Strategy strategy, T object) {
         return RecordCodecBuilder.create((instance) -> {
-            return instance.group(codec.listOf().fieldOf("palette").forGetter(DiscData::paletteEntries), Codec.LONG_STREAM.optionalFieldOf("data").forGetter(DiscData::storage)).apply(instance, (BiFunction)(DiscData::new));
+            return instance.group(codec.mapResult(ExtraCodecs.orElsePartial(object)).listOf().fieldOf("palette").forGetter(DiscData::paletteEntries), Codec.LONG_STREAM.optionalFieldOf("data").forGetter(DiscData::storage)).apply(instance, (BiFunction)(DiscData::new));
         }).comapFlatMap((discData) -> {
             return read(idMap, strategy, discData);
         }, (palettedContainer) -> {
@@ -75,7 +76,7 @@ public class PalettedContainer<T> implements PaletteResize<T> {
 
     private Data<T> createOrReuseData(@Nullable Data<T> data, int i) {
         Configuration<T> configuration = this.strategy.getConfiguration(this.registry, i);
-        return data != null && configuration.equals(data.configuration()) ? data : configuration.createData(this.registry, this, this.strategy.size(), (long[])null);
+        return data != null && configuration.equals(data.configuration()) ? data : configuration.createData(this.registry, this, this.strategy.size());
     }
 
     public int onResize(int i, T object) {
@@ -164,9 +165,9 @@ public class PalettedContainer<T> implements PaletteResize<T> {
         int i = strategy.size();
         int j = strategy.calculateBitsForSerialization(idMap, list.size());
         Configuration<T> configuration = strategy.getConfiguration(idMap, j);
-        Object bitStorage3;
+        Object bitStorage4;
         if (j == 0) {
-            bitStorage3 = new ZeroBitStorage(i);
+            bitStorage4 = new ZeroBitStorage(i);
         } else {
             Optional<LongStream> optional = discData.storage();
             if (optional.isEmpty()) {
@@ -174,21 +175,26 @@ public class PalettedContainer<T> implements PaletteResize<T> {
             }
 
             long[] ls = ((LongStream)optional.get()).toArray();
-            if (configuration.factory() == PalettedContainer.Strategy.GLOBAL_PALETTE_FACTORY) {
-                Palette<T> palette = new HashMapPalette(idMap, j, (ix, object) -> {
-                    return 0;
-                }, list);
-                SimpleBitStorage simpleBitStorage = new SimpleBitStorage(j, strategy.size(), ls);
-                IntStream intStream = IntStream.range(0, simpleBitStorage.getSize()).map((ix) -> {
-                    return idMap.getId(palette.valueFor(simpleBitStorage.get(ix)));
-                });
-                bitStorage3 = new SimpleBitStorage(configuration.bits(), i, intStream);
-            } else {
-                bitStorage3 = new SimpleBitStorage(configuration.bits(), i, ls);
+
+            try {
+                if (configuration.factory() == PalettedContainer.Strategy.GLOBAL_PALETTE_FACTORY) {
+                    Palette<T> palette = new HashMapPalette(idMap, j, (ix, object) -> {
+                        return 0;
+                    }, list);
+                    SimpleBitStorage simpleBitStorage = new SimpleBitStorage(j, strategy.size(), ls);
+                    IntStream intStream = IntStream.range(0, simpleBitStorage.getSize()).map((ix) -> {
+                        return idMap.getId(palette.valueFor(simpleBitStorage.get(ix)));
+                    });
+                    bitStorage4 = new SimpleBitStorage(configuration.bits(), i, intStream);
+                } else {
+                    bitStorage4 = new SimpleBitStorage(configuration.bits(), i, ls);
+                }
+            } catch (SimpleBitStorage.InitializationException var13) {
+                return DataResult.error("Failed to read PalettedContainer: " + var13.getMessage());
             }
         }
 
-        return DataResult.success(new PalettedContainer(idMap, strategy, configuration, (BitStorage)bitStorage3, list));
+        return DataResult.success(new PalettedContainer(idMap, strategy, configuration, (BitStorage)bitStorage4, list));
     }
 
     private DiscData<T> write(IdMap<T> idMap, Strategy strategy) {
@@ -330,8 +336,8 @@ public class PalettedContainer<T> implements PaletteResize<T> {
             this.bits = i;
         }
 
-        public Data<T> createData(IdMap<T> idMap, PaletteResize<T> paletteResize, int i, @Nullable long[] ls) {
-            BitStorage bitStorage = this.bits == 0 ? new ZeroBitStorage(i) : new SimpleBitStorage(this.bits, i, ls);
+        public Data<T> createData(IdMap<T> idMap, PaletteResize<T> paletteResize, int i) {
+            BitStorage bitStorage = this.bits == 0 ? new ZeroBitStorage(i) : new SimpleBitStorage(this.bits, i);
             Palette<T> palette = this.factory.create(this.bits, idMap, paletteResize, List.of());
             return new Data(this, (BitStorage)bitStorage, palette);
         }

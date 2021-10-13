@@ -1,5 +1,6 @@
 package net.minecraft.world.level.levelgen;
 
+import com.google.common.annotations.VisibleForTesting;
 import java.util.concurrent.atomic.AtomicLong;
 import net.minecraft.util.DebugBuffer;
 import net.minecraft.util.Mth;
@@ -58,9 +59,14 @@ public class LegacyRandomSource implements BitRandomSource {
             return new LegacyRandomSource(m);
         }
 
-        public RandomSource at(String string) {
+        public RandomSource fromHashOf(String string) {
             int i = string.hashCode();
             return new LegacyRandomSource((long)i ^ this.seed);
+        }
+
+        @VisibleForTesting
+        public void parityConfigString(StringBuilder stringBuilder) {
+            stringBuilder.append("LegacyPositionalRandomFactory{").append(this.seed).append("}");
         }
     }
 }

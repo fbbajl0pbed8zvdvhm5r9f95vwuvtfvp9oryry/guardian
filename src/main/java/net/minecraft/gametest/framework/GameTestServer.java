@@ -8,7 +8,6 @@ import com.mojang.serialization.Lifecycle;
 import java.net.Proxy;
 import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
@@ -182,10 +181,6 @@ public class GameTestServer extends MinecraftServer {
 
     public boolean isSingleplayerOwner(GameProfile gameProfile) {
         return false;
-    }
-
-    public Optional<String> getModdedStatus() {
-        return Optional.empty();
     }
 
     static {

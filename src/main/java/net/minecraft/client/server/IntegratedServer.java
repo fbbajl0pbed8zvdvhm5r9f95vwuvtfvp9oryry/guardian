@@ -10,7 +10,6 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
@@ -19,7 +18,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.SharedConstants;
 import net.minecraft.SystemReport;
-import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.server.MinecraftServer;
@@ -29,6 +27,7 @@ import net.minecraft.server.level.progress.ChunkProgressListenerFactory;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.players.GameProfileCache;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.ModCheck;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.Snooper;
 import net.minecraft.world.level.GameType;
@@ -145,23 +144,13 @@ public class IntegratedServer extends MinecraftServer {
     public SystemReport fillServerSystemReport(SystemReport systemReport) {
         systemReport.setDetail("Type", "Integrated Server (map_client.txt)");
         systemReport.setDetail("Is Modded", () -> {
-            return (String)this.getModdedStatus().orElse("Probably not. Jar signature remains and both client + server brands are untouched.");
+            return this.getModdedStatus().fullDescription();
         });
         return systemReport;
     }
 
-    public Optional<String> getModdedStatus() {
-        String string = ClientBrandRetriever.getClientModName();
-        if (!string.equals("vanilla")) {
-            return Optional.of("Definitely; Client brand changed to '" + string + "'");
-        } else {
-            string = this.getServerModName();
-            if (!"vanilla".equals(string)) {
-                return Optional.of("Definitely; Server brand changed to '" + string + "'");
-            } else {
-                return Minecraft.class.getSigners() == null ? Optional.of("Very likely; Jar signature invalidated") : Optional.empty();
-            }
-        }
+    public ModCheck getModdedStatus() {
+        return Minecraft.checkModStatus().merge(super.getModdedStatus());
     }
 
     public void populateSnooper(Snooper snooper) {

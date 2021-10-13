@@ -16,6 +16,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.Util;
+import org.apache.commons.lang3.mutable.MutableObject;
 
 public class ExtraCodecs {
     public static final Codec<Integer> NON_NEGATIVE_INT = intRangeWithMessage(0, Integer.MAX_VALUE, (integer) -> {
@@ -65,6 +66,25 @@ public class ExtraCodecs {
             P object3 = function2.apply(object);
             return Objects.equals(object2, object3) ? Either.left(object2) : Either.right(object);
         });
+    }
+
+    public static <A> Codec.ResultFunction<A> orElsePartial(final A object) {
+        return new Codec.ResultFunction<A>() {
+            public <T> DataResult<Pair<A, T>> apply(DynamicOps<T> dynamicOps, T objectx, DataResult<Pair<A, T>> dataResult) {
+                MutableObject<String> mutableObject = new MutableObject();
+                Objects.requireNonNull(mutableObject);
+                Optional<Pair<A, T>> optional = dataResult.resultOrPartial(mutableObject::setValue);
+                return optional.isPresent() ? dataResult : DataResult.error("(" + (String)mutableObject.getValue() + " -> using default)", (Object)Pair.of(object, objectx));
+            }
+
+            public <T> DataResult<T> coApply(DynamicOps<T> dynamicOps, A objectx, DataResult<T> dataResult) {
+                return dataResult;
+            }
+
+            public String toString() {
+                return "OrElsePartial[" + object + "]";
+            }
+        };
     }
 
     private static <N extends Number & Comparable<N>> Function<N, DataResult<N>> checkRangeWithMessage(N number, N number2, Function<N, String> function) {

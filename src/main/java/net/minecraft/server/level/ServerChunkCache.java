@@ -318,6 +318,7 @@ public class ServerChunkCache extends ChunkSource {
 
     private void tickChunks() {
         long l = this.level.getGameTime();
+        long m = l - this.lastInhabitedUpdate;
         this.lastInhabitedUpdate = l;
         boolean bl = this.level.isDebug();
         if (bl) {
@@ -334,10 +335,10 @@ public class ServerChunkCache extends ChunkSource {
             this.lastSpawnState = spawnState;
             profilerFiller.popPush("filteringLoadedChunks");
             List<ChunkAndHolder> list = Lists.newArrayListWithCapacity(j);
-            Iterator var11 = this.chunkMap.getChunks().iterator();
+            Iterator var13 = this.chunkMap.getChunks().iterator();
 
-            while(var11.hasNext()) {
-                ChunkHolder chunkHolder = (ChunkHolder)var11.next();
+            while(var13.hasNext()) {
+                ChunkHolder chunkHolder = (ChunkHolder)var13.next();
                 LevelChunk levelChunk = chunkHolder.getTickingChunk();
                 if (levelChunk != null) {
                     list.add(new ChunkAndHolder(levelChunk, chunkHolder));
@@ -346,16 +347,15 @@ public class ServerChunkCache extends ChunkSource {
 
             profilerFiller.popPush("spawnAndTick");
             boolean bl3 = this.level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING);
-            long m = l - this.lastInhabitedUpdate;
             Collections.shuffle(list);
-            Iterator var14 = list.iterator();
+            Iterator var19 = list.iterator();
 
             while(true) {
                 LevelChunk levelChunk2;
                 ChunkPos chunkPos;
                 do {
                     do {
-                        if (!var14.hasNext()) {
+                        if (!var19.hasNext()) {
                             profilerFiller.popPush("customSpawners");
                             if (bl3) {
                                 this.level.tickCustomSpawners(this.spawnEnemies, this.spawnFriendlies);
@@ -371,7 +371,7 @@ public class ServerChunkCache extends ChunkSource {
                             return;
                         }
 
-                        ChunkAndHolder chunkAndHolder = (ChunkAndHolder)var14.next();
+                        ChunkAndHolder chunkAndHolder = (ChunkAndHolder)var19.next();
                         levelChunk2 = chunkAndHolder.chunk;
                         chunkPos = levelChunk2.getPos();
                     } while(!this.level.isPositionEntityTicking(chunkPos));

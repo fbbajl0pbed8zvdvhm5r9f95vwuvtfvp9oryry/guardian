@@ -63,6 +63,7 @@ import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.PositionSourceType;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.SurfaceRules;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicateType;
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.level.levelgen.carver.WorldCarver;
@@ -84,8 +85,6 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.PosRuleTestTy
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTestType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
-import net.minecraft.world.level.levelgen.surfacebuilders.ConfiguredSurfaceBuilder;
-import net.minecraft.world.level.levelgen.surfacebuilders.SurfaceBuilder;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntries;
@@ -192,15 +191,12 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
     public static final ResourceKey<Registry<BlockPredicateType<?>>> BLOCK_PREDICATE_TYPE_REGISTRY;
     public static final Registry<BlockPredicateType<?>> BLOCK_PREDICATE_TYPES;
     public static final ResourceKey<Registry<NoiseGeneratorSettings>> NOISE_GENERATOR_SETTINGS_REGISTRY;
-    public static final ResourceKey<Registry<ConfiguredSurfaceBuilder<?>>> CONFIGURED_SURFACE_BUILDER_REGISTRY;
     public static final ResourceKey<Registry<ConfiguredWorldCarver<?>>> CONFIGURED_CARVER_REGISTRY;
     public static final ResourceKey<Registry<ConfiguredFeature<?, ?>>> CONFIGURED_FEATURE_REGISTRY;
     public static final ResourceKey<Registry<ConfiguredStructureFeature<?, ?>>> CONFIGURED_STRUCTURE_FEATURE_REGISTRY;
     public static final ResourceKey<Registry<StructureProcessorList>> PROCESSOR_LIST_REGISTRY;
     public static final ResourceKey<Registry<StructureTemplatePool>> TEMPLATE_POOL_REGISTRY;
     public static final ResourceKey<Registry<Biome>> BIOME_REGISTRY;
-    public static final ResourceKey<Registry<SurfaceBuilder<?>>> SURFACE_BUILDER_REGISTRY;
-    public static final Registry<SurfaceBuilder<?>> SURFACE_BUILDER;
     public static final ResourceKey<Registry<WorldCarver<?>>> CARVER_REGISTRY;
     public static final Registry<WorldCarver<?>> CARVER;
     public static final ResourceKey<Registry<Feature<?>>> FEATURE_REGISTRY;
@@ -218,6 +214,8 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
     public static final ResourceKey<Registry<FeatureSizeType<?>>> FEATURE_SIZE_TYPE_REGISTRY;
     public static final ResourceKey<Registry<Codec<? extends BiomeSource>>> BIOME_SOURCE_REGISTRY;
     public static final ResourceKey<Registry<Codec<? extends ChunkGenerator>>> CHUNK_GENERATOR_REGISTRY;
+    public static final ResourceKey<Registry<Codec<? extends SurfaceRules.ConditionSource>>> CONDITION_REGISTRY;
+    public static final ResourceKey<Registry<Codec<? extends SurfaceRules.RuleSource>>> RULE_REGISTRY;
     public static final ResourceKey<Registry<StructureProcessorType<?>>> STRUCTURE_PROCESSOR_REGISTRY;
     public static final ResourceKey<Registry<StructurePoolElementType<?>>> STRUCTURE_POOL_ELEMENT_REGISTRY;
     public static final Registry<BlockStateProviderType<?>> BLOCKSTATE_PROVIDER_TYPES;
@@ -227,6 +225,8 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
     public static final Registry<FeatureSizeType<?>> FEATURE_SIZE_TYPES;
     public static final Registry<Codec<? extends BiomeSource>> BIOME_SOURCE;
     public static final Registry<Codec<? extends ChunkGenerator>> CHUNK_GENERATOR;
+    public static final Registry<Codec<? extends SurfaceRules.ConditionSource>> CONDITION;
+    public static final Registry<Codec<? extends SurfaceRules.RuleSource>> RULE;
     public static final Registry<StructureProcessorType<?>> STRUCTURE_PROCESSOR;
     public static final Registry<StructurePoolElementType<?>> STRUCTURE_POOL_ELEMENT;
     private final ResourceKey<? extends Registry<T>> key;
@@ -293,19 +293,24 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
     public <U> DataResult<Pair<T, U>> decode(DynamicOps<U> dynamicOps, U object) {
         return dynamicOps.compressMaps() ? dynamicOps.getNumberValue(object).flatMap((number) -> {
             T object = this.byId(number.intValue());
-            return object == null ? DataResult.error("Unknown registry id: " + number) : DataResult.success(object, this.lifecycle(object));
+            return object == null ? DataResult.error("Unknown registry id in " + this.key + ": " + number) : DataResult.success(object, this.lifecycle(object));
         }).map((objectx) -> {
             return Pair.of(objectx, dynamicOps.empty());
         }) : ResourceLocation.CODEC.decode(dynamicOps, object).flatMap((pair) -> {
             T object = this.get((ResourceLocation)pair.getFirst());
-            return object == null ? DataResult.error("Unknown registry key: " + pair.getFirst()) : DataResult.success(Pair.of(object, pair.getSecond()), this.lifecycle(object));
+            if (object == null) {
+                ResourceKey var10000 = this.key;
+                return DataResult.error("Unknown registry key in " + var10000 + ": " + pair.getFirst());
+            } else {
+                return DataResult.success(Pair.of(object, pair.getSecond()), this.lifecycle(object));
+            }
         });
     }
 
     public <U> DataResult<U> encode(T object, DynamicOps<U> dynamicOps, U object2) {
         ResourceLocation resourceLocation = this.getKey(object);
         if (resourceLocation == null) {
-            return DataResult.error("Unknown registry element " + object);
+            return DataResult.error("Unknown registry element in " + this.key + ":" + object);
         } else {
             return dynamicOps.compressMaps() ? dynamicOps.mergeToPrimitive(object2, dynamicOps.createInt(this.getId(object))).setLifecycle(this.lifecycle) : dynamicOps.mergeToPrimitive(object2, dynamicOps.createString(resourceLocation.toString())).setLifecycle(this.lifecycle);
         }
@@ -345,7 +350,7 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
     public T getOrThrow(ResourceKey<T> resourceKey) {
         T object = this.get(resourceKey);
         if (object == null) {
-            throw new IllegalStateException("Missing: " + resourceKey);
+            throw new IllegalStateException("Missing key in " + this.key + ": " + resourceKey);
         } else {
             return object;
         }
@@ -540,17 +545,12 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
             return BlockPredicateType.NOT;
         });
         NOISE_GENERATOR_SETTINGS_REGISTRY = createRegistryKey("worldgen/noise_settings");
-        CONFIGURED_SURFACE_BUILDER_REGISTRY = createRegistryKey("worldgen/configured_surface_builder");
         CONFIGURED_CARVER_REGISTRY = createRegistryKey("worldgen/configured_carver");
         CONFIGURED_FEATURE_REGISTRY = createRegistryKey("worldgen/configured_feature");
         CONFIGURED_STRUCTURE_FEATURE_REGISTRY = createRegistryKey("worldgen/configured_structure_feature");
         PROCESSOR_LIST_REGISTRY = createRegistryKey("worldgen/processor_list");
         TEMPLATE_POOL_REGISTRY = createRegistryKey("worldgen/template_pool");
         BIOME_REGISTRY = createRegistryKey("worldgen/biome");
-        SURFACE_BUILDER_REGISTRY = createRegistryKey("worldgen/surface_builder");
-        SURFACE_BUILDER = registerSimple(SURFACE_BUILDER_REGISTRY, () -> {
-            return SurfaceBuilder.DEFAULT;
-        });
         CARVER_REGISTRY = createRegistryKey("worldgen/carver");
         CARVER = registerSimple(CARVER_REGISTRY, () -> {
             return WorldCarver.CAVE;
@@ -578,6 +578,8 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
         FEATURE_SIZE_TYPE_REGISTRY = createRegistryKey("worldgen/feature_size_type");
         BIOME_SOURCE_REGISTRY = createRegistryKey("worldgen/biome_source");
         CHUNK_GENERATOR_REGISTRY = createRegistryKey("worldgen/chunk_generator");
+        CONDITION_REGISTRY = createRegistryKey("worldgen/material_condition");
+        RULE_REGISTRY = createRegistryKey("worldgen/material_rule");
         STRUCTURE_PROCESSOR_REGISTRY = createRegistryKey("worldgen/structure_processor");
         STRUCTURE_POOL_ELEMENT_REGISTRY = createRegistryKey("worldgen/structure_pool_element");
         BLOCKSTATE_PROVIDER_TYPES = registerSimple(BLOCK_STATE_PROVIDER_TYPE_REGISTRY, () -> {
@@ -601,6 +603,8 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
         CHUNK_GENERATOR = registerSimple(CHUNK_GENERATOR_REGISTRY, Lifecycle.stable(), () -> {
             return ChunkGenerator.CODEC;
         });
+        CONDITION = registerSimple(CONDITION_REGISTRY, SurfaceRules.ConditionSource::bootstrap);
+        RULE = registerSimple(RULE_REGISTRY, SurfaceRules.RuleSource::bootstrap);
         STRUCTURE_PROCESSOR = registerSimple(STRUCTURE_PROCESSOR_REGISTRY, () -> {
             return StructureProcessorType.BLOCK_IGNORE;
         });

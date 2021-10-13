@@ -29,11 +29,7 @@ public class MobSpawnSettings {
     public static final Logger LOGGER = LogManager.getLogger();
     private static final float DEFAULT_CREATURE_SPAWN_PROBABILITY = 0.1F;
     public static final WeightedRandomList<SpawnerData> EMPTY_MOB_LIST = WeightedRandomList.create();
-    public static final MobSpawnSettings EMPTY = new MobSpawnSettings(0.1F, (Map)Stream.of(MobCategory.values()).collect(ImmutableMap.toImmutableMap((mobCategory) -> {
-        return mobCategory;
-    }, (mobCategory) -> {
-        return EMPTY_MOB_LIST;
-    })), ImmutableMap.of(), false);
+    public static final MobSpawnSettings EMPTY = (new Builder()).build();
     public static final MapCodec<MobSpawnSettings> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
         RecordCodecBuilder var10001 = Codec.floatRange(0.0F, 0.9999999F).optionalFieldOf("creature_spawn_probability", 0.1F).forGetter((mobSpawnSettings) -> {
             return mobSpawnSettings.creatureGenerationProbability;

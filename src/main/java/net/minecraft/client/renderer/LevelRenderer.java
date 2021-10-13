@@ -293,10 +293,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     int q = (o - k + 16) * 32 + p - i + 16;
                     double r = (double)this.rainSizeX[q] * 0.5;
                     double s = (double)this.rainSizeZ[q] * 0.5;
-                    mutableBlockPos.set(p, 0, o);
+                    int t = level.getHeight(Heightmap.Types.MOTION_BLOCKING, p, o);
+                    mutableBlockPos.set(p, t, o);
                     Biome biome = level.getBiome(mutableBlockPos);
                     if (biome.getPrecipitation() != Biome.Precipitation.NONE) {
-                        int t = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, mutableBlockPos).getY();
                         int u = j - l;
                         int v = j + l;
                         if (u < t) {
@@ -829,7 +829,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         }
 
         if (!bl) {
-            if (this.needsFullRenderChunkUpdate) {
+            if (this.needsFullRenderChunkUpdate && (this.lastFullRenderChunkUpdate == null || this.lastFullRenderChunkUpdate.isDone())) {
                 this.minecraft.getProfiler().push("full_update_schedule");
                 this.needsFullRenderChunkUpdate = false;
                 this.lastFullRenderChunkUpdate = Util.backgroundExecutor().submit(() -> {
@@ -941,7 +941,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             for(int var15 = 0; var15 < var14; ++var15) {
                 Direction direction2 = var13[var15];
                 ChunkRenderDispatcher.RenderChunk renderChunk2 = this.getRelativeFrom(blockPos, renderChunk, direction2);
-                if (renderChunk2 != null && (!bl || !renderChunkInfo.hasDirection(direction2.getOpposite()))) {
+                if (renderChunk2 == null) {
+                    if (!this.closeToBorder(blockPos, renderChunk)) {
+                        this.nextFullUpdateMillis.set(System.currentTimeMillis() + 500L);
+                    }
+                } else if (!bl || !renderChunkInfo.hasDirection(direction2.getOpposite())) {
                     if (bl && renderChunkInfo.hasSourceDirections()) {
                         ChunkRenderDispatcher.CompiledChunk compiledChunk = renderChunk.getCompiledChunk();
                         boolean bl3 = false;
@@ -974,55 +978,55 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     if (bl && bl2) {
                         byte var10001;
                         BlockPos blockPos3;
-                        label141: {
-                            label140: {
+                        label140: {
+                            label139: {
                                 blockPos3 = renderChunk2.getOrigin();
                                 if (direction2.getAxis() == Direction.Axis.X) {
                                     if (blockPos2.getX() > blockPos3.getX()) {
-                                        break label140;
+                                        break label139;
                                     }
                                 } else if (blockPos2.getX() < blockPos3.getX()) {
-                                    break label140;
+                                    break label139;
                                 }
 
                                 var10001 = 0;
-                                break label141;
+                                break label140;
                             }
 
                             var10001 = 16;
                         }
 
                         byte var10002;
-                        label133: {
-                            label132: {
+                        label132: {
+                            label131: {
                                 if (direction2.getAxis() == Direction.Axis.Y) {
                                     if (blockPos2.getY() > blockPos3.getY()) {
-                                        break label132;
+                                        break label131;
                                     }
                                 } else if (blockPos2.getY() < blockPos3.getY()) {
-                                    break label132;
+                                    break label131;
                                 }
 
                                 var10002 = 0;
-                                break label133;
+                                break label132;
                             }
 
                             var10002 = 16;
                         }
 
                         byte var10003;
-                        label125: {
-                            label124: {
+                        label124: {
+                            label123: {
                                 if (direction2.getAxis() == Direction.Axis.Z) {
                                     if (blockPos2.getZ() > blockPos3.getZ()) {
-                                        break label124;
+                                        break label123;
                                     }
                                 } else if (blockPos2.getZ() < blockPos3.getZ()) {
-                                    break label124;
+                                    break label123;
                                 }
 
                                 var10003 = 0;
-                                break label125;
+                                break label124;
                             }
 
                             var10003 = 16;
@@ -1033,16 +1037,16 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         Vec3 vec33 = vec3.subtract(vec32).normalize().scale(CEILED_SECTION_DIAGONAL);
                         boolean bl4 = true;
 
-                        label116: {
+                        label115: {
                             ChunkRenderDispatcher.RenderChunk renderChunk4;
                             do {
                                 if (!(vec3.subtract(vec32).lengthSqr() > 3600.0)) {
-                                    break label116;
+                                    break label115;
                                 }
 
                                 vec32 = vec32.add(vec33);
                                 if (vec32.y > (double)this.level.getMaxBuildHeight() || vec32.y < (double)this.level.getMinBuildHeight()) {
-                                    break label116;
+                                    break label115;
                                 }
 
                                 renderChunk4 = this.viewArea.getRenderChunkAt(new BlockPos(vec32.x, vec32.y, vec32.z));
@@ -1134,7 +1138,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         this.blockEntityRenderDispatcher.prepare(this.level, camera, this.minecraft.hitResult);
         this.entityRenderDispatcher.prepare(this.level, camera, this.minecraft.crosshairPickEntity);
         ProfilerFiller profilerFiller = this.level.getProfiler();
-        profilerFiller.popPush("chunk_update_queue");
+        profilerFiller.popPush("light_update_queue");
         this.level.pollLightUpdates();
         profilerFiller.popPush("light_updates");
         boolean bl2 = this.level.isLightUpdateQueueEmpty();

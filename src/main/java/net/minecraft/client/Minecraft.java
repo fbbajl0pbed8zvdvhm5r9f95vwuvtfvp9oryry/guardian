@@ -208,6 +208,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.util.FileZipper;
 import net.minecraft.util.FrameTimer;
 import net.minecraft.util.MemoryReserve;
+import net.minecraft.util.ModCheck;
 import net.minecraft.util.Mth;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.util.Unit;
@@ -576,7 +577,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     private String createTitle() {
         StringBuilder stringBuilder = new StringBuilder("Minecraft");
-        if (isProbablyModded()) {
+        if (checkModStatus().shouldReportAsModified()) {
             stringBuilder.append("*");
         }
 
@@ -608,8 +609,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
     }
 
-    public static boolean isProbablyModded() {
-        return !"vanilla".equals(ClientBrandRetriever.getClientModName()) || Minecraft.class.getSigners() == null;
+    public static ModCheck checkModStatus() {
+        return ModCheck.identify("vanilla", ClientBrandRetriever::getClientModName, "Client", Minecraft.class);
     }
 
     private void rollbackResourcePacks(Throwable throwable) {
@@ -1300,8 +1301,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             } catch (Throwable var22) {
                 try {
                     fileZipper.close();
-                } catch (Throwable var20) {
-                    var22.addSuppressed(var20);
+                } catch (Throwable var19) {
+                    var22.addSuppressed(var19);
                 }
 
                 throw var22;
@@ -1318,8 +1319,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
                     try {
                         FileUtils.forceDelete(path4.toFile());
-                    } catch (IOException var19) {
-                        LOGGER.warn((String)"Failed to delete temporary profiling result {}", (Object)path4, (Object)var19);
+                    } catch (IOException var20) {
+                        LOGGER.warn((String)"Failed to delete temporary profiling result {}", (Object)path4, (Object)var20);
                     }
                 }
 
@@ -2371,12 +2372,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             return "Yes";
         });
         systemReport.setDetail("Is Modded", () -> {
-            String string = ClientBrandRetriever.getClientModName();
-            if (!"vanilla".equals(string)) {
-                return "Definitely; Client brand changed to '" + string + "'";
-            } else {
-                return Minecraft.class.getSigners() == null ? "Very likely; Jar signature invalidated" : "Probably not. Jar signature remains and client brand is untouched.";
-            }
+            return checkModStatus().fullDescription();
         });
         systemReport.setDetail("Type", "Client (map_client.txt)");
         if (options != null) {
