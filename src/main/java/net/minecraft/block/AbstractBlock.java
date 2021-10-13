@@ -209,7 +209,7 @@ public abstract class AbstractBlock {
         return 0.25F;
     }
 
-    public float method_37247() {
+    public float getVerticalModelOffsetMultiplier() {
         return 0.2F;
     }
 
@@ -603,7 +603,7 @@ public abstract class AbstractBlock {
             long l = MathHelper.hashCode(pos.getX(), 0, pos.getZ());
             float f = block.getMaxModelOffset();
             double d = MathHelper.clamp(((float)(l & 15L) / 15.0F - 0.5) * 0.5, -f, f);
-            double e = offsetType == AbstractBlock.OffsetType.XYZ ? ((float)(l >> 4 & 15L) / 15.0F - 1.0) * block.method_37247() : 0.0;
+            double e = offsetType == AbstractBlock.OffsetType.XYZ ? ((float)(l >> 4 & 15L) / 15.0F - 1.0) * block.getVerticalModelOffsetMultiplier() : 0.0;
             double g = MathHelper.clamp(((float)(l >> 8 & 15L) / 15.0F - 0.5) * 0.5, -f, f);
             return new Vec3d(d, e, g);
         }

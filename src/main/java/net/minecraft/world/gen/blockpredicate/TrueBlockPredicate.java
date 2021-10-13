@@ -4,11 +4,11 @@ import com.mojang.serialization.Codec;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.StructureWorldAccess;
 
-class AlwaysTrueBlockPredicate implements BlockPredicate {
-    public static AlwaysTrueBlockPredicate instance = new AlwaysTrueBlockPredicate();
-    public static final Codec<AlwaysTrueBlockPredicate> CODEC = Codec.unit(() -> instance);
+class TrueBlockPredicate implements BlockPredicate {
+    public static TrueBlockPredicate INSTANCE = new TrueBlockPredicate();
+    public static final Codec<TrueBlockPredicate> CODEC = Codec.unit(() -> INSTANCE);
 
-    private AlwaysTrueBlockPredicate() {
+    private TrueBlockPredicate() {
     }
 
     public boolean test(StructureWorldAccess structureWorldAccess, BlockPos blockPos) {

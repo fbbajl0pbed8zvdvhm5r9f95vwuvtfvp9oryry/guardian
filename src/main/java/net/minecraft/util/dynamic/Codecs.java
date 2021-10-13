@@ -8,6 +8,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
+import com.mojang.serialization.Codec.ResultFunction;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Objects;
@@ -16,6 +17,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.util.Util;
+import org.apache.commons.lang3.mutable.MutableObject;
 
 /**
  * A few extensions for {@link Codec} or {@link DynamicOps}.
@@ -79,6 +81,27 @@ public class Codecs {
                 P object3 = rightFunction.apply((I)object);
                 return Objects.equals(object2, object3) ? Either.left(object2) : Either.right((I)object);
             });
+    }
+
+    public static <A> ResultFunction<A> method_39028(final A object) {
+        return new ResultFunction<A>() {
+            @Override
+            public <T> DataResult<Pair<A, T>> apply(DynamicOps<T> dynamicOps, T objectx, DataResult<Pair<A, T>> dataResult) {
+                MutableObject<String> mutableObject = new MutableObject<>();
+                Optional<Pair<A, T>> optional = dataResult.resultOrPartial(mutableObject::setValue);
+                return optional.isPresent() ? dataResult : DataResult.error("(" + mutableObject.getValue() + " -> using default)", Pair.of(object, object));
+            }
+
+            @Override
+            public <T> DataResult<T> coApply(DynamicOps<T> dynamicOps, A objectx, DataResult<T> dataResult) {
+                return dataResult;
+            }
+
+            @Override
+            public String toString() {
+                return "OrElsePartial[" + object + "]";
+            }
+        };
     }
 
     private static <N extends Number & Comparable<N>> Function<N, DataResult<N>> createRangeChecker(N min, N max, Function<N, String> messageFactory) {

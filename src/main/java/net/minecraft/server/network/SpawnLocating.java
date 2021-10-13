@@ -2,27 +2,20 @@ package net.minecraft.server.network;
 
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.Heightmap;
-import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.WorldChunk;
 
 public class SpawnLocating {
     @Nullable
-    protected static BlockPos findOverworldSpawn(ServerWorld world, int x, int z, boolean validSpawnNeeded) {
-        BlockPos.Mutable mutable = new BlockPos.Mutable(x, world.getBottomY(), z);
-        Biome biome = world.getBiome(mutable);
+    protected static BlockPos findOverworldSpawn(ServerWorld world, int x, int z) {
         boolean bl = world.getDimension().hasCeiling();
-        BlockState blockState = biome.getGenerationSettings().getSurfaceConfig().getTopMaterial();
-        if (validSpawnNeeded && !blockState.isIn(BlockTags.VALID_SPAWN)) {
-            return null;
-        }
-
         WorldChunk worldChunk = world.getChunk(ChunkSectionPos.getSectionCoord(x), ChunkSectionPos.getSectionCoord(z));
         int i = bl
             ? world.getChunkManager().getChunkGenerator().getSpawnHeight(world)
@@ -36,14 +29,16 @@ public class SpawnLocating {
             return null;
         }
 
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
+
         for (int k = i + 1; k >= world.getBottomY(); k--) {
             mutable.set(x, k, z);
-            BlockState blockState2 = world.getBlockState(mutable);
-            if (!blockState2.getFluidState().isEmpty()) {
+            BlockState blockState = world.getBlockState(mutable);
+            if (!blockState.getFluidState().isEmpty()) {
                 break;
             }
 
-            if (blockState2.equals(blockState)) {
+            if (Block.isFaceFullSquare(blockState.getCollisionShape(world, mutable), Direction.UP)) {
                 return mutable.up().toImmutable();
             }
         }
@@ -52,14 +47,14 @@ public class SpawnLocating {
     }
 
     @Nullable
-    public static BlockPos findServerSpawnPoint(ServerWorld world, ChunkPos chunkPos, boolean validSpawnNeeded) {
+    public static BlockPos findServerSpawnPoint(ServerWorld world, ChunkPos chunkPos) {
         if (SharedConstants.method_37896(chunkPos.getStartX(), chunkPos.getStartZ())) {
             return null;
         }
 
         for (int i = chunkPos.getStartX(); i <= chunkPos.getEndX(); i++) {
             for (int j = chunkPos.getStartZ(); j <= chunkPos.getEndZ(); j++) {
-                BlockPos blockPos = findOverworldSpawn(world, i, j, validSpawnNeeded);
+                BlockPos blockPos = findOverworldSpawn(world, i, j);
                 if (blockPos != null) {
                     return blockPos;
                 }

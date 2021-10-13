@@ -119,7 +119,7 @@ public class LightmapTextureManager implements AutoCloseable {
                         float s = q * ((q * 0.6F + 0.4F) * 0.6F + 0.4F);
                         float t = q * (q * q * 0.6F + 0.4F);
                         vec3f2.set(r, s, t);
-                        if (clientWorld.getSkyProperties().shouldBrightenLighting()) {
+                        if (clientWorld.getDimensionEffects().shouldBrightenLighting()) {
                             vec3f2.lerp(new Vec3f(0.99F, 1.12F, 1.0F), 0.25F);
                         } else {
                             Vec3f vec3f3 = vec3f.copy();

@@ -112,40 +112,40 @@ public class BlockStateModelGenerator {
      */
     public static final Map<BooleanProperty, Function<Identifier, BlockStateVariant>> CONNECTION_VARIANT_FUNCTIONS = Util.make(
         Maps.newHashMap(),
-        hashMap -> {
-            hashMap.put(Properties.NORTH, identifier -> BlockStateVariant.create().put(VariantSettings.MODEL, identifier));
-            hashMap.put(
+        map -> {
+            map.put(Properties.NORTH, id -> BlockStateVariant.create().put(VariantSettings.MODEL, id));
+            map.put(
                 Properties.EAST,
-                identifier -> BlockStateVariant.create()
-                    .put(VariantSettings.MODEL, identifier)
+                id -> BlockStateVariant.create()
+                    .put(VariantSettings.MODEL, id)
                     .put(VariantSettings.Y, VariantSettings.Rotation.R90)
                     .put(VariantSettings.UVLOCK, true)
             );
-            hashMap.put(
+            map.put(
                 Properties.SOUTH,
-                identifier -> BlockStateVariant.create()
-                    .put(VariantSettings.MODEL, identifier)
+                id -> BlockStateVariant.create()
+                    .put(VariantSettings.MODEL, id)
                     .put(VariantSettings.Y, VariantSettings.Rotation.R180)
                     .put(VariantSettings.UVLOCK, true)
             );
-            hashMap.put(
+            map.put(
                 Properties.WEST,
-                identifier -> BlockStateVariant.create()
-                    .put(VariantSettings.MODEL, identifier)
+                id -> BlockStateVariant.create()
+                    .put(VariantSettings.MODEL, id)
                     .put(VariantSettings.Y, VariantSettings.Rotation.R270)
                     .put(VariantSettings.UVLOCK, true)
             );
-            hashMap.put(
+            map.put(
                 Properties.UP,
-                identifier -> BlockStateVariant.create()
-                    .put(VariantSettings.MODEL, identifier)
+                id -> BlockStateVariant.create()
+                    .put(VariantSettings.MODEL, id)
                     .put(VariantSettings.X, VariantSettings.Rotation.R270)
                     .put(VariantSettings.UVLOCK, true)
             );
-            hashMap.put(
+            map.put(
                 Properties.DOWN,
-                identifier -> BlockStateVariant.create()
-                    .put(VariantSettings.MODEL, identifier)
+                id -> BlockStateVariant.create()
+                    .put(VariantSettings.MODEL, id)
                     .put(VariantSettings.X, VariantSettings.Rotation.R90)
                     .put(VariantSettings.UVLOCK, true)
             );
@@ -1802,7 +1802,7 @@ public class BlockStateModelGenerator {
         this.blockStateCollector.accept(createSingletonBlockState(block, identifier));
     }
 
-    private void method_37317(Block block) {
+    private void registerPottedAzaleaBush(Block block) {
         Identifier identifier = Models.TEMPLATE_POTTED_AZALEA_BUSH.upload(block, Texture.sideAndTop(block), this.modelCollector);
         this.blockStateCollector.accept(createSingletonBlockState(block, identifier));
     }
@@ -2488,7 +2488,7 @@ public class BlockStateModelGenerator {
     }
 
     private void registerPointedDripstone() {
-        this.registerItemModel(Blocks.POINTED_DRIPSTONE.asItem());
+        this.excludeFromSimpleItemModelGeneration(Blocks.POINTED_DRIPSTONE);
         BlockStateVariantMap.DoubleProperty<Direction, Thickness> doubleProperty = BlockStateVariantMap.create(
             Properties.VERTICAL_DIRECTION, Properties.THICKNESS
         );
@@ -3867,8 +3867,8 @@ public class BlockStateModelGenerator {
         this.registerSimpleState(Blocks.SPORE_BLOSSOM);
         this.registerAzalea(Blocks.AZALEA);
         this.registerAzalea(Blocks.FLOWERING_AZALEA);
-        this.method_37317(Blocks.POTTED_AZALEA_BUSH);
-        this.method_37317(Blocks.POTTED_FLOWERING_AZALEA_BUSH);
+        this.registerPottedAzaleaBush(Blocks.POTTED_AZALEA_BUSH);
+        this.registerPottedAzaleaBush(Blocks.POTTED_FLOWERING_AZALEA_BUSH);
         this.registerCaveVines();
         this.registerCarpet(Blocks.MOSS_BLOCK, Blocks.MOSS_CARPET);
         this.registerBuiltinWithParticle(Blocks.BARRIER, Items.BARRIER);

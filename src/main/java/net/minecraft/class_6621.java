@@ -12,13 +12,7 @@ public interface class_6621 {
     class_6621 field_34938 = (structureWorldAccess, structureAccessor, chunkGenerator, random, blockBox, chunkPos, record) -> {};
 
     void afterPlace(
-        StructureWorldAccess structureWorldAccess,
-        StructureAccessor structureAccessor,
-        ChunkGenerator chunkGenerator,
-        Random random,
-        BlockBox blockBox,
-        ChunkPos chunkPos,
-        class_6624 record
+        StructureWorldAccess world, StructureAccessor structures, ChunkGenerator chunkGenerator, Random random, BlockBox box, ChunkPos pos, class_6624 record
     );
 }
 

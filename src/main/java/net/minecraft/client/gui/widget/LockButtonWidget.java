@@ -62,9 +62,9 @@ public class LockButtonWidget extends ButtonWidget {
         private final int u;
         private final int v;
 
-        IconLocation(int i, int j) {
-            this.u = i;
-            this.v = j;
+        IconLocation(int u, int v) {
+            this.u = u;
+            this.v = v;
         }
 
         public int getU() {

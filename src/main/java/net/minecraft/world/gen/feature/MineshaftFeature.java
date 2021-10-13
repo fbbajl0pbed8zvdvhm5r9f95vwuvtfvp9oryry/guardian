@@ -11,9 +11,11 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.structure.MineshaftGenerator;
 import net.minecraft.util.StringIdentifiable;
-import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.HeightLimitView;
+import net.minecraft.world.Heightmap;
 import net.minecraft.world.biome.source.BiomeCoords;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
@@ -52,13 +54,15 @@ public class MineshaftFeature extends StructureFeature<MineshaftFeatureConfig> {
             );
             structurePiecesHolder.addPiece(mineshaftRoom);
             mineshaftRoom.fillOpenings(mineshaftRoom, structurePiecesHolder, record.random());
+            int i = record.chunkGenerator().getSeaLevel();
             if (mineshaftFeatureConfig.type == MineshaftFeature.Type.MESA) {
-                int i = -5;
-                BlockBox blockBox = structurePiecesHolder.method_38721();
-                int j = record.chunkGenerator().getSeaLevel() - blockBox.getMaxY() + blockBox.getBlockCountY() / 2 - -5;
-                structurePiecesHolder.method_38715(j);
+                BlockPos blockPos = structurePiecesHolder.method_38721().getCenter();
+                int j = record.chunkGenerator().getHeight(blockPos.getX(), blockPos.getZ(), Heightmap.Type.WORLD_SURFACE_WG, record.heightAccessor());
+                int k = j <= i ? i : MathHelper.nextBetween(record.random(), i, j);
+                int l = k - blockPos.getY();
+                structurePiecesHolder.method_38715(l);
             } else {
-                structurePiecesHolder.method_38716(record.chunkGenerator().getSeaLevel(), record.chunkGenerator().getMinimumY(), record.random(), 10);
+                structurePiecesHolder.method_38716(i, record.chunkGenerator().getMinimumY(), record.random(), 10);
             }
         }
     }

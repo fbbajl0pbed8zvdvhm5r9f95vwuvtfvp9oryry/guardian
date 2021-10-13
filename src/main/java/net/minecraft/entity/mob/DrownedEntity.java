@@ -99,6 +99,10 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     }
 
     public static boolean canSpawn(EntityType<DrownedEntity> type, ServerWorldAccess world, SpawnReason spawnReason, BlockPos pos, Random random) {
+        if (!world.getFluidState(pos.down()).isIn(FluidTags.WATER)) {
+            return false;
+        }
+
         Optional<RegistryKey<Biome>> optional = world.getBiomeKey(pos);
         boolean bl = world.getDifficulty() != Difficulty.PEACEFUL
             && isSpawnDark(world, pos, random)
