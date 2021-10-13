@@ -43,5 +43,19 @@ public interface LevelHeightAccessor {
     default int getSectionYFromSectionIndex(int i) {
         return i + this.getMinSection();
     }
+
+    static LevelHeightAccessor create(final int i, final int j) {
+        return new LevelHeightAccessor() {
+            @Override
+            public int getHeight() {
+                return j;
+            }
+
+            @Override
+            public int getMinBuildHeight() {
+                return i;
+            }
+        };
+    }
 }
 

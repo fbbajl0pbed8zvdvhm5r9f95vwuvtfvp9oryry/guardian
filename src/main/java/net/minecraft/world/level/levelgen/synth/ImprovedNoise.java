@@ -1,5 +1,6 @@
 package net.minecraft.world.level.levelgen.synth;
 
+import com.google.common.annotations.VisibleForTesting;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.RandomSource;
 
@@ -152,6 +153,11 @@ public final class ImprovedNoise {
         ds[1] += sb;
         ds[2] += tb;
         return Mth.lerp3(fb, gb, hb, g, h, z, ab, bb, cb, db, eb);
+    }
+
+    @VisibleForTesting
+    public void parityConfigString(StringBuilder stringBuilder) {
+        NoiseUtils.parityNoiseOctaveConfigString(stringBuilder, this.xo, this.yo, this.zo, this.p);
     }
 }
 
