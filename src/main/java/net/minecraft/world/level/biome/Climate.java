@@ -16,11 +16,15 @@ import java.util.List;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.QuartPos;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.levelgen.NoiseSampler;
 
 public class Climate {
     private static final boolean DEBUG_SLOW_BIOME_SEARCH = false;
+    private static final float QUANTIZATION_FACTOR = 10000.0F;
     @VisibleForTesting
     protected static final int PARAMETER_COUNT = 7;
 
@@ -42,6 +46,10 @@ public class Climate {
 
     public static float unquantizeCoord(long l) {
         return (float)l / 10000.0F;
+    }
+
+    public static BlockPos findSpawnPosition(List<ParameterPoint> list, NoiseSampler noiseSampler) {
+        return (new SpawnFinder(list, noiseSampler)).result.location();
     }
 
     public static record TargetPoint(long temperature, long humidity, long continentalness, long erosion, long depth, long weirdness) {
@@ -213,8 +221,75 @@ public class Climate {
         }
     }
 
+    static class SpawnFinder {
+        Result result;
+
+        SpawnFinder(List<ParameterPoint> list, NoiseSampler noiseSampler) {
+            this.result = getSpawnPositionAndFitness(list, noiseSampler, 0, 0);
+            this.radialSearch(list, noiseSampler, 2048.0F, 512.0F);
+            this.radialSearch(list, noiseSampler, 512.0F, 32.0F);
+        }
+
+        private void radialSearch(List<ParameterPoint> list, NoiseSampler noiseSampler, float f, float g) {
+            float h = 0.0F;
+            float i = g;
+            BlockPos blockPos = this.result.location();
+
+            while(i <= f) {
+                int j = blockPos.getX() + (int)(Math.sin((double)h) * (double)i);
+                int k = blockPos.getZ() + (int)(Math.cos((double)h) * (double)i);
+                Result result = getSpawnPositionAndFitness(list, noiseSampler, j, k);
+                if (result.fitness() < this.result.fitness()) {
+                    this.result = result;
+                }
+
+                h += g / i;
+                if ((double)h > 6.283185307179586) {
+                    h = 0.0F;
+                    i += g;
+                }
+            }
+
+        }
+
+        private static Result getSpawnPositionAndFitness(List<ParameterPoint> list, NoiseSampler noiseSampler, int i, int j) {
+            double d = Mth.square(2500.0);
+            int k = true;
+            long l = (long)((double)Mth.square(10000.0F) * Math.pow((double)(Mth.square((long)i) + Mth.square((long)j)) / d, 2.0));
+            TargetPoint targetPoint = noiseSampler.sample(QuartPos.fromBlock(i), 0, QuartPos.fromBlock(j));
+            TargetPoint targetPoint2 = new TargetPoint(targetPoint.temperature(), targetPoint.humidity(), targetPoint.continentalness(), targetPoint.erosion(), 0L, targetPoint.weirdness());
+            long m = Long.MAX_VALUE;
+
+            ParameterPoint parameterPoint;
+            for(Iterator var13 = list.iterator(); var13.hasNext(); m = Math.min(m, parameterPoint.fitness(targetPoint2))) {
+                parameterPoint = (ParameterPoint)var13.next();
+            }
+
+            return new Result(new BlockPos(i, 0, j), l + m);
+        }
+
+        private static record Result(BlockPos location, long fitness) {
+            Result(BlockPos blockPos, long l) {
+                this.location = blockPos;
+                this.fitness = l;
+            }
+
+            public BlockPos location() {
+                return this.location;
+            }
+
+            public long fitness() {
+                return this.fitness;
+            }
+        }
+    }
+
     public interface Sampler {
         TargetPoint sample(int var1, int var2, int var3);
+
+        default BlockPos findSpawnPosition() {
+            return BlockPos.ZERO;
+        }
     }
 
     public static class ParameterList<T> {

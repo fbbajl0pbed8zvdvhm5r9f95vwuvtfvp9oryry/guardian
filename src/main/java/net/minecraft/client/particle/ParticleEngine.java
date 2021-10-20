@@ -90,8 +90,7 @@ public class ParticleEngine implements PreparableReloadListener {
     private void registerProviders() {
         this.register(ParticleTypes.AMBIENT_ENTITY_EFFECT, (SpriteParticleRegistration)(SpellParticle.AmbientMobProvider::new));
         this.register(ParticleTypes.ANGRY_VILLAGER, (SpriteParticleRegistration)(HeartParticle.AngryVillagerProvider::new));
-        this.register(ParticleTypes.BARRIER, (ParticleProvider)(new StationaryItemParticle.BarrierProvider()));
-        this.register(ParticleTypes.LIGHT, (ParticleProvider)(new StationaryItemParticle.LightProvider()));
+        this.register(ParticleTypes.BLOCK_MARKER, (ParticleProvider)(new BlockMarker.Provider()));
         this.register(ParticleTypes.BLOCK, (ParticleProvider)(new TerrainParticle.Provider()));
         this.register(ParticleTypes.BUBBLE, (SpriteParticleRegistration)(BubbleParticle.Provider::new));
         this.register(ParticleTypes.BUBBLE_COLUMN_UP, (SpriteParticleRegistration)(BubbleColumnUpParticle.Provider::new));
@@ -550,7 +549,7 @@ public class ParticleEngine implements PreparableReloadListener {
     }
 
     @Environment(EnvType.CLIENT)
-    class MutableSpriteSet implements SpriteSet {
+    static class MutableSpriteSet implements SpriteSet {
         private List<TextureAtlasSprite> sprites;
 
         public TextureAtlasSprite get(int i, int j) {

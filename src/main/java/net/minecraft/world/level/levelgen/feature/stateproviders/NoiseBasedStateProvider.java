@@ -18,7 +18,7 @@ public abstract class NoiseBasedStateProvider extends BlockStateProvider {
     protected static <P extends NoiseBasedStateProvider> Products.P3<RecordCodecBuilder.Mu<P>, Long, NormalNoise.NoiseParameters, Float> noiseCodec(RecordCodecBuilder.Instance<P> instance) {
         return instance.group(Codec.LONG.fieldOf("seed").forGetter((noiseBasedStateProvider) -> {
             return noiseBasedStateProvider.seed;
-        }), NormalNoise.NoiseParameters.CODEC.fieldOf("noise").forGetter((noiseBasedStateProvider) -> {
+        }), NormalNoise.NoiseParameters.DIRECT_CODEC.fieldOf("noise").forGetter((noiseBasedStateProvider) -> {
             return noiseBasedStateProvider.parameters;
         }), ExtraCodecs.POSITIVE_FLOAT.fieldOf("scale").forGetter((noiseBasedStateProvider) -> {
             return noiseBasedStateProvider.scale;
@@ -29,7 +29,7 @@ public abstract class NoiseBasedStateProvider extends BlockStateProvider {
         this.seed = l;
         this.parameters = noiseParameters;
         this.scale = f;
-        this.noise = NormalNoise.createLegacy(new WorldgenRandom(new LegacyRandomSource(l)), noiseParameters);
+        this.noise = NormalNoise.create(new WorldgenRandom(new LegacyRandomSource(l)), noiseParameters);
     }
 
     protected double getNoiseValue(BlockPos blockPos, double d) {

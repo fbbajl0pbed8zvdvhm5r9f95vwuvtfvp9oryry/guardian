@@ -21,6 +21,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -370,7 +371,8 @@ public class PostChain implements AutoCloseable {
         return this.name;
     }
 
-    private RenderTarget getRenderTarget(String string) {
+    @Nullable
+    private RenderTarget getRenderTarget(@Nullable String string) {
         if (string == null) {
             return null;
         } else {

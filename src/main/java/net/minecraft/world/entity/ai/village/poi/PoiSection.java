@@ -152,7 +152,7 @@ public class PoiSection {
             this.clear();
             consumer.accept((blockPos, poiType) -> {
                 short s = SectionPos.sectionRelativePos(blockPos);
-                PoiRecord poiRecord = (PoiRecord)short2ObjectMap.computeIfAbsent(s, (i) -> {
+                PoiRecord poiRecord = (PoiRecord)short2ObjectMap.computeIfAbsent(s, (sx) -> {
                     return new PoiRecord(blockPos, poiType, this.setDirty);
                 });
                 this.add(poiRecord);

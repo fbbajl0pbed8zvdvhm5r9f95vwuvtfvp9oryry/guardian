@@ -133,6 +133,7 @@ public class Options {
     public boolean toggleSprint;
     public boolean skipMultiplayerWarning;
     public boolean hideMatchedNames;
+    public boolean showAutosaveIndicator;
     public final KeyMapping keyUp;
     public final KeyMapping keyLeft;
     public final KeyMapping keyDown;
@@ -224,6 +225,7 @@ public class Options {
         this.backgroundForChatOnly = true;
         this.bobView = true;
         this.hideMatchedNames = true;
+        this.showAutosaveIndicator = true;
         this.keyUp = new KeyMapping("key.forward", 87, "key.categories.movement");
         this.keyLeft = new KeyMapping("key.left", 65, "key.categories.movement");
         this.keyDown = new KeyMapping("key.back", 83, "key.categories.movement");
@@ -383,6 +385,7 @@ public class Options {
         this.joinedFirstServer = fieldAccess.process("joinedFirstServer", this.joinedFirstServer);
         this.hideBundleTutorial = fieldAccess.process("hideBundleTutorial", this.hideBundleTutorial);
         this.syncWrites = fieldAccess.process("syncChunkWrites", this.syncWrites);
+        this.showAutosaveIndicator = fieldAccess.process("showAutosaveIndicator", this.showAutosaveIndicator);
         KeyMapping[] var2 = this.keyMappings;
         int var3 = var2.length;
 

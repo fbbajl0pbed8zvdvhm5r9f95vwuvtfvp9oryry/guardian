@@ -8,6 +8,9 @@ import it.unimi.dsi.fastutil.doubles.DoubleList;
 import it.unimi.dsi.fastutil.doubles.DoubleListIterator;
 import java.util.List;
 import java.util.function.BiFunction;
+import java.util.function.Supplier;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.world.level.levelgen.RandomSource;
 
 public class NormalNoise {
@@ -18,18 +21,8 @@ public class NormalNoise {
     private final PerlinNoise second;
 
     @Deprecated
-    public static NormalNoise createLegacy(RandomSource randomSource, int i, double... ds) {
-        return new NormalNoise(randomSource, i, new DoubleArrayList(ds), false);
-    }
-
-    @Deprecated
-    public static NormalNoise createLegacy(RandomSource randomSource, NoiseParameters noiseParameters) {
-        return createLegacy(randomSource, noiseParameters.firstOctave(), noiseParameters.amplitudes());
-    }
-
-    @Deprecated
-    public static NormalNoise createLegacy(RandomSource randomSource, int i, DoubleList doubleList) {
-        return new NormalNoise(randomSource, i, doubleList, false);
+    public static NormalNoise createLegacyNetherBiome(RandomSource randomSource, NoiseParameters noiseParameters) {
+        return new NormalNoise(randomSource, noiseParameters.firstOctave(), noiseParameters.amplitudes(), false);
     }
 
     public static NormalNoise create(RandomSource randomSource, int i, double... ds) {
@@ -49,8 +42,8 @@ public class NormalNoise {
             this.first = PerlinNoise.create(randomSource, i, doubleList);
             this.second = PerlinNoise.create(randomSource, i, doubleList);
         } else {
-            this.first = PerlinNoise.createLegacy(randomSource, i, doubleList);
-            this.second = PerlinNoise.createLegacy(randomSource, i, doubleList);
+            this.first = PerlinNoise.createLegacyForLegacyNormalNoise(randomSource, i, doubleList);
+            this.second = PerlinNoise.createLegacyForLegacyNormalNoise(randomSource, i, doubleList);
         }
 
         int j = Integer.MAX_VALUE;
@@ -97,9 +90,10 @@ public class NormalNoise {
     public static class NoiseParameters {
         private final int firstOctave;
         private final DoubleList amplitudes;
-        public static final Codec<NoiseParameters> CODEC = RecordCodecBuilder.create((instance) -> {
+        public static final Codec<NoiseParameters> DIRECT_CODEC = RecordCodecBuilder.create((instance) -> {
             return instance.group(Codec.INT.fieldOf("firstOctave").forGetter(NoiseParameters::firstOctave), Codec.DOUBLE.listOf().fieldOf("amplitudes").forGetter(NoiseParameters::amplitudes)).apply(instance, (BiFunction)(NoiseParameters::new));
         });
+        public static final Codec<Supplier<NoiseParameters>> CODEC;
 
         public NoiseParameters(int i, List<Double> list) {
             this.firstOctave = i;
@@ -118,6 +112,10 @@ public class NormalNoise {
 
         public DoubleList amplitudes() {
             return this.amplitudes;
+        }
+
+        static {
+            CODEC = RegistryFileCodec.create(Registry.NOISE_REGISTRY, DIRECT_CODEC);
         }
     }
 }

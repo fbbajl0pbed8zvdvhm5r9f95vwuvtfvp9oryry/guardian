@@ -2,6 +2,7 @@ package net.minecraft.world.level.pathfinder;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2BooleanFunction;
 import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
 import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
 import java.util.EnumSet;
@@ -323,9 +324,9 @@ public class WalkNodeEvaluator extends NodeEvaluator {
     }
 
     private boolean hasCollisions(AABB aABB) {
-        return (Boolean)this.collisionCache.computeIfAbsent(aABB, (aABB2) -> {
+        return this.collisionCache.computeIfAbsent(aABB, (Object2BooleanFunction)((object) -> {
             return !this.level.noCollision(this.mob, aABB);
-        });
+        }));
     }
 
     public BlockPathTypes getBlockPathType(BlockGetter blockGetter, int i, int j, int k, Mob mob, int l, int m, int n, boolean bl, boolean bl2) {

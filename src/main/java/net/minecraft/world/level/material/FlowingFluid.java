@@ -268,14 +268,14 @@ public abstract class FlowingFluid extends Fluid {
             if (direction2 != direction) {
                 BlockPos blockPos3 = blockPos.relative(direction2);
                 short s = getCacheKey(blockPos2, blockPos3);
-                Pair<BlockState, FluidState> pair = (Pair)short2ObjectMap.computeIfAbsent(s, (ix) -> {
+                Pair<BlockState, FluidState> pair = (Pair)short2ObjectMap.computeIfAbsent(s, (sx) -> {
                     BlockState blockState = levelReader.getBlockState(blockPos3);
                     return Pair.of(blockState, blockState.getFluidState());
                 });
                 BlockState blockState2 = (BlockState)pair.getFirst();
                 FluidState fluidState = (FluidState)pair.getSecond();
                 if (this.canPassThrough(levelReader, this.getFlowing(), blockPos, blockState, direction2, blockPos3, blockState2, fluidState)) {
-                    boolean bl = short2BooleanMap.computeIfAbsent(s, (ix) -> {
+                    boolean bl = short2BooleanMap.computeIfAbsent(s, (sx) -> {
                         BlockPos blockPos2 = blockPos3.below();
                         BlockState blockState2x = levelReader.getBlockState(blockPos2);
                         return this.isWaterHole(levelReader, this.getFlowing(), blockPos3, blockState2, blockPos2, blockState2x);
@@ -342,7 +342,7 @@ public abstract class FlowingFluid extends Fluid {
             Direction direction = (Direction)var8.next();
             BlockPos blockPos2 = blockPos.relative(direction);
             short s = getCacheKey(blockPos, blockPos2);
-            Pair<BlockState, FluidState> pair = (Pair)short2ObjectMap.computeIfAbsent(s, (ix) -> {
+            Pair<BlockState, FluidState> pair = (Pair)short2ObjectMap.computeIfAbsent(s, (sx) -> {
                 BlockState blockState = levelReader.getBlockState(blockPos2);
                 return Pair.of(blockState, blockState.getFluidState());
             });
@@ -351,7 +351,7 @@ public abstract class FlowingFluid extends Fluid {
             FluidState fluidState2 = this.getNewLiquid(levelReader, blockPos2, blockState2);
             if (this.canPassThrough(levelReader, fluidState2.getType(), blockPos, blockState, direction, blockPos2, blockState2, fluidState)) {
                 BlockPos blockPos3 = blockPos2.below();
-                boolean bl = short2BooleanMap.computeIfAbsent(s, (ix) -> {
+                boolean bl = short2BooleanMap.computeIfAbsent(s, (sx) -> {
                     BlockState blockState2x = levelReader.getBlockState(blockPos3);
                     return this.isWaterHole(levelReader, this.getFlowing(), blockPos2, blockState2, blockPos3, blockState2x);
                 });

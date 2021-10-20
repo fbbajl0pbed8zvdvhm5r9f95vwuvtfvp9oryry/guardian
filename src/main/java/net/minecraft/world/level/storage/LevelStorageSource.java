@@ -37,14 +37,12 @@ import javax.annotation.Nullable;
 import net.minecraft.FileUtil;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
-import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.resources.RegistryLookupCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.DirectoryLock;
 import net.minecraft.util.MemoryReserve;
@@ -54,9 +52,7 @@ import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.level.DataPackConfig;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelSettings;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -104,25 +100,8 @@ public class LevelStorageSource {
         Logger var10002 = LOGGER;
         Objects.requireNonNull(var10002);
         return Pair.of((WorldGenSettings)dataResult.resultOrPartial(Util.prefix("WorldGenSettings: ", var10002::error)).orElseGet(() -> {
-            DataResult var10000 = RegistryLookupCodec.create(Registry.DIMENSION_TYPE_REGISTRY).codec().parse(dynamic3);
-            Logger var10002 = LOGGER;
-            Objects.requireNonNull(var10002);
-            Registry<DimensionType> registry = (Registry)var10000.resultOrPartial(Util.prefix("Dimension type registry: ", var10002::error)).orElseThrow(() -> {
-                return new IllegalStateException("Failed to get dimension registry");
-            });
-            var10000 = RegistryLookupCodec.create(Registry.BIOME_REGISTRY).codec().parse(dynamic3);
-            var10002 = LOGGER;
-            Objects.requireNonNull(var10002);
-            Registry<Biome> registry2 = (Registry)var10000.resultOrPartial(Util.prefix("Biome registry: ", var10002::error)).orElseThrow(() -> {
-                return new IllegalStateException("Failed to get biome registry");
-            });
-            var10000 = RegistryLookupCodec.create(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY).codec().parse(dynamic3);
-            var10002 = LOGGER;
-            Objects.requireNonNull(var10002);
-            Registry<NoiseGeneratorSettings> registry3 = (Registry)var10000.resultOrPartial(Util.prefix("Noise settings registry: ", var10002::error)).orElseThrow(() -> {
-                return new IllegalStateException("Failed to get noise settings registry");
-            });
-            return WorldGenSettings.makeDefault(registry, registry2, registry3);
+            RegistryAccess registryAccess = RegistryAccess.RegistryHolder.readFromDisk(dynamic3);
+            return WorldGenSettings.makeDefault(registryAccess);
         }), dataResult.lifecycle());
     }
 

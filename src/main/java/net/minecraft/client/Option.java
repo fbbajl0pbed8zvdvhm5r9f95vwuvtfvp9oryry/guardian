@@ -299,6 +299,7 @@ public abstract class Option {
     public static final CycleOption<Boolean> DARK_MOJANG_STUDIOS_BACKGROUND_COLOR;
     private static final Component ACCESSIBILITY_TOOLTIP_HIDE_LIGHTNING_FLASHES;
     public static final CycleOption<Boolean> HIDE_LIGHTNING_FLASH;
+    public static final CycleOption<Boolean> AUTOSAVE_INDICATOR;
     private final Component caption;
 
     public Option(String string) {
@@ -567,6 +568,11 @@ public abstract class Option {
             return options.hideLightningFlashes;
         }, (options, option, boolean_) -> {
             options.hideLightningFlashes = boolean_;
+        });
+        AUTOSAVE_INDICATOR = CycleOption.createOnOff("options.autosaveIndicator", (options) -> {
+            return options.showAutosaveIndicator;
+        }, (options, option, boolean_) -> {
+            options.showAutosaveIndicator = boolean_;
         });
     }
 }

@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.StringRepresentable;
@@ -237,8 +238,8 @@ public class BiomeSpecialEffects {
             return this;
         }
 
-        public Builder backgroundMusic(Music music) {
-            this.backgroundMusic = Optional.of(music);
+        public Builder backgroundMusic(@Nullable Music music) {
+            this.backgroundMusic = Optional.ofNullable(music);
             return this;
         }
 

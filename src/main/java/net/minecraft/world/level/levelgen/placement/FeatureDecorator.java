@@ -11,6 +11,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.HeightmapConfig
 import net.minecraft.world.level.levelgen.feature.configurations.NoiseDependantDecoratorConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneDecoratorConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.RangeDecoratorConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.ScatterDecoratorConfiguration;
 import net.minecraft.world.level.levelgen.placement.nether.CountMultiLayerDecorator;
 
 public abstract class FeatureDecorator<DC extends DecoratorConfiguration> {
@@ -21,6 +22,7 @@ public abstract class FeatureDecorator<DC extends DecoratorConfiguration> {
     public static final FeatureDecorator<NoneDecoratorConfiguration> SQUARE;
     public static final FeatureDecorator<NoneDecoratorConfiguration> DARK_OAK_TREE;
     public static final FeatureDecorator<NoneDecoratorConfiguration> ICEBERG;
+    public static final FeatureDecorator<ScatterDecoratorConfiguration> SCATTER;
     public static final FeatureDecorator<ChanceDecoratorConfiguration> CHANCE;
     public static final FeatureDecorator<CountConfiguration> COUNT;
     public static final FeatureDecorator<NoiseDependantDecoratorConfiguration> COUNT_NOISE;
@@ -70,6 +72,7 @@ public abstract class FeatureDecorator<DC extends DecoratorConfiguration> {
         SQUARE = register("square", new SquareDecorator(NoneDecoratorConfiguration.CODEC));
         DARK_OAK_TREE = register("dark_oak_tree", new DarkOakTreePlacementDecorator(NoneDecoratorConfiguration.CODEC));
         ICEBERG = register("iceberg", new IcebergPlacementDecorator(NoneDecoratorConfiguration.CODEC));
+        SCATTER = register("scatter", new ScatterDecorator(ScatterDecoratorConfiguration.CODEC));
         CHANCE = register("chance", new ChanceDecorator(ChanceDecoratorConfiguration.CODEC));
         COUNT = register("count", new CountDecorator(CountConfiguration.CODEC));
         COUNT_NOISE = register("count_noise", new CountNoiseDecorator(NoiseDependantDecoratorConfiguration.CODEC));

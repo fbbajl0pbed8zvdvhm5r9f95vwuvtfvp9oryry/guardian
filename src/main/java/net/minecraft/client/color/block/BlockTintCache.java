@@ -81,19 +81,14 @@ public class BlockTintCache {
 
         CacheData cacheData2;
         CacheData cacheData3;
-        label126: {
-            try {
-                cacheData2 = (CacheData)this.cache.get(l);
-                if (cacheData2 == null) {
-                    break label126;
-                }
-
+        try {
+            cacheData2 = (CacheData)this.cache.get(l);
+            if (cacheData2 != null) {
                 cacheData3 = cacheData2;
-            } finally {
-                this.lock.readLock().unlock();
+                return cacheData3;
             }
-
-            return cacheData3;
+        } finally {
+            this.lock.readLock().unlock();
         }
 
         this.lock.writeLock().lock();

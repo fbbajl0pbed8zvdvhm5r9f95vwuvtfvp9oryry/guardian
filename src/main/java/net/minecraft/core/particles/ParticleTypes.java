@@ -7,9 +7,8 @@ import net.minecraft.core.Registry;
 public class ParticleTypes {
     public static final SimpleParticleType AMBIENT_ENTITY_EFFECT = register("ambient_entity_effect", false);
     public static final SimpleParticleType ANGRY_VILLAGER = register("angry_villager", false);
-    public static final SimpleParticleType BARRIER = register("barrier", false);
-    public static final SimpleParticleType LIGHT = register("light", false);
     public static final ParticleType<BlockParticleOption> BLOCK;
+    public static final ParticleType<BlockParticleOption> BLOCK_MARKER;
     public static final SimpleParticleType BUBBLE;
     public static final SimpleParticleType CLOUD;
     public static final SimpleParticleType CRIT;
@@ -110,6 +109,7 @@ public class ParticleTypes {
 
     static {
         BLOCK = register("block", BlockParticleOption.DESERIALIZER, BlockParticleOption::codec);
+        BLOCK_MARKER = register("block_marker", BlockParticleOption.DESERIALIZER, BlockParticleOption::codec);
         BUBBLE = register("bubble", false);
         CLOUD = register("cloud", false);
         CRIT = register("crit", false);

@@ -1,8 +1,8 @@
 package net.minecraft.world.level.levelgen.placement;
 
+import com.mojang.datafixers.util.Function3;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.function.BiFunction;
 import net.minecraft.world.level.levelgen.feature.configurations.DecoratorConfiguration;
 
 public class CaveDecoratorConfiguration implements DecoratorConfiguration {
@@ -11,14 +11,18 @@ public class CaveDecoratorConfiguration implements DecoratorConfiguration {
             return caveDecoratorConfiguration.surface;
         }), Codec.INT.fieldOf("floor_to_ceiling_search_range").forGetter((caveDecoratorConfiguration) -> {
             return caveDecoratorConfiguration.floorToCeilingSearchRange;
-        })).apply(instance, (BiFunction)(CaveDecoratorConfiguration::new));
+        }), Codec.BOOL.fieldOf("allow_water").forGetter((caveDecoratorConfiguration) -> {
+            return caveDecoratorConfiguration.allowWater;
+        })).apply(instance, (Function3)(CaveDecoratorConfiguration::new));
     });
     public final CaveSurface surface;
     public final int floorToCeilingSearchRange;
+    public final boolean allowWater;
 
-    public CaveDecoratorConfiguration(CaveSurface caveSurface, int i) {
+    public CaveDecoratorConfiguration(CaveSurface caveSurface, int i, boolean bl) {
         this.surface = caveSurface;
         this.floorToCeilingSearchRange = i;
+        this.allowWater = bl;
     }
 }
 

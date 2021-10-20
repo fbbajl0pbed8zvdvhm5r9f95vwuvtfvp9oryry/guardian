@@ -2,7 +2,6 @@ package net.minecraft.world.level.levelgen;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.util.Function3;
-import com.mojang.datafixers.util.Function4;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -58,12 +57,12 @@ public class SurfaceRules {
         return new BiomeConditionSource(list);
     }
 
-    public static ConditionSource noiseCondition(String string, NormalNoise.NoiseParameters noiseParameters, double d) {
-        return noiseCondition(string, noiseParameters, d, Double.POSITIVE_INFINITY);
+    public static ConditionSource noiseCondition(ResourceKey<NormalNoise.NoiseParameters> resourceKey, double d) {
+        return noiseCondition(resourceKey, d, Double.POSITIVE_INFINITY);
     }
 
-    public static ConditionSource noiseCondition(String string, NormalNoise.NoiseParameters noiseParameters, double d, double e) {
-        return new NoiseThresholdConditionSource(string, noiseParameters, d, e);
+    public static ConditionSource noiseCondition(ResourceKey<NormalNoise.NoiseParameters> resourceKey, double d, double e) {
+        return new NoiseThresholdConditionSource(resourceKey, d, e);
     }
 
     public static ConditionSource steep() {
@@ -257,14 +256,13 @@ public class SurfaceRules {
         }
     }
 
-    private static record NoiseThresholdConditionSource(String name, NormalNoise.NoiseParameters noise, double minThreshold, double maxThreshold) implements ConditionSource {
+    private static record NoiseThresholdConditionSource(ResourceKey<NormalNoise.NoiseParameters> noise, double minThreshold, double maxThreshold) implements ConditionSource {
         static final Codec<NoiseThresholdConditionSource> CODEC = RecordCodecBuilder.create((instance) -> {
-            return instance.group(Codec.STRING.fieldOf("name").forGetter(NoiseThresholdConditionSource::name), NormalNoise.NoiseParameters.CODEC.fieldOf("noise").forGetter(NoiseThresholdConditionSource::noise), Codec.DOUBLE.fieldOf("min_threshold").forGetter(NoiseThresholdConditionSource::minThreshold), Codec.DOUBLE.fieldOf("max_threshold").forGetter(NoiseThresholdConditionSource::maxThreshold)).apply(instance, (Function4)(NoiseThresholdConditionSource::new));
+            return instance.group(ResourceKey.codec(Registry.NOISE_REGISTRY).fieldOf("noise").forGetter(NoiseThresholdConditionSource::noise), Codec.DOUBLE.fieldOf("min_threshold").forGetter(NoiseThresholdConditionSource::minThreshold), Codec.DOUBLE.fieldOf("max_threshold").forGetter(NoiseThresholdConditionSource::maxThreshold)).apply(instance, (Function3)(NoiseThresholdConditionSource::new));
         });
 
-        NoiseThresholdConditionSource(String string, NormalNoise.NoiseParameters noiseParameters, double d, double e) {
-            this.name = string;
-            this.noise = noiseParameters;
+        NoiseThresholdConditionSource(ResourceKey<NormalNoise.NoiseParameters> resourceKey, double d, double e) {
+            this.noise = resourceKey;
             this.minThreshold = d;
             this.maxThreshold = e;
         }
@@ -274,7 +272,7 @@ public class SurfaceRules {
         }
 
         public Condition apply(Context context) {
-            final NormalNoise normalNoise = context.system.getOrCreateNoise(this.name, this.noise);
+            final NormalNoise normalNoise = context.system.getOrCreateNoise(this.noise);
 
             class NoiseThresholdCondition extends LazyCondition<NoiseThresholdConditionState> {
                 protected boolean compute(NoiseThresholdConditionState noiseThresholdConditionState) {
@@ -288,11 +286,7 @@ public class SurfaceRules {
             return lvt3;
         }
 
-        public String name() {
-            return this.name;
-        }
-
-        public NormalNoise.NoiseParameters noise() {
+        public ResourceKey<NormalNoise.NoiseParameters> noise() {
             return this.noise;
         }
 

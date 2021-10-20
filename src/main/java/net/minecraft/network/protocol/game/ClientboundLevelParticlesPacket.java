@@ -3,7 +3,6 @@ package net.minecraft.network.protocol.game;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
@@ -34,10 +33,6 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
 
     public ClientboundLevelParticlesPacket(FriendlyByteBuf friendlyByteBuf) {
         ParticleType<?> particleType = (ParticleType)Registry.PARTICLE_TYPE.byId(friendlyByteBuf.readInt());
-        if (particleType == null) {
-            particleType = ParticleTypes.BARRIER;
-        }
-
         this.overrideLimiter = friendlyByteBuf.readBoolean();
         this.x = friendlyByteBuf.readDouble();
         this.y = friendlyByteBuf.readDouble();
@@ -47,7 +42,7 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
         this.zDist = friendlyByteBuf.readFloat();
         this.maxSpeed = friendlyByteBuf.readFloat();
         this.count = friendlyByteBuf.readInt();
-        this.particle = this.readParticle(friendlyByteBuf, (ParticleType)particleType);
+        this.particle = this.readParticle(friendlyByteBuf, particleType);
     }
 
     private <T extends ParticleOptions> T readParticle(FriendlyByteBuf friendlyByteBuf, ParticleType<T> particleType) {
