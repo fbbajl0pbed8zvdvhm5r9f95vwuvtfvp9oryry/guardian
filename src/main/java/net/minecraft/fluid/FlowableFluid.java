@@ -274,14 +274,14 @@ public abstract class FlowableFluid extends Fluid {
             if (direction2 != direction) {
                 BlockPos blockPos3 = blockPos.offset(direction2);
                 short s = method_15747(blockPos2, blockPos3);
-                Pair<BlockState, FluidState> pair = short2ObjectMap.computeIfAbsent(s, ix -> {
+                Pair<BlockState, FluidState> pair = short2ObjectMap.computeIfAbsent(s, sx -> {
                     BlockState blockStatex = world.getBlockState(blockPos3);
                     return Pair.of(blockStatex, blockStatex.getFluidState());
                 });
                 BlockState blockState2 = pair.getFirst();
                 FluidState fluidState = pair.getSecond();
                 if (this.canFlowThrough(world, this.getFlowing(), blockPos, blockState, direction2, blockPos3, blockState2, fluidState)) {
-                    boolean bl = short2BooleanMap.computeIfAbsent(s, ix -> {
+                    boolean bl = short2BooleanMap.computeIfAbsent(s, sx -> {
                         BlockPos blockPos2x = blockPos3.down();
                         BlockState blockState2x = world.getBlockState(blockPos2x);
                         return this.method_15736(world, this.getFlowing(), blockPos3, blockState2, blockPos2x, blockState2x);
@@ -348,7 +348,7 @@ public abstract class FlowableFluid extends Fluid {
         for (Direction direction : Direction.Type.HORIZONTAL) {
             BlockPos blockPos = pos.offset(direction);
             short s = method_15747(pos, blockPos);
-            Pair<BlockState, FluidState> pair = short2ObjectMap.computeIfAbsent(s, ix -> {
+            Pair<BlockState, FluidState> pair = short2ObjectMap.computeIfAbsent(s, sx -> {
                 BlockState blockStatex = world.getBlockState(blockPos);
                 return Pair.of(blockStatex, blockStatex.getFluidState());
             });
@@ -357,7 +357,7 @@ public abstract class FlowableFluid extends Fluid {
             FluidState fluidState2 = this.getUpdatedState(world, blockPos, blockState);
             if (this.canFlowThrough(world, fluidState2.getFluid(), pos, state, direction, blockPos, blockState, fluidState)) {
                 BlockPos blockPos2 = blockPos.down();
-                boolean bl = short2BooleanMap.computeIfAbsent(s, ix -> {
+                boolean bl = short2BooleanMap.computeIfAbsent(s, sx -> {
                     BlockState blockState2 = world.getBlockState(blockPos2);
                     return this.method_15736(world, this.getFlowing(), blockPos, blockState, blockPos2, blockState2);
                 });

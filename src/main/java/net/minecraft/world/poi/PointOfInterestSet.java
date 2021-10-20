@@ -134,7 +134,7 @@ public class PointOfInterestSet {
             this.clear();
             consumer.accept((pos, poiType) -> {
                 short s = ChunkSectionPos.packLocal(pos);
-                PointOfInterest pointOfInterest = short2ObjectMap.computeIfAbsent(s, i -> new PointOfInterest(pos, poiType, this.updateListener));
+                PointOfInterest pointOfInterest = short2ObjectMap.computeIfAbsent(s, sx -> new PointOfInterest(pos, poiType, this.updateListener));
                 this.add(pointOfInterest);
             });
             this.valid = true;

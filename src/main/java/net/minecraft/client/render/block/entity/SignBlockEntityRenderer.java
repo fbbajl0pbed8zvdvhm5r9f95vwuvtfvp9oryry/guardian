@@ -110,9 +110,9 @@ public class SignBlockEntityRenderer implements BlockEntityRenderer<SignBlockEnt
             OrderedText orderedText = orderedTexts[s];
             float t = -this.textRenderer.getWidth(orderedText) / 2;
             if (bl) {
-                this.textRenderer.drawWithOutline(orderedText, t, s * 10 - 20, o, m, matrixStack.peek().getModel(), vertexConsumerProvider, p);
+                this.textRenderer.drawWithOutline(orderedText, t, s * 10 - 20, o, m, matrixStack.peek().getPositionMatrix(), vertexConsumerProvider, p);
             } else {
-                this.textRenderer.draw(orderedText, t, s * 10 - 20, o, false, matrixStack.peek().getModel(), vertexConsumerProvider, false, 0, p);
+                this.textRenderer.draw(orderedText, t, s * 10 - 20, o, false, matrixStack.peek().getPositionMatrix(), vertexConsumerProvider, false, 0, p);
             }
         }
 

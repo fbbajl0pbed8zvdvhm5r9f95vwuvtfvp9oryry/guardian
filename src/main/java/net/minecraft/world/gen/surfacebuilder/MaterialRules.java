@@ -59,14 +59,12 @@ public class MaterialRules {
         return new MaterialRules.BiomeMaterialCondition(biomes);
     }
 
-    public static MaterialRules.MaterialCondition noiseThreshold(String name, DoublePerlinNoiseSampler.NoiseParameters noiseParameters, double minThreshold) {
-        return noiseThreshold(name, noiseParameters, minThreshold, Double.POSITIVE_INFINITY);
+    public static MaterialRules.MaterialCondition noiseThreshold(RegistryKey<DoublePerlinNoiseSampler.NoiseParameters> registryKey, double d) {
+        return noiseThreshold(registryKey, d, Double.POSITIVE_INFINITY);
     }
 
-    public static MaterialRules.MaterialCondition noiseThreshold(
-        String name, DoublePerlinNoiseSampler.NoiseParameters noiseParameters, double minThreshold, double maxThreshold
-    ) {
-        return new MaterialRules.NoiseThresholdMaterialCondition(name, noiseParameters, minThreshold, maxThreshold);
+    public static MaterialRules.MaterialCondition noiseThreshold(RegistryKey<DoublePerlinNoiseSampler.NoiseParameters> registryKey, double d, double e) {
+        return new MaterialRules.NoiseThresholdMaterialCondition(registryKey, d, e);
     }
 
     public static MaterialRules.MaterialCondition steepSlope() {
@@ -408,12 +406,11 @@ public class MaterialRules {
     record MaterialRulePos(int blockX, int blockZ) {
     }
 
-    record NoiseThresholdMaterialCondition(String name, DoublePerlinNoiseSampler.NoiseParameters noise, double minThreshold, double maxThreshold)
+    record NoiseThresholdMaterialCondition(RegistryKey<DoublePerlinNoiseSampler.NoiseParameters> noise, double minThreshold, double maxThreshold)
         implements MaterialRules.MaterialCondition {
         static final Codec<MaterialRules.NoiseThresholdMaterialCondition> CONDITION_CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
-                    Codec.STRING.fieldOf("name").forGetter(MaterialRules.NoiseThresholdMaterialCondition::name),
-                    DoublePerlinNoiseSampler.NoiseParameters.CODEC.fieldOf("noise").forGetter(MaterialRules.NoiseThresholdMaterialCondition::noise),
+                    RegistryKey.createCodec(Registry.NOISE_WORLDGEN).fieldOf("noise").forGetter(MaterialRules.NoiseThresholdMaterialCondition::noise),
                     Codec.DOUBLE.fieldOf("min_threshold").forGetter(MaterialRules.NoiseThresholdMaterialCondition::minThreshold),
                     Codec.DOUBLE.fieldOf("max_threshold").forGetter(MaterialRules.NoiseThresholdMaterialCondition::maxThreshold)
                 )
@@ -426,7 +423,7 @@ public class MaterialRules {
         }
 
         public MaterialRules.BooleanSupplier apply(MaterialRules.MaterialRuleContext materialRuleContext) {
-            final DoublePerlinNoiseSampler doublePerlinNoiseSampler = materialRuleContext.surfaceBuilder.getNoiseSampler(this.name, this.noise);
+            final DoublePerlinNoiseSampler doublePerlinNoiseSampler = materialRuleContext.surfaceBuilder.getNoiseSampler(this.noise);
 
             class NoiseThresholdPredicate extends MaterialRules.LazyAbstractPredicate<MaterialRules.MaterialRulePos> {
                 protected boolean test(MaterialRules.MaterialRulePos materialRulePos) {

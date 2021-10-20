@@ -162,7 +162,7 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
 
     @Override
     public double getMountedHeightOffset() {
-        return this.getHeight() * 0.67;
+        return this.getHeight() * 0.6;
     }
 
     @Override

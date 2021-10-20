@@ -110,8 +110,8 @@ public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, Gu
             float rb = m * 2.5F + qb;
             VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(LAYER);
             MatrixStack.Entry entry = matrixStack.peek();
-            Matrix4f matrix4f = entry.getModel();
-            Matrix3f matrix3f = entry.getNormal();
+            Matrix4f matrix4f = entry.getPositionMatrix();
+            Matrix3f matrix3f = entry.getNormalMatrix();
             method_23173(vertexConsumer, matrix4f, matrix3f, fb, nb, gb, s, t, u, 0.4999F, rb);
             method_23173(vertexConsumer, matrix4f, matrix3f, fb, 0.0F, gb, s, t, u, 0.4999F, qb);
             method_23173(vertexConsumer, matrix4f, matrix3f, hb, 0.0F, ib, s, t, u, 0.0F, qb);
@@ -134,9 +134,19 @@ public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, Gu
     }
 
     private static void method_23173(
-        VertexConsumer vertexConsumer, Matrix4f modelMatrix, Matrix3f normalMatrix, float x, float y, float z, int red, int green, int blue, float u, float v
+        VertexConsumer vertexConsumer,
+        Matrix4f positionMatrix,
+        Matrix3f normalMatrix,
+        float x,
+        float y,
+        float z,
+        int red,
+        int green,
+        int blue,
+        float u,
+        float v
     ) {
-        vertexConsumer.vertex(modelMatrix, x, y, z)
+        vertexConsumer.vertex(positionMatrix, x, y, z)
             .color(red, green, blue, 255)
             .texture(u, v)
             .overlay(OverlayTexture.DEFAULT_UV)

@@ -18,8 +18,7 @@ public record GenerationShapeConfig(
     double densityFactor,
     double densityOffset,
     @Deprecated boolean islandNoiseOverride,
-    @Deprecated boolean amplified,
-    boolean useLegacyRandom
+    @Deprecated boolean amplified
 ) {
     public static final Codec<GenerationShapeConfig> CODEC = RecordCodecBuilder.<GenerationShapeConfig>create(
             instance -> instance.group(
@@ -33,8 +32,7 @@ public record GenerationShapeConfig(
                     Codec.DOUBLE.fieldOf("density_factor").forGetter(GenerationShapeConfig::densityFactor),
                     Codec.DOUBLE.fieldOf("density_offset").forGetter(GenerationShapeConfig::densityOffset),
                     Codec.BOOL.optionalFieldOf("island_noise_override", false, Lifecycle.experimental()).forGetter(GenerationShapeConfig::islandNoiseOverride),
-                    Codec.BOOL.optionalFieldOf("amplified", false, Lifecycle.experimental()).forGetter(GenerationShapeConfig::amplified),
-                    Codec.BOOL.optionalFieldOf("use_legacy_random", false, Lifecycle.experimental()).forGetter(GenerationShapeConfig::useLegacyRandom)
+                    Codec.BOOL.optionalFieldOf("amplified", false, Lifecycle.experimental()).forGetter(GenerationShapeConfig::amplified)
                 )
                 .apply(instance, GenerationShapeConfig::new)
         )
@@ -61,8 +59,7 @@ public record GenerationShapeConfig(
         double densityFactor,
         double densityOffset,
         boolean simplexSurfaceNoise,
-        boolean randomDensityOffset,
-        boolean islandNoiseOverride
+        boolean randomDensityOffset
     ) {
         GenerationShapeConfig generationShapeConfig = new GenerationShapeConfig(
             minimumY,
@@ -75,8 +72,7 @@ public record GenerationShapeConfig(
             densityFactor,
             densityOffset,
             simplexSurfaceNoise,
-            randomDensityOffset,
-            islandNoiseOverride
+            randomDensityOffset
         );
         checkHeight(generationShapeConfig).error().ifPresent(partialResult -> {
             throw new IllegalStateException(partialResult.message());
