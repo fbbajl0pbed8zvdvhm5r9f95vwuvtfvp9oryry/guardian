@@ -1163,6 +1163,8 @@
   "container.inventory": "Inventory",
   "container.loom": "Dhar",
   "container.smoker": "Sigaarka",
+  "container.spectatorCantOpen": "Lama furi karo Bililiqo weli lama soo saarin.",
+  "container.stonecutter": "Qoraa",
   "container.upgrade": "Qalabka kor u qaadista",
   "controls.reset": "Dib u celi",
   "controls.resetAll": "Furayaasha Warbixannada",
