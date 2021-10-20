@@ -164,7 +164,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
 
     @Override
     public double getPassengersRidingOffset() {
-        return this.getBbHeight() * 0.67;
+        return this.getBbHeight() * 0.6;
     }
 
     @Override

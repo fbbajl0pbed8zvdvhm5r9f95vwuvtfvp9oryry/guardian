@@ -2643,7 +2643,7 @@
   "death.attack.onFire": "%1$s összeégett",
   "death.attack.onFire.player": "%1$s ropogósra sült, miközben vele harcolt: %2$s",
   "death.attack.outOfWorld": "%1$s kizuhant a világból",
-  "death.attack.outOfWorld.player": "%1$s nem akart egyvilágban élni %2$s-val/vel",
+  "death.attack.outOfWorld.player": "%1$s nem akart ugyanabban a világban élni, mint %2$s",
   "death.attack.player": "%1$s %2$s áldozata lett",
   "death.attack.player.item": "%1$s %2$s játékos %3$s nevű fegyverének áldozata lett",
   "death.attack.stalagmite": "%1$s-t felnyársalta egy cseppkő",

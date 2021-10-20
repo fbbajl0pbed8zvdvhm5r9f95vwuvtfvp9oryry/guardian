@@ -4093,7 +4093,7 @@
   "options.percent_value": "%s : %s %%",
   "options.pixel_value": "%s : %s px",
   "options.prioritizeChunkUpdates": "MàJ de priorité",
-  "options.prioritizeChunkUpdates.byPlayer": "Par les joueurs",
+  "options.prioritizeChunkUpdates.byPlayer": "par le joueur",
   "options.prioritizeChunkUpdates.nearby": "À proximité",
   "options.prioritizeChunkUpdates.none": "Aucune",
   "options.rawMouseInput": "Entrée brute",

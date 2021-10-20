@@ -18,8 +18,7 @@ public record NoiseSettings(
     double densityFactor,
     double densityOffset,
     @Deprecated boolean islandNoiseOverride,
-    @Deprecated boolean isAmplified,
-    boolean useLegacyRandom
+    @Deprecated boolean isAmplified
 ) {
     public static final Codec<NoiseSettings> CODEC = RecordCodecBuilder.<NoiseSettings>create(
             instance -> instance.group(
@@ -33,8 +32,7 @@ public record NoiseSettings(
                     Codec.DOUBLE.fieldOf("density_factor").forGetter(NoiseSettings::densityFactor),
                     Codec.DOUBLE.fieldOf("density_offset").forGetter(NoiseSettings::densityOffset),
                     Codec.BOOL.optionalFieldOf("island_noise_override", false, Lifecycle.experimental()).forGetter(NoiseSettings::islandNoiseOverride),
-                    Codec.BOOL.optionalFieldOf("amplified", false, Lifecycle.experimental()).forGetter(NoiseSettings::isAmplified),
-                    Codec.BOOL.optionalFieldOf("use_legacy_random", false, Lifecycle.experimental()).forGetter(NoiseSettings::useLegacyRandom)
+                    Codec.BOOL.optionalFieldOf("amplified", false, Lifecycle.experimental()).forGetter(NoiseSettings::isAmplified)
                 )
                 .apply(instance, NoiseSettings::new)
         )
@@ -61,10 +59,9 @@ public record NoiseSettings(
         double d,
         double e,
         boolean bl,
-        boolean bl2,
-        boolean bl3
+        boolean bl2
     ) {
-        NoiseSettings noiseSettings = new NoiseSettings(i, j, noiseSamplingSettings, noiseSlider, noiseSlider2, k, l, d, e, bl, bl2, bl3);
+        NoiseSettings noiseSettings = new NoiseSettings(i, j, noiseSamplingSettings, noiseSlider, noiseSlider2, k, l, d, e, bl, bl2);
         guardY(noiseSettings).error().ifPresent(partialResult -> {
             throw new IllegalStateException(partialResult.message());
         });

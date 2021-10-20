@@ -3107,7 +3107,7 @@
   "gui.socialInteractions.server_label.single": "%s — %s уйнаусы",
   "gui.socialInteractions.show": "Сөхбәттә күрһәтергә",
   "gui.socialInteractions.shown_in_chat": "%s хәбәрҙәре сөхбәттә күрһәтеләсәк",
-  "gui.socialInteractions.status_blocked": "Тыйылған",
+  "gui.socialInteractions.status_blocked": "Ҡамасауланған",
   "gui.socialInteractions.status_blocked_offline": "Тыйылған – офлайн",
   "gui.socialInteractions.status_hidden": "Йәшерелгән",
   "gui.socialInteractions.status_hidden_offline": "Йәшерелгән – офлайн",
