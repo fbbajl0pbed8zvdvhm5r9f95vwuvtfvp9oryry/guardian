@@ -45,9 +45,20 @@ public class XoroshiroRandomSource implements RandomSource {
     public int nextInt(int i) {
         if (i <= 0) {
             throw new IllegalArgumentException("Bound must be positive");
-        } else {
-            return Math.abs((int)(this.randomNumberGenerator.nextLong() % i));
         }
+
+        long l = Integer.toUnsignedLong(this.nextInt());
+        long m = l * i;
+        long n = m & 4294967295L;
+        if (n < i) {
+            for (int j = Integer.remainderUnsigned(~i + 1, i); n < j; n = m & 4294967295L) {
+                l = Integer.toUnsignedLong(this.nextInt());
+                m = l * i;
+            }
+        }
+
+        long o = m >> 32;
+        return (int)o;
     }
 
     @Override

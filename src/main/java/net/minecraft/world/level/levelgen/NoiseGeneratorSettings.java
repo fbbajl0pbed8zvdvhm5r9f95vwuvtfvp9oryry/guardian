@@ -11,6 +11,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.Registry;
 import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.data.worldgen.SurfaceRuleData;
+import net.minecraft.data.worldgen.TerrainProvider;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -209,7 +210,8 @@ public final class NoiseGeneratorSettings {
                 0.0,
                 0.0,
                 bl2,
-                false
+                false,
+                TerrainProvider.end()
             ),
             blockState,
             blockState2,
@@ -243,7 +245,8 @@ public final class NoiseGeneratorSettings {
                 0.0,
                 -0.030078125,
                 false,
-                false
+                false,
+                TerrainProvider.nether()
             ),
             blockState,
             blockState2,
@@ -275,9 +278,10 @@ public final class NoiseGeneratorSettings {
                 1,
                 2,
                 1.0,
-                -0.51875,
+                0.0,
                 false,
-                bl
+                bl,
+                TerrainProvider.overworld()
             ),
             Blocks.STONE.defaultBlockState(),
             Blocks.WATER.defaultBlockState(),

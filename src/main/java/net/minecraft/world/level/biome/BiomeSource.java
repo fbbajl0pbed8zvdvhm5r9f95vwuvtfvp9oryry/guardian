@@ -2,15 +2,19 @@ package net.minecraft.world.level.biome;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.serialization.Codec;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -23,6 +27,7 @@ import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.util.Graph;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import org.apache.commons.lang3.mutable.MutableInt;
 
 public abstract class BiomeSource {
     public static final Codec<BiomeSource> CODEC = Registry.BIOME_SOURCE.dispatchStable(BiomeSource::codec, Function.identity());
@@ -30,16 +35,19 @@ public abstract class BiomeSource {
     private final ImmutableList<ImmutableList<ConfiguredFeature<?, ?>>> featuresPerStep;
 
     protected BiomeSource(Stream<Supplier<Biome>> stream) {
-        this(stream.map(Supplier::get).collect(ImmutableList.toImmutableList()));
+        this(stream.map(Supplier::get).distinct().collect(ImmutableList.toImmutableList()));
     }
 
     protected BiomeSource(List<Biome> list) {
         this.possibleBiomes = list;
+        Object2IntMap<ConfiguredFeature<?, ?>> object2IntMap = new Object2IntOpenHashMap<>();
+        MutableInt mutableInt = new MutableInt(0);
 
-        record FeatureData(int step, ConfiguredFeature<?, ?> feature) {
+        record FeatureData(int featureIndex, int step, ConfiguredFeature<?, ?> feature) {
         }
 
-        Map<FeatureData, Set<FeatureData>> map = Maps.newHashMap();
+        Comparator<FeatureData> comparator = Comparator.comparingInt(FeatureData::step).thenComparingInt(FeatureData::featureIndex);
+        Map<FeatureData, Set<FeatureData>> map = new TreeMap<>(comparator);
         int i = 0;
 
         for (Biome biome : list) {
@@ -49,20 +57,21 @@ public abstract class BiomeSource {
 
             for (int j = 0; j < list3.size(); j++) {
                 for (Supplier<ConfiguredFeature<?, ?>> supplier : list3.get(j)) {
-                    list2.add(new FeatureData(j, supplier.get()));
+                    ConfiguredFeature<?, ?> configuredFeature = supplier.get();
+                    list2.add(new FeatureData(object2IntMap.computeIfAbsent(configuredFeature, object -> mutableInt.getAndIncrement()), j, configuredFeature));
                 }
             }
 
             for (int k = 0; k < list2.size(); k++) {
-                Set<FeatureData> set = map.computeIfAbsent(list2.get(k), featureData -> Sets.newHashSet());
+                Set<FeatureData> set = map.computeIfAbsent(list2.get(k), featureData -> new TreeSet<>(comparator));
                 if (k < list2.size() - 1) {
                     set.add(list2.get(k + 1));
                 }
             }
         }
 
-        Set<FeatureData> set2 = Sets.newHashSet();
-        Set<FeatureData> set3 = Sets.newHashSet();
+        Set<FeatureData> set2 = new TreeSet<>(comparator);
+        Set<FeatureData> set3 = new TreeSet<>(comparator);
         List<FeatureData> list4 = Lists.newArrayList();
 
         for (FeatureData featureData : map.keySet()) {

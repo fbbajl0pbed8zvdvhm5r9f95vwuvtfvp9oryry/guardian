@@ -783,6 +783,10 @@ public class Mth {
         return f + (float)random.nextGaussian() * g;
     }
 
+    public static double length(int i, double d) {
+        return Math.sqrt(i * i + d * d);
+    }
+
     public static double length(int i, double d, int j) {
         return Math.sqrt(i * i + d * d + j * j);
     }

@@ -319,7 +319,7 @@ public class CloneCommands {
                 serverLevel.blockUpdated(cloneBlockInfo4.pos, cloneBlockInfo4.state.getBlock());
             }
 
-            serverLevel.getBlockTicks().copy(boundingBox, blockPos5);
+            serverLevel.getBlockTicks().copyArea(boundingBox, blockPos5);
             if (m == 0) {
                 throw ERROR_FAILED.create();
             }
