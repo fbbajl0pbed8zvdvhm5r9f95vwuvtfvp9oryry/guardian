@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
@@ -30,7 +31,7 @@ public class CoralBlock extends Block {
 
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
         if (!this.scanForWater(levelAccessor, blockPos)) {
-            levelAccessor.getBlockTicks().scheduleTick(blockPos, this, 60 + levelAccessor.getRandom().nextInt(40));
+            levelAccessor.scheduleTick(blockPos, (Block)this, 60 + levelAccessor.getRandom().nextInt(40));
         }
 
         return super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
@@ -43,7 +44,7 @@ public class CoralBlock extends Block {
         for(int var5 = 0; var5 < var4; ++var5) {
             Direction direction = var3[var5];
             FluidState fluidState = blockGetter.getFluidState(blockPos.relative(direction));
-            if (fluidState.is(FluidTags.WATER)) {
+            if (fluidState.is((Tag)FluidTags.WATER)) {
                 return true;
             }
         }
@@ -54,7 +55,7 @@ public class CoralBlock extends Block {
     @Nullable
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
         if (!this.scanForWater(blockPlaceContext.getLevel(), blockPlaceContext.getClickedPos())) {
-            blockPlaceContext.getLevel().getBlockTicks().scheduleTick(blockPlaceContext.getClickedPos(), this, 60 + blockPlaceContext.getLevel().getRandom().nextInt(40));
+            blockPlaceContext.getLevel().scheduleTick(blockPlaceContext.getClickedPos(), this, 60 + blockPlaceContext.getLevel().getRandom().nextInt(40));
         }
 
         return this.defaultBlockState();

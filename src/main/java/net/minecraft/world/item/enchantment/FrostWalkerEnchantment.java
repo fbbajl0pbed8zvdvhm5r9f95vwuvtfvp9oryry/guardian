@@ -49,7 +49,7 @@ public class FrostWalkerEnchantment extends Enchantment {
                         BlockState blockState3 = level.getBlockState(blockPos2);
                         if (blockState3.getMaterial() == Material.WATER && (Integer)blockState3.getValue(LiquidBlock.LEVEL) == 0 && blockState.canSurvive(level, blockPos2) && level.isUnobstructed(blockState, blockPos2, CollisionContext.empty())) {
                             level.setBlockAndUpdate(blockPos2, blockState);
-                            level.getBlockTicks().scheduleTick(blockPos2, Blocks.FROSTED_ICE, Mth.nextInt(livingEntity.getRandom(), 60, 120));
+                            level.scheduleTick(blockPos2, Blocks.FROSTED_ICE, Mth.nextInt(livingEntity.getRandom(), 60, 120));
                         }
                     }
                 }

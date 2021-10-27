@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.BlockGetter;
@@ -471,7 +472,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                             return BlockPathTypes.DANGER_FIRE;
                         }
 
-                        if (blockGetter.getFluidState(mutableBlockPos).is(FluidTags.WATER)) {
+                        if (blockGetter.getFluidState(mutableBlockPos).is((Tag)FluidTags.WATER)) {
                             return BlockPathTypes.WATER_BORDER;
                         }
                     }
@@ -501,7 +502,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 return BlockPathTypes.COCOA;
             } else {
                 FluidState fluidState = blockGetter.getFluidState(blockPos);
-                if (fluidState.is(FluidTags.LAVA)) {
+                if (fluidState.is((Tag)FluidTags.LAVA)) {
                     return BlockPathTypes.LAVA;
                 } else if (isBurningBlock(blockState)) {
                     return BlockPathTypes.DAMAGE_FIRE;
@@ -520,7 +521,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 } else if (!blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND)) {
                     return BlockPathTypes.BLOCKED;
                 } else {
-                    return fluidState.is(FluidTags.WATER) ? BlockPathTypes.WATER : BlockPathTypes.OPEN;
+                    return fluidState.is((Tag)FluidTags.WATER) ? BlockPathTypes.WATER : BlockPathTypes.OPEN;
                 }
             }
         } else {

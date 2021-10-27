@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.Dolphin;
 import net.minecraft.world.level.material.FluidState;
@@ -44,7 +45,7 @@ public class DolphinJumpGoal extends JumpGoal {
 
     private boolean waterIsClear(BlockPos blockPos, int i, int j, int k) {
         BlockPos blockPos2 = blockPos.offset(i * k, 0, j * k);
-        return this.dolphin.level.getFluidState(blockPos2).is(FluidTags.WATER) && !this.dolphin.level.getBlockState(blockPos2).getMaterial().blocksMotion();
+        return this.dolphin.level.getFluidState(blockPos2).is((Tag)FluidTags.WATER) && !this.dolphin.level.getBlockState(blockPos2).getMaterial().blocksMotion();
     }
 
     private boolean surfaceIsClear(BlockPos blockPos, int i, int j, int k) {
@@ -74,7 +75,7 @@ public class DolphinJumpGoal extends JumpGoal {
         boolean bl = this.breached;
         if (!bl) {
             FluidState fluidState = this.dolphin.level.getFluidState(this.dolphin.blockPosition());
-            this.breached = fluidState.is(FluidTags.WATER);
+            this.breached = fluidState.is((Tag)FluidTags.WATER);
         }
 
         if (this.breached && !bl) {

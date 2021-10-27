@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -94,7 +95,7 @@ public class RespawnAnchorBlock extends Block {
 
     private static boolean isWaterThatWouldFlow(BlockPos blockPos, Level level) {
         FluidState fluidState = level.getFluidState(blockPos);
-        if (!fluidState.is(FluidTags.WATER)) {
+        if (!fluidState.is((Tag)FluidTags.WATER)) {
             return false;
         } else if (fluidState.isSource()) {
             return true;
@@ -104,7 +105,7 @@ public class RespawnAnchorBlock extends Block {
                 return false;
             } else {
                 FluidState fluidState2 = level.getFluidState(blockPos.below());
-                return !fluidState2.is(FluidTags.WATER);
+                return !fluidState2.is((Tag)FluidTags.WATER);
             }
         }
     }
@@ -116,7 +117,7 @@ public class RespawnAnchorBlock extends Block {
         boolean bl = var10000.map(blockPos::relative).anyMatch((blockPosx) -> {
             return isWaterThatWouldFlow(blockPosx, level);
         });
-        final boolean bl2 = bl || level.getFluidState(blockPos.above()).is(FluidTags.WATER);
+        final boolean bl2 = bl || level.getFluidState(blockPos.above()).is((Tag)FluidTags.WATER);
         ExplosionDamageCalculator explosionDamageCalculator = new ExplosionDamageCalculator() {
             public Optional<Float> getBlockExplosionResistance(Explosion explosion, BlockGetter blockGetter, BlockPos blockPosx, BlockState blockState, FluidState fluidState) {
                 return blockPosx.equals(blockPos) && bl2 ? Optional.of(Blocks.WATER.getExplosionResistance()) : super.getBlockExplosionResistance(explosion, blockGetter, blockPosx, blockState, fluidState);

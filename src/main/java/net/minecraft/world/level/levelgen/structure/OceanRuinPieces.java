@@ -10,6 +10,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
@@ -158,7 +159,7 @@ public class OceanRuinPieces {
 
         protected void handleDataMarker(String string, BlockPos blockPos, ServerLevelAccessor serverLevelAccessor, Random random, BoundingBox boundingBox) {
             if ("chest".equals(string)) {
-                serverLevelAccessor.setBlock(blockPos, (BlockState)Blocks.CHEST.defaultBlockState().setValue(ChestBlock.WATERLOGGED, serverLevelAccessor.getFluidState(blockPos).is(FluidTags.WATER)), 2);
+                serverLevelAccessor.setBlock(blockPos, (BlockState)Blocks.CHEST.defaultBlockState().setValue(ChestBlock.WATERLOGGED, serverLevelAccessor.getFluidState(blockPos).is((Tag)FluidTags.WATER)), 2);
                 BlockEntity blockEntity = serverLevelAccessor.getBlockEntity(blockPos);
                 if (blockEntity instanceof ChestBlockEntity) {
                     ((ChestBlockEntity)blockEntity).setLootTable(this.isLarge ? BuiltInLootTables.UNDERWATER_RUIN_BIG : BuiltInLootTables.UNDERWATER_RUIN_SMALL, random.nextLong());
@@ -202,7 +203,7 @@ public class OceanRuinPieces {
                 BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(m, o, n);
                 BlockState blockState = blockGetter.getBlockState(mutableBlockPos);
 
-                for(FluidState fluidState = blockGetter.getFluidState(mutableBlockPos); (blockState.isAir() || fluidState.is(FluidTags.WATER) || blockState.is(BlockTags.ICE)) && o > blockGetter.getMinBuildHeight() + 1; fluidState = blockGetter.getFluidState(mutableBlockPos)) {
+                for(FluidState fluidState = blockGetter.getFluidState(mutableBlockPos); (blockState.isAir() || fluidState.is((Tag)FluidTags.WATER) || blockState.is(BlockTags.ICE)) && o > blockGetter.getMinBuildHeight() + 1; fluidState = blockGetter.getFluidState(mutableBlockPos)) {
                     --o;
                     mutableBlockPos.set(m, o, n);
                     blockState = blockGetter.getBlockState(mutableBlockPos);

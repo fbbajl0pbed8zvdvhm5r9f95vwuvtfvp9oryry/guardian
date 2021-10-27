@@ -52,100 +52,113 @@ public class ResetChunksCommand {
         serverChunkCache.chunkMap.debugReloadGenerator();
         Vec3 vec3 = commandSourceStack.getPosition();
         ChunkPos chunkPos = new ChunkPos(new BlockPos(vec3));
+        int j = chunkPos.z - i;
+        int k = chunkPos.z + i;
+        int l = chunkPos.x - i;
+        int m = chunkPos.x + i;
 
-        for(int j = chunkPos.z - i; j <= chunkPos.z + i; ++j) {
-            for(int k = chunkPos.x - i; k <= chunkPos.x + i; ++k) {
-                ChunkPos chunkPos2 = new ChunkPos(k, j);
-                Iterator var9 = BlockPos.betweenClosed(chunkPos2.getMinBlockX(), serverLevel.getMinBuildHeight(), chunkPos2.getMinBlockZ(), chunkPos2.getMaxBlockX(), serverLevel.getMaxBuildHeight() - 1, chunkPos2.getMaxBlockZ()).iterator();
+        for(int n = j; n <= k; ++n) {
+            for(int o = l; o <= m; ++o) {
+                ChunkPos chunkPos2 = new ChunkPos(o, n);
+                LevelChunk levelChunk = serverChunkCache.getChunk(o, n, false);
+                if (levelChunk != null) {
+                    Iterator var14 = BlockPos.betweenClosed(chunkPos2.getMinBlockX(), serverLevel.getMinBuildHeight(), chunkPos2.getMinBlockZ(), chunkPos2.getMaxBlockX(), serverLevel.getMaxBuildHeight() - 1, chunkPos2.getMaxBlockZ()).iterator();
 
-                while(var9.hasNext()) {
-                    BlockPos blockPos = (BlockPos)var9.next();
-                    serverLevel.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 16);
+                    while(var14.hasNext()) {
+                        BlockPos blockPos = (BlockPos)var14.next();
+                        serverLevel.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 16);
+                    }
                 }
             }
         }
 
         ProcessorMailbox<Runnable> processorMailbox = ProcessorMailbox.create(Util.backgroundExecutor(), "worldgen-resetchunks");
-        long l = System.currentTimeMillis();
-        int m = (i * 2 + 1) * (i * 2 + 1);
-        UnmodifiableIterator var27 = ImmutableList.of(ChunkStatus.BIOMES, ChunkStatus.NOISE, ChunkStatus.SURFACE, ChunkStatus.CARVERS, ChunkStatus.LIQUID_CARVERS, ChunkStatus.FEATURES).iterator();
+        long p = System.currentTimeMillis();
+        int q = (i * 2 + 1) * (i * 2 + 1);
+        UnmodifiableIterator var32 = ImmutableList.of(ChunkStatus.BIOMES, ChunkStatus.NOISE, ChunkStatus.SURFACE, ChunkStatus.CARVERS, ChunkStatus.LIQUID_CARVERS, ChunkStatus.FEATURES).iterator();
 
-        long w;
-        while(var27.hasNext()) {
-            ChunkStatus chunkStatus = (ChunkStatus)var27.next();
-            w = System.currentTimeMillis();
+        long ab;
+        while(var32.hasNext()) {
+            ChunkStatus chunkStatus = (ChunkStatus)var32.next();
+            ab = System.currentTimeMillis();
             Supplier var10000 = () -> {
                 return Unit.INSTANCE;
             };
             Objects.requireNonNull(processorMailbox);
             CompletableFuture<Unit> completableFuture = CompletableFuture.supplyAsync(var10000, processorMailbox::tell);
 
-            for(int o = chunkPos.z - i; o <= chunkPos.z + i; ++o) {
-                for(int p = chunkPos.x - i; p <= chunkPos.x + i; ++p) {
-                    ChunkPos chunkPos3 = new ChunkPos(p, o);
-                    List<ChunkAccess> list = Lists.newArrayList();
-                    int q = Math.max(1, chunkStatus.getRange());
+            for(int s = chunkPos.z - i; s <= chunkPos.z + i; ++s) {
+                for(int t = chunkPos.x - i; t <= chunkPos.x + i; ++t) {
+                    ChunkPos chunkPos3 = new ChunkPos(t, s);
+                    LevelChunk levelChunk2 = serverChunkCache.getChunk(t, s, false);
+                    if (levelChunk2 != null) {
+                        List<ChunkAccess> list = Lists.newArrayList();
+                        int u = Math.max(1, chunkStatus.getRange());
 
-                    for(int r = chunkPos3.z - q; r <= chunkPos3.z + q; ++r) {
-                        for(int s = chunkPos3.x - q; s <= chunkPos3.x + q; ++s) {
-                            ChunkAccess chunkAccess = serverChunkCache.getChunk(s, r, chunkStatus.getParent(), true);
-                            Object chunkAccess4;
-                            if (chunkAccess instanceof ImposterProtoChunk) {
-                                chunkAccess4 = new ImposterProtoChunk(((ImposterProtoChunk)chunkAccess).getWrapped(), true);
-                            } else if (chunkAccess instanceof LevelChunk) {
-                                chunkAccess4 = new ImposterProtoChunk((LevelChunk)chunkAccess, true);
-                            } else {
-                                chunkAccess4 = chunkAccess;
+                        for(int v = chunkPos3.z - u; v <= chunkPos3.z + u; ++v) {
+                            for(int w = chunkPos3.x - u; w <= chunkPos3.x + u; ++w) {
+                                ChunkAccess chunkAccess = serverChunkCache.getChunk(w, v, chunkStatus.getParent(), true);
+                                Object chunkAccess4;
+                                if (chunkAccess instanceof ImposterProtoChunk) {
+                                    chunkAccess4 = new ImposterProtoChunk(((ImposterProtoChunk)chunkAccess).getWrapped(), true);
+                                } else if (chunkAccess instanceof LevelChunk) {
+                                    chunkAccess4 = new ImposterProtoChunk((LevelChunk)chunkAccess, true);
+                                } else {
+                                    chunkAccess4 = chunkAccess;
+                                }
+
+                                list.add(chunkAccess4);
                             }
-
-                            list.add(chunkAccess4);
                         }
-                    }
 
-                    Function var10001 = (unit) -> {
+                        Function var10001 = (unit) -> {
+                            Objects.requireNonNull(processorMailbox);
+                            return chunkStatus.generate(processorMailbox::tell, serverLevel, serverChunkCache.getGenerator(), serverLevel.getStructureManager(), serverChunkCache.getLightEngine(), (chunkAccess) -> {
+                                throw new UnsupportedOperationException("Not creating full chunks here");
+                            }, list, true).thenApply((either) -> {
+                                if (chunkStatus == ChunkStatus.NOISE) {
+                                    either.left().ifPresent((chunkAccess) -> {
+                                        Heightmap.primeHeightmaps(chunkAccess, ChunkStatus.POST_FEATURES);
+                                    });
+                                }
+
+                                return Unit.INSTANCE;
+                            });
+                        };
                         Objects.requireNonNull(processorMailbox);
-                        return chunkStatus.generate(processorMailbox::tell, serverLevel, serverLevel.getChunkSource().getGenerator(), serverLevel.getStructureManager(), serverChunkCache.getLightEngine(), (chunkAccess) -> {
-                            throw new UnsupportedOperationException("Not creating full chunks here");
-                        }, list, true).thenApply((either) -> {
-                            if (chunkStatus == ChunkStatus.NOISE) {
-                                either.left().ifPresent((chunkAccess) -> {
-                                    Heightmap.primeHeightmaps(chunkAccess, ChunkStatus.POST_FEATURES);
-                                });
-                            }
-
-                            return Unit.INSTANCE;
-                        });
-                    };
-                    Objects.requireNonNull(processorMailbox);
-                    completableFuture = completableFuture.thenComposeAsync(var10001, processorMailbox::tell);
+                        completableFuture = completableFuture.thenComposeAsync(var10001, processorMailbox::tell);
+                    }
                 }
             }
 
-            MinecraftServer var32 = commandSourceStack.getServer();
+            MinecraftServer var36 = commandSourceStack.getServer();
             Objects.requireNonNull(completableFuture);
-            var32.managedBlock(completableFuture::isDone);
-            Logger var33 = LOGGER;
-            String var35 = chunkStatus.getName();
-            var33.debug(var35 + " took " + (System.currentTimeMillis() - w) + " ms");
+            var36.managedBlock(completableFuture::isDone);
+            Logger var37 = LOGGER;
+            String var38 = chunkStatus.getName();
+            var37.debug(var38 + " took " + (System.currentTimeMillis() - ab) + " ms");
         }
 
-        long t = System.currentTimeMillis();
+        long x = System.currentTimeMillis();
 
-        for(int u = chunkPos.z - i; u <= chunkPos.z + i; ++u) {
-            for(int v = chunkPos.x - i; v <= chunkPos.x + i; ++v) {
-                ChunkPos chunkPos4 = new ChunkPos(v, u);
-                Iterator var31 = BlockPos.betweenClosed(chunkPos4.getMinBlockX(), serverLevel.getMinBuildHeight(), chunkPos4.getMinBlockZ(), chunkPos4.getMaxBlockX(), serverLevel.getMaxBuildHeight() - 1, chunkPos4.getMaxBlockZ()).iterator();
+        for(int y = chunkPos.z - i; y <= chunkPos.z + i; ++y) {
+            for(int z = chunkPos.x - i; z <= chunkPos.x + i; ++z) {
+                ChunkPos chunkPos4 = new ChunkPos(z, y);
+                LevelChunk levelChunk3 = serverChunkCache.getChunk(z, y, false);
+                if (levelChunk3 != null) {
+                    Iterator var41 = BlockPos.betweenClosed(chunkPos4.getMinBlockX(), serverLevel.getMinBuildHeight(), chunkPos4.getMinBlockZ(), chunkPos4.getMaxBlockX(), serverLevel.getMaxBuildHeight() - 1, chunkPos4.getMaxBlockZ()).iterator();
 
-                while(var31.hasNext()) {
-                    BlockPos blockPos2 = (BlockPos)var31.next();
-                    serverChunkCache.blockChanged(blockPos2);
+                    while(var41.hasNext()) {
+                        BlockPos blockPos2 = (BlockPos)var41.next();
+                        serverChunkCache.blockChanged(blockPos2);
+                    }
                 }
             }
         }
 
-        LOGGER.debug("blockChanged took " + (System.currentTimeMillis() - t) + " ms");
-        w = System.currentTimeMillis() - l;
-        commandSourceStack.sendSuccess(new TextComponent(String.format("%d chunks have been reset. This took %d ms for %d chunks, or %02f ms per chunk", m, w, m, (float)w / (float)m)), true);
+        LOGGER.debug("blockChanged took " + (System.currentTimeMillis() - x) + " ms");
+        ab = System.currentTimeMillis() - p;
+        commandSourceStack.sendSuccess(new TextComponent(String.format("%d chunks have been reset. This took %d ms for %d chunks, or %02f ms per chunk", q, ab, q, (float)ab / (float)q)), true);
         return 1;
     }
 }

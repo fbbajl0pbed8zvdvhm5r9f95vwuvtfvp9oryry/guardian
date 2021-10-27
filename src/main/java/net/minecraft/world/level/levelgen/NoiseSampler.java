@@ -8,7 +8,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.OverworldBiomeBuilder;
@@ -16,6 +18,7 @@ import net.minecraft.world.level.biome.TerrainShaper;
 import net.minecraft.world.level.biome.TheEndBiomeSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.synth.BlendedNoise;
 import net.minecraft.world.level.levelgen.synth.NoiseUtils;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
@@ -98,7 +101,7 @@ public class NoiseSampler implements Climate.Sampler {
         this.isNoiseCavesEnabled = bl;
         this.baseNoise = (noiseChunk) -> {
             return noiseChunk.createNoiseInterpolator((i, j, k) -> {
-                return this.calculateBaseNoise(i, j, k, noiseChunk.terrainInfo(QuartPos.fromBlock(i), QuartPos.fromBlock(k)));
+                return this.calculateBaseNoise(i, j, k, noiseChunk.noiseData(QuartPos.fromBlock(i), QuartPos.fromBlock(k)).terrainInfo(), noiseChunk.getBlender());
             });
         };
         if (noiseSettings.islandNoiseOverride()) {
@@ -121,7 +124,7 @@ public class NoiseSampler implements Climate.Sampler {
         int q = m + noiseSettings.height();
         PositionalRandomFactory positionalRandomFactory = algorithm.newInstance(l).forkPositional();
         if (algorithm != WorldgenRandom.Algorithm.LEGACY) {
-            this.blendedNoise = new BlendedNoise(positionalRandomFactory.fromHashOf("terrain"), noiseSettings.noiseSamplingSettings(), i, j);
+            this.blendedNoise = new BlendedNoise(positionalRandomFactory.fromHashOf(new ResourceLocation("terrain")), noiseSettings.noiseSamplingSettings(), i, j);
             this.temperatureNoise = Noises.instantiate(registry, positionalRandomFactory, Noises.TEMPERATURE);
             this.humidityNoise = Noises.instantiate(registry, positionalRandomFactory, Noises.VEGETATION);
             this.offsetNoise = Noises.instantiate(registry, positionalRandomFactory, Noises.SHIFT);
@@ -133,9 +136,9 @@ public class NoiseSampler implements Climate.Sampler {
             this.offsetNoise = NormalNoise.create(positionalRandomFactory.fromHashOf(Noises.SHIFT.location()), new NormalNoise.NoiseParameters(0, 0.0, new double[0]));
         }
 
-        this.aquiferPositionalRandomFactory = positionalRandomFactory.fromHashOf("aquifer").forkPositional();
-        this.oreVeinsPositionalRandomFactory = positionalRandomFactory.fromHashOf("ore").forkPositional();
-        this.depthBasedLayerPositionalRandomFactory = positionalRandomFactory.fromHashOf("depth_based_layer").forkPositional();
+        this.aquiferPositionalRandomFactory = positionalRandomFactory.fromHashOf(new ResourceLocation("aquifer")).forkPositional();
+        this.oreVeinsPositionalRandomFactory = positionalRandomFactory.fromHashOf(new ResourceLocation("ore")).forkPositional();
+        this.depthBasedLayerPositionalRandomFactory = positionalRandomFactory.fromHashOf(new ResourceLocation("depth_based_layer")).forkPositional();
         this.barrierNoise = Noises.instantiate(registry, positionalRandomFactory, Noises.AQUIFER_BARRIER);
         this.fluidLevelFloodednessNoise = Noises.instantiate(registry, positionalRandomFactory, Noises.AQUIFER_FLUID_LEVEL_FLOODEDNESS);
         this.lavaNoise = Noises.instantiate(registry, positionalRandomFactory, Noises.AQUIFER_LAVA);
@@ -179,69 +182,69 @@ public class NoiseSampler implements Climate.Sampler {
         };
     }
 
-    private double calculateBaseNoise(int i, int j, int k, TerrainInfo terrainInfo) {
+    private double calculateBaseNoise(int i, int j, int k, TerrainInfo terrainInfo, Blender blender) {
         double d = this.blendedNoise.calculateNoise(i, j, k);
         boolean bl = !this.isNoiseCavesEnabled;
-        return this.calculateBaseNoise(i, j, k, terrainInfo, d, bl, true);
+        return this.calculateBaseNoise(i, j, k, terrainInfo, d, bl, true, blender);
     }
 
-    private double calculateBaseNoise(int i, int j, int k, TerrainInfo terrainInfo, double d, boolean bl, boolean bl2) {
+    private double calculateBaseNoise(int i, int j, int k, TerrainInfo terrainInfo, double d, boolean bl, boolean bl2, Blender blender) {
+        double h;
         double l;
         double m;
-        double n;
-        double fb;
         if (this.dimensionDensityFactor == 0.0 && this.dimensionDensityOffset == -0.030078125) {
-            l = 0.0;
+            h = 0.0;
         } else {
-            m = bl2 ? this.sampleJaggedNoise(terrainInfo.jaggedness(), (double)i, (double)k) : 0.0;
-            n = this.computeDimensionDensity((double)j);
-            fb = (n + terrainInfo.offset() + m) * terrainInfo.factor();
-            l = fb * (double)(fb > 0.0 ? 4 : 1);
+            l = bl2 ? this.sampleJaggedNoise(terrainInfo.jaggedness(), (double)i, (double)k) : 0.0;
+            m = (this.computeBaseDensity(j, terrainInfo) + l) * terrainInfo.factor();
+            h = m * (double)(m > 0.0 ? 4 : 1);
         }
 
-        m = l + d;
-        n = 1.5625;
+        l = h + d;
+        m = 1.5625;
+        double eb;
+        double gb;
         double hb;
-        double ib;
-        double r;
-        if (!bl && !(m < -64.0)) {
-            r = m - 1.5625;
-            boolean bl3 = r < 0.0;
-            double s = this.getBigEntrances(i, j, k);
-            double t = this.spaghettiRoughness(i, j, k);
-            double u = this.getSpaghetti3D(i, j, k);
-            double v = Math.min(s, u + t);
+        double q;
+        if (!bl && !(l < -64.0)) {
+            q = l - 1.5625;
+            boolean bl3 = q < 0.0;
+            double r = this.getBigEntrances(i, j, k);
+            double s = this.spaghettiRoughness(i, j, k);
+            double t = this.getSpaghetti3D(i, j, k);
+            double u = Math.min(r, t + s);
             if (bl3) {
-                fb = m;
-                hb = v * 5.0;
-                ib = -64.0;
+                eb = l;
+                gb = u * 5.0;
+                hb = -64.0;
             } else {
-                double z = this.getLayerizedCaverns(i, j, k);
-                double gb;
-                if (z > 64.0) {
-                    fb = 64.0;
+                double y = this.getLayerizedCaverns(i, j, k);
+                double fb;
+                if (y > 64.0) {
+                    eb = 64.0;
                 } else {
-                    gb = this.cheeseNoiseSource.getValue((double)i, (double)j / 1.5, (double)k);
-                    double cb = Mth.clamp(gb + 0.27, -1.0, 1.0);
-                    double db = r * 1.28;
-                    double eb = cb + Mth.clampedLerp(0.5, 0.0, db);
-                    fb = eb + z;
+                    fb = this.cheeseNoiseSource.getValue((double)i, (double)j / 1.5, (double)k);
+                    double bb = Mth.clamp(fb + 0.27, -1.0, 1.0);
+                    double cb = q * 1.28;
+                    double db = bb + Mth.clampedLerp(0.5, 0.0, cb);
+                    eb = db + y;
                 }
 
-                gb = this.getSpaghetti2D(i, j, k);
-                hb = Math.min(v, gb + t);
-                ib = this.getPillars(i, j, k);
+                fb = this.getSpaghetti2D(i, j, k);
+                gb = Math.min(u, fb + s);
+                hb = this.getPillars(i, j, k);
             }
         } else {
-            fb = m;
-            hb = 64.0;
-            ib = -64.0;
+            eb = l;
+            gb = 64.0;
+            hb = -64.0;
         }
 
-        r = Math.max(Math.min(fb, hb), ib);
-        r = this.applySlide(r, j / this.cellHeight);
-        r = Mth.clamp(r, -64.0, 64.0);
-        return r;
+        q = Math.max(Math.min(eb, gb), hb);
+        q = this.applySlide(q, j / this.cellHeight);
+        q = blender.blendDensity(i, j, k, q);
+        q = Mth.clamp(q, -64.0, 64.0);
+        return q;
     }
 
     private double sampleJaggedNoise(double d, double e, double f) {
@@ -254,9 +257,9 @@ public class NoiseSampler implements Climate.Sampler {
         }
     }
 
-    private double computeDimensionDensity(double d) {
-        double e = 1.0 - d / 128.0;
-        return e * this.dimensionDensityFactor + this.dimensionDensityOffset;
+    private double computeBaseDensity(int i, TerrainInfo terrainInfo) {
+        double d = 1.0 - (double)i / 128.0;
+        return d * this.dimensionDensityFactor + terrainInfo.offset();
     }
 
     private double applySlide(double d, int i) {
@@ -334,7 +337,7 @@ public class NoiseSampler implements Climate.Sampler {
         for(int k = this.minCellY + this.cellCountY; k >= this.minCellY; --k) {
             int l = k * this.cellHeight;
             double d = -0.703125;
-            double e = this.calculateBaseNoise(i, l, j, terrainInfo, -0.703125, true, false);
+            double e = this.calculateBaseNoise(i, l, j, terrainInfo, -0.703125, true, false, Blender.empty());
             if (e > 0.390625) {
                 return l;
             }
@@ -353,23 +356,31 @@ public class NoiseSampler implements Climate.Sampler {
         }
     }
 
+    @VisibleForDebug
+    public FlatNoiseData noiseData(int i, int j, Blender blender) {
+        double d = (double)i + this.getOffset(i, 0, j);
+        double e = (double)j + this.getOffset(j, i, 0);
+        double f = this.getContinentalness(d, 0.0, e);
+        double g = this.getWeirdness(d, 0.0, e);
+        double h = this.getErosion(d, 0.0, e);
+        TerrainInfo terrainInfo = this.terrainInfo(QuartPos.toBlock(i), QuartPos.toBlock(j), (float)f, (float)g, (float)h, blender);
+        return new FlatNoiseData(d, e, f, g, h, terrainInfo);
+    }
+
     public Climate.TargetPoint sample(int i, int j, int k) {
-        double d = (double)i + this.getOffset(i, 0, k);
-        double e = (double)k + this.getOffset(k, i, 0);
-        float f = (float)this.getContinentalness(d, 0.0, e);
-        float g = (float)this.getErosion(d, 0.0, e);
-        float h = (float)this.getWeirdness(d, 0.0, e);
-        double l = (double)this.shaper.offset(this.shaper.makePoint(f, g, h));
-        return this.target(i, j, k, d, e, f, g, h, l);
+        return this.target(i, j, k, this.noiseData(i, k, Blender.empty()));
     }
 
-    protected Climate.TargetPoint target(int i, int j, int k, double d, double e, float f, float g, float h, double l) {
-        double m = (double)j + this.getOffset(j, k, i);
-        double n = this.computeDimensionDensity((double)QuartPos.toBlock(j)) + l;
-        return Climate.target((float)this.getTemperature(d, m, e), (float)this.getHumidity(d, m, e), f, g, (float)n, h);
+    @VisibleForDebug
+    public Climate.TargetPoint target(int i, int j, int k, FlatNoiseData flatNoiseData) {
+        double d = flatNoiseData.shiftedX();
+        double e = (double)j + this.getOffset(j, k, i);
+        double f = flatNoiseData.shiftedZ();
+        double g = this.computeBaseDensity(QuartPos.toBlock(j), flatNoiseData.terrainInfo());
+        return Climate.target((float)this.getTemperature(d, e, f), (float)this.getHumidity(d, e, f), (float)flatNoiseData.continentalness(), (float)flatNoiseData.erosion(), (float)g, (float)flatNoiseData.weirdness());
     }
 
-    public TerrainInfo terrainInfo(int i, int j, float f, float g, float h) {
+    public TerrainInfo terrainInfo(int i, int j, float f, float g, float h, Blender blender) {
         if (this.islandNoise != null) {
             double d = (double)(TheEndBiomeSource.getHeightValue(this.islandNoise, i / 8, j / 8) - 8.0F);
             double k;
@@ -382,7 +393,7 @@ public class NoiseSampler implements Climate.Sampler {
             return new TerrainInfo(d, k, 0.0);
         } else {
             TerrainShaper.Point point = this.shaper.makePoint(f, h, g);
-            return new TerrainInfo((double)this.shaper.offset(point), (double)this.shaper.factor(point), (double)this.shaper.jaggedness(point));
+            return blender.blendOffsetAndFactor(i, j, new TerrainInfo((double)this.shaper.offset(point), (double)this.shaper.factor(point), (double)this.shaper.jaggedness(point)));
         }
     }
 
@@ -390,18 +401,20 @@ public class NoiseSampler implements Climate.Sampler {
         return Climate.findSpawnPosition(this.spawnTarget, this);
     }
 
+    @VisibleForDebug
     public double getOffset(int i, int j, int k) {
         return this.offsetNoise.getValue((double)i, (double)j, (double)k) * 4.0;
     }
 
-    public double getTemperature(double d, double e, double f) {
+    private double getTemperature(double d, double e, double f) {
         return this.temperatureNoise.getValue(d, 0.0, f);
     }
 
-    public double getHumidity(double d, double e, double f) {
+    private double getHumidity(double d, double e, double f) {
         return this.humidityNoise.getValue(d, 0.0, f);
     }
 
+    @VisibleForDebug
     public double getContinentalness(double d, double e, double f) {
         double h;
         if (SharedConstants.debugGenerateSquareTerrainWithoutNoise) {
@@ -419,6 +432,7 @@ public class NoiseSampler implements Climate.Sampler {
         }
     }
 
+    @VisibleForDebug
     public double getErosion(double d, double e, double f) {
         double h;
         if (SharedConstants.debugGenerateSquareTerrainWithoutNoise) {
@@ -436,6 +450,7 @@ public class NoiseSampler implements Climate.Sampler {
         }
     }
 
+    @VisibleForDebug
     public double getWeirdness(double d, double e, double f) {
         return this.weirdnessNoise.getValue(d, e, f);
     }
@@ -554,6 +569,41 @@ public class NoiseSampler implements Climate.Sampler {
             this.filler = blockState3;
             this.minY = i;
             this.maxY = j;
+        }
+    }
+
+    public static record FlatNoiseData(double shiftedX, double shiftedZ, double continentalness, double weirdness, double erosion, TerrainInfo terrainInfo) {
+        public FlatNoiseData(double d, double e, double f, double g, double h, TerrainInfo terrainInfo) {
+            this.shiftedX = d;
+            this.shiftedZ = e;
+            this.continentalness = f;
+            this.weirdness = g;
+            this.erosion = h;
+            this.terrainInfo = terrainInfo;
+        }
+
+        public double shiftedX() {
+            return this.shiftedX;
+        }
+
+        public double shiftedZ() {
+            return this.shiftedZ;
+        }
+
+        public double continentalness() {
+            return this.continentalness;
+        }
+
+        public double weirdness() {
+            return this.weirdness;
+        }
+
+        public double erosion() {
+            return this.erosion;
+        }
+
+        public TerrainInfo terrainInfo() {
+            return this.terrainInfo;
         }
     }
 

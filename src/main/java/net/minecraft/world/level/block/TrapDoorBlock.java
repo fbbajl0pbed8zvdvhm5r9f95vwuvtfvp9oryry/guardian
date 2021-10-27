@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.Material;
@@ -82,7 +83,7 @@ public class TrapDoorBlock extends HorizontalDirectionalBlock implements SimpleW
             blockState = (BlockState)blockState.cycle(OPEN);
             level.setBlock(blockPos, blockState, 2);
             if ((Boolean)blockState.getValue(WATERLOGGED)) {
-                level.getLiquidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+                level.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
             }
 
             this.playSound(player, level, blockPos, (Boolean)blockState.getValue(OPEN));
@@ -114,7 +115,7 @@ public class TrapDoorBlock extends HorizontalDirectionalBlock implements SimpleW
 
                 level.setBlock(blockPos, (BlockState)blockState.setValue(POWERED, bl2), 2);
                 if ((Boolean)blockState.getValue(WATERLOGGED)) {
-                    level.getLiquidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+                    level.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
                 }
             }
 
@@ -148,7 +149,7 @@ public class TrapDoorBlock extends HorizontalDirectionalBlock implements SimpleW
 
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
         if ((Boolean)blockState.getValue(WATERLOGGED)) {
-            levelAccessor.getLiquidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+            levelAccessor.scheduleTick(blockPos, (Fluid)Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
         }
 
         return super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);

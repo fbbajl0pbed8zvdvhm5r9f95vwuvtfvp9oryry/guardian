@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -37,7 +38,7 @@ public class FarmBlock extends Block {
 
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
         if (direction == Direction.UP && !blockState.canSurvive(levelAccessor, blockPos)) {
-            levelAccessor.getBlockTicks().scheduleTick(blockPos, this, 1);
+            levelAccessor.scheduleTick(blockPos, (Block)this, 1);
         }
 
         return super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
@@ -108,7 +109,7 @@ public class FarmBlock extends Block {
             }
 
             blockPos2 = (BlockPos)var2.next();
-        } while(!levelReader.getFluidState(blockPos2).is(FluidTags.WATER));
+        } while(!levelReader.getFluidState(blockPos2).is((Tag)FluidTags.WATER));
 
         return true;
     }

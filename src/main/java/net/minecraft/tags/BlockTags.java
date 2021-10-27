@@ -112,6 +112,7 @@ public final class BlockTags {
     public static final Tag.Named<Block> MOSS_REPLACEABLE;
     public static final Tag.Named<Block> LUSH_GROUND_REPLACEABLE;
     public static final Tag.Named<Block> SMALL_DRIPLEAF_PLACEABLE;
+    public static final Tag.Named<Block> BIG_DRIPLEAF_PLACEABLE;
     public static final Tag.Named<Block> SNOW;
     public static final Tag.Named<Block> MINEABLE_WITH_AXE;
     public static final Tag.Named<Block> MINEABLE_WITH_HOE;
@@ -244,6 +245,7 @@ public final class BlockTags {
         MOSS_REPLACEABLE = bind("moss_replaceable");
         LUSH_GROUND_REPLACEABLE = bind("lush_ground_replaceable");
         SMALL_DRIPLEAF_PLACEABLE = bind("small_dripleaf_placeable");
+        BIG_DRIPLEAF_PLACEABLE = bind("big_dripleaf_placeable");
         SNOW = bind("snow");
         MINEABLE_WITH_AXE = bind("mineable/axe");
         MINEABLE_WITH_HOE = bind("mineable/hoe");

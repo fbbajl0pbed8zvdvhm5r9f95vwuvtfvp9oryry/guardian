@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -68,18 +69,18 @@ public class ScaffoldingBlock extends Block implements SimpleWaterloggedBlock {
 
     public void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (!level.isClientSide) {
-            level.getBlockTicks().scheduleTick(blockPos, this, 1);
+            level.scheduleTick(blockPos, this, 1);
         }
 
     }
 
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
         if ((Boolean)blockState.getValue(WATERLOGGED)) {
-            levelAccessor.getLiquidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+            levelAccessor.scheduleTick(blockPos, (Fluid)Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
         }
 
         if (!levelAccessor.isClientSide()) {
-            levelAccessor.getBlockTicks().scheduleTick(blockPos, this, 1);
+            levelAccessor.scheduleTick(blockPos, (Block)this, 1);
         }
 
         return blockState;

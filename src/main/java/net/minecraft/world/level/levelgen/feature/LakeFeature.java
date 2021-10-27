@@ -89,7 +89,7 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
                                 boolean bl2 = u >= 4;
                                 worldGenLevel.setBlock(blockPos3, bl2 ? AIR : blockStateConfiguration.state, 2);
                                 if (bl2) {
-                                    worldGenLevel.getBlockTicks().scheduleTick(blockPos3, AIR.getBlock(), 0);
+                                    worldGenLevel.scheduleTick(blockPos3, AIR.getBlock(), 0);
                                     this.markAboveForPostProcessing(worldGenLevel, blockPos3);
                                 }
                             }

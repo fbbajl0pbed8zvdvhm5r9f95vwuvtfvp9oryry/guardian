@@ -6,6 +6,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.Tag;
 
 @Environment(EnvType.CLIENT)
 public class BubbleColumnUpParticle extends TextureSheetParticle {
@@ -23,7 +24,7 @@ public class BubbleColumnUpParticle extends TextureSheetParticle {
 
     public void tick() {
         super.tick();
-        if (!this.removed && !this.level.getFluidState(new BlockPos(this.x, this.y, this.z)).is(FluidTags.WATER)) {
+        if (!this.removed && !this.level.getFluidState(new BlockPos(this.x, this.y, this.z)).is((Tag)FluidTags.WATER)) {
             this.remove();
         }
 

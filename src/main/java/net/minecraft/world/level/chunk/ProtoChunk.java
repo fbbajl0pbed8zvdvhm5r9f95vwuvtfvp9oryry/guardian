@@ -22,38 +22,54 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.BelowZeroRetrogen;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.blending.GenerationUpgradeData;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.minecraft.world.ticks.LevelChunkTicks;
+import net.minecraft.world.ticks.ProtoChunkTicks;
+import net.minecraft.world.ticks.TickContainerAccess;
 
 public class ProtoChunk extends ChunkAccess {
-    private static final Logger LOGGER = LogManager.getLogger();
     @Nullable
     private volatile LevelLightEngine lightEngine;
     private volatile ChunkStatus status;
     private final List<CompoundTag> entities;
     private final List<BlockPos> lights;
     private final Map<GenerationStep.Carving, CarvingMask> carvingMasks;
+    @Nullable
+    private BelowZeroRetrogen belowZeroRetrogen;
+    private final ProtoChunkTicks<Block> blockTicks;
+    private final ProtoChunkTicks<Fluid> fluidTicks;
 
-    public ProtoChunk(ChunkPos chunkPos, UpgradeData upgradeData, LevelHeightAccessor levelHeightAccessor, Registry<Biome> registry) {
-        this(chunkPos, upgradeData, (LevelChunkSection[])null, new ProtoTickList((block) -> {
-            return block == null || block.defaultBlockState().isAir();
-        }, chunkPos, levelHeightAccessor), new ProtoTickList((fluid) -> {
-            return fluid == null || fluid == Fluids.EMPTY;
-        }, chunkPos, levelHeightAccessor), levelHeightAccessor, registry);
+    public ProtoChunk(ChunkPos chunkPos, UpgradeData upgradeData, LevelHeightAccessor levelHeightAccessor, Registry<Biome> registry, @Nullable GenerationUpgradeData generationUpgradeData) {
+        this(chunkPos, upgradeData, (LevelChunkSection[])null, new ProtoChunkTicks(), new ProtoChunkTicks(), levelHeightAccessor, registry, generationUpgradeData);
     }
 
-    public ProtoChunk(ChunkPos chunkPos, UpgradeData upgradeData, @Nullable LevelChunkSection[] levelChunkSections, ProtoTickList<Block> protoTickList, ProtoTickList<Fluid> protoTickList2, LevelHeightAccessor levelHeightAccessor, Registry<Biome> registry) {
-        super(chunkPos, upgradeData, levelHeightAccessor, registry, 0L, levelChunkSections, protoTickList, protoTickList2);
+    public ProtoChunk(ChunkPos chunkPos, UpgradeData upgradeData, @Nullable LevelChunkSection[] levelChunkSections, ProtoChunkTicks<Block> protoChunkTicks, ProtoChunkTicks<Fluid> protoChunkTicks2, LevelHeightAccessor levelHeightAccessor, Registry<Biome> registry, @Nullable GenerationUpgradeData generationUpgradeData) {
+        super(chunkPos, upgradeData, levelHeightAccessor, registry, 0L, levelChunkSections, generationUpgradeData);
         this.status = ChunkStatus.EMPTY;
         this.entities = Lists.newArrayList();
         this.lights = Lists.newArrayList();
         this.carvingMasks = new Object2ObjectArrayMap();
+        this.blockTicks = protoChunkTicks;
+        this.fluidTicks = protoChunkTicks2;
+    }
+
+    public TickContainerAccess<Block> getBlockTicks() {
+        return this.blockTicks;
+    }
+
+    public TickContainerAccess<Fluid> getFluidTicks() {
+        return this.fluidTicks;
+    }
+
+    public ChunkAccess.TicksToSave getTicksForSerialization() {
+        return new ChunkAccess.TicksToSave(this.blockTicks, this.fluidTicks);
     }
 
     public BlockState getBlockState(BlockPos blockPos) {
@@ -190,6 +206,10 @@ public class ProtoChunk extends ChunkAccess {
 
     public void setStatus(ChunkStatus chunkStatus) {
         this.status = chunkStatus;
+        if (this.belowZeroRetrogen != null && chunkStatus.isOrAfter(this.belowZeroRetrogen.targetStatus())) {
+            this.setBelowZeroRetrogen((BelowZeroRetrogen)null);
+        }
+
         this.setUnsaved(true);
     }
 
@@ -261,6 +281,27 @@ public class ProtoChunk extends ChunkAccess {
 
     public void setLightEngine(LevelLightEngine levelLightEngine) {
         this.lightEngine = levelLightEngine;
+    }
+
+    public void setBelowZeroRetrogen(@Nullable BelowZeroRetrogen belowZeroRetrogen) {
+        this.belowZeroRetrogen = belowZeroRetrogen;
+    }
+
+    @Nullable
+    public BelowZeroRetrogen getBelowZeroRetrogen() {
+        return this.belowZeroRetrogen;
+    }
+
+    private static <T> LevelChunkTicks<T> unpackTicks(ProtoChunkTicks<T> protoChunkTicks) {
+        return new LevelChunkTicks(protoChunkTicks.scheduledTicks());
+    }
+
+    public LevelChunkTicks<Block> unpackBlockTicks() {
+        return unpackTicks(this.blockTicks);
+    }
+
+    public LevelChunkTicks<Fluid> unpackFluidTicks() {
+        return unpackTicks(this.fluidTicks);
     }
 }
 

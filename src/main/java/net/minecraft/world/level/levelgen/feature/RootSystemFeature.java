@@ -52,7 +52,7 @@ public class RootSystemFeature extends Feature<RootSystemConfiguration> {
     }
 
     private static boolean isAllowedTreeSpace(BlockState blockState, int i, int j) {
-        return blockState.isAir() || i <= j && blockState.getFluidState().is(FluidTags.WATER);
+        return blockState.isAir() || i <= j && blockState.getFluidState().is((Tag)FluidTags.WATER);
     }
 
     private boolean placeDirtAndTree(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, RootSystemConfiguration rootSystemConfiguration, Random random, BlockPos.MutableBlockPos mutableBlockPos, BlockPos blockPos) {
@@ -64,7 +64,7 @@ public class RootSystemFeature extends Feature<RootSystemConfiguration> {
             if (TreeFeature.validTreePos(worldGenLevel, mutableBlockPos)) {
                 if (this.spaceForTree(worldGenLevel, rootSystemConfiguration, mutableBlockPos)) {
                     BlockPos blockPos2 = mutableBlockPos.below();
-                    if (worldGenLevel.getFluidState(blockPos2).is(FluidTags.LAVA) || !worldGenLevel.getBlockState(blockPos2).getMaterial().isSolid()) {
+                    if (worldGenLevel.getFluidState(blockPos2).is((Tag)FluidTags.LAVA) || !worldGenLevel.getBlockState(blockPos2).getMaterial().isSolid()) {
                         return false;
                     }
 

@@ -101,6 +101,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     private final WorldBorder worldBorder;
     private final BiomeManager biomeManager;
     private final ResourceKey<Level> dimension;
+    private long subTickCount;
 
     protected Level(WritableLevelData writableLevelData, ResourceKey<Level> resourceKey, final DimensionType dimensionType, Supplier<ProfilerFiller> supplier, boolean bl, boolean bl2, long l) {
         this.profiler = supplier;
@@ -906,6 +907,10 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
             }
         }
 
+    }
+
+    public long nextSubTickCount() {
+        return (long)(this.subTickCount++);
     }
 
     static {

@@ -18,6 +18,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -99,7 +100,7 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
 
         do {
             mutableBlockPos.move(Direction.UP);
-        } while(levelAccessor.getFluidState(mutableBlockPos).is(FluidTags.LAVA));
+        } while(levelAccessor.getFluidState(mutableBlockPos).is((Tag)FluidTags.LAVA));
 
         return levelAccessor.getBlockState(mutableBlockPos).isAir();
     }
@@ -226,7 +227,7 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
                     }
 
                     blockPos = (BlockPos)var17.next();
-                } while(this.level.getFluidState(blockPos).is(FluidTags.LAVA));
+                } while(this.level.getFluidState(blockPos).is((Tag)FluidTags.LAVA));
 
                 g = this.level.getBlockFloorHeight(blockPos);
             } while(!DismountHelper.isBlockFloorValid(g));
@@ -314,7 +315,7 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
     private void floatStrider() {
         if (this.isInLava()) {
             CollisionContext collisionContext = CollisionContext.of(this);
-            if (collisionContext.isAbove(LiquidBlock.STABLE_SHAPE, this.blockPosition(), true) && !this.level.getFluidState(this.blockPosition().above()).is(FluidTags.LAVA)) {
+            if (collisionContext.isAbove(LiquidBlock.STABLE_SHAPE, this.blockPosition(), true) && !this.level.getFluidState(this.blockPosition().above()).is((Tag)FluidTags.LAVA)) {
                 this.onGround = true;
             } else {
                 this.setDeltaMovement(this.getDeltaMovement().scale(0.5).add(0.0, 0.05, 0.0));
@@ -356,7 +357,7 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
     }
 
     public float getWalkTargetValue(BlockPos blockPos, LevelReader levelReader) {
-        if (levelReader.getBlockState(blockPos).getFluidState().is(FluidTags.LAVA)) {
+        if (levelReader.getBlockState(blockPos).getFluidState().is((Tag)FluidTags.LAVA)) {
             return 10.0F;
         } else {
             return this.isInLava() ? Float.NEGATIVE_INFINITY : 0.0F;

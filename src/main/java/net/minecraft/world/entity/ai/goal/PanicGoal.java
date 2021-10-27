@@ -4,6 +4,7 @@ import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
@@ -85,7 +86,7 @@ public class PanicGoal extends Goal {
             for(int o = l - j; o <= l + j; ++o) {
                 for(int p = m - i; p <= m + i; ++p) {
                     mutableBlockPos.set(n, o, p);
-                    if (blockGetter.getFluidState(mutableBlockPos).is(FluidTags.WATER)) {
+                    if (blockGetter.getFluidState(mutableBlockPos).is((Tag)FluidTags.WATER)) {
                         float g = (float)((n - k) * (n - k) + (o - l) * (o - l) + (p - m) * (p - m));
                         if (g < f) {
                             f = g;

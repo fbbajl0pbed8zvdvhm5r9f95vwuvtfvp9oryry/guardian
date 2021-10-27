@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
@@ -73,7 +74,7 @@ public class CactusBlock extends Block {
 
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
         if (!blockState.canSurvive(levelAccessor, blockPos)) {
-            levelAccessor.getBlockTicks().scheduleTick(blockPos, this, 1);
+            levelAccessor.scheduleTick(blockPos, (Block)this, 1);
         }
 
         return super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
@@ -93,7 +94,7 @@ public class CactusBlock extends Block {
             direction = (Direction)var4.next();
             BlockState blockState2 = levelReader.getBlockState(blockPos.relative(direction));
             material = blockState2.getMaterial();
-        } while(!material.isSolid() && !levelReader.getFluidState(blockPos.relative(direction)).is(FluidTags.LAVA));
+        } while(!material.isSolid() && !levelReader.getFluidState(blockPos.relative(direction)).is((Tag)FluidTags.LAVA));
 
         return false;
     }

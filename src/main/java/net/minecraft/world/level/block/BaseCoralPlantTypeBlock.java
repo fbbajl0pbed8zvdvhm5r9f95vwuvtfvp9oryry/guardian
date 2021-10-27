@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
@@ -13,6 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -29,7 +31,7 @@ public class BaseCoralPlantTypeBlock extends Block implements SimpleWaterloggedB
 
     protected void tryScheduleDieTick(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos) {
         if (!scanForWater(blockState, levelAccessor, blockPos)) {
-            levelAccessor.getBlockTicks().scheduleTick(blockPos, this, 60 + levelAccessor.getRandom().nextInt(40));
+            levelAccessor.scheduleTick(blockPos, (Block)this, 60 + levelAccessor.getRandom().nextInt(40));
         }
 
     }
@@ -43,7 +45,7 @@ public class BaseCoralPlantTypeBlock extends Block implements SimpleWaterloggedB
 
             for(int var5 = 0; var5 < var4; ++var5) {
                 Direction direction = var3[var5];
-                if (blockGetter.getFluidState(blockPos.relative(direction)).is(FluidTags.WATER)) {
+                if (blockGetter.getFluidState(blockPos.relative(direction)).is((Tag)FluidTags.WATER)) {
                     return true;
                 }
             }
@@ -55,7 +57,7 @@ public class BaseCoralPlantTypeBlock extends Block implements SimpleWaterloggedB
     @Nullable
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
         FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
-        return (BlockState)this.defaultBlockState().setValue(WATERLOGGED, fluidState.is(FluidTags.WATER) && fluidState.getAmount() == 8);
+        return (BlockState)this.defaultBlockState().setValue(WATERLOGGED, fluidState.is((Tag)FluidTags.WATER) && fluidState.getAmount() == 8);
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
@@ -64,7 +66,7 @@ public class BaseCoralPlantTypeBlock extends Block implements SimpleWaterloggedB
 
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
         if ((Boolean)blockState.getValue(WATERLOGGED)) {
-            levelAccessor.getLiquidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+            levelAccessor.scheduleTick(blockPos, (Fluid)Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
         }
 
         return direction == Direction.DOWN && !this.canSurvive(blockState, levelAccessor, blockPos) ? Blocks.AIR.defaultBlockState() : super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);

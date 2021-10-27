@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -102,7 +103,7 @@ public class SlabBlock extends Block implements SimpleWaterloggedBlock {
 
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
         if ((Boolean)blockState.getValue(WATERLOGGED)) {
-            levelAccessor.getLiquidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+            levelAccessor.scheduleTick(blockPos, (Fluid)Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
         }
 
         return super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
@@ -113,7 +114,7 @@ public class SlabBlock extends Block implements SimpleWaterloggedBlock {
             case LAND:
                 return false;
             case WATER:
-                return blockGetter.getFluidState(blockPos).is(FluidTags.WATER);
+                return blockGetter.getFluidState(blockPos).is((Tag)FluidTags.WATER);
             case AIR:
                 return false;
             default:

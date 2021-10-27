@@ -19,6 +19,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -439,7 +440,7 @@ public class Boat extends Entity {
                 for(int q = m; q < n; ++q) {
                     mutableBlockPos.set(p, o, q);
                     FluidState fluidState = this.level.getFluidState(mutableBlockPos);
-                    if (fluidState.is(FluidTags.WATER)) {
+                    if (fluidState.is((Tag)FluidTags.WATER)) {
                         f = Math.max(f, fluidState.getHeight(this.level, mutableBlockPos));
                     }
 
@@ -509,7 +510,7 @@ public class Boat extends Entity {
                 for(int q = m; q < n; ++q) {
                     mutableBlockPos.set(o, p, q);
                     FluidState fluidState = this.level.getFluidState(mutableBlockPos);
-                    if (fluidState.is(FluidTags.WATER)) {
+                    if (fluidState.is((Tag)FluidTags.WATER)) {
                         float f = (float)p + fluidState.getHeight(this.level, mutableBlockPos);
                         this.waterLevel = Math.max((double)f, this.waterLevel);
                         bl |= aABB.minY < (double)f;
@@ -539,7 +540,7 @@ public class Boat extends Entity {
                 for(int q = m; q < n; ++q) {
                     mutableBlockPos.set(o, p, q);
                     FluidState fluidState = this.level.getFluidState(mutableBlockPos);
-                    if (fluidState.is(FluidTags.WATER) && d < (double)((float)mutableBlockPos.getY() + fluidState.getHeight(this.level, mutableBlockPos))) {
+                    if (fluidState.is((Tag)FluidTags.WATER) && d < (double)((float)mutableBlockPos.getY() + fluidState.getHeight(this.level, mutableBlockPos))) {
                         if (!fluidState.isSource()) {
                             return Boat.Status.UNDER_FLOWING_WATER;
                         }
@@ -756,7 +757,7 @@ public class Boat extends Entity {
                 }
 
                 this.resetFallDistance();
-            } else if (!this.level.getFluidState(this.blockPosition().below()).is(FluidTags.WATER) && d < 0.0) {
+            } else if (!this.level.getFluidState(this.blockPosition().below()).is((Tag)FluidTags.WATER) && d < 0.0) {
                 this.fallDistance = (float)((double)this.fallDistance - d);
             }
 

@@ -1,5 +1,6 @@
 package net.minecraft.util;
 
+import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Either;
@@ -153,6 +154,10 @@ public class ExtraCodecs {
         };
     }
 
+    public static <A> Codec<A> lazyInitializedCodec(Supplier<Codec<A>> supplier) {
+        return new LazyInitializedCodec(supplier);
+    }
+
     private static final class XorCodec<F, S> implements Codec<Either<F, S>> {
         private final Codec<F> first;
         private final Codec<S> second;
@@ -256,6 +261,26 @@ public class ExtraCodecs {
 
         public String toString() {
             return "EitherCodec[" + this.first + ", " + this.second + "]";
+        }
+    }
+
+    private static record LazyInitializedCodec<A>(Supplier<Codec<A>> delegate) implements Codec {
+        LazyInitializedCodec(Supplier<Codec<A>> supplier) {
+            Objects.requireNonNull(supplier);
+            Supplier<Codec<A>> supplier = Suppliers.memoize(supplier::get);
+            this.delegate = supplier;
+        }
+
+        public <T> DataResult<Pair<A, T>> decode(DynamicOps<T> dynamicOps, T object) {
+            return ((Codec)this.delegate.get()).decode(dynamicOps, object);
+        }
+
+        public <T> DataResult<T> encode(A object, DynamicOps<T> dynamicOps, T object2) {
+            return ((Codec)this.delegate.get()).encode(object, dynamicOps, object2);
+        }
+
+        public Supplier<Codec<A>> delegate() {
+            return this.delegate;
         }
     }
 }

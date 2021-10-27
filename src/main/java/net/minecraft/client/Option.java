@@ -240,12 +240,34 @@ public abstract class Option {
         options.ambientOcclusion = ambientOcclusionStatus;
         Minecraft.getInstance().levelRenderer.allChanged();
     });
+    private static final Component PRIORITIZE_CHUNK_TOOLTIP_NONE = new TranslatableComponent("options.prioritizeChunkUpdates.none.tooltip");
+    private static final Component PRIORITIZE_CHUNK_TOOLTIP_PLAYER_AFFECTED = new TranslatableComponent("options.prioritizeChunkUpdates.byPlayer.tooltip");
+    private static final Component PRIORITIZE_CHUNK_TOOLTIP_NEARBY = new TranslatableComponent("options.prioritizeChunkUpdates.nearby.tooltip");
     public static final CycleOption<PrioritizeChunkUpdates> PRIORITIZE_CHUNK_UPDATES = CycleOption.create("options.prioritizeChunkUpdates", (Object[])PrioritizeChunkUpdates.values(), (prioritizeChunkUpdates) -> {
         return new TranslatableComponent(prioritizeChunkUpdates.getKey());
     }, (options) -> {
         return options.prioritizeChunkUpdates;
     }, (options, option, prioritizeChunkUpdates) -> {
         options.prioritizeChunkUpdates = prioritizeChunkUpdates;
+    }).setTooltip((minecraft) -> {
+        return (prioritizeChunkUpdates) -> {
+            Object var10000;
+            switch (prioritizeChunkUpdates) {
+                case NONE:
+                    var10000 = minecraft.font.split(PRIORITIZE_CHUNK_TOOLTIP_NONE, 200);
+                    break;
+                case PLAYER_AFFECTED:
+                    var10000 = minecraft.font.split(PRIORITIZE_CHUNK_TOOLTIP_PLAYER_AFFECTED, 200);
+                    break;
+                case NEARBY:
+                    var10000 = minecraft.font.split(PRIORITIZE_CHUNK_TOOLTIP_NEARBY, 200);
+                    break;
+                default:
+                    var10000 = ImmutableList.of();
+            }
+
+            return (List)var10000;
+        };
     });
     public static final CycleOption<AttackIndicatorStatus> ATTACK_INDICATOR = CycleOption.create("options.attackIndicator", (Object[])AttackIndicatorStatus.values(), (attackIndicatorStatus) -> {
         return new TranslatableComponent(attackIndicatorStatus.getKey());
@@ -287,7 +309,6 @@ public abstract class Option {
     public static final CycleOption<Boolean> REALMS_NOTIFICATIONS;
     public static final CycleOption<Boolean> REDUCED_DEBUG_INFO;
     public static final CycleOption<Boolean> SHOW_SUBTITLES;
-    public static final CycleOption<Boolean> SNOOPER_ENABLED;
     private static final Component MOVEMENT_TOGGLE;
     private static final Component MOVEMENT_HOLD;
     public static final CycleOption<Boolean> TOGGLE_CROUCH;
@@ -515,14 +536,6 @@ public abstract class Option {
             return options.showSubtitles;
         }, (options, option, boolean_) -> {
             options.showSubtitles = boolean_;
-        });
-        SNOOPER_ENABLED = CycleOption.createOnOff("options.snooper", (options) -> {
-            if (options.snooperEnabled) {
-            }
-
-            return false;
-        }, (options, option, boolean_) -> {
-            options.snooperEnabled = boolean_;
         });
         MOVEMENT_TOGGLE = new TranslatableComponent("options.key.toggle");
         MOVEMENT_HOLD = new TranslatableComponent("options.key.hold");

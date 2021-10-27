@@ -21,11 +21,11 @@ public class FallingBlock extends Block implements Fallable {
     }
 
     public void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        level.getBlockTicks().scheduleTick(blockPos, this, this.getDelayAfterPlace());
+        level.scheduleTick(blockPos, this, this.getDelayAfterPlace());
     }
 
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
-        levelAccessor.getBlockTicks().scheduleTick(blockPos, this, this.getDelayAfterPlace());
+        levelAccessor.scheduleTick(blockPos, (Block)this, this.getDelayAfterPlace());
         return super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
     }
 

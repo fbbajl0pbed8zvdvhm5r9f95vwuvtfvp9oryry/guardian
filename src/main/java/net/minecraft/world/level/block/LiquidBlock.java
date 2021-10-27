@@ -12,6 +12,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -93,14 +94,14 @@ public class LiquidBlock extends Block implements BucketPickup {
 
     public void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (this.shouldSpreadLiquid(level, blockPos, blockState)) {
-            level.getLiquidTicks().scheduleTick(blockPos, blockState.getFluidState().getType(), this.fluid.getTickDelay(level));
+            level.scheduleTick(blockPos, blockState.getFluidState().getType(), this.fluid.getTickDelay(level));
         }
 
     }
 
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
         if (blockState.getFluidState().isSource() || blockState2.getFluidState().isSource()) {
-            levelAccessor.getLiquidTicks().scheduleTick(blockPos, blockState.getFluidState().getType(), this.fluid.getTickDelay(levelAccessor));
+            levelAccessor.scheduleTick(blockPos, blockState.getFluidState().getType(), this.fluid.getTickDelay(levelAccessor));
         }
 
         return super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
@@ -108,7 +109,7 @@ public class LiquidBlock extends Block implements BucketPickup {
 
     public void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
         if (this.shouldSpreadLiquid(level, blockPos, blockState)) {
-            level.getLiquidTicks().scheduleTick(blockPos, blockState.getFluidState().getType(), this.fluid.getTickDelay(level));
+            level.scheduleTick(blockPos, blockState.getFluidState().getType(), this.fluid.getTickDelay(level));
         }
 
     }
@@ -121,7 +122,7 @@ public class LiquidBlock extends Block implements BucketPickup {
             while(var5.hasNext()) {
                 Direction direction = (Direction)var5.next();
                 BlockPos blockPos2 = blockPos.relative(direction.getOpposite());
-                if (level.getFluidState(blockPos2).is(FluidTags.WATER)) {
+                if (level.getFluidState(blockPos2).is((Tag)FluidTags.WATER)) {
                     Block block = level.getFluidState(blockPos).isSource() ? Blocks.OBSIDIAN : Blocks.COBBLESTONE;
                     level.setBlockAndUpdate(blockPos, block.defaultBlockState());
                     this.fizz(level, blockPos);

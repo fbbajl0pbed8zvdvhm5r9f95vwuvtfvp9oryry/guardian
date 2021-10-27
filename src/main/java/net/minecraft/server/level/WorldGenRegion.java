@@ -3,6 +3,7 @@ package net.minecraft.server.level;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
@@ -23,7 +24,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureFeatureManager;
-import net.minecraft.world.level.TickList;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
@@ -47,6 +47,8 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.ticks.LevelTickAccess;
+import net.minecraft.world.ticks.WorldGenTickAccess;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -60,11 +62,11 @@ public class WorldGenRegion implements WorldGenLevel {
     private final LevelData levelData;
     private final Random random;
     private final DimensionType dimensionType;
-    private final TickList<Block> blockTicks = new WorldGenTickList((blockPos) -> {
+    private final WorldGenTickAccess<Block> blockTicks = new WorldGenTickAccess((blockPos) -> {
         return this.getChunk(blockPos).getBlockTicks();
     });
-    private final TickList<Fluid> liquidTicks = new WorldGenTickList((blockPos) -> {
-        return this.getChunk(blockPos).getLiquidTicks();
+    private final WorldGenTickAccess<Fluid> fluidTicks = new WorldGenTickAccess((blockPos) -> {
+        return this.getChunk(blockPos).getFluidTicks();
     });
     private final BiomeManager biomeManager;
     private final ChunkPos firstPos;
@@ -74,6 +76,7 @@ public class WorldGenRegion implements WorldGenLevel {
     private final int writeRadiusCutoff;
     @Nullable
     private Supplier<String> currentlyGenerating;
+    private final AtomicLong subTickCount = new AtomicLong();
 
     public WorldGenRegion(ServerLevel serverLevel, List<ChunkAccess> list, ChunkStatus chunkStatus, int i) {
         this.generatingStatus = chunkStatus;
@@ -330,12 +333,12 @@ public class WorldGenRegion implements WorldGenLevel {
         return this.seed;
     }
 
-    public TickList<Block> getBlockTicks() {
+    public LevelTickAccess<Block> getBlockTicks() {
         return this.blockTicks;
     }
 
-    public TickList<Fluid> getLiquidTicks() {
-        return this.liquidTicks;
+    public LevelTickAccess<Fluid> getFluidTicks() {
+        return this.fluidTicks;
     }
 
     public int getSeaLevel() {
@@ -396,6 +399,10 @@ public class WorldGenRegion implements WorldGenLevel {
 
     public int getHeight() {
         return this.level.getHeight();
+    }
+
+    public long nextSubTickCount() {
+        return this.subTickCount.getAndIncrement();
     }
 }
 

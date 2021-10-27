@@ -57,7 +57,7 @@ public class LeavesBlock extends Block {
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
         int i = getDistanceAt(blockState2) + 1;
         if (i != 1 || (Integer)blockState.getValue(DISTANCE) != i) {
-            levelAccessor.getBlockTicks().scheduleTick(blockPos, this, 1);
+            levelAccessor.scheduleTick(blockPos, (Block)this, 1);
         }
 
         return blockState;

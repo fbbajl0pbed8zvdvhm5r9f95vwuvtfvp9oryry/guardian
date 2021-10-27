@@ -37,6 +37,8 @@ public class DimensionType {
     public static final int Y_SIZE;
     public static final int MAX_Y;
     public static final int MIN_Y;
+    public static final int WAY_ABOVE_MAX_Y;
+    public static final int WAY_BELOW_MIN_Y;
     public static final ResourceLocation OVERWORLD_EFFECTS;
     public static final ResourceLocation NETHER_EFFECTS;
     public static final ResourceLocation END_EFFECTS;
@@ -296,6 +298,8 @@ public class DimensionType {
         Y_SIZE = (1 << BITS_FOR_Y) - 32;
         MAX_Y = (Y_SIZE >> 1) - 1;
         MIN_Y = MAX_Y - Y_SIZE + 1;
+        WAY_ABOVE_MAX_Y = MAX_Y << 4;
+        WAY_BELOW_MIN_Y = MIN_Y << 4;
         OVERWORLD_EFFECTS = new ResourceLocation("overworld");
         NETHER_EFFECTS = new ResourceLocation("the_nether");
         END_EFFECTS = new ResourceLocation("the_end");

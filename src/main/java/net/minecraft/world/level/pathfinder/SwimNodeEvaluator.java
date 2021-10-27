@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.BlockGetter;
@@ -120,7 +121,7 @@ public class SwimNodeEvaluator extends NodeEvaluator {
                         return BlockPathTypes.BREACH;
                     }
 
-                    if (!fluidState.is(FluidTags.WATER)) {
+                    if (!fluidState.is((Tag)FluidTags.WATER)) {
                         return BlockPathTypes.BLOCKED;
                     }
                 }

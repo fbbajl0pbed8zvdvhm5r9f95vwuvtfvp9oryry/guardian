@@ -76,7 +76,7 @@ public class StructureFeatures {
     }
 
     public static void registerStructures(BiConsumer<ConfiguredStructureFeature<?, ?>, ResourceKey<Biome>> biConsumer) {
-        Set<ResourceKey<Biome>> set = ImmutableSet.builder().add((Object)Biomes.DEEP_FROZEN_OCEAN).add((Object)Biomes.DEEP_COLD_OCEAN).add((Object)Biomes.DEEP_OCEAN).add((Object)Biomes.DEEP_LUKEWARM_OCEAN).add((Object)Biomes.DEEP_WARM_OCEAN).build();
+        Set<ResourceKey<Biome>> set = ImmutableSet.builder().add((Object)Biomes.DEEP_FROZEN_OCEAN).add((Object)Biomes.DEEP_COLD_OCEAN).add((Object)Biomes.DEEP_OCEAN).add((Object)Biomes.DEEP_LUKEWARM_OCEAN).build();
         Set<ResourceKey<Biome>> set2 = ImmutableSet.builder().add((Object)Biomes.FROZEN_OCEAN).add((Object)Biomes.OCEAN).add((Object)Biomes.COLD_OCEAN).add((Object)Biomes.LUKEWARM_OCEAN).add((Object)Biomes.WARM_OCEAN).addAll((Iterable)set).build();
         Set<ResourceKey<Biome>> set3 = ImmutableSet.builder().add((Object)Biomes.BEACH).add((Object)Biomes.SNOWY_BEACH).build();
         Set<ResourceKey<Biome>> set4 = ImmutableSet.builder().add((Object)Biomes.RIVER).add((Object)Biomes.FROZEN_RIVER).build();
@@ -126,7 +126,6 @@ public class StructureFeatures {
         register(biConsumer, OCEAN_RUIN_WARM, Biomes.LUKEWARM_OCEAN);
         register(biConsumer, OCEAN_RUIN_WARM, Biomes.WARM_OCEAN);
         register(biConsumer, OCEAN_RUIN_WARM, Biomes.DEEP_LUKEWARM_OCEAN);
-        register(biConsumer, OCEAN_RUIN_WARM, Biomes.DEEP_WARM_OCEAN);
         register(biConsumer, PILLAGER_OUTPOST, Biomes.DESERT);
         register(biConsumer, PILLAGER_OUTPOST, Biomes.PLAINS);
         register(biConsumer, PILLAGER_OUTPOST, Biomes.SAVANNA);

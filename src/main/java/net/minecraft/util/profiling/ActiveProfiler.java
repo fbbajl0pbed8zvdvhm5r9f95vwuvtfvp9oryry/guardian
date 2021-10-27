@@ -144,12 +144,12 @@ public class ActiveProfiler implements ProfileCollector {
         return this.currentEntry;
     }
 
-    public void incrementCounter(String string) {
-        this.getCurrentEntry().counters.addTo(string, 1L);
+    public void incrementCounter(String string, int i) {
+        this.getCurrentEntry().counters.addTo(string, (long)i);
     }
 
-    public void incrementCounter(Supplier<String> supplier) {
-        this.getCurrentEntry().counters.addTo((String)supplier.get(), 1L);
+    public void incrementCounter(Supplier<String> supplier, int i) {
+        this.getCurrentEntry().counters.addTo((String)supplier.get(), (long)i);
     }
 
     public ProfileResults getResults() {

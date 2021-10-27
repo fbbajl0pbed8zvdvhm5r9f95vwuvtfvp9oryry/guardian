@@ -6,6 +6,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.AreaEffectCloud;
@@ -46,7 +47,7 @@ public class BottleItem extends Item {
                         return InteractionResultHolder.pass(itemStack);
                     }
 
-                    if (level.getFluidState(blockPos).is(FluidTags.WATER)) {
+                    if (level.getFluidState(blockPos).is((Tag)FluidTags.WATER)) {
                         level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 1.0F);
                         level.gameEvent(player, GameEvent.FLUID_PICKUP, blockPos);
                         return InteractionResultHolder.sidedSuccess(this.turnBottleIntoItem(itemStack, player, PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER)), level.isClientSide());

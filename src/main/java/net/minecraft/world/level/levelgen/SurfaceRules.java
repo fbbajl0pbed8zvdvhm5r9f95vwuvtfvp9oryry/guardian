@@ -26,6 +26,7 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 public class SurfaceRules {
     public static final ConditionSource ON_FLOOR;
     public static final ConditionSource UNDER_FLOOR;
+    public static final ConditionSource ON_CEILING;
     public static final ConditionSource UNDER_CEILING;
 
     public static ConditionSource not(ConditionSource conditionSource) {
@@ -96,6 +97,7 @@ public class SurfaceRules {
     static {
         ON_FLOOR = new StoneDepthCheck(false, CaveSurface.FLOOR);
         UNDER_FLOOR = new StoneDepthCheck(true, CaveSurface.FLOOR);
+        ON_CEILING = new StoneDepthCheck(false, CaveSurface.CEILING);
         UNDER_CEILING = new StoneDepthCheck(true, CaveSurface.CEILING);
     }
 
@@ -492,10 +494,6 @@ public class SurfaceRules {
 
             StoneDepthCondition lvt3 = new StoneDepthCondition();
             context.yConditions.add(lvt3);
-            if (bl) {
-                context.hasCeilingRules = true;
-            }
-
             return lvt3;
         }
 
@@ -695,7 +693,6 @@ public class SurfaceRules {
         final List<UpdatableCondition<ResourceKey<Biome>>> biomeConditions = new ObjectArrayList();
         final List<UpdatableCondition<NoiseThresholdConditionState>> noiseThresholdConditions = new ObjectArrayList();
         final List<UpdatableCondition<YConditionState>> yConditions = new ObjectArrayList();
-        boolean hasCeilingRules;
         final WorldGenerationContext context;
 
         protected Context(SurfaceSystem surfaceSystem, WorldGenerationContext worldGenerationContext) {
@@ -733,10 +730,6 @@ public class SurfaceRules {
             }
 
             this.temperature.update(new TemperatureHelperCondition.State(biome, m, n, o));
-        }
-
-        protected boolean hasCeilingRules() {
-            return this.hasCeilingRules;
         }
 
         private static class TemperatureHelperCondition extends LazyCondition<State> {

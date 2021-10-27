@@ -12,6 +12,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
@@ -180,7 +181,7 @@ public class Guardian extends Monster {
     }
 
     public float getWalkTargetValue(BlockPos blockPos, LevelReader levelReader) {
-        return levelReader.getFluidState(blockPos).is(FluidTags.WATER) ? 10.0F + levelReader.getBrightness(blockPos) - 0.5F : super.getWalkTargetValue(blockPos, levelReader);
+        return levelReader.getFluidState(blockPos).is((Tag)FluidTags.WATER) ? 10.0F + levelReader.getBrightness(blockPos) - 0.5F : super.getWalkTargetValue(blockPos, levelReader);
     }
 
     public void aiStep() {
@@ -289,7 +290,7 @@ public class Guardian extends Monster {
     }
 
     public static boolean checkGuardianSpawnRules(EntityType<? extends Guardian> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random) {
-        return (random.nextInt(20) == 0 || !levelAccessor.canSeeSkyFromBelowWater(blockPos)) && levelAccessor.getDifficulty() != Difficulty.PEACEFUL && (mobSpawnType == MobSpawnType.SPAWNER || levelAccessor.getFluidState(blockPos).is(FluidTags.WATER)) && levelAccessor.getFluidState(blockPos.below()).is(FluidTags.WATER);
+        return (random.nextInt(20) == 0 || !levelAccessor.canSeeSkyFromBelowWater(blockPos)) && levelAccessor.getDifficulty() != Difficulty.PEACEFUL && (mobSpawnType == MobSpawnType.SPAWNER || levelAccessor.getFluidState(blockPos).is((Tag)FluidTags.WATER)) && levelAccessor.getFluidState(blockPos.below()).is((Tag)FluidTags.WATER);
     }
 
     public boolean hurt(DamageSource damageSource, float f) {

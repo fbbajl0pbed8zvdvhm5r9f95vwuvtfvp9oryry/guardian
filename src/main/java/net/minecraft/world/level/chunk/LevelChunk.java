@@ -9,7 +9,6 @@ import it.unimi.dsi.fastutil.shorts.ShortListIterator;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
@@ -19,7 +18,6 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.DefaultedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
@@ -30,10 +28,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.ChunkTickList;
-import net.minecraft.world.level.EmptyTickList;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.TickList;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
@@ -47,9 +42,12 @@ import net.minecraft.world.level.gameevent.GameEventDispatcher;
 import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.levelgen.DebugLevelSource;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.blending.GenerationUpgradeData;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.ticks.LevelChunkTicks;
+import net.minecraft.world.ticks.TickContainerAccess;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -79,31 +77,35 @@ public class LevelChunk extends ChunkAccess {
     @Nullable
     private Consumer<LevelChunk> postLoad;
     private final Int2ObjectMap<GameEventDispatcher> gameEventDispatcherSections;
+    private final LevelChunkTicks<Block> blockTicks;
+    private final LevelChunkTicks<Fluid> fluidTicks;
 
     public LevelChunk(Level level, ChunkPos chunkPos) {
-        this(level, chunkPos, UpgradeData.EMPTY, EmptyTickList.empty(), EmptyTickList.empty(), 0L, (LevelChunkSection[])null, (Consumer)null);
+        this(level, chunkPos, UpgradeData.EMPTY, new LevelChunkTicks(), new LevelChunkTicks(), 0L, (LevelChunkSection[])null, (Consumer)null, (GenerationUpgradeData)null);
     }
 
-    public LevelChunk(Level level, ChunkPos chunkPos, UpgradeData upgradeData, TickList<Block> tickList, TickList<Fluid> tickList2, long l, @Nullable LevelChunkSection[] levelChunkSections, @Nullable Consumer<LevelChunk> consumer) {
-        super(chunkPos, upgradeData, level, level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), l, levelChunkSections, tickList, tickList2);
+    public LevelChunk(Level level, ChunkPos chunkPos, UpgradeData upgradeData, LevelChunkTicks<Block> levelChunkTicks, LevelChunkTicks<Fluid> levelChunkTicks2, long l, @Nullable LevelChunkSection[] levelChunkSections, @Nullable Consumer<LevelChunk> consumer, @Nullable GenerationUpgradeData generationUpgradeData) {
+        super(chunkPos, upgradeData, level, level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), l, levelChunkSections, generationUpgradeData);
         this.tickersInLevel = Maps.newHashMap();
         this.level = level;
         this.gameEventDispatcherSections = new Int2ObjectOpenHashMap();
-        Heightmap.Types[] var10 = Heightmap.Types.values();
-        int var11 = var10.length;
+        Heightmap.Types[] var11 = Heightmap.Types.values();
+        int var12 = var11.length;
 
-        for(int var12 = 0; var12 < var11; ++var12) {
-            Heightmap.Types types = var10[var12];
+        for(int var13 = 0; var13 < var12; ++var13) {
+            Heightmap.Types types = var11[var13];
             if (ChunkStatus.FULL.heightmapsAfter().contains(types)) {
                 this.heightmaps.put(types, new Heightmap(this, types));
             }
         }
 
         this.postLoad = consumer;
+        this.blockTicks = levelChunkTicks;
+        this.fluidTicks = levelChunkTicks2;
     }
 
     public LevelChunk(ServerLevel serverLevel, ProtoChunk protoChunk, @Nullable Consumer<LevelChunk> consumer) {
-        this(serverLevel, protoChunk.getPos(), protoChunk.getUpgradeData(), protoChunk.getBlockTicks(), protoChunk.getLiquidTicks(), protoChunk.getInhabitedTime(), protoChunk.getSections(), consumer);
+        this(serverLevel, protoChunk.getPos(), protoChunk.getUpgradeData(), protoChunk.unpackBlockTicks(), protoChunk.unpackFluidTicks(), protoChunk.getInhabitedTime(), protoChunk.getSections(), consumer, protoChunk.getGenerationUpgradeData());
         Iterator var4 = protoChunk.getBlockEntities().values().iterator();
 
         while(var4.hasNext()) {
@@ -130,6 +132,18 @@ public class LevelChunk extends ChunkAccess {
 
         this.setLightCorrect(protoChunk.isLightCorrect());
         this.unsaved = true;
+    }
+
+    public TickContainerAccess<Block> getBlockTicks() {
+        return this.blockTicks;
+    }
+
+    public TickContainerAccess<Fluid> getFluidTicks() {
+        return this.fluidTicks;
+    }
+
+    public ChunkAccess.TicksToSave getTicksForSerialization() {
+        return new ChunkAccess.TicksToSave(this.blockTicks, this.fluidTicks);
     }
 
     public GameEventDispatcher getEventDispatcher(int i) {
@@ -479,7 +493,6 @@ public class LevelChunk extends ChunkAccess {
             }
         }
 
-        this.unpackTicks();
         UnmodifiableIterator var8 = ImmutableList.copyOf((Collection)this.pendingBlockEntities.keySet()).iterator();
 
         while(var8.hasNext()) {
@@ -516,45 +529,19 @@ public class LevelChunk extends ChunkAccess {
         return blockEntity3;
     }
 
-    public void unpackTicks() {
-        if (this.blockTicks instanceof ProtoTickList) {
-            ((ProtoTickList)this.blockTicks).copyOut(this.level.getBlockTicks(), (blockPos) -> {
-                return this.getBlockState(blockPos).getBlock();
-            });
-            this.blockTicks = EmptyTickList.empty();
-        } else if (this.blockTicks instanceof ChunkTickList) {
-            ((ChunkTickList)this.blockTicks).copyOut(this.level.getBlockTicks());
-            this.blockTicks = EmptyTickList.empty();
-        }
-
-        if (this.liquidTicks instanceof ProtoTickList) {
-            ((ProtoTickList)this.liquidTicks).copyOut(this.level.getLiquidTicks(), (blockPos) -> {
-                return this.getFluidState(blockPos).getType();
-            });
-            this.liquidTicks = EmptyTickList.empty();
-        } else if (this.liquidTicks instanceof ChunkTickList) {
-            ((ChunkTickList)this.liquidTicks).copyOut(this.level.getLiquidTicks());
-            this.liquidTicks = EmptyTickList.empty();
-        }
-
+    public void unpackTicks(long l) {
+        this.blockTicks.unpack(l);
+        this.fluidTicks.unpack(l);
     }
 
-    public void packTicks(ServerLevel serverLevel) {
-        DefaultedRegistry var10003;
-        if (this.blockTicks == EmptyTickList.empty()) {
-            var10003 = Registry.BLOCK;
-            Objects.requireNonNull(var10003);
-            this.blockTicks = new ChunkTickList(var10003::getKey, serverLevel.getBlockTicks().fetchTicksInChunk(this.chunkPos, true, false), serverLevel.getGameTime());
-            this.setUnsaved(true);
-        }
+    public void registerTickContainerInLevel(ServerLevel serverLevel) {
+        serverLevel.getBlockTicks().addContainer(this.chunkPos, this.blockTicks);
+        serverLevel.getFluidTicks().addContainer(this.chunkPos, this.fluidTicks);
+    }
 
-        if (this.liquidTicks == EmptyTickList.empty()) {
-            var10003 = Registry.FLUID;
-            Objects.requireNonNull(var10003);
-            this.liquidTicks = new ChunkTickList(var10003::getKey, serverLevel.getLiquidTicks().fetchTicksInChunk(this.chunkPos, true, false), serverLevel.getGameTime());
-            this.setUnsaved(true);
-        }
-
+    public void unregisterTickContainerFromLevel(ServerLevel serverLevel) {
+        serverLevel.getBlockTicks().removeContainer(this.chunkPos);
+        serverLevel.getFluidTicks().removeContainer(this.chunkPos);
     }
 
     public ChunkStatus getStatus() {

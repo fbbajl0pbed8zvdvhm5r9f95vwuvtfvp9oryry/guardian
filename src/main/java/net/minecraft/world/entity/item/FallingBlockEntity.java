@@ -17,6 +17,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -121,11 +122,11 @@ public class FallingBlockEntity extends Entity {
             if (!this.level.isClientSide) {
                 blockPos2 = this.blockPosition();
                 boolean bl = this.blockState.getBlock() instanceof ConcretePowderBlock;
-                boolean bl2 = bl && this.level.getFluidState(blockPos2).is(FluidTags.WATER);
+                boolean bl2 = bl && this.level.getFluidState(blockPos2).is((Tag)FluidTags.WATER);
                 double d = this.getDeltaMovement().lengthSqr();
                 if (bl && d > 1.0) {
                     BlockHitResult blockHitResult = this.level.clip(new ClipContext(new Vec3(this.xo, this.yo, this.zo), this.position(), ClipContext.Block.COLLIDER, ClipContext.Fluid.SOURCE_ONLY, this));
-                    if (blockHitResult.getType() != HitResult.Type.MISS && this.level.getFluidState(blockHitResult.getBlockPos()).is(FluidTags.WATER)) {
+                    if (blockHitResult.getType() != HitResult.Type.MISS && this.level.getFluidState(blockHitResult.getBlockPos()).is((Tag)FluidTags.WATER)) {
                         blockPos2 = blockHitResult.getBlockPos();
                         bl2 = true;
                     }

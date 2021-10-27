@@ -150,7 +150,7 @@ public class FishingHook extends Projectile {
             float f = 0.0F;
             BlockPos blockPos = this.blockPosition();
             FluidState fluidState = this.level.getFluidState(blockPos);
-            if (fluidState.is(FluidTags.WATER)) {
+            if (fluidState.is((Tag)FluidTags.WATER)) {
                 f = fluidState.getHeight(this.level, blockPos);
             }
 
@@ -212,7 +212,7 @@ public class FishingHook extends Projectile {
                 }
             }
 
-            if (!fluidState.is(FluidTags.WATER)) {
+            if (!fluidState.is((Tag)FluidTags.WATER)) {
                 this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.03, 0.0));
             }
 
@@ -394,7 +394,7 @@ public class FishingHook extends Projectile {
         BlockState blockState = this.level.getBlockState(blockPos);
         if (!blockState.isAir() && !blockState.is(Blocks.LILY_PAD)) {
             FluidState fluidState = blockState.getFluidState();
-            return fluidState.is(FluidTags.WATER) && fluidState.isSource() && blockState.getCollisionShape(this.level, blockPos).isEmpty() ? FishingHook.OpenWaterType.INSIDE_WATER : FishingHook.OpenWaterType.INVALID;
+            return fluidState.is((Tag)FluidTags.WATER) && fluidState.isSource() && blockState.getCollisionShape(this.level, blockPos).isEmpty() ? FishingHook.OpenWaterType.INSIDE_WATER : FishingHook.OpenWaterType.INVALID;
         } else {
             return FishingHook.OpenWaterType.ABOVE_WATER;
         }

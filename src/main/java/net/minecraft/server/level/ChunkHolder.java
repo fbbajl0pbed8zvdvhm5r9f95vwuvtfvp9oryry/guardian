@@ -5,7 +5,6 @@ import it.unimi.dsi.fastutil.shorts.ShortOpenHashSet;
 import it.unimi.dsi.fastutil.shorts.ShortSet;
 import java.util.BitSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -334,7 +333,6 @@ public class ChunkHolder {
         boolean bl2 = this.ticketLevel <= ChunkMap.MAX_CHUNK_DISTANCE;
         FullChunkStatus fullChunkStatus = getFullChunkStatus(this.oldTicketLevel);
         FullChunkStatus fullChunkStatus2 = getFullChunkStatus(this.ticketLevel);
-        CompletableFuture completableFuture2;
         if (bl) {
             Either<ChunkAccess, ChunkLoadingFailure> either = Either.right(new ChunkLoadingFailure() {
                 public String toString() {
@@ -343,8 +341,8 @@ public class ChunkHolder {
             });
 
             for(int i = bl2 ? chunkStatus2.getIndex() + 1 : 0; i <= chunkStatus.getIndex(); ++i) {
-                completableFuture2 = (CompletableFuture)this.futures.get(i);
-                if (completableFuture2 == null) {
+                CompletableFuture<Either<ChunkAccess, ChunkLoadingFailure>> completableFuture = (CompletableFuture)this.futures.get(i);
+                if (completableFuture == null) {
                     this.futures.set(i, CompletableFuture.completedFuture(either));
                 }
             }
@@ -360,12 +358,8 @@ public class ChunkHolder {
         }
 
         if (bl3 && !bl4) {
-            completableFuture2 = this.fullChunkFuture;
+            this.fullChunkFuture.complete(UNLOADED_LEVEL_CHUNK);
             this.fullChunkFuture = UNLOADED_LEVEL_CHUNK_FUTURE;
-            this.updateChunkToSave(completableFuture2.thenApply((eitherx) -> {
-                Objects.requireNonNull(chunkMap);
-                return eitherx.ifLeft(chunkMap::packTicks);
-            }), "unfull");
         }
 
         boolean bl5 = fullChunkStatus.isOrAfter(ChunkHolder.FullChunkStatus.TICKING);

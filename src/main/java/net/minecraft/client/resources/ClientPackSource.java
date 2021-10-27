@@ -225,23 +225,25 @@ public class ClientPackSource implements RepositorySource {
     }
 
     private void clearOldDownloads() {
-        try {
-            List<File> list = Lists.newArrayList((Iterable)FileUtils.listFiles(this.serverPackDir, TrueFileFilter.TRUE, (IOFileFilter)null));
-            list.sort(LastModifiedFileComparator.LASTMODIFIED_REVERSE);
-            int i = 0;
-            Iterator var3 = list.iterator();
+        if (this.serverPackDir.isDirectory()) {
+            try {
+                List<File> list = Lists.newArrayList((Iterable)FileUtils.listFiles(this.serverPackDir, TrueFileFilter.TRUE, (IOFileFilter)null));
+                list.sort(LastModifiedFileComparator.LASTMODIFIED_REVERSE);
+                int i = 0;
+                Iterator var3 = list.iterator();
 
-            while(var3.hasNext()) {
-                File file = (File)var3.next();
-                if (i++ >= 10) {
-                    LOGGER.info((String)"Deleting old server resource pack {}", (Object)file.getName());
-                    FileUtils.deleteQuietly(file);
+                while(var3.hasNext()) {
+                    File file = (File)var3.next();
+                    if (i++ >= 10) {
+                        LOGGER.info((String)"Deleting old server resource pack {}", (Object)file.getName());
+                        FileUtils.deleteQuietly(file);
+                    }
                 }
+            } catch (Exception var5) {
+                LOGGER.error((String)"Error while deleting old server resource pack : {}", (Object)var5.getMessage());
             }
-        } catch (IllegalArgumentException var5) {
-            LOGGER.error((String)"Error while deleting old server resource pack : {}", (Object)var5.getMessage());
-        }
 
+        }
     }
 
     public CompletableFuture<Void> setServerPack(File file, PackSource packSource) {

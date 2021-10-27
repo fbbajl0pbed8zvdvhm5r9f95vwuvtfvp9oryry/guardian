@@ -490,8 +490,8 @@ public abstract class AbstractContainerMenu {
                                 if (itemStack2.getCount() > w) {
                                     slot5.set(itemStack2.split(w));
                                 } else {
-                                    slot5.set(itemStack2);
                                     inventory.setItem(j, ItemStack.EMPTY);
+                                    slot5.set(itemStack2);
                                 }
                             }
                         } else if (slot5.mayPickup(player) && slot5.mayPlace(itemStack2)) {
@@ -503,8 +503,8 @@ public abstract class AbstractContainerMenu {
                                     player.drop(itemStack6, true);
                                 }
                             } else {
-                                slot5.set(itemStack2);
                                 inventory.setItem(j, itemStack6);
+                                slot5.set(itemStack2);
                                 slot5.onTake(player, itemStack6);
                             }
                         }

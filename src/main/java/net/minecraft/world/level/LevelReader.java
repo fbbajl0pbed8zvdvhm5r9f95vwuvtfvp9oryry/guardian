@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
@@ -125,7 +126,7 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
     }
 
     default boolean isWaterAt(BlockPos blockPos) {
-        return this.getFluidState(blockPos).is(FluidTags.WATER);
+        return this.getFluidState(blockPos).is((Tag)FluidTags.WATER);
     }
 
     default boolean containsAnyLiquid(AABB aABB) {

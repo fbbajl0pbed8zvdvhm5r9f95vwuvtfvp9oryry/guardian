@@ -83,6 +83,7 @@ import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.chunk.storage.ChunkSerializer;
 import net.minecraft.world.level.chunk.storage.ChunkStorage;
 import net.minecraft.world.level.entity.ChunkStatusUpdateListener;
+import net.minecraft.world.level.levelgen.blending.GenerationUpgradeData;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.storage.DimensionDataStorage;
@@ -535,7 +536,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
                 this.level.getProfiler().incrementCounter("chunkLoad");
                 CompoundTag compoundTag = this.readChunk(chunkPos);
                 if (compoundTag != null) {
-                    boolean bl = compoundTag.contains("Level", 10) && compoundTag.getCompound("Level").contains("Status", 8);
+                    boolean bl = compoundTag.contains("Status", 8);
                     if (bl) {
                         ChunkAccess chunkAccess = ChunkSerializer.read(this.level, this.poiManager, chunkPos, compoundTag);
                         this.markPosition(chunkPos, chunkAccess.getStatus().getChunkType());
@@ -557,7 +558,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
             }
 
             this.markPositionReplaceable(chunkPos);
-            return Either.left(new ProtoChunk(chunkPos, UpgradeData.EMPTY, this.level, this.level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY)));
+            return Either.left(new ProtoChunk(chunkPos, UpgradeData.EMPTY, this.level, this.level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), (GenerationUpgradeData)null));
         }, this.mainThreadExecutor);
     }
 
@@ -654,6 +655,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
                 if (this.entitiesInLevel.add(chunkPos.toLong())) {
                     levelChunk2.setLoaded(true);
                     levelChunk2.registerAllBlockEntitiesAfterLevelLoad();
+                    levelChunk2.registerTickContainerInLevel(this.level);
                 }
 
                 return levelChunk2;
@@ -675,6 +677,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
             return either.flatMap((list) -> {
                 LevelChunk levelChunk = (LevelChunk)list.get(list.size() / 2);
                 levelChunk.postProcessGeneration();
+                this.level.startTickingChunk(levelChunk);
                 return Either.left(levelChunk);
             });
         }, (runnable) -> {
@@ -698,7 +701,6 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         return this.getChunkRangeFuture(chunkHolder.getPos(), 1, ChunkStatus::getStatusAroundFullChunk).thenApplyAsync((either) -> {
             return either.mapLeft((list) -> {
                 LevelChunk levelChunk = (LevelChunk)list.get(list.size() / 2);
-                levelChunk.unpackTicks();
                 return levelChunk;
             });
         }, (runnable) -> {
@@ -821,7 +823,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     }
 
     void dumpChunks(Writer writer) throws IOException {
-        CsvOutput csvOutput = CsvOutput.builder().addColumn("x").addColumn("z").addColumn("level").addColumn("in_memory").addColumn("status").addColumn("full_status").addColumn("accessible_ready").addColumn("ticking_ready").addColumn("entity_ticking_ready").addColumn("ticket").addColumn("spawning").addColumn("block_entity_count").addColumn("ticking_ticket").addColumn("ticking_level").build(writer);
+        CsvOutput csvOutput = CsvOutput.builder().addColumn("x").addColumn("z").addColumn("level").addColumn("in_memory").addColumn("status").addColumn("full_status").addColumn("accessible_ready").addColumn("ticking_ready").addColumn("entity_ticking_ready").addColumn("ticket").addColumn("spawning").addColumn("block_entity_count").addColumn("ticking_ticket").addColumn("ticking_level").addColumn("block_ticks").addColumn("fluid_ticks").build(writer);
         TickingTracker tickingTracker = this.distanceManager.tickingTracker();
         ObjectBidirectionalIterator var4 = this.visibleChunkMap.long2ObjectEntrySet().iterator();
 
@@ -836,7 +838,11 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
             });
             csvOutput.writeRow(chunkPos.x, chunkPos.z, chunkHolder.getTicketLevel(), optional.isPresent(), optional.map(ChunkAccess::getStatus).orElse((Object)null), optional2.map(LevelChunk::getFullStatus).orElse((Object)null), printFuture(chunkHolder.getFullChunkFuture()), printFuture(chunkHolder.getTickingChunkFuture()), printFuture(chunkHolder.getEntityTickingChunkFuture()), this.distanceManager.getTicketDebugString(l), this.anyPlayerCloseEnoughForSpawning(chunkPos), optional2.map((levelChunk) -> {
                 return levelChunk.getBlockEntities().size();
-            }).orElse(0), tickingTracker.getTicketDebugString(l), tickingTracker.getLevel(l));
+            }).orElse(0), tickingTracker.getTicketDebugString(l), tickingTracker.getLevel(l), optional2.map((levelChunk) -> {
+                return levelChunk.getBlockTicks().count();
+            }).orElse(0), optional2.map((levelChunk) -> {
+                return levelChunk.getFluidTicks().count();
+            }).orElse(0));
         }
 
     }
@@ -859,7 +865,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     @Nullable
     private CompoundTag readChunk(ChunkPos chunkPos) throws IOException {
         CompoundTag compoundTag = this.read(chunkPos);
-        return compoundTag == null ? null : this.upgradeChunkTag(this.level.dimension(), this.overworldDataStorage, compoundTag);
+        return compoundTag == null ? null : this.upgradeChunkTag(this.level.dimension(), this.overworldDataStorage, compoundTag, this.generator.getTypeNameForDataFixer());
     }
 
     boolean anyPlayerCloseEnoughForSpawning(ChunkPos chunkPos) {
@@ -1211,12 +1217,6 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
 
     public String getStorageName() {
         return this.storageName;
-    }
-
-    public CompletableFuture<Void> packTicks(LevelChunk levelChunk) {
-        return this.mainThreadExecutor.submit(() -> {
-            levelChunk.packTicks(this.level);
-        });
     }
 
     void onFullChunkStatusChange(ChunkPos chunkPos, ChunkHolder.FullChunkStatus fullChunkStatus) {

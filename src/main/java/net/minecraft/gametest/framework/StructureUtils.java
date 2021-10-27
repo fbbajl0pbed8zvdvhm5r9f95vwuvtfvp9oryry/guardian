@@ -155,7 +155,7 @@ public class StructureUtils {
         forceLoadChunks(blockPos, serverLevel);
         clearSpaceForStructure(boundingBox, blockPos.getY(), serverLevel);
         StructureBlockEntity structureBlockEntity = createStructureBlock(string, blockPos6, rotation, serverLevel, bl);
-        serverLevel.getBlockTicks().fetchTicksInArea(boundingBox, true, false);
+        serverLevel.getBlockTicks().clearArea(boundingBox);
         serverLevel.clearBlockEvents(boundingBox);
         return structureBlockEntity;
     }
@@ -178,7 +178,7 @@ public class StructureUtils {
         BlockPos.betweenClosedStream(boundingBox2).forEach((blockPos) -> {
             clearBlock(i, blockPos, serverLevel);
         });
-        serverLevel.getBlockTicks().fetchTicksInArea(boundingBox2, true, false);
+        serverLevel.getBlockTicks().clearArea(boundingBox2);
         serverLevel.clearBlockEvents(boundingBox2);
         AABB aABB = new AABB((double)boundingBox2.minX(), (double)boundingBox2.minY(), (double)boundingBox2.minZ(), (double)boundingBox2.maxX(), (double)boundingBox2.maxY(), (double)boundingBox2.maxZ());
         List<Entity> list = serverLevel.getEntitiesOfClass(Entity.class, aABB, (entity) -> {

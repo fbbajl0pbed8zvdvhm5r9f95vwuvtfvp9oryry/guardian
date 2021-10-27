@@ -417,7 +417,7 @@ public class Dolphin extends WaterAnimal {
 
                 if (vec32 != null) {
                     BlockPos blockPos = new BlockPos(vec32);
-                    if (!level.getFluidState(blockPos).is(FluidTags.WATER) || !level.getBlockState(blockPos).isPathfindable(level, blockPos, PathComputationType.WATER)) {
+                    if (!level.getFluidState(blockPos).is((Tag)FluidTags.WATER) || !level.getBlockState(blockPos).isPathfindable(level, blockPos, PathComputationType.WATER)) {
                         vec32 = DefaultRandomPos.getPosTowards(this.dolphin, 8, 5, vec3, 1.5707963705062866);
                     }
                 }

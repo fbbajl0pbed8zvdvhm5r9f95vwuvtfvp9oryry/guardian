@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
@@ -67,7 +68,7 @@ public class SeaPickleBlock extends BushBlock implements BonemealableBlock, Simp
             return Blocks.AIR.defaultBlockState();
         } else {
             if ((Boolean)blockState.getValue(WATERLOGGED)) {
-                levelAccessor.getLiquidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+                levelAccessor.scheduleTick(blockPos, (Fluid)Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
             }
 
             return super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);

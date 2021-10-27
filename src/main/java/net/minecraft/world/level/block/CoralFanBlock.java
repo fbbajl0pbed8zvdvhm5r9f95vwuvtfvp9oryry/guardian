@@ -8,6 +8,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
 public class CoralFanBlock extends BaseCoralFanBlock {
@@ -35,7 +36,7 @@ public class CoralFanBlock extends BaseCoralFanBlock {
         } else {
             this.tryScheduleDieTick(blockState, levelAccessor, blockPos);
             if ((Boolean)blockState.getValue(WATERLOGGED)) {
-                levelAccessor.getLiquidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+                levelAccessor.scheduleTick(blockPos, (Fluid)Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
             }
 
             return super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);

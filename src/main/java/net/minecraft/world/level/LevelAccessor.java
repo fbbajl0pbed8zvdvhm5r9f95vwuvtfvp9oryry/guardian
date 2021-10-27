@@ -16,15 +16,44 @@ import net.minecraft.world.level.chunk.ChunkSource;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.storage.LevelData;
+import net.minecraft.world.ticks.LevelTickAccess;
+import net.minecraft.world.ticks.ScheduledTick;
+import net.minecraft.world.ticks.TickPriority;
 
 public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess {
     default long dayTime() {
         return this.getLevelData().getDayTime();
     }
 
-    TickList<Block> getBlockTicks();
+    long nextSubTickCount();
 
-    TickList<Fluid> getLiquidTicks();
+    LevelTickAccess<Block> getBlockTicks();
+
+    private <T> ScheduledTick<T> createTick(BlockPos blockPos, T object, int i, TickPriority tickPriority) {
+        return new ScheduledTick(object, blockPos, this.getLevelData().getGameTime() + (long)i, tickPriority, this.nextSubTickCount());
+    }
+
+    private <T> ScheduledTick<T> createTick(BlockPos blockPos, T object, int i) {
+        return new ScheduledTick(object, blockPos, this.getLevelData().getGameTime() + (long)i, this.nextSubTickCount());
+    }
+
+    default void scheduleTick(BlockPos blockPos, Block block, int i, TickPriority tickPriority) {
+        this.getBlockTicks().schedule(this.createTick(blockPos, block, i, tickPriority));
+    }
+
+    default void scheduleTick(BlockPos blockPos, Block block, int i) {
+        this.getBlockTicks().schedule(this.createTick(blockPos, block, i));
+    }
+
+    LevelTickAccess<Fluid> getFluidTicks();
+
+    default void scheduleTick(BlockPos blockPos, Fluid fluid, int i, TickPriority tickPriority) {
+        this.getFluidTicks().schedule(this.createTick(blockPos, fluid, i, tickPriority));
+    }
+
+    default void scheduleTick(BlockPos blockPos, Fluid fluid, int i) {
+        this.getFluidTicks().schedule(this.createTick(blockPos, fluid, i));
+    }
 
     LevelData getLevelData();
 
@@ -53,10 +82,6 @@ public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess {
     void addParticle(ParticleOptions var1, double var2, double var4, double var6, double var8, double var10, double var12);
 
     void levelEvent(@Nullable Player var1, int var2, BlockPos var3, int var4);
-
-    default int getLogicalHeight() {
-        return this.dimensionType().logicalHeight();
-    }
 
     default void levelEvent(int i, BlockPos blockPos, int j) {
         this.levelEvent((Player)null, i, blockPos, j);

@@ -103,7 +103,7 @@ public abstract class BlockBehaviour {
             case LAND:
                 return !blockState.isCollisionShapeFullBlock(blockGetter, blockPos);
             case WATER:
-                return blockGetter.getFluidState(blockPos).is(FluidTags.WATER);
+                return blockGetter.getFluidState(blockPos).is((Tag)FluidTags.WATER);
             case AIR:
                 return !blockState.isCollisionShapeFullBlock(blockGetter, blockPos);
             default:

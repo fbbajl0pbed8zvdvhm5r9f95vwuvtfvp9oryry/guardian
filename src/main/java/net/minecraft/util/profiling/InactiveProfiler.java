@@ -37,10 +37,10 @@ public class InactiveProfiler implements ProfileCollector {
     public void popPush(Supplier<String> supplier) {
     }
 
-    public void incrementCounter(String string) {
+    public void incrementCounter(String string, int i) {
     }
 
-    public void incrementCounter(Supplier<String> supplier) {
+    public void incrementCounter(Supplier<String> supplier, int i) {
     }
 
     public ProfileResults getResults() {

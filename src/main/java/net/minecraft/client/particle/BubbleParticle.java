@@ -6,6 +6,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.Tag;
 
 @Environment(EnvType.CLIENT)
 public class BubbleParticle extends TextureSheetParticle {
@@ -31,7 +32,7 @@ public class BubbleParticle extends TextureSheetParticle {
             this.xd *= 0.8500000238418579;
             this.yd *= 0.8500000238418579;
             this.zd *= 0.8500000238418579;
-            if (!this.level.getFluidState(new BlockPos(this.x, this.y, this.z)).is(FluidTags.WATER)) {
+            if (!this.level.getFluidState(new BlockPos(this.x, this.y, this.z)).is((Tag)FluidTags.WATER)) {
                 this.remove();
             }
 

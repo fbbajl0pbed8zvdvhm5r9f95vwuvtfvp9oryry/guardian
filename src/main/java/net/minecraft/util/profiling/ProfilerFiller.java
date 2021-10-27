@@ -22,9 +22,17 @@ public interface ProfilerFiller {
 
     void markForCharting(MetricCategory var1);
 
-    void incrementCounter(String var1);
+    default void incrementCounter(String string) {
+        this.incrementCounter((String)string, 1);
+    }
 
-    void incrementCounter(Supplier<String> var1);
+    void incrementCounter(String var1, int var2);
+
+    default void incrementCounter(Supplier<String> supplier) {
+        this.incrementCounter((Supplier)supplier, 1);
+    }
+
+    void incrementCounter(Supplier<String> var1, int var2);
 
     static ProfilerFiller tee(final ProfilerFiller profilerFiller, final ProfilerFiller profilerFiller2) {
         if (profilerFiller == InactiveProfiler.INSTANCE) {
@@ -71,14 +79,14 @@ public interface ProfilerFiller {
                     profilerFiller2.popPush(supplier);
                 }
 
-                public void incrementCounter(String string) {
-                    profilerFiller.incrementCounter(string);
-                    profilerFiller2.incrementCounter(string);
+                public void incrementCounter(String string, int i) {
+                    profilerFiller.incrementCounter(string, i);
+                    profilerFiller2.incrementCounter(string, i);
                 }
 
-                public void incrementCounter(Supplier<String> supplier) {
-                    profilerFiller.incrementCounter(supplier);
-                    profilerFiller2.incrementCounter(supplier);
+                public void incrementCounter(Supplier<String> supplier, int i) {
+                    profilerFiller.incrementCounter(supplier, i);
+                    profilerFiller2.incrementCounter(supplier, i);
                 }
             };
         }
