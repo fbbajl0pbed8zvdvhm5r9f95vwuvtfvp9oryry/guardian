@@ -1,107 +1,83 @@
 package net.minecraft.util;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
-import com.google.common.primitives.Floats;
+import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import it.unimi.dsi.fastutil.floats.FloatList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import org.apache.commons.lang3.mutable.MutableObject;
 
-public final class CubicSpline<C> implements ToFloatFunction<C> {
-    private final ToFloatFunction<C> coordinate;
-    private final float[] locations;
-    private final List<ToFloatFunction<C>> values;
-    private final float[] derivatives;
+public interface CubicSpline<C> extends ToFloatFunction<C> {
+    @VisibleForDebug
+    String parityString();
 
-    CubicSpline(ToFloatFunction<C> toFloatFunction, float[] fs, List<ToFloatFunction<C>> list, float[] gs) {
-        if (fs.length == list.size() && fs.length == gs.length) {
-            this.coordinate = toFloatFunction;
-            this.locations = fs;
-            this.values = list;
-            this.derivatives = gs;
-        } else {
-            throw new IllegalArgumentException("All lengths must be equal, got: " + fs.length + " " + list.size() + " " + gs.length);
+    static <C> Codec<CubicSpline<C>> codec(Codec<ToFloatFunction<C>> codec) {
+        MutableObject<Codec<CubicSpline<C>>> mutableObject = new MutableObject<>();
+
+        record Point<C>(float location, CubicSpline<C> value, float derivative) {
         }
+
+        Codec<Point<C>> codec2 = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    Codec.FLOAT.fieldOf("location").forGetter(Point::location),
+                    ExtraCodecs.lazyInitializedCodec(mutableObject::getValue).fieldOf("value").forGetter(Point::value),
+                    Codec.FLOAT.fieldOf("derivative").forGetter(Point::derivative)
+                )
+                .apply(instance, (f, cubicSpline, g) -> new Point<>(f, cubicSpline, g))
+        );
+        Codec<CubicSpline.Multipoint<C>> codec3 = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    codec.fieldOf("coordinate").forGetter(CubicSpline.Multipoint::coordinate),
+                    codec2.listOf()
+                        .fieldOf("points")
+                        .forGetter(
+                            multipoint -> IntStream.range(0, multipoint.locations.length)
+                                .mapToObj(i -> new Point<>(multipoint.locations()[i], multipoint.values().get(i), multipoint.derivatives()[i]))
+                                .toList()
+                        )
+                )
+                .apply(instance, (toFloatFunction, list) -> {
+                    float[] fs = new float[list.size()];
+                    ImmutableList.Builder<CubicSpline<C>> builder = ImmutableList.builder();
+                    float[] gs = new float[list.size()];
+
+                    for (int i = 0; i < list.size(); i++) {
+                        Point<C> point = list.get(i);
+                        fs[i] = point.location();
+                        builder.add(point.value());
+                        gs[i] = point.derivative();
+                    }
+
+                    return new CubicSpline.Multipoint<>(toFloatFunction, fs, builder.build(), gs);
+                })
+        );
+        mutableObject.setValue(
+            Codec.either(Codec.FLOAT, codec3)
+                .xmap(
+                    either -> either.map(CubicSpline.Constant::new, multipoint -> multipoint),
+                    cubicSpline -> cubicSpline instanceof CubicSpline.Constant<C> constant
+                        ? Either.left(constant.value())
+                        : Either.right((CubicSpline.Multipoint<C>)cubicSpline)
+                )
+        );
+        return mutableObject.getValue();
     }
 
-    @Override
-    public float apply(C object) {
-        float f = this.coordinate.apply(object);
-        int i = Mth.binarySearch(0, this.locations.length, ix -> f < this.locations[ix]) - 1;
-        int j = this.locations.length - 1;
-        if (i < 0) {
-            return this.values.get(0).apply(object) + this.derivatives[0] * (f - this.locations[0]);
-        }
-
-        if (i == j) {
-            return this.values.get(j).apply(object) + this.derivatives[j] * (f - this.locations[j]);
-        }
-
-        float g = this.locations[i];
-        float h = this.locations[i + 1];
-        float k = (f - g) / (h - g);
-        ToFloatFunction<C> toFloatFunction = this.values.get(i);
-        ToFloatFunction<C> toFloatFunction2 = this.values.get(i + 1);
-        float l = this.derivatives[i];
-        float m = this.derivatives[i + 1];
-        float n = toFloatFunction.apply(object);
-        float o = toFloatFunction2.apply(object);
-        float p = l * (h - g) - (o - n);
-        float q = -m * (h - g) + (o - n);
-        return Mth.lerp(k, n, o) + k * (1.0F - k) * Mth.lerp(k, p, q);
-    }
-
-    public static <C> CubicSpline.Builder<C> builder(ToFloatFunction<C> toFloatFunction) {
+    static <C> CubicSpline.Builder<C> builder(ToFloatFunction<C> toFloatFunction) {
         return new CubicSpline.Builder<>(toFloatFunction);
     }
 
-    private String toString(float[] fs) {
-        return "["
-            + IntStream.range(0, fs.length).mapToDouble(i -> fs[i]).mapToObj(d -> String.format(Locale.ROOT, "%.3f", d)).collect(Collectors.joining(", "))
-            + "]";
-    }
-
-    @VisibleForDebug
-    protected ToFloatFunction<C> coordinate() {
-        return this.coordinate;
-    }
-
-    @VisibleForDebug
-    public List<Float> debugLocations() {
-        return Collections.unmodifiableList(Floats.asList(this.locations));
-    }
-
-    @VisibleForDebug
-    public ToFloatFunction<C> debugValue(int i) {
-        return this.values.get(i);
-    }
-
-    @VisibleForDebug
-    public float debugDerivative(int i) {
-        return this.derivatives[i];
-    }
-
-    @Override
-    public String toString() {
-        return "Spline{coordinate="
-            + this.coordinate
-            + ", locations="
-            + this.toString(this.locations)
-            + ", derivatives="
-            + this.toString(this.derivatives)
-            + ", values="
-            + this.values
-            + "}";
-    }
-
-    public static final class Builder<C> {
+    final class Builder<C> {
         private final ToFloatFunction<C> coordinate;
         private final FloatList locations = new FloatArrayList();
-        private final List<ToFloatFunction<C>> values = Lists.newArrayList();
+        private final List<CubicSpline<C>> values = Lists.newArrayList();
         private final FloatList derivatives = new FloatArrayList();
 
         protected Builder(ToFloatFunction<C> toFloatFunction) {
@@ -109,24 +85,16 @@ public final class CubicSpline<C> implements ToFloatFunction<C> {
         }
 
         public CubicSpline.Builder<C> addPoint(float f, float g, float h) {
-            return this.add(f, new CubicSpline.Constant<>(g), h);
-        }
-
-        public CubicSpline.Builder<C> addPoint(float f, ToFloatFunction<C> toFloatFunction, float g) {
-            return this.add(f, toFloatFunction, g);
+            return this.addPoint(f, new CubicSpline.Constant<>(g), h);
         }
 
         public CubicSpline.Builder<C> addPoint(float f, CubicSpline<C> cubicSpline, float g) {
-            return this.add(f, cubicSpline, g);
-        }
-
-        private CubicSpline.Builder<C> add(float f, ToFloatFunction<C> toFloatFunction, float g) {
             if (!this.locations.isEmpty() && f <= this.locations.getFloat(this.locations.size() - 1)) {
                 throw new IllegalArgumentException("Please register points in ascending order");
             }
 
             this.locations.add(f);
-            this.values.add(toFloatFunction);
+            this.values.add(cubicSpline);
             this.derivatives.add(g);
             return this;
         }
@@ -135,26 +103,84 @@ public final class CubicSpline<C> implements ToFloatFunction<C> {
             if (this.locations.isEmpty()) {
                 throw new IllegalStateException("No elements added");
             } else {
-                return new CubicSpline<>(this.coordinate, this.locations.toFloatArray(), ImmutableList.copyOf(this.values), this.derivatives.toFloatArray());
+                return new CubicSpline.Multipoint<>(
+                    this.coordinate, this.locations.toFloatArray(), ImmutableList.copyOf(this.values), this.derivatives.toFloatArray()
+                );
             }
         }
     }
 
-    static class Constant<C> implements ToFloatFunction<C> {
-        private final float value;
-
-        public Constant(float f) {
-            this.value = f;
-        }
-
+    @VisibleForDebug
+    record Constant<C>(float value) implements CubicSpline<C> {
         @Override
         public float apply(C object) {
             return this.value;
         }
 
         @Override
-        public String toString() {
-            return String.format(Locale.ROOT, "k=%.3f", this.value);
+        public String parityString() {
+            return String.format("k=%.3f", this.value);
+        }
+    }
+
+    @VisibleForDebug
+    record Multipoint<C>(ToFloatFunction<C> coordinate, float[] locations, List<CubicSpline<C>> values, float[] derivatives) implements CubicSpline {
+        public Multipoint(ToFloatFunction<C> coordinate, float[] locations, List<CubicSpline<C>> values, float[] derivatives) {
+            if (locations.length == values.size() && locations.length == derivatives.length) {
+                this.coordinate = coordinate;
+                this.locations = locations;
+                this.values = values;
+                this.derivatives = derivatives;
+            } else {
+                throw new IllegalArgumentException("All lengths must be equal, got: " + locations.length + " " + values.size() + " " + derivatives.length);
+            }
+        }
+
+        @Override
+        public float apply(C object) {
+            float f = this.coordinate.apply(object);
+            int i = Mth.binarySearch(0, this.locations.length, ix -> f < this.locations[ix]) - 1;
+            int j = this.locations.length - 1;
+            if (i < 0) {
+                return this.values.get(0).apply(object) + this.derivatives[0] * (f - this.locations[0]);
+            }
+
+            if (i == j) {
+                return this.values.get(j).apply(object) + this.derivatives[j] * (f - this.locations[j]);
+            }
+
+            float g = this.locations[i];
+            float h = this.locations[i + 1];
+            float k = (f - g) / (h - g);
+            ToFloatFunction<C> toFloatFunction = this.values.get(i);
+            ToFloatFunction<C> toFloatFunction2 = this.values.get(i + 1);
+            float l = this.derivatives[i];
+            float m = this.derivatives[i + 1];
+            float n = toFloatFunction.apply(object);
+            float o = toFloatFunction2.apply(object);
+            float p = l * (h - g) - (o - n);
+            float q = -m * (h - g) + (o - n);
+            return Mth.lerp(k, n, o) + k * (1.0F - k) * Mth.lerp(k, p, q);
+        }
+
+        @VisibleForTesting
+        @Override
+        public String parityString() {
+            return "Spline{coordinate="
+                + this.coordinate
+                + ", locations="
+                + this.toString(this.locations)
+                + ", derivatives="
+                + this.toString(this.derivatives)
+                + ", values="
+                + this.values.stream().map(CubicSpline::parityString).collect(Collectors.joining(", ", "[", "]"))
+                + "}";
+        }
+
+        private String toString(float[] fs) {
+            return "["
+                + IntStream.range(0, fs.length).mapToDouble(i -> fs[i]).mapToObj(d -> String.format(Locale.ROOT, "%.3f", d)).collect(Collectors.joining(", "))
+                + "]";
         }
     }
 }

@@ -5,6 +5,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.Function;
+import net.minecraft.world.level.biome.TerrainShaper;
 import net.minecraft.world.level.dimension.DimensionType;
 
 public record NoiseSettings(
@@ -18,7 +19,8 @@ public record NoiseSettings(
     double densityFactor,
     double densityOffset,
     @Deprecated boolean islandNoiseOverride,
-    @Deprecated boolean isAmplified
+    @Deprecated boolean isAmplified,
+    TerrainShaper terrainShaper
 ) {
     public static final Codec<NoiseSettings> CODEC = RecordCodecBuilder.<NoiseSettings>create(
             instance -> instance.group(
@@ -32,7 +34,8 @@ public record NoiseSettings(
                     Codec.DOUBLE.fieldOf("density_factor").forGetter(NoiseSettings::densityFactor),
                     Codec.DOUBLE.fieldOf("density_offset").forGetter(NoiseSettings::densityOffset),
                     Codec.BOOL.optionalFieldOf("island_noise_override", false, Lifecycle.experimental()).forGetter(NoiseSettings::islandNoiseOverride),
-                    Codec.BOOL.optionalFieldOf("amplified", false, Lifecycle.experimental()).forGetter(NoiseSettings::isAmplified)
+                    Codec.BOOL.optionalFieldOf("amplified", false, Lifecycle.experimental()).forGetter(NoiseSettings::isAmplified),
+                    TerrainShaper.CODEC.fieldOf("terrain_shaper").forGetter(NoiseSettings::terrainShaper)
                 )
                 .apply(instance, NoiseSettings::new)
         )
@@ -59,9 +62,10 @@ public record NoiseSettings(
         double d,
         double e,
         boolean bl,
-        boolean bl2
+        boolean bl2,
+        TerrainShaper terrainShaper
     ) {
-        NoiseSettings noiseSettings = new NoiseSettings(i, j, noiseSamplingSettings, noiseSlider, noiseSlider2, k, l, d, e, bl, bl2);
+        NoiseSettings noiseSettings = new NoiseSettings(i, j, noiseSamplingSettings, noiseSlider, noiseSlider2, k, l, d, e, bl, bl2, terrainShaper);
         guardY(noiseSettings).error().ifPresent(partialResult -> {
             throw new IllegalStateException(partialResult.message());
         });
