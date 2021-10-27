@@ -313,7 +313,7 @@ public class CloneCommand {
                 serverWorld.updateNeighbors(blockInfo4.pos, blockInfo4.state.getBlock());
             }
 
-            serverWorld.getBlockTickScheduler().copyScheduledTicks(blockBox, blockPos2);
+            serverWorld.getBlockTickScheduler().scheduleTicks(blockBox, blockPos2);
             if (m == 0) {
                 throw FAILED_EXCEPTION.create();
             }

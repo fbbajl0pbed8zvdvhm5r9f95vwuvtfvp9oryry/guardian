@@ -45,28 +45,28 @@ public class PandaEntityRenderer extends MobEntityRenderer<PandaEntity, PandaEnt
             if (i < 8) {
                 float m = 90 * i / 7.0F;
                 float n = 90 * j / 7.0F;
-                float o = this.method_4086(m, n, j, h, 8.0F);
+                float o = this.getAngle(m, n, j, h, 8.0F);
                 matrixStack.translate(0.0, (l + 0.2F) * (o / 90.0F), 0.0);
                 matrixStack.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(-o));
             } else if (i < 16) {
                 float p = (i - 8.0F) / 7.0F;
                 float q = 90.0F + 90.0F * p;
                 float r = 90.0F + 90.0F * (j - 8.0F) / 7.0F;
-                float s = this.method_4086(q, r, j, h, 16.0F);
+                float s = this.getAngle(q, r, j, h, 16.0F);
                 matrixStack.translate(0.0, l + 0.2F + (l - 0.2F) * (s - 90.0F) / 90.0F, 0.0);
                 matrixStack.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(-s));
             } else if (i < 24.0F) {
                 float t = (i - 16.0F) / 7.0F;
                 float u = 180.0F + 90.0F * t;
                 float v = 180.0F + 90.0F * (j - 16.0F) / 7.0F;
-                float w = this.method_4086(u, v, j, h, 24.0F);
+                float w = this.getAngle(u, v, j, h, 24.0F);
                 matrixStack.translate(0.0, l + l * (270.0F - w) / 90.0F, 0.0);
                 matrixStack.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(-w));
             } else if (i < 32) {
                 float x = (i - 24.0F) / 7.0F;
                 float y = 270.0F + 90.0F * x;
                 float z = 270.0F + 90.0F * (j - 24.0F) / 7.0F;
-                float ab = this.method_4086(y, z, j, h, 32.0F);
+                float ab = this.getAngle(y, z, j, h, 32.0F);
                 matrixStack.translate(0.0, l * ((360.0F - ab) / 90.0F), 0.0);
                 matrixStack.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(-ab));
             }
@@ -94,7 +94,7 @@ public class PandaEntityRenderer extends MobEntityRenderer<PandaEntity, PandaEnt
         }
     }
 
-    private float method_4086(float f, float g, int i, float h, float j) {
+    private float getAngle(float f, float g, int i, float h, float j) {
         return i < j ? MathHelper.lerp(h, f, g) : f;
     }
 }

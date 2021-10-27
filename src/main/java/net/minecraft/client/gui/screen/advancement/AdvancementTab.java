@@ -159,14 +159,14 @@ public class AdvancementTab extends DrawableHelper {
     }
 
     @Nullable
-    public static AdvancementTab create(MinecraftClient minecraft, AdvancementsScreen screen, int index, Advancement root) {
+    public static AdvancementTab create(MinecraftClient client, AdvancementsScreen screen, int index, Advancement root) {
         if (root.getDisplay() == null) {
             return null;
         }
 
         for (AdvancementTabType advancementTabType : AdvancementTabType.values()) {
             if (index < advancementTabType.getTabCount()) {
-                return new AdvancementTab(minecraft, screen, advancementTabType, index, root, root.getDisplay());
+                return new AdvancementTab(client, screen, advancementTabType, index, root, root.getDisplay());
             }
 
             index -= advancementTabType.getTabCount();

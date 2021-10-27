@@ -79,12 +79,12 @@ public class SystemToast implements Toast {
         }
 
         if (this.lines == null) {
-            manager.getGame().textRenderer.draw(matrices, this.title, 18.0F, 12.0F, -256);
+            manager.getClient().textRenderer.draw(matrices, this.title, 18.0F, 12.0F, -256);
         } else {
-            manager.getGame().textRenderer.draw(matrices, this.title, 18.0F, 7.0F, -256);
+            manager.getClient().textRenderer.draw(matrices, this.title, 18.0F, 7.0F, -256);
 
             for (int o = 0; o < this.lines.size(); o++) {
-                manager.getGame().textRenderer.draw(matrices, this.lines.get(o), 18.0F, 18 + o * 12, -1);
+                manager.getClient().textRenderer.draw(matrices, this.lines.get(o), 18.0F, 18 + o * 12, -1);
             }
         }
 

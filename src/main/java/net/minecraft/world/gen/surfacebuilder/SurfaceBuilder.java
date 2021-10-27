@@ -7,16 +7,20 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.Material;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.noise.DoublePerlinNoiseSampler;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.util.registry.RegistryKey;
+import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.biome.source.BiomeAccess;
 import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.HeightContext;
 import net.minecraft.world.gen.NoiseColumnSampler;
 import net.minecraft.world.gen.carver.CarverContext;
@@ -44,8 +48,12 @@ public class SurfaceBuilder {
     private final int seaLevel;
     private final BlockState[] terracottaBands;
     private final DoublePerlinNoiseSampler terracottaBandsOffsetNoise;
-    private final DoublePerlinNoiseSampler icebergAndBadlandsPillarNoise;
-    private final DoublePerlinNoiseSampler icebergAndBadlandsPillarRoofNoise;
+    private final DoublePerlinNoiseSampler field_35495;
+    private final DoublePerlinNoiseSampler field_35496;
+    private final DoublePerlinNoiseSampler field_35497;
+    private final DoublePerlinNoiseSampler field_35498;
+    private final DoublePerlinNoiseSampler field_35499;
+    private final DoublePerlinNoiseSampler field_35500;
     private final Registry<DoublePerlinNoiseSampler.NoiseParameters> field_35415;
     private final Map<RegistryKey<DoublePerlinNoiseSampler.NoiseParameters>, DoublePerlinNoiseSampler> noiseSamplers = new ConcurrentHashMap<>();
     private final RandomDeriver randomDeriver;
@@ -63,14 +71,16 @@ public class SurfaceBuilder {
         this.field_35415 = registry;
         this.defaultBlock = blockState;
         this.seaLevel = i;
-        this.randomDeriver = randomProvider.create(l).createBlockPosRandomDeriver();
+        this.randomDeriver = randomProvider.create(l).createRandomDeriver();
         this.terracottaBandsOffsetNoise = NoiseParametersKeys.method_39173(registry, this.randomDeriver, NoiseParametersKeys.CLAY_BANDS_OFFSET);
-        this.terracottaBands = createTerracottaBands(this.randomDeriver.createRandom("clay_bands"));
+        this.terracottaBands = createTerracottaBands(this.randomDeriver.createRandom(new Identifier("clay_bands")));
         this.surfaceNoise = NoiseParametersKeys.method_39173(registry, this.randomDeriver, NoiseParametersKeys.SURFACE);
-        this.icebergAndBadlandsPillarNoise = NoiseParametersKeys.method_39173(registry, this.randomDeriver, NoiseParametersKeys.ICEBERG_AND_BADLANDS_PILLAR);
-        this.icebergAndBadlandsPillarRoofNoise = NoiseParametersKeys.method_39173(
-            registry, this.randomDeriver, NoiseParametersKeys.ICEBERG_AND_BADLANDS_PILLAR_ROOF
-        );
+        this.field_35495 = NoiseParametersKeys.method_39173(registry, this.randomDeriver, NoiseParametersKeys.BADLANDS_PILLAR);
+        this.field_35496 = NoiseParametersKeys.method_39173(registry, this.randomDeriver, NoiseParametersKeys.BADLANDS_PILLAR_ROOF);
+        this.field_35497 = NoiseParametersKeys.method_39173(registry, this.randomDeriver, NoiseParametersKeys.BADLANDS_SURFACE);
+        this.field_35498 = NoiseParametersKeys.method_39173(registry, this.randomDeriver, NoiseParametersKeys.ICEBERG_PILLAR);
+        this.field_35499 = NoiseParametersKeys.method_39173(registry, this.randomDeriver, NoiseParametersKeys.ICEBERG_PILLAR_ROOF);
+        this.field_35500 = NoiseParametersKeys.method_39173(registry, this.randomDeriver, NoiseParametersKeys.ICEBERG_SURFACE);
     }
 
     protected DoublePerlinNoiseSampler getNoiseSampler(RegistryKey<DoublePerlinNoiseSampler.NoiseParameters> registryKey) {
@@ -124,7 +134,7 @@ public class SurfaceBuilder {
                 Biome biome = biomeAccess.getBiome(mutable2.set(m, useLegacyRandom ? 0 : o, n));
                 RegistryKey<Biome> registryKey = biomeRegistry.getKey(biome).orElseThrow(() -> new IllegalStateException("Unregistered biome: " + biome));
                 if (registryKey == BiomeKeys.ERODED_BADLANDS) {
-                    this.method_39102(q, d, blockColumn, m, n, o);
+                    this.method_39102(q, d, blockColumn, m, n, o, chunk);
                 }
 
                 int r = chunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE_WG, k, l) + 1;
@@ -155,17 +165,17 @@ public class SurfaceBuilder {
                     if (blockState.isAir()) {
                         y = 0;
                         ab = Integer.MIN_VALUE;
-                    } else if (!blockState.isOf(this.defaultBlock.getBlock())) {
+                    } else if (!blockState.getFluidState().isEmpty()) {
                         if (ab == Integer.MIN_VALUE) {
                             ab = cb + 1;
                         }
                     } else {
-                        if (materialRuleContext.needsCeilingStoneDepth() && bb >= cb) {
-                            bb = Integer.MIN_VALUE;
+                        if (bb >= cb) {
+                            bb = DimensionType.field_35479;
 
-                            for (int db = cb - 1; db >= w; db--) {
+                            for (int db = cb - 1; db >= w - 1; db--) {
                                 BlockState blockState2 = blockColumn.getState(db);
-                                if (!blockState2.isOf(this.defaultBlock.getBlock())) {
+                                if (!this.method_39333(blockState2)) {
                                     bb = db + 1;
                                     break;
                                 }
@@ -181,7 +191,7 @@ public class SurfaceBuilder {
                         materialRuleContext.initContextDependentPredicates(registryKey2, biome2, s, y, eb, ab, m, cb, n);
                         BlockState blockState3 = blockStateRule.tryApply(m, cb, n);
                         if (blockState3 != null) {
-                            blockColumn.setState(cb, this.getBlockStateToPlace(blockColumn, cb, blockState3, ab));
+                            blockColumn.setState(cb, blockState3);
                         }
                     }
                 }
@@ -191,6 +201,10 @@ public class SurfaceBuilder {
                 }
             }
         }
+    }
+
+    private boolean method_39333(BlockState blockState) {
+        return !blockState.isAir() && blockState.getFluidState().isEmpty();
     }
 
     @Deprecated
@@ -210,28 +224,29 @@ public class SurfaceBuilder {
         return Optional.ofNullable(blockState);
     }
 
-    private void method_39102(int i, double d, BlockColumn chunk, int x, int z, int j) {
-        double e = Math.min(Math.abs(d * 8.25), this.icebergAndBadlandsPillarNoise.sample(x * 0.25, 0.0, z * 0.25) * 15.0);
-        if (!(e <= 0.0)) {
-            double f = 0.001953125;
-            double g = Math.abs(this.icebergAndBadlandsPillarRoofNoise.sample(x * 0.001953125, 0.0, z * 0.001953125));
-            double h = 64.0 + Math.min(e * e * 2.5, Math.ceil(g * 50.0) + 14.0);
-            int k = Math.max(j, (int)h + 1);
+    private void method_39102(int i, double d, BlockColumn chunk, int x, int z, int j, HeightLimitView heightLimitView) {
+        double e = 0.2;
+        double f = Math.min(Math.abs(this.field_35497.sample(x, 0.0, z) * 8.25), this.field_35495.sample(x * 0.2, 0.0, z * 0.2) * 15.0);
+        if (!(f <= 0.0)) {
+            double g = 0.75;
+            double h = 1.5;
+            double k = Math.abs(this.field_35496.sample(x * 0.75, 0.0, z * 0.75) * 1.5);
+            double l = 64.0 + Math.min(f * f * 2.5, Math.ceil(k * 50.0) + 24.0);
+            int m = MathHelper.floor(l);
+            if (j <= m) {
+                for (int n = m; n >= heightLimitView.getBottomY(); n--) {
+                    BlockState blockState = chunk.getState(n);
+                    if (blockState.isOf(this.defaultBlock.getBlock())) {
+                        break;
+                    }
 
-            for (int l = k; l >= i; l--) {
-                BlockState blockState = chunk.getState(l);
-                if (blockState.isOf(this.defaultBlock.getBlock())) {
-                    break;
+                    if (blockState.isOf(Blocks.WATER)) {
+                        return;
+                    }
                 }
 
-                if (blockState.isOf(Blocks.WATER)) {
-                    return;
-                }
-            }
-
-            for (int m = k; m >= i; m--) {
-                if (chunk.getState(m).isAir() && m < (int)h) {
-                    chunk.setState(m, this.defaultBlock);
+                for (int o = m; o >= heightLimitView.getBottomY() && chunk.getState(o).isAir(); o--) {
+                    chunk.setState(o, this.defaultBlock);
                 }
             }
         }
@@ -239,60 +254,48 @@ public class SurfaceBuilder {
 
     private void method_39104(int i, Biome biome, double d, BlockColumn chunk, BlockPos.Mutable mutablePos, int x, int z, int surfaceY) {
         float f = biome.getTemperature(mutablePos.set(x, 63, z));
-        double e = Math.min(Math.abs(d * 8.25), this.icebergAndBadlandsPillarNoise.sample(x * 0.1, 0.0, z * 0.1) * 15.0);
-        if (!(e <= 1.8)) {
-            double g = 0.09765625;
-            double h = Math.abs(this.icebergAndBadlandsPillarRoofNoise.sample(x * 0.09765625, 0.0, z * 0.09765625));
-            double j = Math.min(e * e * 1.2, Math.ceil(h * 40.0) + 14.0);
+        double e = 1.28;
+        double g = Math.min(Math.abs(this.field_35500.sample(x, 0.0, z) * 8.25), this.field_35498.sample(x * 1.28, 0.0, z * 1.28) * 15.0);
+        if (!(g <= 1.8)) {
+            double h = 1.17;
+            double j = 1.5;
+            double k = Math.abs(this.field_35499.sample(x * 1.17, 0.0, z * 1.17) * 1.5);
+            double l = Math.min(g * g * 1.2, Math.ceil(k * 40.0) + 14.0);
             if (f > 0.1F) {
-                j -= 2.0;
+                l -= 2.0;
             }
 
-            double k;
-            if (j > 2.0) {
-                j += this.seaLevel;
-                k = this.seaLevel - j - 7.0;
+            double m;
+            if (l > 2.0) {
+                l += this.seaLevel;
+                m = this.seaLevel - l - 7.0;
             } else {
-                j = 0.0;
-                k = 0.0;
+                l = 0.0;
+                m = 0.0;
             }
 
-            double m = j;
+            double o = l;
             AbstractRandom abstractRandom = this.randomDeriver.createRandom(x, 0, z);
-            int n = 2 + abstractRandom.nextInt(4);
-            int o = this.seaLevel + 18 + abstractRandom.nextInt(10);
-            int p = 0;
+            int p = 2 + abstractRandom.nextInt(4);
+            int q = this.seaLevel + 18 + abstractRandom.nextInt(10);
+            int r = 0;
 
-            for (int q = Math.max(surfaceY, (int)m + 1); q >= i; q--) {
-                if (chunk.getState(q).isAir() && q < (int)m && abstractRandom.nextDouble() > 0.01
-                    || chunk.getState(q).getMaterial() == Material.WATER && q > (int)k && q < this.seaLevel && k != 0.0 && abstractRandom.nextDouble() > 0.15) {
-                    if (p <= n && q > o) {
-                        chunk.setState(q, SNOW_BLOCK);
-                        p++;
+            for (int s = Math.max(surfaceY, (int)o + 1); s >= i; s--) {
+                if (chunk.getState(s).isAir() && s < (int)o && abstractRandom.nextDouble() > 0.01
+                    || chunk.getState(s).getMaterial() == Material.WATER && s > (int)m && s < this.seaLevel && m != 0.0 && abstractRandom.nextDouble() > 0.15) {
+                    if (r <= p && s > q) {
+                        chunk.setState(s, SNOW_BLOCK);
+                        r++;
                     } else {
-                        chunk.setState(q, PACKED_ICE);
+                        chunk.setState(s, PACKED_ICE);
                     }
                 }
             }
         }
     }
 
-    private BlockState getBlockStateToPlace(BlockColumn chunk, int y, BlockState state, double waterHeight) {
-        if (y <= waterHeight && state.isOf(Blocks.GRASS_BLOCK)) {
-            return Blocks.DIRT.getDefaultState();
-        } else if (chunk.getState(y - 1).isOf(this.defaultBlock.getBlock())) {
-            return state;
-        } else if (state.isOf(Blocks.SAND)) {
-            return Blocks.SANDSTONE.getDefaultState();
-        } else if (state.isOf(Blocks.RED_SAND)) {
-            return Blocks.RED_SANDSTONE.getDefaultState();
-        } else {
-            return state.isOf(Blocks.GRAVEL) ? Blocks.STONE.getDefaultState() : state;
-        }
-    }
-
     private static BlockState[] createTerracottaBands(AbstractRandom random) {
-        BlockState[] blockStates = new BlockState[64];
+        BlockState[] blockStates = new BlockState[192];
         Arrays.fill(blockStates, TERRACOTTA);
 
         for (int i = 0; i < blockStates.length; i++) {
@@ -305,7 +308,7 @@ public class SurfaceBuilder {
         addTerracottaBands(random, blockStates, 1, YELLOW_TERRACOTTA);
         addTerracottaBands(random, blockStates, 2, BROWN_TERRACOTTA);
         addTerracottaBands(random, blockStates, 1, RED_TERRACOTTA);
-        int j = random.nextInt(3) + 3;
+        int j = random.nextBetween(9, 15);
         int k = 0;
 
         for (int l = 0; k < j && l < blockStates.length; l += random.nextInt(16) + 4) {
@@ -325,7 +328,7 @@ public class SurfaceBuilder {
     }
 
     private static void addTerracottaBands(AbstractRandom random, BlockState[] terracottaBands, int minBandSize, BlockState state) {
-        int i = random.nextInt(4) + 2;
+        int i = random.nextBetween(6, 15);
 
         for (int j = 0; j < i; j++) {
             int k = minBandSize + random.nextInt(3);
@@ -338,7 +341,7 @@ public class SurfaceBuilder {
     }
 
     protected BlockState getTerracottaBlock(int x, int y, int z) {
-        int i = (int)Math.round(this.terracottaBandsOffsetNoise.sample(x, 0.0, z) * 2.0);
+        int i = (int)Math.round(this.terracottaBandsOffsetNoise.sample(x, 0.0, z) * 4.0);
         return this.terracottaBands[(y + i + this.terracottaBands.length) % this.terracottaBands.length];
     }
 }

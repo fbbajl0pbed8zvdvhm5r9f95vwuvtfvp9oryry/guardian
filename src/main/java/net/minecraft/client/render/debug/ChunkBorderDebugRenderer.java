@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.hud.BackgroundHelper;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.Tessellator;
@@ -17,6 +18,8 @@ import net.minecraft.util.math.ChunkPos;
 @Environment(EnvType.CLIENT)
 public class ChunkBorderDebugRenderer implements DebugRenderer.Renderer {
     private final MinecraftClient client;
+    private static final int field_35557 = BackgroundHelper.ColorMixer.getArgb(255, 0, 155, 155);
+    private static final int field_35558 = BackgroundHelper.ColorMixer.getArgb(255, 255, 255, 0);
 
     public ChunkBorderDebugRenderer(MinecraftClient client) {
         this.client = client;
@@ -49,35 +52,38 @@ public class ChunkBorderDebugRenderer implements DebugRenderer.Renderer {
         }
 
         for (int k = 2; k < 16; k += 2) {
+            int l = k % 4 == 0 ? field_35557 : field_35558;
             bufferBuilder.vertex(f + k, d, g).color(1.0F, 1.0F, 0.0F, 0.0F).next();
-            bufferBuilder.vertex(f + k, d, g).color(1.0F, 1.0F, 0.0F, 1.0F).next();
-            bufferBuilder.vertex(f + k, e, g).color(1.0F, 1.0F, 0.0F, 1.0F).next();
+            bufferBuilder.vertex(f + k, d, g).color(l).next();
+            bufferBuilder.vertex(f + k, e, g).color(l).next();
             bufferBuilder.vertex(f + k, e, g).color(1.0F, 1.0F, 0.0F, 0.0F).next();
             bufferBuilder.vertex(f + k, d, g + 16.0).color(1.0F, 1.0F, 0.0F, 0.0F).next();
-            bufferBuilder.vertex(f + k, d, g + 16.0).color(1.0F, 1.0F, 0.0F, 1.0F).next();
-            bufferBuilder.vertex(f + k, e, g + 16.0).color(1.0F, 1.0F, 0.0F, 1.0F).next();
+            bufferBuilder.vertex(f + k, d, g + 16.0).color(l).next();
+            bufferBuilder.vertex(f + k, e, g + 16.0).color(l).next();
             bufferBuilder.vertex(f + k, e, g + 16.0).color(1.0F, 1.0F, 0.0F, 0.0F).next();
         }
 
-        for (int l = 2; l < 16; l += 2) {
-            bufferBuilder.vertex(f, d, g + l).color(1.0F, 1.0F, 0.0F, 0.0F).next();
-            bufferBuilder.vertex(f, d, g + l).color(1.0F, 1.0F, 0.0F, 1.0F).next();
-            bufferBuilder.vertex(f, e, g + l).color(1.0F, 1.0F, 0.0F, 1.0F).next();
-            bufferBuilder.vertex(f, e, g + l).color(1.0F, 1.0F, 0.0F, 0.0F).next();
-            bufferBuilder.vertex(f + 16.0, d, g + l).color(1.0F, 1.0F, 0.0F, 0.0F).next();
-            bufferBuilder.vertex(f + 16.0, d, g + l).color(1.0F, 1.0F, 0.0F, 1.0F).next();
-            bufferBuilder.vertex(f + 16.0, e, g + l).color(1.0F, 1.0F, 0.0F, 1.0F).next();
-            bufferBuilder.vertex(f + 16.0, e, g + l).color(1.0F, 1.0F, 0.0F, 0.0F).next();
+        for (int m = 2; m < 16; m += 2) {
+            int n = m % 4 == 0 ? field_35557 : field_35558;
+            bufferBuilder.vertex(f, d, g + m).color(1.0F, 1.0F, 0.0F, 0.0F).next();
+            bufferBuilder.vertex(f, d, g + m).color(n).next();
+            bufferBuilder.vertex(f, e, g + m).color(n).next();
+            bufferBuilder.vertex(f, e, g + m).color(1.0F, 1.0F, 0.0F, 0.0F).next();
+            bufferBuilder.vertex(f + 16.0, d, g + m).color(1.0F, 1.0F, 0.0F, 0.0F).next();
+            bufferBuilder.vertex(f + 16.0, d, g + m).color(n).next();
+            bufferBuilder.vertex(f + 16.0, e, g + m).color(n).next();
+            bufferBuilder.vertex(f + 16.0, e, g + m).color(1.0F, 1.0F, 0.0F, 0.0F).next();
         }
 
-        for (int m = this.client.world.getBottomY(); m <= this.client.world.getTopY(); m += 2) {
-            double h = m - cameraY;
+        for (int o = this.client.world.getBottomY(); o <= this.client.world.getTopY(); o += 2) {
+            double h = o - cameraY;
+            int p = o % 8 == 0 ? field_35557 : field_35558;
             bufferBuilder.vertex(f, h, g).color(1.0F, 1.0F, 0.0F, 0.0F).next();
-            bufferBuilder.vertex(f, h, g).color(1.0F, 1.0F, 0.0F, 1.0F).next();
-            bufferBuilder.vertex(f, h, g + 16.0).color(1.0F, 1.0F, 0.0F, 1.0F).next();
-            bufferBuilder.vertex(f + 16.0, h, g + 16.0).color(1.0F, 1.0F, 0.0F, 1.0F).next();
-            bufferBuilder.vertex(f + 16.0, h, g).color(1.0F, 1.0F, 0.0F, 1.0F).next();
-            bufferBuilder.vertex(f, h, g).color(1.0F, 1.0F, 0.0F, 1.0F).next();
+            bufferBuilder.vertex(f, h, g).color(p).next();
+            bufferBuilder.vertex(f, h, g + 16.0).color(p).next();
+            bufferBuilder.vertex(f + 16.0, h, g + 16.0).color(p).next();
+            bufferBuilder.vertex(f + 16.0, h, g).color(p).next();
+            bufferBuilder.vertex(f, h, g).color(p).next();
             bufferBuilder.vertex(f, h, g).color(1.0F, 1.0F, 0.0F, 0.0F).next();
         }
 
@@ -85,24 +91,24 @@ public class ChunkBorderDebugRenderer implements DebugRenderer.Renderer {
         RenderSystem.lineWidth(2.0F);
         bufferBuilder.begin(VertexFormat.DrawMode.DEBUG_LINE_STRIP, VertexFormats.POSITION_COLOR);
 
-        for (int n = 0; n <= 16; n += 16) {
-            for (int o = 0; o <= 16; o += 16) {
-                bufferBuilder.vertex(f + n, d, g + o).color(0.25F, 0.25F, 1.0F, 0.0F).next();
-                bufferBuilder.vertex(f + n, d, g + o).color(0.25F, 0.25F, 1.0F, 1.0F).next();
-                bufferBuilder.vertex(f + n, e, g + o).color(0.25F, 0.25F, 1.0F, 1.0F).next();
-                bufferBuilder.vertex(f + n, e, g + o).color(0.25F, 0.25F, 1.0F, 0.0F).next();
+        for (int q = 0; q <= 16; q += 16) {
+            for (int r = 0; r <= 16; r += 16) {
+                bufferBuilder.vertex(f + q, d, g + r).color(0.25F, 0.25F, 1.0F, 0.0F).next();
+                bufferBuilder.vertex(f + q, d, g + r).color(0.25F, 0.25F, 1.0F, 1.0F).next();
+                bufferBuilder.vertex(f + q, e, g + r).color(0.25F, 0.25F, 1.0F, 1.0F).next();
+                bufferBuilder.vertex(f + q, e, g + r).color(0.25F, 0.25F, 1.0F, 0.0F).next();
             }
         }
 
-        for (int p = this.client.world.getBottomY(); p <= this.client.world.getTopY(); p += 16) {
-            double q = p - cameraY;
-            bufferBuilder.vertex(f, q, g).color(0.25F, 0.25F, 1.0F, 0.0F).next();
-            bufferBuilder.vertex(f, q, g).color(0.25F, 0.25F, 1.0F, 1.0F).next();
-            bufferBuilder.vertex(f, q, g + 16.0).color(0.25F, 0.25F, 1.0F, 1.0F).next();
-            bufferBuilder.vertex(f + 16.0, q, g + 16.0).color(0.25F, 0.25F, 1.0F, 1.0F).next();
-            bufferBuilder.vertex(f + 16.0, q, g).color(0.25F, 0.25F, 1.0F, 1.0F).next();
-            bufferBuilder.vertex(f, q, g).color(0.25F, 0.25F, 1.0F, 1.0F).next();
-            bufferBuilder.vertex(f, q, g).color(0.25F, 0.25F, 1.0F, 0.0F).next();
+        for (int s = this.client.world.getBottomY(); s <= this.client.world.getTopY(); s += 16) {
+            double t = s - cameraY;
+            bufferBuilder.vertex(f, t, g).color(0.25F, 0.25F, 1.0F, 0.0F).next();
+            bufferBuilder.vertex(f, t, g).color(0.25F, 0.25F, 1.0F, 1.0F).next();
+            bufferBuilder.vertex(f, t, g + 16.0).color(0.25F, 0.25F, 1.0F, 1.0F).next();
+            bufferBuilder.vertex(f + 16.0, t, g + 16.0).color(0.25F, 0.25F, 1.0F, 1.0F).next();
+            bufferBuilder.vertex(f + 16.0, t, g).color(0.25F, 0.25F, 1.0F, 1.0F).next();
+            bufferBuilder.vertex(f, t, g).color(0.25F, 0.25F, 1.0F, 1.0F).next();
+            bufferBuilder.vertex(f, t, g).color(0.25F, 0.25F, 1.0F, 0.0F).next();
         }
 
         tessellator.draw();

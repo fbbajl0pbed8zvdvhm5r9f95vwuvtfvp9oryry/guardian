@@ -1,5 +1,6 @@
 package net.minecraft.util.dynamic;
 
+import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Either;
@@ -166,6 +167,10 @@ public class Codecs {
         };
     }
 
+    public static <A> Codec<A> method_39240(Supplier<Codec<A>> supplier) {
+        return new Codecs.class_6739<>(supplier);
+    }
+
     /**
      * An xor codec that only permits exactly one of the two data choices to be
      * present.
@@ -271,6 +276,22 @@ public class Codecs {
         @Override
         public String toString() {
             return "EitherCodec[" + this.field_34388 + ", " + this.field_34389 + "]";
+        }
+    }
+
+    record class_6739<A>(Supplier<Codec<A>> delegate) implements Codec {
+        class_6739 {
+            delegate = Suppliers.memoize(delegate::get);
+        }
+
+        @Override
+        public <T> DataResult<Pair<A, T>> decode(DynamicOps<T> dynamicOps, T object) {
+            return this.delegate.get().decode(dynamicOps, object);
+        }
+
+        @Override
+        public <T> DataResult<T> encode(A object, DynamicOps<T> dynamicOps, T object2) {
+            return this.delegate.get().encode(object, dynamicOps, object2);
         }
     }
 }

@@ -37,7 +37,7 @@ public class CoralWallFanBlock extends DeadCoralWallFanBlock {
         }
 
         if (state.get(WATERLOGGED)) {
-            world.getFluidTickScheduler().schedule(pos, Fluids.WATER, Fluids.WATER.getTickRate(world));
+            world.createAndScheduleFluidTick(pos, Fluids.WATER, Fluids.WATER.getTickRate(world));
         }
 
         this.checkLivingConditions(state, world, pos);

@@ -5,6 +5,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.Function;
+import net.minecraft.world.biome.source.util.VanillaTerrainParameters;
 import net.minecraft.world.dimension.DimensionType;
 
 public record GenerationShapeConfig(
@@ -18,7 +19,8 @@ public record GenerationShapeConfig(
     double densityFactor,
     double densityOffset,
     @Deprecated boolean islandNoiseOverride,
-    @Deprecated boolean amplified
+    @Deprecated boolean amplified,
+    VanillaTerrainParameters terrainShaper
 ) {
     public static final Codec<GenerationShapeConfig> CODEC = RecordCodecBuilder.<GenerationShapeConfig>create(
             instance -> instance.group(
@@ -32,7 +34,8 @@ public record GenerationShapeConfig(
                     Codec.DOUBLE.fieldOf("density_factor").forGetter(GenerationShapeConfig::densityFactor),
                     Codec.DOUBLE.fieldOf("density_offset").forGetter(GenerationShapeConfig::densityOffset),
                     Codec.BOOL.optionalFieldOf("island_noise_override", false, Lifecycle.experimental()).forGetter(GenerationShapeConfig::islandNoiseOverride),
-                    Codec.BOOL.optionalFieldOf("amplified", false, Lifecycle.experimental()).forGetter(GenerationShapeConfig::amplified)
+                    Codec.BOOL.optionalFieldOf("amplified", false, Lifecycle.experimental()).forGetter(GenerationShapeConfig::amplified),
+                    VanillaTerrainParameters.field_35456.fieldOf("terrain_shaper").forGetter(GenerationShapeConfig::terrainShaper)
                 )
                 .apply(instance, GenerationShapeConfig::new)
         )
@@ -59,7 +62,8 @@ public record GenerationShapeConfig(
         double densityFactor,
         double densityOffset,
         boolean simplexSurfaceNoise,
-        boolean randomDensityOffset
+        boolean randomDensityOffset,
+        VanillaTerrainParameters vanillaTerrainParameters
     ) {
         GenerationShapeConfig generationShapeConfig = new GenerationShapeConfig(
             minimumY,
@@ -72,7 +76,8 @@ public record GenerationShapeConfig(
             densityFactor,
             densityOffset,
             simplexSurfaceNoise,
-            randomDensityOffset
+            randomDensityOffset,
+            vanillaTerrainParameters
         );
         checkHeight(generationShapeConfig).error().ifPresent(partialResult -> {
             throw new IllegalStateException(partialResult.message());

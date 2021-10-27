@@ -4,8 +4,11 @@ import java.util.List;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_6748;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.annotation.Debug;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
@@ -116,7 +119,13 @@ public class NoiseColumnSampler implements MultiNoiseUtil.MultiNoiseSampler {
         this.minY = MathHelper.floorDiv(i, verticalNoiseResolution);
         this.hasNoiseCaves = hasNoiseCaves;
         this.intialNoiseSampler = chunkNoiseSampler -> chunkNoiseSampler.createNoiseInterpolator(
-            (x, y, z) -> this.sampleNoiseColumn(x, y, z, chunkNoiseSampler.getTerrainNoisePoint(BiomeCoords.fromBlock(x), BiomeCoords.fromBlock(z)))
+            (x, y, z) -> this.sampleNoiseColumn(
+                x,
+                y,
+                z,
+                chunkNoiseSampler.createMultiNoisePoint(BiomeCoords.fromBlock(x), BiomeCoords.fromBlock(z)).terrainInfo(),
+                chunkNoiseSampler.method_39327()
+            )
         );
         if (config.islandNoiseOverride()) {
             AbstractRandom abstractRandom = randomProvider.create(seed);
@@ -132,10 +141,10 @@ public class NoiseColumnSampler implements MultiNoiseUtil.MultiNoiseSampler {
         double d = 2.6666666666666665;
         int l = i + 4;
         int m = i + config.height();
-        RandomDeriver randomDeriver = randomProvider.create(seed).createBlockPosRandomDeriver();
+        RandomDeriver randomDeriver = randomProvider.create(seed).createRandomDeriver();
         if (randomProvider != ChunkRandom.RandomProvider.LEGACY) {
             this.terrainNoise = new InterpolatedNoiseSampler(
-                randomDeriver.createRandom("terrain"), config.sampling(), horizontalNoiseResolution, verticalNoiseResolution
+                randomDeriver.createRandom(new Identifier("terrain")), config.sampling(), horizontalNoiseResolution, verticalNoiseResolution
             );
             this.temperatureNoise = NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.TEMPERATURE);
             this.humidityNoise = NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.VEGETATION);
@@ -154,9 +163,9 @@ public class NoiseColumnSampler implements MultiNoiseUtil.MultiNoiseSampler {
             );
         }
 
-        this.aquiferRandomDeriver = randomDeriver.createRandom("aquifer").createBlockPosRandomDeriver();
-        this.oreRandomDeriver = randomDeriver.createRandom("ore").createBlockPosRandomDeriver();
-        this.depthBasedLayerRandomDeriver = randomDeriver.createRandom("depth_based_layer").createBlockPosRandomDeriver();
+        this.aquiferRandomDeriver = randomDeriver.createRandom(new Identifier("aquifer")).createRandomDeriver();
+        this.oreRandomDeriver = randomDeriver.createRandom(new Identifier("ore")).createRandomDeriver();
+        this.depthBasedLayerRandomDeriver = randomDeriver.createRandom(new Identifier("depth_based_layer")).createRandomDeriver();
         this.aquiferBarrierNoise = NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.AQUIFER_BARRIER);
         this.aquiferFluidLevelFloodednessNoise = NoiseParametersKeys.method_39173(
             noiseRegistry, randomDeriver, NoiseParametersKeys.AQUIFER_FLUID_LEVEL_FLOODEDNESS
@@ -218,64 +227,64 @@ public class NoiseColumnSampler implements MultiNoiseUtil.MultiNoiseSampler {
         return chunkNoiseSampler -> chunkNoiseSampler.createNoiseInterpolator(columnSampler);
     }
 
-    private double sampleNoiseColumn(int x, int y, int z, TerrainNoisePoint point) {
+    private double sampleNoiseColumn(int x, int y, int z, TerrainNoisePoint point, class_6748 lvt5) {
         double d = this.terrainNoise.calculateNoise(x, y, z);
         boolean bl = !this.hasNoiseCaves;
-        return this.sampleNoiseColumn(x, y, z, point, d, bl, true);
+        return this.sampleNoiseColumn(x, y, z, point, d, bl, true, lvt5);
     }
 
-    private double sampleNoiseColumn(int x, int y, int z, TerrainNoisePoint point, double noise, boolean hasNoNoiseCaves, boolean bl) {
+    private double sampleNoiseColumn(int x, int y, int z, TerrainNoisePoint point, double noise, boolean hasNoNoiseCaves, boolean bl, class_6748 lvt9) {
         double d;
         if (this.densityFactor == 0.0 && this.densityOffset == -0.030078125) {
             d = 0.0;
         } else {
             double e = bl ? this.method_38409(point.peaks(), x, z) : 0.0;
-            double f = this.getDepth(y);
-            double g = (f + point.offset() + e) * point.factor();
-            d = g * (g > 0.0 ? 4 : 1);
+            double f = (this.method_39331(y, point) + e) * point.factor();
+            d = f * (f > 0.0 ? 4 : 1);
         }
 
-        double i = d + noise;
-        double j = 1.5625;
-        double t;
-        double u;
+        double h = d + noise;
+        double i = 1.5625;
+        double r;
         double s;
-        if (!hasNoNoiseCaves && !(i < -64.0)) {
-            double n = i - 1.5625;
-            boolean bl2 = n < 0.0;
-            double o = this.sampleCaveEntranceNoise(x, y, z);
-            double p = this.sampleSpaghettiRoughnessNoise(x, y, z);
-            double q = this.sampleSpaghetti3dNoise(x, y, z);
-            double r = Math.min(o, q + p);
+        double t;
+        if (!hasNoNoiseCaves && !(h < -64.0)) {
+            double m = h - 1.5625;
+            boolean bl2 = m < 0.0;
+            double n = this.sampleCaveEntranceNoise(x, y, z);
+            double o = this.sampleSpaghettiRoughnessNoise(x, y, z);
+            double p = this.sampleSpaghetti3dNoise(x, y, z);
+            double q = Math.min(n, p + o);
             if (bl2) {
-                s = i;
-                t = r * 5.0;
-                u = -64.0;
+                r = h;
+                s = q * 5.0;
+                t = -64.0;
             } else {
-                double v = this.sampleCaveLayerNoise(x, y, z);
-                if (v > 64.0) {
-                    s = 64.0;
+                double u = this.sampleCaveLayerNoise(x, y, z);
+                if (u > 64.0) {
+                    r = 64.0;
                 } else {
-                    double ab = this.caveCheeseNoise.sample(x, y / 1.5, z);
-                    double bb = MathHelper.clamp(ab + 0.27, -1.0, 1.0);
-                    double cb = n * 1.28;
-                    double db = bb + MathHelper.clampedLerp(0.5, 0.0, cb);
-                    s = db + v;
+                    double w = this.caveCheeseNoise.sample(x, y / 1.5, z);
+                    double ab = MathHelper.clamp(w + 0.27, -1.0, 1.0);
+                    double bb = m * 1.28;
+                    double cb = ab + MathHelper.clampedLerp(0.5, 0.0, bb);
+                    r = cb + u;
                 }
 
-                double fb = this.sampleSpaghetti2dNoise(x, y, z);
-                t = Math.min(r, fb + p);
-                u = this.samplePillarNoise(x, y, z);
+                double eb = this.sampleSpaghetti2dNoise(x, y, z);
+                s = Math.min(q, eb + o);
+                t = this.samplePillarNoise(x, y, z);
             }
         } else {
-            s = i;
-            t = 64.0;
-            u = -64.0;
+            r = h;
+            s = 64.0;
+            t = -64.0;
         }
 
-        double ib = Math.max(Math.min(s, t), u);
-        ib = this.applySlides(ib, y / this.verticalNoiseResolution);
-        return MathHelper.clamp(ib, -64.0, 64.0);
+        double hb = Math.max(Math.min(r, s), t);
+        hb = this.applySlides(hb, y / this.verticalNoiseResolution);
+        hb = lvt9.method_39338(x, y, z, hb);
+        return MathHelper.clamp(hb, -64.0, 64.0);
     }
 
     private double method_38409(double d, double e, double f) {
@@ -288,9 +297,9 @@ public class NoiseColumnSampler implements MultiNoiseUtil.MultiNoiseSampler {
         return h > 0.0 ? d * h : d / 2.0 * h;
     }
 
-    private double getDepth(double d) {
-        double e = 1.0 - d / 128.0;
-        return e * this.densityFactor + this.densityOffset;
+    private double method_39331(int i, TerrainNoisePoint terrainNoisePoint) {
+        double d = 1.0 - i / 128.0;
+        return d * this.densityFactor + terrainNoisePoint.offset();
     }
 
     /**
@@ -367,7 +376,7 @@ public class NoiseColumnSampler implements MultiNoiseUtil.MultiNoiseSampler {
         for (int i = this.minY + this.noiseSizeY; i >= this.minY; i--) {
             int j = i * this.verticalNoiseResolution;
             double d = -0.703125;
-            double e = this.sampleNoiseColumn(x, j, z, point, -0.703125, true, false);
+            double e = this.sampleNoiseColumn(x, j, z, point, -0.703125, true, false, class_6748.method_39336());
             if (e > 0.390625) {
                 return j;
             }
@@ -400,33 +409,39 @@ public class NoiseColumnSampler implements MultiNoiseUtil.MultiNoiseSampler {
         );
     }
 
-    @Override
-    public MultiNoiseUtil.NoiseValuePoint sample(int x, int y, int z) {
-        double d = x + this.sampleShiftNoise(x, 0, z);
-        double e = z + this.sampleShiftNoise(z, x, 0);
-        float f = (float)this.sampleContinentalnessNoise(d, 0.0, e);
-        float g = (float)this.sampleErosionNoise(d, 0.0, e);
-        float h = (float)this.sampleWeirdnessNoise(d, 0.0, e);
-        double i = this.terrainParameters.getOffset(this.terrainParameters.createNoisePoint(f, g, h));
-        return this.sample(x, y, z, d, e, f, g, h, i);
+    @Debug
+    public NoiseColumnSampler.class_6747 method_39330(int i, int j, class_6748 lvt3) {
+        double d = i + this.sampleShiftNoise(i, 0, j);
+        double e = j + this.sampleShiftNoise(j, i, 0);
+        double f = this.sampleContinentalnessNoise(d, 0.0, e);
+        double g = this.sampleWeirdnessNoise(d, 0.0, e);
+        double h = this.sampleErosionNoise(d, 0.0, e);
+        TerrainNoisePoint terrainNoisePoint = this.createTerrainNoisePoint(BiomeCoords.toBlock(i), BiomeCoords.toBlock(j), (float)f, (float)g, (float)h, lvt3);
+        return new NoiseColumnSampler.class_6747(d, e, f, g, h, terrainNoisePoint);
     }
 
-    protected MultiNoiseUtil.NoiseValuePoint sample(
-        int x, int y, int z, double noiseX, double noiseZ, float continentalness, float erosion, float weirdness, double offset
-    ) {
-        double d = y + this.sampleShiftNoise(y, z, x);
-        double e = this.getDepth(BiomeCoords.toBlock(y)) + offset;
+    @Override
+    public MultiNoiseUtil.NoiseValuePoint sample(int x, int y, int z) {
+        return this.method_39329(x, y, z, this.method_39330(x, z, class_6748.method_39336()));
+    }
+
+    @Debug
+    public MultiNoiseUtil.NoiseValuePoint method_39329(int i, int j, int k, NoiseColumnSampler.class_6747 record) {
+        double d = record.shiftedX();
+        double e = j + this.sampleShiftNoise(j, k, i);
+        double f = record.shiftedZ();
+        double g = this.method_39331(BiomeCoords.toBlock(j), record.terrainInfo());
         return MultiNoiseUtil.createNoiseValuePoint(
-            (float)this.sampleTemperatureNoise(noiseX, d, noiseZ),
-            (float)this.sampleHumidityNoise(noiseX, d, noiseZ),
-            continentalness,
-            erosion,
-            (float)e,
-            weirdness
+            (float)this.sampleTemperatureNoise(d, e, f),
+            (float)this.sampleHumidityNoise(d, e, f),
+            (float)record.continentalness(),
+            (float)record.erosion(),
+            (float)g,
+            (float)record.weirdness()
         );
     }
 
-    public TerrainNoisePoint createTerrainNoisePoint(int x, int z, float continentalness, float weirdness, float erosion) {
+    public TerrainNoisePoint createTerrainNoisePoint(int x, int z, float continentalness, float weirdness, float erosion, class_6748 lvt6) {
         if (this.islandNoise != null) {
             double d = TheEndBiomeSource.getNoiseAt(this.islandNoise, x / 8, z / 8) - 8.0F;
             double e;
@@ -439,8 +454,12 @@ public class NoiseColumnSampler implements MultiNoiseUtil.MultiNoiseSampler {
             return new TerrainNoisePoint(d, e, 0.0);
         } else {
             VanillaTerrainParameters.NoisePoint noisePoint = this.terrainParameters.createNoisePoint(continentalness, erosion, weirdness);
-            return new TerrainNoisePoint(
-                this.terrainParameters.getOffset(noisePoint), this.terrainParameters.getFactor(noisePoint), this.terrainParameters.getPeak(noisePoint)
+            return lvt6.method_39340(
+                x,
+                z,
+                new TerrainNoisePoint(
+                    this.terrainParameters.getOffset(noisePoint), this.terrainParameters.getFactor(noisePoint), this.terrainParameters.getPeak(noisePoint)
+                )
             );
         }
     }
@@ -450,18 +469,20 @@ public class NoiseColumnSampler implements MultiNoiseUtil.MultiNoiseSampler {
         return MultiNoiseUtil.findFittestPosition(this.spawnSuitabilityNoises, this);
     }
 
+    @Debug
     public double sampleShiftNoise(int x, int y, int z) {
         return this.shiftNoise.sample(x, y, z) * 4.0;
     }
 
-    public double sampleTemperatureNoise(double x, double y, double z) {
+    private double sampleTemperatureNoise(double x, double y, double z) {
         return this.temperatureNoise.sample(x, 0.0, z);
     }
 
-    public double sampleHumidityNoise(double x, double y, double z) {
+    private double sampleHumidityNoise(double x, double y, double z) {
         return this.humidityNoise.sample(x, 0.0, z);
     }
 
+    @Debug
     public double sampleContinentalnessNoise(double x, double y, double z) {
         if (SharedConstants.DEBUG_BIOME_SOURCE) {
             if (SharedConstants.method_37896((int)x * 4, (int)z * 4)) {
@@ -478,6 +499,7 @@ public class NoiseColumnSampler implements MultiNoiseUtil.MultiNoiseSampler {
         }
     }
 
+    @Debug
     public double sampleErosionNoise(double x, double y, double z) {
         if (SharedConstants.DEBUG_BIOME_SOURCE) {
             if (SharedConstants.method_37896((int)x * 4, (int)z * 4)) {
@@ -494,6 +516,7 @@ public class NoiseColumnSampler implements MultiNoiseUtil.MultiNoiseSampler {
         }
     }
 
+    @Debug
     public double sampleWeirdnessNoise(double x, double y, double z) {
         return this.weirdnessNoise.sample(x, y, z);
     }
@@ -640,6 +663,9 @@ public class NoiseColumnSampler implements MultiNoiseUtil.MultiNoiseSampler {
             this.minY = minY;
             this.maxY = maxY;
         }
+    }
+
+    public record class_6747(double shiftedX, double shiftedZ, double continentalness, double weirdness, double erosion, TerrainNoisePoint terrainInfo) {
     }
 }
 

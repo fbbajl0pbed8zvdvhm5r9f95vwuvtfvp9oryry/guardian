@@ -81,7 +81,7 @@ public class FleeEntityGoal<T extends LivingEntity> extends Goal {
             return false;
         }
 
-        Vec3d vec3d = NoPenaltyTargeting.find(this.mob, 16, 7, this.targetEntity.getPos());
+        Vec3d vec3d = NoPenaltyTargeting.findFrom(this.mob, 16, 7, this.targetEntity.getPos());
         if (vec3d == null) {
             return false;
         }

@@ -32,7 +32,7 @@ public class Xoroshiro128PlusPlusRandom implements AbstractRandom {
     }
 
     @Override
-    public net.minecraft.world.gen.random.RandomDeriver createBlockPosRandomDeriver() {
+    public net.minecraft.world.gen.random.RandomDeriver createRandomDeriver() {
         return new Xoroshiro128PlusPlusRandom.RandomDeriver(this.implementation.next(), this.implementation.next());
     }
 
@@ -50,9 +50,20 @@ public class Xoroshiro128PlusPlusRandom implements AbstractRandom {
     public int nextInt(int bound) {
         if (bound <= 0) {
             throw new IllegalArgumentException("Bound must be positive");
-        } else {
-            return Math.abs((int)(this.implementation.next() % bound));
         }
+
+        long l = Integer.toUnsignedLong(this.nextInt());
+        long m = l * bound;
+        long n = m & 4294967295L;
+        if (n < bound) {
+            for (int i = Integer.remainderUnsigned(~bound + 1, bound); n < i; n = m & 4294967295L) {
+                l = Integer.toUnsignedLong(this.nextInt());
+                m = l * bound;
+            }
+        }
+
+        long o = m >> 32;
+        return (int)o;
     }
 
     @Override

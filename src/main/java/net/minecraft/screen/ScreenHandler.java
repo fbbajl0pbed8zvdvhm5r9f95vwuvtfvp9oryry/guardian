@@ -479,8 +479,8 @@ public abstract class ScreenHandler {
                         if (itemStack8.getCount() > q) {
                             slot5.setStack(itemStack8.split(q));
                         } else {
-                            slot5.setStack(itemStack8);
                             playerInventory.setStack(button, ItemStack.EMPTY);
+                            slot5.setStack(itemStack8);
                         }
                     }
                 } else if (slot5.canTakeItems(player) && slot5.canInsert(itemStack8)) {
@@ -492,8 +492,8 @@ public abstract class ScreenHandler {
                             player.dropItem(itemStack9, true);
                         }
                     } else {
-                        slot5.setStack(itemStack8);
                         playerInventory.setStack(button, itemStack9);
+                        slot5.setStack(itemStack8);
                         slot5.onTakeItem(player, itemStack9);
                     }
                 }

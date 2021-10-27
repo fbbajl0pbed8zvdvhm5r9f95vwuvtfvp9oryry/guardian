@@ -48,7 +48,7 @@ public class FindWalkTargetTask extends Task<PathAwareEntity> {
 
     private void updateWalkTarget(PathAwareEntity entity, ChunkSectionPos pos) {
         Optional<Vec3d> optional = Optional.ofNullable(
-            NoPenaltyTargeting.find(
+            NoPenaltyTargeting.findTo(
                 entity, this.maxHorizontalDistance, this.maxVerticalDistance, Vec3d.ofBottomCenter(pos.getCenterPos()), (float) (Math.PI / 2)
             )
         );

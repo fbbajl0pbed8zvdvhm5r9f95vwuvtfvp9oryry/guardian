@@ -912,6 +912,10 @@ public class MathHelper {
         return mean + (float)random.nextGaussian() * deviation;
     }
 
+    public static double hypot(int a, double b) {
+        return Math.sqrt(a * a + b * b);
+    }
+
     public static double magnitude(int x, double y, int z) {
         return Math.sqrt(x * x + y * y + z * z);
     }
