@@ -186,7 +186,7 @@ public class Turtle extends Animal {
     ) {
         return blockPos.getY() < levelAccessor.getSeaLevel() + 4
             && TurtleEggBlock.onSand(levelAccessor, blockPos)
-            && levelAccessor.getRawBrightness(blockPos, 0) > 8;
+            && isBrightEnoughToSpawn(levelAccessor, blockPos);
     }
 
     @Override

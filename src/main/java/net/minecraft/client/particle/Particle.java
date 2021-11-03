@@ -1,9 +1,9 @@
 package net.minecraft.client.particle;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.List;
 import java.util.Optional;
 import java.util.Random;
-import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
@@ -11,7 +11,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleGroup;
-import net.minecraft.util.RewindableStream;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -188,7 +187,7 @@ public abstract class Particle {
             double i = f;
             if (this.hasPhysics && (d != 0.0 || e != 0.0 || f != 0.0)) {
                 Vec3 vec3 = Entity.collideBoundingBoxHeuristically(
-                    null, new Vec3(d, e, f), this.getBoundingBox(), this.level, CollisionContext.empty(), new RewindableStream<>(Stream.empty())
+                    null, new Vec3(d, e, f), this.getBoundingBox(), this.level, CollisionContext.empty(), List.of()
                 );
                 d = vec3.x;
                 e = vec3.y;

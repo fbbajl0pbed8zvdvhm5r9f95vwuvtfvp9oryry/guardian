@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -453,7 +454,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     private boolean suffocatesAt(BlockPos blockPos) {
         AABB aABB = this.getBoundingBox();
         AABB aABB2 = new AABB(blockPos.getX(), aABB.minY, blockPos.getZ(), blockPos.getX() + 1.0, aABB.maxY, blockPos.getZ() + 1.0).deflate(1.0E-7);
-        return this.level.hasBlockCollision(this, aABB2, (blockState, blockPosx) -> blockState.isSuffocating(this.level, blockPosx));
+        return this.level.collidesWithSuffocatingBlock(this, aABB2);
     }
 
     @Override
@@ -958,8 +959,8 @@ public class LocalPlayer extends AbstractClientPlayer {
                         Vec3 vec311 = vec37.subtract(vec39);
                         Vec3 vec312 = vec36.add(vec39);
                         Vec3 vec313 = vec37.add(vec39);
-                        Iterator<AABB> iterator = this.level
-                            .getCollisions(this, aABB, entity -> true)
+                        Iterable<VoxelShape> iterable = this.level.getCollisions(this, aABB);
+                        Iterator<AABB> iterator = StreamSupport.stream(iterable.spliterator(), false)
                             .flatMap(voxelShapex -> voxelShapex.toAabbs().stream())
                             .iterator();
                         float u = Float.MIN_VALUE;

@@ -309,6 +309,10 @@ public class ServerChunkCache extends ChunkSource {
             return false;
         }
 
+        if (!this.level.shouldTickBlocksAt(l)) {
+            return false;
+        }
+
         Either<LevelChunk, ChunkHolder.ChunkLoadingFailure> either = chunkHolder.getTickingChunkFuture().getNow(null);
         return either != null && either.left().isPresent();
     }
