@@ -16,10 +16,9 @@ public record NoiseSettings(
     NoiseSlider bottomSlideSettings,
     int noiseSizeHorizontal,
     int noiseSizeVertical,
-    double densityFactor,
-    double densityOffset,
     @Deprecated boolean islandNoiseOverride,
     @Deprecated boolean isAmplified,
+    @Deprecated boolean largeBiomes,
     TerrainShaper terrainShaper
 ) {
     public static final Codec<NoiseSettings> CODEC = RecordCodecBuilder.<NoiseSettings>create(
@@ -31,10 +30,9 @@ public record NoiseSettings(
                     NoiseSlider.CODEC.fieldOf("bottom_slide").forGetter(NoiseSettings::bottomSlideSettings),
                     Codec.intRange(1, 4).fieldOf("size_horizontal").forGetter(NoiseSettings::noiseSizeHorizontal),
                     Codec.intRange(1, 4).fieldOf("size_vertical").forGetter(NoiseSettings::noiseSizeVertical),
-                    Codec.DOUBLE.fieldOf("density_factor").forGetter(NoiseSettings::densityFactor),
-                    Codec.DOUBLE.fieldOf("density_offset").forGetter(NoiseSettings::densityOffset),
                     Codec.BOOL.optionalFieldOf("island_noise_override", false, Lifecycle.experimental()).forGetter(NoiseSettings::islandNoiseOverride),
                     Codec.BOOL.optionalFieldOf("amplified", false, Lifecycle.experimental()).forGetter(NoiseSettings::isAmplified),
+                    Codec.BOOL.optionalFieldOf("large_biomes", false, Lifecycle.experimental()).forGetter(NoiseSettings::largeBiomes),
                     TerrainShaper.CODEC.fieldOf("terrain_shaper").forGetter(NoiseSettings::terrainShaper)
                 )
                 .apply(instance, NoiseSettings::new)
@@ -59,13 +57,12 @@ public record NoiseSettings(
         NoiseSlider noiseSlider2,
         int k,
         int l,
-        double d,
-        double e,
         boolean bl,
         boolean bl2,
+        boolean bl3,
         TerrainShaper terrainShaper
     ) {
-        NoiseSettings noiseSettings = new NoiseSettings(i, j, noiseSamplingSettings, noiseSlider, noiseSlider2, k, l, d, e, bl, bl2, terrainShaper);
+        NoiseSettings noiseSettings = new NoiseSettings(i, j, noiseSamplingSettings, noiseSlider, noiseSlider2, k, l, bl, bl2, bl3, terrainShaper);
         guardY(noiseSettings).error().ifPresent(partialResult -> {
             throw new IllegalStateException(partialResult.message());
         });
