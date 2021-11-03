@@ -26,19 +26,22 @@ public class DecoratedFeature extends Feature<DecoratedFeatureConfig> {
         ConfiguredFeature<?, ?> configuredFeature = decoratedFeatureConfig.feature.get();
         decoratedFeatureConfig.decorator
             .getPositions(new DecoratorContext(structureWorldAccess, chunkGenerator), random, context.getOrigin())
-            .forEach(origin -> {
-                Optional<ConfiguredFeature<?, ?>> optional = context.getFeature();
-                if (optional.isPresent() && !(configuredFeature.getFeature() instanceof DecoratedFeature)) {
-                    Biome biome = structureWorldAccess.getBiome(origin);
-                    if (!biome.getGenerationSettings().isFeatureAllowed(optional.get())) {
-                        return;
+            .forEach(
+                origin -> {
+                    Optional<ConfiguredFeature<?, ?>> optional = context.getFeature();
+                    if (optional.isPresent() && !(configuredFeature.getFeature() instanceof DecoratedFeature)) {
+                        Biome biome = structureWorldAccess.getBiome(origin);
+                        if (!biome.getGenerationSettings().isFeatureAllowed(optional.get())) {
+                            return;
+                        }
+                    }
+
+                    if (structureWorldAccess.isValidForSetBlock(origin)
+                        && configuredFeature.generate(optional, structureWorldAccess, chunkGenerator, random, origin)) {
+                        mutableBoolean.setTrue();
                     }
                 }
-
-                if (configuredFeature.generate(optional, structureWorldAccess, chunkGenerator, random, origin)) {
-                    mutableBoolean.setTrue();
-                }
-            });
+            );
         return mutableBoolean.isTrue();
     }
 

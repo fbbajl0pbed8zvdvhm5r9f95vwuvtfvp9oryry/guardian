@@ -39,7 +39,7 @@ public class Sprite implements AutoCloseable {
     private final float vMin;
     private final float vMax;
 
-    protected Sprite(SpriteAtlasTexture atlas, Sprite.Info info, int maxLevel, int atlasWidth, int atlasHeight, int x, int y, NativeImage nativeImage) {
+    protected Sprite(SpriteAtlasTexture atlas, Sprite.Info info, int maxLevel, int atlasWidth, int atlasHeight, int x, int y, NativeImage image) {
         this.atlas = atlas;
         this.width = info.width;
         this.height = info.height;
@@ -50,11 +50,11 @@ public class Sprite implements AutoCloseable {
         this.uMax = (float)(x + this.width) / atlasWidth;
         this.vMin = (float)y / atlasHeight;
         this.vMax = (float)(y + this.height) / atlasHeight;
-        this.animation = this.createAnimation(info, nativeImage.getWidth(), nativeImage.getHeight(), maxLevel);
+        this.animation = this.createAnimation(info, image.getWidth(), image.getHeight(), maxLevel);
 
         try {
             try {
-                this.images = MipmapHelper.getMipmapLevelsImages(nativeImage, maxLevel);
+                this.images = MipmapHelper.getMipmapLevelsImages(image, maxLevel);
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.create(throwable, "Generating mipmaps for frame");
                 CrashReportSection crashReportSection = crashReport.addElement("Frame being iterated");
@@ -64,7 +64,7 @@ public class Sprite implements AutoCloseable {
                         stringBuilder.append(", ");
                     }
 
-                    stringBuilder.append(nativeImage.getWidth()).append("x").append(nativeImage.getHeight());
+                    stringBuilder.append(image.getWidth()).append("x").append(image.getHeight());
                     return stringBuilder.toString();
                 });
                 throw new CrashException(crashReport);
@@ -276,8 +276,8 @@ public class Sprite implements AutoCloseable {
         return this.animation;
     }
 
-    public VertexConsumer getTextureSpecificVertexConsumer(VertexConsumer vertexConsumer) {
-        return new SpriteTexturedVertexConsumer(vertexConsumer, this);
+    public VertexConsumer getTextureSpecificVertexConsumer(VertexConsumer consumer) {
+        return new SpriteTexturedVertexConsumer(consumer, this);
     }
 
     @Environment(EnvType.CLIENT)
@@ -289,9 +289,9 @@ public class Sprite implements AutoCloseable {
         @Nullable
         private final Sprite.Interpolation interpolation;
 
-        Animation(List<Sprite.AnimationFrame> list, int i, @Nullable Sprite.Interpolation interpolation) {
-            this.frames = list;
-            this.frameCount = i;
+        Animation(List<Sprite.AnimationFrame> frames, int frameCount, @Nullable Sprite.Interpolation interpolation) {
+            this.frames = frames;
+            this.frameCount = frameCount;
             this.interpolation = interpolation;
         }
 
@@ -342,7 +342,7 @@ public class Sprite implements AutoCloseable {
         }
 
         public IntStream getDistinctFrameCount() {
-            return this.frames.stream().mapToInt(animationFrame -> animationFrame.index).distinct();
+            return this.frames.stream().mapToInt(frame -> frame.index).distinct();
         }
     }
 
@@ -351,9 +351,9 @@ public class Sprite implements AutoCloseable {
         final int index;
         final int time;
 
-        AnimationFrame(int i, int j) {
-            this.index = i;
-            this.time = j;
+        AnimationFrame(int index, int time) {
+            this.index = index;
+            this.time = time;
         }
     }
 
@@ -388,14 +388,14 @@ public class Sprite implements AutoCloseable {
     final class Interpolation implements AutoCloseable {
         private final NativeImage[] images;
 
-        Interpolation(Sprite.Info info, int i) {
-            this.images = new NativeImage[i + 1];
+        Interpolation(Sprite.Info info, int maxLevel) {
+            this.images = new NativeImage[maxLevel + 1];
 
-            for (int j = 0; j < this.images.length; j++) {
-                int k = info.width >> j;
-                int l = info.height >> j;
-                if (this.images[j] == null) {
-                    this.images[j] = new NativeImage(k, l, false);
+            for (int i = 0; i < this.images.length; i++) {
+                int j = info.width >> i;
+                int k = info.height >> i;
+                if (this.images[i] == null) {
+                    this.images[i] = new NativeImage(j, k, false);
                 }
             }
         }

@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.Material;
@@ -56,6 +57,7 @@ public class SurfaceBuilder {
     private final DoublePerlinNoiseSampler field_35500;
     private final Registry<DoublePerlinNoiseSampler.NoiseParameters> field_35415;
     private final Map<RegistryKey<DoublePerlinNoiseSampler.NoiseParameters>, DoublePerlinNoiseSampler> noiseSamplers = new ConcurrentHashMap<>();
+    private final Map<Identifier, RandomDeriver> field_35633 = new ConcurrentHashMap<>();
     private final RandomDeriver randomDeriver;
     private final DoublePerlinNoiseSampler surfaceNoise;
 
@@ -88,6 +90,10 @@ public class SurfaceBuilder {
             .computeIfAbsent(registryKey, registryKey2 -> NoiseParametersKeys.method_39173(this.field_35415, this.randomDeriver, registryKey));
     }
 
+    protected RandomDeriver method_39482(Identifier identifier) {
+        return this.field_35633.computeIfAbsent(identifier, identifier2 -> this.randomDeriver.createRandom(identifier).createRandomDeriver());
+    }
+
     public void buildSurface(
         BiomeAccess biomeAccess,
         Registry<Biome> biomeRegistry,
@@ -117,7 +123,9 @@ public class SurfaceBuilder {
                 return "ChunkBlockColumn " + chunkPos;
             }
         };
-        MaterialRules.MaterialRuleContext materialRuleContext = new MaterialRules.MaterialRuleContext(this, context);
+        MaterialRules.MaterialRuleContext materialRuleContext = new MaterialRules.MaterialRuleContext(
+            this, chunk, biomeAccess::getBiome, biomeRegistry, context
+        );
         MaterialRules.BlockStateRule blockStateRule = surfaceRule.apply(materialRuleContext);
         BlockPos.Mutable mutable2 = new BlockPos.Mutable();
 
@@ -134,108 +142,96 @@ public class SurfaceBuilder {
                 Biome biome = biomeAccess.getBiome(mutable2.set(m, useLegacyRandom ? 0 : o, n));
                 RegistryKey<Biome> registryKey = biomeRegistry.getKey(biome).orElseThrow(() -> new IllegalStateException("Unregistered biome: " + biome));
                 if (registryKey == BiomeKeys.ERODED_BADLANDS) {
-                    this.method_39102(q, d, blockColumn, m, n, o, chunk);
+                    this.method_39102(blockColumn, m, n, o, chunk);
                 }
 
                 int r = chunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE_WG, k, l) + 1;
                 int s = (int)(d * 2.75 + 3.0 + abstractRandom.nextDouble() * 0.25);
-                int v;
-                int w;
-                if (registryKey != BiomeKeys.BASALT_DELTAS
-                    && registryKey != BiomeKeys.SOUL_SAND_VALLEY
-                    && registryKey != BiomeKeys.WARPED_FOREST
-                    && registryKey != BiomeKeys.CRIMSON_FOREST
-                    && registryKey != BiomeKeys.NETHER_WASTES) {
-                    v = r;
-                    w = q;
-                } else {
-                    v = 127;
-                    w = 0;
-                }
+                int t = registryKey != BiomeKeys.WOODED_BADLANDS && registryKey != BiomeKeys.BADLANDS ? Integer.MAX_VALUE : 15;
+                materialRuleContext.initHorizontalContext(m, n, s);
+                int u = 0;
+                int v = 0;
+                int w = Integer.MIN_VALUE;
+                int x = Integer.MAX_VALUE;
+                int y = chunk.getBottomY();
 
-                int x = registryKey != BiomeKeys.WOODED_BADLANDS && registryKey != BiomeKeys.BADLANDS ? Integer.MAX_VALUE : 15;
-                materialRuleContext.initWorldDependentPredicates(chunk, m, n, s);
-                int y = 0;
-                int z = 0;
-                int ab = Integer.MIN_VALUE;
-                int bb = Integer.MAX_VALUE;
-
-                for (int cb = v; cb >= w && z < x; cb--) {
-                    BlockState blockState = blockColumn.getState(cb);
+                for (int z = r; z >= y && v < t; z--) {
+                    BlockState blockState = blockColumn.getState(z);
                     if (blockState.isAir()) {
-                        y = 0;
-                        ab = Integer.MIN_VALUE;
+                        u = 0;
+                        w = Integer.MIN_VALUE;
                     } else if (!blockState.getFluidState().isEmpty()) {
-                        if (ab == Integer.MIN_VALUE) {
-                            ab = cb + 1;
+                        if (w == Integer.MIN_VALUE) {
+                            w = z + 1;
                         }
                     } else {
-                        if (bb >= cb) {
-                            bb = DimensionType.field_35479;
+                        if (x >= z) {
+                            x = DimensionType.field_35479;
 
-                            for (int db = cb - 1; db >= w - 1; db--) {
-                                BlockState blockState2 = blockColumn.getState(db);
-                                if (!this.method_39333(blockState2)) {
-                                    bb = db + 1;
+                            for (int ab = z - 1; ab >= y - 1; ab--) {
+                                BlockState blockState2 = blockColumn.getState(ab);
+                                if (!this.isDefaultBlock(blockState2)) {
+                                    x = ab + 1;
                                     break;
                                 }
                             }
                         }
 
-                        y++;
-                        z++;
-                        int eb = cb - bb + 1;
-                        Biome biome2 = biomeAccess.getBiome(mutable2.set(m, cb, n));
-                        RegistryKey<Biome> registryKey2 = biomeRegistry.getKey(biome2)
-                            .orElseThrow(() -> new IllegalStateException("Unregistered biome: " + biome));
-                        materialRuleContext.initContextDependentPredicates(registryKey2, biome2, s, y, eb, ab, m, cb, n);
-                        BlockState blockState3 = blockStateRule.tryApply(m, cb, n);
+                        u++;
+                        v++;
+                        int bb = z - x + 1;
+                        materialRuleContext.initVerticalContext(q, u, bb, w, m, z, n);
+                        BlockState blockState3 = blockStateRule.tryApply(m, z, n);
                         if (blockState3 != null) {
-                            blockColumn.setState(cb, blockState3);
+                            blockColumn.setState(z, blockState3);
                         }
                     }
                 }
 
                 if (registryKey == BiomeKeys.FROZEN_OCEAN || registryKey == BiomeKeys.DEEP_FROZEN_OCEAN) {
-                    this.method_39104(q, biome, d, blockColumn, mutable2, m, n, o);
+                    this.method_39104(q, biome, blockColumn, mutable2, m, n, o);
                 }
             }
         }
     }
 
-    private boolean method_39333(BlockState blockState) {
-        return !blockState.isAir() && blockState.getFluidState().isEmpty();
+    private boolean isDefaultBlock(BlockState state) {
+        return !state.isAir() && state.getFluidState().isEmpty();
     }
 
     @Deprecated
     public Optional<BlockState> method_39110(
-        MaterialRules.MaterialRule rule, CarverContext context, Biome biome, RegistryKey<Biome> biomeKey, Chunk chunk, BlockPos pos, boolean bl
+        MaterialRules.MaterialRule rule, CarverContext context, Function<BlockPos, Biome> function, Chunk chunk, BlockPos pos, boolean bl
     ) {
-        MaterialRules.MaterialRuleContext materialRuleContext = new MaterialRules.MaterialRuleContext(this, context);
-        MaterialRules.BlockStateRule blockStateRule = rule.apply(materialRuleContext);
-        AbstractRandom abstractRandom = this.randomDeriver.createRandom(pos.getX(), 0, pos.getZ());
-        double d = this.surfaceNoise.sample(pos.getX(), 0.0, pos.getZ());
-        int i = (int)(d * 2.75 + 3.0 + abstractRandom.nextDouble() * 0.25);
-        materialRuleContext.initWorldDependentPredicates(chunk, pos.getX(), pos.getZ(), i);
-        materialRuleContext.initContextDependentPredicates(
-            biomeKey, biome, i, 1, 1, bl ? pos.getY() + 1 : Integer.MIN_VALUE, pos.getX(), pos.getY(), pos.getZ()
+        MaterialRules.MaterialRuleContext materialRuleContext = new MaterialRules.MaterialRuleContext(
+            this, chunk, function, context.getRegistryManager().get(Registry.BIOME_KEY), context
         );
-        BlockState blockState = blockStateRule.tryApply(pos.getX(), pos.getY(), pos.getZ());
+        MaterialRules.BlockStateRule blockStateRule = rule.apply(materialRuleContext);
+        int i = pos.getX();
+        int j = pos.getY();
+        int k = pos.getZ();
+        AbstractRandom abstractRandom = this.randomDeriver.createRandom(i, 0, k);
+        double d = this.surfaceNoise.sample(i, 0.0, k);
+        int l = (int)(d * 2.75 + 3.0 + abstractRandom.nextDouble() * 0.25);
+        materialRuleContext.initHorizontalContext(i, k, l);
+        int m = j - 16;
+        materialRuleContext.initVerticalContext(m, 1, 1, bl ? j + 1 : Integer.MIN_VALUE, i, j, k);
+        BlockState blockState = blockStateRule.tryApply(i, j, k);
         return Optional.ofNullable(blockState);
     }
 
-    private void method_39102(int i, double d, BlockColumn chunk, int x, int z, int j, HeightLimitView heightLimitView) {
-        double e = 0.2;
-        double f = Math.min(Math.abs(this.field_35497.sample(x, 0.0, z) * 8.25), this.field_35495.sample(x * 0.2, 0.0, z * 0.2) * 15.0);
-        if (!(f <= 0.0)) {
-            double g = 0.75;
-            double h = 1.5;
-            double k = Math.abs(this.field_35496.sample(x * 0.75, 0.0, z * 0.75) * 1.5);
-            double l = 64.0 + Math.min(f * f * 2.5, Math.ceil(k * 50.0) + 24.0);
-            int m = MathHelper.floor(l);
-            if (j <= m) {
-                for (int n = m; n >= heightLimitView.getBottomY(); n--) {
-                    BlockState blockState = chunk.getState(n);
+    private void method_39102(BlockColumn blockColumn, int x, int z, int surfaceY, HeightLimitView heightLimitView) {
+        double d = 0.2;
+        double e = Math.min(Math.abs(this.field_35497.sample(x, 0.0, z) * 8.25), this.field_35495.sample(x * 0.2, 0.0, z * 0.2) * 15.0);
+        if (!(e <= 0.0)) {
+            double f = 0.75;
+            double g = 1.5;
+            double h = Math.abs(this.field_35496.sample(x * 0.75, 0.0, z * 0.75) * 1.5);
+            double i = 64.0 + Math.min(e * e * 2.5, Math.ceil(h * 50.0) + 24.0);
+            int j = MathHelper.floor(i);
+            if (surfaceY <= j) {
+                for (int k = j; k >= heightLimitView.getBottomY(); k--) {
+                    BlockState blockState = blockColumn.getState(k);
                     if (blockState.isOf(this.defaultBlock.getBlock())) {
                         break;
                     }
@@ -245,49 +241,53 @@ public class SurfaceBuilder {
                     }
                 }
 
-                for (int o = m; o >= heightLimitView.getBottomY() && chunk.getState(o).isAir(); o--) {
-                    chunk.setState(o, this.defaultBlock);
+                for (int l = j; l >= heightLimitView.getBottomY() && blockColumn.getState(l).isAir(); l--) {
+                    blockColumn.setState(l, this.defaultBlock);
                 }
             }
         }
     }
 
-    private void method_39104(int i, Biome biome, double d, BlockColumn chunk, BlockPos.Mutable mutablePos, int x, int z, int surfaceY) {
+    private void method_39104(int i, Biome biome, BlockColumn blockColumn, BlockPos.Mutable mutablePos, int x, int z, int surfaceY) {
         float f = biome.getTemperature(mutablePos.set(x, 63, z));
-        double e = 1.28;
-        double g = Math.min(Math.abs(this.field_35500.sample(x, 0.0, z) * 8.25), this.field_35498.sample(x * 1.28, 0.0, z * 1.28) * 15.0);
-        if (!(g <= 1.8)) {
-            double h = 1.17;
-            double j = 1.5;
-            double k = Math.abs(this.field_35499.sample(x * 1.17, 0.0, z * 1.17) * 1.5);
-            double l = Math.min(g * g * 1.2, Math.ceil(k * 40.0) + 14.0);
+        double d = 1.28;
+        double e = Math.min(Math.abs(this.field_35500.sample(x, 0.0, z) * 8.25), this.field_35498.sample(x * 1.28, 0.0, z * 1.28) * 15.0);
+        if (!(e <= 1.8)) {
+            double g = 1.17;
+            double h = 1.5;
+            double j = Math.abs(this.field_35499.sample(x * 1.17, 0.0, z * 1.17) * 1.5);
+            double k = Math.min(e * e * 1.2, Math.ceil(j * 40.0) + 14.0);
             if (f > 0.1F) {
-                l -= 2.0;
+                k -= 2.0;
             }
 
-            double m;
-            if (l > 2.0) {
-                l += this.seaLevel;
-                m = this.seaLevel - l - 7.0;
+            double l;
+            if (k > 2.0) {
+                l = this.seaLevel - k - 7.0;
+                k += this.seaLevel;
             } else {
+                k = 0.0;
                 l = 0.0;
-                m = 0.0;
             }
 
-            double o = l;
+            double n = k;
             AbstractRandom abstractRandom = this.randomDeriver.createRandom(x, 0, z);
-            int p = 2 + abstractRandom.nextInt(4);
-            int q = this.seaLevel + 18 + abstractRandom.nextInt(10);
-            int r = 0;
+            int o = 2 + abstractRandom.nextInt(4);
+            int p = this.seaLevel + 18 + abstractRandom.nextInt(10);
+            int q = 0;
 
-            for (int s = Math.max(surfaceY, (int)o + 1); s >= i; s--) {
-                if (chunk.getState(s).isAir() && s < (int)o && abstractRandom.nextDouble() > 0.01
-                    || chunk.getState(s).getMaterial() == Material.WATER && s > (int)m && s < this.seaLevel && m != 0.0 && abstractRandom.nextDouble() > 0.15) {
-                    if (r <= p && s > q) {
-                        chunk.setState(s, SNOW_BLOCK);
-                        r++;
+            for (int r = Math.max(surfaceY, (int)n + 1); r >= i; r--) {
+                if (blockColumn.getState(r).isAir() && r < (int)n && abstractRandom.nextDouble() > 0.01
+                    || blockColumn.getState(r).getMaterial() == Material.WATER
+                        && r > (int)l
+                        && r < this.seaLevel
+                        && l != 0.0
+                        && abstractRandom.nextDouble() > 0.15) {
+                    if (q <= o && r > p) {
+                        blockColumn.setState(r, SNOW_BLOCK);
+                        q++;
                     } else {
-                        chunk.setState(s, PACKED_ICE);
+                        blockColumn.setState(r, PACKED_ICE);
                     }
                 }
             }

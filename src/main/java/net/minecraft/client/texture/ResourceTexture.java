@@ -46,9 +46,9 @@ public class ResourceTexture extends AbstractTexture {
         }
     }
 
-    private void upload(NativeImage nativeImage, boolean blur, boolean clamp) {
-        TextureUtil.prepareImage(this.getGlId(), 0, nativeImage.getWidth(), nativeImage.getHeight());
-        nativeImage.upload(0, 0, 0, 0, 0, nativeImage.getWidth(), nativeImage.getHeight(), blur, clamp, false, true);
+    private void upload(NativeImage image, boolean blur, boolean clamp) {
+        TextureUtil.prepareImage(this.getGlId(), 0, image.getWidth(), image.getHeight());
+        image.upload(0, 0, 0, 0, 0, image.getWidth(), image.getHeight(), blur, clamp, false, true);
     }
 
     protected ResourceTexture.TextureData loadTextureData(ResourceManager resourceManager) {
@@ -76,15 +76,15 @@ public class ResourceTexture extends AbstractTexture {
             this.image = image;
         }
 
-        public static ResourceTexture.TextureData load(ResourceManager resourceManager, Identifier identifier) {
-            try (Resource resource = resourceManager.getResource(identifier)) {
+        public static ResourceTexture.TextureData load(ResourceManager resourceManager, Identifier id) {
+            try (Resource resource = resourceManager.getResource(id)) {
                 NativeImage nativeImage = NativeImage.read(resource.getInputStream());
                 TextureResourceMetadata textureResourceMetadata = null;
 
                 try {
                     textureResourceMetadata = resource.getMetadata(TextureResourceMetadata.READER);
                 } catch (RuntimeException runtimeException) {
-                    ResourceTexture.LOGGER.warn("Failed reading metadata of: {}", identifier, runtimeException);
+                    ResourceTexture.LOGGER.warn("Failed reading metadata of: {}", id, runtimeException);
                 }
 
                 return new ResourceTexture.TextureData(textureResourceMetadata, nativeImage);

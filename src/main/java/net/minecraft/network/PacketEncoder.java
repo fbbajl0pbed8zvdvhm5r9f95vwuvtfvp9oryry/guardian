@@ -52,8 +52,7 @@ public class PacketEncoder extends MessageToByteEncoder<Packet<?>> {
             }
 
             int k = channelHandlerContext.channel().attr(ClientConnection.PROTOCOL_ATTRIBUTE_KEY).get().getId();
-            FlightProfiler.INSTANCE
-                .onPacketSent(() -> "%d/%d (%s)".formatted(k, integer, packet.getClass().getSimpleName()), channelHandlerContext.channel().remoteAddress(), j);
+            FlightProfiler.INSTANCE.onPacketSent(k, integer, channelHandlerContext.channel().remoteAddress(), j);
         } catch (Throwable throwable) {
             LOGGER.error(throwable);
             if (packet.isWritingErrorSkippable()) {

@@ -70,7 +70,7 @@ public interface MultilineText {
         );
     }
 
-    static MultilineText method_35726(TextRenderer renderer, List<Text> texts) {
+    static MultilineText createFromTexts(TextRenderer renderer, List<Text> texts) {
         return create(
             renderer,
             texts.stream().map(Text::asOrderedText).map(text -> new MultilineText.Line(text, renderer.getWidth(text))).collect(ImmutableList.toImmutableList())

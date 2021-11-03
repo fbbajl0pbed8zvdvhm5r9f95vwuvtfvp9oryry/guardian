@@ -19,7 +19,7 @@ public class BlockPatternBuilder {
     private int width;
 
     private BlockPatternBuilder() {
-        this.charMap.put(' ', cachedBlockPosition -> true);
+        this.charMap.put(' ', pos -> true);
     }
 
     public BlockPatternBuilder aisle(String... pattern) {

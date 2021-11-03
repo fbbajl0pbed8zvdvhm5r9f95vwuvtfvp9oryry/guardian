@@ -97,7 +97,7 @@ public class ComparatorBlock extends AbstractRedstoneGateBlock implements BlockE
         List<ItemFrameEntity> list = world.getEntitiesByClass(
             ItemFrameEntity.class,
             new Box(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1),
-            itemFrameEntity -> itemFrameEntity != null && itemFrameEntity.getHorizontalFacing() == facing
+            itemFrame -> itemFrame != null && itemFrame.getHorizontalFacing() == facing
         );
         return list.size() == 1 ? list.get(0) : null;
     }

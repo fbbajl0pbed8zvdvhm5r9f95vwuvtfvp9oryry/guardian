@@ -141,7 +141,7 @@ public class BellBlockEntity extends BlockEntity {
     }
 
     private static void applyGlowToRaiders(World world, BlockPos pos, List<LivingEntity> hearingEntities) {
-        hearingEntities.stream().filter(livingEntity -> isRaiderEntity(pos, livingEntity)).forEach(BellBlockEntity::applyGlowToEntity);
+        hearingEntities.stream().filter(entity -> isRaiderEntity(pos, entity)).forEach(BellBlockEntity::applyGlowToEntity);
     }
 
     /**
@@ -149,29 +149,22 @@ public class BellBlockEntity extends BlockEntity {
      */
     private static void applyParticlesToRaiders(World world, BlockPos pos, List<LivingEntity> hearingEntities) {
         MutableInt mutableInt = new MutableInt(16700985);
-        int i = (int)hearingEntities.stream().filter(livingEntity -> pos.isWithinDistance(livingEntity.getPos(), 48.0)).count();
-        hearingEntities.stream()
-            .filter(livingEntity -> isRaiderEntity(pos, livingEntity))
-            .forEach(
-                livingEntity -> {
-                    float f = 1.0F;
-                    double d = Math.sqrt(
-                        (livingEntity.getX() - pos.getX()) * (livingEntity.getX() - pos.getX())
-                            + (livingEntity.getZ() - pos.getZ()) * (livingEntity.getZ() - pos.getZ())
-                    );
-                    double e = pos.getX() + 0.5F + 1.0 / d * (livingEntity.getX() - pos.getX());
-                    double g = pos.getZ() + 0.5F + 1.0 / d * (livingEntity.getZ() - pos.getZ());
-                    int j = MathHelper.clamp((i - 21) / -2, 3, 15);
+        int i = (int)hearingEntities.stream().filter(entity -> pos.isWithinDistance(entity.getPos(), 48.0)).count();
+        hearingEntities.stream().filter(entity -> isRaiderEntity(pos, entity)).forEach(entity -> {
+            float f = 1.0F;
+            double d = Math.sqrt((entity.getX() - pos.getX()) * (entity.getX() - pos.getX()) + (entity.getZ() - pos.getZ()) * (entity.getZ() - pos.getZ()));
+            double e = pos.getX() + 0.5F + 1.0 / d * (entity.getX() - pos.getX());
+            double g = pos.getZ() + 0.5F + 1.0 / d * (entity.getZ() - pos.getZ());
+            int j = MathHelper.clamp((i - 21) / -2, 3, 15);
 
-                    for (int k = 0; k < j; k++) {
-                        int l = mutableInt.addAndGet(5);
-                        double h = BackgroundHelper.ColorMixer.getRed(l) / 255.0;
-                        double m = BackgroundHelper.ColorMixer.getGreen(l) / 255.0;
-                        double n = BackgroundHelper.ColorMixer.getBlue(l) / 255.0;
-                        world.addParticle(ParticleTypes.ENTITY_EFFECT, e, pos.getY() + 0.5F, g, h, m, n);
-                    }
-                }
-            );
+            for (int k = 0; k < j; k++) {
+                int l = mutableInt.addAndGet(5);
+                double h = BackgroundHelper.ColorMixer.getRed(l) / 255.0;
+                double m = BackgroundHelper.ColorMixer.getGreen(l) / 255.0;
+                double n = BackgroundHelper.ColorMixer.getBlue(l) / 255.0;
+                world.addParticle(ParticleTypes.ENTITY_EFFECT, e, pos.getY() + 0.5F, g, h, m, n);
+            }
+        });
     }
 
     /**

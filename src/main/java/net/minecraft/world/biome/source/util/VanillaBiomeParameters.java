@@ -136,7 +136,7 @@ public final class VanillaBiomeParameters {
 
     protected void writeVanillaBiomeParameters(Consumer<Pair<MultiNoiseUtil.NoiseHypercube, RegistryKey<Biome>>> parameters) {
         if (SharedConstants.DEBUG_BIOME_SOURCE) {
-            new VanillaTerrainParameters().writeDebugBiomes(parameters);
+            VanillaTerrainParametersCreator.createSurfaceParameters().writeDebugBiomes(parameters);
         } else {
             this.writeOceanBiomes(parameters);
             this.writeLandBiomes(parameters);

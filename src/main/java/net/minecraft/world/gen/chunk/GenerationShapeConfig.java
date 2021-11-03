@@ -16,11 +16,10 @@ public record GenerationShapeConfig(
     SlideConfig bottomSlide,
     int horizontalSize,
     int verticalSize,
-    double densityFactor,
-    double densityOffset,
     @Deprecated boolean islandNoiseOverride,
     @Deprecated boolean amplified,
-    VanillaTerrainParameters terrainShaper
+    @Deprecated boolean largeBiomes,
+    VanillaTerrainParameters terrainParameters
 ) {
     public static final Codec<GenerationShapeConfig> CODEC = RecordCodecBuilder.<GenerationShapeConfig>create(
             instance -> instance.group(
@@ -31,11 +30,10 @@ public record GenerationShapeConfig(
                     SlideConfig.CODEC.fieldOf("bottom_slide").forGetter(GenerationShapeConfig::bottomSlide),
                     Codec.intRange(1, 4).fieldOf("size_horizontal").forGetter(GenerationShapeConfig::horizontalSize),
                     Codec.intRange(1, 4).fieldOf("size_vertical").forGetter(GenerationShapeConfig::verticalSize),
-                    Codec.DOUBLE.fieldOf("density_factor").forGetter(GenerationShapeConfig::densityFactor),
-                    Codec.DOUBLE.fieldOf("density_offset").forGetter(GenerationShapeConfig::densityOffset),
                     Codec.BOOL.optionalFieldOf("island_noise_override", false, Lifecycle.experimental()).forGetter(GenerationShapeConfig::islandNoiseOverride),
                     Codec.BOOL.optionalFieldOf("amplified", false, Lifecycle.experimental()).forGetter(GenerationShapeConfig::amplified),
-                    VanillaTerrainParameters.field_35456.fieldOf("terrain_shaper").forGetter(GenerationShapeConfig::terrainShaper)
+                    Codec.BOOL.optionalFieldOf("large_biomes", false, Lifecycle.experimental()).forGetter(GenerationShapeConfig::largeBiomes),
+                    VanillaTerrainParameters.field_35456.fieldOf("terrain_shaper").forGetter(GenerationShapeConfig::terrainParameters)
                 )
                 .apply(instance, GenerationShapeConfig::new)
         )
@@ -59,25 +57,13 @@ public record GenerationShapeConfig(
         SlideConfig bottomSlide,
         int horizontalSize,
         int verticalSize,
-        double densityFactor,
-        double densityOffset,
-        boolean simplexSurfaceNoise,
-        boolean randomDensityOffset,
-        VanillaTerrainParameters vanillaTerrainParameters
+        boolean islandNoiseOverride,
+        boolean amplified,
+        boolean largeBiomes,
+        VanillaTerrainParameters terrainParameters
     ) {
         GenerationShapeConfig generationShapeConfig = new GenerationShapeConfig(
-            minimumY,
-            height,
-            sampling,
-            topSlide,
-            bottomSlide,
-            horizontalSize,
-            verticalSize,
-            densityFactor,
-            densityOffset,
-            simplexSurfaceNoise,
-            randomDensityOffset,
-            vanillaTerrainParameters
+            minimumY, height, sampling, topSlide, bottomSlide, horizontalSize, verticalSize, islandNoiseOverride, amplified, largeBiomes, terrainParameters
         );
         checkHeight(generationShapeConfig).error().ifPresent(partialResult -> {
             throw new IllegalStateException(partialResult.message());

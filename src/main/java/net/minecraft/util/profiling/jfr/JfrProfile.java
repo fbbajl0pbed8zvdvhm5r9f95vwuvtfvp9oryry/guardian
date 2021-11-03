@@ -13,7 +13,7 @@ import net.minecraft.util.profiling.jfr.sample.CpuLoadSample;
 import net.minecraft.util.profiling.jfr.sample.FileIoSample;
 import net.minecraft.util.profiling.jfr.sample.GcHeapSummarySample;
 import net.minecraft.util.profiling.jfr.sample.LongRunningSampleStatistics;
-import net.minecraft.util.profiling.jfr.sample.PacketSample;
+import net.minecraft.util.profiling.jfr.sample.NetworkIoStatistics;
 import net.minecraft.util.profiling.jfr.sample.ServerTickTimeSample;
 import net.minecraft.util.profiling.jfr.sample.ThreadAllocationStatisticsSample;
 import net.minecraft.world.chunk.ChunkStatus;
@@ -27,8 +27,8 @@ public record JfrProfile(
     List<CpuLoadSample> cpuLoadSamples,
     GcHeapSummarySample.Statistics gcHeapSummaryStatistics,
     ThreadAllocationStatisticsSample.AllocationMap threadAllocationMap,
-    PacketSample.Statistics packetReadStatistics,
-    PacketSample.Statistics packetSentStatistics,
+    NetworkIoStatistics packetReadStatistics,
+    NetworkIoStatistics packetSentStatistics,
     FileIoSample.Statistics fileWriteStatistics,
     FileIoSample.Statistics fileReadStatistics,
     List<ChunkGenerationSample> chunkGenerationSamples

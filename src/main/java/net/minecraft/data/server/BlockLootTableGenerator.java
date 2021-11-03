@@ -219,7 +219,7 @@ public class BlockLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             );
     }
 
-    private static <T extends Comparable<T> & StringIdentifiable> LootTable.Builder dropsWithProperty(Block drop, Property<T> property, T comparable) {
+    private static <T extends Comparable<T> & StringIdentifiable> LootTable.Builder dropsWithProperty(Block drop, Property<T> property, T value) {
         return LootTable.builder()
             .pool(
                 addSurvivesExplosionCondition(
@@ -229,7 +229,7 @@ public class BlockLootTableGenerator implements Consumer<BiConsumer<Identifier, 
                         .with(
                             ItemEntry.builder(drop)
                                 .conditionally(
-                                    BlockStatePropertyLootCondition.builder(drop).properties(StatePredicate.Builder.create().exactMatch(property, comparable))
+                                    BlockStatePropertyLootCondition.builder(drop).properties(StatePredicate.Builder.create().exactMatch(property, value))
                                 )
                         )
                 )

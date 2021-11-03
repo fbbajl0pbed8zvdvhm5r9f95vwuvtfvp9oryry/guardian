@@ -267,27 +267,21 @@ public class StructureBlockBlockEntity extends BlockEntity {
         BlockPos blockPos2 = new BlockPos(blockPos.getX() - 80, this.world.getBottomY(), blockPos.getZ() - 80);
         BlockPos blockPos3 = new BlockPos(blockPos.getX() + 80, this.world.getTopY() - 1, blockPos.getZ() + 80);
         Stream<BlockPos> stream = this.streamCornerPos(blockPos2, blockPos3);
-        return getStructureBox(blockPos, stream)
-            .filter(
-                blockBox -> {
-                    int ix = blockBox.getMaxX() - blockBox.getMinX();
-                    int j = blockBox.getMaxY() - blockBox.getMinY();
-                    int k = blockBox.getMaxZ() - blockBox.getMinZ();
-                    if (ix > 1 && j > 1 && k > 1) {
-                        this.offset = new BlockPos(
-                            blockBox.getMinX() - blockPos.getX() + 1, blockBox.getMinY() - blockPos.getY() + 1, blockBox.getMinZ() - blockPos.getZ() + 1
-                        );
-                        this.size = new Vec3i(ix - 1, j - 1, k - 1);
-                        this.markDirty();
-                        BlockState blockState = this.world.getBlockState(blockPos);
-                        this.world.updateListeners(blockPos, blockState, blockState, Block.NOTIFY_ALL);
-                        return true;
-                    } else {
-                        return false;
-                    }
-                }
-            )
-            .isPresent();
+        return getStructureBox(blockPos, stream).filter(box -> {
+            int ix = box.getMaxX() - box.getMinX();
+            int j = box.getMaxY() - box.getMinY();
+            int k = box.getMaxZ() - box.getMinZ();
+            if (ix > 1 && j > 1 && k > 1) {
+                this.offset = new BlockPos(box.getMinX() - blockPos.getX() + 1, box.getMinY() - blockPos.getY() + 1, box.getMinZ() - blockPos.getZ() + 1);
+                this.size = new Vec3i(ix - 1, j - 1, k - 1);
+                this.markDirty();
+                BlockState blockState = this.world.getBlockState(blockPos);
+                this.world.updateListeners(blockPos, blockState, blockState, Block.NOTIFY_ALL);
+                return true;
+            } else {
+                return false;
+            }
+        }).isPresent();
     }
 
     /**

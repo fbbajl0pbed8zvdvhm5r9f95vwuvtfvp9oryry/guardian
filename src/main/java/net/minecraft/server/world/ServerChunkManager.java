@@ -312,6 +312,10 @@ public class ServerChunkManager extends ChunkManager {
             return false;
         }
 
+        if (!this.world.shouldTickBlocksInChunk(pos)) {
+            return false;
+        }
+
         Either<WorldChunk, ChunkHolder.Unloaded> either = chunkHolder.getTickingFuture().getNow(null);
         return either != null && either.left().isPresent();
     }

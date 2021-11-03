@@ -86,8 +86,8 @@ public class SpriteAtlasTexture extends AbstractTexture implements TextureTickLi
 
     public SpriteAtlasTexture.Data stitch(ResourceManager resourceManager, Stream<Identifier> idStream, Profiler profiler, int mipmapLevel) {
         profiler.push("preparing");
-        Set<Identifier> set = idStream.peek(identifier -> {
-            if (identifier == null) {
+        Set<Identifier> set = idStream.peek(id -> {
+            if (id == null) {
                 throw new IllegalArgumentException("Location cannot be null!");
             }
         }).collect(Collectors.toSet());
@@ -138,7 +138,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements TextureTickLi
                 "Sprites",
                 textureStitcherCannotFitException.getSprites()
                     .stream()
-                    .map(info -> String.format("%s[%dx%d]", info.getId(), info.getWidth(), info.getHeight()))
+                    .map(sprite -> String.format("%s[%dx%d]", sprite.getId(), sprite.getWidth(), sprite.getHeight()))
                     .collect(Collectors.joining(","))
             );
             crashReportSection.add("Max Texture Size", i);

@@ -538,7 +538,7 @@ public class MineshaftGenerator {
                         minX + 1,
                         maxY,
                         z - 1,
-                        Blocks.WALL_TORCH.getDefaultState().with(WallTorchBlock.FACING, Direction.NORTH)
+                        Blocks.WALL_TORCH.getDefaultState().with(WallTorchBlock.FACING, Direction.SOUTH)
                     );
                     this.addBlockWithRandomThreshold(
                         world,
@@ -548,7 +548,7 @@ public class MineshaftGenerator {
                         minX + 1,
                         maxY,
                         z + 1,
-                        Blocks.WALL_TORCH.getDefaultState().with(WallTorchBlock.FACING, Direction.SOUTH)
+                        Blocks.WALL_TORCH.getDefaultState().with(WallTorchBlock.FACING, Direction.NORTH)
                     );
                 }
             }

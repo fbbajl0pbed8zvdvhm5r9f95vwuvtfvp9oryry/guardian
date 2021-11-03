@@ -292,11 +292,11 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     }
 
     public static DoubleBlockProperties.PropertyRetriever<ChestBlockEntity, Float2FloatFunction> getAnimationProgressRetriever(
-        final ChestAnimationProgress chestAnimationProgress
+        final ChestAnimationProgress progress
     ) {
         return new DoubleBlockProperties.PropertyRetriever<ChestBlockEntity, Float2FloatFunction>() {
             public Float2FloatFunction getFromBoth(ChestBlockEntity chestBlockEntity, ChestBlockEntity chestBlockEntity2) {
-                return f -> Math.max(chestBlockEntity.getAnimationProgress(f), chestBlockEntity2.getAnimationProgress(f));
+                return tickDelta -> Math.max(chestBlockEntity.getAnimationProgress(tickDelta), chestBlockEntity2.getAnimationProgress(tickDelta));
             }
 
             public Float2FloatFunction getFrom(ChestBlockEntity chestBlockEntity) {
@@ -304,7 +304,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
             }
 
             public Float2FloatFunction getFallback() {
-                return chestAnimationProgress::getAnimationProgress;
+                return progress::getAnimationProgress;
             }
         };
     }
